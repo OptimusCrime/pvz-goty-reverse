@@ -34,7 +34,7 @@ A plant counts as "not there" for zombies, shots, sun and packets while it is fl
 All damage 1,800. The ground shakes for 2, 4, 15 and 20.
 
 ## Flattened (0x468f60)
-*An awake type 2, 14, 15 or 20, and a type 4 in any state but 0 (so also while it still rises), goes off at once when something drives over it.* A type 17 that has begun to jump is not touched. Every other plant lies flat for 500 updates and is then removed; a ladder on it goes at once.
+*An awake type 2, 14, 15 or 20, and a type 4 in any state but 0 (so also while it still rises), goes off at once when something drives over it.* *A type 17 lies flat only in state 0; once it looks at a target (3) or jumps it is not touched.* Every other plant lies flat for 500 updates and is then removed; a ladder on it goes at once.
 - *Type 21 stops one machine (12 or 22) and is gone. Type 46 loses 50 of its 450 health for each and lasts for nine;* it looks worn at 300 and 150.
 
 ## Upgrades (0x469860)
@@ -42,7 +42,7 @@ All damage 1,800. The ground shakes for 2, 4, 15 and 20.
 
 ## Its place
 - Drawn a few pixels higher or lower by type; on a pot or lily pad moved up with it. On water it goes up and down with the waves, a round every 200 updates, each square at its own time.
-- Raised ground (square kind 4) adds 30. Plants there and zombies below cannot touch each other: both must stand at the same height.
+- Raised ground (square kind 4) adds 30. *Plants of the short range (10, 21) do not reach a zombie on another height (0x465010). The other way there is no such check: a zombie still walking up already bites the plant above* (tried on one raised square of our own).
 - Removing it (0x46de50) also removes a ladder, a zombie a type 19 has caught, and shakes the pot below.
 
 ## Blinking and looks

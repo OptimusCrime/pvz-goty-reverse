@@ -22,7 +22,7 @@ Read from the code and measured in the emulator (`tools/projectiles.py`, results
 | Value | Movement |
 |---|---|
 | 0 | x + 3.33 |
-| 1 | thrown: all three speeds, gravity added to the vertical one; *in its first 20 updates it hits whatever it touches, after that only while falling and low enough* (0x4754a0; `tools/object_rules.py`). Low is 30 above the ground for types 2 and 10, 35 for 3 and 5, 32 for 12; 40 more in water rows. Types 9 and 11 never hit while rising |
+| 1 | thrown: all three speeds, gravity added to the vertical one; *in its first 20 updates it hits whatever it touches, after that only while falling and low enough* (0x4754a0; `tools/object_rules.py`). Low is 30 above the ground for types 2 and 10, 35 for 3 and 5, 32 for 12; *in water rows 40 lower, so 10 below it for types 2 and 10, 5 below for 3 and 5* (12: read). Types 9 and 11 never hit while rising |
 | 2 | x + 3.33 and into the next row: the sideways speed shrinks by 3% each update |
 | 3 | x + 3.33, up 0.5 during the first 60 |
 | 4 | as 3, to the left |
@@ -43,7 +43,7 @@ Damage is exactly the table at 0x726888, measured on zombies with nothing, a hea
 | 2 | 40 | |
 | 3 | 80 | splash; hits the shield and what is behind it |
 | 5 | 80 | as 3, and slows for 1000 |
-| 6 | 40 | splash of a third in its own row only; ends slowness. No splash on types 12 and 22 and on shields 1 and 3 |
+| 6 | 40 | splash of a third in its own row only; ends slowness and freezing. Neither splash nor warming when it hits *types 12*, 22 or shields 1 and *3* |
 | 9 | 75 | thrown at plants, not zombies |
 | 11 | 300 in the table | flies up, then comes down on its target: *1,800 to all within 115 pixels in three rows* by the code for explosions (0x4754a0), not the 300; shakes the picture |
 | 12 | 40 | holds for 400, also through a shield |

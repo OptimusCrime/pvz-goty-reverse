@@ -30,7 +30,7 @@ mowers in full: [projectiles.md](projectiles.md), [pickups.md](pickups.md). How 
 | | 0x3c | state ([plants.md](plants.md)) |
 | | 0x40, 0x44 | health (300, some types more), full health; below 0 the plant is removed |
 | | 0x48, 0x5c | from the plant table: 1 if it shoots; time between actions |
-| | 0x4c | time until a flat or used up plant is removed (200) |
+| | 0x4c | time until a flat or used up plant is removed (*200 at the start, 500 when flattened*) |
 | | 0x50, 0x54 | time to the special effect; countdown of the state |
 | | 0x58, 0x90 | time to the next action; time until the shot leaves |
 | | 0x130, 0x143 | time to waking up; asleep. Asleep from the start by day: 8, 9, 10, 12 to 15, 24, 31, 42 |
@@ -77,7 +77,7 @@ Types not listed have no routine of their own here. After it, every type with 1 
 `re/zombie_start.csv` lists starting state, health, head item and shield for all 34 types (`tools/zombie_start.py`; it follows
 the initialiser with a known type, so special modes can differ; type 25's health is worked out elsewhere).
 
-**Damage (0x5462a0)** is taken in this order, the rest passing on each time: 0xe4 (only in states 73 and 74), the shield 0xd8/0xdc,
+**Damage (0x5462a0)** is taken in this order, the rest passing on (*but with both shield and head item, which no type has, the head item gets the full damage again*): 0xe4 (only in states 73 and 74), the shield 0xd8/0xdc,
 the head item 0xc4/0xd0, the zombie itself 0xc8. The damage flags change this: bit 0 skips the shield; bit 1 lets the full
 damage through to what is behind it; in states 73 and 74, 0x54 is set to 25 unless bit 3 is set. Nothing happens in states 1, 2, 3 and 16 or when gone.
 

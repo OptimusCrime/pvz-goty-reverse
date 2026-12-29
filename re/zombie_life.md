@@ -50,15 +50,15 @@ A leap over a ladder's square becomes climbing. In bowling levels type 3 jumps s
 |---|---|---|
 | shield (0xd8): 1 door, 2 paper, 3 ladder | its health is 0 | 2: stands still, gasps, runs. Sounds of metal for 1 and 3 |
 | head item (0xc4): 1 cone, 2 bucket, 3 helmet, 4 hard hat, 7 bobsled, 8, 9 of the plant heads | its health is 0 | hair appears; 7: all four fall off and walk |
-| arm | below two thirds | not while the hands hold door or paper, nor in water and jumps |
+| arm | below two thirds | not while the hands hold door or paper, nor in states 29, 51 to 54, 58 and height state 10; *in water, leaping (12), bouncing and under water (59) it does come off* |
 | head | below one third | this is where the coin falls and where the level may end, not at the last bit of health |
 
 Both keep three looks, changing below two thirds and one third. Flying ones, bobsledders in their sled, 12, 20, 22, 23, 25 and 32 lose no parts; 14 keeps its arm before it swims but can lose its head (0x53ee70, 0x53e830).
 
 ## Ends
-- **Falls over (0x547d70):** state 1 if there is an animation for it; else gone at once. 14 only when it swims, 11 only once it is in the water.
+- **Falls over (0x547d70):** state 1 if there is an animation for it; else gone at once. *14 only when it swims (55), 11 only in 60 to 62;* in 57 to 59 it is gone at once.
 - **Burnt (0x547660):** *with less than 1,800 health of its own (0xc8, what it wears does not count) it is gone, charred if it stands free on the ground; from 1,800 on it loses 1,800 (type 23: 3,000 to 1,200).*
-  Flying ones, those without a head, 19, 20 and 26 to 31 first stand black for 300 (state 2). Type 25 loses the 1,800 too, but is never gone this way.
+  Flying ones, those without a head, 19, 20, 26 to 31 *and 13 in its sled* first stand black for 300 (state 2). Type 25 loses the 1,800 too, but is never gone this way.
 - **Mown (0x5472c0):** *12, 14, 16 in the air, 17, 19, 20, 22, 23, 24 and 32 vanish at once with an effect;* so do those in water, in a sled, in a leap, falling or rising. *The others are flattened (state 3).* Type 25 is not touched.
 - **Machines (0x543410, 0x543680):** *12 and 22 explode at once when their health is gone. A spiked tyre (damage flag 0x20) stops them first: they explode 280 later;* 12 stands on its hind wheel meanwhile, in one of four cases (left of x 600) differently.
 - Removing one (0x544fb0) stops its sound, takes the team of a sled or the prey of a 20 along and asks for the level's reward.
@@ -72,7 +72,7 @@ Both keep three looks, changing below two thirds and one third. Flying ones, bob
 - **Type 17:** under ground to x 10, rises to a height of 20, turns; a taken pickaxe (plant 31) brings it up where it is, after 200.
 - **Type 19:** turns and leaves when its own countdown ends.
 - **Type 13:** the sled keeps its row's ice alive; where the ice ends, 6 health per update. All four sit in one record group: 0xf0 the leader, 0xf4 to 0xfc the others.
-- **Type 22:** takes the leftmost plant of its row that is at least 100 left of it.
+- **Type 22:** takes the leftmost plant of its row that is at least 100 left of it, *never types 21 and 46*.
 - **Graves:** risen ones start 200 deep and need 150 updates, in water 150 deep and 50. Then the state their type starts with.
 
 ## Looks

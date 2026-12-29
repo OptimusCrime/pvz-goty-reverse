@@ -1,0 +1,84 @@
+zombies.md States (head): level 25: all health is a quarter | shield, head item and own of 11 types, not a quarter: none | agrees
+zombies.md States (head): mode 23: all have 200 | own health by type {0: 200, 11: 200, 12: 200, 23: 200} | agrees
+zombies.md States (head): only the first of the four of type 13 has the 300 of the sled; type 24 has 270, 70 only in the zombie puzzles | sled [300, 0, 0, 0], type 24 270 and 70 | agrees
+zombies.md Losing parts: the arm goes below two thirds, the head below one third (type 0: at 179 and 89) | arm at 179, head at 89 | agrees
+zombie_life.md Losing things, arm: no arm lost while the hands hold door or paper; in water, leaping, bouncing and under water it is | lost by: ladder, type 0 on land, type 0 in water, type 3 in its leap, type 18 bouncing, type 11 under water | agrees
+zombie_life.md Losing things, last paragraph: flying, sled, 12, 20, 22, 23, 25, 32 lose no parts; 14 keeps its arm before it swims but can lose its head | heads kept by [12, 13, 16, 20, 22, 23, 32], arm of type 14 lost in states [55] of 51 to 55 | agrees
+zombies.md Losing parts: types 12 and 22 lose health by themselves below 200 although they keep their head | (type, health) falling: [(12, 199), (22, 199)] | agrees
+zombies.md Effects: projectile type 6 ends slowdown and freezing, not on types 12 and 21 or behind a door | slowed and frozen left by type 0: 0 0, 6: 500 300, 12: 500 300, 21: 500 300, 5: 0 0 | agrees
+zombies.md Rectangles: a plant is hit in x 10 to 70 of its square (8, 9, 24 shifted by 3 or 4), 23 to 90, 30 in 0 to 100, 47 in 0 to 140 | 10 to 70: 0-7 10-22 25-29 31-46 48-52; 13 to 73: 8; 6 to 66: 9; 10 to 90: 23; 7 to 67: 24; 0 to 100: 30; 0 to 140: 47 | agrees
+zombies.md Rectangles: an overlap of 20 pixels lets a zombie bite (type 0 against a plant in column 3: x 240 to 310) | bites from x 240-310 | agrees
+zombies.md Getting through: in the zombie puzzles they are only removed | removed 1, level lost 0 | agrees
+zombie_life.md One update, 3: the countdown 0x68 stands still while frozen or held, and runs while slowed | in 50 updates frozen 0, held 0, slowed 50 | agrees
+zombie_life.md One update, 4: 0x74 fades it away and removes it at 0 | set to 5: gone after 4 updates 0, after 5 1 | agrees
+zombie_life.md Height 4, 5: up to 30 and down from it on raised ground | (updates, height at the end) up (30, 30.0), down (30, 0.0), type 18 (60, 0.0) | agrees
+zombie_life.md Height 7: falls back 1 per update, type 3 in state 11 twice as fast | in 20 updates type 0 20, type 3 in 13 20, in 11 40 | agrees
+zombie_life.md Height 6: a ladder is climbed 0.8 per update to 90, to 120 on raised ground | (updates, height) (113, 90.4) and (113, 120.4) | agrees
+zombie_life.md Water: goes in when x + 75 and x + 45 are both water, not past x 680; with ice on the pool it freezes instead | goes in at x -5-679; with ice for 200: height kind 0, frozen 200 | agrees
+zombie_life.md Walking: drifts by at most 1 per update to the height of its row | moved from 30 below -1.0, 30 above 1.0, 0.5 below -0.5 | agrees
+zombie_life.md Walking: those that walk to the right are removed past x 850 | charmed at 850 0, at 851 1, ordinary at 851 0 | agrees
+zombie_life.md Eating: type 0 does not eat 19, 21 and 46 on the ground, a jumping 17; 21 and 46 are eaten on water or in a pot | not eaten [19, 21, 46], 17 in states [5, 6, 7], eaten in a pot [21, 46], on water [21, 46] | agrees
+zombie_life.md Eating: in bowling levels no plant is eaten, and charmed ones eat none | mode 17 eaten []; charmed: health of the plant 4000, eating 0 | agrees
+zombie_life.md Eating: type 12 does not flatten 2, 17, 20, 21, 27, 46 and awake 14 and 15 | left standing by 12: awake [2, 14, 15, 17, 20, 21, 27, 46], asleep [2, 17, 20, 21, 27, 46]; by 22: awake [2, 14, 15, 17, 20, 21, 27, 46] | agrees
+zombie_life.md Eating: types 23 and 32 flatten 21, while 46 only loses health (50) | (flat, health) of 21 and 46 under 23 [(1, 300), (0, 400)], under 32 [(1, 300), (0, 400)] | agrees
+zombie_life.md Eating: on one square the order is pumpkin, plant, then what they stand on | eaten in the order [30, 0, 16] on water, [30, 0, 33] in a pot | agrees
+zombie_life.md Eating: a turned one counts as gone for the level's end | counted 2, after one is turned 1 | agrees
+zombie_life.md Eating: type 21 puts its ladder on plants 3, 23 and 30 and bites the others | {3: 'ladder', 23: 'ladder', 30: 'ladder', 0: 'bites', 36: 'bites', 49: 'bites'} | agrees
+zombie_life.md Eating: one ladder per square; the others, except type 17, climb it | {0: 'climbs', 21: 'climbs', 'ladders': 1, 7: 'climbs', 17: 'bites', 4: 'climbs'} | agrees
+zombie_life.md The jumpers: a leap over a ladder's square becomes climbing; in bowling levels type 3 jumps straight down | height kind 6 in states [11]; (state, speed of the leap) on the lawn (11, 0.67), in mode 17 (12, 0.0) | agrees
+zombie_life.md Ends, falls over: 14 only when it swims, 11 only in 60 to 62; else gone at once | falls over: 14 in states [55] of 51 to 56, 11 in [60, 61, 62] of 57 to 62 | agrees
+zombie_life.md Ends, burnt: those that first stand black for 300: flying ones, without a head, 19, 20, 26 to 31, and 13 in its sled | black: [13, 16, 19, 20, 26, 27, 28, 29, 30, 31, 'headless'], for [300] | agrees
+zombie_life.md Ends, mown: in water, in a sled, in a leap, falling or rising they vanish, others are flattened, type 25 is not touched | in water: vanishes, in the sled: vanishes, leap: vanishes, falling: vanishes, rising: vanishes, dancer rising: vanishes, 18 bouncing: flat, 30: flat, 33: flat, 25: stays | agrees
+zombie_life.md Type 20: falls 8 per update; never takes a square with plant 11 or 47, prefers one with a plant | height falls 8.0 an update; 40 targets with plants 0, 11 and 47 on the lawn: {(1, 1): 40} | agrees
+zombie_life.md Type 17: rises to a height of 20 for 130 updates once x is 10 | at x 10.0, from -117 to 20, 130 updates, then state 36 at 0 | agrees
+zombie_life.md Type 13: where the ice ends the sled loses 6 health per update | in 10 updates with the ice from x 500 on 0, from 800 on 60 | agrees
+zombie_life.md Type 22: takes the leftmost plant of its row that is at least 100 left of it, never 21 and 46 | plant 100 left of it (column 4) at x 419 / 460: None / 4, with one in column 2: 2, with type 21 in column 0: 2, with 46 in column 1: 2 | agrees
+zombie_life.md Graves: risen ones start 200 deep and need 150 updates, in water 150 deep and 50 | (depth, updates, state after) on land (-200, 150, 0), in water (-150, 50, 0), type 5 (-200, 150, 29) | agrees
+zombie_life.md Type 8: calls four of type 9: above, below, 100 left and right, only into rows that exist and have the same ground | (row, x) from it by (level, row): {(9, 2): [(-1, 0), (0, -100), (0, 100), (1, 0)], (9, 0): [(0, -100), (0, 100), (1, 0)], (22, 1): [(-1, 0), (0, -100), (0, 100)], (22, 4): [(0, -100), (0, 100), (1, 0)]} | agrees
+plants.md type 6: types 23, 25 and 32 are not eaten: 40 damage and free again after 105 | (health lost, state after 105, after 106) [(40, 12, 1), (40, 12, 1)] | agrees
+plants.md types 21, 46: 20 every 101; 46 hits twice | (update, health lost) 21: [(26, 20), (127, 20), (228, 20), (329, 20)]; 46: [(31, 20), (69, 20), (132, 20), (170, 20), (233, 20), (271, 20)] | agrees
+plants.md type 22: type 0 becomes 6, type 1 becomes 0, others stay; the same plant acts once on a shot | {0: 6, 1: 0, 2: 2, 4: 4, 6: 6, 8: 8, 7: 7}; type 1 past two of them: [1, 0, 6] | agrees
+plants.md States, bowling: 3 changes rows after a hit (28, 29), 49 is gone, 50 goes straight on | type 3 state 29, +20 in 10; type 49 gone; type 50 state 0, +0 in 10 | agrees
+plants.md type 13: hides for its own and the two next rows; charmed and dying ones do not count | hides from ['own row', 'next', 'next below'] | agrees
+plant_life.md Once and gone, 15: every plant of its square goes, the hole stays 18,000 updates | pumpkin gone 1, next square 0, hole for [18000] | agrees
+plant_life.md Once and gone, 14 and 20: 14 freezes the pool for 300; 20 takes the ladders of its row, warms slowed ones, ends the ice | pool 300; ladders left in rows [3], slowed 0, frozen 0, ice time 20 | agrees
+plant_life.md Flattened: a type 17 lies flat only in state 0 | type 17 flat in states [0] of 0 to 7 (3 looks at its target, 4 jumps, 5 falls) | agrees
+records.md Plant 0x4c: time until a flat plant is removed: 200 at the start, 500 when flattened | set to 200 at the start, 500 when flattened | agrees
+plant_life.md Upgrades: 40 on 7, 41 on 1, 42 on 10, 43 on 16, 44 on 39, 45 on 31, 46 on 21, 47 on 34 with another 34 to its right | {41: 1, 40: 7, 42: 10, 43: 16, 46: 21, 45: 31, 47: 34, 44: 39}; 47 on a lone 34 0, on one with a 34 to its left 0 | agrees
+plant_life.md Blinking: every 400 to 799 updates, 1,000 to 1,999 for 3, 23, 49 and 50 | 100 draws each: {0: (404, 799), 3: (1004, 1998), 23: (1004, 1998), 49: (1004, 1998), 50: (1004, 1998), 30: (404, 799)} | agrees
+plant_life.md Its place: removing it also removes a ladder and the zombie a type 19 has caught | zombie gone 1, ladders left 0 | agrees
+plants.md type 38: money goes on for 6,000 after the last wave has come; in one of ten cases type 2 | type 2 in 11 % of 3,000; state and time (46, 6000), timer after that 50 (50 before) | agrees
+plant_life.md Shooting, 29: speed 3.33: left, up, down, right up and right down at 30 degrees | speeds (x, y) [(-3.33, 0.0), (0.0, -3.33), (0.0, 3.33), (2.88, -1.66), (2.88, 1.66)] | agrees
+plant_life.md Shooting, 42 and 10: 42 hits at 126, 98, 70 and 42 of its count; 10 once | (count, health lost) 42: [(126, 20), (98, 20), (70, 20), (42, 20)]; 10: [(1, 20), (1, 20)] | agrees
+plant_life.md Shooting, 18: rows that do not exist or are bare are left out | rows of the shots by (level, row): {(2, 1): [1, 2], (9, 0): [0, 1], (9, 4): [3, 4], (9, 2): [1, 2, 3]} | agrees
+plant_life.md Its place: raised ground: short-range plants reach only their own height, a zombie from below bites all the same | a zombie walking up from below bites the plant above: True at x 311; damage to one below and one above by type 10 [0, 20], by 21 [0, 20] | agrees
+plants.md type 47: loaded again about 3,475 after firing | (update, state, countdown) after firing: [(0, 38, 0), (351, 35, 2999), (3350, 36, 0), (3475, 37, 0)] | agrees
+plants.md States, 47: empty for 3,000 after a shot | (update, state, countdown) after firing: [(0, 38, 0), (351, 35, 2999), (3350, 36, 0), (3475, 37, 0)] | agrees
+plants.md States, 26: 30 low, 31 rises for 125 when something flies in its row, 32 high, 33 comes down for 109 | (update, state) [(0, 30), (1, 31), (126, 32), (200, 33), (309, 30)] | agrees
+plants.md Timer: at 0 it is set to the time between actions less random(15): 136 to 150 for type 0, 286 to 300 for 32 | {0: (136, 150), 32: (286, 300), 42: (186, 200)} | agrees
+projectiles.md 0x4c: 67 below the top of its square; 15 more for type 7, 12 less on the slope of a roof | row 2 (top at 280): type 0 67, type 7 82; roof, columns 0 to 8: [395.0, 375.0, 355.0, 335.0, 315.0, 307.0, 307.0, 307.0, 307.0] | agrees
+projectiles.md Ways of moving, 1: low enough is 30 above the ground for types 2 and 10, 35 for 3 and 5, 32 for 12 | first height that hits {2: -30, 3: -35, 5: -35, 10: -30, 12: -32} | agrees
+projectiles.md Ways of moving, 1: 40 lower in water rows, so 10 below the ground for type 2 and 5 for 3 | first height that hits in a water row {2: 10, 3: 5} (negative is up) | agrees
+projectiles.md Ways of moving, 0 to 8: 0: x + 3.33; 2: sideways speed less 3 %; 3: up 0.5 for 60; 4: to the left; 5: gone after 75; 6: x - 3.33; 8: x + 0.4 | way: (x in 10, y in 10, side speed, gone after or 100, y at the end) 0: (33.3, 0.0, 0.0, 100, 0.0), 2: (33.3, 26.3, 2.21, 100, 95.2), 3: (33.3, -5.0, 0.0, 100, -29.5), 4: (-33.3, -5.0, 0.0, 100, -29.5), 5: (33.3, 0.0, 0.0, 75, 0.0), 6: (-33.3, 0.0, 0.0, 100, 0.0), 8: (4.0, 0.0, 0.0, 100, 0.0) | agrees
+projectiles.md Ways of moving, end: removed at x above 800 or wholly left of 0, type 7 also at y above 600 or below 40 | type 0 at x 800, 801, -39, -41: [0, 1, 0, 1], type 7 at y 600, 601, 40, 39: [0, 1, 0, 1], type 0 at y 39: 0 | agrees
+projectiles.md Ways of moving, 9: speed 2, turns more sharply the older it is, the row follows its position | (speed, upward part after 20, rows passed) from age 10 (2.0, 0.31, [0, 1, 2, 3, 4]), from 200 (2.0, 1.44, [0, 1, 2, 3, 4]) | agrees
+projectiles.md type 6: a third as splash in its own row only, none on types 12 and 22 and shields 1 and 3 | lost {'own row': 13, 'next row': 0, 'type 12': 0, 'type 22': 0, 'door': 0, 'ladder': 0, 'paper': 26, 'bucket': 13, 'straight at a door': [40, 0, 0]} (shield, head item, own for the last) | agrees
+projectiles.md type 13: passes plants 4, 8, 9, 16, 21, 46 and hits the others for 20 | passes [4, 8, 9, 16, 21, 46], the others lose [20] | agrees
+projectiles.md What each type does: 1 slows but not through a shield; 3 hits shield and what is behind; 5 the same and slows; thrown ones pass the shield | (shield lost, own lost, slowed) on type 6: {'0 way 0': (20, 0, 0), '0 way 6': (0, 20, 0), '1 way 0': (20, 0, 0), '3 way 1': (80, 80, 0), '5 way 1': (80, 80, 1000), '2 way 1': (0, 40, 0), '0 way 7': (0, 20, 0)} | agrees
+projectiles.md Which zombie: of those in its row that it touches the one furthest left; type 25 counts in every row | of x 420, 400, 390 in the next row, 300: number 1; type 25 found from rows [0, 1, 2, 3, 4] | agrees
+projectiles.md Types 0 and 1 at type 22: flying straight they hit nothing while they touch a plant of type 22 (box 40 further on) | x from 260 to 370 without a hit: 0 way 0: 265 to 320; 1 way 0: 265 to 320; 6 way 0: none; 0 way 6: none; 2 way 0: none | agrees
+projectiles.md Height: types 0 and 7 do not hit while 0x4c is more than 90 below their y | (type, distance) that hit: [(0, 90), (7, 90), (1, 90), (1, 91), (8, 90), (8, 91)] | agrees
+projectiles.md Reaching the ground: types 0, 1, 6, 8 and 11 at 28 above 0x4c, 7 at 23, 4 at 0x4c itself | distance at which it ends, by type: {0: 27, 1: 27, 4: -1, 6: 27, 7: 22, 8: 27, 11: 27} | agrees
+records.md 0x50: set for one new zombie in five | 108 of 600 | agrees
+records.md A full zombie pool: nothing is returned when at most one free place is left | 1024 places, 1023 zombies made | agrees
+records.md Ids: the counter goes up by one and returns to 1 after 0xFFFF | upper halves ['0xfffe', '0xffff', '0x1'] | agrees
+records.md Damage: order shield, head item, own; bit 0 skips the shield, bit 1 lets the full damage through; nothing in states 1, 2, 3 and 16 | (shield, head item, own of 270) after 160 with flags 0 to 3: {'shield 100': [[0, 0, 210], [100, 0, 110], [0, 0, 110], [100, 0, 110]], 'head item 50': [[0, 0, 160], [0, 0, 160], [0, 0, 160], [0, 0, 160]]}; no damage in states [1, 2, 3, 16] of 0 to 19 | agrees
+records.md Damage: with both a shield and a head item (no type has them) the head item gets the full damage again | 100, 50, 270 after 160: [0, 0, 160] | agrees
+records.md 0x54, 0x58, 0x5c: flash 25 of body or head item, 25 of the shield, 12 shaking of the shield | {'body': (25, 0, 0), 'head item': (25, 0, 0), 'shield': (0, 25, 12), 'shield, bit 1': (25, 25, 0), 'body, bit 3': (0, 0, 0)} | agrees
+puzzle_rules.md Brain: 70 health; reached when the bite is at x 20, type 16 15 further; type 20 and those walking right never | reached with the bite box at x {0: 20, 7: 20, 11: 20, 16: 5}, charmed False; health 70, eaten in 280 updates | agrees
+puzzle_rules.md Brain: the vehicles that crush plants flatten it at once: state 29 for 500 updates | state and counter (29, 500), gone after 500 | agrees
+puzzle_rules.md Neighbours: the explosion of type 15 opens the vases within one square | burst at column 4, row 2: opened columns 3-5, rows 1-3, 9 in all | agrees
+puzzle_rules.md type 1: squashed it pays the suns it still holds at once: health / 40 + 1 | suns by health {300: 8, 280: 8, 279: 7, 40: 2, 4: 1} | agrees
+puzzle_rules.md Mode 70: types 3 and 22 stand only in the last three columns before the line; type 4 is already armed | 150 rounds, line at column 5: type 3 in columns 2-4, 22 in 2-4, 21 in 0-4; type 4 in states [16] | agrees
+puzzle_rules.md Money: the first four brains give one coin each, the fifth ends the puzzle | (coin types, puzzle ended) after each: [([2], 0), ([1], 0), ([2], 0), ([1], 0), ([], 1)] | agrees
+83 claims, 83 agree, 0 differ

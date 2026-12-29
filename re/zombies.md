@@ -51,7 +51,7 @@ Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change the
 | 0x3c | time to the next sound | 500 to 1500, only a share of the zombies makes one |
 | 0x54 | flash after a hit | 25, counts on below 0 |
 
-Fire (plant type 20, projectile type 6) ends slowdown and freezing. Which types and states can be slowed or frozen is in `re/predicates.csv`:
+Fire (plant type 20, projectile type 6) ends slowdown and freezing, *but not on types 12, 21 with its ladder and 22 or behind a door (shields 1 and 3).* Which types and states can be slowed or frozen is in `re/predicates.csv`:
 *type 12 never, type 25 both but only in states 87 to 89, type 20 can always be slowed on the board but frozen only in state 6* (0x546460, 0x5464e0).
 
 ## Getting through (0x53fc60)
@@ -79,7 +79,7 @@ On an empty lawn, four random starts each; pixels per 100 updates. A row is 80 p
 The types slowed to half are moved by their animation's ground track, the ones slowed to 0.4 by a speed of their own (inferred from the two factors).
 
 **Rectangles** (from the record's place 0x8, 0xc): most types are hit in x 36 to 78 and bite in x 20 to 70, all 115 high. Large ones: 12 and 22 are hit from 0 to 153, 23 and 32 from -17 to 108.
-A plant is hit in x 10 to 70 of its square, type 47 to 90. Overlap of 20 pixels lets a zombie bite (0x5431f0).
+A plant is hit in x 10 to 70 of its square, *type 23 to 90, 30 in 0 to 100, 47 in 0 to 140* (`re/plant_boxes.csv`). Overlap of 20 pixels lets a zombie bite (0x5431f0).
 
 ## Attacks other than biting (`tools/zombie_attacks.py`)
 Against type 3 plants with much health. A squashed plant keeps its place with flag 0x142 for 500 updates, then the record goes.

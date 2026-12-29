@@ -40,7 +40,7 @@ What all plants share: [plant_life.md](plant_life.md). Not yet observed in the r
 | 42 | four spikes of damage all round | every 186 to 200 |
 | 43 | shoots projectile 8 at any row | two per 150 |
 | 45 | takes coins, five at a time | in after about 160; ready again after about 530 |
-| 47 | loaded after 500 + 125 | fires where the player says; lands 373 later, 1800 damage about a square and a half round the point in three rows; loaded again 850 after firing |
+| 47 | loaded after 500 + 125 | fires where the player says; lands 373 later, 1800 damage about a square and a half round the point in three rows; *loaded again 3,475 after firing (351 + 3,000 + 125)* |
 | 48 | becomes the plant it copies after 200 + 120 | |
 
 No action of their own in these runs: 25 and 49 to 52.
@@ -70,8 +70,8 @@ kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e5
 | 31 | *26 pulls something off, 217; 27 rests; 1,500 in all* |
 | 33, 16 | *47 and 48 for 100 after being put down* |
 | 34 | 39 the next shot is butter (0x465220) |
-| 47 | *35 empty for 500 (3,000 after a shot, read); 36 loads for 125; 37 ready;* 38 shoots (0x46d1f0) |
-| 49, 50 | after a hit 28 rolls to the row above, 29 to the one below (0x4690c0) |
+| 47 | *35 empty for 500 (3,000 after a shot); 36 loads for 125; 37 ready;* 38 shoots (0x46d1f0) |
+| 3, 49, 50 in bowling | *3: after a hit 28 rolls to the row above, 29 to the one below; 49 goes off at its first hit, 90 round and one row to each side; 50 rolls straight on, twice as fast, 1,800 a hit* (0x4690c0) |
 | 11 | 8 arrives; 9 for 400; then grave and plant go, and a reward falls |
 | 13 | 1 shoots; 20 ducks for 130, 21 hidden, 22 comes up for 85. Hides from a zombie 190 left to 80 right of it, in its own and the two next rows; charmed and dying ones do not count |
 | 17 | 3 looks at its target for 80; 4 jumps for 45, then aims again; 5 falls for 50; *6 lands, 10; 7 lies for 100, then it is gone*. Starts with a zombie of its row 50 left to 100 right of it |
