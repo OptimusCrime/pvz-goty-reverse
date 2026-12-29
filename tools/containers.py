@@ -87,7 +87,7 @@ def roles():
         known = collections.Counter(re.sub(r"_[0-9a-f]{6}$", "", name(a)) for a in group if not name(a).startswith(("Container", "Stream_", "BlockEnd", "Catch", "FunctionEnd", "FunctionCatch")))
         for a in group: out[a] = reps.get(h) or (known.most_common(1)[0][0] if known else None)
     for a in (0x55e980, 0x55fa40): out[a] = "Vector_End" if a == 0x55e980 else "Vector_Begin"
-    out[0x5bd0d0], out[0x561dc0] = "RectDouble_Union", "D3DTester_HasNoErrorText"
+    out[0x5bd0d0], out[0x561dc0] = "RectDouble_Intersection", "D3DTester_HasNoErrorText"
     for a in mine:
         m = re.search(r"iostream (\w+) slot (\d+)", ROWS[a]["notes"])
         if m and m[1] in SLOTS and int(m[2]) < len(SLOTS[m[1]].split()): out[a] = f"Std_{m[1].replace('basic_', '').title().replace('_', '')}{SLOTS[m[1]].split()[int(m[2])]}"

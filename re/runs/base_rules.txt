@@ -1,0 +1,11 @@
+archive: 4 of 4 files come out whole; found as DIR/B.TXT, dir//b.txt, c:\game\dir\b.txt, x\..\dir\b.txt: [True, True, True, False]; mode w: False, rt: True, asked of the disk: 2 times
+read and seek: 2000 steps, 0 differ; from the end the distance counts backwards (3 gives 7), always kept inside the file
+lines: [b'one\n', b'twox\n', b'\n', b'last']; letter by letter without 0d: True; room 3 writes b'one\x00#', the closing 0 is the fourth; put back z after two letters, next is 'n'
+names: a/b\c -> A\B\C, a//b -> A\B, C:\GAME\x -> X, D:\x -> D:\X, one\two\..\three -> ONE\THREE, one\..\two -> OTWO, ..\one -> ..\ONE, .\one -> .\ONE, one\.\two -> ONE\.\TWO, a.b\c..d -> A.B\C..D
+search (name, / = marked as folder, size): *.*: a.txt 1, b.txt 2, c.dat 3, d.txt 4, p0.pak 127, zz 0; then the disk | dir\*.*: b.txt 2, c.dat 3, d.txt 4; then the disk | dir\*.txt: b.txt 2, d.txt 4; then the disk | *.txt: a.txt 1, b.txt 2, d.txt 4; then the disk | dir\*: b.txt 2, c.dat 3, d.txt 4; then the disk | dir\b.txt: nothing | d*b.txt: b.txt 2; then the disk
+two archives: a is b'new!', b is b'b'; the archive's own entry: starts at 39 with size 43 of 43
+refused: as it should be 1, other first number 0, version 1 0 (1 = taken)
+buffer: 40 mixes of 245 values in any order, lowest bit first, bytes also across bit borders: 0 differ
+new contents: read a, then other contents given, next letter y: the place stays; behind the end [0, 0], place 24 of 24
+lines: written b'one\r\n\r\na\rb\r\n', read ['one', '', 'ab', '']
+as wide text: plain ['61', 'e9', '20ac']; mark in front ['61', '62']; above ffff ['61', 'f600', '62']; too long a form ['61']; half a letter at the end ['61', '62']; half of a pair ['61']; lone second byte ['61']; ffff ['61']

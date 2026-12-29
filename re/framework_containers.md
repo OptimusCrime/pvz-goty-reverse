@@ -81,6 +81,6 @@ The shared-picture map also holds the kind: the same name with another kind is a
 - `FunctionEnd` and `FunctionCatch` are pieces of the function before them, split off by the compiler's error handling; their note says of which.
 - `Std_...`: streams, number output and language settings of the C++ library. Only the debug pages, crash report and error texts use them; named by their place in the virtual tables, not read further.
 - `Text_...`: parts of text functions (find, replace, append, between wide and narrow letters).
-- Two that are no containers: 0x5bd0d0 smallest rectangle around two (doubles); 0x561dc0 tells whether the 3D test left neither of its two error texts; only then 3D counts as recommended (0x5e0e70).
+- Two that are no containers: 0x5bd0d0 common part of two rectangles (doubles), all 0 if there is none; 0x561dc0 tells whether the 3D test left neither of its two error texts; only then 3D counts as recommended (0x5e0e70).
 
 Unknown: exact field order of advertisement entries and of the crash report's segment record (feature off, resp. needs a map file).

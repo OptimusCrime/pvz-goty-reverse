@@ -3,7 +3,7 @@
 ## Current focus
 1. **The running game:** nothing is `observed` yet. Order for the first run: `python tools/watch.py`, then `python tools/follow.py`, both read-only; then the observer (`tools/probes.py`, `launcher --wait`). Start the game from Steam.
 2. Real player files and saved levels: `tools/userfile.py`, `tools/savedlevel.py`, once the game has been played on this PC.
-3. What is left to read: colour-format blocks of seven drawing functions (0x57bf40, 0x5824e0, 0x5865c0, 0x588420, 0x5b34d0, 0x58a850, 0x596790 in `re/framework_pixels.md`). The rest without a description is C runtime, libraries and the licence side.
+3. Reading is done apart from what is left out on purpose (licence, registration, beta login, C runtime) and stream and number formatting code of the C++ library. What remains is the check in the running game.
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
@@ -14,6 +14,11 @@
 ### 2026-12-29 (4): leftovers (static and emulator only, the game was not run)
 - **Containers:** 1,223 copies of map, list, array and stream code in the framework got their role by the shape of their code (`tools/containers.py`, `re/framework_containers.md`); 22 trees, 8 arrays and 5 lists run against plain Python, all as expected. Many older names were guesses by size and wrong.
 - **Small functions** of the game (367) and the framework (386), textures, mirrored and smoothed drawing: read, partly run. Player number 0x334 has no effect; `minsubdivide` makes fewer, larger textures.
+- **Drawing without 3D:** the seven large drawing functions run in every colour format, no pixel differs from the rules (`re/framework_blits.md`). Four blocks of 0x58a850 can never run; 0x5b34d0 draws some parts of a sheet wrongly.
+- **Libraries:** zlib 1.1.3, libpng 1.0.5, libjpeg 6b and Tremor; 662 functions with their public names (`re/libraries.md`).
+- **Archive reader and buffer** run on a made-up archive (`re/framework_base.md`). Seeking from the end counts backwards; reading a line writes one byte more than asked; `..` leaves a letter of the first folder.
+- **Follower with random plants** on all 122 levels and modes: 119 without difference, three gaps in the test itself (a turned zombie bites newcomers, night roof, gates), closed and those three run again. No note was wrong.
+- Own mistake put right: 0x5bd0d0 is the common part of two rectangles, not the box around both.
 - **Checks:** `check_all.py` starts long tools first and runs slow ones side by side where they do not disturb each other.
 ### 2026-12-29 (3): the whole game mapped (static and emulator only, the game was not run)
 - **Emulator:** `tools/world.py` prepares a level with the original's own code and runs its updates, with real animations. All 50 levels were played to their last wave, every mode starts.

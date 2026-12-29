@@ -2978,15 +2978,15 @@ address,size,category,group,name,status,doc,notes
 0x0057b190,916,framework,DirectDraw and Direct3D drawing,DDImage_GetBits,documented,re/framework_pixels.md,
 0x0057b530,1361,framework,DirectDraw and Direct3D drawing,DDImage_NormalFillRect,documented,re/framework_pixels.md,
 0x0057ba90,1189,framework,DirectDraw and Direct3D drawing,DDImage_AdditiveFillRect,documented,re/framework_pixels.md,
-0x0057bf40,26001,framework,DirectDraw and Direct3D drawing,DDImage_NormalBlt,documented,re/framework_pixels.md,
-0x005824e0,16608,framework,DirectDraw and Direct3D drawing,DDImage_NormalBltMirror,documented,re/framework_pixels.md,
-0x005865c0,7761,framework,DirectDraw and Direct3D drawing,DDImage_AdditiveBlt,documented,re/framework_pixels.md,
-0x00588420,7739,framework,DirectDraw and Direct3D drawing,DDImage_AdditiveBltMirror,documented,re/framework_pixels.md,
+0x0057bf40,26001,framework,DirectDraw and Direct3D drawing,DDImage_NormalBlt,documented,re/framework_blits.md,three ways and DirectDraw; every block run
+0x005824e0,16608,framework,DirectDraw and Direct3D drawing,DDImage_NormalBltMirror,documented,re/framework_blits.md,every block run
+0x005865c0,7761,framework,DirectDraw and Direct3D drawing,DDImage_AdditiveBlt,documented,re/framework_blits.md,every block run
+0x00588420,7739,framework,DirectDraw and Direct3D drawing,DDImage_AdditiveBltMirror,documented,re/framework_blits.md,every block run
 0x0058a260,883,framework,DirectDraw and Direct3D drawing,DDImage_Blt,documented,re/framework_pixels.md,
 0x0058a5e0,197,framework,DirectDraw and Direct3D drawing,DDImage_BltMirror,documented,re/framework_pixels.md,
 0x0058a6b0,412,framework,DirectDraw and Direct3D drawing,DDImage_BltF,documented,re/framework_pixels.md,
-0x0058a850,48945,framework,DirectDraw and Direct3D drawing,DDImage_BltRotated,documented,re/framework_pixels.md,only partly read; box and mixing as in memory
-0x00596790,13670,framework,DirectDraw and Direct3D drawing,DDImage_StretchBlt,documented,re/framework_pixels.md,
+0x0058a850,48945,framework,DirectDraw and Direct3D drawing,DDImage_BltRotated,documented,re/framework_blits.md,every block run but four that cannot be reached
+0x00596790,13670,framework,DirectDraw and Direct3D drawing,DDImage_StretchBlt,documented,re/framework_blits.md,nearest and smoothed run; 3D hand-over only read
 0x00599d00,12582,framework,DirectDraw and Direct3D drawing,DDImage_StretchBltMirror,documented,re/framework_textures.md,nearest pixel; all 16 format blocks run
 0x0059ce30,364,framework,DirectDraw and Direct3D drawing,DDImage_BltMatrix,documented,re/framework_pixels.md,
 0x0059cfa0,362,framework,DirectDraw and Direct3D drawing,DDImage_BltTrianglesTex,documented,re/framework_pixels.md,
@@ -3165,7 +3165,7 @@ address,size,category,group,name,status,doc,notes
 0x005b2f40,615,framework,Fonts and images,MemoryImage_GetRotatedBounds,documented,re/framework_drawing.md,
 0x005b31b0,375,framework,Fonts and images,MemoryImage_ClipStretch,documented,re/framework_drawing.md,
 0x005b3330,405,framework,Fonts and images,MemoryImage_ClipStretchMirror,documented,re/framework_drawing.md,
-0x005b34d0,18089,framework,Fonts and images,MemoryImage_BltRotated,documented,re/framework_pixels.md,
+0x005b34d0,18089,framework,Fonts and images,MemoryImage_BltRotated,documented,re/framework_blits.md,part of a sheet: first row found with the part's width
 0x005b7b80,10236,framework,Fonts and images,MemoryImage_SlowStretchBlt,documented,re/framework_pixels.md,ignores colour and mode
 0x005ba380,611,framework,Fonts and images,MemoryImage_FastStretchBlt,documented,re/framework_pixels.md,draws only when the colour is white
 0x005ba5f0,153,framework,Fonts and images,MemoryImage_StretchBlt,documented,re/framework_pixels.md,
@@ -3212,7 +3212,7 @@ address,size,category,group,name,status,doc,notes
 0x005bcf70,116,framework,Fonts and images,List_Construct_5bcf70,documented,re/framework_containers.md,for Graphics_ConstructCopy
 0x005bcff0,101,framework,Fonts and images,List_AddLast_5bcff0,documented,re/framework_containers.md,for Graphics_PushState
 0x005bd060,107,framework,Fonts and images,List_RemoveLast_5bd060,documented,re/framework_containers.md,for WidgetManager_PopModal
-0x005bd0d0,359,framework,Fonts and images,RectDouble_Union_5bd0d0,documented,re/framework_containers.md,for DDImage_BltF
+0x005bd0d0,359,framework,Fonts and images,RectDouble_Intersection,documented,re/framework_blits.md,"common part, not the box around both"
 0x005bd240,211,framework,Fonts and images,Vector_AddLast_5bd240,documented,re/framework_containers.md,4 bytes each; for FontData_HandleCommand
 0x005bd320,1463,framework,Fonts and images,Map_Erase_5bd320,documented,re/framework_containers.md,record flag at 0x2d; for FontData_HandleCommand
 0x005bd8e0,553,framework,Fonts and images,Map_Add_5bd8e0,documented,re/framework_containers.md,for FontData_HandleCommand
@@ -4915,50 +4915,50 @@ address,size,category,group,name,status,doc,notes
 0x006384a0,1302,framework,PopCap application and licence client,sub_006384a0,unknown,,
 0x006389c0,3065,framework,PopCap application and licence client,sub_006389c0,classified,,vtable slot of SexyApp@Sexy[24]
 0x006395c0,296,framework,PopCap application and licence client,SexyApp_WriteToRegistry,classified,,
-0x006396f0,1083,framework,PopCap application and licence client,SexyApp_OpenHtmlTemplate,classified,,
+0x006396f0,1083,framework,PopCap application and licence client,SexyApp_OpenHtmlTemplate,documented,re/framework_base.md,
 0x00639b30,2585,framework,PopCap application and licence client,sub_00639b30,classified,,"vtable slot of SexyApp@Sexy[102], vtable_6f19e0[102]"
 0x0063a550,144,framework,PopCap application and licence client,sub_0063a550,classified,,"vtable slot of SexyApp@Sexy[99], vtable_6f19e0[99]"
 0x0063a5e0,37,framework,PopCap application and licence client,sub_0063a5e0,classified,,"vtable slot of SexyApp@Sexy[100], vtable_6f19e0[100]"
 0x0063a610,49,framework,PopCap application and licence client,SexyApp_URLOpenSucceeded,classified,,
 0x0063a650,166,framework,PopCap application and licence client,sub_0063a650,classified,,"vtable slot of SexyApp@Sexy[101], vtable_6f19e0[101]"
 0x0063a700,882,framework,PopCap application and licence client,sub_0063a700,classified,,"vtable slot of SexyApp@Sexy[90], vtable_6f19e0[90]"
-0x0063aa80,99,framework,PopCap application and licence client,sub_0063aa80,classified,,"vtable slot of SexyApp@Sexy[21], vtable_6f19e0[21]"
-0x0063aaf0,142,framework,PopCap application and licence client,sub_0063aaf0,classified,,"vtable slot of SexyApp@Sexy[104], vtable_6f19e0[104]"
+0x0063aa80,99,framework,PopCap application and licence client,SexyApp_MaybeShowAd,documented,re/framework_base.md,
+0x0063aaf0,142,framework,PopCap application and licence client,SexyApp_OpenDownloadedAd,documented,re/framework_base.md,
 0x0063ab80,946,framework,PopCap application and licence client,SexyApp_CommandLineArgument,documented,re/app_life.md,-version -betasite and others
-0x0063af40,1042,framework,PopCap application and licence client,SexyApp_GetSEHInfo,classified,,
-0x0063b360,655,framework,PopCap application and licence client,SexyApp_GetSEHWebParams,classified,,
-0x0063b5f0,72,framework,PopCap application and licence client,sub_0063b5f0,classified,,vtable slot of SexyApp@Sexy[26]
-0x0063b640,1048,framework,PopCap application and licence client,SexyApp_InitProperties,classified,,
-0x0063ba60,919,framework,PopCap application and licence client,SexyApp_Init,classified,,
+0x0063af40,1042,framework,PopCap application and licence client,SexyApp_GetSEHInfo,documented,re/framework_base.md,
+0x0063b360,655,framework,PopCap application and licence client,SexyApp_GetSEHWebParams,documented,re/framework_base.md,
+0x0063b5f0,72,framework,PopCap application and licence client,SexyApp_CheckBetaLogin,documented,re/framework_base.md,
+0x0063b640,1048,framework,PopCap application and licence client,SexyApp_InitProperties,documented,re/framework_base.md,
+0x0063ba60,919,framework,PopCap application and licence client,SexyApp_Init,documented,re/framework_base.md,
 0x0063be00,33,framework,PopCap application and licence client,SexyApp_UpdateFrames,classified,,
-0x0063be30,215,framework,PopCap application and licence client,SexyApp_HandleCopyData,identified,,
+0x0063be30,215,framework,PopCap application and licence client,SexyApp_HandleCopyData,documented,re/framework_base.md,
 0x0063bf10,52,framework,PopCap application and licence client,Text_WideCopy_63bf10,identified,,
-0x0063bf50,688,framework,PopCap application and licence client,Buffer_DecodeUtf8Char,identified,,
-0x0063c200,90,framework,PopCap application and licence client,Buffer_Construct,classified,,
-0x0063c260,54,framework,PopCap application and licence client,Buffer_Destruct,classified,,
-0x0063c2a0,306,framework,PopCap application and licence client,Buffer_ToWideString,identified,,UTF-8 text
-0x0063c3e0,21,framework,PopCap application and licence client,Buffer_SeekFront,identified,,
-0x0063c400,126,framework,PopCap application and licence client,Buffer_Clear,identified,,
-0x0063c480,293,framework,PopCap application and licence client,Buffer_WriteByte,identified,,
-0x0063c5b0,247,framework,PopCap application and licence client,Buffer_WriteBits,identified,,
-0x0063c6b0,32,framework,PopCap application and licence client,Buffer_WriteBoolean,identified,,
-0x0063c6d0,42,framework,PopCap application and licence client,Buffer_WriteShort,identified,,
-0x0063c700,71,framework,PopCap application and licence client,Buffer_WriteLong,identified,,
-0x0063c750,90,framework,PopCap application and licence client,Buffer_WriteString,identified,,
-0x0063c7b0,141,framework,PopCap application and licence client,Buffer_WriteLine,identified,,
-0x0063c840,61,framework,PopCap application and licence client,Buffer_WriteBytes,identified,,
-0x0063c880,123,framework,PopCap application and licence client,Buffer_SetData,identified,,
-0x0063c900,375,framework,PopCap application and licence client,Buffer_ReadByte,identified,,
-0x0063ca80,293,framework,PopCap application and licence client,Buffer_ReadBits,identified,,
-0x0063cbb0,28,framework,PopCap application and licence client,Buffer_ReadBoolean,identified,,
-0x0063cbd0,57,framework,PopCap application and licence client,Buffer_ReadShort,identified,,
-0x0063cc10,90,framework,PopCap application and licence client,Buffer_ReadLong,identified,,
-0x0063cc70,191,framework,PopCap application and licence client,Buffer_ReadString,identified,,
-0x0063cd30,185,framework,PopCap application and licence client,Buffer_ReadLine,identified,,
-0x0063cdf0,59,framework,PopCap application and licence client,Buffer_ReadBytes,identified,,
-0x0063ce30,74,framework,PopCap application and licence client,Buffer_GetData,identified,,
-0x0063ce80,29,framework,PopCap application and licence client,Buffer_GetLength,identified,,
-0x0063cea0,28,framework,PopCap application and licence client,Buffer_AtEnd,identified,,
+0x0063bf50,688,framework,PopCap application and licence client,Buffer_DecodeUtf8Char,documented,re/framework_base.md,
+0x0063c200,90,framework,PopCap application and licence client,Buffer_Construct,documented,re/framework_base.md,
+0x0063c260,54,framework,PopCap application and licence client,Buffer_Destruct,documented,re/framework_base.md,
+0x0063c2a0,306,framework,PopCap application and licence client,Buffer_ToWideString,documented,re/framework_base.md,UTF-8 text
+0x0063c3e0,21,framework,PopCap application and licence client,Buffer_SeekFront,documented,re/framework_base.md,
+0x0063c400,126,framework,PopCap application and licence client,Buffer_Clear,documented,re/framework_base.md,
+0x0063c480,293,framework,PopCap application and licence client,Buffer_WriteByte,documented,re/framework_base.md,
+0x0063c5b0,247,framework,PopCap application and licence client,Buffer_WriteBits,documented,re/framework_base.md,
+0x0063c6b0,32,framework,PopCap application and licence client,Buffer_WriteBoolean,documented,re/framework_base.md,
+0x0063c6d0,42,framework,PopCap application and licence client,Buffer_WriteShort,documented,re/framework_base.md,
+0x0063c700,71,framework,PopCap application and licence client,Buffer_WriteLong,documented,re/framework_base.md,
+0x0063c750,90,framework,PopCap application and licence client,Buffer_WriteString,documented,re/framework_base.md,
+0x0063c7b0,141,framework,PopCap application and licence client,Buffer_WriteLine,documented,re/framework_base.md,
+0x0063c840,61,framework,PopCap application and licence client,Buffer_WriteBytes,documented,re/framework_base.md,
+0x0063c880,123,framework,PopCap application and licence client,Buffer_SetData,documented,re/framework_base.md,
+0x0063c900,375,framework,PopCap application and licence client,Buffer_ReadByte,documented,re/framework_base.md,
+0x0063ca80,293,framework,PopCap application and licence client,Buffer_ReadBits,documented,re/framework_base.md,
+0x0063cbb0,28,framework,PopCap application and licence client,Buffer_ReadBoolean,documented,re/framework_base.md,
+0x0063cbd0,57,framework,PopCap application and licence client,Buffer_ReadShort,documented,re/framework_base.md,
+0x0063cc10,90,framework,PopCap application and licence client,Buffer_ReadLong,documented,re/framework_base.md,
+0x0063cc70,191,framework,PopCap application and licence client,Buffer_ReadString,documented,re/framework_base.md,
+0x0063cd30,185,framework,PopCap application and licence client,Buffer_ReadLine,documented,re/framework_base.md,
+0x0063cdf0,59,framework,PopCap application and licence client,Buffer_ReadBytes,documented,re/framework_base.md,
+0x0063ce30,74,framework,PopCap application and licence client,Buffer_GetData,documented,re/framework_base.md,
+0x0063ce80,29,framework,PopCap application and licence client,Buffer_GetLength,documented,re/framework_base.md,
+0x0063cea0,28,framework,PopCap application and licence client,Buffer_AtEnd,documented,re/framework_base.md,
 0x0063cec0,138,framework,PopCap application and licence client,Vector_Construct_63cec0,documented,re/framework_containers.md,for Buffer_Construct
 0x0063cf50,200,framework,PopCap application and licence client,Vector_AddLast_63cf50,documented,re/framework_containers.md,for Buffer_WriteByte
 0x0063d020,148,framework,PopCap application and licence client,Vector_InsertOne_63d020,documented,re/framework_containers.md,for Buffer_WriteByte
@@ -5001,26 +5001,26 @@ address,size,category,group,name,status,doc,notes
 0x0063f770,216,framework,PopCap application and licence client,Software_PickDrawer,documented,re/drawing.md,By options and pixel format
 0x0063f850,15,framework,PopCap application and licence client,PakInterface_DefaultOpen,identified,,
 0x0063f860,16,framework,PopCap application and licence client,PakInterface_DefaultReadLine,identified,,
-0x0063f870,133,framework,PopCap application and licence client,PakInterface_PublishShared,classified,,
-0x0063f900,146,framework,PopCap application and licence client,PakInterface_Construct,classified,,
-0x0063f9a0,153,framework,PopCap application and licence client,PakInterface_Destruct,classified,,
-0x0063fa40,2232,framework,PopCap application and licence client,PakInterface_AddPakFile,classified,,
-0x00640300,24,framework,PopCap application and licence client,PakInterface_FreeStringA,classified,,
-0x00640320,32,framework,PopCap application and licence client,PakInterface_FreeStringB,classified,,
-0x00640340,414,framework,PopCap application and licence client,PakInterface_NormalizePath,identified,,
-0x006404e0,512,framework,PopCap application and licence client,PakInterface_Open,classified,,
-0x006406e0,58,framework,PopCap application and licence client,PakInterface_Close,classified,,
-0x00640720,225,framework,PopCap application and licence client,PakInterface_Seek,classified,,
-0x00640810,46,framework,PopCap application and licence client,PakInterface_Tell,classified,,
-0x00640840,233,framework,PopCap application and licence client,PakInterface_Read,classified,,
-0x00640930,128,framework,PopCap application and licence client,PakInterface_ReadChar,classified,,
-0x006409b0,90,framework,PopCap application and licence client,PakInterface_UnreadChar,classified,,
-0x00640a10,211,framework,PopCap application and licence client,PakInterface_ReadLine,classified,,
-0x00640af0,59,framework,PopCap application and licence client,PakInterface_AtEnd,classified,,
-0x00640b30,962,framework,PopCap application and licence client,PakInterface_FindRecord,classified,,
-0x00640f00,369,framework,PopCap application and licence client,PakInterface_FindFirstFile,classified,,
-0x00641080,115,framework,PopCap application and licence client,PakInterface_FindNextFile,classified,,
-0x00641100,123,framework,PopCap application and licence client,PakInterface_FindClose,classified,,
+0x0063f870,133,framework,PopCap application and licence client,PakInterface_PublishShared,documented,re/framework_base.md,
+0x0063f900,146,framework,PopCap application and licence client,PakInterface_Construct,documented,re/framework_base.md,
+0x0063f9a0,153,framework,PopCap application and licence client,PakInterface_Destruct,documented,re/framework_base.md,
+0x0063fa40,2232,framework,PopCap application and licence client,PakInterface_AddPakFile,documented,re/framework_base.md,
+0x00640300,24,framework,PopCap application and licence client,PakInterface_FreeStringA,documented,re/framework_base.md,
+0x00640320,32,framework,PopCap application and licence client,PakInterface_FreeStringB,documented,re/framework_base.md,
+0x00640340,414,framework,PopCap application and licence client,PakInterface_NormalizePath,documented,re/framework_base.md,
+0x006404e0,512,framework,PopCap application and licence client,PakInterface_Open,documented,re/framework_base.md,
+0x006406e0,58,framework,PopCap application and licence client,PakInterface_Close,documented,re/framework_base.md,
+0x00640720,225,framework,PopCap application and licence client,PakInterface_Seek,documented,re/framework_base.md,
+0x00640810,46,framework,PopCap application and licence client,PakInterface_Tell,documented,re/framework_base.md,
+0x00640840,233,framework,PopCap application and licence client,PakInterface_Read,documented,re/framework_base.md,
+0x00640930,128,framework,PopCap application and licence client,PakInterface_ReadChar,documented,re/framework_base.md,
+0x006409b0,90,framework,PopCap application and licence client,PakInterface_UnreadChar,documented,re/framework_base.md,
+0x00640a10,211,framework,PopCap application and licence client,PakInterface_ReadLine,documented,re/framework_base.md,
+0x00640af0,59,framework,PopCap application and licence client,PakInterface_AtEnd,documented,re/framework_base.md,
+0x00640b30,962,framework,PopCap application and licence client,PakInterface_FindRecord,documented,re/framework_base.md,
+0x00640f00,369,framework,PopCap application and licence client,PakInterface_FindFirstFile,documented,re/framework_base.md,
+0x00641080,115,framework,PopCap application and licence client,PakInterface_FindNextFile,documented,re/framework_base.md,
+0x00641100,123,framework,PopCap application and licence client,PakInterface_FindClose,documented,re/framework_base.md,
 0x00641180,116,framework,PopCap application and licence client,List_Construct_641180,documented,re/framework_containers.md,for PakInterface_Construct
 0x00641200,532,framework,PopCap application and licence client,Map_Add_641200,documented,re/framework_containers.md,record flag at 0x59; for PakInterface_AddPakFile
 0x00641420,221,framework,PopCap application and licence client,Map_Find_641420,documented,re/framework_containers.md,for PakInterface_Open
