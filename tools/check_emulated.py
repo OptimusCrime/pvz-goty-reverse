@@ -59,6 +59,7 @@ def damage():
     calls = []
     for a in (0x545DC0,): m.replace(a, lambda x: (calls.append(x.i32(x.esp + 4)), x.ret(0, 8)))
     m.replace(0x545690, lambda x: (calls.append(("shield", x.i32(x.esp + 4), x.i32(x.esp + 8))), x.ret(0, 8)))
+    m.replace(0x53A360, lambda x: (calls.append('flying health gone'), x.ret(0, 4)))
     z = m.alloc(0x168); m.put(z, m.u32(0x731C50), b)
     def hit(amount, flags, **fields):
         calls.clear(); m.write(z + 8, bytes(0x160))
@@ -66,7 +67,7 @@ def damage():
         m.call(0x5462A0, amount, ecx=z, eax=flags); return list(calls)
     check("damage goes to the body when nothing is worn", hit(20, 0, _c8=270), [20])
     check("no damage in states 1, 2, 3 and 16, or when gone", [hit(20, 0, _28=s) for s in (1, 2, 3, 16)] + [hit(20, 0, _ec=1)], [[]] * 5)
-    check("flying health first, the rest passes on", (hit(20, 0, _28=73, _e4=5), m.i32(z + 0xE4), m.u32(z + 0x54)), ([15], 0, 25))
+    check("flying health first, the rest passes on", (hit(20, 0, _28=73, _e4=5), m.i32(z + 0xE4), m.u32(z + 0x54)), (['flying health gone', 15], 0, 25))
     check("damage flag bit 3: field 0x54 is left alone", (hit(20, 8, _28=73, _e4=50), m.i32(z + 0xE4), m.u32(z + 0x54)), ([], 30, 0))
     check("damage flag bit 0 skips the shield", hit(20, 1, _d8=1, _dc=100), [20])
 
