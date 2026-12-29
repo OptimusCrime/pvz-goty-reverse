@@ -15,7 +15,7 @@
 - When a milestone starts or ends, update `docs/roadmap.json`. Run `python tools/progress.py` before a push: every push to `main` publishes the page (`.github/workflows/pages.yml`).
 
 ## Reimplementation
-- `src/pvzre/game/`: plain C++ without Windows, assembler or addresses except in the `REPLACE` lines (`src/pvzre/replace.h`), which say where the original takes its arguments. The game's records: `game/records.h`. Readable names and short comments; a number with a meaning gets a name.
+- How to: `docs/rewriting.md`. `src/pvzre/game/`: plain C++ without Windows, assembler or addresses except in the `REPLACE` lines (`src/pvzre/replace.h`), which say where the original takes its arguments. The game's records: `game/records.h`. Readable names and short comments; a number with a meaning gets a name.
 - A new function: write it, `python tools/build.py`, `python tools/emutest.py <name>`; it must agree and every condition must be seen both ways. A way that can not happen goes with its reason into `re/unreachable.csv`. The whole run writes `re/verified.csv`, which the progress page shows.
 - After a batch also `python tools/play_both.py some`: whole levels with all our functions, all memory equal.
 - Status `observed` still needs the running game; the emulator does not count.

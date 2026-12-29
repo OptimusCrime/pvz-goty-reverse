@@ -3,3 +3,11 @@ Board_CountZombies,0x40c086->0x40c0b1,Board_NextZombie never hands out a removed
 Zombie_BobsledPosition,0x54927d->0x54927f,a member of a sled is always in its leader's list; the original gives back an address then
 Zombie_BobsledPosition,0x54924e->0x549251,asks a second time whether there is a leader
 Zombie_IsSlowed,0x5439a5->0x5439a7,asks a second time for the type
+ZenGarden_PixelToColumn,0x52fdc8..0x52fdcb,only asked in the three garden scenes
+ZenGarden_PixelToRow,0x52fe48..0x52fe4b,only asked in the three garden scenes
+ZenGarden_ColumnToPixel,0x52fec7..0x52feca,only asked in the three garden scenes
+ZenGarden_RowToPixel,0x52ff27..0x52ff2a,only asked in the three garden scenes
+Board_SunOnTheWay,0x41f575->0x41f577,asks a second time for the kind of sun
+Board_SurvivalGoalReached,0x416e32..0x416e4f,only modes 1 to 15 come this far and the question is about mode 0
+Board_SurvivalGoalReached,0x416e5f->0x416e61,only modes 1 to 15 come this far
+Board_SurvivalGoalReached,0x416e88->0x416e8a,only modes 1 to 15 come this far

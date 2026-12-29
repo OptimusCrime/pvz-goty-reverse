@@ -80,10 +80,13 @@ class Bench:
         for i, k in enumerate((0, 2, 4, 7, 11, 12, 22, 25)): m.add_zombie(k, i % 6)
         for i, k in enumerate((1, 2, 4, 5, 16)): m.call(0x40CB10, 300 + 40 * i, 200, k, 3, ecx=m.board) if 0 else None
         m.step(40); pools = m.board
-        self.places = {"Board*": [m.board], "App*": [m.app], "Player*": [m.user], "Challenge*": [m.u32(m.board + 0x178)], "Plant*": m.plants(), "Zombie*": m.zombies(), "Projectile*": self.fill(0xE0, 0x94), "Coin*": self.fill(0xFC, 0xD8), "Mower*": self.fill(0x118, 0x48), "GridItem*": self.fill(0x134, 0xEC)}
+        self.places = {"Board*": [m.board], "App*": [m.app], "Player*": [m.user], "Garden*": [m.garden], "Challenge*": [m.u32(m.board + 0x178)], "Plant*": m.plants(), "Zombie*": m.zombies(), "Projectile*": self.fill(0xE0, 0x94), "Coin*": self.fill(0xFC, 0xD8), "Mower*": self.fill(0x118, 0x48), "GridItem*": self.fill(0x134, 0xEC)}
         effects = m.u32(m.app + 0x940); pool = m.u32(effects + 8); block, used = m.u32(pool), m.u32(pool + 4)
         self.places["Animation*"] = [block + 160 * i for i in range(used) if m.u32(block + 160 * i + 0x9C) >> 16][:12]; self.ids = [m.u32(a + n) for kind, n in (("Zombie*", 0x164), ("Plant*", 0x148), ("Animation*", 0x9C)) for a in self.places[kind]]
-        self.scratch = m.alloc(0x100); self.low, self.end = self.heap(), m.top + 0x10000; m.top = self.end; self.pages = set(); self.read = {}
+        self.outside = []  # what was called of the parts that are absent in the emulator (pictures, sound, Windows), in order
+        for at, act in list(m.actions.items()): m.actions[at] = lambda x, at=at, act=act: (self.outside.append(f"{at:#x}"), act(x))[1]
+        self.scratch = m.alloc(0x100); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
+        self.pages = set(); self.read = {}
         self.base = {p: m.read(p << 12, 4096) for a, n in ((0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
         def wrote(u, kind, address, size, value, data): self.pages.add(address >> 12); self.pages.add(address + size - 1 >> 12)
         m.u.hook_add(UC_HOOK_MEM_WRITE, wrote)
@@ -108,11 +111,11 @@ class Bench:
         self.pages.clear(); return out
     def run(self, at, stack, regs, pops):
         """(result, registers, differences) of one run, or the reason why it did not finish."""
-        m = self.m; m.u.reg_write(UC_X86_REG_FPSW, 0)
+        m = self.m; m.u.reg_write(UC_X86_REG_FPSW, 0); self.outside.clear(); m.sounds.clear(); m.top = self.free
         try: m.call(at, *stack, limit=300_000, **regs)
         except RuntimeError as e: self.restore(); return None, str(e)
         top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0) if top else None
-        return {"eax": m.eax & 0xFFFFFFFF, "st0": st0, "regs": {r: getattr(m, r) & 0xFFFFFFFF for r in REGISTERS}, "esp": m.esp, "memory": self.restore()}, None
+        return {"eax": m.eax & 0xFFFFFFFF, "st0": st0, "regs": {r: getattr(m, r) & 0xFFFFFFFF for r in REGISTERS}, "esp": m.esp, "outside": list(self.outside) + list(m.sounds), "memory": self.restore()}, None
 
 SMALL = {"column": range(-1, 10), "row": range(-1, 7), "type": range(-1, 54), "kind": range(-1, 54), "x": range(-60, 860), "y": range(-60, 660), "amount": range(0, 400), "cost": range(0, 400), "wave": range(0, 30)}
 def test(address, spec, cases, seed):
@@ -171,6 +174,7 @@ def test(address, spec, cases, seed):
             if result in ("float", "double") and want["st0"] != got["st0"]: wrong.append(f"result {want['st0']}, ours {got['st0']}")
             if want["esp"] != got["esp"]: wrong.append(f"stack {want['esp'] - got['esp']} apart")
             wrong += [f"{r} not kept" for r in REGISTERS[result not in ("void", "float", "double"):] if want["regs"][r] == regs[r] != got["regs"][r]]
+            if want["outside"] != got["outside"]: wrong.append(f"calls outside {want['outside'][:4]}, ours {got['outside'][:4]}")
             if want["memory"] != got["memory"]: at = sorted(a for a in want["memory"].keys() | got["memory"].keys() if want["memory"].get(a) != got["memory"].get(a)); wrong.append(f"memory at {', '.join(f'{a:#x}' for a in at[:4])}")
         if wrong: bad.append((f"({', '.join(f'{a[1]}={v:#x}' for a, v in zip(args, [stack[int(p[1:])] if p.startswith('s') else regs[p] for p in places]))}) with {{{', '.join(f'{a:#x}: {v:#x}' for (a, _), v in pokes.items())}}}", "; ".join(wrong)))
         if len(bad) >= 5: break
@@ -179,7 +183,13 @@ def test(address, spec, cases, seed):
     return address, dict(name=name, source=source, cases=done, skipped=skipped, bad=bad, ways=2 * len(jumps), left=left, seconds=time.time() - start)
 def excused():
     path = ROOT / "re/unreachable.csv"
-    return {(r["function"], r["way"]): r["reason"] for r in csv.DictReader(path.read_text(encoding="utf-8").splitlines())} if path.exists() else {}
+    out = {}
+    for r in csv.DictReader(path.read_text(encoding="utf-8").splitlines()):
+        if ".." not in r["way"]: out[r["function"], r["way"]] = r["reason"]; continue
+        first, last = (int(x, 16) for x in r["way"].split("..")); a = next(a for a, x in ROWS.items() if x["name"] == r["function"])  # every jump from first to last, both ways
+        for y in code(a):
+            if first <= y.address <= last and JUMPS(y): out.update({(r["function"], f"{y.address:#x}->{t:#x}"): r["reason"] for t in (int(y.op_str, 16), y.address + y.size)})
+    return out
 def near(places, mine):
     """One of the places an instruction has read; preferably in a record that is an argument of this case."""
     places = list(places); own = [p for p in places if any(0 <= p[0] - a < 0x168 for a in mine)] if RANDOM.random() < .7 else []
@@ -192,7 +202,7 @@ def main():
     a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed = value("--cases", 400), value("--seed", 1); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]
     all_ = functions(); chosen = {k: v for k, v in all_.items() if not parts or any(p.lower() in v[0].lower() or p in v[5] for p in parts)}; excuses = excused()
     results = {}; start = time.time()
-    with ProcessPoolExecutor(min(10, max(1, len(chosen) // 2)), initializer=ready) as pool:
+    with ProcessPoolExecutor(min(int(os.environ.get("PVZRE_JOBS", 10)), max(1, len(chosen) // 2)), initializer=ready) as pool:
         for address, r in pool.map(job, [(k, v, cases, seed) for k, v in chosen.items()]):
             r["left"] = [w for w in r.get("left", ()) if (r["name"], w) not in excuses]; r["ok"] = not r.get("error") and not r["bad"] and not r["left"] and r["cases"] > 0; results[address] = r
             if show or not r["ok"]:

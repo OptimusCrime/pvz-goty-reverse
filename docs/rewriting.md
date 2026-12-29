@@ -1,0 +1,21 @@
+# How a function is rewritten
+
+Behaviour is fixed, the shape is free: same result, same writes, same calls to the outside, same random numbers. The code is ours: written from what the
+function does, as somebody would who knows the rules of the game, not a transcription of the instructions and never pasted from a decompiler.
+
+1. **Read it:** the note in `re/` (column doc of `re/functions.csv`), then `python tools/code.py <name>` (every instruction, constants with their value).
+2. **Write it** in `src/pvzre/game/<area>_<topic>.cpp`, up to about 300 lines a file, plain C++ in `namespace pvzre`, one comment line where the rule is not obvious.
+   The declaration starts at the beginning of a line; `REPLACE(address, bytes taken off the stack, name, where each argument is)` follows it. `REPLACE_VOID` for void, float, double.
+   - Fields: `game/records.h` (add missing ones there, sorted by offset, with a name that says what it is; do not rename others'). Kinds: `game/kinds.h`. Tables and variables of the original: `game/tables.h`.
+   - A number with a meaning gets a name. Several functions that do the same share a helper.
+   - Another rewritten function is called by its name (declare it at the top of the file). One that is not rewritten yet gets an `ORIGINAL(...)` line in a header of your area,
+     `game/<area>_originals.h`; `REG(ecx, 0) STACK(1)`: argument 0 in ecx, 1 on the stack. Stack arguments: last one first, before the registers. Virtual functions: `CallVirtual<Result>(object, place in bytes, arguments ...)`.
+   - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
+3. **What must stay exact:** order and number of random numbers and of calls; widths and signs; rounding. The original calculates on the x87 unit with 53 bits:
+   an intermediate that it stores as float (`fstp dword`) is a `static_cast<float>`, everything else stays `double`. `test ah, 1`: less; `test ah, 0x41`: less or equal; `test ah, 5` + `jnp`: less. Conversion to whole numbers cuts off.
+4. **Prove it:** `python tools/build.py pvzre && python tools/emutest.py <name>`. It must be the same in every case and every condition must be seen both ways. Look at a difference before changing anything:
+   usually a field, a sign or an argument's place. A way that really can not happen goes into `re/unreachable.csv` with the reason (`0xfrom->0xto`, or `0xfirst..0xlast` for all jumps between);
+   "the tester does not get there" is no reason: then the tester needs better arguments.
+5. **After a batch:** `python tools/play_both.py some 2000`: whole levels with everything in place, all memory equal.
+
+Types of arguments the tester knows: records (`Plant*`, `Zombie*`, `Board*` ...), `Record**` (a cursor), `Rect*` (room for a result), kinds and numbers, `float`, `bool`. A pointer called `target` or `maybe` is sometimes null.

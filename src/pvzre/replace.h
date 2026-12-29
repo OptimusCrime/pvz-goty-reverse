@@ -73,7 +73,7 @@ struct Replacement { std::uint32_t address; const char* name; void (*entry)(); }
 #define STACK(n) __asm push dword ptr [ebp + 8 + 4 * n]
 #define ORIGINAL(address, result, name, parameters, places)                                                           \
     inline constexpr std::uint32_t name##_at = address;                                                               \
-    __declspec(naked) inline result __cdecl name parameters {                                                         \
+    __pragma(warning(suppress : 4100)) __declspec(naked) inline result __cdecl name parameters {                                                         \
         __asm push ebp __asm mov ebp, esp __asm push ebx __asm push esi __asm push edi places                         \
         __asm call dword ptr [name##_at] __asm lea esp, [ebp - 12] __asm pop edi __asm pop esi __asm pop ebx __asm pop ebp __asm ret }
 #endif  // _M_IX86

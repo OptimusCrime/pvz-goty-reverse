@@ -18,7 +18,11 @@ add_executable(selftest_target src/observer/selftest_target.cpp)
 target_include_directories(selftest_target PRIVATE src)
 
 # The reimplementation. The game code itself is plain C++; x87 arithmetic, because the original's results come from it.
-file(GLOB_RECURSE PVZRE_SOURCES CONFIGURE_DEPENDS src/pvzre/*.cpp src/pvzre/*.h)
+if(PVZRE_FILES)  # tools/build.py: only these, for work side by side
+  set(PVZRE_SOURCES ${PVZRE_FILES})
+else()
+  file(GLOB_RECURSE PVZRE_SOURCES CONFIGURE_DEPENDS src/pvzre/*.cpp src/pvzre/*.h)
+endif()
 add_library(pvzre SHARED ${PVZRE_SOURCES})
 target_include_directories(pvzre PRIVATE src src/pvzre)
 target_link_libraries(pvzre PRIVATE detours)
