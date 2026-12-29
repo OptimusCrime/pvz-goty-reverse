@@ -44,3 +44,9 @@ The order matters: a zombie acts on what the plants did in the same step, a proj
 
 `Board_DrawSorted` (0x419d50) walks all six pools and two more kinds of objects (walkers 0x4206e0 and 0x420740), puts
 everything into one list, sorts it, and draws it in that order.
+
+## Creating objects
+
+Each pool has its own allocator: zombies 0x4219d0, plants 0x421a80, projectiles 0x421b60, coins 0x421c40, grid items 0x421dc0.
+The one for lawnmowers was not found this way; it is probably built into its caller. The small functions that call an allocator
+and then initialise the record are the general way in: 0x411290, 0x4102a0, 0x410ba0, 0x40ff90.

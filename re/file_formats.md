@@ -40,3 +40,11 @@ drives both the reading of the XML and of the compiled file. `tools/definitions.
 Type codes seen: 1 whole number, 2 float, 3 text, 4 one of a list of names, 6 a list of records, 7 a value that changes over
 time (8 bytes in the record), 8 a set of flags, 9 image, 10 font. Those of 1 to 3, 9 and 10 follow from the animation files; the others
 are inferred from their descriptions and use.
+
+### Particles and trails
+The field tables give the layout. After the 4-byte kind number comes the outer record, then its fields in table order; only
+these have data of their own after the record: text, image and font (length and bytes), lists (record size, all records, then
+each record's own fields) and values over time (key count, then 20-byte keys: time, low, high, two whole numbers for the
+kinds of curve). `tools/compiled.py check` decodes all 107 files to the last byte. Texts, flags, choices, whole numbers,
+list lengths and 967 plain values agree with the readable files; two image names differ in upper and lower case.
+The 1,162 values written as curves are decoded but not compared yet.

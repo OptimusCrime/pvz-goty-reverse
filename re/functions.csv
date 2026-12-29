@@ -190,12 +190,12 @@ address,size,category,group,name,status,doc,notes
 0x0040fe90,56,game,Game code,sub_0040fe90,unknown,,
 0x0040fed0,81,game,Game code,sub_0040fed0,unknown,,
 0x0040ff30,87,game,Game code,sub_0040ff30,unknown,,
-0x0040ff90,457,game,Game code,sub_0040ff90,unknown,,
+0x0040ff90,457,game,Game code,Board_AddCoin,classified,,caller of the coin allocator
 0x00410160,40,game,Game code,sub_00410160,unknown,,
 0x00410190,100,game,Game code,sub_00410190,unknown,,
 0x00410200,116,game,Game code,sub_00410200,unknown,,
 0x00410280,26,game,Game code,sub_00410280,unknown,,
-0x004102a0,54,game,Game code,sub_004102a0,unknown,,
+0x004102a0,54,game,Game code,Board_AddPlant,classified,,small caller of the plant allocator
 0x004102e0,694,game,Game code,sub_004102e0,unknown,,
 0x004105a0,385,game,Game code,sub_004105a0,unknown,,
 0x00410730,124,game,Game code,sub_00410730,unknown,,
@@ -207,7 +207,7 @@ address,size,category,group,name,status,doc,notes
 0x00410a70,96,game,Game code,sub_00410a70,unknown,,
 0x00410ad0,108,game,Game code,sub_00410ad0,unknown,,
 0x00410b40,86,game,Game code,sub_00410b40,unknown,,
-0x00410ba0,54,game,Game code,sub_00410ba0,unknown,,
+0x00410ba0,54,game,Game code,Board_AddProjectile,classified,,small caller of the projectile allocator
 0x00410be0,130,game,Game code,sub_00410be0,unknown,,
 0x00410c70,121,game,Game code,sub_00410c70,unknown,,
 0x00410cf0,235,game,Game code,sub_00410cf0,unknown,,
@@ -215,7 +215,7 @@ address,size,category,group,name,status,doc,notes
 0x00411000,295,game,Game code,sub_00411000,unknown,,
 0x00411130,295,game,Game code,sub_00411130,unknown,,
 0x00411260,36,game,Game code,sub_00411260,unknown,,
-0x00411290,267,game,Game code,sub_00411290,unknown,,
+0x00411290,267,game,Game code,Board_AddZombie,classified,,caller of the zombie allocator
 0x004113a0,86,game,Game code,sub_004113a0,unknown,,
 0x00411400,111,game,Game code,sub_00411400,unknown,,
 0x00411470,65,game,Game code,sub_00411470,unknown,,
@@ -367,18 +367,18 @@ address,size,category,group,name,status,doc,notes
 0x00421880,17,game,Game code,sub_00421880,unknown,,
 0x004218a0,251,game,Game code,sub_004218a0,unknown,,
 0x004219a0,46,game,Game code,sub_004219a0,unknown,,
-0x004219d0,116,game,Game code,sub_004219d0,unknown,,
+0x004219d0,116,game,Game code,ZombiePool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421a50,44,game,Game code,sub_00421a50,unknown,,
-0x00421a80,118,game,Game code,sub_00421a80,unknown,,
+0x00421a80,118,game,Game code,PlantPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421b00,38,game,Game code,sub_00421b00,unknown,,
 0x00421b30,46,game,Game code,sub_00421b30,unknown,,
-0x00421b60,162,game,Game code,sub_00421b60,unknown,,
+0x00421b60,162,game,Game code,ProjectilePool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421c10,46,game,Game code,sub_00421c10,unknown,,
-0x00421c40,162,game,Game code,sub_00421c40,unknown,,
+0x00421c40,162,game,Game code,CoinPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421cf0,44,game,Game code,sub_00421cf0,unknown,,
 0x00421d20,97,game,Game code,sub_00421d20,unknown,,
 0x00421d90,44,game,Game code,sub_00421d90,unknown,,
-0x00421dc0,116,game,Game code,sub_00421dc0,unknown,,
+0x00421dc0,116,game,Game code,GridItemPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421e40,66,game,Game code,sub_00421e40,unknown,,
 0x00421e90,163,game,Game code,sub_00421e90,unknown,,
 0x00421f40,147,game,Game code,sub_00421f40,unknown,,
