@@ -19,7 +19,7 @@ A sorted map of whole player records: 0x1c the head node, 0x20 how many, 0x24 th
 ## Loading and the cloud
 - **Load (0x470120):** when the cloud is in use the file is first fetched to `userdata/`, read from there and erased again. The name in the cloud can be given apart from the player's number, which the repair below needs.
 - **Repair:** cloud files but no list: files are counted (0x471bb0) and named (0x4987e0) one by one; each whose name begins like a player's becomes an entry with a made-up name and the number from the file name; then the list is written (0x4726b0).
-- **Move to the cloud (0x470cd0):** the player, then the saved levels of modes 0 to 73, then the files on disk are erased. Whether the cloud took them is not looked at; only the copy in `userdata_backup/` would remain.
+- **Move to the cloud (0x470cd0):** the player, then the saved levels of modes 0 to 73, then the files on disk are erased. Whether the cloud took them is not looked at. A copy goes to `userdata_backup/` even when the upload fails (0x498440), but a saved level whose mark, version or build number differs is neither sent nor copied (0x490890) and yet erased.
 - A saved level goes up only if it begins with the right mark, version 2 and this build's own number (0x490890). Others are silently left behind and erased with the rest.
 - **Achievements (0x470b40),** only with the service there: one that Steam has and the record has not is entered as earned and as shown. When all twenty mini-games of page 1 are won, number 16 is given. Done once per loaded player (mark 0x6480), at loading or at the first update with the service there (0x4577a0).
 - Names, descriptions and the service's names of achievements: table 0x7290d0, 12 bytes each (0x45bec0, 0x45bf60, 0x45c000).
@@ -71,4 +71,4 @@ Name + `.compiled` under `compiled` (0x448d20), read whole and inflated (0x448b1
 - Trees of the maps ([containers.md](containers.md)), turn left and right, new node, free: 0x44bea0, 0x447720; 0x449740, 0x4497d0; 0x4620a0, 0x4620f0, 0x462140; 0x522ed0, 0x522f20; 0x523020, 0x48f410; 0x523180, 0x5231d0, 0x523220; 0x48f890, 0x48f8e0; 0x4462a0, 0x447ed0.
 
 ## Not known
-Whether a move to a full cloud can really lose a player (read only).
+The move to the cloud was only read, not run.
