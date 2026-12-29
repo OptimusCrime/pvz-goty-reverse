@@ -52,3 +52,8 @@ Besides pictures two more things came from outside; `src/pvzre/replay/sounds.cpp
 `session.py again try1 noted1 --direct --fast` made a recording without anybody playing (own drawing, sounds and clock), `play noted1 original --direct --fast` gave **28,499 updates, all the same**, in
 about 40 s. `try1` itself was recorded before all this: it can not be played back exactly, but two replays of it are the same (28,283 updates).
 `--direct` starts the game through Steam without anybody at the computer. `check_pvzre.py` refuses to run while the game is running: its stand-in has the same name.
+
+## Recordings without a player
+`python tools/play_made.py [some]` plays whole levels and modes in the running game: a made-up player (`src/pvzre/replay/made_player.cpp`) sends the window mouse messages while the original records itself, then the
+recording is played back by the original and with our functions; every checksum has to be equal. The recordings stay in `recordings/raw/`, so later runs only play them back (about 25 s each).
+It has a player "Made" of its own at the level that is wanted (`session.py`: `made_files`), a cloud in memory, a small registry and opens no web pages; `session.py` compares the real saves and settings before and after.

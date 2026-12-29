@@ -6,13 +6,15 @@
   python tools/session.py play <name> ours         plays it back with our proven functions in place (re/verified.csv); --all also with the others
   python tools/session.py again <name> <new>       plays it back with this computer's own drawing, sounds and clock and notes those: a new recording without anybody playing,
                                                   to check that playing back <new> gives exactly the same (after a while the clicks no longer fit the game; that does not matter)
+  python tools/session.py made <name> level|mode|menu <number> [updates] [seed]
+                                                  a made-up player plays while the original records itself, with a player of its own (your saves and settings are not touched)
   python tools/session.py compare <name>           where the runs part (also done after each playing back)
 Add --direct to hand the options to steam.exe itself instead of a steam:// address: that does without Steam's question (tried: nobody has to be there).
 Add --fast to play back up to 20 times as fast.
 Add --without=<file> to leave out the functions named in it, --limit=<seconds> to end a game that does not come to its end.
 Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
 """
-import csv, ctypes, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
+import csv, ctypes, struct, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
 from recording import Recording, full_screen, in_window
 from trace import align, compare, rows
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release"; APP = 3590
@@ -25,13 +27,15 @@ def begin(options):
 def run(options, words, trace):
     """Starts the game with these options, joins it and waits for its end."""
     RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", *NOTED.values())]
-    print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if "play" in words else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
+    print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if {"play", "made"} & set(words) else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
     said = joiner.communicate()[0].strip(); print(said)
     if joiner.returncode: return False
     pid = int(next(l for l in said.splitlines() if l.startswith("game process")).split()[-1]); print("joined; waiting for the end of the game", flush=True)
-    limit = next((float(a[8:]) for a in sys.argv if a.startswith("--limit=")), 1e9); since = time.time()
+    limit = next((float(a[8:]) for a in sys.argv if a.startswith("--limit=")), 1e9); since = time.time(); trace_now = BIN / "pvzre.trace"; size, still = 0, time.time()
     while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout:
-        time.sleep(2)
+        time.sleep(1); now = trace_now.stat().st_size if trace_now.exists() else 0
+        if now != size: size, still = now, time.time()
+        if "play" in words and size and "--direct" in sys.argv and time.time() - still > 10: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box
         if time.time() - since > limit: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); print(f"ended after {limit:.0f} s: the game did not come to its end"); since = 1e18; time.sleep(3)
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
     if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)
@@ -46,7 +50,13 @@ def copied(source, to):
     """A copy of the files in this folder; empty if it is not there."""
     if to.exists(): shutil.rmtree(to)
     to.mkdir(parents=True); files = [p for p in source.iterdir() if p.is_file()] if source and source.is_dir() else []; [shutil.copy2(p, to) for p in files]; return len(files)
-def saves(): return {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for d in (steam_cloud(), USERDATA, USERDATA.with_name("userdata_backup")) if d and d.is_dir() for p in d.iterdir()}
+def changed(before): now = saves(); return sorted({pathlib.PureWindowsPath(k).name for k in before.keys() | now.keys() if before.get(k) != now.get(k)})
+def settings():
+    """The game's values in the registry, without what Steam's wrapper notes at every start."""
+    try: key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\SteamPopCap\PlantsVsZombies")
+    except FileNotFoundError: return {}
+    with key: return {"registry " + n: v for n, v, _ in (winreg.EnumValue(key, i) for i in range(winreg.QueryInfoKey(key)[1])) if n not in ("LastGamePID", "LastGameExecuted", "RegExData", "LastVerCheckQueryTime")}
+def saves(): return settings() | {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for d in (steam_cloud(), USERDATA, USERDATA.with_name("userdata_backup")) if d and d.is_dir() for p in d.iterdir()}
 def compared(name):
     first = RAW / f"{name}.recorded.trace"; good = True
     for other in ("original", "ours"):
@@ -56,13 +66,26 @@ def compared(name):
     return good
 def unproven(): return [] if "--all" in sys.argv else [r["name"] for r in csv.DictReader(open(ROOT / "re/verified.csv", encoding="utf-8")) if r["ok"] != "1"]
 def left_out(): return unproven() + [w for a in sys.argv if a.startswith("--without=") for w in pathlib.Path(a[10:]).read_text().split()]
+def made_files(kind, number):
+    """users.dat and user1.dat (re/user_file.md) of a player "Made": in this level of the first adventure, or through with it and all modes open."""
+    done = kind != "level"; records = [0] * 100; marks = [0] * 21
+    if done: records = [int(0 < m < 71 and m != number) for m in range(1, 101)]; marks[(0x34C - 0x32C) // 4] = marks[(0x350 - 0x32C) // 4] = marks[(0x364 - 0x32C) // 4] = 1
+    return {"users.dat": struct.pack("<IHH4sII", 14, 1, 4, b"Made", 1, 1), "user1.dat": struct.pack("<I3i100i80i21i", 12, 30 if done else number, 500, int(done), *records, *[0] * 80, *marks) + bytes(42 + 1) + struct.pack("<i", 0) + bytes(21)}
 NOTED = {"draws": "pvzre.drawn", "sounds": "pvzre.heard", "clock": "pvzre.began"}  # after which updates a picture was drawn, when a sound had ended, the time of day at the first update
 def keep_noted(name): [shutil.move(BIN / file, RAW / f"{name}.{n}") for n, file in NOTED.items() if (BIN / file).exists()]
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("record", "play", "compare", "again"): print(__doc__); return 2
+    if len(sys.argv) < 3 or sys.argv[1] not in ("record", "play", "compare", "again", "made"): print(__doc__); return 2
     what, name = sys.argv[1:3]; file = RAW / f"{name}.dmo"
     if what == "compare": return not compared(name)
     if " " in str(file): print("the folder's path must not have blanks"); return 2
+    if what == "made":
+        plan = [a for a in sys.argv[3:] if not a.startswith("--")]
+        if len(plan) < 2 or plan[0] not in ("level", "mode", "menu") or file.exists(): print("made <name> level|mode|menu <number> [updates] [seed], with a name that is free"); return 2
+        kind, number, updates, seed = (*plan, *("12000", "1")[len(plan) - 2:])[:4]; cloud = RAW / f"{name}.cloud"; copied(None, cloud); copied(None, RAW / f"{name}.userdata"); [(cloud / n).write_bytes(d) for n, d in made_files(kind, int(number)).items()]
+        copied(cloud, BIN / "pvzre.cloud"); shutil.rmtree(BIN / "pvzre.play", ignore_errors=True); (BIN / "pvzre.made").write_text(f"{kind} {number} {updates} {seed}"); before = saves()
+        good = run(["-record", f"-demofile={file}"], ["original", "trace", "made"] + ["fast"] * ("--fast" in sys.argv), RAW / f"{name}.recorded.trace"); keep_noted(name); print("your own saves: " + (f"CHANGED: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
+        if not good or not file.exists(): print("the game wrote no recording"); return 1
+        r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
     if what == "record":
         if file.exists(): print(f"{file} is there already: take another name"); return 2
         if not steam_cloud(): print("note: Steam has no cloud files for this game, or nobody is signed in")
@@ -86,6 +109,6 @@ def main():
         if (RAW / f"{name}.{n}").exists(): shutil.copy(RAW / f"{name}.{n}", BIN / f"pvzre.{n}")
     done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
     if what == "again": keep_noted(name)
-    print("your own saves: " + ("untouched" if saves() == before else "CHANGED while playing back; this should not happen, please tell"))
+    print("your own saves: " + (f"CHANGED while playing back: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
     return not (done and compared(name))
 if __name__ == "__main__": sys.exit(main())

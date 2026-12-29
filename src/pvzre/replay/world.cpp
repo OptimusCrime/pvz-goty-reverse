@@ -66,12 +66,14 @@ bool __fastcall EraseFileToo(unsigned char* app, void*, const Text* name) {
     if (IsOurs(name->Get())) DeleteFileA(name->Get());
     return good;
 }
-bool Lead(unsigned slot, void* to) {
+HINSTANCE __stdcall OpensNothing(HWND, const char*, const char*, const char*, const char*, int) { return reinterpret_cast<HINSTANCE>(33); }  // as if it had been opened
+}  // namespace
+
+bool World_Lead(unsigned slot, void* to) {
     auto* p = reinterpret_cast<void**>(slot); DWORD old;
     if (!VirtualProtect(p, sizeof *p, PAGE_READWRITE, &old)) return false;
     *p = to; VirtualProtect(p, sizeof *p, old, &old); return true;
 }
-}  // namespace
 
 int World_Enter(const std::wstring& cloud, const std::string& data) {
     g_data = data; std::error_code e; std::filesystem::create_directories(g_data, e);
@@ -79,7 +81,7 @@ int World_Enter(const std::wstring& cloud, const std::string& data) {
         std::ifstream in(f.path(), std::ios::binary); const std::vector<char> all((std::istreambuf_iterator<char>(in)), {});
         g_storage.Write(f.path().filename().string().c_str(), all.data(), static_cast<int>(all.size()));
     }
-    return Lead(kStorageSlot, reinterpret_cast<void*>(GetStorage)) && Lead(kStatsSlot, reinterpret_cast<void*>(NoService)) && Lead(kActiveWindowSlot, reinterpret_cast<void*>(OwnWindow)) ? g_storage.Count() : -1;
+    return World_Lead(kStorageSlot, reinterpret_cast<void*>(GetStorage)) && World_Lead(kStatsSlot, reinterpret_cast<void*>(NoService)) && World_Lead(kOpenSlot, reinterpret_cast<void*>(OpensNothing)) && World_Lead(kActiveWindowSlot, reinterpret_cast<void*>(OwnWindow)) ? g_storage.Count() : -1;
 }
 void World_Attach() {
     DetourAttach(reinterpret_cast<void**>(&g_setFolder), reinterpret_cast<void*>(SetFolder));

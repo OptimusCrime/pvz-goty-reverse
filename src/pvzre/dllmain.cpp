@@ -1,6 +1,6 @@
 // pvzre.dll: joins the original game started through Steam and leads its functions to ours (Detours). Loaded by the launcher.
 // pvzre.txt next to the DLL, one word a line: `original` replaces nothing, `trace` writes checksums of every update to pvzre.trace
-// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), `fast` hurries it, `again` plays back with this computer's own drawing, sounds and clock and notes them as while recording, `look` writes the plain bytes of the level now and then to pvzre.look, any other word is a function to leave out. What happened is written to pvzre.log.
+// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), `fast` hurries it, `again` plays back with this computer's own drawing, sounds and clock and notes them as while recording, `made` lets a made-up player play while the original records (replay/made_player.h), `look` writes the plain bytes of the level now and then to pvzre.look, any other word is a function to leave out. What happened is written to pvzre.log.
 #include <windows.h>
 #include <detours.h>
 #include <tlhelp32.h>
@@ -12,6 +12,7 @@
 #include "replace.h"
 #include "replay/clock.h"
 #include "replay/draws.h"
+#include "replay/made_player.h"
 #include "replay/play_start.h"
 #include "replay/sounds.h"
 #include "replay/trace.h"
@@ -40,7 +41,7 @@ void(__thiscall* g_updateFrame)(pvzre::App*) = reinterpret_cast<void(__thiscall*
 FILE* g_trace = nullptr;
 FILE* g_look = nullptr;  // to find out why a checksum differs: update, then the level and its mode's part
 // The original's own factor for the speed of playing back (its keys + and -), and no waiting for the screen. Only once loading is over.
-bool g_fast = false;
+bool g_fast = false, g_made = false;
 void HurryUp(unsigned char* app) {
     constexpr int kLoadingDone = 0x56B, kSpeed = 0x4F0, kWaitForScreen = 0x664;
     if (!g_fast || !app[kLoadingDone]) return;
@@ -48,6 +49,7 @@ void HurryUp(unsigned char* app) {
 }
 void __fastcall TracedUpdateFrame(pvzre::App* app) {
     pvzre::Clock_BeforeUpdate(app); pvzre::Draws_BeforeUpdate(app); HurryUp(reinterpret_cast<unsigned char*>(app));
+    if (g_made) pvzre::MadePlayer_Update(app);
     g_updateFrame(app);
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
@@ -115,7 +117,8 @@ void LoadDemoAndLetGo() {
     if (memcmp(start, pvzre::kHold, sizeof pvzre::kHold)) { Log("play: the launcher does not hold the game"); return; }
     for (int i = 0; i < 1000 && !here; ++i) { const std::vector<HANDLE> threads = OtherThreads(); here = IsHeld(threads); for (HANDLE t : threads) CloseHandle(t); if (!here) Sleep(5); }
     unsigned char* app = *reinterpret_cast<unsigned char**>(pvzre::kAppAt);
-    if (!here || !app) Log("play: too late, the game had started already");
+    if (g_made) Log(here ? "made: the game starts" : "made: too late, the game had started already");
+    else if (!here || !app) Log("play: too late, the game had started already");
     else if (!app[0x581]) Log("play: the game was not started with -play");
     else { static GameText error; g_demoLoaded = g_readDemo(app, &error); g_demoSeed = SeedOf(app); g_playing = true; Log("play: recording %s", g_demoLoaded ? "loaded" : "not accepted by the game"); }
     DWORD old; VirtualProtect(start, 2, PAGE_EXECUTE_READWRITE, &old);
@@ -143,7 +146,10 @@ DWORD WINAPI Install(void*) {
     const bool play = without.count("play") != 0;
     if (play || g_trace) DetourAttach(reinterpret_cast<void**>(&g_allocate), reinterpret_cast<void*>(AllocateCleared));
     int pictures = 0;
-    g_fast = play && without.count("fast");
+    g_made = !play && without.count("made");
+    g_fast = (play || g_made) && without.count("fast");
+    if (g_made && !pvzre::MadePlayer_Read(Beside(L"pvzre.made"))) { Log("made: what shall be played?"); TerminateProcess(GetCurrentProcess(), 1); }
+    if (g_made && !pvzre::MadePlayer_Registry()) { Log("made: the registry can not be kept out, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
     const bool follow = play && !without.count("again");
     if (follow) pictures = pvzre::Draws_Follow(Beside(L"pvzre.draws"));
     if (follow || (g_trace && pvzre::Draws_Note(Beside(L"pvzre.drawn")))) pvzre::Draws_Attach();
@@ -156,11 +162,15 @@ DWORD WINAPI Install(void*) {
         Log(clock ? "play: the recorded time of day" : "play: no time of day recorded, so some fixed one");
         if (ends < 0) Log("play: no list of sounds, so each ends after a fixed time"); else Log("play: %d ends of sounds as recorded", ends);
         if (pictures < 0) Log("play: no list of pictures, so one after every update"); else Log("play: %d pictures as recorded", pictures);
+    }
+    if (play || g_made) {
         char data[MAX_PATH]; WideCharToMultiByte(CP_ACP, 0, Beside(L"pvzre.play\\").c_str(), -1, data, MAX_PATH, nullptr, nullptr);
         const int files = pvzre::World_Enter(Beside(L"pvzre.cloud"), data);
         if (files < 0) { Log("play: Steam's cloud can not be kept out, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
         Log("play: a cloud of its own with %d files, a data folder of its own", files);
         pvzre::World_Attach();
+    }
+    if (play) {
         DetourAttach(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
         DetourAttach(reinterpret_cast<void**>(&g_prepare), reinterpret_cast<void*>(PrepareInTurn));
     }
@@ -168,8 +178,8 @@ DWORD WINAPI Install(void*) {
     for (HANDLE t : threads) DetourUpdateThread(t);
     LONG e = DetourTransactionCommit(); HeapUnlock(GetProcessHeap()); for (HANDLE t : threads) CloseHandle(t);
     Log("replaced %u of %u, result %ld", installed, unsigned(rows.size()), e);
-    if (play && e) { Log("play: without its own world nothing is played back, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
-    if (play) LoadDemoAndLetGo();
+    if ((play || g_made) && e) { Log("play: without its own world nothing is played back, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
+    if (play || g_made) LoadDemoAndLetGo();
     return 0;
 }
 }  // namespace
