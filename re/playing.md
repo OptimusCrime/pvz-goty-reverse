@@ -1,6 +1,6 @@
 # The hand: clicks, tools and keys on the board
 
-Read from the code; the lines marked * were run in the emulator (`tools/clicks.py`, `tools/ways_board.py`, `tools/ways_play.py`).
+Read from the code; the lines marked * were run in the emulator (`tools/clicks.py`, `tools/ways_board.py`, `tools/ways_play.py`, `tools/ways_play2.py`).
 
 ## The hand (board 0x150)
 0x24 packet slot, 0x28 plant type, 0x2c real type of an imitated plant, 0x30 what is held, 0x34 lying packet, 0x38 garden plant, 0x40 cannon plant.
@@ -48,7 +48,7 @@ Places are those of the picture's upper left corner, from the pointer.
 ## Clicks (0x415430, 0x415a50)
 *Putting back (0x415840) also takes the advice with the numbers 5 to 11, 23 to 26 and 28 off the screen, no other.*
 Buttons work on release, everything else when the button goes down. The click count is negative for the right button, which puts back what is held. *With an empty hand it still takes a packet or a tool, but does nothing to coins, cannons and buttons.*
-- **Packet** (0x496c30): taken only if it is ready, can be paid and, for an upgrade, its plant stands somewhere. *Too little sun: nothing changes and the sun number blinks for 70 updates, not on a belt. In level 1 a packet that waits or costs too much has a text of its own, and so has each upgrade; 47 asks for two 34 side by side. Mode 18 gives none from the bank and points at the handle; in modes 20, 23 and 24 the click buys at once.*
+- **Packet** (0x496c30): taken only if it is ready, can be paid and, for an upgrade, its plant stands somewhere. *Too little sun: nothing changes and the sun number blinks for 70 updates, not on a belt. In level 1 a packet that waits or costs too much has a text of its own, and so has each upgrade; 47 asks for two 34 side by side. Each of these texts comes once a level, the two of level 1 only after its first advice (0x55c0). Mode 18 gives none from the bank and points at the handle, with a text only if none stands there; in modes 20, 23 and 24 the click buys at once.*
   Sun that is on its way to the counter counts. *The sun is paid when the plant is placed, not when the packet is taken; the packet is not ready while in hand and is ready again at once when put back.*
 - **Planting** (0x413250): the square comes from the pointer; *types 11 and 35 look for the row 15 lower, 21 and 46 15 higher (0x41fe80, 0x41fed0); 35 also takes the row whose sleeping plant is up to 30 below or 50 above the pointer. Right of the lawn counts as the last column; above or left of it the packet is put back.*
   *If the plant may not stand there ([rules.md](rules.md)) the packet stays in hand* and the reason is shown, each once a level. *In the hammer levels it goes back, and so does a plant of the garden, to its own place (0x413250 + 0x9f0).* *In the picture modes 22, 36 and 40 a wrong plant brings advice 10*, whose text names the plant wanted there. *The refusal in the aquarium has a message of its own without a number, so it comes every time (0x413250 + 0x83c).*

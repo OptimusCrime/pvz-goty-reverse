@@ -1,6 +1,6 @@
 # Loose objects: what happens to coins, fixed items, mowers and shots after their start
 
-Read from the code. Lines marked * were run in the emulator (`tools/object_rules.py`, `tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_play.py`). Values and movement at the start: [pickups.md](pickups.md), [projectiles.md](projectiles.md).
+Read from the code. Lines marked * were run in the emulator (`tools/object_rules.py`, `tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_play.py`, `tools/ways_play2.py`). Values and movement at the start: [pickups.md](pickups.md), [projectiles.md](projectiles.md).
 
 ## A coin that was picked up (0x435dc0, 0x434bd0)
 - Each update it goes 1/21 of the way that is left, on both axes, and shrinks when closer than 20 pixels; within 8 (sun) or 12 (money) it is added and gone.
@@ -73,5 +73,5 @@ None where graves cannot be (the vase levels excepted), *and none in modes 20, 2
 On packets, in hand and as preview: *48 looks like the plant it copies in colour set 1, for 4, 12, 16, 17 and 36 in set 16; 19 has set 17 unless another is given. In mode 39 types 1, 3 and 38 are 1.5 times as large, 20 further left and 40 higher. 52 is turned round, 50 is a nut 1.4 times as large. Packets of zombies show the zombie, 72 at 0.8.*
 
 ## The last enemy, looks
-Other pictures of head and jaw below 80 and 50 % of its health (0x545dc0), smoke from 50 % on and more of it below 20 % (0x54b660). When it breathes, an effect for fire or ice comes from its jaw (0x54a3f0). It is drawn in five layers so that legs, body and arm stand between the rows (0x54b4a0). Its ball is made by 0x54a5f0 and rolled by 0x54a7e0, which flattens the plants and mowers it meets, until x -180. Its defeat: [boss.md](boss.md).
+Other pictures of head and jaw below 80 and 50 % of its health (0x545dc0), *smoke below 50 %, a third cloud below 10 % (0x54b660). The smoke is made only when the head comes down (state 86)* and is taken away when the head is up again (90). When it breathes, an effect for fire or ice comes from its jaw (0x54a3f0). It is drawn in five layers so that legs, body and arm stand between the rows (0x54b4a0). Its ball is made by 0x54a5f0 and rolled by 0x54a7e0, which flattens the plants and mowers it meets, until x -180. Its defeat: [boss.md](boss.md).
 When the arm goes up its bungees leave with it; one held fast by butter (0xb0) is removed on the spot, with what it leaves behind (0x549e10).

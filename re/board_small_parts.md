@@ -1,6 +1,6 @@
 # Small parts of the board: match three, puzzles, tree, records
 
-Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_board.py`, `tools/ways_fight.py`). The modes themselves: [puzzles.md](puzzles.md), [minigames.md](minigames.md), [puzzle_rules.md](puzzle_rules.md).
+Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_board.py`, `tools/ways_fight.py`, `tools/ways_play2.py`). The modes themselves: [puzzles.md](puzzles.md), [minigames.md](minigames.md), [puzzle_rules.md](puzzle_rules.md).
 
 ## Match three, step by step (modes 20, 24)
 The field is worked out on a copy: 9 columns of 6 numbers, the plant type or -1 (0x422ec0). Holes are in the challenge at 0x14, same order.
@@ -45,7 +45,7 @@ A hint flashes for 300 (plant 0xbc).
 - **Arrow of the lessons (0x4144b0):** one at a time, particle effect 56, id at board 0x55a0; a new one ends the old.
 
 ## The tree (mode 50)
-- **Drawing (0x4307a0):** back, six clouds, tree, front. With food in hand over it the tree lights up: added white 128 below height 18, 48 from there, the front 32.
+- **Drawing (0x4307a0):** back, six clouds, tree, front. *With food in hand over it the tree lights up: added white 128 below height 18, 48 from there, the front 32.*
 - *What it says stands in a bubble at (400, 152) up to height 6, (395, 60) up to 11, (390, 52) from 12 on.*
 - *The number, from height 50 on,* is centred on x 400 near the top. *While it grows it swells to 1.2 and back, between 55 and 20 updates before the end; until 30 the old number is shown.*
 - 0x431730: a click with food feeds it and empties the hand. **To the shop (0x431650):** food still being given is used up first; the shop opens on the tree's page (3) with another text on its back button, and the tree's tune is set again afterwards.
@@ -71,6 +71,6 @@ See [animation.md](animation.md). 0x406cd0 updates by id with a matrix, 0x406d20
 | 0x43d3f0, 0x43d4a0, 0x43d5d0 | scroll bar of the almanac, a class of its own on the framework's: places the two arrow buttons at the ends (0xd4 their length, 0xd0 lying); keeps the value between 0 and maximum - page, switches bar and buttons off when there is nothing to scroll (hides them if 0xac is set) and tells its owner when the value changed; length without the buttons |
 
 ## Small leftovers
-- **Plants on packets (0x4959b0):** at size 1 the types 4, 6, 12, 23, 27, 30, 32, 34, 39, 41, 44, 46 and 47 come ready made from one picture, cells 0 to 12 in the order 4, 6, 12, 23, 27, 30, 41, 47, 32, 34, 39, 44, 46. All others, and every other size, are drawn from the animation. A type 48 uses the grey or washed-out copy of the type it stands for (0x44ba30).
+- **Plants on packets (0x4959b0):** *up to size 1 the types 4, 6, 12, 23, 27, 30, 32, 34, 39, 41, 44, 46 and 47 come ready made from one picture, cells 0 to 12 in the order 4, 6, 12, 23, 27, 30, 41, 47, 32, 34, 39, 44, 46. All others, and every larger size, are drawn from the animation. A type 48 uses a less colourful copy of the type it stands for if that is 4, 12, 16, 17 or 36, else a washed-out one* (0x44ba30; `tools/ways_fight2.py`).
 - **Garden button in the opening (0x445780):** when the time of the opening (0x3c) is exactly 3315, a loop of animation 0x31 at (565, 360), 1.3 times as large, is drawn under the button.
 - **Wave plan (0x40c5d0, 0x40c650):** planning starts from a cleared record: 36 numbers (0x40c5d0), then 34 more from 0x90 to 0x114.

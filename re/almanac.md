@@ -1,11 +1,11 @@
 # Almanac and made-up zombie faces
 
-Read from the code, except where a check is named and text between *, which was run in the emulator (`tools/ways_screens.py`) (0x401b20 to 0x405880 and 0x530ff0 to 0x536050); not yet checked in the running game.
+Read from the code, except where a check is named and text between *, which was run in the emulator (`tools/ways_screens.py`, `tools/ways_play2.py`) (0x401b20 to 0x405880 and 0x530ff0 to 0x536050); not yet checked in the running game.
 
 ## Almanac (screen at app 0x910)
 Three pages (0x1a8): 0 the entrance with one plant and one zombie, 1 plants, 2 zombies. The shown plant and zombie are real records and are updated each step, so they move as in a level.
 - **Plants**: 49 places, eight in a row, 52 x 78 pixels, from (26, 92); type 48 has a small place at (20, 23). A plant is there if the player has it; type 40 if it was bought.
-  A click shows its card: name, header and text by the plant's own name in the text file, *cost, and recharge as a word: 750 short, 3,000 long, anything else very long; type 48 has neither. The two stand side by side if each fits in its half (0x402930).*
+  A click shows its card: name, header and text by the plant's own name in the text file, *cost, and recharge as a word: 750 short, 3,000 long, anything else very long; type 48 has neither. The two stand side by side if each fits in its half (0x402930). The slider comes only if the text is higher than its box; one step is 85 % of the box's share of the text.*
 - *The pointer is a hand over every place and button that can be used (0x403c50). A click on the card already shown does nothing (0x4056a0).*
 - **Zombies**: 26 places, five in a row, 85 x 80 pixels, from (22, 86); type 25 has its own at (192, 486). *A place not there is an empty frame. The place of type 3 shows picture 35, not 3. Type 19 is a black silhouette there and missing on its card until level 40 of the second adventure (0x4046d0).*
 - *Ground on the cards: ice for zombies 12 and 13, else day; plants 8 to 15, 25, 31 and 42 night, 16, 19 and 43 pool, 24 pool by night, 33 roof, else day. Zombies 12, 20, 22 and 25 have no shadow.*

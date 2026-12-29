@@ -1,7 +1,7 @@
 # The garden: tools, moving, clock, snail and tree
 
 Read from the code. What plants want, pay and drop, and the numbers of the snail: [garden.md](garden.md). The shop: [shop.md](shop.md).
-Lines or cells marked * were run in the emulator (`tools/garden_rules.py`, `tools/ways_plants.py`, `tools/ways_play.py`). Nothing here was observed in the running game.
+Lines or cells marked * were run in the emulator (`tools/garden_rules.py`, `tools/ways_plants.py`, `tools/ways_play.py`, `tools/ways_play2.py`). Nothing here was observed in the running game.
 
 ## Places
 | Garden (object + 8) | Spots | Takes | Next |
@@ -43,7 +43,7 @@ The computer's own clock and local date are used, nothing counts while the game 
 - *The golden can waters what has its middle within 89 left to 70 right and 80 above or below of the pointer.*
 - **Chocolate** (0x52bed0): *only full-grown plants whose wish was met today, not again within 300 seconds.* The snail takes it when none is working.
 - **Look (0x52cfc0),** plant state: 0 thirsty, dry pot, also a sleeping plant that wants nothing; *0x2b wants nothing; 0x2c other wish; 0x2d served today, with a glow on the pot, or on the plant where it has none.* Night plants sleep in the greenhouse, *but not on the day their wish was met*.
-- **Speed of the plants' movement (0x530540):** *10 to 15 pictures a second, 15 to 20 for 0, 5, 7, 18, 28, 38, 40 and 52, 12 for 4; twice that, at least 25, for 300 seconds after chocolate.*
+- **Speed of the plants' movement (0x530540):** *10 to 15 pictures a second, 15 to 20 for 0, 5, 7, 18, 28, 38, 40 and 52, 12 for 4; twice that, at least 25, for 300 seconds after chocolate. The plant's other animations take over speed and moment of the body when it changes.*
 - **Nothing done for 3,000 updates*:** tools and buttons are hidden until the pointer moves (challenge state 8).
 
 **The row, drawn (0x41bbb0, 0x41b990).** *Each owned tool has a frame, 70 apart; the tool in hand leaves its frame empty, and the glove's stays empty while it holds a plant. Under food, spray, chocolate and tree food stands the number left. With none left the picture is darker: 96 of 255 for the two foods, 128 for spray and chocolate; the tree's food also while the tree is being fed.*

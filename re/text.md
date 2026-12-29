@@ -1,6 +1,6 @@
 # Texts and messages
 
-Read from the code. The mark table was made by running its start-up code (0x6d2d40) in the emulator; names and marks were counted in the user's own archive. No text of the game is kept here. Lines and values marked * were run with texts and a font of our own (`tools/ways_texts.py`).
+Read from the code. The mark table was made by running its start-up code (0x6d2d40) in the emulator; names and marks were counted in the user's own archive. No text of the game is kept here. Lines and values marked * were run with texts and a font of our own (`tools/ways_texts.py`, `tools/ways_play2.py`).
 
 ## The text file (`properties\LawnStrings.txt`)
 Plain text, one byte per letter. An entry is a line `[NAME]` and then its text up to the next `[`; *carriage returns are dropped, white space at both ends is cut, names are made capitals, and of two entries with one name the later counts* (0x5275e0, 0x527750).
@@ -46,6 +46,6 @@ Lines are broken at spaces to the width of the box (0x5282d0): *at the last one 
 | 18 | 250 | 476 | dark band, 100 high |
 
 "Until taken away" is the value 10,000, which is never counted down. Texts on a band pulse with a period of 75 updates.
-Style 15: letters are separate animations, 60 frames a second to come, and leave when as many updates are left as the text has letters plus 100;
+Style 15: *each line is centred, the next one a line's height lower (0x45f410). The letters draw together towards their places, half way at one and a half times their distance from x 400 (0x45f920); an animation that is gone ends the text there.* Letters are separate animations, 60 frames a second to come, and leave when as many updates are left as the text has letters plus 100;
 a message that comes meanwhile waits (0x298, style 0x318): *the flying one is cut to letters + 201 updates, and of several only the last is shown*.
 The number of the advice is kept (board 0x5604), so that only the one meant is taken away, *-1 takes any; flying letters are sent out as above instead* (0x40ff30). Most are shown once a level (flags from board 0x55c0, 0x40fe90).

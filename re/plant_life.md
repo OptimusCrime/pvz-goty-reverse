@@ -1,6 +1,6 @@
 # A plant from its placing to its end
 
-Read from the code. What each type does: [plants.md](plants.md). Lines marked * were run in the emulator (`tools/plant_rules.py`, reach of 2, 4 and 15 `tools/more_rules.py`, conditions `tools/ways_plants.py`).
+Read from the code. What each type does: [plants.md](plants.md). Lines marked * were run in the emulator (`tools/plant_rules.py`, reach of 2, 4 and 15 `tools/more_rules.py`, conditions `tools/ways_plants.py`, `tools/ways_play2.py`, `tools/ways_fight2.py`).
 
 ## One update (0x46a260)
 Only while the level is played (and in the garden, the introductions of modes 71 and 72, bowling levels before play). First the plant's own action (0x469550),
@@ -18,7 +18,7 @@ A plant counts as "not there" for zombies, shots, sun and packets while it is fl
 - *Rows that do not exist or are bare are left out by type 18; only in mode 38 it shoots into the bare ones too (0x4655d0).*
 - Type 42 hits everything round it at 126, 98, 70 and 42 of its count; type 10 its whole reach once.
 - Type 29 has five fixed directions, speed 3.33: left, up, down, and right up and down at 30 degrees. It shoots when any of those would meet a zombie that goes on as it does now.
-- Types that throw aim at where the zombie will be when the shot lands (0x53ef80: its speed now, slowed ones 0.4 of it).
+- *Types that throw aim 30 left of where the middle of the zombie will be in 50 updates* (0x53ef80: its speed now, slowed ones 0.4 of it), though the shot flies 120: *60 further left for a zombie in state 53 and a type 18 that still has its item, 40 for state 59; type 25 at the square of column 8; nobody there: x 700; never nearer than 40. Speed way / 120, upwards height / 120 - 7, gravity 0.115 (0x46d2a0).*
 
 ## Once and gone (0x46caf0)
 | Type | Reach | Also |
@@ -44,8 +44,9 @@ All damage 1,800. The ground shakes for 2, 4, 15 and 20.
 - Drawn a few pixels higher or lower by type; on a pot or lily pad moved up with it. On water it goes up and down with the waves, a round every 200 updates, each square at its own time.
 - Raised ground (square kind 4) adds 30. *Plants of the short range (10, 21) do not reach a zombie on another height (0x465010). The other way there is no such check: a zombie still walking up already bites the plant above* (tried on one raised square of our own).
 - *Shadow (0x46bab0): none for 11, 16, 19, 21, 24, 29, 43, 46, 47, a type 35 on a square with another plant or a 30, and one that is being carried off; another picture at night. Half size for 8, 37 and the small 9, larger for 10, 23, 30, 42 and 50.*
-- *Flat it is drawn a quarter as high. A 30 is drawn in two halves with the plant inside between them (0x46bee0).*
-- Removing it (0x46de50) also removes a ladder, a zombie a type 19 has caught, and shakes the pot below.
+- *Flat it is drawn a quarter as high, 60 lower than it stood, type 33 45 and type 35 70.*
+- *A 30 is drawn in two halves with the plant inside between them (0x46bee0).*
+- *Its animations and particles end with it (0x468db0); numbers of things already gone are passed over.* Removing it (0x46de50) also removes a ladder, a zombie a type 19 has caught, and shakes the pot below.
 
 ## Blinking and looks
 A blink every 400 to 799 updates, 1,000 to 1,999 for 3, 23, 49 and 50; none while it acts. Types 3, 23, 30 look worse below two thirds and one third of their health.

@@ -1,6 +1,6 @@
 # The lessons of the first levels
 
-State at board 0x559c, set by 0x418160, which also shows the text; timer 0x55a4. Lines marked * were run in the emulator (`tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_play.py`), the others are from the code.
+State at board 0x559c, set by 0x418160, which also shows the text; timer 0x55a4. Lines marked * were run in the emulator (`tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_play.py`, `tools/ways_play2.py`), the others are from the code.
 
 | Level | State | Comes when | What it does |
 |---|---|---|---|
@@ -11,7 +11,7 @@ State at board 0x559c, set by 0x418160, which also shows the text; timer 0x55a4.
 | 2 | 5* | the level starts | type 1 is asked for, reminder after 500; another text when the first wave is 750 away |
 | 2 | 6, 7* | packet taken; planted, fewer than three of types 1, 9 and 41 | 7 goes back to 5 when the packet is ready and can be paid |
 | 2 | 8* | three of type 1 | next wave in 1,000 if none has come |
-| 3, 4, 6, 7 | 9 to 12* | first adventure, from the fifth wave with fewer than three of these and the second packet ready and payable (0x4179d0) | same once more, reminder after 500, no effect on waves; once until the program ends or the player changes. 10 packet taken, 11 planted (back to 9 when the packet is ready), 12 three stand |
+| 3, 4, 6, 7 | 9 to 12* | *first adventure, from the fifth wave with fewer than three of these and the second packet ready and payable, while no other lesson runs* (0x4179d0) | same once more, reminder after 500, no effect on waves; once until the program ends or the player changes. 10 packet taken, 11 planted (back to 9 when the packet is ready), 12 three stand |
 | slots (mode 18) | 13, 14* | start; first pull | |
 | 5 | 15 | the lawn has preset plants | the shovel is shown |
 | 5 | 16, 17* | shovel in hand; first plant dug up | |
