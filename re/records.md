@@ -23,7 +23,7 @@ How often every offset is read and written: `re/record_fields.csv` (made from ad
 | | 0x24 | type | set |
 | | 0x3c, 0x50 | what it is doing now, and the time left of it | inferred |
 | | 0x40 | health, 300 at the start (some types change it) | goes below 0: the plant is removed |
-| | 0x48, 0x5c | the last two numbers of the plant table: a 0 or 1, and the time between actions | set |
+| | 0x48, 0x5c | the last two numbers of the plant table: 1 if it shoots, and the time between actions | set |
 | | 0x58 | time to the next action; starts at random between 0 and the time between actions | set |
 | | 0x142, 0x4c | on its way out, and the time left until it is removed (200) | the update counts down and removes it |
 | | 0x143 | asleep: its type's own update is skipped | set for types 8, 9, 10, 12, 13, 14, 15, 24, 31, 42 in the scenes that are not night (inferred) |
@@ -41,17 +41,23 @@ How often every offset is read and written: `re/record_fields.csv` (made from ad
 | | 0x38 | gone | tested by the walker |
 
 ## What each plant type does in its update (0x469550)
-Types not listed have no routine of their own here; those that shoot are handled by the time between actions.
+Types not listed have no routine of their own here. After it, every type with 1 at 0x48 runs the shooting timer (0x465be0).
 
 | Types | Routine |
 |---|---|
-| 0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 32, 34, 36, 38, 39, 40, 41, 42, 43, 44, 46, 49, 50, 51, 52 | 0x465d30 |
+| 1, 38, 41 | 0x465d50 |
+| 4 | 0x4661d0 |
 | 6 | 0x4676c0 |
 | 9 | 0x465f20 |
-| 14 | inline: state 2 |
+| 11 | 0x466020 |
+| 13 | 0x4667d0 |
+| 14 | inline: state 2 for 100 updates, once |
 | 15 | 0x467180 |
-| 16, 33 | inline: state 0 |
+| 16, 33 | inline, state changes only |
 | 17 | 0x466d70 |
+| 19 | 0x466410 |
+| 21, 46 | 0x466720 |
+| 22 | 0x4669b0 |
 | 26 | 0x467590 |
 | 27 | 0x4672b0 |
 | 31 | 0x468150 |

@@ -1217,8 +1217,8 @@ address,size,category,group,name,status,doc,notes
 0x004657a0,625,game,Game code,sub_004657a0,unknown,,
 0x00465a20,52,game,Game code,sub_00465a20,unknown,,
 0x00465a60,380,game,Game code,sub_00465a60,unknown,,
-0x00465be0,328,game,Game code,sub_00465be0,unknown,,
-0x00465d30,24,game,Game code,sub_00465d30,unknown,,
+0x00465be0,328,game,Game code,Plant_UpdateShooting,identified,re/records.md,only when 0x48 is 1
+0x00465d30,24,game,Game code,Plant_IsProducer,classified,re/records.md,"yes for types 1, 9, 41; what they produce is inferred"
 0x00465d50,457,game,Game code,sub_00465d50,unknown,,
 0x00465f20,255,game,Game code,sub_00465f20,unknown,,
 0x00466020,286,game,Game code,sub_00466020,unknown,,
