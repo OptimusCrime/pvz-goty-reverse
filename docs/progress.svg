@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1186" width="1600" height="1186" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="1600" height="1186" fill="#ffffff"/>
-<text x="24" y="66" font-size="56" font-weight="600" fill="#1e2924">100.0%</text>
+<text x="24" y="66" font-size="56" font-weight="600" fill="#1e2924">99.9%</text>
 <text x="224" y="62" font-size="28" fill="#1e2924">of the game code is documented</text>
 <text x="24" y="127" font-size="20" font-weight="600" fill="#1e2924">Game code</text>
 <rect x="170" y="100" width="752.7" height="40" fill="#4f8fc0"/>
