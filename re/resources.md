@@ -14,6 +14,14 @@ File formats: [file_formats.md](file_formats.md). Sound kinds with random pitch:
 
 A path that begins with `!program` is a picture made by the program. An error in the list (a name twice, an unknown element) stops the program with a message (0x5ddda0).
 
+How the list is read (`tools/ways_lists.py`; the original read the whole list of the archive and holds the same 879 records as Python's own reader):
+- *`SetDefaults` holds on through later groups until another replaces it, each of its two parts by itself. Without `id` the name is that of the file. A path beginning with `!` stays as written.*
+- *The words without a value count by being there: `nopal="false"` is the same as `nopal="1"`. `nobits3d` counts with 3D drawing only, `nobits2d` without it only.*
+- *`rows` and `cols` are 1 when missing, `alphacolor` is hexadecimal and white when missing, a sound's `volume` is a fraction (-1 when missing) and `pan` a whole number.*
+- *Moving pictures (`anim` none, once, loop, pingpong): the larger of `rows` and `cols` is the number of frames; pingpong runs there and back, both ends shown once, and overrules `framemap`; times come from `perframedelay`, then `begindelay` and `enddelay`, and `framedelay` (at least 1) fills the gaps.* The game's list has none.
+- *Faults: a name twice within a kind, an unknown element or group, a missing path or group name, text between the elements, an end too early. What came before stays read; the first fault is kept with its line. Another top element is a fault too, yet all is read.
+  A group may come twice and is joined. With the manager's switch 0x101 a later entry replaces the earlier one;* nothing in the game sets it (read).
+
 ## Groups
 | Group | Content | Loaded |
 |---|---|---|
