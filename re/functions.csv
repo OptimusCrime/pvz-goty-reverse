@@ -2,7 +2,12 @@ address,size,category,group,name,status,doc,notes
 0x00401000,219,game,Game code,sub_00401000,classified,,constructs or destroys vtable_6eb1d0
 0x004010e0,31,game,Game code,sub_004010e0,classified,,vtable slot of vtable_6eb1d0[0]
 0x00401100,91,game,Game code,sub_00401100,classified,,constructs or destroys vtable_6eb1d0
-0x00401160,2144,game,Game code,sub_00401160,unknown,,
+0x00401160,1470,game,Game code,sub_00401160,classified,,vtable slot of vtable_6eb1d0[26]
+0x00401720,151,game,Game code,sub_00401720,classified,,vtable slot of vtable_6eb1d0[54]
+0x004017c0,264,game,Game code,sub_004017c0,classified,,vtable slot of vtable_6eb1d0[56]
+0x004018d0,48,game,Game code,sub_004018d0,classified,,vtable slot of vtable_6eb1d0[59]
+0x00401900,64,game,Game code,sub_00401900,classified,,vtable slot of vtable_6eb1d0[48]
+0x00401940,128,game,Game code,sub_00401940,classified,,vtable slot of vtable_6eb1d0[22]
 0x004019c0,22,game,Game code,sub_004019c0,unknown,,
 0x004019e0,14,game,Game code,sub_004019e0,unknown,,
 0x004019f0,42,game,Game code,sub_004019f0,unknown,,
@@ -13,27 +18,31 @@ address,size,category,group,name,status,doc,notes
 0x00401a90,74,game,Game code,sub_00401a90,unknown,,
 0x00401ae0,38,game,Game code,sub_00401ae0,unknown,,
 0x00401b10,15,game,Game code,sub_00401b10,classified,,"vtable slot of ButtonListener@Sexy[0], Dialog@Sexy[0], ScrollbarWidget@Sexy[0] and 16 more"
-0x00401b20,2496,game,Game code,sub_00401b20,classified,,"constructs or destroys vtable_6eb4f8, vtable_6ee1b0, vtable_6ee320, vtable_6f237c"
+0x00401b20,2496,game,Game code,AlmanacScreen_Construct,identified,,0x006eb4f8; almanac strings in its constructor's range
 0x004024e0,30,game,Game code,sub_004024e0,classified,,vtable slot of vtable_6eb4f8[0]
 0x00402500,7,game,Game code,sub_00402500,unknown,,
-0x00402510,455,game,Game code,sub_00402510,classified,,"constructs or destroys vtable_6eb4f8, vtable_6f237c, vtable_6f93d8"
-0x004026e0,248,game,Game code,sub_004026e0,unknown,,
+0x00402510,455,game,Game code,AlmanacScreen_Destruct,identified,,0x006eb4f8; almanac strings in its constructor's range
+0x004026e0,156,game,Game code,sub_004026e0,unknown,,
+0x00402780,33,game,Game code,sub_00402780,classified,,vtable slot of vtable_6eb4f8[20]
+0x004027b0,40,game,Game code,sub_004027b0,classified,,vtable slot of vtable_6eb4f8[21]
 0x004027e0,247,game,Game code,sub_004027e0,unknown,,
 0x004028e0,74,game,Game code,sub_004028e0,unknown,,
 0x00402930,3178,game,Game code,sub_00402930,unknown,,
 0x004035a0,112,game,Game code,sub_004035a0,unknown,,
 0x00403610,1226,game,Game code,sub_00403610,unknown,,
-0x00403ae0,700,game,Game code,sub_00403ae0,unknown,,
+0x00403ae0,359,game,Game code,sub_00403ae0,unknown,,
+0x00403c50,332,game,Game code,sub_00403c50,classified,,vtable slot of vtable_6eb4f8[22]
 0x00403da0,491,game,Game code,sub_00403da0,unknown,,
 0x00403f90,1854,game,Game code,sub_00403f90,unknown,,
 0x004046d0,2758,game,Game code,sub_004046d0,unknown,,
-0x004051a0,329,game,Game code,sub_004051a0,unknown,,
+0x004051a0,329,game,Game code,sub_004051a0,classified,,vtable slot of vtable_6eb4f8[26]
 0x004052f0,201,game,Game code,sub_004052f0,unknown,,
 0x004053c0,256,game,Game code,sub_004053c0,unknown,,
 0x004054c0,119,game,Game code,sub_004054c0,unknown,,
 0x00405540,160,game,Game code,sub_00405540,unknown,,
-0x004055e0,182,game,Game code,sub_004055e0,unknown,,
-0x004056a0,477,game,Game code,sub_004056a0,unknown,,
+0x004055e0,182,game,Game code,sub_004055e0,classified,,vtable slot of vtable_6eb4f8[56]
+0x004056a0,292,game,Game code,sub_004056a0,classified,,vtable slot of vtable_6eb4f8[54]
+0x004057d0,173,game,Game code,sub_004057d0,classified,,vtable slot of vtable_6eb4f8[59]
 0x00405880,17,game,Game code,sub_00405880,unknown,,
 0x004058a0,23,game,Game code,sub_004058a0,unknown,,
 0x004058c0,18,game,Game code,sub_004058c0,unknown,,
@@ -87,17 +96,22 @@ address,size,category,group,name,status,doc,notes
 0x004071f0,119,game,Game code,sub_004071f0,unknown,,
 0x00407270,5,game,Game code,sub_00407270,unknown,,
 0x00407280,16,game,Game code,sub_00407280,unknown,,
-0x00407290,4597,game,Game code,sub_00407290,classified,,constructs or destroys vtable_6ebb20
+0x00407290,4597,game,Game code,AwardScreen_Construct,identified,,0x006ebb20; award and unlock text in its drawing
 0x00408490,30,game,Game code,sub_00408490,classified,,vtable slot of vtable_6ebb20[0]
-0x004084b0,184,game,Game code,sub_004084b0,classified,,constructs or destroys vtable_6ebb20
-0x00408570,85,game,Game code,sub_00408570,unknown,,
+0x004084b0,184,game,Game code,AwardScreen_Destruct,identified,,0x006ebb20; award and unlock text in its drawing
+0x00408570,71,game,Game code,sub_00408570,unknown,,
+0x004085c0,5,game,Game code,sub_004085c0,classified,,"vtable slot of vtable_6ebb20[40], vtable_6f99a8[40]"
 0x004085d0,445,game,Game code,sub_004085d0,unknown,,
 0x00408790,546,game,Game code,sub_00408790,unknown,,
 0x004089c0,1497,game,Game code,sub_004089c0,unknown,,
-0x00408fa0,3611,game,Game code,sub_00408fa0,unknown,,
-0x00409dc0,1052,game,Game code,sub_00409dc0,unknown,,
+0x00408fa0,3611,game,Game code,sub_00408fa0,classified,,vtable slot of vtable_6ebb20[26]
+0x00409dc0,997,game,Game code,sub_00409dc0,classified,,vtable slot of vtable_6ebb20[22]
+0x0040a1b0,5,game,Game code,sub_0040a1b0,classified,,"vtable slot of vtable_6ebb20[21], vtable_6eec88[21], vtable_6fa490[21]"
+0x0040a1c0,28,game,Game code,sub_0040a1c0,classified,,vtable slot of vtable_6ebb20[47]
 0x0040a1e0,295,game,Game code,sub_0040a1e0,unknown,,
-0x0040a310,914,game,Game code,sub_0040a310,unknown,,
+0x0040a310,614,game,Game code,sub_0040a310,unknown,,
+0x0040a580,152,game,Game code,sub_0040a580,classified,,vtable slot of vtable_6ebb20[54]
+0x0040a620,130,game,Game code,sub_0040a620,classified,,vtable slot of vtable_6ebb20[56]
 0x0040a6b0,79,game,Game code,sub_0040a6b0,unknown,,
 0x0040a700,156,game,Game code,sub_0040a700,unknown,,
 0x0040a7a0,10,game,Game code,sub_0040a7a0,unknown,,
@@ -129,10 +143,10 @@ address,size,category,group,name,status,doc,notes
 0x0040afd0,25,game,Game code,sub_0040afd0,unknown,,
 0x0040aff0,39,game,Game code,sub_0040aff0,unknown,,
 0x0040b020,54,game,Game code,sub_0040b020,unknown,,
-0x0040b060,2667,game,Game code,sub_0040b060,classified,,"constructs or destroys vtable_6ecc60, vtable_6ecd78"
+0x0040b060,2667,game,Game code,Board_Construct,identified,,0x006ecc60; the string Board::Update
 0x0040bad0,30,game,Game code,sub_0040bad0,classified,,vtable slot of vtable_6ecc60[0]
 0x0040baf0,7,game,Game code,sub_0040baf0,unknown,,
-0x0040bb00,863,game,Game code,sub_0040bb00,classified,,"constructs or destroys vtable_6ecc60, vtable_6ecd78"
+0x0040bb00,863,game,Game code,Board_Destruct,identified,,0x006ecc60; the string Board::Update
 0x0040be60,98,game,Game code,sub_0040be60,unknown,,
 0x0040bed0,129,game,Game code,sub_0040bed0,unknown,,
 0x0040bf60,132,game,Game code,sub_0040bf60,unknown,,
@@ -223,10 +237,11 @@ address,size,category,group,name,status,doc,notes
 0x00414980,697,game,Game code,sub_00414980,unknown,,
 0x00414c40,1242,game,Game code,sub_00414c40,unknown,,
 0x00415120,769,game,Game code,sub_00415120,unknown,,
-0x00415430,1040,game,Game code,sub_00415430,unknown,,
+0x00415430,1040,game,Game code,sub_00415430,classified,,vtable slot of vtable_6ecc60[54]
 0x00415840,342,game,Game code,sub_00415840,unknown,,
-0x004159a0,773,game,Game code,sub_004159a0,unknown,,
-0x00415cb0,41,game,Game code,sub_00415cb0,unknown,,
+0x004159a0,174,game,Game code,sub_004159a0,unknown,,
+0x00415a50,597,game,Game code,sub_00415a50,classified,,vtable slot of vtable_6ecc60[56]
+0x00415cb0,41,game,Game code,sub_00415cb0,classified,,"vtable slot of vtable_6ecc60[52], vtable_6ecc60[58]"
 0x00415ce0,173,game,Game code,sub_00415ce0,unknown,,
 0x00415d90,52,game,Game code,sub_00415d90,unknown,,
 0x00415dd0,93,game,Game code,sub_00415dd0,unknown,,
@@ -256,7 +271,7 @@ address,size,category,group,name,status,doc,notes
 0x004179d0,1935,game,Game code,sub_004179d0,unknown,,
 0x00418160,3086,game,Game code,sub_00418160,unknown,,
 0x00418d70,1047,game,Game code,sub_00418d70,unknown,,
-0x00419190,830,game,Game code,sub_00419190,classified,,vtable slot of vtable_6ecc60[22]
+0x00419190,830,game,Game code,Board_Update,identified,,Board slot 22; contains the string Board::Update
 0x004194d0,201,game,Game code,sub_004194d0,unknown,,
 0x004195a0,43,game,Game code,sub_004195a0,unknown,,
 0x004195d0,323,game,Game code,sub_004195d0,unknown,,
@@ -282,14 +297,16 @@ address,size,category,group,name,status,doc,notes
 0x0041de90,347,game,Game code,sub_0041de90,unknown,,
 0x0041dff0,717,game,Game code,sub_0041dff0,unknown,,
 0x0041e2c0,62,game,Game code,sub_0041e2c0,unknown,,
-0x0041e300,1008,game,Game code,sub_0041e300,unknown,,
+0x0041e300,652,game,Game code,sub_0041e300,unknown,,
+0x0041e590,352,game,Game code,Board_Draw,identified,,"Board slot 26, the widget classes' drawing slot (by position)"
 0x0041e6f0,206,game,Game code,sub_0041e6f0,unknown,,
 0x0041e7c0,94,game,Game code,sub_0041e7c0,unknown,,
 0x0041e820,110,game,Game code,sub_0041e820,unknown,,
 0x0041e890,245,game,Game code,sub_0041e890,unknown,,
 0x0041e990,245,game,Game code,sub_0041e990,unknown,,
-0x0041ea90,1882,game,Game code,sub_0041ea90,unknown,,
-0x0041f1f0,12,game,Game code,sub_0041f1f0,unknown,,
+0x0041ea90,1578,game,Game code,sub_0041ea90,unknown,,
+0x0041f0c0,298,game,Game code,sub_0041f0c0,classified,,vtable slot of vtable_6ecc60[48]
+0x0041f1f0,12,game,Game code,sub_0041f1f0,classified,,vtable slot of vtable_6ecc60[47]
 0x0041f200,711,game,Game code,sub_0041f200,unknown,,
 0x0041f4d0,99,game,Game code,sub_0041f4d0,unknown,,
 0x0041f540,109,game,Game code,sub_0041f540,unknown,,
@@ -527,21 +544,28 @@ address,size,category,group,name,status,doc,notes
 0x00431730,64,game,Game code,sub_00431730,unknown,,
 0x00431770,162,game,Game code,sub_00431770,unknown,,
 0x00431820,72,game,Game code,sub_00431820,unknown,,
-0x00431870,1932,game,Game code,sub_00431870,classified,,"constructs or destroys vtable_6ed9f0, vtable_6edb08"
+0x00431870,1932,game,Game code,ChallengeScreen_Construct,identified,,0x006ed9f0; challenge list text
 0x00432000,30,game,Game code,sub_00432000,classified,,vtable slot of vtable_6ed9f0[0]
-0x00432020,284,game,Game code,sub_00432020,classified,,"constructs or destroys vtable_6ed9f0, vtable_6edb08"
+0x00432020,284,game,Game code,ChallengeScreen_Destruct,identified,,0x006ed9f0; challenge list text
 0x00432140,110,game,Game code,sub_00432140,unknown,,
 0x004321b0,630,game,Game code,sub_004321b0,unknown,,
 0x00432430,36,game,Game code,sub_00432430,unknown,,
 0x00432460,382,game,Game code,sub_00432460,unknown,,
 0x004325e0,107,game,Game code,sub_004325e0,unknown,,
 0x00432650,2121,game,Game code,sub_00432650,unknown,,
-0x00432ea0,1774,game,Game code,sub_00432ea0,unknown,,
+0x00432ea0,1044,game,Game code,sub_00432ea0,classified,,vtable slot of vtable_6ed9f0[26]
+0x004332c0,289,game,Game code,sub_004332c0,classified,,vtable slot of vtable_6ed9f0[22]
+0x004333f0,106,game,Game code,sub_004333f0,classified,,vtable slot of vtable_6ed9f0[20]
+0x00433460,106,game,Game code,sub_00433460,classified,,vtable slot of vtable_6ed9f0[21]
+0x004334d0,26,game,Game code,sub_004334d0,classified,,vtable slot of vtable_6edb08[1]
+0x004334f0,158,game,Game code,sub_004334f0,classified,,vtable slot of vtable_6edb08[2]
 0x00433590,868,game,Game code,sub_00433590,unknown,,
 0x00433900,39,game,Game code,sub_00433900,unknown,,
 0x00433930,27,game,Game code,sub_00433930,unknown,,
 0x00433950,10,game,Game code,sub_00433950,unknown,,
-0x00433960,37,game,Game code,sub_00433960,unknown,,
+0x00433960,4,game,Game code,sub_00433960,unknown,,
+0x00433970,3,game,Game code,sub_00433970,classified,,"vtable slot of vtable_6edbb4[0], vtable_6f2380[0]"
+0x00433980,5,game,Game code,sub_00433980,classified,,"vtable slot of vtable_6edbb4[1], vtable_6edbb4[2], vtable_6edbb4[3] and 4 more"
 0x00433990,759,game,Game code,sub_00433990,unknown,,
 0x00433c90,2556,game,Game code,sub_00433c90,unknown,,
 0x00434690,24,game,Game code,sub_00434690,unknown,,
@@ -570,28 +594,38 @@ address,size,category,group,name,status,doc,notes
 0x00436d30,97,game,Game code,sub_00436d30,unknown,,
 0x00436da0,116,game,Game code,sub_00436da0,unknown,,
 0x00436e20,29,game,Game code,sub_00436e20,unknown,,
-0x00436e40,892,game,Game code,sub_00436e40,classified,,"constructs or destroys vtable_6edd78, vtable_6edeb0"
+0x00436e40,892,game,Game code,ContinueDialog_Construct,identified,,0x006edd78; continue and new game text nearby
 0x004371c0,30,game,Game code,sub_004371c0,classified,,vtable slot of vtable_6edd78[0]
-0x004371e0,385,game,Game code,sub_004371e0,classified,,"constructs or destroys vtable_6edd78, vtable_6edeb0"
-0x00437370,1342,game,Game code,sub_00437370,unknown,,
-0x004378b0,1672,game,Game code,sub_004378b0,classified,,"constructs or destroys vtable_6ee068, vtable_6ee180"
+0x004371e0,120,game,Game code,ContinueDialog_Destruct,identified,,0x006edd78; continue and new game text nearby
+0x00437260,139,game,Game code,sub_00437260,classified,,vtable slot of vtable_6edd78[40]
+0x004372f0,49,game,Game code,sub_004372f0,classified,,vtable slot of vtable_6edd78[20]
+0x00437330,49,game,Game code,sub_00437330,classified,,vtable slot of vtable_6edd78[21]
+0x00437370,229,game,Game code,sub_00437370,unknown,,
+0x00437460,1102,game,Game code,sub_00437460,classified,,vtable slot of vtable_6edeb0[2]
+0x004378b0,1672,game,Game code,CreditScreen_Construct,identified,,0x006ee068; credits resources
 0x00437f40,30,game,Game code,sub_00437f40,classified,,vtable slot of vtable_6ee068[0]
-0x00437f60,365,game,Game code,sub_00437f60,classified,,"constructs or destroys vtable_6ee068, vtable_6ee180"
+0x00437f60,182,game,Game code,CreditScreen_Destruct,identified,,0x006ee068; credits resources
+0x00438020,65,game,Game code,sub_00438020,classified,,vtable slot of vtable_6ee068[20]
+0x00438070,93,game,Game code,sub_00438070,classified,,vtable slot of vtable_6ee068[21]
 0x004380d0,3626,game,Game code,sub_004380d0,unknown,,
 0x00438f00,231,game,Game code,sub_00438f00,unknown,,
 0x00438ff0,443,game,Game code,sub_00438ff0,unknown,,
 0x004391b0,698,game,Game code,sub_004391b0,unknown,,
 0x00439470,748,game,Game code,sub_00439470,unknown,,
-0x00439760,106,game,Game code,sub_00439760,unknown,,
+0x00439760,106,game,Game code,sub_00439760,classified,,vtable slot of vtable_6ee068[44]
 0x004397d0,123,game,Game code,sub_004397d0,unknown,,
 0x00439850,195,game,Game code,sub_00439850,unknown,,
-0x00439920,3514,game,Game code,sub_00439920,unknown,,
-0x0043a6e0,734,game,Game code,sub_0043a6e0,unknown,,
+0x00439920,3514,game,Game code,sub_00439920,classified,,vtable slot of vtable_6ee068[26]
+0x0043a6e0,223,game,Game code,sub_0043a6e0,unknown,,
+0x0043a7c0,510,game,Game code,sub_0043a7c0,classified,,vtable slot of vtable_6ee068[22]
 0x0043a9c0,4915,game,Game code,sub_0043a9c0,unknown,,
 0x0043bd00,146,game,Game code,sub_0043bd00,unknown,,
 0x0043bda0,67,game,Game code,sub_0043bda0,unknown,,
 0x0043bdf0,1047,game,Game code,sub_0043bdf0,unknown,,
-0x0043c210,539,game,Game code,sub_0043c210,unknown,,
+0x0043c210,258,game,Game code,sub_0043c210,unknown,,
+0x0043c320,40,game,Game code,sub_0043c320,classified,,vtable slot of vtable_6ee068[48]
+0x0043c350,61,game,Game code,sub_0043c350,classified,,vtable slot of vtable_6ee180[1]
+0x0043c390,155,game,Game code,sub_0043c390,classified,,vtable slot of vtable_6ee180[2]
 0x0043c430,169,game,Game code,sub_0043c430,unknown,,
 0x0043c4e0,185,game,Game code,sub_0043c4e0,unknown,,
 0x0043c5a0,192,game,Game code,sub_0043c5a0,unknown,,
@@ -608,7 +642,8 @@ address,size,category,group,name,status,doc,notes
 0x0043d170,580,game,Game code,sub_0043d170,unknown,,
 0x0043d3c0,46,game,Game code,sub_0043d3c0,classified,,"vtable slot of vtable_6ee1b0[0]; constructs or destroys vtable_6ee1b0, vtable_6ee320"
 0x0043d3f0,172,game,Game code,sub_0043d3f0,classified,,vtable slot of vtable_6ee1b0[81]
-0x0043d4a0,390,game,Game code,sub_0043d4a0,unknown,,
+0x0043d4a0,289,game,Game code,sub_0043d4a0,classified,,vtable slot of vtable_6ee1b0[89]
+0x0043d5d0,86,game,Game code,sub_0043d5d0,classified,,vtable slot of vtable_6ee1b0[86]
 0x0043d630,82,game,Game code,sub_0043d630,unknown,,
 0x0043d690,640,game,Game code,sub_0043d690,unknown,,
 0x0043d910,207,game,Game code,sub_0043d910,unknown,,
@@ -808,39 +843,49 @@ address,size,category,group,name,status,doc,notes
 0x0044bcb0,483,game,Game code,sub_0044bcb0,unknown,,
 0x0044bea0,76,game,Game code,sub_0044bea0,unknown,,
 0x0044bef0,55,game,Game code,sub_0044bef0,unknown,,
-0x0044bf30,5,game,Game code,sub_0044bf30,classified,,"vtable slot of ButtonWidget@Sexy[56], Dialog@Sexy[56], DialogButton@Sexy[56] and 5 more"
+0x0044bf30,5,game,Game code,sub_0044bf30,classified,,"vtable slot of ButtonWidget@Sexy[56], Dialog@Sexy[56], DialogButton@Sexy[56] and 13 more"
 0x0044bf40,5,game,Game code,sub_0044bf40,unknown,,
 0x0044bf50,393,game,Game code,sub_0044bf50,unknown,,
 0x0044c0e0,413,game,Game code,sub_0044c0e0,classified,,constructs or destroys vtable_6ee668
 0x0044c280,30,game,Game code,sub_0044c280,classified,,vtable slot of vtable_6ee668[0]
 0x0044c2a0,128,game,Game code,sub_0044c2a0,classified,,constructs or destroys vtable_6ee668
-0x0044c320,139,game,Game code,sub_0044c320,unknown,,
+0x0044c320,42,game,Game code,sub_0044c320,classified,,vtable slot of vtable_6ee668[2]
+0x0044c350,91,game,Game code,sub_0044c350,classified,,vtable slot of vtable_6ee668[1]
 0x0044c3b0,1119,game,Game code,sub_0044c3b0,unknown,,
 0x0044c810,27,game,Game code,sub_0044c810,unknown,,
-0x0044c830,415,game,Game code,sub_0044c830,unknown,,
-0x0044c9d0,132,game,Game code,sub_0044c9d0,unknown,,
-0x0044ca60,198,game,Game code,sub_0044ca60,unknown,,
+0x0044c830,378,game,Game code,sub_0044c830,unknown,,
+0x0044c9b0,31,game,Game code,sub_0044c9b0,classified,,vtable slot of vtable_6ee668[3]
+0x0044c9d0,104,game,Game code,sub_0044c9d0,classified,,vtable slot of vtable_6ee668[4]
+0x0044ca40,20,game,Game code,sub_0044ca40,classified,,vtable slot of vtable_6ee668[5]
+0x0044ca60,100,game,Game code,sub_0044ca60,unknown,,
+0x0044cad0,86,game,Game code,sub_0044cad0,classified,,vtable slot of vtable_6ee7a8[26]
 0x0044cb30,151,game,Game code,sub_0044cb30,classified,,constructs or destroys vtable_6ee7a8
 0x0044cbd0,174,game,Game code,sub_0044cbd0,classified,,constructs or destroys vtable_6ee680
 0x0044cc80,30,game,Game code,sub_0044cc80,classified,,"vtable slot of vtable_6ee680[0], vtable_6ee7a8[0]"
 0x0044cca0,1076,game,Game code,sub_0044cca0,classified,,vtable slot of vtable_6ee680[26]
 0x0044d0e0,80,game,Game code,sub_0044d0e0,classified,,vtable slot of vtable_6ee680[60]
 0x0044d130,188,game,Game code,sub_0044d130,unknown,,
-0x0044d1f0,5244,game,Game code,sub_0044d1f0,classified,,constructs or destroys vtable_6eec88
+0x0044d1f0,5244,game,Game code,MainMenu_Construct,identified,,0x006eec88; SelectorScreen resource names
 0x0044e670,30,game,Game code,sub_0044e670,classified,,vtable slot of vtable_6eec88[0]
-0x0044e690,85,game,Game code,sub_0044e690,classified,,constructs or destroys vtable_6eec88
+0x0044e690,85,game,Game code,MainMenu_Destruct,identified,,0x006eec88; SelectorScreen resource names
 0x0044e6f0,1117,game,Game code,sub_0044e6f0,unknown,,
 0x0044eb50,60,game,Game code,sub_0044eb50,unknown,,
 0x0044eb90,819,game,Game code,sub_0044eb90,unknown,,
-0x0044eed0,405,game,Game code,sub_0044eed0,unknown,,
-0x0044f070,1799,game,Game code,sub_0044f070,unknown,,
+0x0044eed0,336,game,Game code,sub_0044eed0,unknown,,
+0x0044f020,69,game,Game code,sub_0044f020,classified,,vtable slot of vtable_6eec88[26]
+0x0044f070,1799,game,Game code,sub_0044f070,classified,,vtable slot of vtable_6eec88[44]
 0x0044f780,455,game,Game code,sub_0044f780,unknown,,
-0x0044f950,2570,game,Game code,sub_0044f950,unknown,,
-0x00450360,1175,game,Game code,sub_00450360,unknown,,
-0x00450800,344,game,Game code,sub_00450800,unknown,,
-0x00450960,554,game,Game code,sub_00450960,unknown,,
+0x0044f950,2570,game,Game code,sub_0044f950,classified,,vtable slot of vtable_6eec88[22]
+0x00450360,159,game,Game code,sub_00450360,unknown,,
+0x00450400,36,game,Game code,sub_00450400,classified,,vtable slot of vtable_6eec88[20]
+0x00450430,967,game,Game code,sub_00450430,classified,,vtable slot of vtable_6eec88[48]
+0x00450800,344,game,Game code,sub_00450800,classified,,vtable slot of vtable_6eec88[47]
+0x00450960,338,game,Game code,sub_00450960,classified,,vtable slot of vtable_6eec88[54]
+0x00450ac0,127,game,Game code,sub_00450ac0,classified,,vtable slot of vtable_6eeda0[4]
+0x00450b40,74,game,Game code,sub_00450b40,classified,,vtable slot of vtable_6eeda0[0]
 0x00450b90,795,game,Game code,sub_00450b90,unknown,,
-0x00450eb0,748,game,Game code,sub_00450eb0,unknown,,
+0x00450eb0,45,game,Game code,sub_00450eb0,unknown,,
+0x00450ee0,700,game,Game code,sub_00450ee0,classified,,vtable slot of vtable_6eeda0[2]
 0x004511a0,1180,game,Game code,sub_004511a0,unknown,,
 0x00451640,958,game,Game code,sub_00451640,unknown,,
 0x00451a00,83,game,Game code,sub_00451a00,unknown,,
@@ -868,44 +913,47 @@ address,size,category,group,name,status,doc,notes
 0x00453380,356,game,Game code,sub_00453380,unknown,,
 0x004534f0,470,game,Game code,WinMain,documented,re/startup.md,"Steam start, application object, resources, run, delete"
 0x004536d0,828,game,Game code,GameApp_Construct,documented,re/startup.md,"application object, 0xa18 bytes, vtables 0x6f19e0 and 0x6f1b90"
-0x00453a10,30,game,Game code,sub_00453a10,unknown,,
+0x00453a10,30,game,Game code,sub_00453a10,classified,,vtable slot of vtable_6f19e0[17]
 0x00453a30,1011,game,Game code,sub_00453a30,classified,,"constructs or destroys vtable_6f19e0, vtable_6f1b90"
-0x00453e30,433,game,Game code,sub_00453e30,unknown,,
+0x00453e30,78,game,Game code,sub_00453e30,unknown,,
+0x00453e80,353,game,Game code,GameApp_Shutdown,documented,re/startup.md,"slot 42; saves and frees the board, then the other parts"
 0x00453ff0,129,game,Game code,sub_00453ff0,unknown,,
 0x00454080,79,game,Game code,sub_00454080,unknown,,
-0x004540d0,213,game,Game code,sub_004540d0,unknown,,
+0x004540d0,29,game,Game code,sub_004540d0,classified,,vtable slot of vtable_6f19e0[83]
+0x004540f0,173,game,Game code,sub_004540f0,classified,,vtable slot of vtable_6f19e0[23]
+0x004541a0,5,game,Game code,sub_004541a0,classified,,vtable slot of vtable_6f19e0[24]
 0x004541b0,21,game,Game code,sub_004541b0,unknown,,
 0x004541d0,143,game,Game code,sub_004541d0,unknown,,
-0x00454260,191,game,Game code,sub_00454260,unknown,,
+0x00454260,191,game,Game code,GameApp_ShowBoard,documented,re/screens.md,creates the board and adds it to the widget manager
 0x00454320,75,game,Game code,sub_00454320,unknown,,
 0x00454370,144,game,Game code,sub_00454370,unknown,,
 0x00454400,472,game,Game code,sub_00454400,unknown,,
 0x004545e0,74,game,Game code,sub_004545e0,unknown,,
-0x00454630,239,game,Game code,sub_00454630,unknown,,
+0x00454630,239,game,Game code,GameApp_ShowMainMenu,identified,,0x006eec88; SelectorScreen resource names
 0x00454720,54,game,Game code,sub_00454720,unknown,,
-0x00454760,205,game,Game code,sub_00454760,unknown,,
+0x00454760,205,game,Game code,GameApp_ShowAwardScreen,identified,,0x006ebb20; award and unlock text in its drawing
 0x00454830,54,game,Game code,sub_00454830,unknown,,
-0x00454870,191,game,Game code,sub_00454870,unknown,,
+0x00454870,191,game,Game code,GameApp_ShowCreditScreen,identified,,0x006ee068; credits resources
 0x00454930,54,game,Game code,sub_00454930,unknown,,
-0x00454970,197,game,Game code,sub_00454970,unknown,,
+0x00454970,197,game,Game code,GameApp_ShowChallengeScreen,identified,,0x006ed9f0; challenge list text
 0x00454a40,54,game,Game code,sub_00454a40,unknown,,
-0x00454a80,114,game,Game code,sub_00454a80,unknown,,
-0x00454b00,162,game,Game code,sub_00454b00,unknown,,
+0x00454a80,114,game,Game code,GameApp_ShowStoreScreen,identified,,0x006f9700; store text
+0x00454b00,162,game,Game code,GameApp_ShowSeedChooser,identified,,0x006f9180; choose your plants text
 0x00454bb0,54,game,Game code,sub_00454bb0,unknown,,
 0x00454bf0,66,game,Game code,sub_00454bf0,unknown,,
 0x00454c40,462,game,Game code,sub_00454c40,unknown,,
-0x00454e10,174,game,Game code,sub_00454e10,unknown,,
-0x00454ec0,163,game,Game code,sub_00454ec0,unknown,,
-0x00454f70,196,game,Game code,sub_00454f70,unknown,,
-0x00455040,149,game,Game code,sub_00455040,unknown,,
+0x00454e10,174,game,Game code,GameApp_ShowOptionsDialog,identified,,0x006f2388; options text
+0x00454ec0,163,game,Game code,GameApp_ShowAlmanacScreen,identified,,0x006eb4f8; almanac strings in its constructor's range
+0x00454f70,196,game,Game code,GameApp_ShowAvatarTermsDialog,identified,,0x006fae88; avatar maker terms text
+0x00455040,149,game,Game code,GameApp_ShowContinueDialog,identified,,0x006edd78; continue and new game text nearby
 0x004550e0,54,game,Game code,sub_004550e0,unknown,,
 0x00455120,53,game,Game code,sub_00455120,unknown,,
 0x00455160,245,game,Game code,sub_00455160,unknown,,
 0x00455260,205,game,Game code,sub_00455260,unknown,,
 0x00455330,505,game,Game code,sub_00455330,unknown,,
 0x00455530,681,game,Game code,sub_00455530,unknown,,
-0x004557e0,266,game,Game code,sub_004557e0,unknown,,
-0x004558f0,176,game,Game code,sub_004558f0,unknown,,
+0x004557e0,266,game,Game code,sub_004557e0,classified,,vtable slot of vtable_6f19e0[72]
+0x004558f0,176,game,Game code,GameApp_ShowUserDialog,identified,,0x006fa120; user name text nearby
 0x004559a0,209,game,Game code,sub_004559a0,unknown,,
 0x00455a80,163,game,Game code,sub_00455a80,unknown,,
 0x00455b30,856,game,Game code,sub_00455b30,unknown,,
@@ -915,24 +963,31 @@ address,size,category,group,name,status,doc,notes
 0x00456330,545,game,Game code,sub_00456330,unknown,,
 0x00456560,63,game,Game code,sub_00456560,unknown,,
 0x004565a0,169,game,Game code,sub_004565a0,unknown,,
-0x00456650,174,game,Game code,sub_00456650,unknown,,
+0x00456650,174,game,Game code,sub_00456650,classified,,vtable slot of vtable_6f19e0[25]
 0x00456700,130,game,Game code,sub_00456700,unknown,,
 0x00456790,47,game,Game code,sub_00456790,unknown,,
 0x004567c0,144,game,Game code,sub_004567c0,unknown,,
-0x00456850,245,game,Game code,sub_00456850,unknown,,
-0x00456950,2642,game,Game code,sub_00456950,unknown,,
-0x004573b0,46,game,Game code,sub_004573b0,unknown,,
+0x00456850,126,game,Game code,sub_00456850,classified,,vtable slot of vtable_6f19e0[80]
+0x004568d0,101,game,Game code,sub_004568d0,classified,,vtable slot of vtable_6f19e0[77]
+0x00456940,5,game,Game code,sub_00456940,classified,,vtable slot of vtable_6f19e0[107]
+0x00456950,2589,game,Game code,GameApp_Init,documented,re/startup.md,slot 49; also creates the title screen (vtable 0x6f99a8)
+0x00457370,5,game,Game code,sub_00457370,classified,,vtable slot of vtable_6f19e0[52]
+0x00457380,15,game,Game code,GameApp_Start,documented,re/startup.md,slot 48; runs the base class's loop unless the flag at 0x56d is set
+0x00457390,18,game,Game code,sub_00457390,classified,,vtable slot of vtable_6f19e0[85]
+0x004573b0,46,game,Game code,sub_004573b0,classified,,vtable slot of vtable_6f19e0[45]
 0x004573e0,471,game,Game code,sub_004573e0,unknown,,
 0x004575c0,477,game,Game code,sub_004575c0,unknown,,
 0x004577a0,335,game,Game code,sub_004577a0,classified,,vtable slot of vtable_6f19e0[8]
 0x004578f0,422,game,Game code,sub_004578f0,unknown,,
-0x00457aa0,1060,game,Game code,sub_00457aa0,unknown,,
+0x00457aa0,1060,game,Game code,sub_00457aa0,classified,,vtable slot of vtable_6f19e0[22]
 0x00457ed0,77,game,Game code,sub_00457ed0,unknown,,
-0x00457f20,195,game,Game code,sub_00457f20,unknown,,
-0x00457ff0,278,game,Game code,sub_00457ff0,unknown,,
-0x00458110,415,game,Game code,sub_00458110,unknown,,
-0x004582b0,318,game,Game code,sub_004582b0,unknown,,
-0x004583f0,405,game,Game code,sub_004583f0,unknown,,
+0x00457f20,195,game,Game code,sub_00457f20,classified,,vtable slot of vtable_6f19e0[106]
+0x00457ff0,278,game,Game code,sub_00457ff0,classified,,vtable slot of vtable_6f19e0[16]
+0x00458110,382,game,Game code,sub_00458110,classified,,vtable slot of vtable_6f19e0[35]
+0x00458290,31,game,Game code,sub_00458290,classified,,vtable slot of vtable_6f19e0[36]
+0x004582b0,318,game,Game code,sub_004582b0,classified,,vtable slot of vtable_6f19e0[37]
+0x004583f0,389,game,Game code,sub_004583f0,unknown,,
+0x00458580,5,game,Game code,sub_00458580,classified,,vtable slot of vtable_6f19e0[26]
 0x00458590,1196,game,Game code,sub_00458590,classified,,vtable slot of vtable_6f19e0[2]
 0x00458a40,438,game,Game code,sub_00458a40,unknown,,
 0x00458c00,636,game,Game code,sub_00458c00,unknown,,
@@ -955,8 +1010,9 @@ address,size,category,group,name,status,doc,notes
 0x004591a0,42,game,Game code,sub_004591a0,unknown,,
 0x004591d0,65,game,Game code,sub_004591d0,unknown,,
 0x00459220,42,game,Game code,sub_00459220,unknown,,
-0x00459250,107,game,Game code,sub_00459250,unknown,,
-0x004592c0,32,game,Game code,sub_004592c0,unknown,,
+0x00459250,67,game,Game code,sub_00459250,unknown,,
+0x004592a0,27,game,Game code,sub_004592a0,classified,,vtable slot of vtable_6f19e0[96]
+0x004592c0,32,game,Game code,sub_004592c0,classified,,vtable slot of vtable_6f19e0[87]
 0x004592e0,42,game,Game code,sub_004592e0,unknown,,
 0x00459310,79,game,Game code,sub_00459310,unknown,,
 0x00459360,250,game,Game code,sub_00459360,unknown,,
@@ -983,18 +1039,22 @@ address,size,category,group,name,status,doc,notes
 0x0045a8f0,693,game,Game code,sub_0045a8f0,unknown,,
 0x0045abb0,898,game,Game code,sub_0045abb0,unknown,,
 0x0045af40,156,game,Game code,sub_0045af40,unknown,,
-0x0045afe0,888,game,Game code,sub_0045afe0,unknown,,
+0x0045afe0,516,game,Game code,sub_0045afe0,unknown,,
+0x0045b1f0,360,game,Game code,sub_0045b1f0,classified,,vtable slot of vtable_6f19e0[12]
 0x0045b360,241,game,Game code,sub_0045b360,unknown,,
 0x0045b460,114,game,Game code,sub_0045b460,unknown,,
 0x0045b4e0,41,game,Game code,sub_0045b4e0,unknown,,
 0x0045b510,64,game,Game code,sub_0045b510,unknown,,
 0x0045b550,21,game,Game code,sub_0045b550,unknown,,
-0x0045b570,371,game,Game code,sub_0045b570,unknown,,
+0x0045b570,45,game,Game code,sub_0045b570,unknown,,
+0x0045b5a0,323,game,Game code,sub_0045b5a0,classified,,vtable slot of vtable_6f19e0[19]
 0x0045b6f0,711,game,Game code,sub_0045b6f0,unknown,,
 0x0045b9c0,368,game,Game code,sub_0045b9c0,unknown,,
 0x0045bb30,27,game,Game code,sub_0045bb30,unknown,,
 0x0045bb50,27,game,Game code,sub_0045bb50,unknown,,
-0x0045bb70,143,game,Game code,sub_0045bb70,unknown,,
+0x0045bb70,24,game,Game code,sub_0045bb70,unknown,,
+0x0045bb90,17,game,Game code,sub_0045bb90,classified,,vtable slot of vtable_6f19e0[54]
+0x0045bbb0,79,game,Game code,sub_0045bbb0,classified,,vtable slot of vtable_6f19e0[68]
 0x0045bc00,690,game,Game code,sub_0045bc00,unknown,,
 0x0045bec0,155,game,Game code,sub_0045bec0,unknown,,
 0x0045bf60,155,game,Game code,sub_0045bf60,unknown,,
@@ -1029,9 +1089,10 @@ address,size,category,group,name,status,doc,notes
 0x0045c6a0,82,game,Game code,sub_0045c6a0,unknown,,
 0x0045c700,39,game,Game code,sub_0045c700,unknown,,
 0x0045c730,33,game,Game code,sub_0045c730,unknown,,
-0x0045c760,5,game,Game code,sub_0045c760,classified,,"vtable slot of ButtonWidget@Sexy[54], Dialog@Sexy[54], DialogButton@Sexy[54] and 7 more"
-0x0045c770,5,game,Game code,sub_0045c770,classified,,"vtable slot of ButtonWidget@Sexy[57], Dialog@Sexy[57], DialogButton@Sexy[57] and 7 more"
-0x0045c780,81,game,Game code,sub_0045c780,classified,,vtable slot of vtable_6f1bb0[0]
+0x0045c760,5,game,Game code,sub_0045c760,classified,,"vtable slot of ButtonWidget@Sexy[54], Dialog@Sexy[54], DialogButton@Sexy[54] and 15 more"
+0x0045c770,5,game,Game code,sub_0045c770,classified,,"vtable slot of ButtonWidget@Sexy[57], Dialog@Sexy[57], DialogButton@Sexy[57] and 19 more"
+0x0045c780,30,game,Game code,sub_0045c780,classified,,vtable slot of vtable_6f1bb0[0]
+0x0045c7a0,49,game,Game code,sub_0045c7a0,classified,,vtable slot of vtable_6f1bb0[48]
 0x0045c7e0,68,game,Game code,sub_0045c7e0,classified,,vtable slot of vtable_6f1bb0[47]
 0x0045c830,182,game,Game code,sub_0045c830,classified,,constructs or destroys vtable_6f1bb0
 0x0045c8f0,118,game,Game code,sub_0045c8f0,unknown,,
@@ -1042,18 +1103,27 @@ address,size,category,group,name,status,doc,notes
 0x0045d020,156,game,Game code,sub_0045d020,classified,,"constructs or destroys vtable_6f1d38, vtable_6f93d8"
 0x0045d0c0,570,game,Game code,sub_0045d0c0,unknown,,
 0x0045d300,93,game,Game code,sub_0045d300,classified,,"vtable slot of vtable_6f1d38[20], vtable_6f92a0[20]"
-0x0045d360,233,game,Game code,sub_0045d360,classified,,"vtable slot of vtable_6f1d38[21], vtable_6f92a0[21]"
-0x0045d450,202,game,Game code,sub_0045d450,classified,,vtable slot of vtable_6f1d38[22]
-0x0045d520,135,game,Game code,sub_0045d520,classified,,vtable slot of vtable_6f1d38[48]
-0x0045d5b0,654,game,Game code,sub_0045d5b0,classified,,vtable slot of vtable_6f1d38[40]
-0x0045d840,910,game,Game code,sub_0045d840,classified,,vtable slot of vtable_6f1d38[26]
+0x0045d360,143,game,Game code,sub_0045d360,classified,,"vtable slot of vtable_6f1d38[21], vtable_6f92a0[21]"
+0x0045d3f0,89,game,Game code,sub_0045d3f0,classified,,"vtable slot of vtable_6eb4f8[76], vtable_6edd78[76], vtable_6f1d38[76] and 6 more"
+0x0045d450,110,game,Game code,sub_0045d450,classified,,"vtable slot of vtable_6edd78[22], vtable_6f1d38[22], vtable_6f1f88[22] and 2 more"
+0x0045d4c0,26,game,Game code,sub_0045d4c0,classified,,"vtable slot of vtable_6edeb0[1], vtable_6f20c0[1], vtable_6f93d8[1] and 1 more"
+0x0045d4e0,19,game,Game code,sub_0045d4e0,classified,,vtable slot of vtable_6f93d8[2]
+0x0045d500,26,game,Game code,sub_0045d500,classified,,"vtable slot of vtable_6eb4f8[77], vtable_6edd78[77], vtable_6f1d38[77] and 5 more"
+0x0045d520,135,game,Game code,sub_0045d520,classified,,"vtable slot of vtable_6eb4f8[48], vtable_6edd78[48], vtable_6f1d38[48] and 6 more"
+0x0045d5b0,654,game,Game code,sub_0045d5b0,classified,,"vtable slot of vtable_6eb4f8[40], vtable_6f1d38[40], vtable_6f1f88[40] and 2 more"
+0x0045d840,910,game,Game code,sub_0045d840,classified,,"vtable slot of vtable_6edd78[26], vtable_6f1d38[26], vtable_6f1f88[26]"
 0x0045dbd0,65,game,Game code,sub_0045dbd0,classified,,constructs or destroys vtable_6f1e70
 0x0045dc20,31,game,Game code,sub_0045dc20,classified,,vtable slot of vtable_6f1e70[0]
 0x0045dc40,109,game,Game code,sub_0045dc40,classified,,constructs or destroys vtable_6f1e70
-0x0045dcb0,282,game,Game code,sub_0045dcb0,unknown,,
+0x0045dcb0,247,game,Game code,sub_0045dcb0,unknown,,
+0x0045ddb0,26,game,Game code,sub_0045ddb0,classified,,vtable slot of vtable_6f1e70[26]
 0x0045ddd0,31,game,Game code,sub_0045ddd0,classified,,vtable slot of vtable_6f1e70[22]
 0x0045ddf0,648,game,Game code,sub_0045ddf0,classified,,"constructs or destroys vtable_6f1f88, vtable_6f20c0"
-0x0045e080,410,game,Game code,sub_0045e080,classified,,"vtable slot of vtable_6f1d38[0], vtable_6f1f88[0]"
+0x0045e080,30,game,Game code,sub_0045e080,classified,,"vtable slot of vtable_6f1d38[0], vtable_6f1f88[0]"
+0x0045e0a0,202,game,Game code,sub_0045e0a0,classified,,vtable slot of vtable_6f20c0[2]
+0x0045e170,37,game,Game code,sub_0045e170,classified,,vtable slot of vtable_6f1f88[20]
+0x0045e1a0,37,game,Game code,sub_0045e1a0,classified,,vtable slot of vtable_6f1f88[21]
+0x0045e1d0,74,game,Game code,sub_0045e1d0,classified,,vtable slot of vtable_6f1f88[58]
 0x0045e220,468,game,Game code,sub_0045e220,unknown,,
 0x0045e400,845,game,Game code,sub_0045e400,unknown,,
 0x0045e750,415,game,Game code,sub_0045e750,unknown,,
@@ -1110,16 +1180,28 @@ address,size,category,group,name,status,doc,notes
 0x00462190,119,game,Game code,sub_00462190,unknown,,
 0x00462210,28,game,Game code,sub_00462210,unknown,,
 0x00462230,87,game,Game code,sub_00462230,unknown,,
-0x00462290,1966,game,Game code,sub_00462290,classified,,"constructs or destroys vtable_6f237c, vtable_6f2388, vtable_6f24b8, vtable_6f24d4"
+0x00462290,1966,game,Game code,OptionsDialog_Construct,identified,,0x006f2388; options text
 0x00462a40,30,game,Game code,sub_00462a40,classified,,vtable slot of vtable_6f2388[0]
-0x00462a60,973,game,Game code,sub_00462a60,classified,,"constructs or destroys vtable_6f2388, vtable_6f24b8, vtable_6f24d4"
-0x00462e30,1038,game,Game code,sub_00462e30,unknown,,
-0x00463240,856,game,Game code,sub_00463240,classified,,vtable slot of vtable_6f24d4[0]
-0x004635a0,928,game,Game code,sub_004635a0,unknown,,
-0x00463940,451,game,Game code,sub_00463940,classified,,"constructs or destroys vtable_6f2510, vtable_6f93d8"
+0x00462a60,248,game,Game code,OptionsDialog_Destruct,identified,,0x006f2388; options text
+0x00462b60,11,game,Game code,sub_00462b60,classified,,vtable slot of vtable_6f2388[73]
+0x00462b70,145,game,Game code,sub_00462b70,classified,,vtable slot of vtable_6f2388[20]
+0x00462c10,145,game,Game code,sub_00462c10,classified,,vtable slot of vtable_6f2388[21]
+0x00462cb0,381,game,Game code,sub_00462cb0,classified,,vtable slot of vtable_6f2388[40]
+0x00462e30,1038,game,Game code,sub_00462e30,classified,,vtable slot of vtable_6f2388[26]
+0x00463240,148,game,Game code,sub_00463240,classified,,vtable slot of vtable_6f24d4[0]
+0x004632e0,696,game,Game code,sub_004632e0,classified,,vtable slot of vtable_6f24d8[0]
+0x004635a0,88,game,Game code,sub_004635a0,classified,,vtable slot of vtable_6f2388[48]
+0x00463600,26,game,Game code,sub_00463600,classified,,vtable slot of vtable_6f24b8[1]
+0x00463620,800,game,Game code,sub_00463620,classified,,vtable slot of vtable_6f24b8[2]
+0x00463940,451,game,Game code,sub_00463940,classified,,"constructs or destroys vtable_6edbb4, vtable_6f2510, vtable_6f2648, vtable_6f93d8"
 0x00463b10,30,game,Game code,sub_00463b10,classified,,vtable slot of vtable_6f2510[0]
-0x00463b30,313,game,Game code,sub_00463b30,classified,,"constructs or destroys vtable_6f2510, vtable_6f93d8"
-0x00463c70,166,game,Game code,sub_00463c70,unknown,,
+0x00463b30,112,game,Game code,sub_00463b30,classified,,"constructs or destroys vtable_6f2510, vtable_6f2648, vtable_6f93d8"
+0x00463ba0,51,game,Game code,sub_00463ba0,classified,,vtable slot of vtable_6f2510[20]
+0x00463be0,33,game,Game code,sub_00463be0,classified,,vtable slot of vtable_6f2510[21]
+0x00463c10,89,game,Game code,sub_00463c10,classified,,vtable slot of vtable_6f2510[40]
+0x00463c70,94,game,Game code,sub_00463c70,classified,,vtable slot of vtable_6f2510[26]
+0x00463cd0,24,game,Game code,sub_00463cd0,classified,,vtable slot of vtable_6f2648[0]
+0x00463cf0,38,game,Game code,sub_00463cf0,classified,,vtable slot of vtable_6f2648[2]
 0x00463d20,258,game,Game code,sub_00463d20,unknown,,
 0x00463e30,44,game,Game code,sub_00463e30,unknown,,
 0x00463e60,3171,game,Game code,sub_00463e60,unknown,,
@@ -1520,40 +1602,48 @@ address,size,category,group,name,status,doc,notes
 0x004912d0,475,game,Game code,sub_004912d0,classified,,"constructs or destroys vtable_6f92a0, vtable_6f93d8"
 0x004914b0,74,game,Game code,sub_004914b0,classified,,"vtable slot of vtable_6f92a0[0]; constructs or destroys vtable_6f92a0, vtable_6f93d8"
 0x00491500,153,game,Game code,sub_00491500,unknown,,
-0x004915a0,149,game,Game code,sub_004915a0,unknown,,
+0x004915a0,121,game,Game code,sub_004915a0,unknown,,
+0x00491620,21,game,Game code,sub_00491620,classified,,vtable slot of vtable_6f92a0[22]
 0x00491640,67,game,Game code,sub_00491640,unknown,,
-0x00491690,365,game,Game code,sub_00491690,unknown,,
-0x00491800,830,game,Game code,sub_00491800,unknown,,
-0x00491b40,3,game,Game code,sub_00491b40,classified,,"vtable slot of ButtonListener@Sexy[6], Dialog@Sexy[6], ScrollListener@Sexy[0] and 9 more"
-0x00491b50,2833,game,Game code,sub_00491b50,classified,,constructs or destroys vtable_6f9180
+0x00491690,365,game,Game code,sub_00491690,classified,,vtable slot of vtable_6f92a0[26]
+0x00491800,566,game,Game code,sub_00491800,unknown,,
+0x00491a40,254,game,Game code,sub_00491a40,classified,,vtable slot of vtable_6f92a0[54]
+0x00491b40,3,game,Game code,sub_00491b40,classified,,"vtable slot of ButtonListener@Sexy[6], Dialog@Sexy[6], ScrollListener@Sexy[0] and 26 more"
+0x00491b50,2833,game,Game code,SeedChooser_Construct,identified,,0x006f9180; choose your plants text
 0x00492670,30,game,Game code,sub_00492670,classified,,vtable slot of vtable_6f9180[0]
 0x00492690,681,game,Game code,sub_00492690,unknown,,
 0x00492940,453,game,Game code,sub_00492940,unknown,,
 0x00492b10,115,game,Game code,sub_00492b10,unknown,,
 0x00492b90,65,game,Game code,sub_00492b90,unknown,,
-0x00492be0,218,game,Game code,sub_00492be0,classified,,constructs or destroys vtable_6f9180
+0x00492be0,218,game,Game code,SeedChooser_Destruct,identified,,0x006f9180; choose your plants text
 0x00492cc0,52,game,Game code,sub_00492cc0,unknown,,
 0x00492d00,31,game,Game code,sub_00492d00,unknown,,
 0x00492d20,62,game,Game code,sub_00492d20,unknown,,
-0x00492d60,1388,game,Game code,sub_00492d60,unknown,,
+0x00492d60,1388,game,Game code,sub_00492d60,classified,,vtable slot of vtable_6f9180[26]
 0x004932d0,914,game,Game code,sub_004932d0,unknown,,
 0x00493670,105,game,Game code,sub_00493670,unknown,,
-0x004936e0,733,game,Game code,sub_004936e0,unknown,,
+0x004936e0,332,game,Game code,sub_004936e0,unknown,,
+0x00493830,397,game,Game code,sub_00493830,classified,,vtable slot of vtable_6f9180[22]
 0x004939c0,41,game,Game code,sub_004939c0,unknown,,
 0x004939f0,80,game,Game code,sub_004939f0,unknown,,
 0x00493a40,78,game,Game code,sub_00493a40,unknown,,
 0x00493a90,472,game,Game code,sub_00493a90,unknown,,
 0x00493c70,932,game,Game code,sub_00493c70,unknown,,
-0x00494020,974,game,Game code,sub_00494020,unknown,,
+0x00494020,511,game,Game code,sub_00494020,unknown,,
+0x00494220,462,game,Game code,sub_00494220,classified,,vtable slot of vtable_6f9180[71]
 0x004943f0,148,game,Game code,sub_004943f0,unknown,,
 0x00494490,96,game,Game code,sub_00494490,unknown,,
 0x004944f0,405,game,Game code,sub_004944f0,unknown,,
 0x00494690,284,game,Game code,sub_00494690,unknown,,
 0x004947b0,1196,game,Game code,sub_004947b0,unknown,,
-0x00494c60,215,game,Game code,sub_00494c60,unknown,,
-0x00494d40,1506,game,Game code,sub_00494d40,unknown,,
+0x00494c60,38,game,Game code,sub_00494c60,unknown,,
+0x00494c90,167,game,Game code,sub_00494c90,classified,,vtable slot of vtable_6f9180[56]
+0x00494d40,126,game,Game code,sub_00494d40,unknown,,
+0x00494dc0,1378,game,Game code,sub_00494dc0,classified,,vtable slot of vtable_6f9180[54]
 0x00495330,51,game,Game code,sub_00495330,unknown,,
-0x00495370,504,game,Game code,sub_00495370,unknown,,
+0x00495370,354,game,Game code,sub_00495370,unknown,,
+0x004954e0,20,game,Game code,sub_004954e0,classified,,vtable slot of vtable_6f9180[48]
+0x00495500,104,game,Game code,sub_00495500,classified,,vtable slot of vtable_6f9180[47]
 0x00495570,336,game,Game code,sub_00495570,unknown,,
 0x004956c0,250,game,Game code,sub_004956c0,unknown,,
 0x004957c0,191,game,Game code,sub_004957c0,unknown,,
@@ -1580,9 +1670,9 @@ address,size,category,group,name,status,doc,notes
 0x00498440,477,game,Game code,sub_00498440,unknown,,
 0x00498620,446,game,Game code,sub_00498620,unknown,,
 0x004987e0,319,game,Game code,sub_004987e0,unknown,,
-0x00498920,2144,game,Game code,sub_00498920,classified,,"constructs or destroys vtable_6f9700, vtable_6f9830"
+0x00498920,2144,game,Game code,StoreScreen_Construct,identified,,0x006f9700; store text
 0x00499180,30,game,Game code,sub_00499180,classified,,vtable slot of vtable_6f9700[0]
-0x004991a0,293,game,Game code,sub_004991a0,classified,,"constructs or destroys vtable_6f9700, vtable_6f9830"
+0x004991a0,293,game,Game code,StoreScreen_Destruct,identified,,0x006f9700; store text
 0x004992d0,363,game,Game code,sub_004992d0,unknown,,
 0x00499440,83,game,Game code,sub_00499440,unknown,,
 0x004994a0,139,game,Game code,sub_004994a0,unknown,,
@@ -1590,27 +1680,36 @@ address,size,category,group,name,status,doc,notes
 0x00499630,365,game,Game code,sub_00499630,unknown,,
 0x004997a0,1329,game,Game code,sub_004997a0,unknown,,
 0x00499ce0,844,game,Game code,sub_00499ce0,unknown,,
-0x0049a030,1383,game,Game code,sub_0049a030,unknown,,
-0x0049a5a0,114,game,Game code,sub_0049a5a0,unknown,,
+0x0049a030,1383,game,Game code,sub_0049a030,classified,,vtable slot of vtable_6f9700[26]
+0x0049a5a0,114,game,Game code,sub_0049a5a0,classified,,vtable slot of vtable_6f9700[44]
 0x0049a620,37,game,Game code,sub_0049a620,unknown,,
 0x0049a650,844,game,Game code,sub_0049a650,unknown,,
 0x0049a9a0,289,game,Game code,sub_0049a9a0,unknown,,
-0x0049aad0,1275,game,Game code,sub_0049aad0,unknown,,
-0x0049afd0,154,game,Game code,sub_0049afd0,unknown,,
-0x0049b06a,295,game,Game code,sub_0049b06a,unknown,,
+0x0049aad0,1028,game,Game code,sub_0049aad0,classified,,vtable slot of vtable_6f9700[22]
+0x0049aee0,81,game,Game code,sub_0049aee0,classified,,vtable slot of vtable_6f9700[20]
+0x0049af40,92,game,Game code,sub_0049af40,classified,,vtable slot of vtable_6f9700[21]
+0x0049afa0,43,game,Game code,sub_0049afa0,classified,,vtable slot of vtable_6f9830[1]
+0x0049afd0,114,game,Game code,sub_0049afd0,unknown,,
+0x0049b050,26,game,Game code,sub_0049b050,classified,,vtable slot of vtable_6f9830[2]
+0x0049b06a,261,game,Game code,sub_0049b06a,unknown,,
+0x0049b170,33,game,Game code,sub_0049b170,classified,,vtable slot of vtable_6f9700[47]
 0x0049b1a0,284,game,Game code,sub_0049b1a0,unknown,,
 0x0049b2c0,2293,game,Game code,sub_0049b2c0,unknown,,
 0x0049bbc0,662,game,Game code,sub_0049bbc0,unknown,,
-0x0049be60,446,game,Game code,sub_0049be60,unknown,,
+0x0049be60,446,game,Game code,sub_0049be60,classified,,vtable slot of vtable_6f9700[54]
 0x0049c020,188,game,Game code,sub_0049c020,unknown,,
 0x0049c0e0,266,game,Game code,sub_0049c0e0,unknown,,
-0x0049c1f0,495,game,Game code,sub_0049c1f0,classified,,"constructs or destroys vtable_6f99a8, vtable_6f9ac0"
+0x0049c1f0,495,game,Game code,TitleScreen_Construct,identified,,0x006f99a8; loading text
 0x0049c3e0,30,game,Game code,sub_0049c3e0,classified,,vtable slot of vtable_6f99a8[0]
-0x0049c400,94,game,Game code,sub_0049c400,classified,,"constructs or destroys vtable_6f99a8, vtable_6f9ac0"
-0x0049c460,1717,game,Game code,sub_0049c460,unknown,,
-0x0049cb20,2453,game,Game code,sub_0049cb20,unknown,,
-0x0049d4c0,55,game,Game code,sub_0049d4c0,unknown,,
-0x0049d500,93,game,Game code,sub_0049d500,unknown,,
+0x0049c400,94,game,Game code,TitleScreen_Destruct,identified,,0x006f99a8; loading text
+0x0049c460,1717,game,Game code,sub_0049c460,classified,,vtable slot of vtable_6f99a8[26]
+0x0049cb20,2276,game,Game code,sub_0049cb20,classified,,vtable slot of vtable_6f99a8[22]
+0x0049d410,35,game,Game code,sub_0049d410,classified,,vtable slot of vtable_6f99a8[20]
+0x0049d440,35,game,Game code,sub_0049d440,classified,,vtable slot of vtable_6f99a8[21]
+0x0049d470,23,game,Game code,sub_0049d470,classified,,vtable slot of vtable_6f9ac0[1]
+0x0049d490,37,game,Game code,sub_0049d490,classified,,vtable slot of vtable_6f9ac0[2]
+0x0049d4c0,55,game,Game code,sub_0049d4c0,classified,,vtable slot of vtable_6f99a8[54]
+0x0049d500,93,game,Game code,sub_0049d500,classified,,vtable slot of vtable_6f99a8[48]
 0x0049d560,4757,game,Game code,DrawTriangle_49d560,classified,,software triangle drawing: 8888 flags 10001; 888 flags 10001
 0x0049e800,3945,game,Game code,DrawTriangle_49e800,classified,,software triangle drawing: 8888 flags 10010
 0x0049f770,6249,game,Game code,DrawTriangle_49f770,classified,,software triangle drawing: 8888 flags 10011
@@ -1813,7 +1912,7 @@ address,size,category,group,name,status,doc,notes
 0x00523570,84,game,Particles trails and definitions,sub_00523570,unknown,,
 0x005235d0,85,game,Particles trails and definitions,sub_005235d0,unknown,,
 0x00523630,45,game,Particles trails and definitions,sub_00523630,unknown,,
-0x00523660,1,game,Particles trails and definitions,sub_00523660,classified,,vtable slot of BaseRes@ResourceManager@Sexy[1]
+0x00523660,1,game,Particles trails and definitions,sub_00523660,classified,,"vtable slot of BaseRes@ResourceManager@Sexy[1], vtable_6f19e0[81], vtable_6f19e0[82]"
 0x00523670,158,game,Particles trails and definitions,sub_00523670,unknown,,
 0x00523710,107,game,Particles trails and definitions,sub_00523710,unknown,,
 0x00523780,58,game,Particles trails and definitions,sub_00523780,unknown,,
@@ -1937,11 +2036,20 @@ address,size,category,group,name,status,doc,notes
 0x0052ae10,231,game,Particles trails and definitions,sub_0052ae10,unknown,,
 0x0052af00,41,game,Particles trails and definitions,sub_0052af00,unknown,,
 0x0052af30,143,game,Particles trails and definitions,sub_0052af30,unknown,,
-0x0052afc0,1097,game,Particles trails and definitions,sub_0052afc0,classified,,"constructs or destroys vtable_6fa110, vtable_6fa120, vtable_6fa258"
+0x0052afc0,1097,game,Particles trails and definitions,UserDialog_Construct,identified,,0x006fa120; user name text nearby
 0x0052b410,30,game,Particles trails and definitions,sub_0052b410,classified,,vtable slot of vtable_6fa120[0]
-0x0052b430,529,game,Particles trails and definitions,sub_0052b430,classified,,"constructs or destroys vtable_6fa120, vtable_6fa258"
+0x0052b430,158,game,Particles trails and definitions,UserDialog_Destruct,identified,,0x006fa120; user name text nearby
+0x0052b4d0,180,game,Particles trails and definitions,sub_0052b4d0,classified,,vtable slot of vtable_6fa120[40]
+0x0052b590,18,game,Particles trails and definitions,sub_0052b590,classified,,vtable slot of vtable_6fa120[73]
+0x0052b5b0,65,game,Particles trails and definitions,sub_0052b5b0,classified,,vtable slot of vtable_6fa120[20]
+0x0052b600,65,game,Particles trails and definitions,sub_0052b600,classified,,vtable slot of vtable_6fa120[21]
 0x0052b650,88,game,Particles trails and definitions,sub_0052b650,unknown,,
-0x0052b6b0,502,game,Particles trails and definitions,sub_0052b6b0,unknown,,
+0x0052b6b0,185,game,Particles trails and definitions,sub_0052b6b0,unknown,,
+0x0052b770,5,game,Particles trails and definitions,sub_0052b770,classified,,vtable slot of vtable_6fa120[26]
+0x0052b780,62,game,Particles trails and definitions,sub_0052b780,classified,,vtable slot of vtable_6fa274[0]
+0x0052b7c0,166,game,Particles trails and definitions,sub_0052b7c0,classified,,vtable slot of vtable_6fa258[2]
+0x0052b870,24,game,Particles trails and definitions,sub_0052b870,classified,,vtable slot of vtable_6fa280[0]
+0x0052b890,22,game,Particles trails and definitions,sub_0052b890,classified,,vtable slot of vtable_6fa280[2]
 0x0052b8b0,55,game,Particles trails and definitions,sub_0052b8b0,unknown,,
 0x0052b8f0,43,game,Particles trails and definitions,sub_0052b8f0,unknown,,
 0x0052b920,646,game,Particles trails and definitions,sub_0052b920,unknown,,
@@ -2012,17 +2120,23 @@ address,size,category,group,name,status,doc,notes
 0x00530ed0,284,game,Game code,sub_00530ed0,unknown,,
 0x00530ff0,262,game,Game code,sub_00530ff0,classified,,constructs or destroys vtable_6fa490
 0x00531100,30,game,Game code,sub_00531100,classified,,vtable slot of vtable_6fa490[0]
-0x00531120,100,game,Game code,sub_00531120,classified,,constructs or destroys vtable_6fa490
-0x00531190,748,game,Game code,sub_00531190,unknown,,
-0x00531480,124,game,Game code,sub_00531480,unknown,,
+0x00531120,75,game,Game code,sub_00531120,classified,,constructs or destroys vtable_6fa490
+0x00531170,20,game,Game code,sub_00531170,classified,,vtable slot of vtable_6fa490[22]
+0x00531190,748,game,Game code,sub_00531190,classified,,vtable slot of vtable_6fa490[26]
+0x00531480,81,game,Game code,sub_00531480,classified,,vtable slot of vtable_6fa490[56]
+0x005314e0,28,game,Game code,sub_005314e0,classified,,vtable slot of vtable_6fa490[52]
 0x00531500,172,game,Game code,sub_00531500,unknown,,
 0x005315b0,232,game,Game code,sub_005315b0,unknown,,
 0x005316a0,3253,game,Game code,sub_005316a0,classified,,constructs or destroys vtable_6fabe0
 0x00532360,30,game,Game code,sub_00532360,classified,,vtable slot of vtable_6fabe0[0]
 0x00532380,419,game,Game code,sub_00532380,classified,,constructs or destroys vtable_6fabe0
-0x00532530,660,game,Game code,sub_00532530,unknown,,
-0x005327d0,3887,game,Game code,sub_005327d0,unknown,,
-0x00533700,142,game,Game code,sub_00533700,unknown,,
+0x00532530,660,game,Game code,sub_00532530,classified,,vtable slot of vtable_6fabe0[22]
+0x005327d0,1816,game,Game code,sub_005327d0,classified,,vtable slot of vtable_6fabe0[26]
+0x00532ef0,5,game,Game code,sub_00532ef0,classified,,"vtable slot of vtable_6ebb20[20], vtable_6fa490[20], vtable_6fabe0[20]"
+0x00532f00,33,game,Game code,sub_00532f00,classified,,vtable slot of vtable_6fabe0[21]
+0x00532f30,972,game,Game code,sub_00532f30,classified,,vtable slot of vtable_6fabe0[70]
+0x00533300,1023,game,Game code,sub_00533300,classified,,vtable slot of vtable_6fabe0[56]
+0x00533700,142,game,Game code,sub_00533700,classified,,vtable slot of vtable_6fabe0[52]
 0x00533790,1044,game,Game code,sub_00533790,unknown,,
 0x00533bb0,304,game,Game code,sub_00533bb0,unknown,,
 0x00533ce0,215,game,Game code,sub_00533ce0,unknown,,
@@ -2041,15 +2155,28 @@ address,size,category,group,name,status,doc,notes
 0x00535be0,30,game,Game code,sub_00535be0,classified,,vtable slot of vtable_6fad08[0]
 0x00535c00,149,game,Game code,sub_00535c00,classified,,"constructs or destroys vtable_6fad08, vtable_6fae40"
 0x00535ca0,140,game,Game code,sub_00535ca0,unknown,,
-0x00535d30,102,game,Game code,sub_00535d30,unknown,,
-0x00535da0,490,game,Game code,sub_00535da0,unknown,,
-0x00535f90,89,game,Game code,sub_00535f90,classified,,"vtable slot of ButtonListener@Sexy[1], ButtonListener@Sexy[2], ButtonListener@Sexy[3] and 28 more"
+0x00535d30,102,game,Game code,sub_00535d30,classified,,vtable slot of vtable_6fad08[22]
+0x00535da0,432,game,Game code,sub_00535da0,classified,,vtable slot of vtable_6fad08[26]
+0x00535f50,22,game,Game code,sub_00535f50,classified,,vtable slot of vtable_6fad08[20]
+0x00535f70,26,game,Game code,sub_00535f70,classified,,vtable slot of vtable_6fae40[1]
+0x00535f90,3,game,Game code,sub_00535f90,classified,,"vtable slot of ButtonListener@Sexy[1], ButtonListener@Sexy[2], ButtonListener@Sexy[3] and 64 more"
+0x00535fa0,73,game,Game code,sub_00535fa0,classified,,vtable slot of vtable_6fad08[21]
 0x00535ff0,75,game,Game code,sub_00535ff0,unknown,,
-0x00536040,1054,game,Game code,sub_00536040,classified,,"constructs or destroys vtable_6f237c, vtable_6fae88, vtable_6fafc0"
+0x00536040,1054,game,Game code,AvatarTermsDialog_Construct,identified,,0x006fae88; avatar maker terms text
 0x00536460,30,game,Game code,sub_00536460,classified,,vtable slot of vtable_6fae88[0]
-0x00536480,433,game,Game code,sub_00536480,classified,,"constructs or destroys vtable_6fae88, vtable_6fafc0"
-0x00536640,539,game,Game code,sub_00536640,unknown,,
-0x00536860,555,game,Game code,sub_00536860,unknown,,
+0x00536480,187,game,Game code,AvatarTermsDialog_Destruct,identified,,0x006fae88; avatar maker terms text
+0x00536540,96,game,Game code,sub_00536540,classified,,vtable slot of vtable_6fae88[77]
+0x005365a0,5,game,Game code,sub_005365a0,classified,,vtable slot of vtable_6fae88[40]
+0x005365b0,16,game,Game code,sub_005365b0,classified,,"vtable slot of vtable_6edd78[73], vtable_6f2510[73], vtable_6fae88[73]"
+0x005365c0,49,game,Game code,sub_005365c0,classified,,vtable slot of vtable_6fae88[20]
+0x00536600,49,game,Game code,sub_00536600,classified,,vtable slot of vtable_6fae88[21]
+0x00536640,539,game,Game code,sub_00536640,classified,,vtable slot of vtable_6fae88[26]
+0x00536860,114,game,Game code,sub_00536860,classified,,vtable slot of vtable_6fae88[22]
+0x005368e0,26,game,Game code,sub_005368e0,classified,,vtable slot of vtable_6fafc0[1]
+0x00536900,198,game,Game code,sub_00536900,classified,,vtable slot of vtable_6fafc0[2]
+0x005369d0,104,game,Game code,sub_005369d0,classified,,vtable slot of vtable_6fae88[56]
+0x00536a40,53,game,Game code,sub_00536a40,classified,,vtable slot of vtable_6fafe0[0]
+0x00536a80,11,game,Game code,sub_00536a80,classified,,vtable slot of vtable_6fafdc[0]
 0x00536a90,98,game,Game code,sub_00536a90,unknown,,
 0x00536b00,7488,game,Game code,sub_00536b00,unknown,,
 0x00538840,105,game,Game code,sub_00538840,unknown,,
@@ -2280,10 +2407,10 @@ address,size,category,group,name,status,doc,notes
 0x0054d490,1120,game,Game code,sub_0054d490,classified,,"vtable slot of ButtonWidget@Sexy[18], Checkbox@Sexy[18], Dialog@Sexy[18] and 36 more"
 0x0054d8f0,309,game,Game code,sub_0054d8f0,classified,,"vtable slot of ButtonWidget@Sexy[16], Checkbox@Sexy[16], Dialog@Sexy[16] and 36 more"
 0x0054da30,26,game,Game code,sub_0054da30,classified,,"vtable slot of WidgetContainer@Sexy[22], WidgetManager@Sexy[22]"
-0x0054da50,582,game,Game code,sub_0054da50,classified,,"vtable slot of ButtonWidget@Sexy[23], Checkbox@Sexy[23], Dialog@Sexy[23] and 17 more"
-0x0054dca0,472,game,Game code,sub_0054dca0,classified,,"vtable slot of ButtonWidget@Sexy[25], Checkbox@Sexy[25], Dialog@Sexy[25] and 17 more"
-0x0054de80,865,game,Game code,sub_0054de80,classified,,"vtable slot of ButtonWidget@Sexy[27], Checkbox@Sexy[27], Dialog@Sexy[27] and 14 more"
-0x0054e1f0,197,game,Game code,sub_0054e1f0,classified,,"vtable slot of ButtonWidget@Sexy[28], Checkbox@Sexy[28], Dialog@Sexy[28] and 14 more"
+0x0054da50,582,game,Game code,sub_0054da50,classified,,"vtable slot of ButtonWidget@Sexy[23], Checkbox@Sexy[23], Dialog@Sexy[23] and 36 more"
+0x0054dca0,472,game,Game code,sub_0054dca0,classified,,"vtable slot of ButtonWidget@Sexy[25], Checkbox@Sexy[25], Dialog@Sexy[25] and 36 more"
+0x0054de80,865,game,Game code,sub_0054de80,classified,,"vtable slot of ButtonWidget@Sexy[27], Checkbox@Sexy[27], Dialog@Sexy[27] and 36 more"
+0x0054e1f0,197,game,Game code,sub_0054e1f0,classified,,"vtable slot of ButtonWidget@Sexy[28], Checkbox@Sexy[28], Dialog@Sexy[28] and 36 more"
 0x0054e2c0,519,game,Game code,sub_0054e2c0,unknown,,
 0x0054e4d0,44,game,Game code,sub_0054e4d0,classified,,vtable slot of WidgetManager@Sexy[0]
 0x0054e500,87,game,Game code,sub_0054e500,unknown,,
@@ -2324,36 +2451,36 @@ address,size,category,group,name,status,doc,notes
 0x0054ffa0,276,game,Game code,sub_0054ffa0,unknown,,
 0x005500c0,172,framework,Widgets,sub_005500c0,unknown,,
 0x00550170,424,framework,Widgets,sub_00550170,unknown,,
-0x00550320,15,framework,Widgets,sub_00550320,classified,,"vtable slot of ButtonWidget@Sexy[60], Checkbox@Sexy[60], Dialog@Sexy[60] and 10 more"
-0x00550330,98,framework,Widgets,sub_00550330,classified,,"vtable slot of ButtonWidget@Sexy[31], Checkbox@Sexy[31], Dialog@Sexy[31] and 12 more"
-0x005503a0,33,framework,Widgets,sub_005503a0,classified,,"vtable slot of ButtonWidget@Sexy[43], Checkbox@Sexy[43], Dialog@Sexy[43] and 12 more"
-0x005503d0,242,framework,Widgets,sub_005503d0,classified,,"vtable slot of ButtonWidget@Sexy[33], Checkbox@Sexy[33], Dialog@Sexy[33] and 12 more"
-0x005504d0,256,framework,Widgets,sub_005504d0,classified,,"vtable slot of ButtonWidget@Sexy[32], Checkbox@Sexy[32], Dialog@Sexy[32] and 12 more"
-0x005505d0,163,framework,Widgets,sub_005505d0,classified,,"vtable slot of ButtonWidget@Sexy[34], Checkbox@Sexy[34], DialogButton@Sexy[34] and 9 more"
-0x00550680,89,framework,Widgets,sub_00550680,classified,,"vtable slot of ButtonWidget@Sexy[36], Checkbox@Sexy[36], Dialog@Sexy[36] and 12 more"
-0x005506e0,108,framework,Widgets,sub_005506e0,classified,,"vtable slot of ButtonWidget@Sexy[35], Checkbox@Sexy[35], Dialog@Sexy[35] and 12 more"
-0x00550750,141,framework,Widgets,sub_00550750,classified,,"vtable slot of ButtonWidget@Sexy[40], Checkbox@Sexy[40], DialogButton@Sexy[40] and 7 more"
-0x005507e0,56,framework,Widgets,sub_005507e0,classified,,"vtable slot of ButtonWidget@Sexy[39], Checkbox@Sexy[39], Dialog@Sexy[39] and 12 more"
-0x00550820,51,framework,Widgets,sub_00550820,classified,,"vtable slot of ButtonWidget@Sexy[41], Checkbox@Sexy[41], Dialog@Sexy[41] and 12 more"
-0x00550860,20,framework,Widgets,sub_00550860,classified,,"vtable slot of ButtonWidget@Sexy[42], Checkbox@Sexy[42], Dialog@Sexy[42] and 10 more"
-0x00550880,198,framework,Widgets,sub_00550880,classified,,"vtable slot of Checkbox@Sexy[37], Dialog@Sexy[37], EditWidget@Sexy[37] and 7 more"
-0x00550950,18,framework,Widgets,sub_00550950,classified,,"vtable slot of ButtonWidget@Sexy[45], Checkbox@Sexy[45], Dialog@Sexy[45] and 10 more"
-0x00550970,18,framework,Widgets,sub_00550970,classified,,"vtable slot of ButtonWidget@Sexy[46], Checkbox@Sexy[46], Dialog@Sexy[46] and 10 more"
+0x00550320,15,framework,Widgets,sub_00550320,classified,,"vtable slot of ButtonWidget@Sexy[60], Checkbox@Sexy[60], Dialog@Sexy[60] and 33 more"
+0x00550330,98,framework,Widgets,sub_00550330,classified,,"vtable slot of ButtonWidget@Sexy[31], Checkbox@Sexy[31], Dialog@Sexy[31] and 34 more"
+0x005503a0,33,framework,Widgets,sub_005503a0,classified,,"vtable slot of ButtonWidget@Sexy[43], Checkbox@Sexy[43], Dialog@Sexy[43] and 34 more"
+0x005503d0,242,framework,Widgets,sub_005503d0,classified,,"vtable slot of ButtonWidget@Sexy[33], Checkbox@Sexy[33], Dialog@Sexy[33] and 34 more"
+0x005504d0,256,framework,Widgets,sub_005504d0,classified,,"vtable slot of ButtonWidget@Sexy[32], Checkbox@Sexy[32], Dialog@Sexy[32] and 34 more"
+0x005505d0,163,framework,Widgets,sub_005505d0,classified,,"vtable slot of ButtonWidget@Sexy[34], Checkbox@Sexy[34], DialogButton@Sexy[34] and 21 more"
+0x00550680,89,framework,Widgets,sub_00550680,classified,,"vtable slot of ButtonWidget@Sexy[36], Checkbox@Sexy[36], Dialog@Sexy[36] and 34 more"
+0x005506e0,108,framework,Widgets,sub_005506e0,classified,,"vtable slot of ButtonWidget@Sexy[35], Checkbox@Sexy[35], Dialog@Sexy[35] and 34 more"
+0x00550750,141,framework,Widgets,sub_00550750,classified,,"vtable slot of ButtonWidget@Sexy[40], Checkbox@Sexy[40], DialogButton@Sexy[40] and 17 more"
+0x005507e0,56,framework,Widgets,sub_005507e0,classified,,"vtable slot of ButtonWidget@Sexy[39], Checkbox@Sexy[39], Dialog@Sexy[39] and 34 more"
+0x00550820,51,framework,Widgets,sub_00550820,classified,,"vtable slot of ButtonWidget@Sexy[41], Checkbox@Sexy[41], Dialog@Sexy[41] and 34 more"
+0x00550860,20,framework,Widgets,sub_00550860,classified,,"vtable slot of ButtonWidget@Sexy[42], Checkbox@Sexy[42], Dialog@Sexy[42] and 32 more"
+0x00550880,198,framework,Widgets,sub_00550880,classified,,"vtable slot of Checkbox@Sexy[37], Dialog@Sexy[37], EditWidget@Sexy[37] and 28 more"
+0x00550950,18,framework,Widgets,sub_00550950,classified,,"vtable slot of ButtonWidget@Sexy[45], Checkbox@Sexy[45], Dialog@Sexy[45] and 32 more"
+0x00550970,18,framework,Widgets,sub_00550970,classified,,"vtable slot of ButtonWidget@Sexy[46], Checkbox@Sexy[46], Dialog@Sexy[46] and 32 more"
 0x00550990,19,framework,Widgets,sub_00550990,classified,,"vtable slot of Checkbox@Sexy[22], ListWidget@Sexy[22], Slider@Sexy[22] and 1 more"
-0x005509b0,122,framework,Widgets,sub_005509b0,classified,,"vtable slot of ButtonWidget@Sexy[48], Checkbox@Sexy[48], Dialog@Sexy[48] and 9 more"
-0x00550a30,66,framework,Widgets,sub_00550a30,classified,,"vtable slot of ButtonWidget@Sexy[38], Checkbox@Sexy[38], Dialog@Sexy[38] and 12 more"
-0x00550a80,119,framework,Widgets,sub_00550a80,classified,,vtable slot of Widget@Sexy[54]
-0x00550b00,143,framework,Widgets,sub_00550b00,classified,,"vtable slot of Checkbox@Sexy[56], ListWidget@Sexy[56], ScrollbarWidget@Sexy[56] and 3 more"
-0x00550b90,13,framework,Widgets,sub_00550b90,classified,,"vtable slot of ButtonWidget@Sexy[58], Checkbox@Sexy[52], Checkbox@Sexy[57] and 18 more"
-0x00550ba0,133,framework,Widgets,sub_00550ba0,classified,,"vtable slot of ButtonWidget@Sexy[62], Checkbox@Sexy[62], Dialog@Sexy[62] and 11 more"
-0x00550c30,303,framework,Widgets,sub_00550c30,classified,,"vtable slot of ButtonWidget@Sexy[61], Checkbox@Sexy[61], Dialog@Sexy[61] and 11 more"
-0x00550d60,93,framework,Widgets,sub_00550d60,classified,,"vtable slot of ButtonWidget@Sexy[63], Checkbox@Sexy[63], Dialog@Sexy[63] and 11 more"
-0x00550dc0,82,framework,Widgets,sub_00550dc0,classified,,"vtable slot of ButtonWidget@Sexy[64], Checkbox@Sexy[64], Dialog@Sexy[64] and 11 more"
-0x00550e20,35,framework,Widgets,sub_00550e20,classified,,"vtable slot of ButtonWidget@Sexy[65], Checkbox@Sexy[65], Dialog@Sexy[65] and 11 more"
-0x00550e50,60,framework,Widgets,sub_00550e50,classified,,"vtable slot of ButtonWidget@Sexy[66], Checkbox@Sexy[66], Dialog@Sexy[66] and 11 more"
-0x00550e90,289,framework,Widgets,sub_00550e90,classified,,"vtable slot of ButtonWidget@Sexy[67], Checkbox@Sexy[67], Dialog@Sexy[67] and 11 more"
-0x00550fc0,90,framework,Widgets,sub_00550fc0,classified,,"vtable slot of ButtonWidget@Sexy[68], Checkbox@Sexy[68], Dialog@Sexy[68] and 11 more"
-0x00551020,104,framework,Widgets,sub_00551020,classified,,"vtable slot of ButtonWidget@Sexy[69], Checkbox@Sexy[69], Dialog@Sexy[69] and 11 more"
+0x005509b0,122,framework,Widgets,sub_005509b0,classified,,"vtable slot of ButtonWidget@Sexy[48], Checkbox@Sexy[48], Dialog@Sexy[48] and 16 more"
+0x00550a30,66,framework,Widgets,sub_00550a30,classified,,"vtable slot of ButtonWidget@Sexy[38], Checkbox@Sexy[38], Dialog@Sexy[38] and 34 more"
+0x00550a80,119,framework,Widgets,sub_00550a80,classified,,"vtable slot of Widget@Sexy[54], vtable_6ed9f0[54], vtable_6ee068[54] and 3 more"
+0x00550b00,143,framework,Widgets,sub_00550b00,classified,,"vtable slot of Checkbox@Sexy[56], ListWidget@Sexy[56], ScrollbarWidget@Sexy[56] and 7 more"
+0x00550b90,13,framework,Widgets,sub_00550b90,classified,,"vtable slot of ButtonWidget@Sexy[58], Checkbox@Sexy[52], Checkbox@Sexy[57] and 59 more"
+0x00550ba0,133,framework,Widgets,sub_00550ba0,classified,,"vtable slot of ButtonWidget@Sexy[62], Checkbox@Sexy[62], Dialog@Sexy[62] and 34 more"
+0x00550c30,303,framework,Widgets,sub_00550c30,classified,,"vtable slot of ButtonWidget@Sexy[61], Checkbox@Sexy[61], Dialog@Sexy[61] and 34 more"
+0x00550d60,93,framework,Widgets,sub_00550d60,classified,,"vtable slot of ButtonWidget@Sexy[63], Checkbox@Sexy[63], Dialog@Sexy[63] and 34 more"
+0x00550dc0,82,framework,Widgets,sub_00550dc0,classified,,"vtable slot of ButtonWidget@Sexy[64], Checkbox@Sexy[64], Dialog@Sexy[64] and 34 more"
+0x00550e20,35,framework,Widgets,sub_00550e20,classified,,"vtable slot of ButtonWidget@Sexy[65], Checkbox@Sexy[65], Dialog@Sexy[65] and 34 more"
+0x00550e50,60,framework,Widgets,sub_00550e50,classified,,"vtable slot of ButtonWidget@Sexy[66], Checkbox@Sexy[66], Dialog@Sexy[66] and 34 more"
+0x00550e90,289,framework,Widgets,sub_00550e90,classified,,"vtable slot of ButtonWidget@Sexy[67], Checkbox@Sexy[67], Dialog@Sexy[67] and 34 more"
+0x00550fc0,90,framework,Widgets,sub_00550fc0,classified,,"vtable slot of ButtonWidget@Sexy[68], Checkbox@Sexy[68], Dialog@Sexy[68] and 34 more"
+0x00551020,104,framework,Widgets,sub_00551020,classified,,"vtable slot of ButtonWidget@Sexy[69], Checkbox@Sexy[69], Dialog@Sexy[69] and 34 more"
 0x00551090,904,framework,Widgets,sub_00551090,unknown,,
 0x00551420,138,framework,Widgets,sub_00551420,unknown,,
 0x005514b0,44,framework,Widgets,sub_005514b0,classified,,"vtable slot of Checkbox@Sexy[0], Slider@Sexy[0], Widget@Sexy[0]"
@@ -2388,15 +2515,15 @@ address,size,category,group,name,status,doc,notes
 0x00552d30,396,framework,Widgets,sub_00552d30,classified,,"vtable slot of ScrollbarWidget@Sexy[85], vtable_6ee1b0[85]"
 0x00552ec0,49,framework,Widgets,sub_00552ec0,classified,,"vtable slot of ScrollbarWidget@Sexy[84], vtable_6ee1b0[84]"
 0x00552f00,145,framework,Widgets,sub_00552f00,classified,,vtable slot of ScrollbarWidget@Sexy[86]
-0x00552fa0,120,framework,Widgets,sub_00552fa0,classified,,vtable slot of ScrollbarWidget@Sexy[87]
-0x00553020,126,framework,Widgets,sub_00553020,classified,,vtable slot of ScrollbarWidget@Sexy[88]
+0x00552fa0,120,framework,Widgets,sub_00552fa0,classified,,"vtable slot of ScrollbarWidget@Sexy[87], vtable_6ee1b0[87]"
+0x00553020,126,framework,Widgets,sub_00553020,classified,,"vtable slot of ScrollbarWidget@Sexy[88], vtable_6ee1b0[88]"
 0x005530a0,1082,framework,Widgets,sub_005530a0,classified,,"vtable slot of ScrollbarWidget@Sexy[26], vtable_6ee1b0[26]"
 0x005534e0,433,framework,Widgets,sub_005534e0,classified,,vtable slot of ScrollbarWidget@Sexy[89]
-0x005536a0,110,framework,Widgets,sub_005536a0,classified,,vtable slot of ScrollbarWidget@Sexy[90]
+0x005536a0,110,framework,Widgets,sub_005536a0,classified,,"vtable slot of ScrollbarWidget@Sexy[90], vtable_6ee1b0[90]"
 0x00553710,119,framework,Widgets,sub_00553710,classified,,"vtable slot of ScrollbarWidget@Sexy[1], vtable_6ee320[1]"
 0x00553790,177,framework,Widgets,sub_00553790,classified,,"vtable slot of ScrollbarWidget@Sexy[3], vtable_6ee320[3]"
 0x00553850,369,framework,Widgets,sub_00553850,classified,,"vtable slot of ScrollbarWidget@Sexy[22], vtable_6ee1b0[22]"
-0x005539d0,187,framework,Widgets,sub_005539d0,classified,,vtable slot of ScrollbarWidget@Sexy[91]
+0x005539d0,187,framework,Widgets,sub_005539d0,classified,,"vtable slot of ScrollbarWidget@Sexy[91], vtable_6ee1b0[91]"
 0x00553a90,327,framework,Widgets,sub_00553a90,classified,,"vtable slot of ScrollbarWidget@Sexy[53], vtable_6ee1b0[53]"
 0x00553be0,73,framework,Widgets,sub_00553be0,classified,,"vtable slot of ScrollbarWidget@Sexy[55], vtable_6ee1b0[55]"
 0x00553c30,159,framework,Widgets,sub_00553c30,classified,,"vtable slot of ScrollbarWidget@Sexy[58], vtable_6ee1b0[58]"
@@ -2441,29 +2568,29 @@ address,size,category,group,name,status,doc,notes
 0x00556070,216,framework,Widgets,sub_00556070,unknown,,
 0x00556150,206,framework,Widgets,sub_00556150,unknown,,
 0x00556220,97,framework,Widgets,sub_00556220,unknown,,
-0x00556290,122,framework,Widgets,sub_00556290,classified,,vtable slot of EditWidget@Sexy[73]
+0x00556290,122,framework,Widgets,sub_00556290,classified,,"vtable slot of EditWidget@Sexy[73], vtable_6f1bb0[73]"
 0x00556310,206,framework,Widgets,sub_00556310,unknown,,
 0x005563e0,13,framework,Widgets,sub_005563e0,classified,,"vtable slot of ?$codecvt@DDH@std[1], EditWidget@Sexy[42], Slider@Sexy[71] and 2 more"
 0x005563f0,55,framework,Widgets,sub_005563f0,classified,,"vtable slot of EditWidget@Sexy[40], vtable_6f1bb0[40]"
-0x00556430,115,framework,Widgets,sub_00556430,classified,,vtable slot of EditWidget@Sexy[72]
+0x00556430,115,framework,Widgets,sub_00556430,classified,,"vtable slot of EditWidget@Sexy[72], vtable_6f1bb0[72]"
 0x005564b0,1783,framework,Widgets,sub_005564b0,classified,,"vtable slot of EditWidget@Sexy[26], vtable_6f1bb0[26]"
 0x00556bb0,150,framework,Widgets,sub_00556bb0,unknown,,
 0x00556c50,144,framework,Widgets,sub_00556c50,classified,,"vtable slot of EditWidget@Sexy[45], vtable_6f1bb0[45]"
 0x00556ce0,99,framework,Widgets,sub_00556ce0,classified,,"vtable slot of EditWidget@Sexy[46], vtable_6f1bb0[46]"
 0x00556d50,151,framework,Widgets,sub_00556d50,classified,,"vtable slot of EditWidget@Sexy[22], vtable_6f1bb0[22]"
 0x00556df0,664,framework,Widgets,sub_00556df0,unknown,,
-0x00557090,120,framework,Widgets,sub_00557090,classified,,vtable slot of EditWidget@Sexy[74]
-0x00557110,7419,framework,Widgets,sub_00557110,classified,,vtable slot of EditWidget@Sexy[70]
+0x00557090,120,framework,Widgets,sub_00557090,classified,,"vtable slot of EditWidget@Sexy[74], vtable_6f1bb0[74]"
+0x00557110,7419,framework,Widgets,sub_00557110,classified,,"vtable slot of EditWidget@Sexy[70], vtable_6f1bb0[70]"
 0x00558e10,107,framework,Widgets,sub_00558e10,classified,,vtable slot of EditWidget@Sexy[48]
 0x00558e80,49,framework,Widgets,sub_00558e80,classified,,vtable slot of EditWidget@Sexy[47]
-0x00558ec0,337,framework,Widgets,sub_00558ec0,classified,,vtable slot of EditWidget@Sexy[75]
-0x00559020,729,framework,Widgets,sub_00559020,classified,,vtable slot of EditWidget@Sexy[76]
-0x00559300,146,framework,Widgets,sub_00559300,classified,,vtable slot of EditWidget@Sexy[53]
-0x005593a0,169,framework,Widgets,sub_005593a0,classified,,vtable slot of EditWidget@Sexy[55]
-0x00559450,281,framework,Widgets,sub_00559450,classified,,vtable slot of EditWidget@Sexy[71]
-0x00559570,123,framework,Widgets,sub_00559570,classified,,vtable slot of EditWidget@Sexy[58]
-0x005595f0,35,framework,Widgets,sub_005595f0,classified,,vtable slot of EditWidget@Sexy[50]
-0x00559620,35,framework,Widgets,sub_00559620,classified,,vtable slot of EditWidget@Sexy[51]
+0x00558ec0,337,framework,Widgets,sub_00558ec0,classified,,"vtable slot of EditWidget@Sexy[75], vtable_6f1bb0[75]"
+0x00559020,729,framework,Widgets,sub_00559020,classified,,"vtable slot of EditWidget@Sexy[76], vtable_6f1bb0[76]"
+0x00559300,146,framework,Widgets,sub_00559300,classified,,"vtable slot of EditWidget@Sexy[53], vtable_6f1bb0[53]"
+0x005593a0,169,framework,Widgets,sub_005593a0,classified,,"vtable slot of EditWidget@Sexy[55], vtable_6f1bb0[55]"
+0x00559450,281,framework,Widgets,sub_00559450,classified,,"vtable slot of EditWidget@Sexy[71], vtable_6f1bb0[71]"
+0x00559570,123,framework,Widgets,sub_00559570,classified,,"vtable slot of EditWidget@Sexy[58], vtable_6f1bb0[58]"
+0x005595f0,35,framework,Widgets,sub_005595f0,classified,,"vtable slot of EditWidget@Sexy[50], vtable_6f1bb0[50]"
+0x00559620,35,framework,Widgets,sub_00559620,classified,,"vtable slot of EditWidget@Sexy[51], vtable_6f1bb0[51]"
 0x00559650,55,framework,Widgets,sub_00559650,classified,,"vtable slot of EditWidget@Sexy[17], vtable_6f1bb0[17]"
 0x00559690,33,framework,Widgets,sub_00559690,classified,,"vtable slot of Checkbox@Sexy[54], ListWidget@Sexy[54]"
 0x005596c0,215,framework,Widgets,sub_005596c0,unknown,,
@@ -2474,38 +2601,38 @@ address,size,category,group,name,status,doc,notes
 0x00559a90,348,framework,Widgets,sub_00559a90,unknown,,
 0x00559bf0,44,framework,Widgets,sub_00559bf0,classified,,"vtable slot of ButtonWidget@Sexy[0], HyperlinkWidget@Sexy[0]"
 0x00559c20,154,framework,Widgets,sub_00559c20,unknown,,
-0x00559cc0,87,framework,Widgets,sub_00559cc0,classified,,"vtable slot of ButtonWidget@Sexy[71], DialogButton@Sexy[71], HyperlinkWidget@Sexy[71] and 2 more"
-0x00559d20,65,framework,Widgets,sub_00559d20,classified,,"vtable slot of ButtonWidget@Sexy[72], DialogButton@Sexy[72], HyperlinkWidget@Sexy[72] and 2 more"
+0x00559cc0,87,framework,Widgets,sub_00559cc0,classified,,"vtable slot of ButtonWidget@Sexy[71], DialogButton@Sexy[71], HyperlinkWidget@Sexy[71] and 3 more"
+0x00559d20,65,framework,Widgets,sub_00559d20,classified,,"vtable slot of ButtonWidget@Sexy[72], DialogButton@Sexy[72], HyperlinkWidget@Sexy[72] and 3 more"
 0x00559d70,49,framework,Widgets,sub_00559d70,unknown,,
-0x00559db0,102,framework,Widgets,sub_00559db0,classified,,"vtable slot of ButtonWidget@Sexy[70], DialogButton@Sexy[70], HyperlinkWidget@Sexy[70] and 2 more"
+0x00559db0,102,framework,Widgets,sub_00559db0,classified,,"vtable slot of ButtonWidget@Sexy[70], DialogButton@Sexy[70], HyperlinkWidget@Sexy[70] and 3 more"
 0x00559e20,2315,framework,Widgets,sub_00559e20,classified,,vtable slot of ButtonWidget@Sexy[26]
-0x0055a730,74,framework,Widgets,sub_0055a730,classified,,"vtable slot of ButtonWidget@Sexy[37], DialogButton@Sexy[37], HyperlinkWidget@Sexy[37] and 2 more"
-0x0055a780,212,framework,Widgets,sub_0055a780,classified,,"vtable slot of ButtonWidget@Sexy[50], DialogButton@Sexy[50], ScrollbuttonWidget@Sexy[50] and 1 more"
-0x0055a860,261,framework,Widgets,sub_0055a860,classified,,"vtable slot of ButtonWidget@Sexy[51], DialogButton@Sexy[51], ScrollbuttonWidget@Sexy[51] and 1 more"
-0x0055a970,74,framework,Widgets,sub_0055a970,classified,,"vtable slot of ButtonWidget@Sexy[52], DialogButton@Sexy[52], HyperlinkWidget@Sexy[52] and 2 more"
-0x0055a9c0,88,framework,Widgets,sub_0055a9c0,classified,,"vtable slot of ButtonWidget@Sexy[53], DialogButton@Sexy[53], HyperlinkWidget@Sexy[53] and 2 more"
-0x0055aa20,113,framework,Widgets,sub_0055aa20,classified,,"vtable slot of ButtonWidget@Sexy[55], DialogButton@Sexy[55], HyperlinkWidget@Sexy[55] and 2 more"
+0x0055a730,74,framework,Widgets,sub_0055a730,classified,,"vtable slot of ButtonWidget@Sexy[37], DialogButton@Sexy[37], HyperlinkWidget@Sexy[37] and 3 more"
+0x0055a780,212,framework,Widgets,sub_0055a780,classified,,"vtable slot of ButtonWidget@Sexy[50], DialogButton@Sexy[50], ScrollbuttonWidget@Sexy[50] and 2 more"
+0x0055a860,261,framework,Widgets,sub_0055a860,classified,,"vtable slot of ButtonWidget@Sexy[51], DialogButton@Sexy[51], ScrollbuttonWidget@Sexy[51] and 2 more"
+0x0055a970,74,framework,Widgets,sub_0055a970,classified,,"vtable slot of ButtonWidget@Sexy[52], DialogButton@Sexy[52], HyperlinkWidget@Sexy[52] and 3 more"
+0x0055a9c0,88,framework,Widgets,sub_0055a9c0,classified,,"vtable slot of ButtonWidget@Sexy[53], DialogButton@Sexy[53], HyperlinkWidget@Sexy[53] and 3 more"
+0x0055aa20,113,framework,Widgets,sub_0055aa20,classified,,"vtable slot of ButtonWidget@Sexy[55], DialogButton@Sexy[55], HyperlinkWidget@Sexy[55] and 3 more"
 0x0055aaa0,340,framework,Widgets,sub_0055aaa0,classified,,"vtable slot of ButtonWidget@Sexy[22], DialogButton@Sexy[22], HyperlinkWidget@Sexy[22] and 3 more"
 0x0055ac00,2239,framework,Widgets,sub_0055ac00,unknown,,
 0x0055b4c0,44,framework,Widgets,sub_0055b4c0,classified,,vtable slot of Dialog@Sexy[0]
 0x0055b4f0,403,framework,Widgets,sub_0055b4f0,unknown,,
-0x0055b690,340,framework,Widgets,sub_0055b690,classified,,"vtable slot of Dialog@Sexy[34], vtable_6f1d38[34]"
-0x0055b7f0,149,framework,Widgets,sub_0055b7f0,classified,,"vtable slot of Dialog@Sexy[70], vtable_6f1d38[70]"
-0x0055b890,87,framework,Widgets,sub_0055b890,classified,,"vtable slot of Dialog@Sexy[71], vtable_6f1d38[71]"
-0x0055b8f0,87,framework,Widgets,sub_0055b8f0,classified,,"vtable slot of Dialog@Sexy[72], vtable_6f1d38[72]"
+0x0055b690,340,framework,Widgets,sub_0055b690,classified,,"vtable slot of Dialog@Sexy[34], vtable_6eb4f8[34], vtable_6edd78[34] and 9 more"
+0x0055b7f0,149,framework,Widgets,sub_0055b7f0,classified,,"vtable slot of Dialog@Sexy[70], vtable_6eb4f8[70], vtable_6edd78[70] and 9 more"
+0x0055b890,87,framework,Widgets,sub_0055b890,classified,,"vtable slot of Dialog@Sexy[71], vtable_6eb4f8[71], vtable_6edd78[71] and 9 more"
+0x0055b8f0,87,framework,Widgets,sub_0055b8f0,classified,,"vtable slot of Dialog@Sexy[72], vtable_6eb4f8[72], vtable_6edd78[72] and 9 more"
 0x0055b950,397,framework,Widgets,sub_0055b950,unknown,,
-0x0055bae0,644,framework,Widgets,sub_0055bae0,classified,,"vtable slot of Dialog@Sexy[73], vtable_6f1d38[73]"
+0x0055bae0,644,framework,Widgets,sub_0055bae0,classified,,"vtable slot of Dialog@Sexy[73], vtable_6eb4f8[73], vtable_6f1d38[73] and 4 more"
 0x0055bd70,1217,framework,Widgets,sub_0055bd70,classified,,vtable slot of Dialog@Sexy[26]
 0x0055c240,130,framework,Widgets,sub_0055c240,classified,,vtable slot of Dialog@Sexy[20]
 0x0055c2d0,130,framework,Widgets,sub_0055c2d0,classified,,vtable slot of Dialog@Sexy[21]
-0x0055c360,154,framework,Widgets,sub_0055c360,classified,,"vtable slot of Dialog@Sexy[30], vtable_6f1d38[30]"
-0x0055c400,911,framework,Widgets,sub_0055c400,classified,,vtable slot of Dialog@Sexy[40]
-0x0055c790,93,framework,Widgets,sub_0055c790,classified,,"vtable slot of Dialog@Sexy[53], vtable_6f1d38[53]"
-0x0055c7f0,393,framework,Widgets,sub_0055c7f0,classified,,"vtable slot of Dialog@Sexy[58], vtable_6f1d38[58]"
-0x0055c980,77,framework,Widgets,sub_0055c980,classified,,"vtable slot of Dialog@Sexy[55], vtable_6f1d38[55]"
-0x0055c9d0,19,framework,Widgets,sub_0055c9d0,classified,,vtable slot of Dialog@Sexy[22]
-0x0055c9f0,20,framework,Widgets,sub_0055c9f0,classified,,"vtable slot of Dialog@Sexy[74], vtable_6f1d38[74]"
-0x0055ca10,118,framework,Widgets,sub_0055ca10,classified,,"vtable slot of Dialog@Sexy[75], vtable_6f1d38[75]"
+0x0055c360,154,framework,Widgets,sub_0055c360,classified,,"vtable slot of Dialog@Sexy[30], vtable_6eb4f8[30], vtable_6edd78[30] and 9 more"
+0x0055c400,911,framework,Widgets,sub_0055c400,classified,,"vtable slot of Dialog@Sexy[40], vtable_6f9700[40]"
+0x0055c790,93,framework,Widgets,sub_0055c790,classified,,"vtable slot of Dialog@Sexy[53], vtable_6eb4f8[53], vtable_6edd78[53] and 9 more"
+0x0055c7f0,393,framework,Widgets,sub_0055c7f0,classified,,"vtable slot of Dialog@Sexy[58], vtable_6eb4f8[58], vtable_6edd78[58] and 8 more"
+0x0055c980,77,framework,Widgets,sub_0055c980,classified,,"vtable slot of Dialog@Sexy[55], vtable_6eb4f8[55], vtable_6edd78[55] and 9 more"
+0x0055c9d0,19,framework,Widgets,sub_0055c9d0,classified,,"vtable slot of Dialog@Sexy[22], vtable_6f2388[22]"
+0x0055c9f0,20,framework,Widgets,sub_0055c9f0,classified,,"vtable slot of Dialog@Sexy[74], vtable_6eb4f8[74], vtable_6edd78[74] and 9 more"
+0x0055ca10,118,framework,Widgets,sub_0055ca10,classified,,"vtable slot of Dialog@Sexy[75], vtable_6eb4f8[75], vtable_6edd78[75] and 9 more"
 0x0055ca90,65,framework,Widgets,sub_0055ca90,classified,,vtable slot of Dialog@Sexy[1]
 0x0055cae0,76,framework,Widgets,sub_0055cae0,classified,,vtable slot of Dialog@Sexy[2]
 0x0055cb30,186,framework,Widgets,sub_0055cb30,unknown,,
@@ -3371,7 +3498,7 @@ address,size,category,group,name,status,doc,notes
 0x005cd2b0,521,framework,Application resources and network,sub_005cd2b0,unknown,,
 0x005cd4c0,60,framework,Application resources and network,sub_005cd4c0,unknown,,
 0x005cd500,20,framework,Application resources and network,sub_005cd500,unknown,,
-0x005cd520,28,framework,Application resources and network,sub_005cd520,classified,,"vtable slot of SexyApp@Sexy[97], SexyAppBase@Sexy[97]"
+0x005cd520,28,framework,Application resources and network,sub_005cd520,classified,,"vtable slot of SexyApp@Sexy[97], SexyAppBase@Sexy[97], vtable_6f19e0[97]"
 0x005cd540,1816,framework,Application resources and network,sub_005cd540,unknown,,
 0x005cdc60,24,framework,Application resources and network,sub_005cdc60,unknown,,
 0x005cdc80,25,framework,Application resources and network,sub_005cdc80,unknown,,
@@ -3381,25 +3508,25 @@ address,size,category,group,name,status,doc,notes
 0x005ce0e0,127,framework,Application resources and network,sub_005ce0e0,unknown,,
 0x005ce160,157,framework,Application resources and network,sub_005ce160,classified,,"vtable slot of SexyApp@Sexy[25], SexyAppBase@Sexy[25]"
 0x005ce200,103,framework,Application resources and network,sub_005ce200,classified,,"vtable slot of SexyApp@Sexy[72], SexyAppBase@Sexy[72]"
-0x005ce270,138,framework,Application resources and network,sub_005ce270,classified,,"vtable slot of SexyApp@Sexy[73], SexyAppBase@Sexy[73]"
-0x005ce300,548,framework,Application resources and network,sub_005ce300,classified,,"vtable slot of SexyApp@Sexy[78], SexyAppBase@Sexy[78]"
+0x005ce270,138,framework,Application resources and network,sub_005ce270,classified,,"vtable slot of SexyApp@Sexy[73], SexyAppBase@Sexy[73], vtable_6f19e0[73]"
+0x005ce300,548,framework,Application resources and network,sub_005ce300,classified,,"vtable slot of SexyApp@Sexy[78], SexyAppBase@Sexy[78], vtable_6f19e0[78]"
 0x005ce530,37,framework,Application resources and network,sub_005ce530,classified,,"vtable slot of SexyApp@Sexy[77], SexyAppBase@Sexy[77]"
-0x005ce560,39,framework,Application resources and network,sub_005ce560,classified,,"vtable slot of SexyApp@Sexy[76], SexyAppBase@Sexy[76]"
-0x005ce590,24,framework,Application resources and network,sub_005ce590,classified,,"vtable slot of SexyApp@Sexy[79], SexyAppBase@Sexy[79]"
-0x005ce5b0,366,framework,Application resources and network,sub_005ce5b0,classified,,"vtable slot of SexyApp@Sexy[75], SexyAppBase@Sexy[75]"
-0x005ce720,43,framework,Application resources and network,sub_005ce720,classified,,"vtable slot of SexyApp@Sexy[74], SexyAppBase@Sexy[74]"
+0x005ce560,39,framework,Application resources and network,sub_005ce560,classified,,"vtable slot of SexyApp@Sexy[76], SexyAppBase@Sexy[76], vtable_6f19e0[76]"
+0x005ce590,24,framework,Application resources and network,sub_005ce590,classified,,"vtable slot of SexyApp@Sexy[79], SexyAppBase@Sexy[79], vtable_6f19e0[79]"
+0x005ce5b0,366,framework,Application resources and network,sub_005ce5b0,classified,,"vtable slot of SexyApp@Sexy[75], SexyAppBase@Sexy[75], vtable_6f19e0[75]"
+0x005ce720,43,framework,Application resources and network,sub_005ce720,classified,,"vtable slot of SexyApp@Sexy[74], SexyAppBase@Sexy[74], vtable_6f19e0[74]"
 0x005ce750,85,framework,Application resources and network,sub_005ce750,classified,,"vtable slot of SexyApp@Sexy[0], SexyAppBase@Sexy[0], vtable_6f1b90[0]"
 0x005ce7b0,85,framework,Application resources and network,sub_005ce7b0,classified,,"vtable slot of SexyApp@Sexy[1], SexyAppBase@Sexy[1], vtable_6f1b90[1]"
-0x005ce810,11,framework,Application resources and network,sub_005ce810,classified,,"vtable slot of ButtonWidget@Sexy[29], ButtonWidget@Sexy[30], Checkbox@Sexy[29] and 76 more"
+0x005ce810,11,framework,Application resources and network,sub_005ce810,classified,,"vtable slot of ButtonWidget@Sexy[29], ButtonWidget@Sexy[30], Checkbox@Sexy[29] and 156 more"
 0x005ce820,23,framework,Application resources and network,sub_005ce820,classified,,"vtable slot of SexyApp@Sexy[35], SexyAppBase@Sexy[35]"
 0x005ce840,53,framework,Application resources and network,sub_005ce840,classified,,vtable slot of SexyAppBase@Sexy[36]
 0x005ce880,172,framework,Application resources and network,sub_005ce880,classified,,"vtable slot of SexyApp@Sexy[37], SexyAppBase@Sexy[37]"
-0x005ce930,382,framework,Application resources and network,sub_005ce930,classified,,"vtable slot of SexyApp@Sexy[38], SexyAppBase@Sexy[38]"
+0x005ce930,382,framework,Application resources and network,sub_005ce930,classified,,"vtable slot of SexyApp@Sexy[38], SexyAppBase@Sexy[38], vtable_6f19e0[38]"
 0x005ceab0,49,framework,Application resources and network,sub_005ceab0,unknown,,
 0x005ceaf0,1036,framework,Application resources and network,sub_005ceaf0,unknown,,
 0x005cef00,12124,framework,Application resources and network,sub_005cef00,unknown,,
 0x005d1e60,63,framework,Application resources and network,sub_005d1e60,unknown,,
-0x005d1ea0,127,framework,Application resources and network,sub_005d1ea0,classified,,"vtable slot of SexyApp@Sexy[64], SexyAppBase@Sexy[64]"
+0x005d1ea0,127,framework,Application resources and network,sub_005d1ea0,classified,,"vtable slot of SexyApp@Sexy[64], SexyAppBase@Sexy[64], vtable_6f19e0[64]"
 0x005d1f20,987,framework,Application resources and network,sub_005d1f20,unknown,,
 0x005d2300,45,framework,Application resources and network,sub_005d2300,unknown,,
 0x005d2330,33,framework,Application resources and network,sub_005d2330,unknown,,
@@ -3417,7 +3544,7 @@ address,size,category,group,name,status,doc,notes
 0x005d3760,1887,framework,Application resources and network,sub_005d3760,unknown,,
 0x005d3ec0,243,framework,Application resources and network,sub_005d3ec0,unknown,,
 0x005d3fc0,52,framework,Application resources and network,sub_005d3fc0,unknown,,
-0x005d4000,76,framework,Application resources and network,sub_005d4000,classified,,"vtable slot of SexyApp@Sexy[39], SexyAppBase@Sexy[39]"
+0x005d4000,76,framework,Application resources and network,sub_005d4000,classified,,"vtable slot of SexyApp@Sexy[39], SexyAppBase@Sexy[39], vtable_6f19e0[39]"
 0x005d4050,1230,framework,Application resources and network,sub_005d4050,classified,,vtable slot of SexyAppBase@Sexy[40]
 0x005d4520,388,framework,Application resources and network,sub_005d4520,classified,,"vtable slot of SexyApp@Sexy[42], SexyAppBase@Sexy[42]"
 0x005d46b0,71,framework,Application resources and network,sub_005d46b0,unknown,,
@@ -3425,19 +3552,19 @@ address,size,category,group,name,status,doc,notes
 0x005d4720,121,framework,Application resources and network,sub_005d4720,classified,,vtable slot of SexyAppBase@Sexy[8]
 0x005d47a0,62,framework,Application resources and network,sub_005d47a0,classified,,"vtable slot of SexyApp@Sexy[10], SexyAppBase@Sexy[10], vtable_6f19e0[10]"
 0x005d47e0,362,framework,Application resources and network,sub_005d47e0,classified,,"vtable slot of SexyApp@Sexy[9], SexyAppBase@Sexy[9], vtable_6f19e0[9]"
-0x005d4950,528,framework,Application resources and network,sub_005d4950,classified,,"vtable slot of SexyApp@Sexy[92], SexyAppBase@Sexy[92]"
+0x005d4950,528,framework,Application resources and network,sub_005d4950,classified,,"vtable slot of SexyApp@Sexy[92], SexyAppBase@Sexy[92], vtable_6f19e0[92]"
 0x005d4b60,1176,framework,Application resources and network,sub_005d4b60,unknown,,
 0x005d5000,691,framework,Application resources and network,sub_005d5000,unknown,,
 0x005d52c0,923,framework,Application resources and network,sub_005d52c0,unknown,,
-0x005d5660,1485,framework,Application resources and network,sub_005d5660,classified,,"vtable slot of SexyApp@Sexy[91], SexyAppBase@Sexy[91]"
-0x005d5c30,407,framework,Application resources and network,sub_005d5c30,classified,,"vtable slot of SexyApp@Sexy[33], SexyAppBase@Sexy[33]"
-0x005d5dd0,94,framework,Application resources and network,sub_005d5dd0,classified,,"vtable slot of SexyApp@Sexy[27], SexyAppBase@Sexy[27]"
-0x005d5e30,91,framework,Application resources and network,sub_005d5e30,classified,,"vtable slot of SexyApp@Sexy[28], SexyAppBase@Sexy[28]"
-0x005d5e90,127,framework,Application resources and network,sub_005d5e90,classified,,"vtable slot of SexyApp@Sexy[30], SexyAppBase@Sexy[30]"
-0x005d5f10,230,framework,Application resources and network,sub_005d5f10,classified,,"vtable slot of SexyApp@Sexy[29], SexyAppBase@Sexy[29]"
-0x005d6000,367,framework,Application resources and network,sub_005d6000,classified,,"vtable slot of SexyApp@Sexy[32], SexyAppBase@Sexy[32]"
-0x005d6170,458,framework,Application resources and network,sub_005d6170,classified,,"vtable slot of SexyApp@Sexy[31], SexyAppBase@Sexy[31]"
-0x005d6340,51,framework,Application resources and network,sub_005d6340,classified,,"vtable slot of SexyApp@Sexy[34], SexyAppBase@Sexy[34]"
+0x005d5660,1485,framework,Application resources and network,sub_005d5660,classified,,"vtable slot of SexyApp@Sexy[91], SexyAppBase@Sexy[91], vtable_6f19e0[91]"
+0x005d5c30,407,framework,Application resources and network,sub_005d5c30,classified,,"vtable slot of SexyApp@Sexy[33], SexyAppBase@Sexy[33], vtable_6f19e0[33]"
+0x005d5dd0,94,framework,Application resources and network,sub_005d5dd0,classified,,"vtable slot of SexyApp@Sexy[27], SexyAppBase@Sexy[27], vtable_6f19e0[27]"
+0x005d5e30,91,framework,Application resources and network,sub_005d5e30,classified,,"vtable slot of SexyApp@Sexy[28], SexyAppBase@Sexy[28], vtable_6f19e0[28]"
+0x005d5e90,127,framework,Application resources and network,sub_005d5e90,classified,,"vtable slot of SexyApp@Sexy[30], SexyAppBase@Sexy[30], vtable_6f19e0[30]"
+0x005d5f10,230,framework,Application resources and network,sub_005d5f10,classified,,"vtable slot of SexyApp@Sexy[29], SexyAppBase@Sexy[29], vtable_6f19e0[29]"
+0x005d6000,367,framework,Application resources and network,sub_005d6000,classified,,"vtable slot of SexyApp@Sexy[32], SexyAppBase@Sexy[32], vtable_6f19e0[32]"
+0x005d6170,458,framework,Application resources and network,sub_005d6170,classified,,"vtable slot of SexyApp@Sexy[31], SexyAppBase@Sexy[31], vtable_6f19e0[31]"
+0x005d6340,51,framework,Application resources and network,sub_005d6340,classified,,"vtable slot of SexyApp@Sexy[34], SexyAppBase@Sexy[34], vtable_6f19e0[34]"
 0x005d6380,1091,framework,Application resources and network,sub_005d6380,unknown,,
 0x005d67d0,44,framework,Application resources and network,sub_005d67d0,unknown,,
 0x005d6800,535,framework,Application resources and network,sub_005d6800,unknown,,
@@ -3446,7 +3573,7 @@ address,size,category,group,name,status,doc,notes
 0x005d71b0,263,framework,Application resources and network,sub_005d71b0,unknown,,
 0x005d72c0,1526,framework,Application resources and network,sub_005d72c0,unknown,,
 0x005d78c0,3573,framework,Application resources and network,sub_005d78c0,unknown,,
-0x005d86c0,159,framework,Application resources and network,sub_005d86c0,classified,,"vtable slot of SexyApp@Sexy[46], SexyAppBase@Sexy[46]"
+0x005d86c0,159,framework,Application resources and network,sub_005d86c0,classified,,"vtable slot of SexyApp@Sexy[46], SexyAppBase@Sexy[46], vtable_6f19e0[46]"
 0x005d8760,257,framework,Application resources and network,sub_005d8760,unknown,,
 0x005d8870,94,framework,Application resources and network,sub_005d8870,unknown,,
 0x005d88d0,206,framework,Application resources and network,sub_005d88d0,unknown,,
@@ -3454,33 +3581,33 @@ address,size,category,group,name,status,doc,notes
 0x005d8aa0,1332,framework,Application resources and network,sub_005d8aa0,unknown,,
 0x005d8fe0,2532,framework,Application resources and network,sub_005d8fe0,unknown,,
 0x005d99d0,104,framework,Application resources and network,sub_005d99d0,unknown,,
-0x005d9a40,56,framework,Application resources and network,sub_005d9a40,classified,,"vtable slot of SexyApp@Sexy[84], SexyAppBase@Sexy[84]"
+0x005d9a40,56,framework,Application resources and network,sub_005d9a40,classified,,"vtable slot of SexyApp@Sexy[84], SexyAppBase@Sexy[84], vtable_6f19e0[84]"
 0x005d9a80,985,framework,Application resources and network,sub_005d9a80,classified,,"vtable slot of SexyApp@Sexy[85], SexyAppBase@Sexy[85]"
-0x005d9e60,15,framework,Application resources and network,sub_005d9e60,classified,,"vtable slot of SexyApp@Sexy[86], SexyAppBase@Sexy[86]"
+0x005d9e60,15,framework,Application resources and network,sub_005d9e60,classified,,"vtable slot of SexyApp@Sexy[86], SexyAppBase@Sexy[86], vtable_6f19e0[86]"
 0x005d9e70,5136,framework,Application resources and network,sub_005d9e70,unknown,,
-0x005db280,47,framework,Application resources and network,sub_005db280,classified,,"vtable slot of SexyApp@Sexy[89], SexyAppBase@Sexy[89]"
+0x005db280,47,framework,Application resources and network,sub_005db280,classified,,"vtable slot of SexyApp@Sexy[89], SexyAppBase@Sexy[89], vtable_6f19e0[89]"
 0x005db2b0,2680,framework,Application resources and network,sub_005db2b0,classified,,"vtable slot of SexyApp@Sexy[11], SexyAppBase@Sexy[11], vtable_6f19e0[11]"
-0x005dbd30,153,framework,Application resources and network,sub_005dbd30,classified,,"vtable slot of SexyApp@Sexy[14], SexyAppBase@Sexy[14]"
-0x005dbdd0,250,framework,Application resources and network,sub_005dbdd0,classified,,"vtable slot of SexyApp@Sexy[15], SexyAppBase@Sexy[15]"
-0x005dbed0,153,framework,Application resources and network,sub_005dbed0,classified,,"vtable slot of SexyApp@Sexy[13], SexyAppBase@Sexy[13]"
+0x005dbd30,153,framework,Application resources and network,sub_005dbd30,classified,,"vtable slot of SexyApp@Sexy[14], SexyAppBase@Sexy[14], vtable_6f19e0[14]"
+0x005dbdd0,250,framework,Application resources and network,sub_005dbdd0,classified,,"vtable slot of SexyApp@Sexy[15], SexyAppBase@Sexy[15], vtable_6f19e0[15]"
+0x005dbed0,153,framework,Application resources and network,sub_005dbed0,classified,,"vtable slot of SexyApp@Sexy[13], SexyAppBase@Sexy[13], vtable_6f19e0[13]"
 0x005dbf70,111,framework,Application resources and network,sub_005dbf70,unknown,,
 0x005dbfe0,79,framework,Application resources and network,sub_005dbfe0,unknown,,
 0x005dc030,352,framework,Application resources and network,sub_005dc030,unknown,,
 0x005dc190,30,framework,Application resources and network,sub_005dc190,unknown,,
 0x005dc1b0,69,framework,Application resources and network,sub_005dc1b0,unknown,,
 0x005dc200,258,framework,Application resources and network,sub_005dc200,classified,,"vtable slot of SexyApp@Sexy[68], SexyAppBase@Sexy[68]"
-0x005dc310,48,framework,Application resources and network,sub_005dc310,classified,,"vtable slot of SexyApp@Sexy[69], SexyAppBase@Sexy[69]"
-0x005dc340,52,framework,Application resources and network,sub_005dc340,classified,,"vtable slot of SexyApp@Sexy[70], SexyAppBase@Sexy[70]"
-0x005dc380,121,framework,Application resources and network,sub_005dc380,classified,,"vtable slot of SexyApp@Sexy[71], SexyAppBase@Sexy[71]"
+0x005dc310,48,framework,Application resources and network,sub_005dc310,classified,,"vtable slot of SexyApp@Sexy[69], SexyAppBase@Sexy[69], vtable_6f19e0[69]"
+0x005dc340,52,framework,Application resources and network,sub_005dc340,classified,,"vtable slot of SexyApp@Sexy[70], SexyAppBase@Sexy[70], vtable_6f19e0[70]"
+0x005dc380,121,framework,Application resources and network,sub_005dc380,classified,,"vtable slot of SexyApp@Sexy[71], SexyAppBase@Sexy[71], vtable_6f19e0[71]"
 0x005dc400,996,framework,Application resources and network,sub_005dc400,classified,,"vtable slot of SexyApp@Sexy[12], SexyAppBase@Sexy[12]"
 0x005dc7f0,344,framework,Application resources and network,sub_005dc7f0,unknown,,
 0x005dc950,192,framework,Application resources and network,sub_005dc950,unknown,,
 0x005dca10,2049,framework,Application resources and network,sub_005dca10,classified,,"vtable slot of SexyApp@Sexy[7], SexyAppBase@Sexy[7], vtable_6f19e0[7]"
-0x005dd220,67,framework,Application resources and network,sub_005dd220,classified,,"vtable slot of SexyApp@Sexy[94], SexyAppBase@Sexy[94]"
-0x005dd270,403,framework,Application resources and network,sub_005dd270,classified,,"vtable slot of SexyApp@Sexy[95], SexyAppBase@Sexy[95]"
+0x005dd220,67,framework,Application resources and network,sub_005dd220,classified,,"vtable slot of SexyApp@Sexy[94], SexyAppBase@Sexy[94], vtable_6f19e0[94]"
+0x005dd270,403,framework,Application resources and network,sub_005dd270,classified,,"vtable slot of SexyApp@Sexy[95], SexyAppBase@Sexy[95], vtable_6f19e0[95]"
 0x005dd410,58,framework,Application resources and network,sub_005dd410,classified,,"vtable slot of SexyApp@Sexy[96], SexyAppBase@Sexy[96]"
 0x005dd450,321,framework,Application resources and network,sub_005dd450,unknown,,
-0x005dd5a0,766,framework,Application resources and network,sub_005dd5a0,classified,,"vtable slot of SexyApp@Sexy[48], SexyAppBase@Sexy[48]"
+0x005dd5a0,766,framework,Application resources and network,SexyAppBase_Start,identified,,called by GameApp_Start
 0x005dd8a0,1159,framework,Application resources and network,sub_005dd8a0,unknown,,
 0x005ddd30,112,framework,Application resources and network,sub_005ddd30,unknown,,
 0x005ddda0,144,framework,Application resources and network,sub_005ddda0,unknown,,
@@ -3494,33 +3621,33 @@ address,size,category,group,name,status,doc,notes
 0x005de210,172,framework,Application resources and network,sub_005de210,unknown,,
 0x005de2c0,162,framework,Application resources and network,sub_005de2c0,unknown,,
 0x005de370,21,framework,Application resources and network,sub_005de370,unknown,,
-0x005de390,212,framework,Application resources and network,sub_005de390,classified,,"vtable slot of SexyApp@Sexy[43], SexyAppBase@Sexy[43]"
-0x005de470,409,framework,Application resources and network,sub_005de470,classified,,"vtable slot of SexyApp@Sexy[44], SexyAppBase@Sexy[44]"
+0x005de390,212,framework,Application resources and network,sub_005de390,classified,,"vtable slot of SexyApp@Sexy[43], SexyAppBase@Sexy[43], vtable_6f19e0[43]"
+0x005de470,409,framework,Application resources and network,sub_005de470,classified,,"vtable slot of SexyApp@Sexy[44], SexyAppBase@Sexy[44], vtable_6f19e0[44]"
 0x005de610,782,framework,Application resources and network,sub_005de610,unknown,,
 0x005de920,97,framework,Application resources and network,sub_005de920,unknown,,
 0x005de990,1911,framework,Application resources and network,sub_005de990,classified,,vtable slot of SexyAppBase@Sexy[45]
 0x005df110,15,framework,Application resources and network,sub_005df110,classified,,"vtable slot of MusicInterface@Sexy[16], SexyApp@Sexy[52], SexyAppBase@Sexy[52]"
-0x005df120,291,framework,Application resources and network,sub_005df120,classified,,"vtable slot of SexyApp@Sexy[18], SexyAppBase@Sexy[18]"
+0x005df120,291,framework,Application resources and network,sub_005df120,classified,,"vtable slot of SexyApp@Sexy[18], SexyAppBase@Sexy[18], vtable_6f19e0[18]"
 0x005df250,3986,framework,Application resources and network,sub_005df250,classified,,vtable slot of SexyAppBase@Sexy[49]
-0x005e01f0,72,framework,Application resources and network,sub_005e01f0,classified,,"vtable slot of SexyApp@Sexy[47], SexyAppBase@Sexy[47]"
+0x005e01f0,72,framework,Application resources and network,sub_005e01f0,classified,,"vtable slot of SexyApp@Sexy[47], SexyAppBase@Sexy[47], vtable_6f19e0[47]"
 0x005e0240,316,framework,Application resources and network,sub_005e0240,unknown,,
 0x005e0380,241,framework,Application resources and network,sub_005e0380,unknown,,
 0x005e0480,38,framework,Application resources and network,sub_005e0480,unknown,,
 0x005e04b0,38,framework,Application resources and network,sub_005e04b0,unknown,,
-0x005e04e0,567,framework,Application resources and network,sub_005e04e0,classified,,"vtable slot of SexyApp@Sexy[65], SexyAppBase@Sexy[65]"
+0x005e04e0,567,framework,Application resources and network,sub_005e04e0,classified,,"vtable slot of SexyApp@Sexy[65], SexyAppBase@Sexy[65], vtable_6f19e0[65]"
 0x005e0720,294,framework,Application resources and network,sub_005e0720,unknown,,
 0x005e0850,58,framework,Application resources and network,sub_005e0850,unknown,,
 0x005e0890,84,framework,Application resources and network,sub_005e0890,classified,,"vtable slot of SexyApp@Sexy[54], SexyAppBase@Sexy[54]"
-0x005e08f0,101,framework,Application resources and network,sub_005e08f0,classified,,"vtable slot of SexyApp@Sexy[53], SexyAppBase@Sexy[53]"
-0x005e0960,28,framework,Application resources and network,sub_005e0960,classified,,"vtable slot of SexyApp@Sexy[58], SexyAppBase@Sexy[58]"
-0x005e0980,125,framework,Application resources and network,sub_005e0980,classified,,"vtable slot of SexyApp@Sexy[62], SexyAppBase@Sexy[62]"
-0x005e0a00,137,framework,Application resources and network,sub_005e0a00,classified,,"vtable slot of SexyApp@Sexy[63], SexyAppBase@Sexy[63]"
-0x005e0a90,20,framework,Application resources and network,sub_005e0a90,classified,,"vtable slot of SexyApp@Sexy[56], SexyAppBase@Sexy[56]"
-0x005e0ab0,104,framework,Application resources and network,sub_005e0ab0,classified,,"vtable slot of SexyApp@Sexy[60], SexyAppBase@Sexy[60]"
-0x005e0b20,20,framework,Application resources and network,sub_005e0b20,classified,,"vtable slot of SexyApp@Sexy[57], SexyAppBase@Sexy[57]"
-0x005e0b40,104,framework,Application resources and network,sub_005e0b40,classified,,"vtable slot of SexyApp@Sexy[61], SexyAppBase@Sexy[61]"
-0x005e0bb0,38,framework,Application resources and network,sub_005e0bb0,classified,,"vtable slot of SexyApp@Sexy[55], SexyAppBase@Sexy[55]"
-0x005e0be0,65,framework,Application resources and network,sub_005e0be0,classified,,"vtable slot of SexyApp@Sexy[59], SexyAppBase@Sexy[59]"
+0x005e08f0,101,framework,Application resources and network,sub_005e08f0,classified,,"vtable slot of SexyApp@Sexy[53], SexyAppBase@Sexy[53], vtable_6f19e0[53]"
+0x005e0960,28,framework,Application resources and network,sub_005e0960,classified,,"vtable slot of SexyApp@Sexy[58], SexyAppBase@Sexy[58], vtable_6f19e0[58]"
+0x005e0980,125,framework,Application resources and network,sub_005e0980,classified,,"vtable slot of SexyApp@Sexy[62], SexyAppBase@Sexy[62], vtable_6f19e0[62]"
+0x005e0a00,137,framework,Application resources and network,sub_005e0a00,classified,,"vtable slot of SexyApp@Sexy[63], SexyAppBase@Sexy[63], vtable_6f19e0[63]"
+0x005e0a90,20,framework,Application resources and network,sub_005e0a90,classified,,"vtable slot of SexyApp@Sexy[56], SexyAppBase@Sexy[56], vtable_6f19e0[56]"
+0x005e0ab0,104,framework,Application resources and network,sub_005e0ab0,classified,,"vtable slot of SexyApp@Sexy[60], SexyAppBase@Sexy[60], vtable_6f19e0[60]"
+0x005e0b20,20,framework,Application resources and network,sub_005e0b20,classified,,"vtable slot of SexyApp@Sexy[57], SexyAppBase@Sexy[57], vtable_6f19e0[57]"
+0x005e0b40,104,framework,Application resources and network,sub_005e0b40,classified,,"vtable slot of SexyApp@Sexy[61], SexyAppBase@Sexy[61], vtable_6f19e0[61]"
+0x005e0bb0,38,framework,Application resources and network,sub_005e0bb0,classified,,"vtable slot of SexyApp@Sexy[55], SexyAppBase@Sexy[55], vtable_6f19e0[55]"
+0x005e0be0,65,framework,Application resources and network,sub_005e0be0,classified,,"vtable slot of SexyApp@Sexy[59], SexyAppBase@Sexy[59], vtable_6f19e0[59]"
 0x005e0c30,134,framework,Application resources and network,sub_005e0c30,unknown,,
 0x005e0cc0,269,framework,Application resources and network,sub_005e0cc0,unknown,,
 0x005e0dd0,43,framework,Application resources and network,sub_005e0dd0,unknown,,
@@ -3529,9 +3656,9 @@ address,size,category,group,name,status,doc,notes
 0x005e0e70,49,framework,Application resources and network,sub_005e0e70,unknown,,
 0x005e0eb0,151,framework,Application resources and network,sub_005e0eb0,unknown,,
 0x005e0f50,770,framework,Application resources and network,sub_005e0f50,unknown,,
-0x005e1260,585,framework,Application resources and network,sub_005e1260,classified,,"vtable slot of SexyApp@Sexy[66], SexyAppBase@Sexy[66]"
+0x005e1260,585,framework,Application resources and network,sub_005e1260,classified,,"vtable slot of SexyApp@Sexy[66], SexyAppBase@Sexy[66], vtable_6f19e0[66]"
 0x005e14b0,32,framework,Application resources and network,sub_005e14b0,unknown,,
-0x005e14d0,749,framework,Application resources and network,sub_005e14d0,classified,,"vtable slot of SexyApp@Sexy[67], SexyAppBase@Sexy[67]"
+0x005e14d0,749,framework,Application resources and network,sub_005e14d0,classified,,"vtable slot of SexyApp@Sexy[67], SexyAppBase@Sexy[67], vtable_6f19e0[67]"
 0x005e17c0,406,framework,Application resources and network,sub_005e17c0,unknown,,
 0x005e1960,15,framework,Application resources and network,sub_005e1960,classified,,vtable slot of SexyAppBase@Sexy[98]
 0x005e1970,252,framework,Application resources and network,sub_005e1970,unknown,,
@@ -4693,9 +4820,9 @@ address,size,category,group,name,status,doc,notes
 0x0062fcc0,20,framework,Sound and music,sub_0062fcc0,unknown,,
 0x0062fce0,15,framework,Sound and music,sub_0062fce0,classified,,"vtable slot of MusicInterface@Sexy[1], SexyAppBase@Sexy[90]"
 0x0062fcf0,13,framework,Sound and music,sub_0062fcf0,classified,,"vtable slot of FModMusicInterface@Sexy[15], FModMusicInterface@Sexy[18], Image@Sexy[2] and 5 more"
-0x0062fd00,13,framework,Sound and music,sub_0062fd00,classified,,"vtable slot of ?$basic_streambuf@DU?$char_traits@D@std[13], ButtonWidget@Sexy[6], ButtonWidget@Sexy[8] and 164 more"
+0x0062fd00,13,framework,Sound and music,sub_0062fd00,classified,,"vtable slot of ?$basic_streambuf@DU?$char_traits@D@std[13], ButtonWidget@Sexy[6], ButtonWidget@Sexy[8] and 267 more"
 0x0062fd10,13,framework,Sound and music,sub_0062fd10,classified,,vtable slot of MusicInterface@Sexy[11]
-0x0062fd20,13,framework,Sound and music,sub_0062fd20,classified,,"vtable slot of Checkbox@Sexy[55], ListWidget@Sexy[55], MusicInterface@Sexy[12] and 4 more"
+0x0062fd20,13,framework,Sound and music,sub_0062fd20,classified,,"vtable slot of Checkbox@Sexy[55], ListWidget@Sexy[55], MusicInterface@Sexy[12] and 26 more"
 0x0062fd30,1770,framework,Sound and music,sub_0062fd30,unknown,,
 0x00630420,90,framework,Image files,sub_00630420,unknown,,
 0x00630480,78,framework,Image files,sub_00630480,unknown,,
@@ -4766,23 +4893,23 @@ address,size,category,group,name,status,doc,notes
 0x006384a0,1302,framework,PopCap application and licence client,sub_006384a0,unknown,,
 0x006389c0,3065,framework,PopCap application and licence client,sub_006389c0,classified,,vtable slot of SexyApp@Sexy[24]
 0x006395c0,296,framework,PopCap application and licence client,sub_006395c0,classified,,vtable slot of SexyApp@Sexy[23]
-0x006396f0,1083,framework,PopCap application and licence client,sub_006396f0,classified,,vtable slot of SexyApp@Sexy[103]
-0x00639b30,2585,framework,PopCap application and licence client,sub_00639b30,classified,,vtable slot of SexyApp@Sexy[102]
-0x0063a550,144,framework,PopCap application and licence client,sub_0063a550,classified,,vtable slot of SexyApp@Sexy[99]
-0x0063a5e0,37,framework,PopCap application and licence client,sub_0063a5e0,classified,,vtable slot of SexyApp@Sexy[100]
+0x006396f0,1083,framework,PopCap application and licence client,sub_006396f0,classified,,"vtable slot of SexyApp@Sexy[103], vtable_6f19e0[103]"
+0x00639b30,2585,framework,PopCap application and licence client,sub_00639b30,classified,,"vtable slot of SexyApp@Sexy[102], vtable_6f19e0[102]"
+0x0063a550,144,framework,PopCap application and licence client,sub_0063a550,classified,,"vtable slot of SexyApp@Sexy[99], vtable_6f19e0[99]"
+0x0063a5e0,37,framework,PopCap application and licence client,sub_0063a5e0,classified,,"vtable slot of SexyApp@Sexy[100], vtable_6f19e0[100]"
 0x0063a610,49,framework,PopCap application and licence client,sub_0063a610,classified,,vtable slot of SexyApp@Sexy[36]
-0x0063a650,166,framework,PopCap application and licence client,sub_0063a650,classified,,vtable slot of SexyApp@Sexy[101]
-0x0063a700,882,framework,PopCap application and licence client,sub_0063a700,classified,,vtable slot of SexyApp@Sexy[90]
-0x0063aa80,99,framework,PopCap application and licence client,sub_0063aa80,classified,,vtable slot of SexyApp@Sexy[21]
-0x0063aaf0,142,framework,PopCap application and licence client,sub_0063aaf0,classified,,vtable slot of SexyApp@Sexy[104]
+0x0063a650,166,framework,PopCap application and licence client,sub_0063a650,classified,,"vtable slot of SexyApp@Sexy[101], vtable_6f19e0[101]"
+0x0063a700,882,framework,PopCap application and licence client,sub_0063a700,classified,,"vtable slot of SexyApp@Sexy[90], vtable_6f19e0[90]"
+0x0063aa80,99,framework,PopCap application and licence client,sub_0063aa80,classified,,"vtable slot of SexyApp@Sexy[21], vtable_6f19e0[21]"
+0x0063aaf0,142,framework,PopCap application and licence client,sub_0063aaf0,classified,,"vtable slot of SexyApp@Sexy[104], vtable_6f19e0[104]"
 0x0063ab80,946,framework,PopCap application and licence client,sub_0063ab80,classified,,vtable slot of SexyApp@Sexy[45]
-0x0063af40,1042,framework,PopCap application and licence client,sub_0063af40,classified,,vtable slot of SexyApp@Sexy[40]
-0x0063b360,655,framework,PopCap application and licence client,sub_0063b360,classified,,vtable slot of SexyApp@Sexy[41]
+0x0063af40,1042,framework,PopCap application and licence client,sub_0063af40,classified,,"vtable slot of SexyApp@Sexy[40], vtable_6f19e0[40]"
+0x0063b360,655,framework,PopCap application and licence client,sub_0063b360,classified,,"vtable slot of SexyApp@Sexy[41], vtable_6f19e0[41]"
 0x0063b5f0,72,framework,PopCap application and licence client,sub_0063b5f0,classified,,vtable slot of SexyApp@Sexy[26]
-0x0063b640,1048,framework,PopCap application and licence client,sub_0063b640,classified,,vtable slot of SexyApp@Sexy[93]
+0x0063b640,1048,framework,PopCap application and licence client,sub_0063b640,classified,,"vtable slot of SexyApp@Sexy[93], vtable_6f19e0[93]"
 0x0063ba60,919,framework,PopCap application and licence client,sub_0063ba60,classified,,vtable slot of SexyApp@Sexy[49]
 0x0063be00,33,framework,PopCap application and licence client,sub_0063be00,classified,,vtable slot of SexyApp@Sexy[8]
-0x0063be30,215,framework,PopCap application and licence client,sub_0063be30,classified,,vtable slot of SexyApp@Sexy[98]
+0x0063be30,215,framework,PopCap application and licence client,sub_0063be30,classified,,"vtable slot of SexyApp@Sexy[98], vtable_6f19e0[98]"
 0x0063bf10,52,framework,PopCap application and licence client,sub_0063bf10,unknown,,
 0x0063bf50,688,framework,PopCap application and licence client,sub_0063bf50,unknown,,
 0x0063c200,90,framework,PopCap application and licence client,sub_0063c200,unknown,,

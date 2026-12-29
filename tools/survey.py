@@ -80,7 +80,9 @@ def main():
                if re.fullmatch(r"0x[0-9a-f]+", r["address"])}
     tables = vtables()
     known = set(starts)
-    missed = sorted({s for t in tables for s in t[3]} - known)
+    extra = ROOT / "re/extra_functions.tsv"  # starts Ghidra missed, from tools/find_vtables.py
+    more = {int(l.split("\t")[0], 16) for l in extra.read_text().splitlines()[1:]} if extra.exists() else set()
+    missed = sorted(({s for t in tables for s in t[3]} | more) - known)
     starts = sorted(known | set(missed))
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.skipdata = True

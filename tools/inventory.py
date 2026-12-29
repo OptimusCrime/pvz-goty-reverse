@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""re/functions.csv: one row per function. `init` creates it, `check` verifies it.
+"""re/functions.csv: one row per function. `init` creates it, `sync` rebuilds it
+after a new survey and keeps every name and status set by hand, `check` verifies it.
 
 status: unknown     only its region is known (re/regions.csv)
         classified  its class or role is known from a vtable or strings
@@ -17,9 +18,13 @@ def table(name, delimiter=","):
     with (RE / name).open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter=delimiter))
 
-def init():
-    if (RE / "functions.csv").exists():
-        raise SystemExit("re/functions.csv exists; edit it instead")
+def sync():
+    init({r["address"]: r for r in table("functions.csv")})
+
+def init(kept=None):
+    if kept is None and (RE / "functions.csv").exists():
+        raise SystemExit("re/functions.csv exists; use sync")
+    kept = kept or {}
     regions = table("regions.csv")
     starts = [int(r["start"], 16) for r in regions]
     owners = collections.defaultdict(set)
@@ -46,7 +51,13 @@ def init():
         if installs[a]:
             status = "classified"
             notes = (notes + "; " if notes else "") + "constructs or destroys " + ", ".join(sorted(installs[a])[:4])
-        rows.append([f["address"], f["size"], region["category"], region["group"], f"sub_{a:08x}", status, "", notes])
+        row = [f["address"], f["size"], region["category"], region["group"], f"sub_{a:08x}", status, "", notes]
+        old = kept.pop(f["address"], None)
+        if old and not old["name"].startswith("sub_"):
+            row[4:] = [old["name"], old["status"], old["doc"], old["notes"]]
+        rows.append(row)
+    if any(not r["name"].startswith("sub_") for r in kept.values()):
+        raise SystemExit("named rows would be lost: " + ", ".join(kept))
     with (RE / "functions.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n"); w.writerow(COLUMNS); w.writerows(rows)
     print(len(rows), "rows")
@@ -69,4 +80,4 @@ def check():
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "check"
-    sys.exit({"init": init, "check": check}[command]())
+    sys.exit({"init": init, "sync": sync, "check": check}[command]())

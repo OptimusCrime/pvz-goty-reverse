@@ -1,0 +1,14 @@
+name,vtable,constructor,destructor,creator,evidence
+AlmanacScreen,0x006eb4f8,0x00401b20,0x00402510,0x00454ec0,almanac strings in its constructor's range
+AwardScreen,0x006ebb20,0x00407290,0x004084b0,0x00454760,award and unlock text in its drawing
+Board,0x006ecc60,0x0040b060,0x0040bb00,0x00454260,the string Board::Update
+ChallengeScreen,0x006ed9f0,0x00431870,0x00432020,0x00454970,challenge list text
+ContinueDialog,0x006edd78,0x00436e40,0x004371e0,0x00455040,continue and new game text nearby
+CreditScreen,0x006ee068,0x004378b0,0x00437f60,0x00454870,credits resources
+MainMenu,0x006eec88,0x0044d1f0,0x0044e690,0x00454630,SelectorScreen resource names
+OptionsDialog,0x006f2388,0x00462290,0x00462a60,0x00454e10,options text
+SeedChooser,0x006f9180,0x00491b50,0x00492be0,0x00454b00,choose your plants text
+StoreScreen,0x006f9700,0x00498920,0x004991a0,0x00454a80,store text
+TitleScreen,0x006f99a8,0x0049c1f0,0x0049c400,0x00456950,loading text
+UserDialog,0x006fa120,0x0052afc0,0x0052b430,0x004558f0,user name text nearby
+AvatarTermsDialog,0x006fae88,0x00536040,0x00536480,0x00454f70,avatar maker terms text

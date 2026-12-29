@@ -1,12 +1,13 @@
 {"phases":[
  {"name":"Foundation","milestones":[
   {"title":"Find the real game program","status":"done","detail":"inside the wrapper, readable as stored"},
-  {"title":"Function inventory and region map","status":"done","detail":"11,052 functions"},
+  {"title":"Function inventory and region map","status":"done","detail":"11,179 functions"},
   {"title":"Hook harness, checked on our own program","status":"done"},
   {"title":"Hook harness on the running game","status":"current"}]},
  {"name":"Understanding","milestones":[
   {"title":"Archive format","status":"done","detail":"re/file_formats.md"},
-  {"title":"Main loop, application and board objects","status":"next"},
+  {"title":"Start-up and screens","status":"done","detail":"re/startup.md, re/screens.md"},
+  {"title":"Board object and main loop","status":"next"},
   {"title":"Object layouts and update order","status":"planned"},
   {"title":"Animation, particle and trail formats","status":"planned"},
   {"title":"User file and saved level formats","status":"planned"},
