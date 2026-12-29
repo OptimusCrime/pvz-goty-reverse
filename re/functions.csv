@@ -256,9 +256,9 @@ address,size,category,group,name,status,doc,notes
 0x00416720,60,game,Game code,Board_ReleaseZombies,documented,re/board_life.md,Lets every zombie end its sounds and hold
 0x00416760,184,game,Game code,Board_RoundsPlayed,documented,re/level_end.md,used to lower the weights
 0x00416820,95,game,Game code,Survival_SaveRecord,identified,,
-0x00416880,98,game,Game code,Challenge_SaveRecord,identified,,
+0x00416880,98,game,Game code,Challenge_SaveRecord,documented,re/puzzle_rules.md,
 0x004168f0,1228,game,Game code,Board_ZombieGotThrough,documented,re/level_end.md,the level is lost
-0x00416dc0,72,game,Game code,VaseBreaker_LastRound,identified,,Level 35: round 3; mode 60: never; other vase modes always
+0x00416dc0,72,game,Game code,VaseBreaker_LastRound,documented,re/puzzle_rules.md,
 0x00416e10,179,game,Game code,Board_LevelHasFlags,documented,re/level_end.md,
 0x00416ed0,42,game,Game code,Board_SurvivalGoesOn,documented,re/level_end.md,Survival mode with more rounds to come
 0x00416f00,33,game,Game code,Board_LastStandGoesOn,documented,re/level_end.md,Mode 31 with fewer than five rounds done
@@ -324,7 +324,7 @@ address,size,category,group,name,status,doc,notes
 0x0041fd20,65,game,Game code,Board_HasFog,documented,re/levels.md,scene 3; checked in the emulator
 0x0041fd70,70,game,Game code,Board_FogColumns,documented,re/levels.md,"First column with fog: 6 in level 31, 5 in 32 to 36, 4 in 37 to 40; mode 41: 6"
 0x0041fdc0,121,game,Game code,Board_SeedSlotX,documented,re/board_life.md,result goes to the slot's x
-0x0041fe40,53,game,Game code,SeedBank_ExtraWidth,identified,,"Wider bank with more than 6 slots: 60, 76, 112, 153"
+0x0041fe40,53,game,Game code,SeedBank_ExtraWidth,identified,,wider bank for more than six packets
 0x0041fe80,69,game,Game code,Board_PlantingColumn,documented,re/playing.md,"Column under the pointer; types 11, 35 15 to the right, 21, 46 15 to the left"
 0x0041fed0,401,game,Game code,Board_RowUnderTool,documented,re/board_life.md,"sleeping, modes"
 0x00420070,102,game,Game code,Board_PixelToColumn,documented,re/playing.md,
@@ -360,7 +360,7 @@ address,size,category,group,name,status,doc,notes
 0x00421460,403,game,Game code,Board_KillInRadius,documented,re/board_life.md,"damage 1800, rows and radius given"
 0x00421600,53,game,Game code,Board_WavesPerFlagRound,documented,re/board_life.md,"10 waves a round in modes 1 to 5 and 31, 20 in modes 6 to 15"
 0x00421640,64,game,Game code,Board_StopEffects,documented,re/board_life.md,Ends the particle systems of one kind
-0x00421680,73,game,Game code,Seed_IsUpgradeInEndless,identified,,Types 40 to 47 cost more in endless survival (modes 11 to 15)
+0x00421680,73,game,Game code,Seed_IsUpgradeInEndless,identified,,eight upgrade kinds in modes 11 to 15
 0x004216d0,88,game,Game code,Board_PlantCostNow,documented,re/board_life.md,dearer upgrades in endless
 0x00421730,253,game,Game code,Board_ToolUnlocked,documented,re/board_life.md,zen garden tools
 0x00421830,66,game,Game code,Board_UnlockAchievement,documented,re/board_life.md,Unlocks an achievement if the player does not have it yet
@@ -400,46 +400,46 @@ address,size,category,group,name,status,doc,notes
 0x00422bf0,167,game,Game code,Sort_422bf0,classified,,std
 0x00422ca0,129,game,Game code,Sort_422ca0,classified,,std
 0x00422d30,29,game,Game code,Math_Sin,classified,,
-0x00422d50,357,game,Game code,Challenge_Construct,identified,re/board.md,board + 0x178
-0x00422ec0,92,game,Game code,Beghouled_ReadField,identified,,
-0x00422f20,863,game,Game code,Challenge_Start,identified,re/board.md,called last by Board_StartLevel
-0x00423280,2650,game,Game code,Challenge_InitLevel,identified,,"per mode: first advice, countdown, starting objects"
-0x00423ce0,54,game,Game code,Beghouled_CanTurnFour,identified,,Twist game (mode 24): a block of 2 x 2 without holes
+0x00422d50,357,game,Game code,Challenge_Construct,identified,re/board.md,
+0x00422ec0,92,game,Game code,Beghouled_ReadField,identified,,match three field from the plants
+0x00422f20,863,game,Game code,Challenge_Start,documented,re/minigames.md,
+0x00423280,2650,game,Game code,Challenge_InitLevel,documented,re/minigames.md,
+0x00423ce0,54,game,Game code,Beghouled_CanTurnFour,documented,re/minigames.md,squares columns 0-6 rows 0-3
 0x00423d20,138,game,Game code,Beghouled_FindRun,documented,re/puzzles.md,
-0x00423db0,94,game,Game code,Beghouled_FirstSwap423db0,classified,,
+0x00423db0,94,game,Game code,Beghouled_SquareOfFourAt,documented,re/minigames.md,square of four under the pointer
 0x00423e10,991,game,Game code,BeghouledTwist_Click,documented,re/puzzles.md,"Mode 24: turns the four plants round the point clicked if that makes a run (challenge, x, y)"
-0x004241f0,106,game,Game code,Beghouled_ClearMessage,classified,,
-0x00424260,117,game,Game code,Beghouled_424260,classified,,
+0x004241f0,106,game,Game code,Beghouled_StartMoving,identified,,
+0x00424260,117,game,Game code,Beghouled_SwapMakesRun,documented,re/minigames.md,
 0x004242e0,742,game,Game code,Beghouled_DragPlant,documented,re/puzzles.md,"Mode 20: a drag of 10 pixels or more swaps two neighbours if that makes a run, else the plant jumps 30 pixels and back"
-0x004245d0,259,game,Game code,Beghouled_RemoveRunAcross,identified,,Takes the plants of a horizontal run away
-0x004246e0,244,game,Game code,Beghouled_RemoveRunDown,identified,,Takes the plants of a vertical run away
-0x004247e0,236,game,Game code,Beghouled_CanSwap,classified,,
+0x004245d0,259,game,Game code,Beghouled_RemoveRunAcross,identified,,
+0x004246e0,244,game,Game code,Beghouled_RemoveRunDown,identified,,
+0x004247e0,236,game,Game code,Beghouled_DropPlantInto,identified,,
 0x004248d0,78,game,Game code,Beghouled_AnySwap,documented,re/puzzles.md,Looks through the 8 x 5 field for a possible swap
-0x00424920,89,game,Game code,Beghouled_UpdatePackets,classified,,
-0x00424980,216,game,Game code,Beghouled_ShowMessage,classified,,
+0x00424920,89,game,Game code,Beghouled_UpdatePackets,identified,,
+0x00424980,216,game,Game code,Beghouled_RepairCrater,documented,re/minigames.md,closes the first hole found
 0x00424a60,1333,game,Game code,Beghouled_MatchFound,documented,re/puzzles.md,"sun, score and refill"
 0x00424fa0,127,game,Game code,Beghouled_ClearMatches,documented,re/puzzles.md,
 0x00425020,92,game,Game code,Beghouled_MatchAcross,documented,re/puzzles.md,
 0x00425080,103,game,Game code,Beghouled_MatchDown,documented,re/puzzles.md,
-0x004250f0,70,game,Game code,Beghouled_AnyRun,identified,,Three alike in a row anywhere
-0x00425140,244,game,Game code,Beghouled_FillCell,identified,,A random kind that makes no run at once
-0x00425240,96,game,Game code,Beghouled_NewField,classified,,
-0x004252a0,183,game,Game code,Beghouled_AddPlantAt,classified,,
-0x00425360,115,game,Game code,Beghouled_NewBoard,identified,,until there is a move
-0x004253e0,125,game,Game code,Beghouled_AnyMove,classified,,
-0x00425460,141,game,Game code,Challenge_MouseMove,classified,,
-0x004254f0,345,game,Game code,Challenge_ToolTip,classified,,slot machine and sun
-0x00425650,754,game,Game code,Hammer_HitZombie,identified,,the mode with the hammer
+0x004250f0,70,game,Game code,Beghouled_AnyRun,identified,,
+0x00425140,244,game,Game code,Beghouled_FillCell,identified,,
+0x00425240,96,game,Game code,Beghouled_NewField,identified,,
+0x004252a0,183,game,Game code,Beghouled_AddNewPlants,identified,,
+0x00425360,115,game,Game code,Beghouled_NewBoard,documented,re/minigames.md,retry until no run and a move
+0x004253e0,125,game,Game code,Beghouled_AnyMove,identified,,
+0x00425460,141,game,Game code,Challenge_MouseMove,documented,re/minigames.md,
+0x004254f0,345,game,Game code,Challenge_ToolTip,identified,,
+0x00425650,754,game,Game code,Hammer_HitZombie,documented,re/minigames.md,900 to head item or kill
 0x00425950,244,game,Game code,VaseBreaker_NextRound,identified,,
-0x00425a50,670,game,Game code,Challenge_Click,identified,,per mode
-0x00425cf0,41,game,Game code,Challenge_SlotHandle,classified,,"Rectangle of the slot machine's handle, 55 x 80 at 473 of the bank"
-0x00425d20,170,game,Game code,Beghouled_ShowDragAdvice,identified,,
+0x00425a50,670,game,Game code,Challenge_Click,documented,re/minigames.md,
+0x00425cf0,41,game,Game code,Challenge_SlotHandle,documented,re/minigames.md,pull for 25 sun
+0x00425d20,170,game,Game code,Beghouled_EndDrag,identified,,
 0x00425dd0,95,game,Game code,Challenge_PointerCleared,documented,re/playing.md,
 0x00425e30,390,game,Game code,Beghouled_FillGaps,documented,re/puzzles.md,new plants fall in
-0x00425fc0,143,game,Game code,Beghouled_IsFree,identified,,
-0x00426050,598,game,Game code,Beghouled_FindMoves,classified,,
-0x004262b0,357,game,Game code,Beghouled_HasMove,classified,,
-0x00426420,77,game,Game code,Beghouled_StopPlants,identified,,Limits the plants' counter 0xbc to 25
+0x00425fc0,143,game,Game code,Beghouled_FlashHint,identified,,
+0x00426050,598,game,Game code,Beghouled_FindMoves,identified,,
+0x004262b0,357,game,Game code,Beghouled_HintSwap,identified,,
+0x00426420,77,game,Game code,Beghouled_StopPlants,identified,,
 0x00426470,176,game,Game code,Beghouled_CheckBoard,documented,re/puzzles.md,
 0x00426520,728,game,Game code,Beghouled_Update,documented,re/puzzles.md,
 0x00426800,2015,game,Game code,Challenge_UpdateConveyor,documented,re/puzzles.md,"picks the next packet by weights, per mode"
@@ -448,86 +448,86 @@ address,size,category,group,name,status,doc,notes
 0x00427370,3221,game,Game code,Challenge_UpdateSlotMachine,documented,re/puzzles.md,"reels, prizes, 2000 sun wins"
 0x00428010,197,game,Game code,Beghouled_NoMovesMessage,documented,re/puzzles.md,
 0x004280e0,287,game,Game code,Beghouled_PlantEaten,documented,re/puzzles.md,leaves a crater
-0x00428200,853,game,Game code,Challenge_Update,identified,,calls each mode's own update
-0x00428560,71,game,Game code,Challenge_ArtPlant,identified,,"Plant wanted on a square in modes 36, 40, 22: tables 0x72aa30, 0x72ab08, 0x72abe0, nine columns"
-0x004285b0,581,game,Game code,Challenge_PuzzleDone,identified,,pays out all; last effect and sound
-0x00428800,329,game,Game code,Challenge_AddTrophyProgress,classified,,
-0x00428950,465,game,Game code,Challenge_DrawWallnutHints,classified,,
-0x00428b30,546,game,Game code,Beghouled_DrawCells,classified,,
-0x00428d60,275,game,Game code,Challenge_DrawPacketHint,classified,,
-0x00428e80,344,game,Game code,Challenge_DrawBackdrop,identified,,per mode
-0x00428fe0,236,game,Game code,Challenge_CountPlantTypes,identified,,
-0x004290d0,314,game,Game code,Challenge_NoSunNeeded,classified,,modes
-0x00429210,427,game,Game code,Challenge_AllowRandomZombies,classified,,
-0x004293c0,1361,game,Game code,Challenge_SetAllowedZombies,identified,,per mode
+0x00428200,853,game,Game code,Challenge_Update,documented,re/minigames.md,
+0x00428560,71,game,Game code,Challenge_ArtPlant,documented,re/minigames.md,picture tables 72aa30 72ab08 72abe0
+0x004285b0,581,game,Game code,Challenge_PuzzleDone,documented,re/minigames.md,kills all zombies and gives the trophy
+0x00428800,329,game,Game code,Challenge_CheckPicture,documented,re/minigames.md,every square of the picture filled
+0x00428950,465,game,Game code,Challenge_DrawPictureHints,documented,re/minigames.md,missing plants drawn faintly
+0x00428b30,546,game,Game code,Beghouled_DrawCells,identified,,
+0x00428d60,275,game,Game code,Challenge_DrawSlotMachine,documented,re/minigames.md,
+0x00428e80,344,game,Game code,Challenge_DrawBackdrop,documented,re/minigames.md,
+0x00428fe0,236,game,Game code,Challenge_PicturePlantPlaced,documented,re/minigames.md,
+0x004290d0,314,game,Game code,Challenge_MayPlant,documented,re/minigames.md,6 wrong picture plant 7 beyond red line
+0x00429210,427,game,Game code,Challenge_AllowRandomZombies,documented,re/minigames.md,survival rounds from the level seed
+0x004293c0,1361,game,Game code,Challenge_SetAllowedZombies,documented,re/minigames.md,
 0x00429920,545,game,Game code,Board_AddGraveAt,documented,re/board_life.md,
-0x00429b50,1395,game,Game code,Challenge_UpdateHammerZombies,identified,,"spawns from graves, mode with the hammer"
-0x0042a0d0,154,game,Game code,Challenge_UpdateWaves,classified,,modes that make their own
+0x00429b50,1395,game,Game code,Challenge_UpdateHammerZombies,documented,re/minigames.md,
+0x0042a0d0,154,game,Game code,Challenge_HoldsWaves,documented,re/minigames.md,yes: mode has no running waves now
 0x0042a170,150,game,Game code,Board_PlaceGrave,documented,re/board_life.md,plants there go; grid item 1
-0x0042a210,319,game,Game code,Challenge_PlaceGraveInWave,identified,,Weighted choice of a free square for a grave when a wave starts
-0x0042a350,454,game,Game code,Challenge_WaveStarted,identified,,"bungees, graves"
-0x0042a520,251,game,Game code,Challenge_StormAlpha,classified,,
-0x0042a620,104,game,Game code,Challenge_DrawWeather,identified,,
-0x0042a690,744,game,Game code,Challenge_DrawStorm,classified,,
-0x0042a980,209,game,Game code,Challenge_DrawStormFront,classified,,
+0x0042a210,319,game,Game code,Challenge_PlaceGraveInWave,documented,re/minigames.md,
+0x0042a350,454,game,Game code,Challenge_WaveStarted,documented,re/minigames.md,last wave repeats in endless-wave modes
+0x0042a520,251,game,Game code,Challenge_StormAlpha,identified,,
+0x0042a620,104,game,Game code,Challenge_DrawWeather,documented,re/minigames.md,
+0x0042a690,744,game,Game code,Challenge_DrawStorm,identified,,
+0x0042a980,209,game,Game code,Challenge_DrawStormFront,identified,,
 0x0042aa60,84,game,Game code,Challenge_PlaceBoss,documented,re/boss.md,"Puts the type 25 zombie on the board (level 50, mode 35) during the intro"
-0x0042aac0,222,game,Game code,Portal_StartLevel,identified,,
-0x0042aba0,785,game,Game code,Portal_MoveThings,identified,,"zombies, projectiles and mowers go through the portals"
-0x0042aec0,69,game,Game code,Portal_Partner,identified,,The other gate of the same kind
-0x0042af10,88,game,Game code,Portal_AtSquare,classified,,
-0x0042af70,304,game,Game code,Portal_Place,identified,,"four, weighted by grid square"
+0x0042aac0,222,game,Game code,Portal_StartLevel,documented,re/minigames.md,
+0x0042aba0,785,game,Game code,Portal_MoveThings,documented,re/minigames.md,zombies 45 shots 40 mowers 20 pixels
+0x0042aec0,69,game,Game code,Portal_Partner,documented,re/minigames.md,
+0x0042af10,88,game,Game code,Portal_AtSquare,identified,,
+0x0042af70,304,game,Game code,Portal_Place,documented,re/minigames.md,
 0x0042b0a0,530,game,Game code,Portal_Update,documented,re/puzzles.md,moves the portals now and then
-0x0042b2c0,106,game,Game code,Portal_DistanceLeft42b2c0,classified,,used in row weights
-0x0042b330,106,game,Game code,Portal_At,classified,,
-0x0042b3a0,140,game,Game code,Portal_FindOther,identified,,
-0x0042b430,106,game,Game code,Portal_LeftOf,classified,,
-0x0042b4a0,120,game,Game code,Portal_TargetBeyond,identified,,
+0x0042b2c0,106,game,Game code,Portal_RowWeight,documented,re/minigames.md,
+0x0042b330,106,game,Game code,Portal_NextToLeft,identified,,
+0x0042b3a0,140,game,Game code,Portal_WayLength,identified,,
+0x0042b430,106,game,Game code,Portal_NextToRight,identified,,
+0x0042b4a0,120,game,Game code,Portal_TargetInReach,documented,re/minigames.md,up to three gates
 0x0042b520,516,game,Game code,Beghouled_ClickUpgrade,documented,re/puzzles.md,replaces all plants of a kind
 0x0042b730,138,game,Game code,Beghouled_ReplaceAllPlants,documented,re/puzzles.md,
-0x0042b7c0,34,game,Game code,Beghouled_AnyCrater,identified,,"A square with a hole (challenge 0x14, 9 x 6)"
+0x0042b7c0,34,game,Game code,Beghouled_AnyCrater,identified,,
 0x0042b7f0,142,game,Game code,Zombiquarium_AddZombie,documented,re/puzzles.md,
-0x0042b880,395,game,Game code,Zombiquarium_ClickPacket,identified,,"100 snorkel, 1000 trophy"
+0x0042b880,395,game,Game code,Zombiquarium_ClickPacket,documented,re/minigames.md,58 zombie at most 100 and 59 trophy
 0x0042ba10,161,game,Game code,Zombiquarium_DropFood,documented,re/puzzles.md,brain in the water
 0x0042bac0,136,game,Game code,Zombiquarium_Click,documented,re/puzzles.md,
 0x0042bb50,1133,game,Game code,Zombiquarium_Update,documented,re/puzzles.md,"sun, snorkel zombie, trophy at 1000"
-0x0042bfc0,39,game,Game code,Challenge_FillWithWallnuts,identified,,"Mode 46, 49: type 3 on 9 x 5 squares"
-0x0042bff0,152,game,Game code,Challenge_PlaceVase,identified,,
-0x0042c090,151,game,Game code,Challenge_PickVaseSquare,identified,,
+0x0042bfc0,39,game,Game code,Challenge_FillWithWallnuts,documented,re/minigames.md,field full of type 3
+0x0042bff0,152,game,Game code,Challenge_PlaceVase,documented,re/puzzle_rules.md,
+0x0042c090,151,game,Game code,Challenge_MarkPlantVases,documented,re/puzzle_rules.md,some plant vases get look 4
 0x0042c130,4119,game,Game code,Challenge_PlaceVases,documented,re/puzzles.md,"modes 0x33 to 0x3c, a layout for each"
-0x0042d150,391,game,Game code,VaseBreaker_Start,classified,,explains the shovel once
-0x0042d2e0,79,game,Game code,VaseBreaker_AllDone,identified,,No vase left and no zombie left
-0x0042d330,106,game,Game code,VaseBreaker_UpdateHammer,identified,,
-0x0042d3a0,369,game,Game code,VaseBreaker_ClickVase,identified,,starts the hammer animation
-0x0042d520,66,game,Game code,Challenge_StreakReward,identified,,Every third round of mode 70 and every tenth of mode 60 a reward; other modes always
-0x0042d570,318,game,Game code,Challenge_DropTrophyOrSun,classified,,when a puzzle ends
-0x0042d6b0,740,game,Game code,VaseBreaker_OpenVase,documented,re/puzzles.md,"plant, zombie or sun comes out"
+0x0042d150,391,game,Game code,VaseBreaker_ShowShovelAdvice,identified,,only level 35
+0x0042d2e0,79,game,Game code,VaseBreaker_AllDone,documented,re/puzzle_rules.md,
+0x0042d330,106,game,Game code,VaseBreaker_UpdateHammer,documented,re/puzzle_rules.md,
+0x0042d3a0,369,game,Game code,VaseBreaker_ClickVase,documented,re/puzzle_rules.md,
+0x0042d520,66,game,Game code,Challenge_StreakReward,identified,,
+0x0042d570,318,game,Game code,Challenge_RoundPresent,documented,re/puzzle_rules.md,present each 10th or 3rd round
+0x0042d6b0,740,game,Game code,VaseBreaker_OpenVase,documented,re/puzzle_rules.md,
 0x0042d9a0,154,game,Game code,VaseBreaker_OpenNearby,documented,re/puzzles.md,jack's explosion
-0x0042da40,493,game,Game code,Challenge_ClearForNextRound,identified,,vase and zombie puzzles
+0x0042da40,493,game,Game code,Challenge_ClearForNextRound,documented,re/puzzle_rules.md,
 0x0042dc30,162,game,Game code,IZombie_PacketToZombie,documented,re/puzzles.md,packet kinds 60 and up
 0x0042dce0,285,game,Game code,IZombie_AddZombie,identified,,
-0x0042de00,799,game,Game code,IZombie_ClickWithZombie,identified,,"places a zombie, checks the line and the sun"
-0x0042e120,377,game,Game code,IZombie_PosePlant,classified,,still pose
-0x0042e2a0,81,game,Game code,IZombie_AddPlant,identified,,
-0x0042e300,389,game,Game code,Challenge_PlacePlantAtRandom,classified,,modes 61 and up
+0x0042de00,799,game,Game code,IZombie_ClickWithZombie,documented,re/puzzle_rules.md,
+0x0042e120,377,game,Game code,IZombie_StopPlant,documented,re/puzzle_rules.md,type 4 armed
+0x0042e2a0,81,game,Game code,IZombie_AddPlant,documented,re/puzzle_rules.md,
+0x0042e300,389,game,Game code,Challenge_PlacePlantAtRandom,identified,,
 0x0042e490,2866,game,Game code,Challenge_PlacePuzzlePlants,documented,re/puzzles.md,modes 0x3d to 0x46
 0x0042efd0,163,game,Game code,IZombie_Start,identified,,
-0x0042f080,494,game,Game code,IZombie_Update,identified,,
-0x0042f270,81,game,Game code,Seed_IsZombiePacket,identified,,Packet numbers 60 to 74 stand for zombies
+0x0042f080,494,game,Game code,IZombie_Update,documented,re/puzzle_rules.md,
+0x0042f270,81,game,Game code,Seed_IsZombiePacket,identified,,
 0x0042f2d0,333,game,Game code,Plant_ApplyColourAll,documented,re/plant_life.md,
 0x0042f420,406,game,Game code,Plant_DrawIZombie,documented,re/plant_life.md,cut-out look
-0x0042f5c0,147,game,Game code,IZombie_ZombieAtBrain,classified,,
-0x0042f660,183,game,Game code,IZombie_BrainEaten,identified,,counts five
+0x0042f5c0,147,game,Game code,IZombie_ZombieAtBrain,documented,re/puzzle_rules.md,
+0x0042f660,183,game,Game code,IZombie_BrainEaten,documented,re/puzzle_rules.md,
 0x0042f720,90,game,Game code,IZombie_EatBrain,identified,,
-0x0042f780,84,game,Game code,IZombie_SunForPlant,classified,,when a sunflower is gone
-0x0042f7e0,139,game,Game code,IZombie_FindBrain,identified,,
-0x0042f870,78,game,Game code,Squirrel_CountLeft,identified,,Animals not yet found (grid items 8 not in state 12 or 13)
-0x0042f8c0,306,game,Game code,Challenge_PlaceVaseAt,identified,,
-0x0042fa00,349,game,Game code,Squirrel_FoundIn,identified,,A squirrel leaves the plant it hides in
-0x0042fb60,916,game,Game code,Challenge_PlaceSquirrels,identified,,
-0x0042ff00,268,game,Game code,Challenge_SquirrelsStep,classified,,
-0x00430010,125,game,Game code,Challenge_UpdateSquirrels,classified,,
-0x00430090,642,game,Game code,Challenge_UpdateRain,classified,,
-0x00430320,317,game,Game code,Survival_UpdateNextRoundButton,classified,,
+0x0042f780,84,game,Game code,IZombie_SunForPlant,documented,re/puzzle_rules.md,health/40 + 1
+0x0042f7e0,139,game,Game code,IZombie_FlattenBrain,documented,re/puzzle_rules.md,
+0x0042f870,78,game,Game code,Squirrel_CountLeft,documented,re/minigames.md,
+0x0042f8c0,306,game,Game code,Squirrel_PlaceAll,documented,re/minigames.md,
+0x0042fa00,349,game,Game code,Squirrel_RustlePlant,documented,re/minigames.md,
+0x0042fb60,916,game,Game code,Squirrel_Uncovered,documented,re/minigames.md,
+0x0042ff00,268,game,Game code,Squirrel_Update,documented,re/minigames.md,
+0x00430010,125,game,Game code,Squirrel_UpdateAll,documented,re/minigames.md,
+0x00430090,642,game,Game code,Challenge_UpdateRain,identified,,rain drops every 10 + random(11)
+0x00430320,317,game,Game code,Survival_UpdateNextRoundButton,identified,,
 0x00430460,689,game,Game code,Survival_NextRound,documented,re/level_end.md,
 0x00430720,128,game,Game code,Challenge_HammerLesson,documented,re/tutorial.md,
 0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
@@ -649,10 +649,10 @@ address,size,category,group,name,status,doc,notes
 0x0043d910,207,game,Game code,Intro_StreetZombieAllowed,documented,re/intro.md,
 0x0043d9e0,230,game,Game code,Intro_StreetZombieKinds,documented,re/intro.md,
 0x0043dad0,161,game,Game code,Intro_StreetPlace,documented,re/intro.md,
-0x0043db80,2817,game,Game code,Intro_LoadStep,classified,,pictures and animations of the level
+0x0043db80,2817,game,Game code,Intro_LoadStep,identified,,loads animations and pictures needed
 0x0043e690,1449,game,Game code,Intro_PlaceStreetZombies,documented,re/intro.md,the preview zombies by allowed type
 0x0043ec40,120,game,Game code,Intro_AddLevelThings,documented,re/levels.md,"graves, mowers, plants"
-0x0043ecc0,48,game,Game code,Intro_IsNextRound,identified,,"Survival after the first round, in state 2"
+0x0043ecc0,48,game,Game code,Intro_IsNextRound,identified,,
 0x0043ecf0,97,game,Game code,Intro_SkipsStreet,documented,re/intro.md,
 0x0043ed60,97,game,Game code,Intro_StartsAtHouse,documented,re/intro.md,"Board starts 220 to the right, at the house"
 0x0043edd0,96,game,Game code,Intro_OffersEighthSlot,documented,re/user_file.md,Dave's visits
@@ -661,7 +661,7 @@ address,size,category,group,name,status,doc,notes
 0x0043f930,25,game,Game code,Intro_ChoosingSeeds,documented,re/intro.md,State 2 and flag 0x34 clear
 0x0043f950,726,game,Game code,Intro_Finish,documented,re/intro.md,all remaining steps at once
 0x0043fc30,69,game,Game code,Intro_GraveEffects,documented,re/intro.md,Earth flies up at each grave
-0x0043fc80,205,game,Game code,Intro_PlacePresetPlants,classified,,by level
+0x0043fc80,205,game,Game code,Intro_PlacePresetPlants,identified,,
 0x0043fd50,2411,game,Game code,Intro_UpdateLawn,documented,re/intro.md,"sods, mowers, zombies rise, start"
 0x004406c0,159,game,Game code,Intro_ShowReadyText,documented,re/intro.md,sets board 0x5609 unless the mode has none
 0x00440760,30,game,Game code,Board_ShovelLesson,documented,re/board_life.md,"Lesson states 15, 16, 17"
@@ -670,20 +670,20 @@ address,size,category,group,name,status,doc,notes
 0x00440990,1273,game,Game code,Intro_UpdateZombiesWon,documented,re/intro.md,state 4
 0x00440e90,56,game,Game code,Intro_AfterLost,documented,re/intro.md,"After the losing pictures: the same adventure level again, or the lost dialog"
 0x00440ed0,1183,game,Game code,Intro_Finished,documented,re/intro.md,All that is set up when the intro ends or is skipped
-0x00441370,1142,game,Game code,Intro_MouseDown,classified,,
-0x004417f0,1437,game,Game code,Intro_KeyDown,classified,,also buttons of the trial screens
-0x00441d90,269,game,Game code,Dave_LineDelay,classified,,DELAY in the text
-0x00441ea0,269,game,Game code,Dave_LineTime,classified,,TIME in the text
+0x00441370,1142,game,Game code,Intro_MouseDown,identified,,
+0x004417f0,1437,game,Game code,Intro_KeyDown,identified,,
+0x00441d90,269,game,Game code,Dave_LineDelay,identified,,delay written in the line
+0x00441ea0,269,game,Game code,Dave_LineTime,identified,,time written in the line
 0x00441fb0,334,game,Game code,Board_ClearObjects,documented,re/board_life.md,"all pools, effects of the level"
-0x00442100,3240,game,Game code,Intro_CutScene442100,classified,,as 0x444250
-0x00442db0,2625,game,Game code,Intro_CutScene442db0,classified,,as 0x444250
-0x00443800,2513,game,Game code,Intro_CutScene443800,classified,,as 0x444250
-0x004441e0,110,game,Game code,Upsell_ShowModeScreen,classified,,
-0x00444250,3894,game,Game code,Intro_CutScene444250,classified,,places plants and zombies by hand; mode 0x47 or 0x48
-0x00445190,1510,game,Game code,Intro_UpdateUpsell,identified,,script by time and lines of speech; mode 0x47
+0x00442100,3240,game,Game code,Upsell_ScenePool,documented,re/minigames.md,
+0x00442db0,2625,game,Game code,Upsell_ScenePool2,documented,re/minigames.md,
+0x00443800,2513,game,Game code,Upsell_SceneFog,documented,re/minigames.md,
+0x004441e0,110,game,Game code,Upsell_ShowModeScreen,identified,,
+0x00444250,3894,game,Game code,Upsell_SceneRoof,documented,re/minigames.md,
+0x00445190,1510,game,Game code,Intro_UpdateUpsell,documented,re/minigames.md,runs the lines with times in them
 0x00445780,349,game,Game code,Intro_DrawZenButton,classified,,
-0x004458e0,272,game,Game code,Upsell_UpdateMusic,classified,,
-0x004459f0,1016,game,Game code,Intro_DrawPresents,identified,,
+0x004458e0,272,game,Game code,Upsell_UpdateMusic,identified,,
+0x004459f0,1016,game,Game code,Intro_DrawPresents,documented,re/minigames.md,words before the credits scenes
 0x00445df0,9,game,Game code,sub_00445df0,unknown,,
 0x00445e00,35,game,Game code,String_Find,classified,,Text within a text
 0x00445e30,185,game,Game code,String_IndexOf,classified,,
@@ -1002,7 +1002,7 @@ address,size,category,group,name,status,doc,notes
 0x00459020,71,game,Game code,App_IsZombiePuzzle,documented,re/levels.md,modes 61 to 70; checked in the emulator
 0x00459070,23,game,Game code,App_IsMode46,identified,,
 0x00459090,47,game,Game code,App_IsNutLevel,documented,re/levels.md,"modes 17, 33 and level 5"
-0x004590c0,23,game,Game code,App_IsSlotMachine,identified,,Mode 18
+0x004590c0,23,game,Game code,App_IsSlotMachine,identified,,
 0x004590e0,42,game,Game code,App_IsHammerLevel,documented,re/levels.md,mode 30 and level 15
 0x00459110,42,game,Game code,App_IsSmallZombieLevel,documented,re/levels.md,mode 25 and level 25
 0x00459140,38,game,Game code,App_IsVasePuzzle,documented,re/levels.md,modes 51 to 60 and level 35; checked in the emulator
@@ -1010,7 +1010,7 @@ address,size,category,group,name,status,doc,notes
 0x004591a0,42,game,Game code,App_IsBungeeLevel,identified,,Mode 48 or level 45
 0x004591d0,65,game,Game code,App_IsFirstBelts,identified,,"Adventure levels 10, 20, 30"
 0x00459220,42,game,Game code,App_IsFinalBoss,documented,re/levels.md,mode 35 and level 50; checked in the emulator
-0x00459250,67,game,Game code,App_NoSeedBank,identified,,"Modes 19, 49, 71, 72, gardens, hammer and vase levels have none"
+0x00459250,67,game,Game code,App_NoSeedBank,identified,,19 71 72 49 43 50 hammer and vases
 0x004592a0,27,game,Game code,sub_004592a0,classified,,vtable slot of vtable_6f19e0[96]
 0x004592c0,32,game,Game code,sub_004592c0,classified,,vtable slot of vtable_6f19e0[87]
 0x004592e0,42,game,Game code,Level_AwardPlant,identified,,"Plant won with a level: none for levels 5 and 10 of each area, 40 at most"
@@ -1614,7 +1614,7 @@ address,size,category,group,name,status,doc,notes
 0x00492690,681,game,Game code,SeedChooser_DaveChooses,documented,re/intro.md,"Three plants in later adventures, equally likely, fixed seed"
 0x00492940,453,game,Game code,App_SeedAvailable,identified,,which plants the player has
 0x00492b10,115,game,Game code,SeedChooser_CountAvailable,identified,,
-0x00492b90,65,game,Game code,SeedChooser_SlotPlace,classified,,Place of a seed slot on the screen
+0x00492b90,65,game,Game code,SeedChooser_SlotPlace,identified,,
 0x00492be0,218,game,Game code,SeedChooser_Destruct,identified,,0x006f9180; choose your plants text
 0x00492cc0,52,game,Game code,SeedChooser_PlantFits,documented,re/intro.md,What does not suit the scene; bit 1 dropped when type 35 is chosen
 0x00492d00,31,game,Game code,Seed_NotForNow,documented,re/intro.md,"Types 1, 8, 9, 24, 41: the seed chooser warns by day or night (inferred)"
@@ -1644,27 +1644,27 @@ address,size,category,group,name,status,doc,notes
 0x00495370,354,game,Game code,SeedChooser_FillSeedBank,documented,re/intro.md,also survival's kept packets
 0x004954e0,20,game,Game code,SeedChooser_KeyDown,identified,,a key goes down; vtable 6f9180 slot 48
 0x00495500,104,game,Game code,SeedChooser_KeyChar,identified,,a typed character; vtable 6f9180 slot 47
-0x00495570,336,game,Game code,SeedChooser_SlotsChanged,classified,,after buying a slot
-0x004956c0,250,game,Game code,SeedPacket_RollSlot,identified,,weighted pick for the slot machine
+0x00495570,336,game,Game code,SeedChooser_SlotsChanged,identified,,
+0x004956c0,250,game,Game code,SeedPacket_RollSlot,documented,re/minigames.md,weights in puzzles.md
 0x004957c0,191,game,Game code,SeedPacket_Taken,documented,re/playing.md,
 0x00495880,297,game,Game code,SeedPacket_Update,documented,re/rules.md,"cooldown, slot machine roll"
 0x004959b0,888,game,Game code,SeedPacket_DrawPlant,classified,,
 0x00495d30,2938,game,Game code,SeedPacket_Draw,identified,,
-0x004968b0,743,game,Game code,SeedPacket_DrawInBank,identified,,cooldown and shading
+0x004968b0,743,game,Game code,SeedPacket_DrawInBank,identified,,
 0x00496ba0,143,game,Game code,SeedPacket_MouseOver,documented,re/playing.md,
 0x00496c30,2347,game,Game code,SeedPacket_Click,documented,re/playing.md,checks and advice why it cannot be used
 0x00497560,196,game,Game code,SeedPacket_WasPlanted,documented,re/rules.md,starts the cooldown
 0x00497630,99,game,Game code,SeedPacket_HitBox,documented,re/playing.md,
-0x004976a0,1570,game,Game code,SeedBank_Construct,classified,,
-0x00497cd0,826,game,Game code,SeedBank_Draw,identified,,"sun number, packets, conveyor"
+0x004976a0,1570,game,Game code,SeedBank_Construct,identified,,
+0x00497cd0,826,game,Game code,SeedBank_Draw,identified,,
 0x00498010,159,game,Game code,SeedPacket_HitTest,documented,re/playing.md,
-0x004980b0,43,game,Game code,SeedBank_Under,classified,,Pointer over the bank
+0x004980b0,43,game,Game code,SeedBank_Under,identified,,
 0x004980e0,108,game,Game code,SeedPacket_ConveyorAdd,identified,,
-0x00498150,81,game,Game code,SeedBank_RemovePacket,identified,,"Takes a packet off the belt; the ones after it move up, their gap grows by 51"
+0x00498150,81,game,Game code,SeedBank_RemovePacket,identified,,
 0x004981b0,32,game,Game code,SeedBank_PacketsUsed,identified,,
 0x004981d0,275,game,Game code,SeedPacket_Set,documented,re/rules.md,plant type in a slot
-0x004982f0,76,game,Game code,SeedBank_MoveBelt,identified,,Every fourth update each packet moves one pixel to the left
-0x00498340,118,game,Game code,SeedBank_Refresh,classified,,
+0x004982f0,76,game,Game code,SeedBank_MoveBelt,identified,,one pixel every 4th update
+0x00498340,118,game,Game code,SeedBank_Refresh,identified,,
 0x004983c0,77,game,Game code,SeedBank_RefreshAll,documented,re/rules.md,All packets ready again between two survival rounds
 0x00498410,34,game,Game code,sub_00498410,unknown,,
 0x00498440,477,game,Game code,Cloud_Write,documented,re/user_file.md,Steam remote storage
@@ -2281,7 +2281,7 @@ address,size,category,group,name,status,doc,notes
 0x00543390,120,game,Game code,Zombie_SquishAt,documented,re/zombies.md,the plants on a square
 0x00543410,617,game,Game code,Zombie_DestroyZamboni,documented,re/zombie_life.md,
 0x00543680,413,game,Game code,Zombie_DestroyCatapult,documented,re/zombie_life.md,
-0x00543820,319,game,Game code,Zombie_FindPlantToEat,documented,re/zombie_life.md,
+0x00543820,319,game,Game code,Zombie_CrushPlantAhead,documented,re/zombie_life.md,"flattens the plant or brain in reach (calls Zombie_SquishAt); used by the vehicles, inferred"
 0x00543960,24,game,Game code,Zombie_IsHeld,documented,re/zombies.md,0xb0 or 0xb4 above 0; checked in the emulator
 0x00543980,188,game,Game code,Zombie_IsSlowed,documented,re/zombie_life.md,itself or anyone of its dance group
 0x00543a40,22,game,Game code,Zombie_SetReanimSpeed,documented,re/zombie_life.md,Stores 0x124 and sets the animation's speed

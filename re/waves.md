@@ -21,7 +21,7 @@ no difference (`tools/check_waves.py`). Not yet observed in the running game. Al
 - **Big waves (0x40c560):** every 10th wave; in the first adventure with fewer than 10 waves, the last one. Never in level 1 the first time.
 - **Points of wave w, counted from 0:** w/3 + 1; from the second adventure on, except level 5, 2w/5 + 1; the first fifteen modes use a
   form with completed rounds. A big wave has 2.5 times as many.
-- **Multiplier**, applied after a big wave's first zombies are paid for: 4 in levels 5 and 25; 3 in 10, 20, 30 and 40; 2 in 45.
+- **Multiplier**, applied after a big wave's first zombies are paid for: 4 in levels 5 and 25; 3 in 10, 20, 30 and 40; 2 in 45. By mode: 4 in 17, 25, 33; 2 in 21, 26, 46, 48; 6 in 27; mode 47 has none.
 - **Big waves** first get min(points before the 2.5, 8) zombies of type 0 and one of type 1, two modes excepted.
 - A type new in this level is placed in the wave with index (number of waves)/2 (index 6 for types 16 and 17) and again in the last wave, even if
   that spends more than the wave has. The last wave also gets every allowed type not drawn before.

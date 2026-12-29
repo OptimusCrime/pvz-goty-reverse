@@ -18,7 +18,7 @@ Measured by calling the original's own routines in the emulator (`tools/rules.py
 | 12 | types 21 and 46 stand on the ground only, not on water, roof or anything else |
 | 13 | type 35 needs a sleeping plant |
 
-(What the answers mean is inferred from when they come; the texts were not matched. 6 and 7 are other answers of the modes.)
+(What the answers mean is inferred from when they come; the texts were not matched. 6 and 7 come from 0x4290d0: 6 is the wrong plant for the picture, 7 is beyond the red line in nut bowling. See [minigames.md](minigames.md).)
 - **Type 30** goes over any other plant, except type 47. **Types 3, 23 and 30** may be put over their own kind once it has lost more than a third of its health, if bought (player 0x260).
 - **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 26 (inferred), 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
 - **Type 33** needs an empty square, ground or roof.
