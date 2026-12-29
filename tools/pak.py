@@ -4,9 +4,9 @@
   python tools/pak.py list [substring]
   python tools/pak.py extract <substring>
 """
-import pathlib, struct, sys
+import os, pathlib, struct, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAK = ROOT / "Plants Vs Zombies" / "main.pak"
+PAK = pathlib.Path(os.environ.get("PVZRE_PAK") or ROOT / "Plants Vs Zombies" / "main.pak")  # the variable: for a second working copy
 OUT = ROOT / "analysis" / "pak"
 
 def entries():
