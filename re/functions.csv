@@ -346,7 +346,7 @@ address,size,category,group,name,status,doc,notes
 0x004206e0,82,game,Game code,Board_NextParticleSystem,classified,,
 0x00420740,90,game,Game code,Board_NextTrailEffect420740,classified,,
 0x004207a0,100,game,Game code,Board_KillPlantsInRadius,documented,re/zombies.md,counts for an achievement
-0x00420810,261,game,Game code,Board_PlantFitsScene,identified,,night and roof plants
+0x00420810,261,game,Game code,Board_PlantFitsScene,documented,re/intro.md,night and roof plants
 0x00420920,51,game,Game code,Board_CountCoins,classified,,Counts the coins of one type (ebx) on the board
 0x00420960,1288,game,Game code,Board_DropReward,documented,re/rules.md,"coin, diamond or prize for a zombie or plant"
 0x00420e70,83,game,Game code,Board_NoLootHere420e70,classified,,
@@ -645,31 +645,31 @@ address,size,category,group,name,status,doc,notes
 0x0043d4a0,289,game,Game code,AlmanacSlider_UpdateThumb,identified,,
 0x0043d5d0,86,game,Game code,AlmanacSlider_TrackLength,identified,,
 0x0043d630,82,game,Game code,Intro_Construct,identified,,
-0x0043d690,640,game,Game code,Intro_AddStreetZombie,identified,,at its place in the street
-0x0043d910,207,game,Game code,Intro_StreetZombieAllowed,identified,,
-0x0043d9e0,230,game,Game code,Intro_StreetZombieKinds,classified,,
-0x0043dad0,161,game,Game code,Intro_StreetPlace,classified,,
+0x0043d690,640,game,Game code,Intro_AddStreetZombie,documented,re/intro.md,at its place in the street
+0x0043d910,207,game,Game code,Intro_StreetZombieAllowed,documented,re/intro.md,
+0x0043d9e0,230,game,Game code,Intro_StreetZombieKinds,documented,re/intro.md,
+0x0043dad0,161,game,Game code,Intro_StreetPlace,documented,re/intro.md,
 0x0043db80,2817,game,Game code,Intro_LoadStep,classified,,pictures and animations of the level
-0x0043e690,1449,game,Game code,Intro_PlaceStreetZombies,identified,,the preview zombies by allowed type
+0x0043e690,1449,game,Game code,Intro_PlaceStreetZombies,documented,re/intro.md,the preview zombies by allowed type
 0x0043ec40,120,game,Game code,Intro_AddLevelThings,documented,re/levels.md,"graves, mowers, plants"
 0x0043ecc0,48,game,Game code,Intro_IsNextRound,identified,,"Survival after the first round, in state 2"
-0x0043ecf0,97,game,Game code,Intro_ShowsStreet43ecf0,classified,,
-0x0043ed60,97,game,Game code,Intro_ShowsSeedChooser43ed60,classified,,
+0x0043ecf0,97,game,Game code,Intro_SkipsStreet,documented,re/intro.md,
+0x0043ed60,97,game,Game code,Intro_ShowsSeedChooser,documented,re/intro.md,
 0x0043edd0,96,game,Game code,Intro_OffersEighthSlot,documented,re/user_file.md,Dave's visits
 0x0043ee30,96,game,Game code,Intro_OffersNinthSlot,documented,re/user_file.md,Dave's visits
-0x0043ee90,2705,game,Game code,Intro_Start,identified,,chooses the kind of introduction by level and mode
-0x0043f930,25,game,Game code,Intro_ChoosingSeeds,classified,,State 2 and flag 0x34 clear
-0x0043f950,726,game,Game code,Intro_Finish,identified,,all remaining steps at once
-0x0043fc30,69,game,Game code,Intro_GraveEffects,identified,,Earth flies up at each grave
+0x0043ee90,2705,game,Game code,Intro_Start,documented,re/intro.md,chooses the kind of introduction by level and mode
+0x0043f930,25,game,Game code,Intro_ChoosingSeeds,documented,re/intro.md,State 2 and flag 0x34 clear
+0x0043f950,726,game,Game code,Intro_Finish,documented,re/intro.md,all remaining steps at once
+0x0043fc30,69,game,Game code,Intro_GraveEffects,documented,re/intro.md,Earth flies up at each grave
 0x0043fc80,205,game,Game code,Intro_PlacePresetPlants,classified,,by level
-0x0043fd50,2411,game,Game code,Intro_UpdateLawn,identified,,"sods, mowers, zombies rise, start"
-0x004406c0,159,game,Game code,Intro_ShowReadyText,classified,,sets board 0x5609 unless the mode has none
+0x0043fd50,2411,game,Game code,Intro_UpdateLawn,documented,re/intro.md,"sods, mowers, zombies rise, start"
+0x004406c0,159,game,Game code,Intro_ShowReadyText,documented,re/intro.md,sets board 0x5609 unless the mode has none
 0x00440760,30,game,Game code,Board_ShovelLesson,identified,,"Lesson states 15, 16, 17"
-0x00440780,447,game,Game code,Intro_Update,identified,re/board.md,"board + 0x174; runs in application state 2, 10 time units per update, ends in state 3"
-0x00440940,75,game,Game code,Intro_StartLosing,identified,,"The zombie got through: stops the music, clears the pointer"
-0x00440990,1273,game,Game code,Intro_UpdateZombiesWon,identified,,state 4
-0x00440e90,56,game,Game code,Intro_AfterLost,identified,,"After the losing pictures: the same adventure level again, or the lost dialog"
-0x00440ed0,1183,game,Game code,Intro_Finished,identified,,All that is set up when the intro ends or is skipped
+0x00440780,447,game,Game code,Intro_Update,documented,re/intro.md,"board + 0x174; runs in application state 2, 10 time units per update, ends in state 3"
+0x00440940,75,game,Game code,Intro_StartLosing,documented,re/intro.md,"The zombie got through: stops the music, clears the pointer"
+0x00440990,1273,game,Game code,Intro_UpdateZombiesWon,documented,re/intro.md,state 4
+0x00440e90,56,game,Game code,Intro_AfterLost,documented,re/intro.md,"After the losing pictures: the same adventure level again, or the lost dialog"
+0x00440ed0,1183,game,Game code,Intro_Finished,documented,re/intro.md,All that is set up when the intro ends or is skipped
 0x00441370,1142,game,Game code,Intro_MouseDown,classified,,
 0x004417f0,1437,game,Game code,Intro_KeyDown,classified,,also buttons of the trial screens
 0x00441d90,269,game,Game code,Dave_LineDelay,classified,,DELAY in the text
@@ -1020,23 +1020,23 @@ address,size,category,group,name,status,doc,notes
 0x004594b0,38,game,Game code,App_AddParticles,identified,,Adds a particle system at a place
 0x004594e0,51,game,Game code,App_GetReanim,identified,,Animation of an id
 0x00459520,47,game,Game code,App_FreeReanim,identified,,Frees the animation of an id
-0x00459550,159,game,Game code,CrazyDave_LineIndex,classified,,
-0x004595f0,663,game,Game code,CrazyDave_StartLine,identified,,picks the text and fills in name and money
+0x00459550,159,game,Game code,CrazyDave_NextLine,documented,re/intro.md,
+0x004595f0,663,game,Game code,CrazyDave_StartLine,documented,re/intro.md,picks the text and fills in name and money
 0x00459890,30,game,Game code,App_KnowsStore,documented,re/screens.md,Later adventure or from level 15
 0x004598b0,39,game,Game code,App_DancerKnown,classified,,Whether a street zombie may be of a later kind: level 25 on or later adventure
 0x004598e0,82,game,Game code,App_HasFinishedAdventure,classified,,
 0x00459940,74,game,Game code,App_ModeWon,identified,,Survival: 5 or 10 rounds reached; endless ones never; others any win
 0x00459990,22,game,Game code,App_AdventureDone,documented,re/screens.md,At least one adventure finished
 0x004599b0,31,game,Game code,App_IsFirstAdventure,documented,re/levels.md,mode 0 and no completed adventure
-0x004599d0,318,game,Game code,CrazyDave_Enter,identified,,
+0x004599d0,318,game,Game code,CrazyDave_Enter,documented,re/intro.md,
 0x00459b10,103,game,Game code,CrazyDave_Free,identified,,
-0x00459b80,226,game,Game code,CrazyDave_Leave,identified,,
-0x00459c70,102,game,Game code,CrazyDave_Say,identified,,
+0x00459b80,226,game,Game code,CrazyDave_Leave,documented,re/intro.md,
+0x00459c70,102,game,Game code,CrazyDave_Say,documented,re/intro.md,
 0x00459ce0,126,game,Game code,CrazyDave_ClearHand,identified,,
 0x00459d60,67,game,Game code,CrazyDave_StopSounds,identified,,Sounds 95 to 98
-0x00459db0,2508,game,Game code,CrazyDave_UpdateTalk,identified,,reads markers in the text and starts animations and sounds
-0x0045a780,361,game,Game code,CrazyDave_StopTalking,identified,,
-0x0045a8f0,693,game,Game code,CrazyDave_Update,identified,,
+0x00459db0,2508,game,Game code,CrazyDave_UpdateTalk,documented,re/intro.md,reads markers in the text and starts animations and sounds
+0x0045a780,361,game,Game code,CrazyDave_StopTalking,documented,re/intro.md,
+0x0045a8f0,693,game,Game code,CrazyDave_Update,documented,re/intro.md,
 0x0045abb0,898,game,Game code,CrazyDave_DrawTalk,identified,,speech bubble
 0x0045af40,156,game,Game code,App_IsPlantPreloaded,classified,,
 0x0045afe0,516,game,Game code,App_PreloadForPlayer,classified,,
@@ -1609,39 +1609,39 @@ address,size,category,group,name,status,doc,notes
 0x00491800,566,game,Game code,ImitaterScreen_UpdateToolTip,identified,,
 0x00491a40,254,game,Game code,CopySeedDialog_MouseDown,identified,,vtable 6f92a0 slot 54
 0x00491b40,3,game,Game code,Empty_ThreeArguments,identified,,"Does nothing, takes three arguments"
-0x00491b50,2833,game,Game code,SeedChooser_Construct,identified,,0x006f9180; choose your plants text
+0x00491b50,2833,game,Game code,SeedChooser_Construct,documented,re/intro.md,0x006f9180; choose your plants text
 0x00492670,30,game,Game code,SeedChooser_Delete,identified,,"frees it, vtable slot 0; vtable 6f9180 slot 0"
-0x00492690,681,game,Game code,SeedChooser_PlacePackets,identified,,
+0x00492690,681,game,Game code,SeedChooser_DaveChooses,documented,re/intro.md,"Three plants in later adventures, equally likely, fixed seed"
 0x00492940,453,game,Game code,App_SeedAvailable,identified,,which plants the player has
 0x00492b10,115,game,Game code,SeedChooser_CountAvailable,identified,,
 0x00492b90,65,game,Game code,SeedChooser_SlotPlace,classified,,Place of a seed slot on the screen
 0x00492be0,218,game,Game code,SeedChooser_Destruct,identified,,0x006f9180; choose your plants text
-0x00492cc0,52,game,Game code,SeedChooser_PlantFits,classified,,What does not suit the scene; bit 1 dropped when type 35 is chosen
-0x00492d00,31,game,Game code,Seed_NotForNow,identified,,"Types 1, 8, 9, 24, 41: the seed chooser warns by day or night (inferred)"
+0x00492cc0,52,game,Game code,SeedChooser_PlantFits,documented,re/intro.md,What does not suit the scene; bit 1 dropped when type 35 is chosen
+0x00492d00,31,game,Game code,Seed_NotForNow,documented,re/intro.md,"Types 1, 8, 9, 24, 41: the seed chooser warns by day or night (inferred)"
 0x00492d20,62,game,Game code,SeedChooser_KeyWorks,classified,,Keys 0x11 and 0x12 under certain conditions
 0x00492d60,1388,game,Game code,SeedChooser_Draw,identified,,vtable 6f9180 slot 26
-0x004932d0,914,game,Game code,SeedChooser_UpdateViewLawn,identified,,"Look at the lawn while choosing: moves the view, click to continue"
-0x00493670,105,game,Game code,SeedChooser_Settle,classified,,
-0x004936e0,332,game,Game code,SeedChooser_RandomPick,classified,,
+0x004932d0,914,game,Game code,SeedChooser_UpdateViewLawn,documented,re/intro.md,"Look at the lawn while choosing: moves the view, click to continue"
+0x00493670,105,game,Game code,SeedChooser_Settle,documented,re/intro.md,
+0x004936e0,332,game,Game code,SeedChooser_UpdatePointer,documented,re/intro.md,Hand or arrow
 0x00493830,397,game,Game code,SeedChooser_Update,identified,,vtable 6f9180 slot 22
-0x004939c0,41,game,Game code,SeedChooser_Warn,identified,,Asks; true if the player goes on
-0x004939f0,80,game,Game code,SeedChooser_WavesHaveJack16,identified,,True if type 16 comes in any wave
-0x00493a40,78,game,Game code,SeedChooser_BoardHas43or26,identified,,True if a plant of type 43 or 26 stands on the board
-0x00493a90,472,game,Game code,SeedChooser_UpgradeWarning,identified,,
-0x00493c70,932,game,Game code,SeedChooser_CheckWarnings,identified,,advice before starting
-0x00494020,511,game,Game code,SeedChooser_LandPacket,classified,,
-0x00494220,462,game,Game code,SeedChooser_ButtonReleased,identified,,"Start, random, almanac, shop, options, copy"
+0x004939c0,41,game,Game code,SeedChooser_Warn,documented,re/intro.md,Asks; true if the player goes on
+0x004939f0,80,game,Game code,SeedChooser_WavesHaveJack16,documented,re/intro.md,True if type 16 comes in any wave
+0x00493a40,78,game,Game code,SeedChooser_BoardHas43or26,documented,re/intro.md,True if a plant of type 43 or 26 stands on the board
+0x00493a90,472,game,Game code,SeedChooser_UpgradeWarning,documented,re/intro.md,
+0x00493c70,932,game,Game code,SeedChooser_CheckWarnings,documented,re/intro.md,advice before starting
+0x00494020,511,game,Game code,SeedChooser_FillRandom,documented,re/intro.md,Fills the free slots and starts
+0x00494220,462,game,Game code,SeedChooser_ButtonReleased,documented,re/intro.md,"Start, random, almanac, shop, options, copy"
 0x004943f0,148,game,Game code,SeedChooser_SeedAt,identified,,
-0x00494490,96,game,Game code,SeedChooser_Unavailable,classified,,
-0x004944f0,405,game,Game code,SeedChooser_ClickPacket,identified,,
-0x00494690,284,game,Game code,SeedChooser_ReturnPacket,identified,,
+0x00494490,96,game,Game code,SeedChooser_SeedInSlot,documented,re/intro.md,Which type lies in a slot
+0x004944f0,405,game,Game code,SeedChooser_ReturnPacket,documented,re/intro.md,"Chosen packet goes back, the ones after it move up"
+0x00494690,284,game,Game code,SeedChooser_TakePacket,documented,re/intro.md,Packet flies to the next free slot
 0x004947b0,1196,game,Game code,SeedChooser_UpdateToolTip,identified,,
 0x00494c60,38,game,Game code,SeedChooser_SkipStoreMove,classified,,Timer 0xd54 in state 1
 0x00494c90,167,game,Game code,SeedChooser_MouseUp,identified,,vtable 6f9180 slot 56
 0x00494d40,126,game,Game code,SeedChooser_ImitaterButton,classified,,
 0x00494dc0,1378,game,Game code,SeedChooser_MouseDown,identified,,vtable 6f9180 slot 54
-0x00495330,51,game,Game code,SeedChooser_IsChosen,identified,,"Whether a type is among the chosen seeds, also as copied one"
-0x00495370,354,game,Game code,SeedChooser_FillSeedBank,identified,,also survival's kept packets
+0x00495330,51,game,Game code,SeedChooser_IsChosen,documented,re/intro.md,"Whether a type is among the chosen seeds, also as copied one"
+0x00495370,354,game,Game code,SeedChooser_FillSeedBank,documented,re/intro.md,also survival's kept packets
 0x004954e0,20,game,Game code,SeedChooser_KeyDown,identified,,a key goes down; vtable 6f9180 slot 48
 0x00495500,104,game,Game code,SeedChooser_KeyChar,identified,,a typed character; vtable 6f9180 slot 47
 0x00495570,336,game,Game code,SeedChooser_SlotsChanged,classified,,after buying a slot
