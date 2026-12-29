@@ -3,7 +3,8 @@
 ## Current focus
 1. **Observer in the running game:** needs the game started from Steam (see Open questions).
 2. Confirm that 0x731c50 -> 0x868 is the board while a level runs, and that 0x419190 is called for each update.
-3. Then the board's update order and the layouts of the objects it holds.
+3. Fields of the zombie, plant, projectile and coin records, starting from their update functions.
+4. A decoder for compiled particles, driven by `re/definitions.csv`, checked like the animations.
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
@@ -11,6 +12,11 @@
 - Region borders in `re/regions.csv` are estimates from strings and vtables.
 
 ## Session log
+### 2026-12-29 (2): the board, saved levels, animations (static only, the game was not run)
+- **Board:** six object pools with their record sizes, ids and flags; update order; sorted drawing (`re/board.md`).
+- **Saved levels:** whole order known from the shared load and save code (`re/saved_level.md`). No saved level on this PC to check it with.
+- **Compiled animations:** decoder checked on all 144 files, 4.38 million values, equal to the readable files apart from white space and escaping.
+- **Definition tables:** the program's own field lists, extracted (`re/definitions.csv`): the way into particles and trails.
 ### 2026-12-29 (1): foundation
 - Found the game inside the wrapper; stored in plain form, nothing had to be decrypted.
 - Inventory: 11,179 functions, 2.9 MB (127 of them missed by Ghidra, recovered from vtables); 135 vtables with class names, 60 without (mostly the game's own screens and widgets).

@@ -773,10 +773,10 @@ address,size,category,group,name,status,doc,notes
 0x00448940,68,game,Game code,sub_00448940,unknown,,
 0x00448990,164,game,Game code,sub_00448990,unknown,,
 0x00448a40,106,game,Game code,sub_00448a40,unknown,,
-0x00448ab0,83,game,Game code,sub_00448ab0,unknown,,
+0x00448ab0,83,game,Game code,Compiled_Inflate,documented,re/file_formats.md,"checks the magic, allocates the stated size and inflates"
 0x00448b10,520,game,Game code,sub_00448b10,unknown,,
 0x00448d20,116,game,Game code,sub_00448d20,unknown,,
-0x00448da0,229,game,Game code,sub_00448da0,unknown,,
+0x00448da0,229,game,Game code,Definition_Load,identified,re/file_formats.md,"file name, definition table, target record; used by the particle loader"
 0x00448e90,255,game,Game code,sub_00448e90,unknown,,
 0x00448f90,88,game,Game code,sub_00448f90,unknown,,
 0x00448ff0,131,game,Game code,sub_00448ff0,unknown,,
@@ -1424,7 +1424,7 @@ address,size,category,group,name,status,doc,notes
 0x004793c0,91,game,Game code,sub_004793c0,unknown,,
 0x00479420,107,game,Game code,sub_00479420,unknown,,
 0x00479490,175,game,Game code,sub_00479490,unknown,,
-0x00479540,465,game,Game code,sub_00479540,unknown,,
+0x00479540,465,game,Game code,Reanim_LoadDefinition,identified,re/file_formats.md,loads by the table at 0x72687c
 0x00479720,175,game,Game code,sub_00479720,unknown,,
 0x004797d0,133,game,Game code,sub_004797d0,unknown,,
 0x00479860,258,game,Game code,sub_00479860,unknown,,
@@ -1459,7 +1459,7 @@ address,size,category,group,name,status,doc,notes
 0x0047b530,66,game,Game code,sub_0047b530,unknown,,
 0x0047b580,134,game,Game code,sub_0047b580,unknown,,
 0x0047b610,70,game,Game code,sub_0047b610,unknown,,
-0x0047b660,400,game,Game code,sub_0047b660,unknown,,
+0x0047b660,400,game,Game code,Reanim_EnsureLoaded,identified,,loads one animation on first use; second argument marks preloading (inferred)
 0x0047b7f0,283,game,Game code,sub_0047b7f0,unknown,,
 0x0047b910,87,game,Game code,sub_0047b910,unknown,,
 0x0047b970,83,game,Game code,sub_0047b970,unknown,,
@@ -1924,7 +1924,7 @@ address,size,category,group,name,status,doc,notes
 0x00523bf0,64,game,Particles trails and definitions,sub_00523bf0,unknown,,
 0x00523c30,177,game,Particles trails and definitions,sub_00523c30,unknown,,
 0x00523cf0,217,game,Particles trails and definitions,sub_00523cf0,unknown,,
-0x00523dd0,1687,game,Particles trails and definitions,sub_00523dd0,unknown,,
+0x00523dd0,1687,game,Particles trails and definitions,Particle_LoadDefinition,identified,re/file_formats.md,"loads by the table at 0x725964, then fills in defaults"
 0x00524470,318,game,Particles trails and definitions,sub_00524470,unknown,,
 0x005245b0,89,game,Particles trails and definitions,sub_005245b0,unknown,,
 0x00524610,221,game,Particles trails and definitions,sub_00524610,unknown,,
@@ -4883,7 +4883,7 @@ address,size,category,group,name,status,doc,notes
 0x00636cc0,7,framework,Image files,sub_00636cc0,unknown,,
 0x00636cd0,1035,framework,Image files,sub_00636cd0,unknown,,
 0x006370e0,2427,framework,Image files,sub_006370e0,unknown,,
-0x00637a60,431,framework,Image files,sub_00637a60,unknown,,
+0x00637a60,431,framework,Image files,Crc32,documented,re/saved_level.md,"start value, data, length; table at 0x6ead58"
 0x00637c10,208,framework,Image files,sub_00637c10,unknown,,
 0x00637ce0,715,framework,Image files,SexyApp_Construct,identified,,base constructor called first by GameApp_Construct
 0x00637fb0,44,framework,Image files,sub_00637fb0,classified,,vtable slot of SexyApp@Sexy[17]

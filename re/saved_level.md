@@ -6,7 +6,7 @@ the same both ways. The two numbers in the name come from the user record (0x94c
 A **block** is a 4-byte length followed by that many bytes (0x48f9b0).
 
 1. Block, 12 bytes: 0xFEEDDEAD, version 2, and the value at 0x7327d0. A file whose third value differs is refused.
-   How that value is made is not established.
+   It is the CRC-32 (0x637a60) of the compile date and time in the program, set at start-up (0x6d34c0), so every build has its own.
 2. Block, 0x565c bytes: the board from offset 0x17c to its end (0x17c + 0x565c = 0x57d8, exactly the board's size).
 3. The six board pools in the order zombies, plants, projectiles, coins, lawnmowers, grid items. Each: free-list head (4), used
    slots (4), live records (4), then one block with the used records.
