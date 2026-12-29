@@ -1,0 +1,35 @@
+tree 5bcbf0 pointer, record 4 bytes: 112 added, 36 twice, 5 found, 37 missed, 70 taken; as expected
+tree 5bd8e0 char, record 8 bytes: 131 added, 16 twice, 113 taken; as expected
+tree 5bdbe0 text, record 56 bytes: 81 added, 68 twice, 27 found, 27 missed; as expected
+tree 5be1d0 char, record 2 bytes: 113 added, 22 twice, 12 found, 40 missed, 73 taken; as expected
+tree 5be640 text, record 32 bytes: 99 added, 37 twice, 15 found, 34 missed, 75 taken; as expected
+tree 5e2540 int, record 8 bytes: 115 added, 25 twice, 15 found, 40 missed, 65 taken; as expected
+tree 5e2c10 texts, record 64 bytes: 127 added, 8 twice, 125 taken; as expected
+tree 5e3520 text, record 56 bytes: 115 added, 39 twice, 106 taken; as expected
+tree 5e3750 text, record 32 bytes: 96 added, 45 twice, 17 found, 38 missed, 64 taken; as expected
+tree 5e3a50 text, record 40 bytes: 102 added, 35 twice, 18 found, 41 missed, 64 taken; as expected
+tree 5e52b0 int, record 4 bytes: 134 added, 9 twice, 117 taken; as expected
+tree 5e8b10 downwards, record 8 bytes: 139 added, 121 taken; as expected
+tree 5ec130 pointer, record 20 bytes: 109 added, 28 twice, 9 found, 46 missed, 68 taken; as expected
+tree 5ec970 int, record 12 bytes: 134 added, 16 twice, 110 taken; as expected
+tree 614470 text, record 52 bytes: 129 added, 25 twice, 106 taken; as expected
+tree 614b40 letters, record 48 bytes: 100 added, 48 twice, 17 found, 37 missed, 58 taken; as expected
+tree 616340 unsigned, record 8 bytes: 110 added, 31 twice, 5 found, 43 missed, 71 taken; as expected
+tree 61d0a0 pair, record 36 bytes: 136 added, 12 twice, 112 taken; as expected
+tree 61d8b0 pair, record 40 bytes: 134 added, 6 twice, 120 taken; as expected
+tree 61f9e0 caseless, record 56 bytes: 127 added, 9 twice, 124 taken; as expected
+tree 6304d0 int, record 48 bytes: 106 added, 41 twice, 11 found, 36 missed, 66 taken; as expected
+tree 641200 text, record 76 bytes: 97 added, 40 twice, 15 found, 41 missed, 67 taken; as expected
+array of 4, 55d6a0: add, empty, insert, resize, take as expected; room grows [1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63]
+array of 4, 61bb10: add, empty, insert, take as expected; room grows [1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63]
+array of 16, 55eb80: add, empty, insert, resize, take as expected; room grows [1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63]
+array of 12, 5bf1e0: last, resize, take as expected
+array of 8, 55faa0: resize, take as expected
+array of 2, 61c3e0: add, drop, last, resize, take as expected; room grows [1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63]
+array of 8, 61be80: add, empty, insert, take as expected; room grows [1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63]
+array of 1, 61ce00: add, empty, insert, take as expected; room grows [1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 63]
+list 55d4c0: add, drop, empty, take as expected
+list 5e2ac0: add, empty, take as expected
+list 5e33e0: add, empty as expected
+list 614400: add, empty as expected
+list 5bcff0: add, empty as expected
