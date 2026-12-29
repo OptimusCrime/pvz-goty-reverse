@@ -61,6 +61,7 @@ Money is in tens throughout.
 |---|---|
 | 0x16c | application |
 | 0x170, 0x174, 0x178 | buttons: leave, back, on |
+| 0x180 | updates since opening; below 120 nothing can be bought |
 | 0x1a0 | how long he has been talking |
 | 0x1a4 | waits for a click |
 | 0x1a8, 0x1ac | wait for the next idle line, the last one |
