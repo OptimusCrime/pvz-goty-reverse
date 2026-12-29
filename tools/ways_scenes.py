@@ -67,10 +67,11 @@ def run(job):
     i, part = job
     try: return CLAIMS[i][2](part)
     except Exception as e: return f"not run: {part}: {type(e).__name__} {str(e)[:300]}"
-if __name__ == "__main__":
+def main(processes=10):
     todo = [i for i, c in enumerate(CLAIMS) if not sys.argv[1:] or c[2].__name__ in sys.argv[1:]]; good = 0; jobs = [(i, p) for i in todo for p in CLAIMS[i][3]]
-    with ProcessPoolExecutor(10) as pool: got = dict(zip(jobs, pool.map(run, jobs)))
+    with ProcessPoolExecutor(processes) as pool: got = dict(zip(jobs, pool.map(run, jobs)))
     for i in todo:
         r = [got[i, p] for p in CLAIMS[i][3]]; bad = [x for x in r if isinstance(x, str)]; text, ok = (bad[0], False) if bad else CLAIMS[i][4](r); good += ok
         print(f"{'agrees' if ok else 'DIFFERS'}: {CLAIMS[i][0]}: {CLAIMS[i][1]}\n    {text}")
     print(f"{good} of {len(todo)} agree"); sys.exit(good != len(todo))
+if __name__ == "__main__": main()

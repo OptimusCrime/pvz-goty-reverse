@@ -1,5 +1,5 @@
 agrees: board.md What is drawn in which order: sorted by layer, things on the same layer by the place of their record in memory
-    328 things in 7 levels, 97 pairs on the same layer
+    333 things in 7 levels, 100 pairs on the same layer
 agrees: board.md What is drawn in which order: layers of what stands in the rows, without 10,000 per row (the last enemy with it): item 1 grave, 7 vase, 12 brain
     {'ice': [200002], 'item 1': [301003], 'item 12': [302000], 'item 7': [302000], 'last enemy': [317002, 337002, 347002, 347003], 'mower': [306000], 'shadow of a shot': [200003]}
 agrees: board.md What is drawn in which order: drawing changes nothing of the level but the four counters for the frame rate; drawn again it is the same picture

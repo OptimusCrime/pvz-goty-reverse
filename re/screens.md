@@ -64,5 +64,4 @@ A name is trimmed and must be new. Deleting the present one makes another the pr
 If there are files in Steam's cloud and on disk, the player chooses (0x458c00): "local" moves all from disk to the cloud (0x455160), "cloud" keeps the cloud's; both erase the files on disk.
 
 ## Credits (0x4378b0)
-Three animations (120, 121, 122) one after the other. A table (0x7292a8) of 16-byte entries holds the frames at which something changes; the time comes
-from the music's position (0x43bdf0), not from the updates, so picture and song stay together. Space, Enter and Esc pause (0x43c320, 0x43c210), a click does not.
+Three animations (120, 121, 122) one after the other. A table (0x7292a8) of 16-byte entries holds the frames at which something changes. *The time comes from the system's clock, not from the song: with a clock that stands nothing moves.* Only when a scene is begun late (0x43bdf0) is the song told its place, from frame and scene; so picture and song stay together. Space, Enter and Esc pause (0x43c320, 0x43c210), a click does not.

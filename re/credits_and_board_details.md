@@ -1,10 +1,10 @@
 # Credits, weather and small parts of the board
 
-Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_screens.py`). Course of the credits, their table and buttons: [screens_detail.md](screens_detail.md), clock and pause: [screens.md](screens.md).
+Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_screens.py`, `tools/ways_film.py`: the whole film). Course of the credits, their table and buttons: [screens_detail.md](screens_detail.md), clock and pause: [screens.md](screens.md).
 
 ## Credits: loading (0x4380d0)
-- The screen draws one black picture first (0x108 clear, draws counted at 0xdc); the first update after it loads everything in one go, starts scene 0 and only then the song. So nothing has to be loaded while it plays.
-- Loaded: the song, the pictures of all six backgrounds, animations 120 to 139 and those of 14 plants, zombies and the sun (4, 5, 7, 13 to 18, 21, 22, 29, 57, 74). For each the atlas is built at once and, where the picture asks for it (0x44 bit 0x1000), its edges are filled.
+- *The screen draws one black picture first (0x108 clear, draws counted at 0xdc); the first update after it loads everything in one go*, starts scene 0 and only then the song. *Nothing is read from the archive while it plays.*
+- Loaded: the song, the pictures of all six backgrounds, *animations 120 to 139 and those of 14 plants, zombies and the sun (4, 5, 7, 13 to 18, 21, 22, 29, 57, 74)*. For each the atlas is built at once and, where the picture asks for it (0x44 bit 0x1000), its edges are filled.
 - The tracks `Words` and `Words2` get another font: in scene 1 throughout, in scene 2 for the first 124 frames; so does every text of animation 138.
 - The second drawing shows five backgrounds and the animations 130, 129, 123, 124 and 7 (0x439850: a new one at place 0, drawn and freed) and covers them with black. Probably this brings them to the graphics card before they are needed.
 
@@ -12,7 +12,9 @@ Read from the code. Lines marked * were run in the emulator (`tools/credits_rule
 From back to front: black, backgrounds, draw group 1, water, house, group 0, rays, smoke machine, group 2, masks, group 3, particles, fog, group 3 again, the brain (0xcc, at 0xd0, 0xd4).
 Groups: 1 tracks beginning with the word Background, 2 the dancers, 3 the words and what stands in front (set in 0x438ff0).
 
-| Scene | Frames | Drawn besides the animation* |
+*The table was compared with 12 drawn pictures. The film runs at 7 frames a second: scenes of 400, 384 and 330 frames, 5,717, 5,490 and 4,716 updates.*
+
+| Scene | Frames | Drawn besides the animation |
 |---|---|---|
 | 0 | 204 to 263, 308 to 336 | moving water of the pool level |
 | 0 | 308 to 336 | the house from inside and its mask, as when a level is lost |
@@ -26,6 +28,7 @@ Groups: 1 tracks beginning with the word Background, 2 the dancers, 3 the words 
 - A window is the rectangle of a background track: place from the track, size from its picture, and the large background is drawn cut to it. It is there only while the track is shown, so the frame limits in the code (125, 187, 249 ...) are wider than what is seen.
 - **Rays (0x4391b0):** with 3D only. Two triangles that make one four-cornered picture *round the point: its corners lie a quarter turn apart on an ellipse with half axes 600 and 200*, added, white at half strength, at (600, 450) and (200, 450). Their angle in radians is the scene's time in seconds: a turn in 6.3 seconds.
 - **Fog (0x439470):** the fog of the levels (0x41dff0) with 14 columns and 7 rows from (-15, 200), the same slow change of brightness, but by the scene's time and one strength for all.
+- **Places of the song:** 0x43bdf0 also holds a place in the song for frames in the middle of a scene (10 further points), but its only caller (0x43a988) asks for frame 0, so they are left over.
 - **Tongues (0x43bd00):** animation 123 hangs many times on others. *Only those on a track whose number leaves 1 when divided by four keep their tongue;* done anew each update, through everything attached.
 
 ## Credits: the names

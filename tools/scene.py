@@ -136,11 +136,14 @@ class Scene(World):
         m.replace(0x4481C0, lambda x: by_name(x, m.named)); m.replace(0x448550, lambda x: by_name(x, lambda n: m.font(LIST[n][1]) if n in LIST else 0)); m.call(0x524470); m.call(0x52A190)
     def formatted(m, x):
         """Text with numbers and texts put in, as the C library would."""
-        zero = lambda a: x.read(a, 400).split(b"\0")[0].decode("latin1"); at = [x.esp + 12]
+        put_text(x, x.arg(0), m.filled(x.arg(1), x.esp + 12))
+    def filled(x, form, first):
+        zero = lambda a: x.read(a, 400).split(b"\0")[0].decode("latin1"); at = [first]
         def one(h):
             if h[0] == "%%": return "%"
+            if h[0][-1] in "fg": at[0] += 8; return h[0] % struct.unpack("<d", x.read(at[0] - 8, 8))
             v = x.u32(at[0]); at[0] += 4; return zero(v) if h[0][-1] == "s" else chr(v & 255) if h[0][-1] == "c" else h[0].replace("u", "d") % (v if h[0][-1] in "uxX" else v - (v >> 31 << 32))
-        put_text(x, x.arg(0), re.sub(r"%[-0-9.]*[a-zA-Z%]", one, zero(x.arg(1))))
+        return re.sub(r"%[-0-9.]*[a-zA-Z%]", one, zero(form))
     def canvas(m, w=800, h=600, screen=True):
         """An empty picture and a drawing object on it: the screen without 3D (a surface of 32 bits, ours) or a plain picture in memory."""
         if screen:
@@ -193,6 +196,8 @@ def effects(kinds, steps, level=13):
 SCENES = {**{f"effects{i // 28}": effects(range(i, min(106, i + 28)), 25) for i in range(0, 106, 28)}, "zoo1": zoo(range(0, 20), 13), "zoo2": zoo((*range(20, 25), *range(26, 33)), 13), "beds1": beds(range(0, 45), 6), "beds2": beds((45, 46, 47, 16, 24, 19), 6), "day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
     "pool": level(23, WET, ((0, 0), (2, 11), (3, 0), (4, 12), (5, 13))), "fog": level(33, WET, ((0, 15), (2, 14), (1, 16), (4, 17), (5, 18))), "storm": level(40, ()), "roof": level(43, ROOF, ((0, 20), (1, 21), (2, 22), (3, 2), (4, 23))), "boss": level(50, ROOF, (), 900),
     **{f"mode{n}": mode(n) for n in (*range(16, 36), 43, 50, 51, 55, 60, 61, 65, 70)}}
+class Waiting(Exception):
+    """A dialog waits for an answer nobody planned."""
 class Screens(Scene):
     """A program with a real widget manager, so that the original can show its other screens."""
     def widgets(m):
@@ -203,8 +208,25 @@ class Screens(Scene):
         def rate(x): x.write(x.arg(0), struct.pack("<Q", 1000)); x.ret(1, 4)
         m.import_(0x6D5088, ticks); m.import_(0x6D5084, rate); m.u.ctl_flush_tb()
         for a, pop in ((0x460D20, 0), (0x460EE0, 16), (0x460B20, 0)): m.replace(a, lambda x, p=pop: x.ret(0, p))  # tunes of the credits, reloading
+        def printed(x): t = m.filled(x.arg(1), x.esp + 12).encode("latin1"); x.write(x.arg(0), t + b"\0"); x.ret(len(t))
+        m.replace(0x6A154C, printed); m.import_(0x6D548C, lambda x: x.ret(0)); m.erased = []; m.files = {}  # no cloud; files of players only in here
+        name = lambda x, a: x.read(a + 4 if x.u32(a + 0x18) < 16 else x.u32(a + 4), 300).split(b"\0")[0].decode("latin1")
+        m.replace(0x5D3EC0, lambda x: x.ret(int(name(x, x.arg(0)) in m.files), 4)); m.replace(0x5D3FC0, lambda x: (m.erased.append(name(x, x.arg(0))), m.files.pop(name(x, x.arg(0)), 0), x.ret(1, 4))); m.replace(0x40C2C0, lambda x: x.ret(0))
         m.replace(0x606380, lambda x: put_text(x, x.arg(0), f"{x.i32(x.esp + 8):,}"))  # a number with commas, else by the C++ library's own rules for a country
         for at, head in ((0x324, 0x18), (0x344, 0x14)): end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x14, b"\0\1\0\0"); m.write(end + 0x44, b"\1\1"); m.put(m.app + at, end); m.put(m.app + at + head, end, 0)
+        m.plan = []; m.turn = r = m.alloc(0x80); hook, code = m.alloc(0x10), m.alloc(0x40); p = lambda v: struct.pack("<I", v & 0xFFFFFFFF)
+        body = b"\x56\xe8" + p(hook - code - 6) + b"\x8b\x35" + p(r + 8) + b"\x85\xf6\x74\x0a\xff\x34\xb5" + p(r + 12) + b"\x4e\xeb\xf2\x8b\x0d" + p(r + 4) + b"\xff\x15" + p(r) + b"\x5e\xb8\1\0\0\0\xc2\4\0"
+        m.write(code, body); m.write(0x5DD270, b"\xe9" + p(code - 0x5DD275)); m.replace(hook, lambda x: (m.next_turn(), x.ret())); m.u.ctl_flush_tb()
+        return m
+    def next_turn(m):
+        """One round of the loop a dialog waits in (0x5dd270): the next step of the plan. Without a plan nobody answers: Waiting."""
+        if not m.plan: raise Waiting()
+        do = m.plan.pop(0); m.clock += 10; m.put(m.turn, do[0], m.mgr, len(do) - 1, *do[1:])
+    def pressed(m, x, y, after=30): return [(0x54FB90, x, y), (0x54F640,), (0x54F9D0, x, y, 1), (0x54F640,), (0x54F8C0, x, y, 1), *[(0x54F640,)] * after]
+    def click(m, *places, after=30):
+        """The mouse of the player: move, button down, button up, some updates. A dialog that waits for its answer gets the clicks that are left."""
+        m.plan = [d for x, y in places for d in m.pressed(x, y, after)]
+        while m.plan: do = m.plan.pop(0); m.clock += 10; m.call(do[0], *do[1:], ecx=m.mgr, seconds=20)
         return m
     def go(m, updates):
         for _ in range(updates): m.clock += 10; m.call(0x54F640, ecx=m.mgr, seconds=20)
@@ -213,6 +235,7 @@ class Screens(Scene):
         """A list of players made by the original's own functions; the saved files are left out."""
         book, s = m.alloc(0x40), m.alloc(0x20); m.replace(0x470860, lambda x: x.ret()); m.call(0x471BF0, book); m.put(m.app + 0x948, book); m.u.ctl_flush_tb()
         for i, n in enumerate(names): put_text(m, s, n); entry = m.call(0x473300, s, ecx=book + 4); put_text(m, entry, n); m.put(entry + 0x20, i + 1)
+        put_text(m, m.user, names[0]); m.put(m.user + 0x20, 1)  # the first one plays
         return book
     def draw(m, screen=True):
         """As the program does it: every widget of the manager that is marked, onto its picture."""

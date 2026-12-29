@@ -1,0 +1,9 @@
+agrees: credits_and_board_details.md Credits: particle systems of the whole film come at the frames of the note; a scene ends when its animation is over, 7 frames a second; nothing is read from the archive after the beginning
+    63 systems of 8 kinds and scenes at the frames of the note: True; scenes of {0: 5717, 1: 5490, 2: 4716} updates; 0 files read meanwhile
+agrees: credits_and_board_details.md Credits: the picture: what is drawn besides the animation, by frame: water, house, smoke machine, fog, and by day, night and pool in the windows
+    12 pictures at moments of the table, other than told: {}
+agrees: credits_and_board_details.md Credits: loading: the first update after the first picture loads animations 120 to 139 and 14 others; before it none of them
+    34 animations, before 0
+agrees: screens.md Credits: the time comes from the system's clock, not from the song; the song is told its place only when a scene is begun late
+    200 updates of a clock that stands: 0 steps, 200 that goes on: 200; song told a place 0 times
+4 of 4 agree
