@@ -1150,7 +1150,7 @@ address,size,category,group,name,status,doc,notes
 0x00460360,41,game,Game code,String_ConstructLetters,documented,re/small_functions.md,the first n letters
 0x00460390,15,game,Game code,String_AddChar,documented,re/small_functions.md,
 0x004603a0,112,game,Game code,Pak_Interface4603a0,documented,re/resources.md,copy of 0x447f20
-0x00460410,96,game,Game code,Pak_FileOpen460410,documented,re/resources.md,copy of 0x4603a0
+0x00460410,96,game,Game code,Pak_FileOpen460410,documented,re/resources.md,"archive's open if the process has the interface, else fopen; copies 0x447f90, 0x527580"
 0x00460470,50,game,Game code,Pak_CloseFile,documented,re/resources.md,
 0x004604b0,41,game,Game code,Pak_Seek,documented,re/resources.md,
 0x004604e0,38,game,Game code,Pak_Tell,documented,re/resources.md,

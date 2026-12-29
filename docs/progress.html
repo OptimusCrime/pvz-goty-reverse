@@ -1,51 +1,569 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PvZ Reversing Progress</title>
+<!-- Static page; its data comes from progress-data.js next to it, which `python tools/progress.py` writes. Look and map follow the Settlers 3 project. -->
 <style>
-:root{--paper:#f2f4f0;--sheet:#fbfcfa;--ink:#1e2924;--muted:#5b6861;--rule:#d3dbd2;--cat:#24372d;--group:#4d6157}
-@media(prefers-color-scheme:dark){:root{--paper:#121815;--sheet:#1a221e;--ink:#e2e9e4;--muted:#9aa8a0;--rule:#2e3a34;--cat:#0b100d;--group:#33433b}}
-body{margin:0;padding:32px 24px 56px;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
-main{max-width:1480px;margin:auto}h1,h2{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-weight:600}h1{font-size:34px;margin:0}h2{font-size:23px;margin:44px 0 6px}
-.muted{color:var(--muted)}.headline b{font:600 60px/1 Georgia,serif}.headline span{font-size:20px;margin-left:14px}
-.bar{display:flex;height:32px;border-radius:3px;overflow:hidden;max-width:980px;margin:18px 0 8px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 20px;padding:0;list-style:none;font-size:13px}.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
-table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;max-width:980px}td,th{padding:6px 0 6px 16px;text-align:right;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left;padding-left:0}
-#map svg{display:block;width:100%}#map .z{cursor:pointer}button{font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:3px 12px;cursor:pointer}
-#tip{position:fixed;display:none;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:8px 11px;max-width:420px;font-size:13px;border-radius:4px}
-.scroll{overflow-x:auto}.state{display:inline-block;min-width:70px;font-size:13px;font-weight:600}
-</style></head><body><main>
-<h1>Plants vs. Zombies: reversing progress</h1>
-<p class="muted">How much of the original program is understood, by code size. <span id="gen"></span></p>
-<p class="headline"><b id="share"></b><span>of the game's own code has at least a known role</span></p>
-<div class="bar" id="bar"></div><ul class="legend" id="legend"></ul>
-<h2>Roadmap</h2><div id="roadmap"></div>
-<h2>Every function</h2><p class="muted">One box per function, sized by its code. Click a group to zoom in. <button id="up">Whole program</button></p><div id="map"></div>
-<h2>By area</h2><div class="scroll"><table id="areas"></table></div>
-<h2>History</h2><div class="scroll"><table id="history"></table></div>
-</main><div id="tip"></div>
-<script src="progress-data.js"></script><script>
-const D=window.PROGRESS_DATA,C=["#c9ccd1","#e8c468","#6fa8d6","#5fb074","#23743a"],$=i=>document.getElementById(i);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),pct=(a,b)=>(b?100*a/b:0).toFixed(1)+"%",kb=n=>(n/1024).toFixed(0)+" KB";
-const root={name:"Program",children:[]},cats={},groups=D.groups.map(([c,g])=>{if(!cats[c])root.children.push(cats[c]={name:c,children:[]});const n={name:g,children:[]};cats[c].children.push(n);return n});
-for(const [a,size,s,g,name,note] of D.functions)if(size)groups[g].children.push({name,size,s,note,a});
-(function sum(n){if(!n.children)return;n.size=0;n.count=0;n.by=C.map(()=>0);for(const c of n.children){sum(c);n.size+=c.size;n.count+=c.children?c.count:1;c.children?c.by.forEach((b,i)=>n.by[i]+=b):n.by[c.s]+=c.size}n.children.sort((a,b)=>b.size-a.size)})(root);
-const game=cats.game,known=n=>n.size-n.by[0];
-$("gen").textContent="Generated "+D.generated+".";$("share").textContent=pct(known(game),game.size);
-$("bar").innerHTML=game.by.map((b,i)=>`<span style="width:${100*b/game.size}%;background:${C[i]}"></span>`).join("");
-$("legend").innerHTML=D.statuses.map((s,i)=>`<li><span class="sw" style="background:${C[i]}"></span>${s} ${pct(game.by[i],game.size)}</li>`).join("");
-$("roadmap").innerHTML=D.roadmap.phases.map(p=>`<h3>${esc(p.name)}</h3>`+p.milestones.map(m=>`<div><span class="state">${esc(m.status)}</span>${esc(m.title)} <span class="muted">${esc(m.detail||"")}</span></div>`).join("")).join("");
-$("areas").innerHTML="<tr><th>Area</th><th>Functions</th><th>Size</th><th>Known role</th></tr>"+root.children.flatMap(c=>c.children.map(g=>`<tr><td>${esc(c.name)}: ${esc(g.name)}</td><td>${g.count}</td><td>${kb(g.size)}</td><td>${pct(known(g),g.size)}</td></tr>`)).join("");
-$("history").innerHTML="<tr><th>Date</th><th>Commit</th>"+D.statuses.map(s=>`<th>${s}</th>`).join("")+"</tr>"+D.history.map(([d,h,c])=>`<tr><td>${d}</td><td>${h}</td>${c.map(n=>`<td>${kb(n)}</td>`).join("")}</tr>`).join("");
-function squarify(it,x,y,w,h){const t=it.reduce((s,i)=>s+i.size,0),A=it.map(i=>i.size*w*h/t),R=[];let i=0;while(i<A.length){const q=Math.min(w,h),bad=(mx,mn,s)=>Math.max(q*q*mx/(s*s),s*s/(q*q*mn));let row=[A[i]],s=A[i++];while(i<A.length&&bad(row[0],A[i],s+A[i])<=bad(row[0],row[row.length-1],s)){s+=A[i];row.push(A[i++])}
-if(w>=h){const k=s/h;let c=y;for(const a of row){R.push([x,c,k,a/k]);c+=a/k}x+=k;w-=k}else{const k=s/w;let c=x;for(const a of row){R.push([c,y,a/k,k]);c+=a/k}y+=k;h-=k}}return R}
-let shown=root,nodes=[];
-function draw(){const W=Math.max(320,$("map").clientWidth),H=Math.max(360,W*.55),o=[];nodes=[];
-(function lay(n,x,y,w,h,d){squarify(n.children,x,y,w,h).forEach(([a,b,c,e],i)=>{const k=n.children[i];if(!(c>.15&&e>.15))return;const id=nodes.push(k)-1,r=v=>v.toFixed(1);
-if(!k.children){o.push(`<rect data-i="${id}" x="${r(a)}" y="${r(b)}" width="${r(c)}" height="${r(e)}" fill="${C[k.s]}" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/>`);return}
-const t=e>30&&c>60?16:0;o.push(`<rect class="z" data-i="${id}" x="${r(a)}" y="${r(b)}" width="${r(c)}" height="${r(e)}" fill="var(${d?"--group":"--cat"})"/>`);
-if(t)o.push(`<text x="${r(a+4)}" y="${r(b+12)}" font-size="11" fill="#fff" pointer-events="none">${esc(k.name.slice(0,Math.floor(c/6.5)))}</text>`);if(c>4&&e>t+4)lay(k,a+1,b+t+1,c-2,e-t-2,d+1)})})(shown,0,0,W,H,0);
-$("map").innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o.join("")}</svg>`}
-$("map").onclick=e=>{const n=nodes[e.target.dataset.i];if(n&&n.children){shown=n;draw()}};$("up").onclick=()=>{shown=root;draw()};
-$("map").onmousemove=e=>{const n=nodes[e.target.dataset.i],t=$("tip");if(!n){t.style.display="none";return}t.innerHTML=n.children?`<b>${esc(n.name)}</b><br>${n.count} functions, ${kb(n.size)}, ${pct(known(n),n.size)} known`:`<b>${esc(n.name)}</b><br>0x${n.a.toString(16)}, ${n.size} bytes, ${D.statuses[n.s]}<br>${esc(n.note)}`;t.style.display="block";t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-8)+"px";t.style.top=Math.min(e.clientY+16,innerHeight-t.offsetHeight-8)+"px"};
-$("map").onmouseleave=()=>$("tip").style.display="none";addEventListener("resize",draw);draw();
-</script></body></html>
+  :root {
+    --paper: #f2f4f0; --sheet: #fbfcfa; --ink: #1e2924; --muted: #5b6861; --rule: #d3dbd2;
+    --cat: #24372d; --group: #4d6157; --tip-bg: #fbfcfa; --tip-rule: #c4cdc3; --focus: #2f6fb0;
+    --serif: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121815; --sheet: #1a221e; --ink: #e2e9e4; --muted: #9aa8a0; --rule: #2e3a34;
+      --cat: #0b100d; --group: #33433b; --tip-bg: #1f2924; --tip-rule: #3a4a42; --focus: #7fb2e8;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #121815; --sheet: #1a221e; --ink: #e2e9e4; --muted: #9aa8a0; --rule: #2e3a34;
+    --cat: #0b100d; --group: #33433b; --tip-bg: #1f2924; --tip-rule: #3a4a42; --focus: #7fb2e8;
+  }
+  body { margin: 0; padding: 32px 24px 56px; background: var(--paper); color: var(--ink);
+         font: 15px/1.55 var(--sans); }
+  main { max-width: 1480px; margin: 0 auto; }
+  h1, h2 { font-family: var(--serif); font-weight: 600; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0; }
+  h2 { font-size: 23px; line-height: 1.25; margin: 48px 0 4px; }
+  code { font-size: 13px; }
+  .muted { color: var(--muted); }
+  .intro { color: var(--muted); max-width: 72ch; margin: 0 0 12px; }
+
+  /* masthead */
+  .masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+              gap: 4px 32px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .lede { color: var(--muted); max-width: 68ch; margin: 6px 0 0; }
+  .generated { color: var(--muted); font-size: 13px; }
+
+  /* summary: the headline share, one stacked bar per scope, and the numbers behind the bars */
+  .summary { margin-top: 28px; max-width: 980px; }
+  .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 0; }
+  .headline b { font: 600 64px/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .headline span { font: 400 22px/1.35 var(--serif); max-width: 40ch; }
+  .facts { color: var(--muted); margin: 10px 0 0; max-width: 72ch; }
+  .bars { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 18px;
+          align-items: center; margin-top: 28px; }
+  .bars .scope { font-weight: 600; line-height: 1.25; }
+  .bars .scope small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .bar { display: flex; height: 34px; border-radius: 3px; overflow: hidden;
+         box-shadow: inset 0 0 0 1px var(--rule); }
+  .bar span { container-type: inline-size; display: flex; align-items: center; justify-content: center;
+              overflow: hidden; white-space: nowrap; font-size: 13px; font-weight: 600;
+              font-variant-numeric: tabular-nums; }
+  @container (max-width: 38px) { .bar i { display: none; } }
+  .bar i { font-style: normal; }
+  @media (max-width: 560px) {
+    body { padding: 24px 16px 40px; }
+    .headline b { font-size: 48px; }
+    .bars { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .bars .bar { margin-bottom: 10px; }
+  }
+
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 4px 0 4px 16px; text-align: right; }
+  td:first-child, th:first-child { text-align: left; padding-left: 0; }
+  #breakdown { width: 100%; margin-top: 22px; font-size: 14px; }
+  #breakdown th { font-weight: 600; color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--rule);
+                  vertical-align: bottom; }
+  #breakdown td { border-bottom: 1px solid var(--rule); padding-top: 7px; padding-bottom: 7px; vertical-align: top; }
+  #breakdown td:first-child { padding-left: 21px; text-indent: -21px; }
+  #breakdown td small { display: block; text-indent: 0; color: var(--muted); font-size: 13px; }
+  #breakdown td.num b { font-size: 15px; }
+  #breakdown td.num small { white-space: nowrap; }
+  #breakdown tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 600; }
+  #breakdown tr.total td:first-child { padding-left: 0; text-indent: 0; }
+  .statuslist { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none;
+                font-size: 13px; }
+  .statuslist .muted { margin-left: 4px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 8px;
+            vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+
+  /* treemap */
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 10px 0; }
+  .controls select, .controls input { font: inherit; padding: 4px 8px; background: var(--sheet); color: var(--ink);
+                                      border: 1px solid var(--rule); border-radius: 4px; }
+  select:focus-visible, input:focus-visible, .crumbs a:focus-visible, #list th:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px; }
+  .crumbs { margin: 0 0 8px; min-height: 22px; font-size: 14px; }
+  .crumbs a { color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  #map { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 4px; }
+  #map svg { display: block; width: 100%; height: auto; cursor: zoom-in; }
+  .hl { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+
+  /* tooltip */
+  #tip { position: fixed; pointer-events: none; display: none; z-index: 10; max-width: 360px;
+         background: var(--tip-bg); color: var(--ink); border: 1px solid var(--tip-rule); border-radius: 6px;
+         box-shadow: 0 8px 28px rgba(15, 25, 20, 0.18); padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  #tip .t-class { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  #tip .t-name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+  #tip .t-desc { margin-top: 4px; }
+  #tip .t-status { margin-top: 8px; }
+  #tip .t-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #tip .t-bar { display: flex; height: 8px; border-radius: 2px; overflow: hidden; margin: 8px 0 6px;
+                box-shadow: inset 0 0 0 1px var(--rule); }
+  #tip .t-hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+  /* evidence list and history */
+  .chart svg { width: 100%; max-width: 820px; height: auto; }
+  .grid { stroke: var(--rule); }
+  .axis { fill: var(--muted); font-size: 11px; }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 0 14px; vertical-align: -1px; }
+  .key:first-child { margin-left: 0; }
+  .listwrap { max-height: 520px; overflow: auto; background: var(--sheet); border: 1px solid var(--rule);
+              border-radius: 4px; padding: 0 12px; }
+  #list { width: 100%; margin: 0; font-size: 13px; }
+  #list th { position: sticky; top: 0; background: var(--sheet); cursor: pointer; user-select: none;
+                 border-bottom: 1px solid var(--rule); padding-top: 8px; font-weight: 600; }
+  #list td { vertical-align: top; border-bottom: 1px solid var(--rule); }
+  #list td.l, #list th.l { text-align: left; }
+  #list td.wrap { white-space: normal; max-width: 360px; color: var(--muted); }
+  /* tabs: one panel per part of the project; the URL hash names the shown one */
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 18px 0 0; border-bottom: 1px solid var(--rule); }
+  .tabs a { padding: 8px 14px 7px; color: var(--muted); text-decoration: none; font-weight: 600;
+            border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--ink); }
+  .tabs a[aria-selected="true"] { color: var(--ink); background: var(--paper); border-color: var(--rule);
+                                  border-bottom: 1px solid var(--paper); }
+  .tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .panel > h2:first-child, .panel > .lede:first-child { margin-top: 28px; }
+  /* overview: one line per part with its headline figure */
+  .standing { list-style: none; margin: 18px 0 0; padding: 0; max-width: 980px; }
+  .standing li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 0 18px; align-items: baseline;
+                 padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .standing b { font: 600 30px/1.1 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
+  .standing b.word { font-size: 19px; }
+  .standing .part { font-weight: 600; }
+  .standing a { color: inherit; text-underline-offset: 3px; }
+  @media (max-width: 560px) { .standing li { grid-template-columns: minmax(0, 1fr); } .standing b { text-align: left; } }
+  /* roadmap: the milestones from docs/roadmap.json, one row each */
+  .roadmap { max-width: 980px; }
+  .roadmap h3 { font: 600 17px/1.3 var(--serif); margin: 22px 0 6px; }
+  .roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  .roadmap li { display: grid; grid-template-columns: 19em 7.5em minmax(0, 1fr); gap: 0 14px;
+                padding: 8px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .roadmap .num { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .roadmap .title { font-weight: 600; }
+  .roadmap .state { font-size: 13px; font-weight: 600; border-radius: 3px; padding: 1px 8px;
+                    justify-self: start; white-space: nowrap; }
+  .roadmap .state.done { background: #3f8f5a; color: #fff; }
+  .roadmap .state.current { background: #2f6fb0; color: #fff; }
+  .roadmap .state.next { background: #f2c86b; color: #1e2924; }
+  .roadmap .state.planned { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--rule); }
+  .roadmap li.current { background: color-mix(in srgb, var(--focus) 8%, transparent); }
+  @media (max-width: 760px) { .roadmap li { grid-template-columns: minmax(0, 1fr); }
+     }
+  .areas { width: 100%; max-width: 980px; font-size: 14px; margin-top: 14px; }
+  .areas th { color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--rule); }
+  .areas td { border-bottom: 1px solid var(--rule); padding: 7px 0 7px 16px; }
+  .areas td.m { width: 34%; min-width: 130px; }
+  .areas .bar { height: 12px; }
+  .scroll { overflow-x: auto; }
+  .program { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; max-width: 980px; margin: 18px 0 0; }
+  .program dt { font-weight: 600; } .program dd { margin: 0; max-width: 70ch; }
+  @media (max-width: 560px) { .program { grid-template-columns: minmax(0, 1fr); gap: 0; } .program dd { margin-bottom: 10px; } }
+  a { color: inherit; text-underline-offset: 3px; }
+  #list { min-width: 720px; } #list td.name { overflow-wrap: anywhere; font-weight: 600; max-width: 300px; }
+  .more { margin: 10px 0; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 14px; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div>
+      <h1>Plants vs. Zombies, taken apart</h1>
+      <p class="lede">How the original program from 2010 works: every function of the game named, its rules written down in our own words,
+        and checked against the original's own code. No game files, no copied code.</p>
+    </div>
+    <div class="generated" id="generated"></div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Parts of the progress page">
+    <a href="#overview" data-tab="overview">Overview</a>
+    <a href="#functions" data-tab="functions">Functions</a>
+    <a href="#tests" data-tab="tests">Tests</a>
+    <a href="#program" data-tab="program">The program</a>
+    <a href="#history" data-tab="history">History</a>
+  </nav>
+
+  <div class="panel" id="panel-overview" data-tab="overview">
+    <h2>Where things stand</h2>
+    <ul class="standing" id="standing"></ul>
+    <h2>Roadmap</h2>
+    <section class="roadmap" id="roadmap"></section>
+  </div>
+
+  <div class="panel" id="panel-functions" data-tab="functions" hidden>
+    <section class="summary">
+      <p class="headline"><b id="headNumber"></b><span>of the game's own code is documented</span></p>
+      <p class="facts" id="facts"></p>
+      <div class="bars" id="bars"></div>
+      <table id="breakdown"></table>
+    </section>
+    <h2>Map of the program</h2>
+    <p class="intro">Each box is one function, sized by its machine code. Hover a box to see what it does; click a group to zoom in.</p>
+    <div class="controls"><label>Colour by <select id="colourMode">
+      <option value="status">status</option><option value="tested">conditions tested</option></select></label></div>
+    <div class="controls" id="colourLegend"></div>
+    <div class="crumbs" id="crumbs"></div>
+    <div id="map"></div>
+    <h2>Every function</h2>
+    <p class="intro">The names are ours, taken from what each function does. "Tested" is the share of its conditions that went both ways in the emulator.</p>
+    <div class="controls">
+      <label>Part <select id="part"></select></label>
+      <label>Status <select id="state"></select></label>
+      <label>Name, address or remark <input id="search" type="search" placeholder="for example Zombie or 0x40c7d0"></label>
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="listwrap"><table id="list"></table><button class="more" id="more">Show more</button></div>
+  </div>
+
+  <div class="panel" id="panel-tests" data-tab="tests" hidden>
+    <p class="lede">The notes are checked by running the original's own functions in an emulator and comparing what they do with what we wrote.
+      A condition counts as tested when the runs have seen it go both ways.</p>
+    <section class="summary"><p class="headline"><b id="testNumber"></b><span>of the conditions in the game's code went both ways</span></p>
+      <p class="facts" id="testFacts"></p></section>
+    <h2>By area</h2>
+    <p class="muted" id="testKey"></p>
+    <div class="scroll"><table class="areas" id="testAreas"></table></div>
+    <h2>Least tested functions</h2>
+    <p class="intro">The largest numbers of conditions that no run has seen both ways: where a note could still leave something out.</p>
+    <div class="scroll"><table class="areas" id="gaps"></table></div>
+  </div>
+
+  <div class="panel" id="panel-program" data-tab="program" hidden>
+    <h2>What it was made with</h2>
+    <dl class="program" id="programFacts">
+      <dt>Game</dt><dd>Plants vs. Zombies: Game of the Year Edition, PopCap Games, the Windows version sold on Steam</dd>
+      <dt>Built</dt><dd>10 December 2010, by the time stamp in the program</dd>
+      <dt>Language</dt><dd>C++, with classes, virtual functions, exceptions and the standard library's strings, lists and maps</dd>
+      <dt>Compiler</dt><dd>Microsoft Visual C++ 9.0, that is Visual Studio 2008 (build 21022, without service pack); some linked-in parts carry the stamp of Visual C++ 2005</dd>
+      <dt>Kind</dt><dd>32-bit Windows program without symbols: names had to be worked out from texts, class tables and behaviour. The game's own code was optimised over all files at once, the framework was not optimised at all</dd>
+      <dt>Framework</dt><dd>PopCap's own application framework (SexyAppFramework), about a third of the program</dd>
+      <dt>Libraries</dt><dd>libpng 1.0.5, zlib 1.1.3, libjpeg 6b and Tremor (Ogg Vorbis) are built in; DirectDraw, Direct3D and DirectSound come from Windows, BASS plays the music, Steam keeps achievements and cloud files</dd>
+      <dt>Wrapped</dt><dd>The file on disk is PopCap's licence wrapper; the game is a second program inside it. The licence check stays as it is and is not studied here.</dd>
+    </dl>
+    <h2>What it consists of</h2>
+    <div class="scroll"><table class="areas" id="consists"></table></div>
+  </div>
+
+  <div class="panel" id="panel-history" data-tab="history" hidden>
+    <h2>Documented and identified</h2>
+    <p class="intro">Share of all code at each commit that changed the inventory.<br>
+      <span class="key" style="background:#d9a53a"></span>purpose known or better
+      <span class="key" style="background:#4f8fc0"></span>documented</p>
+    <div class="chart" id="historyChart"></div>
+  </div>
+</main>
+<div id="tip"></div>
+
+<script src="progress-data.js"></script>
+<script>
+"use strict";
+const data = window.PROGRESS_DATA, NOTES = "https://github.com/OptimusCrime/pvz-goty-reverse/blob/main/re/";
+const [READ, RUN, OBSERVED] = [3, 4, 5], ORDER = [5, 4, 3, 2, 1, 0];  // kinds, best first
+const LIGHT = new Set([1, 4, 5]);  // kinds whose colour takes white letters
+const $ = (id) => document.getElementById(id);
+const hex = (a) => "0x" + a.toString(16).padStart(8, "0");
+const pct = (part, whole, digits = 1) => {  // never rounded up to 100% while something is left
+  const v = whole ? 100 * part / whole : 0, step = 10 ** -digits;
+  return (part < whole ? Math.min(v, 100 - step) : v).toFixed(digits) + "%";
+};
+const fmt = (n) => n.toLocaleString("en-US");
+const kb = (n) => fmt(Math.round(n / 1024)) + " KB";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const swatch = (colour) => `<span class="swatch" style="background:${colour}"></span>`;
+
+// ------------------------------------------------------------ the tree: program -> category -> group -> function
+const all = data.functions.map(([address, size, kind, group, name, about, doc, conditions = 0, both = 0, one = 0]) =>
+  ({ address, size, kind, group, name, about, doc: data.docs[doc], conditions, both, one }));
+function buildTree() {
+  const root = { name: "Whole program", children: [] }, categories = new Map();
+  const groups = data.groups.map(([category, name]) => {
+    if (!categories.has(category)) {
+      const node = { name: data.categories[category], category, children: [] };
+      categories.set(category, node); root.children.push(node);
+    }
+    const group = { name, children: [] };
+    categories.get(category).children.push(group);
+    return group;
+  });
+  for (const f of all) groups[f.group].children.push(f);
+  (function sum(node) {
+    Object.assign(node, { size: 0, count: 0, known: 0, ran: 0, conditions: 0, both: 0, one: 0, bytes: data.kinds.map(() => 0), counts: data.kinds.map(() => 0) });
+    for (const child of node.children) {
+      child.parent = node;
+      if (child.children) {
+        sum(child);
+        for (const k of ["size", "count", "known", "ran", "conditions", "both", "one"]) node[k] += child[k];
+        child.bytes.forEach((b, k) => { node.bytes[k] += b; node.counts[k] += child.counts[k]; });
+      } else {
+        node.size += child.size; node.count++; node.bytes[child.kind] += child.size; node.counts[child.kind]++;
+        if (child.kind >= READ) node.known += child.size;
+        if (child.kind >= RUN) node.ran += child.size;
+        node.conditions += child.conditions; node.both += child.both; node.one += child.one;
+      }
+    }
+    node.children.sort((a, b) => b.size - a.size);
+  })(root);
+  return root;
+}
+const tree = buildTree(), game = tree.children.find((c) => c.category === "game"), framework = tree.children.find((c) => c.category === "framework");
+const kindBar = (node, height) => `<div class="bar"${height ? ` style="height:${height}px"` : ""}>` + ORDER.map((k) => node.bytes[k]
+  ? `<span style="width:${100 * node.bytes[k] / node.size}%;background:${data.colours[k]};color:${LIGHT.has(k) ? "#fff" : "#1e2924"}" title="${data.labels[k]}: ${pct(node.bytes[k], node.size)} (${fmt(node.counts[k])} functions)"><i>${height ? "" : pct(node.bytes[k], node.size)}</i></span>` : "").join("") + "</div>";
+
+// ------------------------------------------------------------ squarified treemap
+// Bruls, Huizing, van Wijk. Children must be sorted by size, largest first.
+function squarify(items, x, y, w, h) {
+  const total = items.reduce((s, it) => s + it.size, 0);
+  const rects = [];
+  if (total <= 0 || w <= 0 || h <= 0) return items.map(() => [x, y, 0, 0]);
+  const areas = items.map((it) => it.size * w * h / total);
+  let i = 0;
+  while (i < areas.length) {
+    const short = Math.min(w, h);
+    const worst = (row, s) => Math.max(...row.map((a) => Math.max(s * s / (short * short * a), short * short * a / (s * s))));
+    const row = [areas[i++]];
+    let rowSum = row[0];
+    while (i < areas.length && worst([...row, areas[i]], rowSum + areas[i]) <= worst(row, rowSum)) {
+      rowSum += areas[i]; row.push(areas[i++]);
+    }
+    if (w >= h) {          // column on the left
+      const cw = rowSum / h; let cy = y;
+      for (const a of row) { rects.push([x, cy, cw, a / cw]); cy += a / cw; }
+      x += cw; w -= cw;
+    } else {               // row on top
+      const rh = rowSum / w; let cx = x;
+      for (const a of row) { rects.push([cx, y, a / rh, rh]); cx += a / rh; }
+      y += rh; h -= rh;
+    }
+  }
+  return rects;
+}
+
+// ------------------------------------------------------------ the map
+const NONE = "#c9ccd1", TESTED = [[0, "#e8a39b", "under a quarter"], [.25, "#f2c86b", "a quarter to a half"], [.5, "#a9d18e", "a half to three quarters"], [.75, "#3d9a50", "three quarters and more"]];
+const tested = (f) => TESTED.filter(([from]) => f.both / f.conditions >= from).pop()[1];
+let colourMode = "status";
+const colourOf = (f) => (colourMode === "status" ? data.colours[f.kind] : f.conditions ? tested(f) : NONE);
+const legend = (items) => '<ul class="statuslist">' + items.map(([colour, text, more = ""]) => `<li>${swatch(colour)}${text}<span class="muted">${more}</span></li>`).join("") + "</ul>";
+const LEGENDS = {
+  status: () => legend(ORDER.filter((k) => tree.counts[k]).map((k) => [data.colours[k], data.labels[k], `${fmt(tree.counts[k])}, ${pct(tree.bytes[k], tree.size)}`])),
+  tested: () => legend([...TESTED.map(([, colour, text]) => [colour, text]).reverse(), [NONE, "no conditions, or not measured"]]),
+};
+$("colourLegend").innerHTML = LEGENDS.status();
+let zoomPath = [tree];       // root ... currently shown node
+const nodesById = [];        // for hover/click lookup
+
+function draw() {
+  const box = document.getElementById("map");
+  const width = Math.max(320, box.clientWidth - 8);
+  const height = Math.round(Math.max(360, Math.min(width * 0.62, 1000)));
+  const out = [];
+  nodesById.length = 0;
+  const r = (v) => Math.round(v * 10) / 10;
+
+  // depth 0 = the shown node's children (dark headers), deeper levels lighter
+  function layout(node, x, y, w, h, depth) {
+    const rects = squarify(node.children, x, y, w, h);
+    node.children.forEach((child, k) => {
+      const [cx, cy, cw, ch] = rects[k];
+      if (cw < 0.1 || ch < 0.1) return;
+      const id = nodesById.push(child) - 1;
+      if (!child.children) {
+        const stroke = cw > 2 && ch > 2 ? ' stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.4"' : "";
+        out.push(`<rect data-id="${id}" x="${r(cx)}" y="${r(cy)}" width="${r(cw)}" height="${r(ch)}" fill="${colourOf(child)}"${stroke}/>`);
+        return;
+      }
+      const headerSize = depth === 0 ? 18 : 12;
+      const header = ch > headerSize * 2 && cw > 50 ? headerSize : 0;
+      out.push(`<rect class="zoomable" data-id="${id}" x="${r(cx)}" y="${r(cy)}" width="${r(cw)}" height="${r(ch)}" ` +
+               `fill="var(${depth === 0 ? "--cat" : "--group"})" stroke="var(--card)" stroke-width="${depth === 0 ? 2 : 0.6}"/>`);
+      if (header) {
+        const fontSize = depth === 0 ? 12 : 9;
+        const maxChars = Math.floor((cw - 6) / (fontSize * 0.58));
+        const stats = depth === 0
+          ? `${pct(child.known, child.size, 1)} documented, ${pct(child.ran, child.size, 1)} run` : "";
+        let label = esc(child.name);
+        if (stats && child.name.length + 3 + stats.length <= maxChars) {
+          label += `<tspan font-weight="400" fill-opacity="0.75" dx="10">${stats}</tspan>`;
+        } else if (child.name.length > maxChars) {
+          label = esc(child.name.slice(0, Math.max(1, maxChars - 1)) + "…");
+        }
+        out.push(`<text class="zoomable" data-id="${id}" x="${r(cx + 4)}" y="${r(cy + fontSize + 2)}" font-size="${fontSize}" ` +
+                 `font-weight="${depth === 0 ? 600 : 400}" fill="#ffffff">${label}</text>`);
+      }
+      const pad = depth === 0 ? 2 : 0.5;
+      layout(child, cx + pad, cy + header + pad, cw - 2 * pad, ch - header - 2 * pad, depth + 1);
+    });
+  }
+  layout(zoomPath[zoomPath.length - 1], 0, 0, width, height, 0);
+  out.push('<rect id="hl" class="hl" x="0" y="0" width="0" height="0"/>');
+  box.innerHTML = `<svg viewBox="0 0 ${width} ${height}" font-family="Segoe UI, system-ui, Helvetica, Arial, sans-serif">${out.join("")}</svg>`;
+
+  document.getElementById("crumbs").innerHTML = zoomPath.map((node, k) =>
+    k === zoomPath.length - 1 ? `<b>${esc(node.name)}</b>` : `<a data-depth="${k}">${esc(node.name)}</a>`
+  ).join(" › ");
+}
+
+// hover tooltip and click-to-zoom (one listener for all boxes)
+const tip = document.getElementById("tip");
+const map = document.getElementById("map");
+map.addEventListener("mousemove", (event) => {
+  const id = event.target.dataset && event.target.dataset.id;
+  const hl = document.getElementById("hl");
+  if (id === undefined) { tip.style.display = "none"; if (hl) hl.setAttribute("width", 0); return; }
+  const node = nodesById[id];
+  if (hl && event.target.tagName === "rect") {
+    for (const a of ["x", "y", "width", "height"]) hl.setAttribute(a, event.target.getAttribute(a));
+  }
+  tip.innerHTML = tipHtml(node);
+  tip.style.display = "block";
+  const x = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const y = event.clientY + 16 + tip.offsetHeight > window.innerHeight ? event.clientY - tip.offsetHeight - 10 : event.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+map.addEventListener("mouseleave", () => {
+  tip.style.display = "none";
+  const hl = document.getElementById("hl");
+  if (hl) hl.setAttribute("width", 0);
+});
+map.addEventListener("click", (event) => {
+  const id = event.target.dataset && event.target.dataset.id;
+  if (id === undefined) return;
+  // a function box zooms into its group; a group or category into itself
+  let target = nodesById[id];
+  if (!target.children) target = target.parent;
+  const current = zoomPath[zoomPath.length - 1];
+  if (target === current) return;
+  const path = [];
+  for (let node = target; node && node !== current; node = node.parent) path.unshift(node);
+  zoomPath.push(...path);
+  tip.style.display = "none";
+  draw();
+});
+document.getElementById("crumbs").addEventListener("click", (event) => {
+  const depth = event.target.dataset && event.target.dataset.depth;
+  if (depth === undefined) return;
+  zoomPath = zoomPath.slice(0, Number(depth) + 1);
+  draw();
+});
+document.getElementById("colourMode").addEventListener("change", (event) => {
+  colourMode = event.target.value;
+  document.getElementById("colourLegend").innerHTML = LEGENDS[colourMode]();
+  draw();
+});
+let resizeTimer;
+// The treemap measures its box, so it is drawn only while its tab is shown:
+// on the first show, and after a resize while it was hidden.
+let mapStale = true;
+function drawIfShown() {
+  if (document.getElementById("panel-functions").hidden) { mapStale = true; return; }
+  mapStale = false;
+  draw();
+}
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawIfShown, 150); });
+
+const testedLine = (n) => (n.conditions ? `<div class="t-meta">${fmt(n.both)} of ${fmt(n.conditions)} conditions tested both ways</div>` : "");
+function tipHtml(node) {
+  if (node.children) {
+    return `<div class="t-name">${esc(node.name)}</div><div class="t-meta">${fmt(node.count)} function${node.count === 1 ? "" : "s"}, ${kb(node.size)}</div>` +
+      kindBar(node, 8).replace('class="bar"', 'class="t-bar"') + `<div>${pct(node.known, node.size)} documented, ${pct(node.ran, node.size)} also run in the emulator</div>` + testedLine(node) +
+      (node === zoomPath[zoomPath.length - 1] ? "" : '<div class="t-hint">Click to zoom in</div>');
+  }
+  return `<div class="t-name">${esc(node.name)}</div>` + (node.about ? `<div class="t-desc">${esc(node.about)}</div>` : "") +
+    `<div class="t-status">${swatch(data.colours[node.kind])}${data.labels[node.kind]}</div>` + testedLine(node) +
+    `<div class="t-meta">${hex(node.address)}, ${fmt(node.size)} bytes${node.doc ? ", " + esc(node.doc) : ""}</div>`;
+}
+
+// ------------------------------------------------------------ summary, overview, tests, program
+$("generated").innerHTML = `Generated ${esc(data.generated)} from <code>re/functions.csv</code>`;
+$("headNumber").textContent = pct(game.known, game.size);
+$("facts").innerHTML = `${fmt(game.count)} functions are the game's own, of ${fmt(tree.count)} in the program; the rest is PopCap's framework, libraries and the compiler's runtime. ` +
+  `${pct(game.ran, game.size)} of the game's code has also been run in an emulator to check the notes. Nothing counts as checked in the running game until a real session has shown it.`;
+const everything = { ...tree, name: "All code", sub: "also framework, libraries, runtime" }, scopes = [{ ...game, name: "Game code", sub: "PopCap's own code of this game" }, { ...framework, name: "Framework", sub: "PopCap's base for its games" }, everything];
+$("bars").innerHTML = scopes.map((s) => `<div class="scope">${s.name}<small>${s.sub}</small></div>${kindBar(s)}`).join("");
+$("breakdown").innerHTML = "<tr><th></th>" + scopes.map((s) => `<th>${s.name}</th>`).join("") + "</tr>" + ORDER.map((k) => `<tr><td>${swatch(data.colours[k])}${data.labels[k]}</td>` +
+  scopes.map((s) => `<td class="num"><b>${pct(s.bytes[k], s.size)}</b><small>${fmt(s.counts[k])} functions</small></td>`).join("") + "</tr>").join("") +
+  '<tr class="total"><td>All</td>' + scopes.map((s) => `<td class="num"><b>${kb(s.size)}</b><small>${fmt(s.count)} functions</small></td>`).join("") + "</tr>";
+
+const milestones = data.roadmap.phases.flatMap((p) => p.milestones), done = milestones.filter((m) => m.status === "done").length;
+$("standing").innerHTML = [
+  [fmt(tree.count), "functions in the program", `${fmt(game.count)} of them are the game itself`, "functions"],
+  [pct(game.known, game.size), "of the game's code documented", `in ${fmt(data.notes)} notes, each rule in our own words`, "functions"],
+  [pct(game.ran, game.size), "of the game's code run in the emulator", "the original's own machine code, called by our tests", "tests"],
+  [pct(game.both, game.conditions), "of the game's conditions seen both ways", `by ${fmt(data.claims)} written claims and the other test tools`, "tests"],
+  [fmt(tree.counts[OBSERVED]), "functions checked in the running game", "the next big step: it needs a real play session", "overview"],
+  [`${done} of ${milestones.length}`, "milestones reached", "", "overview"],
+].map(([n, part, about, tab]) => `<li><b>${n}</b><span><a class="part" href="#${tab}">${part}</a>${about ? `<br><span class="muted">${about}</span>` : ""}</span></li>`).join("");
+const STATE = { done: "done", current: "in progress", next: "next", planned: "planned" };
+const code = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+$("roadmap").innerHTML = data.roadmap.phases.map((p) => `<h3>${esc(p.name)}</h3><ol>` + p.milestones.map((m) =>
+  `<li class="${m.status}"><span class="title">${esc(m.title)}</span><span class="state ${m.status}">${STATE[m.status]}</span><span class="what muted">${code(m.detail || "")}</span></li>`).join("") + "</ol>").join("");
+
+$("testNumber").textContent = pct(game.both, game.conditions);
+const never = (n) => n.conditions - n.both - n.one;
+$("testFacts").innerHTML = `Of ${fmt(game.conditions)} conditions, ${fmt(game.both)} went both ways, ${fmt(game.one)} only one way and ${fmt(never(game))} were never reached. ` +
+  `In the framework it is ${pct(framework.both, framework.conditions)} of ${fmt(framework.conditions)}.`;
+const TEST = [["both", "#3d9a50", "both ways"], ["one", "#f2c86b", "one way"], ["never", "#e8a39b", "never"]];
+$("testKey").innerHTML = TEST.map(([, colour, text]) => `<span class="key" style="background:${colour}"></span>${text}`).join(" ");
+const testBar = (n) => '<div class="bar">' + TEST.map(([k, colour, text]) => { const v = k === "never" ? never(n) : n[k]; return v ? `<span style="width:${100 * v / n.conditions}%;background:${colour}" title="${text}: ${fmt(v)}"></span>` : ""; }).join("") + "</div>";
+$("testAreas").innerHTML = "<tr><th>Area</th><th>Conditions</th><th>Both ways</th><th></th></tr>" + [game, framework].flatMap((c) => c.children.filter((g) => g.conditions)).sort((a, b) => b.conditions - a.conditions).map((g) =>
+  `<tr><td>${esc(g.name)}</td><td>${fmt(g.conditions)}</td><td>${pct(g.both, g.conditions)}</td><td class="m">${testBar(g)}</td></tr>`).join("");
+const noteLink = (f) => (f.doc ? `<a href="${NOTES}${esc(f.doc)}">${esc(f.doc)}</a>` : "");
+$("gaps").innerHTML = "<tr><th>Function</th><th>Note</th><th>Conditions</th><th>Both ways</th><th></th></tr>" + all.filter((f) => f.conditions && data.groups[f.group][0] === "game")
+  .sort((a, b) => (b.conditions - b.both) - (a.conditions - a.both)).slice(0, 25).map((f) => `<tr><td>${esc(f.name)}</td><td>${noteLink(f)}</td><td>${fmt(f.conditions)}</td><td>${pct(f.both, f.conditions)}</td><td class="m">${testBar(f)}</td></tr>`).join("");
+$("consists").innerHTML = "<tr><th>Part</th><th>Functions</th><th>Machine code</th><th>Share</th><th></th></tr>" + tree.children.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${fmt(c.count)}</td><td>${kb(c.size)}</td><td>${pct(c.size, tree.size)}</td><td class="m">${kindBar(c, 12)}</td></tr>` +
+  (c.category === "game" ? c.children.map((g) => `<tr><td>&emsp;${esc(g.name)}</td><td>${fmt(g.count)}</td><td>${kb(g.size)}</td><td>${pct(g.size, tree.size)}</td><td class="m">${kindBar(g, 12)}</td></tr>`).join("") : "")).join("");
+
+// ------------------------------------------------------------ the list of functions
+$("part").innerHTML = '<option value="">whole program</option>' + tree.children.map((c) => `<option value="${c.category}">${esc(c.name)}</option>` +
+  (c.children.length > 1 ? c.children.map((g) => `<option value="${c.category}/${esc(g.name)}">\u2003${esc(g.name)}</option>`).join("") : "")).join("");
+$("part").value = "game";
+$("state").innerHTML = '<option value="">any</option>' + ORDER.map((k) => `<option value="${k}">${data.labels[k]}</option>`).join("");
+const COLUMNS = [["Address", (f) => f.address], ["Name", (f) => f.name.toLowerCase()], ["Bytes", (f) => f.size], ["Status", (f) => f.kind], ["Tested", (f) => (f.conditions ? f.both / f.conditions : -1)], ["What it does", null], ["Note", (f) => f.doc]];
+let sortBy = 0, down = false, shown = 200;
+function list() {
+  const part = $("part").value, state = $("state").value, words = $("search").value.trim().toLowerCase().replace(/^0x0*/, "");
+  const found = all.filter((f) => {
+    const [category, group] = data.groups[f.group];
+    return (!part || part === category || part === `${category}/${group}`) && (state === "" || f.kind === Number(state)) &&
+      (!words || f.name.toLowerCase().includes(words) || f.address.toString(16).includes(words) || f.about.toLowerCase().includes(words));
+  });
+  const key = COLUMNS[sortBy][1]; found.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.address - b.address) * (down ? -1 : 1); });
+  $("count").textContent = `${fmt(found.length)} functions, ${kb(found.reduce((s, f) => s + f.size, 0))}`;
+  $("list").innerHTML = "<tr>" + COLUMNS.map(([name, k], i) => `<th${i === 2 || i === 4 ? "" : ' class="l"'}${k ? ` data-sort="${i}" tabindex="0"` : ' style="cursor:default"'}>${name}${i === sortBy ? (down ? " \u25be" : " \u25b4") : ""}</th>`).join("") + "</tr>" +
+    found.slice(0, shown).map((f) => `<tr><td class="l"><code>${hex(f.address)}</code></td><td class="l name">${esc(f.name)}</td><td>${fmt(f.size)}</td><td class="l" title="${data.labels[f.kind]}">${swatch(data.colours[f.kind])}</td>` +
+      `<td>${f.conditions ? pct(f.both, f.conditions, 0) : ""}</td><td class="l wrap">${esc(f.about)}</td><td class="l">${noteLink(f)}</td></tr>`).join("");
+  $("more").hidden = found.length <= shown;
+}
+for (const id of ["part", "state", "search"]) $(id).addEventListener("input", () => { shown = 200; list(); });
+$("more").addEventListener("click", () => { shown += 500; list(); });
+const resort = (event) => { const i = event.target.dataset.sort; if (i === undefined || (event.type === "keydown" && event.key !== "Enter")) return; down = Number(i) === sortBy ? !down : false; sortBy = Number(i); list(); };
+$("list").addEventListener("click", resort); $("list").addEventListener("keydown", resort);
+
+// ------------------------------------------------------------ history
+(function chart() {
+  const points = data.history.map(([date, commit, b]) => { const total = b.reduce((x, y) => x + y, 0) || 1; return { date, commit, known: 100 * (b[2] + b[3] + b[4]) / total, noted: 100 * (b[3] + b[4]) / total }; });
+  const W = 820, H = 300, L = 44, R = 12, T = 12, B = 26, x = (i) => L + (W - L - R) * i / Math.max(1, points.length - 1), y = (v) => T + (H - T - B) * (1 - v / 100);
+  const line = (key, colour) => `<polyline fill="none" stroke="${colour}" stroke-width="2" points="${points.map((p, i) => `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ")}"/>` +
+    points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[key]).toFixed(1)}" r="2.5" fill="${colour}"><title>${p.date}, ${p.commit}: ${p[key].toFixed(1)}%</title></circle>`).join("");
+  const days = points.map((p, i) => (i && points[i - 1].date === p.date ? null : i)).filter((i) => i !== null);
+  $("historyChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}">` + [0, 25, 50, 75, 100].map((v) => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
+    days.map((i) => `<text class="axis" x="${x(i)}" y="${H - 6}">${points[i].date.slice(5)}</text>`).join("") + line("known", "#d9a53a") + line("noted", "#4f8fc0") + "</svg>";
+})();
+
+// ------------------------------------------------------------ tabs: the address's hash names the shown one
+function show() {
+  const names = [...document.querySelectorAll(".tabs a")].map((a) => a.dataset.tab), tab = names.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  for (const p of document.querySelectorAll(".panel")) p.hidden = p.dataset.tab !== tab;
+  for (const a of document.querySelectorAll(".tabs a")) a.setAttribute("aria-selected", a.dataset.tab === tab);
+  if (tab === "functions") { if (mapStale) drawIfShown(); if (!$("list").innerHTML) list(); }
+}
+window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
+show();
+</script>
+</body>
+</html>

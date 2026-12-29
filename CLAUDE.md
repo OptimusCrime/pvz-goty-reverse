@@ -11,6 +11,8 @@ with its own name, characters, art, levels and music.
 - The licence check stays as it is: no unwrapped runnable program, no replaced Steam files. The PopCapDRM client code is not analysed.
 - Say what was observed, what is inferred and what is unknown. Status `observed` only after a check in the running game.
 - Start of a session: read `LOGBOOK.md`. End: update it, run the checks, commit.
+- The repository is public (`origin`, OptimusCrime/pvz-goty-reverse): commit and push finished pieces of work as they come (user, 2026-12-29). Before a push nothing of the game may be in it.
+- When a milestone starts or ends, update `docs/roadmap.json`. Run `python tools/progress.py` before a push: every push to `main` publishes the page (`.github/workflows/pages.yml`).
 
 ## Facts
 - `PlantsVsZombies.exe` is a wrapper. The game is a second program inside it at file offset 0x1A71A2 (2010-12-10, MSVC 9, base 0x400000).
@@ -24,7 +26,7 @@ with its own name, characters, art, levels and music.
 | `python tools/survey.py`, `tools/find_vtables.py` | baseline and vtables, from the image and REA's exported `analysis/evidence_bundle.json` |
 | `python tools/inventory.py check` | check `re/functions.csv` |
 | `python tools/name.py` | name a function and set its status |
-| `python tools/progress.py` | refresh `docs/progress.html`'s data |
+| `python tools/progress.py` | write the data of `docs/progress.html`, the picture and the roadmap of `README.md` |
 | `python tools/pak.py list` | list the archive |
 | `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer (cmake is Visual Studio's own, not on the PATH) |
 | `python tools/check_observer.py` | check the hooks on our own program |
