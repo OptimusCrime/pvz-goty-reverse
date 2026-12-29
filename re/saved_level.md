@@ -20,7 +20,13 @@ A **block** is a 4-byte length followed by that many bytes (0x48f9b0).
 6. Blocks for the board's parts at 0x150 (0x4c), 0x154 (0x2c), 0x158 (0x31c), 0x15c (0x350), 0x178 (0xbc), and the application's part at 0x95c (0x4c).
 7. 0xFEEDDEAD again. If it is missing the load fails.
 
-In the adventure a file is also refused when its level (board 0x5568) is not the player's present one (0x4905d0).
+## Damaged files
+Run with `tools/ways_saved.py` (lines marked *).
+- *Refused: a file that ends too early, wherever (161 places tried); another mark, version or build; any block of a wrong length; more records than the file has; an unknown animation or one with another number of tracks; a missing end mark. Bytes after the end do no harm.*
+- *Refused in the adventure when its level (board 0x5568) is not the player's present one (0x4905d0); other modes do not look.*
+- *Not checked: the free place and number alive of a pool, picture numbers (a wrong one is read from beyond the table 0x725990). The number of records is not compared with the pool's room: a refusal clears as many as the file asked for, and below 0 that stops the program.*
+- *A refused file is deleted without a message and the level begins anew (0x454400, 0x4541d0). A good one stays on the disk and the dialog to go on or start again appears.*
+
 Where the files lie when Steam's cloud is used (`userdata_backup/`): [user_file.md](user_file.md).
 
 The pools' id counters (header 0x14) are not stored, so records made after a load get other ids than they would have had.
