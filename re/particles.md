@@ -1,6 +1,6 @@
 # Particle systems and trails in detail
 
-Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`, `tools/ways_effects.py`). Short overview: [effects.md](effects.md). Fields and offsets of the definition: `definitions.csv`. 106 systems, one trail.
+Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`, `tools/ways_effects.py`, `tools/ways_animation.py`). Short overview: [effects.md](effects.md). Fields and offsets of the definition: `definitions.csv`. 106 systems, one trail.
 
 ## Values over time
 Nearly every field is a list of keys: time, low, high, curve to the next key, spread.
@@ -78,7 +78,7 @@ Emitters in file order; in each the newest particle first, so the oldest lies on
 
 ## Trail (0xEC)
 - *A place is added only when it is more than MinPointDistance from the last; the newest MaxPoints stay, never fewer than 2 or more than 20 (0x52a360).* It lives TrailDuration, *then is gone, or begins its time again when it loops (0x52a430).*
-- Band (0x52a600): from two places on; half width = WidthOverLength x WidthOverTime, alpha = AlphaOverLength x AlphaOverTime x its colour's, picture stretched once over the whole length. "Over length" runs from the newest place (0) to the oldest (1). Between pieces the edge follows the bisector of the two directions (0x52a470); on a straight line that is nothing and the last direction is used.
+- *Band (0x52a600): from two places on; half width = WidthOverLength x WidthOverTime, alpha = AlphaOverLength x AlphaOverTime x its colour's, picture stretched once over the whole length. "Over length" runs from the newest place (0) to the oldest (1). Between pieces the edge follows the bisector of the two directions (0x52a470); on a straight line that is nothing and the last direction is used; where the way turns straight back the band has no width.*
 
 ## Not known
-A life of one update would divide 0 by 0: *a field with one key is not disturbed; with several the value is no number.* None of the 211 emitters in the files gives such a duration, and none uses OnDuration. The drawing of particles and of the trail's band was only read.
+A life of one update would divide 0 by 0: *a field with one key is not disturbed; with several the value is no number.* None of the 211 emitters in the files gives such a duration, and none uses OnDuration.

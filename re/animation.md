@@ -1,6 +1,6 @@
 # How an animation plays and is drawn
 
-Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`). Overview with particles and trails: [effects.md](effects.md). File: [file_formats.md](file_formats.md). From picture to screen: [drawing.md](drawing.md).
+Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`, `tools/ways_animation.py`). Overview with particles and trails: [effects.md](effects.md). File: [file_formats.md](file_formats.md). From picture to screen: [drawing.md](drawing.md).
 
 ## The parts
 An animation is a list of named tracks, all with the same number of frames. A track is one body part, one marker without a picture, or one point where something hangs.
@@ -53,18 +53,18 @@ Definition: tracks, count, frames per second, picture atlas. The table at 0x728a
 ## Drawing (0x47aeb0 a group, 0x47adf0 groups 0 to 17 in turn)
 *Tracks in file order, the first is furthest back.* For each (0x47a310):
 1. *f below 0: nothing. Colour = track x animation (unless 0x5e)* x canvas, each a x b / 255; *alpha also x the frame's.* Alpha 0: nothing.
-2. Picture of the frame, or the replacement. A replacement keeps the middle of the picture it stands for, so one of another size stays centred on it; a frame without a picture gets none. In an atlas the frame holds a place number 1 to 64 instead of a picture.
-3. The picture cell is f as a whole number, counted round the columns; the rows are not used.
+2. Picture of the frame, or the replacement. *A replacement keeps the middle of the picture it stands for, so one of another size stays centred on it; a frame without a picture gets none.* In an atlas the frame holds a place number 1 to 64 instead of a picture.
+3. *The picture cell is f, rounded, counted round the columns*; the rows are not used.
 4. *Drawn up to three times: plain, then added to what is there with colour 0x6c, then an all-white copy in colour 0x80 over it, both with alpha x the part's.* The plain one takes the filter 0x98 if one is set. The second makes things flash, the third washes them over. *The place loses half a pixel here and another half when the triangles are made: one whole pixel up and left.*
-5. No picture but a font and a text: the text, centred, plain and added only. Neither: a track named `fullscreen` fills the screen with its colour.
-6. After its track, what hangs on it: it lies above that part and below the next ones. If the track itself was not drawn, only attachments marked for that (0x2c) are left out.
+5. *No picture but a font and a text: the text, centred, plain and added only. Neither: a track named `fullscreen` (any case of letters) fills the screen with its colour, wherever the canvas is.*
+6. *After its track, what hangs on it: it lies above that part and below the next ones. If the track itself was not drawn, only attachments marked for that (0x2c) are left out.*
 
 Draw groups are how a body is drawn in two goes, with something of the board between them. 0x47ba20 shows only `anim_glow`.
 
 ## Attachments (0x30C)
 Sixteen places of 0x30: id, kind (0 particles, 1 trail, 2 animation, 3 attachment), matrix, 0x2c not drawn when its owner's track is not, 0x2d keeps its own colour. 0x300 count, 0x304 gone.
-- *Each update they get the owner track's matrix (0x47b170): the track now x the base pose turned back x their own. What is hung on in the base pose keeps its offset; animations turn and grow with the part, also inside another attachment, particle systems only take the place.* Trails take it as a shift (0xcc, 0xd0).
-- Place and end are handed down to everything, through attachments in attachments; colour, scale and filter colours to all but trails. 0x2d is asked by 0x4063c0 (three colours) but not by 0x4062b0 (one). Dead ones are taken out; an empty attachment is gone (0x405fb0). The sixteen places are not checked when one is added (0x407050).
+- *Each update they get the owner track's matrix (0x47b170): the track now x the base pose turned back x their own. What is hung on in the base pose keeps its offset; animations turn and grow with the part, also inside another attachment, particle systems only take the place.* *Trails take it as a shift of the whole band (0xcc, 0xd0), but a mere place (0x406130) as a new point.*
+- *Place and end are handed down to everything, through attachments in attachments; colour, scale and filter colours to all but trails. A particle system takes the colour and the added pass, not the added or overlay colour. Let go (0x4069a0) instead of ended: all live on without the mark.* 0x2d is asked by 0x4063c0 (three colours) but not by 0x4062b0 (one). *Dead ones are taken out at the next update, an attachment inside only when its pool has dropped it; an empty attachment is gone (0x405fb0).* The sixteen places are not checked when one is added (0x407050).
 - 0x406650 sends attached particle systems over to their emitter `FadeOut`. 0x406d90 ends attached animations of kind 115 only.
 
 ## Attachers (0x47c130)
@@ -74,4 +74,4 @@ Sixteen places of 0x30: id, kind (0 particles, 1 trail, 2 animation, 3 attachmen
 - *Part `anim_walk`, an animation with `_ground` and a rate of exactly 12: the rate is set so that the feet match the way the owner's track goes while the text stays the same (0x47bf30): frames x owner's way / way of the feet / owner's time. Only for a way to the left; otherwise the rate is 0. Any other rate is taken as written.* The place on the track is shifted too, so that the feet stand.
 
 ## Not known
-Trails on attachments, text and `fullscreen` tracks, and pictures without an atlas were only read, not run. Track flags 0x5c, 0x5e and 0x5f are set for zombies by 0x54ba00, 0x5c also by 0x538ac0 and cleared by 0x538b50 (water); no other place that sets 0x5e or 0x5f was found in the game's code.
+How a turned text is set letter by letter (0x5201c0) was only read, not run. Track flags 0x5c, 0x5e and 0x5f are set for zombies by 0x54ba00, 0x5c also by 0x538ac0 and cleared by 0x538b50 (water); no other place that sets 0x5e or 0x5f was found in the game's code.
