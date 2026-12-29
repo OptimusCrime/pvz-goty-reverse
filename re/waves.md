@@ -32,9 +32,10 @@ no difference (`tools/check_waves.py`). Not yet observed in the running game. Al
 - Types allowed for each level (0x410be0): first level reached, and the matrix at 0x72ad80 (a row per type: its number, then 50 levels). Type 19 has rules of its own.
 
 ## Running (0x4171f0, every update)
-- After a wave starts, the next comes in 2500 + random(600), or 750 in some modes. After a big wave: 4500.
+- After a wave starts, the next comes in 2500 + random(600), or 750 in some modes. When the next wave is a big one: 4500, except in the wall-nut
+  modes and mode 31. After the last wave of a survival level: 5500.
 - The threshold is the new wave's health times a random share between 0.5 and 0.65. Once more than 400 have passed and the wave's
-  health is at or below it, the remaining time is cut to 200.
+  health is at or below it, the remaining time is cut to 200. Before a big wave the threshold is 0: it comes early only when the current wave is gone.
 - With 5 left before a big wave the message appears and the pause of 750 begins.
 - Health of a wave (0x416350): zombies of that wave not gone, dying or switched sides (0xb8, inferred):
   0xc8 + 0xd0 + a fifth of 0xdc + 0xe4. So 0xc8 is the zombie's own health and the others are what it wears or carries (inferred).

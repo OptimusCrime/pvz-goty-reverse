@@ -92,12 +92,12 @@ class Machine:
         return out
     def _invalid(self, u, kind, address, size, value, data):
         self.bad = f"touches {address:#x} at {self.eip:#x}, callers {[hex(a) for a in self.callers()]}"; return False
-    def call(self, address, *stack, limit=5_000_000, **regs):
-        """Call with stack arguments and registers; returns eax as a signed number."""
+    def call(self, address, *stack, limit=5_000_000, seconds=0, **regs):
+        """Call with stack arguments and registers; returns eax as a signed number. With seconds, a time limit replaces the instruction limit (much faster)."""
         sp = STACK + STACK_SIZE - 0x1000; self.put(sp, STOP, *stack)
         for r in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp"): self.set(**{r: regs.get(r, 0)})
         self.set(esp=sp); self.u.reg_write(UC_X86_REG_FPCW, 0x27F); self.bad = None
-        try: self.u.emu_start(address, STOP, count=limit)
+        try: self.u.emu_start(address, STOP, timeout=int(seconds * 1e6), count=0 if seconds else limit)
         except UcError as e: raise RuntimeError(f"{address:#x}: {self.bad or e} (eip {self.eip:#x})") from None
         if self.bad: raise RuntimeError(f"{address:#x}: {self.bad}")
         if self.eip != STOP: raise RuntimeError(f"{address:#x}: did not finish (eip {self.eip:#x})")

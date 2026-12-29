@@ -36,6 +36,7 @@ class World(Machine):
         m.put(m.app, 0x6F19E0); m.replace(0x45BB90, lambda x: (x.sounds.append(hex(x.arg(0))), x.ret(0, 4)))  # play a sample
         m.lost = 0; m.replace(0x4168F0, lambda x: (setattr(x, 'lost', x.lost + 1), x.ret(0, 8)))  # a zombie got through: ends the level
         m.replace(0x5E0480, lambda x: x.ret(0, 4)); m.replace(0x44C830, lambda x: x.ret()); m.replace(0x5A1300, lambda x: x.ret(80)); m.replace(0x5A1320, lambda x: x.ret(80))  # mouse pointer, buttons, size of a picture's cell
+        m.replace(0x45F410, lambda x: x.ret(0, 4))  # letters of a message, placed by the widths of a font
         seed(m, random); vt, stub = m.alloc(0x400), m.alloc(0x400)
         for i in range(64): m.put(vt + 4 * i, stub + 16 * i); m.replace(stub + 16 * i, lambda x, i=i: x.ret(0, {3: 16, 4: 4}.get(i, 0)))
         def empty(x): x.write(x.esi, bytes(0x140)); x.put(x.esi, vt); x.ret(x.esi, 4)
@@ -65,6 +66,21 @@ class World(Machine):
     def coins(m): return m.records(0xFC, 0xD8, 0x38, 0xD0)
     def add_zombie(m, kind, row=0, wave=0): return m.call(0x411290, kind, row, eax=m.board, ebx=wave) & 0xFFFFFFFF
     def add_plant(m, column, row, kind, copies=-1): return m.call(0x4102A0, column, row, kind, copies, eax=m.board) & 0xFFFFFFFF
-    def step(m, n=1):
-        """n complete updates in the order of the program (0x4577a0): free finished records, Board_Update, free finished effects."""
-        for _ in range(n): m.call(0x41F690, esi=m.board); m.call(0x419190, ecx=m.board); m.call(0x449D40, m.effects)
+    def step(m, n=1, watch=False):
+        """n complete updates in the order of the program (0x4577a0): free finished records, Board_Update, free finished effects.
+        The loop runs inside the emulator. With watch it ends early when the wave countdown does anything but go down by one or stand still. Returns the updates done."""
+        if not hasattr(m, "loop"):
+            m.loop = a = m.alloc(0x80); m.left, m.watch, m.before = a + 0x70, a + 0x74, a + 0x78; code = b""; p = lambda v: struct.pack("<I", v & 0xFFFFFFFF)
+            go = lambda to: b"\xe8" + p(to - (a + len(code) + 5))
+            code += b"\xa1" + p(m.board + 0x55B4) + b"\xa3" + p(m.before)
+            code += b"\xbe" + p(m.board); code += go(0x41F690)
+            code += b"\xb9" + p(m.board); code += go(0x419190)
+            code += b"\x68" + p(m.effects); code += go(0x449D40)
+            end = len(code) + 6 + 2 + 7 + 2 + 5 + 9 + 9
+            code += b"\xff\x0d" + p(m.left); code += bytes((0x74, end - len(code) - 2))
+            code += b"\x80\x3d" + p(m.watch) + b"\0"; code += bytes((0x74, 256 - len(code) - 2))
+            code += b"\xa1" + p(m.before)
+            for change in (b"\x48", b"\x40"): code += change + b"\x3b\x05" + p(m.board + 0x55B4); code += bytes((0x74, 256 - len(code) - 2))
+            assert len(code) == end
+            m.write(a, code + b"\xc3")
+        m.put(m.left, n, int(watch)); m.call(m.loop, seconds=60); return n - m.i32(m.left)
