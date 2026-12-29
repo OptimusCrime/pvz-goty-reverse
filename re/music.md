@@ -1,0 +1,59 @@
+# Music and sounds
+
+Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x523dc0). Not heard: nothing here is observed in the running game.
+
+## Files (0x460bf0, 0x460d20)
+| Handle | File | Use |
+|---|---|---|
+| 1 | `mainmusic.mo3` | loaded for the title |
+| 2 | same file, opened again | the drums, silent at first |
+| 3 | `mainmusic_hihats.mo3` | cymbals |
+| 4 | `ZombiesOnYourLawn.ogg` | credits, loaded when needed |
+
+One module file holds twelve tunes; a tune is a start position in it. Before a start the channels that do not belong to the tune are set to volume 0 (0x4609a0),
+so that the three copies play different parts of the same score.
+
+## Tunes (0x461020)
+| Tune | Start position | Copies | Played |
+|---|---|---|---|
+| 1 | 0 | 1, 2, 3 | day |
+| 2 | 0x30, drums 0x5c | 1, 2 | night |
+| 3 | 0x5e | 1, 2, 3 | pool |
+| 4 | 0x7d | 1, 2, 3 | fog |
+| 5 | 0xb8 | 1, 2, 3 | roof |
+| 6 | 0x7a | 1 | choosing plants, almanac |
+| 7 | 0x98 | 1 | main menu, shop |
+| 8 | 0xdd | 1 | garden (mode 43), tree (50), prizes, their shop |
+| 9 | 0xb1 | 1 | vases and zombie puzzles |
+| 10 | 0xa6 | 1 | nut, hammer, small zombie and bungee levels, mode 29 |
+| 11 | 0xd4 | 1 | levels 10, 20, 30, mode 27 |
+| 12 | 0x9e | 1 | level 50, mode 35 |
+| 13 | file 4 | 4 | credits |
+
+Choice for a level: 0x461910. In the storm levels the music stops altogether.
+
+## Drums that follow the fight (0x461410)
+Tunes 1 to 5, not in mode 72. State at music 0x24:
+
+1. **0**: silent. With **ten zombies or more** on the board, or when asked (0x4613f0, for instance by a wave), state 1 for 400.
+2. **1**: the drums come in: for tunes 1, 3, 4, 5 over the 400, the cymbals from 100 left on; for tune 2 the music changes over to its second part at a bar.
+3. **2**: loud for at least 800, then until there are **fewer than four zombies**.
+4. **3**: out again over 800 (tune 2: 1,100, half of it for the change).
+
+The copies drift: every update 0x461360 compares their row with the first and changes their tempo (155) by one or two until they agree.
+Fading out: 0x44 counts down from 0x48, volume in proportion, then all stops. A pause keeps the position (0x38, 0x3c) and starts from there.
+
+## Sounds
+104 kinds (table 0x727198, `re/tables.md`), each with up to ten recordings and eight places to play at once. No free place: the sound is dropped.
+A kind that began less than ten updates ago is not started again, unless it repeats. Each call shifts the pitch by a random part of the range in the table.
+
+| Flag | Meaning | Kinds |
+|---|---|---|
+| 1 | repeats until released | 14, 33, 49 |
+| 2 | one at a time, uses are counted | 14, 33, 100 |
+| 4 | halts while the game is paused and goes on from there | 14, 33, 49, 54, 100 |
+| 8 | takes over a new volume while it plays | 59 |
+| 16 | never the same recording twice in a row | 95, 96, 97 |
+
+25 kinds have several recordings, 12 and 13 the most (9). 57 kinds change their pitch.
+Sound off for everything: application 0x9e5.
