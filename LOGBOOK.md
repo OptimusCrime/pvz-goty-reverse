@@ -1,21 +1,25 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): in batches by area, each function the same as the original in the emulator. What is done: `re/verified.csv` and the progress page. Next: what is left of board, zombies, plants, modes; then screens, players, animation, drawing, framework.
-2. **First session in the running game** (needs the user, about ten minutes, Steam running): `docs/replaying.md`. It answers whether Steam and the wrapper hand on `-record`, whether playing back is exact, and whether our functions hold in the real game. After that also `tools/watch.py` and `tools/follow.py`.
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): in batches by area, each function the same as the original in the emulator (`re/verified.csv`), then all together in the running game
+   (`tools/play_made.py`). 1,157 of about 2,300 functions of the game itself are written. Next: particles, intro and Dave, saving and players, drawing; then the remaining screens, Zombatar, credits, loading, and the framework.
+2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
-**Where it was interrupted (2026-12-29, 18:42):** the user needed the computer; five helpers were stopped in the middle of their work.
-- Proven and committed: 84 functions (`re/verified.csv`). Written but not checked together: about 1,070 more, uncommitted in the working folder, with a copy on the local branch `wip-helpers` (not pushed). Some files may be half finished; some functions were known to differ still.
-- Next: read through the changes to shared files (`records.h`, `tables.h`, `kinds.h`, `tools/emutest.py`, `re/unreachable.csv`, `re/functions.csv`, `re/text.md`); `python tools/settle.py --check` and correct each difference it lists (`Zombie_LosePogo`, `ZenGarden_RandomPlant`, `Challenge_PicturePlantPlaced` may be real mistakes); then `settle.py`, build, `emutest.py`, `play_both.py some`, `play_game.py some`. Commit only what is proven.
-
 ## Open questions
-- Do observer and `pvzre.dll` work in the real game? Checked only on our own programs so far.
-- Does playing back work in the real game with our early loading of the recording? Does the time of day matter when playing back?
+- Does the observer work in the real game? Checked only on our own programs so far (`pvzre.dll` does).
+- A drag that leaves the window to the left or above is recorded wrongly by the original (12 bits without a sign); not cured.
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2026-12-29, night: all functions in the running game, levels nobody plays
+- 1,157 functions together: whole DLL in the real recording (28,499 updates), every checksum the same. One mistake found by it: `Zombie_Update` read the level of zombies in the main menu, which have none.
+- **Made-up player** (`tools/play_made.py`): levels, modes and menu screens are recorded with nobody at the computer, played back by the original, then by ours. `tools/find_wrong.py` finds the function that differs by halving.
+- Two levels showed that the original's own playing back was not exact yet: progress and end of loading, and moves without a change of place (`docs/replaying.md`). Cured, both exact now.
+- A recording counts only once the original itself has repeated it exactly. Before, a second run blamed our functions for a recording that was no good.
+- Helpers settled functions that had open ways; mistakes found and corrected are in the commits.
+
 ### 2026-12-29, evening: a recording of the running game, and why it did not play back
 - The first real recording (`try1`, 297 s) was made. Observed in the running game: checksums the same for updates 1 to 346, then to 331 with a stop, then a crash at the end of loading.
 - Four causes, one behind the other: the recording was asked before it was loaded; loading and main thread read it without order; the last step of loading belongs to the main thread;
