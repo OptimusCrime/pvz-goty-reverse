@@ -23,7 +23,7 @@ Pool header, 0x1c bytes:
 | 0x08 | capacity |
 | 0x0c | index of the first free slot |
 | 0x10 | live records (goes down by one per freed record) |
-| 0x14 | probably the next id's upper half; each pool starts at a different value |
+| 0x14 | upper half of the next id; each pool starts at a different value |
 | 0x18 | the pool's name |
 
 **Ids.** The lower 16 bits are the slot, the upper 16 bits are non-zero while the slot is in use. Looking up an old id gives

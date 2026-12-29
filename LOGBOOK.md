@@ -3,8 +3,8 @@
 ## Current focus
 1. **Observer in the running game:** needs the game started from Steam (see Open questions).
 2. Confirm that 0x731c50 -> 0x868 is the board while a level runs, and that 0x419190 is called for each update.
-3. Fields of the zombie, plant, projectile and coin records, starting from their update functions.
-4. A decoder for compiled particles, driven by `re/definitions.csv`, checked like the animations.
+3. The rest of the record fields (`re/records.md`), starting with the zombie's state at 0x28.
+4. Compare the particles' 1,162 curve values too (`tools/compiled.py` only counts them).
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
@@ -16,6 +16,8 @@
 - **Board:** six object pools with their record sizes, ids and flags; update order; sorted drawing (`re/board.md`).
 - **Saved levels:** whole order known from the shared load and save code (`re/saved_level.md`). No saved level on this PC to check it with.
 - **Compiled animations:** decoder checked on all 144 files, 4.38 million values, equal to the readable files apart from white space and escaping.
+- **Particles and trails:** all 107 files decode to the last byte and agree with the readable ones, curves not yet compared.
+- **Records:** allocators, initialisers and the main fields of zombies, plants, projectiles and coins (`re/records.md`).
 - **Definition tables:** the program's own field lists, extracted (`re/definitions.csv`): the way into particles and trails.
 ### 2026-12-29 (1): foundation
 - Found the game inside the wrapper; stored in plain form, nothing had to be decrypted.

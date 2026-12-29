@@ -567,7 +567,7 @@ address,size,category,group,name,status,doc,notes
 0x00433970,3,game,Game code,sub_00433970,classified,,"vtable slot of vtable_6edbb4[0], vtable_6f2380[0]"
 0x00433980,5,game,Game code,sub_00433980,classified,,"vtable slot of vtable_6edbb4[1], vtable_6edbb4[2], vtable_6edbb4[3] and 4 more"
 0x00433990,759,game,Game code,sub_00433990,unknown,,
-0x00433c90,2556,game,Game code,sub_00433c90,unknown,,
+0x00433c90,2556,game,Game code,Coin_Initialise,identified,re/records.md,"position, type and motion"
 0x00434690,24,game,Game code,sub_00434690,unknown,,
 0x004346b0,24,game,Game code,sub_004346b0,unknown,,
 0x004346d0,24,game,Game code,sub_004346d0,unknown,,
@@ -1204,7 +1204,7 @@ address,size,category,group,name,status,doc,notes
 0x00463cf0,38,game,Game code,sub_00463cf0,classified,,vtable slot of vtable_6f2648[2]
 0x00463d20,258,game,Game code,sub_00463d20,unknown,,
 0x00463e30,44,game,Game code,sub_00463e30,unknown,,
-0x00463e60,3171,game,Game code,sub_00463e60,unknown,,
+0x00463e60,3171,game,Game code,Plant_Initialise,identified,re/records.md,"column on the stack, row in eax"
 0x00464ad0,151,game,Game code,sub_00464ad0,unknown,,
 0x00464b70,686,game,Game code,sub_00464b70,unknown,,
 0x00464e20,179,game,Game code,sub_00464e20,unknown,,
@@ -1369,7 +1369,7 @@ address,size,category,group,name,status,doc,notes
 0x00474670,80,game,Game code,sub_00474670,unknown,,
 0x004746c0,69,game,Game code,sub_004746c0,unknown,,
 0x00474710,61,game,Game code,sub_00474710,unknown,,
-0x00474750,862,game,Game code,sub_00474750,unknown,,
+0x00474750,862,game,Game code,Projectile_Initialise,identified,re/records.md,"position, drawing order, row, type"
 0x00474ab0,398,game,Game code,sub_00474ab0,unknown,,
 0x00474c40,261,game,Game code,sub_00474c40,unknown,,
 0x00474d50,314,game,Game code,sub_00474d50,unknown,,
@@ -2177,8 +2177,8 @@ address,size,category,group,name,status,doc,notes
 0x005369d0,104,game,Game code,sub_005369d0,classified,,vtable slot of vtable_6fae88[56]
 0x00536a40,53,game,Game code,sub_00536a40,classified,,vtable slot of vtable_6fafe0[0]
 0x00536a80,11,game,Game code,sub_00536a80,classified,,vtable slot of vtable_6fafdc[0]
-0x00536a90,98,game,Game code,sub_00536a90,unknown,,
-0x00536b00,7488,game,Game code,sub_00536b00,unknown,,
+0x00536a90,98,game,Game code,Zombie_Construct,classified,re/records.md,called on each newly allocated record
+0x00536b00,7488,game,Game code,Zombie_Initialise,identified,re/records.md,"row, type, a flag, parent, wave"
 0x00538840,105,game,Game code,sub_00538840,unknown,,
 0x005388b0,408,game,Game code,sub_005388b0,unknown,,
 0x00538a50,104,game,Game code,sub_00538a50,unknown,,
