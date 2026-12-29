@@ -1,6 +1,6 @@
 # Particle systems and trails in detail
 
-Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`, `tools/ways_effects.py`, `tools/ways_animation.py`). Short overview: [effects.md](effects.md). Fields and offsets of the definition: `definitions.csv`. 106 systems, one trail.
+Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`, `tools/ways_effects.py`, `tools/ways_animation.py`, `tools/ways_fight.py`). Short overview: [effects.md](effects.md). Fields and offsets of the definition: `definitions.csv`. 106 systems, one trail.
 
 ## Values over time
 Nearly every field is a list of keys: time, low, high, curve to the next key, spread.
@@ -69,7 +69,7 @@ At the end of its life: *ParticleLoops: age 0, from the place where it is.* Bein
 - Position and SystemPosition add the change of the curve, so they go together with speed.
 
 ## Going over to another emitter (0x525b60, 0x526e40, 0x526f00)
-Only to an emitter with a CrossFadeDuration; without one nothing happens. *The particle makes a partner in the new emitter, which lives its own ParticleDuration or, if none is given, CrossFadeDuration (at least 1).* The old one waits as long, held at its end. Only the partner is drawn: place, size, stretch, angle and colour run from old to new. *A place, size, stretch or angle that only one side gives is taken from it unmixed; colours are always mixed*, as the emitter's white (255) already counts as given.
+Only to an emitter with a CrossFadeDuration; without one nothing happens. *The particle makes a partner in the new emitter, which lives its own ParticleDuration or, if none is given, CrossFadeDuration (at least 1).* The old one waits as long, held at its end. *Only the partner is drawn* (0x526980): place, size, stretch, angle and colour run from old to new. *A place, size, stretch or angle that only one side gives is taken from it unmixed; colours are always mixed*, as the emitter's white (255) already counts as given.
 *New part = partner's age / (CrossFadeDuration - 1), not limited: a partner that lives longer goes beyond its own values.* No file has that: the five emitters with a CrossFadeDuration (all `FadeOut`, 25 or 50 updates) give no ParticleDuration.
 *When the partner is gone the old one goes too*, and the other way round. Emitters fade the same way, with a counter of their own (0x5c): *new particles are then made by the target's rates, each with a partner. If some are left in the update in which the counter runs out, the emitter goes on like that until the target ends.* The five in the files have no rates, so nothing new comes and all end together. *If the emitter pool is too full the system ends instead.*
 

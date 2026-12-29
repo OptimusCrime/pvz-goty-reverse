@@ -36,10 +36,11 @@ How the list is read (`tools/ways_lists.py`; the original read the whole list of
 | `Credits` | 10 pictures, 2 fonts | credits, credits' intro |
 | `Zombatar` | 220 pictures | together with the main menu, whether used or not |
 
-- **Load (0x5215c0):** everything of the group, then a generated function per group (0x47c7d0 chooses) puts the pointers into fixed global variables. A second request returns at once: the names of loaded groups are remembered.
+- **Load (0x5215c0):** *everything of the group in the order of the list, then a generated function per group (0x47c7d0 chooses) puts the pointers into fixed global variables. A second request returns at once: the names of loaded groups are remembered. After a failure they are not, and asked again it goes on with what is missing. The end of the program (0x365) stops it in between without a message* (`tools/ways_loading.py`).
 - **Dropped: never.** No code of the game calls the function that empties a group. Only the title picture is let go; all else stays to the end.
-- 0x4578f0 loads a group piece by piece and counts progress; 0x521790 fetches one entry, 0x60eff0 the next one of the list not loaded yet, whichever of the three kinds.
-- Missing file: in the loading thread a message, and loading stops (0x56d). In a group loaded later (0x5215c0) the program ends after the message (0x5ddda0, 0x5d4700).
+- *0x4578f0 loads a group piece by piece and counts progress, only for what it fetched itself; 0x521790 fetches one entry, going past those that are there already or marked 0x7c,* 0x60eff0 the next one of the list not loaded yet, whichever of the three kinds.
+- *Missing file: in the loading thread a message, and loading stops (0x56d). In a group loaded later (0x5215c0) the program ends after the message* (0x5ddda0, 0x5d4700).
+- *A closed window (0x954) or the end (0x365) stops 0x4578f0 and nothing follows. The stop mark 0x56d stops it too, but the generated function is asked all the same, and what is not there yet gives the message.*
 
 - *All 30 generated functions ask for exactly the names of their group in the list, 879 together, and each name has a variable of its own; an unknown group is refused.* `tools/pictures.py write` puts the table into `analysis/`, and `tools/dump.py` then shows the names in the code.
 - A second table (0x725990) holds the address of all 879 variables, for finding a picture's number.

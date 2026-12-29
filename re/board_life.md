@@ -1,6 +1,6 @@
 # The board: rows, graves, waves arriving, squares and what is shown round them
 
-Read from the code. Lines marked * were run in the emulator (`tools/board_rules.py`, `tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_scenes.py`). Record and pools: [board.md](board.md); planning of waves: [waves.md](waves.md).
+Read from the code. Lines marked * were run in the emulator (`tools/board_rules.py`, `tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_scenes.py`, `tools/ways_play.py`). Record and pools: [board.md](board.md); planning of waves: [waves.md](waves.md).
 
 ## Which row a zombie takes (0x411130)
 Each row has a record of 16 bytes at 0x66c: row, weight, picks since it was last taken (L), the same for the time before (S).
@@ -64,4 +64,4 @@ Words typed in play switch looks on and off for all present and later zombies an
   *Zombie under the pointer (0x411c70): the one drawn lowest, only of the street (0x6c = -2), not one that is dying, nor types 26 to 31.*
 - **Ground (0x419720):** *by scene; in levels 1, 2 and 4 of the first adventure the grass is rolled out over 0x556c = 0 to 1,000 (one row, three rows, the whole lawn). Level 3 and mode 38 have three rows of it from the start.*
 - **Top layer (0x41e300):** *while the level stands still (0x5760) all is veiled in light grey (200, alpha 210) and what is in hand is not drawn. Meter and name only in play, at the tree always.*
-- **Test text (0x41c370, 0x41d330):** five views at 0x5610: 0 off, 1 waves with time and threshold, 2 music, 3 memory, 4 frames round everything that can be hit. A key for it is not in the shipped program as far as read.
+- **Test text (0x41c370, 0x41d330):** five views at 0x5610: 0 off, 1 waves with time and threshold, 2 music, 3 memory, 4 frames. *Frames: plants green, their reach red when it is less than 800 wide, that of the second weapon pink (it differs for type 28 only, which has one to the left); zombies green with their bite red, dying ones none; mowers red, 50 x 80; of the shots only kind 11.* A key for it is not in the shipped program as far as read.

@@ -23,6 +23,7 @@ A **block** is a 4-byte length followed by that many bytes (0x48f9b0).
 ## Damaged files
 Run with `tools/ways_saved.py` (lines marked *).
 - *Refused: a file that ends too early, wherever (161 places tried); another mark, version or build; any block of a wrong length; more records than the file has; an unknown animation or one with another number of tracks; a missing end mark. Bytes after the end do no harm.*
+- *A kind of particle system or trail that is out of range leaves the pointer as it was in the copied record; where the data end the first kind is put in and the file counts as damaged (0x48faf0, 0x48fb90; `tools/ways_loading.py`).*
 - *Refused in the adventure when its level (board 0x5568) is not the player's present one (0x4905d0); other modes do not look.*
 - *Not checked: the free place and number alive of a pool, picture numbers (a wrong one is read from beyond the table 0x725990). The number of records is not compared with the pool's room: a refusal clears as many as the file asked for, and below 0 that stops the program.*
 - *A refused file is deleted without a message and the level begins anew (0x454400, 0x4541d0). A good one stays on the disk and the dialog to go on or start again appears.*

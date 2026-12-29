@@ -1,7 +1,7 @@
 # The garden: tools, moving, clock, snail and tree
 
 Read from the code. What plants want, pay and drop, and the numbers of the snail: [garden.md](garden.md). The shop: [shop.md](shop.md).
-Lines or cells marked * were run in the emulator (`tools/garden_rules.py`, `tools/ways_plants.py`). Nothing here was observed in the running game.
+Lines or cells marked * were run in the emulator (`tools/garden_rules.py`, `tools/ways_plants.py`, `tools/ways_play.py`). Nothing here was observed in the running game.
 
 ## Places
 | Garden (object + 8) | Spots | Takes | Next |
@@ -15,6 +15,7 @@ Lines or cells marked * were run in the emulator (`tools/garden_rules.py`, `tool
 - *Full means 32 plants in the greenhouse. Those in the wheelbarrow, the mushroom garden and the aquarium do not count* (0x52bf60). When asked for the shop or a find, pots still lying on the ground count too.
 - New plants always go to the greenhouse.
 - *Pots stand in the greenhouse always, in the mushroom garden only under water plants that have grown past the sprout, in the aquarium never. The plant's size is 0.5 at age 1, then 0.75 and 1; the sprout (age 0, picture of type 51) and the pot are full size.*
+- **Drawn (0x52b920):** *a plant that faces left is mirrored. Water plants (16, 19, 24, 43) stand in a pot of their own look. Colour sets: 15 for the sprout, except of a marigold (38), 17 for 19 and 24 in the aquarium, 18 for 9, else the plant's own.*
 
 ## The clock
 The computer's own clock and local date are used, nothing counts while the game is closed.
@@ -44,6 +45,10 @@ The computer's own clock and local date are used, nothing counts while the game 
 - **Look (0x52cfc0),** plant state: 0 thirsty, dry pot, also a sleeping plant that wants nothing; *0x2b wants nothing; 0x2c other wish; 0x2d served today, with a glow on the pot, or on the plant where it has none.* Night plants sleep in the greenhouse, *but not on the day their wish was met*.
 - **Speed of the plants' movement (0x530540):** *10 to 15 pictures a second, 15 to 20 for 0, 5, 7, 18, 28, 38, 40 and 52, 12 for 4; twice that, at least 25, for 300 seconds after chocolate.*
 - **Nothing done for 3,000 updates*:** tools and buttons are hidden until the pointer moves (challenge state 8).
+
+**The row, drawn (0x41bbb0, 0x41b990).** *Each owned tool has a frame, 70 apart; the tool in hand leaves its frame empty, and the glove's stays empty while it holds a plant. Under food, spray, chocolate and tree food stands the number left. With none left the picture is darker: 96 of 255 for the two foods, 128 for spray and chocolate; the tree's food also while the tree is being fed.*
+*The food flashes in step 0x1a of the lesson. The wheelbarrow shows its plant at the sizes it has in hand, and stands 7 lower with it. When the row slides away it moves up 72 in 50 updates.* The arrow stands at x 566 and can be hidden (0x105).
+**Clicks (0x5302a0).** *Every click sets the clock for sliding away back to 3,000 and brings the row back. The right button taps the glass of the aquarium, with an empty hand on nothing; the left button never does. The glove does nothing to the wheelbarrow's slot in mode 50.*
 
 ## Moving and selling
 - The wheelbarrow holds one plant. *In it the plant wants nothing, and it travels to every garden; set down in the wrong garden, on a taken place or beside all places it stays in. A glove plant is put in by a click on its slot if it is empty; the glove takes one out.*

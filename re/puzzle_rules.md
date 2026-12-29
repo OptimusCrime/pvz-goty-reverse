@@ -1,12 +1,12 @@
 # Vases and zombie puzzles: rules
 
-Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`, `tools/ways_plants.py`). Contents, packets and prices: [puzzles.md](puzzles.md), `re/vases.csv`, `re/izombie.csv`.
+Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`, `tools/ways_plants.py`, `tools/ways_fight.py`). Contents, packets and prices: [puzzles.md](puzzles.md), `re/vases.csv`, `re/izombie.csv`.
 
 ## Vases (modes 51 to 60, level 35)
 | Step | Rule |
 |---|---|
 | Place (0x42bff0, 0x42c130, 0x42d150) | grid items 7, look (0xc) 3 plain; *some plant vases are given look 4 afterwards (0x42c090).* Opening knows a look 5 too, nothing was found that sets it |
-| Click (0x42d3a0, 0x42d330) | the hammer's animation starts, the vase opens at its end; other clicks wait meanwhile |
+| Click (0x42d3a0, 0x42d330) | *the hammer's animation (0x61, 40 frames a second) starts, the vase opens 20 updates later (0x54 is 9 until then)*; other clicks wait meanwhile |
 | Open (0x42d6b0) | *broken pieces by look (particles 0x59, 0x5a, 0x5b); a plant as a lying packet, a zombie at once, suns as coins of type 4* |
 | Neighbours | the explosion of type 15 opens the vases within one square (0x42d9a0), type 23's blow the one it stands on |
 | Round over (0x42d2e0) | *no closed vase and no zombie that still counts (dying ones do not)* |
@@ -21,7 +21,7 @@ Read from the code. Lines marked * were run in the emulator (`tools/minigame_rul
 | Step | Rule |
 |---|---|
 | Plants (0x42e2a0, 0x42e120) | placed at the start and stopped in their animation; type 4 is already armed |
-| Zombie packet (0x42de00) | *walkers only right of the red line: from column 4 in 61 (to 65), 5 in 66 (67, 68, 70), 6 in 69; type 20 only left of it.* Any row; the sun is paid at once |
+| Zombie packet (0x42de00) | *walkers only right of the red line: from column 4 in 61 (to 65), 5 in 66 (67, 68, 70), 6 in 69; type 20 only left of it.* Any row; *the sun is paid at once. A right click or a place off the lawn puts the packet back; with too little sun it stays in the hand; on the wrong side of the line advice comes, once a board for each of the two kinds. With the test switch app 0x934 it costs nothing* |
 | Brain (grid item 12) | 70 health. A zombie whose bite reaches x 20 stops and eats it (0x42f5c0; *type 16 has to go 15 further, type 3 with its pole 30; type 20 and those walking right never eat*); type 23's blow and the vehicles that crush plants (0x543820) flatten it at once (0x42f7e0, state 29 for 500 updates) |
 | Money | *the first four brains give one, the fifth ends the puzzle; in mode 70 it gives one too, unless a present is due (0x42f660)* |
 | Lost (0x42f080) | no zombie left (*a dying one still counts*), sun with that lying about below 50, and nothing still under way: *a type 17 in its jump (state 6, 7), a type 6 biting (10, 11), the explosion of a type 4 (effect 48). With 50 sun it goes on, with 49 it is lost* |

@@ -1,6 +1,6 @@
 # Music and sounds
 
-Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x523dc0). Text between * under Tunes and Sounds was run in the emulator (`tools/ways_screens.py`). Not heard: nothing here is observed in the running game.
+Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x523dc0). Text between * under Tunes and Sounds was run in the emulator (`tools/ways_screens.py`, the files `tools/ways_loading.py`). Not heard: nothing here is observed in the running game.
 
 ## Files (0x460bf0, 0x460d20)
 | Handle | File | Use |
@@ -8,7 +8,11 @@ Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x
 | 1 | `mainmusic.mo3` | loaded for the title; *if a score can not be read there is no music at all (0x41 = 1) (0x460b20)* |
 | 2 | same file, opened again | the drums, silent at first |
 | 3 | `mainmusic_hihats.mo3` | cymbals |
-| 4 | `ZombiesOnYourLawn.ogg` | credits, loaded when needed |
+| 4 | `ZombiesOnYourLawn.ogg` | credits, loaded when needed, *once* |
+
+- *0x4605a0 goes by the end of the name, case aside: wav, ogg and mp3 become a stream, whose bytes stay in memory (0x731c60), anything else a module, whose bytes go back at once.*
+- *If copy 2 or 3 or the credits' tune fails, the music is off (0x41 = 1), yet the next file is still tried. The bar moves 3,500 for each of the two either way.*
+- *A copy that is not loaded is not started (0x460ee0). Only the credits' tune is started as repeating; modules get their own flags.*
 
 One module file holds twelve tunes; a tune is a start position in it. Before a start the channels that do not belong to the tune are set to volume 0 (0x4609a0),
 so that the three copies play different parts of the same score:

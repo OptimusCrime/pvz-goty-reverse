@@ -1,6 +1,6 @@
 # Small parts of the board: match three, puzzles, tree, records
 
-Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_board.py`). The modes themselves: [puzzles.md](puzzles.md), [minigames.md](minigames.md), [puzzle_rules.md](puzzle_rules.md).
+Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_board.py`, `tools/ways_fight.py`). The modes themselves: [puzzles.md](puzzles.md), [minigames.md](minigames.md), [puzzle_rules.md](puzzle_rules.md).
 
 ## Match three, step by step (modes 20, 24)
 The field is worked out on a copy: 9 columns of 6 numbers, the plant type or -1 (0x422ec0). Holes are in the challenge at 0x14, same order.
@@ -15,10 +15,11 @@ The field is worked out on a copy: 9 columns of 6 numbers, the plant type or -1 
 | 0x4247e0 | *the next plant above falls into a gap, not into a hole*; 0x4248d0 does that for the field from the bottom up |
 | 0x4241f0 | things begin to move: state and 100 updates; *the message about no move left (59) goes* |
 | 0x425fc0, 0x4262b0 | hint in mode 20: tries a swap on the copy; if it makes a run, the three plants of that run flash, the one to be moved where it stands now |
-| 0x426050 | hint in mode 24: if turning a square of four makes a run, those four flash |
+| 0x426050 | hint in mode 24: *if turning a square of four makes a run, those four flash; one that already flashes longer keeps that* |
 | 0x426420 | ends all hints: flashing cut to 25 |
-| 0x425d20 | the button is let go before the first point: advice how to drag, once |
+| 0x425d20 | the button is let go before the first point: advice how to drag, once. *The first drag (0x4242e0) ends that advice: a plain one at once, a flying one after its letters + 101* |
 | 0x424920 | the fifth packet (repair) is there while there is a hole; only with five packets |
+| 0x426520 | *advice to repair, once a level: five packets, 200 sun (that on its way counts), a hole, no other message up, the level not over* |
 | 0x428b30 | *draws the holes; in mode 24 the turning mark at the corner between the four*, half clear, *a turn in 1,000 updates, not over things lying about* |
 
 A hint flashes for 300 (plant 0xbc).
@@ -37,7 +38,7 @@ A hint flashes for 300 (plant 0xbc).
 *Gates of one pair at column 2 of row 0 and column 9 of row 1: row 0 is 17 long, row 1 only 3, a row without gates 10.* The weight of a row for new zombies follows from it.
 
 ## Other modes
-- **Slot machine (0x4254f0):** tool tip at the handle, with an empty hand and the reels at rest; too little sun (25, that on its way counts) adds the red line. Its animation 98 is made with the challenge (0x422d50), which otherwise starts at 0, only the last belt packet (0x68) at -1.
+- **Slot machine (0x4254f0):** *tool tip at the handle (55 by 80 from x 473 of the bank), with an empty hand and the reels at rest; too little sun (25*, that on its way counts*) adds the red line.* Its animation 98 is made with the challenge (0x422d50), which otherwise starts at 0, only the last belt packet (0x68) at -1.
 - **Last stand (0x430320):** when all is quiet the button under the lawn comes back: at (300, 559) 210 wide before the first round, at (270, 559) 257 wide with another text later. While it plays 0x58 counts the updates.
 - **Pots before a roof level (0x43fc80):** *level 41 has five full columns, 42 four, all later ones and other roof levels three; mode 27 eight.* Squares where nothing may stand are left out.
 - **Upgrade packets (0x421390):** can be taken only if a plant for them stands; for 43 it must be free to be upgraded, for 47 two side by side. 0x421680: prices of upgrades rise in modes 11 to 15 only.
@@ -45,8 +46,8 @@ A hint flashes for 300 (plant 0xbc).
 
 ## The tree (mode 50)
 - **Drawing (0x4307a0):** back, six clouds, tree, front. With food in hand over it the tree lights up: added white 128 below height 18, 48 from there, the front 32.
-- What it says stands in a bubble at (400, 152) up to height 6, (395, 60) up to 11, (390, 52) from 12 on.
-- The number, from height 50 on, is centred on x 400 near the top. While it grows it swells to 1.2 and back, between 55 and 20 updates before the end; until 30 the old number is shown.
+- *What it says stands in a bubble at (400, 152) up to height 6, (395, 60) up to 11, (390, 52) from 12 on.*
+- *The number, from height 50 on,* is centred on x 400 near the top. *While it grows it swells to 1.2 and back, between 55 and 20 updates before the end; until 30 the old number is shown.*
 - 0x431730: a click with food feeds it and empties the hand. **To the shop (0x431650):** food still being given is used up first; the shop opens on the tree's page (3) with another text on its back button, and the tree's tune is set again afterwards.
 
 ## Records made and freed

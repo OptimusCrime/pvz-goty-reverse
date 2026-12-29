@@ -1,6 +1,6 @@
 # Belts, vases, zombie puzzles and other special modes
 
-Measured by letting the original's own code run in the emulator (`tools/puzzles.py`), rules marked (code) read from the instructions.
+Measured by letting the original's own code run in the emulator (`tools/puzzles.py`, `tools/ways_fight.py`), rules marked (code) read from the instructions.
 Not yet observed in the running game. Times in updates, plant and zombie types as in `re/tables.md`. Shares in percent.
 
 ## Conveyor belt (0x426800) — `re/belts.csv`
@@ -19,6 +19,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
   The third reel gives half as much again to a picture already shown by one of the first two, except 57 (code).
 - **Prizes:** *two alike: one packet of that plant, or 4 suns, or 1 diamond. Three alike: 3 packets, or 20 suns, or 5 diamonds. Order does not matter.*
 - **End:** *2,000 sun, even while the reels turn; a message from 1,900.*
+- **Text of a prize:** *while a flying message is up it waits as the next one, and that one is cut to its letters + 201 updates (field 0x294, letters + 100, and 101), never made longer; otherwise it stands for 750 (0x427370).*
 
 ## Vases (0x42c130) — `re/vases.csv`
 - A vase is grid item 7: 0x44 what is inside (1 plant 0x40, 2 zombie 0x3c, 3 sun, number in 0x50: 1 to 3, drawn), 0xc its look (3 plain, 4 shows a leaf (inferred)), 0x4c how far the light has made it visible (0 to 50).
@@ -38,7 +39,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 |---|---|
 | 20, 24 | match three on 8 x 5 squares with types 0, 3, 5, 8, 29, 31. Upgrades: 7 for 1,000, 10 for 500, 23 for 250, new board 100, repair of a hole 200. An eaten plant leaves a hole. Details below |
 | 19 | packets fall from the sky: first after the start value, then *every 500 + random(500)*, at x 100 + random(550); lasts like a coin. Kinds the player owns and that suit the scene, no upgrades, not 1, 9, 35, 37, 48 (code) |
-| 23 | aquarium: two of type 11 swim. Health 200, 10 less every 100; from 150 down they look for food *that is at least 15 updates old*, which gives 200 up to the maximum. *Food costs 5 sun, three pieces at most, inside x 80 to 720 and y 90 to 430; it sinks 0.15 per update and is lost at y 500. It is eaten within 50 pixels.* One sun per zombie after about 250, *then every 1,000 to 1,500*. *Zombie packet 100, trophy 1,000. Lost when none is left* (they live 2,000 without food) |
+| 23 | aquarium: two of type 11 swim. *Every 300 + random(701) each chooses a way: five times in seven any, once straight right, once straight left. Straight ones turn round at x 200 and 550; outside x 0 to 680 or y 100 to 400 and still going outwards it slows to 0.3 of its speed and chooses again within 100 (0x53da80).* Health 200, 10 less every 100; from 150 down they look for food *that is at least 15 updates old*, which gives 200 up to the maximum. *Food costs 5 sun, three pieces at most, inside x 80 to 720 and y 90 to 430; it sinks 0.15 per update and is lost at y 500. It is eaten within 50 pixels.* One sun per zombie after about 250, *then every 1,000 to 1,500*. *Zombie packet 100, trophy 1,000. Lost when none is left* (they live 2,000 without food) |
 | 26 | four gates in two pairs (grid items 4 and 5) carry zombies, projectiles and mowers. One of the gates moves after 9,000, then every 6,000; warning 500 before; the old one fades for 120 |
 | 28 | all rows iced from column 5 on, sleds can come at once; first wave after 4,500 |
 | 29 | the level routine (0x418d70) runs a second time in every update: zombies, waves and all else twice as fast (code) |
@@ -48,10 +49,11 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 ## Match three (modes 20 and 24)
 Read from 0x424a60 to 0x426520 and played by an automatic player, 360 moves (`tools/match3.py`).
 
-- *Mode 20: dragging a plant 10 pixels or more swaps it with its neighbour on the longer way, if that makes a run; otherwise it only jumps 30 pixels that way.* Mode 24: a click turns the four plants round the point *clockwise*, if that makes a run; *otherwise they only twitch. Nothing happens if one of the four is missing.*
+- *Mode 20: dragging a plant 10 pixels or more swaps it with its neighbour on the longer way, if that makes a run; otherwise it only jumps 30 pixels that way, also at the edge of the field. If both ways are equal, up or down counts. From an empty square nothing happens.* Mode 24: a click turns the four plants round the point *clockwise*, if that makes a run; *otherwise they only twitch: each jumps 20 pixels clockwise. Nothing happens if one of the four is missing, right of column 6, below row 3 or once the level is over.*
 - A run is three or more alike in a line. Each gives **one point; 75 win**, however long it is.
 - **Suns** (type 4, 25 each) per run: its place in the chain (1, 2, 3 ... for runs that follow by falling) + length - 3, two more from length five on; never over five. So a run of three gives 1, of four 2, of five 5; a chain of three runs of three 1 + 2 + 3. *The run that brings the 75th point ends the game and gives none.*
 - New plants fall in from above; the board is still again 80 updates after a plain move, 95 to 145 with a chain.
 - The progress meter (board 0x5628) goes from 1 to 150 with the points.
+- *The time without a move stands still once the level is over, lost or between rounds.*
 - 1,500 updates without a move show a possible one. Without any left, all plants are replaced after 500; the same can be bought for 100.
 - The first run opens the four packets; the fifth (repair) appears with the first hole *made after that, or with them if there is a hole already.*

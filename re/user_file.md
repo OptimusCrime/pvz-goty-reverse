@@ -6,8 +6,9 @@ Read from the code. Lines marked * were run (`tools/app_rules.py`): *the origina
 player N in game mode M (0 to 0x49; all are deleted with the player, 0x470860). 
 
 **Cloud instead of disk:** when Steam's storage is there, already holds at least one file, and app 0xa14 is 0, players, list and levels go to the cloud under the names
-without `userdata/` (0x4704f8, 0x472800, 0x4906f0, 0x498440), and `userdata/` stays empty. Each such write leaves a copy in `userdata_backup/` (0x498440): the place to look for real files then.
-Otherwise the file goes to disk, and with 0xa14 = 0 the program asks whether to move all to the cloud (dialog 56, 0x458a40). Reading from the cloud makes a file in `userdata/` for a moment and erases it again (0x470120).
+without `userdata/` (0x4704f8, *0x472800, 0x4906f0*, 0x498440), and `userdata/` stays empty. Each such write leaves a copy in `userdata_backup/` (0x498440): the place to look for real files then.
+Otherwise the file goes to disk, and with 0xa14 = 0 the program asks whether to move all to the cloud (dialog 56, 0x458a40). *Reading from the cloud makes a file in `userdata/` for a moment and erases it again* (0x470120, *0x472260 for the list; an empty file or a missing one is not made, 0x498620*).
+*When the list is loaded (0x472260) and both sides have files, the question which to keep comes first (0x458c00). It turns the cloud off (0xa14 = 1) until answered, so the list is read from the disk* (`tools/ways_loading.py`).
 
 After saving, the program reads the file back and compares it byte for byte (0x470430).
 

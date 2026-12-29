@@ -5,7 +5,7 @@ Read from the code. The mark table was made by running its start-up code (0x6d2d
 ## The text file (`properties\LawnStrings.txt`)
 Plain text, one byte per letter. An entry is a line `[NAME]` and then its text up to the next `[`; *carriage returns are dropped, white space at both ends is cut, names are made capitals, and of two entries with one name the later counts* (0x5275e0, 0x527750).
 So a text can never contain `[`. The file has 1,118 names, all different and in capitals. They are put into a map at app 0x694 (0x527810) and found by name (0x527b80); a missing one is shown as such.
-If the file cannot be read the program shows an error box and goes on (0x527b00). *That is also so when an entry has an empty name or one without its end; the entries before it stay.*
+*If the file is missing or nothing can be read from it the program shows an error box and goes on (0x527b00); an empty file is no fault* (`tools/ways_loading.py`). *0x527e40 tells whether `[NAME]` has an entry, without looking at the last letter.* *That is also so when an entry has an empty name or one without its end; the entries before it stay.*
 Everywhere in the code a text beginning with `[` is a name to look up, anything else is shown as it is (0x527ca0, 0x527d50).
 Values are put in place of a word in braces: 0x521a30 for text, 0x521af0 for numbers. For counts there are two entries, for one and for many (0x45b360).
 

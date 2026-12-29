@@ -706,36 +706,36 @@ address,size,category,group,name,status,doc,notes
 0x004462f0,125,game,Game code,DataWriter_ConstructRead,documented,re/data_details.md,
 0x00446370,125,game,Game code,DataWriter_ConstructWrite,documented,re/data_details.md,
 0x004463f0,157,game,Game code,DataWriter_Destruct,documented,re/data_details.md,
-0x00446490,222,game,Game code,Map_446490,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446490,222,game,Game code,SavedFileMaps_Reset,documented,re/containers.md,empties both maps and the list and puts 0 for 0 into both
 0x00446570,43,game,Game code,WideString_Free,documented,re/small_functions.md,
 0x004465a0,17,game,Game code,WideString_Assign,documented,re/small_functions.md,whole string
 0x004465c0,9,game,Game code,IntMap_Construct,documented,re/small_functions.md,creates the head node
-0x004465d0,162,game,Game code,Map_4465d0,documented,re/containers.md,saved files: two maps old number to record and back
+0x004465d0,162,game,Game code,Map_ValueOf4465d0,documented,re/containers.md,value of a key; made with 0 if missing; saved files: two maps old number to record and back
 0x00446680,241,game,Game code,Tree_FindOrInsert446680,documented,re/containers.md,saved files: two maps old number to record and back
-0x00446780,162,game,Game code,Map_446780,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446780,162,game,Game code,Map_ValueOf446780,documented,re/containers.md,value of a key; made with 0 if missing; saved files: two maps old number to record and back
 0x00446830,47,game,Game code,VectorProxy_Free,documented,re/small_functions.md,frees a std vector and its iterator proxy
 0x00446860,79,game,Game code,WideString_Tidy,documented,re/small_functions.md,to its short form
 0x004468b0,112,game,Game code,Map_4468b0,documented,re/containers.md,saved files: two maps old number to record and back
-0x00446920,462,game,Game code,Tree_Balance446920,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446920,462,game,Game code,Map_AddNear446920,documented,re/containers.md,puts in with a guess at the place; saved files: two maps old number to record and back
 0x00446af0,483,game,Game code,Tree_Insert446af0,documented,re/containers.md,saved files: two maps old number to record and back
 0x00446ce0,56,game,Game code,IntMap_Free,documented,re/small_functions.md,erases everything and frees the head node
 0x00446d20,9,game,Game code,UInt_Less,documented,re/small_functions.md,
 0x00446d30,112,game,Game code,Map_446d30,documented,re/containers.md,saved files: two maps old number to record and back
-0x00446da0,462,game,Game code,Tree_Balance446da0,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446da0,462,game,Game code,Map_AddNear446da0,documented,re/containers.md,puts in with a guess at the place; saved files: two maps old number to record and back
 0x00446f70,10,game,Game code,Int_Less,documented,re/small_functions.md,
-0x00446f80,133,game,Game code,Map_446f80,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446f80,133,game,Game code,Vector_EraseRange446f80,documented,re/containers.md,takes a stretch out of a list of numbers; no map
 0x00447010,241,game,Game code,WideString_AssignPart,documented,re/containers.md,
 0x00447110,14,game,Game code,Allocator_Free2,documented,re/small_functions.md,frees a block; second argument unused
-0x00447120,222,game,Game code,Map_447120,documented,re/containers.md,saved files: two maps old number to record and back
+0x00447120,222,game,Game code,Map_EraseRange447120,documented,re/containers.md,saved files: two maps old number to record and back
 0x00447200,56,game,Game code,Tree15_NewNode,documented,re/small_functions.md,node of 0x18 bytes; two values
 0x00447240,241,game,Game code,Tree_FindOrInsert447240,documented,re/containers.md,saved files: two maps old number to record and back
 0x00447340,201,game,Game code,String_447340,documented,re/containers.md,saved files: two maps old number to record and back
-0x00447410,710,game,Game code,Tree_Insert447410,documented,re/containers.md,saved files: two maps old number to record and back
+0x00447410,710,game,Game code,Map_Erase447410,documented,re/containers.md,takes one node out; saved files: two maps old number to record and back
 0x004476e0,55,game,Game code,Tree15_NewHead,documented,re/small_functions.md,head node of 0x18 bytes
 0x00447720,80,game,Game code,Tree15_RotateRight,documented,re/data_details.md,
 0x00447770,56,game,Game code,Tree15_NewNode447770,documented,re/small_functions.md,node made by the allocator at 40ac40
-0x004477b0,97,game,Game code,Map_4477b0,documented,re/containers.md,saved files: two maps old number to record and back
-0x00447820,119,game,Game code,Map_447820,documented,re/containers.md,saved files: two maps old number to record and back
+0x004477b0,97,game,Game code,Map_Next4477b0,documented,re/containers.md,iterator to the next key; saved files: two maps old number to record and back
+0x00447820,119,game,Game code,Map_Previous447820,documented,re/containers.md,iterator to the key before; saved files: two maps old number to record and back
 0x004478a0,117,game,Game code,Vector_4478a0,documented,re/containers.md,texts in Windows' own coding
 0x00447915,43,game,Game code,WideString_GrowCatch,documented,re/small_functions.md,exception part of the wide string's growing
 0x00447940,109,game,Game code,Vector_447940,documented,re/containers.md,texts in Windows' own coding
@@ -791,11 +791,11 @@ address,size,category,group,name,status,doc,notes
 0x004491a0,26,game,Game code,List16_NewHead,documented,re/small_functions.md,list head of 16 bytes that points to itself
 0x004491c0,4,game,Game code,Node_ValueAt8,documented,re/small_functions.md,
 0x004491d0,11,game,Game code,Tree_Begin18,documented,re/small_functions.md,iterator from the head field 0x18
-0x004491e0,214,game,Game code,Tree_4491e0,documented,re/containers.md,attributes of an XML element
+0x004491e0,214,game,Game code,Map_EraseRange4491e0,documented,re/containers.md,attributes of an XML element
 0x004492c0,37,game,Game code,Tree45_Initialise,documented,re/small_functions.md,empty tree; nodes with the mark at 0x45
 0x004492f0,5,game,Game code,Allocator_AllocateJump4492f0,documented,re/small_functions.md,jump to 449950
 0x00449300,4,game,Game code,Tree45_IsHeadField,documented,re/small_functions.md,address of the node's mark
-0x00449310,775,game,Game code,Tree_Insert449310,documented,re/containers.md,attributes of an XML element
+0x00449310,775,game,Game code,Map_Erase449310,documented,re/containers.md,takes one node out; attributes of an XML element
 0x00449620,43,game,Game code,Tree45_Clear,documented,re/small_functions.md,
 0x00449650,55,game,Game code,Tree45_NewHead,documented,re/small_functions.md,head node of 0x48 bytes
 0x00449690,29,game,Game code,Iterator_Equal,documented,re/small_functions.md,checked std iterators
@@ -805,8 +805,8 @@ address,size,category,group,name,status,doc,notes
 0x00449790,28,game,Game code,Tree45_Max,documented,re/small_functions.md,last node
 0x004497b0,19,game,Game code,Tree45_Min,documented,re/small_functions.md,first node
 0x004497d0,80,game,Game code,Tree45_RotateRight,documented,re/data_details.md,
-0x00449820,12,game,Game code,StringPairMap_Construct,documented,re/small_functions.md,map from text to text
-0x00449830,97,game,Game code,Map_449830,documented,re/containers.md,attributes of an XML element
+0x00449820,12,game,Game code,MapIterator_Advance449820,documented,re/small_functions.md,steps on and gives the iterator; no constructor
+0x00449830,97,game,Game code,Map_Next449830,documented,re/containers.md,iterator to the next key; attributes of an XML element
 0x004498a0,157,game,Game code,String_4498a0,documented,re/containers.md,
 0x00449940,5,game,Game code,List_ClearJump449940,documented,re/small_functions.md,jump to 4499b0
 0x00449950,81,game,Game code,Allocate_Array449950,documented,re/containers.md,room for so many elements; stops with an error when too ma
@@ -836,7 +836,7 @@ address,size,category,group,name,status,doc,notes
 0x0044b270,509,game,Game code,Filter_ToHsl,documented,re/drawing.md,Colour to hue; strength; lightness
 0x0044b470,320,game,Game code,Filter_FromHsl,documented,re/drawing.md,Hue; strength; lightness to colour
 0x0044b5b0,69,game,Game code,IntMap_Destruct,documented,re/small_functions.md,three maps of changed pictures at 0x732640
-0x0044b600,205,game,Game code,Map_44b600,documented,re/containers.md,grey white and washed-out copies of pictures
+0x0044b600,205,game,Game code,Filter_FreeCopies,documented,re/containers.md,deletes all grey white and washed-out copies
 0x0044b6d0,431,game,Game code,Filter_ChangeHsl,documented,re/drawing.md,Lightness x first; strength x second value
 0x0044b880,59,game,Game code,Filter_AllWhite,documented,re/drawing.md,White with the alpha kept
 0x0044b8c0,353,game,Game code,Filter_MakeImage,documented,re/drawing.md,Kinds 0 washed out; 1 less colourful; 2 white
@@ -1174,7 +1174,7 @@ address,size,category,group,name,status,doc,notes
 0x00461ad0,354,game,Game code,Music_Pause,documented,re/music.md,
 0x00461c40,15,game,Game code,String_LastIndexOfChar,documented,re/small_functions.md,not a push back
 0x00461c50,249,game,Game code,Tree_FindOrInsert461c50,documented,re/containers.md,music player
-0x00461d50,138,game,Game code,Map_461d50,documented,re/containers.md,music player
+0x00461d50,138,game,Game code,Map_Find461d50,documented,re/containers.md,end mark if missing; music player
 0x00461de0,25,game,Game code,Pair44_Set,documented,re/small_functions.md,a key and 40 bytes copied
 0x00461e00,157,game,Game code,String_LastIndexOf,documented,re/data_details.md,searches from the end
 0x00461ea0,4,game,Game code,Tree41_IsHeadField,documented,re/small_functions.md,address of the node's mark
@@ -1184,7 +1184,7 @@ address,size,category,group,name,status,doc,notes
 0x004620f0,80,game,Game code,Tree41_RotateRight,documented,re/data_details.md,
 0x00462140,63,game,Game code,Tree41_NewNode,documented,re/data_details.md,node of 0x48 bytes
 0x00462180,5,game,Game code,Allocator_AllocateJump462180,documented,re/small_functions.md,jump to 462230
-0x00462190,119,game,Game code,Map_462190,documented,re/containers.md,music player
+0x00462190,119,game,Game code,Map_Previous462190,documented,re/containers.md,iterator to the key before; music player
 0x00462210,28,game,Game code,Tree41_Max,documented,re/small_functions.md,last node
 0x00462230,87,game,Game code,Vector_462230,documented,re/containers.md,music player
 0x00462290,1966,game,Game code,OptionsDialog_Construct,documented,re/dialogs.md,
@@ -1357,7 +1357,7 @@ address,size,category,group,name,status,doc,notes
 0x00473a20,95,game,Game code,Map_473a20,documented,re/containers.md,player list
 0x00473a80,590,game,Game code,Player_CopyFrom,documented,re/data_details.md,copy constructor
 0x00473cd0,115,game,Game code,Map_473cd0,documented,re/containers.md,player list
-0x00473d50,533,game,Game code,Tree_Erase473d50,documented,re/containers.md,player list
+0x00473d50,533,game,Game code,Map_AddNear473d50,documented,re/containers.md,puts in with a guess at the place; player list
 0x00473f70,128,game,Game code,PlayerTree_EraseSubtree,documented,re/data_details.md,frees map nodes of players
 0x00473ff0,444,game,Game code,Tree_Insert473ff0,documented,re/containers.md,player list
 0x004741b0,79,game,Game code,PlayerTree_RotateLeft,documented,re/data_details.md,nodes hold a whole player record; mark at 0x64b9
@@ -1365,13 +1365,13 @@ address,size,category,group,name,status,doc,notes
 0x00474220,30,game,Game code,Tree_First474220,documented,re/containers.md,player list
 0x00474240,83,game,Game code,Map_474240,documented,re/containers.md,player list
 0x004742a0,56,game,Game code,PlayerMap_Free,documented,re/small_functions.md,erases everything and frees the head node
-0x004742e0,222,game,Game code,Map_4742e0,documented,re/containers.md,player list
-0x004743c0,102,game,Game code,Map_4743c0,documented,re/containers.md,player list
+0x004742e0,222,game,Game code,Map_EraseRange4742e0,documented,re/containers.md,player list
+0x004743c0,102,game,Game code,Map_LowerBound4743c0,documented,re/containers.md,first key not smaller; player list
 0x00474430,129,game,Game code,Map_474430,documented,re/containers.md,player list
 0x004744b1,21,game,Game code,PlayerTree_NodeFailed,documented,re/small_functions.md,
-0x004744d0,109,game,Game code,Map_4744d0,documented,re/containers.md,player list
+0x004744d0,109,game,Game code,Map_Next4744d0,documented,re/containers.md,iterator to the next key; player list
 0x00474540,61,game,Game code,PlayerTree_NewHead,documented,re/data_details.md,
-0x00474580,141,game,Game code,Map_474580,documented,re/containers.md,player list
+0x00474580,141,game,Game code,Map_Previous474580,documented,re/containers.md,iterator to the key before; player list
 0x00474610,94,game,Game code,Map_474610,documented,re/containers.md,player list
 0x00474670,80,game,Game code,PlayerTree_Allocate,documented,re/data_details.md,nodes of 0x64c0 bytes
 0x004746c0,69,game,Game code,String_LessNoCase,documented,re/data_details.md,order of the players' names; ignores case
@@ -1552,11 +1552,11 @@ address,size,category,group,name,status,doc,notes
 0x0048e0e7,25,game,Game code,Resources_Failed_LoadingSounds,documented,re/small_functions.md,any error: group not loaded
 0x0048e100,305,game,Game code,SyncPicture_NumberOf,documented,re/data_details.md,picture pointer to its number; 879 for none
 0x0048e240,9,game,Game code,StringTree2d_Construct,documented,re/small_functions.md,creates the head node
-0x0048e250,144,game,Game code,Map_48e250,documented,re/containers.md,numbers from the properties file
+0x0048e250,144,game,Game code,Map_Find48e250,documented,re/containers.md,end mark if missing; numbers from the properties file
 0x0048e2e0,43,game,Game code,MapIterator_Value0c,documented,re/small_functions.md,value of a node from 0x0c; checks the end
-0x0048e310,130,game,Game code,Map_48e310,documented,re/containers.md,pictures by number for saved levels
+0x0048e310,130,game,Game code,Map_ValueOf48e310,documented,re/containers.md,value of a key; made with 0 if missing; pictures by number for saved levels
 0x0048e3a0,53,game,Game code,SyncPictureMap_Clear,documented,re/small_functions.md,the global map 7e3ef4 from pictures to numbers
-0x0048e3e0,117,game,Game code,Map_48e3e0,documented,re/containers.md,pictures by number for saved levels
+0x0048e3e0,117,game,Game code,Map_Find48e3e0,documented,re/containers.md,end mark if missing; pictures by number for saved levels
 0x0048e460,34,game,Game code,String_Free48e460,documented,re/small_functions.md,
 0x0048e490,13,game,Game code,SyncPictureMap_FreeProxy,documented,re/small_functions.md,when the constructor fails
 0x0048e4a0,40,game,Game code,String_LessThan,documented,re/small_functions.md,
@@ -1564,23 +1564,23 @@ address,size,category,group,name,status,doc,notes
 0x0048e540,56,game,Game code,StringTree2d_Free,documented,re/small_functions.md,erases everything and frees the head node
 0x0048e580,44,game,Game code,StringInt_Set,documented,re/small_functions.md,a text and a number at 0x1c
 0x0048e5b0,124,game,Game code,Map_48e5b0,documented,re/containers.md,pictures by number for saved levels
-0x0048e630,412,game,Game code,Tree_Balance48e630,documented,re/containers.md,pictures by number for saved levels
+0x0048e630,412,game,Game code,Map_AddNear48e630,documented,re/containers.md,puts in with a guess at the place; pictures by number for saved levels
 0x0048e7d0,57,game,Game code,SyncPictureMap_LowerBound,documented,re/small_functions.md,
 0x0048e810,67,game,Game code,SyncPictureMap_Free,documented,re/data_details.md,at the program's end
-0x0048e860,386,game,Game code,Tree_Balance48e860,documented,re/containers.md,numbers from the properties file
-0x0048e9f0,214,game,Game code,Tree_48e9f0,documented,re/containers.md,numbers from the properties file
+0x0048e860,386,game,Game code,Map_FindOrAdd48e860,documented,re/containers.md,numbers from the properties file
+0x0048e9f0,214,game,Game code,Map_EraseRange48e9f0,documented,re/containers.md,numbers from the properties file
 0x0048ead0,476,game,Game code,Tree_Insert48ead0,documented,re/containers.md,numbers from the properties file
-0x0048ecb0,138,game,Game code,Map_48ecb0,documented,re/containers.md,numbers from the properties file
+0x0048ecb0,138,game,Game code,Map_LowerBound48ecb0,documented,re/containers.md,first key not smaller; numbers from the properties file
 0x0048ed40,237,game,Game code,Tree_FindOrInsert48ed40,documented,re/containers.md,pictures by number for saved levels
-0x0048ee30,207,game,Game code,Tree_48ee30,documented,re/containers.md,pictures by number for saved levels
+0x0048ee30,207,game,Game code,Map_EraseRange48ee30,documented,re/containers.md,pictures by number for saved levels
 0x0048ef00,532,game,Game code,Tree_Insert48ef00,documented,re/containers.md,pictures by number for saved levels
-0x0048f120,746,game,Game code,Tree_Insert48f120,documented,re/containers.md,numbers from the properties file
+0x0048f120,746,game,Game code,Map_Erase48f120,documented,re/containers.md,takes one node out; numbers from the properties file
 0x0048f410,80,game,Game code,Tree2d_RotateRight,documented,re/data_details.md,
 0x0048f460,55,game,Game code,Tree2d_NewHead,documented,re/small_functions.md,head node of 0x30 bytes
 0x0048f4a0,147,game,Game code,Map_48f4a0,documented,re/containers.md,numbers from the properties file
 0x0048f533,21,game,Game code,Resources_Failed_Map_48f4a0,documented,re/small_functions.md,any error: group not loaded
-0x0048f550,97,game,Game code,Map_48f550,documented,re/containers.md,numbers from the properties file
-0x0048f5c0,720,game,Game code,Tree_Insert48f5c0,documented,re/containers.md,pictures by number for saved levels
+0x0048f550,97,game,Game code,Map_Next48f550,documented,re/containers.md,iterator to the next key; numbers from the properties file
+0x0048f5c0,720,game,Game code,Map_Erase48f5c0,documented,re/containers.md,takes one node out; pictures by number for saved levels
 0x0048f890,69,game,Game code,SyncPictureTree_RotateLeft,documented,re/data_details.md,
 0x0048f8e0,73,game,Game code,SyncPictureTree_RotateRight,documented,re/data_details.md,
 0x0048f930,86,game,Game code,Map_48f930,documented,re/containers.md,numbers from the properties file
@@ -1863,20 +1863,20 @@ address,size,category,group,name,status,doc,notes
 0x00521af0,211,game,Particles trails and definitions,Text_ReplaceNumber,documented,re/text.md,
 0x00521bd0,176,game,Particles trails and definitions,Point_InFourCorners,documented,re/small_functions.md,corners clockwise on screen; edges count
 0x00521c80,14,game,Particles trails and definitions,String_ReplaceAll,documented,re/small_functions.md,with a count of all
-0x00521c90,138,game,Particles trails and definitions,Map_521c90,documented,re/containers.md,fonts
-0x00521d20,193,game,Particles trails and definitions,Map_521d20,documented,re/containers.md,fonts
+0x00521c90,138,game,Particles trails and definitions,LetterMap_Find521c90,documented,re/containers.md,letter to letter; node 0x18
+0x00521d20,193,game,Particles trails and definitions,Map_ValueOf521d20,documented,re/containers.md,value of a key; made with 0 if missing; fonts
 0x00521df0,13,game,Particles trails and definitions,List_Begin14,documented,re/small_functions.md,iterator from the head field 0x14
 0x00521e00,284,game,Particles trails and definitions,Tree_FindOrInsert521e00,documented,re/containers.md,names of loaded resource groups
 0x00521f20,13,game,Particles trails and definitions,Tree_First18,documented,re/small_functions.md,iterator to the first node
-0x00521f30,386,game,Particles trails and definitions,Tree_Balance521f30,documented,re/containers.md,resources by name
+0x00521f30,386,game,Particles trails and definitions,Map_FindOrAdd521f30,documented,re/containers.md,resources by name
 0x005220c0,11,game,Particles trails and definitions,List_End14,documented,re/small_functions.md,iterator to the head
 0x005220d0,55,game,Particles trails and definitions,ListIterator_NextCopy,documented,re/small_functions.md,returns the old place and steps on
 0x00522110,47,game,Particles trails and definitions,ListIterator_CheckNotEnd,documented,re/small_functions.md,
 0x00522140,29,game,Particles trails and definitions,Iterator_NotEqual,documented,re/small_functions.md,checked std iterators
-0x00522160,12,game,Particles trails and definitions,StringSet_Construct522160,documented,re/small_functions.md,creates the head node
+0x00522160,12,game,Particles trails and definitions,MapIterator_Advance522160,documented,re/small_functions.md,steps on and gives the iterator; no constructor
 0x00522170,939,game,Particles trails and definitions,String_ReplacePart,documented,re/containers.md,
 0x00522520,10,game,Particles trails and definitions,Char_Less,documented,re/small_functions.md,
-0x00522530,462,game,Particles trails and definitions,Tree_Balance522530,documented,re/containers.md,fonts
+0x00522530,462,game,Particles trails and definitions,Map_AddNear522530,documented,re/containers.md,puts in with a guess at the place; fonts
 0x00522700,38,game,Particles trails and definitions,Vector_FreeBlock522700,documented,re/small_functions.md,
 0x00522730,4,game,Particles trails and definitions,Tree29_IsHeadField,documented,re/small_functions.md,address of the node's mark
 0x00522740,4,game,Particles trails and definitions,Node_ValueAtC,documented,re/small_functions.md,
@@ -1901,8 +1901,8 @@ address,size,category,group,name,status,doc,notes
 0x00523070,7,game,Particles trails and definitions,Map_LastNodeField,documented,re/small_functions.md,address in the head node
 0x00523080,147,game,Particles trails and definitions,Map_523080,documented,re/containers.md,resources by name
 0x00523113,21,game,Particles trails and definitions,ResourceMap_NodeFailed,documented,re/small_functions.md,
-0x00523130,12,game,Particles trails and definitions,StringMap_Construct523130,documented,re/small_functions.md,creates the head node
-0x00523140,12,game,Particles trails and definitions,CharMap_Construct,documented,re/small_functions.md,creates the head node
+0x00523130,12,game,Particles trails and definitions,MapIterator_Advance523130,documented,re/small_functions.md,steps on and gives the iterator; no constructor
+0x00523140,12,game,Particles trails and definitions,MapIterator_Advance523140,documented,re/small_functions.md,steps on and gives the iterator; no constructor
 0x00523150,4,game,Particles trails and definitions,Tree15_IsHeadField,documented,re/small_functions.md,address of the node's mark
 0x00523160,7,game,Particles trails and definitions,Map_RootField,documented,re/small_functions.md,address in the head node
 0x00523170,4,game,Particles trails and definitions,Tree21_ColourField,documented,re/small_functions.md,address of the node's colour
@@ -1912,10 +1912,10 @@ address,size,category,group,name,status,doc,notes
 0x00523270,5,game,Particles trails and definitions,Allocator_AllocateJump523270,documented,re/small_functions.md,jump to 523510
 0x00523280,19,game,Particles trails and definitions,Tree2d_Min,documented,re/small_functions.md,first node
 0x005232a0,5,game,Particles trails and definitions,Allocator_AllocateJump5232a0,documented,re/small_functions.md,jump to 523570
-0x005232b0,119,game,Particles trails and definitions,Map_5232b0,documented,re/containers.md,names of loaded resource groups
-0x00523330,119,game,Particles trails and definitions,Map_523330,documented,re/containers.md,resources by name
-0x005233b0,119,game,Particles trails and definitions,Map_5233b0,documented,re/containers.md,fonts
-0x00523430,97,game,Particles trails and definitions,Map_523430,documented,re/containers.md,fonts
+0x005232b0,119,game,Particles trails and definitions,Map_Previous5232b0,documented,re/containers.md,iterator to the key before; names of loaded resource groups
+0x00523330,119,game,Particles trails and definitions,Map_Previous523330,documented,re/containers.md,iterator to the key before; resources by name
+0x005233b0,119,game,Particles trails and definitions,Map_Previous5233b0,documented,re/containers.md,iterator to the key before; fonts
+0x00523430,97,game,Particles trails and definitions,Map_Next523430,documented,re/containers.md,iterator to the next key; fonts
 0x005234a0,28,game,Particles trails and definitions,Tree21_Max,documented,re/small_functions.md,last node
 0x005234c0,19,game,Particles trails and definitions,Tree21_Min,documented,re/small_functions.md,first node
 0x005234e0,5,game,Particles trails and definitions,Allocator_AllocateJump5234e0,documented,re/small_functions.md,jump to 5235d0
@@ -1998,9 +1998,9 @@ address,size,category,group,name,status,doc,notes
 0x00527ff0,732,game,Particles trails and definitions,Text_DrawLine,documented,re/text.md,format marks
 0x005282d0,1250,game,Particles trails and definitions,Text_DrawLines,documented,re/text.md,wraps and draws text with format marks
 0x005287c0,276,game,Particles trails and definitions,Text_DrawWrapped,documented,re/text.md,
-0x005288e0,144,game,Particles trails and definitions,Map_5288e0,documented,re/containers.md,texts of the program
+0x005288e0,144,game,Particles trails and definitions,Map_Find5288e0,documented,re/containers.md,end mark if missing; texts of the program
 0x00528970,500,game,Particles trails and definitions,String_ReplaceChars,documented,re/containers.md,
-0x00528b70,138,game,Particles trails and definitions,Map_528b70,documented,re/containers.md,texts of the program
+0x00528b70,138,game,Particles trails and definitions,Map_LowerBound528b70,documented,re/containers.md,first key not smaller; texts of the program
 0x00528c00,4,game,Particles trails and definitions,Node_ValueAt4,documented,re/small_functions.md,
 0x00528c10,488,game,Particles trails and definitions,ToolTip_SplitLines,documented,re/dialogs.md,
 0x00528e00,473,game,Particles trails and definitions,ToolTip_CalculateSize,documented,re/dialogs.md,

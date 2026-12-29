@@ -1,6 +1,6 @@
 # A zombie from its arrival to its end
 
-Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.md). Lines marked * were run in the emulator (`tools/zombie_rules.py`, `tools/ways_zombies.py`).
+Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.md). Lines marked * were run in the emulator (`tools/zombie_rules.py`, `tools/ways_zombies.py`, `tools/ways_fight.py`).
 
 ## One update (0x53f850)
 1. Before play and while the level is lost only the zombies of the street, of the losing scene (0x6c at -2, -3, -4) and, before play, type 25 move; *in the introductions of modes 71 and 72 all do*.
@@ -31,6 +31,7 @@ Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.
 - It drifts up or down by at most 1 per update to the height of its row, so roofs and row changes look smooth.
 - The ones that walk to the right (0x5408d0): charmed ones, 17 after it has come up, 19 on its way out.
 - All that walk to the right are removed past x 850 (0x53fc60).
+- *Without an animation there is no ground track to follow: types 8, 9, 13, 14, 16, 18, 11 in water and any in states 12 and 32 would go by their own speed 0x34, the others mostly stand (0x53f440).* It does not happen, as every type has one.
 
 ## Eating (0x543f40, 0x542f30)
 - Looked for every 4 updates, every 8 when slowed*: *4 health a bite, 200 in 200 updates, 100 when slowed.* First an enemy of the other side, then a plant.
@@ -61,7 +62,7 @@ A leap over a ladder's square becomes climbing. In bowling levels type 3 jumps s
 | arm | below two thirds | not while the hands hold door or paper, nor in states 29, 51 to 54, 58 and height state 10; *in water, leaping (12), bouncing and under water (59) it does come off* |
 | head | below one third | this is where the coin falls and where the level may end, not at the last bit of health |
 
-Both keep three looks, changing below two thirds and one third. *So do 12, 23 and 32 with their own health; 22 changes once, below two thirds.
+Both keep three looks, changing below two thirds and one third; *a heavy hit skips the middle one, and what is over goes on to the body (0x545ab0)*. *So do 12, 23 and 32 with their own health; 22 changes once, below two thirds.
 The loss of the head ends a hold. With damage flag 0x10 no part is seen to fall, and heads of types 26 to 31 never are; 18 loses its device with the head, 1 its flag.* Flying ones, bobsledders in their sled, 12, 20, 22, 23, 25 and 32 lose no parts; 14 keeps its arm before it swims but can lose its head (0x53ee70, 0x53e830).
 
 ## Ends
@@ -92,7 +93,8 @@ The loss of the head ends a hold. With damage flag 0x10 no part is seen to fall,
 ## Looks
 - Dressing (0x5388b0, 0x538bb0): the shared picture parts are hidden and shown per type; in water rows also the ring. The three typed words for moustache, sunglasses and dance change parts here (three moustaches at random).
 - Colours: *frozen and slowed blue*, charmed reddish, *burnt black, just hit brighter; type 25 pulses below a tenth of its health; in mode 23 greenish below 100.*
-- *Water* (0x541a40), portals *and the edge of the house* (0x548b90) *cut the picture off.*
+- *Water* (0x541a40), portals *and the edge of the house* (0x548b90) *cut the picture off: in the losing scene the winner shows from x -123 on by day and night, from -172 at the pool, from -220 on the roof and there only above y 187.*
+- *An old way to draw a zombie from one picture (0x540860, 0x540950) is left over. It is meant for a zombie without an animation, but every type is made with one, so it never runs; forced to, it asks for the cells of a picture at address 0.*
 - *Frozen ones get a block of ice at their feet, one part behind and one in front (0x542a80), not in water and not type 25. What holds a zombie (0xb0) is drawn on its head (0x542bc0). A shield just hit shakes up to 3 pixels aside.*
 - *Type 8 has a light above and below it (0x541800), its four have none: one colour up to 700 updates, then another every 100, five in all; none in states 0, 1, 40 and 41.*
 - *Shadow (0x548c40): 1.5 times as large for 23 and 32, 0.8 for 8 and 9, 0.6 for 24; under a 20 it grows from 0.1 to 1.5 as that comes down.*

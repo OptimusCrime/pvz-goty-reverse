@@ -1,6 +1,6 @@
 # Special modes: what each one changes
 
-Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`); nothing here was observed in the running game.
+Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`, `tools/ways_fight.py`); nothing here was observed in the running game.
 Mode is app 0x918. Scene, waves, first wave, sun and zombie types of each mode: `re/levels.csv`. Belts, slot prizes, storm, aquarium: [puzzles.md](puzzles.md).
 Vases and zombie puzzles: [puzzle_rules.md](puzzle_rules.md). Modes 43 and 50: [garden.md](garden.md). Modes 1 to 15: [level_end.md](level_end.md), [waves.md](waves.md).
 
@@ -69,7 +69,7 @@ Then every zombie takes 1,800 damage, but not in the zombie puzzles nor in 23, w
 
 ## Match three (20, 24)
 Every new plant is chosen so that it makes no run (0x425140). The first field is filled once; *later ones are thrown away once if they allow no move, and the second is kept whatever it is* (0x425360). States 0x54: 0 waiting, 1 and 2 falling and moving, 3 no move left: all replaced. Message from 70 points, end at 75.
-Prices: 7 (for 0) 1,000, 10 (for 8) 500, 23 (for 3) 250, on the whole field and for all plants to come; new field 100, repair 200: it closes the first hole found, not one the player picks. In 24 the turning mark is shown for squares in columns 0 to 6, rows 0 to 3.
+Prices: 7 (for 0) 1,000, 10 (for 8) 500, 23 (for 3) 250, on the whole field and for all plants to come; new field 100, repair 200: it closes the first hole found, not one the player picks. In 24 the turning mark is shown for squares in columns 0 to 6, rows 0 to 3, *only while nothing moves, not in a pause and not if one of the four is missing (0x426520)*.
 
 ## Pictures (22, 36, 40)
 A table per mode (22: 0x72abe0, 36: 0x72aa30, 40: 0x72ab08) names the plant of each square: *22 fourteen of type 29; 36 twelve of 3; 40 eight of 29, three of 3, four of 37*. Another plant there gets answer 6; types 16 and 30 are always allowed. In 36 the eyes (4,1) and (6,1) stay free (answer 1).
@@ -92,5 +92,42 @@ Two pairs, grid items 4 and 5. A thing that comes within reach of one (zombies 4
 Digging up its plant makes it flee to one of the four neighbouring squares with a plant and no other animal (50 updates); without one it is caught. The meter shows 150 x found / 7. *Following one animal at a time takes 37 or 38 plants for all.*
 
 ## Advert and credits scenes (71, 72)
-0x445190 follows lines of the neighbour's talk that carry their times in themselves: held things, then made-up boards (*four of them, 0x442100, 0x442db0 in the pool, 0x443800 in the fog, 0x444250 on the roof, 20 to 45 plants and about 15 zombies each*), the list of games, two buttons at the end.
-Mode 72 uses the first scene, slides the board and goes on to the adventure (0x4459f0 draws the words). **Modes 42 and 71 in the bought game:** no way in was found. Both stand in the list of games on a hidden page that needs the switch 0x915, which is never set, and could be typed into the jump dialog 35, which nothing opens. Otherwise only the trial version starts 71, after level 25 (0x40a310).
+**71 (0x445190)** follows the neighbour's lines 3300 to 3317, about 6,200 updates in all. *Each line carries its time and the pause after it, in which he is silent; nothing counts before he has come.*
+
+| Line | Shown |
+|---|---|
+| 3305 to 3307 | *a thing hung on him: animation 0xb, 0x1a with three heads, 0x47*; the last two go with 3309 |
+| 3312 | *board in the pool, tune 10, which has begun with 90 left of 3311* |
+| 3313 | *board in the fog* |
+| 3314 | *no plants, the list of games* |
+| 3315 | *nothing but an effect (0x69) on a covered picture* |
+| 3316 | *board on the roof* |
+| 3317 | *covered; when its time is over both buttons can be pressed and he stays at this line* |
+
+*The boards are made up on the spot and then played 100 updates ahead at once:*
+
+| Function | Scene | Plants | Zombies |
+|---|---|---|---|
+| 0x442100 (mode 72) | pool | *28* | *16* |
+| 0x442db0 | pool | *30* | *11* |
+| 0x443800 | fog | *26* | *11* |
+| 0x444250 | roof | *51* | *13* |
+
+One zombie in five is made in its other look. *0x442100 leaves the sound off, the others switch it on again.*
+
+**72 (0x4458e0, drawn by 0x4459f0)** goes by the clock at intro 0x8:
+
+| Clock | What |
+|---|---|
+| *10* | *the board is made (0x442100)* |
+| to 5,890 | *black; words from 1,000, in 300 up to full, out from 4,290 to 4,590* |
+| 5,500 to 5,900 | *the title shrinks from five times its size to its own, on a half dark band; it stays to 11,890* |
+| 5,890 to 11,890 | *the board slides evenly from 100 to -100* |
+| *5,900* | *effect 0x51 and the sound of the huge wave* |
+| *10,690* | *siren* |
+| 10,890 to 11,890 | *the picture goes black and stays so; the tune fades in 250* |
+| *13,890* | *the adventure starts* |
+
+The sound is on only for these two sounds.
+
+**Modes 42 and 71 in the bought game:** no way in was found. Both stand in the list of games on a hidden page that needs the switch 0x915, which is never set, and could be typed into the jump dialog 35, which nothing opens. Otherwise only the trial version starts 71, after level 25 (0x40a310).
