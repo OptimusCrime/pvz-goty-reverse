@@ -62,13 +62,24 @@ kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e5
 ## States of single plants (0x466020 to 0x46d140, distances and times run in the emulator)
 | Type | States (record 0x3c) |
 |---|---|
+| 4 | *0 for 1,500; 15 rises for 106; 16 ready* |
+| 6 | *1 waits; 10 bites for 70; 11 for 35 when something was eaten, 12 for 35 when not; 13 chews for 4,000; 14 swallows, 234* |
+| 9 | *23 small for 12,000; 24 grows for 101; 25 large* |
+| 19 | *34 pulls down for 100, then it is gone* |
+| 21, 46 | *18 stings for 100, again at once while something stands there* |
+| 31 | *26 pulls something off, 217; 27 rests; 1,500 in all* |
+| 33, 16 | *47 and 48 for 100 after being put down* |
+| 34 | 39 the next shot is butter (0x465220) |
+| 47 | *35 empty for 500 (3,000 after a shot, read); 36 loads for 125; 37 ready;* 38 shoots (0x46d1f0) |
+| 49, 50 | after a hit 28 rolls to the row above, 29 to the one below (0x4690c0) |
 | 11 | 8 arrives; 9 for 400; then grave and plant go, and a reward falls |
 | 13 | 1 shoots; 20 ducks for 130, 21 hidden, 22 comes up for 85. Hides from a zombie 190 left to 80 right of it, in its own and the two next rows; charmed and dying ones do not count |
-| 17 | 3 looks at its target for 80; 4 jumps for 45, then aims again; 5 falls for 50. Starts with a zombie of its row 50 left to 100 right of it |
+| 17 | 3 looks at its target for 80; 4 jumps for 45, then aims again; 5 falls for 50; *6 lands, 10; 7 lies for 100, then it is gone*. Starts with a zombie of its row 50 left to 100 right of it |
 | 26 | 30 low; 31 rises for 125 when something flies in its row; 32 high, shoots there; 33 comes down for 109 when it is gone |
 | 15 | once awake: 2 for 100 (counter 0x50), then its effect |
 | 27 | effect when counter 0x50 reaches 0 |
 | 37 | 40 is put down, 41 settles, 0 lies |
 | 48 | 0x54 runs down, 42 turns, then the copied plant takes its place |
 
+Parts marked * in the table: `tools/state_rules.py`.
 Distances are zombie x (0x2c) minus plant x, measured in steps of 10 with type 0.

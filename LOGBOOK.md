@@ -27,6 +27,7 @@
 - **Follower:** drops samples taken in the middle of an update, records everything it reads (`analysis/observed/*.tape`) so later checks can run on old sessions, and also checks packets and straight shots.
   Tried on a process of our own that mirrors an emulated level: watcher and follower attach and report without a difference. That is not the game; nothing is `observed` yet.
 - **All 50 levels and 72 modes followed in the emulator** (`tools/follow_all.py`; the modes without plants, so many end early): no difference left. On the way the sled team's states turned out wrong in the notes and those of mode 23 missing.
+- **States:** every state the code writes into a zombie or plant record was compared with the notes; about 25 were missing and are in now, most of them run (`tools/state_rules.py`).
 - **For the first real run:** `tools/follow.py` compares a running level with 20 findings; tested on emulated levels, three rules broken on purpose were noticed.
 ### 2026-12-29 (2): the board, saved levels, animations (static only, the game was not run)
 - **Board:** six object pools with their record sizes, ids and flags; update order; sorted drawing (`re/board.md`).
