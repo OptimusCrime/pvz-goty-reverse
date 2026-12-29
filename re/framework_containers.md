@@ -19,6 +19,8 @@ The game's own copies are in [containers.md](containers.md). Text = 0x1c bytes, 
 ## Maps
 Flag = place of the "ring node" mark in the node; it tells copies apart.
 
+*All 24 copies of "take out" and all 20 of "put in at a place" were run on random trees of up to 60 records and compared with a sorted list after each of 5,618 steps: order, links, colours, equal heights, first, last and count are right in every one, and "take out" answers with the record that follows* (`tools/tree_rules.py`). The first word of an iterator stays 0; nothing checks which map it belongs to.
+
 | Owner | Key | Value | Record | Flag | Add | Take out | Find |
 |---|---|---|---|---|---|---|---|
 | app 0x324 dialogs | number | dialog | 8 | 0x15 | 0x5e2540* | 0x616560* | 0x5e27c0* |

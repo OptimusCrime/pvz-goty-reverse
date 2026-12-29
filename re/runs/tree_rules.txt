@@ -1,0 +1,3 @@
+erase: 24 of 24 copies right in 2818 steps: order, links, colours, heights, first and last, count and the record that follows
+insert: 20 of 20 copies right in 2800 steps: order, links, colours, heights, first and last, count
+PASS
