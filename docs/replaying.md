@@ -58,6 +58,8 @@ Found later with recordings without a player (2026-12-29, 22:20; levels 15 and 4
 - **The end of the loading thread** can fall into the middle of an update. The title gets a copy of that mark which changes only between updates (its row in `.progress`).
 - **Moves without a change of place** (`moves.cpp`): the original hands them on but does not write them, and every press and release is such a move first. With a button held that is a drag, so its own playing back
   lacks one drag at each release; the garden's idle time (0x4254df) shows it. While recording, a move that is not written is not handed on either.
+- **Files written by an update before it counts itself** (`turns.cpp`, level 18): such an entry has the time of the click before it. The original's player takes it for its own, reads only its head
+  and is out of step from then on. It is kept back for the game now; `check_playing.py` tries it with files a moment later than recorded, with and without the cure.
 - Known limit: places have 12 bits without a sign. A drag that leaves the window to the left or above (the original keeps the mouse then) comes back as about 4,050. Not cured; the made-up player stays inside.
 
 ## Recordings without a player

@@ -19,7 +19,10 @@ static_assert(offsetof(Player, threadEnded) == 0x56A && offsetof(Player, entries
 enum Turn { kNobody, kOffered, kGiven };
 extern "C" __declspec(dllexport) volatile Turn pvzre_turn = kNobody;  // seen by tools/check_playing.py
 
+extern "C" __declspec(dllexport) volatile bool pvzre_kept = false;     // an entry is kept back for the game
+
 namespace {
+volatile bool& g_kept = pvzre_kept;
 enum Kind { kRegistryRead = 11, kRegistryWritten, kRegistryErased, kFileThere, kFileRead, kFileWritten, kInternet, kData };
 volatile Turn& g_turn = pvzre_turn;
 std::int32_t g_end = 0;   // where the entry that was offered ends, in bits
@@ -64,7 +67,8 @@ bool Turns_LoadingMayTake(Player* app) {
 
 bool Turns_NextForPlayer(Player* app, PrepareCommand prepare, Wait wait, OrdinaryPriority ordinaryPriority) {
     while (prepare(app, false)) {
-        if (app->loadedMet || !IsForLoading(*app)) return true;
+        if (!IsForLoading(*app)) return true;
+        if (app->loadedMet) { g_kept = true; --app->entryTime; return false; }
         g_end = EndOf(*app);
         g_turn = kOffered;
         bool mine = false;
@@ -79,5 +83,15 @@ bool Turns_NextForPlayer(Player* app, PrepareCommand prepare, Wait wait, Ordinar
         }
     }
     return false;
+}
+
+void Turns_GameAsks(Player* app) {
+    if (!g_kept) return;
+    g_kept = false; ++app->entryTime;
+}
+void Turns_Player(Player* app, ProcessDemo player, PrepareCommand prepare) {
+    // The game has taken an entry since, in an update that is over: the next one is not due by the original's own count, so it would never be looked at.
+    if (app->loadedMet && app->headWanted && !g_kept && app->entryTime < app->updates && app->entries.readAt < app->entries.bitCount) prepare(app, false);
+    player(app);
 }
 }  // namespace pvzre

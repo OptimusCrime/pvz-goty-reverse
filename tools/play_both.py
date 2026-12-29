@@ -7,7 +7,7 @@ After every few updates all memory of both must be the same, byte by byte.
 import collections, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from unicorn import UC_HOOK_CODE
-import emulate
+import emulate, emutest
 from emutest import Dll, functions
 STEP = 20
 def prepare(what, ours):
@@ -18,7 +18,7 @@ def prepare(what, ours):
             if address in m.stand_ins: continue  # absent in the emulator
             m.write(address, b"\xe9" + struct.pack("<i", entry - address - 5))
             m.u.hook_add(UC_HOOK_CODE, lambda u, a, n, x: m.calls.update((x,)), address, address, address)
-        m.u.ctl_flush_tb()
+        emutest.SPECS.update(functions()); dll.stand_ins(m); m.u.ctl_flush_tb()  # what the emulator has a stand-in for (music) is not run by ours either
     m.begin()
     if not isinstance(what, tuple):
         for c, k in ((0, 1), (1, 0), (2, 5), (3, 8), (4, 3), (5, 17)):
@@ -27,6 +27,9 @@ def prepare(what, ours):
     return m
 def state(m): return m.read(0x71F000, 0xC8000), m.read(emulate.HEAP, m.top - emulate.HEAP)
 def play(what, updates):
+    try: return played(what, updates)
+    except Exception as e: return str(what), False, 0, f"stops: {e}", collections.Counter()
+def played(what, updates):
     start = time.time(); a, b = prepare(what, False), prepare(what, True); done = 0; name = f"mode {what[1]}" if isinstance(what, tuple) else f"level {what}"
     while True:
         x, y = state(a), state(b)
@@ -47,7 +50,7 @@ def main():
     with ProcessPoolExecutor(14) as pool:
         for f in as_completed([pool.submit(play, w, updates) for w in todo]):
             name, ok, done, why, c = f.result(); good += ok; calls += c; total += done
-            if not ok or why.startswith("both"): print(f"{'ok  ' if ok else 'FAIL'} {name}, {done} updates: {why}", flush=True)
+            print(f"{'ok  ' if ok else 'FAIL'} {name}, {done} updates: {why}", flush=True)
     names = {a: v[0] for a, v in functions().items()}; idle = [n for a, n in names.items() if not calls[a]]
     print(f"{good} of {len(todo)} the same as the original, {total:,} updates, {sum(calls.values()):,} calls of {len(names) - len(idle)} of our {len(names)} functions"); print("never called: " + (", ".join(idle) or "none"))
     return good != len(todo)

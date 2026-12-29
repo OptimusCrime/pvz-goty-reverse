@@ -29,6 +29,7 @@ extern "C" __declspec(dllexport) const Replacement* const pvzre_table[2] = {&g_f
 extern "C" __declspec(dllexport) void pvzre_trace(const pvzre::App* app, pvzre::TraceRow* row) { *row = pvzre::TraceNow(app); }  // for tools/trace.py
 // for tools/check_playing.py: the main thread's side
 extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt), reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest), nullptr); }
+extern "C" __declspec(dllexport) void __fastcall pvzre_player(pvzre::Player* app) { pvzre::Turns_Player(app, reinterpret_cast<pvzre::ProcessDemo>(pvzre::kPlayerAt), reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt)); }
 
 namespace {
 wchar_t g_folder[MAX_PATH];
@@ -72,10 +73,12 @@ void __fastcall TracedUpdateFrame(pvzre::App* app) {
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
     if (!g_counted.empty() && row.update % 500 == 0) WriteCounts();
-    if (g_look && app->board && app->board->challenge) {  // the record of the mode, every update: words that are not addresses
-        FILE* f = nullptr;
-        if (!_wfopen_s(&f, Beside(L"pvzre.mode").c_str(), L"ab") && f) {
-            fprintf(f, "%u", row.update); for (int i = 8; i < 0xBC; i += 4) fprintf(f, " %x", *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(app->board->challenge) + i)); fputc('\n', f); fclose(f);
+    if (g_look && app->board) {  // the whole level record, raw, for the updates named in pvzre.range ("from to"): to see which field differs in two runs
+        static unsigned from = 1, to = 0; static bool asked = false; FILE* f = nullptr;
+        if (!asked) { asked = true; if (!_wfopen_s(&f, Beside(L"pvzre.range").c_str(), L"r") && f) { if (fscanf_s(f, "%u %u", &from, &to) != 2) to = 0; fclose(f); f = nullptr; } }
+        if (row.update >= from && row.update <= to && !_wfopen_s(&f, Beside(L"pvzre.board").c_str(), L"ab") && f) {
+            constexpr unsigned kChallenge = 0x100;
+            fwrite(&row.update, 4, 1, f); fwrite(app->board, sizeof *app->board, 1, f); static const char none[kChallenge] = {}; fwrite(app->board->challenge ? static_cast<const void*>(app->board->challenge) : none, kChallenge, 1, f); fclose(f);
         }
     }
     if (g_look && app->board && app->board->challenge && row.update % 300 == 0) {
@@ -110,6 +113,8 @@ bool __fastcall ReadDemoOnce(unsigned char* app, void*, void* error) {
 }
 // Main thread and loading thread take turns with the recording (replay/turns.h).
 pvzre::PrepareCommand g_prepare = reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt);
+pvzre::ProcessDemo g_player = reinterpret_cast<pvzre::ProcessDemo>(pvzre::kPlayerAt);
+void __fastcall PlayerInTurn(pvzre::Player* app) { pvzre::Turns_Player(app, g_player, g_prepare); }
 DWORD g_mainThread = 0; volatile bool g_playing = false;
 // Looking at the messages without taking one keeps Windows from calling the game dead. A minute at most.
 bool __cdecl WaitForLoading() {
@@ -128,6 +133,7 @@ bool __fastcall PrepareInTurn(pvzre::Player* app, void*, bool required) {
         const bool given = GetTickCount64() - from < 60000;
         Log("play: update %d, the loading thread reads its entry%s", *reinterpret_cast<int*>(reinterpret_cast<char*>(app) + 0x4E4), given ? "" : " without having been offered one");
     }
+    if (GetCurrentThreadId() == g_mainThread) pvzre::Turns_GameAsks(app);
     return g_prepare(app, true);
 }
 bool IsHeld(const std::vector<HANDLE>& threads) {
@@ -203,6 +209,7 @@ DWORD WINAPI Install(void*) {
     if (play) {
         DetourAttach(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
         DetourAttach(reinterpret_cast<void**>(&g_prepare), reinterpret_cast<void*>(PrepareInTurn));
+        DetourAttach(reinterpret_cast<void**>(&g_player), reinterpret_cast<void*>(PlayerInTurn));
     }
     std::vector<HANDLE> threads = OtherThreads(); HeapLock(GetProcessHeap());  // held first, so that no thread stands still inside the heap
     for (HANDLE t : threads) DetourUpdateThread(t);

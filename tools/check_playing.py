@@ -11,9 +11,10 @@ from emulate import Machine
 from emutest import AT, DLL, Dll
 from recording import Bits, LONG, Recording, full_screen, in_window
 RAW = pathlib.Path(__file__).resolve().parent.parent / "recordings/raw"
-def play(data, asks, until, turns, first=0, cloud=None):
+def play(data, asks, until, turns, first=0, cloud=None, body=False):
     """asks: the update from which the loading thread is ready for its first entry; None: main thread only. first: begin with this entry, long after loading.
     cloud: files in Steam's cloud; then the last step of loading is the original's own (0x457ff0), otherwise one of ours that reads what was recorded."""
+    # body: files behind a button are read and written by the next update, before it counts itself, not by the button at once (seen in level 18: 0x5d8f7e then loses the entry)
     r = Recording(data); places = []; events = [(places.append(r.at), e)[1] for e in r.commands()]; before = next((i for i, (t, n, v) in enumerate(events) if n == "loaded"), 0); m = Machine(); app = m.alloc(0xA18); buffer = app + 0x5BC; vt, own = m.alloc(0x200), m.alloc(0x200); m.put(app, vt); m.put(app + 0x320, own); m.put(own, vt); told = []; now = lambda: m.u32(app + 0x4E4)
     m.replace(0x6A2B64, lambda x: x.ret()); m.replace(0x69FD92, lambda x: x.ret(x.alloc(max(x.arg(0), 1)))); m.replace(0x5D8760, lambda x: x.ret())
     for i in range(0x80): f = m.alloc(16); m.put(vt + 4 * i, f); m.replace(f, lambda x, p={0x24: 4, 0x3E: 4, 0x3F: 4}.get(i, 0): x.ret(0, p))
@@ -30,11 +31,13 @@ def play(data, asks, until, turns, first=0, cloud=None):
         v = (next(f for n, f in LONG.values() if n == kind)(b) or (None,))[-1]; m.put(buffer + 0x20, b.at); m.write(app + 0x5F4, b"\1"); return v
     later = {}  # what the game reads and writes after loading: behind a button in its answer to it, else in the update that ends with this time
     for i in range(before + 1, len(events)):
-        if events[i][1] in SYNC: j = next(j for j in range(i, -1, -1) if events[j][1] not in SYNC); later.setdefault((events[i][0], events[j][1] if events[j][0] == events[i][0] else "update"), []).append(events[i])
+        if events[i][1] in SYNC: j = next(j for j in range(i, -1, -1) if events[j][1] not in SYNC); later.setdefault((events[i][0], ("body" if body else events[j][1]) if events[j][0] == events[i][0] else "update"), []).append(events[i])
     def answer(x, name):
+        if turns and (now(), name) in later: x_kept()
         for t, kind, v in later.pop((now(), name), ()): head = m.u32(app + 0x5F4) & 0xFF; assert head or m.u32(app + 0x5F0) == t, (t, kind); wrong.extend([] if (take(kind) if v else skip()) == (v[-1] if v else None) else [(t, kind)])
     def skip(): m.write(app + 0x5F4, b"\1") if not m.u32(app + 0x5F4) & 0xFF else take("registry erased")
-    def updated(x): went.append(now()); m.put(app + 0x4E4, now() + 1); answer(x, "update"); x.ret()
+    def x_kept(): m.read(ours["pvzre_kept"], 1) != b"\0" and (m.write(ours["pvzre_kept"], b"\0"), m.put(app + 0x5F0, m.u32(app + 0x5F0) + 1))  # as Turns_GameAsks
+    def updated(x): went.append(now()); answer(x, "body"); m.put(app + 0x4E4, now() + 1); answer(x, "update"); x.ret()
     if cloud is None: m.replace(m.u32(vt + 0x40), completed)
     else:
         m.put(vt + 0x40, 0x457FF0); m.put(0x731CDC, app); m.write(app + 0x80, b"key\0"); m.put(app + 0x90, 3, 15); players = m.alloc(0x40); m.put(app + 0x948, players); storage, table = m.alloc(8), m.alloc(0x20); m.put(storage, table); m.import_(0x6D548C, lambda x: x.ret(storage))
@@ -75,7 +78,7 @@ def play(data, asks, until, turns, first=0, cloud=None):
     update, rounds = (time, 0) if first else (0, 0)
     while update <= until and rounds < 4 * until:
         rounds += 1; m.put(app + 0x4E4, update)
-        if m.u32(app + 0x5F0) == update: waited[0] = 0; m.call(0x5D8AA0, ecx=app, seconds=30)
+        if m.u32(app + 0x5F0) == update or turns and m.u32(app + 0x5F0) < update and m.u32(app + 0x5F4) & 0xFF: waited[0] = 0; m.call(ours["pvzre_player"] if turns else 0x5D8AA0, ecx=app, seconds=30)
         if not turns and len(got) < own and rounds >= asks: got.append(read(need[len(got)][1]))
         if len(got) >= own and rounds >= asks: m.write(app + 0x56A, b"\1")
         frames = len(went); m.call(0x5D47E0, ecx=app, seconds=30)  # the original's own next step: the end of loading, and whether an update may be done
@@ -92,6 +95,10 @@ def parts(data, after, n=12):
         while i < len(e) - 1 and not (e[i][1] == "move" and e[i - 1][0] < e[i][0] < e[i + 1][0]): i += 1
         cuts.append(i)
     cuts = sorted({c for c in cuts if c < len(e) - 1}); return [(data, 0, (e[b][0] + 3 if b else e[-1][0]), True, a) for a, b in zip(cuts, cuts[1:] + [0])]
+def body_parts(data):
+    """The pieces with a file behind a button, once more with the file written by the next update instead of by the button at once."""
+    e = list(Recording(data).commands()); behind = [e[i][0] for i in range(1, len(e)) if e[i][1] in SYNC and e[i - 1][0] == e[i][0] and e[i - 1][1] == "release"]
+    return [(*p, None, True) for p in parts(data, 1205, 40) if any(e[p[4]][0] <= t <= p[2] for t in behind)][:3]
 def job(x): return x, play(*x)
 def click(active):
     """The original's own window making (its end, 0x5dbbe1), widget manager and a button where the title has its own: does it take the click that was recorded there?
@@ -111,7 +118,7 @@ def last_step(x):
     try: same, _, _, why, got, need = play(data, asks, until, True, cloud=cloud); return same, why or f"{got} of {need} entries for loading"
     except (RuntimeError, AssertionError) as e: return False, f"the game breaks: {e}"
 def main():
-    numbers = [a for a in sys.argv[1:] if a.isdigit()]; names = [a for a in sys.argv[1:] if not a.isdigit()]; found = sorted(p for p in RAW.glob("*.dmo") if ".window." not in p.name); path = pathlib.Path(names[0]) if names else found[0] if found else None
+    numbers = [a for a in sys.argv[1:] if a.isdigit()]; names = [a for a in sys.argv[1:] if not a.isdigit()]; found = sorted((p for p in RAW.glob("*.dmo") if ".window." not in p.name), key=lambda p: (p.name.startswith("made"), p.name != "noted1.dmo", p.name)); path = pathlib.Path(names[0]) if names else found[0] if found else None
     if not path: print("no recording to check"); return 0
     data = path.read_bytes(); until = int(numbers[0]) if numbers else 1205; good = True
     if full_screen(Recording(data)):
@@ -123,8 +130,8 @@ def main():
         ways = [({}, "the cloud as it was when recorded (empty)", True), ({"users.dat": bytes(22)}, "the cloud as it is afterwards", False)]
         for (_, name, right), (same, why) in zip(ways, pool.map(last_step, [(data, asks, until, w[0]) for w in ways for asks in (331,)])):
             good &= same == right; print(f"{'ok  ' if same == right else 'FAIL'} the original's own last step of loading, {name}: {'as recorded' if same else 'goes wrong, as it must'}, {why}")
-        for (_, asks, last, turns, *first), (same, n, all_, why, got, need) in pool.map(job, [(data, asks, until, turns) for turns in (True, False) for asks in ((1, 100, 230, 331, 420, 900) if turns else (100, 230, 305))] + parts(data, until)):
+        for (_, asks, last, turns, *first), (same, n, all_, why, got, need) in pool.map(job, [(data, asks, until, turns) for turns in (True, False) for asks in ((1, 100, 230, 331, 420, 900) if turns else (100, 230, 305))] + parts(data, until) + body_parts(data)):
             if turns: good &= same
-            print(f"{'ok  ' if same else 'FAIL' if turns else 'note'} {'taking turns' if turns else 'as the original'}, {f'later on from entry {first[0]}' if first else f'loading asks from update {asks}'}, to update {last}: {n} of {all_} keys and buttons, {got} of {need} entries for loading" + (f"; first {why}" if why else ""))
+            print(f"{'ok  ' if same else 'FAIL' if turns else 'note'} {'taking turns' if turns else 'as the original'}, {f'later on from entry {first[0]}{', files a moment later' if len(first) > 1 else ''}' if first else f'loading asks from update {asks}'}, to update {last}: {n} of {all_} keys and buttons, {got} of {need} entries for loading" + (f"; first {why}" if why else ""))
     return not good
 if __name__ == "__main__": sys.exit(main())

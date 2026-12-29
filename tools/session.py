@@ -36,7 +36,7 @@ def run(options, words, trace):
     while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout:
         time.sleep(1); now = trace_now.stat().st_size if trace_now.exists() else 0
         if now != size: size, still = now, time.time()
-        if "play" in words and size and "--direct" in sys.argv and time.time() - still > (10 if now >= .9 * whole else 60): subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box
+        if "play" in words and size and "--direct" in sys.argv and (time.time() - still > (10 if now >= .9 * whole else 60) or whole and now > whole + 48 * 300): subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box
         if time.time() - since > limit: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); print(f"ended after {limit:.0f} s: the game did not come to its end"); since = 1e18; time.sleep(3)
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
     if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)

@@ -18,4 +18,10 @@ bool Turns_LoadingMayTake(Player* app);
 // Entries before the mark "loaded" that the loading thread did not take although it has ended belong to the last step of loading, which the
 // main thread does itself (0x5d47e0). The original notes them before the mark, but playing back does that step only after it: so it is done here.
 bool Turns_NextForPlayer(Player* app, PrepareCommand prepare, Wait wait, OrdinaryPriority ordinaryPriority);
+// After loading: an update can write a file (or read a setting) before it counts itself, for one after a click. The entry then has the same time as the click, and the original's
+// player, which comes just before the update, takes it for one of its own, knows nothing to do with it and leaves its contents unread: every later entry is read wrongly.
+// Such an entry is kept back for the game. The original does no update while an entry is due (0x5d4889), so meanwhile its time stands one lower.
+using ProcessDemo = void(__thiscall*)(Player*);
+void Turns_Player(Player* app, ProcessDemo player, PrepareCommand prepare);  // in place of the original's player
+void Turns_GameAsks(Player* app);                                            // before the game takes an entry
 }  // namespace pvzre

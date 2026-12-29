@@ -25,7 +25,7 @@ def start(what, ours):
         for address, entry in dll.entries.items():
             if address in m.stand_ins: continue
             m.write(address, b"\xe9" + struct.pack("<i", entry - address - 5)); m.u.hook_add(UC_HOOK_CODE, lambda u, a, s, x: m.calls.update((x,)), address, address, address)
-        m.u.ctl_flush_tb()
+        import emutest; emutest.SPECS.update(emutest.functions()); dll.stand_ins(m); m.u.ctl_flush_tb()  # as in play_both.py
     if kind == "level": m.press(100, after=0)
     else: begin_mode(m, n)
     m.wait(lambda: m.u32(m.app + 0x868), 900); return m
