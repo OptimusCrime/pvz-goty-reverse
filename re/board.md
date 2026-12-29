@@ -42,8 +42,27 @@ The order matters: a zombie acts on what the plants did in the same step, a proj
 
 ## Drawing
 
-`Board_DrawSorted` (0x419d50) walks all six pools and two more kinds of objects (walkers 0x4206e0 and 0x420740), puts
-everything into one list, sorts it, and draws it in that order.
+`Board_DrawSorted` (0x419d50) makes a list of everything to draw, each with a layer number, sorts it (0x419b50: lower number first, equal ones by address) and draws it.
+Every row has a band of 10,000 numbers. Within row r, layer = 10,000 x r plus:
+
+| Added | What |
+|---|---|
+| 200,001 to 200,003 | craters; shadows of zombies and shots |
+| 200,002 | ice of the row, the same for the whole row |
+| 301,000 to 301,009 | graves and other fixed items, brains, vases, squashed plants |
+| 302,000 + 800 + 5 x kind - x | plants, so those to the right are drawn first. Kind: 0 pot and lily pad (33, 16), 1 usual, 2 pumpkin (30), 3 coffee bean (35) |
+| 302,800 | ladder |
+| 303,003 to 303,009 | zombies: 303,004 most types, 303,008 types 8 and 9, 303,009 types 12, 23 and 32, 303,003 type 13, 303,007 type 17; type 20 only 301,007 |
+| 305,000 | a jumping squash, a zombie without its head, a hit |
+| 305,001 | the target of type 20 |
+| 306,000, 306,001 | mowers, shots |
+| 307,000 to 307,003 | flames and special effects, parts of the last enemy (0x419b80: four parts in layers of different rows, one at 347,002) |
+
+Plants in the nut levels (5, 17, 33) have 305,000 instead of 302,000 and are drawn over the zombies.
+Fixed layers above all rows: 500,000 fog, 500,003 storm, 600,000 the money, 700,000 the progress bar, level name and buttons, 900,000 the fade at the end.
+When the level is lost the front of the house is at 331,002, or at 301,004 on roofs (scenes 4 and 5), so the zombie that walks in is behind it.
+The background and the packets lie at 100,000 and 100,001; while plants are chosen the packets go to 800,000, over the seed choice.
+Zombie numbers were read from new zombies in the emulator, plant numbers from planted ones; the others are from the code.
 
 ## Creating objects
 
