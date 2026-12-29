@@ -9,7 +9,7 @@ int Board_PlantCostNow(Board* board, PlantKind type, PlantKind copied);
 ORIGINAL(0x421680, bool, Seed_IsUpgradeInEndless, (PlantKind type, Board* board), STACK(1) REG(eax, 0))
 void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
 void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int column, int row, float scaleX, float scaleY);
-ORIGINAL(0x44BA30, void*, Filter_GetPicture, (int kind, void* picture), STACK(1) REG(eax, 0))
+void* Filter_GetPicture(int kind, void* picture);
 
 namespace {
 inline void*& g_picturePacketCells = *reinterpret_cast<void**>(0x72EE64);

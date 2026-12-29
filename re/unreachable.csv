@@ -964,3 +964,47 @@ CrazyDave_DrawTalk,0x45aeaf->0x45aebe,the text is written in the program and has
 Intro_DrawGardenButton,0x445807->0x445809,the animation's rate comes from its file read a few lines before: 12
 Intro_DrawPresents,0x445b7f->0x445b8e,the text is written in the program and has 16 letters: it always lies outside the string
 Intro_DrawPresents,0x445bf0->0x445bf2,the time is above 0x72cac4 here and 0x732110 is that and 400 more (0x6d2ac0)
+Filter_FromHsl,0x44b53e->0x44b592,the sixth is held between 0 and 5 just before
+Filter_MakeImage,0x44b8ff->0x44b90a,the original's new never returns nothing
+Atlas_NewPicture,0x478222->0x47822f,the original's new never returns nothing
+Animation_EnsureAtlas,0x479a1e->0x479a27,the original's new never returns nothing
+Atlas_Arrange,0x478571->0x47857e,a picture begins at 1 or further and is at least one point high: its end lies behind 1
+Atlas_Arrange,0x47858f->0x4785aa,a picture begins at 1 or further and is at least one point high: its end lies behind 1
+AnimationAtlas_Build,0x478670->0x478672,the number of an entry is never below 0
+Atlas_SortHeap,0x479060->0x479092,the loop has just asked for the same more than one entry
+Atlas_Sort,0x478927->0x478939,more than one entry was asked for just before: first and end differ
+Atlas_Sort,0x478944->0x478920,only a part of more than 32 entries comes to this place
+Atlas_Sort,0x47895e->0x478971,only a part of more than 32 entries comes to this place
+Triangles_CutAtX,0x44a1c3->0x44a1c5,a byte of a colour is never below 0
+Triangles_CutAtY,0x44a36a->0x44a36c,a byte of a colour is never below 0
+Filter_GetPicture,0x44ba5e->0x44ba64,the library's own check of a place in a map: always from this map
+Filter_GetPicture,0x44ba62->0x44ba64,the library's own check of a place in a map: always from this map
+Filter_GetPicture,0x44ba71->0x44ba73,the library's own check of a place in a map: always from this map
+Filter_GetPicture,0x44ba7f->0x44ba81,the library's own check: the end of the map was asked for just before
+Filter_FreeCopies,0x44b628->0x44b62e,the library's own check of a place in a map: always from this map
+Filter_FreeCopies,0x44b62c->0x44b62e,the library's own check of a place in a map: always from this map
+Filter_FreeCopies,0x44b639->0x44b63b,the library's own check of a place in a map: always from this map
+Filter_FreeCopies,0x44b643->0x44b645,the library's own check: the end of the map was asked for just before
+Atlas_SortPartition,0x478bb7->0x478c1d,the entries as large as the middle one are never none: their first lies before the place exchanged with
+Atlas_SortPartition,0x478c2c->0x478a52,the entries as large as the middle one are never none: their first lies before the place exchanged with
+Atlas_SortPartition,0x478d07->0x478a52,the first of the entries as large as the middle one has just moved one down: it lies before the last
+Atlas_SortPartition,0x478d66->0x478dca,the two places exchanged lie on either side of the middle entry
+GameApp_ButtonReleased,0x458829->0x45882f,the rest was below 2000 at 0x4585b8: it is below 3000 too
+App_ShowCreateUserDialog,0x455ac0->0x455acc,the original's new never returns nothing
+App_ShowRenameUserDialog,0x456293->0x4562a0,the original's new never returns nothing
+App_AskQuit,0x458497->0x458499,the empty text is short: nothing to give back
+App_AskCloudUpload,0x458b29->0x458b2b,the empty text is short: nothing to give back
+App_AskDeleteUser,0x455fe1->0x455fe3,the empty text is short: nothing to give back
+App_AskDeleteUser,0x455fbe->0x455fc0,the name of the heading has 14 letters: nothing to give back
+App_FinishUserDialog,0x455bfc->0x455c0b,the name of the text has more than 15 letters: always given back
+App_FinishUserDialog,0x455c20->0x455c2f,the name of the text has more than 15 letters: always given back
+App_FinishUserDialog,0x455c52->0x455c58,yes without a name has gone to 0x455b90 before
+App_FinishUserDialog,0x455cc4->0x455cd3,the name of the text has more than 15 letters: always given back
+App_FinishUserDialog,0x455ce8->0x455cf7,the name of the text has more than 15 letters: always given back
+App_FinishUserDialog,0x455d07->0x455d16,the name of the text has more than 15 letters: always given back
+App_DeleteUser,0x4560da->0x4560dc,the empty text is short: nothing to give back
+Effects_FreeFinished,0x449d93->0x449d95,ParticleSystem_End just before has emptied the list (0x5248c2)
+Effects_FreeFinished,0x449daa->0x449d95,ParticleSystem_End just before has emptied the list (0x5248c2)
+Effects_FreeFinished,0x449daa->0x449dac,ParticleSystem_End just before has emptied the list (0x5248c2)
+Attacher_Update,0x47c589->0x47c5cd,the other animation was found here or hung here just before
+Attacher_Update,0x47c5aa->0x47c5cd,the other animation was found here or hung here just before

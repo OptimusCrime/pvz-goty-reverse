@@ -7,7 +7,7 @@ namespace pvzre {
 struct Triangles { void* picture; char pieces[768 * 20]; int count, mode; };
 static_assert(sizeof(Triangles) == 0x3C0C);
 ORIGINAL(0x44A860, void, TriangleGroup_Clear, (Triangles* triangles), REG(eax, 0))
-ORIGINAL(0x44A8A0, void, Triangles_DrawAll, (Triangles* triangles, Graphics* g), STACK(1) REG(esi, 0))
+void Triangles_DrawAll(Triangles* triangles, Graphics* g);
 bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangles* triangles);
 
 void Reanim_Draw(Animation* animation, Graphics* g, int group) {

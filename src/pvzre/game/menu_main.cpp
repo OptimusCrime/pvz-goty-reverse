@@ -29,9 +29,9 @@ void ZenGarden_NewDay(Garden* garden);
 void ZenGarden_StartLesson(Garden* garden);
 ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
 void WidgetManager_RefreshMouse(WidgetManager* manager);
-ORIGINAL(0x455A80, void, App_ShowCreateUserDialog, (App* app), REG(edi, 0))
+void App_ShowCreateUserDialog(App* app);
 ORIGINAL(0x4511A0, void, Player_MakeReadyPlayers, (MainMenu* menu), REG(ecx, 0))
-ORIGINAL(0x4583F0, void, App_AskQuit, (App* app), REG(ecx, 0))
+void App_AskQuit(App* app);
 ORIGINAL(0x454F70, void, GameApp_ShowAvatarTermsDialog, (App* app), REG(esi, 0))
 
 namespace {

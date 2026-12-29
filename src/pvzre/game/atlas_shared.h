@@ -1,0 +1,13 @@
+#pragma once
+// Pictures of an animation gathered in one (re/drawing.md, "Atlas").
+#include "game/draw_picture_records.h"
+
+namespace pvzre {
+struct AtlasEntry { int x, y, width, height; PixelImage* picture; };
+struct AnimationAtlas { AtlasEntry entries[64]; int count; PixelImage* picture; };
+static_assert(sizeof(AtlasEntry) == 0x14 && sizeof(AnimationAtlas) == 0x508);
+using AtlasOrder = bool (*)(const AtlasEntry*, const AtlasEntry*);
+
+bool Atlas_Compare(const AtlasEntry* a, const AtlasEntry* b);
+void Atlas_Sort(AtlasEntry* first, AtlasEntry* end, int depth, AtlasOrder before);
+}  // namespace pvzre

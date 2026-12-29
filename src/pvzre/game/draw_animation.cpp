@@ -14,10 +14,9 @@ ORIGINAL(0x59F2C0, void, Graphics_DrawImagePart, (Graphics* g, void* picture, in
 ORIGINAL(0x59F850, void, Graphics_DrawImagePartStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A1320, int, Image_CellWidth, (void* picture), REG(ecx, 0))
 ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
-ORIGINAL(0x44A8A0, void, Triangles_DrawAll, (Triangles* triangles, Graphics* g), STACK(1) REG(esi, 0))
-ORIGINAL(0x44A9C0, void, Triangles_AddPicture, (const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part),
-    STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) REG(eax, 0) REG(edi, 1))
-ORIGINAL(0x44BA30, void*, Filter_GetPicture, (int kind, void* picture), STACK(1) REG(eax, 0))
+void Triangles_DrawAll(Triangles* triangles, Graphics* g);
+void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
+void* Filter_GetPicture(int kind, void* picture);
 
 namespace {
 constexpr double kHalf = 0.5;

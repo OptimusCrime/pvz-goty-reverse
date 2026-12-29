@@ -47,7 +47,7 @@ void GridItem_Remove(GridItem* item);
 bool Portal_TargetInReach(Challenge* challenge, Plant* plant, Zombie* zombie);
 void IZombie_SunForPlant(Challenge* challenge, Plant* plant);
 ORIGINAL(0x42F270, bool, Seed_IsZombiePacket, (PlantKind type), REG(eax, 0))
-ORIGINAL(0x420400, bool, Rect_NearCircle, (const Rect* rect, int x, int y, int radius), STACK(3) REG(edx, 2) REG(ecx, 1) REG(eax, 0))
+bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 
 ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int withPictures), STACK(1) STACK(0))
 Plant* Board_PotAt(Board* board, int column, int row);

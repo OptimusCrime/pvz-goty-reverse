@@ -138,7 +138,7 @@ bool Board_IsPlainNight(Board* board);
 Rect* Zombie_HitBox(Rect* box, Zombie* zombie);
 Rect* Projectile_HitBox(Rect* box, Projectile* shot);
 void LawnMower_Update(Mower* mower);
-ORIGINAL(0x420400, bool, Rect_NearCircle, (const Rect* rect, int x, int y, int radius), STACK(3) REG(edx, 2) REG(ecx, 1) REG(eax, 0))
+bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 int Zombie_DamageHeadItem(Zombie* zombie, int damage, int flags);
 void Zombie_DropLoot(Zombie* zombie);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
@@ -183,8 +183,8 @@ ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))
 ORIGINAL(0x448FF0, void, Definition_Free, (const void* layout, void* definition), STACK(1) STACK(0))
 ORIGINAL(0x47C750, Animation*, Effects_AddReanim, (Pool<Animation>* animations), REG(edi, 0))
 ORIGINAL(0x407170, Attachment*, Pool_AddAttachment, (Pool<Attachment>* attachments), REG(esi, 0))
-ORIGINAL(0x4799E0, void, Animation_EnsureAtlas, (int kind, AnimationData* data), REG(eax, 0) REG(esi, 1))
-ORIGINAL(0x47C130, void, Attacher_Update, (Animation* animation, int track), STACK(1) STACK(0))
+void Animation_EnsureAtlas(int kind, AnimationData* data);
+void Attacher_Update(Animation* animation, int track);
 ORIGINAL(0x526F00, void, Particles_CrossFadeSystem, (Particles* system, const char* emitter), STACK(0) REG(eax, 1))
 ORIGINAL(0x526DB0, void, Particles_ScaleAll, (Particles* particles, float size), STACK(1) REG(edx, 0))
 ORIGINAL(0x526CE0, void, ParticleSystem_SetColour, (Particles* particles, const int* colour, const char* emitter), STACK(1) STACK(0) REG(ebx, 2))
@@ -216,7 +216,7 @@ void Zombie_RiseFromGrave(Zombie* zombie, int column, int row);
 void Zombie_SetAnimationSpeed(Zombie* zombie);
 void PlantPool_Clear(Pool<Plant>* pool);
 void CoinPool_Clear(Pool<Coin>* pool);
-ORIGINAL(0x449CA0, void, Effects_FreeAll, (Effects* effects), STACK(0))
+void Effects_FreeAll(Effects* effects);
 ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, Text* name), REG(eax, 0) REG(edi, 1))
 int SeedBank_PacketsUsed(Bank* bank);
 void SeedBank_MoveBelt(Bank* bank);

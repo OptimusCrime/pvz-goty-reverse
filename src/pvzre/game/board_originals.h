@@ -34,7 +34,7 @@ void Reanim_Free(Animation* animation);
 void Reanim_Update(Animation* animation);
 bool Reanim_PassedTime(Animation* animation, float time);
 void Reanim_SetTrackRange(Animation* animation, const char* name, int* first, int* count);
-ORIGINAL(0x449CA0, void, Effects_FreeAll, (Effects* effects), STACK(0))
+void Effects_FreeAll(Effects* effects);
 ORIGINAL(0x5A12C0, int, Image_GetWidth, (void* picture), REG(ecx, 0))
 ORIGINAL(0x5A1320, int, Image_CellWidth, (void* picture), REG(ecx, 0))
 ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
@@ -71,7 +71,7 @@ ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, const Text* name), STACK(1) R
 ORIGINAL(0x5FD530, Random*, Random_ConstructSeeded, (Random* random, unsigned seed), STACK(1) REG(ecx, 0))
 void Widget_Update(void* widget);
 ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
-ORIGINAL(0x449F40, void, Effects_Update, (Effects* effects), REG(edi, 0))
+void Effects_Update(Effects* effects);
 void Message_Update(Message* message);
 void Board_LoadScenePictures(Board* board);
 void Board_UpdateMouse(Board* board);
@@ -90,7 +90,7 @@ void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace,
 void Zombie_RiseFromGrave(Zombie* zombie, int column, int row);
 void Zombie_BungeeCarry(Zombie* zombie, int column, int row, Zombie* carried);
 bool Zombie_FitsWaterRow(ZombieKind type);
-ORIGINAL(0x420400, bool, Rect_NearCircle, (const Rect* rect, int x, int y, int radius), STACK(3) REG(edx, 2) REG(ecx, 1) REG(eax, 0))
+bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 Plant* PlantPool_Allocate(Pool<Plant>* pool);
 Projectile* ProjectilePool_Allocate(Pool<Projectile>* pool);
 ORIGINAL(0x4219D0, Zombie*, ZombiePool_Allocate, (Pool<Zombie>* pool), REG(esi, 0))

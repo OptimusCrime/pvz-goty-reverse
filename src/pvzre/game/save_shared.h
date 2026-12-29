@@ -52,7 +52,7 @@ ORIGINAL(0x5D3730, bool, App_WriteBuffer, (App* app, const Text* name, SavedFile
 ORIGINAL(0x5D3760, bool, App_ReadBuffer, (App* app, const Text* name, SavedFile* file, bool fromArchive), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x498440, void, Cloud_Write, (const Text* name, const int* size, const void* data), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x498620, void, Cloud_Read, (const Text* name, void* cloud), STACK(1) REG(edi, 0))  // leaves the file on the disk
-ORIGINAL(0x458A40, void, App_AskCloudUpload, (App* app), REG(ecx, 0))
+void App_AskCloudUpload(App* app);
 
 inline bool& NoCloud(App* app) { return *reinterpret_cast<bool*>(reinterpret_cast<char*>(app) + 0xA14); }
 inline void* CloudOf(App* app) { return reinterpret_cast<char*>(app) + 0x9E8; }

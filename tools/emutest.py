@@ -19,7 +19,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro, emuscreens
+import emuintro, emuscreens, emucredits
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -164,6 +164,7 @@ class Bench:
         if particles: emuparticles.prepare(self)
         if crowd: pictures_drawn(self); emuscreens.prepare(self)
         m.u32(m.app + 0x3A0) or m.put(m.app + 0x3A0, m.alloc(0x100))  # the graphics card
+        emucredits.prepare(self)
         self.scratch = m.alloc(0x100); m.u32(0x731C9C) or m.put(0x731C9C, m.alloc(0x800)); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
         self.pages = set(); self.read = {}
         self.base = {p: m.read(p << 12, 4096) for a, n in ((0, 0x1000), (0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
@@ -606,6 +607,7 @@ def test(address, spec, cases, seed):
     if source.startswith(("game/animation_draw", "game/mode_draw")): selves += [0x47AEB0, 0x406830]  # ours call their own among themselves
     selves = {a: bytes(m.u.mem_read(a, 5)) for a in selves if a in m.stand_ins}; [m.u.mem_write(a, IMG[offset(a):offset(a) + 5]) for a in selves]
     if source.startswith("game/draw_"): emudraw.begin(b, address)
+    b.testing = name; emucredits.begin(b, address, source)
     b.dll.stand_ins(m, {address, *selves})
     lines = code(address); jumps = {y.address: (int(y.op_str, 16), y.address + y.size) for y in lines if JUMPS(y)}; seen = collections.Counter(); last = [None, False]
     def step(u, a, size, data):
@@ -740,7 +742,7 @@ def test(address, spec, cases, seed):
         if wrong: bad.append((f"({', '.join(f'{a[1]}={v:#x}' for a, v in zip(args, [stack[int(p[1:])] if p.startswith('s') else regs[p] for p in places]))}) with {{{', '.join(f'{a:#x}: {v:#x}' for (a, _), v in pokes.items())}}}", "; ".join(wrong)))
         if len(bad) >= 5: break
     m.u.hook_del(hook)
-    [m.u.mem_write(a, x) for a, x in selves.items()]; selves and m.u.ctl_flush_tb(); source.startswith("game/draw_") and emudraw.end(b)
+    [m.u.mem_write(a, x) for a, x in selves.items()]; selves and m.u.ctl_flush_tb(); source.startswith("game/draw_") and emudraw.end(b); emucredits.end(b)
     left = [f"{a:#x}->{t:#x}" for a, ts in jumps.items() for t in ts if (a, t) not in seen]
     return address, dict(name=name, source=source, cases=done, skipped=skipped, bad=bad, ways=2 * len(jumps), left=left, seconds=time.time() - start)
 def own_variable(b, a, *runs):
