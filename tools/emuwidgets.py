@@ -115,6 +115,7 @@ class Widgets:
                     words = [x.arg(k) for k in range(take // 4)]; shown = [x.read(v, CONTENT[at, k]).hex() if (at, k) in CONTENT else self.shown(v) for k, v in enumerate(words)]; bit = self.bit(); who = x.ecx
                     self.note(f"slot {at:#x}({', '.join(shown)}) of {who:#x}")
                     if at in (0x5C, 0x64) and x.u32(self.change) & bit and x.u32(who + 0x24): p = x.u32(who + 0x24); x.put(p + 0x30, x.u32(x.u32(p + 0x30))); x.write(p + 0x28, b"\1")  # the child was taken away meanwhile
+                    if at in (0x5C, 0x64) and x.u32(self.change) & bit << 1 and x.u32(who + 0x24): p = x.u32(who + 0x24); x.put(p + 0x20, self.managers[(self.managers.index(x.u32(p + 0x20)) + 1) % 3 if x.u32(p + 0x20) in self.managers else 0])  # its parent belongs to another manager now: does the one that called ask again?
                     if at == 0xE8 and x.u32(self.change) & bit and x.u32(who + 0x20): x.put(x.u32(who + 0x20) + 0xA4, 0)  # it went away while it was pulled
                     if at == 0x90: return x.ret(self.palette + 16 * (words[0] & 7), take)
                     if at == 0x16C: return x.ret(x.u32(self.number) % 4 - 1 & 0xFFFFFFFF, take)
@@ -155,7 +156,7 @@ class Widgets:
         m = self.m; names = {a: k for k, a in args}; which = rng.randrange(4); tree = self.trees[which]; g = self.managers[which] if which < 3 else 0; some = lambda *more: rng.choice((0, *more, *tree)); self.labels.clear()
         for k in [k for k in pokes if k[0] in self.b.fixed]: del pokes[k]
         def flag(at, chance=.5): pokes[at, 1] = int(rng.random() < chance)
-        pokes[self.bits, 4] = rng.getrandbits(31); pokes[self.change, 4] = rng.randrange(2); pokes[self.number, 4] = rng.randrange(50); pokes[self.width, 4] = rng.randrange(3, 40); pokes[self.height, 4] = rng.randrange(3, 40)
+        pokes[self.bits, 4] = rng.getrandbits(31); pokes[self.change, 4] = rng.randrange(4); pokes[self.number, 4] = rng.randrange(50); pokes[self.width, 4] = rng.randrange(3, 40); pokes[self.height, 4] = rng.randrange(3, 40)
         if "manager" in names: which = rng.randrange(3); tree = self.trees[which]; g = self.managers[which]; give("manager", g)
         parents = [w for w in (*tree, g) if w and self.children(w)[0]]; own = rng.choice(parents) if rng.random() < .8 else rng.choice(tree); kids, head = self.children(own); near_ = [w for _, w in kids] or tree
         if "container" in names: give("container", own); [give(k, rng.choice(near_) if rng.random() < .8 else rng.choice(self.all)) for k in ("child", "widget", "one", "other")]

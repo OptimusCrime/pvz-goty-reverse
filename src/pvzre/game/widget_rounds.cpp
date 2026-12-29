@@ -17,12 +17,13 @@ private:
     RoundFlags* flags_; int inFront_, behind_;
 };
 // Every child gets its turn once, also if children come and go meanwhile.
-template <class Turn> void ForChildren(Widget& widget, RoundFlags* flags, Turn turn) {
+// A child may take its parent out of the manager (a menu that closes itself), so it matters whether the manager is asked for again each time.
+template <class Manager, class Turn> void ForChildren(Widget& widget, RoundFlags* flags, Manager managerNow, Turn turn) {
     widget.updating = {widget.children.owner, widget.children.First()};
     while (widget.updating.node != widget.children.end) {
         widget.childrenChanged = false;
         Widget* child = widget.updating.node->value;
-        if (child == widget.manager->modal) flags->reachedModal = true;
+        if (child == managerNow()->modal) flags->reachedModal = true;
         turn(child);
         if (!widget.childrenChanged) widget.updating.node = widget.updating.node->next;
     }
@@ -42,14 +43,14 @@ void WidgetContainer_UpdateAll(Widget* widget, RoundFlags* flags) {
         widget->updateSeen = manager->root.updates;
         Tell(widget, slot::Update);
     }
-    ForChildren(*widget, flags, [flags](Widget* child) { CallVirtual<void>(child, slot::UpdateAll, flags); });
+    ForChildren(*widget, flags, [manager] { return manager; }, [flags](Widget* child) { CallVirtual<void>(child, slot::UpdateAll, flags); });
 }
 REPLACE_VOID(0x54DA50, 4, WidgetContainer_UpdateAll, ecx, s0)
 
 void WidgetContainer_UpdateAllF(Widget* widget, RoundFlags* flags, float part) {
     const OwnFlags own(flags, widget->flagChange);
     if (flags->Now() & kFlagUpdate) CallVirtual<void>(widget, slot::UpdateF, part);
-    ForChildren(*widget, flags, [=](Widget* child) { CallVirtual<void>(child, slot::UpdateAllF, flags, part); });
+    ForChildren(*widget, flags, [widget] { return widget->manager; }, [=](Widget* child) { CallVirtual<void>(child, slot::UpdateAllF, flags, part); });
 }
 REPLACE_VOID(0x54DCA0, 8, WidgetContainer_UpdateAllF, ecx, s0, s1)
 

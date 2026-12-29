@@ -84,12 +84,13 @@ def settings():
     except FileNotFoundError: return {}
     with key: return {"registry " + n: v for n, v, _ in (winreg.EnumValue(key, i) for i in range(winreg.QueryInfoKey(key)[1])) if n not in ("LastGamePID", "LastGameExecuted", "RegExData", "LastVerCheckQueryTime")}
 def saves(): return settings() | {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for d in (steam_cloud(), USERDATA, USERDATA.with_name("userdata_backup")) if d and d.is_dir() for p in d.iterdir()}
-def compared(name):
+def compared(name):  # a game that stops early is not the same, however equal it was until then
     first = RAW / f"{name}.recorded.trace"; good = True
     for other in ("original", "ours"):
         path = RAW / f"{name}.{other}.trace"
         if not path.exists() or not first.exists(): continue
-        a, b = align(rows(first.read_bytes()), rows(path.read_bytes())); d = compare(a, b); good &= not d and bool(a); print(f"{other}: {min(len(a), len(b)):,} updates compared, " + (f"first difference in {d}" if d else "all the same"))
+        a, b = align(rows(first.read_bytes()), rows(path.read_bytes())); d = compare(a, b); short = bool(a) and (not b or b[-1]["update"] < a[-1]["update"] - 5); good &= not d and bool(a) and not short
+        print(f"{other}: {min(len(a), len(b)):,} updates compared, " + (f"first difference in {d}" if d else f"equal so far, but it STOPPED EARLY, {a[-1]['update'] - (b[-1]['update'] if b else 0):,} updates before the end" if short else "all the same" if a else "nothing to compare"))
     return good
 def unproven(): return [] if "--all" in sys.argv else [r["name"] for r in csv.DictReader(open(ROOT / "re/verified.csv", encoding="utf-8")) if r["ok"] != "1"]
 def left_out(): return unproven() + [w for a in sys.argv if a.startswith("--without=") for w in pathlib.Path(a[10:]).read_text().split()]

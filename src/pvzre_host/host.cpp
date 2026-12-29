@@ -124,13 +124,14 @@ static int Play(int early) {
 }
 
 int wmain(int argc, wchar_t** argv) {
-    constexpr std::uintptr_t kFrom = 0x401000, kTo = 0x7F0000; constexpr std::uint32_t kUpdateFrame = 0x4577A0, kMoneyWorth = 0x436730;
+    constexpr std::uintptr_t kFrom = 0x401000, kTo = 0x7F0000; constexpr std::uint32_t kMouseMove = 0x54FB90;  // the note of the moves stands there: check_pvzre.py leaves ours out
+    constexpr std::uint32_t kUpdateFrame = 0x4577A0, kMoneyWorth = 0x436730;
     if (argc < 2 || reinterpret_cast<std::uintptr_t>(g_space) > kFrom || reinterpret_cast<std::uintptr_t>(g_space) + sizeof g_space < kTo) { puts("no memory at the game's place"); return 3; }
     if (argc > 2) return Play(_wtoi(argv[2]));
     HMODULE table = LoadLibraryExW(argv[1], nullptr, DONT_RESOLVE_DLL_REFERENCES);  // only to read the list; its start does not run
     auto** ends = reinterpret_cast<const pvzre::Replacement**>(GetProcAddress(table, "pvzre_table"));
     static std::uint32_t places[8192]; int count = 0;
-    for (const pvzre::Replacement* r = ends[0] + 1; r < ends[1]; ++r) if (r->address) places[count++] = r->address;
+    for (const pvzre::Replacement* r = ends[0] + 1; r < ends[1]; ++r) if (r->address && r->address != kMouseMove) places[count++] = r->address;
     FreeLibrary(table);
     const unsigned char answer[] = {0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0xC3, 0x90, 0x90};
     for (int i = 0; i < count; ++i) memcpy(reinterpret_cast<void*>(places[i]), answer, sizeof answer);

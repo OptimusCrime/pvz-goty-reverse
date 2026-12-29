@@ -2,8 +2,8 @@
 
 ## Current focus
 1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): in batches by area, each function the same as the original in the emulator (`re/verified.csv`), then all together in the running game
-   (`tools/play_made.py`). 1,248 of about 2,300 functions of the game itself are joined. Next: prove the drafts (`*.cpp.draft` in `src/pvzre/game`: particles, saving and players; written, never tested, not built),
-   then the remaining drawing (shop, almanac, choice of plants, pool), constructors of the screens, Zombatar, credits, loading, and the framework.
+   (`tools/play_made.py`). 1,451 functions are joined (1,248 of the game itself, of about 2,300; 203 of the framework's windows). Next: prove the drafts (`*.cpp.draft` in `src/pvzre/game`: particles, saving and players; written, never tested, not built),
+   then the remaining drawing (shop, almanac, choice of plants, pool), constructors of the screens, Zombatar, credits, loading, and the rest of the framework (lists, text fields, managers, pictures, fonts, sound).
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -21,12 +21,13 @@
 - A recording counts only once the original itself has repeated it exactly. Before, a second run blamed our functions for a recording that was no good.
 - Helpers settled functions that had open ways; mistakes found and corrected are in the commits.
 
-### 2026-12-29, night (2): 91 more functions, and the whole list in the game
+### 2026-12-29, night (2): 294 more functions, and the whole list in the game
 - **All 42 levels, modes and menu screens of `play_made.py` the same in the running game** with 1,157 of our functions, 9,000 updates each.
 - Level 18 showed one more gap in playing back: a file written by an update before it counts itself was taken by the original's player, which knows nothing of it; everything after was read wrongly. Cured (`turns.cpp`).
-- Joined since: drawing (36), introduction, Dave, lessons, shop, menus (55). Files that wait for their proof are called `.cpp.draft`.
+- Joined since: drawing (36), introduction, Dave, lessons, shop, menus (55), windows and buttons of the framework (203). Files that wait for their proof are called `.cpp.draft`.
 - The tester is stricter: reading through a null pointer (first 4 KB) is now a difference, or leaves the case out if the original does it. It showed a dozen wrong orders of asking in ours. `--rounds`: ways seen in several rounds add up.
-- `play_both.py` counted only calls through the original's addresses (17 functions); now it counts in ours.
+- Two mistakes of the tester: its small bridges overlapped by one byte at some lengths (false alarms only), and pictures, graphics card and particle table were missing, so that some functions had no case at all.
+- `play_both.py` and `pvzre.counts` counted only calls through the original's addresses (17 functions); now they count in ours. `in_game.py --write` has not been run yet.
 - A second reader went through 338 new rows of `re/unreachable.csv`; one wrong row (`Zombie_CanEatPlant`) had been found before and is out. The rows hold for games of the original, not for damaged player files.
 - Steam's box "already running": a start waits now until Steam has noted the end of the game before (`session.py`).
 - Sources below the Temp folder: MSBuild does not see changed headers there; build from scratch.
