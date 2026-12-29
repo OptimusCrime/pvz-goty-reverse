@@ -176,7 +176,7 @@ address,size,category,group,name,status,doc,notes
 0x0040e010,247,game,Game code,Board_PrepareWaves,documented,re/levels.md,"allowed zombies, plan, first countdown; checked in the emulator"
 0x0040e110,161,game,Game code,Board_ClearWaveList,classified,,
 0x0040e1c0,269,game,Game code,Board_NextRound,classified,,"new waves, then the seed chooser"
-0x0040e2d0,133,game,Game code,Board_HasShovel,identified,,
+0x0040e2d0,133,game,Game code,Board_HasShovel,documented,re/playing.md,
 0x0040e360,132,game,Game code,Board_FirstTool,classified,,garden tools
 0x0040e3f0,2603,game,Game code,Board_StartLevel,documented,re/levels.md,"scene, rows, graves, waves, sun, first seeds; checked in the emulator"
 0x0040ee20,666,game,Game code,Board_AddRandomGraves,classified,,also modes with grid items
@@ -191,13 +191,13 @@ address,size,category,group,name,status,doc,notes
 0x0040fed0,81,game,Game code,Board_EndAdvice,documented,re/text.md,Ends the message at once
 0x0040ff30,87,game,Game code,Board_ClearAdvice,documented,re/text.md,
 0x0040ff90,457,game,Game code,Board_AddCoin,documented,re/pickups.md,"x, y, type, way of moving; board in ecx"
-0x00410160,40,game,Game code,Board_HoldsPacket,identified,,Pointer states 1 to 5 hold a plant
-0x00410190,100,game,Game code,Board_PointerSeed,classified,,kind held
-0x00410200,116,game,Game code,Board_DropPacketBack,identified,,
+0x00410160,40,game,Game code,Board_HoldsPacket,documented,re/playing.md,Pointer states 1 to 5 hold a plant
+0x00410190,100,game,Game code,Board_PointerSeed,documented,re/playing.md,kind held
+0x00410200,116,game,Game code,Board_DropPacketBack,documented,re/playing.md,
 0x00410280,26,game,Game code,Board_IsWater,identified,,Square kind 3
 0x004102a0,54,game,Game code,Board_AddPlant,documented,re/board.md,small caller of the plant allocator
-0x004102e0,694,game,Game code,Board_PlantingEffects,classified,,sound and earth
-0x004105a0,385,game,Game code,Board_AddPlantWithEffects,identified,,also counts for achievements
+0x004102e0,694,game,Game code,Board_PlantingEffects,documented,re/playing.md,sound and earth
+0x004105a0,385,game,Game code,Board_AddPlantWithEffects,documented,re/playing.md,also counts for achievements
 0x00410730,124,game,Game code,Board_IsPumpkinAt,classified,,type 30
 0x004107b0,124,game,Game code,Board_PotAt4107b0,classified,,
 0x00410830,255,game,Game code,Board_PlantsAt,identified,,the five kinds of plant on a square
@@ -221,28 +221,28 @@ address,size,category,group,name,status,doc,notes
 0x00411470,65,game,Game code,Board_RemovePreviewZombies,documented,re/board.md,wave -2
 0x004114c0,84,game,Game code,Board_IceAt,documented,re/rules.md,
 0x00411520,1283,game,Game code,Board_CanPlantAt,documented,re/rules.md,returns the reason when not
-0x00411a30,561,game,Game code,Board_UpdatePointer,identified,,
+0x00411a30,561,game,Game code,Board_UpdatePointer,documented,re/playing.md,
 0x00411c70,254,game,Game code,Board_PlantHeadUnderMouse,classified,,tool tip for zombies with plant heads
-0x00411d70,186,game,Game code,Board_TopPlantAt,identified,,order of use
+0x00411d70,186,game,Game code,Board_TopPlantAt,documented,re/playing.md,order of use
 0x00411e30,359,game,Game code,Board_HighlightPlant,classified,,under a tool
-0x00411fa0,1095,game,Game code,Board_UpdateMouse,classified,,hover and pointer
+0x00411fa0,1095,game,Game code,Board_UpdateMouse,documented,re/playing.md,hover and pointer
 0x004123f0,3485,game,Game code,Board_UpdateToolTip,identified,,
-0x00413190,189,game,Game code,Board_FireCannon,identified,,pointer 8 only
-0x00413250,4651,game,Game code,Board_ClickWithPlant,identified,,"planting: checks, advice, new plant"
+0x00413190,189,game,Game code,Board_FireCannon,documented,re/playing.md,pointer 8 only
+0x00413250,4651,game,Game code,Board_ClickWithPlant,documented,re/playing.md,"planting: checks, advice, new plant"
 0x00414480,33,game,Game code,ZenGarden_DoneWithTool,classified,,
 0x004144b0,116,game,Game code,Tutorial_ShowArrow,identified,,0x55a0
 0x00414530,59,game,Game code,Board_StopTutorialArrow,identified,,Ends the particle system at board 0x55a0
-0x00414570,535,game,Game code,Board_ClickWithShovel,identified,,also removes a plant when digging
-0x00414790,482,game,Game code,Board_FindPlantNearPointer,classified,,
-0x00414980,697,game,Game code,Board_PlantAt,identified,,which plant is under the pointer
-0x00414c40,1242,game,Game code,Board_HitTest,identified,,what is under the pointer
-0x00415120,769,game,Game code,Board_PickTool,identified,,"shovel, watering can and others"
-0x00415430,1040,game,Game code,Board_MouseDown,identified,,vtable 6ecc60 slot 54
-0x00415840,342,game,Game code,Board_ClearPointer,identified,,drops the held thing and lights
-0x004159a0,174,game,Game code,Board_CanInteract,classified,,
-0x00415a50,597,game,Game code,Board_MouseUp,identified,,vtable 6ecc60 slot 56
-0x00415cb0,41,game,Game code,Board_MouseMove,identified,,vtable 6ecc60 slot 52
-0x00415ce0,173,game,Game code,Board_PauseSet,identified,,
+0x00414570,535,game,Game code,Board_ClickWithShovel,documented,re/playing.md,also removes a plant when digging
+0x00414790,482,game,Game code,Board_FindPlantNearPointer,documented,re/playing.md,
+0x00414980,697,game,Game code,Board_PlantAt,documented,re/playing.md,which plant is under the pointer
+0x00414c40,1242,game,Game code,Board_HitTest,documented,re/playing.md,what is under the pointer
+0x00415120,769,game,Game code,Board_PickTool,documented,re/playing.md,"shovel, watering can and others"
+0x00415430,1040,game,Game code,Board_MouseDown,documented,re/playing.md,vtable 6ecc60 slot 54
+0x00415840,342,game,Game code,Board_ClearPointer,documented,re/playing.md,drops the held thing and lights
+0x004159a0,174,game,Game code,Board_CanInteract,documented,re/playing.md,
+0x00415a50,597,game,Game code,Board_MouseUp,documented,re/playing.md,vtable 6ecc60 slot 56
+0x00415cb0,41,game,Game code,Board_MouseMove,documented,re/playing.md,vtable 6ecc60 slot 52
+0x00415ce0,173,game,Game code,Board_PauseSet,documented,re/playing.md,
 0x00415d90,52,game,Game code,Board_CountGraves,identified,,Grid items of type 1
 0x00415dd0,93,game,Game code,Board_FreeGridItems,classified,,
 0x00415e30,361,game,Game code,Board_SpawnGraveZombie,classified,,by level and wave
@@ -305,14 +305,14 @@ address,size,category,group,name,status,doc,notes
 0x0041e890,245,game,Game code,Board_CheatFuture,classified,,zombie looks (0x577d)
 0x0041e990,245,game,Game code,Board_CheatTrickedOut,classified,,mower looks (0x577a)
 0x0041ea90,1578,game,Game code,Board_TypedCheat,identified,,"typed words and their effect, texts from the level"
-0x0041f0c0,298,game,Game code,Board_KeyDown,identified,,a key goes down; vtable 6ecc60 slot 48
-0x0041f1f0,12,game,Game code,Board_KeyChar,identified,,a typed character; vtable 6ecc60 slot 47
+0x0041f0c0,298,game,Game code,Board_KeyDown,documented,re/playing.md,a key goes down; vtable 6ecc60 slot 48
+0x0041f1f0,12,game,Game code,Board_KeyChar,documented,re/playing.md,a typed character; vtable 6ecc60 slot 47
 0x0041f200,711,game,Game code,Board_CheckAchievements,documented,re/rules.md,at the end of a level
 0x0041f4d0,99,game,Game code,Board_AddSun,identified,re/pickups.md,amount in ecx
-0x0041f540,109,game,Game code,Board_SunOnTheWay,identified,,"lying sun counts, up to 9,990"
+0x0041f540,109,game,Game code,Board_SunOnTheWay,documented,re/playing.md,"lying sun counts, up to 9,990"
 0x0041f5b0,109,game,Game code,Board_CoinValueLying41f5b0,classified,,
-0x0041f620,69,game,Game code,Board_SpendSun,identified,,"Takes the sun, counting sun on its way; else red numbers for 70 updates"
-0x0041f670,21,game,Game code,Board_CanPay,identified,,Counting sun on its way
+0x0041f620,69,game,Game code,Board_SpendSun,documented,re/playing.md,"Takes the sun, counting sun on its way; else red numbers for 70 updates"
+0x0041f670,21,game,Game code,Board_CanPay,documented,re/playing.md,Counting sun on its way
 0x0041f690,879,game,Game code,Board_FreeFinished,documented,re/board.md,all six pools; checked in the emulator
 0x0041fa00,130,game,Game code,Board_HasBelt,documented,re/intro.md,Levels and modes in which a belt brings the plants
 0x0041fa90,292,game,Game code,Board_SeedSlots,documented,re/levels.md,number of seed slots; checked in the emulator
@@ -325,12 +325,12 @@ address,size,category,group,name,status,doc,notes
 0x0041fd70,70,game,Game code,Board_FogColumns,documented,re/levels.md,"First column with fog: 6 in level 31, 5 in 32 to 36, 4 in 37 to 40; mode 41: 6"
 0x0041fdc0,121,game,Game code,Board_SeedSlotX,identified,re/levels.md,result goes to the slot's x
 0x0041fe40,53,game,Game code,SeedBank_ExtraWidth,identified,,"Wider bank with more than 6 slots: 60, 76, 112, 153"
-0x0041fe80,69,game,Game code,Board_PlantingColumn,identified,,"Column under the pointer; types 11, 35 15 to the right, 21, 46 15 to the left"
+0x0041fe80,69,game,Game code,Board_PlantingColumn,documented,re/playing.md,"Column under the pointer; types 11, 35 15 to the right, 21, 46 15 to the left"
 0x0041fed0,401,game,Game code,Board_CanPlantType,classified,,"sleeping, modes"
-0x00420070,102,game,Game code,Board_PixelToColumn,identified,,
-0x004200e0,31,game,Game code,Board_PixelToColumnMin0,identified,,"PixelToColumn, never below 0"
-0x00420100,248,game,Game code,Board_PixelToRow,identified,,
-0x00420200,44,game,Game code,Board_PixelToRowOrFirst,classified,,As PixelToRow for x from 40; else checks both ends
+0x00420070,102,game,Game code,Board_PixelToColumn,documented,re/playing.md,
+0x004200e0,31,game,Game code,Board_PixelToColumnMin0,documented,re/playing.md,"PixelToColumn, never below 0"
+0x00420100,248,game,Game code,Board_PixelToRow,documented,re/playing.md,
+0x00420200,44,game,Game code,Board_PixelToRowOrFirst,documented,re/playing.md,As PixelToRow for x from 40; else checks both ends
 0x00420230,63,game,Game code,Board_ColumnToPixelX,identified,,40 + 80 x column; gardens have their own places
 0x00420270,121,game,Game code,Board_GroundHeight,identified,re/records.md,by row and x
 0x004202f0,175,game,Game code,Board_ColumnToPixelY,identified,,"by row, higher at the roof's left"
@@ -434,7 +434,7 @@ address,size,category,group,name,status,doc,notes
 0x00425a50,670,game,Game code,Challenge_Click,identified,,per mode
 0x00425cf0,41,game,Game code,Challenge_SlotHandle,classified,,"Rectangle of the slot machine's handle, 55 x 80 at 473 of the bank"
 0x00425d20,170,game,Game code,Beghouled_ShowDragAdvice,identified,,
-0x00425dd0,95,game,Game code,Challenge_PointerCleared,classified,,
+0x00425dd0,95,game,Game code,Challenge_PointerCleared,documented,re/playing.md,
 0x00425e30,390,game,Game code,Beghouled_FillGaps,documented,re/puzzles.md,new plants fall in
 0x00425fc0,143,game,Game code,Beghouled_IsFree,identified,,
 0x00426050,598,game,Game code,Beghouled_FindMoves,classified,,
@@ -587,9 +587,9 @@ address,size,category,group,name,status,doc,notes
 0x00436750,132,game,Game code,Coin_PlayAppearSound,identified,,
 0x004367e0,99,game,Game code,Coin_PlayLandSound,classified,,
 0x00436850,251,game,Game code,Coin_PlayPickUpSound,identified,,
-0x00436950,455,game,Game code,Board_ClickCoins,identified,,
+0x00436950,455,game,Game code,Board_ClickCoins,documented,re/playing.md,
 0x00436b20,72,game,Game code,Coin_Remove,identified,re/pickups.md,
-0x00436b70,350,game,Game code,Coin_HitTest,identified,,
+0x00436b70,350,game,Game code,Coin_HitTest,documented,re/playing.md,
 0x00436cd0,84,game,Game code,Coin_IsShownInMiddle,documented,re/pickups.md,"types 7 to 15, 18 to 22, 24"
 0x00436d30,97,game,Game code,Coin_ShownInMiddle,classified,,
 0x00436da0,116,game,Game code,Coin_FinalLook,classified,,
@@ -1274,7 +1274,7 @@ address,size,category,group,name,status,doc,notes
 0x0046bab0,1061,game,Game code,Plant_DrawShadow,identified,,
 0x0046bee0,1519,game,Game code,Plant_Draw,identified,,
 0x0046c4d0,777,game,Game code,PlantImage_Draw,identified,,"a plant as a picture, by type"
-0x0046c7e0,135,game,Game code,Board_AimCannon,identified,,
+0x0046c7e0,135,game,Game code,Board_AimCannon,documented,re/playing.md,
 0x0046c870,138,game,Game code,Plant_FreezeAll,documented,re/plants.md,every zombie on the board
 0x0046c900,252,game,Game code,Plant_BurnRow,identified,re/plants.md,ends slowdown and freezing in the row
 0x0046ca00,159,game,Game code,Plant_BlowAway,identified,,"blover: balloons go, fog moves"
@@ -1646,18 +1646,18 @@ address,size,category,group,name,status,doc,notes
 0x00495500,104,game,Game code,SeedChooser_KeyChar,identified,,a typed character; vtable 6f9180 slot 47
 0x00495570,336,game,Game code,SeedChooser_SlotsChanged,classified,,after buying a slot
 0x004956c0,250,game,Game code,SeedPacket_RollSlot,identified,,weighted pick for the slot machine
-0x004957c0,191,game,Game code,SeedPacket_Deactivate,identified,,
+0x004957c0,191,game,Game code,SeedPacket_Taken,documented,re/playing.md,
 0x00495880,297,game,Game code,SeedPacket_Update,documented,re/rules.md,"cooldown, slot machine roll"
 0x004959b0,888,game,Game code,SeedPacket_DrawPlant,classified,,
 0x00495d30,2938,game,Game code,SeedPacket_Draw,identified,,
 0x004968b0,743,game,Game code,SeedPacket_DrawInBank,identified,,cooldown and shading
-0x00496ba0,143,game,Game code,SeedPacket_MouseOver,classified,,
-0x00496c30,2347,game,Game code,SeedPacket_Click,identified,,checks and advice why it cannot be used
+0x00496ba0,143,game,Game code,SeedPacket_MouseOver,documented,re/playing.md,
+0x00496c30,2347,game,Game code,SeedPacket_Click,documented,re/playing.md,checks and advice why it cannot be used
 0x00497560,196,game,Game code,SeedPacket_WasPlanted,documented,re/rules.md,starts the cooldown
-0x00497630,99,game,Game code,SeedPacket_HitBox,classified,,
+0x00497630,99,game,Game code,SeedPacket_HitBox,documented,re/playing.md,
 0x004976a0,1570,game,Game code,SeedBank_Construct,classified,,
 0x00497cd0,826,game,Game code,SeedBank_Draw,identified,,"sun number, packets, conveyor"
-0x00498010,159,game,Game code,SeedPacket_HitTest,identified,,
+0x00498010,159,game,Game code,SeedPacket_HitTest,documented,re/playing.md,
 0x004980b0,43,game,Game code,SeedBank_Under,classified,,Pointer over the bank
 0x004980e0,108,game,Game code,SeedPacket_ConveyorAdd,identified,,
 0x00498150,81,game,Game code,SeedBank_RemovePacket,identified,,"Takes a packet off the belt; the ones after it move up, their gap grows by 51"
