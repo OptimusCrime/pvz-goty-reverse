@@ -2403,76 +2403,76 @@ address,size,category,group,name,status,doc,notes
 0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,documented,re/zombie_life.md,"Sets the flags 0x5c, 0x5e, 0x5f of a track"
 0x0054ba50,6,framework,Widgets,Point_Add,identified,,adds dx and dy
 0x0054ba60,38,framework,Widgets,WidgetManager_RestoreFlags,identified,,puts back what the flags were before a round
-0x0054ba90,297,framework,Widgets,WidgetContainer_Construct,identified,,Framework
+0x0054ba90,297,framework,Widgets,WidgetContainer_Construct,documented,re/framework_widgets.md,Framework
 0x0054bbc0,44,framework,Widgets,WidgetContainer_Delete,identified,,frees it
 0x0054bbf0,33,framework,Widgets,WidgetContainer_Destruct,identified,,frees the list at 4
-0x0054bc20,174,framework,Widgets,WidgetContainer_RemoveAll,identified,,slot 7; can also delete them and go into theirs
+0x0054bc20,174,framework,Widgets,WidgetContainer_RemoveAll,documented,re/framework_widgets.md,slot 7; can also delete them and go into theirs
 0x0054bcd0,50,framework,Widgets,WidgetContainer_GetRect,identified,,slot 1
 0x0054bd10,62,framework,Widgets,WidgetContainer_Intersects,identified,,slot 2
-0x0054bd50,435,framework,Widgets,WidgetContainer_AddWidget,identified,,slot 3; in order of the Z value
-0x0054bf10,233,framework,Widgets,WidgetContainer_HasWidget,identified,,slot 5
-0x0054c000,404,framework,Widgets,WidgetContainer_RemoveWidget,identified,,slot 4
-0x0054c1a0,610,framework,Widgets,Widgets_FindAt,identified,,framework: the widget under a point
-0x0054c410,226,framework,Widgets,WidgetContainer_IsBelowSearch,identified,,walks the tree to see which of two is met first
+0x0054bd50,435,framework,Widgets,WidgetContainer_AddWidget,documented,re/framework_widgets.md,slot 3; in order of the Z value
+0x0054bf10,233,framework,Widgets,WidgetContainer_HasWidget,documented,re/framework_widgets.md,slot 5
+0x0054c000,404,framework,Widgets,WidgetContainer_RemoveWidget,documented,re/framework_widgets.md,slot 4
+0x0054c1a0,610,framework,Widgets,Widgets_FindAt,documented,re/framework_widgets.md,framework: the widget under a point
+0x0054c410,226,framework,Widgets,WidgetContainer_IsBelowSearch,documented,re/framework_widgets.md,walks the tree to see which of two is met first
 0x0054c500,39,framework,Widgets,WidgetContainer_IsBelow,identified,,slot 9
-0x0054c530,198,framework,Widgets,WidgetContainer_MarkAllDirty,identified,,slot 10
-0x0054c600,820,framework,Widgets,WidgetContainer_InsertByLayer,identified,,sorted by the Z value at 0x60
-0x0054c940,509,framework,Widgets,WidgetContainer_BringToFront,identified,,slot 11
-0x0054cb40,440,framework,Widgets,WidgetContainer_BringToBack,identified,,slot 12
-0x0054cd00,540,framework,Widgets,WidgetContainer_PutBehind,identified,,slot 13
-0x0054cf20,693,framework,Widgets,WidgetContainer_PutInFront,identified,,slot 14
-0x0054d1e0,133,framework,Widgets,WidgetContainer_GetAbsolutePosition,identified,,slot 15; sums the parents
-0x0054d270,187,framework,Widgets,WidgetContainer_AddedToManager,identified,,slot 20; passed on to the children
-0x0054d330,215,framework,Widgets,WidgetContainer_RemovedFromManager,identified,,slot 21; passed on to the children
+0x0054c530,198,framework,Widgets,WidgetContainer_MarkAllDirty,documented,re/framework_widgets.md,slot 10
+0x0054c600,820,framework,Widgets,WidgetContainer_InsertByLayer,documented,re/framework_widgets.md,sorted by the Z value at 0x60
+0x0054c940,509,framework,Widgets,WidgetContainer_BringToFront,documented,re/framework_widgets.md,slot 11
+0x0054cb40,440,framework,Widgets,WidgetContainer_BringToBack,documented,re/framework_widgets.md,slot 12
+0x0054cd00,540,framework,Widgets,WidgetContainer_PutBehind,documented,re/framework_widgets.md,slot 13
+0x0054cf20,693,framework,Widgets,WidgetContainer_PutInFront,documented,re/framework_widgets.md,slot 14
+0x0054d1e0,133,framework,Widgets,WidgetContainer_GetAbsolutePosition,documented,re/framework_widgets.md,slot 15; sums the parents
+0x0054d270,187,framework,Widgets,WidgetContainer_AddedToManager,documented,re/framework_widgets.md,slot 20; passed on to the children
+0x0054d330,215,framework,Widgets,WidgetContainer_RemovedFromManager,documented,re/framework_widgets.md,slot 21; passed on to the children
 0x0054d410,52,framework,Widgets,WidgetContainer_MarkDirty,identified,,slot 17
 0x0054d450,52,framework,Widgets,WidgetContainer_MarkDirtyFull,identified,,slot 19
-0x0054d490,1120,framework,Widgets,WidgetContainer_MarkDirtyFullChild,identified,,slot 18; also those it overlaps
-0x0054d8f0,309,framework,Widgets,WidgetContainer_MarkDirtyChild,identified,,slot 16
+0x0054d490,1120,framework,Widgets,WidgetContainer_MarkDirtyFullChild,documented,re/framework_widgets.md,slot 18; also those it overlaps
+0x0054d8f0,309,framework,Widgets,WidgetContainer_MarkDirtyChild,documented,re/framework_widgets.md,slot 16
 0x0054da30,26,framework,Widgets,WidgetContainer_Update,identified,,slot 22; counts at 0x38
-0x0054da50,582,framework,Widgets,WidgetContainer_UpdateAll,identified,,slot 23; flag 2; itself then its children
-0x0054dca0,472,framework,Widgets,WidgetContainer_UpdateAllF,identified,,slot 25; flag 1; with a fraction
-0x0054de80,865,framework,Widgets,WidgetContainer_DrawAll,identified,,slot 27; itself; then its children moved and cut to size
-0x0054e1f0,197,framework,Widgets,WidgetContainer_SystemColoursChangedAll,identified,,slot 28
-0x0054e2c0,519,framework,Widgets,WidgetManager_Construct,identified,,vtable 6fc114
+0x0054da50,582,framework,Widgets,WidgetContainer_UpdateAll,documented,re/framework_widgets.md,slot 23; flag 2; itself then its children
+0x0054dca0,472,framework,Widgets,WidgetContainer_UpdateAllF,documented,re/framework_widgets.md,slot 25; flag 1; with a fraction
+0x0054de80,865,framework,Widgets,WidgetContainer_DrawAll,documented,re/framework_widgets.md,slot 27; itself; then its children moved and cut to size
+0x0054e1f0,197,framework,Widgets,WidgetContainer_SystemColoursChangedAll,documented,re/framework_widgets.md,slot 28
+0x0054e2c0,519,framework,Widgets,WidgetManager_Construct,documented,re/framework_widgets.md,vtable 6fc114
 0x0054e4d0,44,framework,Widgets,WidgetManager_Delete,identified,,frees it
 0x0054e500,87,framework,Widgets,WidgetManager_Destruct,identified,,
-0x0054e560,222,framework,Widgets,WidgetManager_ForgetWidget,identified,,slot 6; no longer under the mouse; pressed or focused
+0x0054e560,222,framework,Widgets,WidgetManager_ForgetWidget,documented,re/framework_widgets.md,slot 6; no longer under the mouse; pressed or focused
 0x0054e640,83,framework,Widgets,WidgetManager_ModalFlags,identified,,Framework: flags with those of the open dialog
 0x0054e6a0,52,framework,Widgets,WidgetManager_FindAnyWidget,identified,,topmost widget at a point; also disabled ones
 0x0054e6e0,69,framework,Widgets,WidgetManager_FindWidget,identified,,topmost widget at a point; none if it is disabled
 0x0054e730,89,framework,Widgets,WidgetManager_ReleaseAll,identified,,Framework
-0x0054e790,687,framework,Widgets,WidgetManager_DrawOverlays,identified,,Framework
-0x0054ea40,140,framework,Widgets,WidgetManager_SendMouseUps,identified,,Framework
-0x0054ead0,139,framework,Widgets,WidgetManager_RemapPointer,identified,,Framework
+0x0054e790,687,framework,Widgets,WidgetManager_DrawOverlays,documented,re/framework_widgets.md,Framework
+0x0054ea40,140,framework,Widgets,WidgetManager_SendMouseUps,documented,re/framework_widgets.md,Framework
+0x0054ead0,139,framework,Widgets,WidgetManager_RemapPointer,documented,re/framework_widgets.md,Framework
 0x0054eb60,68,framework,Widgets,WidgetManager_MouseEnter,identified,,marks it and calls slots 50 and 38
 0x0054ebb0,68,framework,Widgets,WidgetManager_MouseLeave,identified,,marks it and calls slots 51 and 38
-0x0054ec00,392,framework,Widgets,WidgetManager_SetModal,identified,,Framework
-0x0054ed90,146,framework,Widgets,WidgetManager_PushModal,identified,,Framework
+0x0054ec00,392,framework,Widgets,WidgetManager_SetModal,documented,re/framework_widgets.md,Framework
+0x0054ed90,146,framework,Widgets,WidgetManager_PushModal,documented,re/framework_widgets.md,Framework
 0x0054ee30,34,framework,Widgets,WidgetManager_AddModal,identified,,with the default flags at 0xc0
-0x0054ee60,252,framework,Widgets,WidgetManager_PopModal,identified,,Framework
-0x0054ef60,122,framework,Widgets,WidgetManager_Resize,identified,,Framework
-0x0054efe0,172,framework,Widgets,WidgetManager_SetFocus,identified,,slot 8; tells the old one and the new one
+0x0054ee60,252,framework,Widgets,WidgetManager_PopModal,documented,re/framework_widgets.md,Framework
+0x0054ef60,122,framework,Widgets,WidgetManager_Resize,documented,re/framework_widgets.md,Framework
+0x0054efe0,172,framework,Widgets,WidgetManager_SetFocus,documented,re/framework_widgets.md,slot 8; tells the old one and the new one
 0x0054f090,75,framework,Widgets,WidgetManager_GotFocus,identified,,window became active: tells the focused widget
-0x0054f0e0,150,framework,Widgets,WidgetManager_LostFocus,identified,,Framework
+0x0054f0e0,150,framework,Widgets,WidgetManager_LostFocus,documented,re/framework_widgets.md,Framework
 0x0054f180,87,framework,Widgets,WidgetManager_StartFlags,identified,,Framework
-0x0054f1e0,1111,framework,Widgets,WidgetManager_Draw,identified,,Framework
+0x0054f1e0,1111,framework,Widgets,WidgetManager_Draw,documented,re/framework_widgets.md,Framework
 0x0054f640,75,framework,Widgets,WidgetManager_UpdateFrame,identified,,counts the updates; one round for all widgets
 0x0054f690,57,framework,Widgets,WidgetManager_UpdateFrameF,identified,,round between two updates with a fraction
 0x0054f6d0,58,framework,Widgets,WidgetManager_RemovePopup,identified,,field 0x7c
-0x0054f710,249,framework,Widgets,WidgetManager_SetMousePosition,identified,,framework
-0x0054f810,167,framework,Widgets,WidgetManager_RefreshMouse,identified,,framework
-0x0054f8c0,266,framework,Widgets,WidgetManager_MouseUp,identified,,framework
-0x0054f9d0,443,framework,Widgets,WidgetManager_MouseDown,identified,,framework
+0x0054f710,249,framework,Widgets,WidgetManager_SetMousePosition,documented,re/framework_widgets.md,framework
+0x0054f810,167,framework,Widgets,WidgetManager_RefreshMouse,documented,re/framework_widgets.md,framework
+0x0054f8c0,266,framework,Widgets,WidgetManager_MouseUp,documented,re/framework_widgets.md,framework
+0x0054f9d0,443,framework,Widgets,WidgetManager_MouseDown,documented,re/framework_widgets.md,framework
 0x0054fb90,86,framework,Widgets,WidgetManager_MouseMove,identified,,framework
-0x0054fbf0,378,framework,Widgets,WidgetManager_MouseDrag,identified,,
+0x0054fbf0,378,framework,Widgets,WidgetManager_MouseDrag,documented,re/framework_widgets.md,
 0x0054fd70,83,framework,Widgets,WidgetManager_PointerLeft,identified,,Framework: pointer left the window
 0x0054fdd0,72,framework,Widgets,WidgetManager_MouseWheel,identified,,to the focused widget; slot 59
-0x0054fe20,140,framework,Widgets,WidgetManager_KeyChar,identified,,Framework
-0x0054feb0,104,framework,Widgets,WidgetManager_KeyDown,identified,,Framework
-0x0054ff20,126,framework,Widgets,WidgetManager_KeyUp,identified,,Framework
-0x0054ffa0,276,framework,Widgets,Widget_Construct,identified,,Framework: first step of every widget constructor
-0x005500c0,172,framework,Widgets,Widget_Destruct,identified,,
-0x00550170,424,framework,Widgets,WidgetContainer_RemovedForGood,identified,,children first; then its modal entries
+0x0054fe20,140,framework,Widgets,WidgetManager_KeyChar,documented,re/framework_widgets.md,Framework
+0x0054feb0,104,framework,Widgets,WidgetManager_KeyDown,documented,re/framework_widgets.md,Framework
+0x0054ff20,126,framework,Widgets,WidgetManager_KeyUp,documented,re/framework_widgets.md,Framework
+0x0054ffa0,276,framework,Widgets,Widget_Construct,documented,re/framework_widgets.md,Framework: first step of every widget constructor
+0x005500c0,172,framework,Widgets,Widget_Destruct,documented,re/framework_widgets.md,
+0x00550170,424,framework,Widgets,WidgetContainer_RemovedForGood,documented,re/framework_widgets.md,children first; then its modal entries
 0x00550320,15,framework,Widgets,Widget_IsPointVisible,identified,,always true
 0x00550330,98,framework,Widgets,Widget_SetVisible,classified,,
 0x005503a0,33,framework,Widgets,Widget_DrawOverlayWithPriority,identified,,
@@ -2522,30 +2522,30 @@ address,size,category,group,name,status,doc,notes
 0x00552670,259,framework,Widgets,ScrollbarWidget_Destruct,classified,,
 0x00552780,108,framework,Widgets,ScrollbarWidget_SetInvisIfNoScroll,classified,,
 0x005527f0,73,framework,Widgets,ScrollbarWidget_SetHorizontal,identified,,
-0x00552840,121,framework,Widgets,ScrollbarWidget_SetButtonPictures,identified,,
+0x00552840,121,framework,Widgets,ScrollbarWidget_SetButtonPictures,documented,re/framework_widgets.md,
 0x005528c0,25,framework,Widgets,ScrollbarWidget_SetField100,classified,,
 0x005528e0,37,framework,Widgets,ScrollbarWidget_SetFields104And108,classified,,
 0x00552910,87,framework,Widgets,ScrollbarWidget_SetButtonColorsRGB,identified,,
 0x00552970,87,framework,Widgets,ScrollbarWidget_SetButtonColors,identified,,
 0x005529d0,87,framework,Widgets,ScrollbarWidget_SetButtonColor,identified,,
-0x00552a30,346,framework,Widgets,ScrollbarWidget_ResizeWithButtons,identified,,
+0x00552a30,346,framework,Widgets,ScrollbarWidget_ResizeWithButtons,documented,re/framework_widgets.md,
 0x00552b90,54,framework,Widgets,ScrollbarWidget_SetMaxValue,identified,,
 0x00552bd0,54,framework,Widgets,ScrollbarWidget_SetPageSize,identified,,
-0x00552c10,103,framework,Widgets,ScrollbarWidget_SetValue,identified,,
+0x00552c10,103,framework,Widgets,ScrollbarWidget_SetValue,documented,re/framework_widgets.md,
 0x00552c80,72,framework,Widgets,ScrollbarWidget_IsAtEnd,identified,,
 0x00552cd0,85,framework,Widgets,ScrollbarWidget_GoToEnd,identified,,
 0x00552d30,396,framework,Widgets,ScrollbarWidget_DrawThumb,classified,,
 0x00552ec0,49,framework,Widgets,ScrollbarWidget_DrawThumbForward,identified,,
-0x00552f00,145,framework,Widgets,ScrollbarWidget_GetTrackSize,identified,,
-0x00552fa0,120,framework,Widgets,ScrollbarWidget_GetThumbSize,identified,,
-0x00553020,126,framework,Widgets,ScrollbarWidget_GetThumbPosition,identified,,
+0x00552f00,145,framework,Widgets,ScrollbarWidget_GetTrackSize,documented,re/framework_widgets.md,
+0x00552fa0,120,framework,Widgets,ScrollbarWidget_GetThumbSize,documented,re/framework_widgets.md,
+0x00553020,126,framework,Widgets,ScrollbarWidget_GetThumbPosition,documented,re/framework_widgets.md,
 0x005530a0,1082,framework,Widgets,ScrollbarWidget_Draw,classified,,
-0x005534e0,433,framework,Widgets,ScrollbarWidget_ClampValue,identified,,
-0x005536a0,110,framework,Widgets,ScrollbarWidget_SetThumbPosition,identified,,
+0x005534e0,433,framework,Widgets,ScrollbarWidget_ClampValue,documented,re/framework_widgets.md,
+0x005536a0,110,framework,Widgets,ScrollbarWidget_SetThumbPosition,documented,re/framework_widgets.md,
 0x00553710,119,framework,Widgets,ScrollbarWidget_ButtonPress,classified,,
 0x00553790,177,framework,Widgets,ScrollbarWidget_ButtonDownTick,classified,,
 0x00553850,369,framework,Widgets,ScrollbarWidget_Update,classified,,
-0x005539d0,187,framework,Widgets,ScrollbarWidget_CompareWithThumb,identified,,
+0x005539d0,187,framework,Widgets,ScrollbarWidget_CompareWithThumb,documented,re/framework_widgets.md,
 0x00553a90,327,framework,Widgets,ScrollbarWidget_MouseDown,classified,,
 0x00553be0,73,framework,Widgets,ScrollbarWidget_MouseUp,classified,,
 0x00553c30,159,framework,Widgets,ScrollbarWidget_MouseDrag,classified,,
@@ -2554,7 +2554,7 @@ address,size,category,group,name,status,doc,notes
 0x00553f10,44,framework,Widgets,ListWidget_Delete,classified,,
 0x00553f40,94,framework,Widgets,ListWidget_Destruct,classified,,
 0x00553fa0,72,framework,Widgets,ListWidget_RemovedFromManager,classified,,
-0x00553ff0,632,framework,Widgets,ListWidget_GetSortKey,identified,,
+0x00553ff0,632,framework,Widgets,ListWidget_GetSortKey,documented,re/framework_widgets.md,
 0x00554270,1071,framework,Widgets,ListWidget_Sort,classified,,
 0x005546a0,108,framework,Widgets,ListWidget_SortCleanUp,classified,,frees the arrays of Sort
 0x00554710,64,framework,Widgets,ListWidget_GetStringAt,identified,,
@@ -2562,18 +2562,18 @@ address,size,category,group,name,status,doc,notes
 0x00554820,986,framework,Widgets,ListWidget_AddLine,classified,,
 0x00554c00,60,framework,Widgets,ListWidget_SetLine,identified,,
 0x00554c40,24,framework,Widgets,ListWidget_GetLineCount,identified,,
-0x00554c60,111,framework,Widgets,ListWidget_FindLine,identified,,
+0x00554c60,111,framework,Widgets,ListWidget_FindLine,documented,re/framework_widgets.md,
 0x00554cd0,62,framework,Widgets,ListWidget_SetColorOfText,identified,,
 0x00554d10,29,framework,Widgets,ListWidget_SetColor,identified,,
-0x00554d30,152,framework,Widgets,ListWidget_SetLineColor,identified,,
-0x00554dd0,368,framework,Widgets,ListWidget_RemoveLine,identified,,
-0x00554f40,315,framework,Widgets,ListWidget_RemoveAll,identified,,
-0x00555080,179,framework,Widgets,ListWidget_GetOptimalWidth,identified,,
+0x00554d30,152,framework,Widgets,ListWidget_SetLineColor,documented,re/framework_widgets.md,
+0x00554dd0,368,framework,Widgets,ListWidget_RemoveLine,documented,re/framework_widgets.md,
+0x00554f40,315,framework,Widgets,ListWidget_RemoveAll,documented,re/framework_widgets.md,
+0x00555080,179,framework,Widgets,ListWidget_GetOptimalWidth,documented,re/framework_widgets.md,
 0x00555140,95,framework,Widgets,ListWidget_GetOptimalHeight,identified,,
-0x005551a0,132,framework,Widgets,ListWidget_OrderInManagerChanged,identified,,
+0x005551a0,132,framework,Widgets,ListWidget_OrderInManagerChanged,documented,re/framework_widgets.md,
 0x00555230,1348,framework,Widgets,ListWidget_Draw,classified,,
 0x00555780,95,framework,Widgets,ListWidget_ScrollPosition,classified,,
-0x005557e0,122,framework,Widgets,ListWidget_SetHovered,identified,,
+0x005557e0,122,framework,Widgets,ListWidget_SetHovered,documented,re/framework_widgets.md,
 0x00555860,297,framework,Widgets,ListWidget_MouseMove,classified,,
 0x00555990,85,framework,Widgets,ListWidget_MouseDown,classified,,
 0x005559f0,106,framework,Widgets,ListWidget_MouseLeave,classified,,
@@ -2806,23 +2806,23 @@ address,size,category,group,name,status,doc,notes
 0x00562510,200,framework,DirectDraw and Direct3D drawing,DDInterface_SetErrorText,classified,,
 0x005625e0,20,framework,DirectDraw and Direct3D drawing,DDInterface_GetScreenImage,identified,,
 0x00562600,810,framework,DirectDraw and Direct3D drawing,DDInterface_CreateSurface,classified,,
-0x00562930,180,framework,DirectDraw and Direct3D drawing,DDInterface_ClearSurface,identified,,
-0x005629f0,332,framework,DirectDraw and Direct3D drawing,DDInterface_TestDirect3D,identified,,
+0x00562930,180,framework,DirectDraw and Direct3D drawing,DDInterface_ClearSurface,documented,re/framework_drawing.md,
+0x005629f0,332,framework,DirectDraw and Direct3D drawing,DDInterface_TestDirect3D,documented,re/framework_drawing.md,
 0x00562b40,7859,framework,DirectDraw and Direct3D drawing,DDInterface_Init,classified,,
 0x00564a00,643,framework,DirectDraw and Direct3D drawing,DDInterface_MakeDrawSurface,classified,,
-0x00564c90,646,framework,DirectDraw and Direct3D drawing,DDInterface_SetVideoOnlyDraw,identified,,
+0x00564c90,646,framework,DirectDraw and Direct3D drawing,DDInterface_SetVideoOnlyDraw,documented,re/framework_drawing.md,
 0x00564f20,122,framework,DirectDraw and Direct3D drawing,DDInterface_AddImage,classified,,
 0x00564fa0,246,framework,DirectDraw and Direct3D drawing,DDInterface_RemoveImage,classified,,
 0x005650a0,28,framework,DirectDraw and Direct3D drawing,DDInterface_Remove3DData,identified,,
 0x005650c0,817,framework,DirectDraw and Direct3D drawing,DDInterface_CleanUp,classified,,
 0x00565400,4343,framework,DirectDraw and Direct3D drawing,DDInterface_Redraw,classified,,copies the drawn picture to the window
-0x00566500,626,framework,DirectDraw and Direct3D drawing,DDInterface_RestoreCursorArea,identified,,
+0x00566500,626,framework,DirectDraw and Direct3D drawing,DDInterface_RestoreCursorArea,documented,re/framework_drawing.md,
 0x00566780,2010,framework,DirectDraw and Direct3D drawing,DDInterface_DrawCursor,classified,,
 0x00566f60,3033,framework,DirectDraw and Direct3D drawing,DDInterface_MoveCursor,classified,,
-0x00567b40,110,framework,DirectDraw and Direct3D drawing,DDInterface_SetCursorImage,identified,,
-0x00567bb0,219,framework,DirectDraw and Direct3D drawing,DDInterface_SetCursorPosition,identified,,
+0x00567b40,110,framework,DirectDraw and Direct3D drawing,DDInterface_SetCursorImage,documented,re/framework_drawing.md,
+0x00567bb0,219,framework,DirectDraw and Direct3D drawing,DDInterface_SetCursorPosition,documented,re/framework_drawing.md,
 0x00567c90,53,framework,DirectDraw and Direct3D drawing,Color_Construct,identified,,
-0x00567cd0,101,framework,DirectDraw and Direct3D drawing,Color_ConstructFromInt,identified,,
+0x00567cd0,101,framework,DirectDraw and Direct3D drawing,Color_ConstructFromInt,documented,re/framework_drawing.md,
 0x00567d40,74,framework,DirectDraw and Direct3D drawing,Color_ConstructFromIntAlpha,identified,,
 0x00567d90,52,framework,DirectDraw and Direct3D drawing,Color_ConstructRGB,classified,,
 0x00567dd0,60,framework,DirectDraw and Direct3D drawing,Color_ConstructFromBytes,identified,,
@@ -2835,15 +2835,15 @@ address,size,category,group,name,status,doc,notes
 0x00568030,261,framework,DirectDraw and Direct3D drawing,D3DInterface_Construct,classified,,
 0x00568140,44,framework,DirectDraw and Direct3D drawing,D3DInterface_Delete,classified,,
 0x00568170,174,framework,DirectDraw and Direct3D drawing,D3DInterface_Destruct,classified,,
-0x00568220,300,framework,DirectDraw and Direct3D drawing,D3DInterface_MakePixelFormat,identified,,
-0x00568350,245,framework,DirectDraw and Direct3D drawing,D3DInterface_ClassifyPixelFormat,identified,,
+0x00568220,300,framework,DirectDraw and Direct3D drawing,D3DInterface_MakePixelFormat,documented,re/framework_drawing.md,
+0x00568350,245,framework,DirectDraw and Direct3D drawing,D3DInterface_ClassifyPixelFormat,documented,re/framework_drawing.md,
 0x00568450,35,framework,DirectDraw and Direct3D drawing,D3DInterface_CollectPixelFormat,classified,,callback for the texture formats
-0x00568480,210,framework,DirectDraw and Direct3D drawing,D3DInterface_UpdateViewport,identified,,
+0x00568480,210,framework,DirectDraw and Direct3D drawing,D3DInterface_UpdateViewport,documented,re/framework_drawing.md,
 0x00568560,46,framework,DirectDraw and Direct3D drawing,D3DInterface_CopyDeviceDescription,classified,,callback for the devices
 0x00568590,775,framework,DirectDraw and Direct3D drawing,D3DInterface_InitDirect3D,classified,,
-0x005688a0,166,framework,DirectDraw and Direct3D drawing,D3DInterface_InitFromDirectDraw,identified,,
-0x00568950,545,framework,DirectDraw and Direct3D drawing,D3DInterface_BeginDraw,identified,,
-0x00568b80,266,framework,DirectDraw and Direct3D drawing,D3DInterface_CreateTextureSurface,identified,,
+0x005688a0,166,framework,DirectDraw and Direct3D drawing,D3DInterface_InitFromDirectDraw,documented,re/framework_drawing.md,
+0x00568950,545,framework,DirectDraw and Direct3D drawing,D3DInterface_BeginDraw,documented,re/framework_drawing.md,
+0x00568b80,266,framework,DirectDraw and Direct3D drawing,D3DInterface_CreateTextureSurface,documented,re/framework_drawing.md,
 0x00568c90,408,framework,DirectDraw and Direct3D drawing,D3DInterface_CopyTo8888,classified,,
 0x00568e30,179,framework,DirectDraw and Direct3D drawing,D3DInterface_CopyFrom8888,classified,,
 0x00568ef0,528,framework,DirectDraw and Direct3D drawing,D3DInterface_CopyTo4444,classified,,
@@ -2862,7 +2862,7 @@ address,size,category,group,name,status,doc,notes
 0x00569ea0,972,framework,DirectDraw and Direct3D drawing,TextureData_SetDimensions,classified,,
 0x0056a270,1125,framework,DirectDraw and Direct3D drawing,TextureData_CreateTextures,classified,,
 0x0056a6e0,98,framework,DirectDraw and Direct3D drawing,TextureData_CheckCreateTextures,classified,,
-0x0056a750,273,framework,DirectDraw and Direct3D drawing,TextureData_GetTexture,identified,,
+0x0056a750,273,framework,DirectDraw and Direct3D drawing,TextureData_GetTexture,documented,re/framework_drawing.md,
 0x0056a870,198,framework,DirectDraw and Direct3D drawing,D3DInterface_SetLinearFilter,classified,,
 0x0056a940,671,framework,DirectDraw and Direct3D drawing,D3DInterface_BltTexture,classified,,
 0x0056abe0,120,framework,DirectDraw and Direct3D drawing,VertexList_ConstructCopy,classified,,
@@ -2874,14 +2874,14 @@ address,size,category,group,name,status,doc,notes
 0x0056ae90,475,framework,DirectDraw and Direct3D drawing,D3DInterface_ClipPoint,classified,,
 0x0056b070,1035,framework,DirectDraw and Direct3D drawing,D3DInterface_ClipPoints,classified,,
 0x0056b480,246,framework,DirectDraw and Direct3D drawing,D3DInterface_DrawPolyClipped,classified,,
-0x0056b580,441,framework,DirectDraw and Direct3D drawing,D3DInterface_ClipTriangle,identified,,
+0x0056b580,441,framework,DirectDraw and Direct3D drawing,D3DInterface_ClipTriangle,documented,re/framework_drawing.md,
 0x0056b740,1609,framework,DirectDraw and Direct3D drawing,D3DInterface_BltTransformedTexture,classified,,
 0x0056bd90,3615,framework,DirectDraw and Direct3D drawing,D3DInterface_BltTrianglesTexture,classified,,
 0x0056cbb0,319,framework,DirectDraw and Direct3D drawing,D3DInterface_CreateImageTexture,classified,,
 0x0056ccf0,804,framework,DirectDraw and Direct3D drawing,D3DInterface_RecoverBits,classified,,
 0x0056d020,234,framework,DirectDraw and Direct3D drawing,D3DInterface_RemoveImage,classified,,
 0x0056d110,464,framework,DirectDraw and Direct3D drawing,D3DInterface_CleanUp,classified,,
-0x0056d2e0,117,framework,DirectDraw and Direct3D drawing,D3DInterface_SetDrawMode,identified,,
+0x0056d2e0,117,framework,DirectDraw and Direct3D drawing,D3DInterface_SetDrawMode,documented,re/framework_drawing.md,
 0x0056d360,209,framework,DirectDraw and Direct3D drawing,D3DInterface_Blt,classified,,
 0x0056d440,150,framework,DirectDraw and Direct3D drawing,D3DInterface_BltMirror,classified,,
 0x0056d4e0,93,framework,DirectDraw and Direct3D drawing,D3DInterface_BltClipF,classified,,
@@ -2899,15 +2899,15 @@ address,size,category,group,name,status,doc,notes
 0x0056e420,28,framework,DirectDraw and Direct3D drawing,D3DTestImage_Destruct,classified,,
 0x0056e440,97,framework,DirectDraw and Direct3D drawing,D3DTestImage_Create,identified,,
 0x0056e4b0,54,framework,DirectDraw and Direct3D drawing,D3DTestImage_Free,classified,,
-0x0056e4f0,137,framework,DirectDraw and Direct3D drawing,D3DTester_FillBlock,identified,,
+0x0056e4f0,137,framework,DirectDraw and Direct3D drawing,D3DTester_FillBlock,documented,re/framework_drawing.md,
 0x0056e580,88,framework,DirectDraw and Direct3D drawing,D3DTester_FillStripes,identified,,
 0x0056e5e0,617,framework,DirectDraw and Direct3D drawing,D3DTester_LoadTexture,classified,,
-0x0056e850,689,framework,DirectDraw and Direct3D drawing,D3DTester_LoadTextureBlended,identified,,
-0x0056eb10,473,framework,DirectDraw and Direct3D drawing,D3DTester_DrawTile,identified,,
-0x0056ecf0,171,framework,DirectDraw and Direct3D drawing,D3DTester_DrawTiles,identified,,
-0x0056eda0,141,framework,DirectDraw and Direct3D drawing,D3DTester_ColorDistance,identified,,
-0x0056ee30,199,framework,DirectDraw and Direct3D drawing,D3DTester_CompareWithExpected,identified,,
-0x0056ef00,241,framework,DirectDraw and Direct3D drawing,D3DTester_CompareClipped,identified,,
+0x0056e850,689,framework,DirectDraw and Direct3D drawing,D3DTester_LoadTexture4444,documented,re/framework_drawing.md,noise picture into a 4444 texture
+0x0056eb10,473,framework,DirectDraw and Direct3D drawing,D3DTester_DrawTile,documented,re/framework_drawing.md,
+0x0056ecf0,171,framework,DirectDraw and Direct3D drawing,D3DTester_DrawTiles,documented,re/framework_drawing.md,
+0x0056eda0,141,framework,DirectDraw and Direct3D drawing,D3DTester_ColorDistance,documented,re/framework_drawing.md,
+0x0056ee30,199,framework,DirectDraw and Direct3D drawing,D3DTester_CompareWithExpected,documented,re/framework_drawing.md,
+0x0056ef00,241,framework,DirectDraw and Direct3D drawing,D3DTester_CompareClipped,documented,re/framework_drawing.md,
 0x0056f000,52,framework,DirectDraw and Direct3D drawing,D3DTester_HighestBit,identified,,
 0x0056f040,231,framework,DirectDraw and Direct3D drawing,D3DTester_Construct,classified,,
 0x0056f130,44,framework,DirectDraw and Direct3D drawing,D3DTester_Delete,classified,,
@@ -2925,7 +2925,7 @@ address,size,category,group,name,status,doc,notes
 0x00570630,35,framework,DirectDraw and Direct3D drawing,D3DTester_SetNotice,identified,,
 0x00570660,253,framework,DirectDraw and Direct3D drawing,D3DTester_CheckResult,classified,,
 0x00570760,113,framework,DirectDraw and Direct3D drawing,D3DTester_ThrowException,classified,,
-0x005707e0,531,framework,DirectDraw and Direct3D drawing,D3DTester_ReadBackPicture,identified,,
+0x005707e0,531,framework,DirectDraw and Direct3D drawing,D3DTester_ReadBackPicture,documented,re/framework_drawing.md,
 0x00570a00,590,framework,DirectDraw and Direct3D drawing,D3DTester_TestAlpha,classified,,
 0x00570c4e,66,framework,DirectDraw and Direct3D drawing,D3DTester_CatchTestAlpha,classified,,
 0x00570c90,208,framework,DirectDraw and Direct3D drawing,D3DTester_FinishTestAlpha,classified,,
@@ -2953,16 +2953,16 @@ address,size,category,group,name,status,doc,notes
 0x00571e20,58,framework,DirectDraw and Direct3D drawing,DDImage_CheckImage3D,identified,,
 0x00571e60,150,framework,DirectDraw and Direct3D drawing,DDImage_LockSurface,classified,,
 0x00571f00,85,framework,DirectDraw and Direct3D drawing,DDImage_UnlockSurface,identified,,
-0x00571f60,133,framework,DirectDraw and Direct3D drawing,DDImage_SetSurface,identified,,
+0x00571f60,133,framework,DirectDraw and Direct3D drawing,DDImage_SetSurface,documented,re/framework_drawing.md,
 0x00571ff0,5051,framework,DirectDraw and Direct3D drawing,DDImage_GenerateSurface,classified,,
 0x005733b0,90,framework,DirectDraw and Direct3D drawing,DDImage_DeleteSurface,classified,,
 0x00573410,38,framework,DirectDraw and Direct3D drawing,DDImage_ReInit,identified,,
-0x00573440,228,framework,DirectDraw and Direct3D drawing,DDImage_PurgeBits,identified,,
-0x00573530,199,framework,DirectDraw and Direct3D drawing,DDImage_DeleteAllNonSurfaceData,identified,,
+0x00573440,228,framework,DirectDraw and Direct3D drawing,DDImage_PurgeBits,documented,re/framework_drawing.md,
+0x00573530,199,framework,DirectDraw and Direct3D drawing,DDImage_DeleteAllNonSurfaceData,documented,re/framework_drawing.md,
 0x00573600,40,framework,DirectDraw and Direct3D drawing,DDImage_DeleteNativeData,identified,,
 0x00573630,40,framework,DirectDraw and Direct3D drawing,DDImage_DeleteExtraBuffers,identified,,
 0x00573660,58,framework,DirectDraw and Direct3D drawing,DDImage_SetVideoMemory,identified,,
-0x005736a0,492,framework,DirectDraw and Direct3D drawing,DDImage_ReadSurface,identified,,
+0x005736a0,492,framework,DirectDraw and Direct3D drawing,DDImage_SetColorKey,documented,re/framework_drawing.md,first pixel as clear colour; switch never on
 0x00573890,34,framework,DirectDraw and Direct3D drawing,DDImage_GetSurface,identified,,
 0x005738c0,82,framework,DirectDraw and Direct3D drawing,DDImage_PolyFill3D,classified,,
 0x00573920,236,framework,DirectDraw and Direct3D drawing,DDImage_FillRect,classified,,
@@ -2992,8 +2992,8 @@ address,size,category,group,name,status,doc,notes
 0x0059cfa0,362,framework,DirectDraw and Direct3D drawing,DDImage_BltTrianglesTex,classified,,
 0x0059d110,42,framework,DirectDraw and Direct3D drawing,DDImage_Palletize,identified,,
 0x0059d140,2150,framework,DirectDraw and Direct3D drawing,DDImage_FillScanLinesWithCoverage,classified,,
-0x0059d9b0,729,framework,DirectDraw and Direct3D drawing,DDImage_ReadFromCache,identified,,
-0x0059dc90,1832,framework,DirectDraw and Direct3D drawing,DDImage_WriteToCache,identified,,
+0x0059d9b0,729,framework,DirectDraw and Direct3D drawing,DDImage_ReadFromCache,documented,re/framework_drawing.md,
+0x0059dc90,1832,framework,DirectDraw and Direct3D drawing,DDImage_WriteToCache,documented,re/framework_drawing.md,
 0x0059e3c0,63,framework,DirectDraw and Direct3D drawing,Font_Construct,classified,,
 0x0059e400,44,framework,DirectDraw and Direct3D drawing,Font_Delete,classified,,
 0x0059e430,73,framework,DirectDraw and Direct3D drawing,Font_ConstructCopy,classified,,
@@ -3002,7 +3002,7 @@ address,size,category,group,name,status,doc,notes
 0x0059e4c0,17,framework,DirectDraw and Direct3D drawing,Font_GetLineSpacingOffset,identified,,
 0x0059e4e0,23,framework,DirectDraw and Direct3D drawing,Font_GetLineSpacing,identified,,
 0x0059e500,15,framework,DirectDraw and Direct3D drawing,Font_StringWidth,identified,,
-0x0059e510,130,framework,DirectDraw and Direct3D drawing,Font_CharWidth,identified,,
+0x0059e510,130,framework,DirectDraw and Direct3D drawing,Font_CharWidth,documented,re/framework_drawing.md,
 0x0059e5a0,31,framework,DirectDraw and Direct3D drawing,Font_CharWidthKern,identified,,
 0x0059e5c0,247,framework,DirectDraw and Direct3D drawing,Graphics_CopyStateFrom,classified,,
 0x0059e6c0,108,framework,DirectDraw and Direct3D drawing,Graphics_ConstructCopy,classified,,
@@ -3026,53 +3026,53 @@ address,size,category,group,name,status,doc,notes
 0x0059ec10,48,framework,DirectDraw and Direct3D drawing,Graphics_FillRectOf,classified,,
 0x0059ec40,365,framework,DirectDraw and Direct3D drawing,Graphics_DrawRect,classified,,
 0x0059edb0,48,framework,DirectDraw and Direct3D drawing,Graphics_DrawRectOf,classified,,
-0x0059ede0,669,framework,DirectDraw and Direct3D drawing,Graphics_ClipLine,identified,,
-0x0059f080,167,framework,DirectDraw and Direct3D drawing,Graphics_DrawLine,identified,,
+0x0059ede0,669,framework,DirectDraw and Direct3D drawing,Graphics_ClipLine,documented,re/framework_drawing.md,
+0x0059f080,167,framework,DirectDraw and Direct3D drawing,Graphics_DrawLine,documented,re/framework_drawing.md,
 0x0059f130,71,framework,DirectDraw and Direct3D drawing,Graphics_DrawString,classified,,
 0x0059f180,316,framework,DirectDraw and Direct3D drawing,Graphics_DrawImage,classified,,
 0x0059f2c0,671,framework,DirectDraw and Direct3D drawing,Graphics_DrawImagePart,classified,,
-0x0059f560,349,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageMirror,identified,,
-0x0059f6c0,203,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageMirrorStretched,identified,,
-0x0059f790,187,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageStretched,identified,,
-0x0059f850,172,framework,DirectDraw and Direct3D drawing,Graphics_DrawImagePartStretched,identified,,
-0x0059f900,159,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageF,identified,,
-0x0059f9a0,135,framework,DirectDraw and Direct3D drawing,Graphics_DrawImagePartF,identified,,
-0x0059fa30,129,framework,DirectDraw and Direct3D drawing,Graphics_DrawTrianglesTex,identified,,
+0x0059f560,349,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageMirror,documented,re/framework_drawing.md,
+0x0059f6c0,203,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageMirrorStretched,documented,re/framework_drawing.md,
+0x0059f790,187,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageStretched,documented,re/framework_drawing.md,
+0x0059f850,172,framework,DirectDraw and Direct3D drawing,Graphics_DrawImagePartStretched,documented,re/framework_drawing.md,
+0x0059f900,159,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageF,documented,re/framework_drawing.md,
+0x0059f9a0,135,framework,DirectDraw and Direct3D drawing,Graphics_DrawImagePartF,documented,re/framework_drawing.md,
+0x0059fa30,129,framework,DirectDraw and Direct3D drawing,Graphics_DrawTrianglesTex,documented,re/framework_drawing.md,
 0x0059fac0,77,framework,DirectDraw and Direct3D drawing,Graphics_ClearClipRect,identified,,
-0x0059fb10,149,framework,DirectDraw and Direct3D drawing,Graphics_SetClipRect,identified,,
+0x0059fb10,149,framework,DirectDraw and Direct3D drawing,Graphics_SetClipRect,documented,re/framework_drawing.md,
 0x0059fbb0,48,framework,DirectDraw and Direct3D drawing,Graphics_SetClipRectOf,classified,,
-0x0059fbe0,113,framework,DirectDraw and Direct3D drawing,Graphics_ClipRect,identified,,
+0x0059fbe0,113,framework,DirectDraw and Direct3D drawing,Graphics_ClipRect,documented,re/framework_drawing.md,
 0x0059fc60,48,framework,DirectDraw and Direct3D drawing,Graphics_ClipRectOf,classified,,
 0x0059fc90,43,framework,DirectDraw and Direct3D drawing,Graphics_Translate,identified,,
 0x0059fcc0,61,framework,DirectDraw and Direct3D drawing,Graphics_SetScale,identified,,
 0x0059fd00,58,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageBox,identified,,
 0x0059fd40,1629,framework,DirectDraw and Direct3D drawing,Graphics_DrawImageBoxPart,classified,,
 0x005a03a0,55,framework,Fonts and images,Graphics_DrawImageCel,identified,,
-0x005a03e0,139,framework,Fonts and images,Graphics_DrawImageCelAt,identified,,
+0x005a03e0,139,framework,Fonts and images,Graphics_DrawImageCelAt,documented,re/framework_drawing.md,
 0x005a0470,1045,framework,Fonts and images,Graphics_WriteString,classified,,colour codes between ^ signs
 0x005a0890,81,framework,Fonts and images,Graphics_WriteStringHelper,identified,,
 0x005a08f0,1307,framework,Fonts and images,Graphics_WriteWordWrapped,classified,,
-0x005a0e10,121,framework,Fonts and images,Graphics_DrawStringWordWrapped,identified,,
-0x005a0e90,199,framework,Fonts and images,Graphics_GetWordWrappedHeight,identified,,
+0x005a0e10,121,framework,Fonts and images,Graphics_DrawStringWordWrapped,documented,re/framework_drawing.md,
+0x005a0e90,199,framework,Fonts and images,Graphics_GetWordWrappedHeight,documented,re/framework_drawing.md,
 0x005a0f60,123,framework,Fonts and images,NativeDisplay_Construct,classified,,
 0x005a0fe0,44,framework,Fonts and images,NativeDisplay_Delete,classified,,
 0x005a1010,20,framework,Fonts and images,NativeDisplay_Destruct,identified,,
 0x005a1030,93,framework,Fonts and images,Image_Construct,classified,,
 0x005a1090,44,framework,Fonts and images,Image_Delete,classified,,
 0x005a10c0,239,framework,Fonts and images,Image_ConstructCopy,classified,,
-0x005a11b0,156,framework,Fonts and images,AnimInfo_Copy,identified,,
+0x005a11b0,156,framework,Fonts and images,AnimInfo_Copy,documented,re/framework_drawing.md,
 0x005a1250,101,framework,Fonts and images,Image_Destruct,classified,,
 0x005a12c0,17,framework,Fonts and images,Image_GetWidth,identified,,
 0x005a12e0,17,framework,Fonts and images,Image_GetHeight,identified,,
 0x005a1300,24,framework,Fonts and images,Image_CellHeight,documented,re/file_formats.md,height / rows
 0x005a1320,24,framework,Fonts and images,Image_CellWidth,documented,re/file_formats.md,width / columns
-0x005a1340,149,framework,Fonts and images,AnimInfo_Construct,identified,,
-0x005a13e0,113,framework,Fonts and images,AnimInfo_SetPerFrameDelay,identified,,
-0x005a1460,919,framework,Fonts and images,AnimInfo_Compute,identified,,
-0x005a1800,243,framework,Fonts and images,Image_CopyAttributes,identified,,
-0x005a1900,245,framework,Fonts and images,Image_DrawRect,identified,,
+0x005a1340,149,framework,Fonts and images,AnimInfo_Construct,documented,re/framework_drawing.md,
+0x005a13e0,113,framework,Fonts and images,AnimInfo_SetPerFrameDelay,documented,re/framework_drawing.md,
+0x005a1460,919,framework,Fonts and images,AnimInfo_Compute,documented,re/framework_drawing.md,
+0x005a1800,243,framework,Fonts and images,Image_CopyAttributes,documented,re/framework_drawing.md,
+0x005a1900,245,framework,Fonts and images,Image_DrawRect,documented,re/framework_drawing.md,
 0x005a1a00,13,framework,Fonts and images,Image_DrawLine,identified,,empty
-0x005a1a10,105,framework,Fonts and images,Image_FillScanLines,identified,,
+0x005a1a10,105,framework,Fonts and images,Image_FillScanLines,documented,re/framework_drawing.md,
 0x005a1a80,15,framework,Fonts and images,Image_PolyFill3D,identified,,returns false
 0x005a1a90,13,framework,Fonts and images,Image_BltF,identified,,empty
 0x005a1aa0,13,framework,Fonts and images,Image_BltRotated,identified,,empty
@@ -3134,37 +3134,37 @@ address,size,category,group,name,status,doc,notes
 0x005abed0,982,framework,Fonts and images,MemoryImage_ConstructCopy,classified,,
 0x005ac2b0,227,framework,Fonts and images,MemoryImage_Destruct,classified,,
 0x005ac3a0,165,framework,Fonts and images,MemoryImage_Init,classified,,
-0x005ac450,128,framework,Fonts and images,MemoryImage_BitsChanged,identified,,
+0x005ac450,128,framework,Fonts and images,MemoryImage_BitsChanged,documented,re/framework_drawing.md,
 0x005ac4d0,3322,framework,Fonts and images,MemoryImage_NormalDrawLine,classified,,
 0x005ad1d0,2018,framework,Fonts and images,MemoryImage_AdditiveDrawLine,classified,,
 0x005ad9c0,489,framework,Fonts and images,MemoryImage_DrawLine,classified,,
 0x005adbb0,5961,framework,Fonts and images,MemoryImage_NormalDrawLineAA,classified,,
 0x005af300,489,framework,Fonts and images,MemoryImage_DrawLineAA,classified,,
-0x005af4f0,329,framework,Fonts and images,MemoryImage_CommitBits,identified,,finds whether it has alpha
+0x005af4f0,329,framework,Fonts and images,MemoryImage_CommitBits,documented,re/framework_drawing.md,finds whether it has alpha
 0x005af640,38,framework,Fonts and images,MemoryImage_SetImageMode,identified,,
 0x005af670,22,framework,Fonts and images,MemoryImage_SetVolatile,identified,,
-0x005af690,716,framework,Fonts and images,MemoryImage_GetNativeAlphaData,identified,,
+0x005af690,716,framework,Fonts and images,MemoryImage_GetNativeAlphaData,documented,re/framework_drawing.md,
 0x005af960,983,framework,Fonts and images,MemoryImage_GetRLAlphaData,classified,,
 0x005afd40,954,framework,Fonts and images,MemoryImage_GetRLAdditiveData,classified,,
-0x005b0100,201,framework,Fonts and images,MemoryImage_PurgeBits,identified,,
-0x005b01d0,137,framework,Fonts and images,MemoryImage_DeleteSWBuffers,identified,,
+0x005b0100,201,framework,Fonts and images,MemoryImage_PurgeBits,documented,re/framework_drawing.md,
+0x005b01d0,137,framework,Fonts and images,MemoryImage_DeleteSWBuffers,documented,re/framework_drawing.md,
 0x005b0260,26,framework,Fonts and images,MemoryImage_Delete3DBuffers,identified,,
 0x005b0280,37,framework,Fonts and images,MemoryImage_DeleteExtraBuffers,identified,,
 0x005b02b0,62,framework,Fonts and images,MemoryImage_ReInit,identified,,
-0x005b02f0,106,framework,Fonts and images,MemoryImage_DeleteNativeData,identified,,
-0x005b0360,296,framework,Fonts and images,MemoryImage_SetBits,identified,,
+0x005b02f0,106,framework,Fonts and images,MemoryImage_DeleteNativeData,documented,re/framework_drawing.md,
+0x005b0360,296,framework,Fonts and images,MemoryImage_SetBits,documented,re/framework_drawing.md,
 0x005b0490,91,framework,Fonts and images,MemoryImage_Create,identified,,
 0x005b04f0,680,framework,Fonts and images,MemoryImage_GetBits,classified,,
 0x005b07a0,465,framework,Fonts and images,MemoryImage_FillRect,classified,,
-0x005b0980,156,framework,Fonts and images,MemoryImage_ClearRect,identified,,
-0x005b0a20,104,framework,Fonts and images,MemoryImage_Clear,identified,,
+0x005b0980,156,framework,Fonts and images,MemoryImage_ClearRect,documented,re/framework_drawing.md,
+0x005b0a20,104,framework,Fonts and images,MemoryImage_Clear,documented,re/framework_drawing.md,
 0x005b0a90,3775,framework,Fonts and images,MemoryImage_NormalBlt,classified,,
 0x005b1950,5402,framework,Fonts and images,MemoryImage_AdditiveBlt,classified,,
 0x005b2e70,100,framework,Fonts and images,MemoryImage_Blt,classified,,
 0x005b2ee0,87,framework,Fonts and images,MemoryImage_BltF,classified,,
-0x005b2f40,615,framework,Fonts and images,MemoryImage_GetRotatedBounds,identified,,
-0x005b31b0,375,framework,Fonts and images,MemoryImage_ClipStretch,identified,,
-0x005b3330,405,framework,Fonts and images,MemoryImage_ClipStretchMirror,identified,,
+0x005b2f40,615,framework,Fonts and images,MemoryImage_GetRotatedBounds,documented,re/framework_drawing.md,
+0x005b31b0,375,framework,Fonts and images,MemoryImage_ClipStretch,documented,re/framework_drawing.md,
+0x005b3330,405,framework,Fonts and images,MemoryImage_ClipStretchMirror,documented,re/framework_drawing.md,
 0x005b34d0,18089,framework,Fonts and images,MemoryImage_BltRotated,classified,,
 0x005b7b80,10236,framework,Fonts and images,MemoryImage_SlowStretchBlt,classified,,
 0x005ba380,611,framework,Fonts and images,MemoryImage_FastStretchBlt,classified,,
@@ -3422,10 +3422,10 @@ address,size,category,group,name,status,doc,notes
 0x005c8180,107,framework,Application resources and network,Container_5c8180,classified,,container or stream copy; for FontData_FreeMap5a23a0
 0x005c81f0,111,framework,Application resources and network,Container_5c81f0,classified,,container or stream copy; for TextureData_SetDimensions
 0x005c8260,193,framework,Application resources and network,Map_Next_5c8260,classified,,container copy; for FontData_Destruct
-0x005c8330,220,framework,Application resources and network,D3DInterface_ClipAgainstLower,identified,,
-0x005c8410,220,framework,Application resources and network,D3DInterface_ClipAgainstUpper,identified,,
-0x005c84f0,423,framework,Application resources and network,D3DTester_ConvertPixels16,identified,,
-0x005c86a0,428,framework,Application resources and network,D3DTester_ConvertPixels32,identified,,
+0x005c8330,220,framework,Application resources and network,D3DInterface_ClipAgainstLower,documented,re/framework_drawing.md,
+0x005c8410,220,framework,Application resources and network,D3DInterface_ClipAgainstUpper,documented,re/framework_drawing.md,
+0x005c84f0,423,framework,Application resources and network,D3DTester_ConvertPixels32,documented,re/framework_drawing.md,takes 32-bit pixels; names were swapped
+0x005c86a0,428,framework,Application resources and network,D3DTester_ConvertPixels16,documented,re/framework_drawing.md,takes 16-bit pixels; names were swapped
 0x005c8850,163,framework,Application resources and network,Map_RotateRight_5c8850,classified,,container copy; for TextureData_ReleaseTextures
 0x005c8900,68,framework,Application resources and network,Container_5c8900,classified,,container or stream copy; for TextureData_SetDimensions
 0x005c8950,77,framework,Application resources and network,Container_AllocateNode_5c8950,classified,,container copy; for TextureData_Construct
@@ -3437,8 +3437,8 @@ address,size,category,group,name,status,doc,notes
 0x005c8b90,77,framework,Application resources and network,Container_AllocateNode_5c8b90,classified,,container copy; for AnimInfo_SetPerFrameDelay
 0x005c8be0,77,framework,Application resources and network,Container_AllocateNode_5c8be0,classified,,container copy; for FontData_HandleCommand
 0x005c8c30,233,framework,Application resources and network,Container_5c8c30,classified,,container or stream copy; for Graphics_PushState
-0x005c8d20,1336,framework,Application resources and network,D3DInterface_ClipEdgeLower,identified,,
-0x005c9260,1336,framework,Application resources and network,D3DInterface_ClipEdgeUpper,identified,,
+0x005c8d20,1336,framework,Application resources and network,D3DInterface_ClipEdgeLower,documented,re/framework_drawing.md,
+0x005c9260,1336,framework,Application resources and network,D3DInterface_ClipEdgeUpper,documented,re/framework_drawing.md,
 0x005c97a0,108,framework,Application resources and network,Vector_MoveRange_5c97a0,classified,,container copy; for AnimInfo_Copy
 0x005c9810,120,framework,Application resources and network,Container_5c9810,classified,,container or stream copy; for TextureData_SetDimensions
 0x005c9890,151,framework,Application resources and network,Container_5c9890,classified,,container or stream copy; for TextureData_SetDimensions
@@ -3542,13 +3542,13 @@ address,size,category,group,name,status,doc,notes
 0x005ce810,11,framework,Application resources and network,Shared_Empty,identified,,shared empty slot: ret
 0x005ce820,23,framework,Application resources and network,SexyAppBase_URLOpenFailed,identified,,
 0x005ce840,53,framework,Application resources and network,SexyAppBase_URLOpenSucceeded,identified,,
-0x005ce880,172,framework,Application resources and network,SexyAppBase_OpenURL,identified,,
-0x005ce930,382,framework,Application resources and network,SexyAppBase_GetProductVersion,identified,,
+0x005ce880,172,framework,Application resources and network,SexyAppBase_OpenURL,documented,re/framework_widgets.md,
+0x005ce930,382,framework,Application resources and network,SexyAppBase_GetProductVersion,documented,re/framework_widgets.md,
 0x005ceab0,49,framework,Application resources and network,SexyAppBase_WaitForLoadingThread,identified,,
 0x005ceaf0,1036,framework,Application resources and network,SexyAppBase_TakeScreenshot,classified,,
 0x005cef00,12124,framework,Application resources and network,SexyAppBase_DumpProgramInfo,classified,,
 0x005d1e60,63,framework,Application resources and network,HTMLStream_Destruct,classified,,file output stream
-0x005d1ea0,127,framework,Application resources and network,SexyAppBase_GetLoadingThreadProgress,identified,,
+0x005d1ea0,127,framework,Application resources and network,SexyAppBase_GetLoadingThreadProgress,documented,re/framework_widgets.md,
 0x005d1f20,987,framework,Application resources and network,SexyAppBase_RegistryWrite,classified,,
 0x005d2300,45,framework,Application resources and network,SexyAppBase_RegistryWriteString,classified,,
 0x005d2330,33,framework,Application resources and network,SexyAppBase_RegistryWriteInteger,classified,,
@@ -3582,7 +3582,7 @@ address,size,category,group,name,status,doc,notes
 0x005d5c30,407,framework,Application resources and network,SexyAppBase_LogScreenSaverError,classified,,
 0x005d5dd0,94,framework,Application resources and network,SexyAppBase_RestoreFocusPalette,identified,,
 0x005d5e30,91,framework,Application resources and network,SexyAppBase_LostFocus,identified,,
-0x005d5e90,127,framework,Application resources and network,SexyAppBase_MessageBox,identified,,
+0x005d5e90,127,framework,Application resources and network,SexyAppBase_MessageBox,documented,re/framework_widgets.md,
 0x005d5f10,230,framework,Application resources and network,SexyAppBase_MsgBoxText,classified,,
 0x005d6000,367,framework,Application resources and network,SexyAppBase_PopupWide,classified,,
 0x005d6170,458,framework,Application resources and network,SexyAppBase_Popup,classified,,
@@ -3592,16 +3592,16 @@ address,size,category,group,name,status,doc,notes
 0x005d6800,535,framework,Application resources and network,SexyAppBase_ShowMarkerList,classified,,
 0x005d6a20,948,framework,Application resources and network,SexyAppBase_JumpToTimeDialogProc,classified,,
 0x005d6de0,967,framework,Application resources and network,SexyAppBase_ShowJumpToTime,classified,,
-0x005d71b0,263,framework,Application resources and network,SexyAppBase_ToggleMusicMute,identified,,
+0x005d71b0,263,framework,Application resources and network,SexyAppBase_ToggleMusicMute,documented,re/framework_sound.md,
 0x005d72c0,1526,framework,Application resources and network,SexyAppBase_ScreenSaverMessage,classified,,
 0x005d78c0,3573,framework,Application resources and network,SexyAppBase_WindowProc,classified,,stores input messages for later
-0x005d86c0,159,framework,Application resources and network,SexyAppBase_HandleNotifyGameMessage,identified,,
-0x005d8760,257,framework,Application resources and network,SexyAppBase_RehupFocus,identified,,
+0x005d86c0,159,framework,Application resources and network,SexyAppBase_HandleNotifyGameMessage,documented,re/framework_widgets.md,
+0x005d8760,257,framework,Application resources and network,SexyAppBase_RehupFocus,documented,re/framework_widgets.md,
 0x005d8870,94,framework,Application resources and network,SexyAppBase_ReleaseAllKeys,identified,,
 0x005d88d0,206,framework,Application resources and network,SexyAppBase_WriteDemoTiming,classified,,
 0x005d89a0,246,framework,Application resources and network,SexyAppBase_PrepareDemoCommand,classified,,
 0x005d8aa0,1332,framework,Application resources and network,SexyAppBase_ProcessDemo,classified,,
-0x005d8fe0,2532,framework,Application resources and network,SexyAppBase_ShowDisplayInfo,identified,,F8 text
+0x005d8fe0,2532,framework,Application resources and network,SexyAppBase_ShowDisplayInfo,documented,re/framework_widgets.md,F8 text
 0x005d99d0,104,framework,Application resources and network,SexyAppBase_FreeUsageMap,classified,,
 0x005d9a40,56,framework,Application resources and network,SexyAppBase_IsDebugKey,identified,,D and R
 0x005d9a80,985,framework,Application resources and network,SexyAppBase_DebugKey,documented,re/app_life.md,F2 F3 F8 F11 when 0x648 is set
@@ -3609,29 +3609,29 @@ address,size,category,group,name,status,doc,notes
 0x005d9e70,5136,framework,Application resources and network,SexyAppBase_ProcessMessage,classified,,
 0x005db280,47,framework,Application resources and network,SexyAppBase_Slot89,classified,,returns an empty string
 0x005db2b0,2680,framework,Application resources and network,SexyAppBase_MakeWindow,classified,,
-0x005dbd30,153,framework,Application resources and network,SexyAppBase_DeleteNativeImageData,identified,,slot 27 of every memory image
-0x005dbdd0,250,framework,Application resources and network,SexyAppBase_DeleteExtraImageData,identified,,slot 23 of every memory image
-0x005dbed0,153,framework,Application resources and network,SexyAppBase_ReInitImages,identified,,slot 24 of every memory image
+0x005dbd30,153,framework,Application resources and network,SexyAppBase_DeleteNativeImageData,documented,re/framework_drawing.md,slot 27 of every memory image
+0x005dbdd0,250,framework,Application resources and network,SexyAppBase_DeleteExtraImageData,documented,re/framework_drawing.md,slot 23 of every memory image
+0x005dbed0,153,framework,Application resources and network,SexyAppBase_ReInitImages,documented,re/framework_drawing.md,slot 24 of every memory image
 0x005dbf70,111,framework,Application resources and network,SexyAppBase_LoadingThreadStart,documented,re/app_life.md,thread body; then sets 0x56a
 0x005dbfe0,79,framework,Application resources and network,SexyAppBase_StartLoadingThread,classified,,
-0x005dc030,352,framework,Application resources and network,SexyAppBase_PointerThread,identified,,every 10 ms for the hardware pointer
+0x005dc030,352,framework,Application resources and network,SexyAppBase_PointerThread,documented,re/framework_widgets.md,every 10 ms for the hardware pointer
 0x005dc190,30,framework,Application resources and network,SexyAppBase_CursorThreadProc,classified,,
 0x005dc1b0,69,framework,Application resources and network,SexyAppBase_StartCursorThread,classified,,
-0x005dc200,258,framework,Application resources and network,SexyAppBase_SwitchScreenMode,identified,,window or full screen and 3D
+0x005dc200,258,framework,Application resources and network,SexyAppBase_SwitchScreenMode,documented,re/framework_widgets.md,window or full screen and 3D
 0x005dc310,48,framework,Application resources and network,SexyAppBase_SwitchWindowed,identified,,
 0x005dc340,52,framework,Application resources and network,SexyAppBase_SwitchScreenModeAgain,identified,,
-0x005dc380,121,framework,Application resources and network,SexyAppBase_SetAlphaDisabled,identified,,
+0x005dc380,121,framework,Application resources and network,SexyAppBase_SetAlphaDisabled,documented,re/framework_drawing.md,
 0x005dc400,996,framework,Application resources and network,SexyAppBase_EnforceCursor,classified,,
 0x005dc7f0,344,framework,Application resources and network,SexyAppBase_ProcessSafeDeleteList,classified,,
 0x005dc950,192,framework,Application resources and network,SexyAppBase_CountTime,documented,re/app_life.md,200 ms at most per pass
 0x005dca10,2049,framework,Application resources and network,SexyAppBase_RunUpdates,documented,re/app_life.md,100 a second; ten at most before a picture
 0x005dd220,67,framework,Application resources and network,SexyAppBase_RunMessages,identified,,
-0x005dd270,403,framework,Application resources and network,SexyAppBase_LoopStep,identified,,messages or one pass of updates
+0x005dd270,403,framework,Application resources and network,SexyAppBase_LoopStep,documented,re/framework_widgets.md,messages or one pass of updates
 0x005dd410,58,framework,Application resources and network,SexyAppBase_UpdateApp,identified,,
 0x005dd450,321,framework,Application resources and network,SexyAppBase_InitDDInterface,classified,,
 0x005dd5a0,766,framework,Application resources and network,SexyAppBase_Start,documented,re/app_life.md,the loop until 0x365
 0x005dd8a0,1159,framework,Application resources and network,SexyAppBase_LoadProperties,classified,,
-0x005ddd30,112,framework,Application resources and network,SexyAppBase_ReadProperties,identified,,properties/default.xml
+0x005ddd30,112,framework,Application resources and network,SexyAppBase_ReadProperties,documented,re/framework_widgets.md,properties/default.xml
 0x005ddda0,144,framework,Application resources and network,SexyAppBase_ResourceError,documented,re/resources.md,message and end
 0x005dde30,141,framework,Application resources and network,SexyAppBase_GetBoolean,classified,,
 0x005ddec0,93,framework,Application resources and network,SexyAppBase_GetBooleanOr,classified,,
@@ -3641,9 +3641,9 @@ address,size,category,group,name,status,doc,notes
 0x005de140,32,framework,Application resources and network,SexyAppBase_FreeStringPair,classified,,
 0x005de160,162,framework,Application resources and network,SexyAppBase_SetBoolean,classified,,
 0x005de210,172,framework,Application resources and network,SexyAppBase_SetInteger,classified,,
-0x005de2c0,162,framework,Application resources and network,SexyAppBase_SetDouble,identified,,
+0x005de2c0,162,framework,Application resources and network,SexyAppBase_SetDouble,documented,re/framework_widgets.md,
 0x005de370,21,framework,Application resources and network,SexyAppBase_FreeStringEntry,classified,,
-0x005de390,212,framework,Application resources and network,SexyAppBase_ReadCommandLine,identified,,
+0x005de390,212,framework,Application resources and network,SexyAppBase_ReadCommandLine,documented,re/framework_widgets.md,
 0x005de470,409,framework,Application resources and network,SexyAppBase_SplitCommandLine,documented,re/app_life.md,-name=value; quotes allowed
 0x005de610,782,framework,Application resources and network,SexyAppBase_RemoveOldDemos,classified,,
 0x005de920,97,framework,Application resources and network,SexyAppBase_FreeDemoList,classified,,
@@ -3660,14 +3660,14 @@ address,size,category,group,name,status,doc,notes
 0x005e0720,294,framework,Application resources and network,SexyAppBase_CopyImagePart,classified,,
 0x005e0850,58,framework,Application resources and network,SexyAppBase_CopyImage,classified,,
 0x005e0890,84,framework,Application resources and network,SexyAppBase_PlaySample,identified,,
-0x005e08f0,101,framework,Application resources and network,SexyAppBase_PlaySamplePanned,identified,,
+0x005e08f0,101,framework,Application resources and network,SexyAppBase_PlaySamplePanned,documented,re/framework_sound.md,
 0x005e0960,28,framework,Application resources and network,SexyAppBase_IsMuted,identified,,
-0x005e0980,125,framework,Application resources and network,SexyAppBase_Mute,identified,,
+0x005e0980,125,framework,Application resources and network,SexyAppBase_Mute,documented,re/framework_sound.md,
 0x005e0a00,137,framework,Application resources and network,SexyAppBase_Unmute,classified,,
 0x005e0a90,20,framework,Application resources and network,SexyAppBase_GetMusicVolume,identified,,
-0x005e0ab0,104,framework,Application resources and network,SexyAppBase_SetMusicVolume,identified,,
+0x005e0ab0,104,framework,Application resources and network,SexyAppBase_SetMusicVolume,documented,re/framework_sound.md,
 0x005e0b20,20,framework,Application resources and network,SexyAppBase_GetSfxVolume,identified,,
-0x005e0b40,104,framework,Application resources and network,SexyAppBase_SetSfxVolume,identified,,
+0x005e0b40,104,framework,Application resources and network,SexyAppBase_SetSfxVolume,documented,re/framework_sound.md,
 0x005e0bb0,38,framework,Application resources and network,SexyAppBase_GetMasterVolume,identified,,
 0x005e0be0,65,framework,Application resources and network,SexyAppBase_SetMasterVolume,identified,,
 0x005e0c30,134,framework,Application resources and network,SexyAppBase_AddMemoryImage,classified,,
@@ -4035,8 +4035,8 @@ address,size,category,group,name,status,doc,notes
 0x005f4c90,63,framework,Application resources and network,XMLParser_Destruct,classified,,
 0x005f4cd0,37,framework,Application resources and network,XMLParser_Fail,identified,,
 0x005f4d00,62,framework,Application resources and network,XMLParser_Init,identified,,
-0x005f4d40,265,framework,Application resources and network,XMLParser_AddAttribute,identified,,
-0x005f4e50,268,framework,Application resources and network,XMLParser_AddAttributeEncoded,identified,,
+0x005f4d40,265,framework,Application resources and network,XMLParser_AddAttribute,documented,re/framework_widgets.md,
+0x005f4e50,268,framework,Application resources and network,XMLParser_AddAttributeEncoded,documented,re/framework_widgets.md,
 0x005f4f60,239,framework,Application resources and network,XMLParser_OpenFile,classified,,
 0x005f5050,6650,framework,Application resources and network,XMLParser_NextElement,classified,,
 0x005f6a50,17,framework,Application resources and network,XMLParser_HasFailed,identified,,
@@ -4046,21 +4046,21 @@ address,size,category,group,name,status,doc,notes
 0x005f6b10,33,framework,Application resources and network,XMLParser_SetStringSource,identified,,
 0x005f6b40,14,framework,Application resources and network,Matrix3_ConstructEmpty,identified,,
 0x005f6b50,82,framework,Application resources and network,Matrix3_SetIdentity,identified,,
-0x005f6bb0,184,framework,Application resources and network,Matrix3_Multiply,identified,,
-0x005f6c70,107,framework,Application resources and network,Matrix3_TransformPoint,identified,,
-0x005f6ce0,169,framework,Application resources and network,Matrix3_TransformVector,identified,,
+0x005f6bb0,184,framework,Application resources and network,Matrix3_Multiply,documented,re/framework_drawing.md,
+0x005f6c70,107,framework,Application resources and network,Matrix3_TransformPoint,documented,re/framework_drawing.md,
+0x005f6ce0,169,framework,Application resources and network,Matrix3_TransformVector,documented,re/framework_drawing.md,
 0x005f6d90,30,framework,Application resources and network,Matrix3_Construct,identified,,
 0x005f6db0,33,framework,Application resources and network,Matrix3_Assign,identified,,
 0x005f6de0,73,framework,Application resources and network,Matrix3_Translate,identified,,
-0x005f6e30,120,framework,Application resources and network,Matrix3_Rotate,identified,,angle in radians
+0x005f6e30,120,framework,Application resources and network,Matrix3_Rotate,documented,re/framework_drawing.md,angle in radians
 0x005f6eb0,68,framework,Application resources and network,Matrix3_Scale,identified,,
 0x005f6f00,30,framework,Application resources and network,SEHCatcher_Construct,classified,,
 0x005f6f20,23,framework,Application resources and network,SEHCatcher_Destruct,classified,,
 0x005f6f40,70,framework,Application resources and network,SEHCatcher_ExceptionFilter,classified,,
 0x005f6f90,602,framework,Application resources and network,SEHCatcher_LoadImageHelp,classified,,
 0x005f71f0,26,framework,Application resources and network,SEHCatcher_UnloadImageHelp,classified,,
-0x005f7210,206,framework,Application resources and network,SEHCatcher_ParseHex,identified,,
-0x005f72e0,3291,framework,Application resources and network,SEHCatcher_GetSymbolsFromMapFile,identified,,
+0x005f7210,206,framework,Application resources and network,SEHCatcher_ParseHex,documented,re/framework_widgets.md,
+0x005f72e0,3291,framework,Application resources and network,SEHCatcher_GetSymbolsFromMapFile,documented,re/framework_widgets.md,
 0x005f7fc0,104,framework,Application resources and network,SEHCatcher_FreeSymbolMap,classified,,
 0x005f8030,104,framework,Application resources and network,SEHCatcher_FreeSegmentMap,classified,,
 0x005f80a0,1941,framework,Application resources and network,SEHCatcher_HandleException,classified,,
@@ -4087,18 +4087,18 @@ address,size,category,group,name,status,doc,notes
 0x005fc750,850,framework,Application resources and network,PropertiesParser_DoParse,classified,,
 0x005fcab0,204,framework,Application resources and network,PropertiesParser_ParseBuffer,classified,,
 0x005fcb80,49,framework,Application resources and network,PropertiesParser_GetErrorText,classified,,
-0x005fcbc0,206,framework,Application resources and network,PerfTimer_MeasureCPUSpeed,identified,,
+0x005fcbc0,206,framework,Application resources and network,PerfTimer_MeasureCPUSpeed,documented,re/framework_widgets.md,
 0x005fcc90,45,framework,Application resources and network,PerfTimer_Construct,identified,,
 0x005fccc0,81,framework,Application resources and network,PerfTimer_CalcDuration,identified,,
 0x005fcd20,28,framework,Application resources and network,PerfTimer_Start,identified,,
 0x005fcd40,37,framework,Application resources and network,PerfTimer_Stop,identified,,
 0x005fcd70,36,framework,Application resources and network,PerfTimer_GetDuration,identified,,
 0x005fcda0,92,framework,Application resources and network,PerfTimer_GetCPUSpeed,identified,,
-0x005fce00,593,framework,Application resources and network,Perf_AddRecord,identified,,
-0x005fd060,180,framework,Application resources and network,Perf_CollateRecords,identified,,
+0x005fce00,593,framework,Application resources and network,Perf_AddRecord,documented,re/framework_widgets.md,
+0x005fd060,180,framework,Application resources and network,Perf_CollateRecords,documented,re/framework_widgets.md,
 0x005fd120,10,framework,Application resources and network,Perf_IsOn,identified,,
 0x005fd130,89,framework,Application resources and network,Perf_Begin,identified,,
-0x005fd190,272,framework,Application resources and network,Perf_End,identified,,
+0x005fd190,272,framework,Application resources and network,Perf_End,documented,re/framework_widgets.md,
 0x005fd2a0,652,framework,Application resources and network,Perf_GetResults,classified,,
 0x005fd530,28,framework,Application resources and network,Random_ConstructSeeded,identified,,
 0x005fd550,27,framework,Application resources and network,Random_Construct,identified,,seed 4357
@@ -4110,15 +4110,15 @@ address,size,category,group,name,status,doc,notes
 0x005fd860,25,framework,Application resources and network,Random_NextBelowPublic,identified,,
 0x005fd880,51,framework,Application resources and network,Random_NextFloatBelow,identified,,
 0x005fd8c0,28,framework,Application resources and network,Random_NextFloatBelowPublic,identified,,
-0x005fd8e0,226,framework,Application resources and network,Key_GetCodeFromName,identified,,
+0x005fd8e0,226,framework,Application resources and network,Key_GetCodeFromName,documented,re/framework_widgets.md,
 0x005fd9d0,72,framework,Application resources and network,PopupAd_Construct,identified,,
 0x005fda20,236,framework,Application resources and network,InternetManager_Construct,classified,,
 0x005fdb10,44,framework,Application resources and network,InternetManager_Delete,classified,,
 0x005fdb40,222,framework,Application resources and network,InternetManager_Destruct,classified,,
 0x005fdc20,19,framework,Application resources and network,InternetManager_LoadAdList,classified,,
-0x005fdc40,302,framework,Application resources and network,InternetManager_FindPopup,identified,,
-0x005fdd70,698,framework,Application resources and network,InternetManager_FinishAdDownload,identified,,
-0x005fe030,1828,framework,Application resources and network,InternetManager_AddPopupFromText,identified,,
+0x005fdc40,302,framework,Application resources and network,InternetManager_FindPopup,documented,re/framework_widgets.md,
+0x005fdd70,698,framework,Application resources and network,InternetManager_FinishAdDownload,documented,re/framework_widgets.md,
+0x005fe030,1828,framework,Application resources and network,InternetManager_AddPopupFromText,documented,re/framework_widgets.md,
 0x005fe760,60,framework,Application resources and network,PopupAd_Destruct,identified,,
 0x005fe7a0,1801,framework,Application resources and network,InternetManager_ReadAdList,classified,,
 0x005feeb0,85,framework,Application resources and network,InternetManager_FreeSet,identified,,
@@ -4127,9 +4127,9 @@ address,size,category,group,name,status,doc,notes
 0x005ff230,427,framework,Application resources and network,InternetManager_WriteAdListFile,classified,,
 0x005ff3e0,920,framework,Application resources and network,InternetManager_UpdateAds,classified,,
 0x005ff780,94,framework,Application resources and network,InternetManager_GetDownloadedAd,identified,,
-0x005ff7e0,183,framework,Application resources and network,InternetManager_MarkReadyIfFilesExist,identified,,
-0x005ff8a0,153,framework,Application resources and network,InternetManager_CheckPopups,identified,,
-0x005ff940,217,framework,Application resources and network,InternetManager_HasPopupReady,identified,,
+0x005ff7e0,183,framework,Application resources and network,InternetManager_MarkReadyIfFilesExist,documented,re/framework_widgets.md,
+0x005ff8a0,153,framework,Application resources and network,InternetManager_CheckPopups,documented,re/framework_widgets.md,
+0x005ff940,217,framework,Application resources and network,InternetManager_HasPopupReady,documented,re/framework_widgets.md,
 0x005ffa20,1171,framework,Application resources and network,InternetManager_ShowAd,classified,,
 0x005ffec0,201,framework,Application resources and network,HTTPTransfer_Construct,classified,,
 0x005fff90,44,framework,Application resources and network,HTTPTransfer_Delete,classified,,
@@ -4145,8 +4145,8 @@ address,size,category,group,name,status,doc,notes
 0x006016b0,150,framework,Application resources and network,HTTPTransfer_GetByUrl,classified,,
 0x00601750,89,framework,Application resources and network,HTTPTransfer_Post,classified,,
 0x006017b0,31,framework,Application resources and network,HTTPTransfer_Abort,identified,,
-0x006017d0,199,framework,Application resources and network,HTTPTransfer_Reset,identified,,
-0x006018a0,615,framework,Application resources and network,HTTPTransfer_SyncWithDemo,identified,,
+0x006017d0,199,framework,Application resources and network,HTTPTransfer_Reset,documented,re/framework_widgets.md,
+0x006018a0,615,framework,Application resources and network,HTTPTransfer_SyncWithDemo,documented,re/framework_widgets.md,
 0x00601b10,43,framework,Application resources and network,HTTPTransfer_WaitFor,identified,,
 0x00601b40,28,framework,Application resources and network,HTTPTransfer_GetResultCode,identified,,
 0x00601b60,99,framework,Application resources and network,HTTPTransfer_GetContent,identified,,
@@ -4174,45 +4174,45 @@ address,size,category,group,name,status,doc,notes
 0x006052f0,19,framework,Application resources and network,Random_GlobalBelow,classified,,
 0x00605310,22,framework,Application resources and network,Random_GlobalFloatBelow,classified,,
 0x00605330,19,framework,Application resources and network,Random_GlobalSeed,identified,,
-0x00605350,158,framework,Application resources and network,Windows_IsWindows9x,identified,,
-0x006053f0,158,framework,Application resources and network,Windows_IsVistaOrLater,identified,,
+0x00605350,158,framework,Application resources and network,Windows_IsWindows9x,documented,re/framework_widgets.md,
+0x006053f0,158,framework,Application resources and network,Windows_IsVistaOrLater,documented,re/framework_widgets.md,
 0x00605490,42,framework,Application resources and network,AppData_GetFolder,classified,,
-0x006054c0,210,framework,Application resources and network,AppData_SetFolder,identified,,
-0x006055a0,575,framework,Application resources and network,String_EncodeUrl,identified,,
-0x006057e0,193,framework,Application resources and network,String_ToUpper,identified,,
-0x006058b0,193,framework,Application resources and network,String_ToLower,identified,,
-0x00605980,243,framework,Application resources and network,String_ToWide,identified,,
-0x00605a80,311,framework,Application resources and network,String_FromWide,identified,,
+0x006054c0,210,framework,Application resources and network,AppData_SetFolder,documented,re/framework_widgets.md,
+0x006055a0,575,framework,Application resources and network,String_EncodeUrl,documented,re/framework_widgets.md,
+0x006057e0,193,framework,Application resources and network,String_ToUpper,documented,re/framework_widgets.md,
+0x006058b0,193,framework,Application resources and network,String_ToLower,documented,re/framework_widgets.md,
+0x00605980,243,framework,Application resources and network,String_ToWide,documented,re/framework_widgets.md,
+0x00605a80,311,framework,Application resources and network,String_FromWide,documented,re/framework_widgets.md,
 0x00605bc0,45,framework,Application resources and network,String_FromWideUnchecked,classified,,
 0x00605bf0,41,framework,Application resources and network,String_CopyForPath,classified,,
 0x00605c20,43,framework,Application resources and network,String_ToWideForward,classified,,
 0x00605c50,43,framework,Application resources and network,String_CopyForward,classified,,
-0x00605c80,173,framework,Application resources and network,String_Trim,identified,,
-0x00605d30,455,framework,Application resources and network,String_ToInteger,identified,,decimal or 0x hexadecimal
-0x00605f00,492,framework,Application resources and network,WideString_ToInteger,identified,,
-0x006060f0,407,framework,Application resources and network,String_ToDouble,identified,,
+0x00605c80,173,framework,Application resources and network,String_Trim,documented,re/framework_widgets.md,
+0x00605d30,455,framework,Application resources and network,String_ToInteger,documented,re/framework_widgets.md,decimal or 0x hexadecimal
+0x00605f00,492,framework,Application resources and network,WideString_ToInteger,documented,re/framework_widgets.md,
+0x006060f0,407,framework,Application resources and network,String_ToDouble,documented,re/framework_widgets.md,
 0x00606290,132,framework,Application resources and network,String_SetLocale,classified,,
 0x00606314,59,framework,Application resources and network,String_SetLocaleCatch,classified,,
 0x0060634f,43,framework,Application resources and network,String_SetLocaleEnd,classified,,
-0x00606380,510,framework,Application resources and network,String_WithThousands,identified,,
+0x00606380,510,framework,Application resources and network,String_WithThousands,documented,re/framework_widgets.md,
 0x00606580,90,framework,Application resources and network,File_GetCurrentFolder,identified,,
 0x006065e0,134,framework,Application resources and network,File_GetFullPath,classified,,
 0x00606670,47,framework,Application resources and network,File_GetPathFrom,identified,,
 0x006066a0,463,framework,Application resources and network,File_AllowAllAccess,classified,,
-0x00606870,684,framework,Application resources and network,File_DeleteTree,identified,,
-0x00606b20,108,framework,Application resources and network,File_Exists,identified,,
-0x00606b90,220,framework,Application resources and network,File_MakeFolders,identified,,
+0x00606870,684,framework,Application resources and network,File_DeleteTree,documented,re/framework_widgets.md,
+0x00606b20,108,framework,Application resources and network,File_Exists,documented,re/framework_widgets.md,
+0x00606b90,220,framework,Application resources and network,File_MakeFolders,documented,re/framework_widgets.md,
 0x00606c70,48,framework,Application resources and network,File_GetFileName,identified,,
 0x00606ca0,48,framework,Application resources and network,File_GetFolder,identified,,
-0x00606cd0,142,framework,Application resources and network,File_RemoveTrailingSlash,identified,,
-0x00606d60,181,framework,Application resources and network,File_AddTrailingSlash,identified,,
+0x00606cd0,142,framework,Application resources and network,File_RemoveTrailingSlash,documented,re/framework_widgets.md,
+0x00606d60,181,framework,Application resources and network,File_AddTrailingSlash,documented,re/framework_widgets.md,
 0x00606e20,493,framework,Application resources and network,String_FormatWithList,classified,,
-0x00607010,151,framework,Application resources and network,Text_Format,identified,re/startup.md,"printf style, returns a string object"
+0x00607010,151,framework,Application resources and network,Text_Format,documented,re/framework_widgets.md,printf style  returns a string object
 0x006070b0,1095,framework,Application resources and network,String_Evaluate,classified,,fills in values of an HTML template
-0x00607500,754,framework,Application resources and network,String_DecodeXml,identified,,
+0x00607500,754,framework,Application resources and network,String_DecodeXml,documented,re/framework_widgets.md,
 0x00607800,1194,framework,Application resources and network,WideString_DecodeXml,classified,,
-0x00607cb0,207,framework,Application resources and network,String_ToUpperCopy,identified,,
-0x00607d80,180,framework,Application resources and network,String_FindNoCase,identified,,
+0x00607cb0,207,framework,Application resources and network,String_ToUpperCopy,documented,re/framework_widgets.md,
+0x00607d80,180,framework,Application resources and network,String_FindNoCase,documented,re/framework_widgets.md,
 0x00607e40,494,framework,Application resources and network,sub_00607e40,unknown,,
 0x00608030,44,framework,Application resources and network,sub_00608030,classified,,vtable slot of BetaSupport@Sexy[0]
 0x00608060,284,framework,Application resources and network,sub_00608060,unknown,,
@@ -4231,22 +4231,22 @@ address,size,category,group,name,status,doc,notes
 0x0060a190,74,framework,Application resources and network,ResourceManager_DeleteFontRes,classified,,
 0x0060a1e0,25,framework,Application resources and network,ResourceManager_FreeImageRes,classified,,
 0x0060a200,78,framework,Application resources and network,ResourceManager_FreeSoundRes,identified,,
-0x0060a250,139,framework,Application resources and network,ResourceManager_FreeFontRes,identified,,
+0x0060a250,139,framework,Application resources and network,ResourceManager_FreeFontRes,documented,re/framework_drawing.md,
 0x0060a2e0,399,framework,Application resources and network,ResourceManager_Construct,classified,,
 0x0060a470,44,framework,Application resources and network,ResourceManager_Delete,classified,,
 0x0060a4a0,92,framework,Application resources and network,ResourceManager_FreeSet60a4a0,classified,,
 0x0060a500,104,framework,Application resources and network,ResourceManager_FreeMap60a500,classified,,
-0x0060a570,469,framework,Application resources and network,ResourceManager_Destruct,identified,,drops everything
+0x0060a570,469,framework,Application resources and network,ResourceManager_Destruct,documented,re/framework_drawing.md,drops everything
 0x0060a750,88,framework,Application resources and network,ResourceManager_IsGroupLoaded,identified,,
-0x0060a7b0,157,framework,Application resources and network,ResourceManager_DeleteMapAll,identified,,
-0x0060a850,141,framework,Application resources and network,ResourceManager_DeleteResourcesOfMap,identified,,
-0x0060a8e0,138,framework,Application resources and network,ResourceManager_DeleteResources,identified,,
+0x0060a7b0,157,framework,Application resources and network,ResourceManager_DeleteMapAll,documented,re/framework_drawing.md,
+0x0060a850,141,framework,Application resources and network,ResourceManager_DeleteResourcesOfMap,documented,re/framework_drawing.md,
+0x0060a8e0,138,framework,Application resources and network,ResourceManager_DeleteResources,documented,re/framework_drawing.md,
 0x0060a970,51,framework,Application resources and network,ResourceManager_GetErrorText,identified,,
 0x0060a9b0,20,framework,Application resources and network,ResourceManager_HadError,identified,,
 0x0060a9d0,649,framework,Application resources and network,ResourceManager_Fail,classified,,
 0x0060ac60,1101,framework,Application resources and network,ResourceManager_ParseCommonResource,classified,,
 0x0060b0b0,840,framework,Application resources and network,ResourceManager_ParseSound,documented,re/resources.md,volume and pan
-0x0060b400,127,framework,Application resources and network,ResourceManager_ReadIntegerList,identified,,
+0x0060b400,127,framework,Application resources and network,ResourceManager_ReadIntegerList,documented,re/framework_drawing.md,
 0x0060b480,3880,framework,Application resources and network,ResourceManager_ParseImage,documented,re/resources.md,
 0x0060c3b0,1622,framework,Application resources and network,ResourceManager_ParseFont,documented,re/resources.md,!sys and !ref
 0x0060ca10,556,framework,Application resources and network,ResourceManager_ParseSetDefaults,classified,,
@@ -4255,16 +4255,16 @@ address,size,category,group,name,status,doc,notes
 0x0060d780,660,framework,Application resources and network,ResourceManager_ParseList,documented,re/resources.md,resources.xml
 0x0060da20,839,framework,Application resources and network,ResourceManager_LoadAlphaGrid,documented,re/resources.md,one cell for all
 0x0060dd70,620,framework,Application resources and network,ResourceManager_LoadAlphaImage,documented,re/resources.md,alpha from another file
-0x0060dfe0,1390,framework,Application resources and network,ResourceManager_LoadImage,identified,,file and alpha and attributes
+0x0060dfe0,1390,framework,Application resources and network,ResourceManager_LoadImage,documented,re/framework_drawing.md,file and alpha and attributes
 0x0060e550,27,framework,Application resources and network,ResourceManager_DeleteImage,identified,,
-0x0060e570,280,framework,Application resources and network,ResourceManager_GetImage,identified,,
-0x0060e690,475,framework,Application resources and network,ResourceManager_LoadSound,identified,,
-0x0060e870,1733,framework,Application resources and network,ResourceManager_LoadFont,identified,,
-0x0060ef40,162,framework,Application resources and network,ResourceManager_GetOrLoadFont,identified,,
+0x0060e570,280,framework,Application resources and network,ResourceManager_GetImage,documented,re/framework_drawing.md,
+0x0060e690,475,framework,Application resources and network,ResourceManager_LoadSound,documented,re/framework_sound.md,
+0x0060e870,1733,framework,Application resources and network,ResourceManager_LoadFont,documented,re/framework_drawing.md,
+0x0060ef40,162,framework,Application resources and network,ResourceManager_GetOrLoadFont,documented,re/framework_drawing.md,
 0x0060eff0,315,framework,Application resources and network,ResourceManager_LoadNext,documented,re/resources.md,pictures then sounds then fonts; skips loaded
-0x0060f130,186,framework,Application resources and network,ResourceManager_StartLoading,identified,,begins a group
-0x0060f1f0,127,framework,Application resources and network,ResourceManager_LoadResources,identified,,
-0x0060f270,164,framework,Application resources and network,ResourceManager_CountResources,identified,,
+0x0060f130,186,framework,Application resources and network,ResourceManager_StartLoading,documented,re/framework_drawing.md,begins a group
+0x0060f1f0,127,framework,Application resources and network,ResourceManager_LoadResources,documented,re/framework_drawing.md,
+0x0060f270,164,framework,Application resources and network,ResourceManager_CountResources,documented,re/framework_drawing.md,
 0x0060f320,32,framework,Application resources and network,ResourceManager_CountImages,identified,,
 0x0060f340,32,framework,Application resources and network,ResourceManager_CountSounds,classified,,
 0x0060f360,32,framework,Application resources and network,ResourceManager_CountFonts,classified,,
@@ -4274,7 +4274,7 @@ address,size,category,group,name,status,doc,notes
 0x0060f5f0,113,framework,Application resources and network,ResourceManagerException_Throw,classified,,
 0x0060f670,390,framework,Application resources and network,ResourceManager_GetSoundThrow,classified,,
 0x0060f800,389,framework,Application resources and network,ResourceManager_GetFontThrow,classified,,
-0x0060f990,148,framework,Application resources and network,ResourceManager_ReplaceImage,identified,,
+0x0060f990,148,framework,Application resources and network,ResourceManager_ReplaceImage,documented,re/framework_drawing.md,
 0x0060fa30,30,framework,Application resources and network,DataElement_Construct,classified,,
 0x0060fa50,44,framework,Application resources and network,DataElement_Delete,classified,,
 0x0060fa80,20,framework,Application resources and network,DataElement_Destruct,classified,,
@@ -4293,8 +4293,8 @@ address,size,category,group,name,status,doc,notes
 0x00610270,44,framework,Application resources and network,DescParser_Delete,classified,,
 0x006102a0,156,framework,Application resources and network,DescParser_Destruct,classified,,
 0x00610340,47,framework,Application resources and network,DescParser_Error,identified,,
-0x00610370,285,framework,Application resources and network,DescParser_RunCommand,identified,,
-0x00610490,144,framework,Application resources and network,DescParser_IsImmediate,identified,,
+0x00610370,285,framework,Application resources and network,DescParser_RunCommand,documented,re/framework_drawing.md,
+0x00610490,144,framework,Application resources and network,DescParser_IsImmediate,documented,re/framework_drawing.md,
 0x00610520,409,framework,Application resources and network,DescParser_Unquote,classified,,
 0x006106c0,1340,framework,Application resources and network,DescParser_Dereference,classified,,
 0x00610c00,744,framework,Application resources and network,DescParser_DataElementToText,classified,,
@@ -4314,11 +4314,11 @@ address,size,category,group,name,status,doc,notes
 0x00612510,25,framework,Application resources and network,SharedCache_IsConnected,identified,,
 0x00612530,21,framework,Application resources and network,SharedCache_Disconnect,documented,re/framework.md,
 0x00612550,557,framework,Application resources and network,SharedCache_OpenRead,classified,,
-0x00612780,290,framework,Application resources and network,SharedCache_CloseRead,identified,,
-0x006128b0,131,framework,Application resources and network,SharedCache_SendRequest,identified,,
+0x00612780,290,framework,Application resources and network,SharedCache_CloseRead,documented,re/framework_drawing.md,
+0x006128b0,131,framework,Application resources and network,SharedCache_SendRequest,documented,re/framework_drawing.md,
 0x00612940,378,framework,Application resources and network,SharedCache_OpenWrite,classified,,
 0x00612ac0,295,framework,Application resources and network,SharedCache_CloseWrite,classified,,
-0x00612bf0,206,framework,Application resources and network,SharedCache_Forget,identified,,
+0x00612bf0,206,framework,Application resources and network,SharedCache_Announce,documented,re/framework_drawing.md,tells the other program a block is ready
 0x00612cc0,40,framework,Application resources and network,SharedCache_WriteBytes,identified,,
 0x00612cf0,62,framework,Application resources and network,SharedCache_WriteString,identified,,
 0x00612d30,40,framework,Application resources and network,SharedCache_ReadBytes,identified,,
@@ -4326,19 +4326,19 @@ address,size,category,group,name,status,doc,notes
 0x00612db0,107,framework,Application resources and network,EncodingParser_Construct,classified,,
 0x00612e20,44,framework,Application resources and network,EncodingParser_Delete,classified,,
 0x00612e50,134,framework,Application resources and network,EncodingParser_Destruct,classified,,
-0x00612ee0,152,framework,Application resources and network,EncodingParser_SetEncoding,identified,,five kinds
+0x00612ee0,152,framework,Application resources and network,EncodingParser_SetEncoding,documented,re/framework_widgets.md,five kinds
 0x00612f80,74,framework,Application resources and network,EncodingParser_ReadAsciiChar,identified,,
 0x00612fd0,732,framework,Application resources and network,EncodingParser_ReadUtf8Char,classified,,
 0x006132b0,385,framework,Application resources and network,EncodingParser_ReadUtf16Char,classified,,
-0x00613440,201,framework,Application resources and network,EncodingParser_ReadUtf16LittleChar,identified,,
-0x00613510,250,framework,Application resources and network,EncodingParser_ReadUtf16BigChar,identified,,
+0x00613440,201,framework,Application resources and network,EncodingParser_ReadUtf16LittleChar,documented,re/framework_widgets.md,
+0x00613510,250,framework,Application resources and network,EncodingParser_ReadUtf16BigChar,documented,re/framework_widgets.md,
 0x00613610,449,framework,Application resources and network,EncodingParser_OpenFile,classified,,
 0x006137e0,51,framework,Application resources and network,EncodingParser_CloseFile,identified,,
 0x00613820,76,framework,Application resources and network,EncodingParser_AtEnd,identified,,
-0x00613870,214,framework,Application resources and network,EncodingParser_SetStringSource,identified,,
-0x00613950,184,framework,Application resources and network,EncodingParser_GetChar,identified,,
+0x00613870,214,framework,Application resources and network,EncodingParser_SetStringSource,documented,re/framework_widgets.md,
+0x00613950,184,framework,Application resources and network,EncodingParser_GetChar,documented,re/framework_widgets.md,
 0x00613a10,35,framework,Application resources and network,EncodingParser_PutChar,identified,,
-0x00613a40,293,framework,Application resources and network,EncodingParser_PutString,identified,,
+0x00613a40,293,framework,Application resources and network,EncodingParser_PutString,documented,re/framework_widgets.md,
 0x00613b70,142,framework,Application resources and network,Container_613b70,classified,,container or stream copy; for String_EncodeUrl
 0x00613c00,91,framework,Application resources and network,Map_FreeNodes_613c00,classified,,container copy; for SEHCatcher_GetSymbolsFromMapFile
 0x00613c60,137,framework,Application resources and network,Container_613c60,classified,,container or stream copy; for SEHCatcher_GetSymbolsFromMapFile
@@ -4729,48 +4729,48 @@ address,size,category,group,name,status,doc,notes
 0x00628140,760,framework,Sound and music,DSoundManager_Construct,classified,,
 0x00628440,44,framework,Sound and music,DSoundManager_Delete,classified,,
 0x00628470,251,framework,Sound and music,DSoundManager_Destruct,classified,,
-0x00628570,235,framework,Sound and music,DSoundManager_FindFreeChannel,identified,,
+0x00628570,235,framework,Sound and music,DSoundManager_FindFreeChannel,documented,re/framework_sound.md,
 0x00628660,28,framework,Sound and music,DSoundManager_IsInitialized,identified,,
 0x00628680,81,framework,Sound and music,DSoundManager_VolumeToDecibel,identified,,
 0x006286e0,87,framework,Sound and music,DSoundManager_SetVolume,identified,,
-0x00628740,1386,framework,Sound and music,DSoundManager_LoadWav,identified,,
-0x00628cb0,621,framework,Sound and music,DSoundManager_LoadWithFMod,identified,,
+0x00628740,1386,framework,Sound and music,DSoundManager_LoadWav,documented,re/framework_sound.md,
+0x00628cb0,621,framework,Sound and music,DSoundManager_LoadWithFMod,documented,re/framework_sound.md,
 0x00628f20,36,framework,Sound and music,PakFileSound_SeekCallback,classified,,for the Vorbis reader
 0x00628f50,90,framework,Sound and music,DSoundManager_OpenVorbis,identified,,
 0x00628fb0,712,framework,Sound and music,DSoundManager_LoadOgg,classified,,
-0x00629280,1459,framework,Sound and music,DSoundManager_LoadAu,identified,,
+0x00629280,1459,framework,Sound and music,DSoundManager_LoadAu,documented,re/framework_sound.md,
 0x00629840,1727,framework,Sound and music,DSoundManager_LoadSound,documented,re/resources.md,cached wav mp3 ogg au
-0x00629f00,162,framework,Sound and music,DSoundManager_LoadSoundByName,identified,,
+0x00629f00,162,framework,Sound and music,DSoundManager_LoadSoundByName,documented,re/framework_sound.md,
 0x00629fb0,96,framework,Sound and music,DSoundManager_ReleaseSound,identified,,
 0x0062a010,63,framework,Sound and music,DSoundManager_GetFreeSoundId,identified,,
 0x0062a050,74,framework,Sound and music,DSoundManager_GetSoundCount,identified,,
 0x0062a0a0,50,framework,Sound and music,DSoundManager_SetBaseVolume,identified,,
 0x0062a0e0,50,framework,Sound and music,DSoundManager_SetBasePan,identified,,
 0x0062a120,104,framework,Sound and music,DSoundManager_GetFileTime,classified,,
-0x0062a190,1131,framework,Sound and music,DSoundManager_CacheAsFile,identified,,
+0x0062a190,1131,framework,Sound and music,DSoundManager_CacheAsFile,documented,re/framework_sound.md,
 0x0062a600,1049,framework,Sound and music,DSoundManager_WriteToCache,classified,,
 0x0062aa20,702,framework,Sound and music,DSoundManager_ReadFromCache,classified,,
-0x0062ace0,515,framework,Sound and music,DSoundManager_GetSoundInstance,identified,,
+0x0062ace0,515,framework,Sound and music,DSoundManager_GetSoundInstance,documented,re/framework_sound.md,
 0x0062aef0,97,framework,Sound and music,DSoundManager_ReleaseSounds,identified,,
-0x0062af60,126,framework,Sound and music,DSoundManager_ReleaseChannels,identified,,
-0x0062afe0,173,framework,Sound and music,DSoundManager_ReleaseFreeChannels,identified,,
-0x0062b090,126,framework,Sound and music,DSoundManager_StopAllSounds,identified,,
+0x0062af60,126,framework,Sound and music,DSoundManager_ReleaseChannels,documented,re/framework_sound.md,
+0x0062afe0,173,framework,Sound and music,DSoundManager_ReleaseFreeChannels,documented,re/framework_sound.md,
+0x0062b090,126,framework,Sound and music,DSoundManager_StopAllSounds,documented,re/framework_sound.md,
 0x0062b110,289,framework,Sound and music,DSoundManager_GetMasterVolume,classified,,
 0x0062b240,277,framework,Sound and music,DSoundManager_SetMasterVolume,classified,,
 0x0062b360,57,framework,Sound and music,DSoundManager_SetCooperativeWindow,identified,,
 0x0062b3a0,471,framework,Sound and music,DSoundInstance_Construct,classified,,
 0x0062b580,44,framework,Sound and music,DSoundInstance_Delete,classified,,
 0x0062b5b0,114,framework,Sound and music,DSoundInstance_Destruct,classified,,
-0x0062b630,184,framework,Sound and music,DSoundInstance_RehupVolume,identified,,
+0x0062b630,184,framework,Sound and music,DSoundInstance_RehupVolume,documented,re/framework_sound.md,
 0x0062b6f0,53,framework,Sound and music,DSoundInstance_RehupPan,identified,,
 0x0062b730,31,framework,Sound and music,DSoundInstance_Release,identified,,
 0x0062b750,30,framework,Sound and music,DSoundInstance_SetVolume,classified,,
 0x0062b770,30,framework,Sound and music,DSoundInstance_SetPan,classified,,
 0x0062b790,30,framework,Sound and music,DSoundInstance_SetBaseVolume,classified,,
 0x0062b7b0,30,framework,Sound and music,DSoundInstance_SetBasePan,classified,,
-0x0062b7d0,135,framework,Sound and music,DSoundInstance_Play,identified,,
+0x0062b7d0,135,framework,Sound and music,DSoundInstance_Play,documented,re/framework_sound.md,
 0x0062b860,69,framework,Sound and music,DSoundInstance_Stop,identified,,
-0x0062b8b0,186,framework,Sound and music,DSoundInstance_AdjustPitch,identified,,
+0x0062b8b0,186,framework,Sound and music,DSoundInstance_AdjustPitch,documented,re/framework_sound.md,
 0x0062b970,87,framework,Sound and music,DSoundInstance_IsPlaying,identified,,
 0x0062b9d0,83,framework,Sound and music,DSoundInstance_IsReleased,identified,,
 0x0062ba30,17,framework,Sound and music,DSoundInstance_GetVolume,identified,,
@@ -4792,24 +4792,24 @@ address,size,category,group,name,status,doc,notes
 0x0062c910,156,framework,Sound and music,BassMusicInterface_Destruct,classified,,
 0x0062c9b0,799,framework,Sound and music,BassMusicInterface_LoadMusic,classified,,
 0x0062ccd0,421,framework,Sound and music,BassMusicInterface_PlayMusic,classified,,
-0x0062ce80,147,framework,Sound and music,BassMusicInterface_StopMusic,identified,,
-0x0062cf20,149,framework,Sound and music,BassMusicInterface_StopAllMusic,identified,,
-0x0062cfc0,209,framework,Sound and music,BassMusicInterface_UnloadMusic,identified,,
-0x0062d0a0,185,framework,Sound and music,BassMusicInterface_UnloadAllMusic,identified,,
-0x0062d160,139,framework,Sound and music,BassMusicInterface_PauseMusic,identified,,
-0x0062d1f0,194,framework,Sound and music,BassMusicInterface_PauseAllMusic,identified,,
-0x0062d2c0,194,framework,Sound and music,BassMusicInterface_ResumeAllMusic,identified,,
-0x0062d390,139,framework,Sound and music,BassMusicInterface_ResumeMusic,identified,,
-0x0062d420,436,framework,Sound and music,BassMusicInterface_FadeIn,identified,,
-0x0062d5e0,132,framework,Sound and music,BassMusicInterface_FadeOut,identified,,
-0x0062d670,122,framework,Sound and music,BassMusicInterface_FadeOutAll,identified,,
-0x0062d6f0,126,framework,Sound and music,BassMusicInterface_SetVolume,identified,,
-0x0062d770,169,framework,Sound and music,BassMusicInterface_SetSongVolume,identified,,
-0x0062d820,215,framework,Sound and music,BassMusicInterface_SetSongMaxVolume,identified,,
-0x0062d900,153,framework,Sound and music,BassMusicInterface_IsPlaying,identified,,
-0x0062d9a0,154,framework,Sound and music,BassMusicInterface_SetMusicAmplify,identified,,
-0x0062da40,333,framework,Sound and music,BassMusicInterface_Update,identified,,
-0x0062db90,153,framework,Sound and music,BassMusicInterface_GetMusicOrder,identified,,
+0x0062ce80,147,framework,Sound and music,BassMusicInterface_StopMusic,documented,re/framework_sound.md,
+0x0062cf20,149,framework,Sound and music,BassMusicInterface_StopAllMusic,documented,re/framework_sound.md,
+0x0062cfc0,209,framework,Sound and music,BassMusicInterface_UnloadMusic,documented,re/framework_sound.md,
+0x0062d0a0,185,framework,Sound and music,BassMusicInterface_UnloadAllMusic,documented,re/framework_sound.md,
+0x0062d160,139,framework,Sound and music,BassMusicInterface_PauseMusic,documented,re/framework_sound.md,
+0x0062d1f0,194,framework,Sound and music,BassMusicInterface_PauseAllMusic,documented,re/framework_sound.md,
+0x0062d2c0,194,framework,Sound and music,BassMusicInterface_ResumeAllMusic,documented,re/framework_sound.md,
+0x0062d390,139,framework,Sound and music,BassMusicInterface_ResumeMusic,documented,re/framework_sound.md,
+0x0062d420,436,framework,Sound and music,BassMusicInterface_FadeIn,documented,re/framework_sound.md,
+0x0062d5e0,132,framework,Sound and music,BassMusicInterface_FadeOut,documented,re/framework_sound.md,
+0x0062d670,122,framework,Sound and music,BassMusicInterface_FadeOutAll,documented,re/framework_sound.md,
+0x0062d6f0,126,framework,Sound and music,BassMusicInterface_SetVolume,documented,re/framework_sound.md,
+0x0062d770,169,framework,Sound and music,BassMusicInterface_SetSongVolume,documented,re/framework_sound.md,
+0x0062d820,215,framework,Sound and music,BassMusicInterface_SetSongMaxVolume,documented,re/framework_sound.md,
+0x0062d900,153,framework,Sound and music,BassMusicInterface_IsPlaying,documented,re/framework_sound.md,
+0x0062d9a0,154,framework,Sound and music,BassMusicInterface_SetMusicAmplify,documented,re/framework_sound.md,
+0x0062da40,333,framework,Sound and music,BassMusicInterface_Update,documented,re/framework_sound.md,
+0x0062db90,153,framework,Sound and music,BassMusicInterface_GetMusicOrder,documented,re/framework_sound.md,
 0x0062dc30,92,framework,Sound and music,FMod_CheckFunction,classified,,
 0x0062dc90,1375,framework,Sound and music,FMod_LoadLibrary,classified,,
 0x0062e1f0,44,framework,Sound and music,FMod_Delete,classified,,
@@ -4822,9 +4822,9 @@ address,size,category,group,name,status,doc,notes
 0x0062e460,104,framework,Sound and music,FModMusicInterface_FreeMap,classified,,
 0x0062e4d0,159,framework,Sound and music,FModMusicInterface_Destruct,classified,,
 0x0062e570,1546,framework,Sound and music,FModMusicInterface_LoadStream,classified,,
-0x0062eb80,209,framework,Sound and music,FModMusicInterface_LoadStreamOnly,identified,,
-0x0062ec60,860,framework,Sound and music,FModMusicInterface_LoadStreamsWithExtra,identified,,
-0x0062efc0,114,framework,Sound and music,FModMusicInterface_LoadMusic,identified,,
+0x0062eb80,209,framework,Sound and music,FModMusicInterface_LoadStreamOnly,documented,re/framework_sound.md,
+0x0062ec60,860,framework,Sound and music,FModMusicInterface_LoadStreamsWithExtra,documented,re/framework_sound.md,
+0x0062efc0,114,framework,Sound and music,FModMusicInterface_LoadMusic,documented,re/framework_sound.md,
 0x0062f040,412,framework,Sound and music,FModMusicInterface_PlayMusic,classified,,
 0x0062f1e0,183,framework,Sound and music,FModMusicInterface_PauseMusic,classified,,
 0x0062f2a0,183,framework,Sound and music,FModMusicInterface_ResumeMusic,classified,,
@@ -4889,13 +4889,13 @@ address,size,category,group,name,status,doc,notes
 0x00632550,59,framework,Image files,ImageLib_ReadGifBlock,identified,,
 0x00632590,3774,framework,Image files,ImageLib_ReadGif,classified,,
 0x00633450,49,framework,Image files,ImageLib_ErrorExit,classified,,
-0x00633490,419,framework,Image files,ImageLib_SetWarningLevel,identified,,
+0x00633490,419,framework,Image files,ImageLib_SetJpegQuality,documented,re/framework_drawing.md,quantisation table for quality 0-100
 0x00633640,11549,framework,Image files,ImageLib_WriteJpeg,classified,,
 0x00636360,543,framework,Image files,ImageLib_WritePng,classified,,
 0x00636580,24,framework,Image files,ImageLib_JpegInitSource,classified,,
-0x006365a0,182,framework,Image files,ImageLib_JpegFillBuffer,identified,,
+0x006365a0,182,framework,Image files,ImageLib_JpegFillBuffer,documented,re/framework_drawing.md,
 0x00636660,88,framework,Image files,ImageLib_JpegSkipInput,classified,,
-0x006366c0,170,framework,Image files,ImageLib_JpegSetSource,identified,,
+0x006366c0,170,framework,Image files,ImageLib_JpegSetSource,documented,re/framework_drawing.md,
 0x00636770,991,framework,Image files,ImageLib_ReadJpeg,classified,,
 0x00636b50,209,framework,Image files,ImageLib_FindJ2KLibrary,classified,,
 0x00636c30,43,framework,Image files,ImageLib_UnloadJ2KLibrary,identified,,
@@ -4907,7 +4907,7 @@ address,size,category,group,name,status,doc,notes
 0x006370e0,2427,framework,Image files,ImageLib_FindImage,documented,re/resources.md,endings and then _name and name_ as alpha
 0x00637a60,431,framework,Image files,Crc32,documented,re/saved_level.md,"start value, data, length; table at 0x6ead58"
 0x00637c10,208,framework,Image files,Zlib_Uncompress,classified,,
-0x00637ce0,715,framework,Image files,SexyApp_Construct,identified,,base constructor called first by GameApp_Construct
+0x00637ce0,715,framework,Image files,SexyApp_Construct,documented,re/framework_widgets.md,base constructor called first by GameApp_Construct
 0x00637fb0,44,framework,Image files,SexyApp_Delete,classified,,
 0x00637fe0,359,framework,Image files,SexyApp_Destruct,classified,,
 0x00638150,780,framework,PopCap application and licence client,sub_00638150,unknown,,

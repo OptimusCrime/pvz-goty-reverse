@@ -50,7 +50,7 @@ Manager fields: 0x7c popup, 0xa0 focus, 0xa4 last pressed, 0xa8 under the mouse,
 2. The loop takes them out in 0x5dd270 and gives them to 0x5d9e70. While a recorded session is played, 0x5d8aa0 takes them from the recording instead.
 3. Mouse places are turned into places on the canvas (0x54ead0). The manager looks for the widget under them (0x54c1a0): front to back, children before parents, only visible ones that take the mouse, nothing below a modal one.
 4. Another widget than before: slot 51 of the old, 50 of the new. A press makes it the pressed one and gives it the focus if it wants it; until the button is up it gets slot 58, wherever the mouse is. A press outside a popup closes the popup.
-5. Keys, letters and the wheel (0x54fdd0) go to the widget with the focus only. Tab is handled in slot 48.
+5. Keys, letters and the wheel (0x54fdd0) go to the widget with the focus only. Tab is handled in slot 48. Tab with Ctrl held never gets there: it goes to the widget at the manager's 0x64 (0x54fe20), which nothing was found to set.
 
 **Update:** 0x5dd5a0, slot 7 (0x5dca10), slot 8 (0x5d4720), manager, slot 23 from the top widget down. **Drawing:** slot 91 (0x5d5660), manager 0x54f1e0: only top widgets that are marked, and those
 overlapping them, slot 27, 26, then the second drawings by their number, then 0x565400 copies the picture to the window. Updates per second and time account: [app_life.md](app_life.md).
@@ -76,4 +76,4 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 | loaded at run time | - | `bass.dll`, `fmod.dll` (the older FSOUND functions), `j2k-codec.dll` | 0x62bab0, 0x62dc90, 0x636cd0 |
 
 ## Unknown
-Whether the advertisement loader (0x5fda20) is ever used by this game; element types of about 600 container copies (only their first user is noted).
+Element types of about 600 container copies (only their first user is noted).
