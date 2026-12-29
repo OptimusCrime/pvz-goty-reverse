@@ -73,7 +73,7 @@ Cloud files without a list: a list with made-up names is built from the files fo
 | anything else | message and end |
 
 ## Registry (read 0x5d2ed0, written 0x5d2390)
-Key: `RegistryKey` from `partner.xml`, here `SteamPopCap\PlantsVsZombies`; without it `PopCap\PlantsVsZombies`.
+Key: `RegistryKey` from `partner.xml`, here `SteamPopCap\PlantsVsZombies`; without it `PopCap\PlantsVsZombies`. The start reads the properties first, then the registry (0x5df250).
 `MusicVolume`, `SfxVolume` (hundredths; 85 and 55 at first), `Muted`, `ScreenMode` (0 window), `PreferredX`, `PreferredY`, `CustomCursors`, `InProgress`, `WaitForVSync`, `CurUser` (last player).
 
 ## Keys and words that still work
