@@ -1,6 +1,6 @@
 // pvzre.dll: joins the original game started through Steam and leads its functions to ours (Detours). Loaded by the launcher.
 // pvzre.txt next to the DLL, one word a line: `original` replaces nothing, `trace` writes checksums of every update to pvzre.trace
-// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), any other word is a function to leave out. What happened is written to pvzre.log.
+// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), `fast` hurries it, `again` plays back with this computer's own drawing, sounds and clock and notes them as while recording, `look` writes the plain bytes of the level now and then to pvzre.look, any other word is a function to leave out. What happened is written to pvzre.log.
 #include <windows.h>
 #include <detours.h>
 #include <tlhelp32.h>
@@ -10,8 +10,10 @@
 #include <vector>
 #include "game_build.h"
 #include "replace.h"
+#include "replay/clock.h"
 #include "replay/draws.h"
 #include "replay/play_start.h"
+#include "replay/sounds.h"
 #include "replay/trace.h"
 #include "replay/turns.h"
 #include "replay/world.h"
@@ -36,12 +38,28 @@ void Log(const char* format, ...) {
 // One update of the whole game (App_UpdateFrame), passed on to the original and then noted.
 void(__thiscall* g_updateFrame)(pvzre::App*) = reinterpret_cast<void(__thiscall*)(pvzre::App*)>(0x4577A0);
 FILE* g_trace = nullptr;
+FILE* g_look = nullptr;  // to find out why a checksum differs: update, then the level and its mode's part
+// The original's own factor for the speed of playing back (its keys + and -), and no waiting for the screen. Only once loading is over.
+bool g_fast = false;
+void HurryUp(unsigned char* app) {
+    constexpr int kLoadingDone = 0x56B, kSpeed = 0x4F0, kWaitForScreen = 0x664;
+    if (!g_fast || !app[kLoadingDone]) return;
+    *reinterpret_cast<double*>(app + kSpeed) = 20; app[kWaitForScreen] = 0;
+}
 void __fastcall TracedUpdateFrame(pvzre::App* app) {
-    pvzre::Draws_BeforeUpdate(app);
+    pvzre::Clock_BeforeUpdate(app); pvzre::Draws_BeforeUpdate(app); HurryUp(reinterpret_cast<unsigned char*>(app));
     g_updateFrame(app);
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
+    if (g_look && app->board && app->board->challenge && row.update % 300 == 0) {
+        fwrite(&row.update, 4, 1, g_look); fwrite(app->board, sizeof(pvzre::Board), 1, g_look); fwrite(app->board->challenge, sizeof(pvzre::Challenge), 1, g_look); fflush(g_look);
+    }
     if (row.update % 100 == 0) fflush(g_trace);  // a crash loses a second at most
+}
+// The game does not clear the memory of its records (a level for one), so what it does can depend on what lay there before. Recording and playing back both get it cleared.
+void*(__cdecl* g_allocate)(std::size_t) = reinterpret_cast<void*(__cdecl*)(std::size_t)>(0x69FD92);  // new of the library; its other name (0x68ead7) goes on here
+void* __cdecl AllocateCleared(std::size_t size) {
+    void* p = g_allocate(size); if (p) memset(p, 0, size); return p;
 }
 std::vector<HANDLE> OtherThreads() {
     std::vector<HANDLE> threads; HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0); THREADENTRY32 e{sizeof e};
@@ -121,11 +139,22 @@ DWORD WINAPI Install(void*) {
         if (LONG e = DetourAttach(&originals[i], reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
     }
     if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
+    if (without.count("look")) _wfopen_s(&g_look, Beside(L"pvzre.look").c_str(), L"wb");
     const bool play = without.count("play") != 0;
+    if (play || g_trace) DetourAttach(reinterpret_cast<void**>(&g_allocate), reinterpret_cast<void*>(AllocateCleared));
     int pictures = 0;
-    if (play) pictures = pvzre::Draws_Follow(Beside(L"pvzre.draws"));
-    if (play || (g_trace && pvzre::Draws_Note(Beside(L"pvzre.drawn")))) pvzre::Draws_Attach();
+    g_fast = play && without.count("fast");
+    const bool follow = play && !without.count("again");
+    if (follow) pictures = pvzre::Draws_Follow(Beside(L"pvzre.draws"));
+    if (follow || (g_trace && pvzre::Draws_Note(Beside(L"pvzre.drawn")))) pvzre::Draws_Attach();
+    const bool clock = follow && pvzre::Clock_Follow(Beside(L"pvzre.clock"));
+    if (!follow && g_trace) pvzre::Clock_Note(Beside(L"pvzre.began"));
+    const int ends = follow ? pvzre::Sounds_Follow(Beside(L"pvzre.sounds")) : 0;
+    if (follow || (g_trace && pvzre::Sounds_Note(Beside(L"pvzre.heard")))) pvzre::Sounds_Attach();
     if (play) {
+        if (!follow) Log("play: noted anew");
+        Log(clock ? "play: the recorded time of day" : "play: no time of day recorded, so some fixed one");
+        if (ends < 0) Log("play: no list of sounds, so each ends after a fixed time"); else Log("play: %d ends of sounds as recorded", ends);
         if (pictures < 0) Log("play: no list of pictures, so one after every update"); else Log("play: %d pictures as recorded", pictures);
         char data[MAX_PATH]; WideCharToMultiByte(CP_ACP, 0, Beside(L"pvzre.play\\").c_str(), -1, data, MAX_PATH, nullptr, nullptr);
         const int files = pvzre::World_Enter(Beside(L"pvzre.cloud"), data);

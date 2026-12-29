@@ -23,7 +23,12 @@
 - Playing back has its own cloud and data folder now (`src/pvzre/replay/world.cpp`): it can neither read nor change the player's saves.
 - Observed in the next try: loading done, checksums the same up to update 738; then the click on the title was not taken (window not active when it was made), all of the menu 208 updates late,
   its random numbers otherwise the same. Cured and tested with the original's own button.
-- Not known yet: whether the level itself then plays out the same. Next: `python tools/session.py play try1 original`, then the long recording.
+- The next replay looked right to the eye but was not exact: from the level's intro on one update apart, from about 26,773 on really different.
+- **Exact now (observed, 21:13):** three more things came from outside: after which updates a picture is drawn, when a sound has ended (a random number is taken only if a place is free), the time of day (graves,
+  garden). They are noted while recording and given back. `session.py again` made a recording without a player, playing it back: 28,499 updates, all the same, in 40 s with `--fast`.
+- `--direct` works: the game starts through Steam without anybody at the computer, so replays can be tests from now on. `try1` is older than these notes and can not be exact; two replays of it are the same.
+- Corrected: the graves' seed is the time when the program was started, so the same graves return only until the game is closed.
+- Next: the long recording by the user (no Alt+Tab), then `play <name> ours`.
 
 ### 2026-12-29 (5): the goal is the whole game in our own code; rewriting begun (the game was not run)
 - **Goal made clear by the user:** the same as Settlers 3, the whole game rewritten, played with one's own copy; behaviour the same, code our own. The limit "documentation only" was our own mistake and is gone. Later: no 32-bit or Windows ties (macOS), then new modes and plants. Never commit files, text or keys of the game: `tools/guard.py` runs before each commit.

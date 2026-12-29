@@ -7,8 +7,10 @@
 #include <cstring>
 #include "game_build.h"
 #include "replace.h"
+#include "replay/clock.h"
 #include "replay/draws.h"
 #include "replay/play_start.h"
+#include "replay/sounds.h"
 #include "replay/world.h"
 
 // The program itself lies at 0x300000, this behind it, over all of the game's place.
@@ -45,7 +47,25 @@ static void TellPictures(unsigned char* app) {
         reinterpret_cast<void(__thiscall*)(void*)>(0x4577A0)(app);
         if (i != 2 && i != 6) reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kDrawAt)(app);
     }
-    printf("pictures%s\n", g_pictures);
+    FILETIME t; (*reinterpret_cast<void(WINAPI**)(FILETIME*)>(pvzre::kTimeSlot))(&t);
+    printf("pictures%s\ntime %u %u\n", g_pictures, t.dwLowDateTime, *reinterpret_cast<unsigned*>(app + pvzre::kStartTimeOf));
+}
+// Sounds: the two places where the game asks, with a sound card whose sounds have all ended and which has no channel. In updates 1 and 2 each is asked twice.
+static bool __fastcall NeverPlays(void*) { return false; }
+static void* __fastcall NoChannel(void*, void*, unsigned) { return nullptr; }
+static void PrepareSounds() {
+    *reinterpret_cast<void**>(pvzre::kTimeSlot) = reinterpret_cast<void*>(GetSystemTimeAsFileTime);
+    Jump(pvzre::kSoundPlaysAt, NeverPlays); Jump(pvzre::kGetChannelAt, NoChannel);
+    const unsigned char plays[] = {0xB8, 0x70, 0xB9, 0x62, 0, 0xFF, 0xD0, 0xC3}, channel[] = {0x6A, 5, 0xB8, 0xE0, 0xAC, 0x62, 0, 0xFF, 0xD0, 0xC3};  // mov eax, function; call eax; ret
+    memcpy(reinterpret_cast<void*>(pvzre::kAskedForEnd - 7), plays, sizeof plays); memcpy(reinterpret_cast<void*>(pvzre::kAskedForChannel - 9), channel, sizeof channel);
+}
+static void TellSounds(unsigned char* app) {
+    *reinterpret_cast<void**>(0x731CDC) = app; printf("sounds");
+    for (int i = 1; i <= 2; ++i) {
+        *reinterpret_cast<int*>(app + 0x4E4) = i;
+        for (int k = 0; k < 2; ++k) printf(" %d%d", reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kAskedForEnd - 7)(app), reinterpret_cast<void*(__thiscall*)(void*)>(pvzre::kAskedForChannel - 9)(app) != nullptr);
+    }
+    printf(", others %d\n", reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kSoundPlaysAt)(app));
 }
 static void TellWorld(void* app) {
     auto* s = (*reinterpret_cast<Storage*(__cdecl**)()>(pvzre::kStorageSlot))(); void* stats = (*reinterpret_cast<void*(__cdecl**)()>(pvzre::kStatsSlot))();
@@ -73,7 +93,7 @@ static int Play(int early) {
     const unsigned char load[] = {0xFF, 0x81, 0x04, 0x06, 0, 0, 0xC7, 0x41, 0x08, 77, 0, 0, 0, 0xB0, 0x01, 0xC2, 0x04, 0x00};
     const unsigned char sow[] = {0x8B, 0x44, 0x24, 0x04, 0xA3, 0, 0, 0x7E, 0, 0xC3};
     memcpy(reinterpret_cast<void*>(pvzre::kInitAt), start, sizeof start); memcpy(reinterpret_cast<void*>(pvzre::kReadDemoAt), load, sizeof load); memcpy(reinterpret_cast<void*>(pvzre::kSeedAt), sow, sizeof sow);
-    PrepareWorld(); Jump(pvzre::kDrawAt, NotePicture);
+    PrepareWorld(); Jump(pvzre::kDrawAt, NotePicture); PrepareSounds();
     const unsigned char count1[] = {0xFF, 0x81, 0xE4, 0x04, 0, 0, 0xC3}; memcpy(reinterpret_cast<void*>(0x4577A0), count1, sizeof count1);  // one update
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(0x400000); auto* nt = reinterpret_cast<IMAGE_NT_HEADERS32*>(0x400100);
     nt->FileHeader.TimeDateStamp = kGameTimestamp; nt->OptionalHeader.AddressOfEntryPoint = kGameEntryRva; dos->e_lfanew = 0x100; dos->e_magic = IMAGE_DOS_SIGNATURE;
@@ -81,7 +101,7 @@ static int Play(int early) {
     const int before = reinterpret_cast<int(__thiscall*)(void*)>(pvzre::kInitAt)(app);
     *seed = 5; char error[28]; const bool good = reinterpret_cast<bool(__thiscall*)(void*, void*)>(pvzre::kReadDemoAt)(app, error);
     printf("loaded %d before the start, %d in all, answer %d, seed %d %d\n", before, *count, good, *seed, *reinterpret_cast<int*>(0x7E0000));
-    TellWorld(app); TellPictures(app);
+    TellWorld(app); TellPictures(app); TellSounds(app);
     return 0;
 }
 
@@ -96,14 +116,15 @@ int wmain(int argc, wchar_t** argv) {
     FreeLibrary(table);
     const unsigned char answer[] = {0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0xC3, 0x90, 0x90};
     for (int i = 0; i < count; ++i) memcpy(reinterpret_cast<void*>(places[i]), answer, sizeof answer);
-    memcpy(reinterpret_cast<void*>(kUpdateFrame), answer, sizeof answer); Jump(pvzre::kDrawAt, NoPicture);
+    memcpy(reinterpret_cast<void*>(kUpdateFrame), answer, sizeof answer); Jump(pvzre::kDrawAt, NoPicture); PrepareSounds();
     if (!LoadLibraryW(argv[1])) { puts("the DLL does not load"); return 4; }
     int replaced = 0;
     for (int tries = 0; tries < 100 && replaced < count; ++tries) { Sleep(50); replaced = 0; for (int i = 0; i < count; ++i) replaced += *reinterpret_cast<unsigned char*>(places[i]) == 0xE9; }
     Sleep(100);
     int three = 3, kept = 0, worth = CallWithEax(kMoneyWorth, reinterpret_cast<int>(&three), &kept);
-    static unsigned char app[0xA18]; *reinterpret_cast<int*>(app + 0x918) = 7;
+    static unsigned char app[0xA18]; *reinterpret_cast<int*>(app + 0x918) = 7; *reinterpret_cast<int*>(app + pvzre::kStartTimeOf) = 4711;
     for (int i = 1; i <= 100; ++i) { *reinterpret_cast<int*>(app + 0x4E4) = i; reinterpret_cast<void(__thiscall*)(void*)>(kUpdateFrame)(app); if (i % 3) reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kDrawAt)(app); }
+    TellSounds(app);
     printf("%d of %d replaced, worth %d, register kept %d\n", replaced, count, worth, kept);
     return 0;
 }

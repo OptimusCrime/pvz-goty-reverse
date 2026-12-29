@@ -4,8 +4,11 @@
   python tools/session.py record <name>            you play; the original records itself, pvzre.dll only writes checksums
   python tools/session.py play <name> original     plays it back without us: must be the same as when it was recorded
   python tools/session.py play <name> ours         plays it back with all our functions in place
+  python tools/session.py again <name> <new>       plays it back with this computer's own drawing, sounds and clock and notes those: a new recording without anybody playing,
+                                                  to check that playing back <new> gives exactly the same (after a while the clicks no longer fit the game; that does not matter)
   python tools/session.py compare <name>           where the runs part (also done after each playing back)
-Add --direct to hand the options to steam.exe itself instead of a steam:// address: that may do without Steam's question (not tried yet).
+Add --direct to hand the options to steam.exe itself instead of a steam:// address: that does without Steam's question (tried: nobody has to be there).
+Add --fast to play back up to 20 times as fast.
 Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
 """
 import ctypes, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
@@ -20,7 +23,7 @@ def begin(options):
     subprocess.Popen([steam, "-applaunch", str(APP), *options])
 def run(options, words, trace):
     """Starts the game with these options, joins it and waits for its end."""
-    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", "pvzre.drawn")]
+    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", *NOTED.values())]
     print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if "play" in words else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
     said = joiner.communicate()[0].strip(); print(said)
     if joiner.returncode: return False
@@ -47,8 +50,10 @@ def compared(name):
         if not path.exists() or not first.exists(): continue
         a, b = align(rows(first.read_bytes()), rows(path.read_bytes())); d = compare(a, b); good &= not d and bool(a); print(f"{other}: {min(len(a), len(b)):,} updates compared, " + (f"first difference in {d}" if d else "all the same"))
     return good
+NOTED = {"draws": "pvzre.drawn", "sounds": "pvzre.heard", "clock": "pvzre.began"}  # after which updates a picture was drawn, when a sound had ended, the time of day at the first update
+def keep_noted(name): [shutil.move(BIN / file, RAW / f"{name}.{n}") for n, file in NOTED.items() if (BIN / file).exists()]
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("record", "play", "compare"): print(__doc__); return 2
+    if len(sys.argv) < 3 or sys.argv[1] not in ("record", "play", "compare", "again"): print(__doc__); return 2
     what, name = sys.argv[1:3]; file = RAW / f"{name}.dmo"
     if what == "compare": return not compared(name)
     if " " in str(file): print("the folder's path must not have blanks"); return 2
@@ -57,18 +62,24 @@ def main():
         if not steam_cloud(): print("note: Steam has no cloud files for this game, or nobody is signed in")
         print(f"saves at the start: {copied(steam_cloud(), RAW / f'{name}.cloud')} in the cloud, {copied(USERDATA, RAW / f'{name}.userdata')} on disk")  # what the recording does not hold (docs/replaying.md)
         if not run(["-record", f"-demofile={file}"], ["original", "trace"], RAW / f"{name}.recorded.trace"): return 1
-        if (BIN / "pvzre.drawn").exists(): shutil.move(BIN / "pvzre.drawn", RAW / f"{name}.draws")  # after which updates a picture was drawn
+        keep_noted(name)
         if not file.exists(): print("the game wrote no recording"); return 1
         r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
-    mode = next((a for a in sys.argv[3:] if a != "--direct"), "ours")
+    if what == "again":
+        new = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else ""
+        if not new or not file.exists() or (RAW / f"{new}.dmo").exists(): print("again <name> <new>: a recording there is, and a name that is free"); return 2
+        shutil.copy(file, RAW / f"{new}.dmo"); [copied(RAW / f"{name}.{d}", RAW / f"{new}.{d}") for d in ("cloud", "userdata")]; name, file = new, RAW / f"{new}.dmo"
+    mode = "original" if what == "again" else next((a for a in sys.argv[3:] if not a.startswith("--")), "ours")
     if mode not in ("ours", "original") or not file.exists(): print("play <name> ours|original, after recording it"); return 2
     data = file.read_bytes()
     if full_screen(Recording(data)):  # played back in a window always: the mouse has to fit that
         ctypes.windll.user32.SetProcessDPIAware(); screen = [ctypes.windll.user32.GetSystemMetrics(i) for i in (0, 1)]; file = RAW / f"{name}.window.dmo"; file.write_bytes(in_window(data, *screen)); print(f"recorded in full screen ({screen[0]} x {screen[1]}): mouse fitted to the window")
     if not (RAW / f"{name}.cloud").exists(): print("no copy of the cloud from the start of this recording: taken as empty")
-    copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves(); (BIN / "pvzre.draws").unlink(missing_ok=True)
-    if (RAW / f"{name}.draws").exists(): shutil.copy(RAW / f"{name}.draws", BIN / "pvzre.draws")
-    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace")
+    copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves(); [(BIN / f"pvzre.{n}").unlink(missing_ok=True) for n in NOTED]
+    for n in NOTED:
+        if (RAW / f"{name}.{n}").exists(): shutil.copy(RAW / f"{name}.{n}", BIN / f"pvzre.{n}")
+    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original"), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
+    if what == "again": keep_noted(name)
     print("your own saves: " + ("untouched" if saves() == before else "CHANGED while playing back; this should not happen, please tell"))
     return not (done and compared(name))
 if __name__ == "__main__": sys.exit(main())

@@ -11,7 +11,7 @@ Other modes also use 7, 8 and 9. Tests: night 1, 3, 5, 6, 8; pool 2, 3; roof 4, 
 In the first adventure level 1 has one row and levels 2 and 3 have three, as has mode 38 (rows 1 to 3).
 
 **Graves:** set per column, more of them in later levels (4 in level 11, 13 in level 20). Their generator does not use the ordinary
-random numbers: its start is board 0x5634 + player number (0x20) + 101 x completed adventures + level. The same player gets the same graves again,
+random numbers: its start is board 0x5634 + player number (0x20) + 101 x completed adventures + level. 0x5634 is the time when the program was started (app 0x990, 0x453899): the same graves again only until the game is closed,
 except in the hammer levels (level 15, mode 30) and mode 45, which use the ordinary random numbers.
 
 **Sun (0x5578):** 50; 150 in level 1 of the first adventure and in modes 61 to 70; 5000 in mode 31; 0 in modes 20, 24, 30, 51 to 60 and levels 15 and 35.

@@ -41,3 +41,14 @@ Two more faults of the original's playing back, seen with the first recording an
 6. `python tools/session.py play first ours`: the same with all our functions in place.
 
 A copy of your saves before the first time does no harm: playing back may write files.
+
+## Exact since 2026-12-29, 21:13 (observed in the running game)
+Besides pictures two more things came from outside; `src/pvzre/replay/sounds.cpp` and `clock.cpp` note them while recording and give the same back:
+- **Ends of sounds** (`<name>.sounds`). A sound takes a random number only when one of its eight places is free, and a place is free when the sound card has played to the end. Two replays of the
+  same recording parted at about update 8,500 because of it.
+- **Time of day** (`<name>.clock`): graves, Dave's plants and the garden. From the first update on it goes by updates, a hundred to the second, in recording and playing back alike.
+- Not from outside but different each time: memory that the game does not clear (the list of waves); new memory is now cleared in both.
+
+`session.py again try1 noted1 --direct --fast` made a recording without anybody playing (own drawing, sounds and clock), `play noted1 original --direct --fast` gave **28,499 updates, all the same**, in
+about 40 s. `try1` itself was recorded before all this: it can not be played back exactly, but two replays of it are the same (28,283 updates).
+`--direct` starts the game through Steam without anybody at the computer. `check_pvzre.py` refuses to run while the game is running: its stand-in has the same name.

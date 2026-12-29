@@ -27,8 +27,8 @@ TraceRow TraceNow(const App* app) {
     Sum random; random.Add(g_randomState, sizeof g_randomState); row.random = random.value;
     const Board* board = app->board;
     if (!board) return row;
-    constexpr unsigned kFrom = 0x17C, kClock = 0x57A4;  // before: pools and parts; after: times of the clock
-    Sum sum; sum.Add(reinterpret_cast<const char*>(board) + kFrom, kClock - kFrom); row.board = sum.value;
+    constexpr unsigned kFrom = 0x17C, kDay = 0x5634, kClock = 0x57A4;  // before: pools and parts; between: the time of day at the start; after: times of the clock
+    Sum sum; sum.Add(reinterpret_cast<const char*>(board) + kFrom, kDay - kFrom); sum.Add(reinterpret_cast<const char*>(board) + kDay + 4, kClock - kDay - 4); row.board = sum.value;
     row.sun = static_cast<std::uint32_t>(board->sun);
     if (board->challenge) { Sum c; c.Add(reinterpret_cast<const char*>(board->challenge) + 8, 0xBC - 8); row.challenge = c.value; }
     row.zombies = SumOf(board->zombies); row.plants = SumOf(board->plants); row.projectiles = SumOf(board->projectiles);
