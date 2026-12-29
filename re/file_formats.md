@@ -47,4 +47,9 @@ these have data of their own after the record: text, image and font (length and 
 each record's own fields) and values over time (key count, then 20-byte keys: time, low, high, two whole numbers for the
 kinds of curve). `tools/compiled.py check` decodes all 107 files to the last byte. Texts, flags, choices, whole numbers,
 list lengths and 967 plain values agree with the readable files; two image names differ in upper and lower case.
-The 1,162 values written as curves are decoded but not compared yet.
+The 1,162 values written with several keys, ranges or curves agree as well.
+
+Written form of a value over time: keys separated by spaces, each `value` or `[low high]`, optionally `,time` in percent.
+Times not given are spread evenly between their neighbours. A curve name may stand between two keys. Numbers of the curves
+in the compiled files: Constant 0, Linear 1 (the default), EaseIn 2, EaseOut 3, EaseInOutWeak 5, FastInOutWeak 7, Bounce 9.
+One file has `[.3.8]`, clearly meant as two numbers; the original read it as .3 alone.

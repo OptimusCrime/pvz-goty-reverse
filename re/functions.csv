@@ -691,8 +691,8 @@ address,size,category,group,name,status,doc,notes
 0x00445f10,37,game,Game code,sub_00445f10,classified,,vtable slot of vtable_6ee4f8[0]
 0x00445f40,83,game,Game code,sub_00445f40,classified,,vtable slot of vtable_6ee4f4[0]; constructs or destroys vtable_6ee4f4
 0x00445fa0,89,game,Game code,sub_00445fa0,classified,,"constructs or destroys vtable_6ee4f4, vtable_6ee4f8"
-0x00446000,163,game,Game code,sub_00446000,classified,,constructs or destroys vtable_6ee4f8
-0x004460b0,88,game,Game code,sub_004460b0,unknown,,
+0x00446000,163,game,Game code,DataReader_Read,documented,re/user_file.md,from memory or a file; throws at the end
+0x004460b0,88,game,Game code,DataReader_ReadString,documented,re/user_file.md,2-byte length
 0x00446110,88,game,Game code,sub_00446110,unknown,,
 0x00446170,166,game,Game code,sub_00446170,unknown,,
 0x00446220,46,game,Game code,sub_00446220,unknown,,
@@ -753,9 +753,9 @@ address,size,category,group,name,status,doc,notes
 0x00447c70,75,game,Game code,sub_00447c70,classified,,vtable slot of vtable_6ee538[0]; constructs or destroys vtable_6ee538
 0x00447cc0,55,game,Game code,sub_00447cc0,classified,,constructs or destroys vtable_6ee538
 0x00447d00,55,game,Game code,sub_00447d00,unknown,,
-0x00447d40,69,game,Game code,sub_00447d40,unknown,,
-0x00447d90,71,game,Game code,sub_00447d90,unknown,,
-0x00447de0,164,game,Game code,sub_00447de0,unknown,,
+0x00447d40,69,game,Game code,DataWriter_WriteNumber,documented,re/user_file.md,4 bytes
+0x00447d90,71,game,Game code,DataWriter_WriteShort,documented,re/user_file.md,2 bytes
+0x00447de0,164,game,Game code,DataWriter_WriteString,documented,re/user_file.md,2-byte length
 0x00447e90,64,game,Game code,sub_00447e90,unknown,,
 0x00447ed0,68,game,Game code,sub_00447ed0,unknown,,
 0x00447f20,112,game,Game code,sub_00447f20,unknown,,
@@ -1300,14 +1300,14 @@ address,size,category,group,name,status,doc,notes
 0x0046e7f0,99,game,Game code,sub_0046e7f0,unknown,,
 0x0046e860,47,game,Game code,sub_0046e860,unknown,,
 0x0046e890,32,game,Game code,sub_0046e890,unknown,,
-0x0046e8b0,128,game,Game code,sub_0046e8b0,unknown,,
-0x0046e930,6043,game,Game code,sub_0046e930,unknown,,
+0x0046e8b0,128,game,Game code,Player_SyncSummary,documented,re/user_file.md,"name, use order, id"
+0x0046e930,6043,game,Game code,Player_Sync,documented,re/user_file.md,reads or writes the whole player file
 0x004700cb,83,game,Game code,sub_004700cb,unknown,,
-0x00470120,734,game,Game code,sub_00470120,classified,,constructs or destroys vtable_6ee4f4
+0x00470120,734,game,Game code,Player_Load,identified,re/user_file.md,file or Steam cloud
 0x004703fe,43,game,Game code,sub_004703fe,unknown,,
-0x00470430,1066,game,Game code,sub_00470430,classified,,constructs or destroys vtable_6ee538
-0x00470860,286,game,Game code,sub_00470860,unknown,,
-0x00470980,267,game,Game code,sub_00470980,unknown,,
+0x00470430,1066,game,Game code,Player_Save,identified,re/user_file.md,"writes, then reads back and compares"
+0x00470860,286,game,Game code,Player_DeleteFiles,documented,re/user_file.md,player file and saved levels 0 to 0x49
+0x00470980,267,game,Game code,Player_Reset,documented,re/user_file.md,starting values
 0x00470a90,47,game,Game code,sub_00470a90,unknown,,
 0x00470ac0,119,game,Game code,sub_00470ac0,unknown,,
 0x00470b40,388,game,Game code,sub_00470b40,unknown,,
@@ -1326,13 +1326,13 @@ address,size,category,group,name,status,doc,notes
 0x00471ce0,76,game,Game code,sub_00471ce0,classified,,constructs or destroys vtable_6f2e84
 0x00471d30,186,game,Game code,sub_00471d30,unknown,,
 0x00471df0,55,game,Game code,sub_00471df0,unknown,,
-0x00471e30,518,game,Game code,sub_00471e30,unknown,,
+0x00471e30,518,game,Game code,PlayerList_Sync,documented,re/user_file.md,version 14
 0x00472040,544,game,Game code,sub_00472040,unknown,,
-0x00472260,980,game,Game code,sub_00472260,classified,,constructs or destroys vtable_6ee4f4
+0x00472260,980,game,Game code,PlayerList_Load,identified,re/user_file.md,
 0x00472634,34,game,Game code,sub_00472634,unknown,,
 0x00472656,79,game,Game code,sub_00472656,unknown,,
 0x004726b0,331,game,Game code,sub_004726b0,classified,,constructs or destroys vtable_6ee538
-0x00472800,670,game,Game code,sub_00472800,classified,,constructs or destroys vtable_6ee538
+0x00472800,670,game,Game code,PlayerList_Save,identified,re/user_file.md,
 0x00472aa0,92,game,Game code,sub_00472aa0,unknown,,
 0x00472b00,76,game,Game code,sub_00472b00,unknown,,
 0x00472b50,381,game,Game code,sub_00472b50,unknown,,
@@ -1667,8 +1667,8 @@ address,size,category,group,name,status,doc,notes
 0x00498340,118,game,Game code,sub_00498340,unknown,,
 0x004983c0,77,game,Game code,sub_004983c0,unknown,,
 0x00498410,34,game,Game code,sub_00498410,unknown,,
-0x00498440,477,game,Game code,sub_00498440,unknown,,
-0x00498620,446,game,Game code,sub_00498620,unknown,,
+0x00498440,477,game,Game code,Cloud_Write,identified,re/user_file.md,Steam remote storage
+0x00498620,446,game,Game code,Cloud_Read,identified,re/user_file.md,Steam remote storage
 0x004987e0,319,game,Game code,sub_004987e0,unknown,,
 0x00498920,2144,game,Game code,StoreScreen_Construct,identified,,0x006f9700; store text
 0x00499180,30,game,Game code,sub_00499180,classified,,vtable slot of vtable_6f9700[0]

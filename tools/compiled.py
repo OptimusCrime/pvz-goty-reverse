@@ -3,7 +3,7 @@
 
   python tools/compiled.py check    decode every file, compare with the readable ones
 The comparison covers texts, names, whole numbers, flags, choices, list lengths and every
-value written as one plain number. Values written as curves are decoded but only counted.
+value over time: its keys (time, low, high) and which number stands for which curve name.
 """
 import collections, re, struct, sys, zlib
 import xml.etree.ElementTree as ET
@@ -11,6 +11,7 @@ from definitions import name, sizes, tables
 from pak import entries
 from survey import u32
 TABLES = dict(tables()); SIZES = sizes(set(TABLES))
+CURVE_NUMBERS = collections.defaultdict(set)  # curve name -> numbers seen in the compiled files
 EMITTERS, TRAIL = 0x725944, 0x725430
 
 def names(va):
@@ -51,6 +52,40 @@ def decode(blob, table):
     if r.at != len(r.d): raise ValueError(f"{len(r.d) - r.at} bytes left over")
     return out
 
+def leading(token):
+    """Like the original reader: the number a word starts with; one file has '.3.8', which it read as .3."""
+    return float(re.match(r"-?(?:\d+\.?\d*|\.\d+)", token).group())
+
+def parse_curve(text):
+    """The written form: keys of 'value' or '[low curve high]', each with an optional ',time in percent',
+    and an optional curve name between keys. Times not given are spread evenly between their neighbours."""
+    keys = []
+    for part in re.finditer(r"\[([^\]]*)\](?:,([-\d.]+))?|(-?[\d.]+)(?:,([-\d.]+))?|([A-Za-z]+)", text):
+        inner, time_a, single, time_b, word = part.groups()
+        if word: keys[-1][3] = word; continue
+        time = time_a or time_b; time = float(time) / 100 if time else None
+        if single is not None: keys.append([time, float(single), float(single), "Linear", "Linear"]); continue
+        bits = inner.split(); numbers = [leading(b) for b in bits if not b[0].isalpha()]; words = [b for b in bits if b[0].isalpha()]
+        keys.append([time, numbers[0], numbers[-1], "Linear", words[0] if words else "Linear" if len(numbers) > 1 else "Constant"])
+    if keys[0][0] is None: keys[0][0] = 0.0
+    if keys[-1][0] is None: keys[-1][0] = 1.0
+    i = 0
+    while i < len(keys):
+        if keys[i][0] is None:
+            j = next(k for k in range(i, len(keys)) if keys[k][0] is not None); start = keys[i - 1][0]
+            for k in range(i, j): keys[k][0] = start + (keys[j][0] - start) * (k - i + 1) / (j - i + 1)
+            i = j
+        i += 1
+    return keys
+
+def same_curve(text, stored, seen):
+    keys = parse_curve(text)
+    if len(keys) != len(stored): return False
+    for k, s in zip(keys, stored):
+        if any(abs(a - b) > 1e-5 * max(1, abs(a)) for a, b in zip(k[:3], s[:3])): return False
+        for word, number in ((k[3], s[3]), (k[4], s[4])): seen[word].add(number)
+    return True
+
 def compare(rec, nodes, table, tally, where, bad):
     by = collections.defaultdict(list); flags = collections.Counter()
     kinds = {f.lower(): (f, k, m) for f, _, k, m in TABLES[table]}
@@ -75,7 +110,7 @@ def compare(rec, nodes, table, tally, where, bad):
                 tally["plain value"] += 1
                 e = struct.unpack("<f", struct.pack("<f", float(s)))[0]
                 (len(v) == 1 and abs(v[0][1] - e) < 1e-5 * max(1, abs(e)) and v[0][1] == v[0][2]) or bad.append((where, f, v[:2], s))
-            else: tally["curve, not compared"] += 1
+            else: tally["curve"] += 1; same_curve(s, v, CURVE_NUMBERS) or bad.append((where, f, s, [tuple(round(x, 4) for x in q) for q in v]))
 
 def check():
     files = {n.lower(): b for n, b, _ in entries()}; tally, bad, failed, done = collections.Counter(), [], [], 0
@@ -89,7 +124,8 @@ def check():
         if len(nodes) == 1 and nodes[0].tag not in {f for f, *_ in TABLES[table]}: nodes = list(nodes[0])
         compare(rec, nodes, table, tally, n.split("\\")[-1], bad)
     print(done, "files decoded to the last byte;", len(failed), "problems", failed[:6]); print(dict(tally)); print(len(bad), "differences", bad[:12])
-    return bool(failed or bad)
+    print("curve numbers", {k: sorted(v) for k, v in CURVE_NUMBERS.items()})
+    return bool(failed or bad or any(len(v) > 1 for v in CURVE_NUMBERS.values()))
 
 if __name__ == "__main__":
     if sys.argv[1:] != ["check"]: raise SystemExit(__doc__)
