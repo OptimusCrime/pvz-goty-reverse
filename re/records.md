@@ -20,7 +20,14 @@ How often every offset is read and written: `re/record_fields.csv` (made from ad
 | | 0xec | gone | tested by the walker |
 | Plant | 0x1c, 0x28 | row, column | set |
 | | 0x08 | 80 x column + 40, outside the garden modes | set |
-| | 0x24 | type | inferred |
+| | 0x24 | type | set |
+| | 0x3c, 0x50 | what it is doing now, and the time left of it | inferred |
+| | 0x40 | health, 300 at the start (some types change it) | goes below 0: the plant is removed |
+| | 0x48, 0x5c | the last two numbers of the plant table: a 0 or 1, and the time between actions | set |
+| | 0x58 | time to the next action; starts at random between 0 and the time between actions | set |
+| | 0x142, 0x4c | on its way out, and the time left until it is removed (200) | the update counts down and removes it |
+| | 0x143 | asleep: its type's own update is skipped | set for types 8, 9, 10, 12, 13, 14, 15, 24, 31, 42 in the scenes that are not night (inferred) |
+| | 0x130 | time to waking up | counts down, then clears 0x143 |
 | | 0x141 | gone | tested by the walker |
 | | 0x144 | stands on the board | set to 1 by Board_AddPlant; the update tests it first |
 | Projectile | 0x30, 0x34 | exact position, floats | set |
@@ -32,6 +39,41 @@ How often every offset is read and written: `re/record_fields.csv` (made from ad
 | | 0x4c | age in updates | goes up by one every update |
 | | 0x58, 0x5c | type, way of moving | first set and compared with constants; second inferred |
 | | 0x38 | gone | tested by the walker |
+
+## What each plant type does in its update (0x469550)
+Types not listed have no routine of their own here; those that shoot are handled by the time between actions.
+
+| Types | Routine |
+|---|---|
+| 17 | 0x466d70 |
+| 15 | 0x467180 |
+| 14, 6 | 0x4676c0 |
+| 27 | 0x4672b0 |
+| 33, 16, 48 | 0x46d140 |
+| 35 | 0x467310 |
+| 37 | 0x467350 |
+| 47 | 0x4673d0 |
+| 26 | 0x467590 |
+| 31 | 0x468150 |
+| 45 | 0x468a40 |
+| 9 | 0x465f20 |
+| 38, 11 | 0x466020 |
+| 22 | 0x4669b0 |
+| 4 | 0x4661d0 |
+| 21, 46, 19 | 0x466410 |
+| 13 | 0x4667d0 |
+
+## Zombies: starting values and damage
+`re/zombie_start.csv` lists starting state, health, head item and shield for all 34 types (`tools/zombie_start.py`; it follows
+the initialiser with a known type, so special modes can differ; type 25's health is worked out elsewhere).
+
+**Damage (0x5462a0)** is taken in this order, the rest passing on each time: 0xe4 (only in states 73 and 74), the shield 0xd8/0xdc,
+the head item 0xc4/0xd0, the zombie itself 0xc8. The damage flags change this: bit 0 skips the shield; bit 1 lets the full
+damage through to what is behind it; bit 3 suppresses the flash (0x54, inferred). Nothing happens in states 1, 2, 3 and 16 or when gone.
+
+**Projectiles:** damage by type is in the table at 0x726888 (type, unknown, damage; 14 entries, types 0 to 13).
+**Splash (0x4753a0):** the zombie hit takes the full damage, others in reach a third each. If those thirds together exceed
+seven times the damage (once, for type 6), each is cut down in proportion, but never below 1.
 
 **Ids** (allocators): the upper half comes from the pool's counter at 0x14, which goes up by one per new record and
 returns to 1 after 0xFFFF, so it is never 0. A new record is cleared to zero first, except its id.

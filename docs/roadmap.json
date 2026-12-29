@@ -9,6 +9,7 @@
   {"title":"Start-up and screens","status":"done","detail":"re/startup.md, re/screens.md"},
   {"title":"Board object, pools and update order","status":"done","detail":"re/board.md"},
   {"title":"Fields of each object type","status":"current","detail":"re/records.md"},
+  {"title":"Zombie waves and property tables","status":"done","detail":"re/waves.md, re/tables.md"},
   {"title":"Animation format","status":"done","detail":"checked on all 144 files"},
   {"title":"Particle and trail formats","status":"done","detail":"checked on all 107 files"},
   {"title":"Saved level format","status":"current","detail":"read from the code, no real file to check"},

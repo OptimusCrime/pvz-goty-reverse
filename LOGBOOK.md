@@ -3,7 +3,7 @@
 ## Current focus
 1. **Observer in the running game:** needs the game started from Steam (see Open questions).
 2. Confirm that 0x731c50 -> 0x868 is the board while a level runs, and that 0x419190 is called for each update.
-3. The rest of the record fields (`re/records.md`), starting with the zombie's state at 0x28.
+3. What each zombie state (0x28) means; which routine sets which is quick to list.
 4. Run `tools/watch.py` in a level: checks pools, ids, number of waves and each wave's cost against the notes.
 5. Check `tools/userfile.py` and `re/saved_level.md` on real files, once the game has been played on this PC.
 
@@ -22,6 +22,8 @@
 - **Records:** allocators, initialisers and the main fields of zombies, plants, projectiles and coins (`re/records.md`).
 - **Waves:** planning, points, big waves and countdown (`re/waves.md`).
 - **Property tables:** zombies, plants, sounds, particles, animations, modes, levels (`re/tables.md`).
+- **Combat:** zombies' starting values, order of damage, projectile damage and splash, plant fields and per-type routines (`re/records.md`).
+- **For the first real run:** `tools/probes.py` writes the address list, `tools/watch.py` checks the findings read-only.
 - **Definition tables:** the program's own field lists, extracted (`re/definitions.csv`): the way into particles and trails.
 ### 2026-12-29 (1): foundation
 - Found the game inside the wrapper; stored in plain form, nothing had to be decrypted.
