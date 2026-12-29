@@ -14,7 +14,7 @@
 ### 2026-12-29 (3): the whole game mapped (static and emulator only, the game was not run)
 - **Emulator:** `tools/world.py` prepares a level with the original's own code and runs its updates, with real animations. All 50 levels were played to their last wave, every mode starts.
 - **Written up:** zombies, plants, board, loose objects, last enemy, mini-games, vases and zombie puzzles, garden, tree, shop, screens, dialogs, plant choice, saving, resources, music, texts, animations, particles, drawing, framework. All in `re/`.
-- **Functions:** 11,201, of them 22 found inside others (code after padding). Every game function has a name; without one are the C runtime and 67 on the licence side, left alone on purpose.
+- **Functions:** 11,201, of them 22 found inside others (code after padding). Every game function has a name; 854 runtime functions keep the names Ghidra knew, about 3,850 exception pieces are tied to their functions (`tools/unwind.py`). Without a name: some 740 runtime pieces and 67 on the licence side, left alone on purpose.
 - **Six parts were read by sub-agents;** their notes were spot-checked against the code and their tools run again before the commit.
 - **Checks:** `tools/check_all.py` runs all of them; what the `*_rules` tools print is kept in `re/runs/` and compared.
 - **For the first real run:** `tools/follow.py` compares a running level with 17 findings; tested on emulated levels, three rules broken on purpose were noticed.
