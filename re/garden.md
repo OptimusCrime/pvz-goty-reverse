@@ -58,7 +58,7 @@ Gifts are random among types 0 to 39 without 33 and 38.
 Player 0x23c time it was last woken, 0x340 time of its last chocolate, 0x344 and 0x348 its place.
 
 - Awake 180 seconds after being woken, 3,600 seconds after chocolate. Otherwise it crawls down to y 461 and sleeps.
-- Goes for the nearest coin, counting a gold coin 40 and a diamond 80 pixels nearer, and older coins nearer too; takes any coin within reach on its way. With no coins it goes to a random plant.
+- Goes for the nearest coin, counting a gold coin 40 and a diamond 80 pixels nearer, and the one it is heading for 20 to 60 nearer, more with its age; takes any coin within reach on its way. With no coins it goes to a random plant.
 - A coin 300 pixels away was taken after 1,100 updates, with chocolate after 420. Way crawled in 6,000 updates: 2,025 and 5,340 pixels.
 - States: 19 and 21 crawl left and right, 20 and 22 turn, 24 goes in, 23 sleeps, 25 wakes.
 

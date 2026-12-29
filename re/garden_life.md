@@ -57,7 +57,7 @@ Starts with the shopkeeper on the first visit; a player without plants gets two 
 ## Snail
 - With an empty hand it can only be woken. With chocolate in hand it stops and shows a bubble if it can have some.
 - Speed 6, with chocolate 12 and a trail of twelve pictures. Slower when nearly level with its goal.
-- It takes coins within 20 pixels. A coin older than 3,000 updates counts as nearer, up to 40 pixels at 6,000; the present goal 20.
+- It takes coins within 20 pixels. *Only the coin it is already heading for counts as nearer: 20 pixels, and up to 40 more as its age goes from 3,000 to 6,000. The age of other coins does not matter (0x52e730).*
 - It lives in the greenhouse only.
 - Chocolate falls in levels only with a snail and fewer than 10 in stock (0x52bf30).
 

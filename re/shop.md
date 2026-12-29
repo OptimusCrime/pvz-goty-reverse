@@ -48,7 +48,7 @@ Money is in tens throughout.
 | When | Line |
 |---|---|
 | shop at level 25 | 301 |
-| level 35 | 601; also while player 0x36c is set |
+| level 35 | 601: *always* on leaving the award screen, *from the menu only while player 0x36c is set as well* |
 | level 42 | 3100 |
 | the garden's lesson | 2600 |
 

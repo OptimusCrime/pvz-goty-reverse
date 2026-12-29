@@ -40,7 +40,7 @@ Read from the code; not yet checked in the running game. Dialogs are widgets wit
 | 57 | cloud and disk both have files: which to keep (0x458c00) | three | local 1000, cloud 1001; the third gives 1001 too, so it seems to act as "cloud" (inferred) |
 
 Answers of dialogs nobody waits for arrive at 0x458590 as 2000 + number (yes) or 3000 + number (no). Some numbers handled there seem unused:
-20 closes and gives 100 sun, 5 closes and calls the program's end, 6, 7, 15, 21, 42 and 20000 only close. No code that opens them with a fixed number was found; they look like leftovers.
+20 closes and gives 100 sun (yes only), 5 closes and calls the program's end, 7, 15, 21 and 42 only close; 5 and 6 do nothing on yes. *20,008 (yes) and 10,008 (no) close themselves and dialog 8.* No code that opens them with a fixed number was found; they look like leftovers.
 
 ## Options (0x462290 to 0x463620; 0x198 = opened from the menu)
 | Part | Place |

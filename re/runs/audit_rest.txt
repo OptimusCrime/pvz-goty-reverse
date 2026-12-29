@@ -1,0 +1,44 @@
+rules: 3, 23 and 30 go over their own kind below two thirds of its health if bought; 30 over others, not 47 (whole, just above, just below): {'3 on 3': [1, 1, 0], '3 on 3, not bought': [1, 1, 1], '23 on 23': [1, 1, 0], '23 on 23, not bought': [1, 1, 1], '30 on 30': [1, 1, 0], '30 on 30, not bought': [1, 1, 1], '30 on 3': [0, 0, 0], '30 on 3, not bought': [0, 0, 0], '30 on 47': [1, 1, 1], '30 on 47, not bought': [1, 1, 1], '0 on 0': [1, 1, 1], '0 on 0, not bought': [1, 1, 1]}: agrees
+rules: mode 27: chances of coins 1 and 2 a fifth; coin 1 otherwise 2,250 of 30,000: ({1: True, 2: True}, 2250): agrees
+rules: hammer levels: three suns, per point 2,500 up to 200 sun, 1,200 up to 350, 600 up to 500, then 300 (of 30,000): ([2500, 1200, 1200, 600, 600, 300], True, [3.0, 3.0, 3.0, 3.0, 3.0, 3.0]): agrees
+rules: level 11: something falls for certain from wave 6 on, once, but no money near the price of the next purchase (wave 5, 6, 6 with a drop before, 6 with 740): [0, 1, 0, 0]: agrees
+rules: no packet starts with the wait of 8,000: [0, 2000, 3500]: read again
+shop: store's first line 301 at level 25, 601 at 35, 3,100 at 42; and leaving the award at 15 and 45 shows almanac and garden: {14: 'mode 0', 15: 'almanac mode 0', 25: 'store line 301 mode 0', 35: 'store line 601 mode 0', 42: 'store line 3100 mode 0', 45: 'mode 43 lesson'}: agrees
+shop: the menu's adventure button opens the store with line 601 at level 35 while player 0x36c is set (level, mark, plants in the garden, clock); a new player gets mode 72, level 45 the garden while it has no plant: {(1, 0, 0, 449): '', (1, 0, 0, 450): 'mode 72', (2, 0, 0, 450): 'mode 0', (35, 1, 0, 450): 'store 601 mode 0', (35, 0, 0, 450): 'mode 0', (36, 1, 0, 450): 'mode 0', (45, 0, 0, 450): 'mode 43 lesson', (45, 0, 1, 450): 'mode 0'}: agrees
+shop: the garden's lesson opens the store with line 2,600, only in state 0x19: [[2600, 'mode 50'], ['mode 50']]: agrees
+screens: after a level: award each time at first, later only after 9, 19, 29, 39, 49 and 50, kind 3 for achievements; 50 kind 1 from the second time on: ({'first time': {'award 0': '1-49'}, 'later': {'next': '1-8 10-18 20-28 30-38 40-48', 'award 0': '9 19 29 39 49', 'award 1': '50'}, 'later, with an achievement': {'award 3': '1-8 10-18 20-28 30-38 40-48', 'award 0': '9 19 29 39 49', 'award 1': '50'}}, 'award 0'): agrees
+screens: plants known: one more per level won, not after the fourth and ninth of an area, 40 at most, 49 later: ('5 10 15 20 25 30 35 40 45 50', 1, 40, 49): agrees
+screens_detail: garden in the menu from level 45, after a finished adventure always: ('45-50', '1-50'): agrees
+app_life: storm 47 and level 40; bungee 48 and 45; belts 10, 20, 30; waves without end; no packets: ['47, levels 40', '48, levels 45', 'none, levels 10 20 30', '18 20 22 24 35-36 40 71-72, levels 50', '19 30 43 49-60 71-72, levels 15 35']: agrees
+app_life: mode 18 and mode 46 have their own questions: ['18', '46']: agrees
+app_life: tree at least 1,000, 500, 100: [[0, 1], [0, 1], [0, 1]]: agrees
+app_life: at most 200 players: the one used longest ago goes: (200, [2, 3, 4]): agrees
+dialogs: leftover numbers: 20 closes and gives 100 sun; 6, 7, 15, 21 and 42 only close themselves (by yes or by no): {6: ([6], 0), 7: ([7], 0), 15: ([15], 0), 20: ([20], 100), 21: ([21], 0), 42: ([42], 0)}: agrees
+dialogs: 20,008 (yes) and 10,008 (no) close themselves and dialog 8 (answers yes to 20,000 and 20,008, no to 10,008): ([20000], [20008, 8], [10008, 8]): agrees
+intro: seventh slot offered in levels 13 to 24 but 15, 20, 21 with 750, eighth in 16 to 24 but 20, 21 with 5,000 (slots bought, money in tens, line): {(0, 75, 1501): '13-14 16-19 22-24', (1, 500, 1551): '16-19 22-24'}: agrees
+intro: after two refusals in all neither slot is offered any more (0 to 3 refusals): [[1, 1, 0, 0], [1, 1, 0, 0]]: agrees
+level_end: no flags on the meter in level 1 the first time, hammer levels, against the last enemy, modes 20, 23, 24, 49, 18 and zombie puzzles: ('18 20 23-24 30 35 49 61-70', '1 15 50', '15 50'): agrees
+credits_and_board_details: drops of rain: animation, y in tens, size, strength: [(114, (9.0, 24.0), (0.7, 1.2), (100, 200)), (113, (29.0, 41.0), (0.7, 1.1), (50, 150)), (114, (45.0, 58.0), (0.7, 1.2), (100, 200))]: agrees
+garden: a night plant in the first garden wants nothing once it has sprouted; nor does anything in the wheelbarrow (sprout, grown, grown among mushrooms, day plant, wheelbarrow): ['water', 'nothing', 'water', 'water', 'nothing']: agrees
+garden: nothing for an hour after growing (3,599 and 3,600 s): ['nothing', 'water']: agrees
+garden: water plants thirsty as sprouts only; grown plant food in the aquarium, elsewhere nothing; full grown a wish anywhere: ['water', 'water', 'plant food', 'nothing', 'nothing', 'music', 'spray']: agrees
+garden: 32 places for a new pot, 18 while the shopkeeper speaks (places, columns, rows): [(32, 8, 4), (18, 6, 3)]: agrees
+garden: gifts are types 0 to 39 without 33 and 38: 0-32 34-37 39: agrees
+garden_life: for the shop and finds a pot lying on the ground counts as well (31 plants, then one lying; without and with the question): [0, 0, 0, 1]: agrees
+garden: the snail counts gold 40 and diamonds 80 pixels nearer: (39, 79): agrees
+garden_life: the age of a coin the snail is not heading for gains it nothing, at 6,000 and at 4,500: (0, 0): agrees
+garden_life: its present goal 20 pixels nearer, and older 40 more: (19, 59, 39): agrees
+garden_life: the sign needs the first adventure finished, the arrow any second place (nothing, adventure, 18, 25, 27, wheelbarrow): [[0, 0], [1, 0], [0, 1], [0, 1], [0, 1], [0, 0]]: agrees
+almanac: places of the plants: eight in a row, 52 x 78, from (26, 92), type 48 at (20, 23); type 40 only if bought: (True, (48, -1, -1), -1, -1): agrees
+almanac: places of the zombies: five in a row, 85 x 80, from (22, 86), type 25 at (192, 486): []: agrees
+almanac: zombie cards: place from its first level on, readable once that is passed or one was killed there; 9, 13, 24 at that level only after a kill (tens: place, ones: readable; level before, at it, at it with a kill, after): {(0, 10, 11, 11): '0-8 10-12 14-18 20-23', (0, 0, 11, 11): '9 13 24'}: agrees
+almanac: made-up face: part = n - n / 17 in the eight tables, -1 nothing: True: agrees
+screens_detail: achievements: wheel and keys scroll 435 pixels, the button 231: [(435, 30), (435, 30), (231, 22)]: agrees
+screens_detail: a game just opened: 100 updates shaking by up to 2 pixels, 50 with the lock open: ([100, 150], True, -1): agrees
+music: tunes: start position and copies: {1: '1@0 2@0 silent 3@0 silent', 2: '1@30 2@5c', 3: '1@5e 2@5e silent 3@5e silent', 4: '1@7d 2@7d silent 3@7d silent', 5: '1@b8 2@b8 silent 3@b8 silent', 6: '1@7a', 7: '1@98', 8: '1@dd', 9: '1@b1', 10: '1@a6', 11: '1@d4', 12: '1@9e', 13: '4@0'}: agrees
+music: channels of the copies: {'1/1': '0-23', '1/2': '24-26', '1/3': '27', '2/1': '0-29', '2/2': '0-29', '3/1': '0-17', '3/2': '18-28', '3/3': '18-24 29', '4/1': '0-15', '4/2': '16-22', '4/3': '23', '5/1': '0-17', '5/2': '18-20', '5/3': '21', '9/1': '0-29'}: agrees
+music: tune of every level and of the special modes: ({1: '1-4 6-9', 10: '5 15 25 45', 11: '10 20 30', 2: '11-14 16-19', 3: '21-24 26-29', 4: '31-34 36-39', 9: '35', 'none': '40', 5: '41-44 46-49', 12: '50'}, {10: '17 25 29-30 33 48', 11: '27', 12: '35', 8: '43 50', 'none': '47', 9: '51 60-61 70'}): agrees
+music: a sound begun less than ten updates ago is not started again (9, 10): [1, 0]: agrees
+music: kinds of sounds by flag: {1: '14 33 49', 2: '14 33 100', 4: '14 33 49 54 100', 8: '59', 16: '95-97'}: agrees
+music: drums: ten zombies start them with 400, from fewer than four on they end over 800 (state and time after 9, 10 and 4, 3 zombies): [(0, 0), (1, 400), (2, 0), (3, 800)]: agrees
+43 claims, 42 agree, 1 read again
