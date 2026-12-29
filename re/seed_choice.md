@@ -45,17 +45,18 @@ One record of 60 bytes per type from 0xbc on:
 **Red line of the tooltip,** the first that fits: not allowed in this mode, full version only, Dave's choice, sleeps by day, not advised for this level.
 
 ## Questions before the start (0x493c70)
-All are asked one after the other, each with "yes" or "choose again"; the first refusal ends it*. Run with the answer "yes":
+Asked one after the other, but pool is skipped when sun was asked*; each with "yes" or "choose again"; the first refusal ends it*. Run with the answer "yes":
 
 | Situation* | Asked |
 |---|---|
-| level 8 or later by day, no sun maker | sun |
+| level 8 or later, by day or night, no sun maker | sun |
+| level 22, later adventure, neither sun maker nor pool plant | sun only |
 | level 11, first adventure, neither 8 nor a sun maker | both: type 8, then sun (own text for this level) |
 | later adventure, level 11 | sun only |
 | level 21, first adventure, no 16 | own text for this level |
 | pool without 16, 19 and 24 | pool |
 | roof in the first adventure, 33 not known yet | nothing |
-| roof later, without 33 | roof |
+| roof later, without 33 (not in the trial) | roof |
 | level 33 (type 16 comes) without 26, 27 and 43 | flying enemies |
 | modes 22, 36, 40 without 29; 3; 3, 29 and 37 | what the picture needs |
 
@@ -64,7 +65,7 @@ A type copied by 48 counts as chosen (0x495330). Mode 31 is not asked about sun,
 
 ## Looking at the lawn, and the street
 - Button 102 sets state 1 and the view goes to the lawn; a click there, Space, Enter or Esc between 100 and 250 on the timer sets it to 251, and it comes back (0x494c60, called by the board's mouse routine). Without that it stays.
-- A click on an enemy in the street (not type 32) opens its almanac card, once the store is known (0x459890).
+- A click on an enemy in the street (not type 32) opens its almanac card, from level 15 or in a later adventure (0x459890).
 - Esc is the random choice with the cheat flag. All other keys go to the board, so typed words work here.
 
 ## The copying plant (dialog 49, 0x4912d0 to 0x491a40)
@@ -73,4 +74,4 @@ A type copied by 48 counts as chosen (0x495330). Mode 31 is not asked about sun,
 - While 48 is chosen its button is off. Coming back it forgets the type (-1).
 - 48 can copy a type that is chosen itself: the dialog does not look at that.
 
-Unknown: what the numbers in 0xd54 beyond 251 show (only that the view moves back).
+The timer 0xd54 (0x4932d0): 1 to 100 the view goes out (the choice slides away in the first 40), it waits at 250, 251 to 350 it comes back (the choice slides up in the last 40), then state 0.

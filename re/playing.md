@@ -20,8 +20,9 @@ Read from the code; the lines marked * were run in the emulator (`tools/clicks.p
 
 ## What is under the pointer (0x414c40)
 The first that fits: menu button (16), second button (17), a packet in the bank (4; only with 0, 7 or 8 in hand), shovel (5), things lying about (3; the one drawn on top),
-the snail (20), the tree (21), garden tools (6 to 15), a plant (1), a vase (19), the handle of the slot machine (18). Nothing (0) while the board fades out.
-Things lying about are a little larger than their picture: 15 more on each side for the small sun (type 4) and in the hammer levels.
+the snail (20; with chocolate or an empty hand), the tree (21; with its food), garden tools (6 to 15), a plant (1; not with 7 or 8 in hand), a vase (19), the handle of the slot machine (18). Nothing (0) while the board fades out.
+Things lying about are a little larger than their picture: 15 more on each side for the usual sun (type 4) and in the hammer levels (there 30 more below); 20 higher for types 17, 19 and 25 to 27.
+They can be clicked with 0 or 7 in hand only, lying packets (16) with an empty hand or in the hammer levels.
 
 ## Clicks (0x415430, 0x415a50)
 Buttons work on release, everything else when the button goes down. The click count is negative for the right button, which puts back what is held.
@@ -32,11 +33,11 @@ Buttons work on release, everything else when the button goes down. The click co
   *An upgrade takes the place of its plant*; 42 stays awake if the plant below was awake, and otherwise takes over its waking time (0x130). 3 and 23 replace a damaged one of their own type, 30 a damaged pumpkin;
   47 also takes the plant to its right, 43 the water plant below. Afterwards the packet begins to wait. *Prices and waits: 100 and 750 for type 0, 250 and 5,000 for type 40.*
   Mode 27 puts the plant into every row of the column where it can stand.
-- **Shovel**: *one click takes one plant away, on an empty square nothing; in a pumpkin the plant inside goes first.* No sun comes back. Removing 43 leaves a lily pad. *The shovel is put back in every case.*
-- **Cannon** (0x46c7e0, 0x413190): a click on a loaded one takes aim, the next one fires. Within 30 updates the second click must be 100 pixels away; above y 80 it is dropped.
+- **Shovel**: *one click takes one plant away, on an empty square nothing; in a pumpkin the plant inside goes first when the click is within 25 pixels of the middle or in the upper part; 25 to 50 away in the lower part the pumpkin goes. A 35 within 15 pixels goes before all.* No sun comes back. *Removing 43 leaves a lily pad only if a pumpkin is round it.* *The shovel is put back in every case.*
+- **Cannon** (0x46c7e0, 0x413190): a click on a loaded one takes aim, the next one fires. Within 30 updates a second click nearer than 100 pixels is ignored; above y 80 it is dropped.
 - A lying packet that is put back for the first time gets time back: its age becomes at most 1,200.
-- With the developer switch at app 0x915, a click at the end of a level ends it at once. Nothing sets that switch.
+- With the developer switch at app 0x915, a click between two rounds (0x561c above 0, not in vases) starts the next at once. Nothing sets that switch.
 
 ## Keys (0x41f0c0)
-Space pauses. Escape puts back what is held, else opens the options. Space and Enter start the next round of the vase levels. Letters go to the typed words (0x41ea90).
+Space pauses. Escape puts back what is held, else opens the options. Space and Enter start the next round of the vase levels, and go on with the talk in the garden and at the tree. Letters go to the typed words (0x41ea90).
 Pausing (0x415ce0) stops the clock of the board, all sounds and the music.

@@ -4,20 +4,20 @@ Read from the code. Lines marked * were run in the emulator (`tools/animation_ru
 
 ## Two ways
 Everything is drawn on an 800 x 600 canvas. With 3D acceleration (0x5e0e00 asks) triangles go to Direct3D (0x56e240, 0x56d6d0); without, the program fills them itself, pixel by pixel. The game code makes the same triangles for both.
-Canvas: 0x08, 0x0c offset, 0x20 clip rectangle, 0x30 colour with switch 0x48, 0x44 mode (0 over, 1 added), 0x4b smoothing.
+Canvas: 0x08, 0x0c offset, 0x20 clip rectangle, 0x30 colour with switch 0x48, 0x44 mode (0 over, 1 added), 0x4b smoothing: the framework turns it on with 3D only (0x54f1e0), the board and nearly every screen then turn it on always (0x59eb60).
 
 ## Batches of triangles
 A batch has one picture [0], room for 256 triangles (three corners of x, y, u, v, colour each), their count at 0x3c04 and the mode at 0x3c08. It is drawn (0x44a8a0) when it is full or the picture or mode changes, and before anything that hangs on a track. An atlas therefore makes a whole animation one batch.
-- One picture cell (0x44a9c0): four corners by a matrix, moved by half a pixel up and left, u and v as shares of the picture. Two triangles.
+- *One picture cell (0x44a9c0): four corners by a matrix, moved by half a pixel up and left, u and v as shares of the picture. Two triangles.*
 - Cut off at the clip rectangle: left, right, top, bottom in turn, up to seven corners. *Place, u and v of the new corners lie in proportion on the edge (40 triangles compared with our own cut);* the colour too. With 3D and the whole screen as clip nothing is cut here.
 - Before a picture is first drawn, invisible pixels at its edges get the average colour of their visible neighbours (0x5210d0, 0x520f20), alpha stays 0. Otherwise smoothing would draw dark rims.
 
 ## Atlas (0x4785d0)
-Made once per animation when it is first loaded, unless the kind says no. Takes pictures of one cell and at most 254 x 254, up to 64.
-1. Sorted, tall ones first, then wide ones.
+Made once per animation when it is first loaded, unless the kind says no. Takes pictures of one cell and at most 254 x 254; room for 64, not checked. *A small picture with several cells is not taken, yet its frames lose it (place number 0); a larger one stays a picture of its own.*
+1. *Sorted, tall ones first, then wide ones.*
 2. Width: root of the area together, at least the widest + 2, next power of two, at most 2,048.
-3. Each at the first free place to the right of or below an earlier one, one pixel between. Height the next power of two.
-4. The frames' picture pointers are replaced by place numbers from 1. Every value up to 1,000 is taken as such a number.
+3. *The first at (1, 1), each other at the first free place to the right of an earlier one, else below one, at least two pixels between. Height the next power of two* (6 to 64 pictures of random sizes).
+4. *The frames' picture pointers are replaced by place numbers from 1.* Every value up to 1,000 is taken as such a number.
 
 ## Matrices
 3x3, place in the last column. Multiply 0x5212b0, inverse 0x521180, from angle and scales 0x5209c0. Pictures without an animation:
@@ -45,7 +45,7 @@ Made once per animation when it is first loaded, unless the kind says no. Takes 
 
 ## Water of the pool (0x4712b0)
 Without 3D a still picture at (34, 278), one for day and one for night. With 3D three layers on a net of 15 x 5 fields:
-1. the water itself from (35, 279), its texture places moved by sums of slow sine waves (rounds of 110 to 900 updates, 0.002 to 0.04 of the picture); the edge of the net stands still;
+1. the water itself from (35, 279), its texture places moved by sums of slow sine waves (rounds of 44 to 900 updates over all three layers, 0.002 to 0.04 of the picture); the edge of the net stands still;
 2. shading in the same way;
 3. patches of light from (45, 288): alpha 48 at night, by day 192 on one half and 128 on the other, 32 at the edge.
 
@@ -81,9 +81,9 @@ Each triangle is cut at the clip (0x63f050), then one of 62 functions is chosen 
 | 15 | 4b2490 | 4d8fa0 | 5044c0 | 51ccc0 |
 
 - 1, 3, 5 and 7 are never chosen: smoothing sets alpha as well.
-- Adding is a global switch (0x731c86), not an option. In 888 and 565 it leads to a second function, called by the first; in 8888 and 555 both are in one.
-- *Functions 0 (and by the code 1) do not look at the switch: an opaque picture in plain white is copied, not added, when there is no 3D.*
-- *In 888, half-transparent pixels are mixed or added as expected. In 8888 adding left the ground unchanged in our set-up;* why was not found.
+- Adding is a global switch (0x731c86), not an option. In 888 and 565 it leads to a second function, called by the first. **In 8888 and 555 functions 2 to 15 return at once when it is set: nothing is drawn.** So with a screen of 15 bits and no 3D, flashes and other added light are missing. 8888 is no screen format (0x59cfa0).
+- *Function 0 (and by the code 1) does not look at the switch: an opaque picture in plain white is copied, not added, when there is no 3D.*
+- *In 888, half-transparent pixels are mixed or added as expected. In 8888 adding leaves the ground unchanged.*
 
 ## Not known
-Smoothing of the canvas: when the game turns it on was not followed. Direct3D calls were only read as far as the hand-over. Atlas, water and batches were not run. Names of the options in the original.
+Direct3D calls were only read as far as the hand-over. Water and the hand-over of batches were not run. Names of the options in the original.

@@ -1,20 +1,20 @@
 # Plants: what each type does
 
 From the code and from running all types in the emulator (`tools/plant_actions.py`, full log in `re/plant_actions.csv`).
-What all plants share: [plant_life.md](plant_life.md). Not yet observed in the running game. Times are in updates. Health is 300 unless given.
+What all plants share: [plant_life.md](plant_life.md). Not yet observed in the running game. Times are in updates. Health is 300 unless given (400 for 36, 4,000 for 49 and 50). Times "every" are the time in the table less random(15).
 
 | Type | Does | Numbers |
 |---|---|---|
-| 0, 28 | shoots projectile 0 | every 136 to 150; 28 has a second timer check at 25 for the other side |
+| 0, 28 | shoots projectile 0 | every 136 to 150; 28 shoots backwards at 0 and both ways at 25 left: two to the back for each one forwards |
 | 1, 41 | lets sun fall | first after 300 to 1250, then every 2350 to 2500; one, or two for type 41 |
 | 2, 15 | gone after 100 | 1800 damage around it; 15 reaches further and leaves a hole |
 | 3, 23, 30 | in the way | 4000, 8000, 4000 health |
 | 4 | armed after 1500, risen after 106 more | 1800 damage |
 | 5 | shoots projectile 1 | every 136 to 150, slows |
-| 6 | eats the zombie | bites after 70 (state 10), 35 more (11), chews 4000 (13), swallows 234 (14). Type 23 is not eaten: 40 damage and free again after 105 |
+| 6 | eats the zombie | bites after 70 (state 10), 35 more (11), chews 4000 (13), swallows 234 (14). Types 23, 25 and 32 are not eaten (0x4676c0): 40 damage and free again after 105 |
 | 7 | shoots projectile 0 twice | 25 apart |
 | 8, 24 | short reach, projectile 4 | about four cells; 24 stands in water |
-| 9 | as 1 with small sun, after growing with full sun | grows after a set time |
+| 9 | as 1 with small sun, after growing with full sun | grows after 12,000, takes 101 |
 | 10 | cloud over about four cells | 20 damage to all in it, every 150 |
 | 11 | removes the grave it stands on | 56 + 400, then money |
 | 12 | is eaten: the zombie changes sides | |
@@ -29,15 +29,15 @@ What all plants share: [plant_life.md](plant_life.md). Not yet observed in the r
 | 22 | peas passing it change (0x4669b0) | type 0 becomes 6: 40 damage and 13 to a zombie 40 pixels further; type 1 becomes 0 |
 | 26 | shoots projectile 8, hits what flies, see below | |
 | 27 | gone after 50 + 200 | drives fog and flying zombies away |
-| 29 | five of projectile 7 in five directions | every 145 to 150 |
+| 29 | five of projectile 7 in five directions | every 136 to 150 |
 | 31 | takes metal from one zombie | see below; free again after 1500 |
-| 32, 34, 39, 44 | throw projectile 2; 10 or sometimes 12; 3; 5 | every 293 to 300; damage 40; 20 or 40; 80 with splash; 80 with splash and slowdown |
+| 32, 34, 39, 44 | throw projectile 2; 10 or, one time in four, 12; 3; 5 | every 286 to 300; damage 40; 20 or 40; 80 with splash; 80 with splash and slowdown |
 | 35 | gone after 169 | wakes a sleeping plant |
 | 36 | the zombie that bites it changes rows | stops biting 70 updates after its first bite, 20 health lost, changes row 170 after it; over at 270 |
-| 37 | throws back what comes from above | within one square in every direction: bungee zombies leave with nothing (measured); thrown balls too (read) |
-| 38 | lets money fall | as 1 in time; type 1, in one of ten cases type 2; lasts 6000 after the last wave has come |
+| 37 | throws back what comes from above | within one square in every direction: bungee zombies leave with nothing (measured); thrown balls too, while it is open (read) |
+| 38 | lets money fall | first after 0 to 2,500, then as 1; type 1, in one of ten cases type 2; lasts 6000 after the last wave has come |
 | 40 | shoots projectile 0 four times | 17 apart |
-| 42 | four spikes of damage all round | every 200 |
+| 42 | four spikes of damage all round | every 186 to 200 |
 | 43 | shoots projectile 8 at any row | two per 150 |
 | 45 | takes coins, five at a time | in after about 160; ready again after about 530 |
 | 47 | loaded after 500 + 125 | fires where the player says; lands 373 later, 1800 damage about a square and a half round the point in three rows; loaded again 850 after firing |
@@ -51,12 +51,12 @@ as 80 pixels more when it picks the nearest. Ladders standing on plants within t
 Measured with `tools/plant_extras.py`.
 
 **Targets (0x46da60).** The plant goes through all zombies, takes those in its row (or its own rule for types 42 and 43), whose
-kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e500), and picks the one it prefers.
-**Timer (0x465be0).** At 0 the timer 0x58 is set to the time between actions less random(15). Types 7 and 52 act again at 25 left, 43 at 50, 28 to the other side at 25.
+kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e500), and picks the one it prefers: the one furthest left; type 43 the nearest, flying ones first. Types 4, 6 and 19 leave out those without a head or being pulled under. For one that is eating, the reach of type 6 is 60 pixels longer, of type 4 30.
+**Timer (0x465be0).** At 0 the timer 0x58 is set to the time between actions less random(15). Types 7 and 52 act again at 25 left, 43 at 50, 28 both ways at 25.
 **Producers (0x465d50)** stop once the level is ending; for the last 100 updates before the sun falls 0xb8 makes them glow (inferred).
 
 **Reach** (`re/plant_boxes.csv`, from the plant's place): most plants see everything from 60 pixels right of their place to the edge, in their row (80 high). Shorter: types 8 and 24 230 pixels, 10 340,
-6 from 80 to 120, 4 the first 55, 17 from 20 to 65, 19 its own square, 21 and 46 from 20 to 50, 22 from 50 to 80. Type 42 sees one square round itself in every direction, 43 the whole lawn, 52 only to the left.
+6 from 80 to 120, 4 the first 55, 17 from 20 to 65, 19 its own square, 21 and 46 from 20 to 50, 22 from 50 to 80. Type 42 sees one square round itself in every direction, 43 the whole lawn, 52 only to the left, 28 also to the left from 16 right of its place.
 
 ## States of single plants (0x466020 to 0x46d140, distances and times run in the emulator)
 | Type | States (record 0x3c) |

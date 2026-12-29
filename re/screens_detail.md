@@ -18,7 +18,7 @@ Every screen begins with the framework's own widget constructor (0x54ffa0); butt
 
 ## Main menu (app 0x870, 0x44d1f0 to 0x451a00)
 - Animation 101 carries everything: buttons take their places from its tracks (0x450360) and work only when the opening movement is over. The four stones have four-cornered hit areas.
-- Shown: almanac from level 15, store from level 25 or when mode 71 was seen (player 0x374), garden after the adventure; after a finished adventure all three.
+- Shown: almanac from level 15, store from level 25 or when mode 71 was seen (player 0x374), garden from level 45 except in the trial (0x4598e0); after a finished adventure all three.
 - **Entering for a player (0x44eb90):** clears the list of killed types (0x72eb18), gives the achievements that follow from the record: 0 adventure finished, 1 all trophies,
   6 types 40 to 47 all owned, 10 second adventure far enough (level at 0x723d38), 18 tree at least 100.
   Without a player the dialog for a new one comes first. Player 0x368: a message once, right after the first finished adventure.
@@ -29,7 +29,7 @@ Every screen begins with the framework's own widget constructor (0x54ffa0); butt
 - **Movement for its own sake:** six clouds, pause 2,000 to 4,000, some already on their way at the start; grass every 200 to 400 updates at speed 3 to 12; a click within 20 pixels of one of three flowers blows it off (sound 25).
 - **To the side** (0x451a60, 75 updates): picture maker, achievements, and a panel with the three lists (0x451a00 draws its background).
 - **Typed words** switch the hidden looks (app 0x9d8 to 0x9de); 0x9d8 also gives achievement 19. Three need a tree: 0x9db 1,000, 0x9dc 500, 0x9dd 100, otherwise a buzzer.
-- With the developer flag 0x731c39 key U fills the record (2 adventures, 50,000 money, all records 20 except modes 13, 50, 60 and 70), and 0x4511a0 makes six ready players.
+- With the developer flag 0x731c39 key U fills the record (2 adventures, 50,000 units = 500,000 money, all records 20 except modes 13, 50, 60 and 70), and 0x4511a0 makes six ready players.
 
 ## Achievements (0x401000 to 0x401940; to the side of the menu)
 - 21 in two columns, 57 apart: icons 56 x 56 at x 120 and 410 from y 178, names at x 190 and 480, texts 212 x 60 below. Not earned ones are drawn at 32 of 255.

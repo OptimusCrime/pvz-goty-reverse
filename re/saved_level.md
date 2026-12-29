@@ -20,6 +20,9 @@ A **block** is a 4-byte length followed by that many bytes (0x48f9b0).
 6. Blocks for the board's parts at 0x150 (0x4c), 0x154 (0x2c), 0x158 (0x31c), 0x15c (0x350), 0x178 (0xbc), and the application's part at 0x95c (0x4c).
 7. 0xFEEDDEAD again. If it is missing the load fails.
 
+In the adventure a file is also refused when its level (board 0x5568) is not the player's present one (0x4905d0).
+Where the files lie when Steam's cloud is used (`userdata_backup/`): [user_file.md](user_file.md).
+
 The pools' id counters (header 0x14) are not stored, so records made after a load get other ids than they would have had.
 
 The records are copies of memory, pointers included, so after a load 0x4902d0 repairs them. The format therefore depends on

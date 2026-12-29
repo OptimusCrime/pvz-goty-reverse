@@ -69,15 +69,16 @@ At the end of its life: ParticleLoops: age 0. Being faded from: waits. OnDuratio
 - Position and SystemPosition add the change of the curve, so they go together with speed.
 
 ## Going over to another emitter (0x525b60, 0x526e40, 0x526f00)
-The particle makes a partner in the new emitter and lives on for CrossFadeDuration (at least 1). Only the partner is drawn: place, size, stretch, angle and colour run from old to new. A value that only one side gives is taken from it unmixed.
-If either is gone the other goes too. Emitters fade the same way: new particles are then made by the target's rates. If the emitter pool is too full the system ends instead.
+Only to an emitter with a CrossFadeDuration; without one nothing happens. *The particle makes a partner in the new emitter, which lives its own ParticleDuration or, if none is given, CrossFadeDuration (at least 1).* The old one waits as long, held at its end. Only the partner is drawn: place, size, stretch, angle and colour run from old to new. A value that only one side gives is taken from it unmixed.
+*New part = partner's age / (CrossFadeDuration - 1), not limited: a partner that lives longer goes beyond its own values.* No file has that: the five emitters with a CrossFadeDuration (all `FadeOut`, 25 or 50 updates) give no ParticleDuration.
+*When the partner is gone the old one goes too*, and the other way round. Emitters fade the same way, with a counter of their own (0x5c): new particles are then made by the target's rates. If the emitter pool is too full the system ends instead.
 
 ## Drawing (0x526b10, 0x526590)
-Emitters in file order; in each the newest particle first, so the oldest lies on top. Colour also x the emitter's (0x3c), scale x the emitter's (0x50); from outside a replacement picture (0x54), a second, added pass (0x4c) and a fixed frame (0x60) can be set. Colours are cut off at 255. No picture: nothing, except with flag 9.
+Emitters in file order; in each the newest particle first, so the oldest lies on top. Colour also x the emitter's (0x3c), scale x the emitter's (0x50); from outside a replacement picture (0x54), a second, added pass (0x4c) and a fixed frame (0x60) can be set. Colours are cut off at 255. No picture: that of the particle it comes from; if there is none either, nothing, also with flag 9. The five systems with flag 9 carry a white picture of one pixel.
 
 ## Trail (0xEC)
 - *A place is added only when it is more than MinPointDistance from the last; the newest MaxPoints stay, never fewer than 2 or more than 20 (0x52a360).* It lives TrailDuration, *then is gone, or begins its time again when it loops (0x52a430).*
-- Band (0x52a600): from two places on; half width = WidthOverLength x WidthOverTime, alpha = AlphaOverLength x AlphaOverTime x its colour's, picture stretched once over the whole length. Between pieces the edge follows the bisector of the two directions (0x52a470); on a straight line that is nothing and the last direction is used.
+- Band (0x52a600): from two places on; half width = WidthOverLength x WidthOverTime, alpha = AlphaOverLength x AlphaOverTime x its colour's, picture stretched once over the whole length. "Over length" runs from the newest place (0) to the oldest (1). Between pieces the edge follows the bisector of the two directions (0x52a470); on a straight line that is nothing and the last direction is used.
 
 ## Not known
-What a life of one update looks like: its age is 0 / 0. *A field with one key is not disturbed; with several the value is no number.* Whether any definition does this was not looked for.
+A life of one update would divide 0 by 0: *a field with one key is not disturbed; with several the value is no number.* None of the 211 emitters in the files gives such a duration, and none uses OnDuration. The drawing of particles and of the trail's band was only read.

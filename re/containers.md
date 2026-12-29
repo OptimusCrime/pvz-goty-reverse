@@ -14,7 +14,7 @@ about 150 functions. They follow the usual library behaviour; only element and o
 | trails | 0xec | 1024 | effects +0x04 | | 0x422410 |
 | attachments | 0x30c | 1024 | effects +0x0c | 0x407170 | 0x4071f0 |
 
-Records of the same size share functions: 0x422410 serves grid items and trails, 0x44b0f0 particles and animations. Look up by id: plants 0x421b00, particles 0x5274e0; next used animation 0x421e40.
+Records of the same size share functions: 0x422410 serves grid items and trails, 0x491000 particles and animations; emptying is separate for those two. Look up by id: plants 0x421b00, particles 0x5274e0; next used animation 0x421e40.
 The saved level writes the effect pools with 0x490e00 (systems), 0x490f10 (emitters), 0x491000 (particles, animations), 0x4910f0 (grid items, trails), 0x4911e0 (attachments), see [saved_level.md](saved_level.md).
 
 ## Pools for small pieces
@@ -44,7 +44,7 @@ A second kind for pieces that come and go all the time: a global table at 0x72f9
 ## Lists, arrays, sorting
 | Functions | Element | Owner |
 |---|---|---|
-| 0x4499b0 | number | checksum of definitions while it is worked out |
+| 0x4499b0 | number | checksum of definitions while it is worked out; emitters of a system that ends (0x524840) |
 | 0x45c300, 0x45c340, 0x45c3d0, 0x45c550, 0x45c0f0 | text | text lists of the application and of XML elements |
 | 0x45c0c0, 0x45c5b0 | pointer | open dialogs (app 0x344) |
 | 0x40a6b0 to 0x40aca0, 0x40ad40 | 0x18 bytes | the award screen's list; the empty array 0x40a6b0 also for tooltips and saved files |
@@ -52,10 +52,9 @@ A second kind for pieces that come and go all the time: a global table at 0x72f9
 | 0x529d10 | 0x1c bytes | curves |
 | 0x4225d0 to 0x422ca0 | 12 bytes | the board's drawing order (0x422480), sorted by depth |
 | 0x4791f0 to 0x479420 | 20 bytes | pictures being packed into one large one (0x478df0) |
-| 0x449950, 0x45c500, 0x523510, 0x523570, 0x5235d0, 0x40ac40, 0x405b70 | 16, 12, 44, 48, 36, 24, 1 bytes | room for so many elements; stops with an error when too many |
+| 0x449950, 0x45c500, 0x523510, 0x523570, 0x5235d0, 0x40ac40, 0x405b70 | 16, 12, 44, 48, 36, 24, 1 bytes | room for so many elements; stops with an error when too many. 24, 36, 44 and 48 are also the nodes of the maps above |
 
 **Texts:** 0x405f00 from letters, 0x405ed0 set, 0x40aee0 copy, 0x401ae0 free, 0x401a60 letters, 0x421e90 and 0x4498a0 join, 0x421f40 append, 0x433900 part, 0x43c890 compare, 0x445e00 find, 0x446170 and 0x52af30 add,
 0x405980 cut out, 0x522170 and 0x528970 replace, 0x45c1b0 erase between two places.
 
-## Unknown
-Owners of the arrays of 36, 44 and 48 bytes (all in the framework), and what 0x40ad40 copies.
+0x40ad40 moves elements of the award screen's list up, last first, to make room for a new one. The arrays of 36, 44 and 48 bytes: owner inferred from equal size and from their callers (fonts, loaded groups, resources).

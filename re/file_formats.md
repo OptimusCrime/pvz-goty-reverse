@@ -15,8 +15,9 @@ That the 8 bytes are a Windows file time is an assumption from their size and po
 
 ## Compiled files (`compiled\...`)
 0xDEADFED4 (4), inflated size (4), then a zlib stream. All 251 files inflate to exactly the stated size.
-The inflated data begins with a 4-byte number that is the same for every file of one kind, probably a checksum of the
-definition's structure: 0xB393B4C0 animations (144 files), 0x411F994D particles (106), 0xAB8B62B3 one more file, probably the trail.
+The inflated data begins with a 4-byte number that is the same for every file of one kind: a checksum (CRC-32) over the
+definition's structure, sizes, types, offsets and names of choices (0x448a40). A file with another number is refused. 0xB393B4C0 animations (144 files), 0x411F994D particles (106), 0xAB8B62B3 the trail (1).
+All three come out when the original's function is run on its own tables (`tools/animation_rules.py`). The game reads only the compiled files; if one is missing it says so and ends (0x448da0).
 
 ### Animations
 After that number, little-endian. "Pointer" fields are left-overs of the program that wrote the file and have no meaning.
@@ -35,7 +36,7 @@ over, and of 4,382,191 values three differ, in two files, and only in white spac
 
 ### Definition tables
 The program describes these formats itself. Each kind of record has a table of fields (name, offset in memory, type code) that
-drives both the reading of the XML and of the compiled file. `tools/definitions.py` extracts them to `re/definitions.csv`.
+drives the reading of the compiled file; the readable XML is not read by this build. `tools/definitions.py` extracts them to `re/definitions.csv`.
 
 Type codes seen: 1 whole number, 2 float, 3 text, 4 one of a list of names, 6 a list of records, 7 a value that changes over
 time (8 bytes in the record), 8 a set of flags, 9 image, 10 font. Those of 1 to 3, 9 and 10 follow from the animation files; the others

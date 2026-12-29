@@ -36,10 +36,13 @@ Choice for a level: 0x461910. In the storm levels the music stops altogether.
 Tunes 1 to 5, not in mode 72. State at music 0x24:
 
 1. **0**: silent. With **ten zombies or more** on the board, or when asked (0x4613f0, for instance by a wave), state 1 for 400.
-2. **1**: the drums come in: for tunes 1, 3, 4, 5 over the 400, the cymbals from 100 left on; for tune 2 the music changes over to its second part at a bar.
+2. **1**: tunes 1, 3, 4, 5: the cymbals (copy 3) come in over the 400, the drums (copy 2) at once at the first change of bar with 100 or less left*. Tune 2: the drums come in at the next bar, then the music goes out over 400*.
 3. **2**: loud for at least 800, then until there are **fewer than four zombies**.
-4. **3**: out again over 800 (tune 2: 1,100, half of it for the change).
+4. **3**: the cymbals go out over 800, the drums in 50 from the next bar on*. Tune 2: 1,100: the drums go out over the first 800, the music comes back in the last 400*.
 
+Lines marked * were run (`tools/app_rules.py`, with a made-up clock for the score).
+
+A bar is 32 rows of the score.
 The copies drift: every update 0x461360 compares their row with the first and changes their tempo (155) by one or two until they agree.
 Fading out: 0x44 counts down from 0x48, volume in proportion, then all stops. A pause keeps the position (0x38, 0x3c) and starts from there.
 

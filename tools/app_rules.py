@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rules of the program as a whole (pausing, saving, trophies, typed words), run in the emulator.
+"""Rules of the program as a whole (pausing, saving, trophies, typed words, player file, drums), run in the emulator.
 
   python tools/app_rules.py
 """
@@ -57,7 +57,38 @@ def typed(_):
         o = m.alloc(0x40); m.call(WORD, o, edi=string(m, "abcd")); out.append(f"{keys} " + "".join(str(m.call(TYPED, o, ord(k)) & 255) for k in keys))
     return "word abcd, answer after each key: " + ", ".join(out)
 
-CASES = [("by mode", by_mode, [0]), ("pausing", pausing, [0]), ("times won or rounds needed for a trophy", trophies, [0]), ("progress units for animations, level", preload, [1, 10, 50]), ("name", trim, [0]), ("typed", typed, [0])]
+def player_file(_):  # the original writes a filled record, tools/userfile.py reads it, the original reads it back
+    import random, userfile
+    from emulate import IMPORTS
+    m = world(1); u = m.user; rng = random.Random(5); files = []; END = 0x6480
+    m.write(u + 0x24, rng.randbytes(END - 0x24)); m.put(u + 0x20, 3); m.put(u + 0x37C, 7); m.put(u + 0x4848, 3); m.write(m.app + 0xA14, b"\1")
+    for at, n in ((0x24, 42), (0x380, 2), (0x646C, 20)): m.write(u + at, bytes(rng.randrange(2) for _ in range(n)))  # flags are 0 or 1
+    def store(x): files.append(x.read(x.arg(1), x.arg(2))); x.ret(1, 12)
+    def fread(x): x.write(x.arg(0), files[-1]); x.ret(x.arg(2))
+    m.replace(0x5D3390, store); m.replace(0x6A134B, fread); m.import_(next(a for a, n in IMPORTS.items() if n == "CreateDirectoryA"), lambda x: x.ret(1, 8))
+    for at, value in ((0x6A0FA1, 0x1234), (0x6A102F, 0), (0x6A1671, 0)): m.replace(at, lambda x, v=value: x.ret(v))  # fopen, fclose, fseek
+    m.replace(0x6A1893, lambda x: x.ret(len(files[-1])))  # ftell
+    m.call(0x470430, u); data = files[-1]; r = userfile.player(data); old = m.read(u, END); g = lambda form, at: list(struct.unpack_from("<" + form, old, at))
+    pairs = [[v for i in range(9) for v in g("i", 0x4870 + 72 * k + 4 * i) + g("i", 0x484C + 72 * k + 4 * i)] for k in range(3)]
+    same = {"numbers": list(r["numbers_0x50"]) + list(r["records_0x5c"]) + list(r["purchases_0x1ec"]) + list(r["numbers_0x32c"]) == g("3i", 0x50) + g("100i", 0x5C) + g("80i", 0x1EC) + g("21i", 0x32C),
+            "plants": b"".join(r["garden_plants"]) == old[0x388:0x388 + 7 * 88], "pairs of flags": [list(p) for p in r["flag_pairs"]] == [[old[0x24 + i], old[0x39 + i]] for i in range(21)],
+            "0x381, 0x380": (r["flag_0x381"], r["flag_0x380"]) == (old[0x381], old[0x380]), "heads (choice, colour)": [list(h) for h in r["heads"]] == pairs, "20 flags": bytes(r["flags_0x646c"]) == old[0x646C:0x6480]}
+    new = m.alloc(0x6500); m.put(new + 0x18, 15); m.put(new + 0x20, 3); at = m.alloc(len(data)); m.write(at, data); name = string(m, "")
+    m.replace(0x5D3760, lambda x: x.ret(1, 12)); m.replace(0x63CE80, lambda x: x.ret(len(data))); m.replace(0x63CE30, lambda x: x.ret(at)); m.replace(0x470B40, lambda x: x.ret(0, 4))  # Steam's achievements left out
+    m.call(0x470120, new, ecx=name); got = m.read(new, END); parts = ((0x24, 42), (0x50, 0x330), (0x380, 2), (0x388, 7 * 88), (0x4848, 4 + 3 * 72), (0x646C, 20))
+    return f"{len(data)} bytes, read to the end; as in memory: {same}; read back by the original alike: {all(got[a:a + n] == old[a:a + n] for a, n in parts)}"
+def drums(tune):  # how loud the copies are: twelve zombies for 2,000 updates, then none; a row of the score is taken as ten updates
+    m = world(1); music, it, vt, slot = m.alloc(0x50), m.alloc(4), m.alloc(0x80), 0x5AFE00; m.put(it, vt); m.put(vt + 0x38, slot)
+    m.put(music, m.app, it, tune, 1, 2, 3 if tune == 1 else -1, -1); now = [0]; loud = {}; out = []; last = None
+    m.replace(slot, lambda x: (loud.__setitem__(x.arg(0), struct.unpack("<d", x.read(x.esp + 8, 8))[0]), x.ret(0, 12)))
+    m.replace(0x0062db90, lambda x: x.ret((now[0] // 10 % 64 * 4 << 16) | now[0] // 640, 4)); m.replace(0x40C050, lambda x: x.ret(12 if now[0] < 2000 else 0))
+    m.replace(0x460E80, lambda x: x.ret(0, 4)); table = m.alloc(0x100); m.put(0x731D84, table); m.put(table + 0x50, slot + 16); m.replace(slot + 16, lambda x: x.ret(0, 12))
+    for now[0] in range(5000):
+        m.call(0x461410, esi=music); look = (m.i32(music + 0x24), {k: "off" if v <= 0 else "full" if v >= 1 else "part" for k, v in loud.items()})
+        if look != last: out.append(f"{now[0]} state {look[0]} " + " ".join(f"copy {k} {v}" for k, v in look[1].items())); last = look
+    return "; ".join(out)
+
+CASES = [("by mode", by_mode, [0]), ("pausing", pausing, [0]), ("times won or rounds needed for a trophy", trophies, [0]), ("progress units for animations, level", preload, [1, 10, 50]), ("name", trim, [0]), ("typed", typed, [0]), ("player file", player_file, [0]), ("drums, tune", drums, [1, 2])]
 def run(job):
     i, arg = job
     try: return job, CASES[i][1](arg)

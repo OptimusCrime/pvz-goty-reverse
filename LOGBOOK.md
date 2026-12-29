@@ -3,7 +3,7 @@
 ## Current focus
 1. **The running game:** nothing is `observed` yet. Order for the first run: `python tools/watch.py`, then `python tools/follow.py`, both read-only; then the observer (`tools/probes.py`, `launcher --wait`). Start the game from Steam.
 2. Real player files and saved levels: `tools/userfile.py`, `tools/savedlevel.py`, once the game has been played on this PC.
-3. Reading the notes against the code a second time, by someone who did not write them.
+3. What the second readers did not reach (end of the entry below).
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
@@ -14,9 +14,15 @@
 ### 2026-12-29 (3): the whole game mapped (static and emulator only, the game was not run)
 - **Emulator:** `tools/world.py` prepares a level with the original's own code and runs its updates, with real animations. All 50 levels were played to their last wave, every mode starts.
 - **Written up:** zombies, plants, board, loose objects, last enemy, mini-games, vases and zombie puzzles, garden, tree, shop, screens, dialogs, plant choice, saving, resources, music, texts, animations, particles, drawing, framework. All in `re/`.
-- **Functions:** 11,201, of them 22 found inside others (code after padding). Every game function has a name; 854 runtime functions keep the names Ghidra knew, about 3,850 exception pieces are tied to their functions (`tools/unwind.py`). Without a name: some 740 runtime pieces and 67 on the licence side, left alone on purpose.
+- **Functions:** 11,201, of them 22 found inside others (code after padding). Every game function has a name; 854 runtime functions keep the names Ghidra knew, about 3,850 exception pieces are tied to their functions (`tools/unwind.py`). Without a name: 583 runtime pieces and 67 on the licence side, left alone on purpose.
 - **Six parts were read by sub-agents;** their notes were spot-checked against the code and their tools run again before the commit.
 - **Checks:** `tools/check_all.py` runs all of them; what the `*_rules` tools print is kept in `re/runs/` and compared.
+- **Second reading:** six readers who had not written the notes checked them claim by claim. Around a hundred corrections; the worst were swapped things
+  (prizes at the end of a level, directions of type 28, cymbals and drums, "hidden" and "coming soon"). Settled on the way: what the zombie puzzles wait for, the mixes of mode 70, adding without 3D, smoothing.
+  The original's own player save agrees with `tools/userfile.py` to the last byte. Not reached: `resources.md` counts, text places on screens, credits table, picture maker, crash report, `Buffer`, most container functions.
+- **Observer:** `Effects_Update` jumps into its own first bytes, which a hook replaces: such functions are now left out. Threads stand still while hooks are set; checked five times on our own busy program.
+- **Follower:** drops samples taken in the middle of an update, records everything it reads (`analysis/observed/*.tape`) so later checks can run on old sessions, and also checks packets and straight shots.
+  Tried on a process of our own that mirrors an emulated level: watcher and follower attach and report without a difference. That is not the game; nothing is `observed` yet.
 - **For the first real run:** `tools/follow.py` compares a running level with 17 findings; tested on emulated levels, three rules broken on purpose were noticed.
 ### 2026-12-29 (2): the board, saved levels, animations (static only, the game was not run)
 - **Board:** six object pools with their record sizes, ids and flags; update order; sorted drawing (`re/board.md`).

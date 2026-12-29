@@ -9,7 +9,10 @@ Read from the code. All prices and places: [shop.csv](shop.csv). Lines or cells 
 - The background is the night one at levels 11 to 20, 31 to 40 and 50.
 
 ## What can be had
-Asked in this order: hidden (0x4994a0), "coming soon" (0x499630), sold out (0x499530).
+Asked in this order (0x499ce0):
+1. **Not offered yet (0x499630):** nothing is drawn and the pointer finds nothing. *Until the first adventure is finished: 2 and 3 before level 35, 5 and 6 before 41, 23 before 42, and 4, 7, 8, 29 altogether.*
+2. **"Coming soon" (0x4994a0):** drawn with price and these words, has a line, can not be bought: *marigolds before the first adventure is finished, the wheelbarrow without a second garden, tree food until the tree has been visited once* (its first visit sets the stock).
+3. **Sold out (0x499530):** in the table.
 
 | Item | *Paid* | *Written into the record* | *Sold out at* |
 |---|---|---|---|
@@ -33,12 +36,12 @@ Asked in this order: hidden (0x4994a0), "coming soon" (0x499630), sold out (0x49
 1. *Too little money: a dialog, nothing else.*
 2. A dialog asks. *No: nothing changes.*
 3. The price is taken, the record written, the player saved.
-4. Item 29 brings a line of the shopkeeper (*3400*). All nine plants owned: achievement 6 *and line 4000*, *with store 0x248 set for the offer that follows.*
+4. Item 29 brings a line of the shopkeeper (*3400*). All nine plants owned: achievement 6 *and line 4000*, *with store 0x248 set*: what he says next then follows by itself.
 
 Money is in tens throughout.
 
 ## The shopkeeper's talk
-- **Pointing** at an item for a moment gives its line (table at 0x49a920): items 0 to 9 lines 2,000 to 2,009, marigolds 2,010, the seed slot 2,011 to 2,014 by how many are owned, the others 2,019 to 2,034. It stays 100 updates after the pointer has left and until the voice has ended.
+- **Pointing** at an item gives its line, from 120 updates after opening on (table at 0x49a920): items 0 to 9 lines 2,000 to 2,009, marigolds 2,010, the seed slot 2,011 to 2,014 by how many are owned, the others 2,019 to 2,034. It stays 100 updates after the pointer has left and until the voice has ended.
 - **By himself:** one of lines 2,015 to 2,018, never the one before again. Three weigh 100; the fourth 20, and only after the first adventure. The first wait is 200 updates, then 500 to 1,000.
 - **First line on entering** (store 0x1c8, set by 0x49c0e0): the trunk is shut and the buttons are off until all of it was clicked through; a click, space or enter goes on (0x49bbc0).
 
@@ -63,12 +66,10 @@ Money is in tens throughout.
 | 0x1a8, 0x1ac | wait for the next idle line, the last one |
 | 0x1b0, 0x1b4 | page, item under the pointer |
 | 0x1b8, 0x1bc | trunk moving, trunk open |
-| 0x1cc | show everything (no "coming soon") |
+| 0x1cc | offer everything regardless of level; set to 0 at the start and by nothing else |
 | 0x1d0 | the marigold on show, colour at 0x1f0 |
 | 0x228 | its own coins |
 
 ## Not used in this edition
 The trial version's branches are still there (0x499440, item 30, store 0x246 and 0x247): items hidden and a page with an offer to buy the game. Read only in outline.
 
-## Unknown
-Which way into the shop sets "show everything" was not followed to its end.

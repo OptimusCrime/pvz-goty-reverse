@@ -9,7 +9,7 @@ import difflib, os, pathlib, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RUNS = ROOT / "re/runs"
 VERDICT = ["inventory.py check", "check_notes.py", "check_observer.py", "watch.py --test", "compiled.py check", "check_waves.py", "check_emulated.py", "check_saved_level.py"]
-SLOW = ["follow.py --test", "reanim.py check", "check_levels.py"]
+SLOW = ["follow.py --test", "check_follow_live.py", "reanim.py check", "check_levels.py"]
 PRINTED = ["animation_rules", "app_rules", "board_rules", "garden_rules", "minigame_rules", "object_rules", "plant_rules", "screen_rules", "zombie_rules"]
 KNOWN = {"reanim.py check": "142 files identical, 4,382,191 values compared, 2 with differences"}  # the two are the original files' own: re/file_formats.md
 

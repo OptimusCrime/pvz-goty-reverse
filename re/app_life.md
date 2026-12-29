@@ -44,8 +44,8 @@ Command line, framework (archive, window), save folder (0x9f8 = application data
 0x9a8 says how the last level was left: 0 new, 1 won, 2 lost, 3 started again, 4 menu, 5 quit, 6 developer dialog.
 
 ## Pausing
-- **Losing the window (0x4540d0)** shows the pause dialog when 0x454080 agrees: *a board, no seed choice in progress, level not ending, no shopkeeper, no dialog open, not modes 43 and 50.*
-- **Any dialog** holds the board (0x456850): music and sounds stop, the money stays visible. *Not in modes 43 and 50*, and not for a single dialog 28, 49 or 50 (0x4567c0). When the last one closes the board goes on (0x4568d0).
+- **Losing the window (0x4540d0)** shows the pause dialog when 0x454080 agrees (never with the switch 0x915): *a board, no seed choice in progress, level not ending, no shopkeeper, no dialog open, not modes 43 and 50.*
+- **Any dialog** holds the board (0x456850): music and sounds stop (not while plants are chosen), the money stays visible if there is any. *Not in modes 43 and 50*, and not for a single dialog 28, 49 or 50 (0x4567c0). When the last one closes the board goes on (0x4568d0).
 
 ## When things are saved
 | What | When |
@@ -60,7 +60,7 @@ Closing the window while loading only marks 0x954; the program ends at the next 
 ## Players (`users.dat`, list at app 0x948)
 At most **200**: a new one beyond that deletes the player used longest ago with all files (0x473040, 0x472d20). Each choice of a player gives a new "last used" number (0x24); numbers of files come from 0x28 and are never given again.
 Names are compared without case; renaming to other letters of the same name is allowed. A name is trimmed and *blanks inside shrink to one* (0x463d20).
-Cloud files without a list: a list with made-up names is built from the files found (0x472260). App 0xa14 = 1: files on disk only.
+Cloud files without a list: a list with made-up names is built from the files found (0x472260). App 0xa14 = 1: files on disk only; when the cloud is used: [user_file.md](user_file.md).
 
 ## Command line (0x5de470 splits, 0x4573b0, 0x63ab80, 0x5de990)
 | Option | Effect |

@@ -20,10 +20,10 @@ Game mode 43. A plant is 88 bytes in the player record from 0x388 on; 0x37c is t
 | 0x48 | time of its last chocolate |
 
 **What a plant wants (0x52d4a0),** first match:
-1. Nothing in the wheelbarrow; nothing for a night plant in the first garden.
+1. Nothing in the wheelbarrow; nothing for a night plant in the first garden once it has grown to age 1.
 2. Nothing for an hour after growing.
 3. Full grown and its wish met: nothing within the hour and on the same calendar day.
-4. Water plants are never thirsty. In the aquarium they want plant food, elsewhere nothing; full grown a wish in any place.
+4. Water plants are never thirsty once they have grown to age 1 (as sprouts they are). In the aquarium they want plant food, elsewhere nothing; full grown a wish in any place.
 5. Water until the count is reached, 8 to 16 seconds apart, 7 in the lesson.
 6. Plant food, if not full grown.
 7. Full grown: spray or music, one in two, drawn at the first watering.
@@ -64,13 +64,13 @@ Player 0x23c time it was last woken, 0x340 time of its last chocolate, 0x344 and
 
 ## The tree (game mode 50)
 Read from the code. Its height is the best result of mode 50. Each food makes it grow by one; at 100 there is an achievement.
-It speaks 120 updates after growing for the first time; the line depends on the height: a fixed one for every height up to 50, then again at 100, 500 and 1,000, where typed words start to work.
-Later it repeats a random line it has already said, after a silence of 700 to 1,000 (more: [garden_life.md](garden_life.md)); from 100 on one time in 47 the special ones.
+It speaks 120 updates after growing; the line depends on the height: a new one for every height up to 50, then special ones at 100, 500 and 1,000, where typed words start to work, and above.
+In between it speaks by itself after a silence of 700 to 1,000: new lines, or one it has said before ([garden_life.md](garden_life.md)).
 
 ## The shop
 All 30 numbers are in [shop.csv](shop.csv): page, place, price, from when, how many. Bought numbers are player 0x1ec + 4 x item.
 Items 0 to 8 are plant types 40 to 48. Item 9 is not on any page and only its price and limit are known. The rest: 13 golden can, 14 plant food (5 at a time), 15 spray (5), 16 music, 17 glove, 18 mushroom garden, 19 wheelbarrow, 20 snail, 21 seed slot (7 to 10), 22 pool and 23 roof mowers, 24 rake (3 uses), 25 aquarium, 26 chocolate (not sold), 27 tree, 28 tree food, 29 the copying seed.
 - 10, 11 and 12 are three marigolds, each once a day.
 - 14 and 15: stock is kept as 1,000 + number; no more with 16 or more. 28: with 10 or more.
-- 10 to 12 stay hidden until the first adventure is finished, 19 until there is a second garden, 28 until there is a tree.
+- 10 to 12 are only announced until the first adventure is finished, 19 until there is a second garden, 28 until the tree was visited once ([shop.md](shop.md)).
 - Money is kept in tens and stops at 99,999 (shown 999,990).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single rules of the plant choice and the award screen, run in the emulator with the original's code.
+"""Single rules of the plant choice, the award screen and the almanac, run in the emulator with the original's code.
 
   python tools/screen_rules.py
 """
@@ -38,9 +38,15 @@ def locked(_):
     for trial in (0, 1): m.write(m.app + 0x9E4, bytes([trial])); out[trial] = [k for k in range(49) if m.call(LOCKED, eax=s, edi=k) & 0xFF]
     return f"by app 0x9e4: {out}"
 
+def almanac(_):
+    m, s = chooser(); m.put(s + 0x190, m.app); out = []; ask = lambda f, k: m.call(f, eax=s, edi=k, ecx=k) & 0xFF; PLACE_IS_THERE, READABLE = 0x4053C0, 0x4054C0
+    for done, level, killed in ((0, 40, 0), (0, 41, 0), (1, 1, 0), (1, 40, 0), (1, 40, 1), (1, 41, 0), (2, 1, 0)):
+        m.put(m.user + 0x50, level); m.put(m.user + 0x58, done); m.write(0x72EB18, bytes([killed]) * 26); out.append(f"{done}/{level}/{killed}: {ask(PLACE_IS_THERE, 19)} {ask(READABLE, 19)}")
+    m.write(m.app + 0x9E4, b"\1"); return f"type 19 by adventures/level/killed, place there and readable: {', '.join(out)}; places in the trial {[k for k in range(26) if ask(PLACE_IS_THERE, k)]}"
+
 WARN = [(8, 0, 0, (), 1000), (41, 0, 0, (1,), 1000), (11, 0, 0, (), 1000), (11, 0, 1, (), 1000), (15, 0, 1, (), 1000), (21, 0, 0, (1,), 1000), (22, 0, 0, (1,), 1000), (22, 0, 1, (1, 24), 1000), (41, 0, 1, (41,), 1000), (41, 0, 1, (1, 33), 1000),
-        (33, 0, 1, (1, 16), 1000), (33, 0, 1, (1, 16, 27), 1000), (22, 0, 1, (), 1001), (1, 22, 1, (1,), 1000), (1, 36, 1, (1,), 1000), (1, 40, 1, (1, 3, 29), 1000), (1, 31, 1, (), 1000)]
-CASES = [("sixth row shown", sixth_row, [0]), ("places by adventures finished", places, [0, 1]), ("start with (level, mode, adventures, chosen, answer)", warnings, WARN), ("award", notes, [0]), ("locked types", locked, [0])]
+        (33, 0, 1, (1, 16), 1000), (33, 0, 1, (1, 16, 27), 1000), (22, 0, 1, (), 1001), (1, 22, 1, (1,), 1000), (1, 36, 1, (1,), 1000), (1, 40, 1, (1, 3, 29), 1000), (1, 31, 1, (), 1000), (22, 0, 1, (), 1000)]
+CASES = [("sixth row shown", sixth_row, [0]), ("places by adventures finished", places, [0, 1]), ("start with (level, mode, adventures, chosen, answer)", warnings, WARN), ("award", notes, [0]), ("locked types", locked, [0]), ("almanac", almanac, [0])]
 def run(job):
     i, k = job; name, rule, args = CASES[i]
     try: return f"{name} {args[k]}: {rule(args[k])}"

@@ -29,8 +29,8 @@ def shots(kind):
     m = world(); p = m.add_plant(3, 2, kind); m.write(p + 0x143, b"\0"); z = m.add_zombie(23, 2); place(m, z, 700); z = m.add_zombie(23, 2); kind == 28 and place(m, z, 20); m.put(p + 0x58, 1); seen = {}; n = 0
     for n in range(190):
         m.step()
-        for s in m.projectiles(): seen.setdefault(s, (n, m.i32(s + 0x5C)))
-    return "shots (update, kind) " + str(sorted(seen.values()))
+        for s in m.projectiles(): seen.setdefault(m.u32(s + 0x90), (n, m.i32(s + 0x5C), m.i32(s + 0x58)))
+    return "shots (update, kind, way of moving) " + str(sorted(seen.values()))
 
 CASES = [("crushed type", crushed, [3, 20, 2, 15, 14, 4]), ("driven over type", cars, [21, 46]), ("type 20", fire, [0]), ("type 27", blow, [0]), ("level", sleeping, [6, 16]), ("one round of type", shots, [0, 7, 40, 28, 18])]
 def run(job):
@@ -39,5 +39,5 @@ def run(job):
     except Exception as e: return job, "not run: " + str(e)[:110]
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(14) as pool:
+    with ProcessPoolExecutor(4) as pool:
         for (i, arg), text in pool.map(run, [(i, a) for i, c in enumerate(CASES) for a in c[2]]): print(f"{CASES[i][0]} {arg}: {text}")

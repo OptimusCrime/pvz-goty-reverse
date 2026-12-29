@@ -6,3 +6,6 @@ progress units for animations, level 10: adventures finished 0: 1632 = 68 x 24, 
 progress units for animations, level 50: adventures finished 0: 4964 = 68 x 73, adventures finished 1: 6256 = 68 x 92
 name : '  ab  cd ' -> 'ab cd', 'a' -> 'a', '   ' -> '', ' a b' -> 'a b'
 typed : word abcd, answer after each key: abcd 0000, ABCD 0001, XXABCDABCD 0000010001, ABXCD 00000, ABABCD 000001
+player file : 1720 bytes, read to the end; as in memory: {'numbers': True, 'plants': True, 'pairs of flags': True, '0x381, 0x380': True, 'heads (choice, colour)': True, '20 flags': True}; read back by the original alike: True
+drums, tune 1: 0 state 1 copy 3 off copy 2 off; 1 state 1 copy 3 part copy 2 off; 320 state 1 copy 3 part copy 2 full; 400 state 2 copy 3 full copy 2 full; 2000 state 3 copy 3 full copy 2 full; 2001 state 3 copy 3 part copy 2 full; 2241 state 3 copy 3 part copy 2 part; 2290 state 3 copy 3 part copy 2 off; 2800 state 0 copy 3 off copy 2 off
+drums, tune 2: 0 state 1 copy 1 full copy 2 off; 640 state 1 copy 1 full copy 2 full; 641 state 1 copy 1 part copy 2 full; 1040 state 2 copy 1 off copy 2 full; 2000 state 3 copy 1 off copy 2 full; 2001 state 3 copy 1 off copy 2 part; 2701 state 3 copy 1 part copy 2 part; 2800 state 3 copy 1 part copy 2 off; 3100 state 0 copy 1 full copy 2 off

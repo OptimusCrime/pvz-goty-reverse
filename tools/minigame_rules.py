@@ -112,9 +112,36 @@ def onslaught(_):
     m = make(31); p = m.add_plant(0, 0, 1); clock = lambda: m.i32(m.board + 0x55B4); m.put(p + 0x58, 1); t = clock(); m.step(50); quiet = len(m.coins()), t - clock()
     m.put(m.challenge + 0x54, 10); t = clock(); m.step(50); return f"before the attack: coins {quiet[0]}, countdown fell {quiet[1]} in 50; during it: coins {len(m.coins())}, countdown fell {t - clock()}; sun {m.i32(m.board + 0x5578)}"
 
+def mixes(rounds):
+    """Mode 70's plants drawn 1,500 times for a number of rounds done; types 1 and 8 are counted apart, the rest names the mix."""
+    m = make(70); mix = Counter(); eights = Counter()
+    for _ in range(1500):
+        m.call(0x42DA40, edi=m.challenge); m.step(); m.put(m.challenge + 0x6C, rounds); m.call(0x42E490, m.challenge); c = Counter(m.i32(a + 0x24) for a in m.plants())
+        eights[c.pop(8, 0), c.pop(1, 0)] += 1; mix[" ".join(f"{k}x{n}" for k, n in sorted(c.items()))] += 1
+    return f"(type 8, type 1) {dict(sorted(eights.items()))}; the others, percent: " + " | ".join(f"{100 * n / 1500:.1f}: {k}" for k, n in mix.most_common())
+def waits(_):
+    """Without sun and zombies: does the losing check of the zombie puzzles (0x42F080) wait? Asked for each state of a plant, then with the effect an exploding type 4 leaves, and with that effect made another."""
+    m = make(61, quiet=True); [m.write(a + 0x141, b"\1") for a in m.plants()]; m.put(m.board + 0x5578, 0); p = m.add_plant(1, 2, 0); lost = {}
+    def ask(): m.put(m.board + 0xB8, 0); m.lost = 0; m.call(0x42F080, m.challenge); return m.lost
+    for s in range(1, 60): m.put(p + 0x3C, s); lost[s] = ask()
+    m.write(p + 0x141, b"\1"); m.step(); p = m.add_plant(3, 2, 4); m.put(p + 0x54, 0); z = m.add_zombie(0, 2); m.step(300); place(m, z, 300)
+    system = lambda: next((a for a in (m.u32(m.u32(m.u32(m.app + 0x940))) + 0x2C * i for i in range(30)) if m.u32(a + 0x28) >> 16), None)
+    while not system(): m.step()
+    kind = m.i32(system()); with_it = ask(); m.put(system(), 47); return f"waits for plant states {[s for s in lost if not lost[s]]}; type 4 leaves effect {kind}: lost {with_it}; were it 47: lost {ask()}"
+def first_group(seed):
+    m = make(30, seed=seed); out = []; last = 0; waves = m.i32(m.board + 0x557C); seen = 0
+    for n in range(30000):
+        m.step(); w = m.i32(m.board + 0x5594)
+        if w != last: last, start, seen = w, n, 0
+        new = [z for z in m.zombies()]
+        if new and w and not seen: seen = 1; out.append(n - start)
+        for z in new: m.write(z + 0xEC, b"\1")
+        if w >= waves and seen: break
+    return f"updates from the start of each wave to its first zombie {out}"
+
 CASES = [("slot machine", slots, [0]), ("hammer, start", hammer, [1, 2]), ("hammer on type", hits, [0, 2, 4]), ("picture, mode", picture, [22, 36, 40]), ("large plants, mode", big, [39, 37]), ("gravity, mode", heavy, [44, 37]), ("speed, mode", speed, [29, 37]),
          ("gates", gates, [0]), ("hidden animals, start", animals, [1, 2]), ("line, mode", lines, [61, 66, 69]), ("zombie puzzle with sun", ruined, [50, 49]), ("waves, mode", plans, [16, 27, 34, 48]), ("graves in mode 45", graves, [0]), ("mode 31", onslaught, [0]),
-         ("rolling type, on type, from the side", roll, [(3, 0, 0), (3, 4, 0), (3, 6, 0), (3, 6, 1), (49, 4, 0), (50, 4, 0)])]
+         ("rolling type, on type, from the side", roll, [(3, 0, 0), (3, 4, 0), (3, 6, 0), (3, 6, 1), (49, 4, 0), (50, 4, 0)]), ("mixes of mode 70, rounds done", mixes, [0, 1, 2, 5, 10]), ("zombie puzzle, lost or not yet", waits, [0]), ("hammer, first group", first_group, [1, 2])]
 def run(job):
     i, arg = job
     try: return job, CASES[i][1](arg)

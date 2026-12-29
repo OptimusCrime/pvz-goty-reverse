@@ -155,8 +155,99 @@ def emitter(flags):
     for n in range(24): m.call(0x525CD0, eax=e); seen.append(m.i32(e + 0x10))
     return f"alive after each update {seen}, gone {m.read(e + 0x38, 1)[0]}"
 
+def own_matrix(f): a, b = (math.radians(-v) for v in f[2:4]); return [[math.cos(a) * f[4], math.sin(b) * f[5], f[0]], [-math.sin(a) * f[4], math.cos(b) * f[5], f[1]], [0, 0, 1]]
+def times(a, b): return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+def inverse(a):
+    (p, q, x), (r, s, y), _ = a; d = p * s - q * r; return [[s / d, -q / d, (q * y - s * x) / d], [-r / d, p / d, (r * x - p * y) / d], [0, 0, 1]]
+def matrix(m, at): return [[m.f32(at + 12 * i + 4 * k) for k in range(3)] for i in range(3)]
+def flat(a): return [v for row in a for v in row]
+def drawing(_):
+    """Four tracks from an atlas, the call that adds a picture noted down: order, groups, matrix, colours, passes."""
+    m = machine(); tracks = [("one", [30., 40., 20., 20., 2., 1.5, 2., .5], 0), ("two", [5., 6., 0., 0., 1., 1., 0., 1.], 1), ("three", [7., 8., 10., 50., 1., 1., 0., 1.], 0), ("gone", [7., 8., 0., 0., 1., 1., -1., 1.], 0)]
+    table, d, r, rec, atlas, g, note, pics = m.alloc(48), m.alloc(16), m.alloc(0xA0), m.alloc(0x60 * 4), m.alloc(0x510), m.alloc(0x60), [], []
+    for i, (name, f, group) in enumerate(tracks):
+        at = m.alloc(0x2C); m.put(at, *f, i + 1, 0, m.text("")); m.put(table + 12 * i, m.text(name), at, 1); m.put(rec + 0x60 * i + 0x48, group, 255, 255, 255, 200); pic = m.alloc(0x60); m.put(pic + 0x24, 20, 30, 1, 1); m.put(atlas + 20 * i, 1, 1, 20, 30, pic)
+    m.put(atlas + 0x500, 4, 999); m.put(d, table, 4, 12.0, atlas); m.put(r + 0xC, d); m.put(r + 0x18, 0, 1); m.put(r + 0x58, rec); m.put(r + 0x98, -1); own = [[0, -1, 100], [1, 0, 50], [0, 0, 1]]; m.put(r + 0x24, *[float(v) for v in flat(own)]); m.put(r + 0x48, 255, 128, 255, 255)
+    m.put(r + 0x6C, 10, 20, 30, 255); m.write(r + 0x7C, b"\1"); m.put(r + 0x80, 1, 2, 3, 40); m.write(r + 0x90, b"\1"); m.write(rec + 0xC0 + 0x5F, b"\1"); m.write(rec + 0x5E, b"\1"); m.put(g + 8, 3.0, 4.0); m.put(g + 0x20, 0, 0, 800, 600)
+    m.replace(0x5A1320, lambda x: x.ret(20)); m.replace(0x5A1300, lambda x: x.ret(30)); m.replace(0x44BA30, lambda x: x.ret(1000 + x.eax)); m.replace(0x44A9C0, lambda x: (note.append((x.arg(1), [x.i32(x.arg(3) + 4 * i) for i in range(4)], x.arg(4), matrix(x, x.arg(2)))), x.ret(0, 24)))
+    text = []
+    for group in (0, 1): note.clear(); m.call(0x47AEB0, g, group, ecx=r); text.append(f"group {group}: " + ", ".join(f"picture {p} mode {mode} colour {c}" for p, c, mode, a in note)); pics += note
+    want = [times(times(own, own_matrix(f)), [[1, 0, 10], [0, 1, 15], [0, 0, 1]]) for f in (tracks[0][1],) * 3 + (tracks[2][1],) * 2 + (tracks[1][1],) * 3]
+    for a in want: a[0][2] += 3 - .5; a[1][2] += 4 - .5
+    return "; ".join(text) + "; matrix = animation x track x half the picture, + canvas offset - 0.5: " + tally([(i, flat(a[3]), flat(b)) for i, (a, b) in enumerate(zip(pics, want))])
+def corners(_):
+    m = machine(); m.replace(0x5E0E00, lambda x: x.ret(1)); pic, box, clip, col, batch, mat = (m.alloc(n) for n in (0x60, 16, 16, 16, 0x3C10, 36)); m.put(pic + 0x24, 64, 32); m.put(box, 16, 8, 20, 10); m.put(clip, 0, 0, 800, 600); m.put(col, 255, 255, 255, 255); m.put(mat, 1.0, 0.0, 100.0, 0.0, 1.0, 50.0, 0.0, 0.0, 1.0)
+    m.call(0x44A9C0, 0, pic, mat, col, 0, box, eax=clip, edi=batch); return f"cell 20 x 10 with its middle at 100, 50: triangles {m.i32(batch + 0x3C04)}, x y u v " + ", ".join(str([m.f32(batch + 4 + 20 * i + 4 * k) for k in range(4)]) for i in range(6))
+def moments(_):
+    m = machine(); r = m.alloc(0xA0); m.put(r + 0x1C, 5); text = []
+    for rate, last, now, moment in ((12., .2, .3, .2), (12., .2, .3, .25), (12., .2, .3, .3), (12., .9, .1, .95), (12., .9, .1, .05), (12., .9, .1, .5), (12., .9, 1., 1.), (-12., .3, .2, .25), (12., -1., .1, .05)):
+        m.put(r + 4, now); m.put(r + 8, rate); m.put(r + 0x94, last); a = m.alloc(4); m.put(a, moment); text.append(f"rate {rate:.0f} from {last} to {now}, moment {moment}: {m.call(0x47BBF0, m.u32(a), ecx=r) & 255}")
+    return "; ".join(text)
+
+def hung(m, frames):
+    """An animation of our own in the pool, so that it can be found by its number."""
+    r, rec = animation(m, frames); a = m.call(0x47C750, edi=m.u32(m.effects + 8)); m.write(a + 4, m.read(r + 4, 0x98)); m.put(a, 0); m.put(a + 0x60, m.u32(m.effects + 8)); [m.put(a + 0x24 + 16 * i, 1.0) for i in range(3)]; m.put(a + 0x94, -1.0, -1); m.put(a + 0x48, 255, 255, 255, 255); return a, rec
+def attachments(_):
+    """A child on a track: its matrix after the owner's frame has changed, and what an attachment in an attachment and a particle system get."""
+    from world import World
+    m = World(); base, now = [10., 20., 0., 0., 1., 1., 0., 1.], [40., 10., 90., 90., 2., 1., 0., 1.]; owner, rec = hung(m, [base, now, now]); a, _ = hung(m, [base]); b, _ = hung(m, [base]); places = []
+    m.replace(0x526BC0, lambda x: (places.append((x.f32(x.esp + 4), x.f32(x.esp + 8))), x.ret(0, 8))); sy = m.call(0x527340, edx=m.u32(m.effects)); inner = m.alloc(4)
+    m.put(owner + 0x20, 0); m.put(owner + 4, .5); m.put(owner + 0x10, 3); m.put(owner + 8, 0.0); m.call(0x407050, 2, m.u32(a + 0x9C), 5.0, 7.0, ebx=rec + 0x40); m.call(0x407050, 0, m.u32(sy + 0x28), 5.0, 7.0, ebx=rec + 0x40); m.call(0x407050, 2, m.u32(b + 0x9C), 1.0, 2.0, ebx=inner); m.call(0x407050, 3, m.u32(inner), 5.0, 7.0, ebx=rec + 0x40)
+    m.call(0x479B20, ecx=owner); turn = times(own_matrix(now), inverse(own_matrix(base))); at = times(turn, [[1, 0, 5], [0, 1, 7], [0, 0, 1]])
+    return tally([("animation", flat(matrix(m, a + 0x24)), flat(at)), ("in an attachment in it", flat(matrix(m, b + 0x24)), flat(times(at, [[1, 0, 1], [0, 1, 2], [0, 0, 1]]))), ("particles", places[-1] if places else (), (at[0][2], at[1][2]))])
+def attacher(_):
+    """The text of an attacher track followed: hang, other part, no text, and the rate that fits the feet to the owner's way."""
+    from world import World
+    m = World(); text = []
+    def form(x):
+        s = b"reanim\\" + c_text_at(x, x.arg(2)) + b".reanim"; p = x.alloc(len(s) + 1); x.write(p, s + b"\0"); x.put(x.arg(0) + 4, p); x.put(x.arg(0) + 0x14, len(s), 63); x.ret(x.arg(0))
+    def scan(x):
+        try: x.put(x.arg(2), float(c_text_at(x, x.arg(0)).split(b"]")[0].split(b",")[0])); x.ret(1)
+        except ValueError: x.ret(0)
+    m.replace(0x607010, form); m.replace(0x6A0B5D, scan); owner, rec = hung(m, [[-10. * i, 0., 0., 0., 1., 1., 0., 1.] for i in range(5)]); frames = m.u32(m.u32(m.u32(owner + 0xC)) + 4); m.put(owner + 8, 12.0)
+    for words in ("attacher__Zombie__anim_idle[24][hold]", "attacher__Zombie__anim_eat[once][30]", "attacher__Zombie__anim_walk[12]", "attacher__Zombie__anim_walk[13]", "attacher__Zombie_paper", ""):
+        said = m.text(words); [m.put(frames + 0x2C * i + 0x28, said) for i in range(5)]; m.call(0x47C130, owner, 0); at = m.u32(rec + 0x40)
+        if not at: text.append(f"'{words}': nothing hangs"); continue
+        hold = m.u32(m.u32(m.effects + 0xC)) + 0x30C * (at & 0xFFFF); c = m.u32(m.u32(m.effects + 8)) + 0xA0 * (m.u32(hold) & 0xFFFF); own = ""
+        if "walk[12]" in words:
+            g = m.call(0x47AFA0, m.text("_ground"), eax=0, ecx=c, ebx=c, edi=c, esi=c, edx=c); way = m.u32(m.u32(m.u32(c + 0xC)) + 12 * g + 4); first, n = m.i32(c + 0x18), m.i32(c + 0x1C); way = m.f32(way + 0x2C * (first + n - 1)) - m.f32(way + 0x2C * first); own = f" (our sum {n * (30 / way) / (4 / 12):.3f})"
+        text.append(f"'{words}': kind {m.i32(c)} frames {m.i32(c + 0x18)} + {m.i32(c + 0x1C)} rate {m.f32(c + 8):.3f}{own} loop {m.i32(c + 0x10)} mixing {max(m.i32(m.u32(c + 0x58) + 0x60 * i) for i in range(m.i32(m.u32(c + 0xC) + 4)))} updates")
+    return "; ".join(text)
+def c_text_at(m, p): return m.read(p, 64).split(b"\0")[0]
+
+def atlas(_):
+    m = machine(); r = random.Random(4); text = []
+    for n in (6, 20, 40, 64):
+        a, o = m.alloc(0x510), m.alloc(8); sizes = [(r.randrange(4, 120), r.randrange(4, 120)) for _ in range(n)]; [m.put(a + 20 * i, 0, 0, w, h, 5000 + i) for i, (w, h) in enumerate(sizes)]; m.put(a + 0x500, n); m.call(0x4784D0, o, o + 4, esi=a, limit=50_000_000); w, h = m.i32(o), m.i32(o + 4)
+        b = [[m.i32(a + 20 * i + 4 * k) for k in range(4)] for i in range(n)]; gap = min(max(q[0] - p[0] - p[2], p[0] - q[0] - q[2], q[1] - p[1] - p[3], p[1] - q[1] - q[3]) for i, p in enumerate(b) for q in b[:i])
+        text.append(f"{n} pictures on {w} x {h}: least gap {gap}, first {b[0]}, beyond the right edge {max(p[0] + p[2] for p in b) - w}, lower {max(p[1] + p[3] for p in b) - h}, sorted {b == sorted(b, key=lambda p: (-p[3], -p[2]))}")
+    m.replace(0x4781F0, lambda x: x.ret(7000))
+    for f, pop in ((0x5FCC90, 0), (0x5FCD20, 0), (0x59E760, 4), (0x59E8C0, 0), (0x5210D0, 0), (0x59F180, 12)): m.replace(f, lambda x, pop=pop: x.ret(0, pop))
+    pics = [m.alloc(0x60) for _ in range(3)]; [m.put(p + 0x24, *v) for p, v in zip(pics, ((20, 30, 1, 1), (40, 40, 1, 2), (300, 20, 1, 1)))]; f, t, d, a = m.alloc(0x2C * 4), m.alloc(12), m.alloc(16), m.alloc(0x510); [m.put(f + 0x2C * i + 0x20, p) for i, p in enumerate(pics)]; m.put(t, m.text("part"), f, 4); m.put(d, t, 1, 12.0, 0); m.call(0x4785D0, d, ecx=a)
+    return "; ".join(text) + "; frames after building: " + ", ".join(f"{name} {'pointer kept' if m.u32(f + 0x2C * i + 0x20) == (pics + [1])[i] else m.u32(f + 0x2C * i + 0x20)}" for i, name in enumerate(("20 x 30", "40 x 40 in two cells", "300 x 20", "no picture")))
+
+def numbers_of_kinds(_):
+    m = machine(); return ", ".join(f"{name} {m.call(0x448A40, at) & 0xFFFFFFFF:#x}" for name, at in (("animations", 0x72687C), ("particles", 0x725964), ("trail", 0x723A24)))
+
+def crossfade(life):
+    """A particle of size 1 handed to an emitter of size 3 with CrossFadeDuration 10; its own ParticleDuration if any."""
+    from world import World
+    m = World(); text, sy, es, seen = m.text(""), m.alloc(0x2C), [], []; m.put(sy + 8, m.u32(m.effects))
+    for size, own, fade in ((1, 50, 0), (3, life, 10)):
+        d, e = m.alloc(0x200), m.alloc(0xB0); es.append(e); m.put(d + 0xC, 1); m.put(d + 0x1C, text, text)
+        for at, v in ((0x2C, fade), (0x3C, -1), (0x44, -1), (0x4C, -1), (0x94, own), (0x9C, 900), (0x11C, size), (0x124, 1), (0xC4, 1)):
+            if v: m.put(d + at, m.u32(track(m, [(0, v, v, 1, 1)])), 1)
+        m.put(e, d, sy); m.put(e + 0x28, -1, 900); m.put(e + 0x3C, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0); m.put(e + 0x60, -1)
+    old = m.call(0x5248E0, 0, 1, ecx=es[0]); m.call(0x525B60, ebx=es[0], esi=es[1], edi=old); ids, out = m.u32(m.effects) + 0x38, m.alloc(0x40)
+    for n in range(24):
+        new = [p for p in (m.u32(ids) + 0xA0 * i for i in range(m.i32(ids + 4))) if p != old and m.u32(p + 0x9C) >> 16]
+        if not new: break
+        m.call(0x525E10, new[0], out); seen.append(round(m.f32(out + 0x18), 2)); [m.call(0x525CD0, eax=e) for e in es]
+    return f"size of the drawn one {seen}, alive then {m.i32(es[0] + 0x10)} + {m.i32(es[1] + 0x10)}"
+
 CASES = [("curve kinds 0-13 without 8", curves, 0), ("value at/before the start and at the end, from 3 to 11", ends, 0), ("curve with keys", tracks, 0), ("duration 1", one_update, 0), ("loop kinds, 3 frames, rate 30, 3 updates", loops, 0), ("frame at a place", frame_at, 0), ("between two frames", between, 0), ("mixing from a kept pose", mix, 0),
-         ("particle fields", fields, 0), ("emitter that ends", emitter, 0), ("emitter that loops", emitter, 8), ("trail, 8 points", trail, 8), ("trail, 50 points", trail, 50), ("colours", colours, 0), ("filters", filters, 0), ("clipping", clipping, 0), ("software triangles, 32 bits with alpha", drawers, 0x8888), ("software triangles, 32 bits", drawers, 0x888)]
+         ("particle fields", fields, 0), ("emitter that ends", emitter, 0), ("emitter that loops", emitter, 8), ("trail, 8 points", trail, 8), ("trail, 50 points", trail, 50), ("colours", colours, 0), ("filters", filters, 0), ("clipping", clipping, 0), ("software triangles, 32 bits with alpha", drawers, 0x8888), ("software triangles, 32 bits", drawers, 0x888),
+         ("drawing a group", drawing, 0), ("corners of a picture", corners, 0), ("a moment has passed", moments, 0), ("attachments", attachments, 0), ("attacher", attacher, 0), ("atlas", atlas, 0), ("first number of compiled files", numbers_of_kinds, 0), ("going over, new one 30 updates", crossfade, 30), ("going over, new one 5 updates", crossfade, 5), ("going over, new one without a duration", crossfade, 0)]
 def run(i):
     try: return CASES[i][1](CASES[i][2])
     except Exception as e: return f"not run: {type(e).__name__} {str(e)[:200]}"

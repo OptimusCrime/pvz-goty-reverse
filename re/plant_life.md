@@ -14,7 +14,7 @@ A plant counts as "not there" for zombies, shots, sun and packets while it is fl
 
 ## Shooting
 - An action needs a target in reach when its timer runs out (0x465220); the shot leaves some updates later, when the animation has got there: 0x90 counts down.
-  *After the timer: type 0 at 34, 18 at 34 in all three rows, 40 at 32, 49, 65 and 82, 7 at 25 and again 144 later, 28 forwards at 25 and 169 and backwards at 144.*
+  *After the timer: type 0 at 34, 18 at 34 in all three rows, 40 at 32, 49, 65 and 82, 7 at 25 and again 144 later, 28 backwards at 25, both ways at 144, backwards at 169: twice as many to the back.*
 - Rows that do not exist or are bare are left out by type 18.
 - Type 42 hits everything round it at 126, 98, 70 and 42 of its count; type 10 its whole reach once.
 - Type 29 has five fixed directions, speed 3.33: left, up, down, and right up and down at 30 degrees. It shoots when any of those would meet a zombie that goes on as it does now.
@@ -27,14 +27,14 @@ A plant counts as "not there" for zombies, shots, sun and packets while it is fl
 | 15 | 250 pixels, three rows each way | every plant of its square goes, the hole stays 18,000 updates |
 | 4 | 60 pixels, own row | |
 | 20 | *own row only; type 23 loses 1,800* | ladders of the row go, the ice ends, slowed ones are warm again, the ball of ice of the last enemy melts |
-| 14 | every zombie: frozen, *20 damage* | |
+| 14 | every zombie: frozen, *20 damage* | the pool too for 300 (board 0x5630); the fire ball of the last enemy goes out |
 | 27 | *flying zombies are blown off to the right and removed, others stay* | *the fog stays away for 4,000* |
 | 35 | wakes what it was put on | |
 
 All damage 1,800. The ground shakes for 2, 4, 15 and 20.
 
 ## Flattened (0x468f60)
-*An awake type 2, 14, 15 or 20, and a type 4 that is ready, goes off at once when something drives over it.* Every other plant lies flat for 500 updates and is then removed; a ladder on it goes at once.
+*An awake type 2, 14, 15 or 20, and a type 4 in any state but 0 (so also while it still rises), goes off at once when something drives over it.* A type 17 that has begun to jump is not touched. Every other plant lies flat for 500 updates and is then removed; a ladder on it goes at once.
 - *Type 21 stops one machine (12 or 22) and is gone. Type 46 loses 50 of its 450 health for each and lasts for nine;* it looks worn at 300 and 150.
 
 ## Upgrades (0x469860)

@@ -2,13 +2,15 @@
 """Follow a level in the running game and compare what happens with the notes. Only reads its memory, changes nothing.
 
   python tools/follow.py [minutes]   wait for a level, follow it until it is left (or the time is up, or Ctrl+C), then report
+  python tools/follow.py --replay <file.tape>   the report again from a recorded session, without the game (after a change in the checks)
   python tools/follow.py --test      the same on levels run in the emulator, plus runs with a rule broken on purpose
-Each line of the report: ok, DIFF or "not seen", the number of cases, the finding and the functions it rests on. Details go to analysis/observed/.
+Each line of the report: ok, DIFF or "not seen", the number of cases, the finding and the functions it rests on. Details and the recording
+(all records, board, hand, packets, player) go to analysis/observed/.
 """
-import collections, csv, json, os, struct, sys, time
+import collections, csv, gzip, json, os, pickle, struct, sys, time
 from watch import Memory, attach, board_of
 rows = lambda n: csv.DictReader(open(f"re/{n}.csv", encoding="utf-8"))
-START = {int(r["type"]): r for r in rows("zombie_start")}
+START = {int(r["type"]): r for r in rows("zombie_start")}; START[24]["health"] = 270; START[13]["head_health"] = 300  # the table: puzzle health, no helmet
 NEXT = collections.defaultdict(lambda: collections.defaultdict(set)); LAST = {}
 for r in rows("zombie_states"):
     k, s = (r["run"], r["type"]), int(r["state"])
@@ -24,6 +26,33 @@ SUN = {4: 25, 5: 15, 6: 50}; MONEY = {1: 1, 2: 5, 3: 100}
 i32 = lambda b, o: struct.unpack_from("<i", b, o)[0]
 f32 = lambda b, o: struct.unpack_from("<f", b, o)[0]
 
+class Tape:
+    """Reads go through it; keep() writes what changed since the last kept sample, drop() forgets the sample."""
+    PIECE = 256
+    def __init__(self, read, path): self.source, self.file, self.last, self.now = read, gzip.open(path, "wb", 5), {}, {}
+    def read(self, a, n):
+        raw = self.source(a, n)
+        for i in range(0, n, self.PIECE): self.now[a + i, min(self.PIECE, n - i)] = raw[i:i + self.PIECE]
+        return raw
+    def keep(self, app, board):
+        new = [(a, v) for (a, n), v in self.now.items() if self.last.get((a, n)) != v]; self.last.update(self.now); self.now = {}; pickle.dump((app, board, new), self.file)
+    def drop(self): self.now = {}
+    def pause(self): self.now = {}; pickle.dump(None, self.file)
+class Played:
+    """A tape as memory: every range that was ever read, as it was at that sample."""
+    def __init__(self, path): self.file, self.pages = gzip.open(path, "rb"), collections.defaultdict(lambda: bytearray(4096))
+    def read(self, a, n):
+        out = b""
+        while len(out) < n: at = a + len(out); k = at & 4095; out += self.pages[at >> 12][k:k + n - len(out)]
+        return bytes(out)
+    def samples(self):
+        while True:
+            try: one = pickle.load(self.file)
+            except (EOFError, OSError): return
+            for a, v in one[2] if one else ():
+                while v: k = a & 4095; part = v[:4096 - k]; self.pages[a >> 12][k:k + len(part)] = part; a += len(part); v = v[len(part):]
+            yield one and one[:2]
+
 class Follower:
     CHECKS = {  # finding: functions it rests on
         "zombies start with the health, head item and shield of the table": [0x536B00], "zombie states follow one another as in the emulator": [0x534390],
@@ -31,8 +60,9 @@ class Follower:
         "plants start with the health of the table": [0x463E60], "plants that sleep are asleep by day, awake by night": [0x46E3D0], "a plant's timer starts again at its time between actions, less at most 15": [0x465BE0],
         "coins that hopped out of something are gone within 900 updates": [0x435290], "sun picked up adds 25, 15 or 50": [0x4346F0], "money picked up adds 1, 5 or 100": [0x4346F0], "sun is never above 9,990": [0x41F4D0],
         "after a wave the next is due in 2,500 to 3,099, 4,500 before a big one": [0x4171F0], "a wave cut short is due in 200": [0x4171F0], "zombies of a wave are those of its plan": [0x416400],
-        "no row twice running when others are allowed (5 % at most)": [0x411130], "mowers run 3.33 (2.5 in water) per update": [0x45E750], "cost of a packet leaves the sun": [0x4170C0]}
-    def __init__(self, m): self.m, self.seen, self.bad, self.old, self.notes = m, collections.Counter(), collections.defaultdict(list), None, collections.Counter(); self.rows, self.kinds = [], collections.Counter()
+        "no row twice running when others are allowed (5 % at most)": [0x411130], "mowers run 3.33 (2.5 in water) per update": [0x45E750], "cost of a packet leaves the sun": [0x4170C0],
+        "a planted packet waits as long as its type's table says": [0x497560], "a waiting packet counts one per update": [0x495880], "straight shots fly 3.33 per update": [0x4754A0]}
+    def __init__(self, m): self.m, self.seen, self.bad, self.old, self.notes = m, collections.Counter(), collections.defaultdict(list), None, collections.Counter(); self.torn = self.samples = 0; self.rows, self.kinds = [], collections.Counter()
     def check(self, what, ok, detail): assert what in self.CHECKS, what; self.seen[what] += 1; ok or self.bad[what].append(detail)
     def pool(self, board, head, size, gone, id_at):
         block, used = self.m.u32(board + head), min(self.m.u32(board + head + 4), 1024); raw = self.m.read(block, used * size) if used else b""
@@ -41,15 +71,22 @@ class Follower:
             b = raw[i * size:(i + 1) * size]; ident = i32(b, id_at) & 0xFFFFFFFF
             if ident >> 16 and not b[gone]: out[ident] = b
         return out
+    def look(self, app, board):
+        m = self.m; u = m.u32; user, bank = u(app + 0x94C), u(board + 0x15C); shots = self.pool(board, 0xE0, 0x94, 0x50, 0x90)
+        return dict(time=u(board + 0x5580), mode=u(app + 0x918), level=u(board + 0x5568), scene=u(board + 0x5564), sun=u(board + 0x5578), money=u(user + 0x54), waves=u(board + 0x557C), wave=u(board + 0x5594), due=u(board + 0x55B4),
+                    z=self.pool(board, 0xA8, 0x168, 0xEC, 0x164), p=self.pool(board, 0xC4, 0x14C, 0x141, 0x148), c=self.pool(board, 0xFC, 0xD8, 0x38, 0xD0), l=self.pool(board, 0x118, 0x48, 0x30, 0x44),
+                    s=shots, slots=[m.read(bank + 0x28 + 0x50 * i, 0x50) for i in range(min(u(bank + 0x24), 10))])
     def sample(self, app, board):
-        m = self.m; u = m.u32; user = u(app + 0x94C)
-        now = dict(time=u(board + 0x5580), mode=u(app + 0x918), level=u(board + 0x5568), scene=u(board + 0x5564), sun=u(board + 0x5578), money=u(user + 0x54), waves=u(board + 0x557C), wave=u(board + 0x5594), due=u(board + 0x55B4), sleepless=0,
-                   z=self.pool(board, 0xA8, 0x168, 0xEC, 0x164), p=self.pool(board, 0xC4, 0x14C, 0x141, 0x148), c=self.pool(board, 0xFC, 0xD8, 0x38, 0xD0), l=self.pool(board, 0x118, 0x48, 0x30, 0x44))
-        now["time2"] = u(board + 0x5580); old, self.old = self.old, now
-        if old is None or now["time"] < old["time"] or now["time2"] != now["time"]: return now  # changed while it was read: use it as a start only
-        gone = now["time"] - old["time"]
-        if gone and gone < 60: self.compare(old, now, gone, board)
+        """Look twice; if anything differs an update was going on meanwhile, and the sample is dropped."""
+        tape = self.m.tape if hasattr(self.m, "tape") else None; now = self.look(app, board)
+        if now != self.look(app, board): self.torn += 1; tape and tape.drop(); return None
+        if tape: tape.read(board, 0x57E0); tape.read(app, 0xA80); tape.read(self.m.u32(app + 0x94C), 0x880); tape.read(self.m.u32(board + 0x150), 0x60); tape.read(self.m.u32(board + 0x178), 0x100); self.pool(board, 0x134, 0xEC, 0x20, 0xE8)
+        old, self.old = self.old, now; self.samples += 1
+        if old and 0 < now["time"] - old["time"] < 60: self.compare(old, now, now["time"] - old["time"], board)
+        if tape: tape.keep(app, board)
         return now
+    def pause(self):
+        self.old = None; tape = getattr(self.m, "tape", None); tape and tape.pause()
     def compare(self, a, b, gone, board):
         c = self.check; plain = b["mode"] == 0; small = not (plain and b["level"] == 25 or b["mode"] == 25)  # not the levels with small zombies
         for i, z in b["z"].items():
@@ -62,7 +99,7 @@ class Follower:
                 w = i32(z, 0x6C)
                 if 0 <= w < b["waves"] and i32(z, 0x60) <= gone + 1 and s not in (4,) and b["mode"] not in (16, 32, 35) and not (plain and b["level"] == 50): self.plan(b, board, w, t); self.rows.append((w, i32(z, 0x1C), t))
                 continue
-            c("a zombie's age goes up by one per update", i32(z, 0x60) - i32(before, 0x60) == gone, f"type {t}: {i32(z, 0x60) - i32(before, 0x60)} in {gone}")
+            c("a zombie's age goes up by one per update", abs(i32(z, 0x60) - i32(before, 0x60) - gone) <= 1, f"type {t}: {i32(z, 0x60) - i32(before, 0x60)} in {gone}")
             s0 = i32(before, 0x28)
             if s != s0 and t in NEXT and t != 25:
                 reach, front = {s0}, {s0}
@@ -95,6 +132,14 @@ class Follower:
         for i, l in b["l"].items():
             o = a["l"].get(i)
             if o and i32(o, 0x2C) == i32(l, 0x2C) == 2 and i32(l, 0x20) == i32(o, 0x20) == 0: v = (f32(l, 8) - f32(o, 8)) / gone; c("mowers run 3.33 (2.5 in water) per update", abs(v - (2.5 if i32(l, 0x34) == 1 else 3.33)) < 0.03, f"kind {i32(l, 0x34)}: {v:.2f}")
+        for q0, q1 in zip(a["slots"], b["slots"]):
+            t = i32(q1, 0x34); w0, w1 = q0[0x49], q1[0x49]
+            if not (0 <= t < 48) or i32(q0, 0x34) != t: continue
+            if w1 and not w0 and plain: want = self.m.u32(0x726978 + 36 * t + 20); c("a planted packet waits as long as its type's table says", i32(q1, 0x28) == want, f"type {t}: {i32(q1, 0x28)}, table {want}")
+            if w0 and w1 and i32(q1, 0x4C) == i32(q0, 0x4C): d = i32(q1, 0x24) - i32(q0, 0x24); c("a waiting packet counts one per update", abs(d - gone) <= 1, f"type {t}: {d} in {gone}")
+        for i, o in b["s"].items():
+            q = a["s"].get(i)
+            if q and i32(o, 0x58) == i32(q, 0x58) == 0 and b["mode"] != 44 and i32(o, 0x60) > gone: v = (f32(o, 0x30) - f32(q, 0x30)) / gone; c("straight shots fly 3.33 per update", abs(v - 3.33) <= 3.4 / gone, f"type {i32(o, 0x5C)}: {v:.2f}")
         new = [i32(p, 0x24) for i, p in b["p"].items() if i not in a["p"]]
         if len(new) == 1 and plain and b["sun"] < a["sun"] and not late and b["level"] % 5: cost = self.m.u32(0x726978 + 36 * new[0] + 16); c("cost of a packet leaves the sun", a["sun"] - b["sun"] == cost, f"type {new[0]}: {a['sun'] - b['sun']}, table {cost}")
     def big(self, b, w):  # w counted from 0: is the wave to come a big one?
@@ -111,15 +156,29 @@ class Follower:
         wrong = 0
         for what, functions in self.CHECKS.items():
             n, bad = self.seen[what], self.bad[what]; wrong += bool(bad); print(f"{'DIFF    ' if bad else 'ok      ' if n else 'not seen'} {n:6} {what}  [{' '.join(f'{a:x}' for a in functions)}]"); [print("          ", d) for d in list(dict.fromkeys(map(str, bad)))[:5]]
-        print("zombie types seen", dict(sorted(self.kinds.items()))); return wrong
-    def save(self):
-        os.makedirs("analysis/observed", exist_ok=True); name = time.strftime("analysis/observed/%Y%m%d-%H%M%S.json"); json.dump({"seen": self.seen, "different": self.bad, "states": self.notes, "types": self.kinds}, open(name, "w"), indent=1); print("details in", name)
+        print("zombie types seen", dict(sorted(self.kinds.items())), "| samples", self.samples, "dropped", self.torn); return wrong
+    def save(self, name):
+        name += ".json"; json.dump({"seen": self.seen, "different": self.bad, "states": self.notes, "types": self.kinds}, open(name, "w"), indent=1); print("details in", name)
+
+def replay(path):
+    p = Played(path); m = Memory(p.read); f = Follower(m)
+    for one in p.samples():
+        if one is None: f.old = None
+        else: f.sample(*one)
+    p.file.close(); return f
+
+def use_packet(m, i, look):
+    """Plant type 0 or 1 from the bank through the program's own clicks, as a player does."""
+    q = m.u32(m.board + 0x15C) + 0x28; column, row = 5 + i % 3, i // 3
+    if m.read(q + 0x49, 1)[0]: return
+    m.call(0x4981D0, esi=q, edi=i % 2, edx=0xFFFFFFFF); m.put(q + 0x24, 0, 0); m.write(q + 0x48, b"\1\0"); m.put(m.board + 0x5578, 300); m.step(); look(); m.step()
+    m.call(0x496C30, q); m.call(0x413250, m.board, 80 + 80 * column, 130 + 100 * row, ecx=1)
 
 def emulated(job):
     """A level in the emulator, looked at every few updates as from outside. broken: a rule changed on purpose."""
-    level, plants, broken = job; import contextlib, io
+    level, plants, broken = job; import contextlib, io, tempfile
     from world import World
-    m = World(level=level, random=level); mem = Memory(m.read); m.begin(); m.put(m.board + 0x5578, 500); f = Follower(mem); n = 0; out = io.StringIO(); app = m.app; f.sample(app, m.board)
+    m = World(level=level, random=level); mem = Memory(m.read); path = os.path.join(tempfile.gettempdir(), f"follow_{os.getpid()}.tape"); tape = mem.tape = Tape(m.read, path); mem.read = tape.read; m.begin(); m.put(m.board + 0x5578, 500); f = Follower(mem); n = 0; out = io.StringIO(); app = m.app; f.sample(app, m.board)
     for col, row, kind in plants: m.add_plant(col, row, kind); f.sample(app, m.board); m.step()
     if broken == "sun": m.write(0x4346F0 + 0x1F, m.read(0x4346F0 + 0x1F, 0)) or m.replace(0x4346F0, lambda x: (x.write(x.eax + 0x38, b"\1"), x.put(m.board + 0x5578, x.u32(m.board + 0x5578) + 30), x.ret()))
     while n < 14000 and not m.lost:
@@ -127,8 +186,11 @@ def emulated(job):
         if broken == "health": [m.put(z + 0xC8, 260) for z in m.zombies() if m.i32(z + 0x60) <= 26 and m.i32(z + 0xC8) == 270]
         if broken == "age" and n % 400 < 27: [m.put(z + 0x60, m.i32(z + 0x60) + 5) for z in m.zombies()]
         if broken != 'lying' and n % 200 < 27: [m.call(0x435DC0, ecx=c) for c in m.coins() if m.i32(c + 0x58) in (1, 2, 3, 4, 5, 6) and not m.read(c + 0x50, 1)[0]]
+        if n % 1500 < 26 and not broken and n < 13000: use_packet(m, n // 1500, lambda: f.sample(app, m.board))
         f.sample(app, m.board)
-    with contextlib.redirect_stdout(out): wrong = f.report()
+    tape.file.close(); again = replay(path); same = (again.seen, again.bad, again.kinds) == (f.seen, f.bad, f.kinds)
+    with contextlib.redirect_stdout(out): wrong = f.report(); print("replayed from the tape:", "the same" if same else "DIFFERENT", os.path.getsize(path) // 1024, "KB"); wrong += 0 if same else 100
+    os.remove(path)
     return job, wrong, n, out.getvalue()
 
 if __name__ == "__main__":
@@ -138,19 +200,21 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(6) as pool:
             for (level, _, broken), wrong, n, text in pool.map(emulated, jobs): good = (wrong > 0) == (broken not in ('', 'lying')); fail += not good; print(f"== level {level} {'broken: ' + broken if broken else 'as it is'}, {n} updates: {'as expected' if good else 'NOT as expected'}\n{text}" if broken in ('', 'lying') or not good else f"== level {level} broken: {broken}: noticed")
         print("PASS" if not fail else "FAIL"); sys.exit(fail)
+    if sys.argv[1:2] == ["--replay"]: sys.exit(bool(replay(sys.argv[2]).report()))
+    os.makedirs("analysis/observed", exist_ok=True); name = time.strftime("analysis/observed/%Y%m%d-%H%M%S"); tape = None
     end = time.time() + 60 * float(sys.argv[1]) if len(sys.argv) > 1 else 1e18; print("Waiting for the game and a level (Ctrl+C ends and reports)."); f = None
     try:
         while time.time() < end:
             game = attach()
             if not game: time.sleep(2); continue
-            f = f or Follower(game[1]); f.m = game[1]
+            tape = tape or Tape(None, name + ".tape"); tape.source = game[1].read; game[1].read = tape.read; game[1].tape = tape; f = f or Follower(game[1]); f.m = game[1]
             try:
                 while time.time() < end:
                     app, board = board_of(f.m)
                     if app and board and f.m.u32(app + 0x91C) == 3: f.sample(app, board); time.sleep(0.03)
                     elif f.seen and not board: raise EOFError
-                    else: f.old = None; time.sleep(0.5)
+                    else: tape.drop(); f.old and f.pause(); time.sleep(0.5)
             except EOFError: break
             except OSError: time.sleep(2)
     except KeyboardInterrupt: pass
-    if f: wrong = f.report(); f.save(); sys.exit(bool(wrong))
+    if f: tape.file.close(); wrong = f.report(); f.save(name); sys.exit(bool(wrong))

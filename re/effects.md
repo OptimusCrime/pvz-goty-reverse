@@ -1,6 +1,6 @@
 # Animations, particles and trails while the game runs
 
-Read from the code. Both parts were run in the emulator. In detail: [animation.md](animation.md), [particles.md](particles.md), [drawing.md](drawing.md). File formats: `re/file_formats.md`.
+An overview, read from the code; what was run in the emulator is marked in the notes with the details, which count where they say more: [animation.md](animation.md), [particles.md](particles.md), [drawing.md](drawing.md). File formats: `re/file_formats.md`.
 Kinds 0 to 143 and 0 to 105 are numbered in the tables of `re/tables.md`. All are updated 100 times a second.
 
 ## Animations (record 0xA0, `Reanim_…` 0x479540 to 0x47c750)
@@ -24,10 +24,10 @@ Kinds 0 to 143 and 0 to 105 are numbered in the tables of `re/tables.md`. All ar
   frame's time; in 0, 2 and 3 the place 1 is the last frame itself. All six were run in the emulator, forwards and backwards.
 - **Named parts (0x47b250):** a track with a name like `anim_walk` draws nothing; the frames in which its flag is 0 are the range. Playing a part means setting 0x18 and 0x1c.
 - **Change of part (0x47b390, 0x47bc70):** the present pose of every track is kept and mixed into the new one over the given number of updates: often none, otherwise mostly 10, 20 or 50. An angle that differs by more than 180 degrees is not mixed, it jumps to the new value.
-- **Between frames (0x479f70):** place, skew, scale and alpha are mixed in a straight line, the picture is that of the earlier frame. If the track disappears in the next frame, it goes at once.
-- **Moment (0x47bbf0):** true in the one update in which the place passes a value. This is how a blow, a shot or a throw is tied to the picture: the moment in the animation decides, not a counter.
+- **Between frames (0x479f70):** place, skew, scale and alpha are mixed in a straight line, the picture is that of the earlier frame. If the track disappears in the next frame, it goes at once, unless its flag 0x5d is cleared.
+- **Moment (0x47bbf0):** true in the one update in which the place passes a value, forwards only. This is how a blow, a shot or a throw is tied to the picture: the moment in the animation decides, not a counter.
 - **Ground (0x47b970):** the track `_ground` has the speed of the feet: difference of its x between two frames x 0.01 x rate. A walking zombie takes its step from it (`re/zombies.md`).
-- **Attached effects:** a text in a track such as `attacher__NAME[...]` hangs another animation or particle system there; in brackets the part, the rate and `hold` or `once` (0x47bce0).
+- **Attached effects:** a text in a track such as `attacher__NAME__PART[rate][hold]` hangs another animation there (0x47bce0, 0x47c130). Particle systems are hung on by the code.
 
 ## Particles
 A system (0x2C) has emitters (0xB0), an emitter has particles (0xA0). Names are those of the definition (`re/definitions.csv`).
@@ -49,7 +49,7 @@ A system (0x2C) has emitters (0xB0), an emitter has particles (0xA0). Names are 
 | CircleEvenSpacing | the particles of one update share the circle evenly |
 
 **A particle, each update (0x525680):** its Fields, then place + speed, then turning by ParticleSpinSpeed and the change of ParticleSpinAngle, then its picture by AnimationRate.
-At the end of its time: ParticleLoops starts over, OnDuration goes over to the emitter of that name over CrossFadeDuration.
+At the end of its time: ParticleLoops starts over, OnDuration (used by no file) goes over to the emitter of that name over that one's CrossFadeDuration.
 
 **Fields (0x524fa0),** x and y are curves over the particle's time, drawn once per particle:
 
@@ -67,7 +67,7 @@ At the end of its time: ParticleLoops starts over, OnDuration goes over to the e
 | Circle | turns round the emitter: (x + distance x y) x 0.01 across the line to it |
 | Away | same, along the line |
 
-**Curves (0x448e90):** points of time, lowest and highest value and two shapes. The random number of the emitter or particle stays the same all its life, so one particle has the same place between lowest and highest in every point.
+**Curves (0x448e90):** points of time, lowest and highest value and two shapes. Each field's random number stays the same all the emitter's or particle's life, so one particle has the same place between lowest and highest in every point.
 
 ## What hangs on what
 An attachment (0x30C, 0x405f40 and on) has room for 16 effects of 0x30 bytes, each with its own matrix: 0 particle system, 1 trail, 2 animation, 3 another attachment.

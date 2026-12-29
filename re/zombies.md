@@ -2,7 +2,8 @@
 
 Read from the code and checked by running the original functions in the emulator (`tools/zombie_states.py`, `tools/check_emulated.py`).
 How a zombie arrives, walks, eats and ends: [zombie_life.md](zombie_life.md). Not yet observed in the running game. Times are in updates. All runs: `re/zombie_states.csv`. Yes/no tests: `re/predicates.csv`.
-Starting values: `re/zombie_start.csv`; it leaves out type 13's head item (300) and gives type 24 70 health, which holds only in some modes (270 otherwise).
+Starting values: `re/zombie_start.csv`; it leaves out type 13's head item (300) and gives type 24 70 health, which holds only in the zombie puzzles (270 otherwise).
+In level 25 and mode 25 all health is a quarter and the size half; in mode 23 all have 200 (0x536b00).
 
 ## States (0x28)
 The emulator shows which type uses a state and for how long; the short descriptions are inferred from what the record does meanwhile.
@@ -32,7 +33,7 @@ Eating takes 4 health from the plant every 4 updates (300 health last about 300)
 
 ## Losing parts
 Below two thirds of the full health the arm goes (0xbb), below one third the head (0xba). Without a head, health falls by itself:
-on average one point in five updates, 3 points at a time when the full health is 500 or more, 10 for type 19. At 0 the zombie is in state 1.
+on average one point in five updates, 3 points at a time when the full health is 500 or more; type 19 loses 10 only when its full health is below 500 (level 25 and mode 25; run, `tools/zombie_rules.py`). At 0 the zombie is in state 1.
 Types 12 and 22 do the same below 200 health although they keep their head.
 Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change their look at two thirds and one third as well.
 
@@ -40,7 +41,7 @@ Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change the
 | Field | Meaning | Values |
 |---|---|---|
 | 0xac | slowed: about half speed | 1000 from projectile type 1, 2000 from freezing; never shortened by a second hit |
-| 0xb4 | frozen: stands still | random 400 to 600; 300 to 400 when already slowed or frozen; always 300 when 0xbd is set. Freezing also does 20 damage |
+| 0xb4 | frozen: stands still | random 400 to 600; 300 to 400 when already slowed or frozen; always 300 when 0xbd is set. What can be frozen also takes 20 damage |
 | 0xb0 | held: stands still | 400, from projectile type 12 |
 | 0xb8 | switched sides | walks to the right and fights the others |
 | 0x51 | eating | 0 or 1 |
@@ -48,10 +49,11 @@ Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change the
 | 0x54 | flash after a hit | 25, counts on below 0 |
 
 Fire (plant type 20, projectile type 6) ends slowdown and freezing. Which types and states can be slowed or frozen is in `re/predicates.csv`:
-types 12 and 25 never, type 20 can be slowed but not frozen.
+type 12 never, type 25 both but only in states 87 to 89, type 20 can always be slowed on the board but frozen only in state 6 (0x546460, 0x5464e0).
 
 ## Getting through (0x53fc60)
-The level is lost when the zombie's screen x is at or below -100; -130 for types 8, 9 and 11; -150 for 3, 23 and 32; -175 for 7, 12 and 22.
+The level is lost when the place (0x8) of a zombie with a head is at or below -100; -130 for types 8, 9 and 11; -150 for 3, 23 and 32; -175 for 7, 12 and 22.
+One without a head takes 1,800 damage 70 pixels before its limit. In the zombie puzzles they are only removed.
 
 ## Walking (`tools/boxes.py`, re/zombie_walk.csv)
 On an empty lawn, four random starts each; pixels per 100 updates. A row is 80 pixels to a square.
@@ -81,14 +83,14 @@ Against type 3 plants with much health. A squashed plant keeps its place with fl
 
 | Type | What | Numbers |
 |---|---|---|
-| 12 | squashes every plant it drives over; ice behind it | the row's ice edge (board 0x624) follows at x + 118, never under 25 (500 on roofs); the ice lasts 3,000 after the last push (0x63c). Speed falls from x 700 on |
+| 12 | squashes the plants it drives over (exceptions: [zombie_life.md](zombie_life.md)); ice behind it | the row's ice edge (board 0x624) follows at x + 118, never under 25 (500 on roofs); the ice lasts 3,000 after the last push (0x63c), in mode 28 for good. Speed falls from x 700 on |
 | 15 | goes off at the end of its fuse (518 to 2,206 in 59 starts) | 110 after state 16 begins. Plants whose hit box is within 90 pixels, and charmed zombies; a charmed one spares plants and hits the other zombies, 1,800 damage within 115 pixels and one row |
 | 22 | throws at the leftmost plant of its row from x 650 | first ball 76 after stopping, then one every 300; 75 damage about 115 later; 20 loads, then it drives on |
 | 23, 32 | hits the plant in front (state 70) | squashed 134 after the blow begins, walks on after 207; type 46 only loses health and hurts it |
 | 23, 32 | throws its type 24 (state 69) | below half its health, once: leaves its hand after 110, on again after 143 |
 | 26 | shoots projectile 13 to the left | one every 150, 20 damage; goes on while it bites |
 | 28 | burns the whole row when its fuse ends (1,570 to 3,646 in 59 starts) | all plants of the row gone, and it too |
-| 29 | four of projectile 13 | 15, 15 and 20 apart, every 150 |
+| 29 | four of projectile 13 | 17, 16 and 17 apart, every 150 (0x53bf40; type 26 has 0x53bbc0) |
 | 30 | jumps on the first plant it bites | squashed 103 after, itself gone 100 later |
 
 The throw, 21 runs with the big one placed by hand: the small one leaves 136 pixels left of it after 106 and lands at

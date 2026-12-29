@@ -50,7 +50,7 @@ Manager fields: 0x7c popup, 0xa0 focus, 0xa4 last pressed, 0xa8 under the mouse,
 2. The loop takes them out in 0x5dd270 and gives them to 0x5d9e70. While a recorded session is played, 0x5d8aa0 takes them from the recording instead.
 3. Mouse places are turned into places on the canvas (0x54ead0). The manager looks for the widget under them (0x54c1a0): front to back, children before parents, only visible ones that take the mouse, nothing below a modal one.
 4. Another widget than before: slot 51 of the old, 50 of the new. A press makes it the pressed one and gives it the focus if it wants it; until the button is up it gets slot 58, wherever the mouse is. A press outside a popup closes the popup.
-5. Keys and letters go to the widget with the focus only. Tab is handled in slot 48.
+5. Keys, letters and the wheel (0x54fdd0) go to the widget with the focus only. Tab is handled in slot 48.
 
 **Update:** 0x5dd5a0, slot 7 (0x5dca10), slot 8 (0x5d4720), manager, slot 23 from the top widget down. **Drawing:** slot 91 (0x5d5660), manager 0x54f1e0: only top widgets that are marked, and those
 overlapping them, slot 27, 26, then the second drawings by their number, then 0x565400 copies the picture to the window. Updates per second and time account: [app_life.md](app_life.md).
@@ -59,7 +59,7 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 - **Random numbers** 0x5fd5b0, 0x5fd690: the usual twister with 624 numbers, seed 4357 if none or 0 is given. The game uses the global one (0x6052e0, 0x6052f0, 0x605310, state at 0x7e2e00). A counter (0x731d70) is raised while drawing; it marks parts where no numbers should be taken, but nothing reads it.
 - **Buffer** 0x63c200: data at +4, bits written 0x1c, read place 0x20, write place 0x24, both counted in **bits**; numbers least byte first, texts with a length of two bytes.
 - **Shared pictures** 0x5e14d0: one picture per name and variant with a use count; unused ones go once per update (0x5e17c0).
-- **Shared cache** 0x612410: pictures, fonts and sounds can come ready-made from a second program through the file mapping `SexyCacheData`. Without that program it switches itself off (0x612530).
+- **Shared cache** 0x612410: pictures, fonts and sounds can come ready-made from a second program through the file mapping `SexyCacheData`. The game switches it off at the start (0x612530 from 0x456950) unless the developer flag, application 0x915, is set; nothing sets it.
 - **Archive**: the parts that read files (sound, pictures, XML, application) each have a copy of the same small functions; they find the archive through a mapping named after the process number.
 - **Sounds** 0x629840: tries wav, mp3 (needs FMOD), ogg and au in this order.
 - **3D test** 0x571ad0: before 3D is used, the card's name is compared with lists (`vhwb.dat`, `vhw.dat`), then five small pictures are drawn and compared; the result is kept in the registry.
@@ -76,4 +76,4 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 | loaded at run time | - | `bass.dll`, `fmod.dll` (the older FSOUND functions), `j2k-codec.dll` | 0x62bab0, 0x62dc90, 0x636cd0 |
 
 ## Unknown
-Which cards the lists name; whether the advertisement loader (0x5fda20) or the shared cache is ever used by this game; element types of about 600 container copies (only their first user is noted).
+Which cards the lists name; whether the advertisement loader (0x5fda20) is ever used by this game; element types of about 600 container copies (only their first user is noted).

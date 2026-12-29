@@ -14,7 +14,7 @@ Lines or cells marked * were run in the emulator (`tools/garden_rules.py`). Noth
 - *Gardens not owned are skipped (0x52f790): with only the tree, the first click goes there. From the tree (mode 50) it is back to the greenhouse.*
 - *Full means 32 plants in the greenhouse. Those in the wheelbarrow, the mushroom garden and the aquarium do not count* (0x52bf60). When asked for the shop or a find, pots still lying on the ground count too.
 - New plants always go to the greenhouse.
-- Pots are drawn in the greenhouse always, in the mushroom garden only under water plants, in the aquarium never. Size 0.5 at ages 0 and 1, 0.75, then 1.
+- Pots are drawn in the greenhouse always, in the mushroom garden only under water plants, in the aquarium never. Size 0.5 at age 1, then 0.75 and 1; the sprout (age 0, picture of type 51) is drawn full size.
 
 ## The clock
 The computer's own clock and local date are used, nothing counts while the game is closed.
@@ -41,7 +41,7 @@ The computer's own clock and local date are used, nothing counts while the game 
 - *Food and spray are taken from the stock at the click; the effect comes when the tool's animation ends, 79 updates later for food (0x52f520, 0x52dd10). Used on a plant that wants something else they are lost.*
 - *The golden can waters what has its middle within 89 left to 70 right and 80 above or below of the pointer.*
 - **Chocolate** (0x52bed0): *only full-grown plants whose wish was met today, not again within 300 seconds.* The snail takes it when none is working.
-- **Look (0x52cfc0),** plant state: 0 thirsty, dry pot; 0x2b wants nothing; 0x2c other wish; 0x2d served today, with a glow. Night plants sleep in the greenhouse.
+- **Look (0x52cfc0),** plant state: 0 thirsty, dry pot, also a sleeping plant that wants nothing; 0x2b wants nothing; 0x2c other wish; 0x2d served today, with a glow. Night plants sleep in the greenhouse.
 - **Nothing done for 3,000 updates*:** tools and buttons are hidden until the pointer moves (challenge state 8).
 
 ## Moving and selling

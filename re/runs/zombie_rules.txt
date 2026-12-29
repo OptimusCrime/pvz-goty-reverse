@@ -23,8 +23,29 @@ burnt 32: health 6000 -> 4200, state 0, gone 0
 mown 0: state 3, gone 0
 mown 3: state 3, gone 0
 mown 12: state 0, gone 1
+mown 14: state 51, gone 1
+mown 16: state 73, gone 1
 mown 17: state 32, gone 1
+mown 19: state 0, gone 1
+mown 20: state 4, gone 1
 mown 22: state 0, gone 1
 mown 23: state 0, gone 1
+mown 24: state 0, gone 1
+mown 32: state 0, gone 1
 dance group one slowed: moved in 200 updates: type 8 49, type 9* 49, type 9 49, type 9 49, type 9 49
 dance group one frozen: moved in 200 updates: type 8 0, type 9* 0, type 9 0, type 9 0, type 9 0
+no head (-1: type 19 in level 25) 0: full health 270, points at a time {1: 63} in 300 updates
+no head (-1: type 19 in level 25) 2: full health 270, points at a time {} in 300 updates
+no head (-1: type 19 in level 25) 19: full health 1350, points at a time {3: 62} in 300 updates
+no head (-1: type 19 in level 25) 23: full health 3000, points at a time {3: 64} in 300 updates
+no head (-1: type 19 in level 25) -1: full health 337, points at a time {10: 8, 4: 1} in 20 updates
+machine shot (type, damage flags) (12, 0): gone after 0
+machine shot (type, damage flags) (12, 32): gone after 280
+machine shot (type, damage flags) (22, 0): gone after 0
+machine shot (type, damage flags) (22, 32): gone after 280
+climbing at speed 0.2: height 6, up 36, x 285.0 -> 271.7
+climbing at speed 0.7: height 6, up 36, x 285.0 -> 281.7
+meter, pixels behind 4: 67 -> 69 in 40 updates, goes to 71
+meter, pixels behind 60: 11 -> 19 in 40 updates, goes to 71
+type 25 from stage 1 on (level, mode) (50, 0): 1022: 82, stomp counter -1, van or bungees 4093; 7221: 82, stomp counter -1, van or bungees 4743; 12298: 85, stomp counter -1, van or bungees 4504 | reward [21]
+type 25 from stage 1 on (level, mode) (50, 35): 1069: 82, stomp counter -1, van or bungees 4390; 7305: 85, stomp counter -1, van or bungees 4773; 11733: 81, stomp counter 6350, van or bungees 345; 12150: 85, stomp counter 5933, van or bungees 4617 | reward [8]

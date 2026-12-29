@@ -37,10 +37,10 @@ Read from the code (0x450ee0, 0x4575c0, 0x40a310, 0x463620, 0x45e0a0); the openi
 | Played | Next |
 |---|---|
 | adventure, first time | award screen, after 50 the one of kind 1, then the credits |
-| adventure, later | award screen only after 9, 19, 29, 39, 49 and 50, otherwise the next level at once |
+| adventure, later | award screen only after 9, 19, 29, 39, 49 and 50 (50 for the second time on: kind 1), or for new achievements (kind 3), otherwise the next level at once |
 | modes 1 to 15 with rounds left | next round on the same board |
-| modes 1 to 70, first win after the first adventure | award screen (trophy) |
-| the same, otherwise | the list it came from, or the achievements page if one was earned |
+| modes 1 to 70, first win | award screen (trophy); survival, mini-games only after the first adventure |
+| the same, otherwise | the list it came from; mini-games show the achievements page first if one was earned, puzzles and survival do not |
 
 Leaving the award screen, by the level now reached: 15 shows the almanac first, 25, 35 and 42 the store, 45 goes to the garden; the trial goes to mode 71 at 25.
 
@@ -52,13 +52,13 @@ Leaving the award screen, by the level now reached: 15 shows the almanac first, 
 - Survival's last (mode 13) needs 10 trophies. Page 2 holds modes that the menu has no button for; all are open.
 - A survival trophy takes 5 rounds in modes 1 to 5 and 10 in 6 to 10; any other mode one win (0x45b460). Modes 60 and 70 do not count.
 
-**Plants known** (0x459310): level 1 gives one, each won level one more except the fifth and tenth of an area, 40 at most; 49 after the first adventure.
+**Plants known** (0x459310): level 1 gives one, each won level one more except the fourth and ninth of an area (level 5 knows no more than 4, 10 no more than 9), 40 at most; 49 after the first adventure.
 Types 40 to 47 must be bought besides (player 0x1ec on), type 48 too (0x20c).
 
 ## Players
 The menu always has a present player (app 0x94c), chosen from the list (app 0x948). Up to four dialogs handle them: choose, new, rename, delete.
 A name is trimmed and must be new. Deleting the present one makes another the present one or asks for a name. The last one is kept in the registry (CurUser).
-If the copy in Steam's cloud and the one on disk differ, the player chooses between them; both are treated as a whole.
+If there are files in Steam's cloud and on disk, the player chooses (0x458c00): "local" moves all from disk to the cloud (0x455160), "cloud" keeps the cloud's; both erase the files on disk.
 
 ## Credits (0x4378b0)
 Three animations (120, 121, 122) one after the other. A table (0x7292a8) of 16-byte entries holds the frames at which something changes; the time comes

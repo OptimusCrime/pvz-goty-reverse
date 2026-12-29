@@ -165,10 +165,16 @@ def limits():
     for place in (1, 2, 3): m.put(m.pots(0) + 4, place); out.append(f"one of them at place {place} {full(10)}")
     m.put(m.user + 0x37C, 0); m.call(0x49B2C0, m.store, 10); out.append(f"just bought {full(10)}, the next one {full(11)}"); m.now += DAY; out.append(f"next day {full(10)}")
     return "sold out: " + "; ".join(out)
+def offered():
+    """Items that are not drawn at all (0x499630) and those drawn with "coming soon" (0x4994A0)."""
+    out = []
+    for level, done in ((1, 0), (35, 0), (41, 0), (45, 0), (1, 1)):
+        m = shop(level, done); f = lambda a: [n for n in range(30) if n not in (9, 26) and yes(m.call(a, eax=n, ecx=m.store))]; out.append(f"level {level}, adventure finished {done}: not drawn {f(0x499630)}, coming soon {f(0x4994A0)}")
+    item(m, 18, 1); item(m, 27, 1); out.append(f"with items 18 and 27: coming soon {f(0x4994A0)}"); item(m, 28, 1005); out.append(f"after the first visit to the tree: coming soon {f(0x4994A0)}"); return "; ".join(out)
 def all_plants():
     m = shop(1, 1); money(m, 9000); m.put(m.user + 0x50, 50); [item(m, n, 1) for n in range(8)]; m.call(0x49B2C0, m.store, 8); return f"the last of the nine plants bought: line {m.said}, waits for a click {m.read(m.store + 0x1A4, 1)[0]}, then shows an offer {m.read(m.store + 0x248, 1)[0]}"
 
-GARDEN = [clock_back, wrong_tool, leaving, sell, (sell, 1001), where, barrow, order, golden, new_day, midnight, tools, idle, chocolate, full, water_gap, snail_clock]; TREE = [(tree_says, h) for h in (1, 3, 8, 30, 50, 100, 500, 1000, 1001)] + [(tree_place, 0)]; SHOP = [pages, buy, limits, all_plants]
+GARDEN = [clock_back, wrong_tool, leaving, sell, (sell, 1001), where, barrow, order, golden, new_day, midnight, tools, idle, chocolate, full, water_gap, snail_clock]; TREE = [(tree_says, h) for h in (1, 3, 8, 30, 50, 100, 500, 1000, 1001)] + [(tree_place, 0)]; SHOP = [pages, offered, buy, limits, all_plants]
 def run(job):
     f, args = (job[0], job[1:]) if isinstance(job, tuple) else (job, ())
     try: return f"{f.__name__}: {f(*args)}"

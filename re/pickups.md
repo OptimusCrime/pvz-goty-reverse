@@ -11,11 +11,13 @@ Read from the code and measured in the emulator (`tools/pickups.py`, results in 
 | 0x3c | time left while fading, 15 at the start |
 | 0x40, 0x44 | where it was when picked up |
 | 0x48 | y where it comes to rest |
-| 0x4c, 0x50, 0x54 | age; picked up; time since then (types shown in the middle) |
+| 0x4c, 0x50, 0x54 | age; picked up; time since then (types shown in the middle); before that the updates it has lain at rest |
 | 0x58, 0x5c | type, way of moving |
+| 0xc8, 0xc9 | gets a marker when it lands; has it, and stays 1,500 (see [objects_life.md](objects_life.md)) |
 
 **Worth (0x4346f0):** type 1: 1 money, 2: 5, 3: 100; type 4: 25 sun, 5: 15, 6: 50; other types give neither. Money is shown times ten
-(inferred from the amounts; not checked). Money stops at 99,999, sun at 9,990; reaching 8,000 sun unlocks achievement 12 (inferred).
+(inferred from the amounts; not checked). Money stops at 99,999, sun at 9,990; reaching 8,000 sun unlocks achievement 12 (0x41f4d0).
+30 coins of types 1 and 2 picked up in a row (board 0x5788) unlock achievement 11; one that fades away starts the count again (0x434800).
 
 **Ways of moving (0x5c)** for a type 4:
 | Value | Movement |
@@ -41,12 +43,13 @@ up (0x436cd0: 7 to 15, 18 to 22, 24) and 25 to 27 did not go within 5,000.
 | 0x30, 0x31 | gone, visible |
 | 0x34 | kind: 0 ordinary, 1 for water rows, 2 for roofs |
 
-- **Placing (0x40f0c0):** one per row that is not bare. None in modes 20, 23, 24, 31, 43 and 50, vase and zombie puzzles and mode 49. On a roof only
+- **Placing (0x40f0c0):** one per row that is not bare. None in modes 20, 23, 24, 31, 43 and 50, vase and zombie puzzles and mode 49. Exceptions: level 35 has them in every row, mode 38 in its first five even when bare. On a roof only
   when bought (player 0x248). In a water row an ordinary one stands in unless the water kind is bought (player 0x244).
   They are made at x -160; the intro brings them to -21.
-- **Start (0x45e750):** a zombie of its row touching its box (50 wide) starts it: with the mower at -21 a plain zombie at x -8. Zombies in state 3,
-  type 20, and those without a head do not start it, though they are hit once it runs. Type 25 never.
+- **Start (0x45e750):** a zombie of its row touching its box (50 wide) starts it: with the mower at -21 a plain zombie at x -8. Type 20 and
+  those without a head do not start it, though they are hit once it runs. Type 25, *zombies in state 3* (`tools/object_rules.py`) and those being pulled under water are never hit.
+  Type 16 must overlap it by more than 20 pixels.
 - **Speed:** 3.33 per update, 2.5 for kind 1. For 25 updates after the start, and 50 after each later hit, it is slower and speeds up again.
-- It takes every zombie on its way and is gone past x 800.
+- It takes every zombie on its way and is gone past x 800; *an ordinary one in a water row sinks at x 50.*
 - The wave number of the last use is stored per row at board + 0x608.
 - Mowers in reserve: board 0x620 counts them; while there are any, a new one comes in for a used one (0x45ef20).

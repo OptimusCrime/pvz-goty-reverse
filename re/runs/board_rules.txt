@@ -4,9 +4,11 @@ rows, 1500 picks, level 22: {0: 252, 1: 250, 2: 253, 3: 248, 4: 248, 5: 249}, lo
 rows, 1500 picks, level 32: {0: 251, 1: 252, 2: 252, 3: 248, 4: 248, 5: 249}, longest run in one row 4, same row again 0.007
 rows, 1500 picks, level 42: {0: 297, 1: 309, 2: 300, 3: 300, 4: 294}, longest run in one row 2, same row again 0.004
 rows allowed, level 6: wave 0: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32 | wave 6: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32
-rows allowed, level 22: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31; 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32
-rows allowed, level 32: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31; 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32
+rows allowed, level 22: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31,33; 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32
+rows allowed, level 32: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31,33; 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32
 rows allowed, level 42: wave 0: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32 | wave 6: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32
+rows allowed, mode 11: wave 0: 01234- for all others; -123-- for 8; ------ for 11,13,14 | wave 6: 01234- for all others; -123-- for 8; ------ for 11,13,14
+rows allowed, mode 13: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31,33; 01--45 for all others; --23-- for 11,14; ------ for 13
 grave types, level 12: {0: 181, 2: 219}
 grave types, level 16: {2: 217, 0: 183}
 grave types, level 19: {0: 181, 2: 219}
@@ -25,3 +27,10 @@ left edge of packets, number of slots 9: [80, 132, 184, 236, 288, 340, 392, 444,
 left edge of packets, number of slots 10: [79, 130, 181, 232, 283, 334, 385, 436, 487, 538]
 start of the generator for graves, player 1: levels 11, 12, 11 in the second round: [12, 13, 113]
 start of the generator for graves, player 2: levels 11, 12, 11 in the second round: [13, 14, 114]
+shovel on plants (0, 30): 0,0 from the middle leaves [30]; 0,-35 from the middle leaves [30]; 0,20 from the middle leaves [30]; 0,35 from the middle leaves [0]; 30,0 from the middle leaves [0]
+shovel on plants (43,): 0,0 from the middle leaves []
+shovel on plants (43, 30): 0,0 from the middle leaves [16, 30]
+shovel on plants (8, 35): 0,0 from the middle leaves [35]
+reward of the last enemy, mode 35: type 0 leaves []; type 25 leaves [8]
+fog, level 31: counter 200, 585 pixels off at the start, full after 218 updates
+fog, level 37: counter 200, 745 pixels off at the start, full after 218 updates

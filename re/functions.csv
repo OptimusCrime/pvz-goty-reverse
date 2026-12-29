@@ -255,12 +255,12 @@ address,size,category,group,name,status,doc,notes
 0x00416400,470,game,Game code,Board_StartWave,documented,re/board_life.md,
 0x004165e0,319,game,Game code,Board_UpdateObjects,documented,re/board.md,"plants, zombies, projectiles, coins, mowers, then the rest"
 0x00416720,60,game,Game code,Board_ReleaseZombies,documented,re/board_life.md,Lets every zombie end its sounds and hold
-0x00416760,184,game,Game code,Board_RoundsPlayed,documented,re/level_end.md,used to lower the weights
+0x00416760,184,game,Game code,Board_FlagsDone,documented,re/level_end.md,was Board_RoundsPlayed; counts flags over all rounds
 0x00416820,95,game,Game code,Survival_SaveRecord,documented,re/app_life.md,modes 1 to 15: more rounds than before; saves
 0x00416880,98,game,Game code,Challenge_SaveRecord,documented,re/puzzle_rules.md,
 0x004168f0,1228,game,Game code,Board_ZombieGotThrough,documented,re/level_end.md,the level is lost
 0x00416dc0,72,game,Game code,VaseBreaker_LastRound,documented,re/puzzle_rules.md,
-0x00416e10,179,game,Game code,Board_LevelHasFlags,documented,re/level_end.md,
+0x00416e10,179,game,Game code,Board_SurvivalGoalReached,documented,re/levels.md,was Board_LevelHasFlags; 5 or 10 flags reached
 0x00416ed0,42,game,Game code,Board_SurvivalGoesOn,documented,re/level_end.md,Survival mode with more rounds to come
 0x00416f00,33,game,Game code,Board_LastStandGoesOn,documented,re/level_end.md,Mode 31 with fewer than five rounds done
 0x00416f30,33,game,Game code,Board_IsEnding,documented,re/levels.md,"0x5624, 0x561c above 0 or 0x5618 not negative; checked in the emulator"
@@ -461,7 +461,7 @@ address,size,category,group,name,status,doc,notes
 0x004290d0,314,game,Game code,Challenge_MayPlant,documented,re/minigames.md,6 wrong picture plant 7 beyond red line
 0x00429210,427,game,Game code,Challenge_AllowRandomZombies,documented,re/minigames.md,survival rounds from the level seed
 0x004293c0,1361,game,Game code,Challenge_SetAllowedZombies,documented,re/minigames.md,
-0x00429920,545,game,Game code,Board_AddGraveAt,documented,re/board_life.md,
+0x00429920,545,game,Game code,Board_ScatterGraves,documented,re/board_life.md,was Board_AddGraveAt; n graves at random in hammer levels
 0x00429b50,1395,game,Game code,Challenge_UpdateHammerZombies,documented,re/minigames.md,
 0x0042a0d0,154,game,Game code,Challenge_HoldsWaves,documented,re/minigames.md,yes: mode has no running waves now
 0x0042a170,150,game,Game code,Board_PlaceGrave,documented,re/board_life.md,plants there go; grid item 1
@@ -482,7 +482,7 @@ address,size,category,group,name,status,doc,notes
 0x0042b330,106,game,Game code,Portal_NextToLeft,identified,,
 0x0042b3a0,140,game,Game code,Portal_WayLength,identified,,
 0x0042b430,106,game,Game code,Portal_NextToRight,identified,,
-0x0042b4a0,120,game,Game code,Portal_TargetInReach,documented,re/minigames.md,up to three gates
+0x0042b4a0,120,game,Game code,Portal_TargetInReach,documented,re/minigames.md,up to two gates (three stretches)
 0x0042b520,516,game,Game code,Beghouled_ClickUpgrade,documented,re/puzzles.md,replaces all plants of a kind
 0x0042b730,138,game,Game code,Beghouled_ReplaceAllPlants,documented,re/puzzles.md,
 0x0042b7c0,34,game,Game code,Beghouled_AnyCrater,identified,,
@@ -536,7 +536,7 @@ address,size,category,group,name,status,doc,notes
 0x00430f60,391,game,Game code,TreeOfWisdom_Grow,documented,re/garden.md,"animation by height, achievement at 100"
 0x004310f0,277,game,Game code,TreeOfWisdom_Feed,documented,re/garden.md,
 0x00431210,166,game,Game code,TreeOfWisdom_PickMessage,documented,re/garden.md,
-0x004312c0,128,game,Game code,TreeOfWisdom_MessageGone,documented,re/garden.md,
+0x004312c0,128,game,Game code,TreeOfWisdom_SayAfterGrowing,documented,re/garden_life.md,was TreeOfWisdom_MessageGone: chooses the line for the new height and shows it for 1000 updates
 0x00431340,191,game,Game code,TreeOfWisdom_NextMessage,documented,re/garden.md,
 0x00431400,366,game,Game code,TreeOfWisdom_Update,documented,re/garden.md,states 11 to 14
 0x00431570,76,game,Game code,TreeOfWisdom_TakeFood,documented,re/garden.md,"Uses up the food items (grid item 9), each makes the tree grow"
@@ -592,7 +592,7 @@ address,size,category,group,name,status,doc,notes
 0x00436b20,72,game,Game code,Coin_Remove,documented,re/objects_life.md,
 0x00436b70,350,game,Game code,Coin_HitTest,documented,re/playing.md,
 0x00436cd0,84,game,Game code,Coin_IsShownInMiddle,documented,re/pickups.md,"types 7 to 15, 18 to 22, 24"
-0x00436d30,97,game,Game code,Coin_MustNotBeMissed,documented,re/objects_life.md,
+0x00436d30,97,game,Game code,Coin_GetsMarker,documented,re/objects_life.md,asked once when the coin is made; kept at 0xc8
 0x00436da0,116,game,Game code,Coin_LyingTime,documented,re/objects_life.md,
 0x00436e20,29,game,Game code,Math_Function32,identified,,calls the C library with a decimal; returns a decimal
 0x00436e40,892,game,Game code,ContinueDialog_Construct,documented,re/dialogs.md,
@@ -657,8 +657,8 @@ address,size,category,group,name,status,doc,notes
 0x0043ecc0,48,game,Game code,Intro_IsNextRound,identified,,
 0x0043ecf0,97,game,Game code,Intro_SkipsStreet,documented,re/intro.md,
 0x0043ed60,97,game,Game code,Intro_StartsAtHouse,documented,re/intro.md,"Board starts 220 to the right, at the house"
-0x0043edd0,96,game,Game code,Intro_OffersEighthSlot,documented,re/user_file.md,Dave's visits
-0x0043ee30,96,game,Game code,Intro_OffersNinthSlot,documented,re/user_file.md,Dave's visits
+0x0043edd0,96,game,Game code,Intro_OffersSeventhSlot,documented,re/intro.md,levels 13 to 24 without 15 20 21
+0x0043ee30,96,game,Game code,Intro_OffersEighthSlot,documented,re/intro.md,levels 16 to 24 without 20 21
 0x0043ee90,2705,game,Game code,Intro_Start,documented,re/intro.md,chooses the kind of introduction by level and mode
 0x0043f930,25,game,Game code,Intro_ChoosingSeeds,documented,re/intro.md,State 2 and flag 0x34 clear
 0x0043f950,726,game,Game code,Intro_Finish,documented,re/intro.md,all remaining steps at once
@@ -776,7 +776,7 @@ address,size,category,group,name,status,doc,notes
 0x00448880,184,game,Game code,Compiled_ReadFields,identified,re/file_formats.md,By type code
 0x00448940,68,game,Game code,Compiled_ChecksumTable,identified,re/file_formats.md,
 0x00448990,164,game,Game code,Compiled_Checksum,identified,re/file_formats.md,
-0x00448a40,106,game,Game code,Compiled_ChecksumOfKind,identified,re/file_formats.md,The 4-byte number at the start of a file
+0x00448a40,106,game,Game code,Compiled_ChecksumOfKind,documented,re/file_formats.md,CRC-32 over the field tables
 0x00448ab0,83,game,Game code,Compiled_Inflate,documented,re/file_formats.md,"checks the magic, allocates the stated size and inflates"
 0x00448b10,520,game,Game code,Compiled_ReadFile,identified,re/file_formats.md,Checks the kind number
 0x00448d20,116,game,Game code,Compiled_FileName,identified,re/file_formats.md,
@@ -830,7 +830,7 @@ address,size,category,group,name,status,doc,notes
 0x0044afb0,141,game,Game code,ParticleSystems_Empty,documented,re/containers.md,
 0x0044b040,166,game,Game code,Emitters_Empty,documented,re/containers.md,
 0x0044b0f0,111,game,Game code,Particles_Empty,documented,re/containers.md,
-0x0044b160,168,game,Game code,Reanims_FreeAll,identified,re/animation.md,
+0x0044b160,168,game,Game code,Reanims_FreeAll,documented,re/containers.md,empties the pool of animations
 0x0044b210,74,game,Game code,Reanim_RemoveFromPool,identified,re/animation.md,Gives back tracks and record
 0x0044b260,10,game,Game code,Vector_Zero,identified,,two floats
 0x0044b270,509,game,Game code,Filter_ToHsl,documented,re/drawing.md,Colour to hue; strength; lightness
@@ -933,7 +933,7 @@ address,size,category,group,name,status,doc,notes
 0x004541d0,143,game,Game code,App_StartMode,documented,re/screens.md,
 0x00454260,191,game,Game code,GameApp_ShowBoard,documented,re/screens.md,
 0x00454320,75,game,Game code,App_StartPlaying,documented,re/screens.md,
-0x00454370,144,game,Game code,App_EraseSavedLevel,documented,re/user_file.md,
+0x00454370,144,game,Game code,App_HasSavedLevel,documented,re/screens.md,was App_EraseSavedLevel; only looks if the file exists
 0x00454400,472,game,Game code,App_StartLevelOrLoad,documented,re/screens.md,looks for the saved game file first
 0x004545e0,74,game,Game code,App_NewLevel,documented,re/screens.md,
 0x00454630,239,game,Game code,GameApp_ShowMainMenu,documented,re/app_life.md,0x006eec88; SelectorScreen resource names
@@ -955,8 +955,8 @@ address,size,category,group,name,status,doc,notes
 0x00455040,149,game,Game code,GameApp_ShowContinueDialog,identified,,0x006edd78; continue and new game text nearby
 0x004550e0,54,game,Game code,App_DeleteFaceConfirmed,documented,re/dialogs.md,Dialog 54 yes
 0x00455120,53,game,Game code,App_FacesNoticeRead,documented,re/dialogs.md,Dialog 55: player 0x380
-0x00455160,245,game,Game code,App_FindCloudUsers,documented,re/screens.md,
-0x00455260,205,game,Game code,App_CopyCloudUsers,documented,re/screens.md,
+0x00455160,245,game,Game code,App_MoveUsersToCloud,documented,re/screens.md,was App_FindCloudUsers; erases the files on disk
+0x00455260,205,game,Game code,App_KeepCloudUsers,documented,re/screens.md,was App_CopyCloudUsers; erases the files on disk
 0x00455330,505,game,Game code,PauseDialog_Show,documented,re/dialogs.md,Dialog 19
 0x00455530,681,game,Game code,App_AskDialog,documented,re/dialogs.md,waits; two buttons; returns the answer
 0x004557e0,266,game,Game code,GameApp_ShowDialogText,identified,,Vtable slot 72: texts are looked up first
@@ -996,7 +996,7 @@ address,size,category,group,name,status,doc,notes
 0x004583f0,389,game,Game code,App_AskQuit,documented,re/dialogs.md,Dialog 13
 0x00458580,5,game,Game code,sub_00458580,classified,,vtable slot of vtable_6f19e0[26]
 0x00458590,1196,game,Game code,GameApp_ButtonReleased,documented,re/dialogs.md,2000 + number yes; 3000 + number no
-0x00458a40,438,game,Game code,Cloud_CopyFile,identified,,
+0x00458a40,438,game,Game code,App_AskCloudUpload,documented,re/dialogs.md,was Cloud_CopyFile; dialog 56
 0x00458c00,636,game,Game code,App_AskCloudConflict,documented,re/screens.md,Steam cloud or local copy
 0x00458e80,24,game,Game code,App_PlaySoundGroup,documented,re/music.md,nothing when 0x9e5 is set
 0x00458ea0,31,game,Game code,App_PlaySound,documented,re/music.md,nothing when 0x9e5 is set
@@ -1020,7 +1020,7 @@ address,size,category,group,name,status,doc,notes
 0x00459250,67,game,Game code,App_NoSeedBank,documented,re/app_life.md,19 71 72 49 43 50 hammer and vases
 0x004592a0,27,game,Game code,GameApp_LoopStep,documented,re/app_life.md,slot 96: ends when 0x954 is set
 0x004592c0,32,game,Game code,GameApp_CloseAsked,documented,re/app_life.md,slot 87: marks 0x366 and 0x954
-0x004592e0,42,game,Game code,Level_AwardPlant,identified,,"Plant won with a level: none for levels 5 and 10 of each area, 40 at most"
+0x004592e0,42,game,Game code,Level_AwardPlant,documented,re/screens.md,levels 5 and 10 of an area add none
 0x00459310,79,game,Game code,App_SeedsKnown,documented,re/screens.md,"Number of plant types known from the level reached: 1 to 40, 49 after the first adventure"
 0x00459360,250,game,Game code,App_HasSeed,documented,re/screens.md,does the player own this plant
 0x00459460,77,game,Game code,App_AddReanim,identified,,Adds an animation at a place
@@ -1029,9 +1029,9 @@ address,size,category,group,name,status,doc,notes
 0x00459520,47,game,Game code,App_FreeReanim,identified,,Frees the animation of an id
 0x00459550,159,game,Game code,CrazyDave_NextLine,documented,re/intro.md,
 0x004595f0,663,game,Game code,CrazyDave_StartLine,documented,re/intro.md,picks the text and fills in name and money
-0x00459890,30,game,Game code,App_KnowsStore,documented,re/screens.md,Later adventure or from level 15
-0x004598b0,39,game,Game code,App_DancerKnown,identified,,adventure done or mark 0x374 or level 25
-0x004598e0,82,game,Game code,App_TrialUsedUp,identified,,trial: adventure done or level 45
+0x00459890,30,game,Game code,App_KnowsAlmanac,documented,re/seed_choice.md,level 15 or a later adventure
+0x004598b0,39,game,Game code,App_KnowsStore,documented,re/screens_detail.md,was App_DancerKnown; level 25 or later adventure
+0x004598e0,82,game,Game code,App_KnowsGarden,documented,re/screens_detail.md,was App_TrialUsedUp; level 45 on; never in the trial
 0x00459940,74,game,Game code,App_ModeWon,documented,re/app_life.md,Survival: 5 or 10 rounds reached; endless ones never; othe
 0x00459990,22,game,Game code,App_AdventureDone,documented,re/screens.md,At least one adventure finished
 0x004599b0,31,game,Game code,App_IsFirstAdventure,documented,re/levels.md,mode 0 and no completed adventure
@@ -1381,7 +1381,7 @@ address,size,category,group,name,status,doc,notes
 0x00474c40,261,game,Game code,Projectile_AtTorch,documented,re/projectiles.md,plant type 22
 0x00474d50,314,game,Game code,Projectile_FindZombie,documented,re/projectiles.md,leftmost in its row
 0x00474e90,521,game,Game code,Projectile_CheckHit,documented,re/projectiles.md,also removes it outside the lawn
-0x004750a0,51,game,Game code,Projectile_CanHitPuffs,documented,re/objects_life.md,"Types 0, 1, 4, 6, 7 not in ways 6 or 9 and not yet at a torch (inferred)"
+0x004750a0,51,game,Game code,Projectile_PassesRaised,documented,re/objects_life.md,"kinds 0, 1, 4, 6, 7 not started high, not ways 6 or 9"
 0x004750e0,279,game,Game code,Projectile_CheckGround,documented,re/projectiles.md,"lands, or meets a high square"
 0x00475200,62,game,Game code,Projectile_IsSplash,documented,re/projectiles.md,"types 3, 5, 6"
 0x00475240,118,game,Game code,Projectile_DamageFlags,documented,re/projectiles.md,
@@ -1457,11 +1457,11 @@ address,size,category,group,name,status,doc,notes
 0x0047aeb0,226,game,Game code,Reanim_Draw,documented,re/animation.md,The tracks of one draw group
 0x0047afa0,66,game,Game code,Reanim_TrackNumber,documented,re/effects.md,"Number of the track with a name, 0 if none"
 0x0047aff0,78,game,Game code,Reanim_AttachTo,documented,re/effects.md,Hangs an animation on a named track of another
-0x0047b040,143,game,Game code,Reanim_TrackStateNow,documented,re/effects.md,
-0x0047b0d0,151,game,Game code,Reanim_TrackPosition,documented,re/effects.md,
+0x0047b040,143,game,Game code,Reanim_BasePoseMatrix,documented,re/animation.md,matrix of a track in the base pose
+0x0047b0d0,151,game,Game code,Reanim_AttachParticles,documented,re/animation.md,hangs a particle system on a named track
 0x0047b170,218,game,Game code,Reanim_AttachMatrix,documented,re/animation.md,Track now relative to the base pose
 0x0047b250,164,game,Game code,Reanim_SetTrackRange,documented,re/effects.md,by name
-0x0047b300,57,game,Game code,Reanim_PlayWhole,documented,re/effects.md,"All frames again, from the start or the end by direction"
+0x0047b300,57,game,Game code,Reanim_SetPart,documented,re/animation.md,named part from its start without mixing
 0x0047b340,66,game,Game code,Reanim_HasTrack,documented,re/effects.md,Whether a track with the name exists
 0x0047b390,211,game,Game code,Reanim_PlayTrack,documented,re/effects.md,
 0x0047b470,122,game,Game code,Reanim_Free,documented,re/effects.md,
@@ -1476,8 +1476,8 @@ address,size,category,group,name,status,doc,notes
 0x0047b970,83,game,Game code,Reanim_GroundSpeed,documented,re/effects.md,
 0x0047b9d0,74,game,Game code,Reanim_Wheelie2Shown,classified,,Whether the frame shows the second wheelie part of type 12
 0x0047ba20,85,game,Game code,Reanim_ShowOnlyGlow,documented,re/animation.md,Shows anim_glow and hides every other track
-0x0047ba80,80,game,Game code,Reanim_SetTrackPicture,documented,re/effects.md,Sets the replacement picture of the track with a name
-0x0047bad0,142,game,Game code,Reanim_HideTrack,documented,re/effects.md,
+0x0047ba80,80,game,Game code,Reanim_SetTrackGroup,documented,re/animation.md,draw group of the track with a name
+0x0047bad0,142,game,Game code,Reanim_SetGroupByPrefix,documented,re/animation.md,draw group of all tracks whose name begins so
 0x0047bb60,132,game,Game code,Reanim_ColourAttached,identified,re/animation.md,Hands the colours down to what is attached
 0x0047bbf0,121,game,Game code,Reanim_PassedTime,documented,re/effects.md,true in the update that passes the given moment
 0x0047bc70,106,game,Game code,Reanim_PlayAndStart,documented,re/effects.md,
@@ -1657,12 +1657,12 @@ address,size,category,group,name,status,doc,notes
 0x00495500,104,game,Game code,SeedChooser_KeyChar,documented,re/seed_choice.md,
 0x00495570,336,game,Game code,SeedChooser_SlotsChanged,documented,re/seed_choice.md,
 0x004956c0,250,game,Game code,SeedPacket_RollSlot,documented,re/minigames.md,weights in puzzles.md
-0x004957c0,191,game,Game code,SeedPacket_Taken,documented,re/playing.md,
+0x004957c0,191,game,Game code,SeedPacket_FlashIfReady,documented,re/tutorial.md,was SeedPacket_Taken; also steps the lesson back
 0x00495880,297,game,Game code,SeedPacket_Update,documented,re/rules.md,"cooldown, slot machine roll"
 0x004959b0,888,game,Game code,SeedPacket_DrawPlant,classified,,
 0x00495d30,2938,game,Game code,SeedPacket_Draw,identified,,
 0x004968b0,743,game,Game code,SeedPacket_DrawInBank,identified,,
-0x00496ba0,143,game,Game code,SeedPacket_MouseOver,documented,re/playing.md,
+0x00496ba0,143,game,Game code,SeedPacket_CanBeTaken,documented,re/playing.md,was SeedPacket_MouseOver
 0x00496c30,2347,game,Game code,SeedPacket_Click,documented,re/playing.md,checks and advice why it cannot be used
 0x00497560,196,game,Game code,SeedPacket_WasPlanted,documented,re/rules.md,starts the cooldown
 0x00497630,99,game,Game code,SeedPacket_HitBox,documented,re/playing.md,
@@ -1680,15 +1680,15 @@ address,size,category,group,name,status,doc,notes
 0x00498410,34,game,Game code,String_FreeAt10,identified,,frees the text at offset 0x10
 0x00498440,477,game,Game code,Cloud_Write,documented,re/user_file.md,Steam remote storage
 0x00498620,446,game,Game code,Cloud_Read,documented,re/user_file.md,Steam remote storage
-0x004987e0,319,game,Game code,Cloud_IsNewer,identified,,Compares the file of the cloud with the local one
+0x004987e0,319,game,Game code,Cloud_FileName,identified,,was Cloud_IsNewer; name of the n-th cloud file
 0x00498920,2144,game,Game code,StoreScreen_Construct,identified,,
 0x00499180,30,game,Game code,StoreScreen_Delete,identified,,
 0x004991a0,293,game,Game code,StoreScreen_Destruct,identified,,
 0x004992d0,363,game,Game code,Store_ItemOnPage,documented,re/garden.md,
 0x00499440,83,game,Game code,Store_HiddenInTrial,documented,re/shop.md,trial version only
-0x004994a0,139,game,Game code,Store_ItemHidden,documented,re/garden.md,"Not shown at all: garden items before the first adventure is finished, wheelbarrow without a second garden, tree food without the tree"
+0x004994a0,139,game,Game code,Store_ItemComingSoon,documented,re/shop.md,"was Store_ItemHidden: drawn with the words coming soon, not for sale: marigolds before the first adventure is finished, wheelbarrow without a second garden, tree food before the first visit to the tree"
 0x00499530,251,game,Game code,Store_ItemSoldOut,documented,re/garden.md,Whether enough of it was bought
-0x00499630,365,game,Game code,Store_ItemComingSoon,documented,re/garden.md,Not offered yet: by level or before the first adventure is finished
+0x00499630,365,game,Game code,Store_ItemNotOffered,documented,re/shop.md,was Store_ItemComingSoon: not drawn and not under the pointer; by level or before the first adventure is finished
 0x004997a0,1329,game,Game code,Store_DrawItem,identified,,
 0x00499ce0,844,game,Game code,Store_DrawSlot,identified,,one place with price and state
 0x0049a030,1383,game,Game code,StoreScreen_Draw,documented,re/shop.md,background and trunk
@@ -2227,9 +2227,9 @@ address,size,category,group,name,status,doc,notes
 0x0053b2d0,555,game,Game code,Zombie_UpdateJackInTheBox,documented,re/zombies.md,states 15 and 16
 0x0053b500,1486,game,Game code,Zombie_UpdateGargantuar,documented,re/zombies.md,throw and smash
 0x0053bad0,240,game,Game code,Zombie_UpdateThrownImp,documented,re/zombies.md,states 71 (in the air) and 72 (landing)
-0x0053bbc0,493,game,Game code,Zombie_UpdateGatlingHead,documented,re/zombies.md,
+0x0053bbc0,493,game,Game code,Zombie_UpdatePeaHead,documented,re/zombies.md,type 26: one shot every 150; name was swapped with 0x53bf40
 0x0053bdb0,395,game,Game code,Zombie_UpdateJalapenoHead,documented,re/zombies.md,
-0x0053bf40,848,game,Game code,Zombie_UpdatePeaHead,documented,re/zombies.md,shoots at plants
+0x0053bf40,848,game,Game code,Zombie_UpdateGatlingHead,documented,re/zombies.md,type 29: four shots 17 16 17 apart every 150
 0x0053c290,1140,game,Game code,Zombie_UpdateSquashHead,documented,re/zombies.md,states 92 to 95
 0x0053c710,292,game,Game code,Zombie_BobsledCrash,documented,re/zombie_life.md,
 0x0053c840,484,game,Game code,Zombie_JumpOnPlants,documented,re/zombie_life.md,squash head's impact; 500 damage nearby
@@ -2382,22 +2382,22 @@ address,size,category,group,name,status,doc,notes
 0x00549b60,203,game,Game code,Boss_StompHits,documented,re/boss.md,squashes plants on two rows from column 5
 0x00549c30,290,game,Game code,Boss_StartBungees,documented,re/boss.md,"state 82, again after 4,000 to 5,000"
 0x00549d60,176,game,Game code,Boss_AddBungee,documented,re/boss.md,
-0x00549e10,138,game,Game code,Boss_BungeesLeave,documented,re/objects_life.md,
+0x00549e10,138,game,Game code,Boss_BungeesLeave,documented,re/objects_life.md,arm up; bungees held by butter are removed
 0x00549ea0,83,game,Game code,Boss_BungeesGone,documented,re/boss.md,
 0x00549f00,146,game,Game code,Boss_HeadEnter,documented,re/boss.md,
 0x00549fa0,500,game,Game code,Boss_ShootHead,documented,re/boss.md,fire or ice ball
 0x0054a1a0,169,game,Game code,Boss_MeltIceBall,documented,re/boss.md,Ends the ball if it is ice
 0x0054a250,405,game,Game code,Boss_PutOutFireBall,documented,re/boss.md,Ends the ball if it is fire
-0x0054a3f0,497,game,Game code,Boss_UpdateDamage,documented,re/objects_life.md,Jaw and smoke
-0x0054a5f0,488,game,Game code,Boss_UpdateBall,documented,re/boss.md,rolls in its row
-0x0054a7e0,852,game,Game code,Boss_UpdateDying,documented,re/objects_life.md,Leaves with the head hanging
+0x0054a3f0,497,game,Game code,Boss_BreathEffect,documented,re/objects_life.md,effect at the jaw for fire or ice (0x150)
+0x0054a5f0,488,game,Game code,Boss_MakeBall,documented,re/objects_life.md,makes the ball
+0x0054a7e0,852,game,Game code,Boss_RollBall,documented,re/objects_life.md,"rolls the ball, flattens plants and mowers"
 0x0054ab40,194,game,Game code,Boss_StartDefeat,documented,re/boss.md,"when health is 1: head leaves, everything else removed"
 0x0054ac10,1558,game,Game code,Zombie_UpdateType25,documented,re/boss.md,
 0x0054b230,273,game,Game code,Boss_Defeated,documented,re/boss.md,removes every other zombie
 0x0054b350,323,game,Game code,Boss_Construct,documented,re/objects_life.md,parts and layers
 0x0054b4a0,160,game,Game code,Boss_DrawPart,documented,re/objects_life.md,layer by layer
 0x0054b540,286,game,Game code,Zombie_PreloadReanim,documented,re/zombie_life.md,
-0x0054b660,395,game,Game code,Boss_ShowDamage,documented,re/objects_life.md,head parts
+0x0054b660,395,game,Game code,Boss_ShowDamage,documented,re/objects_life.md,"smoke below 50 %, more below 20 %"
 0x0054b7f0,244,game,Game code,Zombie_ShowMustache,documented,re/zombie_life.md,
 0x0054b8f0,260,game,Game code,Zombie_ShowGlasses,documented,re/zombie_life.md,one of four glasses on anim_head1
 0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,documented,re/zombie_life.md,"Sets the flags 0x5c, 0x5e, 0x5f of a track"

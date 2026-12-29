@@ -58,8 +58,37 @@ def dancers(what):
     m.step(300); group = m.zombies(); one = next(a for a in group if m.i32(a + 0x24) == 9); m.put(one + 0xAC if what == "one slowed" else one + 0xB4, 3000); before = {a: x(m, a) for a in group}; m.step(200)
     return "moved in 200 updates: " + ", ".join(f"type {m.i32(a + 0x24)}{'*' if a == one else ''} {before[a] - x(m, a):.0f}" for a in group)
 
+def headless(kind):
+    m = world(level=25 if kind < 0 else 9); z = m.add_zombie(19 if kind < 0 else kind, 2); full = m.i32(z + 0xCC); m.put(z + 0xC8, full // 4); m.write(z + 0xBA, b"\0"); drops = Counter(); last = full // 4
+    for n in range(300):
+        m.step(); h = m.i32(z + 0xC8); last != h and drops.update([last - h]); last = h
+        if m.i32(z + 0x28) == 1 or byte(m, z + 0xEC): break
+    return f"full health {full}, points at a time {dict(drops)} in {n + 1} updates"
+def shot(job):
+    kind, flags = job; m = world(level=10); z = m.add_zombie(kind, 2); place(m, z, 700); m.call(0x5462A0, 5000, ecx=z, eax=flags); n = 0
+    while not byte(m, z + 0xEC) and n < 1000: m.step(); n += 1
+    return f"gone after {n}"
+def ladder(speed):
+    import struct; m = world(level=9); p = m.add_plant(3, 2, 3); z = m.add_zombie(0, 2); m.call(0x40C420, 3, eax=m.board, edi=2); place(m, z, 285); m.put(z + 0x64, 6); m.write(z + 0x34, struct.pack("<f", speed)); m.write(z + 0x84, struct.pack("<f", 20)); a = x(m, z); m.step(20)
+    return f"height {m.i32(z + 0x64)}, up {struct.unpack('<f', m.read(z + 0x84, 4))[0]:.0f}, x {a} -> {x(m, z)}"
+def meter(behind):
+    m = world(level=9); m.put(m.board + 0x5594, 10); m.put(m.board + 0x55B8, 1 << 30); m.put(m.board + 0x5628, 0); m.step(1000); end = m.i32(m.board + 0x5628)
+    m.put(m.board + 0x5628, end - behind); m.step(40); return f"{end - behind} -> {m.i32(m.board + 0x5628)} in 40 updates, goes to {end}"
+def boss(job):
+    level, mode = job; from world import World
+    m = World(level=level, mode=mode, random=3); m.begin(); [m.put(m.add_plant(c, r, 3) + 0x40, 1 << 30) for c in (5, 6) for r in range(5)]; z = next(a for a in m.zombies() if m.i32(a + 0x24) == 25); seen = []; state = None
+    for n in range(1, 16001):
+        if n == 1000: m.put(z + 0xC8, m.i32(z + 0xCC) * 7 // 10)  # stage 1 from here
+        m.step(); s = m.i32(z + 0x28)
+        if s != state and s in (81, 82, 85): seen.append(f"{n}: {s}, stomp counter {m.i32(z + 0x138)}, van or bungees {m.i32(z + 0x134)}")
+        state = s; n % 200 or [m.write(a + 0xEC, b"\1") for a in m.zombies() if m.i32(a + 0x24) not in (20, 25)]  # nobody gets through
+    before = set(m.coins()); m.write(z + 0xBA, b"\0"); [m.write(a + 0xEC, b"\1") for a in m.zombies() if a != z]; m.call(0x544900, z)
+    return "; ".join(seen) + f" | reward {[m.i32(c + 0x58) for c in m.coins() if c not in before]}"
+
 CASES = [("biting", biting, [0, 1]), ("type 12 eaten", turned, [0]), ("jump (type, plant)", jump, [(3, 3), (3, 23), (18, 3), (18, 23)]), ("type 20 with so many of type 1", bungee, [0, 1, 2, 4]),
-         ("type 20 beside a type 37", umbrella, [0, 1]), ("burnt", fire, [0, 4, 7, 12, 16, 17, 22, 23, 32]), ("mown", mower, [0, 3, 12, 17, 22, 23]), ("dance group", dancers, ["one slowed", "one frozen"])]
+         ("type 20 beside a type 37", umbrella, [0, 1]), ("burnt", fire, [0, 4, 7, 12, 16, 17, 22, 23, 32]), ("mown", mower, [0, 3, 12, 14, 16, 17, 19, 20, 22, 23, 24, 32]), ("dance group", dancers, ["one slowed", "one frozen"]),
+         ("no head (-1: type 19 in level 25)", headless, [0, 2, 19, 23, -1]), ("machine shot (type, damage flags)", shot, [(12, 0), (12, 0x20), (22, 0), (22, 0x20)]), ("climbing at speed", ladder, [0.2, 0.7]),
+         ("meter, pixels behind", meter, [4, 60]), ("type 25 from stage 1 on (level, mode)", boss, [(50, 0), (50, 35)])]
 
 def run(job):
     i, arg = job
@@ -67,5 +96,5 @@ def run(job):
     except Exception as e: return job, "not run: " + str(e)[:110]
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(14) as pool:
+    with ProcessPoolExecutor(4) as pool:
         for (i, arg), text in pool.map(run, [(i, a) for i, c in enumerate(CASES) for a in c[2]]): print(f"{CASES[i][0]} {arg}: {text}")

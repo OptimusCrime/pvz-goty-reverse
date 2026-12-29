@@ -12,15 +12,15 @@ Three pages (0x1a8): 0 the entrance with one plant and one zombie, 1 plants, 2 z
 |---|---|---|
 | usual | the player has reached the level where it first comes (definition +0xc); from the second adventure on all | that level is passed, or one of the type was killed at that level since the player was loaded |
 | 9, 13, 24 at exactly that level | only after one was killed | as above |
-| 19 | after one adventure at its level, or from the second finished adventure | second finished adventure |
-| 11 and above in the trial | never | |
+| 19 (run, `tools/screen_rules.py`) | level 41 on, or after one finished adventure | second adventure: level 40 passed, or one killed there; after two always |
+| 12 and above in the trial (run) | never | |
 
 Killed types are 26 bytes at 0x72eb18, set when a zombie leaves loot (0x544c20) and cleared when another player is loaded (0x44eb90). They are not saved.
 Names and texts not yet open come from two general entries of the text file. Text longer than its box gets a slider; the wheel moves it by 5 of 100.
 The pictures of plants, zombies and mowers on cards and packets are drawn once and kept (0x477d20 to 0x478120).
 
 ## Made-up faces (picture maker, 0x5316a0; widget 0xf14 to 0xf6f)
-A face is 18 numbers: nine choices, then nine colours; -1 means nothing. Choice 0 is the skin, only its colour counts.
+A face is 18 numbers: nine colours (0x484c on), then nine choices (0x4870 on); -1 means nothing. A choice counts places of the pages, the clearing one included: part = n - n / 17 (0x533dc0). Choice 0 is the skin, only its colour counts.
 
 | Choice | Part | Number | Table | Track of the zombie | Drawn |
 |---|---|---|---|---|---|

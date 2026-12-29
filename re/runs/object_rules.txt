@@ -14,3 +14,24 @@ grave 0: after 40: 40, after 140: 100
 last enemy dealt 50,000 in state 87: from update 5675: others 9; 0: state 87 health 1 others 9; 5: state 90 health 1 others 0; 190: state 1 health 1 others 0
 last enemy dealt 50,000 in state 79: from update 5: others 0; 0: state 79 health 1 others 0; 5: state 1 health 1 others 0
 last enemy dealt 50,000 in state 80: from update 600: others 0; 0: state 80 health 1 others 0; 105: state 80 health 1 others 1; 175: state 79 health 1 others 1; 180: state 1 health 1 others 0
+prize (type, mode, level) (8, 0, 6): new coins of type [3] 87: 213,296x1.05 175: 295,220x1.37 262: 344,175x1.82 350: 360,160x1.99 400: 360,160x2.00
+prize (type, mode, level) (18, 0, 6): new coins of type [2, 2, 2, 2, 2] 87: 213,296x1.05 175: 295,220x1.37 262: 344,175x1.82 350: 360,160x1.99 400: 360,160x2.00
+prize (type, mode, level) (22, 0, 6): new coins of type [3, 3, 3, 3, 3] 87: 213,296x1.05 175: 295,220x1.37 262: 344,175x1.82 350: 360,160x1.99 400: 360,160x2.00
+prize (type, mode, level) (8, 0, 50): new coins of type [3, 3, 3]
+prize (type, mode, level) (8, 51, 1): new coins of type [2, 2, 2, 2, 2]
+prize (type, mode, level) (18, 51, 1): new coins of type [2, 2]
+prize (type, mode, level) (20, 60, 1): new coins of type [3]
+thrown (age, up speed, height) (0, -3, 0): hit
+thrown (age, up speed, height) (0, -3, -60): hit
+thrown (age, up speed, height) (30, -3, 0): no hit
+thrown (age, up speed, height) (30, 0.5, 0): hit
+thrown (age, up speed, height) (30, 0.5, -60): no hit
+type 11 0: lost by (row, x): (2, 400): 1800, (1, 400): 1800, (3, 400): 1800, (2, 520): 1800, (2, 620): 0, (4, 400): 0
+mower (level, kind, zombie state) (6, 0, 0): gone after 312 at x 801, zombie hit
+mower (level, kind, zombie state) (6, 0, 3): gone after 289 at x 802, zombie not hit
+mower (level, kind, zombie state) (21, 0, 0): gone after 64 at x 53, zombie not hit
+mower (level, kind, zombie state) (21, 1, 0): gone after 404 at x 800, zombie hit
+rake in level 2: (column, row) [(7, 1), (7, 2), (7, 3)]
+rake in level 6: (column, row) [(7, 0), (7, 1), (7, 2), (7, 3), (7, 4)]
+rake in level 21: (column, row) [(7, 0), (7, 1), (7, 4)]
+rake 0: three at one spot, gone [0, 0, 1]

@@ -36,7 +36,8 @@ Read from the code; not yet checked in the running game. Dialogs are widgets wit
 | 51, 52 | picture maker, its terms | own | below |
 | 54 | delete a made-up face | OK, cancel | |
 | 55 | told once that faces are saved | 1 | player 0x380 = 1 |
-| 56, 57 | copy from the Steam cloud failed; cloud or local copy | yes, no; three | 56 with no sets app 0xa14 |
+| 56 | after a save to disk: move all to Steam's cloud? (0x458a40) | yes, no | yes: done, files on disk erased (0x455160); no: app 0xa14 = 1, not asked again |
+| 57 | cloud and disk both have files: which to keep (0x458c00) | three | local 1000, cloud 1001; the third gives 1001 too, so it seems to act as "cloud" (inferred) |
 
 Answers of dialogs nobody waits for arrive at 0x458590 as 2000 + number (yes) or 3000 + number (no). Some numbers handled there seem unused:
 20 closes and gives 100 sun, 5 closes and calls the program's end, 6, 7, 15, 21, 42 and 20000 only close. No code that opens them with a fixed number was found; they look like leftovers.

@@ -18,10 +18,11 @@ The intro (board 0x174, 0x43ee90, 0x440780) counts in milliseconds, 10 per updat
 A usual level takes 8,380 besides the choice, a night level 9,380, a fog level 9,780, level 50 18,880. Dave adds 2,500 at the front and stops the clock while he talks.
 No street and no choice: levels 5, 15 and 35 and modes 17, 23, 30, 33, 42, 43, 46, 49 to 71.
 A street but no choice (0x40f180): levels 1 to 7 of the first adventure, where the bank is filled with the plants known, the levels with a belt (0x41fa00):
-10, 20, 25, 30, 40, 45 and 50, and modes 18 to 21, 24 to 27, 35, 47, 48 and 72 (belts, slot machine, swapping plants and other games with their own packets). The clock then runs on without stopping at 4,250. Mode 50, 51 and 61 only have Dave the first time.
+10, 20, 25, 30, 40, 45 and 50, and modes 18 to 21, 24 to 27, 35, 47, 48 and 72 (belts, slot machine, swapping plants and other games with their own packets). The clock then runs on without stopping at 4,250. Dave speaks in mode 50 while the tree is below 1,000 and in 51 until it is won, in 61 every time (0x43f412).
 
 ## Who stands in the street (0x43e690)
-About ten zombies. Every type of the level's waves is there at least once, except 1 and 19 and 33; the others share the places by how often they come.
+About ten zombies. Every type of the level's waves is there at least once, except 1, 19 and 33; the others share the places by how often they come.
+Type 19 is there in the storms (mode 47, level 40), type 13 only in mode 28; pool and fog always have one of type 10; 13 and 20 count once.
 Level 1 shows 5, levels 10, 20, 30, 40 and 25 thirteen to nineteen, level 45 three of type 20, level 50 none. Types 12, 23 and 32 need more room (0x43d910).
 
 ## Choosing plants (0x491b50 to 0x495570)
@@ -34,14 +35,14 @@ Level 1 shows 5, levels 10, 20, 30, 40 and 25 thirteen to nineteen, level 45 thr
 - Mode 22 begins with type 29 already chosen.
 - Survival's later rounds: the choice comes again; packets still recharging keep the time they had.
 - Questions before the start (0x493c70), each can be refused:
-  no sun maker (1, 9 or 41); pool without 16, 19 or 24; roof without 33, if it is known; type 16 comes and there is no 26, 27 or 43;
+  no sun maker (1, 9 or 41); pool without 16, 19 or 24, *not asked when the question about sun came*; roof without 33, if it is known, not in the trial; type 16 comes and there is no 26, 27 or 43;
   an upgrade without its plant (not in survival): 40 on 7, 41 on 1, 42 on 10, 43 on 16, 44 on 39, 45 on 31, 46 on 21, 47 on 34;
-  level 11 without 8; modes 22, 36 and 40 without what the picture needs.
+  level 11 without 8; modes 22, 36 and 40 without what the picture needs. Sun is not asked about in mode 31 and survival's later rounds.
 
 ## Dave
 States (app 0x964): 1 comes in, 3 stands, 4 talks, 5 talks with something in his hand, 6 stands with it, 2 leaves. Line numbers count up by one until the next is missing (0x459550).
 Words in braces inside a line choose mouth, movement, sound and silence (0x459db0). When he stands still he blinks after 400 to 800 updates.
-He offers the eighth packet slot in levels 13 to 24 when the player has the money (750), the ninth in 16 to 24 (5,000); after two refusals no more. Further slots cost 20,000 and 80,000.
+The bank begins with six slots. In the first adventure he offers the seventh in levels 13 to 24 except 15, 20 and 21 (750), the eighth in 16 to 24 except 20 and 21 (5,000), when the player has the money; after two refusals in all no more (0x43edd0, 0x43ee30). Further slots cost 20,000 and 80,000.
 
 ## A lost level (0x440940, 0x440990)
 | ms | |

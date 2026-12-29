@@ -3,9 +3,9 @@
 Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.md). Lines marked * were run in the emulator (`tools/zombie_rules.py`).
 
 ## One update (0x53f850)
-1. Before play and while the level is lost only the zombies of the street or of the losing scene move.
+1. Before play and while the level is lost only the zombies of the street, of the losing scene (0x6c at -2, -3, -4) and, before play, type 25 move.
 2. State 2 counts down and is removed; 3 has its own routine; 1 goes on walking while it falls.
-3. Otherwise: the countdown 0x68, then the living part (0x53fd20): sounds, slow and freeze countdowns, height (0x64), the routine of its type (0x53faf0), walking, eating, loss of health without a head.
+3. Otherwise: the countdown 0x68 (not while frozen or held), then the living part (0x53fd20): sounds, slow and freeze countdowns, height (0x64), the routine of its type (0x53faf0), walking, eating, loss of health without a head.
 4. The flashes 0x54, 0x58, 0x5c count down; 0x74 fades it away and removes it at 0. Attached effects follow.
 
 ## Height (0x64)
@@ -15,7 +15,7 @@ Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.
 | 1, 2 | sinks into water to -40, comes up again (type 11 twice as fast) |
 | 3 | pulled under by plant 19 |
 | 4, 5 | up to 30, down from it: raised ground, square kind 4 |
-| 6 | climbs a ladder: 0.8 per update to 90 (120 on raised ground), slow ones also move back a little |
+| 6 | climbs a ladder: 0.8 per update to 90 (120 on raised ground), those slower than 0.5 are pushed 0.5 forward per update* |
 | 7 | falls back to the ground, 1 per update, type 3 in state 11 twice as fast |
 | 8 | on the roof in the street and losing scenes |
 | 9 | hangs from a type 20, not drawn by itself |
@@ -27,15 +27,15 @@ Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.
 - *Slowed ones move at 0.4 of their speed or half their animation. In a dance group one slowed member slows all five, one held, frozen or eating member stops all.*
 - It drifts up or down by at most 1 per update to the height of its row, so roofs and row changes look smooth.
 - The ones that walk to the right (0x5408d0): charmed ones, 17 after it has come up, 19 on its way out.
-- Charmed ones are removed past x 850.
+- All that walk to the right are removed past x 850 (0x53fc60).
 
 ## Eating (0x543f40, 0x542f30)
 - Looked for every 4 updates, every 8 when slowed*: *4 health a bite, 200 in 200 updates, 100 when slowed.* First an enemy of the other side, then a plant.
-- Overlap of 20 pixels with the plant is enough. Not eaten: 19, a jumping 17, flattened or carried plants, 21 and 46 (only 12, 23 and 32 can crush them, unless they stand on water or in a pot).
+- Overlap of 20 pixels with the plant is enough. Not eaten: 19, a jumping 17, flattened or carried plants, 21 and 46 unless they stand on water or in a pot. Type 12 flattens neither those two (0x543820) nor 2, 17, 20, 27 and an awake 14 or 15; 23 and 32 flatten 21, while 46 only loses health. In bowling levels no plant is eaten, and charmed ones eat none.
 - On one square the order is pumpkin, plant, then what they stand on.
 - *Type 12 turns the one that bites it, if it is awake: it walks back at once.* A turned one counts as gone for the level's end.
 - Type 36 gives a wry face and later a change of row; the first bite only starts it.
-- Type 21 with its ladder does not bite plants 3, 23 and 30 but puts the ladder on them, one per square; the other zombies then climb it.
+- Type 21 with its ladder does not bite plants 3, 23 and 30 but puts the ladder on them, one per square; the others, except type 17, then climb it (0x5445f0).
 
 ## The jumpers*
 | Type | Over plant 3 | Over plant 23 |
@@ -53,13 +53,14 @@ A leap over a ladder's square becomes climbing. In bowling levels type 3 jumps s
 | arm | below two thirds | not while the hands hold door or paper, nor in water and jumps |
 | head | below one third | this is where the coin falls and where the level may end, not at the last bit of health |
 
-Both keep three looks, changing below two thirds and one third. Flying ones, bobsledders in their sled, 12, 14 in a jump, 20, 22, 23, 25 and 32 lose no parts.
+Both keep three looks, changing below two thirds and one third. Flying ones, bobsledders in their sled, 12, 20, 22, 23, 25 and 32 lose no parts; 14 keeps its arm before it swims but can lose its head (0x53ee70, 0x53e830).
 
 ## Ends
-- **Falls over (0x547d70):** state 1 if there is an animation for it; else gone at once. 14 only when it swims, 11 never while it jumps.
-- **Burnt (0x547660):** *with less than 1,800 health it is gone, charred if it stands free on the ground; from 1,800 on it loses 1,800 (type 23: 3,000 to 1,200).* Never type 25 this way.
-- **Mown (0x5472c0):** *12, 17, 22 and 23 vanish at once with an effect; the others are flattened (state 3).*
-- **Shot down machines:** 12 and 22 explode. 12 stands on its hind wheel for 280 first, in one of four cases (left of x 600) differently; a spiked tyre does the same.
+- **Falls over (0x547d70):** state 1 if there is an animation for it; else gone at once. 14 only when it swims, 11 only once it is in the water.
+- **Burnt (0x547660):** *with less than 1,800 health of its own (0xc8, what it wears does not count) it is gone, charred if it stands free on the ground; from 1,800 on it loses 1,800 (type 23: 3,000 to 1,200).*
+  Flying ones, those without a head, 19, 20 and 26 to 31 first stand black for 300 (state 2). Type 25 loses the 1,800 too, but is never gone this way.
+- **Mown (0x5472c0):** *12, 14, 16 in the air, 17, 19, 20, 22, 23, 24 and 32 vanish at once with an effect;* so do those in water, in a sled, in a leap, falling or rising. *The others are flattened (state 3).* Type 25 is not touched.
+- **Machines (0x543410, 0x543680):** *12 and 22 explode at once when their health is gone. A spiked tyre (damage flag 0x20) stops them first: they explode 280 later;* 12 stands on its hind wheel meanwhile, in one of four cases (left of x 600) differently.
 - Removing one (0x544fb0) stops its sound, takes the team of a sled or the prey of a 20 along and asks for the level's reward.
 
 ## Types with a plan of their own
