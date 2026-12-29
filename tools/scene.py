@@ -68,7 +68,11 @@ class Scene(World):
                 m.put(VARIABLE[name], m.picture(path, rows, cols))
         m.u.mem_map(FONTS, FONT_ROOM); m.all_fonts()
         def rand(x): x.dice = x.dice * 214013 + 2531011 & 0xFFFFFFFF; x.ret(x.dice >> 16 & 0x7FFF)
-        m.dice = 1; m.replace(0x6A20EB, lambda x: (setattr(x, "dice", x.arg(0)), x.ret())); m.replace(0x6A20FD, rand)  # the C library's own, which wants a thread
+        def scan(x):
+            want, n = x.read(x.arg(1), 8).split(b"\0")[0], re.match(rb"\s*[-+]?[\d.]+", x.read(x.arg(0), 32).split(b"\0")[0])
+            if want not in (b"%f", b"%d"): raise RuntimeError(f"scans {want}")
+            n and x.write(x.arg(2), struct.pack("<f", float(n[0])) if want == b"%f" else struct.pack("<i", int(float(n[0])))); x.ret(int(bool(n)))
+        m.replace(0x6A0B5D, scan); m.dice = 1; m.replace(0x6A20EB, lambda x: (setattr(x, "dice", x.arg(0)), x.ret())); m.replace(0x6A20FD, rand)  # the C library's own, which wants a thread
         m.definitions(); return m
     def picture(m, path, rows=1, cols=1):
         """A picture of the framework's own kind; its pixels come when they are first asked for."""
@@ -194,7 +198,7 @@ class Screens(Scene):
     def widgets(m):
         rect = lambda *v: (lambda a: (m.put(a, *v), a)[1])(m.alloc(16)); m.mgr = m.alloc(0x300); m.call(0x54E2C0, m.app, ecx=m.mgr); m.call(0x54EF60, rect(0, 0, 800, 600), rect(0, 0, 800, 600), ecx=m.mgr); m.put(m.app + 0x320, m.mgr); m.put(m.app + 0xC0, 800, 600)
         for a, pop in ((0x4618F0, 0), (0x461020, 4), (0x461810, 0), (0x460E10, 0)): m.replace(a, lambda x, p=pop: x.ret(0, p))  # music
-        m.write(0x5DDF20, b"\xDD\x44\x24\x08\xC2\x0C\0"); m.clock = 0  # settings: the caller's own default; time: goes on with the updates
+        m.write(0x5DDF20, b"\xDD\x44\x24\x08\xC2\x0C\0"); m.write(0x5DDE30, b"\x0F\xB6\x44\x24\x08\xC2\x08\0"); m.replace(0x5DBFE0, lambda x: x.ret()); m.clock = 0  # settings: the caller's own default; time: goes on with the updates
         def ticks(x): x.write(x.arg(0), struct.pack("<Q", x.clock)); x.ret(1, 4)
         def rate(x): x.write(x.arg(0), struct.pack("<Q", 1000)); x.ret(1, 4)
         m.import_(0x6D5088, ticks); m.import_(0x6D5084, rate); m.u.ctl_flush_tb()
@@ -208,7 +212,7 @@ class Screens(Scene):
     def players(m, *names):
         """A list of players made by the original's own functions; the saved files are left out."""
         book, s = m.alloc(0x40), m.alloc(0x20); m.replace(0x470860, lambda x: x.ret()); m.call(0x471BF0, book); m.put(m.app + 0x948, book); m.u.ctl_flush_tb()
-        for n in names: put_text(m, s, n); m.call(0x473300, s, ecx=book + 4)
+        for i, n in enumerate(names): put_text(m, s, n); entry = m.call(0x473300, s, ecx=book + 4); put_text(m, entry, n); m.put(entry + 0x20, i + 1)
         return book
     def draw(m, screen=True):
         """As the program does it: every widget of the manager that is marked, onto its picture."""
@@ -241,12 +245,12 @@ def film(scene, updates):
 def title(updates):
     """The title; the loading thread is not started."""
     def make():
-        m = Screens(level=1).widgets(); t = m.alloc(0xE0); m.call(0x49C1F0, t, m.app); m.put(m.app + 0x86C, t); m.call(m.u32(m.u32(t) + 0xA0), 0, 0, 800, 600, ecx=t); m.call(m.u32(m.u32(m.mgr) + 0xC), t, ecx=m.mgr); m.draw(); m.go(updates); return m
+        m = Screens(level=1).widgets(); t = m.alloc(0xE0); m.call(0x49C1F0, t, m.app); m.put(m.app + 0x86C, t); m.call(m.u32(m.u32(t) + 0xA0), 0, 0, 800, 600, ecx=t); m.call(m.u32(m.u32(m.mgr) + 0xC), t, ecx=m.mgr); m.draw(); m.put(t + 0xD8, 0x0100); return m.go(updates)  # the pictures of the bar are there
     return make
 def maker(m): m.call(0x451A90, esi=m.u32(m.app + 0x870))
 SCENES.update({"menu": shown(0x454630, before=rich, updates=250, **ALL), "options": shown(0x454E10, 1, before=rich, updates=5, **ALL), "terms": shown(0x454F70, before=rich, updates=5, **ALL),
                "players": shown(0x4558F0, before=three, updates=5, **ALL), "new player": shown(0x455A80, before=rich, updates=5, **ALL), "go on": shown(0x455040, before=rich, updates=5, **ALL),
-               "film0": film(0, 3000), "film1": film(1, 400), "film2": film(2, 400), "film3": film(3, 500), "maker": after(shown(0x454630, before=rich, updates=250, **ALL), maker, 120), "title": title(100), "title bar": title(330)})
+               "film0": film(0, 1700), "film1": film(1, 400), "film2": film(2, 400), "film3": film(3, 500), "maker": after(shown(0x454630, before=rich, updates=250, **ALL), maker, 120), "title": title(100), "title bar": title(330)})
 def draw(name):
     try:
         t = time.time(); m = SCENES[name](); w, h, px = m.draw(); png(OUT / f"{name}.png", w, h, px)
