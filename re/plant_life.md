@@ -1,0 +1,53 @@
+# A plant from its placing to its end
+
+Read from the code. What each type does: [plants.md](plants.md). Lines marked * were run in the emulator (`tools/plant_rules.py`).
+
+## One update (0x46a260)
+Only while the level is played (and in the garden, the introductions of modes 71 and 72, bowling levels before play). First the plant's own action (0x469550),
+then its glow, recoil and blinking, then it goes if its health is below 0, then its animation.
+
+A plant counts as "not there" for zombies, shots, sun and packets while it is flat (0x142), carried off (0x134 at 2), removed (0x141) or, for type 17, in the air (states 5 to 7).
+
+## Asleep (0x143)
+- *Types 8, 9, 10, 12, 13, 14, 15, 24, 31 and 42 are put down asleep in a level by day and awake by night.* All others stay awake (0x46e3d0 asked for every type).
+- Asleep they do nothing, their animation stops or runs slowly and the letters above them move. Type 35 or the player's wake-up in the garden ends it (0x464b70).
+
+## Shooting
+- An action needs a target in reach when its timer runs out (0x465220); the shot leaves some updates later, when the animation has got there: 0x90 counts down.
+  *After the timer: type 0 at 34, 18 at 34 in all three rows, 40 at 32, 49, 65 and 82, 7 at 25 and again 144 later, 28 forwards at 25 and 169 and backwards at 144.*
+- Rows that do not exist or are bare are left out by type 18.
+- Type 42 hits everything round it at 126, 98, 70 and 42 of its count; type 10 its whole reach once.
+- Type 29 has five fixed directions, speed 3.33: left, up, down, and right up and down at 30 degrees. It shoots when any of those would meet a zombie that goes on as it does now.
+- Types that throw aim at where the zombie will be when the shot lands (0x53ef80: its speed now, slowed ones 0.4 of it).
+
+## Once and gone (0x46caf0)
+| Type | Reach | Also |
+|---|---|---|
+| 2 | 115 pixels, own and the two next rows | ten at once is an achievement |
+| 15 | 250 pixels, three rows each way | every plant of its square goes, the hole stays 18,000 updates |
+| 4 | 60 pixels, own row | |
+| 20 | *own row only; type 23 loses 1,800* | ladders of the row go, the ice ends, slowed ones are warm again, the ball of ice of the last enemy melts |
+| 14 | every zombie: frozen, *20 damage* | |
+| 27 | *flying zombies are blown off to the right and removed, others stay* | *the fog stays away for 4,000* |
+| 35 | wakes what it was put on | |
+
+All damage 1,800. The ground shakes for 2, 4, 15 and 20.
+
+## Flattened (0x468f60)
+*An awake type 2, 14, 15 or 20, and a type 4 that is ready, goes off at once when something drives over it.* Every other plant lies flat for 500 updates and is then removed; a ladder on it goes at once.
+- *Type 21 stops one machine (12 or 22) and is gone. Type 46 loses 50 of its 450 health for each and lasts for nine;* it looks worn at 300 and 150.
+
+## Upgrades (0x469860)
+40 on 7, 41 on 1, 42 on 10, 43 on 16, 44 on 39, 45 on 31, 46 on 21, 47 on 34 with another 34 to its right. The plants that fit flash while such a packet is held.
+
+## Its place
+- Drawn a few pixels higher or lower by type; on a pot or lily pad moved up with it. On water it goes up and down with the waves, a round every 200 updates, each square at its own time.
+- Raised ground (square kind 4) adds 30. Plants there and zombies below cannot touch each other: both must stand at the same height.
+- Removing it (0x46de50) also removes a ladder, a zombie a type 19 has caught, and shakes the pot below.
+
+## Blinking and looks
+A blink every 400 to 799 updates, 1,000 to 1,999 for 3, 23, 49 and 50; none while it acts. Types 3, 23, 30 look worse below two thirds and one third of their health.
+A plant that is being held shows grey where it came from.
+
+## The copying plant (0x46d010)
+Type 48 is removed and the type in 0x138 takes its place, drawn in grey shades; the types 4, 12, 16, 17 and 36 have a colour set of their own for that.

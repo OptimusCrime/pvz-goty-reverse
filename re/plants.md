@@ -1,7 +1,7 @@
 # Plants: what each type does
 
 From the code and from running all types in the emulator (`tools/plant_actions.py`, full log in `re/plant_actions.csv`).
-Not yet observed in the running game. Times are in updates. Health is 300 unless given.
+What all plants share: [plant_life.md](plant_life.md). Not yet observed in the running game. Times are in updates. Health is 300 unless given.
 
 | Type | Does | Numbers |
 |---|---|---|

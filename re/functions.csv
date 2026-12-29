@@ -26,7 +26,7 @@ address,size,category,group,name,status,doc,notes
 0x00402780,33,game,Game code,AlmanacScreen_Added,documented,re/almanac.md,when it joins the widget manager; vtable 6eb4f8 slot 20
 0x004027b0,40,game,Game code,AlmanacScreen_Removed,documented,re/almanac.md,when it leaves the widget manager; vtable 6eb4f8 slot 21
 0x004027e0,247,game,Game code,Almanac_MakePlantPicture,documented,re/almanac.md,
-0x004028e0,74,game,Game code,Plant_ConstructEmpty,classified,,Empty plant record
+0x004028e0,74,game,Game code,Plant_ConstructEmpty,documented,re/plant_life.md,Empty plant record
 0x00402930,3178,game,Game code,Almanac_DrawPlantCard,documented,re/almanac.md,
 0x004035a0,112,game,Game code,Almanac_MakeZombiePicture,documented,re/almanac.md,
 0x00403610,1226,game,Game code,Almanac_DrawZombieCard,documented,re/almanac.md,
@@ -513,8 +513,8 @@ address,size,category,group,name,status,doc,notes
 0x0042efd0,163,game,Game code,IZombie_Start,identified,,
 0x0042f080,494,game,Game code,IZombie_Update,identified,,
 0x0042f270,81,game,Game code,Seed_IsZombiePacket,identified,,Packet numbers 60 to 74 stand for zombies
-0x0042f2d0,333,game,Game code,Plant_ApplyColourAll,classified,,
-0x0042f420,406,game,Game code,Plant_DrawIZombie,classified,,cut-out look
+0x0042f2d0,333,game,Game code,Plant_ApplyColourAll,documented,re/plant_life.md,
+0x0042f420,406,game,Game code,Plant_DrawIZombie,documented,re/plant_life.md,cut-out look
 0x0042f5c0,147,game,Game code,IZombie_ZombieAtBrain,classified,,
 0x0042f660,183,game,Game code,IZombie_BrainEaten,identified,,counts five
 0x0042f720,90,game,Game code,IZombie_EatBrain,identified,,
@@ -1206,31 +1206,31 @@ address,size,category,group,name,status,doc,notes
 0x00463e30,44,game,Game code,sub_00463e30,unknown,,
 0x00463e60,3171,game,Game code,Plant_Initialise,documented,re/records.md,"column on the stack, row in eax"
 0x00464ad0,151,game,Game code,Plant_DrawOrder,documented,re/board.md,"row * 10,000 and column, by kind"
-0x00464b70,686,game,Game code,Plant_SetAsleep,identified,re/records.md,
+0x00464b70,686,game,Game code,Plant_SetAsleep,documented,re/plant_life.md,
 0x00464e20,179,game,Game code,Plant_TargetFlags,documented,re/plants.md,which kinds of zombie it can hit
-0x00464ee0,33,game,Game code,Plant_InWater,identified,,Its square is water
-0x00464f10,246,game,Game code,Plant_SpikeAttack,identified,,"kills a vehicle, takes 50 or itself"
-0x00465010,404,game,Game code,Plant_DamageRow,identified,,fume and gloom: every zombie in reach
-0x004651b0,105,game,Game code,Plant_AddParticle,classified,,
-0x00465220,939,game,Game code,Plant_StartAction,identified,re/plants.md,looks for a target and starts the shooting animation
-0x004655d0,451,game,Game code,Plant_AimThreeRows,classified,,
-0x004657a0,625,game,Game code,Plant_FindTargetsAround,classified,,type 29's directions
-0x00465a20,52,game,Game code,Plant_StartGloom,identified,,Shoots if anything is around
-0x00465a60,380,game,Game code,Plant_FireStarfruit,classified,,several projectiles
+0x00464ee0,33,game,Game code,Plant_OnRaisedGround,documented,re/plant_life.md,
+0x00464f10,246,game,Game code,Plant_SpikesWear,documented,re/plant_life.md,
+0x00465010,404,game,Game code,Plant_DamageRow,documented,re/plant_life.md,fume and gloom: every zombie in reach
+0x004651b0,105,game,Game code,Plant_AddParticle,documented,re/plant_life.md,
+0x00465220,939,game,Game code,Plant_StartAction,documented,re/plant_life.md,looks for a target and starts the shooting animation
+0x004655d0,451,game,Game code,Plant_AimThreeRows,documented,re/plant_life.md,
+0x004657a0,625,game,Game code,Plant_AnyOnFiveWays,documented,re/plant_life.md,
+0x00465a20,52,game,Game code,Plant_StartGloom,documented,re/plant_life.md,Shoots if anything is around
+0x00465a60,380,game,Game code,Plant_FireStarfruit,documented,re/plant_life.md,several projectiles
 0x00465be0,328,game,Game code,Plant_UpdateShooting,documented,re/plants.md,only when 0x48 is 1
-0x00465d30,24,game,Game code,Plant_IsProducer,classified,re/records.md,"yes for types 1, 9, 41; what they produce is inferred"
+0x00465d30,24,game,Game code,Plant_IsProducer,documented,re/plant_life.md,"yes for types 1, 9, 41; what they produce is inferred"
 0x00465d50,457,game,Game code,Plant_UpdateProducer,documented,re/plants.md,"countdown 0x58, what falls out per type; checked in the emulator"
 0x00465f20,255,game,Game code,Plant_UpdateGrowing,documented,re/plants.md,"type 9: small, growing, full size"
 0x00466020,286,game,Game code,Plant_UpdateGraveBuster,documented,re/plants.md,"states 8 and 9; 400 updates, then the grave is gone and 0x57bc counts up"
-0x00466140,136,game,Game code,Plant_PlayTrack,identified,,
+0x00466140,136,game,Game code,Plant_PlayTrack,documented,re/plant_life.md,
 0x004661d0,572,game,Game code,Plant_UpdateBuried,documented,re/plants.md,type 4: 1500 updates until armed
 0x00466410,703,game,Game code,Plant_UpdateTangleKelp,documented,re/plants.md,pulls the zombie under
-0x004666d0,71,game,Game code,Plant_StartFume,identified,,State 18 for 100
+0x004666d0,71,game,Game code,Plant_StartSpikes,documented,re/plant_life.md,
 0x00466720,168,game,Game code,Plant_UpdateFumeOrGloom,documented,re/plants.md,
 0x004667d0,480,game,Game code,Plant_UpdateScaredy,documented,re/plants.md,states 20 to 22
 0x004669b0,223,game,Game code,Plant_UpdateTorchwood,documented,re/plants.md,turns projectiles in reach to fire
-0x00466a90,235,game,Game code,Plant_SquashLand,identified,,1800 damage in reach
-0x00466b80,493,game,Game code,Plant_FindSquashTarget,identified,,
+0x00466a90,235,game,Game code,Plant_SquashLand,documented,re/plant_life.md,1800 damage in reach
+0x00466b80,493,game,Game code,Plant_FindSquashTarget,documented,re/plant_life.md,
 0x00466d70,1033,game,Game code,Plant_UpdateSquash,documented,re/plants.md,"looks, jumps, lands; states by 0x54"
 0x00467180,296,game,Game code,Plant_UpdateDoomOrIceCharge,documented,re/plants.md,
 0x004672b0,82,game,Game code,Plant_UpdateBlover,documented,re/plants.md,goes off when anim_loop ends
@@ -1239,65 +1239,65 @@ address,size,category,group,name,status,doc,notes
 0x004673d0,441,game,Game code,Plant_UpdateCobCannon,documented,re/plants.md,states 35 to 38
 0x00467590,300,game,Game code,Plant_UpdateCactus,documented,re/plants.md,"states 30 to 33: low, rising, high, lowering"
 0x004676c0,685,game,Game code,Plant_UpdateChomper,documented,re/plants.md,"bite, chew 0x54, swallow"
-0x00467970,48,game,Game code,Plant_FreeMagnetPlace,identified,,"Type 45 has five places, 31 one (0xc8, 20 bytes each)"
+0x00467970,48,game,Game code,Plant_FreeMagnetPlace,documented,re/plant_life.md,"Type 45 has five places, 31 one (0xc8, 20 bytes each)"
 0x004679a0,1764,game,Game code,Plant_MagnetPull,documented,re/plants.md,"takes the metal item: bucket, helmet, door, ladder, pogo, box, pickaxe"
 0x00468090,177,game,Game code,Plant_DrawBehind,documented,re/board.md,types 31 and 45: magnet's catch
 0x00468150,1531,game,Game code,Plant_UpdateMagnet,documented,re/plants.md,finds metal within reach; types 31
-0x00468750,280,game,Game code,Plant_FindCoinToPull,identified,,nearest coin
-0x00468870,278,game,Game code,Plant_PullCoin,identified,,
-0x00468990,175,game,Game code,Plant_GoldMagnetIsNearest,classified,,
+0x00468750,280,game,Game code,Plant_FindCoinToPull,documented,re/plant_life.md,nearest coin
+0x00468870,278,game,Game code,Plant_PullCoin,documented,re/plant_life.md,
+0x00468990,175,game,Game code,Plant_OtherCoinMagnetStarts,documented,re/plant_life.md,
 0x00468a40,875,game,Game code,Plant_UpdateGoldMagnet,documented,re/plants.md,picks up coins
-0x00468db0,427,game,Game code,Plant_RemoveEffects,identified,,
-0x00468f60,339,game,Game code,Plant_Squish,identified,,flattened; special plants go off
-0x004690c0,1167,game,Game code,Plant_UpdateSquashOrChew,classified,,types 28 and 29 excluded; also coin
+0x00468db0,427,game,Game code,Plant_RemoveEffects,documented,re/plant_life.md,
+0x00468f60,339,game,Game code,Plant_Squish,documented,re/plant_life.md,flattened; special plants go off
+0x004690c0,1167,game,Game code,Plant_UpdateRolling,documented,re/plant_life.md,"types 3, 49, 50 in bowling levels"
 0x00469550,702,game,Game code,Plant_UpdateByType,documented,re/records.md,dispatch by type
-0x00469810,65,game,Game code,Plant_IsUpgradeSquare,identified,,As IsUpgradeOver; type 47 over a 34 also looks one square to the left
-0x00469860,335,game,Game code,Plant_IsUpgradeOver,identified,,upgrade plants and what they need
-0x004699b0,857,game,Game code,Plant_UpdateSquashAndStretch,classified,,
-0x00469d10,33,game,Game code,Plant_StandsStill,identified,,Flag 0x144 outside the gardens
-0x00469d40,1307,game,Game code,Plant_UpdateAnimation,classified,,
-0x0046a260,170,game,Game code,Plant_Update,identified,,called per plant by Board_UpdateObjects
-0x0046a310,56,game,Game code,Plant_NotOnGround,identified,,"Type 17 in states 5 to 7, squashed, picked up by type 20 (0x134 = 2) or gone"
-0x0046a350,767,game,Game code,Plant_UpdateBlink,identified,,
-0x0046a650,345,game,Game code,Plant_BlinkTimer,classified,,
-0x0046a7b0,133,game,Game code,Plant_StopBlink,identified,,
-0x0046a840,102,game,Game code,Plant_UpdateBlinking,classified,,
-0x0046a8b0,509,game,Game code,Plant_ShowBlinkOrSleep,classified,,
-0x0046aab0,220,game,Game code,Plant_ShowBlinkFace,classified,,
-0x0046ab90,178,game,Game code,Plant_ShowPumpkinFront,classified,,
-0x0046ac50,1410,game,Game code,Plant_AnimateShootingHead,identified,,head animation while firing
-0x0046b1e0,307,game,Game code,Plant_UpdateGlowAndRecoil,classified,,0xb4 0xb8 0xbc count down
-0x0046b320,331,game,Game code,Plant_PotHeight,classified,,
-0x0046b470,830,game,Game code,Plant_DrawOffset,identified,,"up or down with the ground, by type"
-0x0046b7b0,221,game,Game code,Plant_ShootFrame,classified,,
-0x0046b890,529,game,Game code,Plant_DrawSeedPacketFace,classified,,
-0x0046bab0,1061,game,Game code,Plant_DrawShadow,identified,,
-0x0046bee0,1519,game,Game code,Plant_Draw,identified,,
+0x00469810,65,game,Game code,Plant_IsUpgradeSquare,documented,re/plant_life.md,As IsUpgradeOver; type 47 over a 34 also looks one square to the left
+0x00469860,335,game,Game code,Plant_IsUpgradeOver,documented,re/plant_life.md,upgrade plants and what they need
+0x004699b0,857,game,Game code,Plant_UpdateColour,documented,re/plant_life.md,
+0x00469d10,33,game,Game code,Plant_StandsStill,documented,re/plant_life.md,Flag 0x144 outside the gardens
+0x00469d40,1307,game,Game code,Plant_UpdateAnimation,documented,re/plant_life.md,
+0x0046a260,170,game,Game code,Plant_Update,documented,re/plant_life.md,called per plant by Board_UpdateObjects
+0x0046a310,56,game,Game code,Plant_IsAbsent,documented,re/plant_life.md,"flat, carried off, removed or a type 17 in the air"
+0x0046a350,767,game,Game code,Plant_UpdateBlink,documented,re/plant_life.md,
+0x0046a650,345,game,Game code,Plant_BlinkTimer,documented,re/plant_life.md,
+0x0046a7b0,133,game,Game code,Plant_StopBlink,documented,re/plant_life.md,
+0x0046a840,102,game,Game code,Plant_UpdateBlinking,documented,re/plant_life.md,
+0x0046a8b0,509,game,Game code,Plant_ShowBlinkOrSleep,documented,re/plant_life.md,
+0x0046aab0,220,game,Game code,Plant_ShowBlinkFace,documented,re/plant_life.md,
+0x0046ab90,178,game,Game code,Plant_ShowPumpkinFront,documented,re/plant_life.md,
+0x0046ac50,1410,game,Game code,Plant_AnimateShootingHead,documented,re/plant_life.md,head animation while firing
+0x0046b1e0,307,game,Game code,Plant_UpdateGlowAndRecoil,documented,re/plant_life.md,0xb4 0xb8 0xbc count down
+0x0046b320,331,game,Game code,Plant_PotHeight,documented,re/plant_life.md,
+0x0046b470,830,game,Game code,Plant_DrawOffset,documented,re/plant_life.md,"up or down with the ground, by type"
+0x0046b7b0,221,game,Game code,Plant_ShootFrame,documented,re/plant_life.md,
+0x0046b890,529,game,Game code,Plant_DrawSeedPacketFace,documented,re/plant_life.md,
+0x0046bab0,1061,game,Game code,Plant_DrawShadow,documented,re/plant_life.md,
+0x0046bee0,1519,game,Game code,Plant_Draw,documented,re/plant_life.md,
 0x0046c4d0,777,game,Game code,PlantImage_Draw,identified,,"a plant as a picture, by type"
 0x0046c7e0,135,game,Game code,Board_AimCannon,documented,re/playing.md,
 0x0046c870,138,game,Game code,Plant_FreezeAll,documented,re/plants.md,every zombie on the board
-0x0046c900,252,game,Game code,Plant_BurnRow,identified,re/plants.md,ends slowdown and freezing in the row
-0x0046ca00,159,game,Game code,Plant_BlowAway,identified,,"blover: balloons go, fog moves"
-0x0046caa0,79,game,Game code,Plant_RemoveSquare,identified,,Removes every plant of the square
-0x0046caf0,1309,game,Game code,Plant_DoSpecial,identified,,"explosions, freeze, burn row, coffee; by type"
-0x0046d010,298,game,Game code,Plant_Imitate,classified,,becomes the real plant
+0x0046c900,252,game,Game code,Plant_BurnRow,documented,re/plant_life.md,ends slowdown and freezing in the row
+0x0046ca00,159,game,Game code,Plant_BlowAway,documented,re/plant_life.md,"blover: balloons go, fog moves"
+0x0046caa0,79,game,Game code,Plant_RemoveSquare,documented,re/plant_life.md,Removes every plant of the square
+0x0046caf0,1309,game,Game code,Plant_DoSpecial,documented,re/plant_life.md,"explosions, freeze, burn row, coffee; by type"
+0x0046d010,298,game,Game code,Plant_Imitate,documented,re/plant_life.md,becomes the real plant
 0x0046d140,173,game,Game code,Plant_UpdateImitater,documented,re/plants.md,
 0x0046d1f0,175,game,Game code,Plant_LaunchCob,documented,re/plants.md,
-0x0046d2a0,1969,game,Game code,Plant_Fire,identified,,"makes the projectile: type, start and speed by plant type"
+0x0046d2a0,1969,game,Game code,Plant_Fire,documented,re/plant_life.md,"makes the projectile: type, start and speed by plant type"
 0x0046da60,752,game,Game code,Plant_FindTarget,documented,re/plants.md,goes through the zombies; returns the best one in reach
-0x0046dd50,244,game,Game code,Plant_FindBuriedTarget,identified,,who sets off the mine
-0x0046de50,332,game,Game code,Plant_Remove,identified,re/records.md,called when health is below 0
+0x0046dd50,244,game,Game code,Plant_FindBuriedTarget,documented,re/plant_life.md,who sets off the mine
+0x0046de50,332,game,Game code,Plant_Remove,documented,re/plant_life.md,called when health is below 0
 0x0046dfa0,248,game,Game code,Plant_Cost,documented,re/tables.md,
-0x0046e0a0,639,game,Game code,Plant_Name,identified,re/tables.md,
-0x0046e320,126,game,Game code,Plant_ToolTipText,identified,,
+0x0046e0a0,639,game,Game code,Plant_Name,documented,re/plant_life.md,
+0x0046e320,126,game,Game code,Plant_ToolTipText,documented,re/plant_life.md,
 0x0046e3a0,46,game,Game code,Plant_RechargeTime,documented,re/rules.md,
-0x0046e3d0,56,game,Game code,Plant_SleepsByDay,identified,,"Types 8, 9, 10, 12 to 15, 24, 31, 42"
-0x0046e410,26,game,Game code,Plant_FloatsOnWater,identified,,"Types 16, 19, 24, 43"
-0x0046e430,46,game,Game code,Plant_IsUpgrade,identified,,Types 40 to 47
+0x0046e3d0,56,game,Game code,Plant_SleepsByDay,documented,re/plant_life.md,"Types 8, 9, 10, 12 to 15, 24, 31, 42"
+0x0046e410,26,game,Game code,Plant_FloatsOnWater,documented,re/plant_life.md,"Types 16, 19, 24, 43"
+0x0046e430,46,game,Game code,Plant_IsUpgrade,documented,re/plant_life.md,Types 40 to 47
 0x0046e460,150,game,Game code,Plant_HitBox,documented,re/plants.md,
 0x0046e500,586,game,Game code,Plant_Reach,documented,re/plants.md,rectangle in which it can hit
-0x0046e750,155,game,Game code,Plant_PreloadReanim,identified,,
-0x0046e7f0,99,game,Game code,Plant_PlayIdle,identified,,
+0x0046e750,155,game,Game code,Plant_PreloadReanim,documented,re/plant_life.md,
+0x0046e7f0,99,game,Game code,Plant_PlayIdle,documented,re/plant_life.md,
 0x0046e860,47,game,Game code,Vector_Length,identified,,Length
 0x0046e890,32,game,Game code,Math_Atan2,classified,,
 0x0046e8b0,128,game,Game code,Player_SyncSummary,documented,re/user_file.md,"name, use order, id"
