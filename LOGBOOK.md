@@ -11,7 +11,7 @@
 
 ## Open questions
 - Do observer and `pvzre.dll` work in the real game? Checked only on our own programs so far.
-- Does the wrapper hand Steam's launch options on to the game (`-record`)? Does the time of day matter when playing back?
+- Does playing back work in the real game with our early loading of the recording? Does the time of day matter when playing back?
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 

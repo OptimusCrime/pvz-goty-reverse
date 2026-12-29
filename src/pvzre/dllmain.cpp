@@ -1,6 +1,6 @@
 // pvzre.dll: joins the original game started through Steam and leads its functions to ours (Detours). Loaded by the launcher.
 // pvzre.txt next to the DLL, one word a line: `original` replaces nothing, `trace` writes checksums of every update to pvzre.trace
-// (replay/trace.h), any other word is a function to leave out. What happened is written to pvzre.log.
+// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), any other word is a function to leave out. What happened is written to pvzre.log.
 #include <windows.h>
 #include <detours.h>
 #include <tlhelp32.h>
@@ -10,6 +10,7 @@
 #include <vector>
 #include "game_build.h"
 #include "replace.h"
+#include "replay/play_start.h"
 #include "replay/trace.h"
 
 using pvzre::Replacement;
@@ -36,17 +37,49 @@ void __fastcall TracedUpdateFrame(pvzre::App* app) {
     fwrite(&row, sizeof row, 1, g_trace);
     if (row.update % 100 == 0) fflush(g_trace);  // a crash loses a second at most
 }
-bool IsKnownBuild() {
-    auto* base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
-    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    return nt->FileHeader.TimeDateStamp == kGameTimestamp;
-}
 std::vector<HANDLE> OtherThreads() {
     std::vector<HANDLE> threads; HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0); THREADENTRY32 e{sizeof e};
     for (BOOL more = Thread32First(snap, &e); more; more = Thread32Next(snap, &e))
         if (e.th32OwnerProcessID == GetCurrentProcessId() && e.th32ThreadID != GetCurrentThreadId())
             if (HANDLE t = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_SET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, e.th32ThreadID)) threads.push_back(t);
     CloseHandle(snap); return threads;
+}
+// The recording is loaded once, before the game's start; when the game asks for it itself, only the start of the random numbers is set again.
+struct GameText { char letters[16] = {}; std::uint32_t head = 0, length = 0, room = 15; };  // room for the original's text record
+bool(__thiscall* g_readDemo)(unsigned char*, void*) = reinterpret_cast<bool(__thiscall*)(unsigned char*, void*)>(pvzre::kReadDemoAt);
+bool g_demoLoaded = false; std::uint32_t g_demoSeed = 0;
+std::uint32_t& SeedOf(unsigned char* app) { return *reinterpret_cast<std::uint32_t*>(app + 8); }
+bool __fastcall ReadDemoOnce(unsigned char* app, void*, void* error) {
+    if (!g_demoLoaded) return g_readDemo(app, error);
+    SeedOf(app) = g_demoSeed;
+    reinterpret_cast<void(__cdecl*)(std::uint32_t)>(pvzre::kSeedAt)(g_demoSeed);
+    return true;
+}
+bool StandsAtStart(const std::vector<HANDLE>& threads) {
+    for (HANDLE t : threads) {
+        CONTEXT c{}; c.ContextFlags = CONTEXT_CONTROL;
+        if (SuspendThread(t) == DWORD(-1)) continue;
+        const bool here = GetThreadContext(t, &c) && c.Eip == pvzre::kInitAt; ResumeThread(t);
+        if (here) return true;
+    }
+    return false;
+}
+void LoadDemoAndLetGo() {
+    auto* start = reinterpret_cast<unsigned char*>(pvzre::kInitAt); bool here = false;
+    if (memcmp(start, pvzre::kHold, sizeof pvzre::kHold)) { Log("play: the launcher does not hold the game"); return; }
+    for (int i = 0; i < 1000 && !here; ++i) { const std::vector<HANDLE> threads = OtherThreads(); here = StandsAtStart(threads); for (HANDLE t : threads) CloseHandle(t); if (!here) Sleep(5); }
+    unsigned char* app = *reinterpret_cast<unsigned char**>(pvzre::kAppAt);
+    if (!here || !app) Log("play: too late, the game had started already");
+    else if (!app[0x581]) Log("play: the game was not started with -play");
+    else { static GameText error; g_demoLoaded = g_readDemo(app, &error); g_demoSeed = SeedOf(app); Log("play: recording %s", g_demoLoaded ? "loaded" : "not accepted by the game"); }
+    DWORD old; VirtualProtect(start, 2, PAGE_EXECUTE_READWRITE, &old);
+    *reinterpret_cast<volatile std::uint16_t*>(start) = static_cast<std::uint16_t>(pvzre::kInitStart[0] | pvzre::kInitStart[1] << 8);  // both bytes at once
+    VirtualProtect(start, 2, old, &old); FlushInstructionCache(GetCurrentProcess(), start, 2);
+}
+bool IsKnownBuild() {
+    auto* base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+    return nt->FileHeader.TimeDateStamp == kGameTimestamp;
 }
 DWORD WINAPI Install(void*) {
     if (!IsKnownBuild()) { Log("unknown build, nothing replaced"); return 1; }
@@ -60,10 +93,13 @@ DWORD WINAPI Install(void*) {
         if (LONG e = DetourAttach(&originals[i], reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
     }
     if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
+    const bool play = without.count("play") != 0;
+    if (play) DetourAttach(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
     std::vector<HANDLE> threads = OtherThreads(); HeapLock(GetProcessHeap());  // held first, so that no thread stands still inside the heap
     for (HANDLE t : threads) DetourUpdateThread(t);
     LONG e = DetourTransactionCommit(); HeapUnlock(GetProcessHeap()); for (HANDLE t : threads) CloseHandle(t);
     Log("replaced %u of %u, result %ld", installed, unsigned(rows.size()), e);
+    if (play) LoadDemoAndLetGo();
     return 0;
 }
 }  // namespace

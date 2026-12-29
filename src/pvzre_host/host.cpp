@@ -5,7 +5,9 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include "game_build.h"
 #include "replace.h"
+#include "replay/play_start.h"
 
 // The program itself lies at 0x300000, this behind it, over all of the game's place.
 #pragma section(".game", read)  // the linker makes it writable and executable
@@ -18,9 +20,27 @@ static int CallWithEax(std::uint32_t address, int eax, int* ebxKept) {
     return result;
 }
 
+// Playing back: a start, a loader and a seed of our own at the game's places, then the head by which the launcher knows the game.
+// The loader counts its calls in the app and notes 77 as the seed; the seed goes to 0x7E0000.
+static int Play(int early) {
+    static unsigned char app[0xA18]; app[0x581] = 1; auto* count = reinterpret_cast<int*>(app + 0x604); auto* seed = reinterpret_cast<int*>(app + 8);
+    const unsigned char start[] = {0x55, 0x8B, 0xEC, 0x8B, 0x81, 0x04, 0x06, 0, 0, 0x5D, 0xC3};                                       // gives the number of calls so far
+    const unsigned char load[] = {0xFF, 0x81, 0x04, 0x06, 0, 0, 0xC7, 0x41, 0x08, 77, 0, 0, 0, 0xB0, 0x01, 0xC2, 0x04, 0x00};
+    const unsigned char sow[] = {0x8B, 0x44, 0x24, 0x04, 0xA3, 0, 0, 0x7E, 0, 0xC3};
+    memcpy(reinterpret_cast<void*>(pvzre::kInitAt), start, sizeof start); memcpy(reinterpret_cast<void*>(pvzre::kReadDemoAt), load, sizeof load); memcpy(reinterpret_cast<void*>(pvzre::kSeedAt), sow, sizeof sow);
+    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(0x400000); auto* nt = reinterpret_cast<IMAGE_NT_HEADERS32*>(0x400100);
+    nt->FileHeader.TimeDateStamp = kGameTimestamp; nt->OptionalHeader.AddressOfEntryPoint = kGameEntryRva; dos->e_lfanew = 0x100; dos->e_magic = IMAGE_DOS_SIGNATURE;
+    Sleep(early); *reinterpret_cast<void* volatile*>(pvzre::kAppAt) = app;
+    const int before = reinterpret_cast<int(__thiscall*)(void*)>(pvzre::kInitAt)(app);
+    *seed = 5; char error[28]; const bool good = reinterpret_cast<bool(__thiscall*)(void*, void*)>(pvzre::kReadDemoAt)(app, error);
+    printf("loaded %d before the start, %d in all, answer %d, seed %d %d\n", before, *count, good, *seed, *reinterpret_cast<int*>(0x7E0000));
+    return 0;
+}
+
 int wmain(int argc, wchar_t** argv) {
     constexpr std::uintptr_t kFrom = 0x401000, kTo = 0x7F0000; constexpr std::uint32_t kUpdateFrame = 0x4577A0, kMoneyWorth = 0x436730;
     if (argc < 2 || reinterpret_cast<std::uintptr_t>(g_space) > kFrom || reinterpret_cast<std::uintptr_t>(g_space) + sizeof g_space < kTo) { puts("no memory at the game's place"); return 3; }
+    if (argc > 2) return Play(_wtoi(argv[2]));
     HMODULE table = LoadLibraryExW(argv[1], nullptr, DONT_RESOLVE_DLL_REFERENCES);  // only to read the list; its start does not run
     auto** ends = reinterpret_cast<const pvzre::Replacement**>(GetProcAddress(table, "pvzre_table"));
     static std::uint32_t places[8192]; int count = 0;

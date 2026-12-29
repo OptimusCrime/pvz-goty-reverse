@@ -4,9 +4,11 @@ The original can record itself: its framework writes everything that comes from 
 file and plays it back update by update (`-record`, `-play`, `re/framework_app.md`). We use that and add checksums of the whole level after every update
 (`src/pvzre/replay/trace.h`). So the same session can run with the original's functions and with ours, and the first update that differs is known, and in what.
 
-**State:** reader, checksums and the DLL's way into a process are tested without the game (`recording.py --test`, `trace.py --test`, `check_pvzre.py`).
-Not tried in the running game yet. Unknown until then: whether the wrapper hands the options on to the game, and whether anything outside the recording
-(time of day in the garden, Steam's cloud) makes two runs differ.
+**State (2026-12-29):** recording works in the real game: Steam and the wrapper hand the options on (first recording: 297 s, 17,721 commands).
+**The original can not play back by itself:** at its start it asks the recording for `properties\default.xml` before it has loaded the recording
+("Unable to open properties file"). So the launcher holds the game at the start of `GameApp_Init`, our DLL has the recording loaded there by the original's own
+function, and the game goes on (`src/pvzre/replay/play_start.h`; checked by `check_pvzre.py` and, with a real recording, `check_play_start.py`; not yet in the real game).
+`pvzre.log` next to the DLL says "play: recording loaded", or why not. Unknown: whether anything outside the recording (time of day in the garden, Steam's cloud) makes two runs differ.
 
 ## Record (about five minutes of yours)
 1. Steam is running, the game is closed. Build once: `python tools/build.py`.

@@ -5,17 +5,23 @@
   python tools/session.py play <name> original     plays it back without us: must be the same as when it was recorded
   python tools/session.py play <name> ours         plays it back with all our functions in place
   python tools/session.py compare <name>           where the runs part (also done after each playing back)
+Add --direct to hand the options to steam.exe itself instead of a steam:// address: that may do without Steam's question (not tried yet).
 Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
 """
-import pathlib, shutil, subprocess, sys, time, urllib.parse, os
+import pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
 from recording import Recording
 from trace import align, compare, rows
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build/x86/bin/Release"; APP = 3590
 def url(*options): return f"steam://run/{APP}//{urllib.parse.quote(' '.join(options))}/"
+def begin(options):
+    """Through Steam, which starts the game's own wrapper with its licence check, either way."""
+    if "--direct" not in sys.argv: return os.startfile(url(*options))
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key: steam = winreg.QueryValueEx(key, "SteamExe")[0]
+    subprocess.Popen([steam, "-applaunch", str(APP), *options])
 def run(options, words, trace):
     """Starts the game with these options, joins it and waits for its end."""
     RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace")]
-    print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); os.startfile(url(*options))
+    print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if "play" in words else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
     said = joiner.communicate()[0].strip(); print(said)
     if joiner.returncode: return False
     pid = int(next(l for l in said.splitlines() if l.startswith("game process")).split()[-1]); print("joined; waiting for the end of the game", flush=True)
@@ -40,7 +46,7 @@ def main():
         if not run(["-record", f"-demofile={file}"], ["original", "trace"], RAW / f"{name}.recorded.trace"): return 1
         if not file.exists(): print("the game wrote no recording"); return 1
         r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
-    mode = sys.argv[3] if len(sys.argv) > 3 else "ours"
+    mode = next((a for a in sys.argv[3:] if a != "--direct"), "ours")
     if mode not in ("ours", "original") or not file.exists(): print("play <name> ours|original, after recording it"); return 2
-    return not (run(["-play", f"-demofile={file}"], ["trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace") and compared(name))
+    return not (run(["-play", f"-demofile={file}"], ["play", "trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace") and compared(name))
 if __name__ == "__main__": sys.exit(main())

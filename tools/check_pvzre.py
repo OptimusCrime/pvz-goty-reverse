@@ -3,7 +3,7 @@
 
   python tools/check_pvzre.py
 """
-import pathlib, re, shutil, struct, subprocess, sys, tempfile
+import pathlib, re, shutil, struct, subprocess, sys, tempfile, time
 from emutest import DLL, functions
 from trace import FIELDS, rows
 STAMP = int(re.search(r"kGameTimestamp\s*=\s*(0x[0-9A-Fa-f]+|\d+)", (pathlib.Path(__file__).resolve().parent.parent / "src/game_build.h").read_text())[1], 0)
@@ -17,5 +17,11 @@ def main():
             m = re.match(r"(\d+) of (\d+) replaced, worth (-?\d+), register kept 1", p.stdout); t = rows((folder / "pvzre.trace").read_bytes()) if (folder / "pvzre.trace").exists() else []
             ok = p.returncode == 0 and bool(m) and test(*map(int, m.groups())) and [r["update"] for r in t] == list(range(1, 101)) and all(r["mode"] == 7 for r in t); good &= ok
             print(f"{'ok  ' if ok else 'FAIL'} {words}: {re.sub(r'[0-9]+ of [0-9]+ replaced', 'all replaced' if m and m[1] == m[2] else 'none replaced' if m and m[1] == '0' else 'SOME replaced', p.stdout.strip())}; {len(t)} updates noted" + ("" if ok else f"; code {p.returncode}, {log}"))
+        shutil.copy(DLL.parent / "launcher.exe", folder); (folder / "popcapgame1.exe").write_bytes(exe)
+        for early, name in ((60, "held at its start"), (0, "as fast as it can")):
+            (folder / "pvzre.txt").write_text("original\nplay"); (folder / "pvzre.log").unlink(missing_ok=True); joiner = subprocess.Popen([str(folder / "launcher.exe"), "--ours", "--play", "--wait", "15"], stdout=subprocess.PIPE, text=True); time.sleep(.3)
+            game = subprocess.Popen([str(folder / "popcapgame1.exe"), "-", str(early)], stdout=subprocess.PIPE, text=True); said = game.communicate(timeout=30)[0].strip(); joined = joiner.communicate(timeout=30)[0].strip(); log = (folder / "pvzre.log").read_text().strip() if (folder / "pvzre.log").exists() else "no log"
+            ok = said == "loaded 1 before the start, 1 in all, answer 1, seed 77 77" and "play: recording loaded" in log; good &= ok or not early
+            print(f"{'ok  ' if ok else 'FAIL' if early else 'note'} play, {name}: {said}" + ("" if ok else f"; {joined}; {log}"))
     return not good
 if __name__ == "__main__": sys.exit(main())
