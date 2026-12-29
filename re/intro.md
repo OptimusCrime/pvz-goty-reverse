@@ -7,7 +7,7 @@ The intro (board 0x174, 0x43ee90, 0x440780) counts in milliseconds, 10 per updat
 | ms | What happens |
 |---|---|
 | 0 | the player's name before the house |
-| 1,500 to 3,500 | the view moves 380 pixels to the street |
+| 1,500 to 3,500 | the view moves to the street, the board to 380 left of its place; *from the house, 220 right of it, that is 600 pixels* |
 | 4,000 to 4,250 | the seed choice slides up; the clock stands still at 4,250 until the player starts |
 | 4,260 to 4,750 | it slides away |
 | 4,500 to 6,000 | the view goes back to the lawn |
@@ -15,6 +15,7 @@ The intro (board 0x174, 0x43ee90, 0x440780) counts in milliseconds, 10 per updat
 | 6,050 to 6,550 | mowers drive in, the lowest row first, 50 apart, 250 each |
 | end | *the starting words, 1,830; none in levels 1 and 2 of the first adventure, 5, 15 and 35, modes 17, 23, 30, 31, 33, 46 and 49 to 70 (0x43ee90)* |
 
+*Up to the stop at 4,250 this was run with the program's own plant choice and widget manager (level 9, `tools/ways_scenes.py`). The clock begins only once the board has been drawn (0x5588), and stands while a line of Dave's is open (app 0x970).*
 A usual level takes 8,380 besides the choice, a night level 9,380, a fog level 9,780, level 50 18,880. Dave adds 2,500 at the front and stops the clock while he talks.
 *Skipping (0x43f950) goes to the choice when there is one, else to the end at once: the street's zombies, the last enemy, the bank in its place and the starting words come without their time; what Dave still had to say is run through.*
 *From the start of play the shovel is there, but not in levels 1 to 4 of the first adventure, 5 and 15, nor in modes 17, 20, 23, 24, 30, 33, 43, 50 and 61 to 70 (0x4406c0).*

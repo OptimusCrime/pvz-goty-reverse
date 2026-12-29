@@ -7,7 +7,7 @@ import collections, sys
 from concurrent.futures import ProcessPoolExecutor
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_EDI
-from scene import SCENES
+from scene import SCENES, street
 CLAIMS = []
 def claim(note, text, parts, join, again=False):
     """The function is run once for each part, side by side; join makes text and verdict of the answers."""
@@ -51,6 +51,17 @@ def apart(p):
 
 @claim("board_life.md The pool", "the lasting effect of the pool by day starts with the first update after the first picture, by night there is none", ("pool", "fog"), lambda r: (f"effect (board 0x5638) after 300 updates without a picture, 1 update after one: by day {r[0]}, by night {r[1]}", r == [(False, True), (False, False)]))
 def sparkle(s): m = SCENES[s](); a = m.u32(m.board + 0x5638) > 0; drawn(m); m.step(1); return a, m.u32(m.board + 0x5638) > 0
+
+def view(r):
+    move, choice, hold = r[0]; waits = r[1]
+    return f"the view moves from {move[0]} to {move[1]} ms by {move[2]}; the choice slides from {choice[0]} to {choice[1]} ms, up by {choice[2]}; the clock stands at {hold}; without a picture after 100 updates it is at {waits}", 1500 <= move[0] <= 1700 and 3300 <= move[1] <= 3500 and move[2] == 600 and 4000 <= choice[0] <= 4050 and 4200 <= choice[1] <= 4250 and hold == 4250 and waits == 0
+@claim("intro.md Timetable of a usual level", "level 9 with the real plant choice and widget manager: 0, 1,500 to 3,500 by 600, 4,000 to 4,250, there it stands; the clock begins only after the first picture", (True, False), view)
+def timetable(picture):
+    m = street(9, 0, picture=picture)(); w = m.u32(m.board + 0x174); s = m.u32(m.app + 0x874); x, y = [], []
+    for _ in range(500 if picture else 100): m.call(0x54F640, ecx=m.mgr); t = m.i32(w + 8); x.append((t, m.i32(m.board + 0x40))); y.append((t, m.i32(s + 0x44)))
+    if not picture: return x[-1][0]
+    span = lambda l: (lambda c: (c[0], c[-1], abs(l[-1][1] - l[0][1])))([b[0] for a, b in zip(l, l[1:]) if a[1] != b[1]])
+    return span(x), span(y), x[-1][0]
 
 def run(job):
     i, part = job

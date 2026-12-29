@@ -26,9 +26,15 @@ def resources():
     return out
 LIST = resources(); VARIABLE = {r["name"]: int(r["variable"], 16) for r in csv.DictReader((ROOT / "analysis" / "variables.csv").open(encoding="utf-8"))}
 
+def put_text(x, to, text):
+    s = text.encode("latin1"); n = len(s)
+    if n < 16: x.write(to + 4, s + b"\0"); room = 15
+    else: a = x.alloc(n + 1); x.write(a, s + b"\0"); x.put(to + 4, a); room = n
+    x.put(to + 0x14, n, room); x.ret(to)
+
 class Scene(World):
     def __init__(m, *a, **k):
-        m.pictures, m.absent, m.fonts, m.next, m.area, m.model, m.atlas = {}, set(), {}, PIXELS, None, 0, True; super().__init__(*a, **k)
+        m.grids, m.pictures, m.absent, m.fonts, m.next, m.area, m.model, m.atlas = {}, {}, set(), {}, PIXELS, None, 0, True; super().__init__(*a, **k)
     def alloc(m, n):
         if m.area is None: return super().alloc(n)
         a = m.area; m.area += n + 0x1F & ~0xF; return a
@@ -55,7 +61,9 @@ class Scene(World):
         give = m.u32(0x6F19E0 + 0x10C); m.replace(give, m.give); m.files = Files(m, archive(lambda n, b: n.startswith("data\\") and n.endswith(".txt"))); m.replace(0x6065E0, lambda x: x.ret(x.arg(0)))
         m.put(m.app + 0x944, m.alloc(0x188)); super().call(0x477D20, edx=m.u32(m.app + 0x944))  # plants kept as pictures for packets
         for name, (kind, path, rows, cols, more) in LIST.items():
-            if kind == "Image": m.put(VARIABLE[name], m.picture(path, rows, cols))
+            if kind == "Image":
+                if "alphagrid" in more: m.grids[path.lower().replace("/", "\\")] = path.lower().replace("/", "\\").rpartition("\\")[0] + "\\" + more["alphagrid"].lower()
+                m.put(VARIABLE[name], m.picture(path, rows, cols))
         m.u.mem_map(FONTS, FONT_ROOM); m.all_fonts()
         for kind in list(m.loaded): m.dress(kind)
         return m
@@ -66,13 +74,16 @@ class Scene(World):
             p = scene_pictures.place(key)
             if not p.exists(): m.absent.add(key); return 0
             with p.open("rb") as f: w, h, clear, half = struct.unpack("<IIBB", f.read(10))
-            a = m.alloc(0xA0); m.write(a, m.read(m.model, 0xA0)); m.put(a + 0x24, w, h, rows, cols); m.write(a + 0x50, bytes((1, clear, half))); m.pictures[key] = a
+            a = m.alloc(0xA0); m.write(a, m.read(m.model, 0xA0)); m.put(a + 0x24, w, h, rows, cols); clear, half = (1, 1) if key in m.grids else (clear, half); m.write(a + 0x50, bytes((1, clear, half))); m.pictures[key] = a
         return m.pictures[key]
     def bits(m, x):
         a = x.ecx; at = x.u32(a + 0x38)
         if not at:
             key = next((k for k, v in m.pictures.items() if v == a), None); n = 4 * x.u32(a + 0x24) * x.u32(a + 0x28); at = m.next; m.next += n + 32 & ~15
-            if key: x.write(at, scene_pictures.get(key)[4])
+            if key:
+                px = bytearray(scene_pictures.get(key)[4])
+                if key in m.grids: px[3::4] = scene_pictures.get(m.grids[key])[4][0::4]  # another picture's blue is its alpha (0x60da20), here always one cell
+                x.write(at, bytes(px))
             x.put(at + n, 0x4BEEFADE); x.put(a + 0x38, at)
         x.ret(at)
     def give(m, x):
@@ -124,10 +135,7 @@ class Scene(World):
         def one(h):
             if h[0] == "%%": return "%"
             v = x.u32(at[0]); at[0] += 4; return zero(v) if h[0][-1] == "s" else chr(v & 255) if h[0][-1] == "c" else h[0].replace("u", "d") % (v if h[0][-1] in "uxX" else v - (v >> 31 << 32))
-        s = re.sub(r"%[-0-9.]*[a-zA-Z%]", one, zero(x.arg(1))).encode("latin1"); to = x.arg(0); n = len(s)
-        if n < 16: x.write(to + 4, s + b"\0"); room = 15
-        else: a = x.alloc(n + 1); x.write(a, s + b"\0"); x.put(to + 4, a); room = n
-        x.put(to + 0x14, n, room); x.ret(to)
+        put_text(x, x.arg(0), re.sub(r"%[-0-9.]*[a-zA-Z%]", one, zero(x.arg(1))))
     def canvas(m, w=800, h=600, screen=True):
         """An empty picture and a drawing object on it: the screen without 3D (a surface of 32 bits, ours) or a plain picture in memory."""
         if screen:
@@ -173,6 +181,32 @@ def beds(kinds, level):
 SCENES = {"zoo1": zoo(range(0, 20), 13), "zoo2": zoo((*range(20, 25), *range(26, 33)), 13), "beds1": beds(range(0, 45), 6), "beds2": beds((45, 46, 47, 16, 24, 19), 6), "day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
     "pool": level(23, WET, ((0, 0), (2, 11), (3, 0), (4, 12), (5, 13))), "fog": level(33, WET, ((0, 15), (2, 14), (1, 16), (4, 17), (5, 18))), "storm": level(40, ()), "roof": level(43, ROOF, ((0, 20), (1, 21), (2, 22), (3, 2), (4, 23))), "boss": level(50, ROOF, (), 900),
     **{f"mode{n}": mode(n) for n in (*range(16, 36), 43, 50, 51, 55, 60, 61, 65, 70)}}
+class Screens(Scene):
+    """A program with a real widget manager, so that the original can show its other screens."""
+    def widgets(m):
+        rect = lambda *v: (lambda a: (m.put(a, *v), a)[1])(m.alloc(16)); m.mgr = m.alloc(0x300); m.call(0x54E2C0, m.app, ecx=m.mgr); m.call(0x54EF60, rect(0, 0, 800, 600), rect(0, 0, 800, 600), ecx=m.mgr); m.put(m.app + 0x320, m.mgr); m.put(m.app + 0xC0, 800, 600)
+        for a, pop in ((0x4618F0, 0), (0x461020, 4), (0x461810, 0), (0x460E10, 0)): m.replace(a, lambda x, p=pop: x.ret(0, p))  # music
+        m.replace(0x606380, lambda x: put_text(x, x.arg(0), f"{x.i32(x.esp + 8):,}"))  # a number with commas, else by the C++ library's own rules for a country
+        for at, head in ((0x324, 0x18), (0x344, 0x14)): end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x14, b"\0\1\0\0"); m.write(end + 0x44, b"\1\1"); m.put(m.app + at, end); m.put(m.app + at + head, end, 0)
+        return m
+    def draw(m, screen=True):
+        """As the program does it: every widget of the manager that is marked, onto its picture."""
+        g = m.canvas(screen=screen); m.put(m.mgr + 0x70, m.u32(g + 4)); head = m.u32(m.mgr + 4 + 0x14); at = m.u32(head)
+        while at != head: m.write(m.u32(at + 8) + 0x3C, b"\1"); at = m.u32(at)
+        m.call(0x54F1E0, ecx=m.mgr); return m.seen()
+def shown(address, *stack, level=30, before=None, updates=0, **regs):
+    def make():
+        m = Screens(level=level).widgets(); before and before(m); m.call(address, *stack, **{k: m.app if v == "app" else v for k, v in regs.items()}); [m.call(0x54F640, ecx=m.mgr) for _ in range(updates)]; return m
+    return make
+def street(level, steps, mode=0, picture=True):
+    """The board with its introduction as the program runs it: plant choice shown, everything updated by the widget manager."""
+    def make():
+        m = Screens(level=level, mode=mode).widgets(); m.put(m.app + 0x868, m.board); m.put(m.app + 0x91C, 2); vt = lambda slot: m.u32(m.u32(m.mgr) + slot)
+        m.call(m.u32(m.u32(m.board) + 0xA0), 0, 0, 800, 600, ecx=m.board); m.call(vt(0xC), m.board, ecx=m.mgr); m.call(0x454B00, esi=m.app); m.call(0x43EE90, m.u32(m.board + 0x174)); m.put(m.app + 0x970, -1); picture and m.draw()  # nobody talks; the clock waits for the first picture
+        [m.call(0x54F640, ecx=m.mgr) for _ in range(steps)]; return m
+    return make
+def rich(m): m.put(m.user + 0x28, 5000); m.put(m.user + 0x54, 1)
+SCENES.update({"almanac": shown(0x454EC0, ebx=-1, edi="app", before=rich, updates=150), "almanac plant": shown(0x454EC0, ebx=3, edi="app", before=rich, updates=150), "shop": shown(0x454A80, edi="app", before=rich, updates=150), "award": shown(0x454760, 0, 0, esi="app", before=rich, updates=150), "modes": shown(0x454970, 0, esi="app", before=rich, updates=150), "puzzles": shown(0x454970, 2, esi="app", before=rich, updates=150), **{f"street{n}": street(9, n) for n in (100, 250, 380, 430)}, "street sods": street(2, 720), "street graves": street(11, 800), "street fog": street(31, 420), "street pool": street(28, 380), "street roof": street(48, 380)})
 def draw(name):
     try:
         t = time.time(); m = SCENES[name](); w, h, px = m.draw(); png(OUT / f"{name}.png", w, h, px)

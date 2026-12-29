@@ -19,6 +19,7 @@ def files():
     for n, b in all_.items():
         folder, _, last = stem(n).rpartition("\\"); alpha = last[1:] if last.startswith("_") else last[:-1] if last.endswith("_") else None
         if alpha: groups.setdefault(folder + "\\" + alpha, {})[n] = b  # also when it is all there is: then the picture is white with this alpha
+        if last.endswith("_"): groups.setdefault(folder + "\\" + last, {})[n] = b  # by its own name too, as two pictures of the list want it
         if not alpha or folder + "\\" + alpha not in names: groups.setdefault(folder + "\\" + last, {})[n] = b
     return groups
 def read(job):

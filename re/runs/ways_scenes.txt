@@ -8,4 +8,6 @@ agrees: board.md What is drawn in which order: after one picture in both, a leve
     after 600 more updates different: [{}, {}, {}]
 agrees: board_life.md The pool: the lasting effect of the pool by day starts with the first update after the first picture, by night there is none
     effect (board 0x5638) after 300 updates without a picture, 1 update after one: by day (False, True), by night (False, False)
-5 of 5 agree
+agrees: intro.md Timetable of a usual level: level 9 with the real plant choice and widget manager: 0, 1,500 to 3,500 by 600, 4,000 to 4,250, there it stands; the clock begins only after the first picture
+    the view moves from 1660 to 3350 ms by 600; the choice slides from 4020 to 4240 ms, up by 516; the clock stands at 4250; without a picture after 100 updates it is at 0
+6 of 6 agree
