@@ -28,3 +28,8 @@ target_include_directories(pvzre PRIVATE src src/pvzre)
 target_link_libraries(pvzre PRIVATE detours)
 target_compile_options(pvzre PRIVATE /W4 /wd4201 /arch:IA32 /fp:precise /GS- /permissive-)
 target_link_options(pvzre PRIVATE /OPT:NOREF /OPT:NOICF)
+
+# Stands in for the game when tools/check_pvzre.py tries the DLL.
+add_executable(pvzre_host src/pvzre_host/host.cpp)
+target_include_directories(pvzre_host PRIVATE src src/pvzre)
+target_link_options(pvzre_host PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO /SECTION:.game,ERW)

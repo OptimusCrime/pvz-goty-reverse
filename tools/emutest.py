@@ -81,13 +81,21 @@ class Bench:
         for i, k in enumerate((1, 2, 4, 5, 16)): m.call(0x40CB10, 300 + 40 * i, 200, k, 3, ecx=m.board) if 0 else None
         m.step(40); pools = m.board
         self.places = {"Board*": [m.board], "App*": [m.app], "Player*": [m.user], "Garden*": [m.garden], "Challenge*": [m.u32(m.board + 0x178)], "Plant*": m.plants(), "Zombie*": m.zombies(), "Projectile*": self.fill(0xE0, 0x94), "Coin*": self.fill(0xFC, 0xD8), "Mower*": self.fill(0x118, 0x48), "GridItem*": self.fill(0x134, 0xEC)}
+        spare = m.alloc(0x1000); rnd = m.alloc(0x1000); m.call(0x5FD530, 1234, ecx=rnd)  # room for results and lists; a generator of its own
+        self.places |= {f"Pool<{k}>*": [m.board + at] for k, at in (("Zombie", 0xA8), ("Plant", 0xC4), ("Projectile", 0xE0), ("Coin", 0xFC), ("Mower", 0x118), ("GridItem", 0x134))}
+        self.places |= {"Hand*": [m.u32(m.board + 0x150)], "Message*": [m.u32(m.board + 0x158)], "Bank*": [m.u32(m.board + 0x15C)], "Intro*": [m.u32(m.board + 0x174)], "Packet*": [m.u32(m.board + 0x15C) + 0x28 + 0x50 * i for i in range(6)], "PlantsOn*": [spare], "WavePlan*": [spare], "Hit*": [spare], "Square*": [spare], "Random*": [rnd]}
+        fields = m.alloc(0x400); kinds = random.Random(5)  # match three: a mixed field, one with gaps; room for numbers; the plants of the garden
+        for i in range(108): m.put(fields + 4 * i, kinds.choice((0, 3, 5, 8, 29, 31)) if i < 54 or kinds.random() < .8 else -1)
+        for i in range(4): m.put(m.user + 0x388 + 0x58 * i, (38, 8, 16, 0)[i], i % 4, i, i % 4); m.put(m.user + 0x388 + 0x58 * i + 0x24, i, 1, 4)
+        self.places |= {"MatchField*": [fields, fields + 216], "int*": [fields + 0x200, fields + 0x240], "PottedPlant*": [m.user + 0x388 + 0x58 * i for i in range(4)]}
         effects = m.u32(m.app + 0x940); pool = m.u32(effects + 8); block, used = m.u32(pool), m.u32(pool + 4)
         self.places["Animation*"] = [block + 160 * i for i in range(used) if m.u32(block + 160 * i + 0x9C) >> 16][:12]; self.ids = [m.u32(a + n) for kind, n in (("Zombie*", 0x164), ("Plant*", 0x148), ("Animation*", 0x9C)) for a in self.places[kind]]
+        m.put(0x7E51A4, 1)  # the processor has SSE2: numbers too large for a whole number become 0x80000000, as in the game
         self.outside = []  # what was called of the parts that are absent in the emulator (pictures, sound, Windows), in order
         for at, act in list(m.actions.items()): m.actions[at] = lambda x, at=at, act=act: (self.outside.append(f"{at:#x}"), act(x))[1]
         self.scratch = m.alloc(0x100); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
         self.pages = set(); self.read = {}
-        self.base = {p: m.read(p << 12, 4096) for a, n in ((0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
+        self.base = {p: m.read(p << 12, 4096) for a, n in ((0, 0x1000), (0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
         def wrote(u, kind, address, size, value, data): self.pages.add(address >> 12); self.pages.add(address + size - 1 >> 12)
         m.u.hook_add(UC_HOOK_MEM_WRITE, wrote)
     def heap(self): import emulate; return emulate.HEAP
@@ -109,14 +117,16 @@ class Bench:
             y = self.m.read(p << 12, 4096)
             if x != y: out.update({(p << 12) + i: v for i, (u, v) in enumerate(zip(x, y)) if u != v}); self.m.write(p << 12, x)
         self.pages.clear(); return out
-    def run(self, at, stack, regs, pops):
+    def run(self, at, stack, regs, pops, limit=300_000):
         """(result, registers, differences) of one run, or the reason why it did not finish."""
         m = self.m; m.u.reg_write(UC_X86_REG_FPSW, 0); self.outside.clear(); m.sounds.clear(); m.top = self.free
-        try: m.call(at, *stack, limit=300_000, **regs)
-        except RuntimeError as e: self.restore(); return None, str(e)
+        try: m.call(at, *stack, limit=limit, **regs)
+        except (RuntimeError, MemoryError) as e: self.restore(); return None, str(e)
         top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0) if top else None
         return {"eax": m.eax & 0xFFFFFFFF, "st0": st0, "regs": {r: getattr(m, r) & 0xFFFFFFFF for r in REGISTERS}, "esp": m.esp, "outside": list(self.outside) + list(m.sounds), "memory": self.restore()}, None
 
+TRACKS = (0x6F2F28, 0x6FB5A8, 0x6F28D4, 0x6FB348, 0x6FB3BC, 0x6EE470, 0x6FBC38, 0x6F29C4, 0x6FB3EC)  # names of parts of animations, in the original's own data (const char*)
+SECONDS = float(os.environ.get("PVZRE_SECONDS", 40))  # how long to look for ways not seen yet
 SMALL = {"column": range(-1, 10), "row": range(-1, 7), "type": range(-1, 54), "kind": range(-1, 54), "x": range(-60, 860), "y": range(-60, 660), "amount": range(0, 400), "cost": range(0, 400), "wave": range(0, 30)}
 def test(address, spec, cases, seed):
     name, pops, places, result, args, source = spec; b = BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
@@ -129,13 +139,15 @@ def test(address, spec, cases, seed):
         last[0] = a if a in jumps else None
     hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = 0
-    while ran < cases or (ran < 40 * cases and way() < 2 * len(jumps) and time.time() - start < 40):
+    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0
+    while ran < cases or (ran < 40 * cases and way() < 2 * len(jumps) and time.time() - start < SECONDS):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
             kind = kind.replace("const ", "")
             if kind.endswith("**"): v = b.scratch; pool = b.places[kind[:-1]]; pokes[b.scratch, 4] = rng.choice([0, 0, *pool])
             elif kind == "Rect*": v = b.scratch
+            elif kind == "char*": v = rng.choice(TRACKS)
+            elif kind.endswith("*") and kind not in b.places: v = b.scratch + 0x20 * places.index(place); v = 0 if arg == "maybe" and rng.random() < .2 else v  # room for a result
             elif kind.endswith("*"): v = rng.choice(b.places[kind]); v = 0 if arg in ("target", "maybe") and rng.random() < .2 else v
             elif kind == "float": v = struct.unpack("<I", struct.pack("<f", rng.choice([rng.uniform(-100, 900), rng.choice(reals), float(rng.choice(numbers))])))[0]
             elif kind == "bool": v = rng.randrange(2)
@@ -163,10 +175,11 @@ def test(address, spec, cases, seed):
                     if place[1] == size: pokes[place] = pokes[at, size]
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
         words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False
-        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops); reads is not None and m.u.hook_del(reads)
+        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
+        stuck += want is None and "did not finish" in why  # one that often goes round for ever is mostly given up early
         if want is None or last[1]: skipped += 1; continue  # it can not stand this, or it can not happen
         if way() > before: pokes_kept.append((dict(regs), dict(stack), dict(pokes)))
-        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops); seen.clear(); seen.update(ways); done += 1
+        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 900_000); seen.clear(); seen.update(ways); done += 1
         mask = {"bool": 0xFF, "void": 0, "float": 0, "double": 0}.get(result, 0xFFFFFFFF); wrong = []
         if got is None: wrong = [f"ours: {why}"]
         else:

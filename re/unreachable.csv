@@ -1,4 +1,8 @@
 function,way,reason
+Portal_WayLength,0x42b3db->0x42b404,there is at least the gate just found
+Beghouled_DropPlants,0x4248e8->0x4248f4,the loop goes over columns 0 to 7
+Beghouled_DropPlants,0x4248ed->0x4248f4,the loop goes over rows 4 to 0
+Beghouled_PickPlant,0x425177->0x4251a5,the loop goes over kinds 0 to 5
 Board_CountZombies,0x40c086->0x40c0b1,Board_NextZombie never hands out a removed enemy
 Zombie_BobsledPosition,0x54927d->0x54927f,a member of a sled is always in its leader's list; the original gives back an address then
 Zombie_BobsledPosition,0x54924e->0x549251,asks a second time whether there is a leader

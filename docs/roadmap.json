@@ -25,7 +25,7 @@
   {"title":"Modes, garden, screens, players","status":"planned","detail":""},
   {"title":"Animation, drawing, sound, framework","status":"planned","detail":""}]},
  {"name":"Recording and replaying a game","milestones":[
-  {"title":"Record a real session","status":"planned","detail":"Mouse, keys, clock and random numbers of the running game."},
+  {"title":"Record a real session","status":"next","detail":"With the recorder the original has built in; tools and checksums are ready (`docs/replaying.md`), a first real session is needed."},
   {"title":"Replay it exactly","status":"planned","detail":"The same session with the original's functions and with ours must end the same."}]},
  {"name":"A program of its own","milestones":[
   {"title":"Standalone program","status":"planned","detail":"Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs."},

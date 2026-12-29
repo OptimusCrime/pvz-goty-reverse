@@ -1,8 +1,9 @@
-// launcher: starts the original game the normal way and loads observer.dll into it.
+// launcher: starts the original game the normal way and loads observer.dll into it, or with --ours pvzre.dll, our functions.
 //
 //   launcher <game folder> [seconds to wait, default 60]
 //   launcher --wait [seconds]        start the game yourself (for example from Steam)
 //   launcher --pid <process id>
+//   launcher --ours ...              the same three ways with pvzre.dll
 //
 // PlantsVsZombies.exe is started unchanged and does its own licence check and start-up.
 // The launcher only waits for the game process that it creates, recognised by its PE
@@ -14,6 +15,8 @@
 #include <set>
 #include <string>
 #include "game_build.h"
+
+static const wchar_t* g_dll = L"observer.dll";
 
 static bool IsGame(DWORD pid) {
     HANDLE p = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, pid);
@@ -29,7 +32,7 @@ static bool IsGame(DWORD pid) {
 
 static int Inject(DWORD pid) {
     wchar_t dll[MAX_PATH]; GetModuleFileNameW(nullptr, dll, MAX_PATH);
-    wcscpy_s(wcsrchr(dll, L'\\') + 1, 32, L"observer.dll");
+    wcscpy_s(wcsrchr(dll, L'\\') + 1, 32, g_dll);
     HANDLE p = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, pid);
     if (!p) { printf("cannot open process %lu: %lu\n", pid, GetLastError()); return 1; }
     SIZE_T bytes = (wcslen(dll) + 1) * sizeof(wchar_t);
@@ -42,12 +45,13 @@ static int Inject(DWORD pid) {
         }
     }
     CloseHandle(p);
-    printf(module ? "observer loaded into process %lu\n" : "loading the observer into process %lu failed\n", pid);
+    printf(module ? "%ls loaded into process %lu\n" : "loading %ls into process %lu failed\n", g_dll, pid);
     return module ? 0 : 1;
 }
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc < 2) { puts("usage: launcher <game folder> [seconds] | --wait [seconds] | --pid <id>"); return 2; }
+    if (argc > 1 && !wcscmp(argv[1], L"--ours")) { g_dll = L"pvzre.dll"; --argc; ++argv; }
+    if (argc < 2) { puts("usage: launcher [--ours] <game folder> [seconds] | --wait [seconds] | --pid <id>"); return 2; }
     if (argc > 2 && !wcscmp(argv[1], L"--pid")) return Inject(wcstoul(argv[2], nullptr, 10));
     if (!wcscmp(argv[1], L"--wait")) {
         for (ULONGLONG end = GetTickCount64() + 1000ULL * (argc > 2 ? wcstoul(argv[2], nullptr, 10) : 300); GetTickCount64() < end; Sleep(250)) {

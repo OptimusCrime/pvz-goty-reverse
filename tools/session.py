@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Records a session of the game and plays it back, with the original's functions or with ours (docs/replaying.md). The game is started through Steam, as always.
+
+  python tools/session.py record <name>            you play; the original records itself, pvzre.dll only writes checksums
+  python tools/session.py play <name> original     plays it back without us: must be the same as when it was recorded
+  python tools/session.py play <name> ours         plays it back with all our functions in place
+  python tools/session.py compare <name>           where the runs part (also done after each playing back)
+Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
+"""
+import pathlib, shutil, subprocess, sys, time, urllib.parse, os
+from recording import Recording
+from trace import align, compare, rows
+ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build/x86/bin/Release"; APP = 3590
+def url(*options): return f"steam://run/{APP}//{urllib.parse.quote(' '.join(options))}/"
+def run(options, words, trace):
+    """Starts the game with these options, joins it and waits for its end."""
+    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace")]
+    print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); os.startfile(url(*options))
+    said = joiner.communicate()[0].strip(); print(said)
+    if joiner.returncode: return False
+    pid = int(next(l for l in said.splitlines() if l.startswith("game process")).split()[-1]); print("joined; waiting for the end of the game", flush=True)
+    while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout: time.sleep(2)
+    print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
+    if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)
+    return True
+def compared(name):
+    first = RAW / f"{name}.recorded.trace"; good = True
+    for other in ("original", "ours"):
+        path = RAW / f"{name}.{other}.trace"
+        if not path.exists() or not first.exists(): continue
+        a, b = align(rows(first.read_bytes()), rows(path.read_bytes())); d = compare(a, b); good &= not d and bool(a); print(f"{other}: {min(len(a), len(b)):,} updates compared, " + (f"first difference in {d}" if d else "all the same"))
+    return good
+def main():
+    if len(sys.argv) < 3 or sys.argv[1] not in ("record", "play", "compare"): print(__doc__); return 2
+    what, name = sys.argv[1:3]; file = RAW / f"{name}.dmo"
+    if what == "compare": return not compared(name)
+    if " " in str(file): print("the folder's path must not have blanks"); return 2
+    if what == "record":
+        if file.exists(): print(f"{file} is there already: take another name"); return 2
+        if not run(["-record", f"-demofile={file}"], ["original", "trace"], RAW / f"{name}.recorded.trace"): return 1
+        if not file.exists(): print("the game wrote no recording"); return 1
+        r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
+    mode = sys.argv[3] if len(sys.argv) > 3 else "ours"
+    if mode not in ("ours", "original") or not file.exists(): print("play <name> ours|original, after recording it"); return 2
+    return not (run(["-play", f"-demofile={file}"], ["trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace") and compared(name))
+if __name__ == "__main__": sys.exit(main())
