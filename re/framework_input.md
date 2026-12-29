@@ -74,4 +74,4 @@ Slider drawing 0x551550 (track in three parts, the middle repeated), hand 0x551b
 - 0x60f420, 0x60f670, 0x60f800: picture, sound, font or an exception (copied by 0x60f5f0).
 
 ## Unknown
-Whether the sign rule above also hits letters typed in the running game (names with accents); who, if anybody, uses 0x551090 except the player list (0x52b4d0).
+Whether the sign rule above also hits letters typed in the running game (names with accents). 0x551090 has one caller, the player list (0x52b4d0).

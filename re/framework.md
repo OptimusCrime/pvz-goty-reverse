@@ -76,4 +76,4 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 | loaded at run time | - | `bass.dll`, `fmod.dll` (the older FSOUND functions), `j2k-codec.dll` | 0x62bab0, 0x62dc90, 0x636cd0 |
 
 ## Unknown
-Element types of about 600 container copies (only their first user is noted).
+Nothing larger that was read on purpose is open; each part names its own gaps. Container copies: [framework_containers.md](framework_containers.md).

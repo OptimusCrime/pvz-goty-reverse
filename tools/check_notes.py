@@ -25,4 +25,8 @@ for path in sorted(glob.glob("re/*.md")) + ["LOGBOOK.md", "CLAUDE.md"]:
             if name.split("_")[0] in FAMILIES and name not in NAMES and not name.isupper(): report(path, n, f"no function is called {name}")
 for a, r in F.items():
     if r["status"] in ("documented", "observed") and not os.path.exists(r["doc"].split("#")[0]): report("re/functions.csv", f"{a:#x}", f"no note {r['doc']}")
+sys.path.insert(0, "tools"); from follow import Follower; from probes import STEPS  # what follower and observer name must be starts of functions
+for what, functions in [("STEPS in probes.py", STEPS), *Follower.CHECKS.items()]:
+    for f in functions:
+        if f not in F: report("tools", f"{f:#x}", f"no function starts here: {what}")
 print(f"{seen} addresses looked at,", "ok" if not bad else f"{bad} to look at"); sys.exit(bool(bad))

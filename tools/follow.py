@@ -3,6 +3,7 @@
 
   python tools/follow.py [minutes]   wait for a level, follow it until it is left (or the time is up, or Ctrl+C), then report
   python tools/follow.py --replay <file.tape>   the report again from a recorded session, without the game (after a change in the checks)
+  python tools/follow.py --accept <file.json> [--write]   functions whose findings all held, at least 5 cases, in a session of the real game become "observed"; without --write only shown
   python tools/follow.py --test      the same on levels run in the emulator, plus runs with a rule broken on purpose
 Each line of the report: ok, DIFF or "not seen", the number of cases, the finding and the functions it rests on. Details and the recording
 (all records, board, hand, packets, player) go to analysis/observed/.
@@ -56,13 +57,15 @@ class Played:
 
 class Follower:
     CHECKS = {  # finding: functions it rests on
-        "zombies start with the health, head item and shield of the table": [0x536B00], "zombie states follow one another as in the emulator": [0x534390],
-        "a zombie's age goes up by one per update": [0x534390], "slowed time is never above 1,000, or 2,000 after a type 14": [0x545C60],
+        "zombies start with the health, head item and shield of the table": [0x536B00], "zombie states follow one another as in the emulator": [0x53F850],
+        "a zombie's age goes up by one per update": [0x53F850], "slowed time is never above 1,000, or 2,000 after a type 14": [0x545430],
         "plants start with the health of the table": [0x463E60], "plants that sleep are asleep by day, awake by night": [0x46E3D0], "a plant's timer starts again at its time between actions, less at most 15": [0x465BE0],
         "coins that hopped out of something are gone within 900 updates": [0x435290], "sun picked up adds 25, 15 or 50": [0x4346F0], "money picked up adds 1, 5 or 100": [0x4346F0], "sun is never above 9,990": [0x41F4D0],
         "after a wave the next is due in 2,500 to 3,099, 4,500 before a big one": [0x4171F0], "a wave cut short is due in 200": [0x4171F0], "zombies of a wave are those of its plan": [0x416400],
-        "no row twice running when others are allowed (5 % at most)": [0x411130], "mowers run 3.33 (2.5 in water) per update": [0x45E750], "cost of a packet leaves the sun": [0x4170C0],
-        "a planted packet waits as long as its type's table says": [0x497560], "a waiting packet counts one per update": [0x495880], "straight shots fly 3.33 per update": [0x4754A0]}
+        "no row twice running when others are allowed (5 % at most)": [0x411130], "mowers run 3.33 (2.5 in water) per update": [0x45E8F0], "cost of a packet leaves the sun": [0x41F620],
+        "a planted packet waits as long as its type's table says": [0x497560], "a waiting packet counts one per update": [0x495880], "straight shots fly 3.33 per update": [0x4758D0],
+        "the next sun falls after 425 + 10 for each fallen, 950 at most, and up to 274 more": [0x416F60], "a plant's timer counts one per update": [0x465BE0],
+        "slowed, held and frozen time count one per update": [0x53FD20], "ice melts by one per update": [0x4175F0]}
     def __init__(self, m): self.m, self.seen, self.bad, self.old, self.notes = m, collections.Counter(), collections.defaultdict(list), None, collections.Counter(); self.torn = self.samples = 0; self.rows, self.kinds = [], collections.Counter()
     def check(self, what, ok, detail): assert what in self.CHECKS, what; self.seen[what] += 1; ok or self.bad[what].append(detail)
     def pool(self, board, head, size, gone, id_at):
@@ -74,7 +77,7 @@ class Follower:
         return out
     def look(self, app, board):
         m = self.m; u = m.u32; user, bank = u(app + 0x94C), u(board + 0x15C); shots = self.pool(board, 0xE0, 0x94, 0x50, 0x90)
-        return dict(time=u(board + 0x5580), mode=u(app + 0x918), level=u(board + 0x5568), scene=u(board + 0x5564), sun=u(board + 0x5578), money=u(user + 0x54), waves=u(board + 0x557C), wave=u(board + 0x5594), due=u(board + 0x55B4),
+        return dict(time=u(board + 0x5580), mode=u(app + 0x918), level=u(board + 0x5568), scene=u(board + 0x5564), sun=u(board + 0x5578), money=u(user + 0x54), waves=u(board + 0x557C), wave=u(board + 0x5594), due=u(board + 0x55B4), fall=(u(board + 0x5554), i32(m.read(board + 0x5550, 4), 0)), ice=struct.unpack("<6i", m.read(board + 0x63C, 24)),
                     z=self.pool(board, 0xA8, 0x168, 0xEC, 0x164), p=self.pool(board, 0xC4, 0x14C, 0x141, 0x148), c=self.pool(board, 0xFC, 0xD8, 0x38, 0xD0), l=self.pool(board, 0x118, 0x48, 0x30, 0x44),
                     s=shots, slots=[m.read(bank + 0x28 + 0x50 * i, 0x50) for i in range(min(u(bank + 0x24), 10))])
     def sample(self, app, board):
@@ -108,6 +111,13 @@ class Follower:
                 for _ in range(1 + gone // 10): front = {n for f in front for n in NEXT[t].get(f, ())} - reach; reach |= front
                 c("zombie states follow one another as in the emulator", s in reach, f"type {t}: {s0} to {s}"); self.notes[f"type {t}: {s0} -> {s}"] += 1
             cold = i32(z, 0xAC); c("slowed time is never above 1,000, or 2,000 after a type 14", cold <= (2000 if b["mode"] or any(i32(p, 0x24) == 14 for p in a["p"].values()) or cold <= i32(before, 0xAC) else 1000), f"type {t}: {cold}")
+            for at, full in ((0xAC, 1000), (0xB0, 400), (0xB4, 300)):  # only of the living; a new hit in between sets the time to full, or more
+                v0, v1 = i32(before, at), i32(z, at)
+                if 0 < v1 < v0 and s not in (1, 2, 3): c("slowed, held and frozen time count one per update", v0 - v1 == gone or v0 - v1 < gone and v1 >= full - gone, f"type {t}, {at:#x}: {v0} to {v1} in {gone}")
+        for v0, v1 in zip(a["ice"], b["ice"]):
+            if 0 < v1 < v0 < 1 << 30: c("ice melts by one per update", v0 - v1 == gone or v0 - v1 < gone and v1 >= 3000 - gone, f"{v0} to {v1} in {gone}")
+        n, due = b["fall"]
+        if plain and n == a["fall"][0] + 1: low = min(425 + 10 * n, 950); c("the next sun falls after 425 + 10 for each fallen, 950 at most, and up to 274 more", low - gone <= due <= low + 274, f"number {n}: {due}")
         for i, p in b["p"].items():
             t = i32(p, 0x24); before = a["p"].get(i)
             if before is None:
@@ -115,6 +125,7 @@ class Follower:
                 if t in (8, 9, 10, 12, 13, 14, 15, 24, 31, 42) and plain and b["scene"] < 6: c("plants that sleep are asleep by day, awake by night", bool(p[0x143]) == (b["scene"] not in (1, 3, 5)), f"type {t} scene {b['scene']}: asleep {p[0x143]}")
                 continue
             every, n0, n1 = i32(p, 0x5C), i32(before, 0x58), i32(p, 0x58)
+            if 0 < n1 < n0 and i32(p, 0x48) == 1 and not p[0x143] and not before[0x143]: c("a plant's timer counts one per update", n0 - n1 == gone or n1 >= every - 15 - gone, f"type {t}: {n0} to {n1} in {gone}")
             if every and n1 > n0 and i32(p, 0x48) == 1: c("a plant's timer starts again at its time between actions, less at most 15", every - 15 - gone <= n1 <= every, f"type {t}: {n1} of {every}")
         added = {"sun": 0, "money": 0}; late = 0
         for i, o in a["c"].items():
@@ -170,6 +181,19 @@ def replay(path):
         else: f.sample(*one)
     p.file.close(); return f
 
+def accept(path, write):
+    """Status from a report. A function counts only if no finding that rests on it differed."""
+    from inventory import table
+    from name import update
+    d = json.load(open(path)); seen, bad = d["seen"], {k for k, v in d["different"].items() if v}; held = collections.Counter(); doubt = set()
+    for what, functions in Follower.CHECKS.items():
+        for a in functions: held[a] += seen.get(what, 0); doubt |= {a} if what in bad else set()
+    rows = {int(r["address"], 16): r for r in table("functions.csv")}; new = [rows[a] for a in sorted(held) if held[a] >= 5 and a not in doubt and rows[a]["status"] == "documented"]
+    for r in new: print(f"{r['address']} {r['name']}: {held[int(r['address'], 16)]} cases")
+    for a in sorted(doubt): print(f"{a:#010x} {rows[a]['name']}: a finding differed, stays {rows[a]['status']}")
+    print(len(new), "functions", "set to observed" if write else "could become observed; nothing written (--write does it)")
+    if write and new: update([(int(r["address"], 16), r["name"], "observed", r["doc"] or "-", r["notes"]) for r in new])
+
 def use_packet(m, i, look, forget):
     """Plant type 0 or 1 from the bank through the program's own clicks, as a player does."""
     q = m.u32(m.board + 0x15C) + 0x28; column, row = 5 + i % 3, i // 3
@@ -191,6 +215,7 @@ def emulated(job):
             c, r, k = any_plant.randrange(9), any_plant.randrange(6), any_plant.randrange(48)
             if m.call(0x411520, m.board, c, k, eax=r) == 0: m.add_plant(c, r, k)
         if broken == "health": [m.put(z + 0xC8, 260) for z in m.zombies() if m.i32(z + 0x60) <= 26 and m.i32(z + 0xC8) == 270]
+        if broken == "timers" and n % 400 < 27: [m.put(p + 0x58, m.i32(p + 0x58) + 7) for p in m.plants() if m.i32(p + 0x58) > 40]; [m.put(z + 0xAC, m.i32(z + 0xAC) - 9) for z in m.zombies() if m.i32(z + 0xAC) > 40]; m.put(m.board + 0x5554, m.i32(m.board + 0x5554) + 30)
         if broken == "age" and n % 400 < 27: [m.put(z + 0x60, m.i32(z + 0x60) + 5) for z in m.zombies()]
         if broken != 'lying' and n % 200 < 27: [m.call(0x435DC0, ecx=c) for c in m.coins() if m.i32(c + 0x58) in (1, 2, 3, 4, 5, 6) and not m.read(c + 0x50, 1)[0]]
         if n % 1500 < 26 and not broken and n < 13000 and isinstance(level, int): use_packet(m, n // 1500, lambda: f.sample(app, m.board), f.pause)
@@ -203,10 +228,11 @@ def emulated(job):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--test"]:
         from concurrent.futures import ProcessPoolExecutor
-        lawn = [(c, r, k) for r in range(5) for c, k in ((0, 1), (1, 0), (2, 5), (4, 3))]; jobs = [(9, lawn, ""), (13, [(c, r, k) for c, r, k in lawn if k != 5] + [(3, r, 8) for r in range(5)], ""), (8, [(c, r, k) for c, r, k in lawn if r], "lying"), (9, lawn, "sun"), (9, lawn, "health"), (9, lawn, "age")]; fail = 0
-        with ProcessPoolExecutor(6) as pool:
+        lawn = [(c, r, k) for r in range(5) for c, k in ((0, 1), (1, 0), (2, 5), (4, 3))]; jobs = [(9, lawn, ""), (13, [(c, r, k) for c, r, k in lawn if k != 5] + [(3, r, 8) for r in range(5)], ""), (8, [(c, r, k) for c, r, k in lawn if r], "lying"), (9, lawn, "sun"), (9, lawn, "health"), (9, lawn, "age"), (9, lawn, "timers")]; fail = 0
+        with ProcessPoolExecutor(7) as pool:
             for (level, _, broken), wrong, n, text in pool.map(emulated, jobs): good = (wrong > 0) == (broken not in ('', 'lying')); fail += not good; print(f"== level {level} {'broken: ' + broken if broken else 'as it is'}, {n} updates: {'as expected' if good else 'NOT as expected'}\n{text}" if broken in ('', 'lying') or not good else f"== level {level} broken: {broken}: noticed")
         print("PASS" if not fail else "FAIL"); sys.exit(fail)
+    if sys.argv[1:2] == ["--accept"]: accept(sys.argv[2], "--write" in sys.argv); sys.exit()
     if sys.argv[1:2] == ["--replay"]: sys.exit(bool(replay(sys.argv[2]).report()))
     os.makedirs("analysis/observed", exist_ok=True); name = time.strftime("analysis/observed/%Y%m%d-%H%M%S"); tape = None
     end = time.time() + 60 * float(sys.argv[1]) if len(sys.argv) > 1 else 1e18; print("Waiting for the game and a level (Ctrl+C ends and reports)."); f = None

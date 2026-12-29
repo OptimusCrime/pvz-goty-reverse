@@ -19,8 +19,11 @@ Entry of a file: archive 0x00, name 0x04, time 0x20, start 0x28, size 0x2c. An o
 - **Searching (0x640f00, 0x641080, 0x641100, compare 0x640b30):** in the archive only patterns with a star, split at the first one; what follows it must be the end of the name, `.*` or nothing fits all. *Names come in order, without folder; after the last of the archive the search goes on on the disk.*
   - *A star also covers folders: `dir\*.txt` finds `dir\sub\d.txt` as `d.txt`.* The mark for a folder is therefore never set in the tried cases.
 
+**Who uses it:** the interface's address is only touched by five small functions (0x4603a0 to 0x460510) and the music loader 0x4605a0. Both places that seek from the end do so with distance 0, and nobody was found that reads letters or lines or searches. So the slips above should not show in the game.
+
 ## Buffer (0x63c200)
 Bytes 0x04, bits used 0x1c, place for reading 0x20 and writing 0x24, both in bits. *40 mixes of 245 values agree.*
+Used by: saved levels and players (32-bit numbers and bytes only), the recording of a session ("demo": bits, texts, truth values), the list of advertisements (lines), property files (UTF-8), crash report. Nobody was found for 16 bits by themselves (0x63c6d0, 0x63cbd0), only inside texts.
 
 | Value | Write, read | Form |
 |---|---|---|
@@ -47,4 +50,4 @@ Bytes 0x04, bits used 0x1c, place for reading 0x20 and writing 0x24, both in bit
 | 0x63b5f0 | only with 0x11c: asks for the beta login and ends the program if it fails |
 
 ## Unknown
-Who uses the bit and text parts of the buffer in the game was not followed. The MD5 sum (0x645070 to 0x6452d0) only serves the beta login and the signatures.
+The MD5 sum (0x645070 to 0x6452d0) only serves the beta login and the signatures.

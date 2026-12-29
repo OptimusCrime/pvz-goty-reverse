@@ -110,4 +110,4 @@ Places: make 0x522b60, their owner 0x40adf0, distance 0x45c470, the piece that t
 - **Player files** 0x4700cb, 0x4703fe ([user_file.md](user_file.md)); 0x472634, 0x472656: the list is emptied, and the file is deleted if it came from the disk. Errors of the library: 0x405af0 to 0x405b50, 0x40ae30, 0x40af70, 0x40afc0, 0x40afd0, 0x447ac0; 0x405f80 makes each element of an array.
 
 ## Unknown
-0x45b550 and 0x45b570 ask the licence client: left alone. 0x4541a0 and 0x458580 only jump to long functions of the framework (0x6389c0 reads the registry, 0x63b5f0), not read. Who calls the button's 0x44ca40 was not found.
+0x45b550 and 0x45b570 ask the licence client: left alone. 0x4541a0 jumps to 0x6389c0 (registration, left alone), 0x458580 to 0x63b5f0 ([framework_base.md](framework_base.md)). Who calls the button's 0x44ca40 was not found.

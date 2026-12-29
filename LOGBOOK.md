@@ -18,6 +18,7 @@
 - **Libraries:** zlib 1.1.3, libpng 1.0.5, libjpeg 6b and Tremor; 662 functions with their public names (`re/libraries.md`).
 - **Archive reader and buffer** run on a made-up archive (`re/framework_base.md`). Seeking from the end counts backwards; reading a line writes one byte more than asked; `..` leaves a letter of the first folder.
 - **Follower with random plants** on all 122 levels and modes: 119 without difference, three gaps in the test itself (a turned zombie bites newcomers, night roof, gates), closed and those three run again. No note was wrong.
+- **Follower:** four more rules (falling sun, plant timers, slowed and frozen time, ice) and `--accept`, which turns a report of the real game into statuses. Six of its rules named a wrong function (four of them no function at all); corrected, and `check_notes.py` now looks at these addresses too.
 - Own mistake put right: 0x5bd0d0 is the common part of two rectangles, not the box around both.
 - **Checks:** `check_all.py` starts long tools first and runs slow ones side by side where they do not disturb each other.
 ### 2026-12-29 (3): the whole game mapped (static and emulator only, the game was not run)
