@@ -21,7 +21,7 @@ They use 13 commands: `Define`, `CreateLayer`, `SetDefaultPointSize` and ten of 
 | `LayerSetBaseOrder`, `LayerSetCharOrders` | what lies above |
 | `LayerSetExInfo`, `LayerSetAlphaCorrection` | kept texts; a switch handed on with each letter |
 
-- Colours are four shares from 0 to 1 or one number (0x5a29f0). A layer is found by its name in capitals (0x5a2880).
+- Colours are four shares from 0 to 1 or one number (0x5a29f0). *Five shares are taken without a word; three run into the library's check for a wrong place in a list, which ends the program, without the box below.* A layer is found by its name in capitals (0x5a2880).
 - An error (unknown command, wrong count or kind of values, lists of unequal length) shows a box with file and line (0x5a26b0) and ends the reading: *the font then counts as not loaded.*
 - A freshly loaded letter picture is reduced to 256 colours if it has no more.
 - Older form (0x5a7250, font record 0x5a7d20): one picture with all letters in a row and a text file with the width of the blank, the ascent, then letter and width. Capitals that are missing are taken from small letters and the other way round. Only for list entries with `image`; the archive's list has none.

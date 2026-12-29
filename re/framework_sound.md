@@ -40,12 +40,12 @@ Each piece has a record of 0x28 bytes: module 0, stream 4, volume 8, change per 
 
 | Function | Rule |
 |---|---|
-| 0x62ce80, 0x62cf20 | stop one, all; the change is set to 0 |
+| 0x62ce80, 0x62cf20 | stop one, all; *the volume is set to 0, the change per update stays* |
 | 0x62cfc0, 0x62d0a0 | stop and free one, all |
 | 0x62d160, 0x62d390 | halt one, go on with it |
 | 0x62d1f0, 0x62d2c0 | halt all that play; go on with all that are halted |
 | 0x62d420 | start at a place and get louder by a step each update, from the volume it had |
-| 0x62d5e0, 0x62d670 | get softer by a step, one or all; a piece already silent is left alone (0x62d5e0 only) |
+| 0x62d5e0, 0x62d670 | get softer by a step, one or all; *of a piece already silent 0x62d5e0 leaves the change alone but still writes "stop when faded"; 0x62d670 writes both* |
 | 0x62da40 | each update: volume and step; at the top the change ends, at 0 too, then it stops if so asked |
 | 0x62d770, 0x62d820 | volume of one; its highest volume, the present one is cut to it |
 | 0x62d6f0 | all together, 0 to 100, modules and streams alike; older versions of BASS by another call |

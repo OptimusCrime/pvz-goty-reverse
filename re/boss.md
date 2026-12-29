@@ -19,7 +19,7 @@ Level 50 and mode 35. The intro puts it on the board (0x42aa60); there are no wa
 | 88 | head down, waits | 300 |
 | 90 | head up again | about 380 |
 
-**It can be hit only in 87, 89 and 88**, and in parts of 86 and 90 (second half of bending down, first half of rising) (0x546550). In every row.
+**It can be hit only in 87, 89 and 88** (0x546550), *never in 86 and 90: the program compares the place of those two movements with one half, but a second test shuts them out anyway.* In every row.
 
 **Choice in state 79**, the first that applies:
 1. The stage has changed: bungees at stage 1, a van at stage 2.

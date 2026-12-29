@@ -27,12 +27,12 @@ Pools of 1,024 each. A system starts all its emitters except those with CrossFad
 |---|---|
 | SystemDuration | updates an emitter works; not given: ParticleDuration; at least 1 |
 | SpawnRate | per second; x 0.01 per update, the rest carried on |
-| SpawnMinActive, MaxActive, MaxLaunched | fills up to, stops at, stops for good; -1: no limit |
-| ParticleDuration | 100 if not given |
+| SpawnMinActive, MaxActive, MaxLaunched | fills up to, stops at, stops for good; -1 for the first two: no limit. *MaxLaunched has no limit only if it is not given; a written -1 would launch nothing* (no file has one) |
+| ParticleDuration | 100 if not given: put in on loading and marked as not given (0x523dd0), so going over (below) still takes CrossFadeDuration |
 | LaunchSpeed | x 0.01 per update |
 | LaunchAngle | degrees, 0 down, 90 right; not given or a single 0: any |
 | EmitterRadius, BoxX, BoxY, Path | place by EmitterType (effects.md) |
-| EmitterSkewX, SkewY | x + y x SkewX, then y + x x SkewY: leaning boxes and ovals |
+| EmitterSkewX, SkewY | x + y x SkewX and y + x x SkewY, *both from the place before*: leaning boxes and ovals |
 | EmitterOffsetX, Y | shift of the starting place |
 | System- and ParticleRed, Green, Blue, Alpha | multiplied, each 0 to 1 and more |
 | System- and ParticleBrightness | multiplies the three colours, not alpha |

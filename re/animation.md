@@ -38,7 +38,7 @@ Definition: tracks, count, frames per second, picture atlas. The table at 0x728a
 - *Loop kinds, both directions: 0 and 1 go round (the part beyond the end is kept); 2 and 4 stop at the end and are gone; 3 and 5 stop and stay.*
 - *Frame at a place (0x47ad40): first + place x (frames - 1) for kinds 0, 2, 3; first + place x frames for 1, 4, 5, where the last frame therefore stands for one frame's time.* A round of kind 0 jumps from last to first. In the files 146 of 168 idle, walking, eating, shooting and blinking parts end on the frame they begin with, 17 one step before it.
 - Parts (0x47b250): a marker track; the frames from the first to the last with f = 0 are the range.
-- Play a part (0x47bc70): place 0 (0.9999 when running backwards), count 0, rate only if it is not 0. 0x47b300 changes to a named part from its start (backwards: its end) without mixing and leaves rate, loop kind and count.
+- Play a part (0x47bc70): place 0 (*0.9999999 when running backwards*, 0x7061f8), count 0, rate only if it is not 0. 0x47b300 changes to a named part from its start (backwards: its end) without mixing and leaves rate, loop kind and count.
 - *A moment has passed (0x47bbf0) if last place <= moment < this place, over the end of a round if it is at or after the last or before this one. Never when running backwards, nor in the first update of a part (0x94 is -1).* So the moment 1 never passes for a part that stops.
 - Track by name (0x47afa0): upper and lower case are the same; **a name that does not exist gives track 0**, so callers ask 0x47b340 first or change the wrong track.
 
