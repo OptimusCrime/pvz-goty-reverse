@@ -28,4 +28,6 @@ with its own name, characters, art, levels and music.
 | `python tools/pak.py list` | list the archive |
 | `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer |
 | `python tools/check_observer.py` | check the hooks on our own program |
+| `python tools/probes.py [all]` | write the observer's address list |
+| `python tools/watch.py` | check board and wave findings in the running game, read-only (`--test` without it) |
 | `launcher --wait` | load the observer into the game once you start it; list in `probes.txt`, counts in `observer.log` |

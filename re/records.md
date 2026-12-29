@@ -15,6 +15,8 @@ How often every offset is read and written: `re/record_fields.csv` (made from ad
 | | 0x2c, 0x30 | exact position, floats | copied to 0x08 and 0x0c by the update |
 | | 0x60 | age in updates | goes up by one at the start of every update |
 | | 0x6c | wave it belongs to; negative values are special | set from the last argument |
+| | 0xc8 | own health | inferred from the wave health sum |
+| | 0xd0, 0xdc, 0xe4 | health of what it wears or carries | inferred from the same sum |
 | | 0xec | gone | tested by the walker |
 | Plant | 0x1c, 0x28 | row, column | set |
 | | 0x08 | 80 x column + 40, outside the garden modes | set |
