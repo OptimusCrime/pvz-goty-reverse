@@ -1,6 +1,6 @@
 # Framework: fonts, text on a canvas, picture files
 
-Read from the code. Lines marked * were run in the emulator (`tools/pixel_rules.py`) on small examples of our own and on files of the user's archive, of which only counts are kept.
+Read from the code. Lines marked * were run in the emulator (`tools/pixel_rules.py`, `tools/ways_fight2.py`) on small examples of our own and on files of the user's archive, of which only counts are kept.
 Loading by the list: [resources.md](resources.md), [framework_drawing.md](framework_drawing.md). Marks and boxes of the game's texts: [text.md](text.md). Pixels: [framework_pixels.md](framework_pixels.md).
 
 ## The description file of a font
@@ -9,8 +9,8 @@ They use 13 commands: `Define`, `CreateLayer`, `SetDefaultPointSize` and ten of 
 
 | Command | Sets |
 |---|---|
-| `Define` | a name for a value or list |
-| `CreateHorzSpanRectList` | a list of rectangles side by side, from a first one and widths |
+| `Define` | a name for a text or list; *it may be given again. A name never stands for a single number: 0x611070 reads the word itself, so `LayerSetHeight` with a name is an error* |
+| `CreateHorzSpanRectList` | *a list of rectangles side by side, from a first one and widths* |
 | `SetDefaultPointSize`, `SetCharMap` | size of the font; letters that are shown as another |
 | `CreateLayer`, `CreateLayerFrom` | new layer, empty or a copy |
 | `LayerRequireTags`, `LayerExcludeTags`, `LayerPointRange`, `LayerSetPointSize` | when a layer is used, the size it was drawn for |
@@ -19,16 +19,17 @@ They use 13 commands: `Define`, `CreateLayer`, `SetDefaultPointSize` and ten of 
 | `LayerSetAscent`, `LayerSetAscentPadding`, `LayerSetHeight`, `LayerSetLineSpacingOffset`, `LayerSetOffset` | heights and place |
 | `LayerSetColorMult`, `LayerSetColorAdd`, `LayerSetDrawMode` | colour x factor + addition, at most 255; 0 over or 1 added, else as the canvas |
 | `LayerSetBaseOrder`, `LayerSetCharOrders` | what lies above |
-| `LayerSetExInfo`, `LayerSetAlphaCorrection` | kept texts; a switch handed on with each letter |
+| `LayerSetExInfo`, `LayerSetAlphaCorrection` | *two lists of texts, equally long*, kept; a switch handed on with each letter |
 
 - Colours are four shares from 0 to 1 or one number (0x5a29f0). *Five shares are taken without a word; three run into the library's check for a wrong place in a list, which ends the program, without the box below.* A layer is found by its name in capitals (0x5a2880).
 - An error (unknown command, wrong count or kind of values, lists of unequal length) shows a box with file and line (0x5a26b0) and ends the reading: *the font then counts as not loaded.*
+  *Also errors: a layer made twice, a picture that is missing, a picture list for a layer without a picture, letters of more than one sign, a draw mode other than 0 or 1.* The code also has a message for a name that was not defined, but nothing ever switches it on.
 - A freshly loaded letter picture is reduced to 256 colours if it has no more.
 - Older form (0x5a7250, font record 0x5a7d20): one picture with all letters in a row and a text file with the width of the blank, the ascent, then letter and width. Capitals that are missing are taken from small letters and the other way round. Only for list entries with `image`; the archive's list has none.
 
 ## Layers in use (0x5a7f10)
 Chosen anew when the point size (0x5aa300), the scale (0x5aa320) or a tag (0x5aa380, 0x5aa430, asked by 0x5aa5d0) changes, at the next use (0x5aa720): size within the range, all required tags there, none that is excluded.
-*A layer whose range or tag does not fit is left out.* At another size or scale the letter picture is stretched once and kept. Height and ascent are the largest of the layers in use. No font of this game's list has tags.
+*A layer whose range or tag does not fit is left out; an upper end of -1 is none; upper and lower case of a tag are the same.* At another size or scale the letter picture is stretched once and kept. Height and ascent are the largest of the layers in use. No font of this game's list has tags.
 
 ## Width and drawing
 - **Step of a letter (0x5a9460):** per layer its width, and after another letter also spacing and pair correction; the widest layer counts. A text (0x5a93e0) is the sum; *all letters of a file in a row agree for the 20 files.* Letters shown as another: 0x5a9340.
@@ -56,7 +57,7 @@ Used by the framework's own buttons, dialogs and input lines when no font is giv
 |---|---|---|
 | png | 0x6320f0 | everything becomes 32 bits. *1,717 small files of the archive (7 of its 8 kinds; the 4 grey ones are larger) equal to our own reading. Interlaced ones come out wrong: 12 of 391 pixels right;* the archive has none |
 | tga | 0x632340 | *only 32 bits with the top line first; others refused. Packed ones, or with remarks in the head, are taken and come out wrong.* None in the archive |
-| gif | 0x632590 | *first picture only, its place in the frame is dropped; the clear colour becomes 0. All 8 files of the archive equal to our reading* |
+| gif | 0x632590 | *first picture only, its place in the frame is dropped; the clear colour becomes 0. All 8 files of the archive equal to our reading. Own small files: both signs, palette of the file or the picture, remarks and other blocks right; no picture before the end, or one without a size, gives nothing.* ***Two faults:*** *a picture in four passes with 2 to 4 rows loses one, because an empty pass is not skipped (0x632590 +cb2); that row is written past the picture's end; if the code table is full and not begun anew, everything after it is wrong (+b46).* None of the archive's files is like that |
 | jpg | 0x636770 | grey or colour, always solid. *33 files have the size they state;* 12 of them compared once with Windows' own reader: at most 3 off |
 | jp2, j2k | 0x636cd0 | needs `j2k-codec.dll` from the current folder (0x636b50), which the game does not bring along: not available |
 

@@ -1,6 +1,6 @@
 # Framework: pixels by software and by Direct3D
 
-Read from the code. Lines marked * were run in the emulator and compared with our own sums (`tools/pixel_rules.py`: random pictures, surfaces of our own in place of the card's). No call of DirectDraw or Direct3D was run.
+Read from the code. Lines marked * were run in the emulator and compared with our own sums (`tools/pixel_rules.py`, `tools/ways_fight2.py`: random pictures, surfaces of our own in place of the card's). No call of DirectDraw or Direct3D was run.
 Overview, picture fields, tests of the card: [framework_drawing.md](framework_drawing.md). Triangles filled by software: [drawing.md](drawing.md). Fonts and files: [framework_fonts.md](framework_fonts.md).
 
 ## Who draws
@@ -24,7 +24,7 @@ Asked for by 0x573920 (rectangle), 0x5766a0 and 0x57ae20 (line), 0x58a260 and 0x
 | 0x5ad9c0 line | level and upright ones are rectangles; else 0x5ac4d0 over, 0x5ad1d0 added: *both ends included, 200 lines equal to the usual stepping* |
 | 0x5af300 smooth line | 0x5adbb0 shares each step between two pixels, *within 2 of the exact share*; **added draws nothing** (0x57ae10 is empty) |
 | 0x5baad0 line with a cover value per pixel | *a cover of 0 does not move on in the ground: the rest slides left (255 0 128 0 0 255 255 255 fills five pixels in a row).* The surface version 0x59d140 moves on. No caller was found |
-| 0x5ba5f0 stretched | "fast" 0x5ba380: *nearest pixel, nothing at all unless the colour is white; the mode is ignored.* Else 0x5b7b80: *smaller = mean of the area, larger = mix of four with corner on corner, within 3; colour and mode are ignored* |
+| 0x5ba5f0 stretched | "fast" 0x5ba380: *nearest pixel, nothing at all unless the colour is white; the mode is ignored.* Else 0x5b7b80: *smaller = mean of the area, larger = mix of four with corner on corner, within 3; colour and mode are ignored. From a picture reduced to 256 colours exactly the same as from its 32 bits* |
 | 0x5b34d0 turned | *mix of four, within 4; loses the first and last column and the last row at angle 0: 12 x 12 becomes 10 x 11.* Wrong pixels for some parts of a sheet, see [framework_blits.md](framework_blits.md) |
 | 0x5ba8b0 matrix (0x5ba690) | two triangles around the middle, half a pixel up and left: *turned by quarters, mirrored, doubled right to the pixel* |
 | 0x5baca0 triangles (0x5ba960) | corner colours count as soon as one is not 0; *a corner of 0 is then see-through* |
@@ -38,7 +38,7 @@ Asked for by 0x573920 (rectangle), 0x5766a0 and 0x57ae20 (line), 0x58a260 and 0x
 ## On a surface
 - 0x571ff0 makes one: only without half clear pixels. For clear ones a key colour is chosen that no solid pixel has. 0x5733b0 lets go, 0x57b190 reads it back to pixels, all solid. 0x571e60 counts locks. 0x571bd0, 0x571c80, 0x571d00 begin and end.
 - 0x57bf40 over, 0x5865c0 added, 0x5824e0 and 0x588420 the same mirrored. *Off from the exact mixture by at most 1.8 steps in 32 bits, 3.0 in 565 (white, over).* Two surfaces, a white colour and nothing half clear are left to DirectDraw.
-- 0x573a10, 0x575500 lines over and added (*over equals our stepping in 16 and 32 bits*), 0x57b530, 0x57ba90 rectangles.
+- 0x573a10, 0x575500 lines over and added (*both equal our stepping in 16 and 32 bits, in all directions; colours, solid or half clear, within 2 of 255 in 32 bits and within 11 in 16; nothing with the picture's switch 0x75*), 0x57b530, 0x57ba90 rectangles.
 - **Not alike on both ways:** 0x576960 draws smooth lines on surfaces, but what 0x57ae20 hands to memory gets the plain line; mirrored and stretched (0x599d00) always takes the nearest pixel.
 - 0x58a6b0 without 3D turns by the angle 0 (0x58a850). So the game does reach the turning code: through pictures at a place with a fraction (0x59f900, 0x59f9a0). *They lose their edge: 8 x 8 white pixels at a whole place leave 6 x 7, half a pixel further 7 x 7.*
 - 0x596790 stretched: *here colour and adding do count, smooth or fast.* Every block for each colour format: [framework_blits.md](framework_blits.md); 0x599d00 and 0x576960: [framework_textures.md](framework_textures.md).

@@ -1,6 +1,6 @@
 # The framework: typing, lists, bars, windows of its own, and reading descriptions
 
-Read from the code. Statements marked * were run in the emulator with made-up texts (`python tools/input_rules.py`). Nothing here was watched in the running game.
+Read from the code. Statements marked * were run in the emulator with made-up texts (`python tools/input_rules.py`, `tools/ways_fight2.py`). Nothing here was watched in the running game.
 Widgets, manager, mouse and focus: [framework_widgets.md](framework_widgets.md), [framework.md](framework.md). The game's own windows: [dialogs.md](dialogs.md).
 
 ## Edit field (made 0x555eb0, freed 0x556070; the game's name field 0x45c830 is one)
@@ -12,9 +12,9 @@ Text 0xa4, cursor 0x104, other end of the selection 0x108 (-1 none), first lette
 | Left, Right, Home, End | *with Shift they select; without it Left and Right jump to the left or right end of a selection.* Up and Down do nothing* |
 | Ctrl with Left, Right | *to the start of a word* (0x557090: letters, digits, `_`; *0xc0 to 0xff are meant too, but fail for the same reason*) |
 | Backspace, Delete | *the selection, or one letter* |
-| Ctrl+C, Ctrl+X | *the selection; without one the clipboard stays as it is. A field with stars gives the stars, not the text* |
+| Ctrl+C, Ctrl+X | *the selection; without one the clipboard stays as it is. A field with stars gives the stars, not the text.* ***Copied is too much unless the selection starts at 0:*** *the end is used as the number of letters (0x557110 +146, +1e0), so `bc` of `abcdef` gives `bcd`; cutting takes out the right part, but puts the same wrong text in the clipboard* |
 | Ctrl+V | *the first line only; letters without width or not allowed are left out, the rest goes in* |
-| Ctrl+Z | *one step: text, cursor and selection change places with the stored ones, so a second one brings all back* |
+| Ctrl+Z | *one step: text, cursor and selection change places with the stored ones, so a second one brings all back. After a text set by the program it empties the field* |
 | Enter | listener slot 0 with the text*; the text stays* |
 
 - **Limits:** *after every key the text is cut at its end: a letter typed in the middle of a full field goes in and the last one falls off.* Pixels: 0x556df0 takes letters off until the text fits, *8 px letters in 40 px: five*; with extra fonts (0x556220, emptied 0x556150) it must fit in each.
@@ -44,7 +44,8 @@ Off until there is something to scroll; 0x552780 can hide it then. 0x552d30 and 
 Slider drawing 0x551550 (track in three parts, the middle repeated), hand 0x551b90.
 
 ## Buttons, boxes, windows
-- **Button** 0x559a90, 0x559c20: tells the listener on press, on release only if still over it (0x55aa20), and every update while held over it (0x55aaa0). 0x559e20 draws: pictures for up, over, down, disabled (0x559db0); the picture for "over" can fade in and out (0x55a780, 0x55a860); without a picture for "down" it shifts by 1, 1.
+- **Button** 0x559a90, 0x559c20: tells the listener on press, on release only if still over it (0x55aa20), and every update while held over it (0x55aaa0). 0x559e20 draws: pictures for up, over, down, disabled (0x559db0); the picture for "over" can fade in and out (0x55a780, 0x55a860); *without a picture for "down" that for "over", else the normal one, is drawn 1, 1 further. While "over" fades the normal one lies below it, at full it does not. A disabled button without a picture for that shows the normal one and never looks pressed.*
+  *Without pictures: background colour 5, edges 3, 2 and 4, with 2 and 3 changed over when pressed, text colour 0, under the mouse 1, 1, 1 further when pressed. Text in the middle (0xc0 = 0), right (1) or left. 0x118 turns the pressed look round, 0x11a leaves out ground and edges, 0x119 all.*
 - **Dialog button** 0x55cb30, 0x55cc20: border and middle stretched from one picture, text shifted by 1, 1 when pressed. **Check box** 0x5596c0, 0x559830: changes on press (0x559a00); 0x5597a0 tells the listener only if asked to. **Link** 0x555be0, 0x555c70: line 3 px under the text.
 - **Dialog** 0x55ac00, 0x55b4f0: kinds 1 yes and no, 2 OK and cancel, 3 three buttons, 4 one. 0x55bae0 height needed, 0x55bd70 draws, 0x55b950 and 0x55b7f0 fonts, 0x55b690 colours also to the buttons. The buttons are not inside the dialog but beside it in the manager, kept in front (0x55c240, 0x55c2d0, 0x55c360).
 - *Buttons share the width less 24 at each side (window margin), 8 px apart (0x55c400).* *A window can be pulled 8 px out of the screen at most (0x55c7f0).*

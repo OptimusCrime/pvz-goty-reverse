@@ -233,7 +233,7 @@ class Screens(Scene):
         m.plan = [d for x, y in places for d in m.pressed(x, y, after)]
         return m.follow()
     def follow(m):
-        while m.plan: do = m.plan.pop(0); m.clock += 10; do[0] == 0x54F1E0 and m.dirty(); m.call(do[0], *do[1:], ecx=m.mgr, seconds=20)
+        while m.plan: do = m.plan.pop(0); m.clock += 10; do[0] == 0x54F1E0 and m.dirty(); m.call(do[0], *do[1:], ecx=m.mgr, seconds=60)
         return m
     def go(m, updates):
         for _ in range(updates): m.clock += 10; m.call(m.frame, seconds=20)

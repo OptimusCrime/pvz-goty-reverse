@@ -75,6 +75,6 @@ A second kind for pieces that come and go all the time: a global table at 0x72f9
 | 0x449950, 0x45c500, 0x523510, 0x523570, 0x5235d0, 0x40ac40, 0x405b70 | 16, 12, 44, 48, 36, 24, 1 bytes | room for so many elements; stops with an error when too many. 24, 36, 44 and 48 are also the nodes of the maps above |
 
 **Texts:** 0x405f00 from letters, 0x405ed0 set, 0x40aee0 copy, 0x401ae0 free, 0x401a60 letters, 0x421e90 and 0x4498a0 join, 0x421f40 append, 0x433900 part, 0x43c890 compare, 0x445e00 find, 0x446170 append a letter so many times, 0x52af30 set to a letter so many times,
-0x405980 cut out, 0x522170 replaces a part by a part of another text *or of itself*, 0x45c1b0 erase between two places, 0x461e00 last place of a text. *All of these do what Python's own do.* 0x528970 can put letters in for one, but its only user takes out one letter: *the carriage returns of the text file (0x527700).*
+0x405980 cut out, 0x522170 replaces a part by a part of another text *or of itself* (`tools/ways_fight2.py`), 0x45c1b0 erase between two places, 0x461e00 last place of a text. *All of these do what Python's own do.* 0x528970 can put letters in for one, but its only user takes out one letter: *the carriage returns of the text file (0x527700).*
 
 0x40ad40 moves elements of the award screen's list up, last first, to make room for a new one. The arrays of 36, 44 and 48 bytes: owner inferred from equal size and from their callers (fonts, loaded groups, resources).

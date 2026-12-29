@@ -37,16 +37,18 @@ class Journey(Screens):
         m.call(0x54FEB0, code, ecx=m.mgr, seconds=10)
         if letter: m.call(0x54FE20, ord(letter), ecx=m.mgr, seconds=10)
         m.call(0x54FF20, code, ecx=m.mgr, seconds=10); return m.go(2)
-    def answer(m, number, inside, after=30):
-        """Clicks a button behind which a dialog waits, then these buttons in the dialogs; the first place is looked up now, the others when their turn comes."""
-        m.plan = m.pressed(*m.place(number), 10); rest = list(inside)
+    def script(m, *steps, after=30):
+        """Steps taken one after the other, each worked out when its turn comes, also inside a dialog that waits: functions that give a list for the loop (m.pressed) or only look (memory only, no calls)."""
+        rest = list(steps)
         class Later(list):
             def __bool__(self): return len(self) > 0 or bool(rest)
             def pop(self, _=0):
-                if not len(self): self.extend(m.pressed(*m.place(rest.pop(0)), 10))
+                if not len(self): self.extend(rest.pop(0)() or [(m.frame,)])
                 return list.pop(self, 0)
-        m.plan = Later(m.plan)
-        m.follow(); m.plan = []; return m.go(after)
+        m.plan = Later(); m.follow(); m.plan = []; return m.go(after)
+    def answer(m, number, inside, after=30):
+        """Clicks a button behind which a dialog waits, then these buttons in the dialogs."""
+        return m.script(*[lambda n=n: m.pressed(*m.place(n), 10) for n in (number, *inside)], after=after)
     def level(m, plays=True):
         """Adventure from the menu until the level runs."""
         m.press(100, after=0); m.hand = m.wait(lambda: m.u32(m.app + 0x868), 600, 1); m.draw(); m.board = m.u32(m.app + 0x868)
@@ -142,12 +144,6 @@ def pause(what):
     m = Journey(level=30).open(finished=1); m.call(0x454720, esi=m.app); m.call(0x454870, **{k: m.app for k in ALL}, seconds=20); m.dirty(); m.call(0x54F1E0, ecx=m.mgr); m.go(20); c = lambda: m.u32(m.app + 0x87C); n = m.u32(c() + 0xD8)
     if what == "click": m.click((400, 300), after=20)
     else:
-        rest = [1000 if what == "go on" else 1001]
-        class Later(list):
-            def __bool__(self): return len(self) > 0 or bool(rest)
-            def pop(self, _=0):
-                if not len(self): self.extend([(m.frame,)] * 5 + m.pressed(*m.place(rest.pop(0)), 10))
-                return list.pop(self, 0)
-        m.plan = Later([(m.frame,)]); m.call(0x54FEB0, 0x20, ecx=m.mgr, seconds=20); m.follow(); m.plan = []; m.go(30)
+        m.script(lambda: [(0x54FEB0, 0x20)] + [(m.frame,)] * 5, lambda: m.pressed(*m.place(1000 if what == "go on" else 1001), 10))
     return what, (m.where()[-1], bool(c()) and m.u32(c() + 0xD8) > n + 20)
 if __name__ == "__main__": ways_scenes.main(14)

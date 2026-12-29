@@ -1,14 +1,12 @@
-# Plants vs. Zombies reversing
+# Plants vs. Zombies: reverse engineering and reimplementation
 
-**Goal:** understand and document how the original program works, each finding checked against the running original.
+**Goal (user, 2026-12-29):** reimplement the game from scratch in our own C++, behaving exactly like the original, playable only with the user's own copy of the GOTY edition (Steam), whose files are read at runtime. The same approach as `../settlers3-reverse`: our functions replace the original's one by one through Detours, each proven identical by automated tests, later input recording and replay, at the end a standalone program.
 
-**Scope:** analysis, documentation, format tools and hooks that observe. No function-by-function re-creation of the game's
-source, no decompiler output, game text, art or sound in the repository. Anything playable built here is an original game
-with its own name, characters, art, levels and music.
+**Limits:** the code is hand-written from our own analysis: no decompiler output, no code from other PvZ projects or published PopCap sources. No game text, art, sound or files in the repository.
 
 ## Rules
 - `Plants Vs Zombies/` and `analysis/` are ignored by git; never commit anything from them.
-- The licence check stays as it is: no unwrapped runnable program, no replaced Steam files. The PopCapDRM client code is not analysed.
+- The licence check stays as it is: no unwrapped runnable copy of the original, no replaced Steam files; hooks join the game started through Steam. The PopCapDRM client code is not analysed.
 - Say what was observed, what is inferred and what is unknown. Status `observed` only after a check in the running game.
 - Start of a session: read `LOGBOOK.md`. End: update it, run the checks, commit.
 - The repository is public (`origin`, OptimusCrime/pvz-goty-reverse): commit and push finished pieces of work as they come (user, 2026-12-29). Before a push nothing of the game may be in it.

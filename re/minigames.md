@@ -1,6 +1,6 @@
 # Special modes: what each one changes
 
-Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`, `tools/ways_fight.py`); nothing here was observed in the running game.
+Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`, `tools/ways_fight.py`, `tools/ways_fight2.py`); nothing here was observed in the running game.
 Mode is app 0x918. Scene, waves, first wave, sun and zombie types of each mode: `re/levels.csv`. Belts, slot prizes, storm, aquarium: [puzzles.md](puzzles.md).
 Vases and zombie puzzles: [puzzle_rules.md](puzzle_rules.md). Modes 43 and 50: [garden.md](garden.md). Modes 1 to 15: [level_end.md](level_end.md), [waves.md](waves.md).
 
@@ -17,6 +17,10 @@ prepare (0x423280), start (0x422f20), every update (0x428200), wave begun (0x42a
 | 0x6c | rounds done (mode 31, vases, zombies) |
 | 0x70, 0x74 | pulls of the slot machine, its animation |
 | 0xa8, 0xac, 0xb4 | square under the pointer or of the hint; time to the next rain drops |
+
+**At the start (0x423280):** *modes 1 to 5 and 31 tell of 5 flags, 6 to 10 of 10, 11 to 15 give another message,* by its name about having no end, *only before the first round and once; 20, 22, 24, 36, 40 give a message of their own, 23 once* (by the names: what to do).
+*First wave after 200 in 17, 20, 21, 24, 25, 26, 33, 47, 48 and levels 5, 15, 25, 40, 45; after 100 in levels 10, 20, 30; 2,400 in 27, 4,500 in 28 and 41, 5,500 in 34. First packet of the belt after 400 in 17, 33 and level 5, where a type 3 lies on it already, else 200. Storm: state 5 for 400.*
+Match three: 0x58 is set to 1,500 there, but the falling plants overwrite it at once (*state 2, 100*).
 
 **Zombie types (0x4293c0):** where a mode has no list of its own: 0, 2, 4. Type 19 is added in most modes from the second adventure on. Modes 1 to 15 begin with 0 and 2 (4 too from 6 on); later rounds have 0, 2 (one time in five 5 in its place) and
 *min(round + 1, 9) further kinds from the level's seed (0x429210): never 9, 10, 13, 19, 24, 26 to 31; 12 and 23 not before four flags are done, 32 not before ten (two and five rounds from mode 6 on); in modes 1 to 3 none above 11; 11 and 14 only with water, 8 and 17 not on a roof, 12 not on the plain night lawn, 20 only on a roof or in modes 11 to 15.* From mode 4 on 25 and 33 can be picked too, but their weight is 0: they take a place and never come.

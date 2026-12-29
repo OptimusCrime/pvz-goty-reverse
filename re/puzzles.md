@@ -1,6 +1,6 @@
 # Belts, vases, zombie puzzles and other special modes
 
-Measured by letting the original's own code run in the emulator (`tools/puzzles.py`, `tools/ways_fight.py`), rules marked (code) read from the instructions.
+Measured by letting the original's own code run in the emulator (`tools/puzzles.py`, `tools/ways_fight.py`, `tools/ways_fight2.py`), rules marked (code) read from the instructions.
 Not yet observed in the running game. Times in updates, plant and zombie types as in `re/tables.md`. Shares in percent.
 
 ## Conveyor belt (0x426800) — `re/belts.csv`
@@ -18,7 +18,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 - **Reels:** types 0, 1, 3, 5, sun (56), diamond (57). Weights 100 each, 0: 200 falling to 100 with five of them on the board, 57: 30.
   The third reel gives half as much again to a picture already shown by one of the first two, except 57 (code).
 - **Prizes:** *two alike: one packet of that plant, or 4 suns, or 1 diamond. Three alike: 3 packets, or 20 suns, or 5 diamonds. Order does not matter.*
-- **End:** *2,000 sun, even while the reels turn; a message from 1,900.*
+- **End:** *2,000 sun, even while the reels turn; a message from 1,900, once.* *The hint to pull again comes only while the reels stand, no message is up and the level goes on; a prize is still given when the level is over.*
 - **Text of a prize:** *while a flying message is up it waits as the next one, and that one is cut to its letters + 201 updates (field 0x294, letters + 100, and 101), never made longer; otherwise it stands for 750 (0x427370).*
 
 ## Vases (0x42c130) — `re/vases.csv`
@@ -39,7 +39,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 |---|---|
 | 20, 24 | match three on 8 x 5 squares with types 0, 3, 5, 8, 29, 31. Upgrades: 7 for 1,000, 10 for 500, 23 for 250, new board 100, repair of a hole 200. An eaten plant leaves a hole. Details below |
 | 19 | packets fall from the sky: first after the start value, then *every 500 + random(500)*, at x 100 + random(550); lasts like a coin. Kinds the player owns and that suit the scene, no upgrades, not 1, 9, 35, 37, 48 (code) |
-| 23 | aquarium: two of type 11 swim. *Every 300 + random(701) each chooses a way: five times in seven any, once straight right, once straight left. Straight ones turn round at x 200 and 550; outside x 0 to 680 or y 100 to 400 and still going outwards it slows to 0.3 of its speed and chooses again within 100 (0x53da80).* Health 200, 10 less every 100; from 150 down they look for food *that is at least 15 updates old*, which gives 200 up to the maximum. *Food costs 5 sun, three pieces at most, inside x 80 to 720 and y 90 to 430; it sinks 0.15 per update and is lost at y 500. It is eaten within 50 pixels.* One sun per zombie after about 250, *then every 1,000 to 1,500*. *Zombie packet 100, trophy 1,000. Lost when none is left* (they live 2,000 without food) |
+| 23 | aquarium: two of type 11 swim. *Every 300 + random(701) each chooses a way: five times in seven any, once straight right, once straight left. Straight ones turn round at x 200 and 550; outside x 0 to 680 or y 100 to 400 and still going outwards it slows to 0.3 of its speed and chooses again within 100 (0x53da80).* Health 200, 10 less every 100; from 150 down they look for food *that is at least 15 updates old*, which gives 200 up to the maximum. *Food costs 5 sun, three pieces at most (other things lying about do not count), inside x 80 to 720 and y 90 to 430, both ends included; it sinks 0.15 per update and is lost at y 500. It is eaten within 50 pixels.* One sun per zombie after about 250, *then every 1,000 to 1,500*. *Zombie packet 100, trophy 1,000. Lost when none is left* (they live 2,000 without food) |
 | 26 | four gates in two pairs (grid items 4 and 5) carry zombies, projectiles and mowers. One of the gates moves after 9,000, then every 6,000; warning 500 before; the old one fades for 120 |
 | 28 | all rows iced from column 5 on, sleds can come at once; first wave after 4,500 |
 | 29 | the level routine (0x418d70) runs a second time in every update: zombies, waves and all else twice as fast (code) |
