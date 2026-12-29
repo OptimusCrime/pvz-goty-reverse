@@ -68,8 +68,8 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Milestone | State | |
 |---|---|---|
 | First session with the read-only follower | next | Needs somebody who plays: `tools/watch.py`, then `tools/follow.py`. |
-| Hooks in the running game | planned | `launcher --wait` with a short list of functions. |
-| Findings set to observed | planned | Only what a real session has shown. |
+| Hooks in the running game | done | `pvzre.dll` joins the game started through Steam; over 1,100 of our functions run in it together. |
+| Findings set to observed | **in progress** | Functions that ran in a replay with every checksum the same (`tools/in_game.py`). |
 
 **Rewriting the game in our own C++**
 
@@ -78,15 +78,15 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Our functions in place of the original's | done | `pvzre.dll`: ordinary C++, joined to the original by Detours. |
 | Automatic comparison | done | Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`). |
 | Board, plants, zombies, projectiles | **in progress** | Rewritten in batches, each proven the same. |
-| Modes, garden, screens, players | planned |  |
-| Animation, drawing, sound, framework | planned |  |
+| Modes, garden, screens, players | **in progress** | Modes, garden, coins, seed packets and most screens are written; saving is next. |
+| Animation, drawing, sound, framework | **in progress** | Animation is written; drawing, particles and windows are begun. |
 
 **Recording and replaying a game**
 
 | Milestone | State | |
 |---|---|---|
-| Record a real session | next | With the recorder the original has built in; tools and checksums are ready (`docs/replaying.md`), a first real session is needed. |
-| Replay it exactly | planned | The same session with the original's functions and with ours must end the same. |
+| Record a real session | done | With the recorder the original has built in; a made-up player records levels and modes by itself (`tools/play_made.py`). |
+| Replay it exactly | done | With the original's functions and with ours, every checksum after every update is the same (`docs/replaying.md`). |
 
 **A program of its own**
 

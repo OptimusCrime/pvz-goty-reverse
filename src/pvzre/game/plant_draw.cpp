@@ -228,7 +228,7 @@ void Plant_Draw(Plant* plant, Graphics* g) {
         GraphicsCopy on(g);
         on.x = static_cast<float>(static_cast<double>(pumpkin->place.x - plant->place.x) + on.x);
         on.y = static_cast<float>(static_cast<double>(pumpkin->place.y - plant->place.y) + on.y);
-        Reanim_Draw(&BodyOf(pumpkin), &on, 1);
+        Reanim_Draw(&app->effects->animations->block[pumpkin->animations[0] & 0xFFFF], &on, 1);  // not BodyOf: the app is the drawn plant's
     }
     x = plant->shakeX;
     lower(plant->shakeY);
