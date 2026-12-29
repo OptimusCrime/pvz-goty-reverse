@@ -53,9 +53,9 @@ int CountWaves(const App& app, int level) {
 
 int WavePoints(Board& board, int wave) {
     const App& app = *board.app;
-    const int rounds = board.challenge->rounds;
-    if (app.mode == Mode::LastStand) return ((Board_WavesPerFlagRound(&board) * rounds + wave) * 2 + 20) / 5 + 1;
-    if (IsSurvival(app.mode) && rounds > 0) return (Board_WavesPerFlagRound(&board) * rounds + wave) * 2 / 5 + 1;
+    const auto rounds = [&] { return board.challenge->rounds; };  // asked only in the modes that have rounds
+    if (app.mode == Mode::LastStand) return ((Board_WavesPerFlagRound(&board) * rounds() + wave) * 2 + 20) / 5 + 1;
+    if (IsSurvival(app.mode) && rounds() > 0) return (Board_WavesPerFlagRound(&board) * rounds() + wave) * 2 / 5 + 1;
     if (app.mode == Mode::Adventure && HasFinished(app) && board.level != 5) return wave * 2 / 5 + 1;
     return wave / 3 + 1;
 }

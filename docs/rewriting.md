@@ -24,3 +24,5 @@ Types of arguments the tester knows: records (`Plant*`, `Zombie*`, `Board*` ...)
 `re/verified.csv` lists every function that is written; `ok` 1: the same as the original in the emulator with every condition seen both ways. The others are in the source too, but they are drafts: `session.py play <name> ours`
 leaves them out (`--all` takes them in). `python tools/find_wrong.py <recording> <list>` plays an exact recording in the running game with some of them in place and halves the list until it has the one that breaks it.
 Helpers that work at the same time: a scratch folder and a `PVZRE_BUILD` each.
+
+`--rounds 3` looks again, with other numbers, at functions that agree but have not shown every way; the ways add up (a whole run does it by itself). Files called `*.cpp.draft` are not built: written, not proven.

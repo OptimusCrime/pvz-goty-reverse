@@ -14,11 +14,11 @@ ORIGINAL(0x59FAC0, void, Graphics_ClearClipRect, (Graphics* g), REG(ecx, 0))
 ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
 ORIGINAL(0x59F900, void, Graphics_DrawImageF, (Graphics* g, void* picture, float x, float y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x520E60, void, Image_DrawScaledCentre, (void* picture, Graphics* g, float x, float y, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) REG(edi, 0) REG(esi, 1))
-ORIGINAL(0x520BC0, void, Image_DrawCellScaledCentre, (Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY), STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
 ORIGINAL(0x540860, void, Zombie_DrawFlag540860, (Zombie* zombie, Graphics* g, const BodyPlace* place), STACK(2) STACK(1) REG(eax, 0))
 }  // namespace zombies
+void Image_DrawScaledCentre(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
+void Image_DrawCellScaledCentre(Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY);
 // Written elsewhere.
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Plant_Draw(Plant* plant, Graphics* g);

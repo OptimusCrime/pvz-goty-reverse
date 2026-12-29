@@ -46,18 +46,25 @@ void KeepRecord(Board* board) {
 // What the window says; false: the enemy walks in first.
 bool TextOfLoss(Board* board, Text* text) {
     const App& app = *board->app;
-    Text pattern, amount;
+    Text pattern, amount, filled;
+    text->size = 0;
+    text->capacity = 15;  // empty, the letters inside
+    text->inside[0] = 0;
+    // The letters are copied, long ones into memory of their own.
+    const auto take = [&] { String_AssignPart(text, &filled, 0, -1); String_Free(&filled); };
     if (app.mode == Mode::Aquarium) String_FromC(text, Key(0x6EC598));
     else if (app.mode == Mode::LastStand) {
         Text_FormatCount(&amount, Board_FlagsDone(board), Key(0x6EC5C8), Key(0x6EC5B8));
         String_FromC(&pattern, Key(0x6EC5DC));
-        Text_ReplaceName(text, &pattern, Key(0x6EC5D4), &amount);
+        Text_ReplaceName(&filled, &pattern, Key(0x6EC5D4), &amount);
+        take();
         String_Free(&pattern);
         String_Free(&amount);
     } else if (IsOneOf(app.mode, Mode::VaseLast, Mode::ZombiePuzzleLast)) {
         const int rounds = board->challenge->rounds;
         String_FromC(&pattern, Key(0x6EC5F8));
-        Text_ReplaceNumber(text, &pattern, g_textNumberMark, rounds);
+        Text_ReplaceNumber(&filled, &pattern, g_textNumberMark, rounds);
+        take();
         String_Free(&pattern);
     } else if (IsZombiePuzzle(app)) String_FromC(text, Key(0x6EC618));
     else return false;

@@ -30,8 +30,8 @@ template <class T> struct Each {
     Iterator end() { return {board, nullptr}; }
 };
 
-// To a whole number as the original's compiler does it: cut off, the lower half of 64 bits.
-inline int Whole(double value) { return static_cast<int>(static_cast<long long>(value)); }
+// To a whole number as the original does it on every processor of today: cut off; what does not fit (or is no number) becomes the lowest number.
+inline int Whole(double value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<int>(value) : -2147483647 - 1; }
 
 // How far two stretches lie over each other; negative is the gap between them.
 inline int Overlap(int a, int aEnd, int b, int bEnd) {

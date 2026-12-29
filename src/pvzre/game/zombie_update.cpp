@@ -64,8 +64,8 @@ void Zombie_Update(Zombie* zombie) {
     App* app = zombie->app;
     const bool shown = !Zombie_IsOnBoard(zombie);  // in the almanac or the main menu, where there may be no level
     const Intro* intro = zombie->board ? zombie->board->intro : nullptr;
-    const bool inFilm = !shown && IsOneOf(intro->app->mode, Mode::Advert, Mode::Credits) && !intro->done;
-    if (!(app->state == kChoosing && zombie->type == Z::Boss) && !inFilm && app->state != kPlaying && !shown && zombie->wave != -4) return;
+    const auto inFilm = [&] { return !shown && IsOneOf(intro->app->mode, Mode::Advert, Mode::Credits) && !intro->done; };
+    if (!(app->state == kChoosing && zombie->type == Z::Boss) && !inFilm() && app->state != kPlaying && !shown && zombie->wave != -4) return;
     if (zombie->state == 2) {
         if (--zombie->stateTime == 0) Zombie_DieWithLoot(zombie);
     } else if (zombie->state == 3) Zombie_UpdateState3(zombie);

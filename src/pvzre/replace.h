@@ -8,7 +8,7 @@
 //   REPLACE(0x410280, 0, Board_IsWater, eax, ecx, edx)     address, bytes the function takes off the stack, ours, where its arguments are
 //
 // REPLACE_VOID is the same for functions without a result in eax (void, float, double): eax, too, stays as it was.
-// Places: eax ebx ecx edx esi edi ebp, and s0 to s9 for the stack in the original's order. A result is in eax or, for float and double, on the x87 stack.
+// Places: eax ebx ecx edx esi edi ebp, and s0 to s10 for the stack in the original's order. A result is in eax or, for float and double, on the x87 stack.
 // The table is plain data, so that tools/emutest.py can read it without starting the DLL. tools/emutest.py also reads these lines and
 // the function's declaration above them to make up arguments.
 #include <cstdint>
@@ -42,6 +42,7 @@ struct Replacement { std::uint32_t address; const char* name; void (*entry)(); }
 #define AT_s7 64
 #define AT_s8 68
 #define AT_s9 72
+#define AT_s10 76
 #define PV_1(a) __asm push dword ptr [ebp + AT_##a]
 #define PV_2(a, b) PV_1(b) PV_1(a)
 #define PV_3(a, b, c) PV_1(c) PV_2(a, b)
@@ -50,9 +51,12 @@ struct Replacement { std::uint32_t address; const char* name; void (*entry)(); }
 #define PV_6(a, b, c, d, e, f) PV_1(f) PV_5(a, b, c, d, e)
 #define PV_7(a, b, c, d, e, f, g) PV_1(g) PV_6(a, b, c, d, e, f)
 #define PV_8(a, b, c, d, e, f, g, h) PV_1(h) PV_7(a, b, c, d, e, f, g)
-#define PV_PICK(a, b, c, d, e, f, g, h, n, ...) n
+#define PV_9(a, b, c, d, e, f, g, h, i) PV_1(i) PV_8(a, b, c, d, e, f, g, h)
+#define PV_10(a, b, c, d, e, f, g, h, i, j) PV_1(j) PV_9(a, b, c, d, e, f, g, h, i)
+#define PV_11(a, b, c, d, e, f, g, h, i, j, k) PV_1(k) PV_10(a, b, c, d, e, f, g, h, i, j)
+#define PV_PICK(a, b, c, d, e, f, g, h, i, j, k, n, ...) n
 #define PV_EXPAND(x) x
-#define PV_PUSH(...) PV_EXPAND(PV_EXPAND(PV_PICK(__VA_ARGS__, PV_8, PV_7, PV_6, PV_5, PV_4, PV_3, PV_2, PV_1))(__VA_ARGS__))
+#define PV_PUSH(...) PV_EXPAND(PV_EXPAND(PV_PICK(__VA_ARGS__, PV_11, PV_10, PV_9, PV_8, PV_7, PV_6, PV_5, PV_4, PV_3, PV_2, PV_1))(__VA_ARGS__))
 #define PV_KEEP_EAX() __asm mov dword ptr [ebp + AT_eax], eax
 #define PV_KEEP_NOTHING()
 #define REPLACE(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_EAX, __VA_ARGS__)
@@ -76,4 +80,10 @@ struct Replacement { std::uint32_t address; const char* name; void (*entry)(); }
     __pragma(warning(suppress : 4100)) __declspec(naked) inline result __cdecl name parameters {                                                         \
         __asm push ebp __asm mov ebp, esp __asm push ebx __asm push esi __asm push edi places                         \
         __asm call dword ptr [name##_at] __asm lea esp, [ebp - 12] __asm pop edi __asm pop esi __asm pop ebx __asm pop ebp __asm ret }
+// While the introduction, lessons and shop are written beside other work: declared in the build that has them, the original's elsewhere.
+#ifdef PVZRE_HAS_INTRO
+#define ORIGINAL_BESIDE(address, result, name, parameters, places) result name parameters;
+#else
+#define ORIGINAL_BESIDE ORIGINAL
+#endif  // PVZRE_HAS_INTRO
 #endif  // _M_IX86

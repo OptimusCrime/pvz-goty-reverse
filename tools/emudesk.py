@@ -17,11 +17,15 @@ def pops(address):
 BYTES = {("sound 0x1c", 0), ("music 0x8", 2), ("app window mode", 0), ("app window mode", 1), ("app window mode", 2), ("window mode", 0), ("window mode", 1), ("window mode", 2), ("part 0 0x118", 0), ("part 0 0x118", 1), ("button 0x94", 0), ("new AwardScreen", 3), ("new OptionsDialog", 2), ("bar 0x7c", 0), ("bar 0x94", 0), ("start zombie", 2), ("sync player", 0)}  # a truth value: only its byte is set
 class Desk:
     def __init__(self, b):
-        self.b, self.m = b, b.m; self.answers = {}; self.shared = {}; m = b.m; places = b.places; self.originals = {}; self.board_of_app = m.board
+        self.b, self.m = b, b.m; self.answers = {}; self.shared = {}; m = b.m; self.question = m.alloc(4);  # is dialog 0x2F open, while the others are not
+        places = b.places; self.originals = {}; self.board_of_app = m.board
         # the program: its own table of functions, but dialogs and deleting are stand-ins
         real = m.u32(m.app); table = m.alloc(0x200); m.write(table, IMG[offset(real):offset(real) + 0x1B8]); m.put(m.app, table)
         dialog = self.thing("dialog", 0x6F1D38, 0x300); parts = [self.thing(f"part {i}", 0x6F1BB0, 0x300) for i in range(3)]; m.put(dialog + 0x180, parts[0], parts[1]); m.put(dialog + 0x194, parts[2])
         for at, name, take in ((0x88, "delete later", 4), (0x124, "dialog?", 4), (0x134, "close dialog", 4), (0x13C, "dialogs", 0), (0x12C, "add dialog", 8), (0xA8, "shut down", 0), (0x110, "window mode", 12)): self.slot(table + at, name, take, "app " + name)
+        self.font = m.alloc(8); table = m.alloc(0x40); m.put(self.font, table)  # letters as wide as the case says
+        for at, take in ((0x18, 0), (0x1C, 4), (0x20, 4)): self.slot(table + at, f"font {at:#x}", take, "font")
+        m.replace(m.u32(table + 0x1C), lambda x: (b.outside.append("width of a line"), x.ret(x.u32(self.answers["font"]) * x.u32(x.arg(0) + 0x14), 4)))
         self.asking = m.alloc(4); self.slot(self.asking, "ask with words", 24, "ask with words"); m.put(self.answers["ask with words"], dialog)  # only put into the table for ZenGarden_SellPlant
         self.dialog = dialog; window = self.thing("window", 0x6FC114, 0x200); m.put(m.app + 0x320, window); m.put(m.app + 0xD0, 0, 0x3FF00000, 0, 0x3FF00000)
         screens = [self.thing(f"screen {i}", 0x6FBFF4, 0x400) for i in range(4)]; m.put(screens[0] + 0x168, screens[1]); m.put(screens[1] + 0x19C, screens[2])
@@ -42,13 +46,14 @@ class Desk:
             make(x.arg(0), pattern % tuple(values)); note(pattern, values); x.ret(x.arg(0), 0)
         def found(x): t = text(x.ecx); note("find", t); make(x.arg(0), b"<" + t[:12] + b">" + b"." * 20 * x.u32(self.long)); x.ret(x.arg(0), 0)
         def money(x): note("money", x.arg(1)); make(x.arg(0), b"$" + str(10 * x.arg(1)).encode() + b"0" * 20 * x.u32(self.long)); x.ret(x.arg(0), 8)
+        def chosen(x): note("chosen name"); make(x.esi, b"Some" + b"body" * 5 * x.u32(self.long)); x.ret(x.esi, 0)
         self.long = m.alloc(4); cell = self.answers["text exists"] = m.alloc(4)
         def exists(x): note("exists", text(x.edx)); x.ret(x.u32(cell), 0)
         def thousands(x): v = x.i32(x.esp + 8); note("thousands", v); make(x.arg(0), f"{v:,}".encode()); x.ret(x.arg(0), 0)
-        for at, act in ((0x607010, fill), (0x527B80, found), (0x606380, thousands), (0x45B6F0, money), (0x527E40, exists)): m.replace(at, act); b.silent.add(m.stand_ins[at])
+        for at, act in ((0x607010, fill), (0x527B80, found), (0x606380, thousands), (0x45B6F0, money), (0x527E40, exists), (0x52B650, chosen)): m.replace(at, act); b.silent.add(m.stand_ins[at])
         self.words = [m.alloc(0x1C) for _ in range(6)]; make(m.user, b"Somebody")
         for a, t in zip(self.words, (b"", b"a {MOUTH_BIG_SMILE}", b"{MOUTH_SMALL_SMILE} b", b"{MOUTH_BIG_OH}", b"{MOUTH_SMALL_OH}{SHAKE}", b"plain")): make(a, t)
-        for i in (0x5F, 0x6A, 0x44, *(m.u32(0x726978 + 36 * k + 8) for k in range(40, 49))): m.call(0x47B660, i, 1)
+        for i in (0x5F, 0x6A, 0x44, 0x75, 0x76, *(m.u32(0x726978 + 36 * k + 8) for k in range(40, 49))): m.call(0x47B660, i, 1)
         # the choice of plants, before its first update
         s = self.chooser = m.alloc(0xD58); m.put(s + 0xD28, m.app, m.board); m.put(s, self.table("choice", 0x6F9180)); m.put(m.app + 0x874, s)
         for i in range(49): m.put(s + 0xBC + 60 * i, 22 + 53 * (i % 8), 128 + 73 * (i // 8), 0, 0, 0, 0, 0, 0, i, 4 if i == 48 else 3, 0, 0, 0, -1, 0)
@@ -73,6 +78,7 @@ class Desk:
         for at in (0x5237C0, 0x45BB90, 0x461910, 0x45F410): m.write(at, IMG[offset(at):offset(at) + 5])
         m.u.ctl_flush_tb(); self.replace(0x5E0890, "sample", 4); self.playing = playing; self.sounds = sounds; self.kinds = kinds; self.music = music; number = m.alloc(16); m.put(number, 31, 32, 33)
         for i in range(6): m.put(kinds + 0x34 * i + 8, *[number + 4 * (k % 3) if k < (1, 3, 10, 2, 4, 2)[i] else 0 for k in range(10)])
+        for i in range(6, 110): m.put(kinds + 0x34 * i + 8, number)  # every other kind has one recording: without any the original divides by 0
         out = m.alloc(16); table = m.alloc(0x40); m.put(out, table); self.slot(table + 0x20, "make sound", 4, "make sound"); m.put(self.answers["make sound"], playing); m.put(m.app + 0x514, out); m.write(m.app + 0x9E5, b"\0")
         self.buffer = m.alloc(16); table = m.alloc(0x40); m.put(self.buffer, table); self.slot(table + 0x34, "go to", 8, "any"); code = m.alloc(16); m.put(table + 0x10, code); m.replace(code, lambda x: (x.put(x.arg(1), 777), x.ret(0, 12)))
         places |= {"SoundPlace*": [sounds, sounds + 0xA4 + 0x14]}
@@ -80,17 +86,18 @@ class Desk:
         for name, size, app, table_ in (("StoreScreen*", 0x1E0, 0x16C, 0x6FAD08), ("ChallengeScreen*", 0x1F0, 0x1D8, 0x6EEC88), ("AwardScreen*", 0xE0, 0xB0, 0x6EDCF8 if False else 0x6ED9F0)):
             a = m.alloc(size); m.put(a, self.table(name[:-1], table_)); m.put(a + app, m.app); places[name] = [a]
         store, games, award = (places[n][0] for n in ("StoreScreen*", "ChallengeScreen*", "AwardScreen*")); self.store, self.games, self.award = store, games, award
+        self.menu_button = self.thing("menu button", None, 0x120, {0x10: 4})
         for i in range(4): m.put(store + 0x170 + 4 * i, self.thing("button", None, 0x120, {0x94: 4}))
         m.put(games + 0xA4, *[0xB0000 + i for i in range(77)]); m.put(award + 0xA0, *buttons[:3]); m.write(store + 0x228, m.read(m.board + 0xFC, 0x1C)); m.put(store + 0x1C8, -1); places |= {"StoreButtons*": [store + 0xA0], "ChallengeButtons*": [games + 0xA0]}
-        self.replace(0x54D270, "joins window", 4, "ecx"); self.replace(0x54D330, "leaves window", 4, "ecx"); self.replace(0x5CE530, "framework closes dialog", 4, "ecx"); self.replace(0x49A650, "over the shop", 4); self.replace(0x435560, "draw coin", 4, "ebx"); self.replace(0x530DB0, "lesson in garden", 0, "ecx"); self.replace(0x454400, "level or saved", 4)
+        self.replace(0x54D270, "joins window", 4, "ecx"); self.replace(0x54D330, "leaves window", 4, "ecx"); self.replace(0x5CE530, "framework closes dialog", 4, "ecx"); self.replace(0x49A650, "over the shop", 4); self.replace(0x435560, "draw coin", 4, "ebx"); self.replace(0x530DB0, "lesson in garden", 0, "ecx"); self.replace(0x5D3FC0, "erase file", 4, "ecx"); self.replace(0x454400, "level or saved", 4)
         # screens and dialogs are not built: their constructors give what is here already
         slider = self.thing("slider", 0x6FBFF4, 0x200); almanac = self.thing("almanac", 0x6EB4F8, 0x910); m.put(almanac + 0x1A4, slider); m.put(almanac + 0x48, 700, 500); m.put(store + 0x48, 800, 600); board = self.thing("new board", 0x6ECC60, 0x57D8); m.put(board + 0x160, buttons[3]); m.put(board + 0xA4, m.app); self.new_board = board
         places |= {"AlmanacScreen*": [almanac]}; sliders = [self.thing("bar", None, 0x120, {0x7C: 4, 0x94: 4, 0xA0: 16, 0x124: 8, 0x44: 0}) for _ in range(4)]; listener = self.thing("listener", None, 0x20, {0: 12}); picture = m.alloc(0x60); m.put(picture + 0x48, 24); places["AlmanacSlider*"] = sliders
         ends = [self.thing("bar", None, 0x120, {0x7C: 4, 0x94: 4, 0xA0: 16, 0x124: 8, 0x44: 0}) for _ in range(2)]; [m.put(q + 0x48, 24, 24) for q in ends]
         for i, q in enumerate(sliders): m.put(q + 0x48, 300 + i, 200 + i); m.put(q + 0xA4, *((0, 0) if i == 0 else ends)); m.write(q + 0xD0, bytes([i & 1])); m.put(q + 0xD4, 8 if i == 2 else 0); m.put(q + 0xB0, 5 + i, 0, 0.0, 0x40240000, 0.0, 0x40590000, 0.0, 0x40340000); m.put(q + 0xFC, listener); m.write(q + 0x64, b"\1"); m.write(q + 0xAC, bytes([i >> 1]))
         m.put(almanac + 0x1A4, sliders[1]); m.put(almanac + 0x190, m.app, *buttons[:4]); m.write(almanac + 0x65, b"\1"); m.put(almanac + 0x81C, 500, 300, 200, 150); self.almanac = almanac; self.bars = sliders; pool = m.alloc(16); m.put(m.app + 0x938, pool); pictured, enemy = m.alloc(0x14C), m.alloc(0x164)
-        for at, name, take, reg, what in ((0x46A260, "update plant", 0, "eax", 0), (0x53F850, "update zombie", 0, "eax", 0), (0x4028E0, "new plant", 0, None, pictured), (0x536A90, "new zombie", 0, None, enemy), (0x536B00, "start zombie", 20, "eax", 0), (0x46DE50, "remove plant", 4, None, 0), (0x544FB0, "remove zombie", 0, "ecx", 0), (0x546410, "free zombie", 0, "esi", 0), (0x463E60, None, 0, None, 0),
-                                          (0x433590, "tip of games", 0, "ecx", 0), (0x49B2C0, "buy", 8, None, 0), (0x45B550, "report", 0, "eax", 0), (0x45F410, "lay out letters", 4, None, 0), (0x44EB90, "sync player", 4, "ecx", 0), (0x472E20, None, 0, None, 0), (0x52B650, None, 0, None, 0)):
+        for at, name, take, reg, what in ((0x46A260, "update plant", 0, "eax", 0), (0x53F850, "update zombie", 0, "eax", 0), (0x536A90, "new zombie", 0, None, enemy), (0x536B00, "start zombie", 20, "eax", 0), (0x46DE50, "remove plant", 4, None, 0), (0x544FB0, "remove zombie", 0, "ecx", 0), (0x546410, "free zombie", 0, "esi", 0), (0x463E60, None, 0, None, 0),
+                                          (0x433590, "tip of games", 0, "ecx", 0), (0x49B2C0, "buy", 8, None, 0), (0x45B550, "report", 0, "eax", 0), (0x45F410, "lay out letters", 4, None, 0), (0x44EB90, "sync player", 4, "ecx", 0), (0x472E20, "player by name", 8, None, m.user)):
             if name: self.replace(at, name, take, reg); m.put(self.answers[name], what)
         self.new_plant, self.new_zombie = pictured, enemy
         made = self.made = self.thing("made", 0x6F1D38, 0x300); m.put(made + 0x48, 401, 300)
@@ -107,13 +114,15 @@ class Desk:
         """One stand-in, its address written to at."""
         m = self.m; code = m.alloc(16); m.put(at, code); cell = self.answers.setdefault(answer, self.m.alloc(4))
         of = lambda x: "" if name.startswith("library") or name == "go to" else f" of {x.ecx:#x}"
-        def act(x): self.b.outside.append(f"{name}({', '.join(f'{shown(x.arg(i) & (255 if (name, i) in BYTES else 0xFFFFFFFF))}' for i in range(take // 4))}){of(x)}"); x.ret(x.u32(cell), take)
+        which = self.which = getattr(self, "which", None) or m.alloc(4)  # 0: any dialog is shown when the answer says so, else only this one
+        def act(x): self.b.outside.append(f"{name}({', '.join(f'{shown(x.arg(i) & (255 if (name, i) in BYTES else 0xFFFFFFFF))}' for i in range(take // 4))}){of(x)}"); x.ret((x.u32(cell) if name != "dialog?" or x.u32(which) in (0, x.arg(0)) else 0) or ("dialog?" in name and x.arg(0) == 0x2F and x.u32(self.question)), take)
         m.replace(code, act)
     def replace(self, address, name, take, register=None, quiet=False):
         """A function of the original that is only noted."""
         cell = self.answers.setdefault(name, self.m.alloc(4))
-        def act(x): quiet or self.b.outside.append(f"{name}({', '.join(f'{shown(x.arg(i) & (255 if (name, i) in BYTES else 0xFFFFFFFF))}' for i in range(take // 4))}{f'{getattr(x, register):#x}' if register else ''})"); x.ret(x.u32(cell), take)
-        self.m.replace(address, act)
+        def act(x): quiet or self.b.outside.append(f"{name}({', '.join(f'{shown(x.arg(i) & (255 if (name, i) in BYTES else 0xFFFFFFFF))}' for i in range(take // 4))}{shown(getattr(x, register)) if register else ''})"); x.ret(x.u32(cell), take)
+        def gone(x): at = x.ecx + 0xEC; self.b.pages.add(at >> 12); self.m.write(at, b"\1"); act(x)  # as the original does (0x5450E2): it is asked again right after
+        self.m.replace(address, gone if name == "remove zombie" else act)
         if quiet: self.b.silent.add(self.m.stand_ins[address])
     def table(self, name, like, known=None):
         """A table of stand-ins: like the original's at this address, or of known places."""
@@ -138,6 +147,7 @@ class Desk:
             if rng.random() < .8: give("tune", rng.choice(range(1, 14))); give("copy", rng.choice((1, 2, 3, 4))); give("file", rng.choice((1, 2, 3, 4)))
             if rng.random() < .5: give("order", -1); give("place", -1)
         if name == "Music_UpdateBurst": pokes.update({(z + 0xEC, 1): 1 for z in self.herd[rng.choice((0, 1, 6, 12, 99)):]}); pokes[self.music + 0x28, 4] = rng.choice((0, 1, 2, 100, 101, 102, 400)); pokes[self.music + 0x34, 4] = rng.choice((0, 1, 2, 100, 101, 400)); pokes[self.music + 0x18, 4] = rng.choice((0xFFFFFFFF, 1, 2, 0))
+        if name == "Music_UpdateBurst" and rng.random() < .2: pokes[self.music + 0x18, 4] = 0xFFFFFFFF; pokes[self.music + 0x28, 4] = 0
         if name == "Music_UpdateBurst" and rng.random() < .3: pokes[self.music + 8, 4] = 2; pokes[self.music + 0x2C, 4] = 1; pokes[self.music + 0x30, 4] = 7; [pokes.__setitem__((cell, 4), rng.choice((8, 9, 253 << 16 | 8, 7))) for cell in self.orders.values()]
         if name == "Sound_Play" and rng.random() < .5:
             for i in range(6): pokes[self.sounds + 0xA4 * i + 0xA0, 4] = rng.randrange(4); pokes.update({(self.sounds + 0xA4 * i + 0x14 * k + 4, 4): rng.choice((0, 1, 1, 1)) for k in range(8)})
@@ -159,7 +169,7 @@ class Desk:
             if rng.random() < .3: pokes[m.user + 0x50, 4] = rng.choice((5, 10, 48, 49, 50, 51)); pokes[m.user + 0x58, 4] = 0
         if rng.random() < .3: pokes[m.app + 0x35C, 4] = rng.choice((0, 1, 1, 2)); pokes[self.box + 0x158, 4] = rng.choice((0, 28, 49, 50, 3))
         if name.startswith(("Text_", "Achievements_", "Level_", "ToolTip_", "Tutorial_", "Player_Add", "Message_", "AlmanacS", "GameApp_", "App_")) and give:
-            give("letters", rng.choice(self.names)); give("one", rng.choice(self.names)); give("many", rng.choice(self.names)); give("name", self.word if name.startswith("Text_Repl") else rng.choice((*self.names, 0))); give("in", rng.choice(self.texts)); give("by", rng.choice(self.texts)); give("text", rng.choice(self.texts)); give("count", rng.choice((1, 1, 2, 77))); give("row", rng.randrange(20)); give("level", rng.randrange(-3, 75)); give("player", rng.randrange(9))
+            give("letters", rng.choice(self.names)); give("one", rng.choice(self.names)); give("many", rng.choice(self.names)); give("name", self.word if name.startswith("Text_Repl") else rng.choice((*self.names, 0))); give("in", rng.choice(self.texts)); give("by", rng.choice(self.texts)); give("text", rng.choice(self.texts)); give("count", rng.choice((1, 1, 2, 77))); give("row", rng.randrange(20)); give("level", rng.randrange(-3, 75)); name == "Player_AddZombatar" or give("player", rng.randrange(9))
             for at, size, values in ((0x4848, 4, (0, 1, 99, 100)), (0x54, 4, (0, 5)), (0x374, 4, (0, 1))): pokes[m.user + at, size] = rng.choice(values)
             pokes[m.app + 0x340, 4] = rng.choice((0, 0, 1)); pokes[m.board + 0x5614, 1] = rng.choice((0, 1, 1, 1)); pokes[m.board + 0x17C, 1] = rng.choice((0, 0, 1)); pokes[self.answers["framework closes dialog"], 4] = rng.randrange(2); pokes[self.answers["achievements"], 4] = rng.randrange(2); pokes[self.answers["level or saved"], 4] = rng.randrange(2)
             if name in ("App_CheckLevelDone", "App_AfterLevelDone") and rng.random() < .8:

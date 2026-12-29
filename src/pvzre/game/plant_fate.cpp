@@ -41,7 +41,7 @@ void Plant_Remove(Plant* plant) {
     const PlantsOn on = OnSquareOf(plant);
     Plant* top = on.over ? on.over : on.plant ? on.plant : on.around ? on.around : on.under;
     Plant* pot = Board_PotAt(plant->board, plant->column, plant->row);
-    if (pot && top == pot) BodyOf(pot).rate = RandomRate(5, 10);
+    if (pot && top == pot) plant->app->effects->animations->block[pot->animations[0] & 0xFFFF].rate = RandomRate(5, 10);
 }
 REPLACE_VOID(0x46DE50, 4, Plant_Remove, s0)
 

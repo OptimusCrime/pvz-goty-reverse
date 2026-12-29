@@ -23,8 +23,8 @@ void Sound_Release(SoundVoices* sounds, int kind);
 void Sound_PauseAll(SoundVoices* sounds, bool pause);
 void Music_Pause(Music* music, bool pause);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
-ORIGINAL(0x418160, void, Tutorial_SetState, (Board* board, int state), STACK(1) STACK(0))
-ORIGINAL(0x45BC00, bool, Achievements_Unlock, (const int* which, App* app, const bool* show), STACK(2) STACK(1) REG(ecx, 0))
+void Tutorial_SetState(Board* board, int state);
+bool Achievements_Unlock(const int* which, App* app, const bool* show);
 // effects and animations
 ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* system), STACK(0))
 ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
@@ -65,7 +65,7 @@ ORIGINAL(0x526BC0, void, ParticleSystem_SetPosition, (Particles* system, float x
 ORIGINAL(0x526CE0, void, ParticleSystem_SetColour, (Particles* system, const char* emitter, const Colour* colour), STACK(2) STACK(0) REG(ebx, 1))
 void Music_PlayForLevel(Music* music);
 void GameApp_ShowSeedChooser(App* app);
-ORIGINAL(0x43EE90, void, Intro_Start, (Intro* intro), STACK(0))
+void Intro_Start(Intro* intro);
 Text* App_SavedLevelName(Text* result, int player, Mode mode);
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, const Text* name), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FD530, Random*, Random_ConstructSeeded, (Random* random, unsigned seed), STACK(1) REG(ecx, 0))
@@ -75,7 +75,7 @@ ORIGINAL(0x449F40, void, Effects_Update, (Effects* effects), REG(edi, 0))
 void Message_Update(Message* message);
 ORIGINAL(0x40D5A0, void, Board_LoadScenePictures, (Board* board), REG(esi, 0))
 void Board_UpdateMouse(Board* board);
-ORIGINAL(0x4179D0, void, Tutorial_Update, (Board* board), STACK(0))
+void Tutorial_Update(Board* board);
 void Intro_Update(Intro* intro);
 bool Intro_IsNextRound(Intro* intro);
 // plants, zombies, shots
@@ -175,8 +175,8 @@ ORIGINAL(0x550A80, void, Widget_MouseDownCounted, (Board* board, int x, int y, i
 bool Challenge_Click(Challenge* challenge, Hit* hit, int x, int y, int clicks);
 void SeedChooser_EndLawnView(SeedChooser* chooser);
 void Intro_AfterLost(Intro* intro);
-ORIGINAL(0x441370, void, Intro_MouseDown, (Intro* intro), STACK(0))
-ORIGINAL(0x4417F0, void, Intro_KeyDown, (Intro* intro, int key), STACK(1) STACK(0))
+void Intro_MouseDown(Intro* intro);
+void Intro_KeyDown(Intro* intro, int key);
 void Board_ClickWithPlant(Board* board, int x, int y, int button);
 void SeedPacket_Click(Packet* packet);
 void Board_AimCannon(Plant* cannon, int x, int y);
@@ -193,6 +193,7 @@ void Zombiquarium_ClickPacket(Challenge* challenge, Packet* packet);
 void Beghouled_ClickUpgrade(Challenge* challenge, Packet* packet);
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 Text* Text_ReplaceName(Text* result, const Text* in, const char* name, const Text* by);
+ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void ZenGarden_MovePlant(Garden* garden, Plant* plant, int column, int row);
 void ZenGarden_PlacePottedPlant(Garden* garden, int x, int y);
 void Plant_SetAsleep(Plant* plant, bool asleep);
@@ -212,7 +213,7 @@ int Reanim_TrackNumber(Animation* animation, const char* track);
 void ToolTip_SetBody(ToolTip* tip, const Text* text);
 void ToolTip_SetHeading(ToolTip* tip, const Text* text);
 void ToolTip_SetWarning(ToolTip* tip, const Text* text);
-ORIGINAL(0x528E00, void, ToolTip_CalculateSize, (ToolTip* tip), REG(ecx, 0))
+void ToolTip_CalculateSize(ToolTip* tip);
 bool Challenge_ToolTip(Challenge* challenge, int x, int y);
 bool Button_IsUsable(Button* button);
 bool App_KnowsAlmanac(App* app);

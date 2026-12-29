@@ -638,7 +638,7 @@ address,size,category,group,name,status,doc,notes
 0x0043c900,43,game,Game code,String_CompareC,documented,re/small_functions.md,compares with a zero ended text
 0x0043c930,307,game,Game code,Pointer_Construct,documented,re/board_small_parts.md,preview of the held thing; hammer
 0x0043ca70,156,game,Game code,Pointer_Update,documented,re/board.md,
-0x0043cb10,1267,game,Game code,Board_DrawBackground,documented,re/board_life.md,garden and grid items
+0x0043cb10,1267,game,Game code,Hand_Draw,documented,re/playing.md,"what the hand holds: tools, a packet, a garden plant"
 0x0043d010,76,game,Game code,HeldPacket_Construct,documented,re/small_functions.md,Pointer object: what the player holds
 0x0043d060,267,game,Game code,Board_UpdateHeldPacketGlow,documented,re/board_life.md,which plants can stand somewhere
 0x0043d170,580,game,Game code,Board_DrawPlantPreview,documented,re/board_life.md,the plant under the pointer

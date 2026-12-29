@@ -63,7 +63,7 @@ int Board_FlagsDone(Board* board);
 bool Board_HitTest(Board* board, int x, int y, Hit* hit);
 void Board_DropReward(Board* board, int x, int y, int times);
 void Board_PlantingEffects(Board* board, int column, int row, Plant* plant);
-ORIGINAL(0x418160, void, Tutorial_SetState, (Board* board, int step), STACK(1) STACK(0))
+void Tutorial_SetState(Board* board, int state);
 ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
 ORIGINAL(0x51F840, Weighted*, WeightedPick, (Weighted* list, int count), REG(edi, 1) STACK(0))
@@ -141,7 +141,7 @@ void LawnMower_Update(Mower* mower);
 ORIGINAL(0x420400, bool, Rect_NearCircle, (const Rect* rect, int x, int y, int radius), STACK(3) REG(edx, 2) REG(ecx, 1) REG(eax, 0))
 int Zombie_DamageHeadItem(Zombie* zombie, int damage, int flags);
 void Zombie_DropLoot(Zombie* zombie);
-ORIGINAL(0x45BC00, bool, Achievements_Unlock, (const int* which, App* app, const bool* show), STACK(2) STACK(1) REG(ecx, 0))
+bool Achievements_Unlock(const int* which, App* app, const bool* show);
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 void Reanim_Update(Animation* animation);
 ORIGINAL(0x414480, Plant*, Hit_AsPlant, (Hit* hit, Board* board), REG(eax, 0) REG(ecx, 1))
@@ -164,7 +164,6 @@ void Board_UpdateLevel(Board* board);
 void SeedBank_AddToBelt(Bank* bank, PlantKind type);
 bool Board_TopPlantAt(Board* board, Plant* plant, int x, int y);
 // animations and what hangs on them
-struct BlockPool { void* free; void* blocks; int perBlock, used, size; };
 struct FloatNode { float time, low, high; CurveKind onward, spread; };
 struct FloatTrack { FloatNode* nodes; int count; };
 struct Point { float x, y; };
@@ -229,7 +228,7 @@ ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int s
 ORIGINAL(0x606380, Text*, String_WithThousands, (Text* result, int number), STACK(1) STACK(0))
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 Text* CrazyDave_StartLine(App* app, Text* words, int line);
-ORIGINAL(0x459DB0, void, CrazyDave_UpdateTalk, (App* app, Text* said), STACK(1) STACK(0))
+void CrazyDave_UpdateTalk(App* app, Text* words);
 // the shop and its music
 StoreScreen* GameApp_ShowStoreScreen(App* app);
 void StoreScreen_StartWithLine(StoreScreen* store, int line);

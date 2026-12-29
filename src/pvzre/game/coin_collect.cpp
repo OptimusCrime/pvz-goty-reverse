@@ -28,11 +28,14 @@ Particles* Burst(Coin& coin, int kind) {
     return App_AddParticles(coin.app, static_cast<float>(coin.x + 30.0), static_cast<float>(coin.y + 30.0), coin.drawOrder + 1, kind);
 }
 
-void Tell(Board& board, const char* key, int style, int advice) {
+void Tell(Board& board, const char* key, int style, int advice, bool once = false) {
     Text text;
     String_FromC(&text, key);
-    Message_Show(board.message, &text, style);
-    board.advice = advice;
+    if (!once || !board.adviceShown[advice]) {
+        if (once) board.adviceShown[advice] = true;
+        Message_Show(board.message, &text, style);
+        board.advice = advice;
+    }
     String_Free(&text);
 }
 
@@ -168,9 +171,7 @@ void Coin_Collect(Coin* coin) {
     if (Coin_IsSun(coin) && board && !Board_HasBelt(board)) FlashNewlyPaid(*coin);
     Attachment_EndParticlesOfKind(&coin->attachment, kMoneyArrow);
     if (!IsFirstAdventure(*coin->app) || !board || board->level != 11 || !IsOneOf(coin->type, kSilver, kGold)) return;
-    if (board->adviceShown[kAdviceFirstMoney]) return;
-    board->adviceShown[kAdviceFirstMoney] = true;
-    Tell(*board, g_textFirstMoney, 7, kAdviceFirstMoney);
+    Tell(*board, g_textFirstMoney, 7, kAdviceFirstMoney, true);
 }
 REPLACE_VOID(0x435DC0, 0, Coin_Collect, ecx)
 }  // namespace pvzre

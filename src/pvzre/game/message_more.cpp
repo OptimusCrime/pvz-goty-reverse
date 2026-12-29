@@ -57,15 +57,18 @@ REPLACE_VOID(0x45F410, 4, Message_LayOut, s0)
 // The amount, kept in tens, with the sign of the currency.
 Text* Text_FormatMoney(Text* result, int tens) {
     {
-        MadeText sign, pattern;
+        MadeText sign;
         Text_Translate(&sign, g_nameCurrency);
+        const OwnText signCopy(Letters(&sign));
+        MadeText pattern;
         Text_Translate(&pattern, g_nameMoneyPattern);
-        const OwnText signCopy(Letters(&sign)), patternCopy(Letters(&pattern));
+        const OwnText patternCopy(Letters(&pattern));
         Text_ReplaceName(result, &patternCopy, g_wordCurrency, &signCopy);
     }
-    MadeText digits, whole;
+    MadeText digits;
     Text_WithThousands(&digits, tens * 10);
     const OwnText digitsCopy(Letters(&digits));
+    MadeText whole;
     String_AssignPart(result, Text_ReplaceName(&whole, result, g_wordAmount, &digitsCopy), 0, -1);
     return result;
 }

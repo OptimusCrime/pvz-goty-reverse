@@ -151,7 +151,7 @@ void SeedPacket_Set(Packet* packet, PlantKind type, PlantKind copied) {
     const App& app = *packet->app;
     if (IsMatchThree(app.mode) || IsOneOf(app.mode, Mode::Aquarium, Mode::LastStand) || IsZombiePuzzle(app) || IsVaseLevel(app) || IsHammerLevel(app)) return;
     if (IsSurvival(app.mode) && packet->board->challenge->rounds > 0) return;
-    const bool upgrade = IsUpgrade(RealKind(type, copied)), survival = IsSurvival(g_app->mode);
+    const bool upgrade = IsUpgrade(RealKind(type, copied)), survival = upgrade && IsSurvival(g_app->mode);
     const int recharge = RechargeTime(type, copied);
     int wait = 0;
     if ((upgrade && !survival) || recharge == 5000) wait = 3500;

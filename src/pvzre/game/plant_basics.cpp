@@ -84,7 +84,7 @@ float Plant_PotHeight(PlantKind type, float size) {
         case PlantKind::CoffeeBean: foot = -20; break;
         default: break;
     }
-    return static_cast<float>(foot - foot * static_cast<double>(size) + shift);
+    return static_cast<float>(foot * static_cast<double>(size) - foot + shift);
 }
 REPLACE_VOID(0x46B320, 0, Plant_PotHeight, eax, s0)
 

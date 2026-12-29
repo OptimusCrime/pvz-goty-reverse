@@ -57,7 +57,7 @@ int Board_KillInRadius(Board* board, int row, int x, int y, int radius, int rows
 void Board_BurnRow(Board* board, int row);
 GridItem* Board_AddCrater(Board* board, int column, int row);
 bool Board_UnlockAchievement(Board* board, int which);
-ORIGINAL(0x45BC00, bool, Achievements_Unlock, (const int* which, App* app, const bool* show), STACK(2) STACK(1) REG(ecx, 0))
+bool Achievements_Unlock(const int* which, App* app, const bool* show);
 Plant* Board_UmbrellaAt(Board* board, int column, int row);
 int Board_CountGargantuars(Board* board);
 Projectile* Board_AddProjectile(Board* board, int x, int y, int order, int row, ShotKind type);

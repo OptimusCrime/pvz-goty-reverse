@@ -115,8 +115,8 @@ REPLACE(0x49B1A0, 0, Store_ItemPrice, ecx)
 bool Store_PageShown(StoreScreen* store, int page) {
     if (App_IsTrial(store->app)) return page == 0;
     if (HasFinished(store->app->player)) return true;
-    const int level = store->app->player->level;
-    return page == 1 ? level >= 42 : page == 2 ? level >= 45 : page != 3;
+    const auto level = [&] { return store->app->player->level; };  // asked for two pages only
+    return page == 1 ? level() >= 42 : page == 2 ? level() >= 45 : page != 3;
 }
 REPLACE(0x49AFD0, 0, Store_PageShown, edi, ebx)
 

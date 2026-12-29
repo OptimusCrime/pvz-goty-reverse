@@ -62,8 +62,10 @@ REPLACE(0x41F200, 4, Board_CheckAchievements, s0)
 
 namespace {
 // A present that opens a part of the main menu, once, in the later half of its level.
-bool DropPresent(Board& board, int x, int y, int level, int known, int type) {
-    if (!IsFirstAdventure(*board.app) || board.level != level || board.wavesStarted <= 5 || known != 0 || Board_CountCoins(&board, type) != 0) return false;
+bool DropPresent(Board& board, int x, int y, int level, int type) {
+    if (!IsFirstAdventure(*board.app) || board.level != level || board.wavesStarted <= 5) return false;
+    const Player& player = *board.app->player;  // only read now: there may be none
+    if ((type == kMoreGames ? player.unlockedGames : player.unlockedPuzzles) != 0 || Board_CountCoins(&board, type) != 0) return false;
     App_PlaySoundGroup(board.app, kSoundReward);
     Board_AddCoin(&board, x - 40, y, type, kFromEnemy);
     return true;
@@ -113,8 +115,8 @@ bool HasEnough(Board& board, int type) {
 // An enemy is gone. Big ones have a chance several times as high.
 void Board_DropReward(Board* board, int x, int y, int times) {
     App& app = *board->app;
-    if (DropPresent(*board, x, y, 22, app.player->unlockedGames, kMoreGames)) return;
-    if (DropPresent(*board, x, y, 36, app.player->unlockedPuzzles, kMorePuzzles)) return;
+    if (DropPresent(*board, x, y, 22, kMoreGames)) return;
+    if (DropPresent(*board, x, y, 36, kMorePuzzles)) return;
     int roll = RandomBelow(30000);
     const bool firstMoney = IsFirstAdventure(app) && board->level == 11;
     if (firstMoney && !board->moneyDropped && board->wavesStarted > 5) roll = 1000;

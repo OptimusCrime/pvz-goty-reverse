@@ -54,7 +54,7 @@ void Challenge_DrawRain(Challenge* challenge, Graphics* g) {
     constexpr float kNear = 1.5f;
     const int nearX = Curve_WholeNumber(0, 161, time % 161, 0, -kSize, kLinear), nearY = Curve_WholeNumber(0, 33, time % 33, -kSize, 0, kLinear);
     for (int column = 0; column < kColumns; ++column) {
-        const float x = static_cast<float>((column * double{kSize} + nearX) * kNear + moved);
+        const float x = static_cast<float>((column * double{kSize} + nearX) * kNear + static_cast<float>(moved));
         for (int row = 0; row < kRows; ++row) Image_DrawScaled(g_pictureRain, g, x, static_cast<float>((row * double{kSize} + nearY) * kNear), kNear, kNear);
     }
 }

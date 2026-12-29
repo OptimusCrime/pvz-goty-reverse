@@ -203,7 +203,7 @@ void Plant_Initialise(Plant* plant, int column, int row, PlantKind type, PlantKi
     if (plant->app->mode == Mode::BigPlants && IsOneOf(type, PlantKind::WallNut, PlantKind::Sunflower, PlantKind::Marigold)) plant->health *= 2;
     plant->fullHealth = plant->health;
     if (type == PlantKind::FlowerPot || !plant->onBoard) return;
-    if (const Plant* pot = Board_PotAt(plant->board, column, row)) BodyOf(pot).rate = 0;  // it does not nod under a plant
+    if (const Plant* pot = Board_PotAt(plant->board, column, row)) plant->app->effects->animations->block[pot->animations[0] & 0xFFFF].rate = 0;  // it does not nod under a plant
 }
 REPLACE_VOID(0x463E60, 16, Plant_Initialise, s0, s1, eax, s2, s3)
 }  // namespace pvzre

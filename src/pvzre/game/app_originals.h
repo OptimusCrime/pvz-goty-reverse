@@ -58,6 +58,10 @@ struct AwardScreen { union { char all[0xDC];
     AT(0xD8, bool, showsAchievements);
     AT(0xB0, App*, app);
     AT(0xB8, int, kind);
+    AT(0xB4, int, fade);
+    AT(0xBC, int, time);
+    AT(0xCC, struct RisingPart*, parts);  // the achievements come up one after the other
+    AT(0xD0, struct RisingPart*, partsEnd);
 }; };
 
 struct AlmanacSlider { union { char all[0x100];
@@ -118,7 +122,7 @@ ORIGINAL(0x528970, void, String_ReplaceChars, (Text* text, int at, int count), S
 ORIGINAL(0x421F40, void, String_Join, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x605490, Text*, AppData_GetFolder, (Text* result), STACK(0))
 ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x528E00, void, ToolTip_CalculateSize, (ToolTip* tip), REG(ecx, 0))
+void ToolTip_CalculateSize(ToolTip* tip);
 Text* Text_Lookup(Text* result, const Text* text);
 Text* Text_Translate(Text* result, const char* name);
 Text* Text_ReplaceName(Text* result, const Text* in, const char* name, const Text* by);
@@ -145,8 +149,8 @@ ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
 int App_AskDialog(App* app, int number, const char* heading, const char* words, const char* yes, const char* no, int buttons);
 ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
 ORIGINAL(0x550990, void, Widget_Update, (void* widget), REG(ecx, 0))
-ORIGINAL(0x4947B0, void, SeedChooser_UpdateToolTip, (SeedChooser* chooser), STACK(0))
-ORIGINAL(0x4932D0, void, SeedChooser_UpdateViewLawn, (SeedChooser* chooser), STACK(0))
+void SeedChooser_UpdateToolTip(SeedChooser* chooser);
+void SeedChooser_UpdateViewLawn(SeedChooser* chooser);
 bool SeedChooser_UpgradeWarning(SeedChooser* chooser, PlantKind upgrade, PlantKind on);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
 // The level
@@ -158,7 +162,7 @@ void Board_StartLevel(Board* board);
 void Board_BeginPlay(Board* board);
 void Board_LeaveCleanUp(Board* board);
 // The neighbour
-ORIGINAL(0x459DB0, void, CrazyDave_UpdateTalk, (App* app, Text* words), STACK(1) STACK(0))
+void CrazyDave_UpdateTalk(App* app, Text* words);
 int Reanim_TrackNumber(Animation* animation, const char* track);
 void Reanim_PlayAndStart(Animation* animation, const char* track, int loop, int mixing, float rate);
 void Reanim_SetTrackRange(Animation* animation, const char* name, int* first, int* count);
@@ -173,7 +177,7 @@ Coin* CoinPool_Allocate(Pool<Coin>* pool);
 void Coin_Initialise(Coin* coin, int x, int y, int way, int type);
 void Coin_Update(Coin* coin);
 void Coin_Draw(Coin* coin, Graphics* g);
-ORIGINAL(0x49A650, void, Store_PointerOver, (StoreScreen* store), STACK(0))
+void Store_PointerOver(StoreScreen* store);
 ORIGINAL(0x45CA20, int, Date_DaysSince2000, (), )
 bool ZenGarden_IsFull(Garden* garden, bool withPlantsLyingAbout);
 void ZenGarden_StartLesson(Garden* garden);
@@ -221,13 +225,13 @@ void Plant_Remove(Plant* plant);
 void Zombie_Remove(Zombie* zombie);
 void Zombie_FreeWithAttachment(Zombie* zombie);
 ORIGINAL(0x433590, void, ChallengeScreen_UpdateToolTip, (ChallengeScreen* screen), REG(ecx, 0))
-ORIGINAL(0x49B2C0, void, Store_BuyItem, (StoreScreen* store, int item), STACK(1) STACK(0))
+void Store_BuyItem(StoreScreen* store, int item);
 ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Message_LayOut(Message* message);
 ORIGINAL(0x44CA60, void, Button_SetText, (void* button, const Text* text), STACK(0) REG(edx, 1))
 ORIGINAL(0x52B650, void, UserDialog_SelectedName, (void* dialog, Text* result), REG(ecx, 0) REG(esi, 1))
 ORIGINAL(0x472E20, Player*, PlayerList_ByName, (void* list, const Text* name), STACK(1) STACK(0))
-ORIGINAL(0x44EB90, void, GameSelector_SyncPlayer, (void* menu, bool changed), STACK(1) REG(ecx, 0))
+void GameSelector_SyncPlayer(void* screen, bool changed);
 // Widgets of the window system
 ORIGINAL(0x54D270, void, Widget_Added, (void* widget, void* manager), STACK(1) REG(ecx, 0))
 ORIGINAL(0x54D330, void, Widget_Removed, (void* widget, void* manager), STACK(1) REG(ecx, 0))
@@ -241,11 +245,11 @@ int Board_CanPlantAt(Board* board, int column, int row, PlantKind type);
 Zombie* Board_AddZombie(Board* board, ZombieKind type, int row, int wave);
 void Board_PlaceRake(Board* board);
 ORIGINAL(0x51F8B0, WeightedSquare*, WeightedPick_Grid, (WeightedSquare* list, int count), REG(edi, 1) STACK(0))
-ORIGINAL(0x43DB80, void, Intro_LoadStep, (Intro* intro), STACK(0))
-ORIGINAL(0x43FD50, void, Intro_UpdateLawn, (Intro* intro), STACK(0))
-ORIGINAL(0x440990, void, Intro_UpdateZombiesWon, (Intro* intro), STACK(0))
-ORIGINAL(0x445190, void, Intro_UpdateUpsell, (Intro* intro), STACK(0))
-ORIGINAL(0x4458E0, void, Upsell_UpdateOpening, (Intro* intro), REG(eax, 0))
+void Intro_LoadStep(Intro* intro);
+void Intro_UpdateLawn(Intro* intro);
+void Intro_UpdateZombiesWon(Intro* intro);
+void Intro_UpdateUpsell(Intro* intro);
+void Upsell_UpdateOpening(Intro* intro);
 bool Board_PlantsAreChosen(Board* board);
 void Board_PlaceLawnMowers(Board* board);
 void Board_ReleaseZombies(Board* board);
@@ -254,7 +258,7 @@ Plant* PlantPool_Allocate(Pool<Plant>* pool);
 void Plant_Initialise(Plant* plant, int column, int row, PlantKind type, PlantKind copied);
 void GridItem_GraveEffects(GridItem* grave);
 void Reanim_SetGroupByPrefix(Animation* animation, const char* prefix, int group);
-ORIGINAL(0x43EE90, void, Intro_Start, (Intro* intro), STACK(0))
+void Intro_Start(Intro* intro);
 // Sound and music
 ORIGINAL(0x5E0890, void, App_FrameworkPlaySample, (App* app, int sound), STACK(1) REG(ecx, 0))
 ORIGINAL(0x6052F0, int, RandomBelow, (int limit), STACK(0))

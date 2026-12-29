@@ -638,7 +638,7 @@ address,name,category,doc,run,conditions,both,one,never
 0x0043c900,String_CompareC,game,re/small_functions.md,1,1,1,0,0
 0x0043c930,Pointer_Construct,game,re/board_small_parts.md,1,4,3,1,0
 0x0043ca70,Pointer_Update,game,re/board.md,1,9,2,5,2
-0x0043cb10,Board_DrawBackground,game,re/board_life.md,1,30,0,17,13
+0x0043cb10,Hand_Draw,game,re/board_life.md,1,30,0,17,13
 0x0043d010,HeldPacket_Construct,game,re/small_functions.md,1,0,0,0,0
 0x0043d060,Board_UpdateHeldPacketGlow,game,re/board_life.md,1,11,2,1,8
 0x0043d170,Board_DrawPlantPreview,game,re/board_life.md,0,13,0,0,13

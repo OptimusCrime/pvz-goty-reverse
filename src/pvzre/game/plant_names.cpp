@@ -21,26 +21,28 @@ const char* const kToolTipPattern = reinterpret_cast<const char*>(0x6F2D44);
 const char* const kImitatedText = reinterpret_cast<const char*>(0x6F2D30);
 const char* const kPlantMark = reinterpret_cast<const char*>(0x6F2D28);
 
-void LookUp(Text* result, const char* pattern, PlantKind type) {
-    OwnedText key;
-    Text_FormatWord(&key, pattern, g_plantRows[static_cast<int>(type)].name);
-    Text_Lookup(result, &key);
+void LookUp(Text* result, Text* key, const char* pattern, PlantKind type) {
+    Text_FormatWord(key, pattern, g_plantRows[static_cast<int>(type)].name);
+    Text_Lookup(result, key);
 }
 }  // namespace
 
 // The one that imitates is called after what it imitates.
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied) {
-    OwnedText name;
-    LookUp(&name, kNamePattern, type);
+    OwnedText key, name;  // the order in which texts are given back is the original's
+    LookUp(&name, &key, kNamePattern, type);
     if (type == PlantKind::Imitater && copied != PlantKind::None) {
-        OwnedText found, other, words, whole;
-        LookUp(&found, kNamePattern, copied);
-        const char* letters = LettersOf(found);
-        int length = 0;
-        while (letters[length]) ++length;
-        MakeEmpty(&other);
-        String_AssignLetters(&other, letters, length);
-        Text_ReplaceName(&whole, Text_Translate(&words, kImitatedText), kPlantMark, &other);
+        OwnedText foundKey, found, whole;
+        LookUp(&found, &foundKey, kNamePattern, copied);
+        {
+            OwnedText other, words;
+            const char* letters = LettersOf(found);
+            int length = 0;
+            while (letters[length]) ++length;
+            MakeEmpty(&other);
+            String_AssignLetters(&other, letters, length);
+            Text_ReplaceName(&whole, Text_Translate(&words, kImitatedText), kPlantMark, &other);
+        }
         MakeEmpty(result);
         String_AssignPart(result, &whole, 0, -1);
     } else {
@@ -52,7 +54,8 @@ Text* Plant_Name(Text* result, PlantKind type, PlantKind copied) {
 REPLACE(0x46E0A0, 0, Plant_Name, s0, ecx, s1)
 
 Text* Plant_ToolTipText(Text* result, PlantKind type) {
-    LookUp(result, kToolTipPattern, type);
+    OwnedText key;
+    LookUp(result, &key, kToolTipPattern, type);
     return result;
 }
 REPLACE(0x46E320, 0, Plant_ToolTipText, ecx, s0)

@@ -8,9 +8,10 @@ void Reanim_ColourAttached(Animation* animation);
 
 namespace {
 // Runs over the parts still there, one function for each kind; without one the kind is passed over.
-template <class P, class T, class A, class B> void EachPart(Attachment* attachment, const P& particles, const T& trail, const A& animation, const B& nested) {
+template <class P, class T, class A, class B> void EachPart(Attachment* attachment, const P& particles, const T& trail, const A& animation, const B& nested, bool passOverKept = false) {
     for (int i = 0; i < attachment->count; ++i) {
         AttachedPart& part = PartsOf(attachment)[i];
+        if (passOverKept && part.keepsColour) continue;  // asked before the part is looked up
         switch (part.kind) {
             case kParticles: if (Particles* p = FindParticles(part.id)) particles(*p, part); break;
             case kTrail: if (Trail* t = Trails().Find(part.id)) trail(*t, part); break;
@@ -115,6 +116,7 @@ void Attachment_Detach(Attachment* attachment) {
 REPLACE_VOID(0x4069A0, 0, Attachment_Detach, ecx)
 
 void Attachment_FreeById(std::uint32_t* attached) {
+    if (*attached == 0) return;
     Attachment* attachment = FindAttachment(*attached);
     *attached = 0;
     if (attachment) Attachment_Free(attachment);
@@ -122,6 +124,7 @@ void Attachment_FreeById(std::uint32_t* attached) {
 REPLACE_VOID(0x406EF0, 0, Attachment_FreeById, esi)
 
 void Attachment_DetachById(std::uint32_t* attached) {
+    if (*attached == 0) return;
     Attachment* attachment = FindAttachment(*attached);
     *attached = 0;
     if (attachment) Attachment_Detach(attachment);
@@ -198,13 +201,11 @@ REPLACE_VOID(0x4062B0, 4, Attachment_SetColour, ecx, s0)
 
 void Attachment_SetColours(Attachment* attachment, const int* colour, bool hasAdded, const int* added, bool hasOverlay, const int* overlay) {
     EachPart(attachment,
-        [&](Particles& p, AttachedPart& part) {
-            if (part.keepsColour) return;
+        [&](Particles& p, AttachedPart&) {
             ParticleSystem_SetColour(&p, colour, nullptr);
             Particles_SetExtraDraw(&p, hasAdded);
         }, kPassOver,
-        [&](Animation& a, AttachedPart& part) {
-            if (part.keepsColour) return;
+        [&](Animation& a, AttachedPart&) {
             std::memcpy(a.tint, colour, sizeof a.tint);
             std::memcpy(a.added, added, sizeof a.added);
             a.hasAdded = hasAdded;
@@ -212,7 +213,7 @@ void Attachment_SetColours(Attachment* attachment, const int* colour, bool hasAd
             a.hasOverlay = hasOverlay;
             Reanim_ColourAttached(&a);
         },
-        [&](Attachment& n, AttachedPart& part) { if (!part.keepsColour) Attachment_SetColours(&n, colour, hasAdded, added, hasOverlay, overlay); });
+        [&](Attachment& n, AttachedPart&) { Attachment_SetColours(&n, colour, hasAdded, added, hasOverlay, overlay); }, true);
 }
 REPLACE_VOID(0x4063C0, 20, Attachment_SetColours, ecx, s0, s1, s2, s3, s4)
 

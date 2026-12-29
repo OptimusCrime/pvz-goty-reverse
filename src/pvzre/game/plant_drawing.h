@@ -7,16 +7,16 @@ ORIGINAL(0x59EB00, void, Graphics_SetColorizeImages, (Graphics* g, bool colorize
 ORIGINAL(0x59EA70, void, Graphics_SetColor, (Graphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
 ORIGINAL(0x59EAC0, void, Graphics_SetDrawMode, (Graphics* g, int mode), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x520BC0, void, Image_DrawCellScaledCentre, (Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY), STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x520CA0, void, Image_DrawCellScaled, (Graphics* g, void* picture, float x, float y, int column, int row, float scaleX, float scaleY), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
+void Image_DrawCellScaledCentre(Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY);
+void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int column, int row, float scaleX, float scaleY);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
 ORIGINAL(0x59F6C0, void, Graphics_DrawImageMirrorStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part, bool mirrored), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x520960, void, Image_DrawCellPlain, (void* picture, Graphics* g, float x, float y, int cell), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x520D90, void, Image_DrawScaled, (void* picture, Graphics* g, float x, float y, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) REG(edi, 0) REG(esi, 1))
-ORIGINAL(0x520A40, void, Image_DrawTransformed, (void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode), STACK(6) STACK(5) STACK(4) STACK(3) REG(eax, 0) REG(ecx, 1) REG(ebx, 2))
+void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
+void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
 ORIGINAL(0x477F00, void, AlmanacCard_FindCached, (void* pictures, int look, Graphics* g, float x, float y, PlantKind type), STACK(5) STACK(4) STACK(3) STACK(2) REG(eax, 0) REG(edx, 1))

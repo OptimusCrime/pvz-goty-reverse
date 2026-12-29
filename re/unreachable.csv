@@ -349,3 +349,555 @@ VaseBreaker_OpenVase,0x42d823->0x42d832,the text is made from a fixed name of mo
 Challenge_WaveStarted,0x42a4f5->0x42a504,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
 Attachments_FreePool,0x406c90->0x406c92,the pool has just been emptied by the same code above
 Reanims_FreePool,0x47b5d0->0x47b5d2,the pool has just been emptied by the same code above
+Challenge_DrawRain,0x42a7d1->0x42a7d3,a rest of 161 divided by 161 is below 1
+Challenge_DrawRain,0x42a7f6->0x42a7f8,the place goes from 0 to -100 and is never above 0
+Challenge_DrawRain,0x42a874->0x42a876,a rest of 33 divided by 33 is below 1
+Challenge_DrawRain,0x42a8a3->0x42a8a5,the place goes from -100 to 0 and does not get above 0
+ZenGarden_DrawNeed,0x530a45->0x530aa6,"the wish of a pot is only ever written as 0, 3 or 4; only a damaged players' file could hold another"
+ZenGarden_DrawNeed,0x530ab4->0x530ac0,not an instruction: the table of the jump at 0x530a47 lies behind the function
+ZenGarden_DrawNeed,0x530ab4->0x530ab6,not an instruction: the table of the jump at 0x530a47 lies behind the function
+ZenGarden_DrawFreeSpots,0x52ffba->0x52ffc6,only asked in the three garden scenes
+ZenGarden_DrawFreeSpots,0x52ffd0->0x53007b,"only asked in the three garden scenes, which have 32, 8 and 8 places"
+ZenGarden_DrawFreeSpots,0x52fff2->0x530042,"the places of the tables at 0x725120, 0x725320 and 0x7253a0 lie in columns 0 to 7"
+ZenGarden_DrawFreeSpots,0x52fff7->0x530042,"the places of the tables at 0x725120, 0x725320 and 0x7253a0 lie in rows 0 to 3"
+ZenGarden_SnailThink,0x52e983->0x52e991,only asked in the three garden scenes
+ZenGarden_SnailThink,0x52e99b->0x52ea8e,"only asked in the three garden scenes, which have 32, 8 and 8 places"
+ZenGarden_SnailThink,0x52e9cc->0x52ea25,"the places of the tables at 0x725120, 0x725320 and 0x7253a0 lie in columns 0 to 7"
+ZenGarden_SnailThink,0x52e9d1->0x52ea25,"the places of the tables at 0x725120, 0x725320 and 0x7253a0 lie in rows 0 to 3"
+ZenGarden_UpdateLook,0x52d153->0x52d170,"only asked in the three garden scenes, 6 to 8"
+ZenGarden_UpdateLook,0x52d158->0x52d170,"only asked in the three garden scenes, 6 to 8"
+ZenGarden_UpdateLook,0x52d15d->0x52d170,"only asked in the three garden scenes, 6 to 8"
+ZenGarden_MovePlant,0x52e1b6->0x52e1cd,only asked in the three garden scenes
+ZenGarden_MovePlant,0x52e224->0x52e226,"the mode was found to be the garden's (43) at the start; the lesson of level 5 is in modes 0, 17 and 33"
+ZenGarden_MovePlant,0x52e233->0x52e23f,"the mode was found to be the garden's (43) at the start; the lesson of level 5 is in modes 0, 17 and 33"
+ZenGarden_MovePlant,0x52e233->0x52e235,"the mode was found to be the garden's (43) at the start; the lesson of level 5 is in modes 0, 17 and 33"
+Reanim_MixFrames,0x479e26->0x479e1f,the number was just put to the one it is compared with (a turn of 180 degrees less): it can not be greater still
+Reanim_MixFrames,0x479e50->0x479e49,the number was just put to the one it is compared with (a turn of 180 degrees more): it can not be less still
+Reanim_MixFrames,0x479e77->0x479e70,the number was just put to the one it is compared with (a turn of 180 degrees less): it can not be greater still
+Reanim_MixFrames,0x479e9b->0x479e94,the number was just put to the one it is compared with (a turn of 180 degrees more): it can not be less still
+Reanim_Draw,0x47af28->0x47af62,asks a second time whether something hangs on the part; drawing in between does not take it away
+Reanim_Initialise,0x479ae1->0x479b0b,a number of parts below 0: 0 was asked for before and the file loader counts them
+Reanim_Initialise,0x479aea->0x479af1,the room for the parts was just handed out; it is never null
+Attachment_SetPosition,0x40629c..0x4062a9,no code: the table of the switch lies behind the end of the function
+Board_CoinValueLying41f5b0,0x41f5e5->0x41f5e7,asks a second time for the kind: silver went another way
+Coin_Draw,0x4356e9->0x43571a,asks a second time whether something hangs on the coin
+Coin_Collect,0x4365fd->0x4366c1,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Coin_Collect,0x43665c->0x43666b,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Coin_UpdateCollected,0x435017->0x43503d,asks a second time whether this was already said
+Coin_UpdateCollected,0x435079->0x43509f,asks a second time whether this was already said
+Coin_UpdateCollected,0x4350e3->0x435109,asks a second time whether this was already said
+Coin_UpdateCollected,0x4350bd->0x435278,only the three trophies for new modes come this far and the other two were asked for
+Coin_Update,0x435393->0x4353ab,Attachment_UpdateAtPlace has just put a number to 0 that is not one of the list
+Coin_Update,0x4353c6->0x4353e7,Attachment_UpdateAtPlace has just put a number to 0 that is not one of the list
+Coin_Update,0x435429->0x435441,Attachment_UpdateAtPlace has just put a number to 0 that is not one of the list
+Board_AddCoin,0x410134->0x410143,the text is made from a fixed name of 21 letters; its letters always lie outside it and are freed
+LawnMower_Update,0x45eacf->0x45ead5,asked for at the start; only the boss's ball flattens a mower and it does not roll in here
+Board_PlaceRake,0x40efb6->0x40efb8,in the garden's mode Board_CanHaveGraves says no before
+Board_PlaceRake,0x40efc1..0x40efcb,in the garden's mode Board_CanHaveGraves says no before
+Board_HasShovel,0x40e343->0x40e354,asks a second time whether there is a board
+SeedPacket_Set,0x4982af->0x4982c3,asks a second time whether it is a survival level: outside of them upgrades went another way
+SeedBank_Draw,0x497fb0->0x497fb2,the text is a number of at most 11 letters
+SeedBank_Draw,0x497fc3->0x497fc5,the text is a number of at most 11 letters
+Intro_PlaceStreetZombies,0x43ea93->0x43eab4,this half of the loop has the even kinds and 19 is asked for
+Intro_PlaceStreetZombies,0x43eb7a->0x43ebac,asks a third time whether there is a board
+Intro_PlaceStreetZombies,0x43eb93->0x43ebac,the mode was compared with 0 just before
+Intro_PlaceStreetZombies,0x43eb9d->0x43ebac,the mode was compared with 0 just before
+Intro_PlaceStreetZombies,0x43ec0b->0x43ec26,the number is how many of the kind come and 0 was left out before
+Almanac_ZombieKnown,0x405448->0x405465,asks a second time whether there is a player
+Almanac_ZombieKnown,0x40545d->0x405465,asks a third time whether there is a player
+Almanac_ZombieKnown,0x405454->0x405413,twice through and more went another way
+Almanac_ZombieKnown,0x405459->0x405413,once through with this level went another way
+Almanac_PlantAt,0x40534b->0x40534d,the loop goes over kinds 0 to 48: never negative
+Almanac_ZombieAt,0x405563->0x4055c4,the loop goes over kinds 0 to 25
+Almanac_ZombieAt,0x405568->0x4055c4,the loop goes over kinds 0 to 25
+Almanac_FreePictures,0x402725->0x402735,asks a second time whether there is a zombie
+Almanac_FreePictures,0x402756->0x402766,asks a second time whether there is a zombie
+AwardScreen_NextPage,0x40a2e9->0x40a305,asks whether there is a player after his level was read
+Text_FormatMoney,0x45b8c2->0x45b8c4,a number with its commas has at most 14 letters
+Text_FormatMoney,0x45b966->0x45b968,a number with its commas has at most 14 letters
+Text_FormatMoney,0x45b988->0x45b98a,a number with its commas has at most 14 letters
+Message_LayOut,0x45f442->0x45f462,"the only caller (0x45f3cd) comes with style 15 alone"
+Message_LayOut,0x45f488->0x45f558,asks whether a length is below 0
+SeedPacket_Set,0x4982a4->0x4982a6,all eight upgrades wait 5000 and went another way
+SeedPacket_Set,0x4982af->0x4982b1,all eight upgrades wait 5000 and went another way
+SeedPacket_Click,0x497355->0x497546,only the eight upgrades can lack a plant to stand on and the other seven were asked for
+LawnMower_Initialise,0x45e35d->0x45e35f,the speed was just set to 0
+LawnMower_Initialise,0x45e3b3->0x45e3d4,the animation of the pool cleaner has parts
+Challenge_PlacePlantAtRandom,0x42e37a->0x42e3f3,the last row is 4 for row -1 (first row 0) and else the row itself: the first is never behind the last
+Challenge_PlacePlantAtRandom,0x42e384->0x42e3ec,"the number of columns is 6, 4 or 5, set at 0x42e321, 0x42e345 and 0x42e35d"
+IZombie_Update,0x42f0c9->0x42f0cb,asks for coin 4 where the kind is 5 or 6: 4 has left at 0x42f0ba
+IZombie_Update,0x42f12b->0x42f154,"Board_NextZombie passes over zombies that are gone (+0xEC, at 0x4204ed)"
+Challenge_PuzzleDone,0x4287bb->0x4287db,"Board_NextZombie passes over zombies that are gone (+0xEC, at 0x4204ed)"
+Squirrel_RustlePlant,0x42fa8c->0x42fb53,"the same plant was tested right before (0x42fa6e to 0x42fa80), without one it has left there"
+Squirrel_Uncovered,0x42fcd0->0x42fce3,the way is counted from 0 to 3 (0x42fd68)
+Challenge_SetAllowedZombies,0x4293f0->0x4293f6,only 0 comes here: any other value has jumped at 0x4293dc
+Challenge_UpdateHammerZombies,0x429f04->0x429f06,"the kind is 0, 2 or 4 (ordinary, cone, bucket); 25 is the boss"
+Challenge_UpdateHammerZombies,0x42a009->0x42a015,"the pause lies between 30 and 100, never below 0"
+Challenge_UpdateHammerZombies,0x42a085->0x42a08f,"the pause lies between 60 and 200, never below 0"
+Challenge_InitLevel,0x423474->0x4234b4,the same pointer to the level was tested at 0x423451 and nothing was written since
+Challenge_InitLevel,0x423497->0x4234b4,the same pointer to the level was tested at 0x423451 and nothing was written since
+Challenge_InitLevel,0x423b09->0x423b40,"the mode is 0 here, tested at 0x423af7 and not changed since"
+Challenge_InitLevel,0x423b13->0x423b40,"the mode is 0 here, tested at 0x423af7 and not changed since"
+Beghouled_MatchFound,0x424f2f->0x424f7d,the number of suns is kept between 1 and 5 right before (0x424f0e to 0x424f1f)
+BeghouledTwist_Click,0x423e83->0x4241e2,Beghouled_SquareOfFourAt says yes only for columns 0 to 6 and rows 0 to 3 (0x423de4 to 0x423df6)
+BeghouledTwist_Click,0x423e8f->0x4241e2,Beghouled_SquareOfFourAt says yes only for columns 0 to 6 and rows 0 to 3 (0x423de4 to 0x423df6)
+BeghouledTwist_Click,0x423e98->0x4241e2,Beghouled_SquareOfFourAt says yes only for columns 0 to 6 and rows 0 to 3 (0x423de4 to 0x423df6)
+BeghouledTwist_Click,0x423ea1->0x4241e2,Beghouled_SquareOfFourAt says yes only for columns 0 to 6 and rows 0 to 3 (0x423de4 to 0x423df6)
+BeghouledTwist_Click,0x423ede->0x423f4b,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423ee3->0x423f4b,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423ee7->0x423f4b,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423eec->0x423f4b,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423f5c->0x423fc8,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423f64->0x423fc8,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423f69->0x423fc8,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423fe1->0x42404a,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423fe6->0x42404a,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x423feb->0x42404a,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x42405f->0x4240ad,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+BeghouledTwist_Click,0x424064->0x4240ad,"the four squares lie on the lawn: column 0 to 7, row 0 to 4"
+Challenge_DrawPictureHints,0x42899d->0x428ae1,"the row runs from 0 to 5, so nine times the row is 45 at most"
+Challenge_DrawPictureHints,0x4289f3->0x428a65,the column runs from 0 to 8
+Challenge_DrawPictureHints,0x4289f8->0x428a65,"the row runs from 0 to 5, so nine times the row is 45 at most"
+Challenge_DrawPictureHints,0x428a12->0x428a29,"only the three modes with a picture come here (0x4289a0 to 0x4289d4), not the ones with nuts"
+Challenge_DrawPictureHints,0x428a17->0x428a29,"only the three modes with a picture come here (0x4289a0 to 0x4289d4), not the ones with nuts"
+Challenge_DrawPictureHints,0x428a1b->0x428a1d,"only the three modes with a picture come here (0x4289a0 to 0x4289d4), not the adventure"
+Challenge_DrawPictureHints,0x428a27->0x428a47,"only the three modes with a picture come here, not the adventure (0x428a1b)"
+Challenge_DrawPictureHints,0x428a27->0x428a29,"only the three modes with a picture come here, not the adventure (0x428a1b)"
+Challenge_DrawPictureHints,0x428a3b->0x428a47,the lesson of the levels with nuts: only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a3b->0x428a3d,the lesson of the levels with nuts: only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a40->0x428a47,the lesson of the levels with nuts: only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a40->0x428a42,the lesson of the levels with nuts: only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a45->0x428a65,the lesson of the levels with nuts: only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a45->0x428a47,the lesson of the levels with nuts: only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a75->0x428a77,the garden's mode (43): only the three modes with a picture come here
+Challenge_DrawPictureHints,0x428a80->0x428a8c,"the garden's scenes, after 0x428a75: only the three modes with a picture come here"
+Challenge_DrawPictureHints,0x428a80->0x428a82,"the garden's scenes, after 0x428a75: only the three modes with a picture come here"
+Challenge_DrawPictureHints,0x428a85->0x428a8c,"the garden's scenes, after 0x428a75: only the three modes with a picture come here"
+Challenge_DrawPictureHints,0x428a85->0x428a87,"the garden's scenes, after 0x428a75: only the three modes with a picture come here"
+Challenge_DrawPictureHints,0x428a8a->0x428aa5,"the garden's scenes, after 0x428a75: only the three modes with a picture come here"
+Challenge_DrawPictureHints,0x428a8a->0x428a8c,"the garden's scenes, after 0x428a75: only the three modes with a picture come here"
+ZenGarden_CreatePlant,0x52bd15->0x52bd83,Plant_Initialise has just given the plant its animation: the id is not 0
+ZenGarden_CreatePlant,0x52bd1d->0x52bd83,Plant_Initialise has just given the plant its animation: the id is a place of the pool
+ZenGarden_CreatePlant,0x52bd2d->0x52bd83,Plant_Initialise has just given the plant its animation: the place still has that id
+ZenGarden_PlantNeed,0x52d5a6->0x52d4e8,less than 3 seconds since the last water; but 0x52d596 lets only more than 15 of the same difference through
+ZenGarden_StartLesson,0x530e14->0x530e23,"the text is the name written at 0x530dca, always 17 letters"
+ZenGarden_ToolLands,0x52ddf1->0x52dfd8,column and row come from the same place of the table of spots; without one both are -1 and 0x52dde8 has left
+ZenGarden_NextGarden,0x52f8bc->0x52fa7f,the name of the group of pictures has always 24 letters (0x6ebd78)
+ZenGarden_NextGarden,0x52f9bd->0x52f9cc,the name of the group of pictures has always 26 letters (0x6ebd28)
+ZenGarden_NextGarden,0x52f9ff->0x52fa7f,the name of the group of pictures has always 27 letters (0x6ebd44)
+ZenGarden_NextGarden,0x52fafb->0x52fb0a,"the text is the name written at 0x52faa8, always 25 letters"
+ZenGarden_SellPlant,0x52c2c5->0x52c2c7,a whole number with separators has at most 14 letters
+ZenGarden_SellPlant,0x52c36e->0x52c370,a whole number with separators has at most 14 letters
+ZenGarden_SellPlant,0x52c394->0x52c396,a whole number with separators has at most 14 letters
+ZenGarden_SellPlant,0x52c4a9->0x52c4af,zero only if the sum of the pool's block and the place in it is 0
+ZenGarden_SellPlant,0x52c4b8->0x52c4c7,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c4b8->0x52c4ba,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c4dc->0x52c4eb,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c4dc->0x52c4de,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c4fe->0x52c50d,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c4fe->0x52c500,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c526->0x52c932,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c526->0x52c52c,"comes only from 0x52c4a9, which always jumps"
+ZenGarden_SellPlant,0x52c62a->0x52c62c,the text is empty (0x6eb2e8)
+TreeOfWisdom_Construct,0x430d87->0x430d8d,the part's name has at most 11 letters (0x6ed310 with a number up to 50)
+TreeOfWisdom_Construct,0x430f2f->0x430f31,the part's name has at most 11 letters (0x6ed310 with a number up to 50)
+TreeOfWisdom_Construct,0x430e62->0x430e68,the part's name has at most 7 letters (0x6ed31c with a number up to 6)
+TreeOfWisdom_Construct,0x430eef->0x430ef1,the part's name has at most 7 letters (0x6ed31c with a number up to 6)
+TreeOfWisdom_Grow,0x430ff4->0x430ffa,the part's name has at most 11 letters (0x6ed310 with a number up to 51)
+TreeOfWisdom_Grow,0x4310c7->0x4310c9,the part's name has at most 11 letters (0x6ed310 with a number up to 51)
+TreeOfWisdom_Leave,0x43162c->0x43163b,the name of the file with the level has at least 20 letters (0x6f1b98 with two numbers)
+Plant_ToolTipText,0x46e37d->0x46e38c,the text looked up is the plant's name of at least six letters and ten more: never short enough to lie inside the record
+Plant_UpdateByType,0x469690->0x4697e8,asks a second time whether it is asleep; that ended the function before
+Projectile_DrawShadow,0x476989->0x47698b,asks a second time for the same byte that was not 0 four jumps before
+Plant_UpdateMagnet,0x46842d->0x46854f,Board_NextZombie never hands out a removed enemy
+Zombie_EatPlant,0x54470a->0x544710,asks a second time whether it is awake; one that is not ended the function before
+Plant_Initialise,0x46456a->0x464a46,the animation of every plant has parts
+Plant_Initialise,0x464596->0x464a46,the animation of every plant has parts
+Plant_Initialise,0x4648a0->0x464a46,the animation of every plant has parts
+Plant_Initialise,0x464942->0x464a46,the animation of every plant has parts
+Plant_Initialise,0x46499f->0x464a46,every kind of plant has an animation
+Zombie_UpdateGarlic,0x54023c->0x54023e,the lawn has rows 0 to 5: the row before it is 4 at most
+Plant_UpdateBlink,0x46a62c->0x46a63a,the animation of every one of the 53 kinds has the part anim_idle
+Plant_Initialise,0x464a33->0x464a43,the animation of every one of the 53 kinds has the part anim_idle
+Plant_Initialise,0x4640f5->0x46412d,only the animations of types 3 and 49 and 50 have the part _ground asked for just before
+Beghouled_NoMovesMessage,0x4280b2->0x4280c1,"the text is the name written at 0x428072, always 27 letters"
+Beghouled_MatchFound,0x424d84->0x424d93,"the text is the name written at 0x424d3d, always 26 letters"
+Beghouled_MatchFound,0x424e64->0x424e73,"the text is the name written at 0x424dfc, always 31 letters"
+Challenge_InitLevel,0x4235f1->0x423612,"the text is the name written at 0x423524 or 0x423578, always 22 letters"
+Challenge_CheckPicture,0x428845->0x428916,"the row runs from 0 to 5, so nine times the row is 45 at most"
+Challenge_CheckPicture,0x428897->0x428940,the column runs from 0 to 8
+Challenge_CheckPicture,0x4288a0->0x428940,"the row runs from 0 to 5, so nine times the row is 45 at most"
+Challenge_PlaceGraveInWave,0x42a25f->0x42a2f2,the column runs from 4 to 8
+Challenge_PlaceGraveInWave,0x42a268->0x42a2f2,the row runs from 0 to 5
+Challenge_HoldsWaves,0x42a106->0x42a123,the same pointer to the level was tested at 0x42a0d2 and nothing was written since
+Survival_NextRound,0x43059c->0x4305ab,"the text is the name written at 0x430551, always 23 letters"
+Challenge_UpdateSlotMachine,0x42751d->0x42752c,"the text is the name written at 0x4274cf, always 33 letters"
+Challenge_UpdateSlotMachine,0x4276d3->0x427fea,"the text is the name written at 0x4276a1, always 32 letters"
+Challenge_UpdateSlotMachine,0x427581->0x427583,"the message has no time left here (0x4274bc), and nothing in between shows one"
+Challenge_UpdateSlotMachine,0x42759a->0x4275a0,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x42759a->0x42759c,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x4275ae->0x4275a6,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x4275ae->0x4275b0,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x4275c1->0x4275c5,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x4275c1->0x4275c3,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x4275ce->0x42762d,"comes only from 0x427581, where the message never has time left"
+Challenge_UpdateSlotMachine,0x4275ce->0x4275d0,"comes only from 0x427581, where the message never has time left"
+VaseBreaker_ShowShovelAdvice,0x42d2b8->0x42d2c7,"the text is the name written at 0x42d17d, always 27 letters"
+Challenge_UpdateStorm,0x427229->0x42722b,the time was compared with 300 already (0x427206)
+Challenge_UpdateStorm,0x427238->0x42723a,the time was compared with 150 already (0x427215)
+Challenge_UpdateRainingSeeds,0x42708e->0x427090,for levels up to 50 (0x427065) the number is at most 4 * 8 + 10 - 2 = 40
+Challenge_UpdateRainingSeeds,0x42709a->0x42709c,a number over 40 has left at 0x42708e
+Challenge_UpdateRainingSeeds,0x427139->0x427050,the same kind (0x29) has left at 0x4270fa
+Hammer_HitZombie,0x42570a->0x425760,"Board_NextZombie passes over zombies that are gone (+0xEC, at 0x4204ed)"
+Zombiquarium_Update,0x42bc42->0x42bc69,"the same mark was 0 at 0x42bbd0, and only a text is made in between"
+Beghouled_Update,0x42663b->0x426662,"the same mark was 0 at 0x4265ca, and nothing in between shows this advice"
+Beghouled_Update,0x4266c7->0x4266d6,Beghouled_SquareOfFourAt said yes: column 0 to 6 (0x423de4 to 0x423df6)
+ZenGarden_UseTool,0x52d975->0x52d977,"the speed comes from the file of animation 0x69, which plays forwards (20 pictures a second)"
+Challenge_UpdateConveyor,0x42688f->0x42689a,the same pointer to the level was tested at 0x426858 and nothing was written since
+TreeOfWisdom_Click,0x43175b->0x431762,"Board_HitTest finds the tree only while the hand holds food, 0x11 (0x414f0f)"
+Board_CheatDance,0x41e942->0x41e970,Board_NextZombie skips records whose gone byte (0xEC) is set
+Board_ZombieUnderMouse,0x411cab->0x411d42,Board_NextZombie skips records whose gone byte (0xEC) is set
+Board_DrawMoney,0x41dbf3->0x41dbf5,moneyShown above 0 was checked at the start; so the colour is never below 0
+Board_DrawMoney,0x41dcc4->0x41dcc6,the text is an amount of at most 999990: never 16 letters
+Board_DrawScenery,0x419a0f->0x419a2a,0x419a05 and 0x419a0a let only scenes 2 and 3 come here; the other scenes are asked for in vain
+Board_DrawScenery,0x419a19->0x419a2a,0x419a05 and 0x419a0a let only scenes 2 and 3 come here; the other scenes are asked for in vain
+Board_DrawScenery,0x419a1e->0x419a2a,0x419a05 and 0x419a0a let only scenes 2 and 3 come here; the other scenes are asked for in vain
+Board_DrawScenery,0x419a28->0x419a2a,0x419a05 and 0x419a0a let only scenes 2 and 3 come here; the other scenes are asked for in vain
+Board_RowAllowed,0x4110bc->0x4110be,only rows of kind 2 come to this second question for the same thing
+Board_PickGraveZombie,0x410d4f->0x410dbf,the number of kinds is 2 or 3 here; never 0
+Board_SetAllowedZombies,0x40dfe2->0x40dfea,the same pointer to the player was followed at 0x40dfcb already
+Board_SetAllowedZombies,0x40dfaf->0x40dfea,app.board was asked for at 0x40df76 already: 0 has left there
+Board_StartWave,0x41648e->0x416490,only the kinds 0x14 and 0xC come here (0x416477 and 0x41647c); never 0x19
+Board_SpawnHidden,0x4162c8->0x4162ca,Board_PickGraveZombie gives only the kinds 0; 2 and 4
+Board_SpawnFromWater,0x415ef0->0x415ef2,the number is 2 or 3; never above the 8 of the list
+Board_SpawnFromWater,0x415f03->0x415f8c,the number is 2 or 3; never 0
+Board_SpawnFromAir,0x4161a3->0x4161a5,the list always has 25 squares and the number is 2 or 3
+Board_SpawnFromAir,0x4161a9->0x4161e4,the list always has 25 squares and the number is 2 or 3
+Board_SpawnFromAir,0x4161ad->0x4161e4,the list always has 25 squares and the number is 2 or 3
+Board_ApplyCheatLooks,0x419529->0x41952b,checks of the library's list iterator that the function itself has just made of the same list
+Board_ApplyCheatLooks,0x419538->0x41953a,checks of the library's list iterator that the function itself has just made of the same list
+Board_ApplyCheatLooks,0x419548->0x41954a,checks of the library's list iterator that the function itself has just made of the same list
+Board_ApplyCheatLooks,0x41956c->0x41956e,checks of the library's list iterator that the function itself has just made of the same list
+Board_ApplyCheatLooks,0x41957c->0x41957e,checks of the library's list iterator that the function itself has just made of the same list
+Board_PlantsAreChosen,0x40f1f1->0x40f244,the same modes 0x2B and 0x32 have left at 0x40f1d1 and 0x40f1d6
+Board_PlantsAreChosen,0x40f1f6->0x40f244,the same modes 0x2B and 0x32 have left at 0x40f1d1 and 0x40f1d6
+Board_PlantsAreChosen,0x40f21b->0x40f244,mode 0x31 with a board has left at 0x40f1c3; App_IsMode49 says no without a board
+Board_SetScene,0x40dbd1->0x40dbd3,the kinds of the rows were set just above: only 0; 1 and 2; never 3
+Board_SetScene,0x40dbd6->0x40dbe2,the kinds of the rows were set just above: only 0; 1 and 2; never 3
+Board_SetScene,0x40dbd6->0x40dbd8,the kinds of the rows were set just above: only 0; 1 and 2; never 3
+Board_SetScene,0x40dcfa->0x40dedd,Board_IsPlainNight has said yes at 0x40dc49: that is only so in scene 1 (0x41fc52)
+Board_PlanWaves,0x40c804->0x40c816,the mode copied from edx is 0 here (0x40c7f1)
+Board_PlanWaves,0x40c808->0x40c825,the mode copied from edx is 0 here (0x40c7f1)
+Board_PlanWaves,0x40c827->0x40c89b,the mode is 0 here (0x40c7f1); the same is asked again
+Board_PlanWaves,0x40c856->0x40c870,the mode is 0 here (0x40c7f1); the same is asked again
+Board_PlanWaves,0x40cc73->0x40ccb5,"points are at least 1: the rounds done are never negative, except in a damaged save"
+Board_PlanWaves,0x40c99d->0x40c99f,App_IsSurvival has said yes: only modes 1 to 15 come here; the three ranges cover them
+Board_PlanWaves,0x40cd44->0x40ce1a,app.board was asked for at 0x40cd0d already: 0 has left there
+Board_PlanWaves,0x40cd7d->0x40ce1a,app.board was asked for at 0x40cd0d already: 0 has left there
+Board_PlanWaves,0x40cdbe->0x40ce1a,app.board was asked for at 0x40cd0d already: 0 has left there
+Board_PlanWaves,0x40cdeb->0x40ce1a,app.board was asked for at 0x40cd0d already: 0 has left there
+Board_PlanWaves,0x40cdfd->0x40ce1a,app.board was asked for at 0x40cd0d already: 0 has left there
+Board_PlanWaves,0x40cd9b->0x40cdb7,the mode was found to be 0 at 0x40cd8b already
+Board_PlanWaves,0x40cda5->0x40cdb7,the mode was found to be 0 at 0x40cd8b already
+Board_PlanWaves,0x40ca65->0x40ca75,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40ca9d->0x40caad,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40cacd->0x40cadd,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40cafd->0x40cb0d,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40cb31->0x40cb40,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40cc91->0x40cc9d,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40ccd2->0x40cce1,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40ceb1->0x40cec0,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40cf16->0x40cf25,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40cfdb->0x40cfeb,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d00f->0x40d01f,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d03f->0x40d04f,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d06f->0x40d07f,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d09f->0x40d0af,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d0cf->0x40d0df,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d0ff->0x40d10f,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d12f->0x40d13f,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d15f->0x40d16f,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d193->0x40d1a2,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d1e5->0x40d1f5,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d219->0x40d229,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d249->0x40d259,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d279->0x40d289,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d2a9->0x40d2b9,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d2d9->0x40d2e9,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d309->0x40d319,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d339->0x40d349,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d369->0x40d379,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d39d->0x40d3ac,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d3f5->0x40d401,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d41d->0x40d429,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d445->0x40d451,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d46d->0x40d479,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Board_PlanWaves,0x40d499->0x40d4a4,"is the wave full (50)? at these places a wave has 15 at most (level 45: 5 bungees, 8, a flag, a new kind); the 8 is a hard limit at 0x40cc31"
+Challenge_SetAllowedZombies,0x4298e9->0x429906,the same pointer to the level was tested at 0x4298be and nothing was written since
+Challenge_PuzzleDone,0x428676->0x428678,the mode is 0 here: any other has jumped at 0x42865c
+Challenge_ToolTip,0x42555a->0x425637,Board_HitTest finds the handle (0x12) only while the machine's state is 0
+ZenGarden_Click,0x53034e->0x5303a8,the mode is 43 here: 0x530318 lets no other through
+ZenGarden_CreatePlant,0x52bd0e->0x52bd83,Plant_Initialise has just made an animation in the program's effects (0x47c771): without them it does not come back
+ZenGarden_SellPlant,0x52c6af->0x52c6be,"what Dave says here, his line 1700, has far more than 15 letters, and a text keeps its room"
+ZenGarden_SellPlant,0x52c8d4->0x52c8e3,"what Dave says here, his line 1700, has far more than 15 letters, and a text keeps its room"
+ZenGarden_SellPlant,0x52c80b->0x52c838,"Board_PlantsAt has just found the plant by the same walk (Board_NextPlant), so the walk finds at least that one"
+Board_UpdateFinish,0x40f4c5->0x40f4d2,the mode is 1 to 15 here: 0x40f4b9 and 0x40f4be let no other through
+Board_UpdateFinish,0x40f4ca->0x40f4d2,the mode is 1 to 15 here: 0x40f4b9 and 0x40f4be let no other through
+Board_UpdateFinish,0x40f530->0x40f532,mode 0 comes here only when the level is not 35 (0x40f503); with 35 it has left at 0x40f50c
+Board_UpdateFinish,0x40f710->0x40f712,the mower that is just being paid still counts: at least one; so 6 less their number stays below 6
+Board_BeginPlay,0x40f301->0x40f310,the name of a saved level is a folder and a pattern of 22 letters: never below 16
+Board_ZombieGotThrough,0x416acb->0x416cbf,new gives memory or throws; never nothing
+Board_ZombieGotThrough,0x416b88->0x416b97,the pattern is a text of 26 letters in the program: always in memory of its own
+Board_StartLevel,0x40edd0->0x40edd7,scene 3 in mode 0 means a level from 31 to 40 (0x40da01 and 0x40da23); 31 has left at 0x40edcb
+Board_StartLevel,0x40edda->0x40ede9,scene 3 in mode 0 means a level from 31 to 40 (0x40da01 and 0x40da23); up to 36 has left at 0x40edd5
+Board_StartLevel,0x40eddf->0x40ede9,scene 3 in mode 0 means a level from 31 to 40 (0x40da01 and 0x40da23); up to 36 has left at 0x40edd5
+Board_CheckAchievements,0x41f36f->0x41f38d,modes 0x33 to 0x3C have left at 0x41f30e
+Board_CheckAchievements,0x41f38f->0x41f391,mode 0 has gone on at 0x41f365: it is never 0 here
+Board_DropReward,0x420c21->0x420c2d,the same pointer to the player was found not to be 0 at 0x420bec
+Board_DropReward,0x420c26->0x420c2d,the same count of wins was found above 0 at 0x420bf2
+Board_DropReward,0x420c81->0x420c8d,the same pointer to the player was followed at 0x420c5e
+Board_UpdateLevel,0x41902f->0x41916e,the mode was found to be 0 at 0x418ffe
+Board_DrawScenery,0x419b61->0x419b6f,behind the function's end: after int3 a small function of its own begins at 0x419b50
+Board_DrawScenery,0x419b61->0x419b63,behind the function's end: after int3 a small function of its own begins at 0x419b50
+Board_PlantAt,0x414a0c->0x414a0e,the mode is 0x2B here (0x4149f5); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_PlantAt,0x414a1b->0x414a5e,the mode is 0x2B here (0x4149f5); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_PlantAt,0x414a1b->0x414a1d,the mode is 0x2B here (0x4149f5); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_PlantAt,0x414adc->0x414ade,the mode is 0x2B here (0x4149f5); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_PlantAt,0x414aeb->0x414bda,the mode is 0x2B here (0x4149f5); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_PlantAt,0x414aeb->0x414af1,the mode is 0x2B here (0x4149f5); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_PlantAt,0x414b9b->0x414c16,the plant is not 0 here: 0x414b87 and 0x414b8f have asked
+Board_HighlightPlant,0x411ea6->0x411ee7,Board_TopPlantAt has said yes: the plant was found by Board_PlantsAt which knows only columns 0 to 8 and rows 0 to 5
+Board_HighlightPlant,0x411eab->0x411ee7,Board_TopPlantAt has said yes: the plant was found by Board_PlantsAt which knows only columns 0 to 8 and rows 0 to 5
+Board_HighlightPlant,0x411ec9->0x411ee7,Board_TopPlantAt has said yes; in a nut level without the shovel's lesson Board_PlantsAt finds nothing
+Portal_MakeOne,0x452de8->0x452e1d,this way makes an animation next (0x452e64) in the program's effects (0x47c771): without them it does not come back
+Board_HighlightPlant,0x411f61->0x411f63,the mode is 0x2B here (0x411f48); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_HighlightPlant,0x411f70->0x411f8e,the mode is 0x2B here (0x411f48); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_HighlightPlant,0x411f70->0x411f72,the mode is 0x2B here (0x411f48); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_ClickWithPlant,0x413aa5->0x413aed,in the garden Board_CanPlantAt gives reason 11 only where the garden shown is 3 (0x4115c2)
+Board_ClickWithPlant,0x41404b->0x41404d,the mode is 0x1B here (0x414007); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_ClickWithPlant,0x41405a->0x414080,the mode is 0x1B here (0x414007); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_ClickWithPlant,0x41405a->0x41405c,the mode is 0x1B here (0x414007); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_ClickWithPlant,0x414099->0x41409b,the mode is 0x1B here (0x414007); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_ClickWithPlant,0x4140a8->0x4140cb,the mode is 0x1B here (0x414007); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_ClickWithPlant,0x4140a8->0x4140aa,the mode is 0x1B here (0x414007); App_IsNutLevel says yes only in modes 0; 0x11 and 0x21
+Board_LevelWon,0x40fba6->0x40fbac,in level 35 only the last round comes here (0x40fb50); in modes 0x33 to 0x3B VaseBreaker_LastRound always says yes and mode 0x3C has gone at 0x40fa24
+Board_ClickWithPlant,0x4137b3->0x413c3a,Board_CanPlantAt gives reason 8 only for the eight upgrades 0x28 to 0x2F; the other seven were asked for before
+Challenge_InitLevel,0x423a76->0x423ae3,"only the modes 20 and 24 come here (0x423997, 0x42399c), and 20 has gone another way"
+Challenge_PlacePuzzlePlants,0x42ed0a->0x42ed0c,"here 10 rounds or more are done (0x42ecfb), so half of them and 3 is at least 8"
+Challenge_PlacePuzzlePlants,0x42ed1b->0x42ed1d,"here 10 rounds or more are done (0x42ecfb), so half of them and 3 is at least 8"
+Challenge_PlacePuzzlePlants,0x42ed32->0x42ed34,"here 10 rounds or more are done (0x42ecfb), so a third of them and 2 is at least 5"
+Challenge_PlacePuzzlePlants,0x42ed43->0x42ed45,"here 10 rounds or more are done (0x42ecfb), so a third of them and 2 is at least 5"
+Upsell_ScenePool,0x4424ef->0x4424f1,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x44257a->0x44257c,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442605->0x442607,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442692->0x442694,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x44271d->0x44271f,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x4427a2->0x4427a4,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442829->0x44282b,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x4428ae->0x4428b0,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442939->0x44293b,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x4429c6->0x4429c8,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442a51->0x442a53,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442adc->0x442ade,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442b69->0x442b6b,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442bf4->0x442bf6,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442c7f->0x442c81,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool,0x442d0c->0x442d0e,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x4431e5->0x4431e7,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x443270->0x443272,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x4432fb->0x4432fd,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x443382->0x443384,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x443407->0x443409,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x443492->0x443494,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x44351f->0x443521,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x4435aa->0x4435ac,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x443635->0x443637,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x4436c2->0x4436c4,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_ScenePool2,0x44374d->0x44374f,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443bbd->0x443bbf,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443c4a->0x443c4c,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443cd5->0x443cd7,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443d60->0x443d62,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443de7->0x443de9,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443e6c->0x443e6e,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443ef7->0x443ef9,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x443f84->0x443f86,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x44400f->0x444011,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x44409a->0x44409c,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneFog,0x444127->0x444129,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444a6f->0x444a71,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444afa->0x444afc,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444b87->0x444b89,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444c0c->0x444c0e,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444c91->0x444c93,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444d1e->0x444d20,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444da3->0x444da5,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444e28->0x444e2a,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444eb5->0x444eb7,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444f40->0x444f42,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x444fcb->0x444fcd,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x445058->0x44505a,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Upsell_SceneRoof,0x4450e3->0x4450e5,"the lawn was just cleared and has room for 1024 enemies, so there is always a place"
+Tutorial_SetState,0x4182ef->0x418d4b,"the name of the text is written in the program and has 26 letters, so it always lies in its own memory (16 or more)"
+Tutorial_SetState,0x418411->0x418420,"the name of the text is written in the program and has 19 letters, so it always lies in its own memory (16 or more)"
+Tutorial_SetState,0x41854f->0x418d4b,"the name of the text is written in the program and has 23 letters, so it always lies in its own memory (16 or more)"
+Tutorial_SetState,0x4186b2->0x4186c1,"the name of the text is written in the program and has 27 letters, so it always lies in its own memory (16 or more)"
+Tutorial_Update,0x417b2b->0x417b3a,"the name of the text is written in the program and has 25 letters, so it always lies in its own memory (16 or more)"
+Tutorial_Update,0x417cc8->0x417cd7,"the name of the text is written in the program and has 25 letters, so it always lies in its own memory (16 or more)"
+Tutorial_Update,0x417f62->0x417f71,"the name of the text is written in the program and has 25 letters, so it always lies in its own memory (16 or more)"
+Intro_UpdateZombiesWon,0x440d2e->0x440d3d,"the name of the text is written in the program and has 24 letters, so it always lies in its own memory (16 or more)"
+Intro_UpdateZombiesWon,0x440e40->0x440e42,the text is the empty one written in the program
+Intro_UpdateZombiesWon,0x440d68->0x440d79,only when there is no memory left
+Intro_UpdateZombiesWon,0x440dfc->0x440e2a,only when there is no memory left
+Intro_Start,0x43efe9->0x43effb,the mode was found to be 0 at 0x43efd8 and nothing changed it
+Intro_Start,0x43efed->0x43f000,the mode was found to be 0 at 0x43efd8 and nothing changed it
+Intro_Start,0x43f143->0x43f20b,the mode was found to be 0 at 0x43f10a and nothing changed it
+Intro_Start,0x43f175->0x43f20b,the mode was found to be 0 at 0x43f10a and nothing changed it
+Intro_Start,0x43f1c8->0x43f20b,the mode was found to be 0 at 0x43f10a and nothing changed it
+Intro_Start,0x43f06c->0x43f077,"there is a level, asked at 0x43f055"
+Intro_Finished,0x4412e3->0x44131a,only one of the two lines 1503 and 1553 leads here (0x44113a)
+Intro_Finished,0x44130e->0x44131a,only one of the two lines 1503 and 1553 leads here (0x44113a)
+Intro_MouseDown,0x44174b->0x441782,only one of the two lines 1503 and 1553 leads here (0x4415b0)
+Intro_MouseDown,0x441776->0x441782,only one of the two lines 1503 and 1553 leads here (0x4415b0)
+Intro_KeyDown,0x441ccf->0x441d05,only one of the two lines 1503 and 1553 leads here (0x441b3f)
+Intro_KeyDown,0x441cf9->0x441d05,only one of the two lines 1503 and 1553 leads here (0x441b3f)
+SeedChooser_DaveChooses,0x4928a3->0x4928a9,the number of plants is odd and constant (49)
+SeedChooser_DaveChooses,0x4928cc->0x4928ce,the number drawn is below the sum of all weights
+SeedChooser_UpdateViewLawn,0x49335e->0x493472,the flag was cleared just before
+SeedChooser_UpdateViewLawn,0x49347f->0x49348e,"the name of the text is written in the program and has 19 letters, so it always lies in its own memory (16 or more)"
+SeedChooser_MouseDown,0x49503a->0x495044,only when there is no memory left
+CrazyDave_UpdateTalk,0x459e51->0x459e53,the index is below the count: the condition of the loop
+CrazyDave_UpdateTalk,0x459e76->0x459e78,the index is below the count: the condition of the loop
+Upsell_ShowModeScreen,0x444219->0x444239,only when there is no memory left
+Music_Reload,0x460ba8->0x460bb7,"the file name is written in the program and has 20 letters, so it always lies in its own memory (16 or more)"
+Achievements_TakeFromService,0x470bbd->0x470be1,the same was asked at the start (0x470b70)
+Achievements_TakeFromService,0x470bca->0x470be1,the same was asked at the start (0x470b7d)
+Store_PointerOver,0x49a743->0x49a87b,the item is one of 0 to 29
+GameSelector_SyncTrophies,0x44eef6->0x44ef1a,the player was found at 0x44eedf
+GameSelector_SyncTrophies,0x44ef55->0x44ef8a,the player was found at 0x44eedf
+Store_BuyItem,0x49b3be->0x49b3cd,"the name of the text is written in the program and has 18 letters, so it always lies in its own memory (16 or more)"
+Store_BuyItem,0x49b3de->0x49b3ed,"the name of the text is written in the program and has 20 letters, so it always lies in its own memory (16 or more)"
+Store_BuyItem,0x49b409->0x49b418,"the name of the text is written in the program and has 18 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43df4c->0x43df5b,"the name of the text is written in the program and has 21 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43dfa5->0x43dfb4,"the name of the text is written in the program and has 21 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43dffe->0x43e00d,"the name of the text is written in the program and has 21 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43e056->0x43e065,"the name of the text is written in the program and has 25 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43e42c->0x43e43b,"the name of the text is written in the program and has 21 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43e484->0x43e493,"the name of the text is written in the program and has 17 letters, so it always lies in its own memory (16 or more)"
+Intro_LoadStep,0x43dc9b->0x43dc9d,level 50 is the last one and gives plant 40
+Store_PointerOver,0x49a8c5->0x49a8d9,things that are not offered were passed over before
+Text_DrawLine,0x5280f3->0x5280f5,the original's own check that the place lies within the text; the loop around it ends there
+Text_DrawLine,0x52822e->0x528230,the original's own check that the place lies within the text; the loop around it ends there
+Text_DrawLine,0x52827c->0x52827e,the original's own check that the place lies within the text; the loop around it ends there
+Text_DrawLines,0x5283d9->0x5283db,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528c58->0x528c5a,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528c7a->0x528c7c,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528c97->0x528c99,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528cdd->0x528cdf,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528cfa->0x528cfc,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528d5e->0x528d60,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_SplitLines,0x528d93->0x528d95,the original's own check that the place lies within the text; the loop around it ends there
+ToolTip_CalculateSize,0x528ea6->0x528ea8,the original's own check that the line is one of the list; the loop around it ends there
+ToolTip_Draw,0x529452->0x529454,the original's own check that the line is one of the list; the loop around it ends there
+Text_DrawWithTransform,0x520266->0x520268,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5202b0->0x5202b2,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x520310->0x520312,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x520325->0x52032b,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x520335->0x520337,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5203ed->0x5203ef,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x520400->0x520402,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x52040e->0x520410,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5204d0->0x5204d2,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5204df->0x5204e1,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5204ed->0x5204ef,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5207cd->0x5207cf,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Text_DrawWithTransform,0x5207d9->0x5207db,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+Reanim_TrackPictureMatrix,0x47ac4a->0x47ac4f,the address of a cell of the atlas is never null
+Animation_DrawTrack,0x47a5f1->0x47a5fc,the address of a cell of the atlas is never null
+Animation_DrawTrack,0x47aa76->0x47aae8,with neither a picture nor a text nor the whole screen the function has returned before
+Board_SortDrawList2,0x422aab->0x422ac9,the first row is never the row that is put in its place
+Board_SortDrawList,0x422563->0x422574,more than one row is left here so the ends differ
+Board_SortDrawList,0x42257f->0x42255c,the loop goes round only with more than 32 rows left
+Board_SortDrawList,0x422598->0x4225ab,more than 32 rows are left here
+Board_DrawSorted,0x41a42c->0x41a7f9,the list always has rows: the lawn's own parts are put in without a condition
+Board_DrawSorted,0x41a446->0x41a7e7,the list is filled only with the kinds that have a branch here
+Board_DrawSorted,0x41a5c8->0x41a7e7,the parts of the last enemy are put in only when it is there
+Message_DrawLetters,0x45f964->0x45fb8e,the length of a text is never negative
+Message_DrawLetters,0x45fb6f->0x45fb71,a text of one letter never needs memory of its own
+Message_Draw,0x45fff1->0x45fff3,the time left has been found above 0 before
+Text_DrawLine,0x52824c->0x528274,the same flag has been found set at 0x528229
+Text_DrawLine,0x5282b8->0x52823a,the jump table behind the code read as instructions
+Text_DrawLine,0x5282b8->0x5282ba,the jump table behind the code read as instructions
+Text_DrawLines,0x528581->0x528583,the blank the line is broken at lies before the end of the text
+Text_DrawLines,0x52858b->0x5285c2,the blank the line is broken at lies before the end of the text
+Text_DrawLines,0x52858b->0x52858d,the blank the line is broken at lies before the end of the text
+SeedPacket_Draw,0x496499->0x4964a3,the time until the packet is ready has been found above 0 before
+SeedPacket_Draw,0x4966e9->0x4966eb,a price has few letters and never needs memory of its own
+SeedPacket_Draw,0x4967c9->0x4967cf,a price has few letters and never needs memory of its own
+SeedPacket_Draw,0x496879->0x49687b,a price has few letters and never needs memory of its own
+Board_DrawLevelName,0x41b516->0x41b520,mode 0 has gone another way at 0x41b418 and no mode is below 0
+Board_DrawLevelName,0x41b70c->0x41b71b,the text is a fixed one of the program with 17 letters
+Board_DrawGardenTools,0x41c0e5->0x41c24c,the loop knows tools 6 to 15 only and each has its branch
+Text_DrawWithTransform,0x5203e9->0x5203ef,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+SeedChooser_MouseDown,0x4952e1->0x495300,the state was found to be 1 at 0x49529d
+GameSelector_SyncPlayer,0x44ed83->0x44eda2,the player was found at 0x44ed60
+GameSelector_SyncPlayer,0x44ec72->0x44ec74,the text is the empty one written in the program
+GameSelector_SyncPlayer,0x44ec99->0x44ec9b,the text is the empty one written in the program or a title of 9 letters
+GameSelector_SyncPlayer,0x44ec53->0x44ec55,the text is the empty one written in the program or a title of 9 letters
+AwardScreen_Update,0x409dff->0x40a049,with an empty list the last piece asked for right after (0x40a087) would end the game with the error of the library
+Achievements_TakeFromService,0x470c42->0x470c44,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c48->0x470c5e,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c48->0x470c4a,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c52->0x470c54,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c58->0x470c93,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c58->0x470c5a,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c80->0x470c5a,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c85->0x470c5a,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+Achievements_TakeFromService,0x470c8a->0x470c5a,the 20 rows looked at (0x72a4d8 to 0x72a6b8) are the modes 16 to 35 only
+AwardScreen_Update,0x409e2f->0x409e31,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409e67->0x409e69,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409e95->0x409e97,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409ecd->0x409ecf,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409eff->0x409f01,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409f31->0x409f33,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409f63->0x409f65,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409f91->0x409f93,"the library checks the index, which is below the count"
+AwardScreen_Update,0x409ff2->0x409ff4,"the library checks the index, which is below the count"
+AwardScreen_Update,0x40a018->0x40a01a,"the library checks the index, which is below the count"
+AwardScreen_Update,0x40a087->0x40a089,"the library checks the index, which is below the count"
+AwardScreen_Update,0x40a0d4->0x40a0d6,"the library checks the index, which is below the count"
+Text_DrawWithTransform,0x5204cc->0x5204d2,the original's own check that a place lies within its list of layers; the loops go from its begin to its end
+PoolEffect_Load,0x470f97->0x470fa2,the program ends when there is no memory; without the picture the next line would write to address 0x24
+Board_PlanWaves,0x40c975->0x40c977,the only way here is 0x40c8a5: the mode is 1 to 15; mode 0x1F has gone at 0x40c8ae
+Board_ClickWithShovel,0x414703->0x41474f,a plant of kind 0x2B is found only by Board_PlantsAt (Board_FindPlantNearPointer gives kinds 0x1E and 0x23) which knows only columns 0 to 8 and rows 0 to 5
+Board_ClickWithShovel,0x414708->0x41474f,a plant of kind 0x2B is found only by Board_PlantsAt (Board_FindPlantNearPointer gives kinds 0x1E and 0x23) which knows only columns 0 to 8 and rows 0 to 5
+Board_ClickWithShovel,0x414726->0x41474f,a plant of kind 0x2B is found only by Board_PlantsAt (Board_FindPlantNearPointer gives kinds 0x1E and 0x23) which finds nothing in a nut level without the shovel's lesson
+Board_UpdateHeldPacketGlow,0x43d0d7->0x43d160,Board_PixelToColumn gives -1 to 8 and in the garden -1 to 7 (the three tables of places)
+Board_UpdateHeldPacketGlow,0x43d0e4->0x43d160,Board_PixelToRow gives -1 to 5 and in the garden -1 to 3 (the three tables of places)
+Board_AddPlantWithEffects,0x41070e->0x410710,the kind is 0x23 here (0x4106f6) and the mark is set only for the ten kinds asked for from 0x4106bb on; 0x23 is none of them
+Board_BurnRow,0x421114->0x421116,the speed comes from the file of animation 0x22 which plays forwards (12 pictures a second)
+Board_LevelWon,0x40fa91->0x40faa0,the pattern is a text of 24 letters in the program: always in memory of its own
+Board_StartLevel,0x40ecac->0x40ecf0,a hammer level in mode 0 has gone at 0x40ec5a
+Board_MouseUp,0x415a98->0x415a9a,Beghouled_EndDrag has one end and always says no (0x425dbd)
+Board_MouseUp,0x415a9c->0x415aa2,Beghouled_EndDrag has one end and always says no (0x425dbd)
+Board_MouseUp,0x415a9c->0x415c9f,Beghouled_EndDrag has one end and always says no (0x425dbd)
+Board_MouseDown,0x415782->0x41578f,Board_HitTest finds the way to the next garden (15) only in modes 0x2B and 0x32 (0x414f44 and 0x414f49)
+Board_UpdatePointer,0x411b98->0x411b9a,Board_HitTest finds a vase (0x13) only while the hand is empty (0x415002)
+Board_UpdatePointer,0x411bbe->0x411b5b,Board_HitTest never gives 2: a coin is 3 and no other place there writes it
+Board_PlantAt,0x414bc6->0x414bda,the same question had the answer yes at 0x414b6e and nothing was written since
+Board_UpdateToolTip,0x412da0->0x412dbd,the same mark was found not to be set at 0x412d54
+Board_UpdateLevel,0x418e6b->0x418e6d,the number is above 0 here (0x418dee) so 200 less it over 200 stays below 1
+Board_ClickWithPlant,0x413e35->0x413e3d,Board_CanPlantAt lets a nut stand on a plant only when it is of the same kind (0x411943)
+Board_ClickWithPlant,0x414078->0x414080,Board_CanPlantAt lets a nut stand on a plant only when it is of the same kind (0x411943)
+Board_ClickWithPlant,0x413e81->0x413ef5,Board_CanPlantAt lets a cover stand on a cover only when that is of kind 0x1E itself (0x41183e)
+Board_ClickWithPlant,0x4140c3->0x4140cb,Board_CanPlantAt lets a cover stand on a cover only when that is of kind 0x1E itself (0x41183e)
+Board_CanPlantAt,0x4118b1->0x4118b7,Plant_IsUpgrade is asked about the fixed kind 0x2B and says yes
+Board_UpdateToolTip,0x41302d->0x41302f,kind 8 has gone to 0x41302f at 0x412958; only 9 to 14 come here
+Board_UpdateToolTip,0x4130e1->0x413111,only 9 to 14 come this far (0x412961 to 0x41298e) and 9 to 13 have been asked for just before
+Board_ClickWithPlant,0x413e90->0x413ef5,Board_CanPlantAt lets the cannon stand only where Board_CannonFitsAt finds both halves within columns 0 to 8; the garden has columns 0 to 7
+Store_BuyItem,0x49b4de->0x49b4ed,"the name of the text is written in the program and has 17 letters, so it always lies in its own memory (16 or more)"
+Store_BuyItem,0x49b4fe->0x49b500,the text is written in the program and has 10 letters
+Store_BuyItem,0x49b529->0x49b52b,the text is the empty one written in the program
+Board_CheckAchievements,0x41f3bc->0x41f3be,in mode 0 nothing was unlocked before: 0x41f21b has passed the first one over
+GridItem_DrawBrain,0x451f0b->0x451f0d,the time was found above 0 at 0x451eef; three times as much is above 0 too
+GridItem_DrawCrater,0x452681->0x45268d,scene 5 has gone to 0x452626 at 0x452621

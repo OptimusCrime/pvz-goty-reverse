@@ -103,12 +103,11 @@ REPLACE_VOID(0x545250, 0, Zombie_StartLoop, esi)
 void Zombie_Release(Zombie* zombie) {
     const auto dances = [](Zombie& z) { return z.hasHead && !Zombie_IsDying(&z) && Zombie_IsOnBoard(&z) && IsOneOf(z.type, Z::Dancer, Z::BackupDancer); };
     const auto anyDancer = [&] { for (Zombie& z : Each<Zombie>(zombie->app->board)) if (dances(z)) return true; return false; };
-    SoundVoices* sounds = zombie->app->sounds;
-    if (IsOneOf(zombie->type, Z::Dancer, Z::BackupDancer) && !(zombie->app->board && anyDancer())) Sound_Release(sounds, kSoundDancer);
+    if (IsOneOf(zombie->type, Z::Dancer, Z::BackupDancer) && !(zombie->app->board && anyDancer())) Sound_Release(zombie->app->sounds, kSoundDancer);
     if (!zombie->loopSound) return;
     zombie->loopSound = false;
-    if (zombie->type == Z::JackInTheBox) Sound_Release(sounds, kSoundJack);
-    else if (zombie->type == Z::Digger) Sound_Release(sounds, kSoundDigging);
+    if (zombie->type == Z::JackInTheBox) Sound_Release(zombie->app->sounds, kSoundJack);
+    else if (zombie->type == Z::Digger) Sound_Release(zombie->app->sounds, kSoundDigging);
 }
 REPLACE_VOID(0x545330, 4, Zombie_Release, s0)
 

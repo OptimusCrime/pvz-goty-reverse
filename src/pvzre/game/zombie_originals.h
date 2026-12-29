@@ -27,10 +27,8 @@ ORIGINAL(0x526DB0, void, Particles_ScaleAll, (Particles* particles, float size),
 ORIGINAL(0x526CE0, void, ParticleSystem_SetColour, (Particles* particles, const int* colour, const char* emitter), STACK(1) STACK(0) REG(ebx, 2))
 ORIGINAL(0x526D50, void, Particles_SetExtraDraw, (Particles* particles, int on), REG(esi, 0) REG(edx, 1))
 // Animations
-ORIGINAL(0x47ABA0, void, Reanim_TrackPictureMatrix, (Animation* animation, int track, float* matrix), STACK(2) STACK(0) REG(eax, 1))
 ORIGINAL(0x526D80, void, Particles_SetImage, (Particles* particles, void* picture), REG(edx, 0) REG(esi, 1))
 // Board and other areas
-ORIGINAL(0x45BC00, bool, Achievements_Unlock, (const int* which, App* app, const bool* show), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
 ORIGINAL(0x4219D0, Zombie*, ZombiePool_Allocate, (Pool<Zombie>* pool), REG(esi, 0))
@@ -42,9 +40,11 @@ ORIGINAL(0x422000, void, String_AppendLetters, (Text* text, const char* letters,
 ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))
 ORIGINAL(0x533DC0, FacePart*, Zombatar_ChosenPart, (const int* face, const int* choice), REG(ecx, 0) REG(eax, 1))
 ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x520D90, void, Image_DrawScaled, (void* picture, Graphics* g, float x, float y, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) REG(edi, 0) REG(esi, 1))
 ORIGINAL(0x51F8B0, WeightedSpot*, WeightedPick_Grid, (WeightedSpot* list, int count), REG(edi, 1) STACK(0))
 }  // namespace zombies
+void Reanim_TrackPictureMatrix(Animation* animation, int number, float* out);
+bool Achievements_Unlock(const int* which, App* app, const bool* show);
+void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 // Written elsewhere.
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
 void Sound_Release(SoundVoices* sounds, int kind);

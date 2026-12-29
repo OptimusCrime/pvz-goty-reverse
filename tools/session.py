@@ -24,8 +24,27 @@ def begin(options):
     if "--direct" not in sys.argv: return os.startfile(url(*options))
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key: steam = winreg.QueryValueEx(key, "SteamExe")[0]
     subprocess.Popen([steam, "-applaunch", str(APP), *options])
+class Entry(ctypes.Structure): _fields_ = [("size", ctypes.c_uint32), ("usage", ctypes.c_uint32), ("pid", ctypes.c_uint32), ("heap", ctypes.c_size_t), ("module", ctypes.c_uint32), ("threads", ctypes.c_uint32), ("parent", ctypes.c_uint32), ("priority", ctypes.c_long), ("flags", ctypes.c_uint32), ("name", ctypes.c_wchar * 260)]
+def programs():
+    """Id and name of all that runs. Asked of Windows directly: tasklist took up to 40 s while the tests kept the computer busy."""
+    k = ctypes.windll.kernel32; k.CreateToolhelp32Snapshot.restype = ctypes.c_void_p; h = ctypes.c_void_p(k.CreateToolhelp32Snapshot(2, 0)); e = Entry(size=ctypes.sizeof(Entry)); found = {}
+    more = k.Process32FirstW(h, ctypes.byref(e))
+    while more: found[e.pid] = e.name.lower(); more = k.Process32NextW(h, ctypes.byref(e))
+    k.CloseHandle(h); return found
+def still_runs():
+    """Does Steam count the game as running? It notes the end a moment after the program is gone; a start before that brings up its "already running" box, which waits for somebody."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Valve\Steam\Apps\{APP}") as key: noted = winreg.QueryValueEx(key, "Running")[0]
+    except OSError: noted = 0
+    return bool(noted) or bool({"plantsvszombies.exe", "popcapgame1.exe"} & set(programs().values()))
+def closed(seconds=180):
+    """Waits until the game before is really over, twice in a row; nothing is ended here."""
+    quiet = 0; end = time.time() + seconds
+    while quiet < 2 and time.time() < end: quiet = 0 if still_runs() else quiet + 1; time.sleep(1)
+    return quiet >= 2
 def run(options, words, trace):
     """Starts the game with these options, joins it and waits for its end."""
+    if not closed(): print("the game is still running, so no other can be started: close it first"); return False
     RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", "pvzre.counts", *NOTED.values())]
     print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if {"play", "made"} & set(words) else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
     said = joiner.communicate()[0].strip(); print(said)
@@ -33,7 +52,7 @@ def run(options, words, trace):
     pid = int(next(l for l in said.splitlines() if l.startswith("game process")).split()[-1]); print("joined; waiting for the end of the game", flush=True)
     limit = next((float(a[8:]) for a in sys.argv if a.startswith("--limit=")), 1e9); since = time.time(); trace_now = BIN / "pvzre.trace"; size, still = 0, time.time()
     first = trace.with_name(trace.name.split(".")[0] + ".recorded.trace"); whole = first.stat().st_size if first.exists() else 0
-    while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout:
+    while pid in programs():
         time.sleep(1); now = trace_now.stat().st_size if trace_now.exists() else 0
         if now != size: size, still = now, time.time()
         if "play" in words and size and "--direct" in sys.argv and (time.time() - still > (10 if now >= .9 * whole else 60) or whole and now > whole + 48 * 300): subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box

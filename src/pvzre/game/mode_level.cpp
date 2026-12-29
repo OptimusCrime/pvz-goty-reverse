@@ -85,13 +85,26 @@ void ShowFlagsToSurvive(Challenge* challenge, int flags, int style) {
     ShowAdviceOnce(challenge->board, kAdviceSurvive, &goal, style);
     String_Free(&goal);
 }
+// The same words by way of a text that is there before (its room is taken and given back in the original's order).
+void ShowFlagsOfSurvival(Challenge* challenge, int flags) {
+    constexpr int kAll = -1;
+    NamedText goal(names::emptyText);
+    {
+        NamedText text(names::surviveFlags);
+        Text made;
+        Text_ReplaceNumber(&made, &text, names::flagsPlace, flags);
+        String_AssignPart(&goal, &made, 0, kAll);
+        String_Free(&made);
+    }
+    ShowAdviceOnce(challenge->board, kAdviceSurvive, &goal);
+}
 void StartSurvival(Challenge* challenge) {
     constexpr int kLastStandStyle = 13;
     const Mode mode = challenge->app->mode;
     if (challenge->rounds != 0) return;
     if (mode == Mode::LastStand) ShowFlagsToSurvive(challenge, 5, kLastStandStyle);
-    else if (IsBetween(mode, Mode::SurvivalFirst, Mode::SurvivalNormalLast)) ShowFlagsToSurvive(challenge, 5, kAdviceStyle);
-    else if (IsBetween(mode, Mode::SurvivalHardFirst, Mode::SurvivalHardLast)) ShowFlagsToSurvive(challenge, 10, kAdviceStyle);
+    else if (IsBetween(mode, Mode::SurvivalFirst, Mode::SurvivalNormalLast)) ShowFlagsOfSurvival(challenge, 5);
+    else if (IsBetween(mode, Mode::SurvivalHardFirst, Mode::SurvivalHardLast)) ShowFlagsOfSurvival(challenge, 10);
     else if (IsBetween(mode, Mode::SurvivalEndlessFirst, Mode::SurvivalLast)) ShowAdviceOnce(challenge->board, kAdviceSurvive, names::surviveEndless);
 }
 void StartMatchThree(Challenge* challenge) {

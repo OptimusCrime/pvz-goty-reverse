@@ -91,20 +91,52 @@ struct Animation { union { char all[0xA0];
     AT(0x9C, std::uint32_t, id);
 }; };
 struct ParticlePools;
+struct Particle; struct Particles;
+struct BlockPool { void* free; void* blocks; int perBlock, used, size; };  // pieces of one size, for lists
+struct EffectLink { std::uint32_t id; EffectLink* next; EffectLink* before; };
+struct EffectList { EffectLink* first; EffectLink* last; int count; BlockPool* store; };
 struct Emitter { union { char all[0xB0];
+    const void* kind;              // EmitterKind (game/particle_shared.h)
+    AT(0x4, Particles*, system);
+    AT(0x8, EffectList, particles);    // newest first
+    AT(0x18, float, spawnRest);    // part of a particle that is still due
     AT(0x1C, float, x);
     AT(0x20, float, y);
+    AT(0x24, int, launched);
+    AT(0x28, int, age);
+    AT(0x2C, int, duration);
+    AT(0x30, float, time);         // part of its duration, 0 to 1
+    AT(0x34, float, timeBefore);
+    AT(0x38, bool, gone);
+    AT_LIST(0x3C, int, colour, [4]);
+    AT(0x4C, bool, extraLight);    // drawn a second time, added
+    AT(0x50, float, scale);
+    AT(0x54, void*, picture);      // instead of its kind's
+    AT(0x58, std::uint32_t, fadesTo);
+    AT(0x5C, int, fadeLeft);
+    AT(0x60, int, fixedFrame);     // -1: none
+    // where between lowest and highest each value lies, drawn once
+    AT_LIST(0x64, float, chances, [10]);
+    AT(0x64, float, rateChance);
+    AT(0x68, float, leastAliveChance);
+    AT(0x6C, float, mostAliveChance);
+    AT(0x70, float, mostLaunchedChance);
+    AT(0x74, float, pathChance);
+    AT_LIST(0x78, float, colourChance, [4]);
+    AT(0x88, float, brightnessChance);
+    AT_LIST(0x8C, float, fieldChance, [4][2]);
     AT(0xAC, std::uint32_t, id);
 }; };
 struct Particles { union { char all[0x2C];  // a particle system
     int kind;
     AT(0x4, void*, data);
     AT(0x8, ParticlePools*, pools);
-    struct IdLink { std::uint32_t id; IdLink* next; };
-    AT(0xC, IdLink*, firstEmitter);
+    AT(0xC, EffectLink*, firstEmitter);
+    AT(0xC, EffectList, emitters);
     AT(0x14, int, emitterCount);
     AT(0x1C, bool, gone);
     AT(0x1D, bool, hanging);
+    AT(0x20, int, drawOrder);
     AT(0x24, bool, hidden);
     AT(0x28, std::uint32_t, id);
 }; };
@@ -113,7 +145,7 @@ struct Attachment { union { char all[0x30C];
     AT(0x304, bool, gone);
     AT(0x308, std::uint32_t, id);
 }; };
-struct ParticlePools { Pool<Particles> systems; Pool<Emitter> emitters; };
+struct ParticlePools { Pool<Particles> systems; Pool<Emitter> emitters; Pool<Particle> particles; BlockPool particleLinks, emitterLinks; };
 struct Effects { ParticlePools* particles; void* trails; Pool<Animation>* animations; Pool<Attachment>* attachments; };
 
 struct PottedPlant { union { char all[0x58];  // re/garden.md; times are seconds of the computer's clock
@@ -141,6 +173,7 @@ struct Keys { union { char all[0x130];  // the window system: which keys are dow
 struct Player { union { char all[0x6500];
     AT(0x20, int, number);
     AT_LIST(0x24, bool, achievements, [20]);
+    AT_LIST(0x39, bool, achievementsNew, [21]);  // not yet shown on their page
     AT(0x50, int, level);
     AT(0x54, int, money);      // in tens
     AT(0x58, int, finished);   // adventures
@@ -174,8 +207,10 @@ struct Player { union { char all[0x6500];
     AT(0x4848, int, madeFaces);         // with faces of the player's own making
     AT_LIST(0x484C, int, madeFace, [100][18]);
     AT_LIST(0x646C, bool, gamesWon, [20]);   // the small games, for an achievement
+    AT(0x6480, bool, achievementsTaken);  // from the service, once
 }; };
 struct App { union { char all[0xA18];
+    AT(0xC0, int, width);         // of the window
     AT(0xD0, double, soundVolume);
     AT(0xD8, double, masterVolume);
     AT(0x320, Keys*, keys);
@@ -227,6 +262,7 @@ struct App { union { char all[0xA18];
     AT(0x9DD, bool, flowers);
     AT(0x9DE, bool, otherGroans);  // a typed word
     AT(0x9E5, bool, mute);
+    AT(0x9E8, bool, keepsAchievements);  // with the service
 }; };
 struct TypedWord { Text word, typed; };  // a word that does something, and the letters typed last
 struct Garden { App* app; Board* board; int shown; };  // which garden: PottedPlant::garden
@@ -611,6 +647,7 @@ struct ToolTip { union { char all[0x78];
     AT(0x54, int, x);
     AT(0x58, int, y);
     AT(0x5C, int, width);
+    AT(0x60, int, height);
     AT(0x64, bool, centred);
     AT(0x65, bool, visible);
     AT(0x64, bool, shown);  // read by ToolTip_Draw: the names of these two seem to be exchanged
@@ -633,6 +670,7 @@ struct StoreScreen { union { char all[0x24C];
     AT(0x1A8, int, idleTime);      // until he says something by himself
     AT(0x1AC, int, idleLine);
     AT(0x1B0, int, page);          // opened with 2 from the garden, with 3 from the tree
+    AT(0x1B4, int, pointed);       // the thing under the pointer, -1 none
     AT(0x1B8, int, shaking);       // the lid of the car opens or closes
     AT(0x1BC, bool, open);
     AT(0x1C0, int, shakeX);
@@ -640,6 +678,7 @@ struct StoreScreen { union { char all[0x24C];
     AT(0x1C8, int, firstLine);
     AT(0x1CC, bool, everything);   // offers all there is
     AT(0x1CD, bool, halted);
+    AT(0x1D0, PottedPlant, marigold);  // the next one it sells
     AT(0x228, Pool<Coin>, coins);
     AT(0x244, bool, loaded);
     AT(0x245, bool, toTree);       // the tree was bought, or is to be seen

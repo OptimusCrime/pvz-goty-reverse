@@ -17,7 +17,7 @@ def prepare(what, ours):
         for address, entry in dll.entries.items():
             if address in m.stand_ins: continue  # absent in the emulator
             m.write(address, b"\xe9" + struct.pack("<i", entry - address - 5))
-            m.u.hook_add(UC_HOOK_CODE, lambda u, a, n, x: m.calls.update((x,)), address, address, address)
+            at = dll.bodies.get(address, entry); m.u.hook_add(UC_HOOK_CODE, lambda u, a, n, x: m.calls.update((x,)), address, at, at)  # counted in ours: they call each other without the way over the original's address
         emutest.SPECS.update(functions()); dll.stand_ins(m); m.u.ctl_flush_tb()  # what the emulator has a stand-in for (music) is not run by ours either
     m.begin()
     if not isinstance(what, tuple):

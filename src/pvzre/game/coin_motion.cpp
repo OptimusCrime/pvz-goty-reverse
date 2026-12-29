@@ -189,6 +189,10 @@ Colour* Coin_Colour(Colour* colour, Coin* coin) {
 }
 REPLACE(0x435450, 0, Coin_Colour, esi, ecx)
 
+namespace {
+const int* Parts(const Colour& colour) { return reinterpret_cast<const int*>(&colour); }  // red, green, blue, alpha
+}
+
 void Coin_Update(Coin* coin) {
     ++coin->age;
     if (!IsOneOf(coin->app->state, 3, 5) && coin->board) {
@@ -208,12 +212,12 @@ void Coin_Update(Coin* coin) {
     Attachment_UpdateAtPlace(&coin->attachment, coin->x + x, coin->y + y);
     Colour colour;
     Coin_Colour(&colour, coin);
-    if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetColour(a, &colour.red);
+    if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetColour(a, Parts(colour));
     if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetScale(a, coin->scale);
     if (coin->landed && !coin->collected) return;
     if (!IsOneOf(coin->type, kSilver, kGold)) return;
     const Colour unseen{};  // no shine while it moves
-    if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetColour(a, &unseen.red);
+    if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetColour(a, Parts(unseen));
 }
 REPLACE_VOID(0x435290, 0, Coin_Update, eax)
 

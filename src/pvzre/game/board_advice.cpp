@@ -5,6 +5,7 @@
 namespace pvzre {
 Rect* Plant_HitBox(Rect* box, Plant* plant);
 bool Board_ToolUnlocked(Board* board, int tool);
+bool App_AdventureDone(App* app);
 bool Board_NextParticleSystem(Board* board, Particles** at);
 bool Board_NextTrailEffect420740(Board* board, Animation** at);
 
@@ -119,6 +120,7 @@ bool Board_ToolUnlocked(Board* board, int tool) {
     const App& app = *board->app;
     if (app.mode == Mode::Tree) return IsOneOf(tool, kTreeFood, kLastTool);
     if (app.mode != Mode::Garden) return false;
+    if (tool == 12) return App_AdventureDone(board->app);  // selling; asked without a look at the player
     const int* bought = app.player->bought;
     switch (tool) {
     case 6: return true;                 // the can
@@ -127,7 +129,6 @@ bool Board_ToolUnlocked(Board* board, int tool) {
     case 9: return bought[16] > 0;
     case 10: return bought[26] > 0;
     case 11: return bought[17] > 0;
-    case 12: return app.player->finished > 0;  // selling
     case 13: return bought[19] > 0;
     case 15: return bought[18] != 0 || bought[25] != 0 || bought[27] != 0;  // another garden to go to
     default: return false;

@@ -116,7 +116,7 @@ constexpr Scene kSceneMushrooms{6}, kSceneGreenhouse{7}, kSceneAquarium{8};  // 
 
 void LoadPictures(const char* group) {
     NamedText name(group);
-    Pictures_LoadGroup(g_app->resources, &name);
+    Pictures_LoadGroup(g_newRecordsApp->resources, &name);
 }
 // Greenhouse, mushrooms, aquarium, tree and again: the next one the player has.
 int NextOf(const Player& player, int shown) {

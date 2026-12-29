@@ -11,9 +11,9 @@ ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
 ORIGINAL(0x59EB80, void, Graphics_FillRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x520D90, void, Image_DrawScaled, (void* picture, Graphics* g, float x, float y, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) REG(edi, 0) REG(esi, 1))
-ORIGINAL(0x5200F0, void, Image_DrawStretched, (Graphics* g, int x, int y, float scaleX, float scaleY), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x520A40, void, Image_DrawTransformed, (void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode), STACK(6) STACK(5) STACK(4) STACK(3) REG(eax, 0) REG(ecx, 1) REG(ebx, 2))
+void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
+void Image_DrawStretched(Graphics* g, int x, int y, float scaleX, float scaleY);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
