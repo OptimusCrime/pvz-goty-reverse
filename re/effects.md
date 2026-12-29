@@ -1,6 +1,6 @@
 # Animations, particles and trails while the game runs
 
-Read from the code. The animation part is also what the emulator runs use in every measurement; the particle part was only read. File formats: `re/file_formats.md`.
+Read from the code. The animation part runs in every emulator measurement; the particle part was only read. File formats: `re/file_formats.md`.
 Kinds 0 to 143 and 0 to 105 are numbered in the tables of `re/tables.md`. All are updated 100 times a second.
 
 ## Animations (record 0xA0, `Reanim_…` 0x479540 to 0x47c750)
@@ -19,9 +19,10 @@ Kinds 0 to 143 and 0 to 105 are numbered in the tables of `re/tables.md`. All ar
 | 0x94 | place before this update |
 
 - **One step (0x479b20):** the place grows by 0.01 x rate / frames.
-- **At the end:** 0 and 1 start again, 2 and 4 stay on the last frame and remove the animation, 3 and 5 stay on the last frame. The odd one of each pair counts the gap from the last frame back to the first as a frame too (1, 4 and 5).
+- **At the end:** 0 and 1 start again, 2 and 4 stop there and are marked gone, 3 and 5 stop there and stay. In 1, 4 and 5 the last frame is held for one
+  frame's time; in 0, 2 and 3 the place 1 is the last frame itself. All six were run in the emulator, forwards and backwards.
 - **Named parts (0x47b250):** a track with a name like `anim_walk` draws nothing; the frames in which its flag is 0 are the range. Playing a part means setting 0x18 and 0x1c.
-- **Change of part (0x47b390, 0x47bc70):** the present pose of every track is kept and mixed into the new one over the given number of updates, usually 20. Angles that differ by more than 180 degrees are turned back first.
+- **Change of part (0x47b390, 0x47bc70):** the present pose of every track is kept and mixed into the new one over the given number of updates: often none, otherwise mostly 10, 20 or 50. Angles that differ by more than 180 degrees are turned back first.
 - **Between frames (0x479f70):** place, skew, scale and alpha are mixed in a straight line, the picture is that of the earlier frame. If the track disappears in the next frame, it goes at once.
 - **Moment (0x47bbf0):** true in the one update in which the place passes a value. This is how a blow, a shot or a throw is tied to the picture: the moment in the animation decides, not a counter.
 - **Ground (0x47b970):** the track `_ground` has the speed of the feet: difference of its x between two frames x 0.01 x rate. A walking zombie takes its step from it (`re/zombies.md`).
@@ -68,5 +69,6 @@ At the end of its time: ParticleLoops starts over, OnDuration goes over to the e
 **Curves (0x448e90):** points of time, lowest and highest value and two shapes. The random number of the emitter or particle stays the same all its life, so one particle has the same place between lowest and highest in every point.
 
 ## What hangs on what
-An attachment (0x405f40 and on) holds up to 16 effects of a thing, each with its own matrix: animations, particle systems, trails. They move with their owner, share its colour and are removed with it, or go on alone (0x4069a0).
-A trail (0x526c00, 0x52a600) keeps its last places and draws a band through them; its width and alpha are curves over the length and over the time.
+An attachment (0x30C, 0x405f40 and on) has room for 16 effects of 0x30 bytes, each with its own matrix: 0 particle system, 1 trail, 2 animation, 3 another attachment.
+They move with their owner. They end with it (0x406ae0) or lose their mark "attached" and go on alone (0x4069a0). The number is not checked when one is added.
+A trail takes a new place only when it has moved far enough (0x526c00) and draws a band through its places (0x52a600); width and alpha have two curves each in the definition, over length and time (inferred from their names).
