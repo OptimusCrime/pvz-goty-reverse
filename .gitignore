@@ -1,0 +1,19 @@
+# Original game files and anything carved from them
+Plants Vs Zombies/
+analysis/
+evidence/
+
+# Analysis leftovers
+*.rea-snapshot
+*.gpr
+*.rep/
+*.lock
+*.log
+*.tmp
+
+__pycache__/
+*.py[cod]
+build/
+Thumbs.db
+.vscode/
+.claude/settings.local.json

@@ -1,0 +1,31 @@
+# Plants vs. Zombies reversing
+
+**Goal:** understand and document how the original program works, each finding checked against the running original.
+
+**Scope:** analysis, documentation, format tools and hooks that observe. No function-by-function re-creation of the game's
+source, no decompiler output, game text, art or sound in the repository. Anything playable built here is an original game
+with its own name, characters, art, levels and music.
+
+## Rules
+- `Plants Vs Zombies/` and `analysis/` are ignored by git; never commit anything from them.
+- The licence check stays as it is: no unwrapped runnable program, no replaced Steam files. The PopCapDRM client code is not analysed.
+- Say what was observed, what is inferred and what is unknown. Status `observed` only after a check in the running game.
+- Start of a session: read `LOGBOOK.md`. End: update it, run the checks, commit.
+
+## Facts
+- `PlantsVsZombies.exe` is a wrapper. The game is a second program inside it at file offset 0x1A71A2 (2010-12-10, MSVC 9, base 0x400000).
+- Steam's installed copy (app 3590) is byte-identical, so all addresses apply to it.
+- Started directly, the wrapper stops with "Unable to load Steam.dll" (Steam was not running): start the game from Steam.
+
+## Commands
+| Command | Purpose |
+|---|---|
+| `python tools/carve_image.py` | make `analysis/game_image.bin`; open that in REA |
+| `python tools/survey.py`, `tools/find_vtables.py` | baseline and vtables, from the image and REA's exported `analysis/evidence_bundle.json` |
+| `python tools/inventory.py check` | check `re/functions.csv` |
+| `python tools/name.py` | name a function and set its status |
+| `python tools/progress.py` | refresh `docs/progress.html`'s data |
+| `python tools/pak.py list` | list the archive |
+| `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer |
+| `python tools/check_observer.py` | check the hooks on our own program |
+| `launcher --wait` | load the observer into the game once you start it; list in `probes.txt`, counts in `observer.log` |

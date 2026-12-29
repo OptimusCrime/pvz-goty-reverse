@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PvZ Reversing Progress</title>
+<style>
+:root{--paper:#f2f4f0;--sheet:#fbfcfa;--ink:#1e2924;--muted:#5b6861;--rule:#d3dbd2;--cat:#24372d;--group:#4d6157}
+@media(prefers-color-scheme:dark){:root{--paper:#121815;--sheet:#1a221e;--ink:#e2e9e4;--muted:#9aa8a0;--rule:#2e3a34;--cat:#0b100d;--group:#33433b}}
+body{margin:0;padding:32px 24px 56px;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1480px;margin:auto}h1,h2{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-weight:600}h1{font-size:34px;margin:0}h2{font-size:23px;margin:44px 0 6px}
+.muted{color:var(--muted)}.headline b{font:600 60px/1 Georgia,serif}.headline span{font-size:20px;margin-left:14px}
+.bar{display:flex;height:32px;border-radius:3px;overflow:hidden;max-width:980px;margin:18px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;padding:0;list-style:none;font-size:13px}.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;max-width:980px}td,th{padding:6px 0 6px 16px;text-align:right;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left;padding-left:0}
+#map svg{display:block;width:100%}#map .z{cursor:pointer}button{font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:3px 12px;cursor:pointer}
+#tip{position:fixed;display:none;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:8px 11px;max-width:420px;font-size:13px;border-radius:4px}
+.scroll{overflow-x:auto}.state{display:inline-block;min-width:70px;font-size:13px;font-weight:600}
+</style></head><body><main>
+<h1>Plants vs. Zombies: reversing progress</h1>
+<p class="muted">How much of the original program is understood, by code size. <span id="gen"></span></p>
+<p class="headline"><b id="share"></b><span>of the game's own code has at least a known role</span></p>
+<div class="bar" id="bar"></div><ul class="legend" id="legend"></ul>
+<h2>Roadmap</h2><div id="roadmap"></div>
+<h2>Every function</h2><p class="muted">One box per function, sized by its code. Click a group to zoom in. <button id="up">Whole program</button></p><div id="map"></div>
+<h2>By area</h2><div class="scroll"><table id="areas"></table></div>
+<h2>History</h2><div class="scroll"><table id="history"></table></div>
+</main><div id="tip"></div>
+<script src="progress-data.js"></script><script>
+const D=window.PROGRESS_DATA,C=["#c9ccd1","#e8c468","#6fa8d6","#5fb074","#23743a"],$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),pct=(a,b)=>(b?100*a/b:0).toFixed(1)+"%",kb=n=>(n/1024).toFixed(0)+" KB";
+const root={name:"Program",children:[]},cats={},groups=D.groups.map(([c,g])=>{if(!cats[c])root.children.push(cats[c]={name:c,children:[]});const n={name:g,children:[]};cats[c].children.push(n);return n});
+for(const [a,size,s,g,name,note] of D.functions)if(size)groups[g].children.push({name,size,s,note,a});
+(function sum(n){if(!n.children)return;n.size=0;n.count=0;n.by=C.map(()=>0);for(const c of n.children){sum(c);n.size+=c.size;n.count+=c.children?c.count:1;c.children?c.by.forEach((b,i)=>n.by[i]+=b):n.by[c.s]+=c.size}n.children.sort((a,b)=>b.size-a.size)})(root);
+const game=cats.game,known=n=>n.size-n.by[0];
+$("gen").textContent="Generated "+D.generated+".";$("share").textContent=pct(known(game),game.size);
+$("bar").innerHTML=game.by.map((b,i)=>`<span style="width:${100*b/game.size}%;background:${C[i]}"></span>`).join("");
+$("legend").innerHTML=D.statuses.map((s,i)=>`<li><span class="sw" style="background:${C[i]}"></span>${s} ${pct(game.by[i],game.size)}</li>`).join("");
+$("roadmap").innerHTML=D.roadmap.phases.map(p=>`<h3>${esc(p.name)}</h3>`+p.milestones.map(m=>`<div><span class="state">${esc(m.status)}</span>${esc(m.title)} <span class="muted">${esc(m.detail||"")}</span></div>`).join("")).join("");
+$("areas").innerHTML="<tr><th>Area</th><th>Functions</th><th>Size</th><th>Known role</th></tr>"+root.children.flatMap(c=>c.children.map(g=>`<tr><td>${esc(c.name)}: ${esc(g.name)}</td><td>${g.count}</td><td>${kb(g.size)}</td><td>${pct(known(g),g.size)}</td></tr>`)).join("");
+$("history").innerHTML="<tr><th>Date</th><th>Commit</th>"+D.statuses.map(s=>`<th>${s}</th>`).join("")+"</tr>"+D.history.map(([d,h,c])=>`<tr><td>${d}</td><td>${h}</td>${c.map(n=>`<td>${kb(n)}</td>`).join("")}</tr>`).join("");
+function squarify(it,x,y,w,h){const t=it.reduce((s,i)=>s+i.size,0),A=it.map(i=>i.size*w*h/t),R=[];let i=0;while(i<A.length){const q=Math.min(w,h),bad=(mx,mn,s)=>Math.max(q*q*mx/(s*s),s*s/(q*q*mn));let row=[A[i]],s=A[i++];while(i<A.length&&bad(row[0],A[i],s+A[i])<=bad(row[0],row[row.length-1],s)){s+=A[i];row.push(A[i++])}
+if(w>=h){const k=s/h;let c=y;for(const a of row){R.push([x,c,k,a/k]);c+=a/k}x+=k;w-=k}else{const k=s/w;let c=x;for(const a of row){R.push([c,y,a/k,k]);c+=a/k}y+=k;h-=k}}return R}
+let shown=root,nodes=[];
+function draw(){const W=Math.max(320,$("map").clientWidth),H=Math.max(360,W*.55),o=[];nodes=[];
+(function lay(n,x,y,w,h,d){squarify(n.children,x,y,w,h).forEach(([a,b,c,e],i)=>{const k=n.children[i];if(!(c>.15&&e>.15))return;const id=nodes.push(k)-1,r=v=>v.toFixed(1);
+if(!k.children){o.push(`<rect data-i="${id}" x="${r(a)}" y="${r(b)}" width="${r(c)}" height="${r(e)}" fill="${C[k.s]}" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/>`);return}
+const t=e>30&&c>60?16:0;o.push(`<rect class="z" data-i="${id}" x="${r(a)}" y="${r(b)}" width="${r(c)}" height="${r(e)}" fill="var(${d?"--group":"--cat"})"/>`);
+if(t)o.push(`<text x="${r(a+4)}" y="${r(b+12)}" font-size="11" fill="#fff" pointer-events="none">${esc(k.name.slice(0,Math.floor(c/6.5)))}</text>`);if(c>4&&e>t+4)lay(k,a+1,b+t+1,c-2,e-t-2,d+1)})})(shown,0,0,W,H,0);
+$("map").innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o.join("")}</svg>`}
+$("map").onclick=e=>{const n=nodes[e.target.dataset.i];if(n&&n.children){shown=n;draw()}};$("up").onclick=()=>{shown=root;draw()};
+$("map").onmousemove=e=>{const n=nodes[e.target.dataset.i],t=$("tip");if(!n){t.style.display="none";return}t.innerHTML=n.children?`<b>${esc(n.name)}</b><br>${n.count} functions, ${kb(n.size)}, ${pct(known(n),n.size)} known`:`<b>${esc(n.name)}</b><br>0x${n.a.toString(16)}, ${n.size} bytes, ${D.statuses[n.s]}<br>${esc(n.note)}`;t.style.display="block";t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-8)+"px";t.style.top=Math.min(e.clientY+16,innerHeight-t.offsetHeight-8)+"px"};
+$("map").onmouseleave=()=>$("tip").style.display="none";addEventListener("resize",draw);draw();
+</script></body></html>

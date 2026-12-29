@@ -1,0 +1,82 @@
+// launcher: starts the original game the normal way and loads observer.dll into it.
+//
+//   launcher <game folder> [seconds to wait, default 60]
+//   launcher --wait [seconds]        start the game yourself (for example from Steam)
+//   launcher --pid <process id>
+//
+// PlantsVsZombies.exe is started unchanged and does its own licence check and start-up.
+// The launcher only waits for the game process that it creates, recognised by its PE
+// header, then loads the observer. If the game does not start, nothing is hooked.
+#include <windows.h>
+#include <tlhelp32.h>
+#include <cstdio>
+#include <cstdlib>
+#include <set>
+#include <string>
+#include "game_build.h"
+
+static bool IsGame(DWORD pid) {
+    HANDLE p = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, pid);
+    if (!p) return false;
+    IMAGE_DOS_HEADER dos{}; IMAGE_NT_HEADERS32 nt{};
+    auto* base = reinterpret_cast<const char*>(0x400000);
+    bool ok = ReadProcessMemory(p, base, &dos, sizeof dos, nullptr) && dos.e_magic == IMAGE_DOS_SIGNATURE &&
+              ReadProcessMemory(p, base + dos.e_lfanew, &nt, sizeof nt, nullptr) &&
+              nt.FileHeader.TimeDateStamp == kGameTimestamp && nt.OptionalHeader.AddressOfEntryPoint == kGameEntryRva;
+    CloseHandle(p);
+    return ok;
+}
+
+static int Inject(DWORD pid) {
+    wchar_t dll[MAX_PATH]; GetModuleFileNameW(nullptr, dll, MAX_PATH);
+    wcscpy_s(wcsrchr(dll, L'\\') + 1, 32, L"observer.dll");
+    HANDLE p = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, pid);
+    if (!p) { printf("cannot open process %lu: %lu\n", pid, GetLastError()); return 1; }
+    SIZE_T bytes = (wcslen(dll) + 1) * sizeof(wchar_t);
+    void* remote = VirtualAllocEx(p, nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    DWORD module = 0;
+    if (remote && WriteProcessMemory(p, remote, dll, bytes, nullptr)) {
+        auto load = reinterpret_cast<LPTHREAD_START_ROUTINE>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "LoadLibraryW"));
+        if (HANDLE t = CreateRemoteThread(p, nullptr, 0, load, remote, 0, nullptr)) {
+            WaitForSingleObject(t, 10000); GetExitCodeThread(t, &module); CloseHandle(t);
+        }
+    }
+    CloseHandle(p);
+    printf(module ? "observer loaded into process %lu\n" : "loading the observer into process %lu failed\n", pid);
+    return module ? 0 : 1;
+}
+
+int wmain(int argc, wchar_t** argv) {
+    if (argc < 2) { puts("usage: launcher <game folder> [seconds] | --wait [seconds] | --pid <id>"); return 2; }
+    if (argc > 2 && !wcscmp(argv[1], L"--pid")) return Inject(wcstoul(argv[2], nullptr, 10));
+    if (!wcscmp(argv[1], L"--wait")) {
+        for (ULONGLONG end = GetTickCount64() + 1000ULL * (argc > 2 ? wcstoul(argv[2], nullptr, 10) : 300); GetTickCount64() < end; Sleep(250)) {
+            DWORD found = 0;
+            HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+            PROCESSENTRY32W e{sizeof e};
+            for (BOOL more = Process32FirstW(snap, &e); more && !found; more = Process32NextW(snap, &e))
+                if (IsGame(e.th32ProcessID)) found = e.th32ProcessID;
+            CloseHandle(snap);
+            if (found) { printf("game process %lu\n", found); return Inject(found); }
+        }
+        puts("the game process did not appear; nothing was hooked");
+        return 3;
+    }
+    std::wstring dir = argv[1], exe = dir + L"\\PlantsVsZombies.exe", command = L"\"" + exe + L"\"";
+    STARTUPINFOW si{sizeof si}; PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) {
+        printf("cannot start the game: %lu\n", GetLastError()); return 1;
+    }
+    printf("wrapper process %lu\n", pi.dwProcessId);
+    std::set<DWORD> ours{pi.dwProcessId};
+    for (ULONGLONG end = GetTickCount64() + 1000ULL * (argc > 2 ? wcstoul(argv[2], nullptr, 10) : 60); GetTickCount64() < end; Sleep(250)) {
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        PROCESSENTRY32W e{sizeof e};
+        for (BOOL more = Process32FirstW(snap, &e); more; more = Process32NextW(snap, &e))
+            if (ours.count(e.th32ParentProcessID)) ours.insert(e.th32ProcessID);
+        CloseHandle(snap);
+        for (DWORD pid : ours) if (IsGame(pid)) { printf("game process %lu\n", pid); return Inject(pid); }
+    }
+    puts("the game process did not appear; nothing was hooked");
+    return 3;
+}

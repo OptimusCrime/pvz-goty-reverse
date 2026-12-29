@@ -1,0 +1,3 @@
+{ "version": 6,
+  "configurePresets": [ { "name": "x86", "generator": "Visual Studio 18 2026", "architecture": "Win32", "binaryDir": "${sourceDir}/build/x86" } ],
+  "buildPresets": [ { "name": "x86", "configurePreset": "x86", "configuration": "Release" } ] }
