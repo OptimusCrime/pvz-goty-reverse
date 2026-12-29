@@ -7,6 +7,7 @@
 #include <cstring>
 #include "game_build.h"
 #include "replace.h"
+#include "replay/draws.h"
 #include "replay/play_start.h"
 #include "replay/world.h"
 
@@ -14,6 +15,8 @@
 #pragma section(".game", read)  // the linker makes it writable and executable
 __declspec(allocate(".game")) unsigned char g_space[0x600000] = {1};
 
+static bool __fastcall NoPicture(void*) { return true; }
+static void Jump(unsigned at, void* to) { auto* p = reinterpret_cast<unsigned char*>(at); p[0] = 0xE9; *reinterpret_cast<int*>(p + 1) = reinterpret_cast<int>(to) - static_cast<int>(at) - 5; }
 static int CallWithEax(std::uint32_t address, int eax, int* ebxKept) {
     int result, kept;
     __asm { push ebx __asm mov ebx, 1234 __asm mov eax, eax __asm mov eax, [eax] __asm call address __asm mov result, eax __asm mov kept, ebx __asm pop ebx }
@@ -26,13 +29,23 @@ struct Storage { virtual bool Write(const char*, const void*, int) = 0; virtual 
 struct Text { int unknown0; const char* far_; int unknown8[3]; int length, room; };
 static const char* g_folderSet = "";
 static void __cdecl NoteFolder(const Text* t) { g_folderSet = _strdup(t->far_); }
-static void Jump(unsigned at, void* to) { auto* p = reinterpret_cast<unsigned char*>(at); p[0] = 0xE9; *reinterpret_cast<int*>(p + 1) = reinterpret_cast<int>(to) - static_cast<int>(at) - 5; }
 static bool __fastcall Agree3(void*, void*, const Text*, const void*, unsigned) { return true; }
 static bool __fastcall Agree1(void*, void*, const Text*) { return true; }
 static void* __cdecl RealService() { return reinterpret_cast<void*>(1); }
 static void PrepareWorld() {
     Jump(pvzre::kSetFolderAt, NoteFolder); Jump(pvzre::kWriteFileAt, Agree3); Jump(pvzre::kEraseFileAt, Agree1);
     *reinterpret_cast<void**>(pvzre::kStorageSlot) = *reinterpret_cast<void**>(pvzre::kStatsSlot) = reinterpret_cast<void*>(RealService);
+}
+// Pictures: the main loop asks for one after updates 1, 3, 4 and 5; which are drawn is up to the list.
+static char g_pictures[64];
+static bool __fastcall NotePicture(unsigned char* app) { char one[8]; sprintf_s(one, " %d", *reinterpret_cast<int*>(app + 0x4E4)); strcat_s(g_pictures, one); return true; }
+static void TellPictures(unsigned char* app) {
+    app[0x56B] = 1; *reinterpret_cast<int*>(app + 0x4E4) = 0;
+    for (int i = 1; i <= 6; ++i) {
+        reinterpret_cast<void(__thiscall*)(void*)>(0x4577A0)(app);
+        if (i != 2 && i != 6) reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kDrawAt)(app);
+    }
+    printf("pictures%s\n", g_pictures);
 }
 static void TellWorld(void* app) {
     auto* s = (*reinterpret_cast<Storage*(__cdecl**)()>(pvzre::kStorageSlot))(); void* stats = (*reinterpret_cast<void*(__cdecl**)()>(pvzre::kStatsSlot))();
@@ -60,14 +73,15 @@ static int Play(int early) {
     const unsigned char load[] = {0xFF, 0x81, 0x04, 0x06, 0, 0, 0xC7, 0x41, 0x08, 77, 0, 0, 0, 0xB0, 0x01, 0xC2, 0x04, 0x00};
     const unsigned char sow[] = {0x8B, 0x44, 0x24, 0x04, 0xA3, 0, 0, 0x7E, 0, 0xC3};
     memcpy(reinterpret_cast<void*>(pvzre::kInitAt), start, sizeof start); memcpy(reinterpret_cast<void*>(pvzre::kReadDemoAt), load, sizeof load); memcpy(reinterpret_cast<void*>(pvzre::kSeedAt), sow, sizeof sow);
-    PrepareWorld();
+    PrepareWorld(); Jump(pvzre::kDrawAt, NotePicture);
+    const unsigned char count1[] = {0xFF, 0x81, 0xE4, 0x04, 0, 0, 0xC3}; memcpy(reinterpret_cast<void*>(0x4577A0), count1, sizeof count1);  // one update
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(0x400000); auto* nt = reinterpret_cast<IMAGE_NT_HEADERS32*>(0x400100);
     nt->FileHeader.TimeDateStamp = kGameTimestamp; nt->OptionalHeader.AddressOfEntryPoint = kGameEntryRva; dos->e_lfanew = 0x100; dos->e_magic = IMAGE_DOS_SIGNATURE;
     Sleep(early); *reinterpret_cast<void* volatile*>(pvzre::kAppAt) = app;
     const int before = reinterpret_cast<int(__thiscall*)(void*)>(pvzre::kInitAt)(app);
     *seed = 5; char error[28]; const bool good = reinterpret_cast<bool(__thiscall*)(void*, void*)>(pvzre::kReadDemoAt)(app, error);
     printf("loaded %d before the start, %d in all, answer %d, seed %d %d\n", before, *count, good, *seed, *reinterpret_cast<int*>(0x7E0000));
-    TellWorld(app);
+    TellWorld(app); TellPictures(app);
     return 0;
 }
 
@@ -82,14 +96,14 @@ int wmain(int argc, wchar_t** argv) {
     FreeLibrary(table);
     const unsigned char answer[] = {0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0xC3, 0x90, 0x90};
     for (int i = 0; i < count; ++i) memcpy(reinterpret_cast<void*>(places[i]), answer, sizeof answer);
-    memcpy(reinterpret_cast<void*>(kUpdateFrame), answer, sizeof answer);
+    memcpy(reinterpret_cast<void*>(kUpdateFrame), answer, sizeof answer); Jump(pvzre::kDrawAt, NoPicture);
     if (!LoadLibraryW(argv[1])) { puts("the DLL does not load"); return 4; }
     int replaced = 0;
     for (int tries = 0; tries < 100 && replaced < count; ++tries) { Sleep(50); replaced = 0; for (int i = 0; i < count; ++i) replaced += *reinterpret_cast<unsigned char*>(places[i]) == 0xE9; }
     Sleep(100);
     int three = 3, kept = 0, worth = CallWithEax(kMoneyWorth, reinterpret_cast<int>(&three), &kept);
     static unsigned char app[0xA18]; *reinterpret_cast<int*>(app + 0x918) = 7;
-    for (int i = 1; i <= 100; ++i) { *reinterpret_cast<int*>(app + 0x4E4) = i; reinterpret_cast<void(__thiscall*)(void*)>(kUpdateFrame)(app); }
+    for (int i = 1; i <= 100; ++i) { *reinterpret_cast<int*>(app + 0x4E4) = i; reinterpret_cast<void(__thiscall*)(void*)>(kUpdateFrame)(app); if (i % 3) reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kDrawAt)(app); }
     printf("%d of %d replaced, worth %d, register kept %d\n", replaced, count, worth, kept);
     return 0;
 }

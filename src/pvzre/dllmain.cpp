@@ -10,6 +10,7 @@
 #include <vector>
 #include "game_build.h"
 #include "replace.h"
+#include "replay/draws.h"
 #include "replay/play_start.h"
 #include "replay/trace.h"
 #include "replay/turns.h"
@@ -36,6 +37,7 @@ void Log(const char* format, ...) {
 void(__thiscall* g_updateFrame)(pvzre::App*) = reinterpret_cast<void(__thiscall*)(pvzre::App*)>(0x4577A0);
 FILE* g_trace = nullptr;
 void __fastcall TracedUpdateFrame(pvzre::App* app) {
+    pvzre::Draws_BeforeUpdate(app);
     g_updateFrame(app);
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
@@ -120,7 +122,11 @@ DWORD WINAPI Install(void*) {
     }
     if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
     const bool play = without.count("play") != 0;
+    int pictures = 0;
+    if (play) pictures = pvzre::Draws_Follow(Beside(L"pvzre.draws"));
+    if (play || (g_trace && pvzre::Draws_Note(Beside(L"pvzre.drawn")))) pvzre::Draws_Attach();
     if (play) {
+        if (pictures < 0) Log("play: no list of pictures, so one after every update"); else Log("play: %d pictures as recorded", pictures);
         char data[MAX_PATH]; WideCharToMultiByte(CP_ACP, 0, Beside(L"pvzre.play\\").c_str(), -1, data, MAX_PATH, nullptr, nullptr);
         const int files = pvzre::World_Enter(Beside(L"pvzre.cloud"), data);
         if (files < 0) { Log("play: Steam's cloud can not be kept out, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
