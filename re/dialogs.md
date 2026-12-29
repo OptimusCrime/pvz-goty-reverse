@@ -6,7 +6,7 @@ Read from the code; not yet checked in the running game. Dialogs are widgets wit
 - Every kind has the same frame of small functions: it adds its buttons, fields and sliders when it joins the widget manager, places them when it is resized, takes them off when it leaves and frees them in its destructor.
 - **Kinds:** 0 no button, 1 yes and no, 2 OK and cancel, 3 yes, no and cancel (200 wider), 4 one button with its own word. The words of the buttons can be changed after making it.
 - **Results:** 1000 for yes, OK and the single button, 1001 for no and cancel; the third button of kind 3 gives 1001 too. App_AskDialog (0x455530) waits for the answer, all others go on and answer later (below).
-- **Keys:** Space, Enter and Y give 1000, Esc and N 1001 if there is a second button. Kind 3 has no keys. Dialog 19 also listens for typed cheat words.
+- **Keys:** Space, Enter and Y give 1000, Esc and N 1001 if there is a second button. *So do the codes 0x79 (F10) and 0x6e (decimal key)*, probably meant as small y and n. Kind 3 has no keys. Dialog 19 also listens for typed cheat words.
 - **Size** (0x45d0c0): width of the heading plus borders (36, 35, 46, 36) plus extra, rounded up to whole tiles of the frame, at least three; the height follows from the wrapped text (3 pixels between lines). Centred on the screen, can be dragged.
 - Fields: 0x16c application, 0x170 button font, 0x174 picture cover, 0x17c, 0x180, 0x184 buttons, 0x188 tall foot, 0x189 text centred. The cover (0x45dbd0) is a small widget that plays one animation; 0x45dcb0 gives it animation 30, used by the pause.
 
@@ -40,7 +40,7 @@ Read from the code; not yet checked in the running game. Dialogs are widgets wit
 | 57 | cloud and disk both have files: which to keep (0x458c00) | three | local 1000, cloud 1001; the third gives 1001 too, so it seems to act as "cloud" (inferred) |
 
 Answers of dialogs nobody waits for arrive at 0x458590 as 2000 + number (yes) or 3000 + number (no). Some numbers handled there seem unused:
-20 closes and gives 100 sun (yes only), 5 closes and calls the program's end, 7, 15, 21 and 42 only close; 5 and 6 do nothing on yes. *20,008 (yes) and 10,008 (no) close themselves and dialog 8.* No code that opens them with a fixed number was found; they look like leftovers.
+20 closes and gives 100 sun (yes only), 5 closes and calls the program's end (no only), 7, 15, 21 and 42 only close; 5 and 6 do nothing on yes. *20,008 (yes) and 10,008 (no) close themselves and dialog 8.* No code that opens them with a fixed number was found; they look like leftovers.
 
 ## Options (0x462290 to 0x463620; 0x198 = opened from the menu)
 | Part | Place |

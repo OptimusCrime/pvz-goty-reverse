@@ -90,7 +90,7 @@ Rules: [garden_life.md](garden_life.md).
 - Snail: found by 0x52f750; goes in with 0x52ec40; 0x52eed0 sets 12 pictures a second within the hour after chocolate, else 6.
 
 ## Other pictures
-- **Portal (0x452da0):** x 80 x column - 6, y of the row - 65; the second kind 4 further left and 25 lower. A new one gets its animation (0x66 or 0x67), a moved one keeps it; both play their opening with sound 82 and lose the old particles.
+- **Portal (0x452da0):** x 80 x column - 6, y of the row - 65; the second kind 4 further left and 25 lower. A new one gets its animation (0x66 or 0x67); the code can also move an existing one (*then without the 4 and 25*), but its two callers always make a new one; both play their opening with sound 82 and lose the old particles.
 - **Before the first level (mode 72, 0x4458e0),** by the intro's clock in ms: at 10 the pool scene is built; from 5,890 to 11,890 the board slides from x 100 to -100; 5,900 particles 81 and a sound; 10,690 a sound; from 10,890 the music fades in 250 updates; 13,890 the adventure starts. 0x4441e0 puts the list of mini-games into the advert (71).
 - **Place of a track's picture (0x47aba0):** the interpolated track, moved to the middle of the picture, then the animation's own matrix, less half a pixel. Used to find a zombie's body part (0x549170).
 

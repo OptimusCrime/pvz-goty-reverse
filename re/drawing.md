@@ -10,7 +10,7 @@ Canvas: 0x08, 0x0c offset, 0x20 clip rectangle, 0x30 colour with switch 0x48, 0x
 A batch has one picture [0], room for 256 triangles (three corners of x, y, u, v, colour each), their count at 0x3c04 and the mode at 0x3c08. It is drawn (0x44a8a0) when it is full or the picture or mode changes, and before anything that hangs on a track. An atlas therefore makes a whole animation one batch.
 - *One picture cell (0x44a9c0): four corners by a matrix, moved by half a pixel up and left, u and v as shares of the picture. Two triangles.*
 - Cut off at the clip rectangle: left, right, top, bottom in turn, up to seven corners. *Place, u and v of the new corners lie in proportion on the edge (40 triangles compared with our own cut);* the colour too. With 3D and the whole screen as clip nothing is cut here.
-- Before a picture is first drawn, invisible pixels at its edges get the average colour of their visible neighbours (0x5210d0, 0x520f20), alpha stays 0. Otherwise smoothing would draw dark rims.
+- Before a picture is first drawn, invisible pixels at its edges get the average colour of their visible neighbours *in the rows above and below; the ones directly left and right do not count* (0x5210d0, 0x520f20), alpha stays 0. Otherwise smoothing would draw dark rims.
 
 ## Atlas (0x4785d0)
 Made once per animation when it is first loaded, unless the kind says no. Takes pictures of one cell and at most 254 x 254; room for 64, not checked. *A small picture with several cells is not taken, yet its frames lose it (place number 0); a larger one stays a picture of its own.*
@@ -47,7 +47,7 @@ Made once per animation when it is first loaded, unless the kind says no. Takes 
 Without 3D a still picture at (34, 278), one for day and one for night. With 3D three layers on a net of 15 x 5 fields:
 1. the water itself from (35, 279), its texture places moved by sums of slow sine waves (rounds of 44 to 900 updates over all three layers, 0.002 to 0.04 of the picture); the edge of the net stands still;
 2. shading in the same way;
-3. patches of light from (45, 288): alpha 48 at night, by day 192 on one half and 128 on the other, 32 at the edge.
+3. patches of light from (45, 288): alpha 48 at night, by day 192 on the left half and 128 on the right, *32 at the left, right and top edge but not at the bottom*.
 
 The light is a 128 x 64 picture worked out anew (0x471170): one 256 x 256 noise picture is read at two places that drift against each other, the mean shows only from 128 up and is strongest at 160.
 

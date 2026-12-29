@@ -23,7 +23,7 @@ A street but no choice (0x40f180): levels 1 to 7 of the first adventure, where t
 ## Who stands in the street (0x43e690)
 About ten zombies. Every type of the level's waves is there at least once, except 1, 19 and 33; the others share the places by how often they come.
 Type 19 is there in the storms (mode 47, level 40), type 13 only in mode 28; pool and fog always have one of type 10; 13 and 20 count once.
-Level 1 shows 5, levels 10, 20, 30, 40 and 25 thirteen to nineteen, level 45 three of type 20, level 50 none. Types 12, 23 and 32 need more room (0x43d910).
+Level 1 shows 5, levels 10, 20, 30, 40 and 25 thirteen to nineteen, level 45 three of type 20, level 50 none. Types 12, 23 and 32 need more room (0x43d910): *12 only in the last column and not in the top row; 23 and 32 with the places before and above free, so never in the first column or top row.*
 
 ## Choosing plants (0x491b50 to 0x495570)
 - As many packets as the bank has slots; all must be filled. A click moves a packet up in 25 updates, a click on it brings it back and the others move up in 15.

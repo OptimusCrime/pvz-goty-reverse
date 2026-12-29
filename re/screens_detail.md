@@ -20,7 +20,7 @@ Every screen begins with the framework's own widget constructor (0x54ffa0); butt
 - Animation 101 carries everything: buttons take their places from its tracks (0x450360) and work only when the opening movement is over. The four stones have four-cornered hit areas.
 - Shown: almanac from level 15, store from level 25 or when mode 71 was seen (player 0x374), garden from level 45 except in the trial (0x4598e0); after a finished adventure all three.
 - **Entering for a player (0x44eb90):** clears the list of killed types (0x72eb18), gives the achievements that follow from the record: 0 adventure finished, 1 all trophies,
-  6 types 40 to 47 all owned, 10 second adventure far enough (level at 0x723d38), 18 tree at least 100.
+  6 types *40 to 48* all owned, 10 second adventure far enough (level at 0x723d38), 18 tree at least 100.
   Without a player the dialog for a new one comes first. Player 0x368: a message once, right after the first finished adventure.
 - **Adventure button:** music off, all buttons off, hand (animation 110) and sound 80, laugh at 125, the stone blinks 10 of every 20; goes on after 450. A click skips it only with the cheat flag.
   In the trial from level 25: asks whether to play again, then level 24, adventures 0, saved level removed.

@@ -23,7 +23,7 @@ Groups: 1 tracks beginning with the word Background, 2 the dancers, 3 the words 
 | 3 | - | the names; no animation |
 
 - A window is the rectangle of a background track: place from the track, size from its picture, and the large background is drawn cut to it. It is there only while the track is shown, so the frame limits in the code (125, 187, 249 ...) are wider than what is seen.
-- **Rays (0x4391b0):** with 3D only. Two triangles from one point to an ellipse of 600 x 200, added, white at half strength, at (600, 450) and (200, 450). Their angle in radians is the scene's time in seconds: a turn in 6.3 seconds.
+- **Rays (0x4391b0):** with 3D only. Two triangles that make one four-cornered picture *round the point: its corners lie a quarter turn apart on an ellipse with half axes 600 and 200*, added, white at half strength, at (600, 450) and (200, 450). Their angle in radians is the scene's time in seconds: a turn in 6.3 seconds.
 - **Fog (0x439470):** the fog of the levels (0x41dff0) with 14 columns and 7 rows from (-15, 200), the same slow change of brightness, but by the scene's time and one strength for all.
 - **Tongues (0x43bd00):** animation 123 hangs many times on others. Only those on a track whose number leaves 1 when divided by four keep their tongue; done anew each update, through everything attached.
 
