@@ -150,9 +150,9 @@ address,size,category,group,name,status,doc,notes
 0x0040be60,98,game,Game code,Widget_40be60,classified,,
 0x0040bed0,129,game,Game code,Board_LeaveCleanUp,classified,,
 0x0040bf60,132,game,Game code,Board_CountZombiesNear,identified,,
-0x0040bff0,88,game,Game code,Board_OthersLeft,identified,,any enemy but this one
+0x0040bff0,88,game,Game code,Board_EnemyWithHeadLeft,documented,re/level_end.md,any enemy that still has its head
 0x0040c050,128,game,Game code,Board_CountZombies,identified,,not turned
-0x0040c0d0,59,game,Game code,Board_CountMowers,identified,,Mowers not used: money at the end of the level
+0x0040c0d0,59,game,Game code,Board_CountMowers,documented,re/level_end.md,Mowers not used: money at the end of the level
 0x0040c110,368,game,Game code,Board_TrySave,classified,re/saved_level.md,calls SavedLevel_Save
 0x0040c280,51,game,Game code,App_LevelRuns,identified,,"State 3, not in modes 42, 43, 50, 71, 72"
 0x0040c2c0,89,game,Game code,Board_TryLoad,classified,re/saved_level.md,calls SavedLevel_Load
@@ -175,7 +175,7 @@ address,size,category,group,name,status,doc,notes
 0x0040df70,150,game,Game code,Board_SetAllowedZombies,documented,re/waves.md,
 0x0040e010,247,game,Game code,Board_PrepareWaves,documented,re/levels.md,"allowed zombies, plan, first countdown; checked in the emulator"
 0x0040e110,161,game,Game code,Board_ClearWaveList,classified,,
-0x0040e1c0,269,game,Game code,Board_NextRound,classified,,"new waves, then the seed chooser"
+0x0040e1c0,269,game,Game code,Board_NextRound,documented,re/level_end.md,"new waves, then the seed chooser"
 0x0040e2d0,133,game,Game code,Board_HasShovel,documented,re/playing.md,
 0x0040e360,132,game,Game code,Board_FirstTool,classified,,garden tools
 0x0040e3f0,2603,game,Game code,Board_StartLevel,documented,re/levels.md,"scene, rows, graves, waves, sun, first seeds; checked in the emulator"
@@ -184,9 +184,9 @@ address,size,category,group,name,status,doc,notes
 0x0040f180,200,game,Game code,Board_PlantsAreChosen,documented,re/intro.md,True if the player chooses plants before the level
 0x0040f250,322,game,Game code,Board_BeginPlay,documented,re/levels.md,"music, mode set-up, rounds; around 0x40e3f0"
 0x0040f3a0,72,game,Game code,Board_BottomLawnMower,documented,re/pickups.md,highest row still waiting
-0x0040f3f0,847,game,Game code,Board_UpdateFinish,identified,,end of level: 0x561c counts down; next round
-0x0040f740,280,game,Game code,Board_CollectAndCount,classified,,coins are added when the level is left
-0x0040f860,1572,game,Game code,Board_LevelWon,identified,,or next round in endless modes
+0x0040f3f0,847,game,Game code,Board_UpdateFinish,documented,re/level_end.md,end of level: 0x561c counts down; next round
+0x0040f740,280,game,Game code,Board_CollectAndCount,documented,re/level_end.md,coins are added when the level is left
+0x0040f860,1572,game,Game code,Board_LevelWon,documented,re/level_end.md,or next round in endless modes
 0x0040fe90,56,game,Game code,Board_ShowAdviceOnce,documented,re/text.md,A message shown only if its flag 0x55c0+n is not set yet
 0x0040fed0,81,game,Game code,Board_EndAdvice,documented,re/text.md,Ends the message at once
 0x0040ff30,87,game,Game code,Board_ClearAdvice,documented,re/text.md,
@@ -254,20 +254,20 @@ address,size,category,group,name,status,doc,notes
 0x00416400,470,game,Game code,Board_StartWave,identified,re/waves.md,
 0x004165e0,319,game,Game code,Board_UpdateObjects,documented,re/board.md,"plants, zombies, projectiles, coins, mowers, then the rest"
 0x00416720,60,game,Game code,Board_ReleaseZombies,identified,,Lets every zombie end its sounds and hold
-0x00416760,184,game,Game code,Board_RoundsPlayed,identified,re/waves.md,used to lower the weights
+0x00416760,184,game,Game code,Board_RoundsPlayed,documented,re/level_end.md,used to lower the weights
 0x00416820,95,game,Game code,Survival_SaveRecord,identified,,
 0x00416880,98,game,Game code,Challenge_SaveRecord,identified,,
-0x004168f0,1228,game,Game code,Board_ZombieGotThrough,identified,re/levels.md,the level is lost
+0x004168f0,1228,game,Game code,Board_ZombieGotThrough,documented,re/level_end.md,the level is lost
 0x00416dc0,72,game,Game code,VaseBreaker_LastRound,identified,,Level 35: round 3; mode 60: never; other vase modes always
-0x00416e10,179,game,Game code,Board_LevelHasFlags,identified,,
-0x00416ed0,42,game,Game code,Board_SurvivalGoesOn,identified,,Survival mode with more rounds to come
-0x00416f00,33,game,Game code,Board_LastStandGoesOn,identified,,Mode 31 with fewer than five rounds done
+0x00416e10,179,game,Game code,Board_LevelHasFlags,documented,re/level_end.md,
+0x00416ed0,42,game,Game code,Board_SurvivalGoesOn,documented,re/level_end.md,Survival mode with more rounds to come
+0x00416f00,33,game,Game code,Board_LastStandGoesOn,documented,re/level_end.md,Mode 31 with fewer than five rounds done
 0x00416f30,33,game,Game code,Board_IsEnding,documented,re/levels.md,"0x5624, 0x561c above 0 or 0x5618 not negative; checked in the emulator"
 0x00416f60,393,game,Game code,Board_UpdateFallingSun,documented,re/levels.md,"countdown 0x5550, number fallen 0x5554"
-0x004170f0,242,game,Game code,Board_WaveSounds,identified,re/waves.md,
+0x004170f0,242,game,Game code,Board_WaveSounds,documented,re/level_end.md,
 0x004171f0,1020,game,Game code,Board_UpdateWaves,documented,re/waves.md,
 0x004175f0,366,game,Game code,Board_UpdateIceTrails,classified,,
-0x00417760,610,game,Game code,Board_UpdateMeter,identified,,progress value 0x5628
+0x00417760,610,game,Game code,Board_UpdateMeter,documented,re/level_end.md,progress value 0x5628
 0x004179d0,1935,game,Game code,Tutorial_Update,documented,re/tutorial.md,only states of 0x559c
 0x00418160,3086,game,Game code,Tutorial_SetState,documented,re/tutorial.md,board 0x559c; shows its text
 0x00418d70,1047,game,Game code,Board_UpdateLevel,documented,re/board.md,calls Board_UpdateObjects
@@ -279,7 +279,7 @@ address,size,category,group,name,status,doc,notes
 0x00419b80,457,game,Game code,DrawList_AddBoss,documented,re/board.md,
 0x00419d50,2852,game,Game code,Board_DrawSorted,documented,re/board.md,"collects, sorts and draws"
 0x0041a880,139,game,Game code,Board_HasMeter,identified,,
-0x0041a910,176,game,Game code,Board_MeterSections,classified,,
+0x0041a910,176,game,Game code,Board_MeterSections,documented,re/level_end.md,
 0x0041a9c0,2270,game,Game code,Board_DrawProgressMeter,identified,,
 0x0041b2a0,109,game,Game code,Board_41b2a0,classified,,by scene
 0x0041b310,161,game,Game code,Board_DrawHouseDoor,documented,re/board.md,"Front of the house by scene, over a zombie that walks in"
@@ -289,7 +289,7 @@ address,size,category,group,name,status,doc,notes
 0x0041c280,231,game,Game code,Board_DrawTools,classified,,
 0x0041c370,4032,game,Game code,Board_DrawDebugText,identified,,"developer texts: waves, music"
 0x0041d330,1005,game,Game code,Board_DrawOverlayPass,classified,,"walks plants, zombies, lawnmowers, projectiles and draws; purpose not established"
-0x0041d720,178,game,Game code,Board_DrawFadeOut,identified,,0x5618
+0x0041d720,178,game,Game code,Board_DrawFadeOut,documented,re/level_end.md,0x5618
 0x0041d7e0,320,game,Game code,Board_DrawModeButton,classified,,
 0x0041d920,548,game,Game code,Board_DrawSeedBankLayer,classified,,
 0x0041db50,407,game,Game code,Board_DrawMoney,identified,,
@@ -349,7 +349,7 @@ address,size,category,group,name,status,doc,notes
 0x00420810,261,game,Game code,Board_PlantFitsScene,documented,re/intro.md,night and roof plants
 0x00420920,51,game,Game code,Board_CountCoins,classified,,Counts the coins of one type (ebx) on the board
 0x00420960,1288,game,Game code,Board_DropReward,documented,re/rules.md,"coin, diamond or prize for a zombie or plant"
-0x00420e70,83,game,Game code,Board_NoLootHere420e70,classified,,
+0x00420e70,83,game,Game code,Board_MowersPay,documented,re/level_end.md,"from level 11, or later adventures and modes"
 0x00420ed0,105,game,Game code,Board_BungeeAt,classified,,another one on the way there
 0x00420f40,60,game,Game code,Board_FindBoss,identified,,Zombie of type 25
 0x00420f80,117,game,Game code,Board_UmbrellaAt,documented,re/plants.md,type 37 within one square
@@ -528,7 +528,7 @@ address,size,category,group,name,status,doc,notes
 0x00430010,125,game,Game code,Challenge_UpdateSquirrels,classified,,
 0x00430090,642,game,Game code,Challenge_UpdateRain,classified,,
 0x00430320,317,game,Game code,Survival_UpdateNextRoundButton,classified,,
-0x00430460,689,game,Game code,Survival_NextRound,identified,,
+0x00430460,689,game,Game code,Survival_NextRound,documented,re/level_end.md,
 0x00430720,128,game,Game code,Challenge_HammerLesson,documented,re/tutorial.md,
 0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
 0x00430c50,771,game,Game code,TreeOfWisdom_Construct,identified,,"tree, grass, clouds by its height"
@@ -580,7 +580,7 @@ address,size,category,group,name,status,doc,notes
 0x00435520,54,game,Game code,Coin_AwardPlant,identified,,Plant won with the level in the first adventure
 0x00435560,1828,game,Game code,Coin_Draw,identified,,
 0x00435c90,195,game,Game code,Coin_FanOut,classified,,breaks up into others
-0x00435d60,81,game,Game code,Coin_CollectAtLevelEnd,identified,,"When the level is won, picks up what lies there; money only when already in state 5"
+0x00435d60,81,game,Game code,Coin_CollectAtLevelEnd,documented,re/level_end.md,"When the level is won, picks up what lies there; money only when already in state 5"
 0x00435dc0,2358,game,Game code,Coin_Collect,identified,re/pickups.md,by type
 0x00436700,40,game,Game code,Coin_SunWorth,identified,,"25, 15 or 50 for types 4, 5, 6"
 0x00436730,32,game,Game code,Coin_MoneyWorth,identified,,"1, 5, 100 for types 1, 2, 3"
@@ -2298,7 +2298,7 @@ address,size,category,group,name,status,doc,notes
 0x005444e0,266,game,Game code,Zombie_TurnToOurSide,identified,,sets 0xb8; achievement for type 8; leaves its dancing group
 0x005445f0,707,game,Game code,Zombie_EatPlant,documented,re/zombies.md,4 health per bite step; butter and garlic
 0x005448c0,52,game,Game code,Zombie_BiteZombie,identified,,Zombies on different sides: 4 damage a bite
-0x00544900,792,game,Game code,Zombie_DropFinalReward,identified,,"prize, or next round, when the last zombie is gone"
+0x00544900,792,game,Game code,Zombie_DropFinalReward,documented,re/level_end.md,"prize, or next round, when the last zombie is gone"
 0x00544c20,372,game,Game code,Zombie_DropLoot,documented,re/rules.md,"which coin falls, by chance table"
 0x00544da0,27,game,Game code,Zombie_DieWithLoot,identified,,Removes the zombie and lets it leave something
 0x00544dc0,144,game,Game code,Zombie_RemoveBobsledTeam,identified,,
