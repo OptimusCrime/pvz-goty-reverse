@@ -18,6 +18,7 @@ from brief import MD, IMG, ROWS, offset
 from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
+from emunudges import NUDGES
 import emuintro
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
@@ -713,6 +714,9 @@ def test(address, spec, cases, seed):
             HINTS[name](b, pokes, mine, give, rng, exact)
         if source.startswith(("game/garden_", "game/mode_")):  # the states single functions ask for: emugarden.py
             hint(b, pokes, source, name, {arg: stack[int(p[1:])] if p.startswith("s") else regs[p] for p, (_, arg) in zip(places, args)}, lambda arg, v: [stack.__setitem__(int(p[1:]), v & 0xFFFFFFFF) if p.startswith("s") else regs.__setitem__(p, v & 0xFFFFFFFF) for p, (_, x) in zip(places, args) if x == arg], rng)
+        if name in NUDGES and rng.random() < .3:
+            def give(argument, v): [stack.__setitem__(int(p[1:]), v & 0xFFFFFFFF) if p.startswith("s") else regs.__setitem__(p, v & 0xFFFFFFFF) for p, (_, arg) in zip(places, args) if arg == argument]
+            NUDGES[name](b, pokes, {arg: stack[int(p[1:])] if p.startswith("s") else regs[p] for p, (_, arg) in zip(places, args)}, give, rng)
         for at, size in pokes:  # the waves hold only the 33 kinds there are (-1: the end): others count beyond the list of the kinds, onto the way back
             if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
@@ -765,9 +769,9 @@ def ready(): global BENCH, EXCUSED; EXCUSED = excused(); SPECS.update(functions(
 def job(x): return test(*x)
 
 def main():
-    a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed = value("--cases", 400), value("--seed", 1); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]
+    a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed, rounds = value("--cases", 400), value("--seed", 1), value("--rounds", 0); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]
     all_ = functions(); chosen = {k: v for k, v in all_.items() if not parts or any(p.lower() in v[0].lower() or p in v[5] for p in parts)}; excuses = excused()
-    results = {}; start = time.time(); rounds = value("--rounds", 3 if not parts else 1); todo = chosen
+    results = {}; start = time.time(); rounds = rounds or (1 if parts else 3); todo = chosen
     with ProcessPoolExecutor(min(int(os.environ.get("PVZRE_JOBS", 10)), max(1, (len(chosen) + 1) // 2)), initializer=ready) as pool:
         for turn in range(rounds):  # a function that agrees but has not shown every way is looked at again with other numbers; the ways seen add up, a difference stays one
             for address, r in pool.map(job, [(k, v, cases, seed + 100 * turn) for k, v in todo.items()]):

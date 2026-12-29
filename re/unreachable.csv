@@ -901,3 +901,6 @@ Store_BuyItem,0x49b529->0x49b52b,the text is the empty one written in the progra
 Board_CheckAchievements,0x41f3bc->0x41f3be,in mode 0 nothing was unlocked before: 0x41f21b has passed the first one over
 GridItem_DrawBrain,0x451f0b->0x451f0d,the time was found above 0 at 0x451eef; three times as much is above 0 too
 GridItem_DrawCrater,0x452681->0x45268d,scene 5 has gone to 0x452626 at 0x452621
+GameSelector_StartAdventure,0x450c76->0x450c85,the name of a saved level has at least 20 letters (0x45c997): always in memory of its own
+MainMenu_KeyChar,0x450942->0x450951,the name of a saved level has at least 20 letters (0x45c997): always in memory of its own
+Intro_Start,0x43f245->0x43f24d,the same player has been read through at 0x43f22e

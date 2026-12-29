@@ -49,7 +49,7 @@ Besides pictures two more things came from outside; `src/pvzre/replay/sounds.cpp
 - **Time of day** (`<name>.clock`): graves, Dave's plants and the garden. From the first update on it goes by updates, a hundred to the second, in recording and playing back alike.
 - Not from outside but different each time: memory that the game does not clear (the list of waves); new memory is now cleared in both.
 
-`session.py again try1 noted2 --direct --fast` made a recording without anybody playing (own drawing, sounds and clock), `play noted2 original --direct --fast` gave **28,499 updates, all the same**, in
+`session.py again try1 noted2 --direct --fast` made a recording without anybody playing (own drawing, sounds and clock), `play noted2 original --direct --fast` gave **every update the same** (the first 28,500 with the player's input, then without any until it was ended), in
 about 40 s. `try1` itself was recorded before all this: it can not be played back exactly, but two replays of it are the same (28,283 updates).
 `--direct` starts the game through Steam without anybody at the computer. `check_pvzre.py` refuses to run while the game is running: its stand-in has the same name.
 
