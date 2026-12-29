@@ -5,6 +5,10 @@
 2. **First session in the running game** (needs the user, about ten minutes, Steam running): `docs/replaying.md`. It answers whether Steam and the wrapper hand on `-record`, whether playing back is exact, and whether our functions hold in the real game. After that also `tools/watch.py` and `tools/follow.py`.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
+**Where it was interrupted (2026-12-29, 18:42):** the user needed the computer; five helpers were stopped in the middle of their work.
+- Proven and committed: 84 functions (`re/verified.csv`). Written but not checked together: about 1,070 more, uncommitted in the working folder, with a copy on the local branch `wip-helpers` (not pushed). Some files may be half finished; some functions were known to differ still.
+- Next: read through the changes to shared files (`records.h`, `tables.h`, `kinds.h`, `tools/emutest.py`, `re/unreachable.csv`, `re/functions.csv`, `re/text.md`); `python tools/settle.py --check` and correct each difference it lists (`Zombie_LosePogo`, `ZenGarden_RandomPlant`, `Challenge_PicturePlantPlaced` may be real mistakes); then `settle.py`, build, `emutest.py`, `play_both.py some`, `play_game.py some`. Commit only what is proven.
+
 ## Open questions
 - Do observer and `pvzre.dll` work in the real game? Checked only on our own programs so far.
 - Does the wrapper hand Steam's launch options on to the game (`-record`)? Does the time of day matter when playing back?
