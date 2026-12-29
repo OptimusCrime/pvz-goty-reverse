@@ -1,6 +1,6 @@
 # Coins, sun and lawnmowers
 
-Read from the code and measured in the emulator (`tools/pickups.py`, results in `re/pickups.csv`). Not yet checked in the running game.
+Read from the code and measured in the emulator (`tools/pickups.py`, results in `re/pickups.csv`; some lines with `tools/ways_board.py`). Not yet checked in the running game.
 
 ## Coins (one record for everything that can be picked up)
 | Offset | Meaning |
@@ -30,6 +30,9 @@ Read from the code and measured in the emulator (`tools/pickups.py`, results in 
 | 6 | enters from the right in a high arc |
 | 7 | does not move |
 
+*In way 3 it comes to rest between y 80 and 521; types 7 to 16 rest 30 higher, 21 and 22 start 100 higher and rest at y 400 at most.*
+**Garden plants (type 17, 0x433c90):** *the kind is one of eight by the scene: day 0 to 7, night 8 to 15, pool 16 to 23, fog 24 to 31, roof 32, 34 to 37, 39; any of these in the endless levels, modes 60 and 70 and at night on the roof.*
+
 **Staying:** 750 updates at rest, then fades for 15. Types 3, 17 and 23 stay 1,500. *In mode 31 they age only while a round plays (challenge 0x54 = 10), not while the player builds.* The types shown in the middle of the screen when picked
 up (0x436cd0: 7 to 15, 18 to 22, 24) and 25 to 27 did not go within 5,000.
 
@@ -46,8 +49,8 @@ up (0x436cd0: 7 to 15, 18 to 22, 24) and 25 to 27 did not go within 5,000.
 - **Placing (0x40f0c0; * all modes but 43 and 50 run, `tools/more_rules.py`):** *one per row that is not bare. None in modes 20, 23, 24, 31,* 43 and 50, *vase and zombie puzzles and mode 49. Exceptions: level 35 has them in every row, mode 38 in its first five even when bare. On a roof only*
   when bought (player 0x248). In a water row an ordinary one stands in unless the water kind is bought (player 0x244).
   They are made at x -160; the intro brings them to -21.
-- **Start (0x45e750):** a zombie of its row touching its box (50 wide) starts it: with the mower at -21 a plain zombie at x -8. Type 20 and
-  those without a head do not start it, though they are hit once it runs. Type 25, *zombies in state 3* (`tools/object_rules.py`) and those being pulled under water are never hit.
+- **Start (0x45e750):** a zombie of its row touching its box (50 wide) starts it: with the mower at -21 a plain zombie at x -8. *Type 20 and
+  those without a head do not start it, though they are hit once it runs, type 20 only while it is down (states 6 and 7). The kind for water takes its zombie away at once, the others mow it down.* Type 25, *zombies in state 3* (`tools/object_rules.py`) and those being pulled under water are never hit.
   Type 16 must overlap it by more than 20 pixels.
 - **Speed:** 3.33 per update, 2.5 for kind 1. For 25 updates after the start, and 50 after each later hit, it is slower and speeds up again.
 - It takes every zombie on its way and is gone past x 800; *an ordinary one in a water row sinks at x 50.*

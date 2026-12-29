@@ -1,6 +1,6 @@
 # Small parts of the board: match three, puzzles, tree, records
 
-Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`). The modes themselves: [puzzles.md](puzzles.md), [minigames.md](minigames.md), [puzzle_rules.md](puzzle_rules.md).
+Read from the code. Lines marked * were run in the emulator (`tools/credits_rules.py`, `tools/ways_board.py`). The modes themselves: [puzzles.md](puzzles.md), [minigames.md](minigames.md), [puzzle_rules.md](puzzle_rules.md).
 
 ## Match three, step by step (modes 20, 24)
 The field is worked out on a copy: 9 columns of 6 numbers, the plant type or -1 (0x422ec0). Holes are in the challenge at 0x14, same order.
@@ -11,21 +11,21 @@ The field is worked out on a copy: 9 columns of 6 numbers, the plant type or -1 
 | 0x425240 | fills all empty squares but holes that way, 8 x 5 |
 | 0x4252a0 | makes the plants for it; they start above the field, the lower rows lower, and fall in |
 | 0x4250f0 | is there a run anywhere; 0x4253e0 is there a possible move, by the rule of the mode |
-| 0x4245d0, 0x4246e0 | take a run away, across and down |
-| 0x4247e0 | the next plant above falls into a gap, not into a hole; 0x4248d0 does that for the field from the bottom up |
-| 0x4241f0 | things begin to move: state and 100 updates; the message about no move left (59) goes |
+| 0x4245d0, 0x4246e0 | *take a run away, across and down* |
+| 0x4247e0 | *the next plant above falls into a gap, not into a hole*; 0x4248d0 does that for the field from the bottom up |
+| 0x4241f0 | things begin to move: state and 100 updates; *the message about no move left (59) goes* |
 | 0x425fc0, 0x4262b0 | hint in mode 20: tries a swap on the copy; if it makes a run, the three plants of that run flash, the one to be moved where it stands now |
 | 0x426050 | hint in mode 24: if turning a square of four makes a run, those four flash |
 | 0x426420 | ends all hints: flashing cut to 25 |
 | 0x425d20 | the button is let go before the first point: advice how to drag, once |
 | 0x424920 | the fifth packet (repair) is there while there is a hole; only with five packets |
-| 0x428b30 | draws the holes; in mode 24 the turning mark at the corner between the four, half clear, a turn in 1,000 updates, not over things lying about |
+| 0x428b30 | *draws the holes; in mode 24 the turning mark at the corner between the four*, half clear, *a turn in 1,000 updates, not over things lying about* |
 
 A hint flashes for 300 (plant 0xbc).
 
 ## Vases and zombie puzzles
 - 0x42d150: advice about the shovel, level 35 only, once per board. 0x42efd0: the goal, shown at the start of a zombie puzzle.
-- 0x425950: in the pause between the rounds of the vases a click or key moves the neighbour's talk on; at lines 2702 and 2801 the new vases are placed, with a sound.
+- 0x425950: *in the pause between the rounds of the vases a click or key moves the neighbour's talk on; at lines 2702 and 2801 the new vases are placed*, with a sound.
 - 0x42d520: is a present due? *Every third round in mode 70, every tenth in 60, every round in the other modes*, never in the adventure (read); asked for the last brain.
 - 0x42e300: puts a number of plants of one type on free squares, evenly drawn, in one row or in all, only left of the red line; fewer if there is no room. Types 3 and 22: [puzzle_rules.md](puzzle_rules.md).
 - **A zombie from a packet (0x42dce0)** starts *30 left of its square's edge: column 5 at x 410; type 20 right on it, x 440*, with the column at 0x80.

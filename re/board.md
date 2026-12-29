@@ -60,9 +60,9 @@ Every row has a band of 10,000 numbers. Within row r, layer = 10,000 x r plus:
 | 307,000 to 307,003 | flames and special effects, parts of the last enemy (0x419b80: four parts in layers of different rows, one at 347,002) |
 
 Plants in the nut levels (5, 17, 33) have 305,000 instead of 302,000 and are drawn over the zombies.
-Fixed layers above all rows: 500,000 fog, 500,003 storm, 600,000 the money, 700,000 the progress bar, level name and buttons, 900,000 the fade at the end.
-When the level is lost the front of the house is at 331,002, or at 301,004 on roofs (scenes 4 and 5), so the zombie that walks in is behind it.
-The background and the packets lie at 100,000 and 100,001; while plants are chosen the packets go to 800,000, over the seed choice.
+Fixed layers above all rows (*run with `tools/ways_board.py`*): *500,000 fog, 500,003 storm (level 40, modes 19 and 47), 600,000 the money, 700,000 the progress bar, level name and buttons, 900,000 the fade at the end.*
+*When the level is lost the front of the house is at 331,002, or at 301,004 on roofs (scenes 4 and 5)*, so the zombie that walks in is behind it.
+*The background and the packets lie at 100,000 and 100,001; while plants are chosen, or while the level stands still (0x5760), the packets go to 800,000, over the seed choice. What is out of sight (0x18 at 0) is left out.*
 Zombie numbers were read from new zombies in the emulator, plant numbers from planted ones; the others are from the code.
 
 ## Creating objects

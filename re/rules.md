@@ -1,6 +1,6 @@
 # Planting, what zombies leave, achievements
 
-Measured by calling the original's own routines in the emulator (`tools/rules.py`); lines marked * with `tools/more_rules.py`. Not yet observed in the running game.
+Measured by calling the original's own routines in the emulator (`tools/rules.py`); lines marked * with `tools/more_rules.py` and `tools/ways_board.py`. Not yet observed in the running game.
 
 ## May this plant go here? (0x411520, eax = row; board, column, type) — `re/planting.csv`
 | Answer | Meaning |
@@ -51,11 +51,11 @@ Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Pe
 - Nothing before level 11 of the first adventure; nothing from a zombie that has already left something, or once the level is ending as won (*the prize has come*, or 0x561c or 0x5618 is running). A lost level does not ask here; the zombies stand still then.
 - *Mode 25 and level 25 (small ones): only one zombie in four leaves anything (0x459110). Mode 23 and zombie puzzles: nothing.* Mode 21 is not among them. Mode 27: chances divided by five.
 - After 70 (board 0x5598) only the rewards below and the hammer's suns still come.
-- Bowling levels (level 5, modes 17, 33): no money.
-- **Level 11, first adventure:** something certain falls from wave 6 on if nothing has yet; money there is held back so that it stays under the price of the next purchase (inferred).
-- **Hammer levels** (level 15, mode 30): three suns at once, 2,500 per point up to 200 sun, 1,200 up to 350, 600 up to 500, then 300.
+- *Bowling levels (level 5, modes 17, 33): no money, but garden plants and chocolate as elsewhere.*
+- **Level 11, first adventure:** *something certain falls from wave 6 on (0x5594 above 5) if nothing has yet. Money is held back (0x420960) once what the player has, coins picked up and on their way (not those still lying), the new coin and 50 for each mower together would reach 750, 5,000, 20,000 or 80,000, with 0 to 3 packet slots bought.*
+- **Hammer levels** (level 15, mode 30): three suns at once, *2,500 per point up to 200 sun, 1,200 up to 350, 600 up to 500, then 300.*
 - **Type 19** always leaves four coins of type 3, unless one of the rules above says nothing.
-- Level 22 and 36, first adventure: a note or a taco (coin 25, 26) from the first zombie after wave 5, once.
+- Level 22 and 36, first adventure: a note or a taco (coin 25, 26) *from the first zombie after wave 5, once; not if the player has it or one lies there.*
 
 ## Achievements (0x45bc00: number, player 0x24 + number)
 | No. | Unlocked when |
@@ -82,4 +82,4 @@ Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Pe
 | 19* | the mustache switch used |
 | 20* | a type 8 zombie turned to the player's side |
 
-None of 7, 9, 14 and 15 in hammer, vase and bowling levels and modes 16 to 50, 71 and 72; 15 also not in the zombie puzzles. The board keeps notes for these in 0x5784, 0x5785, 0x5788, 0x578c, 0x5790 and 0x5791.
+None of 7, 9, 14 and 15 in hammer, vase and bowling levels and modes 16 to 50, 71 and 72; 15 also not in the zombie puzzles. The board keeps notes for these in 0x5784, 0x5785, 0x5788, 0x578c, 0x5790 and 0x5791. *Set by planting (0x4105a0): 0x5784 by types 0, 5, 7, 18, 28, 40, 0x5785 by 32, 34, 39, 44, 0x5791 by those that sleep by day; 0x5790 starts at 1 and is cleared by all others but 35. A 48 counts as what it copies.*

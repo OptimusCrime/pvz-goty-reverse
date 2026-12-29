@@ -1,6 +1,6 @@
 # The lessons of the first levels
 
-State at board 0x559c, set by 0x418160, which also shows the text; timer 0x55a4. Lines marked * were run in the emulator (`tools/more_rules.py`), the others are from the code.
+State at board 0x559c, set by 0x418160, which also shows the text; timer 0x55a4. Lines marked * were run in the emulator (`tools/more_rules.py`, `tools/ways_board.py`), the others are from the code.
 
 | Level | State | Comes when | What it does |
 |---|---|---|---|
@@ -20,4 +20,6 @@ State at board 0x559c, set by 0x418160, which also shows the text; timer 0x55a4.
 | mode 23 | 19 to 21 | the lesson of that mode | |
 | garden and store | 22 to 27 | the lessons there; the menu button in 27 goes back to the adventure | |
 
-*Putting a packet or the shovel back leads to the state before* (Board_ClearPointer). 0x4957c0 runs when a packet becomes ready or payable: it makes the packet flash and leads 3 to 1, 7 to 5 and 11 to 9.
+*In levels 2 to 4 of the first adventure a type 0 eaten in columns 5 to 8 gives a piece of advice, once a level (0x55f9), if fewer than 15 plants stand, the eaten one included (0x5445f0).*
+*Putting a packet or the shovel back leads to the state before (Board_ClearPointer): 2 to 1, 6 and 7 to 5, 10 and 11 to 9, 16 to 15; with the packet not ready 6 goes to 7 and 10 to 11.*
+*While a message flies in or out the text of a lesson waits its turn, and the flying one is cut short.* 0x4957c0 runs when a packet becomes ready or payable: it makes the packet flash and leads 3 to 1, 7 to 5 and 11 to 9.

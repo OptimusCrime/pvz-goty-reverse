@@ -2203,7 +2203,7 @@ address,name,category,doc,run,conditions,both,one,never
 0x00542440,Zombie_PlaceEffects,game,re/zombie_life.md,1,59,51,8,0
 0x005429f0,Zombie_DanceFrame,game,re/zombie_life.md,1,4,1,3,0
 0x00542a40,Zombie_DanceTrack,game,re/zombie_life.md,1,4,1,1,2
-0x00542a80,Zombie_ClipRect,game,re/zombie_life.md,0,10,0,0,10
+0x00542a80,Zombie_DrawIceBlock,game,re/zombie_life.md,0,10,0,0,10
 0x00542bc0,Zombie_HeadPosition,game,re/zombie_life.md,0,10,0,0,10
 0x00542d60,Zombie_Draw,game,re/zombie_life.md,0,11,0,0,11
 0x00542f30,Zombie_CanEatPlant,game,re/zombie_life.md,1,63,41,18,4
