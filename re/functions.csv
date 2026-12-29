@@ -762,8 +762,8 @@ address,size,category,group,name,status,doc,notes
 0x00447de0,164,game,Game code,DataWriter_WriteString,documented,re/user_file.md,2-byte length
 0x00447e90,64,game,Game code,Pool_Grow,documented,re/containers.md,
 0x00447ed0,68,game,Game code,StringMap_Delete,documented,re/data_details.md,frees the tree and the head node
-0x00447f20,112,game,Game code,Pak_FileSize447f20,documented,re/resources.md,size of a file of the archive or disk
-0x00447f90,96,game,Game code,Pak_FileSize,documented,re/resources.md,size of a file of the archive or disk
+0x00447f20,112,game,Game code,Pak_Interface,documented,re/resources.md,"archive interface from shared memory, 0 if the process has none; copies 0x4603a0, 0x527510"
+0x00447f90,96,game,Game code,Pak_FileOpen447f90,documented,re/resources.md,copy of 0x460410
 0x00447ff0,158,game,Game code,XmlElement_Construct,documented,re/small_functions.md,framework; inferred
 0x00448090,298,game,Game code,XMLElement_Destruct,documented,re/data_details.md,two text lists and attributes (inferred)
 0x004481c0,906,game,Game code,Definition_LoadImage,documented,re/resources.md,list first; then folder by start of the name
@@ -1149,7 +1149,7 @@ address,size,category,group,name,status,doc,notes
 0x0045fc00,1882,game,Game code,Message_Draw,documented,re/text.md,"By style: height, band, colour"
 0x00460360,41,game,Game code,String_ConstructLetters,documented,re/small_functions.md,the first n letters
 0x00460390,15,game,Game code,String_AddChar,documented,re/small_functions.md,
-0x004603a0,112,game,Game code,Pak_FileOpen4603a0,documented,re/resources.md,archive interface from shared memory else file
+0x004603a0,112,game,Game code,Pak_Interface4603a0,documented,re/resources.md,copy of 0x447f20
 0x00460410,96,game,Game code,Pak_FileOpen460410,documented,re/resources.md,copy of 0x4603a0
 0x00460470,50,game,Game code,Pak_CloseFile,documented,re/resources.md,
 0x004604b0,41,game,Game code,Pak_Seek,documented,re/resources.md,
@@ -1982,7 +1982,7 @@ address,size,category,group,name,status,doc,notes
 0x005273d0,142,game,Particles trails and definitions,Pool_AddEmitter,documented,re/containers.md,
 0x00527460,123,game,Particles trails and definitions,Pool_AddParticle,documented,re/containers.md,
 0x005274e0,38,game,Particles trails and definitions,Pool_GetParticle,documented,re/containers.md,
-0x00527510,112,game,Particles trails and definitions,Pak_FileOpen527510,documented,re/resources.md,copy of 0x4603a0
+0x00527510,112,game,Particles trails and definitions,Pak_Interface527510,documented,re/resources.md,copy of 0x447f20
 0x00527580,96,game,Particles trails and definitions,Pak_FileOpen527580,documented,re/resources.md,copy of 0x460410
 0x005275e0,275,game,Particles trails and definitions,Text_ReadName,documented,re/text.md,Between [ and ]
 0x00527700,67,game,Particles trails and definitions,Text_RemoveReturns,documented,re/text.md,Removes character 13

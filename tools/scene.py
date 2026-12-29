@@ -9,7 +9,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 import scene_pictures
 from pixel_rules import ADD_PICTURE, ADD_SURFACE, PICTURE, REMOVE_PICTURE, Files, Paper, archive
-from world import World, animation
+from framework_rules import told
+from pak import entries
+from world import World
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "analysis" / "scenes"; PIXELS, ROOM = 0x20000000, 0x18000000; FONTS, FONT_ROOM, KEPT, WHITE = 0x38000000, 0x4000000, ROOT / "analysis" / "scene_fonts.bin", 0x7AACA8
 def png(path, w, h, bgra):
     rows = b"".join(b"\0" + bytes(v for x in range(w) for v in bgra[4 * (y * w + x):4 * (y * w + x) + 3][::-1]) for y in range(h))
@@ -24,7 +26,7 @@ def resources():
             if e.tag == "SetDefaults": path = e.get("path", path).rstrip("/") + "/" if e.get("path") else path; start = e.get("idprefix", start)
             else: out[start + e.get("id")] = e.tag, (e.get("path") if e.get("path")[0] == "!" else path + e.get("path")), int(e.get("rows", 1)), int(e.get("cols", 1)), e.attrib
     return out
-LIST = resources(); VARIABLE = {r["name"]: int(r["variable"], 16) for r in csv.DictReader((ROOT / "analysis" / "variables.csv").open(encoding="utf-8"))}
+COMPILED = {n.lower(): b for n, b, _ in entries() if n.lower().startswith("compiled\\")}; LIST = resources(); VARIABLE = {r["name"]: int(r["variable"], 16) for r in csv.DictReader((ROOT / "analysis" / "variables.csv").open(encoding="utf-8"))}
 
 def put_text(x, to, text):
     s = text.encode("latin1"); n = len(s)
@@ -34,11 +36,11 @@ def put_text(x, to, text):
 
 class Scene(World):
     def __init__(m, *a, **k):
-        m.grids, m.pictures, m.absent, m.fonts, m.next, m.area, m.model, m.atlas = {}, {}, set(), {}, PIXELS, None, 0, True; super().__init__(*a, **k)
+        m.grids, m.pictures, m.absent, m.fonts, m.next, m.area, m.model = {}, {}, set(), {}, PIXELS, None, 0; super().__init__(*a, **k)
     def alloc(m, n):
         if m.area is None: return super().alloc(n)
         a = m.area; m.area += n + 0x1F & ~0xF; return a
-    REAL = {0x5A1300, 0x5A1320, 0x44C0E0, 0x45F410}  # what World leaves out and pictures and fonts make possible: sizes of cells, buttons, letters of messages
+    REAL = {0x5A1300, 0x5A1320, 0x44C0E0, 0x45F410, 0x47B660}  # what World leaves out and pictures and fonts make possible: sizes of cells, buttons, letters of messages, loading animations
     def replace(m, a, f):
         if a not in m.REAL: super().replace(a, f)
     def call(m, address, *stack, **more):
@@ -65,8 +67,9 @@ class Scene(World):
                 if "alphagrid" in more: m.grids[path.lower().replace("/", "\\")] = path.lower().replace("/", "\\").rpartition("\\")[0] + "\\" + more["alphagrid"].lower()
                 m.put(VARIABLE[name], m.picture(path, rows, cols))
         m.u.mem_map(FONTS, FONT_ROOM); m.all_fonts()
-        for kind in list(m.loaded): m.dress(kind)
-        return m
+        def rand(x): x.dice = x.dice * 214013 + 2531011 & 0xFFFFFFFF; x.ret(x.dice >> 16 & 0x7FFF)
+        m.dice = 1; m.replace(0x6A20EB, lambda x: (setattr(x, "dice", x.arg(0)), x.ret())); m.replace(0x6A20FD, rand)  # the C library's own, which wants a thread
+        m.definitions(); return m
     def picture(m, path, rows=1, cols=1):
         """A picture of the framework's own kind; its pixels come when they are first asked for."""
         key = path.lower().replace("/", "\\")
@@ -88,7 +91,6 @@ class Scene(World):
         x.ret(at)
     def give(m, x):
         """The program's search for a picture by its path: a counted reference, 0 if there is none."""
-        from framework_rules import told
         im = m.picture(told(x, x.arg(1))); s = x.alloc(8); x.put(s, im, 1000); x.put(x.arg(0), s if im else 0, 0); x.arg(3) and x.write(x.arg(3), b"\0"); x.ret(x.arg(0), 16)
     def font(m, path):
         from framework_rules import string
@@ -116,19 +118,18 @@ class Scene(World):
         for cut, folder in ((13, "reanim\\"), (13, "images\\"), (6, "particles\\"), (6, "")):
             if scene_pictures.place(folder + name[cut:]).exists(): return m.picture(folder + name[cut:])
         m.absent.add(name); return 0
-    def dress(m, kind):
-        _, tracks = animation(kind); table = m.u32(m.reanims + 16 * kind)
-        for i, (_, frames) in enumerate(tracks):
-            at = m.u32(table + 12 * i + 4); now = [0, 0, m.text("")]
-            for j, (_, (image, font, text)) in enumerate(frames):
-                if image: now[0] = m.named(image)
-                if font and font in LIST: now[1] = m.font(LIST[font][1])
-                if text: now[2] = m.text(text)
-                m.put(at + 44 * j + 32, *now)
-        if m.atlas: m.put(m.reanims + 16 * kind + 12, 0)  # the original then makes its atlas when it needs it
-    def load(m, kind):
-        new = kind not in m.loaded; super().load(kind)
-        if new and m.model: m.dress(kind)
+    def definitions(m):
+        """The compiled animations, particles and trails are read by the original out of the archive, which is ours: open, close, seek, tell, read."""
+        files = {}; vt, com, at, stub = m.alloc(0x40), m.alloc(8), m.alloc(8), m.alloc(0x100); m.put(com, vt); m.put(at, com); m.put(0x731C40, 1, at)
+        def begin(x):
+            name = x.read(x.arg(0), 260).split(b"\0")[0].decode("latin1").replace("/", "\\").lower(); h = x.alloc(16) if name in COMPILED else 0
+            if h: files[h] = [COMPILED[name], 0]
+            x.ret(h, 8)
+        def seek(x): f = files[x.arg(0)]; f[1] = x.arg(1) + (0, f[1], len(f[0]))[x.arg(2)]; x.ret(0, 12)
+        def read(x): f = files[x.arg(3)]; d = f[0][f[1]:f[1] + x.arg(1) * x.arg(2)]; x.write(x.arg(0), d); f[1] += len(d); x.ret(len(d) // max(1, x.arg(1)), 16)
+        for slot, f in ((1, begin), (2, lambda x: x.ret(0, 4)), (3, seek), (4, lambda x: x.ret(files[x.arg(0)][1], 4)), (5, read)): m.put(vt + 4 * slot, stub + 16 * slot); m.replace(stub + 16 * slot, f)
+        def by_name(x, find): n = told(x, x.esp + 8); x.put(x.arg(0), find(n) if n else 0); x.ret(1)
+        m.replace(0x4481C0, lambda x: by_name(x, m.named)); m.replace(0x448550, lambda x: by_name(x, lambda n: m.font(LIST[n][1]) if n in LIST else 0)); m.call(0x524470); m.call(0x52A190)
     def formatted(m, x):
         """Text with numbers and texts put in, as the C library would."""
         zero = lambda a: x.read(a, 400).split(b"\0")[0].decode("latin1"); at = [x.esp + 12]
@@ -178,7 +179,14 @@ def zoo(kinds, level, steps=60, extra=0):
 def beds(kinds, level):
     def make(): m = Scene(level=level); m.begin(); [m.add_plant(i % 9, i // 9, k) for i, k in enumerate(kinds)]; m.step(40); return m
     return make
-SCENES = {"zoo1": zoo(range(0, 20), 13), "zoo2": zoo((*range(20, 25), *range(26, 33)), 13), "beds1": beds(range(0, 45), 6), "beds2": beds((45, 46, 47, 16, 24, 19), 6), "day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
+def effects(kinds, steps, level=13):
+    """One system of particles of each kind, spread over the lawn."""
+    def make():
+        m = Scene(level=level); m.begin()
+        for i, k in enumerate(kinds): m.call(0x4594B0, 100.0 + 110 * (i % 7), 150.0 + 100 * (i // 7), ecx=400000, eax=k, edx=m.app)
+        m.step(steps); return m
+    return make
+SCENES = {**{f"effects{i // 28}": effects(range(i, min(106, i + 28)), 25) for i in range(0, 106, 28)}, "zoo1": zoo(range(0, 20), 13), "zoo2": zoo((*range(20, 25), *range(26, 33)), 13), "beds1": beds(range(0, 45), 6), "beds2": beds((45, 46, 47, 16, 24, 19), 6), "day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
     "pool": level(23, WET, ((0, 0), (2, 11), (3, 0), (4, 12), (5, 13))), "fog": level(33, WET, ((0, 15), (2, 14), (1, 16), (4, 17), (5, 18))), "storm": level(40, ()), "roof": level(43, ROOF, ((0, 20), (1, 21), (2, 22), (3, 2), (4, 23))), "boss": level(50, ROOF, (), 900),
     **{f"mode{n}": mode(n) for n in (*range(16, 36), 43, 50, 51, 55, 60, 61, 65, 70)}}
 class Screens(Scene):
@@ -186,9 +194,22 @@ class Screens(Scene):
     def widgets(m):
         rect = lambda *v: (lambda a: (m.put(a, *v), a)[1])(m.alloc(16)); m.mgr = m.alloc(0x300); m.call(0x54E2C0, m.app, ecx=m.mgr); m.call(0x54EF60, rect(0, 0, 800, 600), rect(0, 0, 800, 600), ecx=m.mgr); m.put(m.app + 0x320, m.mgr); m.put(m.app + 0xC0, 800, 600)
         for a, pop in ((0x4618F0, 0), (0x461020, 4), (0x461810, 0), (0x460E10, 0)): m.replace(a, lambda x, p=pop: x.ret(0, p))  # music
+        m.write(0x5DDF20, b"\xDD\x44\x24\x08\xC2\x0C\0"); m.clock = 0  # settings: the caller's own default; time: goes on with the updates
+        def ticks(x): x.write(x.arg(0), struct.pack("<Q", x.clock)); x.ret(1, 4)
+        def rate(x): x.write(x.arg(0), struct.pack("<Q", 1000)); x.ret(1, 4)
+        m.import_(0x6D5088, ticks); m.import_(0x6D5084, rate); m.u.ctl_flush_tb()
+        for a, pop in ((0x460D20, 0), (0x460EE0, 16), (0x460B20, 0)): m.replace(a, lambda x, p=pop: x.ret(0, p))  # tunes of the credits, reloading
         m.replace(0x606380, lambda x: put_text(x, x.arg(0), f"{x.i32(x.esp + 8):,}"))  # a number with commas, else by the C++ library's own rules for a country
         for at, head in ((0x324, 0x18), (0x344, 0x14)): end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x14, b"\0\1\0\0"); m.write(end + 0x44, b"\1\1"); m.put(m.app + at, end); m.put(m.app + at + head, end, 0)
         return m
+    def go(m, updates):
+        for _ in range(updates): m.clock += 10; m.call(0x54F640, ecx=m.mgr, seconds=20)
+        return m
+    def players(m, *names):
+        """A list of players made by the original's own functions; the saved files are left out."""
+        book, s = m.alloc(0x40), m.alloc(0x20); m.replace(0x470860, lambda x: x.ret()); m.call(0x471BF0, book); m.put(m.app + 0x948, book); m.u.ctl_flush_tb()
+        for n in names: put_text(m, s, n); m.call(0x473300, s, ecx=book + 4)
+        return book
     def draw(m, screen=True):
         """As the program does it: every widget of the manager that is marked, onto its picture."""
         g = m.canvas(screen=screen); m.put(m.mgr + 0x70, m.u32(g + 4)); head = m.u32(m.mgr + 4 + 0x14); at = m.u32(head)
@@ -196,17 +217,36 @@ class Screens(Scene):
         m.call(0x54F1E0, ecx=m.mgr); return m.seen()
 def shown(address, *stack, level=30, before=None, updates=0, **regs):
     def make():
-        m = Screens(level=level).widgets(); before and before(m); m.call(address, *stack, **{k: m.app if v == "app" else v for k, v in regs.items()}); [m.call(0x54F640, ecx=m.mgr) for _ in range(updates)]; return m
+        m = Screens(level=level).widgets(); before and before(m); m.call(address, *stack, **{k: m.app if v == "app" else v for k, v in regs.items()}); return m.go(updates)
     return make
 def street(level, steps, mode=0, picture=True):
     """The board with its introduction as the program runs it: plant choice shown, everything updated by the widget manager."""
     def make():
         m = Screens(level=level, mode=mode).widgets(); m.put(m.app + 0x868, m.board); m.put(m.app + 0x91C, 2); vt = lambda slot: m.u32(m.u32(m.mgr) + slot)
         m.call(m.u32(m.u32(m.board) + 0xA0), 0, 0, 800, 600, ecx=m.board); m.call(vt(0xC), m.board, ecx=m.mgr); m.call(0x454B00, esi=m.app); m.call(0x43EE90, m.u32(m.board + 0x174)); m.put(m.app + 0x970, -1); picture and m.draw()  # nobody talks; the clock waits for the first picture
-        [m.call(0x54F640, ecx=m.mgr) for _ in range(steps)]; return m
+        return m.go(steps)
     return make
 def rich(m): m.put(m.user + 0x28, 5000); m.put(m.user + 0x54, 1)
 SCENES.update({"almanac": shown(0x454EC0, ebx=-1, edi="app", before=rich, updates=150), "almanac plant": shown(0x454EC0, ebx=3, edi="app", before=rich, updates=150), "shop": shown(0x454A80, edi="app", before=rich, updates=150), "award": shown(0x454760, 0, 0, esi="app", before=rich, updates=150), "modes": shown(0x454970, 0, esi="app", before=rich, updates=150), "puzzles": shown(0x454970, 2, esi="app", before=rich, updates=150), **{f"street{n}": street(9, n) for n in (100, 250, 380, 430)}, "street sods": street(2, 720), "street graves": street(11, 800), "street fog": street(31, 420), "street pool": street(28, 380), "street roof": street(48, 380)})
+ALL = dict(ecx="app", esi="app", edi="app", eax="app", ebx="app")
+def three(m): rich(m); m.players("Ann", "Bob", "Cid")
+def after(start, then, updates):
+    """A screen, then something done to it, then more updates."""
+    def make(): m = start(); then(m); return m.go(updates)
+    return make
+def film(scene, updates):
+    """The credits, begun at one of their scenes; the first update comes after the first picture and loads everything."""
+    def then(m): m.draw(); m.go(2); scene and m.call(0x43BDF0, 0, eax=m.u32(m.app + 0x87C), edi=scene, seconds=20)
+    return after(shown(0x454870, before=rich, **ALL), then, updates)
+def title(updates):
+    """The title; the loading thread is not started."""
+    def make():
+        m = Screens(level=1).widgets(); t = m.alloc(0xE0); m.call(0x49C1F0, t, m.app); m.put(m.app + 0x86C, t); m.call(m.u32(m.u32(t) + 0xA0), 0, 0, 800, 600, ecx=t); m.call(m.u32(m.u32(m.mgr) + 0xC), t, ecx=m.mgr); m.draw(); m.go(updates); return m
+    return make
+def maker(m): m.call(0x451A90, esi=m.u32(m.app + 0x870))
+SCENES.update({"menu": shown(0x454630, before=rich, updates=250, **ALL), "options": shown(0x454E10, 1, before=rich, updates=5, **ALL), "terms": shown(0x454F70, before=rich, updates=5, **ALL),
+               "players": shown(0x4558F0, before=three, updates=5, **ALL), "new player": shown(0x455A80, before=rich, updates=5, **ALL), "go on": shown(0x455040, before=rich, updates=5, **ALL),
+               "film0": film(0, 3000), "film1": film(1, 400), "film2": film(2, 400), "film3": film(3, 500), "maker": after(shown(0x454630, before=rich, updates=250, **ALL), maker, 120), "title": title(100), "title bar": title(330)})
 def draw(name):
     try:
         t = time.time(); m = SCENES[name](); w, h, px = m.draw(); png(OUT / f"{name}.png", w, h, px)
