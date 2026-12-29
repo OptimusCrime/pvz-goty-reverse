@@ -1,16 +1,16 @@
 # Texts and messages
 
-Read from the code. The mark table was made by running its start-up code (0x6d2d40) in the emulator; names and marks were counted in the user's own archive. No text of the game is kept here.
+Read from the code. The mark table was made by running its start-up code (0x6d2d40) in the emulator; names and marks were counted in the user's own archive. No text of the game is kept here. Lines and values marked * were run with texts and a font of our own (`tools/ways_texts.py`).
 
 ## The text file (`properties\LawnStrings.txt`)
-Plain text, one byte per letter. An entry is a line `[NAME]` and then its text up to the next `[`; carriage returns are dropped and white space at both ends is cut (0x5275e0, 0x527750).
+Plain text, one byte per letter. An entry is a line `[NAME]` and then its text up to the next `[`; *carriage returns are dropped, white space at both ends is cut, names are made capitals, and of two entries with one name the later counts* (0x5275e0, 0x527750).
 So a text can never contain `[`. The file has 1,118 names, all different and in capitals. They are put into a map at app 0x694 (0x527810) and found by name (0x527b80); a missing one is shown as such.
-If the file cannot be read the program shows an error box and goes on (0x527b00).
+If the file cannot be read the program shows an error box and goes on (0x527b00). *That is also so when an entry has an empty name or one without its end; the entries before it stay.*
 Everywhere in the code a text beginning with `[` is a name to look up, anything else is shown as it is (0x527ca0, 0x527d50).
 Values are put in place of a word in braces: 0x521a30 for text, 0x521af0 for numbers. For counts there are two entries, for one and for many (0x45b360).
 
 ## Marks inside a text (table 0x72cb48, 12 of 32 bytes)
-A mark changes everything after it, until the next one. Each has a font (none: keep; no mark has one), a colour (all four parts 0: keep, 0x527f30), a change to the line distance and flags.
+A mark changes everything after it, until the next one. *The word in braces must only begin like the mark, in capitals; an unknown one is left out and does nothing.* Each has a font (none: keep; no mark has one), a colour (all four parts 0: keep, 0x527f30), a change to the line distance and flags.
 
 | Mark | Colour | Lines | Flags |
 |---|---|---|---|
@@ -27,10 +27,10 @@ A mark changes everything after it, until the next one. Each has a font (none: k
 **Flag 2** belongs to the almanac: before a zombie's text is drawn (0x4046d0) the marks with it get alpha 0 and a line distance of -17, so that hints about metal are invisible and take no room,
 until the player knows more than 31 plants (0x459310), the magnet among them. In the trial they stay hidden.
 Other words in braces are places for values or signs for Dave's mouth, hands and sounds ([intro.md](intro.md)).
-Lines are broken at spaces to the width of the box (0x5282d0), each line can stand left, right or in the middle (0x527ff0), the whole can be centred in height (0x5287c0).
+Lines are broken at spaces to the width of the box (0x5282d0): *at the last one that fits, a word longer than the box in its middle; a line break at the very end counts as a line of its own.* *Place 0 is left, 1 right, 2 middle (0x527ff0), 3 to 5 the same with the whole centred in height* (0x5287c0).
 
 ## Messages over the lawn (board 0x158, 0x45f230 to 0x460350)
-One message at a time; a new one takes the place of the old. The style decides time, height and look:
+*One message at a time; a new one takes the place of the old. Nothing counts down while the game is paused.* The style decides time, height and look:
 
 | Style | Updates | Height | Look |
 |---|---|---|---|
@@ -39,7 +39,7 @@ One message at a time; a new one takes the place of the old. The style decides t
 | 6, 7, 8 | 1,500, 500, until taken away | 527 | dark band, 55 high |
 | 9, 10, 11 | 500, 500, 1,500 | 476 | dark band, 100 high |
 | 12, 13 | 1,500, 500 | 300 | dark band, 110 high |
-| 14 | 250 | 550 | white, fades out in its last 17; in survival also the number of flags |
+| 14 | 250 | 550 | white, fades out in its last 17; in survival also the number of flags, *from the second round on* |
 | 15 | 750 | 330 | red letters that fly in one by one |
 | 16 | 750 | 93 | |
 | 17 | 1,500 | 514 | dark band, 55 high |
@@ -47,5 +47,5 @@ One message at a time; a new one takes the place of the old. The style decides t
 
 "Until taken away" is the value 10,000, which is never counted down. Texts on a band pulse with a period of 75 updates.
 Style 15: letters are separate animations, 60 frames a second to come, and leave when as many updates are left as the text has letters plus 100;
-a message that comes meanwhile waits (0x298, style 0x318).
-The number of the advice is kept (board 0x5604), so that only the one meant is taken away (0x40ff30). Most are shown once a level (flags from board 0x55c0, 0x40fe90).
+a message that comes meanwhile waits (0x298, style 0x318): *the flying one is cut to letters + 201 updates, and of several only the last is shown*.
+The number of the advice is kept (board 0x5604), so that only the one meant is taken away, *-1 takes any; flying letters are sent out as above instead* (0x40ff30). Most are shown once a level (flags from board 0x55c0, 0x40fe90).

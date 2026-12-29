@@ -12,15 +12,15 @@ Otherwise the file goes to disk, and with 0xa14 = 0 the program asks whether to 
 After saving, the program reads the file back and compares it byte for byte (0x470430).
 
 ## users.dat (0x471e30)
-Version 14 (4; any other: the list stays empty, no stop), player count (2), then per player: name (2-byte length and bytes), use order (4), id (4).
-The next free number of each is worked out as the highest one found plus one.
+Version 14 (4; *any other: the list stays as it was, no stop*), player count (2), then per player: name (2-byte length and bytes), use order (4), id (4).
+*The next free number of each is worked out as the highest one found plus one.*
 
 ## userN.dat (0x46e930)
 One routine reads and writes; offsets are those of the player record in memory (app 0x94c). Flags are one byte.
 
 | File order | In memory | Meaning | Basis |
 |---|---|---|---|
-| 4 | - | version, 12; any other stops the program | set |
+| 4 | - | version, 12; *any other stops the program with a message* | set |
 | 3 numbers | 0x50, 0x54, 0x58 | level (starts at 1), money in tens (at most 99,999, shown as 999,990), times the adventure was finished | read |
 | 100 numbers | 0x5c | per game mode, mode m at 0x58 + 4 m: 1 to 15 most rounds, 60 and 70 longest streak, 50 (0x120) height of the tree, else times won | read (0x416820, 0x416880, 0x4573e0) |
 | 80 numbers | 0x1ec | shop purchases by item | inferred |
@@ -32,7 +32,7 @@ One routine reads and writes; offsets are those of the player record in memory (
 | 18 numbers per face | 0x4870, 0x484c | *nine pairs: the choice (0x4870 + 4 i) first, then its colour (0x484c + 4 i)*; [almanac.md](almanac.md) | read |
 | 20 flags, 1 flag | 0x646c, 0x380 | second: the notice that made-up faces are saved was read | first unknown |
 
-Two checks on this reading: the loader refuses files under 0x334 bytes (message, end), exactly the size of everything up to the garden
+Two checks on this reading: *the loader refuses files under 0x334 bytes (message, end)*, exactly the size of everything up to the garden
 plants; and the arrays fill the memory between their neighbours exactly (200 x 0x58 from 0x388 ends at 0x4848, 100 x 0x48 from 0x484c at 0x646c).
 
 Marks in the 21 numbers, from the functions that write and test them:
