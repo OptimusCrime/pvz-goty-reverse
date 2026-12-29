@@ -126,7 +126,11 @@ void MadePlayer_Update(App* app) {
     if (app->updates >= g_updates) { if (g_updates) PostMessageA(window, WM_CLOSE, 0, 0); g_updates = 0; return; }
     if (!g_updates) return;
     if (g_clicks.empty()) { if (--g_wait <= 0) Idea(app); return; }
-    const Point p = g_clicks.front(); const LPARAM at = MAKELPARAM(p.x, p.y); ++g_step;
+    // Only inside the window (the seed bank slides in from above): a recording keeps places in 12 bits without a sign, so -44 would come back as 4052.
+    constexpr int kWide = 800, kHigh = 600;
+    const Point p = g_clicks.front();
+    if (g_step == 0 && (p.x < 0 || p.x >= kWide || p.y < 0 || p.y >= kHigh)) { g_clicks.pop_front(); return; }
+    const LPARAM at = MAKELPARAM(p.x, p.y); ++g_step;
     if (g_step == 1) PostMessageA(window, WM_MOUSEMOVE, 0, at);
     else if (g_step == 2) PostMessageA(window, WM_LBUTTONDOWN, MK_LBUTTON, at);
     else if (g_step == 3) PostMessageA(window, WM_LBUTTONUP, 0, at);

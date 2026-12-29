@@ -82,8 +82,8 @@ def main():
         plan = [a for a in sys.argv[3:] if not a.startswith("--")]
         if len(plan) < 2 or plan[0] not in ("level", "mode", "menu") or file.exists(): print("made <name> level|mode|menu <number> [updates] [seed], with a name that is free"); return 2
         kind, number, updates, seed = (*plan, *("12000", "1")[len(plan) - 2:])[:4]; cloud = RAW / f"{name}.cloud"; copied(None, cloud); copied(None, RAW / f"{name}.userdata"); [(cloud / n).write_bytes(d) for n, d in made_files(kind, int(number)).items()]
-        copied(cloud, BIN / "pvzre.cloud"); shutil.rmtree(BIN / "pvzre.play", ignore_errors=True); (BIN / "pvzre.made").write_text(f"{kind} {number} {updates} {seed}"); before = saves()
-        good = run(["-record", f"-demofile={file}"], ["original", "trace", "made"] + ["fast"] * ("--fast" in sys.argv), RAW / f"{name}.recorded.trace"); keep_noted(name); print("your own saves: " + (f"CHANGED: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
+        copied(cloud, BIN / "pvzre.cloud"); shutil.rmtree(BIN / "pvzre.play", ignore_errors=True); [p.write_text(f"{kind} {number} {updates} {seed}") for p in (BIN / "pvzre.made", RAW / f"{name}.made")]; before = saves()
+        good = run(["-record", f"-demofile={file}"], ["original", "trace", "made"] + ["look"] * ("--look" in sys.argv) + ["fast"] * ("--fast" in sys.argv), RAW / f"{name}.recorded.trace"); keep_noted(name); print("your own saves: " + (f"CHANGED: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
         if not good or not file.exists(): print("the game wrote no recording"); return 1
         r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
     if what == "record":
@@ -97,11 +97,11 @@ def main():
     if what == "again":
         new = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else ""
         if not new or not file.exists() or (RAW / f"{new}.dmo").exists(): print("again <name> <new>: a recording there is, and a name that is free"); return 2
-        shutil.copy(file, RAW / f"{new}.dmo"); [copied(RAW / f"{name}.{d}", RAW / f"{new}.{d}") for d in ("cloud", "userdata")]; name, file = new, RAW / f"{new}.dmo"
+        shutil.copy(file, RAW / f"{new}.dmo"); [shutil.copy(p, RAW / f"{new}.made") for p in [RAW / f"{name}.made"] if p.exists()]; [copied(RAW / f"{name}.{d}", RAW / f"{new}.{d}") for d in ("cloud", "userdata")]; name, file = new, RAW / f"{new}.dmo"
     mode = "original" if what == "again" else next((a for a in sys.argv[3:] if not a.startswith("--")), "ours")
     if mode not in ("ours", "original") or not file.exists(): print("play <name> ours|original, after recording it"); return 2
     data = file.read_bytes()
-    if full_screen(Recording(data)):  # played back in a window always: the mouse has to fit that
+    if full_screen(Recording(data)) and not (RAW / f"{name}.made").exists():  # played back in a window always: the mouse has to fit that
         ctypes.windll.user32.SetProcessDPIAware(); screen = [ctypes.windll.user32.GetSystemMetrics(i) for i in (0, 1)]; file = RAW / f"{name}.window.dmo"; file.write_bytes(in_window(data, *screen)); print(f"recorded in full screen ({screen[0]} x {screen[1]}): mouse fitted to the window")
     if not (RAW / f"{name}.cloud").exists(): print("no copy of the cloud from the start of this recording: taken as empty")
     copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves(); [(BIN / f"pvzre.{n}").unlink(missing_ok=True) for n in NOTED]

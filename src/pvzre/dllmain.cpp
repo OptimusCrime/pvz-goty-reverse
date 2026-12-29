@@ -65,12 +65,24 @@ void WriteCounts() {
     fclose(f);
 }
 void __fastcall TracedUpdateFrame(pvzre::App* app) {
-    pvzre::Clock_BeforeUpdate(app); pvzre::Draws_BeforeUpdate(app); HurryUp(reinterpret_cast<unsigned char*>(app));
+    pvzre::Clock_BeforeUpdate(app); pvzre::Progress_BeforeUpdate(app); pvzre::Draws_BeforeUpdate(app); HurryUp(reinterpret_cast<unsigned char*>(app));
     if (g_made) pvzre::MadePlayer_Update(app);
     g_updateFrame(app);
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
     if (!g_counted.empty() && row.update % 500 == 0) WriteCounts();
+    if (g_look && app->title) {  // while loading: the title's bar, and how far loading is
+        const auto* t = static_cast<const unsigned char*>(app->title); const auto* a = reinterpret_cast<const unsigned char*>(app); FILE* f = nullptr;
+        if (!_wfopen_s(&f, Beside(L"pvzre.title").c_str(), L"ab") && f) {
+            fprintf(f, "%u state %d bar %.4f speed %.4f full %d known %.4f, ended %d done %d, time %d\n", row.update, *reinterpret_cast<const int*>(t + 0xCC), *reinterpret_cast<const float*>(t + 0xA8), *reinterpret_cast<const float*>(t + 0xB0),
+                    t[0xB9], *reinterpret_cast<const float*>(t + 0xC8), a[0x56A], a[0x56B], *reinterpret_cast<const int*>(t + 0xD0));
+            if (a[0x56B]) {  // the bytes of the title, its button and the window system
+                const void* parts[] = {t, *reinterpret_cast<void* const*>(t + 0xA4), app->keys};
+                for (const void* p : parts) { fprintf(f, "%u", row.update); for (int i = 0; i < 0x130; i += 4) fprintf(f, " %x", *reinterpret_cast<const std::uint32_t*>(static_cast<const char*>(p) + i)); fputc('\n', f); }
+            }
+            fclose(f);
+        }
+    }
     if (g_look && app->board && app->board->challenge && row.update % 300 == 0) {
         fwrite(&row.update, 4, 1, g_look); fwrite(app->board, sizeof(pvzre::Board), 1, g_look); fwrite(app->board->challenge, sizeof(pvzre::Challenge), 1, g_look);
         auto pool = [](const auto& p) { const std::uint32_t head[2] = {p.used, sizeof p.block[0]}; fwrite(head, 8, 1, g_look); fwrite(p.block, sizeof p.block[0], p.used, g_look); };

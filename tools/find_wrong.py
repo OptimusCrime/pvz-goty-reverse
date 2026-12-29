@@ -18,7 +18,7 @@ def title(pid):
     user.EnumWindows(each, 0); return found
 class Play:
     def __init__(self, name):
-        self.name = name; self.file = session.RAW / f"{name}.window.dmo"; self.file = self.file if self.file.exists() else session.RAW / f"{name}.dmo"; self.right = rows((session.RAW / f"{name}.recorded.trace").read_bytes())
+        self.name = name; self.file = session.RAW / f"{name}.window.dmo"; self.file = self.file if self.file.exists() and not (session.RAW / f"{name}.made").exists() else session.RAW / f"{name}.dmo"; self.right = rows((session.RAW / f"{name}.recorded.trace").read_bytes())
     def __call__(self, without, until=None):
         """Update of the first difference, or None if it is the same (to update `until`)."""
         b = session.BIN; trace = b / "pvzre.trace"; r = session.RAW / self.name

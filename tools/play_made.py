@@ -15,11 +15,13 @@ def main():
     games = sorted(games, key=lambda g: g not in SOME)  # the most telling ones first
     for g in games:
         kind, number = g.split(":"); name = f"made-{kind}{number}-{updates}-{seed}"; begin = time.time(); said = ""
-        if not (session.RAW / f"{name}.recorded.trace").exists():
+        exact = session.RAW / f"{name}.exact"  # there once the original itself has played the recording back without a difference; only then it can say anything about ours
+        if not exact.exists():
             [p.unlink() for p in session.RAW.glob(name + ".*") if p.is_file()]; said = run("made", name, kind, number, updates, seed)
             if "recorded" not in said: print(f"FAIL {g}: no recording: {said.strip().splitlines()[-3:]}", flush=True); continue
             first = run("play", name, "original")
             if "all the same" not in first: print(f"FAIL {g}: the original itself: {[l for l in first.splitlines() if 'compared' in l or 'ended' in l]}", flush=True); continue
+            exact.write_text("the original played it back without a difference\n")
         said += run("play", name, "ours", *more); line = next((l for l in said.splitlines() if l.startswith("ours:")), "no result"); same = "all the same" in line; count = re.search(r"replaced (\d+) of", said[said.rfind("replaced") - 1:]); good += same
         print(f"{'ok  ' if same else 'FAIL'} {g}: {line[6:]}; {count[1] if count else '?'} of our functions, {time.time() - begin:.0f} s" + (" SAVES CHANGED" if "CHANGED" in said else ""), flush=True)
     print(f"{good} of {len(games)} the same"); return good != len(games)
