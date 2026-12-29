@@ -85,7 +85,7 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 
 | Milestone | State | |
 |---|---|---|
-| Record a real session | planned | Mouse, keys, clock and random numbers of the running game. |
+| Record a real session | next | With the recorder the original has built in; tools and checksums are ready (`docs/replaying.md`), a first real session is needed. |
 | Replay it exactly | planned | The same session with the original's functions and with ours must end the same. |
 
 **A program of its own**
