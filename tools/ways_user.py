@@ -57,14 +57,14 @@ def pool(f, jobs):
     with ProcessPoolExecutor(8) as p: return list(p.map(f, jobs))
 @claim("user_file.md userN.dat", "twenty random records, from empty to 200 plants and 100 faces: written and read back alike, tools/userfile.py reads the same")
 def there_and_back(): got = pool(round_trip, range(20)); return f"{sum(g for _, g in got)} of 20 alike; sizes {[s for s, _ in got][:4]}", all(g for _, g in got)
-@claim("user_file.md Damaged files", "cut short at every single byte: below the end of the garden plants a message and the end; after it the player is taken, what is missing at 0; then the next saving makes the loss lasting")
+@claim("user_file.md Damaged files", "cut short at every single byte: below the end of the garden plants a message and the end; after it the player is taken, what is missing at 0, but faces that were counted and not read are never cleared")
 def cut():
     data = sample(); end = 0x334 + 2 * 88; full = read(World(level=1), data)[0]; got = [g for part in pool(cut_at, [(data, range(i, len(data), 16)) for i in range(16)]) for g in part]
     first = all(log == (["message", "end"] if n < 0x334 else ["caught at 0x4703fe", "message", "end"]) for n, log, _ in got if n < end); second = all(log == ["caught at 0x4700d8", "read"] for n, log, _ in got if n >= end)
     start = next(new for n, _, new in got if n == end)
     def fits(n, new): return all(new[a] in (full[a], start[a]) for a in range(0x24, 0x8FF0)) and all(new[a] == full[a] for a in range(0x50, 0x388 + 176) if a not in (0x380, 0x381))
     kept = all(fits(n, new) for n, _, new in got if n >= end); some = next(new for n, _, new in got if n == 0x413)
-    return f"{len(got)} files; stop before {end:#x}: {first}, taken from there: {second}; numbers and plants as in the whole file, what is missing at its start value (0): {kept}; cut behind the number of faces: {struct.unpack_from('<I', some, 0x4848)[0]} faces, blank: {not any(some[0x484C:0x484C + 144])}", first and second and kept
+    return f"{len(got)} files; stop before {end:#x}: {first}, taken from there: {second}; numbers and plants as in the whole file, what is missing at its start value: {kept}; cut behind the number of faces: {struct.unpack_from('<I', some, 0x4848)[0]} faces, left as the memory was: {set(some[0x484C:0x484C + 144]) == {0xEE}}", first and second and kept and set(some[0x484C:0x484C + 144]) == {0xEE} and not any(start[0x646C:END])
 @claim("user_file.md Damaged files", "wrong counts are not checked: more than 200 plants run over the faces, more than 100 faces over the 20 flags and the memory behind the record; a negative count is none")
 def counts():
     data = sample(0, 0); base = 0x334; out = {}
