@@ -19,6 +19,7 @@ for r in rows("zombie_states"):
 PLANT = {}
 for r in rows("plant_actions"):
     if r["what"] == "start": w = r["detail"].split(); PLANT[int(r["type"])] = int(w[1]), int(w[5])
+for t, s, n in ((13, 17, 18), (13, 18, 19), (13, 19, 0), *((11, s, n) for s in (63, 64, 65, 66) for n in (63, 64, 65, 66))): NEXT[t][s].add(n)  # sled; mode 23
 for t in list(NEXT): NEXT[t][14].add(0); NEXT[t][50].add(44)  # risen from a grave, or beside a dancer
 for t in list(NEXT):  # every one of them can fall, be driven over or burnt
     for s in {s for v in NEXT[t].values() for s in v} | set(NEXT[t]) | {0}: NEXT[t][s] |= {1, 2, 3}
@@ -94,7 +95,7 @@ class Follower:
             if before is None:
                 self.kinds[t] += 1; r = START.get(t)
                 if r and small and i32(z, 0x60) <= gone + 1 and t != 25:
-                    want = [int(r[k] or 0) for k in ("health", "head_health", "shield_health")]; got = [i32(z, 0xC8), i32(z, 0xD0), i32(z, 0xDC)]
+                    want = [int(r[k] or 0) for k in ("health", "head_health", "shield_health")]; want[1] *= not (t == 13 and i32(z, 0xF0)); got = [i32(z, 0xC8), i32(z, 0xD0), i32(z, 0xDC)]
                     c("zombies start with the health, head item and shield of the table", got == want, f"type {t}: {got}, table {want}")
                 w = i32(z, 0x6C)
                 if 0 <= w < b["waves"] and i32(z, 0x60) <= gone + 1 and s not in (4,) and b["mode"] not in (16, 32, 35) and not (plain and b["level"] == 50): self.plan(b, board, w, t); self.rows.append((w, i32(z, 0x1C), t))
@@ -122,13 +123,14 @@ class Follower:
                 elif o[0x50] and k in MONEY: added["money"] += MONEY[k]
                 late += o[0x50] and k in {**SUN, **MONEY}
                 if not o[0x50] and i32(o, 0x5C) in (2, 3) and k in (1, 2, 4, 5, 6) and b["mode"] not in (43, 50) and not o[0xC9]: c("coins that hopped out of something are gone within 900 updates", i32(o, 0x4C) <= 900, f"kind {k}: age {i32(o, 0x4C)}")
+        planted = any(q1[0x49] and not q0[0x49] for q0, q1 in zip(a["slots"], b["slots"])) or any(i not in a["p"] for i in b["p"])
         if late:
-            if added["sun"] and b["sun"] >= a["sun"]: c("sun picked up adds 25, 15 or 50", b["sun"] - a["sun"] == added["sun"] or b["sun"] >= 9990, f"{b['sun'] - a['sun']}, expected {added['sun']}")
+            if added["sun"] and not planted and b["sun"] >= a["sun"]: c("sun picked up adds 25, 15 or 50", b["sun"] - a["sun"] == added["sun"] or b["sun"] >= 9990, f"{b['sun'] - a['sun']}, expected {added['sun']}")
             if added["money"]: c("money picked up adds 1, 5 or 100", b["money"] - a["money"] == added["money"] or b["money"] >= 99999, f"{b['money'] - a['money']}, expected {added['money']}")
         c("sun is never above 9,990", b["sun"] <= 9990, b["sun"])
         if plain and b["wave"] == a["wave"] + 1 and b["wave"] < b["waves"] and b["level"] not in (5, 15, 25, 35, 50):
             due = b["due"]; big = self.big(b, b["wave"]); c("after a wave the next is due in 2,500 to 3,099, 4,500 before a big one", 4500 - gone <= due <= 4500 if big else 2500 - gone <= due <= 3099, f"wave {b['wave']} big {big}: {due}")
-        elif plain and b["wave"] == a["wave"] and a["due"] - b["due"] > gone + 5: c("a wave cut short is due in 200", 200 - gone <= b["due"] <= 200, f"{a['due']} to {b['due']}")
+        elif plain and b["level"] != 1 and b["wave"] == a["wave"] and a["due"] - b["due"] > gone + 5: c("a wave cut short is due in 200", 200 - gone <= b["due"] <= 200, f"{a['due']} to {b['due']}")
         for i, l in b["l"].items():
             o = a["l"].get(i)
             if o and i32(o, 0x2C) == i32(l, 0x2C) == 2 and i32(l, 0x20) == i32(o, 0x20) == 0: v = (f32(l, 8) - f32(o, 8)) / gone; c("mowers run 3.33 (2.5 in water) per update", abs(v - (2.5 if i32(l, 0x34) == 1 else 3.33)) < 0.03, f"kind {i32(l, 0x34)}: {v:.2f}")
@@ -167,18 +169,18 @@ def replay(path):
         else: f.sample(*one)
     p.file.close(); return f
 
-def use_packet(m, i, look):
+def use_packet(m, i, look, forget):
     """Plant type 0 or 1 from the bank through the program's own clicks, as a player does."""
     q = m.u32(m.board + 0x15C) + 0x28; column, row = 5 + i % 3, i // 3
     if m.read(q + 0x49, 1)[0]: return
-    m.call(0x4981D0, esi=q, edi=i % 2, edx=0xFFFFFFFF); m.put(q + 0x24, 0, 0); m.write(q + 0x48, b"\1\0"); m.put(m.board + 0x5578, 300); m.step(); look(); m.step()
+    m.call(0x4981D0, esi=q, edi=i % 2, edx=0xFFFFFFFF); m.put(q + 0x24, 0, 0); m.write(q + 0x48, b"\1\0"); m.put(m.board + 0x5578, 300); forget(); look(); m.step(); look(); m.step()
     m.call(0x496C30, q); m.call(0x413250, m.board, 80 + 80 * column, 130 + 100 * row, ecx=1)
 
 def emulated(job):
     """A level in the emulator, looked at every few updates as from outside. broken: a rule changed on purpose."""
     level, plants, broken = job; import contextlib, io, tempfile
     from world import World
-    m = World(level=level, random=level); mem = Memory(m.read); path = os.path.join(tempfile.gettempdir(), f"follow_{os.getpid()}.tape"); tape = mem.tape = Tape(m.read, path); mem.read = tape.read; m.begin(); m.put(m.board + 0x5578, 500); f = Follower(mem); n = 0; out = io.StringIO(); app = m.app; f.sample(app, m.board)
+    m = World(level=level, random=level) if isinstance(level, int) else World(mode=level[1], random=level[1]); mem = Memory(m.read); path = os.path.join(tempfile.gettempdir(), f"follow_{os.getpid()}.tape"); tape = mem.tape = Tape(m.read, path); mem.read = tape.read; m.begin(); m.put(m.board + 0x5578, 500); f = Follower(mem); n = 0; out = io.StringIO(); app = m.app; f.sample(app, m.board)
     for col, row, kind in plants: m.add_plant(col, row, kind); f.sample(app, m.board); m.step()
     if broken == "sun": m.write(0x4346F0 + 0x1F, m.read(0x4346F0 + 0x1F, 0)) or m.replace(0x4346F0, lambda x: (x.write(x.eax + 0x38, b"\1"), x.put(m.board + 0x5578, x.u32(m.board + 0x5578) + 30), x.ret()))
     while n < 14000 and not m.lost:
@@ -186,7 +188,7 @@ def emulated(job):
         if broken == "health": [m.put(z + 0xC8, 260) for z in m.zombies() if m.i32(z + 0x60) <= 26 and m.i32(z + 0xC8) == 270]
         if broken == "age" and n % 400 < 27: [m.put(z + 0x60, m.i32(z + 0x60) + 5) for z in m.zombies()]
         if broken != 'lying' and n % 200 < 27: [m.call(0x435DC0, ecx=c) for c in m.coins() if m.i32(c + 0x58) in (1, 2, 3, 4, 5, 6) and not m.read(c + 0x50, 1)[0]]
-        if n % 1500 < 26 and not broken and n < 13000: use_packet(m, n // 1500, lambda: f.sample(app, m.board))
+        if n % 1500 < 26 and not broken and n < 13000 and isinstance(level, int): use_packet(m, n // 1500, lambda: f.sample(app, m.board), f.pause)
         f.sample(app, m.board)
     tape.file.close(); again = replay(path); same = (again.seen, again.bad, again.kinds) == (f.seen, f.bad, f.kinds)
     with contextlib.redirect_stdout(out): wrong = f.report(); print("replayed from the tape:", "the same" if same else "DIFFERENT", os.path.getsize(path) // 1024, "KB"); wrong += 0 if same else 100

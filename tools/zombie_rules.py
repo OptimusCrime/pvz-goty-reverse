@@ -58,6 +58,19 @@ def dancers(what):
     m.step(300); group = m.zombies(); one = next(a for a in group if m.i32(a + 0x24) == 9); m.put(one + 0xAC if what == "one slowed" else one + 0xB4, 3000); before = {a: x(m, a) for a in group}; m.step(200)
     return "moved in 200 updates: " + ", ".join(f"type {m.i32(a + 0x24)}{'*' if a == one else ''} {before[a] - x(m, a):.0f}" for a in group)
 
+def sled(mode):
+    from world import World
+    m = World(mode=mode, random=1); m.begin(); z = None; old = {}; said = []
+    for n in range(9000):
+        m.step(26 if z is None else 1)
+        for a in m.zombies():
+            if m.i32(a + 0x24) != 13: continue
+            z = z or a; s = m.i32(a + 0x28); team = [z] + [b for b in m.zombies() if m.u32(b + 0xF0) and m.i32(b + 0x24) == 13]
+            if old.get(a) != s and a == z: said.append((n, s, m.i32(z + 0x68), f"x {x(m, z):.0f}", "items " + " ".join(str(m.i32(b + 0xD0)) for b in team)))
+            old[a] = s
+        if z and old[z] == 0: break
+    first = said[0][0]; return "(update, state, countdown) of the first: " + "; ".join(f"{n - first} {s} {t} {w} {i}" for n, s, t, w, i in said)
+
 def headless(kind):
     m = world(level=25 if kind < 0 else 9); z = m.add_zombie(19 if kind < 0 else kind, 2); full = m.i32(z + 0xCC); m.put(z + 0xC8, full // 4); m.write(z + 0xBA, b"\0"); drops = Counter(); last = full // 4
     for n in range(300):
@@ -88,7 +101,7 @@ def boss(job):
 CASES = [("biting", biting, [0, 1]), ("type 12 eaten", turned, [0]), ("jump (type, plant)", jump, [(3, 3), (3, 23), (18, 3), (18, 23)]), ("type 20 with so many of type 1", bungee, [0, 1, 2, 4]),
          ("type 20 beside a type 37", umbrella, [0, 1]), ("burnt", fire, [0, 4, 7, 12, 16, 17, 22, 23, 32]), ("mown", mower, [0, 3, 12, 14, 16, 17, 19, 20, 22, 23, 24, 32]), ("dance group", dancers, ["one slowed", "one frozen"]),
          ("no head (-1: type 19 in level 25)", headless, [0, 2, 19, 23, -1]), ("machine shot (type, damage flags)", shot, [(12, 0), (12, 0x20), (22, 0), (22, 0x20)]), ("climbing at speed", ladder, [0.2, 0.7]),
-         ("meter, pixels behind", meter, [4, 60]), ("type 25 from stage 1 on (level, mode)", boss, [(50, 0), (50, 35)])]
+         ("type 13, mode", sled, [28]), ("meter, pixels behind", meter, [4, 60]), ("type 25 from stage 1 on (level, mode)", boss, [(50, 0), (50, 35)])]
 
 def run(job):
     i, arg = job

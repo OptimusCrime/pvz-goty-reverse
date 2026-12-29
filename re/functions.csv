@@ -2232,7 +2232,7 @@ address,size,category,group,name,status,doc,notes
 0x0053bf40,848,game,Game code,Zombie_UpdateGatlingHead,documented,re/zombies.md,type 29: four shots 17 16 17 apart every 150
 0x0053c290,1140,game,Game code,Zombie_UpdateSquashHead,documented,re/zombies.md,states 92 to 95
 0x0053c710,292,game,Game code,Zombie_BobsledCrash,documented,re/zombie_life.md,
-0x0053c840,484,game,Game code,Zombie_JumpOnPlants,documented,re/zombie_life.md,squash head's impact; 500 damage nearby
+0x0053c840,484,game,Game code,Zombie_UpdateBobsled,documented,re/zombies.md,push 500 then jump in then ride
 0x0053ca30,202,game,Game code,Zombie_LosePickaxe,documented,re/zombie_life.md,a digger without tool walks up
 0x0053cb00,1094,game,Game code,Zombie_UpdateDigger,documented,re/zombie_life.md,states 32 to 36
 0x0053cf50,524,game,Game code,Zombie_SummonBackupDancer,documented,re/zombie_life.md,"row must exist, in water none"

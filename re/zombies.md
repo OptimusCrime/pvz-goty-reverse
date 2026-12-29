@@ -2,7 +2,7 @@
 
 Read from the code and checked by running the original functions in the emulator (`tools/zombie_states.py`, `tools/check_emulated.py`; lines marked *: `tools/more_rules.py`).
 How a zombie arrives, walks, eats and ends: [zombie_life.md](zombie_life.md). Not yet observed in the running game. Times are in updates. All runs: `re/zombie_states.csv`. Yes/no tests: `re/predicates.csv`.
-Starting values: `re/zombie_start.csv`; it leaves out type 13's head item (300) and gives type 24 70 health, which holds only in the zombie puzzles (270 otherwise).
+Starting values: `re/zombie_start.csv`; it leaves out type 13's head item (300, the first of the four only: the sled) and gives type 24 70 health, which holds only in the zombie puzzles (270 otherwise).
 In level 25 and mode 25 all health is a quarter and the size half; in mode 23 all have 200 (0x536b00).
 
 ## States (0x28)
@@ -14,8 +14,8 @@ The emulator shows which type uses a state and for how long; the short descripti
 | 3 | 11 fast walk; 12 leap over the first plant, 180, about 150 further left; 13 ordinary walk |
 | 5 | 29 with shield; 30 shield lost, stands still for 164; 31 faster |
 | 8 | 40 comes in, about 300; 41 for 38; 43 for 200, calls four of type 9 around it; 44 walks. Type 9 starts in 44 |
-| 11 | 57 walks to the pool; 58 for 119; 59 under water; 60 comes up at a plant, 51; 61 eats; 62 goes under, 51 |
-| 13 | 17 rides; 19 for 150 when the ride ends; then 0 |
+| 11 | 57 walks to the pool; 58 for 119; 59 under water; 60 comes up at a plant, 51; 61 eats; 62 goes under, 51. In mode 23 (0x53da80): 63 swims in any direction, 65 straight left or right, both 300 to 1,000; 64 slowly, first for 100 after eating; 66 eats |
+| 13 | 17 pushes the sled for 500; 18 jumps in and rides; 19 for 150 when it breaks; then 0 (run) |
 | 14 | 51 walks to the pool; 52 for 282; 53 rides; 54 leap over the first plant, 231; 55 swims |
 | 15 | 15 with a random fuse (0x68); 16 for 110, then it is gone together with the plants near it |
 | 16 | 73 flies (height 25, extra health 20); 74 for 118 when that health is gone; 75 walks |

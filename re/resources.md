@@ -59,7 +59,7 @@ two have no file (`IMAGE_PROJECTILE`, `IMAGE_SUN`). A name without file only fai
 Files are opened through one interface object that programs with the same process number find through shared memory (`gPakInterfaceP_` and the number). Archive first, then the ordinary file.
 The same few functions exist up to three times: open 0x4603a0, 0x460410, 0x527510, 0x527580; close 0x460470; seek 0x4604b0; tell 0x4604e0; size 0x447f20, 0x447f90.
 
+**A picture entered by the program itself (0x5216b0):** a new picture record (0x134 bytes) goes into the resource list's map of pictures under its name, so later requests find it. Its record is freed by 0x51f720 and 0x51f4c0: name, path and texts, then the picture's own data.
+
 ## Unknown
 What `variant` does here (never used; `nobits` drops the pixels once a texture or screen copy exists, 0x60dfe0, 0x5b0100); whether `minsubdivide` changes anything visible.
-
-**A picture entered by the program itself (0x5216b0):** a new picture record (0x134 bytes) goes into the resource list's map of pictures under its name, so later requests find it. Its record is freed by 0x51f720 and 0x51f4c0: name, path and texts, then the picture's own data.
