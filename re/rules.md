@@ -74,7 +74,7 @@ Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Pe
 | 11 | *30 coins of types 1 and 2 picked up one after another in a level*; one that fades away starts the count again |
 | 12* | 8,000 sun |
 | 13* | projectiles of type 11 have killed two zombies of types 23 and 32 in one level (count 0x578c, 0x475893) |
-| 14* | level in a scene by day finished with only types that sleep by day (and 35) |
+| 14* | level in a scene by day finished with only types that sleep by day (and 35), *or with nothing planted at all* |
 | 15* | level in a scene by night finished without those |
 | 16* | every mini game finished (all of modes 16 to 35) |
 | 17* | endless survival reaches 20 flags, that is ten rounds (0x416760) |

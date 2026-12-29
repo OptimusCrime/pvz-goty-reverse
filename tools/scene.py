@@ -40,7 +40,7 @@ class Scene(World):
     def alloc(m, n):
         if m.area is None: return super().alloc(n)
         a = m.area; m.area += n + 0x1F & ~0xF; return a
-    REAL = {0x5A1300, 0x5A1320, 0x44C0E0, 0x45F410, 0x47B660}  # what World leaves out and pictures and fonts make possible: sizes of cells, buttons, letters of messages, loading animations
+    REAL = {0x44C830, 0x5A1300, 0x5A1320, 0x44C0E0, 0x45F410, 0x47B660}  # what World leaves out and pictures and fonts make possible: sizes of cells, buttons, letters of messages, loading animations
     def replace(m, a, f):
         if a not in m.REAL: super().replace(a, f)
     def call(m, address, *stack, **more):
@@ -213,23 +213,30 @@ class Screens(Scene):
         name = lambda x, a: x.read(a + 4 if x.u32(a + 0x18) < 16 else x.u32(a + 4), 300).split(b"\0")[0].decode("latin1")
         m.replace(0x5D3EC0, lambda x: x.ret(int(name(x, x.arg(0)) in m.files), 4)); m.replace(0x5D3FC0, lambda x: (m.erased.append(name(x, x.arg(0))), m.files.pop(name(x, x.arg(0)), 0), x.ret(1, 4))); m.replace(0x40C2C0, lambda x: x.ret(0))
         m.replace(0x606380, lambda x: put_text(x, x.arg(0), f"{x.i32(x.esp + 8):,}"))  # a number with commas, else by the C++ library's own rules for a country
-        for at, head in ((0x324, 0x18), (0x344, 0x14)): end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x14, b"\0\1\0\0"); m.write(end + 0x44, b"\1\1"); m.put(m.app + at, end); m.put(m.app + at + head, end, 0)
-        m.plan = []; m.turn = r = m.alloc(0x80); hook, code = m.alloc(0x10), m.alloc(0x40); p = lambda v: struct.pack("<I", v & 0xFFFFFFFF)
-        body = b"\x56\xe8" + p(hook - code - 6) + b"\x8b\x35" + p(r + 8) + b"\x85\xf6\x74\x0a\xff\x34\xb5" + p(r + 12) + b"\x4e\xeb\xf2\x8b\x0d" + p(r + 4) + b"\xff\x15" + p(r) + b"\x5e\xb8\1\0\0\0\xc2\4\0"
+        n = m.alloc(16); m.call(0x61BF70, n, n + 4, ecx=m.app + 0x324); m.call(0x61BA00, ecx=m.app + 0x344)  # open dialogs by number, and in order
+        m.import_(0x6D508C, lambda x: x.ret(x.clock));
+        jump = lambda at, to: b"\xe9" + struct.pack("<i", to - at - 5); m.write(0X63BE00, b"\x8b\x89\x20\3\0\0" + jump(0X63BE06, 0x54F640))  # one round of the widgets, without the window
+        m.frame = m.alloc(16); m.write(m.frame, b"\xb9" + struct.pack("<I", m.app) + jump(m.frame + 5, 0x4577A0))  # the program's own update
+        m.put(m.app + 4, 0x6F1B90)  # the program as listener of its dialogs
+        m.replace(0x5D5660, lambda x: x.ret(0))  # drawing to the window: ours is drawn when asked for
+        m.plan = []; m.paper = m.canvas(); m.turn = r = m.alloc(0x80); hook, code = m.alloc(0x10), m.alloc(0x40); p = lambda v: struct.pack("<I", v & 0xFFFFFFFF)
+        body = b"\x56\xe8" + p(hook - code - 6) + b"\x8b\x35" + p(r + 8) + b"\x85\xf6\x74\x0a\xff\x34\xb5" + p(r + 8) + b"\x4e\xeb\xf2\x8b\x0d" + p(r + 4) + b"\xff\x15" + p(r) + b"\x5e\xb8\1\0\0\0\xc2\4\0"
         m.write(code, body); m.write(0x5DD270, b"\xe9" + p(code - 0x5DD275)); m.replace(hook, lambda x: (m.next_turn(), x.ret())); m.u.ctl_flush_tb()
         return m
     def next_turn(m):
         """One round of the loop a dialog waits in (0x5dd270): the next step of the plan. Without a plan nobody answers: Waiting."""
         if not m.plan: raise Waiting()
-        do = m.plan.pop(0); m.clock += 10; m.put(m.turn, do[0], m.mgr, len(do) - 1, *do[1:])
-    def pressed(m, x, y, after=30): return [(0x54FB90, x, y), (0x54F640,), (0x54F9D0, x, y, 1), (0x54F640,), (0x54F8C0, x, y, 1), *[(0x54F640,)] * after]
+        do = m.plan.pop(0); m.clock += 10; do[0] == 0x54F1E0 and m.dirty(); m.put(m.turn, do[0], m.mgr, len(do) - 1, *do[1:])
+    def pressed(m, x, y, after=30): return [(0x54FB90, x, y), (m.frame,), (0x54F9D0, x, y, 1), (m.frame,), (0x54F8C0, x, y, 1), (m.frame,), (0x54F1E0,), *[(m.frame,)] * after]  # one picture, for what waits for the first
     def click(m, *places, after=30):
         """The mouse of the player: move, button down, button up, some updates. A dialog that waits for its answer gets the clicks that are left."""
         m.plan = [d for x, y in places for d in m.pressed(x, y, after)]
-        while m.plan: do = m.plan.pop(0); m.clock += 10; m.call(do[0], *do[1:], ecx=m.mgr, seconds=20)
+        return m.follow()
+    def follow(m):
+        while m.plan: do = m.plan.pop(0); m.clock += 10; do[0] == 0x54F1E0 and m.dirty(); m.call(do[0], *do[1:], ecx=m.mgr, seconds=20)
         return m
     def go(m, updates):
-        for _ in range(updates): m.clock += 10; m.call(0x54F640, ecx=m.mgr, seconds=20)
+        for _ in range(updates): m.clock += 10; m.call(m.frame, seconds=20)
         return m
     def players(m, *names):
         """A list of players made by the original's own functions; the saved files are left out."""
@@ -239,9 +246,10 @@ class Screens(Scene):
         return book
     def draw(m, screen=True):
         """As the program does it: every widget of the manager that is marked, onto its picture."""
-        g = m.canvas(screen=screen); m.put(m.mgr + 0x70, m.u32(g + 4)); head = m.u32(m.mgr + 4 + 0x14); at = m.u32(head)
+        g = m.canvas(screen=screen); m.dirty(g); m.call(0x54F1E0, ecx=m.mgr); return m.seen()
+    def dirty(m, g=None):
+        m.put(m.mgr + 0x70, m.u32((g or m.paper) + 4)); head = m.u32(m.mgr + 4 + 0x14); at = m.u32(head)
         while at != head: m.write(m.u32(at + 8) + 0x3C, b"\1"); at = m.u32(at)
-        m.call(0x54F1E0, ecx=m.mgr); return m.seen()
 def shown(address, *stack, level=30, before=None, updates=0, **regs):
     def make():
         m = Screens(level=level).widgets(); before and before(m); m.call(address, *stack, **{k: m.app if v == "app" else v for k, v in regs.items()}); return m.go(updates)
@@ -253,7 +261,7 @@ def street(level, steps, mode=0, picture=True):
         m.call(m.u32(m.u32(m.board) + 0xA0), 0, 0, 800, 600, ecx=m.board); m.call(vt(0xC), m.board, ecx=m.mgr); m.call(0x454B00, esi=m.app); m.call(0x43EE90, m.u32(m.board + 0x174)); m.put(m.app + 0x970, -1); picture and m.draw()  # nobody talks; the clock waits for the first picture
         return m.go(steps)
     return make
-def rich(m): m.put(m.user + 0x28, 5000); m.put(m.user + 0x54, 1)
+def rich(m): m.put(m.user + 0x54, 5000, 1)  # money in tens, adventures finished
 SCENES.update({"almanac": shown(0x454EC0, ebx=-1, edi="app", before=rich, updates=150), "almanac plant": shown(0x454EC0, ebx=3, edi="app", before=rich, updates=150), "shop": shown(0x454A80, edi="app", before=rich, updates=150), "award": shown(0x454760, 0, 0, esi="app", before=rich, updates=150), "modes": shown(0x454970, 0, esi="app", before=rich, updates=150), "puzzles": shown(0x454970, 2, esi="app", before=rich, updates=150), **{f"street{n}": street(9, n) for n in (100, 250, 380, 430)}, "street sods": street(2, 720), "street graves": street(11, 800), "street fog": street(31, 420), "street pool": street(28, 380), "street roof": street(48, 380)})
 ALL = dict(ecx="app", esi="app", edi="app", eax="app", ebx="app")
 def three(m): rich(m); m.players("Ann", "Bob", "Cid")

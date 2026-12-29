@@ -35,7 +35,7 @@ Asked in this order (0x499ce0):
 ## Buying (0x49b2c0)
 1. *Too little money: a dialog, nothing else.*
 2. A dialog asks. *No: nothing changes.*
-3. The price is taken, the record written, the player saved.
+3. *The price is taken, the record written*, the player saved.
 4. Item 29 brings a line of the shopkeeper (*3400*). All nine plants owned: achievement 6 *and line 4000*, *with store 0x248 set*: what he says next then follows by itself.
 
 Money is in tens throughout.

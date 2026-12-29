@@ -262,5 +262,5 @@ if __name__ == "__main__":
     wanted = [i for i, c in enumerate(CASES) if not sys.argv[1:] or any(a in c[3].__name__ for a in sys.argv[1:] if a != "--time")] or list(range(len(CASES)))
     with ProcessPoolExecutor(5) as pool: done = {r[0]: r for r in pool.map(run, sorted(wanted, key=lambda i: -CASES[i][2]))}
     for i in wanted: note, text, _, f, _ = CASES[i]; _, got, verdict, took = done[i]; print(f"{note}: {text} | {got} | {verdict}" + (f" [{f.__name__} {took:.1f} s]" if "--time" in sys.argv else ""))
-    print(f"{len(wanted)} cases, " + ", ".join(f"{sum(done[i][2] == v for i in wanted)} {w}" for v, w in (("agrees", "agree"), ("read again", "read again"), ("DIFFERS", "differ"), ("?", "not run"))))
+    print(f"{len(wanted)} cases, " + ", ".join(f"{sum(done[i][2] == v for i in wanted)} {w}" for v, w in (("agrees", "agree"), ("read again", "read again"), ("DIFFERS", "differ"), ("?", "without an answer"))))
     sys.exit(any(done[i][2] in ("DIFFERS", "?") for i in wanted))

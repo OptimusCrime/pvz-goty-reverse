@@ -25,8 +25,10 @@ current board in the running game: the first thing to confirm with the observer.
 ## How the screens follow each other
 Read from the code (0x450ee0, 0x4575c0, 0x40a310, 0x463620, 0x45e0a0); the opening rules were run (`tools/unlocks.py`, `re/unlocks.csv`).
 
-**Main menu buttons** (number, action): 100 adventure, 101, 102 and 110 the list on page 1, 3 and 0, 103 options, 104 help (award screen of kind 2),
-105 quit, 106 players, 107 store, 108 almanac, 109 garden (mode 43), 111 to 114 slide the menu to the picture maker, to the side and back in 75 updates.
+Whole ways through the screens, by mouse and keys, run in `tools/ways_journey.py`.
+
+**Main menu buttons** (number, action): *100 adventure, 101, 102 and 110 the list on page 1, 3 and 0, 103 options, 104 help (award screen of kind 2),
+105 quit, 106 players, 107 store, 108 almanac, 109 garden (mode 43)*, 111 to 114 slide the menu to the picture maker, to the side and back in 75 updates.
 - *In the trial, once level 25 or a finished adventure is reached, the adventure button first asks (48): yes goes back to level 24 of the first adventure and drops the saved level, no does nothing.*
 - *A saved level is opened behind the dialog "go on"; when the file can not be read the board is taken away and the level starts anew (0x454400).*
 - *Adventure waits 450 updates while the hand comes up, then: a new player without a saved level gets mode 72 first; with player 0x36c set (by winning level 34, cleared by the shopkeeper's line 603) the store opens before level 35, which then begins anew; in the first adventure at level 45 without a garden plant the garden opens instead of the level.*
@@ -47,7 +49,7 @@ Read from the code (0x450ee0, 0x4575c0, 0x40a310, 0x463620, 0x45e0a0); the openi
 
 *Marks that make a list unlock something next time (0x4573e0): only after the first adventure, at a first win: survival 0x360 with up to 7 or with 10 and more trophies, mini-games 0x354 with up to 17; puzzles 0x358 and 0x35c. Mark 0x368 is set by the first finished adventure.*
 
-**A lost level:** again, or back to the list (menu for the adventure). Leaving a running level keeps it as a saved game; the next start asks whether to go on.
+**A lost level:** again, or back to the list (menu for the adventure). *Leaving a running level by its options (dialog 22) keeps it as a saved game; beginning it anew (23) makes a new board and saves nothing.* The next start asks whether to go on.
 
 **What opens when (0x4325e0)**
 - Before the adventure is finished: the first three of the mini-games and of survival, one more of each vase and zombie puzzle for a win, up to the third.

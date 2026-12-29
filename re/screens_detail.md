@@ -39,7 +39,7 @@ Every screen begins with the framework's own widget constructor (0x54ffa0); butt
 
 ## Lists of modes (app 0x880, 0x431870 to 0x433590)
 Table 0x72a370: 72 entries of 24 bytes (mode, picture, page, row, column, name). Page (0x1e0): 0 survival, 1 mini-games, 2 hidden, 3 puzzles.
-- Places: *x = 38 + 155 column, y = 93 + 119 row, on page 0 125 + 145 row; 104 x 115 each*. *Button 200 + i closes the list and starts entry i,* and asks if a saved level exists. Back (100) at (18, 568)*: to the menu (0x4334f0)*.
+- Places: *x = 38 + 155 column, y = 93 + 119 row, on page 0 125 + 145 row; 104 x 115 each*. *Button 200 + i closes the list and starts entry i, one with a lock does nothing,* and asks if a saved level exists. Back (100) at (18, 568)*: to the menu (0x4334f0)*.
 - Buttons to change the page (300 to 303, y 540) are made but only those of pages 1 and 2 can appear, and only with the cheat flag (0x432430): so without that flag the hidden page can not be reached.
 - Below a name: *trophy if won, else the best number of flags in modes 1 to 15 and the longest streak in 60 and 70. The next one to open is dark (92) with a lock, those after it are empty frames.* *Only the one with the lock has a tooltip: first the adventure (always for 4 and 19, for 54 and 64 when those before are won), one more win in this list, or for 13 ten trophies of survival; none while a dialog is open or the pointer is outside (0x433590).*
 - **Just opened:** player 0x360, 0x354, 0x358, 0x35c (survival, mini-games, vases, zombie puzzles) makes the last open one of its group unlock and clears the mark:
@@ -66,6 +66,6 @@ Table 0x72a370: 72 entries of 24 bytes (mode, picture, page, row, column, name).
 - Scenes (0xac) begin at 0, 57,142 and 112,000 ms of the song, then the scroll of names. *Each step makes as many updates as the clock is ahead, one per 10 ms rounded, none if it is not; with the names, or while 0xf8 is set, always one (0x43a7c0). If the scene is more than 10 s behind the song, the next scene begins* and the song is set to its start (0x43bdf0), *the names at 159,142*.
 - Table 0x7292a8 has 268 entries of 16 bytes: frame, mouth 0 to 4, x, kind of hop. A brain hops from word to word (y 505 up to 485): kind 0 comes in from the left, 1 drops onto the first word, 2 hops on, 3 jumps off, 4 leaves to the right, 5 no brain. Blinks every 700.
 - *The names move 0.25 per update and start again after their length + 120, 50 above the menu button.* The last scene starts black, stays so for 50 updates and is clear by 100 (0x439760); at 50 two buttons appear: menu (298, 554), again (10, 530).
-- *Only Space, Enter and Esc pause (0x43c320; dialog 48: go on or menu; the song goes on from its place, 0x43c210)*. A music volume under 0.1 is raised to 0.85 while they run and put back afterwards.
+- *Only Space, Enter and Esc pause, a click does not (0x43c320; dialog 48: go on or menu; the song goes on from its place, 0x43c210)*. A music volume under 0.1 is raised to 0.85 while they run and put back afterwards.
 
 Unknown: who sees page 2 of the lists besides the makers.

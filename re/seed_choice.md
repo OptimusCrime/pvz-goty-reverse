@@ -6,7 +6,7 @@ When it comes, how long it slides, Dave's own picks and the list of questions be
 ## Buttons
 | Number | Place | Does | Shown |
 |---|---|---|---|
-| 100 | (154, 545) 156 x 42 | start, grey (64) until all slots are filled | always |
+| 100 | *(154, 545)* 156 x 42 | start, grey (64) *and without effect until all slots are filled* | always |
 | 101 | (332, 546) 100 x 30 | random choice, starts at once | only with the cheat flag app 0x915 |
 | 102 | (22, 561) 111 x 26 | look at the lawn | survival's later rounds |
 | 103 | (560, 572) 111 x 26 | almanac | from level 15, *or in a later adventure* |
