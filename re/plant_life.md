@@ -27,7 +27,7 @@ A plant counts as "not there" for zombies, shots, sun and packets while it is fl
 | 15 | 250 pixels, *all rows within three* | every plant of its square goes, the hole stays 18,000 updates |
 | 4 | 60 pixels, *own row only* | |
 | 20 | *own row only; type 23 loses 1,800* | ladders of the row go, the ice ends, slowed ones are warm again, the ball of ice of the last enemy melts |
-| 14 | every zombie: frozen, *20 damage* | the pool too for 300 (board 0x5630); the fire ball of the last enemy goes out |
+| 14 | every zombie: frozen, *20 damage*; *only slowed: 16 flying, 18 bouncing, 3 in its leap, 20 falling, 15 going off; neither: charmed ones, 17 under the ground, 13 in its sled, 12* | the pool too for 300 (board 0x5630); the fire ball of the last enemy goes out |
 | 27 | *flying zombies are blown off to the right and removed, others stay* | *the fog stays away for 4,000* |
 | 35 | wakes what it was put on | |
 

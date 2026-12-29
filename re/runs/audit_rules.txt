@@ -1,0 +1,33 @@
+levels: no sun falls while the level is ending: playing, prize there, pause between rounds, fading: [1, 0, 0, 0]: agrees
+levels: no sun falls in level 1 of the first adventure before the first plant: first adventure without, with one; later adventure without, with one: [0, 1, 1, 1]: agrees
+levels: rows, sun, first wave: levels 1 and 2 of the first adventure one row, 150 sun, and three rows, 5,000; later adventures five rows, 50, 1,800 (levels 1, 1 later, 2, 2 later, 3 later): [(1, 150, 1800), (5, 50, 1800), (3, 50, 5000), (5, 50, 1800), (5, 50, 1800)]: agrees
+levels: waves a round (10, 20, 20 in modes 1, 7, 13) and 600 before the first of a later round: [(10, 600), (20, 600), (20, 600)]: agrees
+levels: no fog in level 40 and modes 21 and 47 (levels 31, 39, 40, modes 21, 41, 47, 4): [1, 1, 0, 0, 1, 0, 1]: agrees
+levels: types for water rows: 0-2 4 11 14 16 26-29 31 33: agrees
+rules: 7 (pool), 9 (roof), 14 (day), 15 (night) only in modes 1 to 15 and the zombie puzzles, 15 not there; not in vases: {(0, 14): '1-15 61-70', (1, 15): '1-15', (2, 7, 14): '1-15 61-70', (4, 9, 14): '1-15 61-70'}: agrees
+rules: 14 not in the levels of bowling, hammer and vases (4, 5, 6, 15, 35, 36): [True, False, True, False, False, True]: agrees
+rules: 1: every trophy and a finished adventure (all; one missing; all, but in the first adventure): [True, False, False]: agrees
+rules: 6: all of types 40 to 48 bought (the ninth; with another one missing): [[6], []]: agrees
+rules: 18: tree of 100 (growing to 99, 100, 101): [(99, []), (100, [18]), (101, [])]: agrees
+garden_life: looks: 0 thirsty (also when served), 0x2b nothing, 0 asleep and nothing, 0x2d served, also asleep, 0x2c other wish: [0, 0, 43, 0, 45, 45, 44]: agrees
+garden_life: the snail is woken by a click with an empty hand only (nothing, can, chocolate): [1, 0, 0]: agrees
+garden_life: tree: no food while one is under way (at rest, just grown, speaking, food there): [1, 0, 1, 0]: agrees
+garden_life: the snail's speed 12 within the hour after chocolate, else 6; asleep and waking (23, 25) unchanged: [12, 12, 1, 1, 6, 6, 1, 1]: agrees
+shop: arrows from level 42 or in a later adventure (level 41, 42, 1 of a later adventure; leave, back, on): [[1, 0, 0], [1, 1, 1], [1, 1, 1]]: agrees
+shop: arrows skip hidden pages and go round, the trunk shakes 50 updates (level 44 on, back, 45 back, 50 back): [([1, 0, 1, 0], 50), ([1, 0, 1, 0], 50), ([2, 1, 0, 2], 50), ([2, 1, 0, 2], 50)]: agrees
+shop: click box 50 x 87 at 422, 206 and 372, 310; nothing can be bought while the page turns or in the first 120 updates: [[1, 1, 0, 0, 0, 1, 1, 0, 0], 0, 0]: agrees
+app_life: a dialog holds the board; money stays visible if there is any; sound and music stop, not while choosing plants; one that does not hold changes nothing: [(1, True, 2), (1, False, 2), (1, True, 0), (0, False, 0)]: agrees
+app_life: a level is saved in play only (level; pause between rounds; ending: the coins are counted instead; while plants are chosen; modes 43, 50; mode 22): ['saves', 'saves', 'coins', 'nothing', 'nothing', 'nothing', 'saves']: agrees
+puzzle_rules: last round: level 35 the third, also in a later adventure; modes 51 to 59 the first, 60 never: [0, 0, 1, 0, '51-59']: agrees
+puzzle_rules: a round is over without closed vases and zombies that count (nothing, vase, zombie, headless, turned): [1, 0, 0, 1, 1]: agrees
+puzzle_rules: between rounds coins are collected, plants, zombies and the rest go, 0x6c up by one (types collected; gone of types 4, 1, 16, 17, money in way 5, 8; plants, zombies, things left; rounds): ([1, 4, 17], [0, 0, 1, 0, 0, 0], 0, 0, 0, 1): read again
+puzzles: suns per run: place in the chain + length - 3, two more from five, at most five; the run that brings the 75th point gives none: [1, 2, 5, 3, 5, 0]: agrees
+minigames: an animal dug up flees to a neighbouring plant without another animal in 50 updates, else it is caught; the one in state 13 is a zombie (no plant, plant, plant with an animal, plant only aslant): ['caught', (6, 2, 50), 'caught', 'caught', 'a zombie']: agrees
+minigames: it looks out or rustles equally often, the zombie never looks out, 100 + random(401) after a rustle: (True, 0, True, True): agrees
+level_end: sound of the first wave, siren with flags, words with the last wave; hammer only the last; no words in 31 and modes without end, nor before the last round: ['first', '', 'siren', 'siren words', '', 'siren words', '18 20 22 24 31 35-36 40', 'siren', 'siren words']: agrees
+level_end: sound at 300 before the end, not in levels 9 to 49 and between rounds (level 8, 9, 49, mode 22, count between rounds): [[0, 1, 0], [0, 0, 0], [0, 0, 0], [0, 1, 0], [0, 0, 0]]: agrees
+level_end: ice cut to 500 between survival rounds only (mode 1, 31, level 9): [[500, 300, 500], [900, 300, 501], [900, 300, 501]]: agrees
+objects_life: a packet that waits only for its price flashes (cost 100: 75 and 25 yes, 74 no, 100 already no, 50 and 50 yes); not on a belt: [1, 0, 0, 1, 0]: read again
+objects_life: water mower: 28 deep, 2 per update, between x 26 and 660: (-28.0, [2.0], True, True): agrees
+seed_choice: looking at the lawn: waits at 250, after the click 100 updates back: [100, 250, 250, 251, 100]: agrees
+32 claims, 30 agree, 2 read again

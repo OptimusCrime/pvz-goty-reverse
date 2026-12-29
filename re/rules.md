@@ -61,7 +61,7 @@ Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Pe
 | No. | Unlocked when |
 |---|---|
 | 0* | level 50 finished |
-| 1 | every trophy (0x45b510) |
+| 1 | every trophy, *and the adventure finished at least once* (0x45b510) |
 | 2* | ten rounds of mode 70 done: when round 11 is set out (0x42e490) |
 | 3* | fifteen rounds of mode 60 done: when round 16 is set out (0x42c130) |
 | 4* | a type 4 kills at least one zombie |

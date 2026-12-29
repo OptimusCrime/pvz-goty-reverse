@@ -43,7 +43,7 @@ Choice for a level: 0x461910. In the storm levels the music stops altogether.
 ## Drums that follow the fight (0x461410)
 Tunes 1 to 5, not in mode 72. State at music 0x24:
 
-1. **0**: silent. With **ten zombies or more** on the board, or when asked (0x4613f0, for instance by a wave), state 1 for 400.
+1. **0**: silent. With **ten zombies or more** on the board (*without charmed, headless and dying ones*, nor those of the street; 0x40c050), or when asked (0x4613f0, for instance by a wave), state 1 for 400.
 2. **1**: tunes 1, 3, 4, 5: the cymbals (copy 3) come in over the 400, the drums (copy 2) at once at the first change of bar with 100 or less left*. Tune 2: the drums come in at the next bar, then the music goes out over 400*.
 3. **2**: loud for at least 800, then until there are **fewer than four zombies**.
 4. **3**: the cymbals go out over 800, the drums in 50 from the next bar on*. Tune 2: 1,100: the drums go out over the first 800, the music comes back in the last 400*.

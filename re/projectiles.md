@@ -46,15 +46,15 @@ Damage is exactly the table at 0x726888, measured on zombies with nothing, a hea
 | 6 | 40 | splash of a third in its own row only; ends slowness and freezing. Neither splash nor warming when it hits *types 12*, 22 or shields 1 and *3* |
 | 9 | 75 | thrown at plants, not zombies |
 | 11 | 300 in the table | flies up, then comes down on its target: *1,800 to all within 115 pixels in three rows* by the code for explosions (0x4754a0), not the 300; shakes the picture |
-| 12 | 40 | holds for 400, also through a shield |
+| 12 | 40 | holds for 400, also through a shield; exceptions: zombies.md, 0xb0 |
 | 13 | 20 | hits plants, not zombies; passes types 4, 8, 9, 16, 21, 46 |
 
-- **Damage flags (0x475240):** 1 (past the shield) when thrown, moving 6, or moving 7 to the left; 2 (shield and zombie both) for the splash types; 4 (cold) for types 1 and 5.
+- **Damage flags (0x475240):** 1 (past the shield) when thrown, moving 6, or moving 7 to the left; 2 (shield and zombie both) for the splash types, *instead of 1 also when thrown; none for type 6 at types 12, 22 and shields 1 and 3*; 4 (cold) for types 1 and 5.
 - **Splash reach (0x4752c0):** touching boxes in its own row and the rows beside it. *The others get a third each; if that is more than 7 times the full damage in all (once for type 6) they share that much equally*, at least 1 each (0x4753a0; `tools/more_rules.py`: type 3 gives 26 each to 22 others, 9 each to 60).
 - **Which zombie (0x474d50):** of those in its row that it touches and may hit, the one furthest left. Type 25 counts in every row.
 - Types 0 and 1 flying straight do not hit anything while they touch a plant of type 22 (0x474c40: more than 10 pixels, with their box 40 further on, and not the one they passed last), so it can change them first.
 - Types 0 and 7 do not hit while 0x4c is more than 90 below their y.
-- **Reaching the ground (0x4750e0):** types 0, 1, 6, 8 and 11 at 28 above 0x4c, type 7 at 23 above, type 4 at 0x4c itself. Types 0, 1, 4, 6 and 7 also stop at a high square unless they started on one.
+- **Reaching the ground (0x4750e0):** types 0, 1, 6, 8 and 11 at 28 above 0x4c, type 7 at 23 above, type 4 at 0x4c itself. Types 0, 1, 4, 6 and 7 also stop at a high square unless they started on one *or move in way 6 or 9*.
 
 ## What plants fire
 In `re/projectiles.csv`: type, way of moving, target bits and starting speed. Target bits: 1 ordinary, 9 short reach, 0xd thrown, 0xb followed.

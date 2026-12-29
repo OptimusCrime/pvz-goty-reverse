@@ -19,7 +19,7 @@ What all plants share: [plant_life.md](plant_life.md). Not yet observed in the r
 | 11 | removes the grave it stands on | 56 + 400, then money |
 | 12 | is eaten: the zombie changes sides | |
 | 13 | projectile 4, but hides when a zombie is near, see below | |
-| 14 | gone after 100 | freezes every zombie, 20 damage |
+| 14 | gone after 100 | freezes every zombie that can be frozen (plant_life.md), 20 damage |
 | 16, 33 | carry another plant | 100 to settle |
 | 17 | jumps on a near zombie | 80, 45, 50; 1800 damage |
 | 18 | one projectile in each of three rows | every 136 to 150 |
@@ -33,7 +33,7 @@ What all plants share: [plant_life.md](plant_life.md). Not yet observed in the r
 | 31 | takes metal from one zombie | see below; free again after 1500 |
 | 32, 34, 39, 44 | throw projectile 2; 10 or, one time in four, 12; 3; 5 | every 286 to 300; damage 40; 20 or 40; 80 with splash; 80 with splash and slowdown |
 | 35 | gone after 169 | wakes a sleeping plant |
-| 36 | the zombie that bites it changes rows | stops biting 70 updates after its first bite, 20 health lost, changes row 170 after it; over at 270 |
+| 36 | the zombie that bites it changes rows | stops biting 70 updates after its first bite, 20 health lost, changes row 170 after it; over at 270. *So only types 0 to 6, 8, 9, 10 and 33, which have a wry face (0x53ff40); the others stop and change row 21 after the bite* |
 | 37 | throws back what comes from above | within one square in every direction: bungee zombies leave with nothing (measured); thrown balls too, while it is open (read) |
 | 38 | lets money fall | first after 0 to 2,500, then as 1; type 1, in one of ten cases type 2; lasts 6000 after the last wave has come |
 | 40 | shoots projectile 0 four times | 17 apart |
@@ -74,7 +74,7 @@ kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e5
 | 3, 49, 50 in bowling | *3: after a hit 28 rolls to the row above, 29 to the one below; 49 goes off at its first hit, 90 round and one row to each side; 50 rolls straight on, twice as fast, 1,800 a hit* (0x4690c0) |
 | 11 | 8 arrives; 9 for 400; then grave and plant go, and a reward falls |
 | 13 | 1 shoots; 20 ducks for 130, 21 hidden, 22 comes up for 85. Hides from a zombie 190 left to 80 right of it, in its own and the two next rows; charmed and dying ones do not count |
-| 17 | 3 looks at its target for 80; 4 jumps for 45, then aims again; 5 falls for 50; *6 lands, 10; 7 lies for 100, then it is gone*. Starts with a zombie of its row 50 left to 100 right of it |
+| 17 | 3 looks at its target for 80; 4 jumps for 45, then aims again; 5 falls for 50; *6 lands, 10; 7 lies for 100, then it is gone*. Starts with a zombie of its row *58 left to 99 right of it, to 139 while that one eats; type 7 147 left to 85, type 24 118 left to 99; never with charmed or headless ones* (0x466b80; states 11, 13, 55 and the vase levels also reach 60 further left: read) |
 | 26 | 30 low; 31 rises for 125 when something flies in its row; 32 high, shoots there; 33 comes down for 109 when it is gone |
 | 15 | once awake: 2 for 100 (counter 0x50), then its effect |
 | 27 | effect when counter 0x50 reaches 0 |

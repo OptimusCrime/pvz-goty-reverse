@@ -50,7 +50,7 @@ Read from 0x424a60 to 0x426520 and played by an automatic player, 360 moves (`to
 
 - Mode 20: dragging a plant 10 pixels or more swaps it with its neighbour, if that makes a run; otherwise it only jumps 30 pixels that way. Mode 24: a click turns the four plants round the point, if that makes a run.
 - A run is three or more alike in a line. Each gives **one point; 75 win**, however long it is.
-- **Suns** (type 4, 25 each) per run: its place in the chain (1, 2, 3 ... for runs that follow by falling) + length - 3, two more from length five on; never over five. So a run of three gives 1, of four 2, of five 5; a chain of three runs of three 1 + 2 + 3.
+- **Suns** (type 4, 25 each) per run: its place in the chain (1, 2, 3 ... for runs that follow by falling) + length - 3, two more from length five on; never over five. So a run of three gives 1, of four 2, of five 5; a chain of three runs of three 1 + 2 + 3. *The run that brings the 75th point ends the game and gives none.*
 - New plants fall in from above; the board is still again 80 updates after a plain move, 95 to 145 with a chain.
 - The progress meter (board 0x5628) goes from 1 to 150 with the points.
 - 1,500 updates without a move show a possible one. Without any left, all plants are replaced after 500; the same can be bought for 100.

@@ -3,7 +3,7 @@
 Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.md). Lines marked * were run in the emulator (`tools/zombie_rules.py`).
 
 ## One update (0x53f850)
-1. Before play and while the level is lost only the zombies of the street, of the losing scene (0x6c at -2, -3, -4) and, before play, type 25 move.
+1. Before play and while the level is lost only the zombies of the street, of the losing scene (0x6c at -2, -3, -4) and, before play, type 25 move; *in the introductions of modes 71 and 72 all do*.
 2. State 2 counts down and is removed; 3 has its own routine; 1 goes on walking while it falls.
 3. Otherwise: the countdown 0x68 (not while frozen or held), then the living part (0x53fd20): sounds, slow and freeze countdowns, height (0x64), the routine of its type (0x53faf0), walking, eating, loss of health without a head.
 4. The flashes 0x54, 0x58, 0x5c count down; 0x74 fades it away and removes it at 0. Attached effects follow.
@@ -34,7 +34,7 @@ Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.
 - Overlap of 20 pixels with the plant is enough. Not eaten: 19, a jumping 17, flattened or carried plants, 21 and 46 unless they stand on water or in a pot. Type 12 flattens neither those two (0x543820) nor 2, 17, 20, 27 and an awake 14 or 15; 23 and 32 flatten 21, while 46 only loses health. In bowling levels no plant is eaten, and charmed ones eat none.
 - On one square the order is pumpkin, plant, then what they stand on.
 - *Type 12 turns the one that bites it, if it is awake: it walks back at once.* A turned one counts as gone for the level's end.
-- Type 36 gives a wry face and later a change of row; the first bite only starts it.
+- Type 36 gives a wry face and later a change of row; the first bite only starts it. Types without that face change row sooner (plants.md).
 - Type 21 with its ladder does not bite plants 3, 23 and 30 but puts the ladder on them, one per square; the others, except type 17, then climb it (0x5445f0).
 
 ## The jumpers*
@@ -68,9 +68,9 @@ Both keep three looks, changing below two thirds and one third. Flying ones, bob
   *The last plant of types 1, 9 and 41 that no other is after is left alone: with one of them none was taken, with two one, with four three.*
   It falls 8 per update; the shadow of its target appears first. *Plant 37 beside the target throws it back: gone after 457 updates instead of 816, and the plant stays.*
 - **Type 8:** walks in for a while, then calls four of type 9: above, below, 100 left and right, only into rows that exist and have the same ground. Lost ones are replaced
-  when it reaches beat 12 of the dance (0x54 of its count runs), unless it has lost its head or is past x 700. Every beat is 20 updates, 23 beats a round, the same for all because it comes from the program's clock.
+  when it reaches beat 12 of the dance (0x54 of its count runs), unless it has lost its head, *is eating, frozen or held*, or is past x 700. Every beat is 20 updates, 23 beats a round, the same for all because it comes from the program's clock.
 - **Type 17:** under ground to x 10, rises to a height of 20, turns; a taken pickaxe (plant 31) brings it up where it is, after 200.
-- **Type 19:** turns and leaves when its own countdown ends.
+- **Type 19:** turns and leaves when its own countdown ends, *only from state 0, and not if charmed or without a head*.
 - **Type 13:** the sled keeps its row's ice alive; where the ice ends, 6 health per update. All four sit in one record group: 0xf0 the leader, 0xf4 to 0xfc the others.
 - **Type 22:** takes the leftmost plant of its row that is at least 100 left of it, *never types 21 and 46*.
 - **Graves:** risen ones start 200 deep and need 150 updates, in water 150 deep and 50. Then the state their type starts with.
@@ -80,4 +80,4 @@ Both keep three looks, changing below two thirds and one third. Flying ones, bob
 - Colours: frozen and slowed blue, charmed reddish, burnt black, just hit brighter; type 25 pulses below a tenth of its health.
 - Water, portals and the edge of the house cut the picture off (0x542a80, 0x548b90).
 - The dance group has a light on it: from 700 updates on it changes colour every 100, five colours.
-- No shadow while jumping, rising, dying, in water, under ground, for 12, 22 and 25, and in mode 23.
+- No shadow while jumping (*states 12 and 52, and 14's leap*), rising, falling over (*state 1 only*), in water, under ground, for 12, 22 and 25, and in mode 23. *It stays under a bouncing 18, a flying 24, and in states 2 (burnt) and 3 (mown).*

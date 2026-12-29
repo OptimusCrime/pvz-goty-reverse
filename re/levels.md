@@ -17,7 +17,7 @@ except in the hammer levels (level 15, mode 30) and mode 45, which use the ordin
 **Sun (0x5578):** 50; 150 in level 1 of the first adventure and in modes 61 to 70; 5000 in mode 31; 0 in modes 20, 24, 30, 51 to 60 and levels 15 and 35.
 
 **Falling sun (0x416f60; * run with `tools/more_rules.py`):** first after 425 + random(276), then *min(425 + 10n, 950) + random(275), n being the number fallen, this one included.* It starts at x 100 + random(550), *y 60; mode 37 drops type 6.*
-None at night (scenes 1, 3, 5, 6, 8), while the level is ending, on belts, in level 1 before the first plant, or in modes 19, 23, 31, 42, 43, 49 to 60, 61 to 72.
+None at night (scenes 1, 3, 5, 6, 8), while the level is ending, on belts, in level 1 *of the first adventure* before the first plant (the lesson, board 0x559c at 1 or 2), or in modes 19, 23, 31, 42, 43, 49 to 60, 61 to 72.
 
 **First wave:** after 1800; 5000 in level 2 the first time; 600 in survival after the first round. Belt and special levels differ, set when play begins (0x40f250):
 200 in levels 5, 15, 25, 40, 45 and modes 17, 20, 21, 24, 25, 26, 30, 33, 47, 48; 100 in levels 10, 20, 30; 2400 in mode 27; 4500 in 28 and 41; 5500 in 34.

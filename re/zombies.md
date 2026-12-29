@@ -45,7 +45,7 @@ Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change the
 |---|---|---|
 | 0xac | slowed: about half speed | 1000 from projectile type 1, *2000 from freezing; never shortened by a second hit* |
 | 0xb4 | frozen: stands still | *random 400 to 600; 300 to 400 when already slowed or frozen; always 300 when 0xbd is set. What can be frozen also takes 20 damage* |
-| 0xb0 | held: stands still | 400, from projectile type 12 |
+| 0xb0 | held: stands still | 400, from projectile type 12; *not without a head, not type 12, nor 3 in its leap or 13 in its sled*, nor charmed ones, 25 and any other that cannot be frozen (0x5471b0, 0x5464e0) |
 | 0xb8 | switched sides | walks to the right and fights the others |
 | 0x51 | eating | 0 or 1 |
 | 0x3c | time to the next sound | 500 to 1500, only a share of the zombies makes one |
@@ -87,7 +87,7 @@ Against type 3 plants with much health. A squashed plant keeps its place with fl
 | Type | What | Numbers |
 |---|---|---|
 | 12 | squashes the plants it drives over (exceptions: [zombie_life.md](zombie_life.md)); ice behind it | the row's ice edge (board 0x624) follows at x + 118, never under 25 (500 on roofs); the ice lasts 3,000 after the last push (0x63c), *in mode 28 for good*. Speed falls from x 700 on |
-| 15 | goes off at the end of its fuse (518 to 2,206 in 59 starts) | 110 after state 16 begins. Plants whose hit box is within 90 pixels, and charmed zombies; a charmed one spares plants and hits the other zombies, 1,800 damage within 115 pixels and one row |
+| 15 | goes off at the end of its fuse (518 to 2,206 in 59 starts), *never without its head* | 110 after state 16 begins. Plants whose hit box is within 90 pixels, and charmed zombies; a charmed one spares plants and hits the other zombies, 1,800 damage within 115 pixels and one row |
 | 22 | throws at the leftmost plant of its row from x 650 | first ball 76 after stopping, then one every 300; 75 damage about 115 later; 20 loads, then it drives on |
 | 23, 32 | hits the plant in front (state 70) | squashed 134 after the blow begins, walks on after 207; type 46 only loses health and hurts it |
 | 23, 32 | throws its type 24 (state 69) | below half its health, once: leaves its hand after 110, on again after 143 |

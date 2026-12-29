@@ -3,9 +3,9 @@
 Read from the code. All prices and places: [shop.csv](shop.csv). Lines or cells marked * were run in the emulator (`tools/garden_rules.py shop`). Nothing here was observed in the running game.
 
 ## Pages
-- *Page 1 always, 2 from level 42, 3 from level 45, 4 when the first adventure is finished* (0x49afd0). The arrows only appear from level 42; they skip hidden pages and go round.
+- *Page 1 always, 2 from level 42, 3 from level 45, 4 when the first adventure is finished* (0x49afd0). *In a later adventure all pages are shown at every level.* The arrows only appear from level 42 *or in a later adventure*; they skip hidden pages and go round.
 - Eight places a page (0x4992d0): four at x 422 + 74i, y 206, four at x 372 + 74i, y 310. Click box 50 x 87.
-- Turning a page closes the trunk and shakes it for 50 updates; opening takes 150. While it is shut nothing can be bought.
+- Turning a page closes the trunk and shakes it for 50 updates; opening takes 150. While it is shut nothing can be bought, *nor in the first 120 updates of the shop* (store 0x180, 0x49be60).
 - The background is the night one at levels 11 to 20, 31 to 40 and 50.
 
 ## What can be had
