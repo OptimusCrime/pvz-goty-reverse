@@ -4,7 +4,7 @@ Read from the code. All prices and places: [shop.csv](shop.csv). Lines or cells 
 
 ## Pages
 - *Page 1 always, 2 from level 42, 3 from level 45, 4 when the first adventure is finished* (0x49afd0). The arrows only appear from level 42; they skip hidden pages and go round.
-- Eight places a page (0x4992d0): four at x 422 + 74i, y 206, four at x 76 + 74i, y 310. Click box 50 x 87.
+- Eight places a page (0x4992d0): four at x 422 + 74i, y 206, four at x 372 + 74i, y 310. Click box 50 x 87.
 - Turning a page closes the trunk and shakes it for 50 updates; opening takes 150. While it is shut nothing can be bought.
 - The background is the night one at levels 11 to 20, 31 to 40 and 50.
 

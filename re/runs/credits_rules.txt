@@ -1,0 +1,17 @@
+credits scene 0: 400 frames; waves 204-263 308-336; house 308-336; house mask 308-336
+credits scene 1: 384 frames; lawn in a window 0-123; night in a window 31-123; rays 124-247; waves 188-247; smoke machine 189-247; fog 189-247; strength of the fog 190:0.02 200:0.19 210:0.36 220:0.53 230:0.69 240:0.86 247:0.98
+credits scene 2: 330 frames; lawn in a window 0-123; night in a window 31-123; pool in a window 62-123; water in a window 62-123; roof mask 124-215; rays 217-298
+scroll of names 0: black over all, of 255, by updates 0: 255, 25: 255, 50: 255, 51: 250, 62: 194, 75: 128, 87: 66, 99: 5, 100: none, 200: none
+storm state 5: darkness of 255 by time left 400: 255-255, 300: 255-255, 299: 0-32 white 252, 250: 54-115 white 85, 200: 139-200, 151: 222-255, 150: 132-193 white 92, 149: 133-194 white 91, 100: 163-224 white 31, 75: 178-239, 50: 193-254, 25: 209-255, 1: 223-255
+storm state 6: darkness of 255 by time left 400: 255-255, 300: 255-255, 299: 0-32 white 252, 250: 12-73 white 170, 200: 54-115 white 85, 151: 97-158, 150: 97-158, 149: 98-159, 100: 139-200, 75: 161-222, 50: 182-243, 25: 204-255, 1: 224-255
+storm state 7: darkness of 255 by time left 400: 255-255, 300: 255-255, 299: 255-255, 250: 255-255, 200: 255-255, 151: 255-255, 150: 255-255, 149: 0-32 white 252, 100: 54-115 white 85, 75: 97-158, 50: 139-200, 25: 182-243, 1: 222-255
+storm state 0: darkness of 255 by time left 400: 255-255, 300: 255-255, 299: 255-255, 250: 255-255, 200: 255-255, 151: 255-255, 150: 255-255, 149: 255-255, 100: 255-255, 75: 255-255, 50: 255-255, 25: 255-255, 1: 255-255
+rain 0: next after 10-20; animation 114: x 40-740 y 90-240 size 0.70-1.20 alpha 100-200; animation 113: x 40-740 y 290-410 size 0.70-1.10 alpha 50-150; animation 114: x 41-740 y 450-580 size 0.70-1.20 alpha 100-200
+pots at the start (level, mode) (41, 0): 5 5 5 5 5 0 0 0 0 by column
+pots at the start (level, mode) (42, 0): 5 5 5 5 0 0 0 0 0 by column
+pots at the start (level, mode) (43, 0): 5 5 5 0 0 0 0 0 0 by column
+pots at the start (level, mode) (50, 0): 5 5 5 0 0 0 0 0 0 by column
+pots at the start (level, mode) (1, 27): 5 5 5 5 5 5 5 5 0 by column
+zombie packet type 0: column 0 x 10 y 250, column 5 x 410 y 250, column 8 x 650 y 250
+zombie packet type 20: column 0 x 40 y 250, column 5 x 440 y 250, column 8 x 680 y 250
+gates 0: (kind, column, row) [(5, 2, 0), (5, 9, 1), (4, 9, 3), (4, 2, 4)]; way in columns row 0: 17 row 1: 3 row 2: 10 row 3: 3 row 4: 17

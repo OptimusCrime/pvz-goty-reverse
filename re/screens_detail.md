@@ -65,7 +65,7 @@ Table 0x72a370: 72 entries of 24 bytes (mode, picture, page, row, column, name).
 ## Credits (app 0x87c, 0x4378b0 to 0x43c660)
 - Scenes (0xac) begin at 0, 57,142 and 112,000 ms of the song, then the scroll of names. Each step makes as many updates as the clock is ahead; if it is more than 10 s behind, the next scene begins and the song is set to its start (0x43bdf0).
 - Table 0x7292a8 has 268 entries of 16 bytes: frame, mouth 0 to 4, x, kind of hop. A brain hops from word to word (y 505 up to 485): kind 0 comes in from the left, 1 drops onto the first word, 2 hops on, 3 jumps off, 4 leaves to the right, 5 no brain. Blinks every 700.
-- The names move 0.25 per update and start again after their length + 120. Then the screen darkens in 50 updates and two buttons appear: menu (298, 554), again (10, 530).
+- The names move 0.25 per update and start again after their length + 120. The last scene starts black, stays so for 50 updates and is clear by 100 (0x439760); at 50 two buttons appear: menu (298, 554), again (10, 530).
 - Only Space, Enter and Esc pause (dialog 48: go on or menu). A music volume under 0.1 is raised to 0.85 while they run and put back afterwards.
 
 Unknown: who sees page 2 of the lists besides the makers.

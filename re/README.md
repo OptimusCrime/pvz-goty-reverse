@@ -13,6 +13,7 @@ How Plants vs. Zombies (the 2010 Steam build) works, in our own words. Types, mo
 | **Other modes** | [minigames](minigames.md), [puzzles](puzzles.md), [puzzle_rules](puzzle_rules.md), [garden](garden.md), [garden_life](garden_life.md), [shop](shop.md), [almanac](almanac.md) |
 | **Pictures and sound** | [effects](effects.md) (overview), [animation](animation.md), [particles](particles.md), [drawing](drawing.md), [music](music.md), [text](text.md), [resources](resources.md) |
 | **Files** | [file_formats](file_formats.md), [user_file](user_file.md), [saved_level](saved_level.md) |
+| **Details:** packets, shop, texts, players, cloud, credits, storm, small parts of modes | [drawing_details](drawing_details.md), [data_details](data_details.md), [credits_and_board_details](credits_and_board_details.md), [board_small_parts](board_small_parts.md) |
 | **Tables and the framework** | [tables](tables.md), [framework](framework.md) |
 
 **Tables:** `functions.csv` every function with name, status and note; `levels.csv` start of every level and mode; `zombie_*.csv`, `plant_*.csv`, `projectiles.csv`, `pickups.csv`, `drops.csv`, `planting.csv` measured numbers; `intro.csv`, `unlocks.csv`, `daves_picks.csv`, `belts.csv`, `slots.csv`, `vases.csv`, `izombie.csv`, `shop.csv` modes and shop; `runs/` what the rule tools printed last.

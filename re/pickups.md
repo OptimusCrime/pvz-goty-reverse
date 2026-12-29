@@ -16,8 +16,8 @@ Read from the code and measured in the emulator (`tools/pickups.py`, results in 
 | 0xc8, 0xc9 | gets a marker when it lands; has it, and stays 1,500 (see [objects_life.md](objects_life.md)) |
 
 **Worth (0x4346f0):** type 1: 1 money, 2: 5, 3: 100; type 4: 25 sun, 5: 15, 6: 50; other types give neither. Money is shown times ten
-(inferred from the amounts; not checked). Money stops at 99,999, sun at 9,990; reaching 8,000 sun unlocks achievement 12 (0x41f4d0).
-30 coins of types 1 and 2 picked up in a row (board 0x5788) unlock achievement 11; one that fades away starts the count again (0x434800).
+(inferred from the amounts; not checked). Money stops at 99,999, sun at 9,990; *reaching 8,000 sun unlocks achievement 12* (0x41f4d0; `tools/more_rules.py`).
+*30 coins of types 1 and 2 picked up in a row (board 0x5788) unlock achievement 11*; one that fades away starts the count again (0x434800).
 
 **Ways of moving (0x5c)** for a type 4:
 | Value | Movement |
@@ -43,7 +43,7 @@ up (0x436cd0: 7 to 15, 18 to 22, 24) and 25 to 27 did not go within 5,000.
 | 0x30, 0x31 | gone, visible |
 | 0x34 | kind: 0 ordinary, 1 for water rows, 2 for roofs |
 
-- **Placing (0x40f0c0):** one per row that is not bare. None in modes 20, 23, 24, 31, 43 and 50, vase and zombie puzzles and mode 49. Exceptions: level 35 has them in every row, mode 38 in its first five even when bare. On a roof only
+- **Placing (0x40f0c0; * all modes but 43 and 50 run, `tools/more_rules.py`):** *one per row that is not bare. None in modes 20, 23, 24, 31,* 43 and 50, *vase and zombie puzzles and mode 49. Exceptions: level 35 has them in every row, mode 38 in its first five even when bare. On a roof only*
   when bought (player 0x248). In a water row an ordinary one stands in unless the water kind is bought (player 0x244).
   They are made at x -160; the intro brings them to -21.
 - **Start (0x45e750):** a zombie of its row touching its box (50 wide) starts it: with the mower at -21 a plain zombie at x -8. Type 20 and

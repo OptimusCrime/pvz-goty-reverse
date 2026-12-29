@@ -1,6 +1,6 @@
 # A plant from its placing to its end
 
-Read from the code. What each type does: [plants.md](plants.md). Lines marked * were run in the emulator (`tools/plant_rules.py`).
+Read from the code. What each type does: [plants.md](plants.md). Lines marked * were run in the emulator (`tools/plant_rules.py`, reach of 2, 4 and 15 `tools/more_rules.py`).
 
 ## One update (0x46a260)
 Only while the level is played (and in the garden, the introductions of modes 71 and 72, bowling levels before play). First the plant's own action (0x469550),
@@ -23,9 +23,9 @@ A plant counts as "not there" for zombies, shots, sun and packets while it is fl
 ## Once and gone (0x46caf0)
 | Type | Reach | Also |
 |---|---|---|
-| 2 | 115 pixels, own and the two next rows | ten at once is an achievement |
-| 15 | 250 pixels, three rows each way | every plant of its square goes, the hole stays 18,000 updates |
-| 4 | 60 pixels, own row | |
+| 2 | 115 pixels, *own and the two next rows* | *ten at once is an achievement* |
+| 15 | 250 pixels, *all rows within three* | every plant of its square goes, the hole stays 18,000 updates |
+| 4 | 60 pixels, *own row only* | |
 | 20 | *own row only; type 23 loses 1,800* | ladders of the row go, the ice ends, slowed ones are warm again, the ball of ice of the last enemy melts |
 | 14 | every zombie: frozen, *20 damage* | the pool too for 300 (board 0x5630); the fire ball of the last enemy goes out |
 | 27 | *flying zombies are blown off to the right and removed, others stay* | *the fog stays away for 4,000* |

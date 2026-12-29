@@ -51,7 +51,8 @@ as 80 pixels more when it picks the nearest. Ladders standing on plants within t
 Measured with `tools/plant_extras.py`.
 
 **Targets (0x46da60).** The plant goes through all zombies, takes those in its row (or its own rule for types 42 and 43), whose
-kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e500), and picks the one it prefers: the one furthest left; type 43 the nearest, flying ones first. Types 4, 6 and 19 leave out those without a head or being pulled under. For one that is eating, the reach of type 6 is 60 pixels longer, of type 4 30.
+kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e500), and picks the one it prefers. *The one furthest left; type 43 the nearest of all rows, flying ones first. Types 4, 6 and 19 leave out those without a head* or being pulled under.
+*For one that is eating, the reach of type 6 is 60 pixels longer, of type 4 30. Type 4 also leaves out a type 18 that still bounces and a type 3 before the end of its leap (states 11, 12), type 6 a type 18 in its bounce* (`tools/more_rules.py`).
 **Timer (0x465be0).** At 0 the timer 0x58 is set to the time between actions less random(15). Types 7 and 52 act again at 25 left, 43 at 50, 28 both ways at 25.
 **Producers (0x465d50)** stop once the level is ending; for the last 100 updates before the sun falls 0xb8 makes them glow (inferred).
 

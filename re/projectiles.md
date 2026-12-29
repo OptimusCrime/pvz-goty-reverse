@@ -50,7 +50,7 @@ Damage is exactly the table at 0x726888, measured on zombies with nothing, a hea
 | 13 | 20 | hits plants, not zombies; passes types 4, 8, 9, 16, 21, 46 |
 
 - **Damage flags (0x475240):** 1 (past the shield) when thrown, moving 6, or moving 7 to the left; 2 (shield and zombie both) for the splash types; 4 (cold) for types 1 and 5.
-- **Splash reach (0x4752c0):** touching boxes in its own row and the rows beside it. The others get a third each; if that is more than 7 times the full damage in all (once for type 6) they share that much equally, at least 1 each (0x4753a0).
+- **Splash reach (0x4752c0):** touching boxes in its own row and the rows beside it. *The others get a third each; if that is more than 7 times the full damage in all (once for type 6) they share that much equally*, at least 1 each (0x4753a0; `tools/more_rules.py`: type 3 gives 26 each to 22 others, 9 each to 60).
 - **Which zombie (0x474d50):** of those in its row that it touches and may hit, the one furthest left. Type 25 counts in every row.
 - Types 0 and 1 flying straight do not hit anything while they touch a plant of type 22 (0x474c40: more than 10 pixels, with their box 40 further on, and not the one they passed last), so it can change them first.
 - Types 0 and 7 do not hit while 0x4c is more than 90 below their y.

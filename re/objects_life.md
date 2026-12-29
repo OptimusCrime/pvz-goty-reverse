@@ -1,6 +1,6 @@
 # Loose objects: what happens to coins, fixed items, mowers and shots after their start
 
-Read from the code. Lines marked * were run in the emulator (`tools/object_rules.py`). Values and movement at the start: [pickups.md](pickups.md), [projectiles.md](projectiles.md).
+Read from the code. Lines marked * were run in the emulator (`tools/object_rules.py`, `tools/more_rules.py`). Values and movement at the start: [pickups.md](pickups.md), [projectiles.md](projectiles.md).
 
 ## A coin that was picked up (0x435dc0, 0x434bd0)
 - Each update it goes 1/21 of the way that is left, on both axes, and shrinks when closer than 20 pixels; within 8 (sun) or 12 (money) it is added and gone.
@@ -21,7 +21,7 @@ Read from the code. Lines marked * were run in the emulator (`tools/object_rules
 |---|---|---|
 | 1 | grave | *rises 1 per update from its start to 100*; a type 11 sinks it over 400 |
 | 2 | crater | *counts down 18,000*, half filled below 9,000, fades in its last 25; own pictures for night, water, roof |
-| 3 | ladder | goes with its plant, by a crater, a type 20 in its row, an explosion in reach (0x421460), or when a type 31 takes it |
+| 3 | ladder | *goes with its plant (also when that is flattened), by a type 20 in its row, an explosion in reach (0x421460: type 2 one square, type 15 three), or when a type 31 within two squares takes it* |
 | 4, 5 | gates, round and square | open, stay, close by animation; drawn over the lawn |
 | 6 | food in the aquarium game | |
 | 7 | vase | *light from 0 to 50 when a type 25 stands on a neighbouring square, back when it goes*; at 50 its content shows |
@@ -31,9 +31,9 @@ Read from the code. Lines marked * were run in the emulator (`tools/object_rules
 | 11 | rake | see below |
 | 12 | brain | flashes when bitten (0x4c); taken ones shrink away in state 29 |
 
-**Rake (0x40ee20, 0x453380).** Bought in packs of three (player 0x24c); one is used up per level. *It lies in column 7, in a random one of the first five rows that is grass, so not in water*; in the vase levels left of the first vase. The first zombie that may use its row comes there.
+**Rake (0x40ee20, 0x453380).** Bought in packs of three (player 0x24c); one is used up per level. *It lies in column 7, in a random one of the first five rows that is grass, so not in water*; *in the vase levels just left of the first vase*. The first zombie that may use its row comes there.
 When a zombie touches it, it swings for 200 updates; at 80 % of the swing *one* zombie takes 1,800: the first in the list that still touches it, *also when three stand there*. *Gone 167 updates after the hit.*
-None where graves cannot be (the vase levels excepted), and none in modes 20, 24, 28.
+None where graves cannot be (the vase levels excepted), *and none in modes 20, 24, 28*.
 
 ## Mowers
 - The kind for water (0x45e400): between x 26 and 660 it dives, 2 pixels per update to 28 deep, and comes up at the other side; it has animations of its own for that.
@@ -43,7 +43,7 @@ None where graves cannot be (the vase levels excepted), and none in modes 20, 24
 ## Shots
 - **Size for hits (0x476c10):** the picture's size for most. Kinds 0, 1 and 13 begin 15 further left, their width grows by 15 as well; 3 and 5 are 60 wide and begin 20 further right; 6 is 10 narrower; 8 is 25 longer to the left; 11 is 230 x 230 round its middle.
 - **Through a type 22 (0x476d00):** kind 0 becomes kind 6, kind 1 becomes kind 0 (0x476e50); the column is kept, so one torch works once.
-- **Raised zombies (0x4750a0, 0x474e90):** kinds 0, 1, 4, 6 and 7 pass a zombie on raised ground (its 0xbe), unless they started on such a square themselves or move by 6 or 9. The other kinds hit it.
+- **Raised zombies (0x4750a0, 0x474e90):** *kinds 0, 1, 4, 6 and 7 pass a zombie on raised ground (its 0xbe), unless they started on such a square themselves or move by 6 or 9. Kinds 2, 3, 5, 8, 10 and 12 hit it.*
 - Sound by kind and by the shield or helmet hit; pictures are turned by the way they fly for lobbed kinds and those going round.
 
 ## The last enemy, looks

@@ -1,6 +1,6 @@
 # Special modes: what each one changes
 
-Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`); nothing here was observed in the running game.
+Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`); nothing here was observed in the running game.
 Mode is app 0x918. Scene, waves, first wave, sun and zombie types of each mode: `re/levels.csv`. Belts, slot prizes, storm, aquarium: [puzzles.md](puzzles.md).
 Vases and zombie puzzles: [puzzle_rules.md](puzzle_rules.md). Modes 43 and 50: [garden.md](garden.md). Modes 1 to 15: [level_end.md](level_end.md), [waves.md](waves.md).
 
@@ -19,7 +19,7 @@ prepare (0x423280), start (0x422f20), every update (0x428200), wave begun (0x42a
 | 0xa8, 0xac, 0xb4 | square under the pointer or of the hint; time to the next rain drops |
 
 **Zombie types (0x4293c0):** where a mode has no list of its own: 0, 2, 4. Type 19 is added in most modes from the second adventure on. Modes 1 to 15 begin with 0 and 2 (4 too from 6 on); later rounds have 0, 2 (one time in five 5 in its place) and
-min(round + 1, 9) further kinds from the level's seed (0x429210): never 9, 10, 13, 19, 24, 26 to 31; 12 and 23 not before four rounds are done, 32 not before ten; in modes 1 to 3 none above 11; 11 and 14 only with water, 8 and 17 not on a roof, 12 not on the plain night lawn, 20 only on a roof or in modes 11 to 15.
+*min(round + 1, 9) further kinds from the level's seed (0x429210): never 9, 10, 13, 19, 24, 26 to 31; 12 and 23 not before four flags are done, 32 not before ten (two and five rounds from mode 6 on); in modes 1 to 3 none above 11; 11 and 14 only with water, 8 and 17 not on a roof, 12 not on the plain night lawn, 20 only on a roof or in modes 11 to 15.* From mode 4 on 25 and 33 can be picked too, but their weight is 0: they take a place and never come.
 **Points per wave** are multiplied by 4 in 17, 25, 33; by 2 in 21, 26, 46, 48; by 6 in 27. Level 40's 3 does not apply to its mode 47.
 **Shared ends:** when the waves of 18, 20, 22, 24, 35, 36, 40, 71, 72 run out, the last wave comes again and again, types 1 and 33 replaced by 0. Picture, match three, slot, aquarium, hidden animals, vases and zombie puzzles end by 0x4285b0: the prize falls (coin 8 the first time, 22 if it was the last one missing, later 18; 7 in the first adventure).
 Then every zombie takes 1,800 damage, but not in the zombie puzzles nor in 23, where the prize is collected at once.
@@ -39,7 +39,7 @@ Then every zombie takes 1,800 damage, but not in the zombie puzzles nor in 23, w
 | 25 | small zombies, also level 25; belt; waves 750 apart |
 | 26 | gates; section below |
 | 27 | columns: a plant goes into every free row of its column. Pots in eight columns. Starts at wave index 9 after 2,400; waves 750 apart; a fifth of the usual chance for money. *Every tenth wave (index 5, 15, 25) is ten of type 21, those with index 8, 18, 28 bring ten of type 15; the wave index 29 had 17 of type 0 and five of type 23* |
-| 28 | ice from x 400 for ever in all rows but water; types 12 and 13; first wave after 4,500 |
+| 28 | *ice from x 400 for ever* in all rows but water; types 12 and 13; first wave after 4,500 |
 | 29 | *every clock runs twice* |
 | 30 | hammer, also level 15; section below |
 | 31 | last stand; section below |
@@ -68,7 +68,7 @@ Then every zombie takes 1,800 damage, but not in the zombie puzzles nor in 23, w
 A pull costs 25; *the reels stop after 402 updates and the prize comes then*. State 0x54 is 4 while they turn. The packet won is good for one plant. A message from 1,900 sun, the end at 2,000.
 
 ## Match three (20, 24)
-Every new plant is chosen so that it makes no run (0x425140). The first field is filled once; later ones are thrown away once if they allow no move, and the second is kept whatever it is (0x425360). States 0x54: 0 waiting, 1 and 2 falling and moving, 3 no move left: all replaced. Message from 70 points, end at 75.
+Every new plant is chosen so that it makes no run (0x425140). The first field is filled once; *later ones are thrown away once if they allow no move, and the second is kept whatever it is* (0x425360). States 0x54: 0 waiting, 1 and 2 falling and moving, 3 no move left: all replaced. Message from 70 points, end at 75.
 Prices: 7 (for 0) 1,000, 10 (for 8) 500, 23 (for 3) 250, on the whole field and for all plants to come; new field 100, repair 200: it closes the first hole found, not one the player picks. In 24 the turning mark is shown for squares in columns 0 to 6, rows 0 to 3.
 
 ## Pictures (22, 36, 40)
@@ -77,7 +77,7 @@ Missing ones are drawn faintly. *The end comes with the last plant*, however man
 
 ## Gates (26)
 Two pairs, grid items 4 and 5. A thing that comes within reach of one (zombies 45 pixels, shots 40, mowers 20) appears at the other; it remembers the column so that it is not sent back at once. *A type 0 that starts in row 1 left the lawn's far side in row 0 at x 103.*
-A new place is any free square of columns 0 to 9 outside the rows of the pair. *Moves after 9,000, 15,000, 21,000.* Only shots that fly straight are carried. Plants look through up to two gates for a target (0x42b4a0). Row a zombie starts in (0x42b2c0): weight 1 with a gate, 0.2 without, 0.01 if its way is under five columns.
+A new place is any free square of columns 0 to 9 outside the rows of the pair. *Moves after 9,000, 15,000, 21,000.* Only shots that fly straight are carried. *Plants look through gates for a target (0x42b4a0*; two at most, read). *Row a zombie starts in (0x42b2c0): weight 1 with a gate, 0.2 without, 0.01 if its way is under five columns.*
 
 ## Hammer (30, level 15)
 - *Mode 30: 12 waves of 2,000 updates, 22,500 in all; 12 zombies in the first, about 20 in the middle, 33 to 50 before the last, which has 20 at once.* They rise from graves; from the second wave on each brings the graves up to 5, at least one more: *10 to 20*. Level 15 has 8 waves.

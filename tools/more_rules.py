@@ -41,23 +41,22 @@ def raised(_):
         out[name] = runs(hit)
     return "kinds that hit it: " + "; ".join(f"{k}: {v}" for k, v in out.items())
 
-def target(job):
-    """Which zombie a plant at column 3, row 2 picks (its number in the list), or whether it takes a single one."""
-    kind, zs = job; m = make(level=22 if kind == 19 else 9); p = m.add_plant(3, 2, kind); m.write(p + 0x143, b"\0"); there = []
-    for type_, at, row, state, *more in zs:
-        z = m.add_zombie(type_, row); place(m, z, at); there.append(z); state is not None and m.put(z + 0x28, state)
-        for field, value in more: m.write(z + field, bytes([value])) if field in (0x51, 0xBA, 0xBC, 0xBD) else m.put(z + field, value)
-    r = m.call(TARGET, p, 2, 0) & 0xFFFFFFFF; return there.index(r) if r in there else None
+class Aim:
+    """Asks Plant_FindTarget which zombie a plant at column 3, row 2 picks."""
+    def __init__(self, kind): self.m = m = make(level=22 if kind == 19 else 9); self.p = m.add_plant(3, 2, kind); m.write(self.p + 0x143, b"\0")
+    def pick(self, *zs):
+        m = self.m; there = []
+        for type_, at, row, state, *more in zs:
+            z = m.add_zombie(type_, row); place(m, z, at); there.append(z); state is not None and m.put(z + 0x28, state)
+            for field, value in more: m.write(z + field, bytes([value]))
+        r = m.call(TARGET, self.p, 2, 0) & 0xFFFFFFFF; [m.write(z + 0xEC, b"\1") for z in there]; m.call(0x41F690, esi=m.board); return there.index(r) if r in there else None
+    def takes(self, *one): return self.pick(one) == 0
 def targets(_):
-    out = [("0 takes the one furthest left", target((0, [(0, 600, 2, None), (0, 400, 2, None), (0, 500, 2, None)])) == 1),
-           ("43 takes the nearest of all rows", target((43, [(0, 700, 2, None), (0, 420, 3, None), (0, 100, 4, None)])) == 1), ("43 takes a flying one first", target((43, [(0, 330, 2, None), (16, 750, 0, 73)])) == 1),
-           ("42 takes rows beside it", [target((42, [(0, 300, r, None)])) == 0 for r in range(5)])]
-    for kind, at in ((0, 300), (4, 270), (6, 330), (19, 270)): out.append((f"{kind} takes one without a head", target((kind, [(0, at, 2, None, (0xBA, 0), (0xBD, 1))])) == 0))
-    reach = lambda kind, eats: max([d for d in range(0, 260, 2) if target((kind, [(0, 280 + d, 2, None, (0x51, eats))])) == 0], default=None)
-    out += [(f"{k} reaches one that walks, one that eats (x to the right of it)", (reach(k, 0), reach(k, 1))) for k in (4, 6)]
-    out += [("4 takes 18 with its device, without", (target((4, [(18, 280, 2, 20, (0xBC, 1))])) == 0, target((4, [(18, 280, 2, 0, (0xBC, 0))])) == 0)), ("4 takes 3 running, leaping, walking", [target((4, [(3, 280, 2, s)])) == 0 for s in (11, 12, 13)]),
-            ("6 takes 18 bouncing, without device", [target((6, [(18, 330, 2, s)])) == 0 for s in (20, 0)])]
-    return "; ".join(f"{a}: {b}" for a, b in out)
+    a = {k: Aim(k) for k in (0, 4, 6, 19, 42, 43)}; reach = lambda kind, eats: max([d for d in range(0, 260, 2) if a[kind].takes(0, 280 + d, 2, None, (0x51, eats))], default=None); yes = lambda v: "yes" if v else "no"
+    return "; ".join((f"0 picks of x 600, 400, 500 number {a[0].pick((0, 600, 2, None), (0, 400, 2, None), (0, 500, 2, None))}", f"43 of (700, own row), (420, next), (100, two down) number {a[43].pick((0, 700, 2, None), (0, 420, 3, None), (0, 100, 4, None))}", f"43 of a walking one near and a flying one far away number {a[43].pick((0, 330, 2, None), (16, 750, 0, 73))}",
+        f"42 takes in rows {[r for r in range(5) if a[42].takes(0, 300, r, None)]}", *[f"{k} takes one without a head: {yes(a[k].takes(0, at, 2, None, (0xBA, 0), (0xBD, int(k == 19))))}" for k, at in ((0, 300), (4, 270), (6, 330), (19, 270))],
+        *[f"{k} reaches to x {reach(k, 0)} right of it, {reach(k, 1)} when that one eats" for k in (4, 6)], f"4 takes type 18 with its device: {yes(a[4].takes(18, 280, 2, 20, (0xBC, 1)))}, without: {yes(a[4].takes(18, 280, 2, 0, (0xBC, 0)))}",
+        f"4 takes type 3 in states {[q for q in (11, 12, 13) if a[4].takes(3, 280, 2, q)]} of 11, 12, 13", f"6 takes type 18 bouncing: {yes(a[6].takes(18, 330, 2, 20))}, on foot: {yes(a[6].takes(18, 330, 2, 0))}"))
 def cold(kind):
     """States in which a type can be slowed and frozen."""
     m = make(level=50 if kind == 25 else 10); z = m.add_zombie(kind, 2); place(m, z, 500); out = []
@@ -99,12 +98,12 @@ def rake(job):
         seen[(m.i32(items(m, 11)[0] + 0x10) if items(m, 11) else None, min(v) if v else None)] += 1
     return f"(column of the rake, of the first vase): times {dict(seen)}"
 def ice(mode):
-    m = make(1, mode, begin=True); [m.write(z + 0xEC, b"\1") for z in m.zombies()]; edge = lambda: (m.i32(m.board + 0x62C), m.i32(m.board + 0x644)); out = [edge()]; z = m.add_zombie(12, 2); place(m, z, 500); m.step(50); at = m.i32(z + 8); out.append((at, edge())); m.write(z + 0xEC, b"\1")
-    m.step(3100); return f"(edge, time left) of row 2 at the start {out[0]}, type 12 at x {at}: {out[1][1]}, 3,100 later {edge()}"
+    m = make(1, mode, begin=True); [m.write(z + 0xEC, b"\1") for z in m.zombies()]; edge = lambda: (m.i32(m.board + 0x628), m.i32(m.board + 0x640)); out = [edge()]; z = m.add_zombie(12, 1); place(m, z, 500); m.step(50); at = m.i32(z + 8); out.append((at, edge())); m.write(z + 0xEC, b"\1")
+    m.step(3100); return f"(edge, time left) of row 1 at the start {out[0]}, type 12 at x {at}: {out[1][1]}, 3,100 later {edge()}"
 def fog(kind):
-    m = make(level=33); m.put(m.board + 0x5EC, 0); m.add_plant(5, 2, kind); [m.put(m.board + 0x4E0 + 4 * i, 200) for i in range(63)]; m.step(); f = {(c - 5, r - 2): m.i32(m.board + 0x4E0 + 4 * (7 * c + r)) for c in range(9) for r in range(6)}; low = min(f.values())
-    return f"thinner after one update (columns, rows away): " + ", ".join(f"row {r}: columns {runs_signed([c for c, q in f if q == r and f[c, q] == low])}" for r in range(-2, 4) if any(q == r and f[c, q] == low for c, q in f))
-def runs_signed(v): return f"{min(v)} to {max(v)}"
+    """Squares with less fog after one update than without the plant, which stands in column 5, row 2 of level 33."""
+    def run(plant): m = make(level=33); m.put(m.board + 0x5E8, 0, 0); plant and m.add_plant(5, 2, kind); [m.put(m.board + 0x4E0 + 4 * i, 100) for i in range(63)]; m.step(); return {(c, r): m.i32(m.board + 0x4E0 + 4 * (7 * c + r)) for c in range(9) for r in range(6)}
+    a, b = run(1), run(0); less = {k: b[k] - a[k] for k in a if a[k] < b[k]}; return "; ".join(f"{r - 2:+d} row: columns {runs([c for c, q in less if q == r])}" for r in range(6) if any(q == r for _, q in less)) + f"; by {sorted(set(less.values()))} a time"
 def sun(mode):
     """Wait before each falling sun less the fixed part min(425 + 10n, 950), 40 draws for each n."""
     m = make(6, mode); made = Counter(); m.replace(0x40FF90, lambda w: (made.update([(w.arg(2), w.arg(1))]), w.ret(0, 16))); rest = []
@@ -131,7 +130,7 @@ def points(mode):
     return f"{count} waves, {over} full with 50, {len(bad)} differ from the rule {bad[:3] if bad else ''}"
 def next_wave(mode):
     """Time to the next wave right after wave index 3 (ordinary), 8 (the next is big) or the last has begun, twelve starts."""
-    out = {}; m = make(1, mode, rounds=1); count = m.i32(m.board + 0x557C); mode == 31 and m.put(m.challenge + 0x54, 10)
+    out = {}; m = make(1, mode, rounds=1, begin=mode == 26); count = m.i32(m.board + 0x557C); mode == 31 and m.put(m.challenge + 0x54, 10)
     for w, name in ((3, "ordinary"), (8, "before a big one"), (count - 1, "after the last")):
         got = []
         for _ in range(12): [m.write(z + 0xEC, b"\1") for z in m.zombies()]; m.step(); m.put(m.board + 0x5594, w); m.put(m.board + 0x55BC, 0); m.put(m.board + 0x55B4, 1, 1); m.step(); got.append(m.i32(m.board + 0x55B4))
@@ -145,7 +144,7 @@ def weights(mode):
     def ask(wave, **have):
         m.write(pick, bytes(0x200)); [m.put(pick + o, v) for o, v in have.get("put", ())]; m.seen = {}; m.call(PICK, m.board, 1000, wave, pick); return m.seen
     out = []; per = 10 if mode < 6 else 20
-    for flags in (0, 4, 10, 18, 20, 30, 34, 50, 100):
+    for flags in (0, 10, 20, 30, 50, 100, 110) if mode > 5 else (0, 4):
         m.put(m.challenge + 0x6C, flags * 10 // per); s = ask(19); most = lambda k, wave, at: next(c for c in range(0, 60) if k not in ask(wave, put=((at, c),)))
         out.append(f"{flags} flags: 0 {s[0]}/{base[0]}, 2 {s[2]}/{base[2]}, largest number of 12 {most(12, 18, 8 + 48)}, 23 {most(23, 18, 8 + 92)}, 32 in a big wave {most(32, 19, 0x88)}, in the other waves of a round together {most(32, 18, 0x110)}, first wave of 7 {next(w + 1 for w in range(40) if 7 in ask(w))}/{first[7]}, 20 in ordinary waves {20 in ask(18)}, in big ones {20 in ask(19)}")
     return " | ".join(out)
@@ -154,17 +153,16 @@ def allowed(job):
     mode, rounds = job; m = make(1, mode); seen = Counter(); sizes = Counter()
     for seed in range(40):
         m.write(m.board + 0x54EC, bytes(34)); m.put(m.board + 0x5634, seed); m.put(m.challenge + 0x6C, rounds); m.call(0x429210, m.challenge); got = [k for k in range(34) if byte(m, m.board + 0x54EC + k)]; seen.update(got); sizes[len(got)] += 1
-    return f"{sorted(sizes)} types a round, out of {runs(seen)}, 5 for 2 in {seen[5] if mode < 4 else '-'}"
+    return f"{sorted(sizes)} types a round, out of {runs(seen)}"
 def health(_):
     m = make(); z = m.add_zombie(0, 2, 5); out = {}; ask = lambda: m.call(0x416350, 5, ebx=m.board)
     m.put(z + 0xC8, 100); out["own 100"] = ask(); m.put(z + 0xD0, 50); out["+ head item 50"] = ask(); m.put(z + 0xDC, 100); out["+ shield 100"] = ask(); m.put(z + 0xE4, 20); out["+ balloon 20"] = ask(); before = m.read(z, 0x168)
     for name, at, v in (("state 1", 0x28, 1), ("other side", 0xB8, 1), ("type 20", 0x24, 20), ("has a leader", 0xF0, 7), ("other wave", 0x6C, 4)): m.put(z + at, v); out[name] = ask(); m.write(z, before)
     return "; ".join(f"{k}: {v}" for k, v in out.items())
 def threshold(_):
-    share = []
-    for seed in range(40):
-        m = make(9, seed=seed, still=False); m.put(m.board + 0x5594, 3); m.put(m.board + 0x55B4, 1); m.step(); share.append(m.i32(m.board + 0x55AC) / m.i32(m.board + 0x55B0))
-    m.put(m.board + 0x5594, 8); m.put(m.board + 0x55B4, 1); m.step(); return f"threshold / health of the wave {min(share):.2f} to {max(share):.2f}; before a big wave {m.i32(m.board + 0x55AC)}"
+    m = make(9); share = []
+    for w in (3,) * 60 + (8,): [m.write(z + 0xEC, b"\1") for z in m.zombies()]; m.step(); m.put(m.board + 0x5594, w); m.put(m.board + 0x55B4, 1, 1); m.step(); share.append(m.i32(m.board + 0x55AC) / m.i32(m.board + 0x55B0))
+    return f"threshold / health of the wave {min(share[:-1]):.2f} to {max(share[:-1]):.2f}; before a big wave {share[-1]:.0f}"
 def sled(edge):
     m = make(27, still=False); m.put(m.board + 0x6CC, 13, -1); [m.put(m.board + 0x624 + 4 * r, edge) for r in range(6)]; [m.put(m.board + 0x63C + 4 * r, 3000 if edge < 800 else 0) for r in range(6)]; m.put(m.board + 0x5594, 0); m.call(0x416400, edi=m.board); return dict(Counter(m.i32(z + 0x24) for z in m.zombies()))
 
@@ -175,6 +173,7 @@ def limits(_):
         if kind in (10, 13, 20, 25): continue
         z = m.add_zombie(kind, 2); m.lost = 0; at = 0
         while not m.lost and at > -250: at -= 1; m.put(z + 8, at); m.call(0x53FC60, esi=z)
+        m.put(z + 0xC4, 0)
         n = at + 71; m.write(z + 0xBA, b"\0"); m.put(z + 0xC8, 5000)
         while m.i32(z + 0xC8) == 5000 and n > -250: n -= 1; m.put(z + 8, n); m.call(0x53FC60, esi=z)
         by.setdefault((at, n), []).append(kind); m.write(z + 0xEC, b"\1")
@@ -185,7 +184,7 @@ def lesson(level):
     """States of the lesson (board 0x559c) after each action."""
     from clicks import Game
     g = Game(level=level, sun=1000); m = g.m; b = m.board; out = []; m.begin(); state = lambda: m.i32(b + 0x559C); note = lambda what, more="": out.append(f"{what}: {state()}{more}")
-    kinds = {1: [0], 2: [0, 1], 3: [0, 1], 4: [0, 1], 7: [0, 1]}.get(level, []); m.put(g.bank + 0x24, len(kinds))
+    kinds = [0] if level == 1 else [0, 1]; m.put(g.bank + 0x24, len(kinds))
     for i, k in enumerate(kinds): g.set(i, k)
     ready = lambda i: (m.put(g.packet(i) + 0x24, m.i32(g.packet(i) + 0x28)), m.write(g.packet(i) + 0x48, b"\0\1"), m.step(3))
     m.step(); note("start", f" (timer {m.i32(b + 0x55A4)})" if level < 3 else "")
@@ -219,7 +218,7 @@ def lost(mode):
 def leave(level):
     """Leaving after the reward but before the end (0x40f740): money for mowers and for coins."""
     m = make(level); m.call(0x40F0C0, m.board); quiet(m, (0x4573E0, 0)); m.put(m.user + 0x54, 0); mowers = m.records(0x118, 0x48, 0x30); m.put(mowers[0] + 0x2C, 2); taken = 0
-    a = m.call(0x40FF90, 300, 300, 3, 0, ecx=m.board) & 0xFFFFFFFF; m.call(0x40FF90, 400, 300, 3, 0, ecx=m.board); m.call(0x435DC0, ecx=a); m.call(0x40F740, m.board); return f"{len(mowers)} mowers, one of them running, one coin of 100 picked up, one lying: money {m.i32(m.user + 0x54)}"
+    a = m.call(0x40FF90, 300, 300, 3, 0, ecx=m.board) & 0xFFFFFFFF; m.call(0x40FF90, 400, 300, 3, 0, ecx=m.board); m.call(0x435DC0, ecx=a); m.call(0x40F740, m.board); return f"{len(mowers)} mowers, one of them running; one coin of 100 picked up, one lying: money {m.i32(m.user + 0x54)}"
 def present(job):
     """What falls between two rounds (0x42d570), 1,200 draws; full: no room in the garden."""
     mode, done, rounds, chocolate = job; m = make(1, mode, rounds=rounds); made = Counter(); m.replace(0x40FF90, lambda w: (made.update([w.arg(2)]), w.ret(0, 16))); won = Counter(); m.replace(0x40F860, lambda w: (won.update([1]), w.ret())); m.put(m.user + 0x254, chocolate); m.put(m.user + 0x23C, 1); m.put(m.challenge + 0x6C, done)
@@ -232,20 +231,20 @@ def finish(level=0, mode=0, plants=(), scene=None):
     m = make(level or 1, mode); scene is not None and m.put(m.board + 0x5564, scene); m.write(m.user + 0x24, bytes(21)); [m.call(0x4105A0, m.board, i % 9, k, -1, eax=2) for i, k in enumerate(plants)]; m.call(0x41F200, m.board); return got(m)
 def achieved(_):
     out = [(name, finish(*v)) for name, v in {"level 50, plant 0": (50, 0, (0,)), "level 9, plant 0": (9, 0, (0,)), "level 9, plant 8": (9, 0, (8,)), "level 9, plants 8 and 35": (9, 0, (8, 35)), "level 9, plants 0 and 8": (9, 0, (0, 8)), "level 5": (5, 0, (8,)), "level 12, plant 0": (12, 0, (0,)), "level 12, plant 8": (12, 0, (8,)),
-           "level 12, plants 0 and 35": (12, 0, (0, 35)), "level 15": (15, 0, (0,)), "level 22, plant 32": (22, 0, (32,)), "level 22, plant 18": (22, 0, (18,)), "level 32, plant 32": (32, 0, (32,)), "level 42, plant 0": (42, 0, (0,)), "level 42, plant 34": (42, 0, (34,)), "level 45 (belt)": (45, 0, (0,)), "level 35": (35, 0, (0,)), "mode 3, plant 32": (0, 3, (32,)), "mode 16, plant 0": (0, 16, (0,)), "mode 61, plant 0": (0, 61, (0,))}.items()]
+           "level 12, plants 0 and 35": (12, 0, (0, 35)), "level 15": (15, 0, (0,)), "level 22, plant 32": (22, 0, (32,)), "level 22, plant 18": (22, 0, (18,)), "level 32, plant 32": (32, 0, (32,)), "level 42, plant 0": (42, 0, (0,)), "level 42, plant 34": (42, 0, (34,)), "level 45 (belt)": (45, 0, (0,)), "level 35": (35, 0, (0,)), "mode 3, plant 32": (0, 3, (32,)), "mode 16, plant 0": (0, 16, (0,)), "mode 61, plant 0": (0, 61, (0,)), "mode 51, plant 0": (0, 51, (0,)), "mode 1, plant 8": (0, 1, (8,)), "mode 2, plant 0": (0, 2, (0,))}.items()]
     m = make(1, 16); m.write(m.user + 0x646C, b"\1" * 20); m.write(m.user + 0x646C, b"\0"); m.call(0x41F200, m.board); out.append(("the other 19 games of 16 to 35 done, 16 now", got(m)))
     return "; ".join(f"{k}: {' '.join(map(str, v)) or '-'}" for k, v in out)
 def deed(what):
     """Achievements given during play."""
     def crowd(m, n, at, kind=0, row=2): zs = [m.add_zombie(kind, row) for _ in range(n)]; [place(m, z, at) for z in zs]; return zs
-    kind, _, n = what.partition(" "); n = int(n or 0); m = make(40 if kind == "disco" else 9)
+    kind, _, n = what.partition(" "); n = int(n); m = make(40 if kind == "type19" else 9)
     if kind == "burst": crowd(m, n, 360); m.call(0x46CAF0, m.add_plant(4, 2, 2))
     if kind == "mine": crowd(m, n, 360); m.call(0x46CAF0, m.add_plant(4, 2, 4))
     if kind == "type19": m.add_zombie(19, 2, n)
     if kind == "coins": [m.call(0x4346F0, eax=m.call(0x40FF90, 300, 300, 1 + i % 2, 0, ecx=m.board) & 0xFFFFFFFF) for i in range(n)]
     if kind == "sun": m.put(m.board + 0x5578, n - 25); m.call(0x41F4D0, eax=m.board, ecx=25)
     if kind == "turned": m.call(0x5444E0, esi=m.add_zombie(n, 2))
-    if kind == "flags": m = make(1, 11); m.put(m.challenge + 0x6C, n // 2); m.put(m.board + 0x5594, n % 2 * 10); m.call(0x40F250, eax=m.board, seconds=20)
+    if kind == "flags": m = make(1, 11); m.put(m.challenge + 0x6C, n // 2); m.put(m.board + 0x5594, n % 2 * 10); quiet(m, (0x5D3FC0, 4)); m.call(0x40F250, eax=m.board, seconds=20)
     if kind == "vases": m = make(1, 60); m.put(m.challenge + 0x6C, n); m.call(0x42C130, edi=m.challenge)
     if kind == "puzzle": m = make(1, 70); m.put(m.challenge + 0x6C, n); m.call(0x42E490, m.challenge)
     if kind == "cob":
@@ -255,31 +254,32 @@ def deed(what):
 
 # single modes
 def st0(m): mant, e = m.u.reg_read(UC_X86_REG_FP7); return mant / 2 ** 63 * 2 ** ((e & 0x7FFF) - 16383) if mant else 0.0
-def fpu(m): m.u.reg_write(UC_X86_REG_FPSW, 0); m.u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)
 def portals(_):
-    """Gates at (3, 0) and (0, 1) of one kind, (4, 1) and (1, 2) of the other; plant of type 0 at (1, 0), a zombie further on."""
-    m = make(1, 26, begin=True); g4, g5 = items(m, 4), items(m, 5); [m.put(a + 0x10, *v) for a, v in zip(g4 + g5, ((3, 0), (0, 1), (4, 1), (1, 2)))]; p = m.add_plant(1, 0, 0); out = []
-    for c, r in ((2, 0), (5, 0), (2, 1), (6, 1), (3, 2), (2, 3)): z = m.add_zombie(0, r); place(m, z, 40 + 80 * c); out.append(f"({c}, {r}) {(m.call(TARGET, p, 0, 0) & 0xFFFFFFFF) == z}"); m.write(z + 0xEC, b"\1")
-    rows = []
-    for r in range(5): fpu(m); m.call(0x42B2C0, ebx=m.challenge, edi=r); w = st0(m); rows.append(f"row {r} way {m.call(0x42B3A0, m.challenge, edi=r, eax=r, ecx=m.challenge)} weight {w:.2f}")
-    return "sees one at (column, row) " + ", ".join(out) + "; " + ", ".join(rows)
+    """Gates at (3, 0) and (0, 1) of one kind, (4, 1) and (1, 2) of the other, plant of type 0 at (1, 0); then gates that shorten the way of row 3."""
+    m = make(1, 26, begin=True); gates = items(m, 4) + items(m, 5); lay = lambda *spots: [m.put(a + 0x10, *v) for a, v in zip(gates, spots)]; lay((3, 0), (0, 1), (4, 1), (1, 2)); p = m.add_plant(1, 0, 0); seen = {}
+    for c, r in ((2, 0), (5, 0), (2, 1), (6, 1), (3, 2), (2, 3)): z = m.add_zombie(0, r); place(m, z, 40 + 80 * c); seen[c, r] = (m.call(TARGET, p, 0, 0) & 0xFFFFFFFF) == z; m.write(z + 0xEC, b"\1")
+    def rows():
+        out = []
+        for r in range(5): m.u.reg_write(UC_X86_REG_FPSW, 0); m.u.reg_write(UC_X86_REG_FPTAG, 0xFFFF); m.call(0x42B2C0, ebx=m.challenge, edi=r); w = st0(m); out.append(f"row {r} way {m.call(0x42B3A0, m.challenge, edi=r, eax=r, ecx=m.challenge)} weight {w:.2f}")
+        return ", ".join(out)
+    first = rows(); lay((8, 3), (1, 4), (6, 0), (2, 1)); return f"the plant sees a zombie at (column, row) {[k for k in seen if seen[k]]}, not at {[k for k in seen if not seen[k]]}; {first}; other places: {rows()}"
 def refill(mode):
-    """New boards made 300 times, then with the test for a move (0x4253e0) always answering no."""
-    m = make(1, mode, begin=True); asked = []; run = 0
-    def clear(): m.put(m.board + 0xC8, 0); m.put(m.board + 0xCC, m.u32(m.board + 0xCC)); [m.write(p + 0x141, b"\1") for p in m.plants()]; m.call(0x41F690, esi=m.board)
-    field = m.alloc(0xD8)
-    for _ in range(300): [m.write(p + 0x141, b"\1") for p in m.plants()]; m.call(0x41F690, esi=m.board); m.call(0x425360, m.challenge); m.call(0x422EC0, m.challenge, ebx=field); run += m.call(0x4250F0, eax=field, ecx=field) & 255; n = len(m.plants())
-    m.replace(0x4253E0, lambda w: (asked.append(1), w.ret(0, 8))); [m.write(p + 0x141, b"\1") for p in m.plants()]; m.call(0x41F690, esi=m.board); m.call(0x425360, m.challenge); return f"{n} plants, boards with a run {run}; without a move: tried {len(asked)} times, then kept"
+    """New boards made 60 times, then once with the test for a move (0x4253e0) always answering no."""
+    m = make(1, mode, begin=True); asked = []; run = stuck = 0; field = m.alloc(0xD8)
+    def new(): [m.call(0x46DE50, p) for p in m.plants()]; m.call(0x41F690, esi=m.board); m.call(0x449D40, m.effects); m.call(0x425360, edi=m.challenge, limit=60_000_000); return m.call(0x422EC0, m.challenge, ebx=field)
+    for _ in range(60): new(); run += m.call(0x4250F0, eax=field, ecx=field) & 255; stuck += not m.call(0x4253E0, m.challenge, field) & 255
+    n = len(m.plants()); m.replace(0x4253E0, lambda w: (asked.append(1), w.ret(0, 8))); new(); return f"{n} plants, boards with a run {run}, without a move {stuck}; when no move is ever found: tried {len(asked)} times, then taken with {len(m.plants())} plants"
 def typed(_):
     """Looks set by each typed word (the word itself is not looked at) with a tree of 0, 100, 500, 1,000."""
     out = []; names = {0x5779: "moustaches", 0x577A: "mowers", 0x577B: "sunglasses", 0x577C: "sweets", 0x577D: "dance", 0x577E: "flowers", 0x577F: "groan"}
-    for tree in (0, 99, 100, 499, 500, 999, 1000):
+    for tree in (99, 100, 499, 500, 999, 1000):
         on = []
         for word in range(10):
             m = make(9); m.put(m.user + 0x120, tree); base = m.app + 0x9B0; [m.put(base + 4 * i, 0x1000 + i) for i in range(10)]; m.replace(0x52AE10, lambda w, word=word: w.ret(int(w.arg(0) == 0x1000 + word), 8)); m.call(0x41EA90, edx=m.board, ecx=65)
             on += [(names[a], word) for a in names if byte(m, m.board + a)]; keep = [byte(m, m.app + 0x9D8 + a - 0x5779) for a in names if byte(m, m.board + a)]
             if 0 in keep: on.append(("not kept", word))
-        out.append(f"tree {tree}: {' '.join(sorted({a for a, _ in on}))}")
+            if got(m): on.append((f"(achievement {got(m)[0]} with {names[0x5779]})", word))
+        out.append(f"tree of {tree}: {', '.join(sorted({a for a, _ in on}))}")
     return "; ".join(out)
 def packets(name):
     """Wait of a packet at the start for types 0, 3, 2, 40 (none: ready at once) and after planting."""
@@ -295,12 +295,61 @@ def between(_):
     for kind, state in ((6, 13), (6, 12), (47, 35), (31, 26), (31, 27)):
         for left in (3000, 150): p = m.add_plant(len(out) % 9, len(out) // 9, kind); m.put(p + 0x3C, state); m.put(p + 0x54, left); out.append((kind, state, left, p))
     m.call(0x430460, m.challenge, seconds=20); return ", ".join(f"type {k} state {s}: {l} -> {m.i32(p + 0x54)}" for k, s, l, p in out) + f"; rounds done {m.i32(m.challenge + 0x6C)}"
+def hammer_lesson(_):
+    """Mode 30: a sun is picked up, then nothing is done, or a packet is taken."""
+    out = []
+    for take in (0, 1):
+        m = make(1, 30, begin=True); b = m.board; seen = [f"start {m.i32(b + 0x559C)}"]; m.call(0x435DC0, ecx=m.call(0x40FF90, 300, 300, 4, 0, ecx=b) & 0xFFFFFFFF); last = m.i32(b + 0x559C); seen.append(f"picked up {last}")
+        if take:
+            while m.i32(b + 0x559C) != 28: m.step()
+            m.put(b + 0x5578, 1000); p = m.bank + 0x28; m.put(p + 0x24, 0, 0); m.write(p + 0x48, b"\1\0"); m.call(0x496C30, p); seen.append(f"28, packet taken {m.i32(b + 0x559C)}"); last = m.i32(b + 0x559C)
+        for n in range(1, 2400):
+            m.step(); [m.write(z + 0xEC, b"\1") for z in m.zombies()] if n % 20 == 0 else None; now = m.i32(b + 0x559C)
+            if now != last: seen.append(f"after {n}: {now}"); last = now
+        out.append(", ".join(seen))
+    return "; or ".join(out)
+def slot_lesson(_):
+    m = make(1, 18, begin=True); a = m.i32(m.board + 0x559C); hit = m.alloc(16); m.put(hit, 0, 0x12); m.call(0x425A50, m.challenge, 500, 20, 1, eax=hit); return f"start {a}, first pull {m.i32(m.board + 0x559C)}"
+def repair(bought):
+    """May a new one go over a damaged one? Lowest health lost at which the answer is 0."""
+    m = make(9); m.put(m.user + 0x260, bought); out = []
+    for kind in (3, 23, 30, 0):
+        p = m.add_plant(3, 2, kind); full = m.i32(p + 0x44); least = None
+        for lost in range(full):
+            if abs(lost - full // 3) > 3 and lost % 500: continue
+            m.put(p + 0x40, full - lost)
+            if m.call(0x411520, m.board, 3, kind, eax=2) == 0: least = lost; break
+        out.append(f"{kind} ({full}): {least}"); m.call(0x46DE50, p)
+    return ", ".join(out)
+def mowers(_):
+    by = {}
+    for level, mode in [(9, 0), (11, 0), (35, 0), (41, 0)] + [(1, k) for k in range(1, 73) if k not in (43, 50)]:
+        m = make(level, mode, rounds=1 if mode else 0); [m.write(a + 0x30, b"\1") for a in m.records(0x118, 0x48, 0x30)]; m.call(0x40F0C0, m.board); rows = "".join(str(m.i32(a + 0x14)) for a in m.records(0x118, 0x48, 0x30)); by.setdefault(rows or "none", []).append(mode if mode else f"level {level}")
+    return "; ".join(f"rows {k}: {', '.join(v for v in vs if isinstance(v, str))} modes {runs([v for v in vs if isinstance(v, int)])}" for k, vs in by.items())
+def goal(_):
+    """Rounds after which survival is won (0x416e10), asked with 0 to 15 rounds done."""
+    by = {}
+    for mode in range(1, 16):
+        m = make(1, mode, rounds=1); won = None
+        for done in range(16):
+            m.put(m.challenge + 0x6C, done)
+            if m.call(0x416E10, 0, edi=m.board) & 255: won = done + 1; break
+        by.setdefault(won, []).append(mode)
+    return "; ".join(f"after round {k}: modes {runs(v)}" for k, v in by.items())
+
+MODES = (1, 6, 11, 16, 17, 21, 25, 26, 27, 28, 31, 33, 34, 41, 46, 47, 48)
+CASES = [("splash (shot, others in reach)", splash, [(3, 1), (3, 21), (3, 22), (3, 60), (5, 40), (6, 3), (6, 4), (6, 20)]), ("raised ground", raised, [0]), ("targets", targets, [0]), ("cold, type", cold, [0, 12, 20, 25]), ("frozen for", frozen, [0]), ("effect of type, x of those hit", radius, [2, 4, 15]),
+         ("ladder on (3, 2), plant (type, column, row) or cause", ladder, ["nothing", "plant removed", "plant flattened", "type 20 7 2", "type 20 7 1", "type 2 4 3", "type 2 5 2", "type 15 6 2", "type 15 7 2", "type 31 5 2", "type 31 6 2"]), ("rake (level, mode)", rake, [(35, 0), (1, 51), (1, 59), (12, 0), (1, 20), (1, 24), (1, 28)]), ("ice, mode", ice, [28, 37]), ("fog, plant type", fog, [25, 22]), ("falling sun, mode", sun, [0, 37]),
+         ("points of the waves, mode", points, MODES), ("next wave after, mode", next_wave, MODES), ("weights and limits, mode", weights, [1, 11]), ("random types (mode, rounds done)", allowed, [(1, 1), (1, 4), (3, 4), (4, 3), (4, 4), (5, 4), (11, 1), (11, 2), (12, 2), (13, 2), (13, 4), (13, 5), (15, 5)]), ("health of a wave", health, [0]), ("next wave comes early", threshold, [0]), ("a planned type 13, ice edge", sled, [800, 750, 500]), ("getting through", limits, [0]),
+         ("lesson, level", lesson, [1, 2, 3, 4, 6, 7]), ("lesson with the shovel", shovel_lesson, [0]), ("lost, mode", lost, [0, 1]), ("leaving early, level", leave, [9, 12]), ("present (mode, rounds done, adventures done, chocolate)", present, [(70, 2, 1, 1001), (70, 3, 1, 1001), (60, 9, 1, 1001), (60, 9, 0, 1001), (60, 9, 1, 1010), (60, 8, 1, 1001)]),
+         ("achievements at the end of a level", achieved, [0]), ("achievement for", deed, ["burst 9", "burst 10", "mine 0", "mine 1", "type19 0", "type19 -2", "coins 29", "coins 30", "sun 7999", "sun 8000", "turned 0", "turned 8", "flags 19", "flags 20", "vases 14", "vases 15", "puzzle 9", "puzzle 10", "cob 1", "cob 2"]),
+         ("gates", portals, [0]), ("match three, new board, mode", refill, [20, 24]), ("typed words", typed, [0]), ("packet (level, mode, rounds done)", packets, [(9, 0, 0), (1, 1, 0), (1, 1, 1), (15, 0, 0), (1, 30, 0), (1, 31, 0), (1, 17, 0), (1, 23, 0)]), ("price of an upgrade, mode", price, [0, 6, 11]), ("between rounds of mode 31", between, [0]),
+         ("lesson with the hammer", hammer_lesson, [0]), ("lesson of the slot machine", slot_lesson, [0]), ("same type over a damaged one, bought", repair, [0, 1]), ("mowers", mowers, [0]), ("survival won", goal, [0])]
+def run(job):
+    i, arg = job
+    try: return f"{CASES[i][0]} {arg}: {CASES[i][1](arg)}"
+    except Exception as e: return f"{CASES[i][0]} {arg}: not run: {str(e)[:140]}"
 
 if __name__ == "__main__":
-    for f,a in ((fog,25),(fog,22),(sun,0),(sun,37),(next_wave,1),(next_wave,17),(limits,0),*[(lesson,k) for k in (1,2,3,4,7,6)],(shovel_lesson,0),(lost,0),(lost,1),(leave,9),(leave,12),*[(present,j) for j in ((70,2,1,1001),(70,3,1,1001),(60,9,1,1001),(60,9,0,1001),(60,9,1,1010),(60,8,1,1001))],(achieved,0),
-     *[(deed,w) for w in ("burst 9","burst 10","mine 0","mine 1","type19 0","type19 -2","coins 29","coins 30","sun 7999","sun 8000","turned 0","turned 8","flags 18","flags 19","flags 20","vases 14","vases 15","puzzle 9","puzzle 10","cob 1","cob 2")],
-     (portals,0),(refill,20),(refill,24),(typed,0),*[(packets,j) for j in ((9,0,0),(1,1,0),(1,1,1),(1,30,0),(15,0,0),(1,31,0),(1,17,0),(1,18,0),(1,20,0),(1,23,0),(1,61,0))],(price,0),(price,11),(price,6),(between,0)):
-        import time; t=time.time()
-        try: r=f(a)
-        except Exception as e: r='ERR '+repr(e)[:400]
-        print(f.__name__,a,r,f"[{time.time()-t:.1f}]",flush=True)
+    with ProcessPoolExecutor(4) as pool:
+        for text in pool.map(run, [(i, a) for i, c in enumerate(CASES) for a in c[2]]): print(text)

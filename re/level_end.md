@@ -1,6 +1,6 @@
 # The end of a level
 
-Read from the code; the lines marked * were run in the emulator (`tools/last_zombie.py` and single runs).
+Read from the code; the lines marked * were run in the emulator (`tools/last_zombie.py`, `tools/more_rules.py`).
 
 ## The last zombie's reward (0x544900)
 When a zombie dies, its place becomes the reward if all waves are out, no other enemy with a head is left, the level is not already ending and no reward has been given (board 0x5624).
@@ -26,18 +26,18 @@ against the last enemy only type 25 itself brings it. All other zombies are remo
 2. Everything of value lying about is picked up (0x435d60): money, sun, 17, 23 and 25 to 27; not money that moves in way 5, which picks itself up.
 3. *From 200 updates on, then every 40, a mower that is left leaves a coin of type 2,* from the bottom row up. Its sound rises with every mower. *Not in levels 1 to 10 of the first adventure.*
 4. At 300 before the end a sound is played, except in the five levels above and between rounds.
-5. If the player leaves earlier, 0x40f740 pays every mower that still waits, but only the coins already picked up; what still lies there is lost.
+5. *If the player leaves earlier, 0x40f740 pays every mower that still waits (5 each, not in levels 1 to 10 of the first adventure), but only the coins already picked up; what still lies there is lost.*
 
 **With rounds left** (modes 1 to 15, 31, vase 60, zombies 70, level 35) 0x561c counts 500 down instead. Then the vase and zombie levels place the next set, mode 31 lets the player
 plant again, and modes 1 to 15 are saved at 1 and go to the choice of plants (0x40e1c0). *Mode 31's board does not finish.*
-Between the rounds of mode 31 (0x430460) all packets are ready again and the counter 0x54 of plants in states 13 (type 6), 35 (type 47), 26 and 27 (type 31) becomes at most 200.
+Between the rounds of mode 31 (0x430460) all packets are ready again and *the counter 0x54 of plants in states 13 (type 6), 35 (type 47), 26 and 27 (type 31) becomes at most 200*.
 Between survival rounds the time left of the ice becomes at most 500 (0x40f860).
 
-**Which modes have an end:** 1 to 5 after 5 flags, 6 to 10 after 10, counted over all rounds (0x416e10); 11 to 15 never.
+**Which modes have an end:** *1 to 5 after 5 flags, 6 to 10 after 10, counted over all rounds (0x416e10); 11 to 15 never.*
 
 ## A lost level (0x4168f0)
-- The flags reached in modes 1 to 15 (0x416760) are kept if they beat the record, and the player is saved.
-- Zombies whose hit box begins left of -50, and those in states 14 and 50, are removed, so are types 23 and 32 left of x 140 that are already falling (states 1 to 3).
+- *The flags reached in modes 1 to 15 (0x416760) are kept if they beat the record*, and the player is saved.
+- *Zombies whose hit box begins left of -50, and those in states 14 and 50, are removed, so are types 23 and 32 left of x 140 that are already falling (states 1 to 3).* *The one that got in stays.*
 - Modes 23, 31, 60, 70 and the zombie puzzles show their message at once. All others play the walk into the house first ([intro.md](intro.md)).
 
 ## The meter for the waves (0x417760, 0x41a910)

@@ -59,7 +59,7 @@ Three numbers from the properties: `MaxExecutions` (0x928), `MaxPlays` (0x92c), 
 Closing the window while loading only marks 0x954; the program ends at the next step.
 
 ## Players (`users.dat`, list at app 0x948)
-At most **200**: a new one beyond that deletes the player used longest ago with all files (0x473040, 0x472d20). Each choice of a player gives a new "last used" number (0x24); numbers of files come from 0x28 and are never given again.
+At most **200**: a new one beyond that deletes the player used longest ago with all files (0x473040, 0x472d20). Each choice of a player gives a new "last used" number (list 0x28, player 0x1c); numbers of files come from the list's 0x24 (player 0x20).
 Names are compared without case; renaming to other letters of the same name is allowed. A name is trimmed and *blanks inside shrink to one* (0x463d20).
 Cloud files without a list: a list with made-up names is built from the files found (0x472260). App 0xa14 = 1: files on disk only; when the cloud is used: [user_file.md](user_file.md).
 

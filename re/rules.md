@@ -1,6 +1,6 @@
 # Planting, what zombies leave, achievements
 
-Measured by calling the original's own routines in the emulator (`tools/rules.py`), achievements read from the code. Not yet observed in the running game.
+Measured by calling the original's own routines in the emulator (`tools/rules.py`); lines marked * with `tools/more_rules.py`. Not yet observed in the running game.
 
 ## May this plant go here? (0x411520, eax = row; board, column, type) — `re/planting.csv`
 | Answer | Meaning |
@@ -20,7 +20,7 @@ Measured by calling the original's own routines in the emulator (`tools/rules.py
 
 Planting (0x413250) shows a text of its own for each of 2 to 13, none for 1. 6 and 7 come from 0x4290d0: 6 is the wrong plant for the picture (16 and 30 go anywhere), 7 is beyond the red line in nut bowling (columns 0 to 2 are free). See [minigames.md](minigames.md).
 1 also stands for column 8 against the last enemy, squares (4, 1) and (6, 1) of mode 36, and in the zombie puzzles for zombies left of the line: free from column 4 (modes 61 to 65), 5 (66 to 68, 70) or 6 (69).
-- **Type 30** goes over any other plant, except type 47. **Types 3, 23 and 30** may be put over their own kind once it has lost more than a third of its health, if bought (player 0x260).
+- **Type 30** goes over any other plant, except type 47. ***Types 3, 23 and 30** may be put over their own kind once it has lost more than a third of its health, if bought (player 0x260).*
 - **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 31, 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
 - **Type 33** needs an empty square, ground or roof.
 
@@ -33,7 +33,7 @@ Run for all 48 plants in 13 kinds of level. A packet is ready one update after i
 | 3,000 | 2,000 | 3, 4, 12, 17, 19, 23, 24, 25, 30, 38 |
 | 5,000 | 3,500 | 2, 14, 15, 20, 40 to 47 |
 
-- All ready at the start: later rounds of survival, modes 20, 23, 24, 31, vases and zombie puzzles; from the code also the hammer levels.
+- All ready at the start: later rounds of survival, modes 20, 23, 24, 31, vases, zombie puzzles *and the hammer levels*.
 - No wait after planting: modes 17 and 18, and mode 31 between its rounds.
 - The code also has a start wait of 8,000 for upgrades in survival, but no type reaches it.
 - Type 48 waits as long as the plant it copies (code).
@@ -60,26 +60,26 @@ Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Pe
 ## Achievements (0x45bc00: number, player 0x24 + number)
 | No. | Unlocked when |
 |---|---|
-| 0 | level 50 finished |
+| 0* | level 50 finished |
 | 1 | every trophy (0x45b510) |
-| 2 | mode 70 reaches round 10 |
-| 3 | mode 60 reaches round 15 |
-| 4 | a type 4 kills at least one zombie |
-| 5 | one type 2 kills ten at once |
+| 2* | ten rounds of mode 70 done: when round 11 is set out (0x42e490) |
+| 3* | fifteen rounds of mode 60 done: when round 16 is set out (0x42c130) |
+| 4* | a type 4 kills at least one zombie |
+| 5* | one type 2 kills ten at once |
 | 6 | all of types 40 to 48 bought |
-| 7 | pool level by day finished without types 0, 5, 7, 18, 28, 40 |
+| 7* | pool level by day finished without types 0, 5, 7, 18, 28, 40 |
 | 8 | five zombies hit by one rolling type 3 |
-| 9 | roof level finished without types 32, 34, 39, 44; not on belts |
-| 10 | a type 19 met in level 40 of the adventure, or the adventure finished past that level |
-| 11 | 30 coins of types 1 and 2 picked up one after another in a level; one that fades away starts the count again |
-| 12 | 8,000 sun |
-| 13 | projectiles of type 11 have killed two zombies of types 23 and 32 in one level (count 0x578c, 0x475893) |
-| 14 | day level finished with only types that sleep by day (and 35) |
-| 15 | night level finished without those |
-| 16 | every mini game finished |
-| 17 | endless survival reaches 20 flags, that is ten rounds (0x416760) |
+| 9* | roof level finished without types 32, 34, 39, 44; not on belts |
+| 10 | *a type 19 met in level 40 of the adventure (not in the street before it)*, or the adventure finished past that level |
+| 11 | *30 coins of types 1 and 2 picked up one after another in a level*; one that fades away starts the count again |
+| 12* | 8,000 sun |
+| 13* | projectiles of type 11 have killed two zombies of types 23 and 32 in one level (count 0x578c, 0x475893) |
+| 14* | level in a scene by day finished with only types that sleep by day (and 35) |
+| 15* | level in a scene by night finished without those |
+| 16* | every mini game finished (all of modes 16 to 35) |
+| 17* | endless survival reaches 20 flags, that is ten rounds (0x416760) |
 | 18 | tree of 100 |
-| 19 | the mustache switch used |
-| 20 | a type 8 zombie turned to the player's side |
+| 19* | the mustache switch used |
+| 20* | a type 8 zombie turned to the player's side |
 
-Not in 14 and 15: hammer, vase, bowling levels and modes other than adventure, survival and puzzles. The board keeps notes for these in 0x5784, 0x5785, 0x5788, 0x578c, 0x5790 and 0x5791.
+None of 7, 9, 14 and 15 in hammer, vase and bowling levels and modes 16 to 50, 71 and 72; 15 also not in the zombie puzzles. The board keeps notes for these in 0x5784, 0x5785, 0x5788, 0x578c, 0x5790 and 0x5791.

@@ -1,6 +1,6 @@
 # The board: rows, graves, waves arriving, squares and what is shown round them
 
-Read from the code. Lines marked * were run in the emulator (`tools/board_rules.py`). Record and pools: [board.md](board.md); planning of waves: [waves.md](waves.md).
+Read from the code. Lines marked * were run in the emulator (`tools/board_rules.py`, `tools/more_rules.py`). Record and pools: [board.md](board.md); planning of waves: [waves.md](waves.md).
 
 ## Which row a zombie takes (0x411130)
 Each row has a record of 16 bytes at 0x66c: row, weight, picks since it was last taken (L), the same for the time before (S).
@@ -15,7 +15,7 @@ Type 13 needs a row with ice. Type 8 needs both neighbouring rows, where there i
 Mode 31 counts its earlier rounds for the wave number.
 
 ## Starting a wave (0x416400)
-All planned zombies come at once, each in its own row pick. Type 13 is replaced by four of type 0 when no row has ice that reaches left of x 700. In level 45 and mode 48 type 20 brings all others down, except type 12.
+All planned zombies come at once, each in its own row pick. *Type 13 is replaced by four of type 0 when no row has ice that reaches left of x 700.* In level 45 and mode 48 type 20 brings all others down, except type 12.
 After it: the meter's flag rises for 100 updates if the wave was a big one, and the last wave starts a count of 200 (0x558c; not in the modes of 0x458f90), after which the sleeping ones come out:
 
 | Where | What comes (0x4161f0) |
@@ -39,19 +39,19 @@ The code also counts points (3, 5 or 7) for pool and roof, but they never reach 
 - Type 47 needs two type 34 side by side, both or neither in pots. A type 34 with a shell cannot be used.
 
 ## Killing in a circle (0x421460)
-Reach is a circle in pixels round the plant, and a number of rows up and down. Type 25 counts in every row. Those hit take 1,800 or are burnt; ladders within the same number of columns and rows go too. The answer is the number killed (achievements).
+Reach is a circle in pixels round the plant, and a number of rows up and down. Type 25 counts in every row. Those hit take 1,800 or are burnt; *ladders within the same number of columns and rows go too.* The answer is the number killed (achievements).
 Burning a row (0x421000) shows twelve flames, one every 68 pixels, which burn for 50 updates and then end one after the other within 50 more (0x4211f0).
 
 ## Ice on the ground
 Edge per row at 0x624 (800 = none), time left at 0x63c, set by type 12. Counts down; at 0 the row is free again. The last 10 updates it fades.
 
 ## Looks by typed words (0x41ea90)
-Words typed in play switch looks on and off for all present and later zombies and mowers: 0x5779 moustaches (an achievement), 0x577a mowers, 0x577b sunglasses, 0x577f another groan (sound 13 instead of 11), and with the tree at 1,000, 500 and 100 feet 0x577c sweets when a head falls, 0x577d dancing, 0x577e flowers at death.
-Without the tree's height a message says so. The application keeps them (0x9d8 on), so they last until the program ends.
+Words typed in play switch looks on and off for all present and later zombies and mowers: *0x5779 moustaches (an achievement), 0x577a mowers, 0x577b sunglasses, 0x577f another groan* (sound 13 instead of 11), *and with the tree at 1,000, 500 and 100 feet 0x577c sweets* when a head falls, *0x577d dancing, 0x577e flowers* at death.
+Without the tree's height a message says so. *The application keeps them (0x9d8 on)*, so they last until the program ends.
 
 ## Round the lawn
 - *Left edges of the packets: 85 + 59n up to seven slots, 81 + 54n for eight, 80 + 52n for nine, 79 + 51n for ten;* on a belt 91 + 50n; mode 18 247 + 59n.
-- Prices of the upgrades (40 to 47) rise by 50 for each of that type standing, in modes 11 to 15.
+- *Prices of the upgrades (40 to 47) rise by 50 for each of that type standing, in modes 11 to 15* (run with 40).
 - **Meter (0x41a9c0):** at 600, 575; fills from the right by 0x5628 of 150. Flags at every full set of waves. Instead of it a count: 75 matches (modes 20, 24), 7 (mode 49), 2,000 sun (18), 1,000 sun (23), five brains (the zombie puzzles).
   None before the first wave, in modes 22, 36, 40, 71, 72, the garden, the tree and the vases.
 - **Name of the level (0x41b3c0):** right of the lawn at the bottom, moved left when there is a meter; with rounds or a streak where the mode counts them.

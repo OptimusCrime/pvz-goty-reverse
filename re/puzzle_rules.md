@@ -1,6 +1,6 @@
 # Vases and zombie puzzles: rules
 
-Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`). Contents, packets and prices: [puzzles.md](puzzles.md), `re/vases.csv`, `re/izombie.csv`.
+Read from the code. Lines marked * were run in the emulator (`tools/minigame_rules.py`, `tools/more_rules.py`). Contents, packets and prices: [puzzles.md](puzzles.md), `re/vases.csv`, `re/izombie.csv`.
 
 ## Vases (modes 51 to 60, level 35)
 | Step | Rule |
@@ -12,8 +12,8 @@ Read from the code. Lines marked * were run in the emulator (`tools/minigame_rul
 | Round over (0x42d2e0) | no closed vase and no zombie that still counts |
 
 - **Last round** (0x416dc0): modes 51 to 59 after one, level 35 after three, mode 60 never. Then 0x4285b0 as in the other puzzles.
-- Mode 60 gives an achievement when round 16 starts.
-- **Between rounds (0x42d570):** a present in every tenth round of mode 60 and every third of mode 70, otherwise nothing special: 15 % a garden plant (coin 19, only with room for it), 15 % chocolate (24, else 18), 70 % coin 20.
+- *Mode 60 gives an achievement when round 16 starts.*
+- **Between rounds (0x42d570):** *a present in every tenth round of mode 60 and every third of mode 70, otherwise nothing special: 15 % a garden plant (coin 19; 18 before the adventure was finished once* or with no room), *15 % chocolate (24, else 18), 70 % coin 20.*
 - The pause is 0x561c, 500 down to 0. In level 35 the neighbour comes at 300, the board is cleared and 100 are left; with the neighbour talking the count stands still. 0x42da40 clears: coins are collected, plants, zombies and the rest taken away, 0x6c goes up by one.
 - Record: rounds done + 1 in modes 60 and 70, kept only if higher (0x416880).
 
@@ -36,6 +36,6 @@ Read from the code. Lines marked * were run in the emulator (`tools/minigame_rul
 | *1/6* | 4x4, 10x4, 6x3, 17x3, 21x3 |
 | *from round 2 on, in one round of five, one of these instead* | 4x9 6x8; 5x9 28x4 7x4; 10x9 31x8; 21x9 29x8; 13x12 and five more type 1 |
 
-  Every third round has a present as above, round 11 an achievement.
+  Every third round has a present as above, *round 11 an achievement*.
 - Types 3 and 22 stand only in the last three columns before the line.
 
