@@ -54,5 +54,11 @@ Marks in the 21 numbers, from the functions that write and test them:
 
 0x344 to 0x374 are inferred from the names of the functions concerned, not from a file.
 
-A file that ends too early: up to the last garden plant the program stops with a message (0x4703fe); in what follows (flags, faces) the error is caught (0x4700cb)
-and the player is taken with starting values for the rest (inferred, not run). `tools/userfile.py` refuses both.
+## Damaged files, saving and the cloud (`tools/ways_user.py`)
+- *Twenty random players, from an empty one to 200 plants and 100 faces, came back from the original as they went in.*
+- *Cut short at each of 1,208 places: before the end of the last garden plant a message and the program ends (0x4703fe). From there on the error is caught (0x4700cb) and the player is taken: numbers and plants as saved,
+  everything missing at 0 (achievements, faces, flags). If the number of faces was still read, that many blank ones are there.* Nothing tells the player, and the next saving makes the loss lasting (inferred).
+- *The two counts are not checked: with 201 garden plants the last one lies over the first face, with 101 faces the last one runs over the flags and the memory behind the record; negative counts mean none.* `tools/userfile.py` refuses all of these.
+- *Saving on the disk reads the file back; if it cannot be opened, has another size or differs in any byte, a message and the program ends.*
+- *Saving to the cloud is not read back, and the answer of the service is not looked at: the copy in `userdata_backup/` is written either way.* So this folder may be newer than the cloud.
+- *With an empty cloud or no service at all the file goes to the disk and the question of moving to the cloud follows; app 0xa14 = 1 stops both.*
