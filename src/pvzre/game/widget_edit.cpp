@@ -2,7 +2,7 @@
 #include "game/widget_shared.h"
 
 namespace pvzre {
-THIS_AND(0x556310, const Text*, Edit_SeenText, (Edit* edit), )
+Text* EditWidget_GetDisplayString(Edit* edit);
 
 namespace {
 constexpr int kNothingMarked = -1;
@@ -64,17 +64,17 @@ REPLACE_VOID(0x559620, 0, EditWidget_MouseLeave, ecx)
 
 // Marks the word the caret is in.
 void EditWidget_HiliteWord(Edit* edit) {
-    const Text* text = Edit_SeenText(edit);
-    const int size = static_cast<int>(text->size);
+    const Text* text = EditWidget_GetDisplayString(edit);
+    const auto size = [=] { return static_cast<int>(text->size); };  // read again after every question
     const auto isPart = [=](int at) {
         const char* letters = text->capacity < sizeof text->inside ? text->inside : text->elsewhere;
         return CallVirtual<bool>(edit, slot::EditIsPartOfWord, static_cast<int>(static_cast<unsigned char>(letters[at])));
     };
-    if (edit->caret < size) {
+    if (edit->caret < size()) {
         edit->otherEnd = edit->caret;
         while (edit->otherEnd > 0 && isPart(edit->otherEnd - 1)) --edit->otherEnd;
-        while (edit->caret < size - 1 && isPart(edit->caret + 1)) ++edit->caret;
-        ++edit->caret;
+        while (edit->caret < size() - 1 && isPart(edit->caret + 1)) ++edit->caret;
+        if (edit->caret < size()) ++edit->caret;
     }
 }
 REPLACE_VOID(0x559450, 0, EditWidget_HiliteWord, ecx)

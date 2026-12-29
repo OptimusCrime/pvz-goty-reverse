@@ -1,5 +1,6 @@
 // Writing in a widget, and the place beside another one (re/framework_input.md).
 #include "game/widget_shared.h"
+#include <cstdlib>
 
 namespace pvzre {
 namespace {
@@ -31,6 +32,24 @@ Rect* Widget_WriteCenteredLine(Widget* widget, Rect* result, Graphics* paper, in
     return result;
 }
 REPLACE(0x550BA0, 16, Widget_WriteCenteredLine, ecx, s0, s1, s2, s3)
+
+// The same with a shadow, which is written first. The place around both is the result.
+Rect* Widget_WriteCenteredLineShadow(Widget* widget, Rect* result, Graphics* paper, int y, const Text* text, int red, int green, int blue, int alpha, int shadowRed, int shadowGreen, int shadowBlue, int shadowAlpha, const Shift* shadow) {
+    void* font = FontOf(paper);
+    const int width = TextWidth(font, text);
+    const auto left = [=] { return (widget->place.width - width) / 2; };
+    const int x = left();
+    const Colour colour{red, green, blue, alpha}, below{shadowRed, shadowGreen, shadowBlue, shadowAlpha};
+    Paper_SetColour(paper, &below);
+    Paper_Write(paper, text, left() + shadow->x, y + shadow->y);
+    Paper_SetColour(paper, &colour);
+    Paper_Write(paper, text, left(), y);
+    const int up = shadow->y > 0 ? 0 : shadow->y, aside = shadow->x > 0 ? 0 : shadow->x;
+    const int height = FontSays(font, font_slot::Height) + std::abs(shadow->y), whole = width + std::abs(shadow->x);
+    *result = {x + aside, y - FontSays(font, font_slot::Ascent) + up, whole, height};
+    return result;
+}
+REPLACE(0x550C30, 52, Widget_WriteCenteredLineShadow, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12)
 
 int Widget_WriteString(Widget*, Graphics* paper, const Text* text, int x, int y, int width, int align, bool draws, int from, int letters) {
     return WithCutting(paper, [=] { return Paper_WriteString(paper, text, x, y, width, align, draws, from, letters, -1); });

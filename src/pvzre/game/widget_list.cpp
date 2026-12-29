@@ -1,6 +1,5 @@
-// A list of texts, or one column of a table of them (re/framework_input.md). Adding, removing and sorting lines are still the original's.
-#include "game/widget_shared.h"
-#include <cstring>
+// A list of texts, or one column of a table of them (re/framework_input.md). Adding, removing and sorting lines: widget_lines.cpp.
+#include "game/widget_rows.h"
 
 namespace pvzre {
 struct ListListener;  // the part of the list its bar tells what happens
@@ -10,7 +9,6 @@ void ListWidget_SetHovered(List* list, int line, bool tells);
 namespace {
 constexpr int kNone = -1, kEdge = 4;
 namespace tells_list { constexpr int Clicked = 0, Closed = 4, Hovered = 8; }
-const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
 int LineHeight(const List& list) { return list.lineHeight != kNone ? list.lineHeight : FontSays(list.font, font_slot::Height); }
 template <class Act> void ForColumns(List* list, Act act) {  // from the first one on
     while (list->before) list = list->before;
@@ -63,14 +61,17 @@ REPLACE_VOID(0x554D30, 8, ListWidget_SetLineColor, ecx, s0, s1)
 int ListWidget_GetOptimalWidth(List* list) {
     int widest = 0;
     for (int i = 0; i < list->lines.Count(); ++i) {
-        const Text* text = &list->lines.first[i];
-        if (widest <= TextWidth(list->font, text)) widest = TextWidth(list->font, text);  // asked twice, as there
+        const auto width = [=] { return TextWidth(list->font, &list->lines.first[i]); };
+        if (widest <= width()) widest = width();  // asked twice, as there
     }
     return widest + 4 * kEdge;
 }
 REPLACE(0x555080, 0, ListWidget_GetOptimalWidth, ecx)
 
-int ListWidget_GetOptimalHeight(List* list) { return LineHeight(*list) * list->lines.Count() + 2 * kEdge; }
+int ListWidget_GetOptimalHeight(List* list) {
+    const int height = LineHeight(*list);
+    return height * list->lines.Count() + 2 * kEdge;
+}
 REPLACE(0x555140, 0, ListWidget_GetOptimalHeight, ecx)
 
 void ListWidget_OrderInManagerChanged(List* list) {
@@ -131,7 +132,8 @@ void ListWidget_SetHovered(List* list, int line, bool tells) {
 REPLACE_VOID(0x5557E0, 8, ListWidget_SetHovered, ecx, s0, s1)
 
 void ListWidget_MouseMove(List* list, int, int y) {
-    int line = static_cast<int>(static_cast<double>(y - kEdge) / LineHeight(*list) + list->top);
+    const int height = LineHeight(*list);
+    int line = static_cast<int>(static_cast<double>(y - kEdge) / height + list->top);
     if (line < 0 || line >= list->lines.Count()) line = kNone;
     if (line == list->hovered) return;
     ForColumns(list, [=](List* column) {

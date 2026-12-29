@@ -138,7 +138,7 @@ THIS_AND(0x59E760, Graphics*, Paper_Construct, (Graphics* paper, Picture* pictur
 ORIGINAL(0x6C0C00, void*, Library_AsKind, (void* object, int offset, const void* from, const void* to, int throws), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 inline const void *const g_pictureKind = reinterpret_cast<const void*>(0x72D2B4), *const g_cardPictureKind = reinterpret_cast<const void*>(0x72D2D4);
 THIS_AND(0x5E0E00, bool, Program_DrawsByCard, (App* app), )
-THIS_AND(0x54FFA0, Widget*, Widget_MakeNew, (Widget* room), )
+Widget* Widget_Construct(Widget* widget);
 THIS_AND(0x5BAF20, void*, SystemFont_Construct, (void* room, App* app, const Text* name, int size, int bold, int script, int slanted, int underlined), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
 THIS_AND(0x405F00, void, Label_FromLetters, (Text* text, const char* from), STACK(1))
 THIS_AND(0x401AE0, void, Label_Free, (Text* text), )

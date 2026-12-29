@@ -1,5 +1,5 @@
-// New sliders, buttons and check boxes. What all widgets have in common is still made by the original (its lists have a head from its heap).
-#include "game/widget_shared.h"
+// New sliders, buttons and check boxes. What all widgets have in common: widget_life.cpp.
+#include "game/widget_rows.h"
 
 namespace pvzre {
 namespace {
@@ -8,16 +8,10 @@ constexpr int kButtonColours = 6;
 constexpr ColourRGB kUsual[kButtonColours] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {255, 255, 255}, {132, 132, 132}, {212, 212, 212}};
 constexpr ColourRGB kOfDialog[kButtonColours] = {{255, 255, 255}, {255, 255, 255}, {0, 0, 0}, {255, 255, 255}, {132, 132, 132}, {212, 212, 212}};
 const Colour& g_widgetWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
-void SetTable(Widget* widget, std::uint32_t table) { widget->table = reinterpret_cast<void*>(table); }  // the original's functions of this kind
-void MakeEmpty(Text& text) {
-    text.capacity = sizeof text.inside - 1;
-    text.size = 0;
-    text.inside[0] = 0;
-}
 }  // namespace
 
 Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener) {
-    Widget_MakeNew(slider);
+    Widget_Construct(slider);
     SetTable(slider, 0x6FC8A4);
     slider->listener = listener;
     slider->value = 0;
@@ -32,7 +26,7 @@ Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id,
 REPLACE(0x551420, 16, Slider_Construct, ecx, s0, s1, s2, s3)
 
 Checkbox* Checkbox_Construct(Checkbox* box, Picture* picture, Picture* checked, int id, void* listener) {
-    Widget_MakeNew(box);
+    Widget_Construct(box);
     SetTable(box, 0x6FCD8C);
     box->listener = listener;
     box->id = id;
@@ -49,7 +43,7 @@ Checkbox* Checkbox_Construct(Checkbox* box, Picture* picture, Picture* checked, 
 REPLACE(0x5596C0, 16, Checkbox_Construct, ecx, s0, s1, s2, s3)
 
 ButtonWidget* ButtonWidget_Construct(ButtonWidget* button, int id, void* listener) {
-    Widget_MakeNew(button);
+    Widget_Construct(button);
     SetTable(button, 0x6FC38C);
     MakeEmpty(button->label);
     button->part = button->partOver = button->partDown = button->partDisabled = {0, 0, 0, 0};

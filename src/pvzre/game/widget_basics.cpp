@@ -105,8 +105,8 @@ void Widget_SetDisabled(Widget* widget, bool disabled) {
     widget->disabled = disabled;
     if (disabled && widget->manager) CallVirtual<void>(widget->manager, slot::Forget, widget);
     Tell(widget, slot::Mark);
-    WidgetManager* manager = widget->manager;
-    if (!disabled && manager && CallVirtual<bool>(widget, slot::Contains, manager->mouseX, manager->mouseY)) WidgetManager_SetMousePosition(manager, manager->mouseX, manager->mouseY);
+    if (disabled || !widget->manager || !CallVirtual<bool>(widget, slot::Contains, widget->manager->mouseX, widget->manager->mouseY)) return;
+    WidgetManager_SetMousePosition(widget->manager, widget->manager->mouseX, widget->manager->mouseY);
 }
 REPLACE_VOID(0x550880, 4, Widget_SetDisabled, ecx, s0)
 
@@ -148,4 +148,18 @@ Rect* Widget_GetInsetRect(Widget* widget, Rect* result) {
     return result;
 }
 REPLACE(0x551020, 4, Widget_GetInsetRect, ecx, s0)
+
+Shift* Point_Add(Shift* point, int x, int y) {
+    point->x += x;
+    point->y += y;
+    return point;
+}
+REPLACE(0x54BA50, 0, Point_Add, eax, ecx, edx)
+
+// Screens call it, too, whose records know only their own fields.
+void Widget_Update(void* widget) { WidgetContainer_Update(static_cast<Widget*>(widget)); }
+REPLACE_VOID(0x550990, 0, Widget_Update, ecx)
+
+void Dialog_Update(Dialog* dialog) { Widget_Update(dialog); }
+REPLACE_VOID(0x55C9D0, 0, Dialog_Update, ecx)
 }  // namespace pvzre

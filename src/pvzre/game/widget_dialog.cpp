@@ -80,7 +80,7 @@ REPLACE(0x55BAE0, 4, Dialog_GetPreferredHeight, ecx, s0)
 
 void Dialog_Draw(Dialog* dialog, Graphics* paper) {
     Dialog_EnsureFonts(dialog);
-    const int width = dialog->place.width, height = dialog->place.height;
+    const int &width = dialog->place.width, &height = dialog->place.height;  // the colours are asked for in between
     if (dialog->box) {
         const Rect box{dialog->border.left, dialog->border.top, width - Across(dialog->border), height - Upright(dialog->border)};
         Paper_Box(paper, &box, dialog->box);
@@ -93,28 +93,29 @@ void Dialog_Draw(Dialog* dialog, Graphics* paper) {
         Paper_Fill(paper, width - 12, 24, 12, height - 36);
         Paper_Fill(paper, 24, height - 12, width - 24, 12);
     }
-    const Colour* colours = dialog->colours.first;
+    const auto colour = [dialog](int index) { return &dialog->colours.first[index]; };
     int y = dialog->inside.top + dialog->border.top;
     Rect written;
     if (dialog->header.size) {
-        void* font = dialog->headerFont;
+        void* const& font = dialog->headerFont;
         y += FontSays(font, font_slot::Ascent);
         y -= FontSays(font, font_slot::AboveLetters);
         Paper_SetFont(paper, font);
-        Paper_SetColour(paper, &colours[0]);
+        Paper_SetColour(paper, colour(0));
         CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, paper, y, &dialog->header);
         y += FontSays(font, font_slot::Height);
-        y += dialog->belowHeader - FontSays(font, font_slot::Ascent);
+        y -= FontSays(font, font_slot::Ascent);
+        y += dialog->belowHeader;
     }
     Paper_SetFont(paper, dialog->linesFont);
-    Paper_SetColour(paper, &colours[colour_index::Lines]);
+    Paper_SetColour(paper, colour(colour_index::Lines));
     const Rect room{dialog->border.left + dialog->inside.left + 2, y, RoomAcross(*dialog, width) - 4, 0};
     const int lineHeight = FontSays(dialog->linesFont, font_slot::LineHeight) + dialog->lineSpacing;
     y += CallVirtual<int>(dialog, slot::WriteWrapped, paper, &room, &dialog->lines, lineHeight, dialog->linesAlign);
     if (dialog->footer.size && dialog->kind != kNoFooterText) {
         y += kBetweenTexts + FontSays(dialog->headerFont, font_slot::LineHeight);
         Paper_SetFont(paper, dialog->headerFont);
-        Paper_SetColour(paper, &colours[colour_index::Footer]);
+        Paper_SetColour(paper, colour(colour_index::Footer));
         CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, paper, y, &dialog->footer);
     }
 }

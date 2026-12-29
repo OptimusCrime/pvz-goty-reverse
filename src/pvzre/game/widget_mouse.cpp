@@ -13,15 +13,14 @@ void InputCame(WidgetManager& manager) { manager.lastInput = manager.root.update
 Widget* Widgets_FindAt(Widget* container, int x, int y, int flags, bool* found, int* insideX, int* insideY) {
     bool passedModal = false;
     flags = container->flagChange.On(flags);
-    for (auto* node = container->children.end; node != container->children.First();) {
-        node = node->before;
-        Widget* widget = node->value;
+    for (auto* behind = container->children.end; behind != container->children.First(); behind = behind->before) {
+        Widget* widget = behind->before->value;
         int own = widget->flagChange.On(flags);
         if (passedModal) own = container->manager->behindModal.On(own);
         if (own & kFlagMouse && widget->visible) {
-            const int inX = x - widget->place.x, inY = y - widget->place.y;
+            const Rect& place = widget->place;
             bool foundInside;
-            Widget* child = Widgets_FindAt(widget, inX, inY, own, &foundInside, insideX, insideY);
+            Widget* child = Widgets_FindAt(widget, x - place.x, y - place.y, own, &foundInside, insideX, insideY);
             if (child || foundInside) {
                 *found = true;
                 return child;
@@ -29,9 +28,9 @@ Widget* Widgets_FindAt(Widget* container, int x, int y, int flags, bool* found, 
             Rect room;
             if (widget->takesMouse && Inside(*CallVirtual<Rect*>(widget, slot::InsetRect, &room), x, y)) {
                 *found = true;
-                if (CallVirtual<bool>(widget, slot::IsPointVisible, inX, inY)) {
-                    if (insideX) *insideX = inX;
-                    if (insideY) *insideY = inY;
+                if (CallVirtual<bool>(widget, slot::IsPointVisible, x - place.x, y - place.y)) {
+                    if (insideX) *insideX = x - place.x;
+                    if (insideY) *insideY = y - place.y;
                     return widget;
                 }
             }

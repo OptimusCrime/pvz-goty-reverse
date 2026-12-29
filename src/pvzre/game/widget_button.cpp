@@ -2,7 +2,8 @@
 #include "game/widget_shared.h"
 
 namespace pvzre {
-void Widget_MouseMove(Widget*, int, int) {}
+void Widget_MouseMove(void*, int, int) {}
+REPLACE_VOID(0x550B90, 8, Widget_MouseMove, ecx, s0, s1)
 
 namespace {
 namespace tells { constexpr int Press = 0, Release = 8, Held = 0xC, Entered = 0x10, Left = 0x14, Moved = 0x18; }  // the listener's table
@@ -114,11 +115,11 @@ void ButtonWidget_Draw(ButtonWidget* button, Graphics* paper) {
         y = (height + ascent - FontSays(button->font, font_slot::Ascent) / 6 - 1) / 2;
     }
     Paper_SetFont(paper, button->font);
-    const Colour* colours = button->colours.first;
+    const auto colour = [button](int index) { return &button->colours.first[index]; };
     if (!button->picture && !button->pictureDown) {
         if (!button->noFrame) {
-            const Colour &topLeft = colours[down ? 2 : 3], &bottomRight = colours[down ? 3 : 2];
-            Paper_SetColour(paper, &colours[5]);
+            const Colour &topLeft = *colour(down ? 2 : 3), &bottomRight = *colour(down ? 3 : 2);
+            Paper_SetColour(paper, colour(5));
             Paper_Fill(paper, 0, 0, width, height);
             Paper_SetColour(paper, &topLeft);
             Paper_Fill(paper, 0, 0, width - 1, 1);
@@ -126,7 +127,7 @@ void ButtonWidget_Draw(ButtonWidget* button, Graphics* paper) {
             Paper_SetColour(paper, &bottomRight);
             Paper_Fill(paper, 0, height - 1, width, 1);
             Paper_Fill(paper, width - 1, 0, 1, height);
-            Paper_SetColour(paper, &colours[4]);
+            Paper_SetColour(paper, colour(4));
             if (down) {
                 Paper_Fill(paper, 1, 1, width - 3, 1);
                 Paper_Fill(paper, 1, 1, 1, height - 3);
@@ -135,7 +136,7 @@ void ButtonWidget_Draw(ButtonWidget* button, Graphics* paper) {
                 Paper_Fill(paper, width - 2, 1, 1, height - 2);
             }
         }
-        Paper_SetColour(paper, &colours[button->mouseOver ? 1 : 0]);
+        Paper_SetColour(paper, colour(button->mouseOver ? 1 : 0));
         return Paper_Write(paper, &button->label, x + down, y + down);
     }
     const auto have = [button](Picture* picture, const Rect& part) { return ButtonWidget_HaveButtonImage(button, picture, &part); };
@@ -143,20 +144,20 @@ void ButtonWidget_Draw(ButtonWidget* button, Graphics* paper) {
         if (have(button->pictureDown, button->partDown)) DrawPicture(button, paper, button->pictureDown, button->partDown, 0);
         else if (have(button->pictureOver, button->partOver)) DrawPicture(button, paper, button->pictureOver, button->partOver, 1);
         else DrawPicture(button, paper, button->picture, button->part, 1);
-        Paper_SetColour(paper, &colours[1]);
+        Paper_SetColour(paper, colour(1));
         return Paper_Write(paper, &button->label, x + 1, y + 1);
     }
     if (button->disabled && have(button->pictureDisabled, button->partDisabled)) DrawPicture(button, paper, button->pictureDisabled, button->partDisabled, 0);
     else if (button->over > 0 && have(button->pictureOver, button->partOver)) {
         if (have(button->picture, button->part) && button->over < 1) DrawPicture(button, paper, button->picture, button->part, 0);
-        const Colour colour = Seen(button->over);
+        const Colour seen = Seen(button->over);
         Paper_SetColoured(paper, true);
-        Paper_SetColour(paper, &colour);
+        Paper_SetColour(paper, &seen);
         DrawPicture(button, paper, button->pictureOver, button->partOver, 0);
         Paper_SetColoured(paper, false);
     } else if ((button->mouseOver || button->pressed) && have(button->pictureOver, button->partOver)) DrawPicture(button, paper, button->pictureOver, button->partOver, 0);
     else if (have(button->picture, button->part)) DrawPicture(button, paper, button->picture, button->part, 0);
-    Paper_SetColour(paper, &colours[button->mouseOver ? 1 : 0]);
+    Paper_SetColour(paper, colour(button->mouseOver ? 1 : 0));
     Paper_Write(paper, &button->label, x, y);
 }
 REPLACE_VOID(0x559E20, 4, ButtonWidget_Draw, ecx, s0)
@@ -167,12 +168,16 @@ void DialogButton_Draw(DialogButton* button, Graphics* paper) {
     if (!button->box) return ButtonWidget_Draw(button, paper);
     if (!button->font && button->label.size) button->font = FallbackFont(button->manager->app, 12, true);
     const bool down = CallVirtual<bool>(button, slot::IsButtonDown);
-    const Rect whole{0, 0, button->place.width, button->place.height};
-    const auto box = [&](const Rect& part) { Paper_BoxPart(paper, &part, &whole, button->box); };
+    const auto whole = [button] { return Rect{0, 0, button->place.width, button->place.height}; };
+    const auto box = [&](const Rect& part) {
+        const Rect place = whole();
+        Paper_BoxPart(paper, &part, &place, button->box);
+    };
     const auto push = [&](int way) { if (down) Paper_Move(paper, way * button->pushedX, way * button->pushedY); };
     if (!button->part.width) {
         push(1);
-        Paper_Box(paper, &whole, button->box);
+        const Rect place = whole();
+        Paper_Box(paper, &place, button->box);
     } else {
         if (button->disabled && button->partDisabled.width > 0 && button->partDisabled.height > 0) box(button->partDisabled);
         else if (CallVirtual<bool>(button, slot::IsButtonDown)) box(button->partDown);
@@ -189,9 +194,9 @@ void DialogButton_Draw(DialogButton* button, Graphics* paper) {
     if (button->font) {
         Paper_SetFont(paper, button->font);
         Paper_SetColour(paper, &button->colours.first[button->mouseOver ? 1 : 0]);
-        const int x = (whole.width - TextWidth(button->font, &button->label)) / 2;
+        const int x = (whole().width - TextWidth(button->font, &button->label)) / 2;
         const int ascent = FontSays(button->font, font_slot::Ascent), above = FontSays(button->font, font_slot::AboveLetters);
-        const int y = (whole.height + ascent - above - FontSays(button->font, font_slot::Ascent) / 6 - 1) / 2;
+        const int y = (whole().height + ascent - above - FontSays(button->font, font_slot::Ascent) / 6 - 1) / 2;
         Paper_Write(paper, &button->label, x + button->textX, y + button->textY);
     }
     push(-1);

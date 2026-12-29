@@ -148,7 +148,7 @@ ORIGINAL(0x535760, void, Zombatar_DeleteShown, (void* faces), REG(edi, 0))
 ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
 int App_AskDialog(App* app, int number, const char* heading, const char* words, const char* yes, const char* no, int buttons);
 ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
-ORIGINAL(0x550990, void, Widget_Update, (void* widget), REG(ecx, 0))
+void Widget_Update(void* widget);
 void SeedChooser_UpdateToolTip(SeedChooser* chooser);
 void SeedChooser_UpdateViewLawn(SeedChooser* chooser);
 bool SeedChooser_UpgradeWarning(SeedChooser* chooser, PlantKind upgrade, PlantKind on);

@@ -69,7 +69,7 @@ void Intro_Start(Intro* intro);
 Text* App_SavedLevelName(Text* result, int player, Mode mode);
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, const Text* name), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FD530, Random*, Random_ConstructSeeded, (Random* random, unsigned seed), STACK(1) REG(ecx, 0))
-ORIGINAL(0x550990, void, Widget_Update, (Board* widget), REG(ecx, 0))
+void Widget_Update(void* widget);
 ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
 ORIGINAL(0x449F40, void, Effects_Update, (Effects* effects), REG(edi, 0))
 void Message_Update(Message* message);
@@ -168,7 +168,7 @@ void GameApp_ShowOptionsDialog(App* app, bool fromMenu);
 void App_LeaveToMenu(App* app);
 ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Widget_MouseUpCounted(Widget* widget, int x, int y, int clicks);
-ORIGINAL(0x550B90, void, Widget_MouseMove, (Board* board, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
+void Widget_MouseMove(void* widget, int x, int y);
 void PlantPool_Clear(Pool<Plant>* pool);
 void ProjectilePool_Clear(Pool<Projectile>* pool);
 void Widget_MouseDownCounted(Widget* widget, int x, int y, int clicks);

@@ -58,8 +58,7 @@ REPLACE_VOID(0x54EE30, 4, WidgetManager_AddModal, ecx, s0)
 // Back to what was before; entries whose widget is gone meanwhile are skipped. Only the last one can be closed.
 void WidgetManager_PopModal(WidgetManager* manager, Widget* widget) {
     for (bool first = true; manager->modals.count; first = false) {
-        auto* node = manager->modals.end->before;
-        const ModalEntry& entry = node->value;
+        const ModalEntry& entry = manager->modals.end->before->value;
         if (first && entry.widget != widget) return;
         const bool last = entry.modalBefore || manager->modals.count == 1;
         WidgetManager_SetModal(manager, entry.modalBefore, &entry.flagsBefore);
@@ -67,7 +66,7 @@ void WidgetManager_PopModal(WidgetManager* manager, Widget* widget) {
             manager->focus = entry.focusBefore;
             if (manager->focus) Tell(manager->focus, slot::GotFocus);
         }
-        Chain_Take(manager->modals, node);
+        Chain_Take(manager->modals, manager->modals.end->before);  // whichever is the last one now
         if (last) return;
     }
 }

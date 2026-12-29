@@ -128,9 +128,8 @@ void WidgetManager_DrawOverlays(WidgetManager* manager, int upTo) {
             PaperCopy paper(manager->drawingOn);
             Paper_Move(&paper, -manager->canvas.x, -manager->canvas.y);
             Paper_Move(&paper, widget->place.x, widget->place.y);
-            const bool byCard = paper.Flag(kDrawnByCard);
-            Paper_SetFastStretch(&paper, !byCard);
-            Paper_SetSmooth(&paper, byCard);
+            Paper_SetFastStretch(&paper, !paper.Flag(kDrawnByCard));
+            Paper_SetSmooth(&paper, paper.Flag(kDrawnByCard));
             CallVirtual<void>(widget, slot::DrawOverlayOf, static_cast<Graphics*>(&paper), order);
             manager->overlays.first[i].widget = nullptr;
         }

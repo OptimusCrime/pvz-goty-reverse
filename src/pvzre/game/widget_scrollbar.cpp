@@ -20,13 +20,19 @@ int Ask(Scrollbar& bar, int place) { return CallVirtual<int>(&bar, place); }
 void SetValue(Scrollbar& bar, double value) { CallVirtual<void>(&bar, slot::BarSetValue, value); }
 void TellValue(Scrollbar& bar) { CallVirtual<void>(bar.listener, 0, bar.id, bar.value); }
 int Length(const Scrollbar& bar) { return bar.lying ? bar.place.width : bar.place.height; }
+int TrackStart(Scrollbar& bar) {
+    const int track = Ask(bar, slot::BarTrack);  // asked before the length is read
+    return (Length(bar) - track) / 2;
+}
 template <class... Arguments> void ToButtons(Scrollbar& bar, int place, Arguments... arguments) {
     CallVirtual<void>(bar.first, place, arguments...);
     CallVirtual<void>(bar.second, place, arguments...);
 }
 void ShowAll(Scrollbar& bar, bool visible) {
-    Widget* const parts[] = {&bar, bar.second, bar.first};
-    for (Widget* widget : parts) CallVirtual<void>(widget, slot::SetVisible, static_cast<int>(visible));
+    const auto show = [visible](Widget* widget) { CallVirtual<void>(widget, slot::SetVisible, static_cast<int>(visible)); };
+    show(&bar);
+    show(bar.second);
+    show(bar.first);
 }
 }  // namespace
 
@@ -146,7 +152,7 @@ REPLACE(0x552F00, 0, ScrollbarWidget_GetTrackSize, ecx)
 
 int ScrollbarWidget_GetThumbSize(Scrollbar* bar) {
     if (bar->most < bar->page) return 0;
-    const int size = static_cast<int>(Ask(*bar, slot::BarTrack) * bar->page / bar->most + 0.5);
+    const int track = Ask(*bar, slot::BarTrack), size = static_cast<int>(track * bar->page / bar->most + 0.5);
     return size < kShortestThumb ? kShortestThumb : size;
 }
 REPLACE(0x552FA0, 0, ScrollbarWidget_GetThumbSize, ecx)
@@ -160,9 +166,12 @@ REPLACE(0x553020, 0, ScrollbarWidget_GetThumbPosition, ecx)
 
 // The track before and behind the middle of the thumb, then the thumb. The part the mouse is held on looks different.
 void ScrollbarWidget_Draw(Scrollbar* bar, Graphics* paper) {
-    const int thumb = Ask(*bar, slot::BarThumb), start = (Length(*bar) - Ask(*bar, slot::BarTrack)) / 2, thumbPlace = Ask(*bar, slot::BarThumbPlace), middle = thumbPlace + thumb / 2;
+    const int thumb = Ask(*bar, slot::BarThumb), start = TrackStart(*bar), thumbPlace = Ask(*bar, slot::BarThumbPlace), middle = thumbPlace + thumb / 2;
     const auto stretch = [bar](int from, int length) { return bar->lying ? Rect{from, 0, length, bar->place.height} : Rect{0, from, bar->place.width, length}; };
-    const Rect before = stretch(start, middle), behind = stretch(start + middle, Ask(*bar, slot::BarTrack) - middle), on = stretch(start + thumbPlace, thumb);
+    const Rect before = stretch(start, middle);
+    const int height = bar->place.height;  // looked up before the bar is asked for its track, the width after it
+    const Rect behind = bar->lying ? Rect{start + middle, 0, Ask(*bar, slot::BarTrack) - middle, height} : stretch(start + middle, Ask(*bar, slot::BarTrack) - middle);
+    const Rect on = stretch(start + thumbPlace, thumb);
     const auto draw = [=](const Rect& part, bool held) {
         if (Picture* picture = held ? bar->trackHeld : bar->track) return Paper_Box(paper, &part, picture);
         Paper_SetColour(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, held ? 1 : 0));
@@ -226,7 +235,7 @@ REPLACE_VOID(0x553850, 0, ScrollbarWidget_Update, ecx)
 
 // -1 before the thumb, 0 on it, 1 behind it.
 int ScrollbarWidget_CompareWithThumb(Scrollbar* bar, int x, int y) {
-    const int at = (bar->lying ? x : y) - (Length(*bar) - Ask(*bar, slot::BarTrack)) / 2;
+    const int asked = bar->lying ? x : y, at = asked - TrackStart(*bar);
     if (at < Ask(*bar, slot::BarThumbPlace)) return -1;
     const int thumbPlace = Ask(*bar, slot::BarThumbPlace);
     return at >= thumbPlace + Ask(*bar, slot::BarThumb);
@@ -275,7 +284,8 @@ REPLACE_VOID(0x553CD0, 8, ScrollbarWidget_RemoveAllWidgets, ecx, s0, s1)
 // One of its buttons: a small box with an arrow, or a cell of a picture.
 void ScrollbuttonWidget_Draw(Scrollbutton* button, Graphics* paper) {
     const bool down = button->pressed && button->mouseOver && !button->disabled;
-    const int width = button->place.width, height = button->place.height, arrow = button->arrow;
+    const int &width = button->place.width, &height = button->place.height;  // asking for a colour may change them
+    const int arrow = button->arrow;
     if (button->picture || button->pictureDown) {
         constexpr int kColumns = 0x30;  // of a picture
         const auto hasFour = [=] { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(button->picture) + kColumns) > 2; };
