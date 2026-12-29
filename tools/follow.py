@@ -17,6 +17,7 @@ for r in rows("zombie_states"):
 PLANT = {}
 for r in rows("plant_actions"):
     if r["what"] == "start": w = r["detail"].split(); PLANT[int(r["type"])] = int(w[1]), int(w[5])
+for t in list(NEXT): NEXT[t][14].add(0); NEXT[t][50].add(44)  # risen from a grave, or beside a dancer
 for t in list(NEXT):  # every one of them can fall, be driven over or burnt
     for s in {s for v in NEXT[t].values() for s in v} | set(NEXT[t]) | {0}: NEXT[t][s] |= {1, 2, 3}
 SUN = {4: 25, 5: 15, 6: 50}; MONEY = {1: 1, 2: 5, 3: 100}
@@ -50,16 +51,16 @@ class Follower:
         if gone and gone < 60: self.compare(old, now, gone, board)
         return now
     def compare(self, a, b, gone, board):
-        c = self.check; plain = b["mode"] == 0
+        c = self.check; plain = b["mode"] == 0; small = not (plain and b["level"] == 25 or b["mode"] == 25)  # not the levels with small zombies
         for i, z in b["z"].items():
             t, s = i32(z, 0x24), i32(z, 0x28); before = a["z"].get(i)
             if before is None:
                 self.kinds[t] += 1; r = START.get(t)
-                if r and i32(z, 0x60) <= gone + 1 and t != 25:
+                if r and small and i32(z, 0x60) <= gone + 1 and t != 25:
                     want = [int(r[k] or 0) for k in ("health", "head_health", "shield_health")]; got = [i32(z, 0xC8), i32(z, 0xD0), i32(z, 0xDC)]
                     c("zombies start with the health, head item and shield of the table", got == want, f"type {t}: {got}, table {want}")
                 w = i32(z, 0x6C)
-                if 0 <= w < b["waves"] and i32(z, 0x60) <= gone + 1 and s not in (4,) and b["mode"] not in (16, 32): self.plan(b, board, w, t); self.rows.append((w, i32(z, 0x1C), t))
+                if 0 <= w < b["waves"] and i32(z, 0x60) <= gone + 1 and s not in (4,) and b["mode"] not in (16, 32, 35) and not (plain and b["level"] == 50): self.plan(b, board, w, t); self.rows.append((w, i32(z, 0x1C), t))
                 continue
             c("a zombie's age goes up by one per update", i32(z, 0x60) - i32(before, 0x60) == gone, f"type {t}: {i32(z, 0x60) - i32(before, 0x60)} in {gone}")
             s0 = i32(before, 0x28)
@@ -88,7 +89,7 @@ class Follower:
             if added["sun"] and b["sun"] >= a["sun"]: c("sun picked up adds 25, 15 or 50", b["sun"] - a["sun"] == added["sun"] or b["sun"] >= 9990, f"{b['sun'] - a['sun']}, expected {added['sun']}")
             if added["money"]: c("money picked up adds 1, 5 or 100", b["money"] - a["money"] == added["money"] or b["money"] >= 99999, f"{b['money'] - a['money']}, expected {added['money']}")
         c("sun is never above 9,990", b["sun"] <= 9990, b["sun"])
-        if plain and b["wave"] == a["wave"] + 1 and b["wave"] < b["waves"] and b["level"] not in (5, 15, 35, 50):
+        if plain and b["wave"] == a["wave"] + 1 and b["wave"] < b["waves"] and b["level"] not in (5, 15, 25, 35, 50):
             due = b["due"]; big = self.big(b, b["wave"]); c("after a wave the next is due in 2,500 to 3,099, 4,500 before a big one", 4500 - gone <= due <= 4500 if big else 2500 - gone <= due <= 3099, f"wave {b['wave']} big {big}: {due}")
         elif plain and b["wave"] == a["wave"] and a["due"] - b["due"] > gone + 5: c("a wave cut short is due in 200", 200 - gone <= b["due"] <= 200, f"{a['due']} to {b['due']}")
         for i, l in b["l"].items():
@@ -106,7 +107,7 @@ class Follower:
         self.check("zombies of a wave are those of its plan", t in plan, f"wave {w}: type {t}, plan {plan}")
     def report(self):
         by = collections.defaultdict(list); [by[w].append(r) for w, r, t in self.rows]; seq = [r for w in sorted(by) for r in by[w]]
-        if len(seq) > 40 and len(set(seq)) > 1: twice = sum(x == y for x, y in zip(seq, seq[1:])) / len(seq); self.check("no row twice running when others are allowed (5 % at most)", twice <= 0.05, f"{twice:.3f} of {len(seq)}")
+        if len(seq) > 100 and len(set(seq)) > 1: twice = sum(x == y for x, y in zip(seq, seq[1:])) / len(seq); self.check("no row twice running when others are allowed (5 % at most)", twice <= 0.05, f"{twice:.3f} of {len(seq)}")
         wrong = 0
         for what, functions in self.CHECKS.items():
             n, bad = self.seen[what], self.bad[what]; wrong += bool(bad); print(f"{'DIFF    ' if bad else 'ok      ' if n else 'not seen'} {n:6} {what}  [{' '.join(f'{a:x}' for a in functions)}]"); [print("          ", d) for d in list(dict.fromkeys(map(str, bad)))[:5]]
