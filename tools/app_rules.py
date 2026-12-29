@@ -78,7 +78,7 @@ def player_file(_):  # the original writes a filled record, tools/userfile.py re
     m.call(0x470120, new, ecx=name); got = m.read(new, END); parts = ((0x24, 42), (0x50, 0x330), (0x380, 2), (0x388, 7 * 88), (0x4848, 4 + 3 * 72), (0x646C, 20))
     return f"{len(data)} bytes, read to the end; as in memory: {same}; read back by the original alike: {all(got[a:a + n] == old[a:a + n] for a, n in parts)}"
 def drums(tune):  # how loud the copies are: twelve zombies for 2,000 updates, then none; a row of the score is taken as ten updates
-    m = world(1); music, it, vt, slot = m.alloc(0x50), m.alloc(4), m.alloc(0x80), 0x5AFE00; m.put(it, vt); m.put(vt + 0x38, slot)
+    m = world(1); music, it, vt, slot = m.alloc(0x50), m.alloc(4), m.alloc(0x80), 0x0EFF0800; m.put(it, vt); m.put(vt + 0x38, slot)
     m.put(music, m.app, it, tune, 1, 2, 3 if tune == 1 else -1, -1); now = [0]; loud = {}; out = []; last = None
     m.replace(slot, lambda x: (loud.__setitem__(x.arg(0), struct.unpack("<d", x.read(x.esp + 8, 8))[0]), x.ret(0, 12)))
     m.replace(0x0062db90, lambda x: x.ret((now[0] // 10 % 64 * 4 << 16) | now[0] // 640, 4)); m.replace(0x40C050, lambda x: x.ret(12 if now[0] < 2000 else 0))

@@ -33,7 +33,7 @@ class Widgets:
         self.mgr = m.alloc(0x300); m.call(MANAGER, app, ecx=self.mgr); m.call(0x54EF60, self.rect(0, 0, 800, 600), self.rect(0, 0, 800, 600), ecx=self.mgr)
         self.table = m.alloc(0x200); m.write(self.table, m.read(WIDGET_TABLE, 0x118))
         for slot, (name, args) in self.SLOTS.items():
-            at = 0x5AFE00 + 8 * slot; m.put(self.table + 4 * slot, at); m.replace(at, lambda x, s=slot, n=name, k=args: self.hear(x, s, n, k))
+            at = 0x0EFF0800 + 8 * slot; m.put(self.table + 4 * slot, at); m.replace(at, lambda x, s=slot, n=name, k=args: self.hear(x, s, n, k))
     def rect(self, *v): a = self.m.alloc(16); self.m.put(a, *v); return a
     def hear(self, x, slot, name, args):
         w = self.names[x.ecx]
@@ -73,7 +73,7 @@ def modal(_):
     m.call(0x54EE60, b, ecx=g); out.append("B no longer modal: " + w.said()); out.append("found: " + at(5, 5)); return "; ".join(out)
 def slider(_):
     m = machine(); s = m.alloc(0x120); table = m.alloc(0x180); m.write(table, m.read(0x6FC5E4, 92 * 4)); m.put(s, table); m.put(s + 0x48, 6, 100); out = []; told_ = []
-    listener, vt = m.alloc(8), m.alloc(16); m.put(listener, vt); m.put(vt, 0x5AFE00); m.put(s + 0xFC, listener); m.replace(0x5AFE00, lambda x: (told_.append(f64(x, x.esp + 8)), x.ret(0, 12)))
+    listener, vt = m.alloc(8), m.alloc(16); m.put(listener, vt); m.put(vt, 0x0EFF0800); m.put(s + 0xFC, listener); m.replace(0x0EFF0800, lambda x: (told_.append(f64(x, x.esp + 8)), x.ret(0, 12)))
     for slot, args in ((17, 0), (31, 1), (37, 1)): at = 0x5AFE10 + 8 * slot; m.put(table + 4 * slot, at); m.replace(at, lambda x, n=args: x.ret(0, 4 * n))
     kid = m.alloc(0x100); m.put(kid, table); m.put(s + 0xA4, kid, kid); m.put(s + 0xD4, 10)
     for top, page in ((100, 50), (100, 10), (1000, 20), (40, 50)):
@@ -130,7 +130,7 @@ def test3d(_):
     return "; ".join(out)
 def loudness(_):
     m = machine(); out = []; man = m.alloc(0x30A0); it = m.alloc(0x40); buf, vt = m.alloc(4), m.alloc(0x60); m.put(buf, vt); got = []
-    for slot in (15, 17): at = 0x5AFE00 + 8 * slot; m.put(vt + 4 * slot, at); m.replace(at, lambda x: (got.append(x.i32(x.esp + 8)), x.ret(0, 8)))
+    for slot in (15, 17): at = 0x0EFF0800 + 8 * slot; m.put(vt + 4 * slot, at); m.replace(at, lambda x: (got.append(x.i32(x.esp + 8)), x.ret(0, 8)))
     out.append("volume to hundredths of a decibel " + ", ".join(f"{v:g} {m.call(0x628680, *halves(v), ecx=man)}" for v in (1, .85, .55, .5, .25, .1, .05, .04, .02, 0)))
     m.put(it + 4, man); m.put(it + 0xC, buf); m.put(it + 0x30, 44100)
     for a, b, c in ((1, 1, 1), (.55, 1, 1), (.55, .5, 1), (.55, .5, .5), (.2, .2, .2)): real(m, man + 0x3088, a); real(m, it + 0x18, b); real(m, it + 0x28, c); m.call(0x62B630, ecx=it)
@@ -142,7 +142,7 @@ def au(_):  # the 256 values of a byte in an .au file, through the original's re
     data = struct.pack(">6I", 0x2E736E64, 24, 256, 1, 8000, 1) + bytes(range(256)); at = [0]
     def fread(x): n = x.arg(1) * x.arg(2); part = data[at[0]:at[0] + n]; at[0] += n; x.write(x.arg(0), part); x.ret(len(part) // max(1, x.arg(1)))
     m.replace(OPEN, lambda x: x.ret(1)); m.replace(READ, fread); m.replace(SEEK, lambda x: (at.__setitem__(0, x.arg(1)), x.ret(0))); m.replace(CLOSE, lambda x: x.ret(0))
-    for slot, fn in ((3, lambda x: (x.put(x.arg(2), ds), x.ret(0, 16))), (11, lambda x: (x.put(x.arg(3), held), x.put(x.arg(4), 512), x.ret(0, 32))), (19, lambda x: x.ret(0, 20))): code = 0x5AFE00 + 8 * slot; m.put(vt + 4 * slot, code); m.replace(code, fn)
+    for slot, fn in ((3, lambda x: (x.put(x.arg(2), ds), x.ret(0, 16))), (11, lambda x: (x.put(x.arg(3), held), x.put(x.arg(4), 512), x.ret(0, 32))), (19, lambda x: x.ret(0, 20))): code = 0x0EFF0800 + 8 * slot; m.put(vt + 4 * slot, code); m.replace(code, fn)
     ok = m.call(0x629280, 0, string(m, "x"), ecx=man) & 255; r = struct.unpack("<256h", m.read(held, 512))
     def usual(b): b ^= 255; v = ((b & 15) * 8 + 132 << (b >> 4 & 7)) - 132; return -v if b & 128 else v
     share = {b: abs(r[b] - usual(b)) / max(1, abs(usual(b))) for b in range(256)}; bad = [b for b in share if share[b] > .1 and abs(usual(b)) > 100]

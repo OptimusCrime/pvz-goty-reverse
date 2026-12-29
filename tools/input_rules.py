@@ -7,7 +7,7 @@ Every text in it is made up; there is no network: sockets are stand-ins.
 import struct
 from concurrent.futures import ProcessPoolExecutor
 from framework_rules import f64, halves, machine, real, string, told
-CODE = 0x5AFE00  # spare addresses for stand-ins, as in framework_rules
+CODE = 0x0EFF0800  # spare addresses for stand-ins, as in framework_rules
 APP, COPY, PASTE = 0x731CDC, 0x5E0240, 0x5E0380
 
 def table(m, source, slots, base=0, size=100):

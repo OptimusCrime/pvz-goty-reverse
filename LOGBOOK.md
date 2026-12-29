@@ -3,7 +3,7 @@
 ## Current focus
 1. **The running game:** nothing is `observed` yet. Order for the first run: `python tools/watch.py`, then `python tools/follow.py`, both read-only; then the observer (`tools/probes.py`, `launcher --wait`). Start the game from Steam.
 2. Real player files and saved levels: `tools/userfile.py`, `tools/savedlevel.py`, once the game has been played on this PC.
-3. What is left to read: 106 small game functions that are only sorted, the framework functions below 100 bytes, the bodies of most container functions.
+3. What is left to read: 106 small game functions that are only sorted, the framework functions below 100 bytes, the colour-format blocks of the largest drawing functions, the bodies of most container functions.
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
@@ -22,7 +22,7 @@
   (prizes at the end of a level, directions of type 28, cymbals and drums, "hidden" and "coming soon"). Settled on the way: what the zombie puzzles wait for, the mixes of mode 70, adding without 3D, smoothing.
   The original's own player save agrees with `tools/userfile.py` to the last byte. A third reader did most of the rest: resources, texts, screens, music, start-up.
 - **Run instead of read:** `tools/more_rules.py`, 157 runs of rules that were only read (waves, targets, ice, lessons, achievements, presents); six corrections, among them flags mistaken for rounds in modes 1 to 15.
-- **Leftovers written up:** packets, shop, texts, cloud, credits, storm, small parts of modes, and the framework's widgets, drawing and sound. The game never uses its FMOD code, shared cache or advertisements.
+- **Leftovers written up:** packets, shop, texts, cloud, credits, storm, small parts of modes, and the framework: window, input, parsers, widgets, drawing, fonts, picture files, sound. Of 1,717 small PNG files every one comes out as with our own decoder. The game never uses its FMOD code, shared cache or advertisements.
 - **Observer:** `Effects_Update` jumps into its own first bytes, which a hook replaces: such functions are now left out. Threads stand still while hooks are set; checked five times on our own busy program.
 - **Follower:** drops samples taken in the middle of an update, records everything it reads (`analysis/observed/*.tape`) so later checks can run on old sessions, and also checks packets and straight shots.
   Tried on a process of our own that mirrors an emulated level: watcher and follower attach and report without a difference. That is not the game; nothing is `observed` yet.

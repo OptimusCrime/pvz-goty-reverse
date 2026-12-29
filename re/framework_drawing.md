@@ -20,7 +20,7 @@ Every drawing goes through a canvas, which adds its offset, picks its colour (wh
 
 - 0x59f560 does nothing if the part asked for is outside the picture to the right or below.
 - Line cut (0x59ede0): *to the last pixel inside; 400 lines agree with our own cut.*
-- Stretching without 3D (0x5b31b0): *the part of the source in proportion.* Mirrored (0x5b3330): *what is cut at the right is missing at the left of the source.* Turned (0x5b2f40): box around the four corners; the game turns by matrix and does not come here.
+- Stretching without 3D (0x5b31b0): *the part of the source in proportion.* Mirrored (0x5b3330): *what is cut at the right is missing at the left of the source.* Turned (0x5b2f40): box around the four corners; the game turns by matrix, but without 3D pictures at a place with a fraction come here with the angle 0 (0x58a6b0).
 - 0x567cd0 colour from one number; *0x5f6bb0 matrices, left times right;* 0x5f6c70 a point, 0x5f6ce0 three numbers, 0x5f6e30 a turn; 0x59e510 width of a letter by way of a text of one letter.
 - Frame and filling by lines (0x5a1900, 0x5a1a10) end in filled rectangles.
 
@@ -66,7 +66,7 @@ Description files are read word by word: 0x610490 a word is a value if it begins
 - **Textures:** 0x568220 and 0x568350 know four formats: 8888, 4444, 565, 8 bits with colours; 0x568b80 makes one. A large picture is several textures in a grid; 0x56a750 gives the one for a place, with the shares of it, cut at its edge.
 - **Triangles across several textures:** 0x56b580 cuts one at the edges of a texture (its share 0 to 1, not the screen): left, top, right, bottom with 0x5c8330 and 0x5c8410; each edge (0x5c8d20, 0x5c9260) gives 0, 1 or 2 corners, new ones in proportion.
 
-**The five tests** (0x571ad0) draw a noise picture in tiles of 64 on a coloured ground (0x56ecf0, 0x56eb10, 0x56e4f0; texture 4444: 0x56e850), read the screen back (0x5707e0) and compare:
+**The five tests** (0x571ad0) draw a picture in tiles of 64 (0x56ecf0, 0x56eb10; texture 4444: 0x56e850) on plain blocks (0x56e4f0), for the clip test on stripes, read the screen back (0x5707e0) and compare. Only a wrong colour is an error; an uneven one or a wrong clip is a notice:
 - *0x56eda0 distance = sum of the squares of the three differences; more than 768 is a wrong pixel, so one colour may be off by 27.*
 - 0x56ee30 counts wrong pixels against one colour and notes whether all are alike, 0x56ef00 against stripes of black and white one pixel wide.
 - *0x5c84f0 is for screens of 32 bits, 0x5c86a0 for 16;* 24 bits end the test with an error.
