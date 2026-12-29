@@ -55,25 +55,25 @@ bool __fastcall ReadDemoOnce(unsigned char* app, void*, void* error) {
     reinterpret_cast<void(__cdecl*)(std::uint32_t)>(pvzre::kSeedAt)(g_demoSeed);
     return true;
 }
-bool StandsAtStart(const std::vector<HANDLE>& threads) {
+bool IsHeld(const std::vector<HANDLE>& threads) {
     for (HANDLE t : threads) {
         CONTEXT c{}; c.ContextFlags = CONTEXT_CONTROL;
         if (SuspendThread(t) == DWORD(-1)) continue;
-        const bool here = GetThreadContext(t, &c) && c.Eip == pvzre::kInitAt; ResumeThread(t);
+        const bool here = GetThreadContext(t, &c) && c.Eip == pvzre::kHoldAt; ResumeThread(t);
         if (here) return true;
     }
     return false;
 }
 void LoadDemoAndLetGo() {
-    auto* start = reinterpret_cast<unsigned char*>(pvzre::kInitAt); bool here = false;
+    auto* start = reinterpret_cast<unsigned char*>(pvzre::kHoldAt); bool here = false;
     if (memcmp(start, pvzre::kHold, sizeof pvzre::kHold)) { Log("play: the launcher does not hold the game"); return; }
-    for (int i = 0; i < 1000 && !here; ++i) { const std::vector<HANDLE> threads = OtherThreads(); here = StandsAtStart(threads); for (HANDLE t : threads) CloseHandle(t); if (!here) Sleep(5); }
+    for (int i = 0; i < 1000 && !here; ++i) { const std::vector<HANDLE> threads = OtherThreads(); here = IsHeld(threads); for (HANDLE t : threads) CloseHandle(t); if (!here) Sleep(5); }
     unsigned char* app = *reinterpret_cast<unsigned char**>(pvzre::kAppAt);
     if (!here || !app) Log("play: too late, the game had started already");
     else if (!app[0x581]) Log("play: the game was not started with -play");
     else { static GameText error; g_demoLoaded = g_readDemo(app, &error); g_demoSeed = SeedOf(app); Log("play: recording %s", g_demoLoaded ? "loaded" : "not accepted by the game"); }
     DWORD old; VirtualProtect(start, 2, PAGE_EXECUTE_READWRITE, &old);
-    *reinterpret_cast<volatile std::uint16_t*>(start) = static_cast<std::uint16_t>(pvzre::kInitStart[0] | pvzre::kInitStart[1] << 8);  // both bytes at once
+    *reinterpret_cast<volatile std::uint16_t*>(start) = static_cast<std::uint16_t>(pvzre::kHoldPlace[0] | pvzre::kHoldPlace[1] << 8);  // both bytes at once
     VirtualProtect(start, 2, old, &old); FlushInstructionCache(GetCurrentProcess(), start, 2);
 }
 bool IsKnownBuild() {

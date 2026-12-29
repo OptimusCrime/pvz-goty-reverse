@@ -23,8 +23,11 @@ static int CallWithEax(std::uint32_t address, int eax, int* ebxKept) {
 // Playing back: a start, a loader and a seed of our own at the game's places, then the head by which the launcher knows the game.
 // The loader counts its calls in the app and notes 77 as the seed; the seed goes to 0x7E0000.
 static int Play(int early) {
-    static unsigned char app[0xA18]; app[0x581] = 1; auto* count = reinterpret_cast<int*>(app + 0x604); auto* seed = reinterpret_cast<int*>(app + 8);
-    const unsigned char start[] = {0x55, 0x8B, 0xEC, 0x8B, 0x81, 0x04, 0x06, 0, 0, 0x5D, 0xC3};                                       // gives the number of calls so far
+    static unsigned char app[0xA18]; auto* count = reinterpret_cast<int*>(app + 0x604); auto* seed = reinterpret_cast<int*>(app + 8);
+    // as in the game: "-play" is noted by the first step only, then comes the place where it is held; gives the number of calls so far
+    unsigned char start[pvzre::kHoldAt - pvzre::kInitAt + 14]; memset(start, 0x90, sizeof start);
+    const unsigned char first[] = {0x55, 0x8B, 0xE9, 0xC6, 0x81, 0x81, 0x05, 0, 0, 1}, then[] = {0x38, 0x9D, 0x15, 0x09, 0, 0, 0x8B, 0x85, 0x04, 0x06, 0, 0, 0x5D, 0xC3};
+    memcpy(start, first, sizeof first); memcpy(start + sizeof start - sizeof then, then, sizeof then);
     const unsigned char load[] = {0xFF, 0x81, 0x04, 0x06, 0, 0, 0xC7, 0x41, 0x08, 77, 0, 0, 0, 0xB0, 0x01, 0xC2, 0x04, 0x00};
     const unsigned char sow[] = {0x8B, 0x44, 0x24, 0x04, 0xA3, 0, 0, 0x7E, 0, 0xC3};
     memcpy(reinterpret_cast<void*>(pvzre::kInitAt), start, sizeof start); memcpy(reinterpret_cast<void*>(pvzre::kReadDemoAt), load, sizeof load); memcpy(reinterpret_cast<void*>(pvzre::kSeedAt), sow, sizeof sow);

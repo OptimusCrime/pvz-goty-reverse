@@ -36,8 +36,8 @@ static bool IsGame(DWORD pid) {
 // Only if the place holds what we expect. Whether it was in time, the DLL says.
 static bool Hold(DWORD pid) {
     HANDLE p = OpenProcess(PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ, FALSE, pid); if (!p) return false;
-    void* at = reinterpret_cast<void*>(pvzre::kInitAt); unsigned char there[2]; DWORD old;
-    bool ok = ReadProcessMemory(p, at, there, 2, nullptr) && !memcmp(there, pvzre::kInitStart, 2) && VirtualProtectEx(p, at, 2, PAGE_EXECUTE_READWRITE, &old);
+    void* at = reinterpret_cast<void*>(pvzre::kHoldAt); unsigned char there[2]; DWORD old;
+    bool ok = ReadProcessMemory(p, at, there, 2, nullptr) && !memcmp(there, pvzre::kHoldPlace, 2) && VirtualProtectEx(p, at, 2, PAGE_EXECUTE_READWRITE, &old);
     if (ok) { ok = WriteProcessMemory(p, at, pvzre::kHold, 2, nullptr); VirtualProtectEx(p, at, 2, old, &old); FlushInstructionCache(p, at, 2); }
     CloseHandle(p); return ok;
 }
