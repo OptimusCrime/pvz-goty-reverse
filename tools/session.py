@@ -3,18 +3,19 @@
 
   python tools/session.py record <name>            you play; the original records itself, pvzre.dll only writes checksums
   python tools/session.py play <name> original     plays it back without us: must be the same as when it was recorded
-  python tools/session.py play <name> ours         plays it back with all our functions in place
+  python tools/session.py play <name> ours         plays it back with our proven functions in place (re/verified.csv); --all also with the others
   python tools/session.py again <name> <new>       plays it back with this computer's own drawing, sounds and clock and notes those: a new recording without anybody playing,
                                                   to check that playing back <new> gives exactly the same (after a while the clicks no longer fit the game; that does not matter)
   python tools/session.py compare <name>           where the runs part (also done after each playing back)
 Add --direct to hand the options to steam.exe itself instead of a steam:// address: that does without Steam's question (tried: nobody has to be there).
 Add --fast to play back up to 20 times as fast.
+Add --without=<file> to leave out the functions named in it, --limit=<seconds> to end a game that does not come to its end.
 Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
 """
-import ctypes, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
+import csv, ctypes, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
 from recording import Recording, full_screen, in_window
 from trace import align, compare, rows
-ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build/x86/bin/Release"; APP = 3590
+ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release"; APP = 3590
 def url(*options): return f"steam://run/{APP}//{urllib.parse.quote(' '.join(options))}/"
 def begin(options):
     """Through Steam, which starts the game's own wrapper with its licence check, either way."""
@@ -28,7 +29,10 @@ def run(options, words, trace):
     said = joiner.communicate()[0].strip(); print(said)
     if joiner.returncode: return False
     pid = int(next(l for l in said.splitlines() if l.startswith("game process")).split()[-1]); print("joined; waiting for the end of the game", flush=True)
-    while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout: time.sleep(2)
+    limit = next((float(a[8:]) for a in sys.argv if a.startswith("--limit=")), 1e9); since = time.time()
+    while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout:
+        time.sleep(2)
+        if time.time() - since > limit: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); print(f"ended after {limit:.0f} s: the game did not come to its end"); since = 1e18; time.sleep(3)
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
     if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)
     return True
@@ -50,6 +54,8 @@ def compared(name):
         if not path.exists() or not first.exists(): continue
         a, b = align(rows(first.read_bytes()), rows(path.read_bytes())); d = compare(a, b); good &= not d and bool(a); print(f"{other}: {min(len(a), len(b)):,} updates compared, " + (f"first difference in {d}" if d else "all the same"))
     return good
+def unproven(): return [] if "--all" in sys.argv else [r["name"] for r in csv.DictReader(open(ROOT / "re/verified.csv", encoding="utf-8")) if r["ok"] != "1"]
+def left_out(): return unproven() + [w for a in sys.argv if a.startswith("--without=") for w in pathlib.Path(a[10:]).read_text().split()]
 NOTED = {"draws": "pvzre.drawn", "sounds": "pvzre.heard", "clock": "pvzre.began"}  # after which updates a picture was drawn, when a sound had ended, the time of day at the first update
 def keep_noted(name): [shutil.move(BIN / file, RAW / f"{name}.{n}") for n, file in NOTED.items() if (BIN / file).exists()]
 def main():
@@ -78,7 +84,7 @@ def main():
     copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves(); [(BIN / f"pvzre.{n}").unlink(missing_ok=True) for n in NOTED]
     for n in NOTED:
         if (RAW / f"{name}.{n}").exists(): shutil.copy(RAW / f"{name}.{n}", BIN / f"pvzre.{n}")
-    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original"), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
+    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
     if what == "again": keep_noted(name)
     print("your own saves: " + ("untouched" if saves() == before else "CHANGED while playing back; this should not happen, please tell"))
     return not (done and compared(name))

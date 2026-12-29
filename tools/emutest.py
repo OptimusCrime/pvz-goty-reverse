@@ -19,6 +19,8 @@ from survey import ROOT
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", ROOT / "src/pvzre"
 AT = 0x40000000  # where our DLL lies in the emulator
 REGISTERS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
+REGISTER_NUMBERS = {"eax": 0, "ecx": 1, "edx": 2, "ebx": 3, "esi": 6, "edi": 7}
+SPECS = {}  # the functions of the sources, once a process has started
 LINE = re.compile(r"^REPLACE(?:_VOID)?\((0x[0-9A-Fa-f]+), (\d+), (\w+), ([\w, ]+)\)", re.M)
 
 def functions():
@@ -31,6 +33,7 @@ def functions():
             d = re.search(rf"^([\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
             if not d: raise SystemExit(f"{path.name}: no declaration of {name} at the start of a line")
             args = [tuple(re.sub(r"\s*/\*.*?\*/", "", a).strip().rsplit(" ", 1)) for a in d[2].split(",") if a.strip()]
+            if not args: places = []  # the bridge wants a place even so
             if len(args) != len(places): raise SystemExit(f"{name}: {len(args)} arguments, {len(places)} places")
             out[address] = name, pops, places, d[1], args, path.relative_to(SOURCES).as_posix()
     return out
@@ -41,11 +44,30 @@ class Dll:
         pe = pefile.PE(str(DLL)); pe.relocate_image(AT); self.image = pe.get_memory_mapped_image(); self.size = (len(self.image) + 0xFFFF) & ~0xFFF
         table = next(e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols if e.name == b"pvzre_table"); u32 = lambda a: struct.unpack_from("<I", self.image, a - AT)[0]
         first, last = u32(AT + table), u32(AT + table + 4); self.entries = {u32(a): u32(a + 8) for a in range(first + 12, last, 4) if 0x401000 <= u32(a) < 0x6D5000 and AT <= u32(a + 8) < AT + self.size}
-    def load(self, m): m.u.mem_map(AT, self.size); m.write(AT, self.image)
+        self.bodies = {}
+        for address, entry in self.entries.items():  # our function itself, behind the bridge: pushad, mov ebp, esp, one push per argument, call
+            at = entry - AT + 3
+            while self.image[at] == 0xFF: at += 3 if self.image[at + 1] == 0x75 else 6
+            if self.image[at] == 0xE8: self.bodies[address] = AT + at + 5 + struct.unpack_from("<i", self.image, at + 1)[0]
+    def load(self, m): m.u.mem_map(AT, self.size + 0x8000); m.write(AT, self.image); self.detours = {}; self.spare = AT + self.size
+    def stand_ins(self, m, but=()):
+        """Where the emulator has something of its own in place of one of the original's functions, ours is not run either when another one of ours calls it:
+        it goes to the original's address, as it does as long as that function is not rewritten. Not for the functions under test (but)."""
+        for address in m.stand_ins:
+            if address not in self.bodies or address not in SPECS or "ebp" in SPECS[address][2]: continue  # the way back hangs on ebp
+            if address not in self.detours:
+                places = SPECS[address][2]; stack = [i for _, i in sorted((int(p[1:]), i) for i, p in enumerate(places) if p.startswith("s"))]; code_ = b"\x55\x8b\xec\x53\x56\x57" + b"".join(b"\xff\x75" + bytes([8 + 4 * i]) for i in reversed(stack))
+                for i, p in enumerate(places):
+                    if not p.startswith("s"): code_ += b"\x8b" + bytes([0x45 | REGISTER_NUMBERS[p] << 3, 8 + 4 * i])
+                m.write(self.spare, code_ + b"\xe8" + struct.pack("<i", address - self.spare - len(code_) - 5) + b"\x8d\x65\xf4\x5f\x5e\x5b\x5d\xc3")
+                self.detours[address] = self.spare; self.spare += (len(code_) + 25) & ~15
+            body = self.bodies[address]; now = self.image[body - AT:body - AT + 5] if address in but else b"\xe9" + struct.pack("<i", self.detours[address] - body - 5)
+            if m.read(body, 5) != now: m.write(body, now); m.u.ctl_flush_tb()
 
+JOINED = {0x49B050: 0x49B06A}  # the list of functions has a function in two pieces: the second one lies right behind
 def code(address):
     """Instructions of one of the original's functions."""
-    return list(MD.disasm(IMG[offset(address):offset(address) + int(ROWS[address]["size"])], address))
+    return list(MD.disasm(IMG[offset(address):offset(address) + int(ROWS[address]["size"]) + (int(ROWS[JOINED[address]]["size"]) if address in JOINED else 0)], address))
 def constants(address, depth=1):
     """Numbers the function (and what it calls directly) compares or works with."""
     out = set()
@@ -73,7 +95,7 @@ JUMPS = lambda y: y.mnemonic.startswith("j") and y.mnemonic != "jmp"
 
 class Bench:
     """A level to work on, put back after every run."""
-    def __init__(self, level=33, crowd=False):
+    def __init__(self, level=33, crowd=False, desk=False):
         from world import World
         self.m = m = World(level=level); m.begin(); self.dll = Dll(); self.dll.load(m)
         for c, r, k in ((0, 0, 0), (1, 0, 1), (2, 1, 5), (3, 2, 16), (3, 2, 7), (4, 3, 19), (0, 4, 9), (1, 5, 41), (5, 1, 17), (6, 0, 3), (2, 4, 30)): m.add_plant(c, r, k)
@@ -87,25 +109,59 @@ class Bench:
             for i, z in enumerate(self.places["Zombie*"][8:16]): m.put(z + 0x2C, float(60 + 80 * i)); m.put(z + 8, 60 + 80 * i)
             of = {m.u32(z + 0x24): z for z in self.places["Zombie*"]}; ids = [m.u32(of[k] + 0x164) for k in (8, 9, 0, 2)]; m.put(of[9] + 0xF0, ids[0]); m.put(of[8] + 0xF4, *ids[1:], ids[1])  # a group of dancers
             for z in (of[26], of[29]): m.call(0x47BC70, 0x6F29C4, 3, 0, eax=0, esi=m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(z + 0x144) & 0xFFFF))  # these heads are shooting
+            m.put(of[1] + 0x148, m.u32(m.call(0x459460, *struct.unpack("<3I", struct.pack("<2fI", 0, 0, 0)), eax=m.app, ebx=143) + 0x9C))  # a head for a face of the player's
+            import csv; [m.put(int(r["variable"], 16), int(r["variable"], 16)) for r in csv.DictReader(open(ROOT / "analysis/variables.csv", encoding="utf-8")) if r["name"].startswith(("IMAGE", "SOUND")) and m.u32(int(r["variable"], 16)) == 0]  # pictures and sounds: each one another
             for i, (g, z) in enumerate(zip(self.places["GridItem*"], self.places["Zombie*"][8:12])): m.put(g + 8, 3); m.put(g + 0x10, i); m.put(g + 0x14, m.u32(z + 0x1C))
         spare = m.alloc(0x1000); rnd = m.alloc(0x1000); m.call(0x5FD530, 1234, ecx=rnd)  # room for results and lists; a generator of its own
         self.places |= {f"Pool<{k}>*": [m.board + at] for k, at in (("Zombie", 0xA8), ("Plant", 0xC4), ("Projectile", 0xE0), ("Coin", 0xFC), ("Mower", 0x118), ("GridItem", 0x134))}
-        self.places |= {"Hand*": [m.u32(m.board + 0x150)], "Message*": [m.u32(m.board + 0x158)], "Bank*": [m.u32(m.board + 0x15C)], "Intro*": [m.u32(m.board + 0x174)], "Packet*": [m.u32(m.board + 0x15C) + 0x28 + 0x50 * i for i in range(6)], "PlantsOn*": [spare], "WavePlan*": [spare], "Hit*": [spare], "Square*": [spare], "Random*": [rnd]}
+        squares = m.alloc(0x28C); [m.put(squares + 12 * i, 4 + i // 5, i % 5, 10000) for i in range(25)]; m.put(squares + 0x288, 25)
+        self.places |= {"Hand*": [m.u32(m.board + 0x150)], "Message*": [m.u32(m.board + 0x158)], "Bank*": [m.u32(m.board + 0x15C)], "Intro*": [m.u32(m.board + 0x174)], "Glow*": [m.u32(m.board + 0x154)], "Packet*": [m.u32(m.board + 0x15C) + 0x28 + 0x50 * i for i in range(6)], "PlantsOn*": [spare], "WavePlan*": [spare], "Hit*": [spare], "Square*": [spare], "Squares*": [squares], "Random*": [rnd]}
         fields = m.alloc(0x400); kinds = random.Random(5)  # match three: a mixed field, one with gaps; room for numbers; the plants of the garden
         for i in range(108): m.put(fields + 4 * i, kinds.choice((0, 3, 5, 8, 29, 31)) if i < 54 or kinds.random() < .8 else -1)
         for i in range(4): m.put(m.user + 0x388 + 0x58 * i, (38, 8, 16, 0)[i], i % 4, i, i % 4); m.put(m.user + 0x388 + 0x58 * i + 0x24, i, 1, 4)
+        systems = m.u32(m.u32(m.app + 0x940)); block, used = m.u32(systems), m.u32(systems + 4)  # particle systems without particles, and a text
+        for i in range(4): m.write(block + 0x2C * (used + i), bytes(0x2C)); m.put(block + 0x2C * (used + i), (24, 34, 28, 52)[i], 0, systems); m.put(block + 0x2C * (used + i) + 0x28, 0x7000 + i << 16 | used + i)
+        m.put(systems + 4, used + 4); m.put(systems + 0xC, used + 4); text = m.alloc(0x1C); m.write(text + 4, b"text"); m.put(text + 0x14, 4, 15)
+        self.places |= {"Particles*": [block + 0x2C * (used + i) for i in range(4)], "Text*": [text]}
+        def date(x):  # a date from seconds without the time zone of this computer: year and day of the year
+            out, t = x.arg(0), x.u32(x.arg(1)) + (x.u32(x.arg(1) + 4) << 32); day = t // 86400 % 2 ** 31; x.put(out, t % 60, t // 60 % 60, t // 3600 % 24, 1, 0, 70 + day // 365, 0, day % 365, 0); x.ret(0)
+        m.replace(0x6A211F, date)
         self.places |= {"MatchField*": [fields, fields + 216], "int*": [fields + 0x200, fields + 0x240], "PottedPlant*": [m.user + 0x388 + 0x58 * i for i in range(4)]}
         effects = m.u32(m.app + 0x940); pool = m.u32(effects + 8); block, used = m.u32(pool), m.u32(pool + 4)
+        def slots(pool, size, id_at, n):  # new records of a pool of effects, all zero but the id
+            block, used = m.u32(pool), m.u32(pool + 4); have = [block + size * (used + i) for i in range(n)]
+            for i, a in enumerate(have): m.write(a, bytes(size)); m.put(a + id_at, 0x7100 + i << 16 | used + i)
+            m.put(pool + 4, used + n); m.put(pool + 0xC, used + n); m.put(pool + 0x10, m.u32(pool + 0x10) + n); return have
+        band = m.alloc(0x40); m.put(band, 0, 20, 1.0, 1); trails = slots(m.u32(effects + 4), 0xEC, 0xE8, 2); groups = slots(m.u32(effects + 12), 0x30C, 0x308, 5)  # one point, everything, one inside another, nothing, a shared one
+        for t in trails: m.put(t + 0xB0, 100); m.put(t + 0xB4, band)
+        bodies = [a for a in range(block, block + 160 * used, 160) if m.u32(a + 0x9C) >> 16]; ident = lambda a, at: m.u32(a + at); some = [ident(a, 0x9C) for a in bodies]
+        def hang(group, *what):
+            for i, (kind, n) in enumerate(what): m.put(group + 0x30 * i, n, kind, 1.0, 0.0, 5.0 * i, 0.0, 1.0, -3.0, 0.0, 0.0, 1.0, 0)
+            m.put(group + 0x300, len(what))
+        hang(groups[0], (2, some[-1])); hang(groups[1], (0, ident(self.places["Particles*"][0], 0x28)), (1, ident(trails[0], 0xE8)), (2, some[-2]), (3, ident(groups[0], 0x308)), (2, some[-3]), (2, 0x12340000)); hang(groups[2], (3, ident(groups[4], 0x308)), (0, 0)); hang(groups[4], (2, some[-4]), (1, ident(trails[1], 0xE8)))
+        links = m.alloc(0x40); m.put(links, *(ident(g, 0x308) for g in groups), 0, 0x12340001); data = m.u32(bodies[0] + 0xC); track = m.u32(data); frames = m.u32(track + 4)
+        for i, a in enumerate(bodies[:3]): m.put(m.u32(a + 0x58) + 0x40, ident(groups[(0, 2, 1)[i]], 0x308))
+        times = m.alloc(0x40); m.put(times, .25, 3, 4, 0.0, 0, 0, .75, 1, 2); nodes = m.alloc(0x100); m.put(nodes, nodes + 0x20, 3, nodes + 0x20, 1, nodes, 0, nodes + 0x5C, 2)
+        for i, (t, c, k) in enumerate(((.1, 1, 1), (.4, 2, 5), (.8, 3, 1), (0.0, 7, 0), (1.0, 1, 1))): m.put(nodes + 0x20 + 20 * i, t, 1.0 * i, 3.0 + i, c, k)
+        self.places |= {"Attachment*": groups, "std::uint32_t*": [links + 4 * i for i in range(7)], "AnimationFrame*": [frames, frames + 0x2C * 5, m.u32(track + 16)], "AnimationTrack*": [m.u32(bodies[0] + 0x58) + 0x60], "FrameTime*": [times, times + 12, times + 24], "FloatTrack*": [nodes, nodes + 8, nodes + 16, nodes + 24], "Point*": [times], "AnimationData*": [data], "Pool<Animation>*": [pool], "Pool<Attachment>*": [m.u32(effects + 12)], "float*": [m.u32(effects + 8) and bodies[1] + 0x24]}
         self.places["Animation*"] = [block + 160 * i for i in range(used) if m.u32(block + 160 * i + 0x9C) >> 16][:12]; self.ids = [m.u32(a + n) for kind, n in (("Zombie*", 0x164), ("Plant*", 0x148), ("Animation*", 0x9C)) for a in self.places[kind]]
         m.put(0x7E51A4, 1)  # the processor has SSE2: numbers too large for a whole number become 0x80000000, as in the game
+        if desk: from emudesk import Desk; self.outside = []; self.silent = set(); self.desk = Desk(self)  # window system, screens, sounds and music
+        if desk:  # words to type on the lawn, each with the letters typed so far
+            self.words = [m.alloc(0x38) for _ in range(10)]; m.put(m.app + 0x9B0, *self.words)
+            for i, w in enumerate(self.words): m.write(w + 4, b"word%d" % i); m.put(w + 0x14, 5, 15); m.put(w + 0x30, 0, 15)
         self.loaded = set(m.loaded)  # animations; what a run loads is forgotten with its memory
         self.fixed = {m.u32(effects + 4 * i) + at + 0xC for i in (0, 2, 3) for at in ((0, 0x1C, 0x38) if i == 0 else (0,))}  # next free slot of the effects: a new one must not land on one that is there
+        if desk: self.fixed |= {w + at for w in self.words for at in range(0, 0x38, 4)}  # texts stay whole
         self.outside = []  # what was called of the parts that are absent in the emulator (pictures, sound, Windows), in order
-        for at, act in list(m.actions.items()): m.actions[at] = lambda x, at=at, act=act: (self.outside.append(f"{at:#x}"), act(x))[1]
+        for at, act in [(at, act) for at, act in m.actions.items() if at not in getattr(self, "silent", ())]: m.actions[at] = lambda x, at=at, act=act: (self.outside.append(f"{at:#x}"), act(x))[1]
+        if crowd: pictures_drawn(self)
         self.scratch = m.alloc(0x100); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
         self.pages = set(); self.read = {}
         self.base = {p: m.read(p << 12, 4096) for a, n in ((0, 0x1000), (0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
         def wrote(u, kind, address, size, value, data): self.pages.add(address >> 12); self.pages.add(address + size - 1 >> 12)
+        def nothing(u, kind, address, size, value, data): self.null |= u.mem_read(u.reg_read(UC_X86_REG_EIP), 1) != b"\x64"  # address 0 is also the head of the exception list, which only the original keeps (fs:[0])
+        self.null = False; m.u.hook_add(UC_HOOK_MEM_WRITE | UC_HOOK_MEM_READ, nothing, begin=0, end=3)
         m.u.hook_add(UC_HOOK_MEM_WRITE, wrote); write = m.write
         def noted(a, data): self.pages.update(range(a >> 12, (a + len(data) + 4095) >> 12)); write(a, data)  # the parts done in Python write past the emulator's eyes
         m.write = noted
@@ -114,6 +170,7 @@ class Bench:
         """Records of a pool, live ones made by hand where the level has none: all zero but the id."""
         m = self.m; id_at = 0xD0 if size == 0xD8 else size - 4; block = m.u32(m.board + head); used = m.u32(m.board + head + 4); have = [block + size * i for i in range(used) if m.u32(block + size * i + id_at) >> 16]
         for i in range(used, max(used, n)): a = block + size * i; m.write(a, bytes(size)); m.put(a + id_at, 0x7000 + i << 16 | i); m.put(a, m.app, m.board); have.append(a)
+        if m.u32(m.board + head + 0xC) == used: m.put(m.board + head + 0xC, max(used, n))  # a new one lands behind them
         m.put(m.board + head + 4, max(used, n)); return have
     def note(self, u, kind, address, size, value, data):
         """What the original reads of the level, by the instruction that reads it."""
@@ -132,42 +189,398 @@ class Bench:
         """(result, registers, differences) of one run, or the reason why it did not finish."""
         m = self.m; m.u.reg_write(UC_X86_REG_FPSW, 0); self.outside.clear(); m.sounds.clear(); m.top = self.free; m.loaded = set(self.loaded)
         import emulate; m.u.mem_write(emulate.STACK + emulate.STACK_SIZE - 0x11000, bytes(0x10000))  # what earlier runs left there would find its way into unused parts of texts
+        self.null = False
         try: m.call(at, *stack, limit=limit, **regs)
         except Exception as e: self.restore(); return None, str(e)
+        if self.null: self.restore(); return None, "goes through a null pointer"
+        if any(0x401000 <= p << 12 < 0x6EA000 for p in self.pages): self.restore(); return None, "writes into the program"
         if any(self.end <= p << 12 < self.low + 0x8000000 for p in self.pages): self.restore(); return None, "writes behind the level"  # a slot that no pool has: nothing would put that back
-        top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0) if top else None
+        top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0 + top) if top else None  # FP0 is the first place of the unit, not the top of its stack
         return {"eax": m.eax & 0xFFFFFFFF, "st0": st0, "regs": {r: getattr(m, r) & 0xFFFFFFFF for r in REGISTERS}, "esp": m.esp, "outside": list(self.outside) + list(m.sounds), "memory": self.restore()}, None
 
+def pictures_drawn(b):
+    """A page to draw on, 800 by 600; what is drawn there is only noted: the picture or animation with its colours, the place, and the state of the page."""
+    m = b.m; page = m.alloc(0x80); image = m.alloc(0x40); m.put(image + 0x24, 800, 600, 1, 1); m.call(0x59E6C0, 0, ecx=page); m.put(page + 4, image)
+    for a in (0x6D3F40, 0x6D4020): m.call(a)  # colours set when the program starts
+    def note(at, registers, words, pop, graphics, rects=(), animation=False, bools=()):
+        def drawn(x):
+            values = [getattr(x, r) & 0xFFFFFFFF for r in registers] + [x.arg(i) for i in range(words)]
+            page = x.read(values[graphics] + 8, 0x42); values[graphics] = page.hex()
+            for i in bools: values[i] &= 255  # the rest of the word means nothing
+            for i in rects: values[i] = x.read(values[i], 36 if (at, i) == (0x520A40, 3) else 16).hex()
+            if animation and values[0]: values.append(x.read(values[0] + 0x24, 0x5C).hex())
+            b.outside.append(f"{at:#x} {values}"); x.ret(0, pop)
+        m.replace(at, drawn)
+    note(0x59F900, ("ecx",), 3, 12, 0); note(0x59F6C0, ("ecx",), 4, 16, 0, (2, 3)); note(0x520D90, ("edi", "esi"), 4, 0, 1); note(0x520E60, ("edi", "esi"), 4, 0, 1); note(0x520BC0, ("esi",), 6, 0, 0)
+    note(0x520A40, ("eax", "ecx", "ebx"), 4, 0, 1, (2, 3, 4, 5)); note(0x477F00, ("eax", "edx"), 4, 16, 2); note(0x520CA0, ("esi",), 7, 0, 0); note(0x5A03E0, ("ecx",), 5, 20, 0)
+    note(0x59F180, ("ecx",), 3, 12, 0); note(0x59F2C0, ("ecx",), 4, 16, 0, (4,)); note(0x59F9A0, ("ecx",), 4, 16, 0, (4,)); note(0x59F850, ("ecx",), 3, 12, 0, (2, 3)); note(0x59EB80, ("ecx",), 4, 16, 0); note(0x478050, ("ecx", "ebx", "eax"), 2, 8, 0); note(0x4780C0, ("ecx", "ebx", "eax"), 2, 8, 0); note(0x495D30, (), 9, 0, 0, bools=(7, 8))
+    note(0x47AEB0, ("ecx",), 2, 8, 1, animation=True); note(0x46BEE0, (), 2, 8, 1); note(0x406830, ("ecx",), 2, 8, 1)
+    import csv; font = m.alloc(0x60); m.put(font, 0x6FDF4C); [m.put(int(r["variable"], 16), font) for r in csv.DictReader(open(ROOT / "analysis/variables.csv", encoding="utf-8")) if r["name"].startswith("FONT") and m.u32(int(r["variable"], 16)) == 0]  # one font for all
+    letters = lambda x, a: x.read(x.u32(a + 4) if x.u32(a + 0x18) > 15 else a + 4, x.u32(a + 0x14)); m.replace(0x5A93E0, lambda x: x.ret(7 * x.u32(x.arg(0) + 0x14), 4))
+    m.replace(0x5AA240, lambda x: (b.outside.append(f"text {letters(x, x.arg(3))} {x.arg(1)} {x.arg(2)} {x.read(x.arg(4), 16).hex()} {x.read(x.arg(0) + 8, 0x42).hex()}"), x.ret(0, 24))[1])
+    [m.replace(a, lambda x: x.ret(x.ecx)) for a in (0x5BCF70, 0x55E470)]  # its list of earlier states holds an address on the stack
+    nodes = m.alloc(0x20); m.put(nodes, 0, nodes + 0x10); m.put(nodes + 0x10, 1, 0)
+    def started(x):  # a particle system; those for beards and glasses may have two emitters, although no particles are loaded
+        a, kind = x.arg(0), x.edx; x.put(a, kind, x.arg(3)); x.put(a + 0x18, x.u32(a + 8) + 0x68); x.put(a + 0x20, x.ecx)
+        if kind >= 0x5E and x.u32(b.scratch + 0xF0): x.put(a + 0xC, nodes, nodes + 0x10, 2)
+        x.ret(None, 16)
+    m.replace(0x524610, started)
+    m.replace(0x5A1300, lambda x: x.ret(100)); m.replace(0x5A1320, lambda x: x.ret(80)); b.places["Graphics*"] = [page]; b.places["BodyPlace*"] = [m.alloc(0x20)]
 TRACKS = (0x6F2F28, 0x6FB5A8, 0x6F28D4, 0x6FB348, 0x6FB3BC, 0x6EE470, 0x6FBC38, 0x6F29C4, 0x6FB3EC)  # names of parts of animations, in the original's own data (const char*)
 SECONDS = float(os.environ.get("PVZRE_SECONDS", 40))  # how long to look for ways not seen yet
-SMALL = {"column": range(-1, 10), "row": range(-1, 7), "type": range(-1, 54), "kind": range(-1, 54), "x": range(-60, 860), "y": range(-60, 660), "amount": range(0, 400), "cost": range(0, 400), "wave": range(0, 30)}
-CROWD = None
+SMALL = {"column": range(-1, 10), "row": range(-1, 7), "type": range(-1, 54), "kind": range(-1, 54), "x": range(-60, 860), "y": range(-60, 660), "amount": range(0, 400), "cost": range(0, 400), "wave": range(0, 30), "way": range(0, 2)}
+DESKED = ("Plant_Name", "Plant_ToolTipText", "Board_BeginPlay", "Board_CollectAndCount", "Board_FadeOut", "Board_LevelWon", "Board_NextRound", "Board_MouseUp", "Board_MouseDown", "Board_KeyDown", "Board_ZombieGotThrough", "Board_TypedCheat", "Board_UpdateToolTip",
+    "TreeOfWisdom_OpenStore", "ZenGarden_OpenStore", "TreeOfWisdom_Leave", "ZenGarden_NextGarden", "ZenGarden_SellPlant", "ZenGarden_PlacePot", "ZenGarden_Update", "ZenGarden_ClickDave", "ZenGarden_Click", "ZenGarden_LeaveGarden", "TreeOfWisdom_Click",
+    "TreeOfWisdom_Grow", "TreeOfWisdom_Update", "Challenge_UpdateSlotMachine", "Challenge_InitLevel", "Challenge_PuzzleDone", "Challenge_Click", "Challenge_Update", "Challenge_ToolTip", "VaseBreaker_ShowShovelAdvice", "VaseBreaker_TalkBetweenRounds",
+    "VaseBreaker_OpenVase", "Beghouled_MatchFound", "Beghouled_Update", "Beghouled_ClickUpgrade", "LastStand_UpdateButton", "IZombie_Update", "Squirrel_Uncovered", "Squirrel_Update")  # of the board and the garden, but they open windows
+CROWD = DESK = None
+def desk():
+    """The level with stand-ins for what lies outside of it, for the files about the program, its screens, players and texts."""
+    global DESK
+    DESK = DESK or Bench(desk=True); return DESK
 def crowd():
     """The level with many zombies, made when the first function about them is tested."""
     global CROWD
     CROWD = CROWD or Bench(crowd=True); return CROWD
-def zombie_case(b, pokes, mine, reals, rng):
+def zombie_case(b, pokes, mine, reals, exact, rng, pictures=(), parts=()):
     """Values a zombie's own fields really take, another moment of its animation and other random numbers."""
     m = b.m; at = next((x for x in mine if x in b.places["Zombie*"]), 0); f32 = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
     if at and rng.random() < .6:
         for _ in range(rng.choice((1, 1, 2, 3))):
-            field = rng.choice((0x28, 0x28, 0x28, 0x28, 0x64, 0x68, 0x84, 0x2C, 0xC8, 0x6C, 0x60, 0xAC, 0xB4, 0xB0, 0x48, 0x74, 0x12C, 0x1C))
-            if field in (0x84, 0x2C):
+            field = rng.choice((0x28, 0x28, 0x28, 0x28, 0x64, 0x68, 0x84, 0x2C, 0xC8, 0x6C, 0x60, 0xAC, 0xB4, 0xB0, 0x48, 0x74, 0x12C, 0x1C, 0xC0, 0x11C, 0x118, 0x38))
+            if field == 0x11C: pokes[at + field, 4] = f32(rng.choice((.5, .75, 1.0, 1.5)))
+            elif field == 0x118:
+                if rng.random() < .3: pokes[at + field, 4] = 0  # no animation
+            elif field in (0x84, 0x2C):
                 v = rng.uniform(-60, 130) if field == 0x84 else rng.uniform(-250, 950); pokes[at + field, 4] = f32(v)
                 if field == 0x2C: pokes[at + 8, 4] = int(v) & 0xFFFFFFFF
-            else: pokes[at + field, 4] = rng.choice({0x28: range(96), 0x64: range(11), 0x68: (0, 1, 2, 5, 19, 20, 21, 40, 100, 200, 400), 0xC8: (0, 1, 20, 60, 100, 180, 270, 500, 1800, 3000), 0x6C: (0, 1, -2, -3, -4), 0x60: range(64), 0x48: range(-1, 12), 0x74: range(4), 0x12C: range(3), 0x1C: range(6)}.get(field, (0, 0, 1, 2, 300))) & 0xFFFFFFFF
+            else: pokes[at + field, 4] = rng.choice({0x28: range(96), 0x64: range(11), 0x68: (0, 1, 2, 5, 19, 20, 21, 40, 100, 200, 400), 0xC8: (0, 1, 20, 60, 100, 180, 270, 500, 1800, 3000), 0x6C: (0, 1, -2, -3, -4), 0x60: range(64), 0x48: range(-1, 12), 0x74: range(4), 0xC0: (19, 20, 69, 168, 169, 269, 270), 0x38: (23, 41, 47, 83), 0x12C: range(3), 0x1C: range(6)}.get(field, (0, 0, 1, 2, 300))) & 0xFFFFFFFF
+    if at and rng.random() < .3: pokes[at + rng.choice((0xBA, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0x51)), 1] = rng.randrange(2)
     if at and rng.random() < .5:
         body = m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(at + 0x118) & 0xFFFF); v = rng.choice([x for x in reals if 0 < x < 1] or [.5]) if rng.random() < .7 else rng.random()
         pokes[body + 4, 4] = f32(min(1, v + .004)); pokes[body + 0x94, 4] = f32(max(0, v - .004))
+    if rng.random() < .3: pokes[m.board + 0x5568, 4] = pokes[m.user + 0x50, 4] = rng.choice((1, 2, 3, 4, 5, 6, 9, 10, 14, 15, 19, 24, 25, 34, 35, 44, 45, 49, 50, 51, rng.randrange(1, 52))); pokes[m.user + 0x58, 4] = rng.choice((0, 0, 1)); pokes[m.board + 0x5594, 4] = rng.choice((0, 30)); pokes[m.board + 0x558C, 4] = 0
+    if rng.random() < .1: pokes[m.board + rng.choice((0x5779, 0x577B, 0x577C, 0x577D, 0x577E)), 1] = 1
+    if at and rng.random() < .15:  # one of its animations is over, or gone
+        i = m.u32(at + rng.choice((0x118, 0x118, 0x144, 0x148, 0x140, 0x154))); a = m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (i & 0xFFFF)
+        if i: pokes[(a + 0x9C, 4) if rng.random() < .2 else (a + 0x5C, 4)] = rng.choice((0, 1, 1, 1))
     if at and rng.random() < .3:  # another one of its group
         group = [x for x in (m.u32(at + n) for n in (0xF0, 0xF4, 0xF8, 0xFC, 0x100)) if x]
-        if group: pokes[m.u32(m.board + 0xA8) + 0x168 * (rng.choice(group) & 0xFFFF) + rng.choice((0xB0, 0xB4, 0x50, 0xAC, 0xEC, 0xB8)), 4] = rng.choice((0, 1, 0x100))
+        if group: pokes[m.u32(m.board + 0xA8) + 0x168 * (rng.choice(group) & 0xFFFF) + rng.choice((0xB0, 0xB4, 0x50, 0xAC, 0xEC, 0xB8)), 4] = rng.choice((0, 1, 0x100)); pokes[m.u32(m.board + 0xA8) + 0x168 * (rng.choice(group) & 0xFFFF) + 0x28, 4] = rng.choice([x for x in exact if 0 <= x < 96] or [0])
+    small = [x for x in exact if 0 <= x < 2000] or [0]
+    if at and m.u32(at + 0x24) == 25 and rng.random() < .8:  # the boss: its ball, rows, times, stages, the three on ropes
+        pool = m.u32(m.u32(m.app + 0x940) + 8); live = [i for i in range(m.u32(pool + 4)) if m.u32(m.u32(pool) + 0xA0 * i + 0x9C) >> 16]
+        if rng.random() < .6: i = rng.choice(live[-20:]); pokes[at + 0x140, 4] = m.u32(m.u32(pool) + 0xA0 * i + 0x9C); pokes[m.u32(pool) + 0xA0 * i + 0x10, 4] = rng.choice((0, 3)); pokes[m.u32(pool) + 0xA0 * i + 0x5C, 4] = rng.randrange(2); pokes[m.u32(pool) + 0xA0 * i + 0x2C, 4] = f32(rng.uniform(-200, 800))
+        pokes[at + 0x14C, 4] = rng.randrange(5); pokes[at + 0x130, 4] = rng.randrange(5); pokes[at + 0x80, 4] = rng.randrange(3); pokes[at + 0x150, 1] = rng.randrange(2); pokes[at + 0x12C, 4] = rng.randrange(4)
+        for field in (0x114, 0x134, 0x138, 0x13C):
+            if rng.random() < .6: pokes[at + field, 4] = rng.choice((0, 0, 1, 2, 500))
+        for field in (0xF4, 0xF8, 0xFC):
+            if rng.random() < .4: o = rng.choice(b.places["Zombie*"]); pokes[at + field, 4] = m.u32(o + 0x164); pokes[o + 0xB0, 4] = rng.choice((0, 5)); pokes[o + 0x28, 4] = rng.choice((8, 6, 7))
+        if rng.random() < .4: pokes[at + 0x28, 4] = rng.randrange(77, 93)
+        if rng.random() < .4: pokes[at + 0x68, 4] = 0
+        if rng.random() < .3: pokes[at + 0x60, 4] = rng.choice((100, 3499, 3500, 7999, 8000, 12499, 12500, 20000))
+        if rng.random() < .4: p = rng.choice(b.places["Plant*"]); pokes[p + 0x28, 4] = rng.randrange(9); pokes[p + 0x1C, 4] = rng.randrange(5)
+        if rng.random() < .3: o = rng.choice(b.places["Mower*"]); pokes[o + 8, 4] = f32(rng.uniform(-50, 800)); pokes[o + 0x14, 4] = rng.randrange(5)
+        if rng.random() < .1: pokes[m.u32(m.app + 0x95C) + 8, 4] = rng.choice((-1 & 0xFFFFFFFF, 3))
+        if rng.random() < .15: pokes[m.app + 0x91C, 4] = 2
+    for place in mine:  # what a player chose for a face: nine colours, nine parts
+        if place in b.places["int*"]: pokes.update({(place + 4 * i, 4): rng.choice((-1, 0, 1, 5, 9, 13)) & 0xFFFFFFFF for i in range(18)}); pokes[at + 0x148, 4] = next(m.u32(z + 0x148) for z in b.places["Zombie*"] if m.u32(z + 0x24) == 1)
+    for place in mine:  # where its parts are, as Zombie_PlaceEffects says it, cut off somewhere or not
+        if place in b.places["BodyPlace*"]: pokes.update({(place + 4 * i, 4): v for i, v in enumerate((3, 9, -4 & 0xFFFFFFFF, f32(rng.choice((0, -20, 12.5))), f32(rng.uniform(-100, 800)), f32(rng.uniform(0, 500)), f32(rng.choice((-200, -200, -100, 10, 60)))))})
+    if at and rng.random() < .5: pokes[at + rng.choice((0x68, 0x68, 0x114)), 4] = rng.choice(small)  # times and states this very function asks for
+    if at and rng.random() < .4: pokes[at + 0x28, 4] = rng.choice(small)
+    if at and rng.random() < .3: field = rng.choice((0x84, 0x2C, 0x34)); v = rng.choice(reals or [0.0]) + rng.choice((-8, -.01, 0, .01, 8)); pokes[at + field, 4] = f32(v); pokes.update({(at + 8, 4): int(v) & 0xFFFFFFFF} if field == 0x2C and abs(v) < 2000 else {})
+    if at and rng.random() < .15: pokes[at + 0x154, 4] = i = rng.choice([m.u32(x + 0x9C) for x in b.places["Animation*"]] + [0x1FFFF]); pokes.update({(m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (i & 0xFFFF) + 0x5C, 4): rng.randrange(2)} if i != 0x1FFFF else {})  # pressed flat by a mower
+    if at and parts and rng.random() < .4:  # its body or what hangs on it plays a part this function asks for
+        body = m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(at + rng.choice((0x118, 0x118, 0x144))) & 0xFFFF); part = rng.choice(parts); key = m.u32(body + 0xC), part
+        if key not in b.parts: m.call(0x47B250, b.scratch + 0x80, b.scratch + 0x84, eax=body, edx=part); b.parts[key] = m.u32(b.scratch + 0x80), m.u32(b.scratch + 0x84); b.restore()
+        pokes[body + 0x18, 4], pokes[body + 0x1C, 4] = b.parts[key]
+    if at and rng.random() < .1: row = m.u32(at + 0x1C); x = rng.randrange(-60, 20); pokes.update({(at + 8, 4): x & 0xFFFFFFFF, (at + 0x2C, 4): f32(x), (m.app + 0x918, 4): rng.randrange(61, 71)}); [pokes.update({(g + 8, 4): 12, (g + 0xC, 4): rng.choice((0, 0, 0, 29)), (g + 0x10, 4): 0, (g + 0x14, 4): (row + i) % 5, (g + 0x4C, 4): rng.choice((0, 1, 4, 24, 25, 26, 40))}) for i, g in enumerate(b.places["GridItem*"])]  # right before a brain
+    if at and rng.random() < .3:  # what it wears and holds, close to the next stage or whole
+        item, full, left_ = rng.choice(((0xC4, 0xD4, 0xD0), (0xD8, 0xE0, 0xDC))); whole = rng.choice((100, 370, 1100)); pokes[at + item, 4] = rng.choice((1, 2, 3) if item == 0xD8 else (1, 2, 3, 4, 7, 8, 9)); pokes[at + full, 4] = whole
+        pokes[at + left_, 4] = max(0, rng.choice((whole // 3, whole * 2 // 3, whole, 20)) + rng.randrange(-2, 25))
+    if at and rng.random() < .3: whole = rng.choice((270, 500, 1350, 3000)); pokes[at + 0xCC, 4] = whole; pokes[at + 0xC8, 4] = max(0, rng.choice((whole // 3, whole * 2 // 3, whole)) + rng.randrange(-2, 25))
+    if at and pictures and m.u32(at + 0x24) == 22 and rng.random() < .5:  # what its arm shows
+        data = m.u32(m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(at + 0x118) & 0xFFFF) + 0xC); v = m.u32(rng.choice(pictures))
+        for t in (m.u32(data) + 0xC * n for n in range(m.u32(data + 4))):
+            if m.read(m.u32(t), 21) == b"Zombie_catapult_pole\0": pokes.update({(m.u32(t + 4) + 0x2C * n + 0x20, 4): v for n in range(m.u32(t + 8))})
+    if at and rng.random() < .1: few = rng.randrange(1, 10); pokes.update({(o + 0xEC, 1): 1 for i, o in enumerate(b.places["Zombie*"]) if o != at and i > few})  # not many left
+    if rng.random() < .1: pokes.update({(m.u32(0x731C90) + 4 + 0x34 * n, 4): f32(rng.choice((0, 10))) for n in range(0x70)})  # sounds that vary
+    if at and pictures and rng.random() < .15: body = m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(at + 0x118) & 0xFFFF); v = m.u32(rng.choice(pictures)); pokes.update({(m.u32(body + 0x58) + 0x60 * n + 0x44, 4): v for n in range(m.u32(m.u32(body + 0xC) + 4))})  # its parts show a picture this function asks for
+    if at and m.u32(at + 0x24) in (1, 23, 27) and rng.random() < .3: pokes[at + 0x24, 4] = {1: 33, 23: 32, 27: 31}[m.u32(at + 0x24)]  # the kinds that are not in the level
+    if rng.random() < .05: pokes[m.board + 0x5564, 4] = rng.randrange(10)
+    if at and rng.random() < .1: pokes[at + 0x110, 4] = m.u32(rng.choice(b.places["Attachment*"]) + 0x308)
+    if at and rng.random() < .07:  # food in the fish tank, and it is hungry
+        pokes.update({(m.board + 0x5624, 1): 0, (m.board + 0x561C, 4): 0, (m.board + 0x5618, 4): 0xFFFFFFFF, (at + 0xC8, 4): rng.choice((5, 50, 150, 151)), (at + 0x28, 4): 64, (at + 0x60, 4): 100 * rng.randrange(2), (at + 0x64, 4): 10})
+        for g in b.places["GridItem*"]: pokes.update({(g + 8, 4): rng.choice((6, 6, 5)), (g + 0x18, 4): rng.choice((0, 14, 15, 40)), (g + 0x24, 4): f32(rng.uniform(0, 700)), (g + 0x28, 4): f32(rng.uniform(80, 500))})
+    if at and rng.random() < .1: pokes[at + 0xBF, 1] = 1; pokes[at + 0xC0, 4] = max(0, rng.choice(small) - rng.randrange(2))  # has bitten garlic
+    if rng.random() < .1: pokes[m.app + 0x918, 4] = rng.choice([x for x in small if x < 72])
+    if rng.random() < .02: pokes[m.board + 0xB8, 4] = m.u32(m.board + 0xB0) - 1  # no room for more enemies
+    if at and rng.random() < .06:  # the last enemy of a level or of a round
+        level = rng.choice((4, 9, 14, 19, 24, 29, 34, 39, 44, 49, 50)); pokes.update({(o + 0xEC, 1): 1 for o in b.places["Zombie*"] if o != at}); pokes.update({(m.board + 0x5624, 1): 0, (m.board + 0x5614, 1): 0, (m.board + 0x561C, 4): 0, (m.board + 0x5618, 4): 0xFFFFFFFF, (m.board + 0x5594, 4): m.u32(m.board + 0x557C), (at + 0x70, 1): 0, (at + 0xEC, 1): 0,
+            (m.app + 0x918, 4): rng.choice((0, 0, 31, 31, 2)), (m.board + 0x5568, 4): level, (m.user + 0x50, 4): level, (m.u32(m.board + 0x178) + 0x6C, 4): rng.randrange(5)})
+    giant = at and m.u32(at + 0x24) == 23
+    if giant and rng.random() < .3: x = rng.randrange(180, 640); pokes[at + 8, 4] = x; pokes[at + 0x2C, 4] = f32(x)
+    if giant and rng.random() < .3: p = rng.choice(b.places["Plant*"]); pokes.update({(at + 0x28, 4): 70, (p + 0x24, 4): 46, (p + 0x40, 4): rng.randrange(1, 25), (p + 0x1C, 4): m.u32(at + 0x1C), (p + 8, 4): max(0, pokes.get((at + 8, 4), m.u32(at + 8)) - rng.randrange(80))})
+    if at and rng.random() < (.25 if giant else .07):  # a vase on its square
+        x = rng.randrange(60, 600); row = pokes.get((at + 0x1C, 4), m.u32(at + 0x1C)); pokes.update({(at + 8, 4): x, (at + 0x2C, 4): f32(x), (m.app + 0x918, 4): rng.choice((0, *range(51, 61)))}); pokes[m.user + 0x50, 4] = 35
+        for i, g in enumerate(b.places["GridItem*"]): pokes.update({(g + 8, 4): 7, (g + 0x10, 4): max(0, x - 40) // 80 + i % 2, (g + 0x14, 4): row, (g + 0xC, 4): 3})
+    pokes[b.scratch + 0xF0, 4] = rng.randrange(2)  # with emitters
+    if rng.random() < .05: systems = m.u32(m.u32(m.app + 0x940)); pokes[systems + 0x10, 4] = m.u32(systems + 8) - rng.randrange(3)  # no room for more particles
+    if at and m.u32(at + 0x24) == 13 and rng.random() < .3: pokes[at + 0xF0, 4] = pokes[at + 0xF4, 4] = 0
+    elif at and m.u32(at + 0x24) == 13 and rng.random() < .4:  # the first of its own team
+        pokes[at + 0xF0, 4] = 0
+        for i, o in enumerate(rng.sample([o for o in b.places["Zombie*"] if o != at], 3)): pokes[at + 0xF4 + 4 * i, 4] = m.u32(o + 0x164); pokes[o + 0xF0, 4] = m.u32(at + 0x164)
+        if rng.random() < .5: pokes[at + 0x28, 4] = rng.choice((17, 18, 19)); pokes[at + 0x68, 4] = rng.randrange(2)
+    elif at and m.u32(at + 0x24) == 13:  # in the sled of another one, as its first to third
+        if rng.random() < .5: o = rng.choice(b.places["Zombie*"]); pokes[at + 0xF0, 4] = m.u32(o + 0x164); pokes[o + 0xF4 + 4 * rng.randrange(3), 4] = m.u32(at + 0x164)
+        if rng.random() < .5: pokes[at + 0x28, 4] = rng.choice((17, 18, 18, 19))
+    if rng.random() < .3: pokes[m.app + 0x958, 4] = rng.randrange(4000)  # the counter all dancers follow
+    if at and rng.random() < .5:  # a plant right before it, on the square it is after, or the one it holds; or a zombie it carries
+        p = next((q for q in mine if q in b.places["Plant*"]), 0) or rng.choice(b.places["Plant*"]); row = m.u32(p + 0x1C); x = pokes.get((at + 8, 4), m.u32(at + 8)); plain = {(at + 0x80, 4): m.u32(p + 0x28), (at + 0x1C, 4): row, (at + 0x128, 4): m.u32(p + 0x148)}; pokes.update(plain)
+        if rng.random() < .5: pokes[p + 8, 4] = (x + rng.randrange(-60, 100)) & 0xFFFFFFFF
+        if rng.random() < .5: pokes[p + 0x24, 4] = rng.choice([x for x in small if x < 49] + [23, 46, 1, 43])
+        if rng.random() < .3: pokes[p + 0x3C, 4] = rng.choice((5, 6, 7, 34))
+        if rng.random() < .1: pokes[at + 0x7C, 4] = m.u32(p + 0x28)  # it stands on a ladder there
+        if rng.random() < .06: pokes[p + 0x24, 4] = rng.choice((14, 15)); pokes[p + 0x143, 1] = rng.randrange(2)
+        if rng.random() < .06: pokes[p + 0x24, 4] = rng.choice((21, 46)); q = rng.choice([q for q in b.places["Plant*"] if q != p]); pokes.update({(q + 0x24, 4): 33, (q + 0x1C, 4): row, (q + 0x28, 4): m.u32(p + 0x28), (q + 0x141, 1): 0, (q + 0x142, 1): 0, (q + 0x134, 4): 0})  # in a pot
+        if rng.random() < .1: pokes.update({(m.app + 0x918, 4): 0, (m.user + 0x58, 4): 0, (p + 0x24, 4): 0, (p + 0x28, 4): rng.randrange(3, 9), (p + 0x40, 4): rng.randrange(1, 6), (m.user + 0xD4, 4): rng.choice((3, 14, 15)), (m.board + 0x55F9, 1): rng.randrange(2)})  # the last bite in the first adventure
+        if rng.random() < .3: pokes.update(rng.choice(({(p + 0x134, 4): rng.randrange(3)}, {(p + 0x141, 1): 1}, {(p + 0x142, 1): 1}, {(p + 0x143, 1): 1}, {(p + 0x143, 1): 0})))
+        if rng.random() < .2: pokes[p + 0x40, 4] = rng.choice((1, 4, 100, 300, 1333, 2666, 4000, 8000)); pokes[p + 0x3C, 4] = rng.randrange(20)
+        if rng.random() < .3: o = rng.choice(b.places["Zombie*"]); pokes[at + 0xF0, 4] = m.u32(o + 0x164); pokes[p + 0x12C, 4] = m.u32(at + 0x164)
+    if rng.random() < .05: pokes[m.app + 0x918, 4] = 33; pokes[m.board + 0x559C, 4] = rng.choice((0, 15, 16, 17))
+    if rng.random() < .05: pokes[m.app + 0x9E5, 1] = 1  # no sound
+    if rng.random() < .15: pokes[m.app + 0x918, 4] = rng.choice((0, 1, 6, 17, 22, 23, 25, 26, 27, 35, 38, 40, 51, 60, 61, 70))
     if rng.random() < .15: v = rng.choice((1, 3, 4)); pokes.update({(m.board + 0x180 + 4 * n, 4): v for n in range(54)})  # the whole lawn grass, water or raised
     if rng.random() < .6:
         i = m.u32(0x7E2E00 + 0x9C0); pokes.update({(0x7E2E00 + 4 * n, 4): rng.getrandbits(32) for n in range(i, min(i + 6, 624))})
+NOW = 0x01D00000 * 2 ** 32 // 10 ** 7 - 11644473600  # the clock of the emulator, in seconds since 1970
+def garden_case(b, pokes, mine, rng):
+    """Potted plants with the kinds, ages and times that make a difference, plants on the board that stand for them, the tree's height."""
+    m = b.m; pots = [m.user + 0x388 + 0x58 * i for i in range(4)]
+    if rng.random() < .6: pokes[m.user + 0x37C, 4] = 4
+    for p in mine:
+        if p in b.places["Plant*"]: pokes[p + 0x13C, 4] = rng.randrange(4)
+        if p in b.places["Plant*"] and rng.random() < .5: pokes[p + 0x24, 4] = rng.choice((0, 1, 4, 5, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 24, 28, 31, 38, 40, 42, 43, 52))
+    for p in b.places["Plant*"]:
+        if rng.random() < .2: pokes[p + 0x8C, 4] = m.u32(rng.choice(b.places["Particles*"]) + 0x28)
+    for p in pots:
+        for at, values in ((0, (0, 1, 8, 9, 10, 12, 13, 14, 15, 16, 19, 24, 31, 38, 42, 43)), (4, (0, 0, 1, 2, 3)), (0x24, (0, 1, 2, 3, 3, 3)), (0x28, range(5)), (0x2C, (3, 4)), (0x30, (0, 3, 4))):
+            if rng.random() < .4: pokes[p + at, 4] = rng.choice(values)
+        for at in (0x18, 0x38, 0x40, 0x48):
+            if rng.random() < .7: t = max(0, NOW - rng.choice((-5, 0, 2, 10, 15, 16, 299, 300, 301, 1500, 3599, 3600, 40000, 90000, 400000, 32000000, NOW))); pokes[p + at, 4] = t; pokes[p + at + 4, 4] = 0
+    for at in (0x340, 0x23C):
+        if rng.random() < .3: pokes[m.user + at, 4] = NOW - rng.choice((0, 179, 180, 181, 3599, 3600, 5000))
+    if rng.random() < .5: mode = rng.choice((43, 43, 50)); pokes[m.app + 0x918, 4] = mode; pokes[m.board + 0x5564, 4] = rng.choice((6, 7, 8)); pokes[m.user + 0x58 + 4 * mode, 4] = rng.choice((0, 1, 2, 4, 5, 6, 7, 11, 12, 49, 50, 51, 99, 100, 101, 499, 500, 999, 1000, 1001))
+def mode_case(b, pokes, mine, exact, rng):
+    """Other random numbers and modes; the things of the modes on squares with plants; states, times and messages the function asks for."""
+    m = b.m; small = [x for x in exact if 0 <= x < 7000] or [0]; plants = b.places["Plant*"]; items = b.places["GridItem*"]; chance = lambda p: rng.random() < p
+    if chance(.6): mode = rng.choice([x for x in small if x < 71] or [0]) if chance(.7) else rng.choice([0, 18, 19, 20, 23, 24, 26, 27, 30, 35, 47, 49, 50, 51, 60, 61, 70]); pokes[m.app + 0x918, 4] = mode
+    if chance(.2): level = rng.choice((1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 51)); pokes[m.app + 0x918, 4] = 0; pokes[m.board + 0x5568, 4] = pokes[m.user + 0x50, 4] = level; pokes[m.user + 0x58, 4] = rng.choice((0, 0, 1))
+    c = b.places["Challenge*"][0]
+    if chance(.4): pokes[c + 0x54, 4] = rng.choice([x for x in small if x < 20] or [0])
+    if chance(.4): pokes[c + 0x58, 4] = rng.choice(small) + rng.choice((0, 1))
+    if chance(.3): pokes[m.board + 0x5604, 4] = rng.choice(small + [0xFFFFFFFF]); g = b.places["Message*"][0]; pokes[g + 0x290, 4] = rng.choice((0, 5, 0xFFFFFFFF)); pokes[g + 0x88, 4] = rng.choice((0, 0, 50, 100, 101, 102, 200))
+    if chance(.3): pokes[m.board + 0x5578, 4] = rng.choice((0, 25, 49, 50, 100, 5000))
+    if chance(.1): pokes[m.user + 0x1EC, 4] = 1; pokes[m.user + 0x50, 4] = 51
+    if chance(.2): pokes.update({(m.board + 0x5624, 1): 0, (m.board + 0x561C, 4): 0, (m.board + 0x5618, 4): 0xFFFFFFFF})  # the level goes on
+    if chance(.3): pokes[c + 0x6C, 4] = rng.choice((0, 0, 1, 2, 5, 8, 9, 10, 11, 14, 30))
+    if chance(.2): pokes[m.board + 0x5594, 4] = m.u32(m.board + 0x557C) - rng.choice((0, 0, 1, 2)) & 0xFFFFFFFF; pokes[m.board + 0x55B4, 4] = rng.choice([x for x in small if x < 6000] + [0, 1, 2]) + rng.choice((0, 1))
+    if chance(.2): pokes[m.board + 0x5578, 4] = rng.choice(small) + rng.choice((-1, 0, 1)) & 0xFFFFFFFF
+    if chance(.3):  # a few kinds in all packets
+        bank = b.places["Bank*"][0]; n = rng.choice((3, 6, 9, 10)); few = [rng.choice([x for x in small if x < 80] + [0xFFFFFFFF]) for _ in range(rng.choice((1, 2, 3)))]; pokes[bank + 0x24, 4] = n; pokes[bank + 0x64, 4] = rng.choice((0, 0, 5))
+        for i in range(n): pokes[bank + 0x28 + 0x50 * i + 0x34, 4] = rng.choice(few)
+    first = next((x for x in mine if x in items), 0)
+    if first or chance(.4):
+        p = rng.choice(plants); at = first or rng.choice(items); types = [x for x in small if x < 14] or [0]
+        pokes.update({(at + 0x10, 4): m.u32(p + 0x28), (at + 0x14, 4): m.u32(p + 0x1C)})
+        if chance(.6): pokes[at + 8, 4] = rng.choice(types)
+        if chance(.6): pokes[at + 12, 4] = rng.choice(types)
+        if chance(.4): pokes[at + 0x18, 4] = rng.choice((0, 0, 1, 2) + tuple(small))
+        for i in items:  # the others beside it
+            if i != at and chance(.3): q = rng.choice(plants); pokes.update({(i + 8, 4): pokes.get((at + 8, 4), m.u32(at + 8)), (i + 12, 4): rng.choice(types), (i + 0x10, 4): m.u32(p + 0x28) + rng.randrange(-1, 2) & 0xFFFFFFFF, (i + 0x14, 4): m.u32(p + 0x1C)})
+            elif i != at and chance(.3): q = rng.choice(plants); pokes.update({(i + 8, 4): rng.choice(types), (i + 0x10, 4): m.u32(q + 0x28), (i + 0x14, 4): m.u32(q + 0x1C)})
+    if chance(.2):  # a zombie at the left edge and a brain in its row
+        z = next((x for x in mine if x in b.places["Zombie*"]), 0) or rng.choice(b.places["Zombie*"]); x = rng.randrange(-60, 60); i = rng.choice(items)
+        pokes.update({(z + 8, 4): x & 0xFFFFFFFF, (z + 0x2C, 4): struct.unpack("<I", struct.pack("<f", x))[0], (i + 8, 4): 12, (i + 0x10, 4): 0, (i + 0x14, 4): m.u32(z + 0x1C), (i + 0x18, 4): rng.choice((0, 1, 2, 30))})
+    for at in mine:
+        if at in b.places["Hit*"]: pokes[at + 4, 4] = rng.choice([x for x in small if x < 22] + [0, 1, 3]); pokes[at, 4] = rng.choice(items)
+        if at in b.places["Packet*"] and chance(.6): pokes[at + 0x34, 4] = rng.choice([x for x in small if x < 80] or [0])
+    if chance(.3): h = b.places["Hand*"][0]; pokes[h + 0x30, 4] = rng.choice([x for x in small if x < 18] or [0]); pokes[h + 0x28, 4] = rng.choice([x for x in small if x < 75] or [0])
+    if rng.random() < .5: i = m.u32(0x7E2E00 + 0x9C0); pokes.update({(0x7E2E00 + 4 * n, 4): rng.getrandbits(32) for n in range(i, min(i + 6, 624))})
+    if rng.random() < .1: pokes[m.app + 0x918, 4] = 33; pokes[m.board + 0x559C, 4] = rng.choice((0, 15, 16, 17))
+SHOOTERS = (0, 5, 7, 8, 10, 13, 18, 24, 26, 28, 29, 32, 34, 39, 40, 42, 43, 44, 52)  # plants that shoot; for the others the kind of the shot would be whatever lies on the original's stack
+def board_case(b, pokes, exact, rng):
+    """The pointer over the window, something in the hand, the modes, levels and lessons the board asks for."""
+    m = b.m; hand = m.u32(m.board + 0x150); keys = m.u32(m.app + 0x320); small = [x for x in exact if 0 <= x < 80] or [0]
+    if rng.random() < .9: pokes[keys + 0x104, 1] = 1
+    if rng.random() < .6: pokes[keys + 0x108, 4] = rng.randrange(0, 800); pokes[keys + 0x10C, 4] = rng.randrange(0, 600)
+    if rng.random() < .5: pokes[m.app + 0x91C, 4] = 3
+    if rng.random() < .3: pokes[m.app + 0x918, 4] = rng.choice((0, 0, rng.choice(small), rng.randrange(72)))
+    if rng.random() < .3: pokes[m.board + 0x5568, 4] = pokes[m.user + 0x50, 4] = rng.choice((rng.choice(small), rng.randrange(1, 51)))
+    if rng.random() < .3: pokes[hand + 0x30, 4] = rng.randrange(19)
+    if rng.random() < .2: pokes[hand + 0x28, 4] = rng.randrange(49)
+    if rng.random() < .1: pokes[m.board + 0x5564, 4] = rng.randrange(10)
+    if rng.random() < .3: p = rng.choice(b.places["Plant*"]); pokes[p + 0x24, 4] = rng.choice([x for x in small if x < 49] + [16, 30, 33, 35, 43]); pokes[p + 0x28, 4] = rng.randrange(9); pokes[p + 0x1C, 4] = rng.randrange(5)
+    if rng.random() < .15: pokes[m.board + rng.choice((0xA8, 0xC4, 0xE0, 0xFC, 0x118, 0x134)) + 4, 4] = 0  # a list without anything in it
+    if rng.random() < .3: pokes[m.user + 0x58, 4] = rng.randrange(3)
+    if rng.random() < .3: pokes[m.user + 0x1EC + 4 * rng.randrange(30), 4] = rng.choice((0, 1, 1000, 1001))
+    if rng.random() < .3: pokes[m.board + 0x559C, 4] = rng.choice((rng.choice(small), rng.randrange(31)))
+    now = lambda at: pokes.get((at, 4), m.u32(at))
+    if now(m.board + 0x5564) == 3 and now(m.app + 0x918) == 0 and not 31 <= now(m.board + 0x5568) <= 40:  # fog in a level without it: the original takes its first column from whatever lies on the stack
+        if rng.random() < .5: pokes[m.board + 0x5564, 4] = rng.choice((0, 1, 2, 4, 5))
+        else: pokes[m.board + 0x5568, 4] = pokes[m.user + 0x50, 4] = rng.randrange(31, 41)
+def thing_case(b, pokes, mine, reals, exact, rng):
+    """Coins, packets, mowers and things on the lawn in states they really have, and the counters and lists of the board."""
+    m = b.m; f32 = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]; small = [x for x in exact if 0 <= x < 80] or [0]; some = lambda *usual: rng.choice((rng.choice(small), rng.choice(usual))); now = lambda at: pokes.get((at, 4), m.u32(at))
+    def one(kind): return next((x for x in mine if x in b.places[kind]), 0) or rng.choice(b.places[kind])
+    def set_(at, values, chance=.3):
+        for field, v in values.items():
+            if rng.random() < chance: v = v(); pokes[at + field, 4] = f32(v) if isinstance(v, float) else v & 0xFFFFFFFF
+    for head in (0xA8, 0xC4, 0xE0, 0xFC, 0x118, 0x134):  # the next free place of a list is a place of it
+        if now(m.board + head + 12) > 1024: del pokes[m.board + head + 12, 4]
+    if rng.random() < .3: pokes[0x38, 1] = rng.randrange(2)  # with a graphics card or without
+    if rng.random() < .6:
+        coins = b.places["Coin*"] if rng.random() < .15 else [one("Coin*")]; look = rng.randrange(1, 25)
+        for c in coins:
+            set_(c, {0x58: lambda: some(look, look, *range(1, 25)), 0x5C: lambda: rng.randrange(7), 0x64: lambda: rng.uniform(0, 60), 0x54: lambda: rng.choice((0, 1, rng.randrange(400), rng.randrange(2000))), 0x4C: lambda: rng.choice((0, 1, 9, 50, rng.randrange(1000))),
+                0x24: lambda: rng.uniform(-20, 780), 0x28: lambda: rng.uniform(-60, 560), 0x48: lambda: rng.randrange(60, 560), 0x30: lambda: rng.uniform(-6, 6), 0x34: lambda: rng.uniform(0, 1.2), 0x3C: lambda: rng.choice((0, 1, 15)), 0x68: lambda: rng.randrange(49)})
+            if rng.random() < .4: pokes[c + 0x60, 4] = rng.choice((0, 0x71FF03FF, 0x12340000, *[m.u32(x + 0x308) for x in b.places["Attachment*"]]))
+            if rng.random() < .3: pokes[c + 0x50, 1] = rng.randrange(2)
+            if rng.random() < .2: pokes[c + 0xCA, 1] = rng.randrange(2)
+    if rng.random() < .5:
+        for p in b.places["Packet*"] if rng.random() < .2 else [one("Packet*")]:
+            set_(p, {0x24: lambda: rng.choice((0, 1, 749, 750, 751)), 0x28: lambda: rng.choice((0, 750, 3000, 5000)), 0x34: lambda: some(-1, 48, *range(49)), 0x38: lambda: rng.randrange(-1, 48), 0x3C: lambda: rng.choice((0, 1, 200)), 0x30: lambda: rng.choice((0, 1, 60, 500))})
+            if rng.random() < .3: pokes[p + 0x48, 1] = rng.randrange(2); pokes[p + 0x49, 1] = rng.randrange(2)
+    if rng.random() < .4:
+        g = one("GridItem*"); set_(g, {8: lambda: some(*range(1, 13)), 0xC: lambda: rng.randrange(7), 0x10: lambda: rng.randrange(9), 0x14: lambda: rng.randrange(6), 0x18: lambda: rng.choice((0, 1, 50, 100, rng.randrange(3000))), 0x24: lambda: rng.uniform(-20, 800), 0x28: lambda: rng.uniform(40, 560), 0x4C: lambda: rng.randrange(60)})
+    if rng.random() < .3:
+        o = one("Mower*"); row = rng.randrange(6); x = rng.randrange(-160, 850); set_(o, {0x2C: lambda: rng.randrange(4), 0x34: lambda: rng.randrange(4), 0x3C: lambda: rng.randrange(4), 0x14: lambda: row, 8: lambda: float(x), 0x20: lambda: rng.choice((0, 1, 20)), 0x24: lambda: rng.choice((0, 1, 50, 100)), 0x38: lambda: rng.uniform(-60, 20)}, .5)
+        z = rng.choice(b.places["Zombie*"]); set_(z, {0x1C: lambda: row, 8: lambda: x + rng.randrange(-40, 90), 0x2C: lambda: float(x + rng.randrange(-40, 90))}, .7)
+    if rng.random() < .5:  # one kind of zombie, some of them doing something
+        for z in rng.sample(b.places["Zombie*"], rng.choice((1, 1, 3))): set_(z, {0x24: lambda: some(*range(33)) % 34, 0x28: lambda: some(0, 1, 2, 3, 15, 16, 17, 20, 32), 0x1C: lambda: rng.randrange(6), 8: lambda: rng.randrange(-60, 850), 12: lambda: rng.randrange(40, 560), 0x6C: lambda: rng.choice((-1, 0, 5)), 0xB8: lambda: 0}, .2)
+    board = {0x5550: (0, 1, 2), 0x5554: (0, 1, 50), 0x5578: (0, 49, 50, 8000, 9990), 0x557C: (0, 1, 10, 20), 0x5580: (0, 1, 99, 100, 5000), 0x558C: (0, 1, 2), 0x5590: (0, 1, 5, 15), 0x5594: (0, 1, 9, 10, 20), 0x55A4: (-1, 0, 1), 0x55B4: (0, 1, 2, 5, 200, 201, 400), 0x55BC: (0, 1, 2, 725), 0x55B8: (601, 1000, 2500),
+        0x5618: (0, 1, 2, 100, 400), 0x561C: (0, 1, 2, 400), 0x5620: (0, 1, 2), 0x5604: (-1, 0, *range(70)), 0x5760: (0, 1, 2), 0x576C: (0, 1, 2), 0x575C: (0, 1, 2), 0x5630: (0, 1, 2), 0x5558: (0, 1, 2), 0x5EC: (0, 1, 2000), 0x620: (0, 1, 3), 0x5788: (0, 1, 29, 30), 0x55A8: (0, 1, 100, 4000), 0x55B0: (0, 1, 1000), 0x55AC: (0, 1, 600)}
+    if rng.random() < .6: set_(m.board, {at: (lambda v=v: some(*v)) for at, v in board.items()}, .12)
+    if rng.random() < .3: pokes[m.board + rng.choice((0x17C, 0x5DC, 0x168, 0x5609, 0x5614, 0x5624, 0x5764, 0x5779, 0x577A, 0x577B, 0x577D, 0x577E, 0x577F, 0x5784, 0x5785, 0x5790, 0x5791)), 1] = rng.randrange(2)
+    if rng.random() < .2: pokes[m.board + 0x5618, 4] = pokes[m.board + 0x561C, 4] = 0
+    if rng.random() < .3: pokes[m.app + 0x868, 1] = rng.randrange(2)
+    if rng.random() < .2: pokes[m.app + 0x91C, 4] = rng.randrange(1, 8)
+    if rng.random() < .1: pokes[m.app + 0x918, 4] = rng.randrange(72)
+    if rng.random() < .2: pokes[m.user + 0x54, 4] = rng.choice((0, 1, 99, 99989, 99999, 100000))
+def plant_case(b, pokes, mine, reals, exact, rng, name, stack):
+    """Kinds, states and times a plant really has, a zombie near it, shots near what they may hit, another moment of the animation, other random numbers."""
+    m = b.m; f32 = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]; animation = lambda i: m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (i & 0xFFFF); small = [v for v in exact if 0 <= v < 100] or [0]
+    at = next((x for x in mine if x in b.places["Plant*"]), 0); shot = next((x for x in mine if x in b.places["Projectile*"]), 0); near_ = shot or at
+    if at and rng.random() < .5:
+        for _ in range(rng.choice((1, 2, 3))):
+            field = rng.choice((0x24, 0x24, 0x3C, 0x3C, 0x3C, 0x54, 0x40, 0x90, 0x58, 0x50, 0x4C, 0x130, 0x1C, 0x28, 0xB4)); usual = {0x24: range(53), 0x3C: range(50), 0x40: (1, 30, 60, 100, 150, 250, 300, 1000, 2000, 4000), 0x1C: range(6), 0x28: range(9)}.get(field, (0, 1, 2, 3, 5, 20, 25, 50, 100))
+            pokes[at + field, 4] = rng.choice(small) if field in (0x24, 0x3C, 0x54, 0x90) and rng.random() < .6 else rng.choice(usual)
+    if at and rng.random() < .5:
+        body = animation(m.u32(at + rng.choice((0x94, 0x94, 0x94, 0x98)))); v = rng.choice([x for x in reals if 0 < x < 1] or [.5]) if rng.random() < .7 else rng.random()
+        pokes[body + 4, 4] = f32(min(1, v + .004)); pokes[body + 0x94, 4] = f32(max(0, v - .004)); pokes[body + 0x5C, 4] = rng.choice((0, 1))
+    if shot and rng.random() < .6:
+        for _ in range(rng.choice((1, 2, 3))):
+            field = rng.choice((0x5C, 0x5C, 0x58, 0x58, 0x60, 0x44, 0x38, 0x40, 0x88, 0x74, 0x1C, 0x3C, 0x48))
+            pokes[shot + field, 4] = f32(rng.choice((-750, -100, -8, -1, 0, 1, 8, 30, 90)) * (.01 if field == 0x48 else 1)) if field in (0x44, 0x38, 0x40, 0x3C, 0x48) else rng.choice({0x5C: range(14), 0x58: range(10), 0x60: (0, 1, 19, 20, 21, 59, 60, 100), 0x88: [m.u32(z + 0x164) for z in b.places["Zombie*"]], 0x74: (1, 13, 127, 255), 0x1C: range(6)}[field])
+        if rng.random() < .4:
+            other = rng.choice(b.places["Plant*"] + b.places["Zombie*"]); x, y = m.u32(other + 8) + rng.randrange(-20, 60) & 0xFFFFFFFF, m.u32(other + 12) + rng.randrange(-20, 60) & 0xFFFFFFFF
+            pokes[shot + 8, 4] = x; pokes[shot + 12, 4] = y; pokes[shot + 0x30, 4] = f32(x - (x >> 31 << 32)); pokes[shot + 0x34, 4] = f32(y - (y >> 31 << 32)); pokes[shot + 0x1C, 4] = m.u32(other + 0x1C)
+    if near_ and rng.random() < .6:  # zombies in its row and near it
+        for z in rng.sample(b.places["Zombie*"], rng.choice((1, 1, 2, 5, len(b.places["Zombie*"])))):
+            row = (stack[1] if name == "Plant_FindTarget" else pokes.get((near_ + 0x1C, 4), m.u32(near_ + 0x1C))) + rng.choice((0, 0, 0, 1, -1)) & 0xFFFFFFFF; x = m.u32(near_ + 8) + rng.choice((rng.randrange(-60, 130), rng.randrange(-200, 700))) & 0xFFFFFFFF
+            pokes[z + 0x1C, 4] = row; pokes[z + 8, 4] = x; pokes[z + 0x2C, 4] = f32(x - (x >> 31 << 32)); pokes[z + 12, 4] = m.u32(near_ + 12)
+            if rng.random() < .3: pokes[z + 0x28, 4] = rng.choice(small + [0, 11, 12, 13, 15, 20, 32, 36, 37, 52, 53, 55, 58, 59, 73, 74])
+            if rng.random() < .2: pokes[z + 0x24, 4] = rng.choice(small + [7, 12, 13, 18, 20, 23, 24, 25, 32]) % 34; pokes[z + 0xF4, 4] = rng.choice((0, m.u32(z + 0xF4), m.u32(z + 0x164)))
+            if rng.random() < .1: pokes[z + rng.choice((0xBA, 0xBC, 0x51, 0xB8)), 1] = rng.randrange(2)
+            if rng.random() < .1: pokes[z + 0xD8, 4] = rng.randrange(4); pokes[z + 0xC4, 4] = rng.randrange(5)
+            if at and rng.random() < .2: pokes[z + 0x80, 4] = m.u32(at + 0x28)
+            if at and rng.random() < .2: pokes[at + 0x12C, 4] = m.u32(z + 0x164)
+    if at and rng.random() < .3:  # what it owns is gone, or another took its place
+        for field in rng.sample((0x8C, 0x94, 0x98, 0x9C, 0xA0, 0xA4, 0xA8, 0xAC), 2):
+            i = m.u32(rng.choice(b.places["Particles*"]) + 0x28) if field == 0x8C else m.u32(at + field) or rng.choice([m.u32(a + 0x9C) for a in b.places["Animation*"]]); pokes[at + field, 4] = rng.choice((i, i ^ 0x10000, i ^ 0x10000, i | 0xFFFF, 0))
+        if rng.random() < .3: i = m.u32(rng.choice(b.places["Zombie*"]) + 0x164); pokes[at + 0x12C, 4] = rng.choice((i, i, i ^ 0x10000, i | 0xFFFF))
+    if near_ and rng.random() < .4:  # others on the same square: carriers, covers, beans, anything
+        square = [pokes.get((at + n, 4), m.u32(at + n)) for n in (0x1C, 0x28)] if at else [m.u32(shot + 0x1C), max(0, m.u32(shot + 8) - 40) // 80 % 9]
+        for p in rng.sample([p for p in b.places["Plant*"] if p not in mine], rng.choice((1, 2, 3))):
+            pokes[p + 0x1C, 4], pokes[p + 0x28, 4] = square; pokes[p + 0x24, 4] = rng.choice((33, 16, 30, 35, 3, 37, 22, *small)) % 53; pokes[p + 0x143, 1] = rng.randrange(2)
+            if rng.random() < .1: pokes[p + 0x94, 4] = m.u32(p + 0x94) ^ 0x10000
+        if rng.random() < .4: g = rng.choice(b.places["GridItem*"]); pokes[g + 8, 4] = rng.choice((1, 2, 3, 3, 3)); pokes[g + 0x14, 4], pokes[g + 0x10, 4] = square
+    if rng.random() < .1: pokes[m.board + 0x5564, 4] = rng.randrange(9)
+    if rng.random() < .1: pokes[m.board + 0x5638, 4] = m.u32(rng.choice(b.places["Particles*"]) + 0x28) ^ rng.choice((0, 0x10000))
+    if name == "Plant_AnimateShootingHead":  # the update in which something happens, the heads ready
+        if rng.random() < .7: pokes[at + 0x24, 4] = rng.choice((10, 18, 18, 18, 28, 34, 40, 42, 42, 43, 47)); pokes[at + 0x90, 4] = rng.choice((1, 1, 2, *(v + 1 for v in exact if 0 < v < 210)))
+        for n in (0x98, 0x9C, 0xA0):
+            if rng.random() < .6: a = rng.choice(b.places["Animation*"]); pokes[at + n, 4] = m.u32(a + 0x9C); pokes[a + 0x10, 4] = rng.choice((0, 3, 3)); pokes[a + 0x5C, 4] = rng.choice((0, 1, 1))
+    if name == "Plant_AimThreeRows" and rng.random() < .5: pokes[m.app + 0x918, 4] = 38; pokes[at + 0x1C, 4] = rng.choice((3, 4, 5))
+    if name == "Projectile_Splash" and rng.random() < .3: pokes[0x726888 + 12 * (pokes.get((shot + 0x5C, 4), m.u32(shot + 0x5C)) % 14) + 8, 4] = rng.choice((1, 2, 3, 6))  # shots that do little
+    if shot and rng.random() < .3:  # something in its way that acts on shots
+        p = rng.choice(b.places["Plant*"]); pokes[p + 0x24, 4] = rng.choice((22, 22, 37)); pokes[p + 0x3C, 4] = rng.choice((1, 40, 41)); pokes[shot + 0x1C, 4] = m.u32(p + 0x1C); x, y = m.u32(p + 8) + rng.randrange(30), m.u32(p + 12) + rng.randrange(30)
+        pokes[shot + 8, 4] = x; pokes[shot + 12, 4] = y; pokes[shot + 0x30, 4] = f32(x); pokes[shot + 0x34, 4] = f32(y); pokes[shot + 0x5C, 4] = rng.choice((0, 1, 9, 13))
+    if at and name == "Plant_IsUpgradeSquare" and rng.random() < .5:  # two of the plants the cannon is built on
+        for i, p in enumerate(rng.sample([p for p in b.places["Plant*"] if p != at], 3)): pokes[p + 0x24, 4] = 34; pokes[p + 0x1C, 4] = m.u32(at + 0x1C); pokes[p + 0x28, 4] = m.u32(at + 0x28) + i - 1 & 0xFFFFFFFF
+    if name == "Plant_BlinkTimer" and rng.random() < .5: pokes[at + 0x24, 4] = rng.choice((3, 23, 23, 36, 36)); pokes[at + 0x3C, 4] = pokes[at + 0x90, 4] = 0; pokes[0x72F414, 4] = 0x72F414; pokes[0x72EE1C, 4] = 0x72EE1C  # worn pictures of their own
+    if name == "Plant_DrawOffset" and rng.random() < .5: p = rng.choice(b.places["Plant*"]); pokes[p + 0x24, 4] = 33; pokes[p + 0x28, 4], pokes[p + 0x1C, 4] = stack[0], stack[1]; pokes[p + 0x142, 1] = rng.randrange(2)
+    if name == "Plant_DrawSeedPacketFace": [pokes.update({(at + 0xD8 + 20 * i, 4): rng.randrange(22)}) for i in range(5)]
+    if name == "Plant_DrawShadow" and rng.random() < .7: pokes[at + 0x24, 4] = rng.randrange(53); pokes[at + 0x134, 4] = rng.choice((0, 0, 0, 2))
+    if name == "Plant_UpdateColour" and rng.random() < .5: pokes[at + 0xB8, 4] = rng.choice((0, 1, 30, 200)); pokes[at + 0x145, 1] = rng.choice((0, 0, 1)); pokes[at + 0xBC, 4] = rng.choice((0, 0, 7, 60)); pokes[at + 0x138, 4] = rng.choice((0, 48)); pokes[at + 0x24, 4] = rng.choice((34, 49, 3))
+    if name in ("Plant_UpdateAnimation", "Plant_UpdateColour") and rng.random() < .5: pokes[at + 0x3C, 4] = rng.choice((9, 0)); pokes[at + 0x54, 4] = rng.choice((0, 50, 100, 400, 500)); pokes[at + 0x130, 4] = rng.choice((0, 1, 40, 70, 71, 90))
+    if name == "Projectile_DrawShadow" and rng.random() < .5: pokes.update({(m.board + 0x180 + 4 * n, 4): rng.choice((1, 4)) for n in range(54)}); pokes[shot + 0x70, 1] = rng.randrange(2); pokes[shot + 8, 4] = rng.randrange(-50, 120) & 0xFFFFFFFF; pokes[shot + 0x1C, 4] = rng.randrange(6)
+    if name == "Plant_Imitate" and rng.random() < .8: pokes[at + 0x138, 4] = rng.choice((*small, 0, 18, 28, *range(48)))
+    if name == "Plant_FindTarget" and rng.random() < .5: pokes[at + 0x24, 4] = rng.choice((4, 6, 4, 6, 43, 49))
+    if rng.random() < .15: pokes[m.app + 0x918, 4] = 33; pokes[m.board + 0x559C, 4] = rng.choice((0, 15, 16, 17))  # bowling, with the lesson of the shovel or without
+    if rng.random() < .15: pokes[m.app + 0x918, 4] = rng.choice(small + [0, 1, 17, 26, 38, 43, 44, 50, 60, 70, 71, 72])
+    if rng.random() < .15: v = rng.choice((1, 3, 4)); pokes.update({(m.board + 0x180 + 4 * n, 4): v for n in range(54)})
+    if rng.random() < .5: i = m.u32(0x7E2E00 + 0x9C0); pokes.update({(0x7E2E00 + 4 * n, 4): rng.getrandbits(32) for n in range(i, min(i + 6, 624))})
+    if at and ("Magnet" in name or "Coin" in name) and rng.random() < .7:  # what it holds, near and far, and its own moment
+        for i in range(5):
+            if rng.random() < .5: pokes.update({(at + 0xC8 + 20 * i + 4 * n, 4): v for n, v in enumerate((f32(m.u32(at + 8) + 20 + rng.choice((0, 3, 25, 150, 290, 310, 400))), f32(m.u32(at + 12) + 20 + rng.choice((0, 5, 30))), f32(20), f32(20), rng.choice((0, 1, 17, 18, 18, 19, 20))))})
+        for c in b.places["Coin*"]:
+            if rng.random() < .5: pokes[c + 0x58, 4] = rng.choice((1, 2, 3, 4)); pokes[c + 0x4C, 4] = rng.choice((49, 50, 100, 100)); pokes[c + 0x5C, 4] = rng.choice((0, 0, 0, 5)); pokes[c + 0x24, 4] = f32(rng.uniform(0, 700)); pokes[c + 0x28, 4] = f32(rng.uniform(80, 500))
+        if rng.random() < .5: pokes[at + 0x3C, 4] = rng.choice((1, 1, 26, 27)); pokes[at + 0x54, 4] = rng.choice((0, 0, 1, 100))
+        if rng.random() < .2: pokes[m.user + 0x28, 4] = pokes[m.user + 0x54, 4] = rng.choice((0, 9990, 99990, 99998))
+        if name == "Plant_UpdateGoldMagnet": [pokes.update({(at + 0xD8 + 20 * i, 4): rng.choice((0, 1, 18, 19, 20))}) for i in range(5)]
+    if name == "Plant_UpdateMagnet" and rng.random() < .4:
+        pokes[at + 0x3C, 4] = rng.choice((1, 1, 26, 27)); pokes[at + 0x54, 4] = 0; pokes[m.app + 0x918, 4] = rng.randrange(60, 72); pokes[animation(m.u32(at + 0x94)) + 0x5C, 4] = 1
+        for z in b.places["Zombie*"]: pokes[z + 0xBA, 1] = 1; pokes[z + 0xB8, 1] = 0; pokes[z + 0x64, 4] = 0; pokes[z + 0xEC, 1] = rng.randrange(2)
+    if name == "Plant_AimThreeRows" and rng.random() < .3: pokes[m.app + 0x918, 4] = 38; pokes[at + 0x1C, 4] = 5
+    if name == "Plant_AnimateShootingHead" and rng.random() < .12: pokes[at + 0x24, 4] = rng.choice((32, 34, 39, 44)); pokes[at + 0x90, 4] = 2; pokes[at + 0x3C, 4] = rng.choice((0, 39))
+    if name in ("Plant_UpdateBlink", "Plant_BlinkTimer") and rng.random() < .3: pokes[at + 0x24, 4] = rng.choice((3, 23, 49, 50)); pokes[animation(m.u32(at + 0x94)) + 0xC, 4] = m.u32(0x731C78) + 16 * 5  # the animation of a nut
+    if name == "Plant_UpdateChomper" and rng.random() < .3:
+        pokes[at + 0x3C, 4] = 10; pokes[at + 0x54, 4] = 0
+        for z in b.places["Zombie*"]: kind = rng.choice((23, 25, 25, 32, 0)); pokes[z + 0x24, 4] = kind; pokes[z + 0x28, 4] = 87 if kind == 25 else rng.choice((0, 12))
+    if name == "Plant_FindTarget" and rng.random() < .3:
+        pokes[at + 0x24, 4] = rng.choice((4, 6, 49, 43))
+        for z in b.places["Zombie*"]:
+            if rng.random() < .5: pokes[z + 0x28, 4] = rng.choice((0, 12, 73, 74, 37))
+            if rng.random() < .3: pokes[z + 0x24, 4] = rng.choice((3, 18, 20, 20)); pokes[z + 0x80, 4] = m.u32(at + 0x28) + rng.choice((0, 0, 1))
+    if name == "Projectile_Splash" and rng.random() < .4:  # a crowd in its way
+        kind = rng.choice((6, 6, 3, 5)); pokes[shot + 0x5C, 4] = kind; row, x, y = (pokes.get((shot + n, 4), m.u32(shot + n)) for n in (0x1C, 8, 12)); damage = rng.choice((1, 2, 3, 6, 20, 40)); pokes[0x726888 + 12 * kind + 8, 4] = damage
+        for z in b.places["Zombie*"]: pokes[z + 0x1C, 4] = row; pokes[z + 8, 4] = x - 40 & 0xFFFFFFFF; pokes[z + 0x2C, 4] = f32((x - (x >> 31 << 32)) - 40); pokes[z + 12, 4] = y - 40 & 0xFFFFFFFF; pokes[z + 0x24, 4] = pokes[z + 0x28, 4] = 0
+    if name == "Projectile_MoveThrown" and rng.random() < .2: pokes[shot + 0x5C, 4] = 11; pokes[shot + 0x38, 4] = f32(-750); pokes[shot + 0x80, 4] = f32(rng.randrange(0, 760)); pokes[shot + 0x84, 4] = rng.randrange(6)
+    if name == "Projectile_Hit":
+        if rng.random() < .3: pokes[shot + 0x5C, 4] = rng.choice((3, 5, 6, 6))
+        for z in b.places["Zombie*"]:
+            if rng.random() < .3: pokes[z + 0x24, 4] = rng.choice((22, 12, 0)); pokes[z + 0x28, 4] = rng.choice((0, 55, 59))
+    if name == "Plant_Draw":
+        if rng.random() < .3: pokes[m.u32(m.app + 0x3A0) + 0x38, 1] = 1
+        if rng.random() < .4: pokes[at + 0x94, 4] = 0
+        if rng.random() < .2: pokes[at + 0x24, 4] = 33; pokes[at + 0x144, 1] = 1; pokes[animation(m.u32(at + 0x94)) + 8, 4] = rng.choice((0, 0, f32(12)))
+        if rng.random() < .1: pokes[at + 0x24, 4] = 35; pokes[at + 0x144, 1] = 0
+    if name in ("Plant_UpdateColour", "Plant_Draw") and rng.random() < .5:  # a packet at the pointer: an upgrade for the plant, one that fits, one that does not
+        hand = m.u32(m.board + 0x150); old, new = rng.choice(((7, 40), (1, 41), (10, 42), (16, 43), (39, 44), (31, 45), (21, 46), (34, 47), (34, 47))); pokes[hand + 0x30, 4] = 1; pokes[hand + 0x28, 4] = new; pokes[at + 0x24, 4] = rng.choice((old, old, 3))
+        if rng.random() < .3: q = rng.choice([p for p in b.places["Plant*"] if p != at]); pokes[q + 0x24, 4] = 34; pokes[q + 0x1C, 4] = m.u32(at + 0x1C); pokes[q + 0x28, 4] = m.u32(at + 0x28) + rng.choice((1, -1)) & 0xFFFFFFFF
+    if name == "Plant_Initialise" and rng.random() < .4: pokes[m.app + 0x918, 4] = rng.choice((43, 50, 33, 33)); pokes[m.board + 0x5564, 4] = rng.choice((0, 6, 7, 8))
+    if at and name in ("Plant_UpdateByType", "Plant_Update") and pokes.get((at + 0x24, 4), m.u32(at + 0x24)) not in SHOOTERS + (47,): pokes[at + 0x48, 4] = pokes[at + 0x90, 4] = 0  # others never shoot
+    if name == "Plant_UpdateByType" and rng.random() < .1: pokes[at + 0x24, 4] = 14; pokes[at + 0x143, 1] = 1
+    if at and name in ("Plant_StartAction", "Plant_UpdateShooting", "Plant_Fire") and pokes.get((at + 0x24, 4), m.u32(at + 0x24)) not in SHOOTERS + (47,) * (name == "Plant_Fire"): pokes[at + 0x24, 4] = rng.choice(SHOOTERS)
 def test(address, spec, cases, seed):
-    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; b = crowd() if zoo else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
+    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_"))) or name in DESKED; b = crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
     if not entry: return address, dict(name=name, source=source, error="not in the DLL: build it")
+    selves = [address] if program or name == "Plant_Draw" else []  # stand-ins for the others, themselves they are the original's
+    if source.startswith(("game/animation_draw", "game/mode_draw")): selves += [0x47AEB0, 0x406830]  # ours call their own among themselves
+    selves = {a: bytes(m.u.mem_read(a, 5)) for a in selves if a in m.stand_ins}; [m.u.mem_write(a, IMG[offset(a):offset(a) + 5]) for a in selves]
+    b.dll.stand_ins(m, {address, *selves})
     lines = code(address); jumps = {y.address: (int(y.op_str, 16), y.address + y.size) for y in lines if JUMPS(y)}; seen = collections.Counter(); last = [None, False]
     def step(u, a, size, data):
         if last[0] is not None:
@@ -175,19 +588,22 @@ def test(address, spec, cases, seed):
             if never and f"{last[0]:#x}->{a:#x}" in never: last[1] = True
         last[0] = a if a in jumps else None
         if last[0]: visited.add(a)
+    pictures = sorted({int(n, 16) for y in lines for n in re.findall(r"dword ptr \[(0x72[ef][0-9a-f]{3})\]", y.op_str)})
+    parts = sorted({int(n, 16) for y in lines if y.mnemonic in ("mov", "push") for n in re.findall(r"(?<!\[)0x6[ef][0-9a-f]{4}$", y.op_str) if m.read(int(n, 16), 5) == b"anim_"}) if zoo else []; b.parts = {}
     visited = set(); front = {}  # conditions met in this run; cases that led to a condition not seen both ways yet
     hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = False; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
+    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = name == "Zombie_Initialise"; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
     while ran < cases or (ran < 40 * cases and way() < 2 * len(jumps) and time.time() - start < SECONDS):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
             kind = kind.replace("const ", "")
             if kind.endswith("**"): v = b.scratch; pool = b.places[kind[:-1]]; pokes[b.scratch, 4] = rng.choice([0, 0, *pool])
             elif kind == "Rect*": v = b.scratch
-            elif kind == "char*": v = rng.choice(TRACKS)
+            elif kind == "char*": v = 0 if arg == "maybe" and rng.random() < .2 else rng.choice(TRACKS)
             elif kind.endswith("*") and kind not in b.places: v = b.scratch + 0x20 * places.index(place); v = 0 if arg == "maybe" and rng.random() < .2 else v  # room for a result
-            elif kind.endswith("*"): v = rng.choice(b.places[kind]); v = 0 if arg in ("target", "maybe") and rng.random() < .2 else v
+            elif kind == "Zombie*" and source.startswith("game/boss_") and rng.random() < .95: v = next(z for z in b.places[kind] if m.u32(z + 0x24) == 25)
+            elif kind.endswith("*"): v = rng.choice(b.places[kind]); v = 0 if (arg == "target" or arg.startswith("maybe")) and rng.random() < .2 else v
             elif kind == "float": v = struct.unpack("<I", struct.pack("<f", rng.choice([rng.uniform(-100, 900), rng.choice(reals), float(rng.choice(numbers))])))[0]
             elif kind == "bool": v = rng.randrange(2)
             else: v = rng.choice([rng.choice(numbers), rng.choice(SMALL.get(arg, range(-2, 60)))])
@@ -226,7 +642,38 @@ def test(address, spec, cases, seed):
             if RANDOM.random() < .3: pokes.update({(p + at, 4): v for i, p in enumerate(b.places["Plant*"][:3]) for at, v in ((0x1C, 1), (0x24, 0), (0x28, 2 + i))})
             for at, size in pokes:
                 if 0 <= at - lawn < 0x14C * 1024 and (at - lawn) % 0x14C in (0x1C, 0x28): pokes[at, size] %= 6 if (at - lawn) % 0x14C == 0x1C else 9
-        if zoo: zombie_case(b, pokes, mine, reals, rng)
+        if name == "Zombie_Initialise" and rng.random() < .7:  # the kinds there are, on the lawn, only shown, or part of a team
+            stack[1] = rng.choice((*range(34), 20, 15, 15, 1, 33)); stack[4] = rng.choice((0, 5, 9, 9, -1, -2, -3)) & 0xFFFFFFFF; stack[3] = rng.choice((0, stack[3])); pokes[m.user + 0x4848, 4] = rng.choice((0, 0, 1, 3))
+            if rng.random() < .5: pokes[m.app + 0x918, 4] = rng.choice((0, 23, 17, 27, 60, 65, 51, 61, *[x for x in exact if 0 < x < 72]))
+            if stack[1] in (23, 32) and rng.random() < .5: pokes[m.board + 0x5568, 4] = 48
+            if stack[1] == 20 and rng.random() < .2: pokes.update({(m.board + 0x180 + 4 * n, 4): 2 for n in range(54)})  # nowhere to land
+            if stack[1] == 15 and rng.random() < .5: i = m.u32(0x7E2E00 + 0x9C0); pokes.update({(0x7E2E00 + 4 * n, 4): rng.getrandbits(32) for n in range(i, min(i + 6, 624))})
+            if stack[3] and rng.random() < .6: pokes.update({(stack[3] + 0xF4 + 4 * i, 4): m.u32(o + 0x164) for i, o in enumerate(rng.sample(b.places["Zombie*"], rng.randrange(3)))})
+        if zoo: zombie_case(b, pokes, mine, reals, exact, rng, pictures, parts)
+        if source.startswith(("game/plant_", "game/shot_")) and "basics" not in source: plant_case(b, pokes, mine, reals, exact, rng, name, stack)
+        if source.startswith("game/garden_") and rng.random() < .8: garden_case(b, pokes, mine, rng)
+        if source.startswith(("game/garden_", "game/mode_")) and not lawn: mode_case(b, pokes, mine, exact, rng)
+        if source.startswith(("game/board_", "game/mower_", "game/packet_", "game/coin_", "game/grid_")): board_case(b, pokes, exact, rng)
+        if source.startswith(("game/board_", "game/mower_", "game/packet_", "game/coin_", "game/grid_")) and rng.random() < .8: thing_case(b, pokes, mine, reals, exact, rng)
+        if program:
+            def give(argument, v):
+                for place, (_, arg) in zip(places, args):
+                    if arg == argument: (stack.__setitem__(int(place[1:]), v & 0xFFFFFFFF) if place.startswith("s") else regs.__setitem__(place, v & 0xFFFFFFFF))
+            b.desk.case(pokes, rng, name, exact, give)
+            if source.startswith(("game/mode_", "game/garden_")) and rng.random() < .5: pokes[b.desk.long, 4] = rng.randrange(2)  # short and long texts
+            if name in ("Board_TypedCheat", "Board_KeyDown") and rng.random() < .8:
+                k = rng.randrange(10); pokes[b.words[k] + 0x20, 4] = int.from_bytes(b"word", "little"); pokes[b.words[k] + 0x30, 4] = 4; give("key", rng.choice((48 + k, 48 + k, 48 + k, 13, 27, 32)))
+                pokes[m.user + 0x120, 4] = rng.choice((0, 99, 100, 499, 500, 999, 1000)); pokes[m.board + rng.choice((0x5779, 0x577A, 0x577B, 0x577C, 0x577D, 0x577E, 0x577F)), 1] = rng.randrange(2)
+        if source.startswith("game/garden_") and pokes.get((m.board + 0x5564, 4)) not in (6, 7, 8): pokes[m.board + 0x5564, 4] = rng.choice((6, 7, 8))  # elsewhere the original reads what lies on its stack
+        if source.startswith(("game/garden_", "game/mode_")):  # an animation is never before its start or behind its end; there the original reads other things as frames
+            for a in b.places["Animation*"]:
+                if not 0 <= struct.unpack("<f", struct.pack("<I", pokes.get((a + 4, 4), 0) & 0xFFFFFFFF))[0] <= 1: del pokes[a + 4, 4]
+        if name == "FloatTrack_Value": [pokes.pop(k) for k, v in list(pokes.items()) if v == 8 or 13 < v < 0x10000]  # courses there are not: the original goes on with what lies on its stack
+        if name == "Challenge_DrawRain" and rng.random() < .8: pokes[m.u32(m.app + 0x3A0) + 0x38, 1] = 1  # drawn by the graphics card
+        if name == "ZenGarden_SellPlant":
+            pokes[m.u32(m.app) + 0x120, 4] = m.u32(b.desk.asking); pokes[b.desk.answers["any"], 4] = rng.choice((1000, 1000, 1000, 1001))
+            if rng.random() < .3: pokes[m.user + 0x54, 4] = rng.choice((0, 99000, 99998, 99999, 100000))
+            if rng.random() < .3: pokes[m.app + 0x964, 4] = 0
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
         words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False; visited.clear()
         put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
@@ -243,11 +690,12 @@ def test(address, spec, cases, seed):
             if result in ("float", "double") and want["st0"] != got["st0"]: wrong.append(f"result {want['st0']}, ours {got['st0']}")
             if want["esp"] != got["esp"]: wrong.append(f"stack {want['esp'] - got['esp']} apart")
             wrong += [f"{r} not kept" for r in REGISTERS[result not in ("void", "float", "double"):] if want["regs"][r] == regs[r] != got["regs"][r]]
-            if want["outside"] != got["outside"]: wrong.append(f"calls outside {want['outside'][:4]}, ours {got['outside'][:4]}")
+            if want["outside"] != got["outside"]: first = next((i for i, (x, y) in enumerate(zip(want["outside"], got["outside"])) if x != y), min(len(want["outside"]), len(got["outside"]))); wrong.append(f"calls outside, number {first}: {want['outside'][first:first + 3]}, ours {got['outside'][first:first + 3]}")
             if want["memory"] != got["memory"]: at = sorted(a for a in want["memory"].keys() | got["memory"].keys() if want["memory"].get(a) != got["memory"].get(a)); wrong.append(f"memory at {', '.join(f'{a:#x}' for a in at[:4])}")
         if wrong: bad.append((f"({', '.join(f'{a[1]}={v:#x}' for a, v in zip(args, [stack[int(p[1:])] if p.startswith('s') else regs[p] for p in places]))}) with {{{', '.join(f'{a:#x}: {v:#x}' for (a, _), v in pokes.items())}}}", "; ".join(wrong)))
         if len(bad) >= 5: break
     m.u.hook_del(hook)
+    [m.u.mem_write(a, x) for a, x in selves.items()]; selves and m.u.ctl_flush_tb()
     left = [f"{a:#x}->{t:#x}" for a, ts in jumps.items() for t in ts if (a, t) not in seen]
     return address, dict(name=name, source=source, cases=done, skipped=skipped, bad=bad, ways=2 * len(jumps), left=left, seconds=time.time() - start)
 def excused():
@@ -264,7 +712,7 @@ def near(places, mine):
     places = list(places); own = [p for p in places if any(0 <= p[0] - a < 0x168 for a in mine)] if RANDOM.random() < .7 else []
     return RANDOM.choice(own or places)
 RANDOM = random.Random(1)
-def ready(): global BENCH, EXCUSED; EXCUSED = excused(); BENCH = Bench()
+def ready(): global BENCH, EXCUSED; EXCUSED = excused(); SPECS.update(functions()); BENCH = Bench()
 def job(x): return test(*x)
 
 def main():

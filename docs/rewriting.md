@@ -19,3 +19,8 @@ function does, as somebody would who knows the rules of the game, not a transcri
 5. **After a batch:** `python tools/play_both.py some 2000`: whole levels with everything in place, all memory equal.
 
 Types of arguments the tester knows: records (`Plant*`, `Zombie*`, `Board*` ...), `Record**` (a cursor), `Rect*` (room for a result), kinds and numbers, `float`, `bool`. A pointer called `target` or `maybe` is sometimes null.
+
+## Proven and not yet proven
+`re/verified.csv` lists every function that is written; `ok` 1: the same as the original in the emulator with every condition seen both ways. The others are in the source too, but they are drafts: `session.py play <name> ours`
+leaves them out (`--all` takes them in). `python tools/find_wrong.py <recording> <list>` plays an exact recording in the running game with some of them in place and halves the list until it has the one that breaks it.
+Helpers that work at the same time: a scratch folder and a `PVZRE_BUILD` each.

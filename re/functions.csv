@@ -2249,13 +2249,13 @@ address,size,category,group,name,status,doc,notes
 0x0053e020,115,game,Game code,Zombie_UpdateFallingBodies,documented,re/zombie_life.md,
 0x0053e0a0,20,game,Game code,Zombie_ScaleParticles,documented,re/zombie_life.md,
 0x0053e0c0,90,game,Game code,Zombie_CopyScale53e0c0,documented,re/zombie_life.md,
-0x0053e120,308,game,Game code,Zombie_HideArms,documented,re/zombie_life.md,
+0x0053e120,308,game,Game code,Zombie_HideArms,documented,re/zombie_life.md,drops the flag of a flag zombie; the name is misleading
 0x0053e260,201,game,Game code,Zombie_HidePole,documented,re/zombie_life.md,
 0x0053e330,1269,game,Game code,Zombie_DropHead,documented,re/zombie_life.md,by type
 0x0053e830,1596,game,Game code,Zombie_DropArm,documented,re/zombie_life.md,by type; the arm flies off
 0x0053ee70,267,game,Game code,Zombie_DieFromDamage,documented,re/zombie_life.md,
 0x0053ef80,136,game,Game code,Zombie_XAfter,documented,re/zombie_life.md,where it will be after so many updates
-0x0053f010,406,game,Game code,Zombie_SpeedNow,documented,re/zombie_life.md,"slowed, frozen, dancing"
+0x0053f010,406,game,Game code,Zombie_SpeedNow,documented,re/zombie_life.md,whether it does NOT get on (held; frozen; dancing); not a speed
 0x0053f1b0,296,game,Game code,Zombie_UpdateZamboni,documented,re/zombies.md,"ice behind, speed by place"
 0x0053f2e0,73,game,Game code,Zombie_TurnBackType19,documented,re/zombie_life.md,
 0x0053f330,267,game,Game code,Zombie_UpdateLadder,documented,re/zombie_life.md,states 76 and 77: places the ladder
@@ -2273,7 +2273,7 @@ address,size,category,group,name,status,doc,notes
 0x00540320,505,game,Game code,Zombie_Bite,documented,re/zombie_life.md,"each bite: type 12 awake turns the zombie, 36 starts the garlic count, nuts (3, 23, 30) sound softer"
 0x00540520,352,game,Game code,Zombie_ShowBite,documented,re/zombie_life.md,"flash of the bitten plant, crumbs from types 3 and 23"
 0x00540680,466,game,Game code,Zombie_UpdateFrame,documented,re/zombie_life.md,body frame; when to bite
-0x00540860,102,game,Game code,Zombie_DrawFlag540860,documented,re/zombie_life.md,
+0x00540860,102,game,Game code,Zombie_DrawFlag540860,documented,re/zombie_life.md,only for one without animation; every kind has one
 0x005408d0,125,game,Game code,Zombie_WalksRight,documented,re/zombie_life.md,"charmed, 17 after rising, 19 leaving"
 0x00540950,944,game,Game code,Zombie_DrawClipped,documented,re/zombie_life.md,"A picture of the body cut off at the clip height (0x7c, 0x18): rising, under water"
 0x00540d00,956,game,Game code,Zombie_UpdateAnimation,documented,re/zombie_life.md,
@@ -2290,7 +2290,7 @@ address,size,category,group,name,status,doc,notes
 0x005429f0,73,game,Game code,Zombie_DanceFrame,documented,re/zombie_life.md,"Common step of dancers from the game's counter: 23 steps of 20, or 11 of 10 in state 40"
 0x00542a40,54,game,Game code,Zombie_DanceTrack,documented,re/zombie_life.md,"Which step the dancers show: 44, 45, 46 or 48"
 0x00542a80,306,game,Game code,Zombie_DrawIceBlock,documented,re/zombie_life.md,"ice at the feet of a frozen one, back and front part"
-0x00542bc0,411,game,Game code,Zombie_HeadPosition,documented,re/zombie_life.md,
+0x00542bc0,411,game,Game code,Zombie_HeadPosition,documented,re/zombie_life.md,draws the butter on its head
 0x00542d60,462,game,Game code,Zombie_Draw,documented,re/zombie_life.md,
 0x00542f30,700,game,Game code,Zombie_CanEatPlant,documented,re/zombie_life.md,
 0x005431f0,187,game,Game code,Zombie_FindPlantInFront,documented,re/zombies.md,overlap of 20 or more in the same row
@@ -2309,7 +2309,7 @@ address,size,category,group,name,status,doc,notes
 0x00543ec0,125,game,Game code,Zombie_StopEating,documented,re/zombie_life.md,
 0x00543f40,522,game,Game code,Zombie_UpdateEating,documented,re/zombie_life.md,
 0x00544150,411,game,Game code,Zombie_Splash,documented,re/zombie_life.md,enters or leaves water
-0x005442f0,326,game,Game code,Zombie_CheckEating,documented,re/zombie_life.md,
+0x005442f0,326,game,Game code,Zombie_CheckEating,documented,re/zombie_life.md,wading: gets into the water and out of it; the name is misleading
 0x00544440,89,game,Game code,Zombie_OnRaisedGround,documented,re/zombie_life.md,
 0x005444a0,63,game,Game code,Zombie_UpdateHeightState,documented,re/zombie_life.md,"Height state 4 while going up, 5 coming down"
 0x005444e0,266,game,Game code,Zombie_TurnToOurSide,documented,re/zombie_life.md,sets 0xb8; achievement for type 8; leaves its dancing group
@@ -2356,7 +2356,7 @@ address,size,category,group,name,status,doc,notes
 0x00547b00,218,game,Game code,Zombie_ShowShield,documented,re/zombie_life.md,"door, paper, ladder"
 0x00547be0,227,game,Game code,Zombie_ClearShield,documented,re/zombie_life.md,
 0x00547cd0,68,game,Game code,Zombie_HideTrack,documented,re/zombie_life.md,Hides a track of the zombie's animation
-0x00547d20,66,game,Game code,Zombie_SetTrackPicture,documented,re/zombie_life.md,Replacement picture for a track of the zombie
+0x00547d20,66,game,Game code,Zombie_SetTrackPicture,documented,re/zombie_life.md,hides one track (group -1); the name is misleading
 0x00547d70,853,game,Game code,Zombie_PlayDeath,documented,re/zombie_life.md,
 0x005480d0,271,game,Game code,Zombie_DropFlowers,documented,re/zombie_life.md,0x577e particles Daisy
 0x005481e0,2156,game,Game code,Zombie_UpdateDying,documented,re/zombies.md,state 1
@@ -2371,8 +2371,8 @@ address,size,category,group,name,status,doc,notes
 0x005492c0,72,game,Game code,Zombie_IntroRoofOffset,documented,re/zombie_life.md,Offset 0x84 on roofs during the intro
 0x00549310,404,game,Game code,Zombie_WalkIntoHouse,documented,re/zombie_life.md,Walks through the door
 0x005494b0,48,game,Game code,Boss_StartWaiting,documented,re/boss.md,state 79 for 100 to 200
-0x005494e0,118,game,Game code,Boss_DrawFrozen,documented,re/objects_life.md,
-0x00549560,211,game,Game code,Boss_DrawVan,documented,re/boss.md,at the arm's place
+0x005494e0,118,game,Game code,Boss_DrawFrozen,documented,re/objects_life.md,its ball of ice or fire with a glow; the page stays moved
+0x00549560,211,game,Game code,Boss_DrawVan,documented,re/boss.md,the van or the foot over the square it is meant for
 0x00549640,192,game,Game code,Boss_StartVan,documented,re/boss.md,"state 85, row and column by chance"
 0x00549700,209,game,Game code,Boss_VanHits,documented,re/boss.md,"squashes plants, sets the counters afresh"
 0x005497e0,324,game,Game code,Boss_StartSpawn,documented,re/boss.md,"state 80, time to the next by stage"

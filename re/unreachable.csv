@@ -2,6 +2,10 @@ function,way,reason
 Portal_WayLength,0x42b3db->0x42b404,there is at least the gate just found
 Beghouled_DropPlants,0x4248e8->0x4248f4,the loop goes over columns 0 to 7
 Beghouled_DropPlants,0x4248ed->0x4248f4,the loop goes over rows 4 to 0
+Beghouled_RepairCrater,0x424a32->0x424a34,it closes one crater: the count goes from 1 to 0
+Beghouled_DragPlant,0x4244ab->0x4244b1,the neighbour is one square away in some direction
+Beghouled_DragPlant,0x42451c->0x42456e,a neighbour outside the field makes no run
+Beghouled_DragPlant,0x424525->0x42456e,a neighbour outside the field makes no run
 Beghouled_PickPlant,0x425177->0x4251a5,the loop goes over kinds 0 to 5
 Board_CountZombies,0x40c086->0x40c0b1,Board_NextZombie never hands out a removed enemy
 Zombie_BobsledPosition,0x54927d->0x54927f,a member of a sled is always in its leader's list; the original gives back an address then
@@ -15,3 +19,333 @@ Board_SunOnTheWay,0x41f575->0x41f577,asks a second time for the kind of sun
 Board_SurvivalGoalReached,0x416e32..0x416e4f,only modes 1 to 15 come this far and the question is about mode 0
 Board_SurvivalGoalReached,0x416e5f->0x416e61,only modes 1 to 15 come this far
 Board_SurvivalGoalReached,0x416e88->0x416e8a,only modes 1 to 15 come this far
+Board_IsBigWave,0x40c594->0x40c5b1,asks a second time for the mode
+Board_HasMeter,0x41a8be->0x41a8d3,asks a second time whether there is a board
+Board_HasMeter,0x41a8cc->0x41a8d3,asks a third time whether there is a board
+Board_MeterSections,0x41a967->0x41a984,asks a second time whether there is a board
+Board_RemoveAllOtherZombies,0x4113cb->0x4113e4,Board_NextZombie never hands out a removed enemy
+Board_RemoveWalkedOut,0x41142b->0x41145d,Board_NextZombie never hands out a removed enemy
+Board_EnemyWithHeadLeft,0x40c021->0x40c000,Board_NextZombie never hands out a removed enemy
+Board_CountGargantuars,0x40bf96->0x40bfc5,Board_NextZombie never hands out a removed enemy
+Board_BungeeAt,0x420efb->0x420f22,Board_NextZombie never hands out a removed enemy
+Board_WaveHealth,0x416390->0x4163e0,Board_NextZombie never hands out a removed enemy
+GridItem_RakeFindZombie,0x4532e3->0x4532c4,Board_NextZombie never hands out a removed enemy
+GridItem_UpdateVaseLight,0x453193->0x453160,Board_NextPlant never hands out a removed plant
+Zombie_Hold,0x5471d3->0x5472b9,what can be frozen is never the ice machine
+Zombie_Hold,0x5471fd->0x5472b9,what can be frozen is never in a sled
+Zombie_Hold,0x54720c->0x5472b9,what can be frozen never flies
+Zombie_Release,0x545384->0x5453b2,Board_NextZombie never hands out a removed enemy
+Zombie_UpdateHeightState,0x5444d1->0x5444d3,asks a second time whether it is on raised ground
+Zombie_SpeedNow,0x53f13a->0x53f13c,only dancers of the second kind come this far
+App_IsFirstBelts,0x4591f4->0x45920e,the mode was compared with 0 three instructions before
+App_IsFirstBelts,0x459204->0x45920e,the mode was compared with 0 before
+App_WavesGoOn,0x458fb1->0x458fd3,the board was found to be there before
+App_WavesGoOn,0x458fba->0x458fd3,the board was found to be there before
+App_SeedsKnown,0x459357->0x459359,the number was cut off at 40 just before and is compared with 49
+ZenGarden_WaterPlant,0x52cf98->0x52cfa7,the text shown there is 33 characters long and so never lies inside the string
+ZenGarden_LessonPickCan,0x530170->0x5301a1,the text shown there is 33 characters long and so never lies inside the string
+ZenGarden_WishMet,0x52ccb4->0x52ccbb,the sea shroom was already met at 0x52cc7d
+Challenge_CheckPicture,0x4288be..0x4288f1,only the three picture modes come here; none of them is 0 or 17 or 33
+Portal_Update,0x42b1ea->0x42b211,the byte was cleared one instruction before
+Board_ClearFogAround,0x41dd1d->0x41dd27,the number is at least 2000 here
+Board_ClearFogAround,0x41dd70->0x41dd7e,called only while the scene is the fog; in the adventure that is levels 31 to 40
+Board_ClearFogAround,0x41dd75->0x41dd7e,called only while the scene is the fog; in the adventure that is levels 31 to 40
+Plant_FindSquashTarget,0x466c2f->0x466c35,the same comparison was equal two jumps before
+Plant_Fire,0x46d530->0x46d548,the same comparison was equal three jumps before
+Plant_Fire,0x46d357->0x46d3bb,there are 53 kinds of plants
+Plant_Fire,0x46d9f8->0x46d9cd,the jump table behind the code read as instructions
+Plant_Fire,0x46d9f8->0x46d9fa,the jump table behind the code read as instructions
+Plant_Fire,0x46da04->0x46d9d9,the jump table behind the code read as instructions
+Plant_Fire,0x46da04->0x46da06,the jump table behind the code read as instructions
+Plant_BlowAway,0x46ca2e->0x46ca64,the walk over the zombies leaves out those that are gone
+Plant_Imitate,0x46d06a->0x46d091,the new plant could not have been made without the effects
+Plant_Imitate,0x46d0a1->0x46d0c8,the new plant could not have been made without the effects
+Plant_Imitate,0x46d0d8->0x46d0ff,the new plant could not have been made without the effects
+Plant_Imitate,0x46d10f->0x46d136,the new plant could not have been made without the effects
+Plant_Imitate,0x46d071->0x46d091,every kind of plant has an animation
+Plant_Imitate,0x46d079->0x46d091,the new plant's animation was made just before
+Plant_Imitate,0x46d089->0x46d091,the new plant's animation was made just before
+Plant_Imitate,0x46d0b0->0x46d0c8,the new plant's animation was made just before
+Plant_Imitate,0x46d0c0->0x46d0c8,the new plant's animation was made just before
+Plant_Imitate,0x46d0e7->0x46d0ff,the new plant's animation was made just before
+Plant_Imitate,0x46d0f7->0x46d0ff,the new plant's animation was made just before
+Plant_Imitate,0x46d11e->0x46d136,the new plant's animation was made just before
+Plant_Imitate,0x46d12e->0x46d136,the new plant's animation was made just before
+Board_ScatterGraves,0x429976->0x429a1a,the loops go over columns 3 to 8 and rows 0 to 4
+Board_ScatterGraves,0x42997f->0x429a1a,the loops go over columns 3 to 8 and rows 0 to 4
+Board_ClickWithShovel,0x414660->0x4146cd,this mode was handled at 0x4145fa
+App_SeedsKnown,0x45934c->0x45934e,without the adventure done the level is at most 50 here and gives at most 40
+Tune_Handle,0x460ead->0x460eaf,the search has just written the address of its own tree there
+Tune_Start,0x460f17->0x460f1d,both come from the one tree that was just searched
+Tune_Start,0x460f1b->0x460f1d,both come from the one tree that was just searched
+Tune_Start,0x460f32->0x460f34,the search has just written the address of its own tree there
+Tune_Start,0x460f3c->0x460f3e,the end of the tree was left out at 0x460f2c
+Plant_UpdateScaredy,0x46683e->0x46687d,the walk over the zombies leaves out those that are gone
+Plant_UpdateTorchwood,0x466a60->0x466a6f,the shot is an ordinary or a frozen pea here and the ordinary ones are done
+Plant_Update,0x46a2a3->0x46a2e9,the same byte was not 0 at the start
+Plant_Update,0x46a2b2->0x46a2e9,the same byte was not 0 at the start
+Plant_Update,0x46a2dc->0x46a2e9,the same byte was not 0 at the start
+Plant_OtherCoinMagnetStarts,0x4689eb->0x468a21,the walk over the plants leaves out those that are gone
+Projectile_AtTorch,0x474cb3->0x474d1f,the walk over the plants leaves out those that are gone
+Projectile_MoveThrown,0x4756bc->0x4756c2,it has found a zombie; then it did not look for plants
+Plant_PreloadReanim,0x46e760->0x46e76d,every kind of plant has an animation
+Plant_Initialise,0x464012->0x46415d,every kind of plant has an animation
+Plant_FireStarfruit,0x465b65->0x465bb2,the loop counts the five shots from 0 to 4
+Plant_UpdateTangleKelp,0x466514->0x466532,the zombie was just found and is not gone; so it gets its animation
+SeedChooser_FillSeedBank,0x4953ef->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x4953f4->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x4953f9->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x4953fe->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495403->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495408->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x49540d->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495412->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495417->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x49541c->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495421->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495426->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x49542b->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495430->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+SeedChooser_FillSeedBank,0x495435->0x495437,the packet has just got one of the kinds 0 to 48 or -1 (0x494490)
+Intro_StartsAtHouse,0x43ed9c->0x43eda7,no board was asked for at 0x43ed83 already
+Intro_GiveShovel,0x4406f1->0x440713,no board was asked for at 0x4406c2 already
+App_KnowsGarden,0x45991d->0x459929,without a player it has left at 0x4598ea
+Music_UpdateBurst,0x4614c6->0x461667,asked at 0x4614a4 already; nothing changes it in between
+Music_UpdateBurst,0x461538->0x461667,only 1 and 2 come here; 1 left at 0x4614e9
+Music_UpdateBurst,0x4615ef->0x461667,only 1 and 2 come here; 1 left at 0x4615d3
+Boss_StartSpawn,0x549910..0x549910,"numbers of the jump table, not code"
+Boss_StompArea,0x549b25->0x549b3b,Board_NextPlant never hands out a removed plant
+Boss_Stomp,0x549a24->0x549a49,the row is one of the rows 0 to 3 it has just collected
+Boss_ShootHead,0x54a01d->0x54a049,the row is a random number below 5
+Boss_MakeBall,0x54a715->0x54a740,the effects have just been used for the ball
+Boss_Defeated,0x54b2df->0x54b301,Board_NextZombie never hands out a removed enemy
+Zombie_BungeeSquareTaken,0x538e14->0x538eb8,Board_NextZombie never hands out a removed enemy
+Zombie_BungeePickTarget,0x538fb3->0x53906c,the loop goes over the columns of the lawn
+Zombie_BungeePickTarget,0x538fbc->0x53906c,the loop goes over the rows of the lawn
+Zombie_ShowMustache,0x54b8cb->0x54b8e0,the number is 1 to 3
+Zombie_ShowGlasses,0x54b978->0x54b9cd,the number is 0 to 3
+Zombie_AttachReanim,0x546ddb->0x546e0a,App_AddReanim never gives nothing
+Zombie_SummonBackupDancer,0x53d01a->0x53cfab,a new enemy is always there
+Zombie_DamageShield,0x54584d->0x545873,asks a second time for the shield
+Zombie_DamageShield,0x54589e->0x5458c3,asks a second time for the shield
+Zombie_DamageShield,0x5458d9->0x5458f2,asks a second time for the shield
+Zombie_DamageHeadItem,0x545c07->0x545c2e,asks a second time for the item
+Zombie_DamageHeadItem,0x545c56->0x545c78,asks a second time for the item
+Zombie_DamageHeadItem,0x545ca0->0x545cc3,asks a second time for the item
+Zombie_DamageHeadItem,0x545ceb->0x545d0e,asks a second time for the item
+Zombie_DamageHeadItem,0x545d52->0x545d60,asks a second time for the item
+Zombie_DamageHeadItem,0x545d74->0x545da7,asks a second time for the item
+Zombie_DamageBody,0x545f34->0x546265,a stage that has changed is 1 or 2
+Zombie_DamageBody,0x545fc6->0x546265,a stage that has changed is 1 or 2
+Zombie_DamageBody,0x5460c6->0x54612e,a stage that has changed is 1 or 2
+Zombie_DamageBody,0x54620a->0x546265,a stage that has changed is 1 or 2
+Zombie_DrawAnimation,0x54200d->0x54200f,the time that is left is above 0 here
+Zombie_DrawDancerLight,0x541884->0x541929,the rest of a division by 5 is at most 4
+Zombie_DrawBobsled,0x541360->0x541362,the stage is 0 to 2
+Zombie_CheckEating,0x544411->0x544413,asks a second time whether it is in the water
+Zombie_UpdateDying,0x548718->0x54874f,the effects have just been used for its body
+Tune_BeginOrder,0x460ac2->0x460b08,the last channel is 0 or one of the numbers given above it
+Music_UpdateBurst,0x46169b->0x4616b7,only 1 and 2 come here; 1 left at 0x46167e
+Zombie_SummonBackupDancers,0x53d1b2->0x53d1fd,the loop goes over the four places
+Zombie_UpdateDancer,0x53d633->0x53d63f,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_UpdateDancer,0x53d638->0x53d63a,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_UpdateDancer,0x53d63d->0x53d65a,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_UpdateDancer,0x53d63d->0x53d63f,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_BackupDancerRises,0x53d48e->0x53d49a,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_BackupDancerRises,0x53d493->0x53d495,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_BackupDancerRises,0x53d498->0x53d4b5,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_BackupDancerRises,0x53d498->0x53d49a,"the step is 44, 45, 46 or 48 (Zombie_DanceTrack)"
+Zombie_DamageShield,0x545852->0x545873,a stage that has changed is 1 or 2
+Zombie_DamageShield,0x5458a2->0x5458c3,a stage that has changed is 1 or 2
+Zombie_DamageShield,0x5458de->0x5458f2,a stage that has changed is 1 or 2
+Zombie_DamageHeadItem,0x545c5a->0x545c78,a stage that has changed is 1 or 2
+Zombie_DamageHeadItem,0x545ca5->0x545cc3,a stage that has changed is 1 or 2
+Zombie_DamageHeadItem,0x545cf0->0x545d0e,a stage that has changed is 1 or 2
+Zombie_DamageHeadItem,0x545d57->0x545d60,a stage that has changed is 1 or 2
+Zombie_DamageHeadItem,0x545d79->0x545da7,a stage that has changed is 1 or 2
+Boss_StartSpawn,0x549870->0x54989c,Board_PickRow gives rows 0 to 4 on the roof
+Zombie_UpdateJalapenoHead,0x53bf0d->0x53bf1e,Board_NextPlant never hands out a removed plant
+CrazyDave_Update,0x45ab4b->0x45ab97,without effects it has left at 0x45a901
+StoreScreen_Update,0x49aba7->0x49ae58,asked at 0x49ab69 already
+StoreScreen_Update,0x49ae1c->0x49ae1e,the number drawn is below the sum of the four weights
+Store_NextLine,0x49bc9c->0x49bca4,the level is read from the same player at once
+Store_NextLine,0x49bd8e->0x49bd96,the same player was written to just before
+SeedChooser_FillRandom,0x494093->0x494095,without the adventure done the level is at most 50 here and gives at most 40
+SeedChooser_FillRandom,0x49409f->0x4940a1,only up to 40 comes here
+StoreScreen_Update,0x49ae88->0x49aebb,asked at 0x49ab57 already; what the pointer is over does not change it
+Zombie_BungeeGrab,0x539509->0x53955d,Board_PlantsAt leaves out the plants that Plant_IsAbsent names; asked a second time
+Zombie_BungeeGrab,0x53950e->0x53955d,Board_PlantsAt leaves out the plants that Plant_IsAbsent names; asked a second time
+Zombie_BungeeGrab,0x539513->0x53955d,Board_PlantsAt leaves out the plants that Plant_IsAbsent names; asked a second time
+Zombie_BungeeGrab,0x53951c->0x53955d,Board_PlantsAt leaves out the plants that Plant_IsAbsent names; asked a second time
+Zombie_BungeeGrab,0x539525->0x53955d,Board_PlantsAt leaves out the plants that Plant_IsAbsent names; asked a second time
+Zombie_BungeeGrab,0x53952e->0x53955d,Board_PlantsAt leaves out the plants that Plant_IsAbsent names; asked a second time
+Zombie_CatapultFindTarget,0x53a129->0x53a1a9,Board_NextPlant never hands out a removed plant
+Zombie_CatapultPole,0x47ab8d->0x47ab92,the address of a frame is never 0
+Zombie_UpdateZamboni,0x53f20c->0x53f20e,only from 400 on it asks whether it is before 300
+Zombie_PreloadReanim,0x54b559->0x54b566,every kind has an animation (table at 0x723B18)
+Zombie_WalkIntoHouse,0x54944c->0x54944e,the state was 11 at most until just before
+Zombie_UpdateGarlic,0x54025a->0x54025c,compares a number with itself
+Zombie_UpdateGarlic,0x54029d->0x54029f,compares a number with itself
+Zombie_HideFaceTracks,0x534e81->0x534e87,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x534e9c->0x534ea2,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x534eb9->0x534ebb,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x534f46->0x534f48,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x534f80->0x534f82,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x534f9d->0x534fac,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535036->0x53503c,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535057->0x535067,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535070->0x535076,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535070->0x535072,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x53508d->0x53508f,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535126->0x53512c,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535147->0x535157,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535160->0x535166,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535160->0x535162,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x53517d->0x53517f,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535216->0x535218,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535237->0x535247,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535250->0x535256,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535250->0x535252,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x53526d->0x53527c,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535306->0x53530c,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535327->0x535337,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535340->0x535346,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x535340->0x535342,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_HideFaceTracks,0x53535d->0x53535f,"decided by the game's own table: how long the names are, and which outlines the head has"
+Zombie_Initialise,0x536b69->0x536b6b,a random number below the count is below the count
+Zombie_Initialise,0x536dda->0x536de2,every kind has an animation (table at 0x723B18)
+Zombie_Initialise,0x536d83->0x536d9c,the place of the row has just been asked of the board
+Zombie_Initialise,0x536e20->0x536e4d,the animation has just been made
+Zombie_Initialise,0x536e27->0x536e4d,the animation has just been made
+Zombie_Initialise,0x536e2f->0x536e4d,the animation has just been made
+Zombie_Initialise,0x536e3f->0x536e4d,the animation has just been made
+Zombie_Initialise,0x536e5d->0x536e8b,the animation has just been made
+Zombie_Initialise,0x536e64->0x536e8b,the animation has just been made
+Zombie_Initialise,0x536e6c->0x536e8b,the animation has just been made
+Zombie_Initialise,0x536e7c->0x536e8b,the animation has just been made
+Zombie_Initialise,0x5380da->0x538107,the animation has just been made
+Zombie_Initialise,0x5380e1->0x538107,the animation has just been made
+Zombie_Initialise,0x5380e9->0x538107,the animation has just been made
+Zombie_Initialise,0x5380f9->0x538107,the animation has just been made
+Zombie_Initialise,0x5370a3->0x5370c3,the animation has parts
+Zombie_Initialise,0x5371f6->0x537213,the animation has parts
+Zombie_Initialise,0x537b76->0x537b93,the animation has parts
+Board_ShowAdviceOnce,0x40feab->0x40fec6,the flag was set to 0 two instructions before
+Board_PotAt,0x410811->0x410818,the walk over the plants gives only those that are not gone
+Board_IsPumpkinAt,0x410791->0x410798,the walk over the plants gives only those that are not gone
+Board_UmbrellaAt,0x420fc3->0x420fe3,the walk over the plants gives only those that are not gone
+Board_UpdateFogAll,0x41dfb9->0x41dfd4,the walk over the plants gives only those that are not gone
+Board_UpdateFogAll,0x41df07->0x41df11,at least 2000 here so never 0 or less
+Board_UpdateMeter,0x4177a5->0x4177dc,the walk over the zombies gives only those that are not gone
+Board_CanPlantAt,0x4118af->0x4118b7,asks whether type 43 is an upgrade: always
+Board_BeginPlay,0x40f29e->0x40f2ae,the same number was asked for the same range before
+Board_SetScene,0x40dbc0->0x40dbce,the column runs from 0 to 8
+Board_SpawnHidden,0x4162c5->0x4162ca,Board_PickGraveZombie gives only type 0 or 2 or 4
+Coin_AddWorth,0x43470d->0x43470f,only types 5 and 6 come here
+Coin_AddWorth,0x434765->0x434767,only types 2 and 3 come here
+Coin_PlayPickUpSound,0x4368d1->0x4368d3,types 4 to 6 which are the sun have gone another way before
+Board_ClearFogAround,0x41ddd7->0x41de67,the radius is 4 or 1 at both calls
+GridItem_DrawSnail,0x452308->0x45230a,only for the odd tiles from 1 on
+GridItem_DrawSnail,0x45235a->0x452364,only for the odd tiles from 1 on
+SeedChooser_ShowsUpgradeRow,0x492a83->0x492b00,asked at 0x492968 already
+Music_UpdateBurst,0x4617ae->0x461806,only 1 and 2 come here; 1 left at the branch before
+Board_ClickWithPlant,0x41403c->0x414080,the row runs from 0 to 5
+Board_ClickWithPlant,0x41408a->0x4140cb,the row runs from 0 to 5
+Zombie_UpdateType18,0x539d8f->0x539d95,the height it has just been given is never below 9
+Zombie_UpdateType18,0x539d98->0x539d9f,the height it has just been given is never below 9
+Zombie_UpdateType18,0x539d98->0x539d9a,the height it has just been given is never below 9
+Zombie_UpdatePoleVaulter,0x53a652->0x53a980,asks a second time for the kind of height
+Zombie_UpdateGargantuar,0x53b801->0x53bac5,a new enemy is always there
+Music_UpdateBurst,0x4616e5->0x4616e7,the number of the bar is never negative
+Zombie_CanEatPlant,0x543123->0x543125,on the levels with nuts every question but the third has been answered at the start
+Zombie_CanEatPlant,0x543132->0x543155,on the levels with nuts every question but the third has been answered at the start
+Zombie_CanEatPlant,0x543132->0x543134,on the levels with nuts every question but the third has been answered at the start
+Zombie_UpdateAnimation,0x540ff3->0x54109f,the effects have just been used for its body
+Plant_DrawOffset,0x46b541->0x46b560,Board_PotAt never gives a flat pot
+Projectile_Draw,0x4768a4->0x4768d5,asked before: something is attached
+Plant_UpdateColour,0x469c3c->0x469c3e,three times a number above 0
+Plant_Draw,0x46c437->0x46c439,three times a number above 0
+Plant_UpdateAnimation,0x469f3f->0x469f41,the time left is above 0 there
+Plant_PullCoin,0x46891e->0x468927,Plant_FindCoinToPull gives only the first three kinds
+Plant_DrawSeedPacketFace,0x46b9ba->0x46b9cf,0 to 9 are asked before
+Plant_DrawSeedPacketFace,0x46ba4e->0x46ba56,there are 21 kinds it can hold
+PlantImage_Draw,0x46c6ee->0x46c739,every plant of the table has an animation
+PlantImage_Draw,0x46c73c->0x46c743,every plant of the table has an animation
+PlantImage_Draw,0x46c73c->0x46c73e,every plant of the table has an animation
+PlantImage_Draw,0x46c746->0x46c74b,every plant of the table has an animation
+PlantImage_Draw,0x46c746->0x46c748,every plant of the table has an animation
+PlantImage_Draw,0x46c753->0x46c757,every plant of the table has an animation
+PlantImage_Draw,0x46c753->0x46c755,every plant of the table has an animation
+PlantImage_Draw,0x46c75d->0x46c762,every plant of the table has an animation
+PlantImage_Draw,0x46c75d->0x46c75f,every plant of the table has an animation
+Plant_AimThreeRows,0x46560e->0x465610,the row above is at most the fifth
+Plant_AimThreeRows,0x465756->0x465758,the row above is at most the fifth
+App_DialogHoldsBoard,0x456839->0x456844,the same board as asked for at 0x45682a
+Zombie_UpdateAquarium,0x53de70->0x53de77,hunger can only leave it dying (1); it was not burnt or mown before
+Zombie_UpdateAquarium,0x53de75->0x53de77,hunger can only leave it dying (1); it was not burnt or mown before
+Zombie_CatapultFindTarget,0x53a152->0x53a1a7,the row is its own; no enemy is in a row above 5
+Plant_FindTarget,0x46dbf1->0x46dd24,nothing mines aim at is in the middle of a jump: Zombie_CanBeTarget with their flags
+Plant_FindTarget,0x46dc3d->0x46dd24,nothing nuts aim at is in the middle of a jump: Zombie_CanBeTarget with their flags
+Plant_FindTarget,0x46dd05->0x46dd07,a balloon that bursts is no target: Zombie_CanBeTarget
+Plant_UpdateMagnet,0x468366->0x4683a2,asks a second time for the animation it has just used
+Plant_UpdateMagnet,0x46836d->0x4683a2,asks a second time for the animation it has just used
+Plant_UpdateMagnet,0x468375->0x4683a2,asks a second time for the animation it has just used
+Plant_UpdateGoldMagnet,0x468c27->0x468c29,nearer than 20 pixels it has arrived
+GameApp_ShowMainMenu,0x45469e->0x4546a9,new gives memory or throws, never nothing
+GameApp_ShowBoard,0x454299->0x4542a5,new gives memory or throws, never nothing
+GameApp_ShowSeedChooser,0x454b33->0x454b3d,new gives memory or throws, never nothing
+GameApp_ShowAwardScreen,0x45479d->0x4547b2,new gives memory or throws, never nothing
+GameApp_ShowCreditScreen,0x4548aa->0x4548b6,new gives memory or throws, never nothing
+GameApp_ShowChallengeScreen,0x4549aa->0x4549ba,new gives memory or throws, never nothing
+GameApp_ShowAlmanacScreen,0x454f0a->0x454f15,new gives memory or throws, never nothing
+GameApp_ShowStoreScreen,0x454ab0->0x454abb,new gives memory or throws, never nothing
+GameApp_ShowOptionsDialog,0x454e42->0x454e52,new gives memory or throws, never nothing
+GameApp_ShowContinueDialog,0x455072->0x45507e,new gives memory or throws, never nothing
+GameApp_ShowUserDialog,0x455930->0x45593b,new gives memory or throws, never nothing
+GameApp_NewDialog,0x456686->0x4566b0,new gives memory or throws, never nothing
+Almanac_MakePlantPicture,0x40286a->0x402873,new gives memory or throws, never nothing
+Almanac_MakeZombiePicture,0x4035b7->0x4035c0,new gives memory or throws, never nothing
+Almanac_MakePictures,0x403b11->0x403b1a,new gives memory or throws, never nothing
+Almanac_MakePictures,0x403b6d->0x403b76,new gives memory or throws, never nothing
+App_SavedLevelName,0x45c9f3->0x45ca02,the name of the file alone has more than 15 letters
+App_HasSavedLevel,0x4543bb->0x4543ca,the name of the file alone has more than 15 letters
+App_HasSavedLevel,0x4543e0->0x4543ef,the name of the file alone has more than 15 letters
+App_StartMode,0x45423f->0x45424e,the name of the file alone has more than 15 letters
+App_RestartLevel,0x45662b->0x45663a,the name of the file alone has more than 15 letters
+App_LeaveTitle,0x457fac->0x457fbb,the name of the picture has 17 letters
+App_CheckLevelDone,0x45761f->0x457648,the mode was 0 at 0x4575fe; taking down the level does not change it
+ChallengeScreen_LockReason,0x4322ee->0x43237c,the page was compared at 0x432265
+ChallengeScreen_LockReason,0x4322fc->0x43237c,all rows of page 3 in the table are modes 51 to 70
+ChallengeScreen_LockReason,0x432404->0x43240d,pages 2 and 3 have left before
+Text_ReplaceNumber,0x521ba0->0x521ba2,a number has at most 11 letters
+Text_RemoveReturns,0x527713->0x527715,the loop runs below the length
+Projectile_FindPlant,0x474b88->0x474c32,plants stand in rows 0 to 5
+Projectile_FindPlant,0x474be1->0x474c32,plants stand in rows 0 to 5
+ZenGarden_PlacePottedPlant,0x52fc05->0x52fcb4,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+TreeOfWisdom_OpenStore,0x4316c5->0x4316d4,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+ZenGarden_OpenStore,0x530c8d->0x530c9c,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+ZenGarden_OpenStore,0x530d62->0x530d71,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+ZenGarden_SnailSleep,0x52ee1c->0x52ee2b,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+ZenGarden_Update,0x52f700->0x52f70f,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Zombiquarium_Update,0x42bc18->0x42bc27,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Zombiquarium_Update,0x42bd36->0x42bd45,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Zombiquarium_Update,0x42be04->0x42be45,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Zombiquarium_Update,0x42bf0d->0x42bf49,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+IZombie_ShowGoal,0x42f053->0x42f062,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Portal_Update,0x42b21e->0x42b22d,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Squirrel_Uncovered,0x42fc9b->0x42feca,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x4236ce->0x4236dd,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x423875->0x423884,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x4238eb->0x4238fa,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x423961->0x423970,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x423a6a->0x423ae3,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x423ad4->0x423ae3,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_InitLevel,0x423c2e->0x423c3d,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Beghouled_PlantEaten,0x4281bd->0x4281cc,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Beghouled_MatchFound,0x424cbf->0x424cce,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Beghouled_EndDrag,0x425da6->0x425db5,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_UpdateSlotMachine,0x427429->0x427438,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+VaseBreaker_OpenVase,0x42d823->0x42d832,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Challenge_WaveStarted,0x42a4f5->0x42a504,the text is made from a fixed name of more than 15 letters; its letters always lie outside it and are freed
+Attachments_FreePool,0x406c90->0x406c92,the pool has just been emptied by the same code above
+Reanims_FreePool,0x47b5d0->0x47b5d2,the pool has just been emptied by the same code above

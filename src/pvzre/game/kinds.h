@@ -23,6 +23,8 @@ enum class ShotKind : int {  // re/projectiles.md
     Butter = 12, ZombiePea = 13
 };
 
+using CurveKind = int;  // the course of a number between two values, 0 to 13 (re/particles.md, animation_curves.cpp)
+
 // Is it one of these?
 template <class T, class... More> constexpr bool IsOneOf(T value, More... of) { return ((value == of) || ...); }
 }  // namespace pvzre
