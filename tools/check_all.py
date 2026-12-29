@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Run every check. Those with a verdict of their own must end with 0; what the *_rules tools print must equal the copy in re/runs/.
+
+  python tools/check_all.py             all (the slow ones last)
+  python tools/check_all.py --quick     without the slow ones
+  python tools/check_all.py --store [tool ...]   renew the copies in re/runs/ (look at the difference before committing)
+"""
+import difflib, os, pathlib, re, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+ROOT = pathlib.Path(__file__).resolve().parent.parent; RUNS = ROOT / "re/runs"
+VERDICT = ["inventory.py check", "check_notes.py", "check_observer.py", "watch.py --test", "compiled.py check", "check_waves.py", "check_emulated.py", "check_saved_level.py"]
+SLOW = ["follow.py --test", "reanim.py check", "check_levels.py"]
+PRINTED = ["animation_rules", "app_rules", "board_rules", "garden_rules", "minigame_rules", "object_rules", "plant_rules", "screen_rules", "zombie_rules"]
+KNOWN = {"reanim.py check": "142 files identical, 4,382,191 values compared, 2 with differences"}  # the two are the original files' own: re/file_formats.md
+
+def run(command):
+    start = time.time(); p = subprocess.run([sys.executable, *("tools/" + command).split()], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    return command, p.returncode, p.stdout, p.stderr, time.time() - start
+def plain(text): return [l.rstrip() for l in text.splitlines() if not re.fullmatch(r"\d+(\.\d+)? s(econds)?", l.strip())]
+
+def verdict(result):
+    command, code, out, err, took = result; ok = code == 0 or KNOWN.get(command, "\0") in out
+    print(f"{'ok  ' if ok else 'FAIL'} {took:4.0f} s  {command}{'' if code == 0 or not ok else '  (known difference)'}", flush=True)
+    if not ok: print("\n".join((out + err).splitlines()[-8:]))
+    return ok
+def printed(result, store):
+    command, code, out, err, took = result; path = RUNS / (command[:-3] + ".txt"); lines = plain(out); bad = [l for l in lines if "not run" in l]
+    if store and code == 0: RUNS.mkdir(exist_ok=True); path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    old = path.read_text(encoding="utf-8").splitlines() if path.exists() else []; diff = [l for l in difflib.unified_diff(old, lines, "stored", "now", lineterm="", n=0)][2:]
+    ok = code == 0 and not diff and not bad; print(f"{'ok  ' if ok else 'FAIL'} {took:4.0f} s  {command}: {len(lines)} lines{', stored' if store else ''}", flush=True)
+    if not ok: print("\n".join(l[:300] for l in (bad + diff + err.splitlines()[-5:])[:12]))
+    return ok
+
+if __name__ == "__main__":
+    args = sys.argv[1:]; store = "--store" in args; chosen = [a for a in args if not a.startswith("--")] or PRINTED; good = True
+    with ThreadPoolExecutor(3) as pool:
+        if not store: good &= all([verdict(r) for r in pool.map(run, VERDICT)])
+        good &= all([printed(r, store) for r in pool.map(run, [c + ".py" for c in chosen])])
+    if not store and "--quick" not in args: good &= all([verdict(run(c)) for c in SLOW])
+    print("PASS" if good else "FAIL"); sys.exit(not good)

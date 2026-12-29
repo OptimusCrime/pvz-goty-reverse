@@ -8,6 +8,7 @@ address	source
 0x004027b0	vtable
 0x00403c50	vtable
 0x004057d0	vtable
+0x00405b10	padding
 0x004085c0	vtable
 0x0040a1b0	vtable
 0x0040a1c0	vtable
@@ -27,6 +28,7 @@ address	source
 0x004372f0	vtable
 0x00437330	vtable
 0x00437460	vtable
+0x00437880	padding
 0x00438020	vtable
 0x00438070	vtable
 0x0043a7c0	vtable
@@ -34,6 +36,9 @@ address	source
 0x0043c350	vtable
 0x0043c390	vtable
 0x0043d5d0	vtable
+0x00445f30	padding
+0x00445fe0	padding
+0x0044b260	padding
 0x0044c350	vtable
 0x0044c9b0	vtable
 0x0044ca40	vtable
@@ -44,6 +49,8 @@ address	source
 0x00450ac0	vtable
 0x00450b40	vtable
 0x00450ee0	vtable
+0x004534a0	padding
+0x004534c0	padding
 0x00453e80	vtable
 0x004540f0	vtable
 0x004541a0	vtable
@@ -81,6 +88,10 @@ address	source
 0x00463c10	vtable
 0x00463cd0	vtable
 0x00463cf0	vtable
+0x004782a0	padding
+0x004794c0	padding
+0x00479500	padding
+0x00479520	padding
 0x00491620	vtable
 0x00491a40	vtable
 0x00493830	vtable
@@ -98,6 +109,12 @@ address	source
 0x0049d440	vtable
 0x0049d470	vtable
 0x0049d490	vtable
+0x0051f800	padding
+0x00523d30	padding
+0x00523d50	padding
+0x00523db0	padding
+0x00529ff0	padding
+0x0052a020	padding
 0x0052b4d0	vtable
 0x0052b590	vtable
 0x0052b5b0	vtable
@@ -126,3 +143,8 @@ address	source
 0x005369d0	vtable
 0x00536a40	vtable
 0x00536a80	vtable
+0x005494b0	padding
+0x00549640	padding
+0x005497e0	padding
+0x00549c30	padding
+0x0054ab40	padding

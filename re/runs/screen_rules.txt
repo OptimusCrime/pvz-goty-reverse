@@ -1,0 +1,22 @@
+sixth row shown 0: none owned 0, 40: 1, 41: 1, 42: 1, 43: 1, 44: 1, 45: 1, 46: 0, 47: 1, 48: 0, adventure finished 1
+places by adventures finished 0: 0: 22,128  7: 393,128  8: 22,201  39: 393,420  47: 393,493
+places by adventures finished 1: 0: 22,123  7: 393,123  8: 22,193  39: 393,403  47: 393,473
+start with (level, mode, adventures, chosen, answer) (8, 0, 0, (), 1000): asked ['sun'], starts True, upgrades looked at [(40, 7), (44, 39), (41, 1), (46, 21), (47, 34), (45, 31), (42, 10), (43, 16)]
+start with (level, mode, adventures, chosen, answer) (41, 0, 0, (1,), 1000): asked [], starts True
+start with (level, mode, adventures, chosen, answer) (11, 0, 0, (), 1000): asked ['puffshroom', 'night_sun'], starts True
+start with (level, mode, adventures, chosen, answer) (11, 0, 1, (), 1000): asked ['sun'], starts True
+start with (level, mode, adventures, chosen, answer) (15, 0, 1, (), 1000): asked ['sun'], starts True
+start with (level, mode, adventures, chosen, answer) (21, 0, 0, (1,), 1000): asked ['lily'], starts True
+start with (level, mode, adventures, chosen, answer) (22, 0, 0, (1,), 1000): asked ['pool'], starts True
+start with (level, mode, adventures, chosen, answer) (22, 0, 1, (1, 24), 1000): asked [], starts True
+start with (level, mode, adventures, chosen, answer) (41, 0, 1, (41,), 1000): asked ['roof'], starts True
+start with (level, mode, adventures, chosen, answer) (41, 0, 1, (1, 33), 1000): asked [], starts True
+start with (level, mode, adventures, chosen, answer) (33, 0, 1, (1, 16), 1000): asked ['flyer'], starts True
+start with (level, mode, adventures, chosen, answer) (33, 0, 1, (1, 16, 27), 1000): asked [], starts True
+start with (level, mode, adventures, chosen, answer) (22, 0, 1, (), 1001): asked ['sun'], starts False
+start with (level, mode, adventures, chosen, answer) (1, 22, 1, (1,), 1000): asked ['seeing_stars'], starts True
+start with (level, mode, adventures, chosen, answer) (1, 36, 1, (1,), 1000): asked ['art_wallnut'], starts True
+start with (level, mode, adventures, chosen, answer) (1, 40, 1, (1, 3, 29), 1000): asked ['art_2'], starts True
+start with (level, mode, adventures, chosen, answer) (1, 31, 1, (), 1000): asked ['pool'], starts True
+award 0: levels with a letter instead of a present [10, 20, 30, 40, 50]
+locked types 0: by app 0x9e4: {0: [], 1: [17, 18]}

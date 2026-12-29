@@ -28,8 +28,20 @@ def light(col):
     m = world(); p = m.add_plant(3, 2, 25); g = item(m, 7, col, 2); m.step(60); a = m.i32(g + 0x4C); m.call(0x46DE50, p); m.step(30); return f"light after 60: {a}, 30 after the plant went: {m.i32(g + 0x4C)}"
 def grave(_):
     m = world(level=12); g = item(m, 1, 5, 2); m.put(g + 0x18, 0); m.write(m.board + 0x5DC, b"\1"); m.step(40); a = m.i32(g + 0x18); m.step(100); return f"after 40: {a}, after 140: {m.i32(g + 0x18)}"
+def defeat(state):
+    """The last enemy is dealt 50,000 in a given state."""
+    from world import World
+    m = World(level=50, random=1); m.begin(); z = next(a for a in m.zombies() if m.i32(a + 0x24) == 25); n = 0
+    while m.i32(z + 0x28) != state and n < 20000: m.step(5); n += 5
+    m.call(0x5462A0, 50000, ecx=z, eax=0); out = [f"others {len(m.zombies()) - 1}"]; last = None
+    for i in range(500):
+        now = m.i32(z + 0x28), m.i32(z + 0xC8), len(m.zombies()) - 1, byte(m, z + 0xEC)
+        if now != last: out.append(f"{5 * i}: state {now[0]} health {now[1]} others {now[2]}{' gone' if now[3] else ''}"); last = now
+        if now[3]: break
+        m.step(5)
+    return f"from update {n}: " + "; ".join(out[:14])
 
-CASES = [("picked up (type, x, y)", picked, [(4, 400, 300), (4, 700, 500), (5, 400, 300), (6, 400, 300), (1, 400, 300), (3, 700, 100)]), ("rake, zombie type", rake, [0, 4, 3]), ("crater", crater, [0]), ("vase next to a type 25, column", light, [4, 5]), ("grave", grave, [0])]
+CASES = [("picked up (type, x, y)", picked, [(4, 400, 300), (4, 700, 500), (5, 400, 300), (6, 400, 300), (1, 400, 300), (3, 700, 100)]), ("rake, zombie type", rake, [0, 4, 3]), ("crater", crater, [0]), ("vase next to a type 25, column", light, [4, 5]), ("grave", grave, [0]), ("last enemy dealt 50,000 in state", defeat, [87, 79, 80])]
 def run(job):
     i, arg = job
     try: return f"{CASES[i][0]} {arg}: {CASES[i][1](arg)}"

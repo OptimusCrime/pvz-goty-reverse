@@ -36,4 +36,5 @@ The order, points 1 and 3 and the lengths were seen in the runs; the rest of poi
 **Balls (0x14c row, 0x150 fire):** fire or ice, one in two, in a random row. A ball rolls to the left, squashes the plants and mowers on its way and is gone at x -180.
 A type 20 plant in the row melts an ice ball (0x54a1a0), a type 14 plant anywhere puts out a fire ball (0x54a250).
 **Cold and butter** end when it starts the next action.
-**Defeat (0x54b230):** every other zombie is removed and leaves its loot.
+**Defeat (0x54ab40, 0x54b230):** *its health stops at 1, and it goes on as before until it is next in state 79, 87 or 88; only there it is looked at (run, `tools/object_rules.py`).* With the head down (87, 88) the head leaves (state 90) and every other zombie is removed and leaves its loot; in state 79 it falls like any other zombie (0x547d70), which also ends in 0x54b230.
+**Actions begin** in 0x5494b0 (79), 0x5497e0 (80), 0x549c30 (82), 0x549640 (85), 0x549f00 (86), 0x549fa0 (89).

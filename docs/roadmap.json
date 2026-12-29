@@ -1,17 +1,24 @@
 {"phases":[
  {"name":"Foundation","milestones":[
   {"title":"Find the real game program","status":"done","detail":"inside the wrapper, readable as stored"},
-  {"title":"Function inventory and region map","status":"done","detail":"11,179 functions"},
+  {"title":"Function inventory and region map","status":"done","detail":"11,201 functions"},
   {"title":"Hook harness, checked on our own program","status":"done"},
   {"title":"Hook harness on the running game","status":"current"}]},
  {"name":"Understanding","milestones":[
   {"title":"Archive format","status":"done","detail":"re/file_formats.md"},
   {"title":"Start-up and screens","status":"done","detail":"re/startup.md, re/screens.md"},
   {"title":"Board object, pools and update order","status":"done","detail":"re/board.md"},
-  {"title":"Fields of each object type","status":"current","detail":"re/records.md"},
+  {"title":"Fields of each object type","status":"done","detail":"re/records.md"},
   {"title":"Zombie waves and property tables","status":"done","detail":"re/waves.md, re/tables.md"},
   {"title":"Animation format","status":"done","detail":"checked on all 144 files"},
   {"title":"Particle and trail formats","status":"done","detail":"checked on all 107 files"},
-  {"title":"Saved level format","status":"current","detail":"read from the code, no real file to check"},
+  {"title":"Saved level format","status":"done","detail":"the original's own save and load agree in the emulator"},
   {"title":"User file format","status":"current","detail":"read from the code, no real file to check"},
+  {"title":"Levels run in an emulator with the original's code","status":"done","detail":"all 50 played to the last wave"},
+  {"title":"Life of zombies, plants, projectiles, coins and the board","status":"done","detail":"re/*_life.md, single rules run"},
+  {"title":"Mini-games, puzzles, garden, shop","status":"done","detail":"re/minigames.md, re/puzzle_rules.md, re/garden_life.md, re/shop.md"},
+  {"title":"Screens, dialogs, plant choice, saving","status":"done","detail":"re/screens_detail.md, re/dialogs.md, re/seed_choice.md, re/app_life.md"},
+  {"title":"Animation, particles and drawing","status":"done","detail":"re/animation.md, re/particles.md, re/drawing.md"},
+  {"title":"Framework and libraries","status":"done","detail":"classes and order, re/framework.md"},
+  {"title":"Second reading of the notes against the code","status":"current"},
   {"title":"Each finding checked against the running game","status":"planned"}]}]}

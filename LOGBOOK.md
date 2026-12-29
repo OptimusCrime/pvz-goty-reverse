@@ -1,17 +1,23 @@
 # Logbook
 
 ## Current focus
-1. **Observer in the running game:** needs the game started from Steam (see Open questions).
-2. Confirm that 0x731c50 -> 0x868 is the board while a level runs, and that 0x419190 is called for each update.
-3. What each zombie state (0x28) means; which routine sets which is quick to list.
-4. Run `tools/watch.py` in a level: checks pools, ids, number of waves and each wave's cost against the notes.
-5. Check `tools/userfile.py` and `re/saved_level.md` on real files, once the game has been played on this PC.
+1. **The running game:** nothing is `observed` yet. Order for the first run: `python tools/watch.py`, then `python tools/follow.py`, both read-only; then the observer (`tools/probes.py`, `launcher --wait`). Start the game from Steam.
+2. Real player files and saved levels: `tools/userfile.py`, `tools/savedlevel.py`, once the game has been played on this PC.
+3. Reading the notes against the code a second time, by someone who did not write them.
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
-- Region borders in `re/regions.csv` are estimates from strings and vtables.
+- Each note ends with what is still unknown in its part.
+- Element types of about 600 container copies in the framework.
 
 ## Session log
+### 2026-12-29 (3): the whole game mapped (static and emulator only, the game was not run)
+- **Emulator:** `tools/world.py` prepares a level with the original's own code and runs its updates, with real animations. All 50 levels were played to their last wave, every mode starts.
+- **Written up:** zombies, plants, board, loose objects, last enemy, mini-games, vases and zombie puzzles, garden, tree, shop, screens, dialogs, plant choice, saving, resources, music, texts, animations, particles, drawing, framework. All in `re/`.
+- **Functions:** 11,201, of them 22 found inside others (code after padding). Every game function has a name; without one are the C runtime and 67 on the licence side, left alone on purpose.
+- **Six parts were read by sub-agents;** their notes were spot-checked against the code and their tools run again before the commit.
+- **Checks:** `tools/check_all.py` runs all of them; what the `*_rules` tools print is kept in `re/runs/` and compared.
+- **For the first real run:** `tools/follow.py` compares a running level with 17 findings; tested on emulated levels, three rules broken on purpose were noticed.
 ### 2026-12-29 (2): the board, saved levels, animations (static only, the game was not run)
 - **Board:** six object pools with their record sizes, ids and flags; update order; sorted drawing (`re/board.md`).
 - **Saved levels:** whole order known from the shared load and save code (`re/saved_level.md`). No saved level on this PC to check it with.

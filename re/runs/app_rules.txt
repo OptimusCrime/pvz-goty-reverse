@@ -1,0 +1,8 @@
+by mode : cannot pause: modes 43 50; a dialog does not hold the board: modes 43 50; not a running level: modes 42-43 50 71-72 (dialogs open at the start: 0)
+pausing : plain 1, dialog open 0, level ending 0, shopkeeper there 0, seed chooser, 0x65 clear 1, 0x65 set 0
+times won or rounds needed for a trophy : 5: modes 1-5; 10: modes 6-10; never: modes 11-15 60 70; 1: modes 16-59 61-69 71-72
+progress units for animations, level 1: adventures finished 0: 952 = 68 x 14, adventures finished 1: 6256 = 68 x 92
+progress units for animations, level 10: adventures finished 0: 1632 = 68 x 24, adventures finished 1: 6256 = 68 x 92
+progress units for animations, level 50: adventures finished 0: 4964 = 68 x 73, adventures finished 1: 6256 = 68 x 92
+name : '  ab  cd ' -> 'ab cd', 'a' -> 'a', '   ' -> '', ' a b' -> 'a b'
+typed : word abcd, answer after each key: abcd 0000, ABCD 0001, XXABCDABCD 0000010001, ABXCD 00000, ABABCD 000001

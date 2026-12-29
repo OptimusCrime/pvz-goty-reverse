@@ -1,0 +1,27 @@
+chance of a row 0: share x (1.5 share (last+1) + 0.25 share (second+1) - 1), factor kept in 0.01 to 100: largest difference 0.000000
+rows, 1500 picks, level 6: {0: 297, 1: 307, 2: 302, 3: 300, 4: 294}, longest run in one row 2, same row again 0.005
+rows, 1500 picks, level 22: {0: 252, 1: 250, 2: 253, 3: 248, 4: 248, 5: 249}, longest run in one row 2, same row again 0.005
+rows, 1500 picks, level 32: {0: 251, 1: 252, 2: 252, 3: 248, 4: 248, 5: 249}, longest run in one row 4, same row again 0.007
+rows, 1500 picks, level 42: {0: 297, 1: 309, 2: 300, 3: 300, 4: 294}, longest run in one row 2, same row again 0.004
+rows allowed, level 6: wave 0: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32 | wave 6: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32
+rows allowed, level 22: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31; 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32
+rows allowed, level 32: wave 0: 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32 | wave 6: 012345 for 0,1,2,4,16,26,27,28,29,31; 01--45 for all others; --23-- for 11,14; ------ for 13; -1--45 for 23,32
+rows allowed, level 42: wave 0: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32 | wave 6: 01234- for all others; -123-- for 8; ------ for 11,13,14; -1234- for 23,32
+grave types, level 12: {0: 181, 2: 219}
+grave types, level 16: {2: 217, 0: 183}
+grave types, level 19: {0: 181, 2: 219}
+last wave from graves or water, level 12: 4 graves [(6, 3), (7, 1), (8, 2), (8, 1)]; came: 0 at 495 row 3, 2 at 575 row 1, 2 at 655 row 2, 0 at 655 row 1
+last wave from graves or water, level 19: 11 graves [(4, 1), (5, 4), (5, 0), (6, 2), (6, 0), (7, 1), (7, 0), (7, 4), (8, 4), (8, 3), (8, 2)]; came: 0 at 335 row 1, 2 at 415 row 4, 2 at 415 row 0, 0 at 495 row 2, 2 at 495 row 0, 2 at 575 row 1, 0 at 575 row 0, 0 at 575 row 4, 0 at 655 row 4, 0 at 655 row 3, 2 at 655 row 2
+last wave from graves or water, level 22: 0 graves []; came: 4 at 655 row 2, 0 at 415 row 2
+last wave from graves or water, level 32: 0 graves []; came: 2 at 655 row 2, 0 at 575 row 2
+last wave from graves or water, level 42: 0 graves []; came: 20 at 600 row 4, 4 at 585 row 4, 20 at 440 row 4, 2 at 425 row 4
+places in level 6: row tops 80/80/80 180/180/180 280/280/280 380/380/380 480/480/480 580/580/580; columns 40 120 200 280 360 440 520 600 680
+places in level 22: row tops 80/80/80 165/165/165 250/250/250 335/335/335 420/420/420 505/505/505; columns 40 120 200 280 360 440 520 600 680
+places in level 42: row tops 170/90/70 255/175/155 340/260/240 425/345/325 510/430/410 595/515/495; columns 40 120 200 280 360 440 520 600 680
+left edge of packets, number of slots 6: [85, 144, 203, 262, 321, 380]
+left edge of packets, number of slots 7: [85, 144, 203, 262, 321, 380, 439]
+left edge of packets, number of slots 8: [81, 135, 189, 243, 297, 351, 405, 459]
+left edge of packets, number of slots 9: [80, 132, 184, 236, 288, 340, 392, 444, 496]
+left edge of packets, number of slots 10: [79, 130, 181, 232, 283, 334, 385, 436, 487, 538]
+start of the generator for graves, player 1: levels 11, 12, 11 in the second round: [12, 13, 113]
+start of the generator for graves, player 2: levels 11, 12, 11 in the second round: [13, 14, 114]

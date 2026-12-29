@@ -1,0 +1,16 @@
+picked up (type, x, y) (4, 400, 300): gone after 86, sun 25, money 0; every 20: 160,113x1.00 70,43x1.00 36,16x1.00 23,6x0.52
+picked up (type, x, y) (4, 700, 500): gone after 97, sun 25, money 0; every 20: 273,188x1.00 112,71x1.00 52,27x1.00 29,10x0.90
+picked up (type, x, y) (5, 400, 300): gone after 86, sun 15, money 0; every 20: 160,113x0.50 70,43x0.50 36,16x0.50 23,6x0.26
+picked up (type, x, y) (6, 400, 300): gone after 86, sun 50, money 0; every 20: 160,113x2.00 70,43x2.00 36,16x2.00 23,6x1.03
+picked up (type, x, y) (1, 400, 300): gone after 75, sun 0, money 1; every 20: 171,458x1.00 89,520x1.00 58,544x1.00
+picked up (type, x, y) (3, 700, 100): gone after 88, sun 0, money 100; every 20: 282,380x1.00 131,491x1.00 74,533x1.00 52,548x0.85
+rake, zombie type 0: at column 7 row 4, zombie down after 479, rake gone after 646, tries left 0
+rake, zombie type 4: at column 7 row 4, zombie down after 479, rake gone after 646, tries left 0
+rake, zombie type 3: at column 7 row 4, zombie down after 227, rake gone after 394, tries left 0
+crater 0: after 500 updates 17500
+vase next to a type 25, column 4: light after 60: 50, 30 after the plant went: 20
+vase next to a type 25, column 5: light after 60: 0, 30 after the plant went: 0
+grave 0: after 40: 40, after 140: 100
+last enemy dealt 50,000 in state 87: from update 5675: others 9; 0: state 87 health 1 others 9; 5: state 90 health 1 others 0; 190: state 1 health 1 others 0
+last enemy dealt 50,000 in state 79: from update 5: others 0; 0: state 79 health 1 others 0; 5: state 1 health 1 others 0
+last enemy dealt 50,000 in state 80: from update 600: others 0; 0: state 80 health 1 others 0; 105: state 80 health 1 others 1; 175: state 79 health 1 others 1; 180: state 1 health 1 others 0

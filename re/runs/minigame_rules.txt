@@ -1,0 +1,35 @@
+slot machine 0: a pull costs 25, reels stop after [402, 402, 402], prize after 402
+hammer, start 1: 12 waves in 22495 updates; zombies per wave 12 (0x12; speed 0.52 to 0.93; graves 10) | 13 (0x13; speed 0.51 to 0.98; graves 11) | 18 (0x18; speed 0.54 to 0.94; graves 12) | 19 (0x19; speed 0.51 to 0.99; graves 13) | 18 (0x17 2x1; speed 0.51 to 1.00; graves 14) | 21 (0x16 2x5; speed 0.54 to 0.93; graves 15) | 23 (0x17 2x6; speed 0.70 to 1.89; graves 16) | 23 (0x14 2x5 4x4; speed 0.51 to 1.99; graves 17) | 33 (0x21 2x10 4x2; speed 0.54 to 1.96; graves 18) | 33 (0x20 2x8 4x5; speed 0.52 to 1.76; graves 19) | 47 (0x30 2x10 4x7; speed 0.55 to 2.82; graves 20) | 20 (2x9 4x11; speed 0.62 to 1.99; graves 20)
+hammer, start 2: 12 waves in 22495 updates; zombies per wave 12 (0x12; speed 0.53 to 0.95; graves 10) | 12 (0x12; speed 0.50 to 0.94; graves 11) | 19 (0x19; speed 0.52 to 0.99; graves 12) | 23 (0x23; speed 0.51 to 0.99; graves 13) | 18 (0x12 2x6; speed 0.50 to 0.98; graves 14) | 18 (0x11 2x7; speed 0.50 to 0.98; graves 15) | 19 (0x11 2x4 4x4; speed 0.51 to 1.94; graves 16) | 23 (0x17 2x3 4x3; speed 0.56 to 1.97; graves 17) | 35 (0x18 2x14 4x3; speed 0.52 to 1.98; graves 18) | 34 (0x20 2x10 4x4; speed 0.68 to 1.99; graves 19) | 50 (0x27 2x15 4x8; speed 0.55 to 2.97; graves 20) | 20 (2x13 4x7; speed 0.52 to 1.80; graves 20)
+hammer on type 0: gone after 1 blows
+hammer on type 2: gone after 2 blows
+hammer on type 4: gone after 3 blows
+picture, mode 22: plants {29: 14}, reward given after plant 14 of 14
+picture, mode 36: plants {3: 12}, reward given after plant 12 of 12
+picture, mode 40: plants {29: 8, 3: 3, 37: 4}, reward given after plant 15 of 15
+large plants, mode 39: 3: health 8000, coins 0, cost 50; 1: health 600, coins 2, cost 50; 38: health 600, coins 2, cost 50; 41: health 300, coins 2, cost 150; 23: health 8000, coins 0, cost 125
+large plants, mode 37: 3: health 4000, coins 0, cost 50; 1: health 300, coins 1, cost 50; 38: health 300, coins 1, cost 50; 41: health 300, coins 2, cost 150; 23: health 8000, coins 0, cost 125
+gravity, mode 44: shot from (186, 324) to (220, 337) in 11; type 16 comes down after 824 updates at x 530.6, from 791.0, in state 74
+gravity, mode 37: shot from (187, 289) to (644, 289) in 138; type 16 comes down None
+speed, mode 29: in 100 updates: wave countdown 200, level clock 200, zombie age 200
+speed, mode 37: in 100 updates: wave countdown 100, level clock 100, zombie age 100
+gates 0: gates (kind, column, row) [(4, 9, 3), (4, 2, 4), (5, 2, 0), (5, 9, 1)]; type 0 in row, x [(1, 730.0), (0, 103.0)]; moves [(9000, (5, 9, 1), '->', (5, 0, 3)), (15000, (4, 2, 4), '->', (4, 3, 0)), (21000, (5, 0, 3), '->', (5, 3, 2))]
+hidden animals, start 1: start (column, row, state) [(0, 0, 6), (2, 0, 6), (3, 3, 6), (4, 0, 6), (5, 2, 6), (6, 0, 6), (7, 3, 13), (8, 4, 6)]; all found after 38 plants when always following one; reward given 1
+hidden animals, start 2: start (column, row, state) [(0, 0, 6), (1, 3, 6), (1, 4, 6), (2, 2, 6), (2, 4, 6), (4, 2, 6), (8, 2, 6), (8, 3, 13)]; all found after 37 plants when always following one; reward given 1
+line, mode 61: columns allowed: walkers [4, 5, 6, 7, 8], type 20 [0, 1, 2, 3]
+line, mode 66: columns allowed: walkers [5, 6, 7, 8], type 20 [0, 1, 2, 3, 4]
+line, mode 69: columns allowed: walkers [6, 7, 8], type 20 [0, 1, 2, 3, 4, 5]
+zombie puzzle with sun 50: lost 0
+zombie puzzle with sun 49: lost 10
+waves, mode 16: 0: 26x1 | 1: 26x1 | 2: 26x1 | 3: 26x2 | 4: 26x2 | 5: 26x2 | 6: 26x3 | 7: 26x3 | 8: 26x3 | 9: 26x2 27x2 | 10: 26x4 | 11: 26x4 | 12: 26x1 27x1 | 13: 26x1 27x1 | 14: 26x1 27x1 | 15: 26x2 27x1 | 16: 26x2 27x1 | 17: 26x2 27x1 | 18: 26x3 27x1 | 19: 26x9 27x2
+waves, mode 27: 4: 0x2 2x3 4x1 | 7: 0x8 2x5 | 9: 0x6 1x1 2x3 4x2 7x2 | 10: 0x5 2x4 4x1 7x1 | 15: 21x10 | 18: 0x1 4x1 7x1 15x10 | 19: 0x11 1x1 2x6 4x2 23x3 | 25: 0x2 2x2 4x2 21x10 | 28: 0x2 2x3 4x2 7x2 15x10 | 29: 0x17 1x1 2x2 4x3 7x3 23x5
+waves, mode 34: 0: 18x1 | 1: 18x1 | 2: 18x1 | 3: 18x1 | 4: 18x1 | 5: 18x1 | 6: 18x1 | 7: 18x1 | 8: 18x1 | 9: 0x4 1x1 18x2 | 10: 18x1 | 11: 18x1 | 12: 18x2 | 13: 18x2 | 14: 18x2 | 15: 18x2 | 16: 18x2 | 17: 18x2 | 18: 18x2 | 19: 0x7 1x1 18x3 | 20: 18x2 | 21: 18x2 | 22: 18x2 | 23: 18x2 | 24: 18x3 | 25: 18x3 | 26: 18x3 | 27: 18x3 | 28: 18x3 | 29: 0x8 1x1 18x4
+waves, mode 48: 0: 0x2 | 1: 2x1 | 2: 2x1 | 3: 4x1 | 4: 4x1 | 5: 4x1 | 6: 2x3 | 7: 0x2 4x1 | 8: 0x2 4x1 | 9: 20x5 | 10: 0x2 2x1 21x1 | 11: 2x2 4x1 | 12: 2x3 4x1 | 13: 0x2 4x2 | 14: 0x2 2x2 4x1 | 15: 4x3 | 16: 0x6 2x1 4x1 | 17: 0x4 2x4 | 18: 0x4 2x1 4x2 | 19: 20x5 | 20: 0x2 4x1 21x2 | 21: 0x2 2x1 4x3 | 22: 0x2 2x1 4x2 21x1 | 23: 0x8 2x4 | 24: 0x2 2x2 4x3 | 25: 0x2 2x2 4x3 | 26: 0x6 2x2 4x2 | 27: 0x6 2x3 4x1 21x1 | 28: 2x2 4x4 | 29: 0x10 1x1 2x7 4x3 20x5 21x1
+graves in mode 45 0: graves at the start and after each wave [6, 6, 6, 6, 6, 6, 6, 7, 8, 9, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 18]
+mode 31 0: before the attack: coins 0, countdown fell 0 in 50; during it: coins 1, countdown fell 50; sun 5000
+rolling type, on type, from the side (3, 0, 0): path (x, state, row) [(122, 0, 2), (356, 28, 1), (489, 28, 0), (626, 29, 1), (755, 29, 2)], gone after 257; zombie: state 1, gone 0, health 0, head item 0 -> 0, shield 0 -> 0
+rolling type, on type, from the side (3, 4, 0): path (x, state, row) [(122, 0, 2), (356, 28, 1), (489, 28, 0), (626, 29, 1), (755, 29, 2)], gone after 257; zombie: state 0, gone 0, health 270, head item 1100 -> 200, shield 0 -> 0
+rolling type, on type, from the side (3, 6, 0): path (x, state, row) [(122, 0, 2), (356, 28, 1), (489, 28, 0), (626, 29, 1), (755, 29, 2)], gone after 257; zombie: state 0, gone 0, health 270, head item 0 -> 0, shield 1100 -> 700
+rolling type, on type, from the side (3, 6, 1): path (x, state, row) [(122, 28, 2), (247, 29, 3), (377, 29, 4), (513, 28, 3), (644, 28, 2), (771, 28, 1)], gone after 257; zombie: state 1, gone 0, health 0, head item 0 -> 0, shield 1100 -> 0
+rolling type, on type, from the side (49, 4, 0): path (x, state, row) [(122, 0, 2)], gone after 90; zombie: state 0, gone 1, health 270, head item 1100 -> 1100, shield 0 -> 0
+rolling type, on type, from the side (50, 4, 0): path (x, state, row) [(123, 0, 2)], gone after 227; zombie: state 1, gone 0, health 0, head item 1100 -> 0, shield 0 -> 0
