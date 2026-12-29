@@ -147,7 +147,7 @@ void Almanac_MakePictures(AlmanacScreen* almanac, int page) {
 REPLACE_VOID(0x403AE0, 0, Almanac_MakePictures, ecx, eax)
 
 void AlmanacScreen_Added(AlmanacScreen* almanac, void* manager) {
-    Widget_Added(almanac, manager);
+    WidgetContainer_AddedToManager(AsWidget(almanac), AsManager(manager));
     CallVirtual<void>(almanac, 0xC, almanac->slider);
 }
 REPLACE_VOID(0x402780, 4, AlmanacScreen_Added, ecx, s0)

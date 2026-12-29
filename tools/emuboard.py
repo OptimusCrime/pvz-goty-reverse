@@ -263,7 +263,8 @@ def start_wave(s):
     s.fresh(); wave = s.rng.randrange(20); s.set(s.board, {0x557C: s.rng.choice((wave + 1, 20)), 0x5594: wave, 0x5598: 0}); n = s.rng.choice((0, 1, 2, 3)); plan = s.board + 0x6CC + 200 * wave; kinds = s.rng.choice(((0, 2, 4), (20, 12, 0, 13), (13,), (13,), (25, 0))); s.set(s.app, {0x868: s.board}); way = s.turn(range(7))
     if way == 0: s.set(s.app, {0x868: 0})
     if way in (1, 2):  # a full wave of fifty, with or without the squares of the bungee level; no room for more, so it takes no time
-        s.mode(48 if way == 1 else 0); s.set(s.board, {0xB0: s.m.u32(s.board + 0xB8) + 1, 0x63C: 0}); s.set(plan, {4 * i: 7 for i in range(50)}); s.set(s.board, {0x5564: 0}); return
+        s.mode(48 if way == 1 else 0); s.set(s.board, {0xB0: s.m.u32(s.board + 0xB8) + 1, 0x63C: 0}); s.set(plan, {4 * i: s.rng.choice((12, 20)) for i in range(50)}); return
+    if way == 4: s.mode(20, 24, 1, 11); s.set(s.board, {0x557C: wave + 1}); s.set(plan, {0: -1}); return  # the last wave where the waves go on, or do not
     if way == 3: s.mode(0); s.set(plan, {0: 13, 4: -1}); s.set(s.board, {0x63C + 4 * i: 100 for i in range(6)} | {0x624 + 4 * i: s.rng.choice((200, 200, 750)) for i in range(6)}); return  # a team of bobsleighs, with ice or not
     if s.chance(.5): (s.mode(48, 48, 48, 34, 1, 11, 16, 17, 30, 13) if s.chance(.7) else s.level(45))
     s.set(plan, {4 * i: s.rng.choice(kinds) for i in range(n)} | {4 * n: -1})
@@ -282,8 +283,8 @@ def update_waves(s):
 @hint("Board_PlanWaves")
 def plan_waves(s):
     s.fresh(); s.set(s.board, {0x54EC + 4 * i: 0x01010101 for i in range(8)}); s.pokes[s.board + 0x54EC + 25, 1] = 0
-    s.mode(s.turn((16, 41, 45, 44, 26, 21, 31, 47, 46, 48, 34, 17, 33, 25, 27, 29, 30, 37, 6, 11, 43, 50, 2, 20, 24, 32, 38, 60)) if s.chance(.8) else s.rng.randrange(73)); s.set(s.challenge, {0x6C: s.rng.choice((0, 1, 5, 20))}); s.set(s.app, {0x868: s.rng.choice((s.board, s.board, s.board, 0))}); s.pokes[s.app + 0x9AC, 1] = s.rng.randrange(2)
-    if s.chance(.45): s.level(1, 2, 40, 40, 5, 5, 10, 15, 15, 20, 25, 25, 30, 35, 40, 50, 50, *range(1, 51)); s.set(s.user, {0x58: s.rng.choice((0, 0, 1, 2))})
+    mode, level = s.turn([(k, 0) for k in (16, 41, 45, 44, 26, 21, 31, 47, 46, 48, 49, 34, 17, 33, 25, 27, 29, 30, 37, 6, 11, 43, 50, 2, 20, 24, 32, 38, 60)] + [(0, k) for k in (1, 2, 5, 10, 15, 20, 21, 25, 30, 35, 40, 45, 50)] + [(-1, k) for k in (5, 5, 10, 20, 30, 40)]); s.set(s.user, {0x58: s.rng.choice((1, 2)) if mode < 0 else s.rng.choice((0, 0, 1))}); s.level(level) if level else s.mode(mode); s.set(s.challenge, {0x6C: s.rng.choice((0, 1, 5, 20))}); s.set(s.app, {0x868: s.rng.choice((s.board, s.board, s.board, 0))}); s.pokes[s.app + 0x9AC, 1] = s.rng.randrange(2)
+    if s.chance(.1): s.level(1, 2, 40, 40, 5, 5, 10, 15, 15, 20, 25, 25, 30, 35, 40, 50, 50, *range(1, 51)); s.set(s.user, {0x58: s.rng.choice((0, 0, 1, 2))})
     if s.chance(.05): s.set(s.board, {0x5568: s.rng.choice((0, 51))})
     if s.chance(.12): s.level(40); s.set(s.app, {0x868: s.board}); s.set(s.user, {0x58: s.rng.choice((1, 2, 2))}); s.pokes[s.app + 0x9AC, 1] = s.rng.randrange(2)  # the yeti's level, met before or not
 @hint("Board_WaveSounds")
@@ -326,7 +327,7 @@ def got_through(s):
     if s.chance(.1): s.set(s.app, {0x91C: 4})
 @hint("Board_BeginPlay")
 def begin_play(s):
-    s.fresh(); s.set(s.app, {0x950: s.b.places["Hit*"][0] + 0x900, 0x868: s.board}); s.pokes[s.b.desk.long, 4] = s.rng.randrange(2); s.set(s.board, {0x5564: s.rng.choice((0, 1, 2, 3, 4))}); s.set(s.challenge, {0x6C: s.rng.choice((0, 0, 1, 2, 9, 12, 20))}); s.set(s.board, {0x557C: 20, 0x5594: 20, 0x5598: 20}); s.mode(0, 0, 72, 71, 1, 5, 6, 11, 12, 13, 14, 15, 11, 15, 16, 31)
+    s.fresh(); s.set(s.app, {0x950: s.b.places["Hit*"][0] + 0x900, 0x868: s.board}); s.pokes[s.b.desk.long, 4] = s.rng.randrange(2); s.set(s.board, {0x5564: s.rng.choice((0, 1, 2, 3, 4))}); s.set(s.challenge, {0x6C: s.rng.choice((0, 0, 1, 2, 9, 12, 20))}); s.set(s.board, {0x557C: 20, 0x5594: 20, 0x5598: 20}); s.mode(0, 0, 72, 71, 1, 5, 6, 11, 12, 13, 14, 15, 11, 15, 16, 31, 42, 43, 43, 50)
 @hint("Board_DropReward")
 def drop_reward(s):
     s.fresh(); s.set(s.board, {0x5594: s.rng.choice((5, 6, 9, 6)), 0x5578: s.rng.choice((50, 200, 201, 350, 351, 500, 501)), 0x5598: s.rng.choice((3, 3, 70, 71)), 0x5564: s.rng.choice((0, 1, 2))}); s.give("times", s.rng.choice((1, 1, 2, 4))); s.set(s.board, {0x100: s.rng.choice((0, 0, 4))}); s.set(s.app, {0x868: s.rng.choice((s.board, s.board, 0))}); s.give("x", 300); s.give("y", 200)
@@ -334,7 +335,7 @@ def drop_reward(s):
     if s.chance(.3): s.set(s.user, {0x37C: 34, 0x58: 1} | {0x38C + 0x58 * i: 0 for i in range(34)})
     if s.now(s.app + 0x918) == 30 or s.now(s.user + 0x50) == 15: i = s.m.u32(0x7E2E00 + 0x9C0); s.pokes[s.m.u32(0x7E2E00 + 0x9C0) and 0x7E2E00 + 4 * i, 4] = s.rng.getrandbits(32)
     for c in s.coins: s.set(c, {0x58: s.rng.choice((1, 25, 26))})
-    if s.chance(.3): table = s.m.u32(0x731C90); s.set(table, {0x34 * i + 4: s.rng.choice((0.0, 10.0)) for i in range(8)})
+    if s.chance(.5): table = s.m.u32(0x731C90); s.set(table, {0x34 * i + 4: s.rng.choice((0.0, 10.0)) for i in range(8)}); s.pokes[s.app + 0x9E5, 1] = 0
 @hint("Board_PlantsAreChosen", "SeedPacket_HasPlantToUpgrade")
 def chosen(s):
     s.fresh(); s.mode(*range(0, 72), 43, 50, 49, 49); s.give("type", s.rng.choice((40, 41, 42, 43, 44, 45, 46, 47, 47, 45, 42)))
@@ -389,7 +390,7 @@ def finished(s): s.fresh(); [s.set(z, {0x110: s.m.u32(s.rng.choice(s.b.places["A
 def scene(s): s.fresh(); s.set(s.app, {0x868: s.rng.choice((s.board, s.board, 0))}); s.mode(*range(0, 74)); s.set(s.board, {0x5564: 6}); s.level(*range(1, 51), 15, 15, 15, 11, 12) if s.chance(.5) else None; s.set(s.user, {0x58: s.rng.choice((0, 0, 1))})
 @hint("Board_StartLevel")
 def start_level(s):
-    s.fresh(); s.set(s.board, {0x5564: 6}); s.set(s.app, {0x868: s.rng.choice((s.board, s.board, s.board, s.board, 0))}); s.set(s.user, {0x58: s.rng.choice((0, 0, 1))}); mode, level = s.turn([(k, 0) for k in (*range(61, 71), 18, 20, 21, 23, 24, 30, 41, 42, 43, 47, 50, 73)] + [(0, k) for k in (1, 5, 10, 12, 15, 31, 32, 35, 37, 38, 40, 41, 50)] + [(-1, 0)] * 8)
+    s.fresh(); s.set(s.board, {0x5564: 6}); s.set(s.app, {0x868: s.rng.choice((s.board, s.board, s.board, s.board, 0))}); s.set(s.user, {0x58: s.rng.choice((0, 0, 1))}); mode, level = s.turn([(k, 0) for k in (*range(61, 71), 18, 20, 21, 23, 24, 30, 31, 41, 42, 43, 47, 50, 73)] + [(0, k) for k in (1, 5, 10, 12, 15, 31, 32, 35, 37, 38, 40, 41, 50)] + [(-1, 0)] * 8)
     s.level(level) if level else s.mode(mode) if mode > 0 else s.mode(*range(0, 73))
 @hint("Boss_Defeated")
 def beaten(s): s.fresh(); [s.set(z, {0x28: s.rng.choice((0, 1, 2, 3))}) for z in s.zombies if s.m.u32(z + 0x24) != 25]; s.set(s.arg("boss"), {0x6C: s.rng.choice((0, 0, 0, -2, -3)), 0xB4: s.rng.choice((0, 5)), 0xAC: s.rng.choice((0, 5))}); s.set(s.arg("boss"), {0x140: s.m.u32(s.rng.choice(s.b.places["Animation*"]) + 0x9C) ^ s.rng.choice((0, 0x10000, 0xFFFF))}) if s.chance(.6) else None
@@ -448,7 +449,7 @@ def click_with_plant(s):
     if way < .4: refused(s)
     elif way < .6: lessons(s)
     elif way < .7: woken(s)
-    elif way < .75: s.give("button", -1); s.voices()
+    elif way < .78: s.give("button", -1); s.set(s.m.u32(0x731C90), {0x1D8: s.rng.choice((5.0, 5.0, 0.0))}); s.pokes[s.app + 0x9E5, 1] = 0
 def bare(s, c, r):
     """A square with nothing on it, in a level that goes on."""
     s.calm(0); s.level(12); s.set(s.user, {0x58: 0, 0x1EC + 4 * 29: 1}); s.set(s.app, {0x868: s.board}); s.pokes[s.app + 0x934, 1] = 0; [s.set(q, {0x28: (c + 4) % 9, 0x134: 0, 0x138: -1}) for q in s.plants]; [s.set(g, {8: 7, 0x10: (c + 4) % 9}) for g in s.items]
@@ -461,8 +462,8 @@ def refused(s):
     elif why == 5: s.set(s.board, {0x5564: 4}); s.level(41, 45, 42); s.set(s.user, {0x58: s.rng.randrange(2)})
     elif why == 6: s.mode(36, 40, 22); t = s.rng.choice((1, 2, 5))
     elif why == 14:  # a level of nuts, with the lesson about the shovel or not: covers, and the cannon over two of its plants
-        c = s.rng.randrange(0, 2); s.mode(33, 17); s.set(s.board, {0x559C: s.rng.choice((0, 15, 16))}); t = (30, 47, s.rng.choice((30, 47, 0)))[t]; s.on_square(c, r); s.pokes[s.app + 0x934, 1] = s.rng.randrange(2)
-        if t == 47: s.plant_at(c, r, 34, p); s.plant_at(c + 1, r, 34, q)
+        c = s.rng.randrange(0, 2); s.mode(33, 17); s.set(s.board, {0x559C: s.rng.choice((0, 15, 16))}); t = (30, 47, s.rng.choice((30, 47, 0)))[t]; s.on_square(c, r); s.set(s.board, {0x559C: 0}) if t == 47 and s.chance(.5) else None; s.pokes[s.app + 0x934, 1] = s.rng.randrange(2)
+        if t == 47: s.plant_at(c, r, 34, p); s.plant_at(c + 1, r, 34, q); s.pokes[s.app + 0x934, 1] = int(s.now(s.board + 0x559C) == 0)
         elif s.chance(.6): s.plant_at(c, r, 30, p); s.set(p, {0x40: 100, 0x44: 4000})
     elif why == 7: c = s.rng.randrange(3, 9); s.mode(17, 33); t = 3; s.on_square(c, r)
     elif why == 9: s.set(s.items[0], {8: 1, 0x10: c, 0x14: r})
@@ -477,7 +478,7 @@ def woken(s):
     c, r = s.rng.randrange(9), s.rng.randrange(5); bare(s, c, r); way = s.turn(range(4))
     if way == 1: s.set(s.board, {0x180 + 24 * c + 4 * r: 3, 0x5564: 2}); s.on_square(c, r); s.pokes[s.app + 0x934, 1] = 1; s.set(s.hand, {0x30: 1, 0x28: 43, 0x2C: -1, 0x24: 0}); return  # a cat-tail on bare water
     if way == 2:  # in the level of columns: covers, worn down in every row
-        kind = s.rng.choice((30, 30, 3)); s.set(s.app, {0x918: 27}); s.set(s.hand, {0x30: 1, 0x28: kind, 0x2C: -1, 0x24: 0})
+        kind = s.rng.choice((30, 30, 3, 23, 23)); s.set(s.app, {0x918: 27}); s.set(s.hand, {0x30: 1, 0x28: kind, 0x2C: -1, 0x24: 0})
         for row, q in enumerate(s.plants[:5]): s.plant_at(c, row, kind, q, alone=False); s.set(q, {0x40: 100, 0x44: 4000})
         return
     p = s.plant_at(c, r, 10); s.pokes[p + 0x143, 1] = s.rng.randrange(2); s.set(p, {0x130: s.rng.choice((0, 30))}); s.set(s.hand, {0x30: 1, 0x28: 42, 0x2C: -1, 0x24: 0})

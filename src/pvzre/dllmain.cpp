@@ -50,20 +50,30 @@ void HurryUp(unsigned char* app) {
     if (!g_fast || !app[kLoadingDone]) return;
     *reinterpret_cast<double*>(app + kSpeed) = 20; app[kWaitForScreen] = 0;
 }
-// Counting calls: each of our functions is reached over a few bytes that add one and go on.
-std::vector<const Replacement*> g_counted; volatile long* g_counts = nullptr;
-void* Counting(const Replacement* r, size_t most) {
-    static unsigned char* code = nullptr;
-    if (!code) { code = static_cast<unsigned char*>(VirtualAlloc(nullptr, most * 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE)); g_counts = new long[most](); }
-    unsigned char* at = code + 16 * g_counted.size(); const auto count = reinterpret_cast<std::uint32_t>(&g_counts[g_counted.size()]), entry = reinterpret_cast<std::uint32_t>(r->entry);
-    const unsigned char add[] = {0xF0, 0xFF, 0x05}; memcpy(at, add, 3); memcpy(at + 3, &count, 4);  // lock inc [count]
-    at[7] = 0xE9; const std::uint32_t way = entry - reinterpret_cast<std::uint32_t>(at + 12); memcpy(at + 8, &way, 4);  // jmp entry
-    g_counted.push_back(r); return at;
+// Counting calls, at the first instruction of each of our functions: they call each other without the bridge, so counting there would miss most.
+struct Counted { const Replacement* row; void* body; };  // body: what the function's first instructions were moved to
+std::vector<Counted> g_counted; volatile long* g_counts = nullptr;
+// The function behind the bridge (replace.h): pushad, mov ebp, esp, one push per argument, call. 0 if it is not of that shape.
+void* BodyOf(const Replacement* r) {
+    const auto* at = reinterpret_cast<const unsigned char*>(r->entry) + 3;
+    while (*at == 0xFF) at += at[1] == 0x75 ? 3 : 6;
+    std::int32_t way; memcpy(&way, at + 1, 4); return *at == 0xE8 ? const_cast<unsigned char*>(at) + 5 + way : nullptr;
+}
+void Count(const std::vector<const Replacement*>& rows) {
+    auto* code = static_cast<unsigned char*>(VirtualAlloc(nullptr, rows.size() * 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE)); g_counts = new long[rows.size()](); g_counted.reserve(rows.size());
+    unsigned left = 0;
+    for (const Replacement* r : rows) {
+        const size_t i = g_counted.size(); unsigned char* at = code + 16 * i; g_counted.push_back({r, BodyOf(r)});
+        const auto count = reinterpret_cast<std::uint32_t>(&g_counts[i]), next = reinterpret_cast<std::uint32_t>(&g_counted[i].body);
+        const unsigned char add[] = {0xF0, 0xFF, 0x05}, jump[] = {0xFF, 0x25}; memcpy(at, add, 3); memcpy(at + 3, &count, 4); memcpy(at + 7, jump, 2); memcpy(at + 9, &next, 4);  // lock inc [count]; jmp [next]
+        if (!g_counted[i].body || DetourAttach(&g_counted[i].body, at)) ++left;
+    }
+    Log("counting %u functions, %u can not be counted", unsigned(rows.size()) - left, left);
 }
 void WriteCounts() {
     FILE* f = nullptr;
     if (_wfopen_s(&f, Beside(L"pvzre.counts").c_str(), L"wb") || !f) return;
-    for (size_t i = 0; i < g_counted.size(); ++i) if (g_counts[i]) fprintf(f, "%s %ld\n", g_counted[i]->name, g_counts[i]);
+    for (size_t i = 0; i < g_counted.size(); ++i) if (g_counts[i]) fprintf(f, "%s %ld\n", g_counted[i].row->name, g_counts[i]);
     fclose(f);
 }
 void __fastcall TracedUpdateFrame(pvzre::App* app) {
@@ -172,8 +182,9 @@ DWORD WINAPI Install(void*) {
     originals.resize(rows.size()); DetourTransactionBegin(); unsigned installed = 0;
     for (size_t i = 0; i < rows.size(); ++i) {
         originals[i] = reinterpret_cast<void*>(rows[i]->address);
-        if (LONG e = DetourAttach(&originals[i], without.count("count") ? Counting(rows[i], rows.size()) : reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
+        if (LONG e = DetourAttach(&originals[i], reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
     }
+    if (without.count("count")) Count(rows);
     if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
     if (without.count("look")) _wfopen_s(&g_look, Beside(L"pvzre.look").c_str(), L"wb");
     const bool play = without.count("play") != 0;

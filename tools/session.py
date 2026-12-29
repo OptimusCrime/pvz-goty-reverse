@@ -31,6 +31,13 @@ def programs():
     more = k.Process32FirstW(h, ctypes.byref(e))
     while more: found[e.pid] = e.name.lower(); more = k.Process32NextW(h, ctypes.byref(e))
     k.CloseHandle(h); return found
+def moved(source, to):
+    """The program is gone a moment before Windows lets go of its files."""
+    for turn in range(40):
+        try: return shutil.move(source, to)
+        except PermissionError:
+            if turn == 39: raise
+            time.sleep(.25)
 def still_runs():
     """Does Steam count the game as running? It notes the end a moment after the program is gone; a start before that brings up its "already running" box, which waits for somebody."""
     try:
@@ -58,7 +65,7 @@ def run(options, words, trace):
         if "play" in words and size and "--direct" in sys.argv and (time.time() - still > (10 if now >= .9 * whole else 60) or whole and now > whole + 48 * 300): subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box
         if time.time() - since > limit: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); print(f"ended after {limit:.0f} s: the game did not come to its end"); since = 1e18; time.sleep(3)
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
-    if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)
+    if (BIN / "pvzre.trace").exists(): moved(BIN / "pvzre.trace", trace)
     return True
 def steam_cloud():
     """Steam's folder with the game's cloud files of whoever is signed in; None if there is none."""
@@ -129,7 +136,7 @@ def main():
         if (RAW / f"{name}.{n}").exists(): shutil.copy(RAW / f"{name}.{n}", BIN / f"pvzre.{n}")
     done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["count"] * (mode == "ours") + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
     if what == "again": keep_noted(name)
-    if (BIN / "pvzre.counts").exists(): shutil.move(BIN / "pvzre.counts", RAW / f"{name}.counts")  # how often each of our functions was called
+    if (BIN / "pvzre.counts").exists(): moved(BIN / "pvzre.counts", RAW / f"{name}.counts")  # how often each of our functions was called
     print("your own saves: " + (f"CHANGED while playing back: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
     return not (done and compared(name))
 if __name__ == "__main__": sys.exit(main())

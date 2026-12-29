@@ -290,13 +290,13 @@ void StoreScreen_KeyChar(StoreScreen* store, int letter) {
 REPLACE_VOID(0x49B170, 4, StoreScreen_KeyChar, ecx, s0)
 
 void StoreScreen_Added(StoreScreen* store, void* manager) {
-    Widget_Added(store, manager);
+    WidgetContainer_AddedToManager(AsWidget(store), AsManager(manager));
     for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, 0xC, button);
 }
 REPLACE_VOID(0x49AEE0, 4, StoreScreen_Added, ecx, s0)
 
 void StoreScreen_Removed(StoreScreen* store, void* manager) {
-    Widget_Removed(store, manager);
+    WidgetContainer_RemovedFromManager(AsWidget(store), AsManager(manager));
     for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, 0x10, button);
     CrazyDave_Free(store->app);
 }

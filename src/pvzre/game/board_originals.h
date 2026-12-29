@@ -167,11 +167,11 @@ void App_StartMode(App* app, Mode mode, bool looksForSaved);
 void GameApp_ShowOptionsDialog(App* app, bool fromMenu);
 void App_LeaveToMenu(App* app);
 ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
-ORIGINAL(0x550B00, void, Widget_MouseUpCounted, (Board* board, int x, int y, int clicks), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+void Widget_MouseUpCounted(Widget* widget, int x, int y, int clicks);
 ORIGINAL(0x550B90, void, Widget_MouseMove, (Board* board, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
 void PlantPool_Clear(Pool<Plant>* pool);
 void ProjectilePool_Clear(Pool<Projectile>* pool);
-ORIGINAL(0x550A80, void, Widget_MouseDownCounted, (Board* board, int x, int y, int clicks), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+void Widget_MouseDownCounted(Widget* widget, int x, int y, int clicks);
 bool Challenge_Click(Challenge* challenge, Hit* hit, int x, int y, int clicks);
 void SeedChooser_EndLawnView(SeedChooser* chooser);
 void Intro_AfterLost(Intro* intro);

@@ -114,7 +114,7 @@ void PressStart(Board* board) {
 
 // The buttons act when the mouse is let go.
 void Board_MouseUp(Board* board, int x, int y, int button) {
-    Widget_MouseUpCounted(board, x, y, button);
+    Widget_MouseUpCounted(AsWidget(board), x, y, button);
     if (board->startButtonPressed) {
         board->startButtonPressed = false;
         return;
@@ -213,7 +213,7 @@ void ClickOn(Board* board, const Hit& hit, int x, int y, int button) {
 
 // The buttons only sound here; they act when the mouse is let go.
 void Board_MouseDown(Board* board, int x, int y, int button) {
-    Widget_MouseDownCounted(board, x, y, button);
+    Widget_MouseDownCounted(AsWidget(board), x, y, button);
     board->startButtonPressed = !Board_CanInteract(board);
     if (board->frozenFor > 0) return;
     Hit hit;

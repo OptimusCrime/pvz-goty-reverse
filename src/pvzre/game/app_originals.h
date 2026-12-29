@@ -198,7 +198,7 @@ ORIGINAL(0x401B20, AlmanacScreen*, AlmanacScreen_Construct, (void* place, App* a
 void Almanac_MakePictures(AlmanacScreen* almanac, int page);
 void Almanac_FreePictures(AlmanacScreen* almanac);
 ORIGINAL(0x45D360, void, BaseDialog_Removed, (void* dialog, void* manager), STACK(1) REG(ecx, 0))
-ORIGINAL(0x550750, void, Widget_Resize, (void* widget, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+void Widget_Resize(Widget* widget, int x, int y, int width, int height);
 ORIGINAL(0x432460, void, ChallengeScreen_LayOutButtons, (ChallengeScreen* screen), STACK(0))
 ORIGINAL(0x60E550, void, Resources_DeletePicture, (void* resources, const Text* name), STACK(1) REG(ecx, 0))
 bool Board_CheckAchievements(Board* board);
@@ -233,8 +233,8 @@ ORIGINAL(0x52B650, void, UserDialog_SelectedName, (void* dialog, Text* result), 
 ORIGINAL(0x472E20, Player*, PlayerList_ByName, (void* list, const Text* name), STACK(1) STACK(0))
 void GameSelector_SyncPlayer(void* screen, bool changed);
 // Widgets of the window system
-ORIGINAL(0x54D270, void, Widget_Added, (void* widget, void* manager), STACK(1) REG(ecx, 0))
-ORIGINAL(0x54D330, void, Widget_Removed, (void* widget, void* manager), STACK(1) REG(ecx, 0))
+void WidgetContainer_AddedToManager(Widget* widget, WidgetManager* manager);
+void WidgetContainer_RemovedFromManager(Widget* widget, WidgetManager* manager);
 ORIGINAL(0x5CE200, void*, App_FrameworkDialog, (App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons), STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5CE530, bool, App_FrameworkCloseDialog, (App* app, int number), STACK(1) REG(ecx, 0))
 void Board_PauseSet(Board* board, bool paused);

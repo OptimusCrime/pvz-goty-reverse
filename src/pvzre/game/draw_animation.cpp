@@ -148,7 +148,7 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
     } else if (picture) {
         if (track.picture) picture = track.picture;
         if (filter != kNoFilter) picture = Filter_GetPicture(filter, picture);
-        cellNumber %= CellsOf(picture).columns;
+        for (const int columns = CellsOf(picture).columns; cellNumber >= columns;) cellNumber = static_cast<int>(static_cast<std::uint32_t>(cellNumber) - columns);  // a picture has at least one
         const int width = Image_CellWidth(picture), height = Image_CellHeight(picture);
         const Rect part{width * cellNumber, 0, width, height};
         Animation_DrawPicture(animation, &part, matrix, g, picture, &clip, &colour, ModeOf(*g));

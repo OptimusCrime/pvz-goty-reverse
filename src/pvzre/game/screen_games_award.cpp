@@ -130,7 +130,7 @@ void ChallengeScreen_Update(ChallengeScreen* screen) {
 REPLACE_VOID(0x4332C0, 0, ChallengeScreen_Update, ecx)
 
 void ChallengeScreen_Added(ChallengeScreen* screen, void* manager) {
-    Widget_Added(screen, manager);
+    WidgetContainer_AddedToManager(AsWidget(screen), AsManager(manager));
     CallVirtual<void>(screen, 0xC, screen->back);
     for (void* const button : screen->games) CallVirtual<void>(screen, 0xC, button);
     for (void* const button : screen->pageButtons) CallVirtual<void>(screen, 0xC, button);
@@ -138,7 +138,7 @@ void ChallengeScreen_Added(ChallengeScreen* screen, void* manager) {
 REPLACE_VOID(0x4333F0, 4, ChallengeScreen_Added, ecx, s0)
 
 void ChallengeScreen_Removed(ChallengeScreen* screen, void* manager) {
-    Widget_Removed(screen, manager);
+    WidgetContainer_RemovedFromManager(AsWidget(screen), AsManager(manager));
     CallVirtual<void>(screen, 0x10, screen->back);
     for (void* const button : screen->games) CallVirtual<void>(screen, 0x10, button);
     for (void* const button : screen->pageButtons) CallVirtual<void>(screen, 0x10, button);
@@ -151,7 +151,7 @@ bool AwardScreen_IsNote(AwardScreen* screen) {
 }
 REPLACE(0x408570, 0, AwardScreen_IsNote, ecx)
 
-void AwardScreen_Resize(AwardScreen* screen, int x, int y, int width, int height) { Widget_Resize(screen, x, y, width, height); }
+void AwardScreen_Resize(AwardScreen* screen, int x, int y, int width, int height) { Widget_Resize(AsWidget(screen), x, y, width, height); }
 REPLACE_VOID(0x4085C0, 16, AwardScreen_Resize, ecx, s0, s1, s2, s3)
 
 // To the screen that follows; after some levels first the almanac or the shop.

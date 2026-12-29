@@ -12,7 +12,7 @@ def run(*words):
     """Once more if the game did not come up at all (or the one before was still open); a wrong playback is never tried again."""
     for _ in range(2):
         r = subprocess.run([sys.executable, "tools/session.py", *words, "--direct", "--fast", "--limit=150"], cwd=session.ROOT, capture_output=True, text=True, errors="replace")
-        if "joined; waiting" in r.stdout: return r.stdout
+        if "joined; waiting" in r.stdout: return r.stdout + r.stderr
         time.sleep(5)
     return r.stdout + r.stderr
 def main():
@@ -28,7 +28,7 @@ def main():
             first = run("play", name, "original")
             if "all the same" not in first: print(f"FAIL {g}: the original itself: {[l for l in first.splitlines() if 'compared' in l or 'ended' in l] or first.strip().splitlines()[-3:]}", flush=True); continue
             exact.write_text("the original played it back without a difference\n")
-        said += run("play", name, "ours", *more); line = next((l for l in said.splitlines() if l.startswith("ours:")), "no result"); same = "all the same" in line; count = re.search(r"replaced (\d+) of", said[said.rfind("replaced") - 1:]); good += same
+        said += run("play", name, "ours", *more); line = next((l for l in said.splitlines() if l.startswith("ours:")), "      no result: " + " | ".join(said.strip().splitlines()[-4:])); same = "all the same" in line; count = re.search(r"replaced (\d+) of", said[said.rfind("replaced") - 1:]); good += same
         print(f"{'ok  ' if same else 'FAIL'} {g}: {line[6:]}; {count[1] if count else '?'} of our functions, {time.time() - begin:.0f} s" + (" SAVES CHANGED" if "CHANGED" in said else ""), flush=True)
     print(f"{good} of {len(games)} the same"); return good != len(games)
 if __name__ == "__main__": sys.exit(main())

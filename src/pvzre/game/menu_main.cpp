@@ -28,7 +28,7 @@ void StoreScreen_StartWithLine(StoreScreen* store, int line);
 void ZenGarden_NewDay(Garden* garden);
 void ZenGarden_StartLesson(Garden* garden);
 ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
-ORIGINAL(0x54F810, void, WidgetManager_RefreshMouse, (void* manager), REG(ecx, 0))
+void WidgetManager_RefreshMouse(WidgetManager* manager);
 ORIGINAL(0x455A80, void, App_ShowCreateUserDialog, (App* app), REG(edi, 0))
 ORIGINAL(0x4511A0, void, Player_MakeReadyPlayers, (MainMenu* menu), REG(ecx, 0))
 ORIGINAL(0x4583F0, void, App_AskQuit, (App* app), REG(ecx, 0))
@@ -142,7 +142,7 @@ void MainMenu_Update(MainMenu* menu) {
     }
     Animation* const body = AnimationOf(menu, menu->animation);
     if (menu->sign == kSignOpens) {
-        if (menu->manager) WidgetManager_RefreshMouse(menu->manager);
+        if (menu->manager) WidgetManager_RefreshMouse(AsManager(menu->manager));
         if (body->loops > 0) EndOpening(menu, body);
     } else if (menu->sign == kSignWaits) {
         if (!CallVirtual<void*>(app, 0x124, kNewPlayerDialog)) SignFalls(menu, body);
@@ -175,7 +175,7 @@ void MainMenu_Update(MainMenu* menu) {
 REPLACE_VOID(0x44F950, 0, MainMenu_Update, ecx)
 
 void MainMenu_Added(MainMenu* menu, void* manager) {
-    Widget_Added(menu, manager);
+    WidgetContainer_AddedToManager(AsWidget(menu), AsManager(manager));
     MoveTo(menu, -800, 0);
 }
 REPLACE_VOID(0x450400, 4, MainMenu_Added, ecx, s0)

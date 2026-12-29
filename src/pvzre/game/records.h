@@ -6,6 +6,10 @@
 #include "game/kinds.h"
 
 namespace pvzre {
+struct Widget; struct WidgetManager;  // widget_shared.h
+// Board and screens are windows of the framework too: each begins with a widget.
+inline Widget* AsWidget(void* screen) { return static_cast<Widget*>(screen); }
+inline WidgetManager* AsManager(void* manager) { return static_cast<WidgetManager*>(manager); }
 #define AT(offset, type, name) struct { char before_##name[offset]; type name; }
 #define AT_LIST(offset, type, name, count) struct { char before_##name[offset]; type name count; }  // count: [6] or [9][6]
 

@@ -28,7 +28,7 @@ struct Generator { char state[2500]; };  // a generator of random numbers with a
 ORIGINAL(0x5FD530, void, Random_ConstructSeeded, (Generator* generator, int seed), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FD860, int, Random_Below, (Generator* generator, int limit), STACK(1) REG(ecx, 0))
 ORIGINAL(0x4912D0, void*, CopySeedDialog_Construct, (void* place), STACK(0))
-ORIGINAL(0x550A80, void, Widget_MouseDownCounted, (void* widget, int x, int y, int clicks), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+void Widget_MouseDownCounted(Widget* widget, int x, int y, int clicks);
 
 namespace {
 constexpr int kPlants = 49, kDavesPlants = 3, kSlotTop = 8, kStreetView = 1180, kBelow = 516, kLooksAtLawn = 1, kPacketWidth = 50, kPacketHeight = 70, kScreenWidth = 800, kScreenHeight = 600;
@@ -183,7 +183,7 @@ void SeedChooser_UpdateViewLawn(SeedChooser* chooser) {
 REPLACE_VOID(0x4932D0, 4, SeedChooser_UpdateViewLawn, s0)
 
 void SeedChooser_MouseDown(SeedChooser* chooser, int x, int y, int clicks) {
-    Widget_MouseDownCounted(chooser, x, y, clicks);
+    Widget_MouseDownCounted(AsWidget(chooser), x, y, clicks);
     if (chooser->inFlight > 0) for (SeedPacket& packet : chooser->packets) SeedChooser_Settle(chooser, &packet);
     if (chooser->state == kLooksAtLawn) {
         if (chooser->stateTime > kLookThere && chooser->stateTime <= kLookBack) chooser->stateTime = kLookBack + 1;
