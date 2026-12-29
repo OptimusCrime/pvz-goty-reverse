@@ -159,7 +159,18 @@ def mode(n, steps=300, plants=(), zombies=()):
     return make
 WET = tuple((c, r, 16) for r in (2, 3) for c in range(4)) + ((0, 2, 0), (1, 2, 1), (4, 2, 24), (5, 3, 19), (0, 0, 1), (1, 1, 5), (2, 4, 10), (3, 5, 23))
 ROOF = tuple((c, r, 33) for r in range(5) for c in range(4)) + ((0, 0, 32), (1, 1, 34), (0, 2, 39), (2, 3, 1), (3, 4, 30))
-SCENES = {"day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
+def zoo(kinds, level, steps=60, extra=0):
+    """One zombie of each kind, spread over the lawn."""
+    def make():
+        m = Scene(level=level); m.begin()
+        for i, k in enumerate(kinds):
+            z = m.add_zombie(k, i % 5); x = 140 + 170 * (i // 5) + 60 * (i % 2); m.put(z + 8, x); m.put(z + 0x2C, float(x))
+        m.step(steps); return m
+    return make
+def beds(kinds, level):
+    def make(): m = Scene(level=level); m.begin(); [m.add_plant(i % 9, i // 9, k) for i, k in enumerate(kinds)]; m.step(40); return m
+    return make
+SCENES = {"zoo1": zoo(range(0, 20), 13), "zoo2": zoo((*range(20, 25), *range(26, 33)), 13), "beds1": beds(range(0, 45), 6), "beds2": beds((45, 46, 47, 16, 24, 19), 6), "day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
     "pool": level(23, WET, ((0, 0), (2, 11), (3, 0), (4, 12), (5, 13))), "fog": level(33, WET, ((0, 15), (2, 14), (1, 16), (4, 17), (5, 18))), "storm": level(40, ()), "roof": level(43, ROOF, ((0, 20), (1, 21), (2, 22), (3, 2), (4, 23))), "boss": level(50, ROOF, (), 900),
     **{f"mode{n}": mode(n) for n in (*range(16, 36), 43, 50, 51, 55, 60, 61, 65, 70)}}
 def draw(name):

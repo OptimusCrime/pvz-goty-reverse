@@ -1,0 +1,11 @@
+agrees: board.md What is drawn in which order: sorted by layer, things on the same layer by the place of their record in memory
+    328 things in 7 levels, 97 pairs on the same layer
+agrees: board.md What is drawn in which order: layers of what stands in the rows, without 10,000 per row (the last enemy with it): item 1 grave, 7 vase, 12 brain
+    {'ice': [200002], 'item 1': [301003], 'item 12': [302000], 'item 7': [302000], 'last enemy': [317002, 337002, 347002, 347003], 'mower': [306000], 'shadow of a shot': [200003]}
+agrees: board.md What is drawn in which order: drawing changes nothing of the level but the four counters for the frame rate; drawn again it is the same picture
+    changed {'board': ['0x5588', '0x57a4', '0x57a8', '0x57ac']}, same picture again [True, True, True, True, True, True, True]
+agrees: board.md What is drawn in which order: after one picture in both, a level drawn after every 40th update goes on exactly like one not drawn any more
+    after 600 more updates different: [{}, {}, {}]
+agrees: board_life.md The pool: the lasting effect of the pool by day starts with the first update after the first picture, by night there is none
+    effect (board 0x5638) after 300 updates without a picture, 1 update after one: by day (False, True), by night (False, False)
+5 of 5 agree

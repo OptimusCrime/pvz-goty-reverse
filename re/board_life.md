@@ -1,6 +1,6 @@
 # The board: rows, graves, waves arriving, squares and what is shown round them
 
-Read from the code. Lines marked * were run in the emulator (`tools/board_rules.py`, `tools/more_rules.py`, `tools/ways_board.py`). Record and pools: [board.md](board.md); planning of waves: [waves.md](waves.md).
+Read from the code. Lines marked * were run in the emulator (`tools/board_rules.py`, `tools/more_rules.py`, `tools/ways_board.py`, `tools/ways_scenes.py`). Record and pools: [board.md](board.md); planning of waves: [waves.md](waves.md).
 
 ## Which row a zombie takes (0x411130)
 Each row has a record of 16 bytes at 0x66c: row, weight, picks since it was last taken (L), the same for the time before (S).
@@ -41,6 +41,9 @@ The code also counts points (3, 5 or 7) for pool and roof, but they never reach 
 ## Killing in a circle (0x421460)
 Reach is a circle in pixels round the plant, and a number of rows up and down. Type 25 counts in every row. Those hit take 1,800 or are burnt; *ladders within the same number of columns and rows go too.* The answer is the number killed (achievements).
 Burning a row (0x421000) shows twelve flames, one every 68 pixels, which burn for 50 updates and then end one after the other within 50 more (0x4211f0).
+
+## The pool by day
+*Its lasting effect (kind 34 at 450, 295, layer 220,000; id at 0x5638) starts with the first update after the first picture, so it waits for drawing (0x419190); by night there is none.* The cold of a type 14 stops it for 300 updates (0x5630).
 
 ## Ice on the ground
 Edge per row at 0x624 (800 = none), time left at 0x63c, set by type 12. Counts down; at 0 the row is free again. The last 10 updates it fades.
