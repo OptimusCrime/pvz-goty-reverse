@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""The original draws a level: board, plants, zombies and texts of the emulated level (tools/world.py), filled by its own software drawing into a picture.
+Pictures come from tools/scene_pictures.py (run once), names of variables from tools/pictures.py write. Results go to analysis/scenes/, never to the repository.
+
+  python tools/scene.py <name> [...]      draws scenes by name; without a name: lists them
+"""
+import csv, pickle, re, struct, sys, time, zlib
+import xml.etree.ElementTree as ET
+from pathlib import Path
+import scene_pictures
+from pixel_rules import ADD_PICTURE, ADD_SURFACE, PICTURE, REMOVE_PICTURE, Files, Paper, archive
+from world import World, animation
+ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "analysis" / "scenes"; PIXELS, ROOM = 0x20000000, 0x18000000; FONTS, FONT_ROOM, KEPT, WHITE = 0x38000000, 0x4000000, ROOT / "analysis" / "scene_fonts.bin", 0x7AACA8
+def png(path, w, h, bgra):
+    rows = b"".join(b"\0" + bytes(v for x in range(w) for v in bgra[4 * (y * w + x):4 * (y * w + x) + 3][::-1]) for y in range(h))
+    part = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d)); path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + part(b"IDAT", zlib.compress(rows, 6)) + part(b"IEND", b""))
+def resources():
+    """Name to (kind, path, rows, cols, attributes)."""
+    out = {}
+    for group in ET.fromstring(next(iter(archive(lambda n, b: n.endswith("resources.xml")).values())).decode("latin1")).iter("Resources"):
+        path = start = ""
+        for e in group:
+            if e.tag == "SetDefaults": path = e.get("path", path).rstrip("/") + "/" if e.get("path") else path; start = e.get("idprefix", start)
+            else: out[start + e.get("id")] = e.tag, (e.get("path") if e.get("path")[0] == "!" else path + e.get("path")), int(e.get("rows", 1)), int(e.get("cols", 1)), e.attrib
+    return out
+LIST = resources(); VARIABLE = {r["name"]: int(r["variable"], 16) for r in csv.DictReader((ROOT / "analysis" / "variables.csv").open(encoding="utf-8"))}
+
+class Scene(World):
+    def __init__(m, *a, **k):
+        m.pictures, m.absent, m.fonts, m.next, m.area, m.model, m.atlas = {}, set(), {}, PIXELS, None, 0, True; super().__init__(*a, **k)
+    def alloc(m, n):
+        if m.area is None: return super().alloc(n)
+        a = m.area; m.area += n + 0x1F & ~0xF; return a
+    REAL = {0x5A1300, 0x5A1320, 0x44C0E0, 0x45F410}  # what World leaves out and pictures and fonts make possible: sizes of cells, buttons, letters of messages
+    def replace(m, a, f):
+        if a not in m.REAL: super().replace(a, f)
+    def call(m, address, *stack, **more):
+        if address == 0x4499F0: m.start()  # the first call of World
+        if address == 0x40B060: m.prepare()  # before the board is made
+        if "limit" not in more: more.setdefault("seconds", 30)  # building an atlas takes long
+        return super().call(address, *stack, **more)
+    def start(m):
+        """The start-up functions of the program's own variables: colours, lists, maps, tables (293 of them)."""
+        m.failed = []; super().replace(0x6A2083, lambda x: x.ret(0))  # what to do at the end of the program: not wanted
+        for i in range(293):
+            at = m.u32(0x6D549C + 4 * i)
+            try: super().call(at)
+            except RuntimeError as e: m.failed.append((hex(at), str(e)[:90]))
+    def prepare(m):
+        """What World leaves out: sizes of pictures, pictures, fonts, texts with numbers."""
+        m.u.mem_map(PIXELS, ROOM); card = m.alloc(0x100); m.put(m.app + 0x3A0, card); m.write(m.app + 0x11D, bytes(min(i, 255) for i in range(512)));
+        for a in (ADD_PICTURE, REMOVE_PICTURE, ADD_SURFACE): m.replace(a, lambda x: x.ret(0, 4))
+        m.call(0x51EE30, limit=0); m.model = m.alloc(0xA0); m.call(PICTURE, ecx=m.model); m.replace(0x5B04F0, m.bits); m.replace(0x607010, m.formatted)
+        give = m.u32(0x6F19E0 + 0x10C); m.replace(give, m.give); m.files = Files(m, archive(lambda n, b: n.startswith("data\\") and n.endswith(".txt"))); m.replace(0x6065E0, lambda x: x.ret(x.arg(0)))
+        m.put(m.app + 0x944, m.alloc(0x188)); super().call(0x477D20, edx=m.u32(m.app + 0x944))  # plants kept as pictures for packets
+        for name, (kind, path, rows, cols, more) in LIST.items():
+            if kind == "Image": m.put(VARIABLE[name], m.picture(path, rows, cols))
+        m.u.mem_map(FONTS, FONT_ROOM); m.all_fonts()
+        for kind in list(m.loaded): m.dress(kind)
+        return m
+    def picture(m, path, rows=1, cols=1):
+        """A picture of the framework's own kind; its pixels come when they are first asked for."""
+        key = path.lower().replace("/", "\\")
+        if key not in m.pictures:
+            p = scene_pictures.place(key)
+            if not p.exists(): m.absent.add(key); return 0
+            with p.open("rb") as f: w, h, clear, half = struct.unpack("<IIBB", f.read(10))
+            a = m.alloc(0xA0); m.write(a, m.read(m.model, 0xA0)); m.put(a + 0x24, w, h, rows, cols); m.write(a + 0x50, bytes((1, clear, half))); m.pictures[key] = a
+        return m.pictures[key]
+    def bits(m, x):
+        a = x.ecx; at = x.u32(a + 0x38)
+        if not at:
+            key = next((k for k, v in m.pictures.items() if v == a), None); n = 4 * x.u32(a + 0x24) * x.u32(a + 0x28); at = m.next; m.next += n + 32 & ~15
+            if key: x.write(at, scene_pictures.get(key)[4])
+            x.put(at + n, 0x4BEEFADE); x.put(a + 0x38, at)
+        x.ret(at)
+    def give(m, x):
+        """The program's search for a picture by its path: a counted reference, 0 if there is none."""
+        from framework_rules import told
+        im = m.picture(told(x, x.arg(1))); s = x.alloc(8); x.put(s, im, 1000); x.put(x.arg(0), s if im else 0, 0); x.arg(3) and x.write(x.arg(3), b"\0"); x.ret(x.arg(0), 16)
+    def font(m, path):
+        from framework_rules import string
+        key = path.lower().replace("/", "\\")
+        if key not in m.fonts: a = m.fonts[key] = m.alloc(0x80); m.call(0x5A7AA0, m.app, string(m, key), ecx=a, limit=0)
+        return m.fonts[key]
+    def all_fonts(m):
+        """All fonts of the list, read by the original once and then kept as one piece of memory at a fixed place."""
+        want = {name: path.lower().replace("/", "\\") for name, (kind, path, *_) in LIST.items() if kind == "Font"}
+        if KEPT.exists():
+            app, size, block, m.fonts, more, texts = pickle.loads(zlib.decompress(KEPT.read_bytes()))
+            if app == m.app: m.write(FONTS, block); m.pictures.update(more); m.write(m.app + 0x694, texts)
+            else: m.fonts = {}
+        if not m.fonts:
+            m.area = FONTS; before = dict(m.pictures); m.pictures = {}; low = m.next; m.next = FONTS + FONT_ROOM // 2; [m.font(p) for p in dict.fromkeys(want.values())]; m.texts()
+            size = m.next - FONTS; m.area, m.next = None, low; more, m.pictures = m.pictures, {**before, **m.pictures}; KEPT.write_bytes(zlib.compress(pickle.dumps((m.app, size, m.read(FONTS, size), m.fonts, more, m.read(m.app + 0x694, 0x20))), 1))
+        for name, path in want.items(): m.put(VARIABLE[name], m.fonts[path])
+    def texts(m):
+        """The game's own list of texts, read by the original into its map."""
+        end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x44, b"\1\1"); at = m.app + 0x694; m.put(at, end); m.put(at + 0x18, end, 0)
+        m.call(0x527810, m.text(next(iter(archive(lambda n, b: n.endswith("lawnstrings.txt")).values())).replace(b"\r", b"").decode("latin1")), limit=0, seconds=0)
+    def named(m, name):
+        """A picture as animations name it: from the list, else by its letters in reanim\\ or images\\."""
+        if name in LIST: return m.picture(*LIST[name][1:4])
+        for cut, folder in ((13, "reanim\\"), (13, "images\\"), (6, "particles\\"), (6, "")):
+            if scene_pictures.place(folder + name[cut:]).exists(): return m.picture(folder + name[cut:])
+        m.absent.add(name); return 0
+    def dress(m, kind):
+        _, tracks = animation(kind); table = m.u32(m.reanims + 16 * kind)
+        for i, (_, frames) in enumerate(tracks):
+            at = m.u32(table + 12 * i + 4); now = [0, 0, m.text("")]
+            for j, (_, (image, font, text)) in enumerate(frames):
+                if image: now[0] = m.named(image)
+                if font and font in LIST: now[1] = m.font(LIST[font][1])
+                if text: now[2] = m.text(text)
+                m.put(at + 44 * j + 32, *now)
+        if m.atlas: m.put(m.reanims + 16 * kind + 12, 0)  # the original then makes its atlas when it needs it
+    def load(m, kind):
+        new = kind not in m.loaded; super().load(kind)
+        if new and m.model: m.dress(kind)
+    def formatted(m, x):
+        """Text with numbers and texts put in, as the C library would."""
+        zero = lambda a: x.read(a, 400).split(b"\0")[0].decode("latin1"); at = [x.esp + 12]
+        def one(h):
+            if h[0] == "%%": return "%"
+            v = x.u32(at[0]); at[0] += 4; return zero(v) if h[0][-1] == "s" else chr(v & 255) if h[0][-1] == "c" else h[0].replace("u", "d") % (v if h[0][-1] in "uxX" else v - (v >> 31 << 32))
+        s = re.sub(r"%[-0-9.]*[a-zA-Z%]", one, zero(x.arg(1))).encode("latin1"); to = x.arg(0); n = len(s)
+        if n < 16: x.write(to + 4, s + b"\0"); room = 15
+        else: a = x.alloc(n + 1); x.write(a, s + b"\0"); x.put(to + 4, a); room = n
+        x.put(to + 0x14, n, room); x.ret(to)
+    def canvas(m, w=800, h=600, screen=True):
+        """An empty picture and a drawing object on it: the screen without 3D (a surface of 32 bits, ours) or a plain picture in memory."""
+        if screen:
+            q = Paper.__new__(Paper); q.m, q.app = m, m.app; a, read = q.surface(w, h, [0] * (w * h), 32); m.seen = lambda: (w, h, struct.pack(f"<{w * h}I", *read()))
+        else:
+            a = m.alloc(0xA0); m.write(a, m.read(m.model, 0xA0)); m.put(a + 0x24, w, h); at = m.next; m.next += 4 * w * h + 32 & ~15; m.write(at, b"\0\0\0\xff" * (w * h)); m.put(at + 4 * w * h, 0x4BEEFADE); m.put(a + 0x38, at); m.write(a + 0x50, b"\1\0\0"); m.seen = lambda: (w, h, m.read(at, 4 * w * h))
+        g = m.alloc(0x100); m.call(0x59E760, a, ecx=g); return g
+    def draw(m, screen=True): m.call(0x41E590, m.canvas(screen=screen), ecx=m.board, seconds=30); return m.seen()
+DRY = ((0, 0, 1), (0, 1, 0), (1, 1, 3), (0, 2, 5), (2, 2, 2), (1, 3, 7), (3, 4, 4), (0, 4, 22), (4, 1, 17), (5, 2, 9), (6, 0, 6), (2, 0, 8), (2, 3, 12), (3, 3, 30))
+class Log:
+    """What is drawn, in order: (how, name of the picture or text, x, y) as the drawing functions of the framework and the triangles get it."""
+    PLAIN = {0x59F180: 1, 0x59F2C0: 1, 0x59F560: 1, 0x59F790: 1, 0x59F900: 1, 0x59F9A0: 1, 0x59F850: 1}
+    def __init__(self, m):
+        from unicorn import UC_HOOK_CODE
+        self.m, self.list, self.names = m, [], {}; self.who = {v: k for k, v in m.pictures.items()}
+        self.hooks = [m.u.hook_add(UC_HOOK_CODE, lambda u, at, s, d: self.add(at), begin=a, end=a) for a in (0x59F180, 0x59F2C0, 0x59F560, 0x59F6C0, 0x59F790, 0x59F850, 0x59F900, 0x59F9A0, 0x59EB80, 0x44A9C0, 0x5A0A50)]; m.u.ctl_flush_tb()
+    def add(self, at): m = self.m; self.list.append((at, [m.u32(m.esp + 4 * i) for i in range(8)], m.eax, m.ecx))
+    def stop(self): [self.m.u.hook_del(h) for h in self.hooks]
+def lawn(m, plants, zombies, steps=300):
+    for c, r, k in plants:
+        m.add_plant(c, r, k)
+    for r, k in zombies: m.add_zombie(k, r)
+    m.step(steps); return m
+def level(n, plants=DRY, zombies=((0, 0), (1, 2), (2, 4), (3, 3), (4, 6)), steps=300):
+    def make(): m = Scene(level=n); m.begin(); return lawn(m, plants, zombies, steps)
+    return make
+def mode(n, steps=300, plants=(), zombies=()):
+    def make(): m = Scene(level=12, mode=n); m.begin(); return lawn(m, plants, zombies, steps)
+    return make
+WET = tuple((c, r, 16) for r in (2, 3) for c in range(4)) + ((0, 2, 0), (1, 2, 1), (4, 2, 24), (5, 3, 19), (0, 0, 1), (1, 1, 5), (2, 4, 10), (3, 5, 23))
+ROOF = tuple((c, r, 33) for r in range(5) for c in range(4)) + ((0, 0, 32), (1, 1, 34), (0, 2, 39), (2, 3, 1), (3, 4, 30))
+SCENES = {"day": level(6), "first": level(1, ((0, 2, 0),), ((2, 0),)), "bowling": level(5, ()), "belt": level(10, ()), "night": level(13), "graves": level(17, zombies=((0, 7), (1, 8), (2, 5), (3, 1), (4, 0))),
+    "pool": level(23, WET, ((0, 0), (2, 11), (3, 0), (4, 12), (5, 13))), "fog": level(33, WET, ((0, 15), (2, 14), (1, 16), (4, 17), (5, 18))), "storm": level(40, ()), "roof": level(43, ROOF, ((0, 20), (1, 21), (2, 22), (3, 2), (4, 23))), "boss": level(50, ROOF, (), 900),
+    **{f"mode{n}": mode(n) for n in (*range(16, 36), 43, 50, 51, 55, 60, 61, 65, 70)}}
+def draw(name):
+    try:
+        t = time.time(); m = SCENES[name](); w, h, px = m.draw(); png(OUT / f"{name}.png", w, h, px)
+        return name, w, h, px, f"{time.time() - t:.1f} s, {m.next - PIXELS >> 20} MB of pixels, absent {sorted(m.absent)[:4]}"
+    except Exception as e: return name, 0, 0, b"", f"stopped: {type(e).__name__} {str(e)[:260]}"
+def sheet(path, got, across=3):
+    """Pictures at half size side by side."""
+    got = [g for g in got if g[1]]; W, H = 400 * across, 300 * -(-len(got) // across); out = bytearray(4 * W * H)
+    for i, (_, w, h, px, _) in enumerate(got):
+        for y in range(300): row = memoryview(px[8 * y * w:8 * y * w + 4 * w]).cast("I")[::2].tobytes(); at = 4 * ((i // across * 300 + y) * W + i % across * 400); out[at:at + 1600] = row
+    png(path, W, H, bytes(out))
+if __name__ == "__main__":
+    from concurrent.futures import ProcessPoolExecutor
+    names = list(SCENES) if sys.argv[1:] == ["all"] else sys.argv[1:]
+    if not names: print(*SCENES)
+    with ProcessPoolExecutor(10) as pool: got = list(pool.map(draw, names))
+    for g in got: print(f"{g[0]}: {g[4]}")
+    for i in range(0, len(got), 9): sheet(OUT / f"sheet{i // 9 + 1}.png", got[i:i + 9])
