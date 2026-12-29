@@ -66,9 +66,9 @@ address,size,category,group,name,status,doc,notes
 0x00405eb0,17,game,Game code,sub_00405eb0,unknown,,
 0x00405ed0,37,game,Game code,String_AssignC,identified,,
 0x00405f00,57,game,Game code,String_FromC,classified,,Text from a zero-ended one
-0x00405f40,50,game,Game code,Attachment_Construct,classified,,Sixteen empty places
+0x00405f40,50,game,Game code,Attachment_Construct,documented,re/effects.md,Sixteen empty places
 0x00405f80,33,game,Game code,sub_00405f80,unknown,,
-0x00405fb0,376,game,Game code,Attachment_Update,identified,,"animation, particles, trail by kind"
+0x00405fb0,376,game,Game code,Attachment_Update,documented,re/effects.md,"animation, particles, trail by kind"
 0x00406130,380,game,Game code,Attachment_PlaceParts,identified,,Moves what is attached with its owner's matrix
 0x004062b0,262,game,Game code,Attachment_SetPosition,classified,,
 0x004063c0,422,game,Game code,Attachment_SetMatrix,identified,,
@@ -76,8 +76,8 @@ address,size,category,group,name,status,doc,notes
 0x00406650,80,game,Game code,Attachment_FadeOutTrails,identified,,Sends FadeOut to the trails attached
 0x004066a0,392,game,Game code,Attachment_MoveParts,identified,,Same for one attachment by id
 0x00406830,356,game,Game code,Attachment_DrawAll,classified,,with trails
-0x004069a0,308,game,Game code,Attachment_Detach,classified,,
-0x00406ae0,340,game,Game code,Attachment_Free,identified,,
+0x004069a0,308,game,Game code,Attachment_Detach,documented,re/effects.md,
+0x00406ae0,340,game,Game code,Attachment_Free,documented,re/effects.md,
 0x00406c40,134,game,Game code,Attachments_FreePool,identified,,
 0x00406cd0,73,game,Game code,Attachment_UpdateById,classified,,"Updates the attachment of an animation, forgets it if gone"
 0x00406d20,99,game,Game code,Attachment_UpdateAll,identified,,
@@ -88,7 +88,7 @@ address,size,category,group,name,status,doc,notes
 0x00406f40,66,game,Game code,Attachment_DetachById,classified,,Detaches the attachment of an id and forgets it
 0x00406f90,118,game,Game code,Attachment_FromReanim,classified,,
 0x00407010,56,game,Game code,Attachment_FindUsed,classified,,The attachment of an id if anything hangs on it
-0x00407050,130,game,Game code,Attachment_Create,classified,,
+0x00407050,130,game,Game code,Attachment_Create,documented,re/effects.md,
 0x004070e0,40,game,Game code,Attachment_AddReanim,classified,,Hangs an animation on something
 0x00407110,44,game,Game code,Attachment_AddParticles,classified,,Hangs a particle system on something
 0x00407140,46,game,Game code,sub_00407140,unknown,,
@@ -268,8 +268,8 @@ address,size,category,group,name,status,doc,notes
 0x004171f0,1020,game,Game code,Board_UpdateWaves,documented,re/waves.md,
 0x004175f0,366,game,Game code,Board_UpdateIceTrails,classified,,
 0x00417760,610,game,Game code,Board_UpdateMeter,identified,,progress value 0x5628
-0x004179d0,1935,game,Game code,Tutorial_Update,classified,,only states of 0x559c
-0x00418160,3086,game,Game code,Tutorial_SetState,identified,,board 0x559c; shows its text
+0x004179d0,1935,game,Game code,Tutorial_Update,documented,re/tutorial.md,only states of 0x559c
+0x00418160,3086,game,Game code,Tutorial_SetState,documented,re/tutorial.md,board 0x559c; shows its text
 0x00418d70,1047,game,Game code,Board_UpdateLevel,documented,re/board.md,calls Board_UpdateObjects
 0x00419190,830,game,Game code,Board_Update,documented,re/board.md,Board slot 22; contains the string Board::Update
 0x004194d0,201,game,Game code,Board_ApplyCheatLooks,classified,,
@@ -529,7 +529,7 @@ address,size,category,group,name,status,doc,notes
 0x00430090,642,game,Game code,Challenge_UpdateRain,classified,,
 0x00430320,317,game,Game code,Survival_UpdateNextRoundButton,classified,,
 0x00430460,689,game,Game code,Survival_NextRound,identified,,
-0x00430720,128,game,Game code,Challenge_UpdateTutorialMode430720,classified,,
+0x00430720,128,game,Game code,Challenge_HammerLesson,documented,re/tutorial.md,
 0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
 0x00430c50,771,game,Game code,TreeOfWisdom_Construct,identified,,"tree, grass, clouds by its height"
 0x00430f60,391,game,Game code,TreeOfWisdom_Grow,documented,re/garden.md,"animation by height, achievement at 100"
@@ -777,7 +777,7 @@ address,size,category,group,name,status,doc,notes
 0x00448b10,520,game,Game code,Compiled_ReadFile,classified,,
 0x00448d20,116,game,Game code,Compiled_FileName,identified,,
 0x00448da0,229,game,Game code,Definition_Load,identified,re/file_formats.md,"file name, definition table, target record; used by the particle loader"
-0x00448e90,255,game,Game code,FloatTrack_Value,identified,,
+0x00448e90,255,game,Game code,FloatTrack_Value,documented,re/effects.md,
 0x00448f90,88,game,Game code,Definition_448f90,classified,,
 0x00448ff0,131,game,Game code,Definition_Free448ff0,classified,,
 0x00449080,9,game,Game code,sub_00449080,unknown,,
@@ -1431,46 +1431,46 @@ address,size,category,group,name,status,doc,notes
 0x00479970,52,game,Game code,sub_00479970,unknown,,
 0x004799b0,47,game,Game code,Reanim_LoadAndInitialise,classified,,
 0x004799e0,115,game,Game code,Animation_EnsureAtlas,classified,,
-0x00479a60,178,game,Game code,Reanim_Initialise,identified,,
-0x00479b20,630,game,Game code,Animation_Update,identified,re/board.md,"one animation, one step"
-0x00479da0,318,game,Game code,Reanim_MixFrames,identified,,Mixes two frames by the part between them
-0x00479ee0,141,game,Game code,Reanim_TrackState,classified,,
-0x00479f70,208,game,Game code,Reanim_FrameNow,identified,,Two frames and the part between them
-0x0047a040,156,game,Game code,Reanim_InterpolateTrack,identified,,
+0x00479a60,178,game,Game code,Reanim_Initialise,documented,re/effects.md,
+0x00479b20,630,game,Game code,Animation_Update,documented,re/effects.md,"one animation, one step"
+0x00479da0,318,game,Game code,Reanim_MixFrames,documented,re/effects.md,Mixes two frames by the part between them
+0x00479ee0,141,game,Game code,Reanim_TrackState,documented,re/effects.md,
+0x00479f70,208,game,Game code,Reanim_FrameNow,documented,re/effects.md,Two frames and the part between them
+0x0047a040,156,game,Game code,Reanim_InterpolateTrack,documented,re/effects.md,
 0x0047a0e0,553,game,Game code,Animation_TrackMatrix,classified,,
 0x0047a310,2041,game,Game code,Animation_DrawTrack,identified,,"one track: picture, text or attached effect"
 0x0047ab10,134,game,Game code,Zombie_CatapultPole,classified,,
 0x0047aba0,411,game,Game code,Animation_TrackSize,classified,,
-0x0047ad40,163,game,Game code,Reanim_FrameAt,identified,,
+0x0047ad40,163,game,Game code,Reanim_FrameAt,documented,re/effects.md,
 0x0047adf0,181,game,Game code,Reanim_DrawAll,classified,,
 0x0047aeb0,226,game,Game code,Reanim_Draw,identified,,
-0x0047afa0,66,game,Game code,Reanim_TrackNumber,identified,,"Number of the track with a name, 0 if none"
-0x0047aff0,78,game,Game code,Reanim_AttachTo,identified,,Hangs an animation on a named track of another
-0x0047b040,143,game,Game code,Reanim_TrackStateNow,identified,,
-0x0047b0d0,151,game,Game code,Reanim_TrackPosition,classified,,
+0x0047afa0,66,game,Game code,Reanim_TrackNumber,documented,re/effects.md,"Number of the track with a name, 0 if none"
+0x0047aff0,78,game,Game code,Reanim_AttachTo,documented,re/effects.md,Hangs an animation on a named track of another
+0x0047b040,143,game,Game code,Reanim_TrackStateNow,documented,re/effects.md,
+0x0047b0d0,151,game,Game code,Reanim_TrackPosition,documented,re/effects.md,
 0x0047b170,218,game,Game code,Reanim_TrackMatrix,classified,,
-0x0047b250,164,game,Game code,Reanim_SetTrackRange,identified,,by name
-0x0047b300,57,game,Game code,Reanim_PlayWhole,classified,,"All frames again, from the start or the end by direction"
-0x0047b340,66,game,Game code,Reanim_HasTrack,identified,,Whether a track with the name exists
-0x0047b390,211,game,Game code,Reanim_PlayTrack,identified,,
-0x0047b470,122,game,Game code,Reanim_Free,identified,,
+0x0047b250,164,game,Game code,Reanim_SetTrackRange,documented,re/effects.md,by name
+0x0047b300,57,game,Game code,Reanim_PlayWhole,documented,re/effects.md,"All frames again, from the start or the end by direction"
+0x0047b340,66,game,Game code,Reanim_HasTrack,documented,re/effects.md,Whether a track with the name exists
+0x0047b390,211,game,Game code,Reanim_PlayTrack,documented,re/effects.md,
+0x0047b470,122,game,Game code,Reanim_Free,documented,re/effects.md,
 0x0047b4f0,24,game,Game code,Reanim_TrackAttachment,classified,,Value 0x44 of a track
 0x0047b510,30,game,Game code,Reanim_SetTrackAttachment,classified,,Value 0x44 of a track
 0x0047b530,66,game,Game code,Reanim_ClipOff,classified,,Clears flag 0x5d of one track or all
 0x0047b580,134,game,Game code,Reanims_FreePool,identified,,
-0x0047b610,70,game,Game code,Reanim_AddToPool,identified,,Adds an animation at a place
-0x0047b660,400,game,Game code,Reanim_EnsureLoaded,identified,,loads one animation on first use; second argument marks preloading (inferred)
+0x0047b610,70,game,Game code,Reanim_AddToPool,documented,re/effects.md,Adds an animation at a place
+0x0047b660,400,game,Game code,Reanim_EnsureLoaded,documented,re/effects.md,loads one animation on first use; second argument marks preloading (inferred)
 0x0047b7f0,283,game,Game code,Reanim_LoadTable,identified,re/tables.md,144 entries
 0x0047b910,87,game,Game code,Reanim_FreeAllDefinitions,classified,,
-0x0047b970,83,game,Game code,Reanim_GroundSpeed,identified,,
+0x0047b970,83,game,Game code,Reanim_GroundSpeed,documented,re/effects.md,
 0x0047b9d0,74,game,Game code,Reanim_Wheelie2Shown,classified,,Whether the frame shows the second wheelie part of type 12
 0x0047ba20,85,game,Game code,Reanim_SetGlow,classified,,anim_glow
-0x0047ba80,80,game,Game code,Reanim_SetTrackPicture,identified,,Sets the replacement picture of the track with a name
-0x0047bad0,142,game,Game code,Reanim_HideTrack,identified,,
+0x0047ba80,80,game,Game code,Reanim_SetTrackPicture,documented,re/effects.md,Sets the replacement picture of the track with a name
+0x0047bad0,142,game,Game code,Reanim_HideTrack,documented,re/effects.md,
 0x0047bb60,132,game,Game code,Reanim_PlaceAttached,identified,,
-0x0047bbf0,121,game,Game code,Reanim_PassedTime,identified,,true in the update that passes the given moment
-0x0047bc70,106,game,Game code,Reanim_PlayAndStart,classified,,
-0x0047bce0,585,game,Game code,Animation_ParseLoopText,classified,,"hold, once"
+0x0047bbf0,121,game,Game code,Reanim_PassedTime,documented,re/effects.md,true in the update that passes the given moment
+0x0047bc70,106,game,Game code,Reanim_PlayAndStart,documented,re/effects.md,
+0x0047bce0,585,game,Game code,Animation_ParseAttacher,documented,re/effects.md,"hold, once"
 0x0047bf30,502,game,Game code,Animation_FindGroundTrack,classified,,
 0x0047c130,1267,game,Game code,Animation_LoadFile,classified,,"reads reanim files, attaches effects"
 0x0047c630,67,game,Game code,sub_0047c630,unknown,,
@@ -1928,39 +1928,39 @@ address,size,category,group,name,status,doc,notes
 0x00524470,318,game,Particles trails and definitions,Particle_LoadAll,identified,,
 0x005245b0,89,game,Particles trails and definitions,Particle_FreeAllDefinitions,classified,,
 0x00524610,221,game,Particles trails and definitions,ParticleSystem_Construct,classified,,
-0x005246f0,331,game,Particles trails and definitions,Emitter_Start,classified,,
+0x005246f0,331,game,Particles trails and definitions,Emitter_Start,documented,re/effects.md,
 0x00524840,145,game,Particles trails and definitions,ParticleSystem_Get,classified,,
-0x005248e0,1669,game,Particles trails and definitions,Emitter_SpawnParticle,identified,,
-0x00524f70,47,game,Particles trails and definitions,Particle_TrackValue,classified,,"Value of a track, 0 for negative time"
-0x00524fa0,1352,game,Particles trails and definitions,Particle_ApplyField,classified,,
-0x005254f0,252,game,Particles trails and definitions,Emitter_ApplyField,classified,,
-0x005255f0,140,game,Particles trails and definitions,Particle_StartEmitter,classified,,
-0x00525680,604,game,Particles trails and definitions,Particle_Update,identified,,
-0x005258e0,339,game,Particles trails and definitions,Emitter_SpawnDue,classified,,
-0x00525a40,55,game,Particles trails and definitions,Emitter_RemoveDead,identified,,Removes the particles whose time is over
-0x00525a80,107,game,Particles trails and definitions,ParticleSystem_Free,classified,,
-0x00525af0,109,game,Particles trails and definitions,Particles_UpdateSystem,identified,re/board.md,called for every live particle system
-0x00525b60,166,game,Particles trails and definitions,Particle_CrossFade,classified,,
-0x00525c10,190,game,Particles trails and definitions,Particle_Remove,classified,,
-0x00525cd0,313,game,Particles trails and definitions,Emitter_Update,identified,,
+0x005248e0,1669,game,Particles trails and definitions,Emitter_SpawnParticle,documented,re/effects.md,
+0x00524f70,47,game,Particles trails and definitions,Particle_TrackValue,documented,re/effects.md,"Value of a track, 0 for negative time"
+0x00524fa0,1352,game,Particles trails and definitions,Particle_ApplyField,documented,re/effects.md,
+0x005254f0,252,game,Particles trails and definitions,Emitter_ApplyField,documented,re/effects.md,
+0x005255f0,140,game,Particles trails and definitions,Particle_StartEmitter,documented,re/effects.md,
+0x00525680,604,game,Particles trails and definitions,Particle_Update,documented,re/effects.md,
+0x005258e0,339,game,Particles trails and definitions,Emitter_SpawnDue,documented,re/effects.md,
+0x00525a40,55,game,Particles trails and definitions,Emitter_RemoveDead,documented,re/effects.md,Removes the particles whose time is over
+0x00525a80,107,game,Particles trails and definitions,ParticleSystem_Free,documented,re/effects.md,
+0x00525af0,109,game,Particles trails and definitions,Particles_UpdateSystem,documented,re/effects.md,called for every live particle system
+0x00525b60,166,game,Particles trails and definitions,Particle_CrossFade,documented,re/effects.md,
+0x00525c10,190,game,Particles trails and definitions,Particle_Remove,documented,re/effects.md,
+0x00525cd0,313,game,Particles trails and definitions,Emitter_Update,documented,re/effects.md,
 0x00525e10,1908,game,Particles trails and definitions,Particle_Draw,classified,,
 0x00526590,1008,game,Particles trails and definitions,Particle_DrawImage,classified,,
 0x00526980,348,game,Particles trails and definitions,Particle_DrawEmitter,identified,,
 0x00526ae0,45,game,Particles trails and definitions,Particles_DrawAll,classified,,Draws a system's emitters
 0x00526b10,161,game,Particles trails and definitions,ParticleSystem_Draw,identified,,
 0x00526bc0,64,game,Particles trails and definitions,Particles_AddTrailPoint,classified,,Adds a point to each trail of a list
-0x00526c00,218,game,Particles trails and definitions,Trail_AddPoint,classified,,
+0x00526c00,218,game,Particles trails and definitions,Trail_AddPoint,documented,re/effects.md,
 0x00526ce0,101,game,Particles trails and definitions,Trail_Move526ce0,classified,,
 0x00526d50,41,game,Particles trails and definitions,Particles_SetExtraDraw,classified,,Flag 0x4c
 0x00526d80,41,game,Particles trails and definitions,Particles_SetImage,classified,,Replacement picture 0x54
 0x00526db0,49,game,Particles trails and definitions,Particles_ScaleAll,classified,,Sets the scale 0x50
-0x00526df0,79,game,Particles trails and definitions,Particle_FindEmitter,identified,,Finds an emitter by name in a definition
-0x00526e40,191,game,Particles trails and definitions,Emitter_CrossFade,identified,,
-0x00526f00,220,game,Particles trails and definitions,Particles_CrossFadeSystem,identified,,Goes over to another emitter
+0x00526df0,79,game,Particles trails and definitions,Particle_FindEmitter,documented,re/effects.md,Finds an emitter by name in a definition
+0x00526e40,191,game,Particles trails and definitions,Emitter_CrossFade,documented,re/effects.md,
+0x00526f00,220,game,Particles trails and definitions,Particles_CrossFadeSystem,documented,re/effects.md,Goes over to another emitter
 0x00526fe0,138,game,Particles trails and definitions,Particles_FreePools,identified,,
 0x00527070,155,game,Particles trails and definitions,ParticlePools_Construct,identified,,
 0x00527110,196,game,Particles trails and definitions,Particles_FreeAllSystems,identified,,
-0x005271e0,93,game,Particles trails and definitions,Effects_AddParticles,identified,,
+0x005271e0,93,game,Particles trails and definitions,Effects_AddParticles,documented,re/effects.md,
 0x00527240,113,game,Particles trails and definitions,Pool_527240,classified,,
 0x005272c0,116,game,Particles trails and definitions,Pool_5272c0,classified,,
 0x00527340,139,game,Particles trails and definitions,Pool_AddSystem,identified,,
