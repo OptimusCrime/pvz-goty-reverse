@@ -40,6 +40,7 @@ class Recording:
         """(update, name, values) in order."""
         b = Bits(self.body); now = 0; x = y = 0
         while not b.end():
+            self.at = b.at, now  # where this entry starts, and the time before it
             now += b.bits(4)
             if b.bits(1):
                 if b.bits(1): down, button = b.bits(1), b.bits(3, True); yield now, "press" if down else "release", (x, y, button)

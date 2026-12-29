@@ -12,6 +12,8 @@ Two more faults of the original's playing back, seen with the first recording an
 - **Two threads read the recording.** If loading is quicker than when it was recorded, it takes the wrong bits; letters nobody typed and clicks at the wrong time come out.
   Now main thread and loading thread take turns (`src/pvzre/replay/turns.cpp`; `tools/check_playing.py`: six loading speeds, every key and button in time).
   The main thread has to wait inside the player: once that returns with an entry still due, the game's loop never calls it again and hangs.
+- **The end of loading** is a step of the main thread. It reads the list of players, and the recording has the mark "loaded" behind that; playing back, the original does the step
+  only after the mark. Now it is done when its first entry is due and the loading thread has ended. The test plays all of the first recording in the emulator, with the original's own step.
 - **Full screen:** the positions recorded are those of the screen, but playing back is always in a window of 800 x 600 and takes them as they are. `session.py` fits them (`in_window`),
   for the screen's size of today and for a session that was in full screen all the time. Do not switch to another program while recording, nor between window and full screen.
 

@@ -21,7 +21,7 @@ extern "C" __declspec(dllexport) const Replacement* const pvzre_table[2] = {&g_f
 
 extern "C" __declspec(dllexport) void pvzre_trace(const pvzre::App* app, pvzre::TraceRow* row) { *row = pvzre::TraceNow(app); }  // for tools/trace.py
 // for tools/check_playing.py: the main thread's side
-extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt), reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest)); }
+extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt), reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest), nullptr); }
 
 namespace {
 wchar_t g_folder[MAX_PATH];
@@ -63,18 +63,20 @@ pvzre::PrepareCommand g_prepare = reinterpret_cast<pvzre::PrepareCommand>(pvzre:
 DWORD g_mainThread = 0; volatile bool g_playing = false;
 // Looking at the messages without taking one keeps Windows from calling the game dead. A minute at most.
 bool __cdecl WaitForLoading() {
-    static int waited = 0; static bool said = false; MSG m;
+    static ULONGLONG first = GetTickCount64(); static bool said = false; MSG m;
     PeekMessageW(&m, nullptr, 0, 0, PM_NOREMOVE); Sleep(1);
-    if (++waited < 60000) return true;
-    if (!said) Log("play: the loading thread did not take its entry within a minute"); said = true;
+    if (GetTickCount64() - first < 60000) return true;
+    if (!said) Log("play: the loading thread was not through within a minute"); said = true;
     return false;
 }
+void __cdecl OrdinaryPriority() { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL); Log("play: loading completed"); }
 bool __fastcall PrepareInTurn(pvzre::Player* app, void*, bool required) {
-    if (!required) return pvzre::Turns_NextForPlayer(app, g_prepare, WaitForLoading);
+    if (!required) return pvzre::Turns_NextForPlayer(app, g_prepare, WaitForLoading, OrdinaryPriority);
     if (g_demoLoaded && g_playing && GetCurrentThreadId() != g_mainThread) {
-        int waited = 0;
-        while (!pvzre::Turns_LoadingMayTake(app) && waited < 60000) { Sleep(1); ++waited; }
-        Log("play: update %d, the loading thread reads its entry%s", *reinterpret_cast<int*>(reinterpret_cast<char*>(app) + 0x4E4), waited < 60000 ? "" : " without having been offered one");
+        const ULONGLONG from = GetTickCount64();
+        while (!pvzre::Turns_LoadingMayTake(app) && GetTickCount64() - from < 60000) Sleep(1);
+        const bool given = GetTickCount64() - from < 60000;
+        Log("play: update %d, the loading thread reads its entry%s", *reinterpret_cast<int*>(reinterpret_cast<char*>(app) + 0x4E4), given ? "" : " without having been offered one");
     }
     return g_prepare(app, true);
 }

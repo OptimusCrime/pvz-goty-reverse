@@ -7,14 +7,14 @@ namespace pvzre {
 #pragma pack(push, 1)
 struct BitBuffer { std::uint32_t unknown0[4]; const std::uint8_t* bytes; const std::uint8_t* bytesEnd; std::uint32_t unknown18; std::int32_t bitCount; volatile std::int32_t readAt; };
 struct Player {
-    std::uint8_t unknown0[0x4E4]; std::int32_t updates;
-    std::uint8_t unknown4E8[0x5BC - 0x4E8]; BitBuffer entries;
+    void* const* functions; std::uint8_t unknown4[0x4E4 - 4]; std::int32_t updates;
+    std::uint8_t unknown4E8[0x56A - 0x4E8]; volatile bool threadEnded; bool loadingDone, isLoading; std::uint8_t unknown56D[0x5BC - 0x56D]; BitBuffer entries;
     std::uint8_t unknown5E0[0x5F0 - 0x5E0]; std::int32_t entryTime;
     volatile bool headWanted; bool isShort; std::uint8_t unknown5F6[2]; std::int32_t kind;
     std::uint8_t unknown5FC[0x604 - 0x5FC]; bool loadedMet;
 };
 #pragma pack(pop)
-static_assert(offsetof(Player, entries) == 0x5BC && offsetof(Player, entryTime) == 0x5F0 && offsetof(Player, headWanted) == 0x5F4 && offsetof(Player, kind) == 0x5F8 && offsetof(Player, loadedMet) == 0x604);
+static_assert(offsetof(Player, threadEnded) == 0x56A && offsetof(Player, entries) == 0x5BC && offsetof(Player, entryTime) == 0x5F0 && offsetof(Player, headWanted) == 0x5F4 && offsetof(Player, kind) == 0x5F8 && offsetof(Player, loadedMet) == 0x604);
 
 enum Turn { kNobody, kOffered, kGiven };
 extern "C" __declspec(dllexport) volatile Turn pvzre_turn = kNobody;  // seen by tools/check_playing.py
@@ -45,6 +45,13 @@ std::int32_t EndOf(const Player& app) {
     }
     return a.at;
 }
+constexpr int kLoadingCompleted = 0x40 / 4;  // place in the table of functions
+void CompleteLoading(Player* app, OrdinaryPriority ordinaryPriority) {
+    app->loadingDone = true;
+    if (ordinaryPriority) ordinaryPriority();
+    app->isLoading = false;
+    reinterpret_cast<void(__thiscall*)(Player*)>(app->functions[kLoadingCompleted])(app);
+}
 bool IsForLoading(const Player& app) { return !app.isShort && app.kind >= kRegistryRead && app.kind <= kData && app.kind != kInternet; }
 }  // namespace
 
@@ -55,14 +62,21 @@ bool Turns_LoadingMayTake(Player* app) {
     return true;
 }
 
-bool Turns_NextForPlayer(Player* app, PrepareCommand prepare, Wait wait) {
+bool Turns_NextForPlayer(Player* app, PrepareCommand prepare, Wait wait, OrdinaryPriority ordinaryPriority) {
     while (prepare(app, false)) {
         if (app->loadedMet || !IsForLoading(*app)) return true;
         g_end = EndOf(*app);
         g_turn = kOffered;
-        while (!(g_turn == kGiven && app->headWanted && app->entries.readAt >= g_end))
+        bool mine = false;
+        while (!(g_turn == kGiven && app->headWanted && app->entries.readAt >= g_end)) {
+            if (g_turn == kOffered && app->threadEnded) { mine = true; break; }
             if (!wait()) { g_turn = kNobody; return true; }
+        }
         g_turn = kNobody;
+        if (mine) {
+            if (app->loadingDone) return true;
+            CompleteLoading(app, ordinaryPriority);  // reads this entry and what follows of it
+        }
     }
     return false;
 }
