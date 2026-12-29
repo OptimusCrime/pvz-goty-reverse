@@ -32,6 +32,7 @@ with its own name, characters, art, levels and music.
 | `python tools/check_all.py [--quick]` | every check; `--store` renews the kept outputs in `re/runs/` |
 | `python tools/dump.py <address ...>`, `tools/brief.py` | read a function: instructions with names; callers, texts, fields |
 | `python tools/<topic>_rules.py`, `tools/world.py` | single rules run in the emulator; the emulated level behind them |
-| `python tools/follow.py` | compare a running level with the notes, read-only (`--test` without the game) |
+| `python tools/follow.py` | compare a running level with the notes, read-only, and record it (`--replay <tape>` checks a recording again, `--test` without the game) |
+| `python tools/check_follow_live.py` | try follower and watcher on a living process of our own that mirrors an emulated level |
 | `python tools/watch.py` | check board and wave findings in the running game, read-only (`--test` without it) |
 | `launcher --wait` | load the observer into the game once you start it; list in `probes.txt`, counts in `observer.log` |
