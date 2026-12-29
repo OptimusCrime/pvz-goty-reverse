@@ -1,0 +1,62 @@
+# Pictures, sounds and fonts: the resource list
+
+Read from the code (`Pictures_…`, `Resources_…`, framework 0x60a570 to 0x60f1f0, 0x6370e0, 0x629840) and counted in the archive. Nothing here was run or watched.
+File formats: [file_formats.md](file_formats.md). Sound kinds with random pitch: [music.md](music.md), table 0x727198.
+
+## The list (`properties/resources.xml`, read once by 0x60d780)
+`ResourceManifest` holds groups (`Resources id=`), each with `SetDefaults` (folder and start of the name for what follows), `Image`, `Sound`, `Font`. 30 groups, 691 pictures, 168 sounds, 20 fonts.
+
+| Kind | Attributes the program knows | Used in this list |
+|---|---|---|
+| picture (0x60b480) | `a4r4g4b4`, `a8r8g8b8`, `nopal`, `ddsurface`, `minsubdivide`, `noalpha`, `nobits`, `nobits2d`, `nobits3d`, `alphaimage`, `alphagrid`, `alphacolor`, `variant`, `rows`, `cols`, `anim` and its times | cols 56, a8r8g8b8 14, rows 11, minsubdivide 11, alphagrid 9, ddsurface 9, nopal 1 |
+| sound (0x60b0b0) | `volume`, `pan` | none |
+| font (0x60c3b0) | `image`, `tags`, `size`, `bold`, `italic`, `underline`, `shadow`; path `!sys:` a Windows font, `!ref:` another font | plain files |
+
+A path that begins with `!program` is a picture made by the program. An error in the list (a name twice, an unknown element) stops the program with a message (0x5ddda0).
+
+## Groups
+| Group | Content | Loaded |
+|---|---|---|
+| `Init` | 3 pictures | before the window shows anything |
+| `LoaderBar` | 5 pictures, 1 font, 3 sounds | first step of the loading thread |
+| `LoadingFonts`, `LoadingImages`, `LoadingSounds` | 17 fonts and 1 picture, 367, 165 | loading thread |
+| `DelayLoad_Background1` to `6`, `BackgroundUnsodded` | 2 to 5 pictures each | by the scene of the board (0x40d5a0), credits all six |
+| `MushroomGarden`, `GreenHouseGarden`, `GreenHouseOverlay`, `Zombiquarium` | 1, 1, 1, 3 | garden pages and mode 21 |
+| `TreeOfWisdom` | empty | |
+| `Almanac` 18, `Store` 24, `ChallengeScreen` 8, `AwardScreen` 1 | | with their screens; the almanac and the lists also by others |
+| `ZombieNote`, `1` to `4`, `ZombieFinalNote`, `ZombieNoteHelp` | 1 each | award screen of that kind |
+| `Credits` | 10 pictures, 2 fonts | credits, credits' intro |
+| `Zombatar` | 220 pictures | together with the main menu, whether used or not |
+
+- **Load (0x5215c0):** everything of the group, then a generated function per group (0x47c7d0 chooses) puts the pointers into fixed global variables. A second request returns at once: the names of loaded groups are remembered.
+- **Dropped: never.** No code of the game calls the function that empties a group. Only the title picture is let go; all else stays to the end.
+- 0x4578f0 loads a group piece by piece and counts progress; 0x521790 fetches one entry, 0x60eff0 the next one in order (pictures, sounds, fonts).
+- Missing file: message, and the program stops loading (0x56d).
+
+## How a picture is found (0x6370e0)
+1. Name as given, then with `.tga`, `.jpg`, `.gif`, `.jp2`, `.j2k`, `.png`.
+2. Then the separate alpha: first `_name`, then `name_`. Its blue channel becomes the alpha; the sizes must agree.
+3. Alpha alone is enough: the picture is then one colour (0x7230dc, white unless `alphacolor` says otherwise).
+4. `alphaimage` names another file for the alpha (0x60dd70); `alphagrid` uses one cell for all cells of a sheet (0x60da20).
+
+In the archive, for the 691: 639 png alone, 35 jpg alone, 13 with a separate `name_` file, 2 gif, 1 alpha alone, and 1 not there (`partner_logo`). Ten of the font pictures use `_name`.
+
+## Pictures outside the list (0x4481c0)
+Animations and particles name their pictures. The name is looked up in the list first; if it is not there the file is taken from a folder by the start of the name:
+
+| Name begins | Folders tried in this order |
+|---|---|
+| `IMAGE_` | the main one, `particles\` |
+| `IMAGE_REANIM_` | `reanim\`, `images\` |
+
+That is how the 1,668 pictures in `reanim/` and 36 in `particles/` get in. A name without file only fails that definition.
+
+## Sounds (0x629840)
+256 places. Tried: `cached\` + name + `.wav`, then `.wav`, `.mp3` (if switched on), `.ogg`, `.au`. Of the 168 files 166 are ogg and 2 au. Volume and position from the list, then the program's volume.
+
+## The archive (0x447f20 to 0x460510, 0x527510, 0x527580)
+Files are opened through one interface object that programs with the same process number find through shared memory (`gPakInterfaceP_` and the number). Archive first, then the ordinary file.
+The same few functions exist up to three times: open 0x4603a0, 0x460410, 0x527510, 0x527580; close 0x460470; seek 0x4604b0; tell 0x4604e0; size 0x447f20, 0x447f90.
+
+## Unknown
+What `variant` and `nobits…` do here (never used); whether `minsubdivide` changes anything visible.

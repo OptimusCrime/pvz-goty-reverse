@@ -10,8 +10,8 @@ Read from the image; not yet observed in the running game.
 5. Calls three virtual functions of the object, then deletes it:
    - byte offset 0xc4, `GameApp_Init` (0x456950): prepares resources and creates the title screen;
    - 0xc0, `GameApp_Start` (0x457380): runs the framework's loop (0x5dd5a0), unless the flag at 0x56d is set;
-   - 0xa8, `GameApp_Shutdown` (0x453e80): sets that flag instead if the one at 0x56a is not yet set; otherwise closes
-     dialogs 0 to 58 and takes down the board and the other parts. It does nothing if the flag at 0x365 is set.
+   - 0xa8, `GameApp_Shutdown` (0x453e80): while the loading thread still runs (0x56a not set) it only sets 0x56d (stop); otherwise closes
+     dialogs 0 to 58 and takes down the board and the other parts. It does nothing when already shutting down (0x365).
 
 Application object, known fields (byte offsets): 0x00 and 0x04 vtables; 0xc0 width (800); 0xc4 height (600);
 0xc8 32, probably bits per pixel; 0xd0 and 0xd8 two doubles, 0.85 and about 0.5525, probably the default volumes; 0x994 a cursor.

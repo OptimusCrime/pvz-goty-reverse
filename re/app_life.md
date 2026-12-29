@@ -1,0 +1,95 @@
+# The program from start to end
+
+Read from the code. Lines marked * were run in the emulator (`tools/app_rules.py`). Nothing here was watched in the running game.
+Start of `WinMain`: [startup.md](startup.md). Screens: [screens.md](screens.md). Dialogs: [dialogs.md](dialogs.md). The licence client (app 0x998, 0x9a4) was not looked at.
+
+## Start (0x456950)
+Command line, framework (archive, window), save folder (0x9f8 = application data + `userdata/`), resource list, group `Init`, properties, title screen (0x86c), music (0x95c), sounds (0x884), effects (0x940), typed words.
+`properties\default.xml` gives three numbers: `MaxExecutions` (0x928), `MaxPlays` (0x92c), `MaxTime` (0x930, 60 if missing).
+
+## Loading thread (0x457aa0, started by the title)
+| Step | Progress units |
+|---|---|
+| group `LoaderBar`, texts, terms, layout, number style; then the title may show its bar | |
+| group `LoadingImages` | 9 per picture |
+| group `LoadingFonts` | 54 per font |
+| music (two modules) | 3,500 each |
+| pool effect, garden, almanac cards, sound table, trails, particles | 636 in all (6 per particle file) |
+| animations for this player (0x45afe0) | 68 each * |
+| group `LoadingSounds` | 54 per sound |
+
+- Animations loaded ahead: ten fixed ones, one per plant the player has, one per zombie met (types 12, 17, 22, 23, 25 left out). *New player 14, level 10 24, level 50 73, after an adventure 92.* The others load when first used. A click on the title stops this step early.
+- Progress = 0x57c / 0x578. Flags: 0x56a finished, 0x56d stop or failed, 0x954 the player asked to close while loading, 0x365 shutting down. Every step looks at the last three.
+- The last player is read from the registry on the main thread (0x5d47e0), once before and once after loading.
+
+## Main loop (0x5dd5a0 to 0x5dca10)
+- **100 updates a second**: 10 ms each (0x4b4), multiplier 0x4f0 = 1. Time since the last pass counts for 200 ms at most, so a long halt is not made up for.
+- When drawing is late up to ten updates run before a picture is drawn. After long work (saving, dialogs, leaving) the account is cleared (0x5cd4c0).
+- With `WaitForVSync` or full screen the updates are counted per screen refresh (0x650) with a fraction carried on (0x4c0); three slow measurements within 800 ms turn this off (0x655).
+- Minimised: widgets are not updated.
+- One update of the game (0x4577a0): free finished records, widgets, music, finished effects, end of the level (0x4575c0, see [level_end.md](level_end.md)), then Steam. The two speed flags 0x731c3a (slow) and 0x731c3b (fast) are read here, but nothing in the program sets them.
+
+## From screen to screen
+| Function | What it does |
+|---|---|
+| 0x457f20 | title done: title picture dropped (the only one that ever is), menu |
+| 0x457ed0 | title done, straight into a mode (only behind the developer switch) |
+| 0x4541d0 | start a mode: a saved game is looked for if asked, else its file is erased and a new level made |
+| 0x4545e0 | new level: board, start, state 2, seed choice, intro, 0x9a8 = 0 |
+| 0x454320 | play begins: state 3 |
+| 0x4565a0 | the same level again: closes dialogs 37 and 39, erases the file, new level; the mower state 0x5778 of the board goes through 0x9ac |
+| 0x454bf0 | to the menu: music and sounds off, player saved, options taken over, board removed |
+| 0x453ff0 | removes the board; its destructor saves the level |
+
+0x9a8 says how the last level was left: 0 new, 1 won, 2 lost, 3 started again, 4 menu, 5 quit, 6 developer dialog.
+
+## Pausing
+- **Losing the window (0x4540d0)** shows the pause dialog when 0x454080 agrees: *a board, no seed choice in progress, level not ending, no shopkeeper, no dialog open, not modes 43 and 50.*
+- **Any dialog** holds the board (0x456850): music and sounds stop, the money stays visible. *Not in modes 43 and 50*, and not for a single dialog 28, 49 or 50 (0x4567c0). When the last one closes the board goes on (0x4568d0).
+
+## When things are saved
+| What | When |
+|---|---|
+| Level (0x40c110) | board destroyed, program closed, leaving by dialog 22. Only state 3, never modes 42, 43, 50, 71, 72 (*the same rule in 0x40c280*). If the level is already ending the coins are collected instead |
+| Player (0x470430) | end of a level, leaving, quitting, purchases, new record (0x416820, 0x416880), writing the registry; 0x4541b0 from the intro's end and the menu |
+| Player list (0x472800) | a player made, renamed or deleted |
+| Registry (0x4540f0) | at the end, and in a few places of the framework (slot 23) |
+
+Closing the window while loading only marks 0x954; the program ends at the next step.
+
+## Players (`users.dat`, list at app 0x948)
+At most **200**: a new one beyond that deletes the player used longest ago with all files (0x473040, 0x472d20). Each choice of a player gives a new "last used" number (0x24); numbers of files come from 0x28 and are never given again.
+Names are compared without case; renaming to other letters of the same name is allowed. A name is trimmed and *blanks inside shrink to one* (0x463d20).
+Cloud files without a list: a list with made-up names is built from the files found (0x472260). App 0xa14 = 1: files on disk only.
+
+## Command line (0x5de470 splits, 0x4573b0, 0x63ab80, 0x5de990)
+| Option | Effect |
+|---|---|
+| `-play`, `-record`, `-recnum=`, `-playnum=`, `-demofile=` | records or plays back a session (`.dmo`, five files kept by default) |
+| `-changedir=`, `-screensaver`, `-betasite=`, `-version` | folder, 0x37c, beta address, version box and end |
+| `-crash` | crashes on purpose, to test the report |
+| `-tod` | known but without effect: treated like an unknown one |
+| anything else | message and end |
+
+## Registry (`PopCap\PlantsVsZombies`, read 0x5d2ed0, written 0x5d2390)
+`MusicVolume`, `SfxVolume` (hundredths; 85 and 55 at first), `Muted`, `ScreenMode` (0 window), `PreferredX`, `PreferredY`, `CustomCursors`, `InProgress`, `WaitForVSync`, `CurUser` (last player); `MarketingMode` with the value `StageLocked` makes a trial version (0x9e0).
+
+## Keys and words that still work
+- **Typed words**, in play, in the pause and in the menu (0x41ea90, 0x450430): nine words and one series of arrows and two letters (a sound only). *Only the last letters typed count, so extra ones before do no harm.* They last until the program ends.
+- **Ctrl+Alt+D** switches debug keys on (0x648): F2 speed recording, F3 pictures per second, F8 text about the display (Shift: 3D on or off), F11 screenshot (Shift: a list of all pictures as a web page). Alt+Enter: window or full screen.
+
+**Dead:** the developer switch 0x915 (18 readers: title keys, skipping, list pages, end by a click), 0x731c39 (menu key that fills the record), 0x934 (planting for free) are never set. The jump dialog 35 (`area-level`, `F` before it for the second adventure, `C` and a number for a mode, 0x433990) has no maker that was found.
+
+## Small helpers
+| Functions | Use |
+|---|---|
+| 0x454630, 0x454760, 0x454870, 0x454970, 0x454b00 show; 0x454720, 0x454830, 0x454930, 0x454a40, 0x454bb0 close | menu 0x870, award 0x878, credits 0x87c, lists 0x880, seed choice 0x874 |
+| 0x4590c0, 0x459170, 0x4591a0, 0x459070 | mode 18; storm (mode 47, level 40); bungee (48, level 45); mode 46 |
+| 0x4591d0, 0x459250, 0x458f90 | levels 10, 20, 30; no packets (modes 19, 43, 49, 50, 71, 72, hammer, vases); waves without end of the usual kind (18, 20, 22, 24, 35, 36, 40, 71, 72, level 50) |
+| 0x459940 | won for the trophy: *5 rounds in modes 1 to 5, 10 in 6 to 10, once elsewhere; never 11 to 15, 60, 70* |
+| 0x45bb30, 0x45bb50, 0x45bb70 | tree at least 1,000, 500, 100 |
+| 0x45b9c0, 0x45c970 | state in words for a crash report; name of a saved level's file |
+| 0x5d3730, 0x5d3760 | whole file written or read; while a session is recorded or played back the data goes through the recording |
+
+## Unknown
+What `MaxExecutions` and the like still do; which of the framework's network and update checks ever run; the measurements behind "slow machine".

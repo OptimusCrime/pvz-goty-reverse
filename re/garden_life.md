@@ -81,5 +81,3 @@ Height is player 0x120; buying sets it to 1. Object: board 0x178, state 0x54, co
 
 **Typed words (0x41ea90)** need a height for three looks: 100, 500 and 1,000. Too small a tree gives a message in play and a buzzer. Which look is which: [board_life.md](board_life.md).
 
-## Unknown
-What the last word (board 0x577f, application 0x9de; free) changes on screen was not followed here.

@@ -72,7 +72,7 @@ and then initialise the record are the general way in: 0x411290, 0x4102a0, 0x410
 
 ## One update (0x4577a0)
 1. Free every record marked gone, all pools (0x41f690). 2. Update the widgets, the board among them (0x419190). 3. Music.
-4. Free finished effects (0x449d40). Two flags change the speed: at 0x731c3a one update in four frames, at 0x731c3b 20 per frame.
+4. Free finished effects (0x449d40). Two flags change the speed: at 0x731c3a one update in four frames, at 0x731c3b 20 per frame; nothing sets either.
 
 The board's own update runs the intro (application state 0x91c = 2) or the level (state 3), and stops early while paused (0x17c).
 The emulator runs this whole order on levels started by the original's own code (`tools/world.py`).

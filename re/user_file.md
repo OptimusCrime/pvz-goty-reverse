@@ -35,7 +35,7 @@ Marks in the 21 numbers, from the functions that write and test them:
 
 | In memory | Meaning |
 |---|---|
-| 0x334 | set with the three below by a typed word in the menu, tested in 0x453380 (rake); meaning open |
+| 0x334 | set with the three below by a developer key in the menu (0x450800) that cannot be reached, tested in 0x453380 (rake); meaning open |
 | 0x338 | the snail has been woken once: no hint any more |
 | 0x33c | how often a further packet slot was offered at a level's start, twice at most (0x43edd0) |
 | 0x340 | time the snail last had chocolate |

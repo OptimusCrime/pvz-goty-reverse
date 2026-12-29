@@ -13,10 +13,10 @@ address,size,category,group,name,status,doc,notes
 0x004019f0,42,game,Game code,sub_004019f0,unknown,,
 0x00401a20,6,game,Game code,Pair_Set,classified,,
 0x00401a30,33,game,Game code,sub_00401a30,unknown,,
-0x00401a60,14,game,Game code,String_Text,identified,,Pointer to the letters
+0x00401a60,14,game,Game code,String_Text,documented,re/containers.md,
 0x00401a70,31,game,Game code,sub_00401a70,unknown,,
-0x00401a90,74,game,Game code,String_Tidy401a90,classified,,Runtime library: shrinks a string to its short form
-0x00401ae0,38,game,Game code,String_Free,identified,,Frees a string
+0x00401a90,74,game,Game code,String_Tidy401a90,identified,,text helper of the library
+0x00401ae0,38,game,Game code,String_Free,documented,re/containers.md,
 0x00401b10,15,game,Game code,ButtonListener_ButtonPressTwice,identified,,Default: passes a double press on as a plain one
 0x00401b20,2496,game,Game code,AlmanacScreen_Construct,documented,re/almanac.md,0x006eb4f8; almanac strings in its constructor's range
 0x004024e0,30,game,Game code,AlmanacScreen_Delete,documented,re/almanac.md,"frees it, vtable slot 0; vtable 6eb4f8 slot 0"
@@ -51,21 +51,21 @@ address,size,category,group,name,status,doc,notes
 0x00405900,61,game,Game code,sub_00405900,unknown,,
 0x00405940,4,game,Game code,sub_00405940,unknown,,
 0x00405950,33,game,Game code,sub_00405950,unknown,,
-0x00405980,131,game,Game code,String_405980,classified,,std
-0x00405a10,218,game,Game code,String_Assign405a10,classified,,std
+0x00405980,131,game,Game code,String_405980,documented,re/containers.md,
+0x00405a10,218,game,Game code,String_Assign405a10,identified,,text helper of the library
 0x00405af0,43,game,Game code,sub_00405af0,unknown,,
 0x00405b20,36,game,Game code,sub_00405b20,classified,,vtable slot of bad_alloc@std[0]
 0x00405b50,25,game,Game code,sub_00405b50,unknown,,
-0x00405b70,83,game,Game code,Vector_405b70,classified,,std
-0x00405bd0,115,game,Game code,String_405bd0,classified,,std
+0x00405b70,83,game,Game code,Vector_405b70,documented,re/containers.md,room for so many elements; stops with an error when too ma
+0x00405bd0,115,game,Game code,String_405bd0,identified,,text helper of the library
 0x00405c43,40,game,Game code,sub_00405c43,unknown,,
-0x00405c6b,104,game,Game code,String_405c6b,classified,,std
-0x00405cd3,48,game,Game code,String_Unwind405cd3,classified,,"Runtime library, error path"
-0x00405d10,188,game,Game code,String_405d10,classified,,std
-0x00405dd0,214,game,Game code,String_Construct405dd0,classified,,std
+0x00405c6b,104,game,Game code,String_405c6b,identified,,text helper of the library
+0x00405cd3,48,game,Game code,String_Unwind405cd3,identified,,text helper of the library
+0x00405d10,188,game,Game code,String_405d10,identified,,text helper of the library
+0x00405dd0,214,game,Game code,String_Construct405dd0,identified,,text helper of the library
 0x00405eb0,17,game,Game code,sub_00405eb0,unknown,,
-0x00405ed0,37,game,Game code,String_AssignC,identified,,
-0x00405f00,57,game,Game code,String_FromC,classified,,Text from a zero-ended one
+0x00405ed0,37,game,Game code,String_AssignC,documented,re/containers.md,
+0x00405f00,57,game,Game code,String_FromC,documented,re/containers.md,
 0x00405f40,50,game,Game code,Attachment_Construct,documented,re/effects.md,Sixteen empty places
 0x00405f80,33,game,Game code,sub_00405f80,unknown,,
 0x00405fb0,376,game,Game code,Attachment_Update,documented,re/effects.md,"animation, particles, trail by kind"
@@ -92,8 +92,8 @@ address,size,category,group,name,status,doc,notes
 0x004070e0,40,game,Game code,Attachment_AddReanim,documented,re/effects.md,Hangs an animation on something
 0x00407110,44,game,Game code,Attachment_AddParticles,documented,re/effects.md,Hangs a particle system on something
 0x00407140,46,game,Game code,sub_00407140,unknown,,
-0x00407170,116,game,Game code,Pool_AddAttachment,identified,re/animation.md,
-0x004071f0,119,game,Game code,Attachments_FreeAll,identified,re/animation.md,Every attachment of the pool
+0x00407170,116,game,Game code,Pool_AddAttachment,documented,re/containers.md,
+0x004071f0,119,game,Game code,Attachments_FreeAll,documented,re/containers.md,
 0x00407270,5,game,Game code,sub_00407270,unknown,,
 0x00407280,16,game,Game code,sub_00407280,unknown,,
 0x00407290,4597,game,Game code,AwardScreen_Construct,documented,re/screens_detail.md,
@@ -112,32 +112,32 @@ address,size,category,group,name,status,doc,notes
 0x0040a310,614,game,Game code,AwardScreen_Leave,documented,re/screens.md,which screen comes next
 0x0040a580,152,game,Game code,AwardScreen_MouseDown,documented,re/screens_detail.md,
 0x0040a620,130,game,Game code,AwardScreen_MouseUp,documented,re/screens_detail.md,
-0x0040a6b0,79,game,Game code,Vector_Construct40a6b0,classified,,Empty vector
-0x0040a700,156,game,Game code,Vector_40a700,classified,,std
+0x0040a6b0,79,game,Game code,Vector_Construct40a6b0,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
+0x0040a700,156,game,Game code,Vector_40a700,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
 0x0040a7a0,10,game,Game code,sub_0040a7a0,unknown,,
-0x0040a7b0,201,game,Game code,Vector_40a7b0,classified,,std
+0x0040a7b0,201,game,Game code,Vector_40a7b0,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
 0x0040a880,32,game,Game code,sub_0040a880,unknown,,
 0x0040a8a0,8,game,Game code,sub_0040a8a0,unknown,,
 0x0040a8b0,359,game,Game code,Vector_InsertAchievementEntries,identified,,Standard library: inserts entries of 24 bytes
 0x0040aa17,12,game,Game code,Unwind_40aa17,classified,,Error path of a compiled-file reader or container
-0x0040aa23,264,game,Game code,String_40aa23,classified,,std
-0x0040ab30,153,game,Game code,String_40ab30,classified,,std
+0x0040aa23,264,game,Game code,String_40aa23,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
+0x0040ab30,153,game,Game code,String_40ab30,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
 0x0040abd0,5,game,Game code,sub_0040abd0,unknown,,
 0x0040abe0,33,game,Game code,sub_0040abe0,unknown,,
 0x0040ac10,48,game,Game code,Record_Copy40ac10,classified,,Copies 24-byte records
-0x0040ac40,81,game,Game code,Vector_40ac40,classified,,std
-0x0040aca0,85,game,Game code,Vector_40aca0,classified,,std
+0x0040ac40,81,game,Game code,Vector_40ac40,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
+0x0040aca0,85,game,Game code,Vector_40aca0,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
 0x0040ad00,53,game,Game code,sub_0040ad00,unknown,,
-0x0040ad40,98,game,Game code,Vector_40ad40,classified,,std
+0x0040ad40,98,game,Game code,Vector_40ad40,documented,re/containers.md,the award screen's list; the empty array 0x40a6b0 also for
 0x0040adb0,55,game,Game code,Record_Copy40adb0,classified,,Copies a 24-byte record
 0x0040adf0,12,game,Game code,sub_0040adf0,unknown,,
 0x0040ae00,5,game,Game code,sub_0040ae00,unknown,,
 0x0040ae10,10,game,Game code,sub_0040ae10,unknown,,
 0x0040ae20,3,game,Game code,sub_0040ae20,unknown,,
 0x0040ae30,50,game,Game code,Exception_Destruct,classified,,Runtime library
-0x0040ae70,101,game,Game code,String_40ae70,classified,,std
-0x0040aee0,37,game,Game code,String_Copy,identified,,
-0x0040af10,95,game,Game code,String_40af10,classified,,std
+0x0040ae70,101,game,Game code,String_40ae70,identified,,text helper of the library
+0x0040aee0,37,game,Game code,String_Copy,documented,re/containers.md,
+0x0040af10,95,game,Game code,String_40af10,identified,,text helper of the library
 0x0040af70,71,game,Game code,sub_0040af70,classified,,"vtable slot of length_error@std[0], logic_error@std[0], out_of_range@std[0]"
 0x0040afc0,14,game,Game code,sub_0040afc0,classified,,"vtable slot of length_error@std[1], logic_error@std[1], out_of_range@std[1]"
 0x0040afd0,25,game,Game code,sub_0040afd0,unknown,,
@@ -147,14 +147,14 @@ address,size,category,group,name,status,doc,notes
 0x0040bad0,30,game,Game code,Board_Delete,identified,,"frees it, vtable slot 0; vtable 6ecc60 slot 0"
 0x0040baf0,7,game,Game code,sub_0040baf0,unknown,,
 0x0040bb00,863,game,Game code,Board_Destruct,identified,,0x006ecc60; the string Board::Update
-0x0040be60,98,game,Game code,Widget_40be60,classified,,
+0x0040be60,98,game,Game code,Dialog_FreeThreeTexts,identified,,three texts emptied
 0x0040bed0,129,game,Game code,Board_LeaveCleanUp,documented,re/board_life.md,
 0x0040bf60,132,game,Game code,Board_CountGargantuars,documented,re/board_life.md,
 0x0040bff0,88,game,Game code,Board_EnemyWithHeadLeft,documented,re/level_end.md,any enemy that still has its head
 0x0040c050,128,game,Game code,Board_CountZombies,documented,re/board_life.md,not turned
 0x0040c0d0,59,game,Game code,Board_CountMowers,documented,re/level_end.md,Mowers not used: money at the end of the level
 0x0040c110,368,game,Game code,Board_TrySave,documented,re/board_life.md,calls SavedLevel_Save
-0x0040c280,51,game,Game code,App_LevelRuns,identified,,"State 3, not in modes 42, 43, 50, 71, 72"
+0x0040c280,51,game,Game code,App_LevelRuns,documented,re/app_life.md,state 3 and not modes 42 43 50 71 72
 0x0040c2c0,89,game,Game code,Board_TryLoad,documented,re/board_life.md,calls SavedLevel_Load
 0x0040c320,71,game,Game code,Board_GridItemAt,documented,re/board_life.md,Finds the grid item of a type at a column and row
 0x0040c370,60,game,Game code,Board_FindRake,documented,re/board_life.md,Grid item type 11
@@ -255,7 +255,7 @@ address,size,category,group,name,status,doc,notes
 0x004165e0,319,game,Game code,Board_UpdateObjects,documented,re/board.md,"plants, zombies, projectiles, coins, mowers, then the rest"
 0x00416720,60,game,Game code,Board_ReleaseZombies,documented,re/board_life.md,Lets every zombie end its sounds and hold
 0x00416760,184,game,Game code,Board_RoundsPlayed,documented,re/level_end.md,used to lower the weights
-0x00416820,95,game,Game code,Survival_SaveRecord,identified,,
+0x00416820,95,game,Game code,Survival_SaveRecord,documented,re/app_life.md,modes 1 to 15: more rounds than before; saves
 0x00416880,98,game,Game code,Challenge_SaveRecord,documented,re/puzzle_rules.md,
 0x004168f0,1228,game,Game code,Board_ZombieGotThrough,documented,re/level_end.md,the level is lost
 0x00416dc0,72,game,Game code,VaseBreaker_LastRound,documented,re/puzzle_rules.md,
@@ -300,9 +300,9 @@ address,size,category,group,name,status,doc,notes
 0x0041e300,652,game,Game code,Board_DrawTop,documented,re/board_life.md,"progress, texts, buttons, by layer"
 0x0041e590,352,game,Game code,Board_Draw,documented,re/board.md,"Board slot 26, the widget classes' drawing slot (by position)"
 0x0041e6f0,206,game,Game code,Board_CheatMustache,documented,re/board_life.md,
-0x0041e7c0,94,game,Game code,Board_CheatPlantHeads,documented,re/board_life.md,
-0x0041e820,110,game,Game code,Board_CheatDaisies,documented,re/board_life.md,
-0x0041e890,245,game,Game code,Board_CheatFuture,documented,re/board_life.md,zombie looks (0x577d)
+0x0041e7c0,94,game,Game code,Board_CheatGlasses,documented,re/board_life.md,sunglasses 0x577b not plant heads
+0x0041e820,110,game,Game code,Board_CheatSweets,documented,re/board_life.md,0x577c particles Pinata when a head falls
+0x0041e890,245,game,Game code,Board_CheatDance,documented,re/board_life.md,0x577d anim_dance
 0x0041e990,245,game,Game code,Board_CheatTrickedOut,documented,re/board_life.md,mower looks (0x577a)
 0x0041ea90,1578,game,Game code,Board_TypedCheat,documented,re/board_life.md,"typed words and their effect, texts from the level"
 0x0041f0c0,298,game,Game code,Board_KeyDown,documented,re/playing.md,a key goes down; vtable 6ecc60 slot 48
@@ -335,8 +335,8 @@ address,size,category,group,name,status,doc,notes
 0x00420270,121,game,Game code,Board_GroundHeight,documented,re/board_life.md,by row and x
 0x004202f0,175,game,Game code,Board_ColumnToPixelY,documented,re/board_life.md,"by row, higher at the roof's left"
 0x004203a0,45,game,Game code,Board_ZombieFromId,documented,re/board.md,"id to record, or null when the id is out of date"
-0x004203d0,47,game,Game code,Rect_OverlapX,identified,,By how much two rectangles overlap across; negative = distance
-0x00420400,147,game,Game code,Rect_NearCircle,identified,,"Distance from a rectangle against a radius, squared"
+0x004203d0,47,game,Game code,Rect_OverlapX,identified,,By how much two rectangles overlap across; negative = dist
+0x00420400,147,game,Game code,Rect_NearCircle,identified,,Distance from a rectangle against a radius  squared
 0x004204a0,90,game,Game code,Board_NextZombie,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
 0x00420500,90,game,Game code,Board_NextPlant,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
 0x00420560,87,game,Game code,Board_NextProjectile,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
@@ -365,12 +365,12 @@ address,size,category,group,name,status,doc,notes
 0x00421730,253,game,Game code,Board_ToolUnlocked,documented,re/board_life.md,zen garden tools
 0x00421830,66,game,Game code,Board_UnlockAchievement,documented,re/board_life.md,Unlocks an achievement if the player does not have it yet
 0x00421880,17,game,Game code,sub_00421880,unknown,,
-0x004218a0,251,game,Game code,Vector_4218a0,classified,,std
+0x004218a0,251,game,Game code,Vector_4218a0,identified,,text helper of the library
 0x004219a0,46,game,Game code,sub_004219a0,unknown,,
 0x004219d0,116,game,Game code,ZombiePool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421a50,44,game,Game code,sub_00421a50,unknown,,
 0x00421a80,118,game,Game code,PlantPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
-0x00421b00,38,game,Game code,Pool_GetPlant,classified,,Plant of an id
+0x00421b00,38,game,Game code,Pool_GetPlant,documented,re/containers.md,
 0x00421b30,46,game,Game code,sub_00421b30,unknown,,
 0x00421b60,162,game,Game code,ProjectilePool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421c10,46,game,Game code,sub_00421c10,unknown,,
@@ -379,9 +379,9 @@ address,size,category,group,name,status,doc,notes
 0x00421d20,97,game,Game code,LawnMowerPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421d90,44,game,Game code,sub_00421d90,unknown,,
 0x00421dc0,116,game,Game code,GridItemPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
-0x00421e40,66,game,Game code,Pool_NextAnimation,classified,,"Next used record, 160 bytes each"
-0x00421e90,163,game,Game code,String_Concat,classified,,
-0x00421f40,147,game,Game code,String_ConcatText,classified,,
+0x00421e40,66,game,Game code,Pool_NextAnimation,documented,re/containers.md,
+0x00421e90,163,game,Game code,String_Concat,documented,re/containers.md,
+0x00421f40,147,game,Game code,String_ConcatText,documented,re/containers.md,
 0x00421fe0,30,game,Game code,sub_00421fe0,unknown,,
 0x00422000,264,game,Game code,WideString_Append,identified,,"Used for texts, not for pools"
 0x00422110,180,game,Game code,ZombiePool_Clear,documented,re/board.md,frees every record
@@ -389,17 +389,17 @@ address,size,category,group,name,status,doc,notes
 0x00422240,168,game,Game code,ProjectilePool_Clear,documented,re/board.md,frees every record
 0x004222f0,168,game,Game code,CoinPool_Clear,documented,re/board.md,frees every record
 0x004223a0,100,game,Game code,LawnMowerPool_Clear,documented,re/board.md,frees every record
-0x00422410,111,game,Game code,Pool_422410,classified,,
+0x00422410,111,game,Game code,Pool_422410,documented,re/containers.md,
 0x00422480,324,game,Game code,Board_SortDrawList,documented,re/board.md,
-0x004225d0,730,game,Game code,Tree_Copy4225d0,classified,,
-0x004228b0,173,game,Game code,Sort_4228b0,classified,,std
-0x00422960,99,game,Game code,Sort_422960,classified,,std
-0x004229d0,140,game,Game code,Sort_4229d0,classified,,std
+0x004225d0,730,game,Game code,Tree_Copy4225d0,documented,re/containers.md,the board's drawing order
+0x004228b0,173,game,Game code,Sort_4228b0,documented,re/containers.md,the board's drawing order
+0x00422960,99,game,Game code,Sort_422960,documented,re/containers.md,the board's drawing order
+0x004229d0,140,game,Game code,Sort_4229d0,documented,re/containers.md,the board's drawing order
 0x00422a60,239,game,Game code,Board_SortDrawList2,documented,re/board_life.md,
-0x00422b50,154,game,Game code,Sort_422b50,classified,,std
-0x00422bf0,167,game,Game code,Sort_422bf0,classified,,std
-0x00422ca0,129,game,Game code,Sort_422ca0,classified,,std
-0x00422d30,29,game,Game code,Math_Sin,classified,,
+0x00422b50,154,game,Game code,Sort_422b50,documented,re/containers.md,the board's drawing order
+0x00422bf0,167,game,Game code,Sort_422bf0,documented,re/containers.md,the board's drawing order
+0x00422ca0,129,game,Game code,Sort_422ca0,documented,re/containers.md,the board's drawing order
+0x00422d30,29,game,Game code,Math_Sin,identified,,
 0x00422d50,357,game,Game code,Challenge_Construct,identified,re/board.md,
 0x00422ec0,92,game,Game code,Beghouled_ReadField,identified,,match three field from the plants
 0x00422f20,863,game,Game code,Challenge_Start,documented,re/minigames.md,
@@ -527,7 +527,7 @@ address,size,category,group,name,status,doc,notes
 0x0042ff00,268,game,Game code,Squirrel_Update,documented,re/minigames.md,
 0x00430010,125,game,Game code,Squirrel_UpdateAll,documented,re/minigames.md,
 0x00430090,642,game,Game code,Challenge_UpdateRain,identified,,rain drops every 10 + random(11)
-0x00430320,317,game,Game code,Survival_UpdateNextRoundButton,identified,,
+0x00430320,317,game,Game code,Survival_UpdateNextRoundButton,identified,,button of survival
 0x00430460,689,game,Game code,Survival_NextRound,documented,re/level_end.md,
 0x00430720,128,game,Game code,Challenge_HammerLesson,documented,re/tutorial.md,
 0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
@@ -560,13 +560,13 @@ address,size,category,group,name,status,doc,notes
 0x004334d0,26,game,Game code,ChallengeScreen_ButtonPress,documented,re/screens_detail.md,
 0x004334f0,158,game,Game code,ChallengeScreen_ButtonReleased,documented,re/screens.md,what each button does; vtable 6edb08 slot 2
 0x00433590,868,game,Game code,ChallengeScreen_UpdateToolTip,documented,re/screens_detail.md,
-0x00433900,39,game,Game code,String_Part,classified,,Part of a text
+0x00433900,39,game,Game code,String_Part,documented,re/containers.md,
 0x00433930,27,game,Game code,sub_00433930,unknown,,
 0x00433950,10,game,Game code,sub_00433950,unknown,,
 0x00433960,4,game,Game code,sub_00433960,unknown,,
 0x00433970,3,game,Game code,sub_00433970,classified,,"vtable slot of vtable_6edbb4[0], vtable_6f2380[0]"
 0x00433980,5,game,Game code,sub_00433980,classified,,"vtable slot of vtable_6edbb4[1], vtable_6edbb4[2], vtable_6edbb4[3] and 4 more"
-0x00433990,759,game,Game code,App_FinishCheatDialog,classified,,developer level choice
+0x00433990,759,game,Game code,App_FinishJumpDialog,documented,re/app_life.md,area-level; F second adventure; C mode number
 0x00433c90,2556,game,Game code,Coin_Initialise,documented,re/pickups.md,"position, type and motion"
 0x00434690,24,game,Game code,Coin_IsMoney,documented,re/records.md,types 1 to 3; checked in the emulator
 0x004346b0,24,game,Game code,Coin_IsSun,documented,re/records.md,types 4 to 6; checked in the emulator
@@ -631,8 +631,8 @@ address,size,category,group,name,status,doc,notes
 0x0043c5a0,192,game,Game code,Credits_DrawText,identified,,
 0x0043c660,379,game,Game code,Credits_DrawTextShadowed,identified,,Four times shifted; then in colour
 0x0043c7e0,35,game,Game code,sub_0043c7e0,unknown,,
-0x0043c810,116,game,Game code,Vector_43c810,classified,,std
-0x0043c890,110,game,Game code,String_Compare,classified,,
+0x0043c810,116,game,Game code,Vector_43c810,identified,,text helper of the library
+0x0043c890,110,game,Game code,String_Compare,documented,re/containers.md,
 0x0043c900,43,game,Game code,sub_0043c900,unknown,,
 0x0043c930,307,game,Game code,Pointer_Construct,identified,,"preview of the held thing, hammer"
 0x0043ca70,156,game,Game code,Pointer_Update,documented,re/board.md,
@@ -685,16 +685,16 @@ address,size,category,group,name,status,doc,notes
 0x004458e0,272,game,Game code,Upsell_UpdateMusic,identified,,
 0x004459f0,1016,game,Game code,Intro_DrawPresents,documented,re/minigames.md,words before the credits scenes
 0x00445df0,9,game,Game code,sub_00445df0,unknown,,
-0x00445e00,35,game,Game code,String_Find,classified,,Text within a text
-0x00445e30,185,game,Game code,String_IndexOf,classified,,
+0x00445e00,35,game,Game code,String_Find,documented,re/containers.md,
+0x00445e30,185,game,Game code,String_IndexOf,identified,,text helper of the library
 0x00445ef0,19,game,Game code,sub_00445ef0,unknown,,
 0x00445f10,37,game,Game code,sub_00445f10,classified,,vtable slot of vtable_6ee4f8[0]
 0x00445f40,83,game,Game code,sub_00445f40,classified,,vtable slot of vtable_6ee4f4[0]; constructs or destroys vtable_6ee4f4
 0x00445fa0,89,game,Game code,sub_00445fa0,classified,,"constructs or destroys vtable_6ee4f4, vtable_6ee4f8"
 0x00446000,163,game,Game code,DataReader_Read,documented,re/user_file.md,from memory or a file; throws at the end
 0x004460b0,88,game,Game code,DataReader_ReadString,documented,re/user_file.md,2-byte length
-0x00446110,88,game,Game code,String_446110,classified,,std
-0x00446170,166,game,Game code,String_Substring,classified,,
+0x00446110,88,game,Game code,String_446110,identified,,text helper of the library
+0x00446170,166,game,Game code,String_Substring,documented,re/containers.md,
 0x00446220,46,game,Game code,sub_00446220,unknown,,
 0x00446250,35,game,Game code,sub_00446250,unknown,,
 0x00446280,30,game,Game code,sub_00446280,classified,,vtable slot of vtable_6ee530[0]
@@ -702,49 +702,49 @@ address,size,category,group,name,status,doc,notes
 0x004462f0,125,game,Game code,DataWriter_ConstructRead,identified,,
 0x00446370,125,game,Game code,DataWriter_ConstructWrite,identified,,
 0x004463f0,157,game,Game code,DataWriter_Destruct,identified,,
-0x00446490,222,game,Game code,Map_446490,classified,,std
+0x00446490,222,game,Game code,Map_446490,documented,re/containers.md,saved files: two maps old number to record and back
 0x00446570,43,game,Game code,sub_00446570,unknown,,
 0x004465a0,17,game,Game code,sub_004465a0,unknown,,
 0x004465c0,9,game,Game code,sub_004465c0,unknown,,
-0x004465d0,162,game,Game code,Map_4465d0,classified,,std
-0x00446680,241,game,Game code,Tree_FindOrInsert446680,classified,,std
-0x00446780,162,game,Game code,Map_446780,classified,,std
+0x004465d0,162,game,Game code,Map_4465d0,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446680,241,game,Game code,Tree_FindOrInsert446680,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446780,162,game,Game code,Map_446780,documented,re/containers.md,saved files: two maps old number to record and back
 0x00446830,47,game,Game code,sub_00446830,unknown,,
 0x00446860,79,game,Game code,WString_Tidy446860,classified,,Runtime library: shrinks a wide string to its short form
-0x004468b0,112,game,Game code,Map_4468b0,classified,,std
-0x00446920,462,game,Game code,Tree_Balance446920,classified,,std map
-0x00446af0,483,game,Game code,Tree_Insert446af0,classified,,std map
+0x004468b0,112,game,Game code,Map_4468b0,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446920,462,game,Game code,Tree_Balance446920,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446af0,483,game,Game code,Tree_Insert446af0,documented,re/containers.md,saved files: two maps old number to record and back
 0x00446ce0,56,game,Game code,sub_00446ce0,unknown,,
 0x00446d20,9,game,Game code,sub_00446d20,unknown,,
-0x00446d30,112,game,Game code,Map_446d30,classified,,std
-0x00446da0,462,game,Game code,Tree_Balance446da0,classified,,std map
+0x00446d30,112,game,Game code,Map_446d30,documented,re/containers.md,saved files: two maps old number to record and back
+0x00446da0,462,game,Game code,Tree_Balance446da0,documented,re/containers.md,saved files: two maps old number to record and back
 0x00446f70,10,game,Game code,sub_00446f70,unknown,,
-0x00446f80,133,game,Game code,Map_446f80,classified,,std
-0x00447010,241,game,Game code,Text_447010,classified,,std string
+0x00446f80,133,game,Game code,Map_446f80,documented,re/containers.md,saved files: two maps old number to record and back
+0x00447010,241,game,Game code,WideString_AssignPart,documented,re/containers.md,
 0x00447110,14,game,Game code,sub_00447110,unknown,,
-0x00447120,222,game,Game code,Map_447120,classified,,std
+0x00447120,222,game,Game code,Map_447120,documented,re/containers.md,saved files: two maps old number to record and back
 0x00447200,56,game,Game code,sub_00447200,unknown,,
-0x00447240,241,game,Game code,Tree_FindOrInsert447240,classified,,std
-0x00447340,201,game,Game code,String_447340,classified,,std
-0x00447410,710,game,Game code,Tree_Insert447410,classified,,std map
+0x00447240,241,game,Game code,Tree_FindOrInsert447240,documented,re/containers.md,saved files: two maps old number to record and back
+0x00447340,201,game,Game code,String_447340,documented,re/containers.md,saved files: two maps old number to record and back
+0x00447410,710,game,Game code,Tree_Insert447410,documented,re/containers.md,saved files: two maps old number to record and back
 0x004476e0,55,game,Game code,sub_004476e0,unknown,,
 0x00447720,80,game,Game code,sub_00447720,unknown,,
 0x00447770,56,game,Game code,sub_00447770,unknown,,
-0x004477b0,97,game,Game code,Map_4477b0,classified,,std
-0x00447820,119,game,Game code,Map_447820,classified,,std
-0x004478a0,117,game,Game code,Vector_4478a0,classified,,std
+0x004477b0,97,game,Game code,Map_4477b0,documented,re/containers.md,saved files: two maps old number to record and back
+0x00447820,119,game,Game code,Map_447820,documented,re/containers.md,saved files: two maps old number to record and back
+0x004478a0,117,game,Game code,Vector_4478a0,documented,re/containers.md,texts in Windows' own coding
 0x00447915,43,game,Game code,sub_00447915,unknown,,
-0x00447940,109,game,Game code,Vector_447940,classified,,std
+0x00447940,109,game,Game code,Vector_447940,documented,re/containers.md,texts in Windows' own coding
 0x004479ad,48,game,Game code,WString_Unwind4479ad,classified,,"Runtime library, error path"
 0x004479e0,28,game,Game code,sub_004479e0,unknown,,
 0x00447a00,18,game,Game code,sub_00447a00,unknown,,
 0x00447a20,6,game,Game code,sub_00447a20,unknown,,
 0x00447a30,15,game,Game code,sub_00447a30,unknown,,
-0x00447a40,121,game,Game code,Vector_447a40,classified,,std
+0x00447a40,121,game,Game code,Vector_447a40,documented,re/containers.md,texts in Windows' own coding
 0x00447ac0,25,game,Game code,sub_00447ac0,unknown,,
 0x00447ae0,27,game,Game code,sub_00447ae0,unknown,,
 0x00447b00,39,game,Game code,sub_00447b00,unknown,,
-0x00447b30,151,game,Game code,String_447b30,classified,,std
+0x00447b30,151,game,Game code,String_447b30,documented,re/containers.md,texts in Windows' own coding
 0x00447bd0,15,game,Game code,sub_00447bd0,unknown,,
 0x00447be0,14,game,Game code,sub_00447be0,unknown,,
 0x00447bf0,33,game,Game code,sub_00447bf0,unknown,,
@@ -756,13 +756,13 @@ address,size,category,group,name,status,doc,notes
 0x00447d40,69,game,Game code,DataWriter_WriteNumber,documented,re/user_file.md,4 bytes
 0x00447d90,71,game,Game code,DataWriter_WriteShort,documented,re/user_file.md,2 bytes
 0x00447de0,164,game,Game code,DataWriter_WriteString,documented,re/user_file.md,2-byte length
-0x00447e90,64,game,Game code,Pool_Grow,classified,,"Another block of records, linked as free list"
+0x00447e90,64,game,Game code,Pool_Grow,documented,re/containers.md,
 0x00447ed0,68,game,Game code,sub_00447ed0,unknown,,
-0x00447f20,112,game,Game code,Pak_FileSize447f20,classified,,
-0x00447f90,96,game,Game code,Pak_FileSize,classified,,
+0x00447f20,112,game,Game code,Pak_FileSize447f20,documented,re/resources.md,size of a file of the archive or disk
+0x00447f90,96,game,Game code,Pak_FileSize,documented,re/resources.md,size of a file of the archive or disk
 0x00447ff0,158,game,Game code,XmlElement_Construct,classified,,framework; inferred
-0x00448090,298,game,Game code,XmlElement_Destruct,classified,,framework; inferred
-0x004481c0,906,game,Game code,Definition_LoadImage,identified,re/file_formats.md,Tries known names; then folders by prefix
+0x00448090,298,game,Game code,XMLElement_Destruct,identified,,two text lists and attributes (inferred)
+0x004481c0,906,game,Game code,Definition_LoadImage,documented,re/resources.md,list first; then folder by start of the name
 0x00448550,133,game,Game code,Definition_LoadFont,identified,re/file_formats.md,Font by name
 0x004485e0,145,game,Game code,Compiled_ReadList,identified,re/file_formats.md,Type 6
 0x00448680,91,game,Game code,Compiled_ReadCurve,identified,re/file_formats.md,Type 7
@@ -782,31 +782,31 @@ address,size,category,group,name,status,doc,notes
 0x00448ff0,131,game,Game code,Definition_Free,identified,re/file_formats.md,By field table
 0x00449080,9,game,Game code,sub_00449080,unknown,,
 0x00449090,91,game,Game code,List_Construct449090,classified,,framework
-0x004490f0,112,game,Game code,Map_4490f0,classified,,std
+0x004490f0,112,game,Game code,Map_4490f0,documented,re/containers.md,attributes of an XML element
 0x00449160,56,game,Game code,sub_00449160,unknown,,
 0x004491a0,26,game,Game code,sub_004491a0,unknown,,
 0x004491c0,4,game,Game code,sub_004491c0,unknown,,
 0x004491d0,11,game,Game code,sub_004491d0,unknown,,
-0x004491e0,214,game,Game code,Tree_4491e0,classified,,std
+0x004491e0,214,game,Game code,Tree_4491e0,documented,re/containers.md,attributes of an XML element
 0x004492c0,37,game,Game code,sub_004492c0,unknown,,
 0x004492f0,5,game,Game code,sub_004492f0,unknown,,
 0x00449300,4,game,Game code,sub_00449300,unknown,,
-0x00449310,775,game,Game code,Tree_Insert449310,classified,,std map
+0x00449310,775,game,Game code,Tree_Insert449310,documented,re/containers.md,attributes of an XML element
 0x00449620,43,game,Game code,sub_00449620,unknown,,
 0x00449650,55,game,Game code,sub_00449650,unknown,,
 0x00449690,29,game,Game code,sub_00449690,unknown,,
 0x004496b0,4,game,Game code,sub_004496b0,unknown,,
-0x004496c0,125,game,Game code,Map_4496c0,classified,,std
+0x004496c0,125,game,Game code,Map_4496c0,documented,re/containers.md,attributes of an XML element
 0x00449740,76,game,Game code,sub_00449740,unknown,,
 0x00449790,28,game,Game code,sub_00449790,unknown,,
 0x004497b0,19,game,Game code,sub_004497b0,unknown,,
 0x004497d0,80,game,Game code,sub_004497d0,unknown,,
 0x00449820,12,game,Game code,sub_00449820,unknown,,
-0x00449830,97,game,Game code,Map_449830,classified,,std
-0x004498a0,157,game,Game code,String_4498a0,classified,,std
+0x00449830,97,game,Game code,Map_449830,documented,re/containers.md,attributes of an XML element
+0x004498a0,157,game,Game code,String_4498a0,documented,re/containers.md,
 0x00449940,5,game,Game code,sub_00449940,unknown,,
-0x00449950,81,game,Game code,Allocate_Array449950,classified,,Array of 16-byte entries
-0x004499b0,50,game,Game code,List_Clear4499b0,classified,,Empties a list
+0x00449950,81,game,Game code,Allocate_Array449950,documented,re/containers.md,room for so many elements; stops with an error when too ma
+0x004499b0,50,game,Game code,List_Clear4499b0,documented,re/containers.md,checksum of definitions while it is worked out
 0x004499f0,338,game,Game code,Effects_Construct,identified,re/board.md,checked in the emulator
 0x00449b50,266,game,Game code,Effects_Destruct,identified,re/animation.md,Frees all pools of effects
 0x00449c60,55,game,Game code,Pool_Free449c60,classified,,Frees a pool
@@ -823,24 +823,24 @@ address,size,category,group,name,status,doc,notes
 0x0044a860,57,game,Game code,TriangleGroup_Clear,classified,,768 places
 0x0044a8a0,275,game,Game code,Triangles_DrawAll,documented,re/drawing.md,Draws the batch by 3D or software
 0x0044a9c0,1515,game,Game code,Triangles_AddPicture,documented,re/drawing.md,One picture cell as two triangles
-0x0044afb0,141,game,Game code,ParticleSystems_Empty,identified,re/particles.md,Every system of the pool
-0x0044b040,166,game,Game code,Emitters_Empty,identified,re/particles.md,Every emitter of the pool
-0x0044b0f0,111,game,Game code,Particles_Empty,identified,re/particles.md,Every particle of the pool
+0x0044afb0,141,game,Game code,ParticleSystems_Empty,documented,re/containers.md,
+0x0044b040,166,game,Game code,Emitters_Empty,documented,re/containers.md,
+0x0044b0f0,111,game,Game code,Particles_Empty,documented,re/containers.md,
 0x0044b160,168,game,Game code,Reanims_FreeAll,identified,re/animation.md,
 0x0044b210,90,game,Game code,Reanim_RemoveFromPool,identified,re/animation.md,Gives back tracks and record
 0x0044b270,509,game,Game code,Filter_ToHsl,documented,re/drawing.md,Colour to hue; strength; lightness
 0x0044b470,320,game,Game code,Filter_FromHsl,documented,re/drawing.md,Hue; strength; lightness to colour
 0x0044b5b0,69,game,Game code,Vector_Free44b5b0,classified,,
-0x0044b600,205,game,Game code,Map_44b600,classified,,std
+0x0044b600,205,game,Game code,Map_44b600,documented,re/containers.md,grey white and washed-out copies of pictures
 0x0044b6d0,431,game,Game code,Filter_ChangeHsl,documented,re/drawing.md,Lightness x first; strength x second value
 0x0044b880,59,game,Game code,Filter_AllWhite,documented,re/drawing.md,White with the alpha kept
 0x0044b8c0,353,game,Game code,Filter_MakeImage,documented,re/drawing.md,Kinds 0 washed out; 1 less colourful; 2 white
 0x0044ba30,156,game,Game code,Filter_GetPicture,documented,re/drawing.md,Made once per picture and kind
 0x0044bad0,13,game,Game code,sub_0044bad0,unknown,,
-0x0044bae0,241,game,Game code,Tree_FindOrInsert44bae0,classified,,std
-0x0044bbe0,138,game,Game code,Map_44bbe0,classified,,std
+0x0044bae0,241,game,Game code,Tree_FindOrInsert44bae0,documented,re/containers.md,grey white and washed-out copies of pictures
+0x0044bbe0,138,game,Game code,Map_44bbe0,documented,re/containers.md,grey white and washed-out copies of pictures
 0x0044bc70,53,game,Game code,sub_0044bc70,unknown,,
-0x0044bcb0,483,game,Game code,Tree_Insert44bcb0,classified,,std map
+0x0044bcb0,483,game,Game code,Tree_Insert44bcb0,documented,re/containers.md,grey white and washed-out copies of pictures
 0x0044bea0,76,game,Game code,sub_0044bea0,unknown,,
 0x0044bef0,55,game,Game code,sub_0044bef0,unknown,,
 0x0044bf30,5,game,Game code,Widget_MouseUpDefault,identified,,Jump to the framework's version
@@ -914,33 +914,33 @@ address,size,category,group,name,status,doc,notes
 0x004534f0,470,game,Game code,WinMain,documented,re/startup.md,"Steam start, application object, resources, run, delete"
 0x004536d0,828,game,Game code,GameApp_Construct,documented,re/startup.md,"application object, 0xa18 bytes, vtables 0x6f19e0 and 0x6f1b90"
 0x00453a10,30,game,Game code,GameApp_Delete,identified,,vtable slot 17
-0x00453a30,1011,game,Game code,GameApp_Destruct,identified,,
+0x00453a30,1011,game,Game code,GameApp_Destruct,documented,re/app_life.md,saves board and player; frees all parts
 0x00453e30,78,game,Game code,Object_Free453e30,classified,,Frees an object with two strings
 0x00453e80,353,game,Game code,GameApp_Shutdown,documented,re/startup.md,"slot 42; saves and frees the board, then the other parts"
 0x00453ff0,129,game,Game code,App_RemoveBoard,documented,re/screens.md,
-0x00454080,79,game,Game code,App_CanPause,identified,,"A board, no dialog, the level not over, not the two gardens"
-0x004540d0,29,game,Game code,GameApp_PauseOnFocusLoss,identified,,vtable slot 83: shows the pause dialog if it may
-0x004540f0,173,game,Game code,GameApp_WriteRegistry,identified,,vtable slot 23: saves the player and the name (CurUser)
+0x00454080,79,game,Game code,App_CanPause,documented,re/app_life.md,board; no dialog; level not ending; not modes 43 50
+0x004540d0,29,game,Game code,GameApp_PauseOnFocusLoss,documented,re/app_life.md,pause dialog when 0x454080 agrees
+0x004540f0,173,game,Game code,GameApp_WriteRegistry,documented,re/app_life.md,last player and volumes and window
 0x004541a0,5,game,Game code,sub_004541a0,classified,,vtable slot of vtable_6f19e0[24]
-0x004541b0,21,game,Game code,App_SaveNow,classified,,
+0x004541b0,21,game,Game code,App_SaveNow,documented,re/app_life.md,saves the player
 0x004541d0,143,game,Game code,App_StartMode,documented,re/screens.md,
-0x00454260,191,game,Game code,GameApp_ShowBoard,documented,re/screens.md,creates the board and adds it to the widget manager
-0x00454320,75,game,Game code,App_StartPlaying,documented,re/screens.md,"Closes the seed chooser, starts the play, state 3"
+0x00454260,191,game,Game code,GameApp_ShowBoard,documented,re/screens.md,
+0x00454320,75,game,Game code,App_StartPlaying,documented,re/screens.md,
 0x00454370,144,game,Game code,App_EraseSavedLevel,documented,re/user_file.md,
 0x00454400,472,game,Game code,App_StartLevelOrLoad,documented,re/screens.md,looks for the saved game file first
-0x004545e0,74,game,Game code,App_NewLevel,documented,re/screens.md,"New board, level start, seed chooser, intro, state 2"
-0x00454630,239,game,Game code,GameApp_ShowMainMenu,identified,,0x006eec88; SelectorScreen resource names
-0x00454720,54,game,Game code,App_CloseMainMenu,identified,,app 0x870
-0x00454760,205,game,Game code,GameApp_ShowAwardScreen,identified,,0x006ebb20; award and unlock text in its drawing
-0x00454830,54,game,Game code,App_CloseAwardScreen,identified,,app 0x878
-0x00454870,191,game,Game code,GameApp_ShowCreditScreen,identified,,0x006ee068; credits resources
-0x00454930,54,game,Game code,App_CloseCredits,identified,,app 0x87c
-0x00454970,197,game,Game code,GameApp_ShowChallengeScreen,identified,,0x006ed9f0; challenge list text
-0x00454a40,54,game,Game code,App_CloseChallengeScreen,identified,,app 0x880
+0x004545e0,74,game,Game code,App_NewLevel,documented,re/screens.md,
+0x00454630,239,game,Game code,GameApp_ShowMainMenu,documented,re/app_life.md,0x006eec88; SelectorScreen resource names
+0x00454720,54,game,Game code,App_CloseMainMenu,documented,re/app_life.md,app 0x870
+0x00454760,205,game,Game code,GameApp_ShowAwardScreen,documented,re/app_life.md,0x006ebb20; award and unlock text in its drawing
+0x00454830,54,game,Game code,App_CloseAwardScreen,documented,re/app_life.md,app 0x878
+0x00454870,191,game,Game code,GameApp_ShowCreditScreen,documented,re/app_life.md,0x006ee068; credits resources
+0x00454930,54,game,Game code,App_CloseCredits,documented,re/app_life.md,app 0x87c
+0x00454970,197,game,Game code,GameApp_ShowChallengeScreen,documented,re/app_life.md,0x006ed9f0; challenge list text
+0x00454a40,54,game,Game code,App_CloseChallengeScreen,documented,re/app_life.md,app 0x880
 0x00454a80,114,game,Game code,GameApp_ShowStoreScreen,identified,,0x006f9700; store text
-0x00454b00,162,game,Game code,GameApp_ShowSeedChooser,identified,,0x006f9180; choose your plants text
-0x00454bb0,54,game,Game code,App_CloseSeedChooser,identified,,app 0x874
-0x00454bf0,66,game,Game code,App_LeaveToMenu,documented,re/screens.md,"Stops music and sounds, saves, removes the board, shows the menu"
+0x00454b00,162,game,Game code,GameApp_ShowSeedChooser,documented,re/app_life.md,0x006f9180; choose your plants text
+0x00454bb0,54,game,Game code,App_CloseSeedChooser,documented,re/app_life.md,app 0x874
+0x00454bf0,66,game,Game code,App_LeaveToMenu,documented,re/screens.md,
 0x00454c40,462,game,Game code,App_AskLeaveGame,documented,re/screens.md,
 0x00454e10,174,game,Game code,GameApp_ShowOptionsDialog,identified,,0x006f2388; options text
 0x00454ec0,163,game,Game code,GameApp_ShowAlmanacScreen,identified,,0x006eb4f8; almanac strings in its constructor's range
@@ -951,38 +951,38 @@ address,size,category,group,name,status,doc,notes
 0x00455160,245,game,Game code,App_FindCloudUsers,documented,re/screens.md,
 0x00455260,205,game,Game code,App_CopyCloudUsers,documented,re/screens.md,
 0x00455330,505,game,Game code,PauseDialog_Show,documented,re/dialogs.md,Dialog 19
-0x00455530,681,game,Game code,App_AskDialog,documented,re/dialogs.md,Waits for the answer
+0x00455530,681,game,Game code,App_AskDialog,documented,re/dialogs.md,waits; two buttons; returns the answer
 0x004557e0,266,game,Game code,GameApp_ShowDialogText,identified,,Vtable slot 72: texts are looked up first
 0x004558f0,176,game,Game code,GameApp_ShowUserDialog,identified,,0x006fa120; user name text nearby
 0x004559a0,209,game,Game code,App_SelectUser,documented,re/screens.md,
-0x00455a80,163,game,Game code,App_ShowCreateUserDialog,identified,,
+0x00455a80,163,game,Game code,App_ShowCreateUserDialog,identified,re/dialogs.md,
 0x00455b30,856,game,Game code,App_FinishUserDialog,documented,re/dialogs.md,Dialog 30; complaints as 33
 0x00455e90,369,game,Game code,App_AskDeleteUser,documented,re/dialogs.md,Dialog 31
 0x00456010,571,game,Game code,App_DeleteUser,documented,re/screens.md,
-0x00456250,219,game,Game code,App_ShowRenameUserDialog,identified,,Dialog 32
+0x00456250,219,game,Game code,App_ShowRenameUserDialog,documented,re/app_life.md,dialog 32 with the name filled in
 0x00456330,545,game,Game code,App_RenameUser,documented,re/screens.md,
-0x00456560,63,game,Game code,App_BackToNameField,documented,re/dialogs.md,After dialogs 33 and 34
-0x004565a0,169,game,Game code,App_RestartFromContinue,documented,re/dialogs.md,Dialog 39 yes: erases the save; new level
-0x00456650,174,game,Game code,GameApp_NewDialog,identified,,vtable slot 25
-0x00456700,130,game,Game code,App_CloseOptions,documented,re/dialogs.md,Applies the two boxes; closes dialog 2
-0x00456790,47,game,Game code,App_CloseDialog3,classified,,Closes dialog 3 if open
-0x004567c0,144,game,Game code,App_ToggleTrackInfo,classified,,
-0x00456850,126,game,Game code,GameApp_LostFocus,identified,,"vtable slot 80: pauses board, music and sounds"
-0x004568d0,101,game,Game code,GameApp_WindowModeChanged4568d0,identified,,vtable slot 77
+0x00456560,63,game,Game code,App_BackToNameField,documented,re/dialogs.md,dialog 30 or 32 after a complaint
+0x004565a0,169,game,Game code,App_RestartLevel,documented,re/dialogs.md,same level again; closes dialogs 37 and 39
+0x00456650,174,game,Game code,GameApp_NewDialog,identified,re/dialogs.md,vtable slot 25
+0x00456700,130,game,Game code,App_ApplyOptions,documented,re/dialogs.md,window and 3D boxes; closes dialog 2
+0x00456790,47,game,Game code,App_CloseAlmanac,identified,,dialog 3
+0x004567c0,144,game,Game code,App_DialogHoldsBoard,documented,re/app_life.md,false for a single dialog 28 49 50 and modes 43 50
+0x00456850,126,game,Game code,GameApp_DialogAdded,documented,re/app_life.md,slot 80: a dialog came; holds board and music
+0x004568d0,101,game,Game code,GameApp_CloseDialog,documented,re/app_life.md,slot 77: closes by number; board goes on after the last
 0x00456940,5,game,Game code,sub_00456940,classified,,vtable slot of vtable_6f19e0[107]
-0x00456950,2589,game,Game code,GameApp_Init,documented,re/startup.md,slot 49; also creates the title screen (vtable 0x6f99a8)
+0x00456950,2589,game,Game code,GameApp_Init,documented,re/startup.md,command line and archive and resource list and title
 0x00457370,5,game,Game code,sub_00457370,classified,,vtable slot of vtable_6f19e0[52]
 0x00457380,15,game,Game code,GameApp_Start,documented,re/startup.md,slot 48; runs the base class's loop unless the flag at 0x56d is set
 0x00457390,18,game,Game code,sub_00457390,classified,,vtable slot of vtable_6f19e0[85]
-0x004573b0,46,game,Game code,GameApp_CommandLineArgument,identified,,vtable slot 45: only -tod is its own
+0x004573b0,46,game,Game code,GameApp_CommandLineArgument,documented,re/app_life.md,-tod compared; result thrown away
 0x004573e0,471,game,Game code,App_AfterLevelDone,documented,re/screens.md,"raises the level, times finished, records"
 0x004575c0,477,game,Game code,App_CheckLevelDone,documented,re/screens.md,leaves the board for the next screen
 0x004577a0,335,game,Game code,App_UpdateFrame,documented,re/board.md,"order: free finished records, widgets, music, free finished effects; 20 or 1/4 updates per frame by two flags"
-0x004578f0,422,game,Game code,App_LoadNextResources,classified,,
-0x00457aa0,1060,game,Game code,GameApp_LoadingThread,identified,,"vtable slot 22: loads fonts, pictures, sounds, texts and animations while the title shows"
-0x00457ed0,77,game,Game code,App_LeaveChallengeScreen,identified,,Closes the challenge screen and starts the mode chosen
-0x00457f20,195,game,Game code,GameApp_AfterDisplayReset457f20,identified,,vtable slot 106: back to the main menu when the title is over
-0x00457ff0,278,game,Game code,GameApp_ReadRegistry,identified,,vtable slot 16: finds the last player (CurUser)
+0x004578f0,422,game,Game code,App_LoadGroupWithProgress,documented,re/resources.md,a whole group; stops at 0x56d 0x365
+0x00457aa0,1060,game,Game code,GameApp_LoadingThread,documented,re/app_life.md,steps of the loading thread and their progress units
+0x00457ed0,77,game,Game code,App_LeaveTitleToMode,documented,re/app_life.md,title off and straight into a mode
+0x00457f20,195,game,Game code,App_LeaveTitle,documented,re/app_life.md,title and its picture off and menu
+0x00457ff0,278,game,Game code,GameApp_ReadRegistry,documented,re/app_life.md,player by CurUser else the first
 0x00458110,382,game,Game code,GameApp_OpenBrowser,identified,,vtable slot 35
 0x00458290,31,game,Game code,GameApp_BrowserOpened,identified,,vtable slot 36
 0x004582b0,318,game,Game code,GameApp_ShowOpeningBrowser,identified,,vtable slot 37
@@ -997,22 +997,22 @@ address,size,category,group,name,status,doc,notes
 0x00458f20,22,game,Game code,App_IsSurvival,documented,re/levels.md,modes 1 to 15; checked in the emulator
 0x00458f40,32,game,Game code,App_IsPuzzle,documented,re/levels.md,modes 51 to 70; checked in the emulator
 0x00458f60,46,game,Game code,App_IsSpecialMode,documented,re/levels.md,"modes 16 to 50, 71, 72; checked in the emulator"
-0x00458f90,99,game,Game code,App_WavesGoOn,identified,re/levels.md,modes 18 20 22 24 35 36 40 71 72 and level 50; checked in the emulator
+0x00458f90,99,game,Game code,App_WavesGoOn,documented,re/app_life.md,modes 18 20 22 24 35 36 40 71 72 and level 50; checked in
 0x00459000,23,game,Game code,App_IsMode49,documented,re/levels.md,checked in the emulator
 0x00459020,71,game,Game code,App_IsZombiePuzzle,documented,re/levels.md,modes 61 to 70; checked in the emulator
-0x00459070,23,game,Game code,App_IsMode46,identified,,
+0x00459070,23,game,Game code,App_IsMode46,documented,re/app_life.md,
 0x00459090,47,game,Game code,App_IsNutLevel,documented,re/levels.md,"modes 17, 33 and level 5"
-0x004590c0,23,game,Game code,App_IsSlotMachine,identified,,
+0x004590c0,23,game,Game code,App_IsSlotMachine,documented,re/app_life.md,
 0x004590e0,42,game,Game code,App_IsHammerLevel,documented,re/levels.md,mode 30 and level 15
 0x00459110,42,game,Game code,App_IsSmallZombieLevel,documented,re/levels.md,mode 25 and level 25
 0x00459140,38,game,Game code,App_IsVasePuzzle,documented,re/levels.md,modes 51 to 60 and level 35; checked in the emulator
-0x00459170,42,game,Game code,App_IsStorm,identified,,Mode 47 or level 40
-0x004591a0,42,game,Game code,App_IsBungeeLevel,identified,,Mode 48 or level 45
-0x004591d0,65,game,Game code,App_IsFirstBelts,identified,,"Adventure levels 10, 20, 30"
+0x00459170,42,game,Game code,App_IsStorm,documented,re/app_life.md,Mode 47 or level 40
+0x004591a0,42,game,Game code,App_IsBungeeLevel,documented,re/app_life.md,Mode 48 or level 45
+0x004591d0,65,game,Game code,App_IsFirstBelts,documented,re/app_life.md,Adventure levels 10  20  30
 0x00459220,42,game,Game code,App_IsFinalBoss,documented,re/levels.md,mode 35 and level 50; checked in the emulator
-0x00459250,67,game,Game code,App_NoSeedBank,identified,,19 71 72 49 43 50 hammer and vases
-0x004592a0,27,game,Game code,sub_004592a0,classified,,vtable slot of vtable_6f19e0[96]
-0x004592c0,32,game,Game code,sub_004592c0,classified,,vtable slot of vtable_6f19e0[87]
+0x00459250,67,game,Game code,App_NoSeedBank,documented,re/app_life.md,19 71 72 49 43 50 hammer and vases
+0x004592a0,27,game,Game code,GameApp_LoopStep,documented,re/app_life.md,slot 96: ends when 0x954 is set
+0x004592c0,32,game,Game code,GameApp_CloseAsked,documented,re/app_life.md,slot 87: marks 0x366 and 0x954
 0x004592e0,42,game,Game code,Level_AwardPlant,identified,,"Plant won with a level: none for levels 5 and 10 of each area, 40 at most"
 0x00459310,79,game,Game code,App_SeedsKnown,documented,re/screens.md,"Number of plant types known from the level reached: 1 to 40, 49 after the first adventure"
 0x00459360,250,game,Game code,App_HasSeed,documented,re/screens.md,does the player own this plant
@@ -1023,9 +1023,9 @@ address,size,category,group,name,status,doc,notes
 0x00459550,159,game,Game code,CrazyDave_NextLine,documented,re/intro.md,
 0x004595f0,663,game,Game code,CrazyDave_StartLine,documented,re/intro.md,picks the text and fills in name and money
 0x00459890,30,game,Game code,App_KnowsStore,documented,re/screens.md,Later adventure or from level 15
-0x004598b0,39,game,Game code,App_DancerKnown,classified,,Whether a street zombie may be of a later kind: level 25 on or later adventure
-0x004598e0,82,game,Game code,App_HasFinishedAdventure,classified,,
-0x00459940,74,game,Game code,App_ModeWon,identified,,Survival: 5 or 10 rounds reached; endless ones never; others any win
+0x004598b0,39,game,Game code,App_DancerKnown,identified,,adventure done or mark 0x374 or level 25
+0x004598e0,82,game,Game code,App_TrialUsedUp,identified,,trial: adventure done or level 45
+0x00459940,74,game,Game code,App_ModeWon,documented,re/app_life.md,Survival: 5 or 10 rounds reached; endless ones never; othe
 0x00459990,22,game,Game code,App_AdventureDone,documented,re/screens.md,At least one adventure finished
 0x004599b0,31,game,Game code,App_IsFirstAdventure,documented,re/levels.md,mode 0 and no completed adventure
 0x004599d0,318,game,Game code,CrazyDave_Enter,documented,re/intro.md,
@@ -1038,55 +1038,55 @@ address,size,category,group,name,status,doc,notes
 0x0045a780,361,game,Game code,CrazyDave_StopTalking,documented,re/intro.md,
 0x0045a8f0,693,game,Game code,CrazyDave_Update,documented,re/intro.md,
 0x0045abb0,898,game,Game code,CrazyDave_DrawTalk,identified,,bubble; marks for shaking and no click
-0x0045af40,156,game,Game code,App_IsPlantPreloaded,classified,,
-0x0045afe0,516,game,Game code,App_PreloadForPlayer,classified,,
+0x0045af40,156,game,Game code,App_CountPreload,documented,re/app_life.md,progress units for animations: 68 each
+0x0045afe0,516,game,Game code,App_PreloadForPlayer,documented,re/app_life.md,ten fixed ones and owned plants and met zombies
 0x0045b1f0,360,game,Game code,GameApp_UpdatePointer,identified,,Vtable slot 12: chooses the Windows pointer
 0x0045b360,241,game,Game code,Text_FormatCount,documented,re/text.md,
 0x0045b460,114,game,Game code,App_CountTrophies,documented,re/screens.md,puzzles and survival
 0x0045b4e0,41,game,Game code,App_TrophiesMissing,identified,,Of 48
 0x0045b510,64,game,Game code,App_AllTrophies,documented,re/rules.md,"48 trophies in three groups, after the first adventure"
 0x0045b550,21,game,Game code,App_ReportIngame,classified,,Tells the outer client the state; not looked into
-0x0045b570,45,game,Game code,App_IsTrial,identified,,"Tests whether some things are locked (the outer client's answer is used here, not looked into)"
-0x0045b5a0,323,game,Game code,GameApp_LoadSettings45b5a0,identified,,"vtable slot 19: MarketingMode, StageLocked"
+0x0045b570,45,game,Game code,App_IsTrial,identified,,Tests whether some things are locked (the outer client's a
+0x0045b5a0,323,game,Game code,GameApp_LoadSettings45b5a0,documented,re/app_life.md,MarketingMode StageLocked means trial
 0x0045b6f0,711,game,Game code,Text_FormatMoney,identified,,
-0x0045b9c0,368,game,Game code,App_DescribeState,identified,,text for crash reports
-0x0045bb30,27,game,Game code,App_Tree1000,identified,,"Tree of wisdom at 1,000: a typed word works"
-0x0045bb50,27,game,Game code,App_Tree500,identified,,Tree at 500
-0x0045bb70,24,game,Game code,App_Tree100,identified,,Tree at 100
+0x0045b9c0,368,game,Game code,App_DescribeState,documented,re/app_life.md,text for crash reports
+0x0045bb30,27,game,Game code,App_Tree1000,documented,re/app_life.md,Tree of wisdom at 1 000: a typed word works
+0x0045bb50,27,game,Game code,App_Tree500,documented,re/app_life.md,Tree at 500
+0x0045bb70,24,game,Game code,App_Tree100,documented,re/app_life.md,Tree at 100
 0x0045bb90,17,game,Game code,GameApp_PlaySample,identified,,vtable slot 54: silent when sound is off (0x9e5)
-0x0045bbb0,79,game,Game code,sub_0045bbb0,classified,,vtable slot of vtable_6f19e0[68]
+0x0045bbb0,79,game,Game code,GameApp_SwitchWindowMode,identified,,slot 68; box of the options follows
 0x0045bc00,690,game,Game code,Achievements_Unlock,documented,re/rules.md,shows the message
 0x0045bec0,155,game,Game code,Achievements_Name,identified,,table 0x7290d0
 0x0045bf60,155,game,Game code,Achievements_Description,identified,,
 0x0045c000,71,game,Game code,Achievements_ServiceName,identified,,
-0x0045c050,99,game,Game code,CheatText_Matches45c050,classified,,
-0x0045c0c0,38,game,Game code,List_Next45c0c0,classified,,Runtime library
-0x0045c0f0,91,game,Game code,String_45c0f0,classified,,std
+0x0045c050,99,game,Game code,Input_ClearTyped,identified,,after a match
+0x0045c0c0,38,game,Game code,List_Next45c0c0,documented,re/containers.md,open dialogs
+0x0045c0f0,91,game,Game code,String_45c0f0,documented,re/containers.md,text lists of the application and of XML elements
 0x0045c150,37,game,Game code,sub_0045c150,unknown,,
 0x0045c180,45,game,Game code,sub_0045c180,unknown,,
-0x0045c1b0,185,game,Game code,String_45c1b0,classified,,std
+0x0045c1b0,185,game,Game code,String_45c1b0,documented,re/containers.md,
 0x0045c270,4,game,Game code,sub_0045c270,unknown,,
 0x0045c280,26,game,Game code,sub_0045c280,unknown,,
 0x0045c2a0,43,game,Game code,sub_0045c2a0,unknown,,
 0x0045c2d0,42,game,Game code,sub_0045c2d0,unknown,,
-0x0045c300,52,game,Game code,List_Clear45c300,classified,,Empties a list
-0x0045c340,112,game,Game code,List_45c340,classified,,std
+0x0045c300,52,game,Game code,List_Clear45c300,documented,re/containers.md,text lists of the application and of XML elements
+0x0045c340,112,game,Game code,List_45c340,documented,re/containers.md,text lists of the application and of XML elements
 0x0045c3b0,21,game,Game code,Unwind_45c3b0,classified,,Error path of a compiled-file reader or container
-0x0045c3d0,146,game,Game code,List_45c3d0,classified,,std
+0x0045c3d0,146,game,Game code,List_45c3d0,documented,re/containers.md,text lists of the application and of XML elements
 0x0045c470,27,game,Game code,sub_0045c470,unknown,,
 0x0045c490,8,game,Game code,sub_0045c490,unknown,,
 0x0045c4a0,9,game,Game code,sub_0045c4a0,unknown,,
 0x0045c4b0,7,game,Game code,sub_0045c4b0,unknown,,
 0x0045c4c0,53,game,Game code,sub_0045c4c0,unknown,,
-0x0045c500,79,game,Game code,Allocate_Array45c500,classified,,Array of 12-byte entries
-0x0045c550,82,game,Game code,List_45c550,classified,,std
-0x0045c5b0,50,game,Game code,List_Clear45c5b0,classified,,Empties a list
+0x0045c500,79,game,Game code,Allocate_Array45c500,documented,re/containers.md,room for so many elements; stops with an error when too ma
+0x0045c550,82,game,Game code,List_45c550,documented,re/containers.md,text lists of the application and of XML elements
+0x0045c5b0,50,game,Game code,List_Clear45c5b0,documented,re/containers.md,open dialogs
 0x0045c5f0,43,game,Game code,sub_0045c5f0,unknown,,
 0x0045c620,18,game,Game code,sub_0045c620,unknown,,
 0x0045c640,8,game,Game code,sub_0045c640,unknown,,
 0x0045c650,52,game,Game code,sub_0045c650,unknown,,
 0x0045c690,9,game,Game code,sub_0045c690,unknown,,
-0x0045c6a0,82,game,Game code,String_45c6a0,classified,,std
+0x0045c6a0,82,game,Game code,String_45c6a0,identified,,text helper of the library
 0x0045c700,39,game,Game code,sub_0045c700,unknown,,
 0x0045c730,33,game,Game code,sub_0045c730,unknown,,
 0x0045c760,5,game,Game code,Widget_MouseDownDefault,identified,,Jump to the framework's version
@@ -1096,7 +1096,7 @@ address,size,category,group,name,status,doc,notes
 0x0045c7e0,68,game,Game code,EditField_KeyChar,documented,re/dialogs.md,
 0x0045c830,182,game,Game code,NameField_Construct,identified,,Text field of the name dialogs
 0x0045c8f0,118,game,Game code,Checkbox_Make,identified,,Box with the two pictures of the options
-0x0045c970,166,game,Game code,App_SavedLevelName,identified,,
+0x0045c970,166,game,Game code,App_SavedLevelName,documented,re/app_life.md,
 0x0045ca20,117,game,Game code,Date_45ca20,classified,,days
 0x0045caa0,118,game,Game code,Rect_Intersection,identified,re/drawing.md,
 0x0045cb20,1265,game,Game code,BaseDialog_Construct,documented,re/dialogs.md,
@@ -1142,12 +1142,12 @@ address,size,category,group,name,status,doc,notes
 0x0045fc00,1882,game,Game code,Message_Draw,documented,re/text.md,"By style: height, band, colour"
 0x00460360,41,game,Game code,sub_00460360,unknown,,
 0x00460390,15,game,Game code,sub_00460390,unknown,,
-0x004603a0,112,game,Game code,Pak_FileOpen4603a0,classified,,
-0x00460410,96,game,Game code,Pak_FileOpen460410,classified,,
-0x00460470,50,game,Game code,Pak_CloseFile,classified,,Closes a file of the archive or an ordinary one
-0x004604b0,41,game,Game code,Pak_Seek,classified,,Position in a file
-0x004604e0,38,game,Game code,Pak_Tell,classified,,Position in a file
-0x00460510,46,game,Game code,Pak_TellOrSeek460510,classified,,Position in a file
+0x004603a0,112,game,Game code,Pak_FileOpen4603a0,documented,re/resources.md,archive interface from shared memory else file
+0x00460410,96,game,Game code,Pak_FileOpen460410,documented,re/resources.md,copy of 0x4603a0
+0x00460470,50,game,Game code,Pak_CloseFile,documented,re/resources.md,
+0x004604b0,41,game,Game code,Pak_Seek,documented,re/resources.md,
+0x004604e0,38,game,Game code,Pak_Tell,documented,re/resources.md,
+0x00460510,46,game,Game code,Pak_GetChar,identified,,one byte (inferred)
 0x00460540,81,game,Game code,Music_Construct,documented,re/music.md,"Music object: no song, volumes 0"
 0x004605a0,1015,game,Game code,Music_LoadFile,documented,re/music.md,"wav, ogg or mp3"
 0x004609a0,370,game,Game code,Tune_BeginOrder,documented,re/music.md,
@@ -1166,20 +1166,20 @@ address,size,category,group,name,status,doc,notes
 0x00461910,435,game,Game code,Music_PlayForLevel,documented,re/music.md,by scene and mode
 0x00461ad0,354,game,Game code,Music_Pause,documented,re/music.md,
 0x00461c40,15,game,Game code,sub_00461c40,unknown,,
-0x00461c50,249,game,Game code,Tree_FindOrInsert461c50,classified,,std
-0x00461d50,138,game,Game code,Map_461d50,classified,,std
+0x00461c50,249,game,Game code,Tree_FindOrInsert461c50,documented,re/containers.md,music player
+0x00461d50,138,game,Game code,Map_461d50,documented,re/containers.md,music player
 0x00461de0,25,game,Game code,sub_00461de0,unknown,,
-0x00461e00,157,game,Game code,String_461e00,classified,,std
+0x00461e00,157,game,Game code,String_461e00,identified,,text helper of the library
 0x00461ea0,4,game,Game code,sub_00461ea0,unknown,,
-0x00461eb0,478,game,Game code,Tree_Insert461eb0,classified,,std map
+0x00461eb0,478,game,Game code,Tree_Insert461eb0,documented,re/containers.md,music player
 0x00462090,4,game,Game code,sub_00462090,unknown,,
 0x004620a0,76,game,Game code,sub_004620a0,unknown,,
 0x004620f0,80,game,Game code,sub_004620f0,unknown,,
 0x00462140,63,game,Game code,sub_00462140,unknown,,
 0x00462180,5,game,Game code,sub_00462180,unknown,,
-0x00462190,119,game,Game code,Map_462190,classified,,std
+0x00462190,119,game,Game code,Map_462190,documented,re/containers.md,music player
 0x00462210,28,game,Game code,sub_00462210,unknown,,
-0x00462230,87,game,Game code,Vector_462230,classified,,std
+0x00462230,87,game,Game code,Vector_462230,documented,re/containers.md,music player
 0x00462290,1966,game,Game code,OptionsDialog_Construct,documented,re/dialogs.md,
 0x00462a40,30,game,Game code,OptionsDialog_Delete,documented,re/dialogs.md,
 0x00462a60,248,game,Game code,OptionsDialog_Destruct,documented,re/dialogs.md,
@@ -1202,7 +1202,7 @@ address,size,category,group,name,status,doc,notes
 0x00463c70,94,game,Game code,NameDialog_Draw,documented,re/dialogs.md,
 0x00463cd0,24,game,Game code,NameDialog_TextEntered,documented,re/dialogs.md,
 0x00463cf0,38,game,Game code,NameDialog_AllowsCharacter,documented,re/dialogs.md,
-0x00463d20,258,game,Game code,Text_TrimSpaces,classified,,
+0x00463d20,258,game,Game code,Text_TrimName,documented,re/app_life.md,no blanks at the ends; one inside
 0x00463e30,44,game,Game code,sub_00463e30,unknown,,
 0x00463e60,3171,game,Game code,Plant_Initialise,documented,re/records.md,"column on the stack, row in eax"
 0x00464ad0,151,game,Game code,Plant_DrawOrder,documented,re/board.md,"row * 10,000 and column, by kind"
@@ -1299,7 +1299,7 @@ address,size,category,group,name,status,doc,notes
 0x0046e750,155,game,Game code,Plant_PreloadReanim,documented,re/plant_life.md,
 0x0046e7f0,99,game,Game code,Plant_PlayIdle,documented,re/plant_life.md,
 0x0046e860,47,game,Game code,Vector_Length,identified,,Length
-0x0046e890,32,game,Game code,Math_Atan2,classified,,
+0x0046e890,32,game,Game code,Math_Atan2,identified,,
 0x0046e8b0,128,game,Game code,Player_SyncSummary,documented,re/user_file.md,"name, use order, id"
 0x0046e930,6043,game,Game code,Player_Sync,documented,re/user_file.md,reads or writes the whole player file
 0x004700cb,83,game,Game code,Player_SyncEnd,classified,,end part of Player_Sync
@@ -1318,54 +1318,54 @@ address,size,category,group,name,status,doc,notes
 0x00471090,218,game,Game code,PoolEffect_Sample,documented,re/drawing.md,Reads the noise between four pixels
 0x00471170,313,game,Game code,PoolEffect_MakeCaustics,documented,re/drawing.md,Light patches from two drifting reads
 0x004712b0,2251,game,Game code,PoolEffect_Draw,documented,re/drawing.md,Three layers on a 15 x 5 net; still picture without 3D
-0x00471b80,38,game,Game code,Math_Mod471b80,classified,,Rest of a division with fractions (inferred)
-0x00471bb0,61,game,Game code,PlayerList_ReadHead,classified,,
+0x00471b80,38,game,Game code,Math_Mod471b80,identified,,rest with fractions
+0x00471bb0,61,game,Game code,PlayerList_CloudRoom,identified,,files and room in the cloud
 0x00471bf0,126,game,Game code,PlayerList_Construct,identified,,
 0x00471c70,30,game,Game code,PlayerList_DeleteObject,identified,,Vtable slot 0
 0x00471c90,68,game,Game code,sub_00471c90,unknown,,
 0x00471ce0,76,game,Game code,PlayerList_Destruct,identified,,
-0x00471d30,186,game,Game code,PlayerList_IndexOf,classified,,
-0x00471df0,55,game,Game code,PlayerList_Clear471df0,classified,,"Empties the list, player number 1 next"
+0x00471d30,186,game,Game code,PlayerList_First,identified,,first player loaded
+0x00471df0,55,game,Game code,PlayerList_Clear471df0,identified,,
 0x00471e30,518,game,Game code,PlayerList_Sync,documented,re/user_file.md,version 14
 0x00472040,544,game,Game code,Player_Assign,identified,,copies a whole record; was SyncPlant
-0x00472260,980,game,Game code,PlayerList_Load,identified,re/user_file.md,
+0x00472260,980,game,Game code,PlayerList_Load,documented,re/app_life.md,cloud conflict; rebuilds a list from files found
 0x00472634,34,game,Game code,PlayerList_LoadUnwind,classified,,Error path
 0x00472656,79,game,Game code,PlayerList_LoadFailed,classified,,Error path
-0x004726b0,331,game,Game code,PlayerList_SaveToCloud,identified,,Same for users.dat
-0x00472800,670,game,Game code,PlayerList_Save,identified,re/user_file.md,
-0x00472aa0,92,game,Game code,PlayerList_DeleteEntry,classified,,
-0x00472b00,76,game,Game code,PlayerList_Delete,identified,,Deletes a player by name
-0x00472b50,381,game,Game code,PlayerList_Rename,classified,,
+0x004726b0,331,game,Game code,PlayerList_SaveToCloud,identified,,users.dat
+0x00472800,670,game,Game code,PlayerList_Save,documented,re/app_life.md,users.dat
+0x00472aa0,92,game,Game code,PlayerList_DeleteEntry,identified,,entry and files
+0x00472b00,76,game,Game code,PlayerList_Delete,identified,,
+0x00472b50,381,game,Game code,PlayerList_Rename,documented,re/app_life.md,other case of the same name allowed
 0x00472cd0,67,game,Game code,PlayerEntry_Free,classified,,
-0x00472d20,244,game,Game code,PlayerList_RemoveUnused,classified,,"Loops over the list of players, removes entries"
-0x00472e20,244,game,Game code,PlayerList_ByIndex,classified,,
-0x00472f20,281,game,Game code,PlayerList_CompareCloud,identified,,
-0x00473040,426,game,Game code,Player_New,identified,,at most 200 players
-0x004731f0,270,game,Game code,PlayerList_Copy,classified,,
-0x00473300,394,game,Game code,PlayerList_RemoveOldest,classified,,
-0x00473490,321,game,Game code,Tree_FindOrInsert473490,classified,,
-0x004735e0,909,game,Game code,PlayerList_Tree4735e0,classified,,map insertion
-0x00473970,121,game,Game code,PlayerList_Find,classified,,
+0x00472d20,244,game,Game code,PlayerList_DropOldest,documented,re/app_life.md,deletes the player used longest ago with files
+0x00472e20,244,game,Game code,PlayerList_ByName,documented,re/app_life.md,finds and loads; newest use number
+0x00472f20,281,game,Game code,PlayerList_Nth,identified,,
+0x00473040,426,game,Game code,Player_New,documented,re/app_life.md,200 players at most
+0x004731f0,270,game,Game code,PlayerList_Insert,identified,,
+0x00473300,394,game,Game code,PlayerList_FindOrAdd,identified,,by name
+0x00473490,321,game,Game code,Tree_FindOrInsert473490,documented,re/containers.md,player list
+0x004735e0,909,game,Game code,PlayerList_EraseNode,identified,,map node out
+0x00473970,121,game,Game code,PlayerList_Find,identified,,
 0x004739f0,43,game,Game code,Iterator_Value4739f0,classified,,Runtime library
-0x00473a20,95,game,Game code,Map_473a20,classified,,std
+0x00473a20,95,game,Game code,Map_473a20,documented,re/containers.md,player list
 0x00473a80,590,game,Game code,Player_CopyFrom,identified,,copy constructor
-0x00473cd0,115,game,Game code,Map_473cd0,classified,,std
-0x00473d50,533,game,Game code,Tree_Erase473d50,classified,,std map
+0x00473cd0,115,game,Game code,Map_473cd0,documented,re/containers.md,player list
+0x00473d50,533,game,Game code,Tree_Erase473d50,documented,re/containers.md,player list
 0x00473f70,128,game,Game code,Player_Clear473f70,identified,,frees map nodes of players
-0x00473ff0,444,game,Game code,Tree_Insert473ff0,classified,,std map
+0x00473ff0,444,game,Game code,Tree_Insert473ff0,documented,re/containers.md,player list
 0x004741b0,79,game,Game code,sub_004741b0,unknown,,
-0x00474200,31,game,Game code,Tree_Last474200,classified,,Runtime library
-0x00474220,30,game,Game code,Tree_First474220,classified,,Runtime library
-0x00474240,83,game,Game code,Map_474240,classified,,std
+0x00474200,31,game,Game code,Tree_Last474200,documented,re/containers.md,player list
+0x00474220,30,game,Game code,Tree_First474220,documented,re/containers.md,player list
+0x00474240,83,game,Game code,Map_474240,documented,re/containers.md,player list
 0x004742a0,56,game,Game code,sub_004742a0,unknown,,
-0x004742e0,222,game,Game code,Map_4742e0,classified,,std
-0x004743c0,102,game,Game code,Map_4743c0,classified,,std
-0x00474430,129,game,Game code,Map_474430,classified,,std
+0x004742e0,222,game,Game code,Map_4742e0,documented,re/containers.md,player list
+0x004743c0,102,game,Game code,Map_4743c0,documented,re/containers.md,player list
+0x00474430,129,game,Game code,Map_474430,documented,re/containers.md,player list
 0x004744b1,21,game,Game code,Unwind_4744b1,classified,,Error path of a compiled-file reader or container
-0x004744d0,109,game,Game code,Map_4744d0,classified,,std
+0x004744d0,109,game,Game code,Map_4744d0,documented,re/containers.md,player list
 0x00474540,61,game,Game code,sub_00474540,unknown,,
-0x00474580,141,game,Game code,Map_474580,classified,,std
-0x00474610,94,game,Game code,Map_474610,classified,,std
+0x00474580,141,game,Game code,Map_474580,documented,re/containers.md,player list
+0x00474610,94,game,Game code,Map_474610,documented,re/containers.md,player list
 0x00474670,80,game,Game code,sub_00474670,unknown,,
 0x004746c0,69,game,Game code,sub_004746c0,unknown,,
 0x00474710,61,game,Game code,Float_SameF,classified,,Difference below a small limit
@@ -1411,18 +1411,18 @@ address,size,category,group,name,status,doc,notes
 0x00478410,185,game,Game code,Atlas_FindPlace,documented,re/drawing.md,Right of or below an earlier picture
 0x004784d0,243,game,Game code,Atlas_Arrange,documented,re/drawing.md,
 0x004785d0,559,game,Game code,AnimationAtlas_Build,documented,re/drawing.md,Up to 64 pictures of one cell in one
-0x00478800,64,game,Game code,Rect_Overlap,classified,,Whether two rectangles touch
+0x00478800,64,game,Game code,Rect_Overlap,identified,,
 0x00478840,328,game,Game code,Atlas_Sort,identified,re/drawing.md,
 0x00478990,1113,game,Game code,Atlas_SortPartition,identified,re/drawing.md,
 0x00478df0,451,game,Game code,Atlas_SortMedian,identified,re/drawing.md,
 0x00478fc0,111,game,Game code,Atlas_SortMakeHeap,identified,re/drawing.md,
 0x00479030,130,game,Game code,Atlas_SortHeap,identified,re/drawing.md,
 0x004790c0,294,game,Game code,Atlas_SortInsertion,identified,re/drawing.md,
-0x004791f0,83,game,Game code,TextFormat_4791f0,classified,,
-0x00479250,206,game,Game code,TextFormat_479250,classified,,
-0x00479320,157,game,Game code,TextFormat_479320,classified,,
-0x004793c0,91,game,Game code,TextFormat_4793c0,classified,,
-0x00479420,107,game,Game code,TextFormat_479420,classified,,
+0x004791f0,83,game,Game code,Atlas_SortSwap,documented,re/containers.md,20 bytes
+0x00479250,206,game,Game code,Atlas_SortSiftDown,documented,re/containers.md,20 bytes
+0x00479320,157,game,Game code,Atlas_SortSiftUp,documented,re/containers.md,20 bytes
+0x004793c0,91,game,Game code,Atlas_SortMoveBack,documented,re/containers.md,20 bytes
+0x00479420,107,game,Game code,Atlas_SortPopHeap,documented,re/containers.md,20 bytes
 0x00479490,175,game,Game code,Track_FirstUse,identified,,
 0x00479540,465,game,Game code,Reanim_LoadDefinition,documented,re/animation.md,Missing values take the frame before
 0x00479720,175,game,Game code,Reanim_FreeDefinition,identified,re/animation.md,Definition and its atlas
@@ -1478,101 +1478,101 @@ address,size,category,group,name,status,doc,notes
 0x0047c6c0,82,game,Game code,Reanim_FindInside,identified,re/animation.md,
 0x0047c720,46,game,Game code,sub_0047c720,unknown,,
 0x0047c750,114,game,Game code,Effects_AddReanim,identified,re/animation.md,
-0x0047c7d0,1910,game,Game code,Resources_LoadGroupByName,identified,re/startup.md,one generated loader per group
+0x0047c7d0,1910,game,Game code,Resources_LoadGroupByName,documented,re/resources.md,chooses the generated function
 0x0047cf50,68,game,Game code,Vector_Free47cf50,classified,,
-0x0047cfa0,15471,game,Game code,Resources_Load_Zombatar,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x0047cfa0,15471,game,Game code,Resources_Load_Zombatar,documented,re/resources.md,pointers of the group into global variables
 0x00480c0f,25,game,Game code,Unwind_480c0f,classified,,Error path of a compiled-file reader or container
-0x00480c30,1616,game,Game code,Resources_Load_Almanac,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00480c30,1616,game,Game code,Resources_Load_Almanac,documented,re/resources.md,pointers of the group into global variables
 0x00481280,25,game,Game code,Unwind_481280,classified,,Error path of a compiled-file reader or container
-0x004812a0,153,game,Game code,Resources_Load_AwardScreen,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004812a0,153,game,Game code,Resources_Load_AwardScreen,documented,re/resources.md,pointers of the group into global variables
 0x00481339,25,game,Game code,Unwind_481339,classified,,Error path of a compiled-file reader or container
-0x00481360,335,game,Game code,Resources_Load_Background1,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00481360,335,game,Game code,Resources_Load_Background1,documented,re/resources.md,pointers of the group into global variables
 0x004814af,25,game,Game code,Unwind_4814af,classified,,Error path of a compiled-file reader or container
-0x004814d0,335,game,Game code,Resources_Load_Background2,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004814d0,335,game,Game code,Resources_Load_Background2,documented,re/resources.md,pointers of the group into global variables
 0x0048161f,25,game,Game code,Unwind_48161f,classified,,Error path of a compiled-file reader or container
-0x00481640,335,game,Game code,Resources_Load_Background3,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00481640,335,game,Game code,Resources_Load_Background3,documented,re/resources.md,pointers of the group into global variables
 0x0048178f,25,game,Game code,Unwind_48178f,classified,,Error path of a compiled-file reader or container
-0x004817b0,513,game,Game code,Resources_Load_Background4,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004817b0,513,game,Game code,Resources_Load_Background4,documented,re/resources.md,pointers of the group into global variables
 0x004819b1,25,game,Game code,Unwind_4819b1,classified,,Error path of a compiled-file reader or container
-0x004819d0,246,game,Game code,Resources_Load_Background5,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004819d0,246,game,Game code,Resources_Load_Background5,documented,re/resources.md,pointers of the group into global variables
 0x00481ac6,25,game,Game code,Unwind_481ac6,classified,,Error path of a compiled-file reader or container
-0x00481ae0,246,game,Game code,Resources_Load_Background6,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00481ae0,246,game,Game code,Resources_Load_Background6,documented,re/resources.md,pointers of the group into global variables
 0x00481bd6,25,game,Game code,Unwind_481bd6,classified,,Error path of a compiled-file reader or container
-0x00481bf0,326,game,Game code,Resources_Load_BackgroundUnsodded,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00481bf0,326,game,Game code,Resources_Load_BackgroundUnsodded,documented,re/resources.md,pointers of the group into global variables
 0x00481d36,25,game,Game code,Unwind_481d36,classified,,Error path of a compiled-file reader or container
-0x00481d50,755,game,Game code,Resources_Load_ChallengeScreen,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00481d50,755,game,Game code,Resources_Load_ChallengeScreen,documented,re/resources.md,pointers of the group into global variables
 0x00482043,25,game,Game code,Unwind_482043,classified,,Error path of a compiled-file reader or container
-0x00482060,1062,game,Game code,Resources_Load_Credits,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00482060,1062,game,Game code,Resources_Load_Credits,documented,re/resources.md,pointers of the group into global variables
 0x00482486,25,game,Game code,Unwind_482486,classified,,Error path of a compiled-file reader or container
-0x004824a0,153,game,Game code,Resources_Load_GreenHouseGarden,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004824a0,153,game,Game code,Resources_Load_GreenHouseGarden,documented,re/resources.md,pointers of the group into global variables
 0x00482539,25,game,Game code,Unwind_482539,classified,,Error path of a compiled-file reader or container
-0x00482560,153,game,Game code,Resources_Load_GreenHouseOverlay,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00482560,153,game,Game code,Resources_Load_GreenHouseOverlay,documented,re/resources.md,pointers of the group into global variables
 0x004825f9,25,game,Game code,Unwind_4825f9,classified,,Error path of a compiled-file reader or container
-0x00482620,153,game,Game code,Resources_Load_MushroomGarden,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00482620,153,game,Game code,Resources_Load_MushroomGarden,documented,re/resources.md,pointers of the group into global variables
 0x004826b9,25,game,Game code,Unwind_4826b9,classified,,Error path of a compiled-file reader or container
-0x004826e0,2131,game,Game code,Resources_Load_Store,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004826e0,2131,game,Game code,Resources_Load_Store,documented,re/resources.md,pointers of the group into global variables
 0x00482f33,25,game,Game code,Unwind_482f33,classified,,Error path of a compiled-file reader or container
-0x00482f50,8,game,Game code,Resources_Load_TreeOfWisdom,identified,re/startup.md,generated: fetches each picture or sound of the group
-0x00482f60,153,game,Game code,Resources_Load_ZombieFinalNote,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00482f50,8,game,Game code,Resources_Load_TreeOfWisdom,documented,re/resources.md,pointers of the group into global variables
+0x00482f60,153,game,Game code,Resources_Load_ZombieFinalNote,documented,re/resources.md,pointers of the group into global variables
 0x00482ff9,25,game,Game code,Unwind_482ff9,classified,,Error path of a compiled-file reader or container
-0x00483020,153,game,Game code,Resources_Load_ZombieNote,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00483020,153,game,Game code,Resources_Load_ZombieNote,documented,re/resources.md,pointers of the group into global variables
 0x004830b9,25,game,Game code,Unwind_4830b9,classified,,Error path of a compiled-file reader or container
-0x004830e0,153,game,Game code,Resources_Load_ZombieNote1,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004830e0,153,game,Game code,Resources_Load_ZombieNote1,documented,re/resources.md,pointers of the group into global variables
 0x00483179,25,game,Game code,Unwind_483179,classified,,Error path of a compiled-file reader or container
-0x004831a0,153,game,Game code,Resources_Load_ZombieNote2,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004831a0,153,game,Game code,Resources_Load_ZombieNote2,documented,re/resources.md,pointers of the group into global variables
 0x00483239,25,game,Game code,Unwind_483239,classified,,Error path of a compiled-file reader or container
-0x00483260,153,game,Game code,Resources_Load_ZombieNote3,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00483260,153,game,Game code,Resources_Load_ZombieNote3,documented,re/resources.md,pointers of the group into global variables
 0x004832f9,25,game,Game code,Unwind_4832f9,classified,,Error path of a compiled-file reader or container
-0x00483320,153,game,Game code,Resources_Load_ZombieNote4,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00483320,153,game,Game code,Resources_Load_ZombieNote4,documented,re/resources.md,pointers of the group into global variables
 0x004833b9,25,game,Game code,Unwind_4833b9,classified,,Error path of a compiled-file reader or container
-0x004833e0,153,game,Game code,Resources_Load_ZombieNoteHelp,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004833e0,153,game,Game code,Resources_Load_ZombieNoteHelp,documented,re/resources.md,pointers of the group into global variables
 0x00483479,25,game,Game code,Unwind_483479,classified,,Error path of a compiled-file reader or container
-0x004834a0,334,game,Game code,Resources_Load_Zombiquarium,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x004834a0,334,game,Game code,Resources_Load_Zombiquarium,documented,re/resources.md,pointers of the group into global variables
 0x004835ee,25,game,Game code,Unwind_4835ee,classified,,Error path of a compiled-file reader or container
-0x00483610,335,game,Game code,Resources_Load_Init,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00483610,335,game,Game code,Resources_Load_Init,documented,re/resources.md,pointers of the group into global variables
 0x0048375f,25,game,Game code,Unwind_48375f,classified,,Error path of a compiled-file reader or container
-0x00483780,766,game,Game code,Resources_Load_LoaderBar,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00483780,766,game,Game code,Resources_Load_LoaderBar,documented,re/resources.md,pointers of the group into global variables
 0x00483a7e,25,game,Game code,Unwind_483a7e,classified,,Error path of a compiled-file reader or container
-0x00483aa0,1347,game,Game code,Resources_Load_LoadingFonts,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00483aa0,1347,game,Game code,Resources_Load_LoadingFonts,documented,re/resources.md,pointers of the group into global variables
 0x00483fe3,25,game,Game code,Unwind_483fe3,classified,,Error path of a compiled-file reader or container
-0x00484000,32408,game,Game code,Resources_Load_LoadingImages,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00484000,32408,game,Game code,Resources_Load_LoadingImages,documented,re/resources.md,pointers of the group into global variables
 0x0048be98,28,game,Game code,Unwind_48be98,classified,,Error path
-0x0048bec0,8743,game,Game code,Resources_Load_LoadingSounds,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x0048bec0,8743,game,Game code,Resources_Load_LoadingSounds,documented,re/resources.md,pointers of the group into global variables
 0x0048e0e7,25,game,Game code,Unwind_48e0e7,classified,,Error path of a compiled-file reader or container
 0x0048e100,305,game,Game code,SyncPicture_NameById,identified,,
 0x0048e240,9,game,Game code,sub_0048e240,unknown,,
-0x0048e250,144,game,Game code,Map_48e250,classified,,std
+0x0048e250,144,game,Game code,Map_48e250,documented,re/containers.md,numbers from the properties file
 0x0048e2e0,43,game,Game code,sub_0048e2e0,unknown,,
-0x0048e310,130,game,Game code,Map_48e310,classified,,std
+0x0048e310,130,game,Game code,Map_48e310,documented,re/containers.md,pictures by number for saved levels
 0x0048e3a0,53,game,Game code,sub_0048e3a0,unknown,,
-0x0048e3e0,117,game,Game code,Map_48e3e0,classified,,std
+0x0048e3e0,117,game,Game code,Map_48e3e0,documented,re/containers.md,pictures by number for saved levels
 0x0048e460,34,game,Game code,String_Free48e460,classified,,
 0x0048e490,13,game,Game code,sub_0048e490,unknown,,
 0x0048e4a0,40,game,Game code,sub_0048e4a0,unknown,,
 0x0048e4d0,112,game,Game code,Map_48e4d0,classified,,std
 0x0048e540,56,game,Game code,sub_0048e540,unknown,,
 0x0048e580,44,game,Game code,sub_0048e580,unknown,,
-0x0048e5b0,124,game,Game code,Map_48e5b0,classified,,std
-0x0048e630,412,game,Game code,Tree_Balance48e630,classified,,std map
+0x0048e5b0,124,game,Game code,Map_48e5b0,documented,re/containers.md,pictures by number for saved levels
+0x0048e630,412,game,Game code,Tree_Balance48e630,documented,re/containers.md,pictures by number for saved levels
 0x0048e7d0,57,game,Game code,sub_0048e7d0,unknown,,
 0x0048e810,67,game,Game code,sub_0048e810,unknown,,
-0x0048e860,386,game,Game code,Tree_Balance48e860,classified,,std map
-0x0048e9f0,214,game,Game code,Tree_48e9f0,classified,,std
-0x0048ead0,476,game,Game code,Tree_Insert48ead0,classified,,std map
-0x0048ecb0,138,game,Game code,Map_48ecb0,classified,,std
-0x0048ed40,237,game,Game code,Tree_FindOrInsert48ed40,classified,,std
-0x0048ee30,207,game,Game code,Tree_48ee30,classified,,std
-0x0048ef00,532,game,Game code,Tree_Insert48ef00,classified,,std map
-0x0048f120,746,game,Game code,Tree_Insert48f120,classified,,std map
+0x0048e860,386,game,Game code,Tree_Balance48e860,documented,re/containers.md,numbers from the properties file
+0x0048e9f0,214,game,Game code,Tree_48e9f0,documented,re/containers.md,numbers from the properties file
+0x0048ead0,476,game,Game code,Tree_Insert48ead0,documented,re/containers.md,numbers from the properties file
+0x0048ecb0,138,game,Game code,Map_48ecb0,documented,re/containers.md,numbers from the properties file
+0x0048ed40,237,game,Game code,Tree_FindOrInsert48ed40,documented,re/containers.md,pictures by number for saved levels
+0x0048ee30,207,game,Game code,Tree_48ee30,documented,re/containers.md,pictures by number for saved levels
+0x0048ef00,532,game,Game code,Tree_Insert48ef00,documented,re/containers.md,pictures by number for saved levels
+0x0048f120,746,game,Game code,Tree_Insert48f120,documented,re/containers.md,numbers from the properties file
 0x0048f410,80,game,Game code,sub_0048f410,unknown,,
 0x0048f460,55,game,Game code,sub_0048f460,unknown,,
-0x0048f4a0,147,game,Game code,Map_48f4a0,classified,,std
+0x0048f4a0,147,game,Game code,Map_48f4a0,documented,re/containers.md,numbers from the properties file
 0x0048f533,21,game,Game code,Unwind_48f533,classified,,Error path of a compiled-file reader or container
-0x0048f550,97,game,Game code,Map_48f550,classified,,std
-0x0048f5c0,720,game,Game code,Tree_Insert48f5c0,classified,,std map
+0x0048f550,97,game,Game code,Map_48f550,documented,re/containers.md,numbers from the properties file
+0x0048f5c0,720,game,Game code,Tree_Insert48f5c0,documented,re/containers.md,pictures by number for saved levels
 0x0048f890,69,game,Game code,sub_0048f890,unknown,,
 0x0048f8e0,73,game,Game code,sub_0048f8e0,unknown,,
-0x0048f930,86,game,Game code,Map_48f930,classified,,std
+0x0048f930,86,game,Game code,Map_48f930,documented,re/containers.md,numbers from the properties file
 0x0048f990,28,game,Game code,sub_0048f990,unknown,,
 0x0048f9b0,142,game,Game code,SyncBytes,documented,re/saved_level.md,"length first, then the bytes; a wrong length or short file marks the load as failed and gives zeros"
 0x0048fa40,167,game,Game code,SyncAnimationKind,identified,,
@@ -1594,11 +1594,11 @@ address,size,category,group,name,status,doc,notes
 0x00490b30,229,game,Game code,SyncProjectilePool,identified,re/saved_level.md,same shape
 0x00490c20,229,game,Game code,SyncCoinPool,identified,re/saved_level.md,same shape
 0x00490d10,232,game,Game code,SyncLawnMowerPool,identified,re/saved_level.md,same shape
-0x00490e00,260,game,Game code,SavedLevel_SyncZombies,identified,,Pool of zombies
-0x00490f10,229,game,Game code,SavedLevel_SyncPlants,identified,,Pool of plants
-0x00491000,229,game,Game code,SavedLevel_SyncPool491000,classified,,
-0x004910f0,229,game,Game code,SyncPool_ec,identified,re/saved_level.md,"grid items, and a second pool with the same record size"
-0x004911e0,229,game,Game code,SavedLevel_SyncPool4911e0,classified,,
+0x00490e00,260,game,Game code,SavedLevel_SyncSystems,documented,re/containers.md,particle systems 0x2c
+0x00490f10,229,game,Game code,SavedLevel_SyncEmitters,documented,re/containers.md,0xb0
+0x00491000,229,game,Game code,SavedLevel_SyncPool_a0,documented,re/containers.md,particles and animations
+0x004910f0,229,game,Game code,SyncPool_ec,documented,re/containers.md,grid items and trails
+0x004911e0,229,game,Game code,SavedLevel_SyncAttachments,documented,re/containers.md,0x30c
 0x004912d0,475,game,Game code,CopySeedDialog_Construct,documented,re/seed_choice.md,
 0x004914b0,74,game,Game code,CopySeedDialog_Destruct,documented,re/seed_choice.md,
 0x00491500,153,game,Game code,ImitaterScreen_PlantAt,documented,re/seed_choice.md,
@@ -1612,7 +1612,7 @@ address,size,category,group,name,status,doc,notes
 0x00491b50,2833,game,Game code,SeedChooser_Construct,documented,re/intro.md,0x006f9180; choose your plants text
 0x00492670,30,game,Game code,SeedChooser_Delete,documented,re/seed_choice.md,
 0x00492690,681,game,Game code,SeedChooser_DaveChooses,documented,re/intro.md,"Three plants in later adventures, equally likely, fixed seed"
-0x00492940,453,game,Game code,SeedChooser_ShowsUpgradeRow,documented,re/seed_choice.md,Does not ask for type 46; checked in the emulator
+0x00492940,453,game,Game code,SeedChooser_ShowsUpgradeRow,documented,re/seed_choice.md,any plant to buy owned or adventure done
 0x00492b10,115,game,Game code,SeedChooser_PlaceInChoice,documented,re/seed_choice.md,Place of a packet; checked in the emulator
 0x00492b90,65,game,Game code,SeedChooser_SlotPlace,documented,re/seed_choice.md,
 0x00492be0,218,game,Game code,SeedChooser_Destruct,documented,re/seed_choice.md,
@@ -1826,7 +1826,7 @@ address,size,category,group,name,status,doc,notes
 0x00520040,167,game,Particles trails and definitions,Text_DrawCentred,documented,re/text.md,
 0x005200f0,189,game,Particles trails and definitions,Image_DrawStretched,documented,re/drawing.md,One fixed picture stretched
 0x005201b0,15,game,Particles trails and definitions,Object_Construct5201b0,classified,,
-0x005201c0,1952,game,Particles trails and definitions,Text_DrawWithTransform,classified,,
+0x005201c0,1952,game,Particles trails and definitions,Text_DrawWithTransform,identified,,letters through a matrix
 0x00520960,85,game,Particles trails and definitions,Image_DrawCellPlain,documented,re/drawing.md,
 0x005209c0,127,game,Particles trails and definitions,Matrix_FromScaleAngle,documented,re/drawing.md,
 0x00520a40,373,game,Particles trails and definitions,Image_DrawTransformed,documented,re/drawing.md,
@@ -1842,52 +1842,52 @@ address,size,category,group,name,status,doc,notes
 0x00521420,147,game,Particles trails and definitions,Colour_Add,documented,re/drawing.md,Sum cut off at 255
 0x005214c0,46,game,Particles trails and definitions,Color_Multiply,documented,re/drawing.md,
 0x005214f0,207,game,Particles trails and definitions,Colour_Multiply,documented,re/drawing.md,
-0x005215c0,228,game,Particles trails and definitions,Pictures_LoadGroup,identified,re/levels.md,takes a group name
+0x005215c0,228,game,Particles trails and definitions,Pictures_LoadGroup,documented,re/resources.md,once per group; names kept
 0x005216b0,211,game,Particles trails and definitions,Picture_FromName,classified,,
-0x00521790,440,game,Particles trails and definitions,Pictures_LoadNext,classified,,
-0x00521950,133,game,Particles trails and definitions,Pool_521950,classified,,
+0x00521790,440,game,Particles trails and definitions,Pictures_LoadNext,documented,re/resources.md,one picture sound or font
+0x00521950,133,game,Particles trails and definitions,Pool_521950,documented,re/containers.md,
 0x005219e0,80,game,Particles trails and definitions,Pools_FreeAll,classified,,Empties a list of tables at exit
 0x00521a30,187,game,Particles trails and definitions,Text_ReplaceName,documented,re/text.md,
 0x00521af0,211,game,Particles trails and definitions,Text_ReplaceNumber,documented,re/text.md,
 0x00521bd0,176,game,Particles trails and definitions,Vector_521bd0,classified,,std
 0x00521c80,14,game,Particles trails and definitions,sub_00521c80,unknown,,
-0x00521c90,138,game,Particles trails and definitions,Map_521c90,classified,,std
-0x00521d20,193,game,Particles trails and definitions,Map_521d20,classified,,std
+0x00521c90,138,game,Particles trails and definitions,Map_521c90,documented,re/containers.md,fonts
+0x00521d20,193,game,Particles trails and definitions,Map_521d20,documented,re/containers.md,fonts
 0x00521df0,13,game,Particles trails and definitions,sub_00521df0,unknown,,
-0x00521e00,284,game,Particles trails and definitions,Tree_FindOrInsert521e00,classified,,
+0x00521e00,284,game,Particles trails and definitions,Tree_FindOrInsert521e00,documented,re/containers.md,names of loaded resource groups
 0x00521f20,13,game,Particles trails and definitions,sub_00521f20,unknown,,
-0x00521f30,386,game,Particles trails and definitions,Tree_Balance521f30,classified,,std map
+0x00521f30,386,game,Particles trails and definitions,Tree_Balance521f30,documented,re/containers.md,resources by name
 0x005220c0,11,game,Particles trails and definitions,sub_005220c0,unknown,,
 0x005220d0,55,game,Particles trails and definitions,sub_005220d0,unknown,,
 0x00522110,47,game,Particles trails and definitions,sub_00522110,unknown,,
 0x00522140,29,game,Particles trails and definitions,sub_00522140,unknown,,
 0x00522160,12,game,Particles trails and definitions,sub_00522160,unknown,,
-0x00522170,939,game,Particles trails and definitions,String_ReplacePart,identified,,Library: replaces a part of a text
+0x00522170,939,game,Particles trails and definitions,String_ReplacePart,documented,re/containers.md,
 0x00522520,10,game,Particles trails and definitions,sub_00522520,unknown,,
-0x00522530,462,game,Particles trails and definitions,Tree_Balance522530,classified,,std map
+0x00522530,462,game,Particles trails and definitions,Tree_Balance522530,documented,re/containers.md,fonts
 0x00522700,38,game,Particles trails and definitions,sub_00522700,unknown,,
 0x00522730,4,game,Particles trails and definitions,sub_00522730,unknown,,
 0x00522740,4,game,Particles trails and definitions,sub_00522740,unknown,,
-0x00522750,478,game,Particles trails and definitions,Tree_Insert522750,classified,,std map
+0x00522750,478,game,Particles trails and definitions,Tree_Insert522750,documented,re/containers.md,names of loaded resource groups
 0x00522930,4,game,Particles trails and definitions,sub_00522930,unknown,,
-0x00522940,489,game,Particles trails and definitions,Tree_Insert522940,classified,,std map
+0x00522940,489,game,Particles trails and definitions,Tree_Insert522940,documented,re/containers.md,resources by name
 0x00522b30,43,game,Particles trails and definitions,sub_00522b30,unknown,,
 0x00522b60,25,game,Particles trails and definitions,sub_00522b60,unknown,,
 0x00522b80,4,game,Particles trails and definitions,sub_00522b80,unknown,,
 0x00522b90,28,game,Particles trails and definitions,sub_00522b90,unknown,,
 0x00522bb0,4,game,Particles trails and definitions,sub_00522bb0,unknown,,
-0x00522bc0,247,game,Particles trails and definitions,Tree_FindOrInsert522bc0,classified,,std
-0x00522cc0,491,game,Particles trails and definitions,Tree_Insert522cc0,classified,,std map
+0x00522bc0,247,game,Particles trails and definitions,Tree_FindOrInsert522bc0,documented,re/containers.md,fonts
+0x00522cc0,491,game,Particles trails and definitions,Tree_Insert522cc0,documented,re/containers.md,fonts
 0x00522eb0,4,game,Particles trails and definitions,sub_00522eb0,unknown,,
 0x00522ec0,4,game,Particles trails and definitions,sub_00522ec0,unknown,,
 0x00522ed0,76,game,Particles trails and definitions,sub_00522ed0,unknown,,
 0x00522f20,80,game,Particles trails and definitions,sub_00522f20,unknown,,
-0x00522f70,136,game,Particles trails and definitions,Map_522f70,classified,,std
+0x00522f70,136,game,Particles trails and definitions,Map_522f70,documented,re/containers.md,names of loaded resource groups
 0x00522ff8,21,game,Particles trails and definitions,Unwind_522ff8,classified,,Error path of a compiled-file reader or container
 0x00523010,4,game,Particles trails and definitions,sub_00523010,unknown,,
 0x00523020,76,game,Particles trails and definitions,sub_00523020,unknown,,
 0x00523070,7,game,Particles trails and definitions,sub_00523070,unknown,,
-0x00523080,147,game,Particles trails and definitions,Map_523080,classified,,std
+0x00523080,147,game,Particles trails and definitions,Map_523080,documented,re/containers.md,resources by name
 0x00523113,21,game,Particles trails and definitions,Unwind_523113,classified,,Error path of a compiled-file reader or container
 0x00523130,12,game,Particles trails and definitions,sub_00523130,unknown,,
 0x00523140,12,game,Particles trails and definitions,sub_00523140,unknown,,
@@ -1900,18 +1900,18 @@ address,size,category,group,name,status,doc,notes
 0x00523270,5,game,Particles trails and definitions,sub_00523270,unknown,,
 0x00523280,19,game,Particles trails and definitions,sub_00523280,unknown,,
 0x005232a0,5,game,Particles trails and definitions,sub_005232a0,unknown,,
-0x005232b0,119,game,Particles trails and definitions,Map_5232b0,classified,,std
-0x00523330,119,game,Particles trails and definitions,Map_523330,classified,,std
-0x005233b0,119,game,Particles trails and definitions,Map_5233b0,classified,,std
-0x00523430,97,game,Particles trails and definitions,Map_523430,classified,,std
+0x005232b0,119,game,Particles trails and definitions,Map_5232b0,documented,re/containers.md,names of loaded resource groups
+0x00523330,119,game,Particles trails and definitions,Map_523330,documented,re/containers.md,resources by name
+0x005233b0,119,game,Particles trails and definitions,Map_5233b0,documented,re/containers.md,fonts
+0x00523430,97,game,Particles trails and definitions,Map_523430,documented,re/containers.md,fonts
 0x005234a0,28,game,Particles trails and definitions,sub_005234a0,unknown,,
 0x005234c0,19,game,Particles trails and definitions,sub_005234c0,unknown,,
 0x005234e0,5,game,Particles trails and definitions,sub_005234e0,unknown,,
 0x005234f0,28,game,Particles trails and definitions,sub_005234f0,unknown,,
-0x00523510,81,game,Particles trails and definitions,Allocate_Array523510,classified,,Array of 44-byte entries
-0x00523570,84,game,Particles trails and definitions,Vector_523570,classified,,std
-0x005235d0,85,game,Particles trails and definitions,Vector_5235d0,classified,,std
-0x00523630,45,game,Particles trails and definitions,App_ErrorBox,classified,,Message window
+0x00523510,81,game,Particles trails and definitions,Allocate_Array523510,documented,re/containers.md,room for so many elements; stops with an error when too ma
+0x00523570,84,game,Particles trails and definitions,Vector_523570,documented,re/containers.md,room for so many elements; stops with an error when too ma
+0x005235d0,85,game,Particles trails and definitions,Vector_5235d0,documented,re/containers.md,room for so many elements; stops with an error when too ma
+0x00523630,45,game,Particles trails and definitions,App_ErrorBox,identified,,message window
 0x00523660,1,game,Particles trails and definitions,Empty_NoArguments,identified,,Does nothing
 0x00523670,158,game,Particles trails and definitions,Sound_Construct,documented,re/music.md,
 0x00523710,107,game,Particles trails and definitions,Sound_FreeFinished,documented,re/music.md,
@@ -1961,14 +1961,14 @@ address,size,category,group,name,status,doc,notes
 0x00527070,155,game,Particles trails and definitions,ParticlePools_Construct,identified,re/particles.md,1024 systems; emitters and particles
 0x00527110,196,game,Particles trails and definitions,Particles_FreeAllSystems,identified,re/particles.md,
 0x005271e0,93,game,Particles trails and definitions,Effects_AddParticles,documented,re/effects.md,
-0x00527240,113,game,Particles trails and definitions,List_AddFirst,identified,re/particles.md,Pool of 12-byte list entries
-0x005272c0,116,game,Particles trails and definitions,List_AddLast,identified,re/particles.md,Pool of 12-byte list entries
-0x00527340,139,game,Particles trails and definitions,Pool_AddSystem,identified,re/particles.md,
-0x005273d0,142,game,Particles trails and definitions,Pool_AddEmitter,identified,re/particles.md,
-0x00527460,123,game,Particles trails and definitions,Pool_AddParticle,identified,re/particles.md,
-0x005274e0,38,game,Particles trails and definitions,Pool_GetParticle,classified,,Particle of an id
-0x00527510,112,game,Particles trails and definitions,Pak_FileOpen527510,classified,,
-0x00527580,96,game,Particles trails and definitions,Pak_FileOpen527580,classified,,
+0x00527240,113,game,Particles trails and definitions,List_AddFirst,documented,re/containers.md,
+0x005272c0,116,game,Particles trails and definitions,List_AddLast,documented,re/containers.md,
+0x00527340,139,game,Particles trails and definitions,Pool_AddSystem,documented,re/containers.md,
+0x005273d0,142,game,Particles trails and definitions,Pool_AddEmitter,documented,re/containers.md,
+0x00527460,123,game,Particles trails and definitions,Pool_AddParticle,documented,re/containers.md,
+0x005274e0,38,game,Particles trails and definitions,Pool_GetParticle,documented,re/containers.md,
+0x00527510,112,game,Particles trails and definitions,Pak_FileOpen527510,documented,re/resources.md,copy of 0x4603a0
+0x00527580,96,game,Particles trails and definitions,Pak_FileOpen527580,documented,re/resources.md,copy of 0x460410
 0x005275e0,275,game,Particles trails and definitions,Text_ReadName,documented,re/text.md,Between [ and ]
 0x00527700,67,game,Particles trails and definitions,Text_RemoveReturns,documented,re/text.md,Removes character 13
 0x00527750,192,game,Particles trails and definitions,Text_ReadValue,documented,re/text.md,Up to the next [
@@ -1983,9 +1983,9 @@ address,size,category,group,name,status,doc,notes
 0x00527ff0,732,game,Particles trails and definitions,Text_DrawLine,documented,re/text.md,format marks
 0x005282d0,1250,game,Particles trails and definitions,Text_DrawLines,documented,re/text.md,wraps and draws text with format marks
 0x005287c0,276,game,Particles trails and definitions,Text_DrawWrapped,documented,re/text.md,
-0x005288e0,144,game,Particles trails and definitions,Map_5288e0,classified,,std
-0x00528970,500,game,Particles trails and definitions,String_ReplaceChars,identified,,Library: replaces a part of a text
-0x00528b70,138,game,Particles trails and definitions,Map_528b70,classified,,std
+0x005288e0,144,game,Particles trails and definitions,Map_5288e0,documented,re/containers.md,texts of the program
+0x00528970,500,game,Particles trails and definitions,String_ReplaceChars,documented,re/containers.md,
+0x00528b70,138,game,Particles trails and definitions,Map_528b70,documented,re/containers.md,texts of the program
 0x00528c00,4,game,Particles trails and definitions,sub_00528c00,unknown,,
 0x00528c10,488,game,Particles trails and definitions,ToolTip_SplitLines,documented,re/dialogs.md,
 0x00528e00,473,game,Particles trails and definitions,ToolTip_CalculateSize,documented,re/dialogs.md,
@@ -2014,7 +2014,7 @@ address,size,category,group,name,status,doc,notes
 0x00529c60,91,game,Particles trails and definitions,Strings_Allocate,classified,,framework
 0x00529cc0,35,game,Particles trails and definitions,sub_00529cc0,unknown,,
 0x00529cf0,28,game,Particles trails and definitions,sub_00529cf0,unknown,,
-0x00529d10,78,game,Particles trails and definitions,Vector_Destruct529d10,classified,,Array of 28-byte entries
+0x00529d10,78,game,Particles trails and definitions,Vector_Destruct529d10,documented,re/containers.md,curves
 0x00529d60,7,game,Particles trails and definitions,sub_00529d60,unknown,,
 0x00529d70,105,game,Particles trails and definitions,Strings_Fill,classified,,framework
 0x00529dd9,48,game,Particles trails and definitions,String_Unwind529dd9,classified,,"Runtime library, error path"
@@ -2030,12 +2030,12 @@ address,size,category,group,name,status,doc,notes
 0x0052a430,54,game,Particles trails and definitions,Trail_Update,documented,re/particles.md,Age; begins again or is gone
 0x0052a470,398,game,Particles trails and definitions,Trail_NormalAt,documented,re/particles.md,Edge direction by the bisector
 0x0052a600,1745,game,Particles trails and definitions,Trail_Draw,documented,re/particles.md,
-0x0052ace0,85,game,Particles trails and definitions,Input_ConstructCheats,classified,,
-0x0052ad40,58,game,Particles trails and definitions,Input_AddCheatText,classified,,Letter by letter
-0x0052ad80,135,game,Particles trails and definitions,Input_AddCheatWord,classified,,
-0x0052ae10,231,game,Particles trails and definitions,Input_TypedMatches,identified,,for typed words
+0x0052ace0,85,game,Particles trails and definitions,Input_ConstructWord,documented,re/app_life.md,keys to wait for
+0x0052ad40,58,game,Particles trails and definitions,Input_AddWord,identified,,letter by letter
+0x0052ad80,135,game,Particles trails and definitions,Input_AddKey,identified,,letter made a key
+0x0052ae10,231,game,Particles trails and definitions,Input_TypedMatches,documented,re/app_life.md,keeps the last keys; true on the last one
 0x0052af00,41,game,Particles trails and definitions,sub_0052af00,unknown,,
-0x0052af30,143,game,Particles trails and definitions,String_52af30,classified,,
+0x0052af30,143,game,Particles trails and definitions,String_52af30,documented,re/containers.md,
 0x0052afc0,1097,game,Particles trails and definitions,UserDialog_Construct,documented,re/dialogs.md,
 0x0052b410,30,game,Particles trails and definitions,UserDialog_Delete,documented,re/dialogs.md,
 0x0052b430,158,game,Particles trails and definitions,UserDialog_Destruct,documented,re/dialogs.md,
@@ -2341,7 +2341,7 @@ address,size,category,group,name,status,doc,notes
 0x00547cd0,68,game,Game code,Zombie_HideTrack,documented,re/zombie_life.md,Hides a track of the zombie's animation
 0x00547d20,66,game,Game code,Zombie_SetTrackPicture,documented,re/zombie_life.md,Replacement picture for a track of the zombie
 0x00547d70,853,game,Game code,Zombie_PlayDeath,documented,re/zombie_life.md,
-0x005480d0,271,game,Game code,Zombie_DustWhenFalling,documented,re/zombie_life.md,"effect 99, not in water or on a roof"
+0x005480d0,271,game,Game code,Zombie_DropFlowers,documented,re/zombie_life.md,0x577e particles Daisy
 0x005481e0,2156,game,Game code,Zombie_UpdateDying,documented,re/zombies.md,state 1
 0x00548a50,100,game,Game code,Zombie_UpdateState3,documented,re/zombies.md,state 3
 0x00548ac0,201,game,Game code,Zombie_HasShadow,documented,re/zombie_life.md,
@@ -2377,7 +2377,7 @@ address,size,category,group,name,status,doc,notes
 0x0054b540,286,game,Game code,Zombie_PreloadReanim,documented,re/zombie_life.md,
 0x0054b660,395,game,Game code,Boss_ShowDamage,documented,re/objects_life.md,head parts
 0x0054b7f0,244,game,Game code,Zombie_ShowMustache,documented,re/zombie_life.md,
-0x0054b8f0,260,game,Game code,Zombie_ShowPlantHead,documented,re/zombie_life.md,types 26 to 31
+0x0054b8f0,260,game,Game code,Zombie_ShowGlasses,documented,re/zombie_life.md,one of four glasses on anim_head1
 0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,documented,re/zombie_life.md,"Sets the flags 0x5c, 0x5e, 0x5f of a track"
 0x0054ba50,6,game,Game code,sub_0054ba50,unknown,,
 0x0054ba60,38,game,Game code,sub_0054ba60,unknown,,
@@ -3496,7 +3496,7 @@ address,size,category,group,name,status,doc,notes
 0x005cc380,104,framework,Application resources and network,sub_005cc380,unknown,,
 0x005cc3f0,3775,framework,Application resources and network,sub_005cc3f0,unknown,,
 0x005cd2b0,521,framework,Application resources and network,sub_005cd2b0,unknown,,
-0x005cd4c0,60,framework,Application resources and network,sub_005cd4c0,unknown,,
+0x005cd4c0,60,framework,Application resources and network,SexyAppBase_ForgetLateTime,documented,re/app_life.md,no catching up after long work
 0x005cd500,20,framework,Application resources and network,sub_005cd500,unknown,,
 0x005cd520,28,framework,Application resources and network,sub_005cd520,classified,,"vtable slot of SexyApp@Sexy[97], SexyAppBase@Sexy[97], vtable_6f19e0[97]"
 0x005cd540,1816,framework,Application resources and network,sub_005cd540,unknown,,
@@ -3531,17 +3531,17 @@ address,size,category,group,name,status,doc,notes
 0x005d2300,45,framework,Application resources and network,sub_005d2300,unknown,,
 0x005d2330,33,framework,Application resources and network,sub_005d2330,unknown,,
 0x005d2360,48,framework,Application resources and network,sub_005d2360,unknown,,
-0x005d2390,719,framework,Application resources and network,sub_005d2390,classified,,vtable slot of SexyAppBase@Sexy[23]
+0x005d2390,719,framework,Application resources and network,SexyAppBase_WriteRegistry,documented,re/app_life.md,volumes window pointer sync
 0x005d2660,624,framework,Application resources and network,sub_005d2660,unknown,,
 0x005d28d0,42,framework,Application resources and network,sub_005d28d0,unknown,,
 0x005d2900,1191,framework,Application resources and network,sub_005d2900,unknown,,
 0x005d2db0,142,framework,Application resources and network,sub_005d2db0,unknown,,
 0x005d2e40,77,framework,Application resources and network,sub_005d2e40,unknown,,
 0x005d2e90,58,framework,Application resources and network,sub_005d2e90,unknown,,
-0x005d2ed0,1216,framework,Application resources and network,sub_005d2ed0,classified,,vtable slot of SexyAppBase@Sexy[24]
+0x005d2ed0,1216,framework,Application resources and network,SexyAppBase_ReadRegistry,documented,re/app_life.md,volumes window pointer sync
 0x005d3390,920,framework,Application resources and network,sub_005d3390,unknown,,
-0x005d3730,43,framework,Application resources and network,App_WriteBuffer,identified,re/saved_level.md,"name, buffer"
-0x005d3760,1887,framework,Application resources and network,App_ReadBuffer,identified,re/saved_level.md,"name, buffer"
+0x005d3730,43,framework,Application resources and network,App_WriteBuffer,documented,re/app_life.md,name  buffer
+0x005d3760,1887,framework,Application resources and network,App_ReadBuffer,documented,re/app_life.md,name  buffer
 0x005d3ec0,243,framework,Application resources and network,sub_005d3ec0,unknown,,
 0x005d3fc0,52,framework,Application resources and network,sub_005d3fc0,unknown,,
 0x005d4000,76,framework,Application resources and network,sub_005d4000,classified,,"vtable slot of SexyApp@Sexy[39], SexyAppBase@Sexy[39], vtable_6f19e0[39]"
@@ -3549,9 +3549,9 @@ address,size,category,group,name,status,doc,notes
 0x005d4520,388,framework,Application resources and network,sub_005d4520,classified,,"vtable slot of SexyApp@Sexy[42], SexyAppBase@Sexy[42]"
 0x005d46b0,71,framework,Application resources and network,sub_005d46b0,unknown,,
 0x005d4700,30,framework,Application resources and network,sub_005d4700,unknown,,
-0x005d4720,121,framework,Application resources and network,sub_005d4720,classified,,vtable slot of SexyAppBase@Sexy[8]
+0x005d4720,121,framework,Application resources and network,SexyAppBase_Update,documented,re/app_life.md,widgets unless minimised
 0x005d47a0,62,framework,Application resources and network,sub_005d47a0,classified,,"vtable slot of SexyApp@Sexy[10], SexyAppBase@Sexy[10], vtable_6f19e0[10]"
-0x005d47e0,362,framework,Application resources and network,sub_005d47e0,classified,,"vtable slot of SexyApp@Sexy[9], SexyAppBase@Sexy[9], vtable_6f19e0[9]"
+0x005d47e0,362,framework,Application resources and network,SexyAppBase_UpdateFrames,documented,re/app_life.md,reads the last player on the main thread
 0x005d4950,528,framework,Application resources and network,sub_005d4950,classified,,"vtable slot of SexyApp@Sexy[92], SexyAppBase@Sexy[92], vtable_6f19e0[92]"
 0x005d4b60,1176,framework,Application resources and network,sub_005d4b60,unknown,,
 0x005d5000,691,framework,Application resources and network,sub_005d5000,unknown,,
@@ -3579,10 +3579,10 @@ address,size,category,group,name,status,doc,notes
 0x005d88d0,206,framework,Application resources and network,sub_005d88d0,unknown,,
 0x005d89a0,246,framework,Application resources and network,sub_005d89a0,unknown,,
 0x005d8aa0,1332,framework,Application resources and network,sub_005d8aa0,unknown,,
-0x005d8fe0,2532,framework,Application resources and network,sub_005d8fe0,unknown,,
+0x005d8fe0,2532,framework,Application resources and network,SexyAppBase_ShowDisplayInfo,identified,,F8 text
 0x005d99d0,104,framework,Application resources and network,sub_005d99d0,unknown,,
 0x005d9a40,56,framework,Application resources and network,sub_005d9a40,classified,,"vtable slot of SexyApp@Sexy[84], SexyAppBase@Sexy[84], vtable_6f19e0[84]"
-0x005d9a80,985,framework,Application resources and network,sub_005d9a80,classified,,"vtable slot of SexyApp@Sexy[85], SexyAppBase@Sexy[85]"
+0x005d9a80,985,framework,Application resources and network,SexyAppBase_DebugKey,documented,re/app_life.md,F2 F3 F8 F11 when 0x648 is set
 0x005d9e60,15,framework,Application resources and network,sub_005d9e60,classified,,"vtable slot of SexyApp@Sexy[86], SexyAppBase@Sexy[86], vtable_6f19e0[86]"
 0x005d9e70,5136,framework,Application resources and network,sub_005d9e70,unknown,,
 0x005db280,47,framework,Application resources and network,sub_005db280,classified,,"vtable slot of SexyApp@Sexy[89], SexyAppBase@Sexy[89], vtable_6f19e0[89]"
@@ -3590,9 +3590,9 @@ address,size,category,group,name,status,doc,notes
 0x005dbd30,153,framework,Application resources and network,sub_005dbd30,classified,,"vtable slot of SexyApp@Sexy[14], SexyAppBase@Sexy[14], vtable_6f19e0[14]"
 0x005dbdd0,250,framework,Application resources and network,sub_005dbdd0,classified,,"vtable slot of SexyApp@Sexy[15], SexyAppBase@Sexy[15], vtable_6f19e0[15]"
 0x005dbed0,153,framework,Application resources and network,sub_005dbed0,classified,,"vtable slot of SexyApp@Sexy[13], SexyAppBase@Sexy[13], vtable_6f19e0[13]"
-0x005dbf70,111,framework,Application resources and network,sub_005dbf70,unknown,,
+0x005dbf70,111,framework,Application resources and network,SexyAppBase_LoadingThreadStart,documented,re/app_life.md,thread body; then sets 0x56a
 0x005dbfe0,79,framework,Application resources and network,sub_005dbfe0,unknown,,
-0x005dc030,352,framework,Application resources and network,sub_005dc030,unknown,,
+0x005dc030,352,framework,Application resources and network,SexyAppBase_PointerThread,identified,,every 10 ms for the hardware pointer
 0x005dc190,30,framework,Application resources and network,sub_005dc190,unknown,,
 0x005dc1b0,69,framework,Application resources and network,sub_005dc1b0,unknown,,
 0x005dc200,258,framework,Application resources and network,sub_005dc200,classified,,"vtable slot of SexyApp@Sexy[68], SexyAppBase@Sexy[68]"
@@ -3601,16 +3601,16 @@ address,size,category,group,name,status,doc,notes
 0x005dc380,121,framework,Application resources and network,sub_005dc380,classified,,"vtable slot of SexyApp@Sexy[71], SexyAppBase@Sexy[71], vtable_6f19e0[71]"
 0x005dc400,996,framework,Application resources and network,sub_005dc400,classified,,"vtable slot of SexyApp@Sexy[12], SexyAppBase@Sexy[12]"
 0x005dc7f0,344,framework,Application resources and network,sub_005dc7f0,unknown,,
-0x005dc950,192,framework,Application resources and network,sub_005dc950,unknown,,
-0x005dca10,2049,framework,Application resources and network,sub_005dca10,classified,,"vtable slot of SexyApp@Sexy[7], SexyAppBase@Sexy[7], vtable_6f19e0[7]"
-0x005dd220,67,framework,Application resources and network,sub_005dd220,classified,,"vtable slot of SexyApp@Sexy[94], SexyAppBase@Sexy[94], vtable_6f19e0[94]"
-0x005dd270,403,framework,Application resources and network,sub_005dd270,classified,,"vtable slot of SexyApp@Sexy[95], SexyAppBase@Sexy[95], vtable_6f19e0[95]"
+0x005dc950,192,framework,Application resources and network,SexyAppBase_CountTime,documented,re/app_life.md,200 ms at most per pass
+0x005dca10,2049,framework,Application resources and network,SexyAppBase_RunUpdates,documented,re/app_life.md,100 a second; ten at most before a picture
+0x005dd220,67,framework,Application resources and network,SexyAppBase_RunMessages,identified,,
+0x005dd270,403,framework,Application resources and network,SexyAppBase_LoopStep,identified,,messages or one pass of updates
 0x005dd410,58,framework,Application resources and network,sub_005dd410,classified,,"vtable slot of SexyApp@Sexy[96], SexyAppBase@Sexy[96]"
 0x005dd450,321,framework,Application resources and network,sub_005dd450,unknown,,
-0x005dd5a0,766,framework,Application resources and network,SexyAppBase_Start,identified,,called by GameApp_Start
+0x005dd5a0,766,framework,Application resources and network,SexyAppBase_Start,documented,re/app_life.md,the loop until 0x365
 0x005dd8a0,1159,framework,Application resources and network,sub_005dd8a0,unknown,,
-0x005ddd30,112,framework,Application resources and network,sub_005ddd30,unknown,,
-0x005ddda0,144,framework,Application resources and network,sub_005ddda0,unknown,,
+0x005ddd30,112,framework,Application resources and network,SexyAppBase_ReadProperties,identified,,properties/default.xml
+0x005ddda0,144,framework,Application resources and network,SexyAppBase_ResourceError,documented,re/resources.md,message and end
 0x005dde30,141,framework,Application resources and network,sub_005dde30,unknown,,
 0x005ddec0,93,framework,Application resources and network,sub_005ddec0,unknown,,
 0x005ddf20,141,framework,Application resources and network,sub_005ddf20,unknown,,
@@ -3621,11 +3621,11 @@ address,size,category,group,name,status,doc,notes
 0x005de210,172,framework,Application resources and network,sub_005de210,unknown,,
 0x005de2c0,162,framework,Application resources and network,sub_005de2c0,unknown,,
 0x005de370,21,framework,Application resources and network,sub_005de370,unknown,,
-0x005de390,212,framework,Application resources and network,sub_005de390,classified,,"vtable slot of SexyApp@Sexy[43], SexyAppBase@Sexy[43], vtable_6f19e0[43]"
-0x005de470,409,framework,Application resources and network,sub_005de470,classified,,"vtable slot of SexyApp@Sexy[44], SexyAppBase@Sexy[44], vtable_6f19e0[44]"
+0x005de390,212,framework,Application resources and network,SexyAppBase_ReadCommandLine,identified,,
+0x005de470,409,framework,Application resources and network,SexyAppBase_SplitCommandLine,documented,re/app_life.md,-name=value; quotes allowed
 0x005de610,782,framework,Application resources and network,sub_005de610,unknown,,
 0x005de920,97,framework,Application resources and network,sub_005de920,unknown,,
-0x005de990,1911,framework,Application resources and network,sub_005de990,classified,,vtable slot of SexyAppBase@Sexy[45]
+0x005de990,1911,framework,Application resources and network,SexyAppBase_CommandLineArgument,documented,re/app_life.md,-play -record -crash; unknown: message and end
 0x005df110,15,framework,Application resources and network,sub_005df110,classified,,"vtable slot of MusicInterface@Sexy[16], SexyApp@Sexy[52], SexyAppBase@Sexy[52]"
 0x005df120,291,framework,Application resources and network,sub_005df120,classified,,"vtable slot of SexyApp@Sexy[18], SexyAppBase@Sexy[18], vtable_6f19e0[18]"
 0x005df250,3986,framework,Application resources and network,sub_005df250,classified,,vtable slot of SexyAppBase@Sexy[49]
@@ -4214,7 +4214,7 @@ address,size,category,group,name,status,doc,notes
 0x0060a470,44,framework,Application resources and network,sub_0060a470,classified,,vtable slot of ResourceManager@Sexy[11]
 0x0060a4a0,92,framework,Application resources and network,sub_0060a4a0,unknown,,
 0x0060a500,104,framework,Application resources and network,sub_0060a500,unknown,,
-0x0060a570,469,framework,Application resources and network,sub_0060a570,unknown,,
+0x0060a570,469,framework,Application resources and network,ResourceManager_Destruct,identified,,drops everything
 0x0060a750,88,framework,Application resources and network,sub_0060a750,unknown,,
 0x0060a7b0,157,framework,Application resources and network,sub_0060a7b0,unknown,,
 0x0060a850,141,framework,Application resources and network,sub_0060a850,classified,,vtable slot of ResourceManager@Sexy[7]
@@ -4223,24 +4223,24 @@ address,size,category,group,name,status,doc,notes
 0x0060a9b0,20,framework,Application resources and network,sub_0060a9b0,unknown,,
 0x0060a9d0,649,framework,Application resources and network,sub_0060a9d0,unknown,,
 0x0060ac60,1101,framework,Application resources and network,sub_0060ac60,classified,,vtable slot of ResourceManager@Sexy[0]
-0x0060b0b0,840,framework,Application resources and network,sub_0060b0b0,classified,,vtable slot of ResourceManager@Sexy[1]
+0x0060b0b0,840,framework,Application resources and network,ResourceManager_ParseSound,documented,re/resources.md,volume and pan
 0x0060b400,127,framework,Application resources and network,sub_0060b400,unknown,,
-0x0060b480,3880,framework,Application resources and network,sub_0060b480,classified,,vtable slot of ResourceManager@Sexy[2]
-0x0060c3b0,1622,framework,Application resources and network,sub_0060c3b0,classified,,vtable slot of ResourceManager@Sexy[3]
+0x0060b480,3880,framework,Application resources and network,ResourceManager_ParseImage,documented,re/resources.md,
+0x0060c3b0,1622,framework,Application resources and network,ResourceManager_ParseFont,documented,re/resources.md,!sys and !ref
 0x0060ca10,556,framework,Application resources and network,sub_0060ca10,classified,,vtable slot of ResourceManager@Sexy[4]
 0x0060cc40,1768,framework,Application resources and network,sub_0060cc40,classified,,vtable slot of ResourceManager@Sexy[5]
 0x0060d330,1100,framework,Application resources and network,sub_0060d330,unknown,,
-0x0060d780,660,framework,Application resources and network,sub_0060d780,unknown,,
-0x0060da20,839,framework,Application resources and network,sub_0060da20,unknown,,
-0x0060dd70,620,framework,Application resources and network,sub_0060dd70,unknown,,
-0x0060dfe0,1390,framework,Application resources and network,sub_0060dfe0,classified,,vtable slot of ResourceManager@Sexy[8]
+0x0060d780,660,framework,Application resources and network,ResourceManager_ParseList,documented,re/resources.md,resources.xml
+0x0060da20,839,framework,Application resources and network,ResourceManager_LoadAlphaGrid,documented,re/resources.md,one cell for all
+0x0060dd70,620,framework,Application resources and network,ResourceManager_LoadAlphaImage,documented,re/resources.md,alpha from another file
+0x0060dfe0,1390,framework,Application resources and network,ResourceManager_LoadImage,identified,,file and alpha and attributes
 0x0060e550,27,framework,Application resources and network,sub_0060e550,unknown,,
 0x0060e570,280,framework,Application resources and network,sub_0060e570,unknown,,
-0x0060e690,475,framework,Application resources and network,sub_0060e690,classified,,vtable slot of ResourceManager@Sexy[10]
-0x0060e870,1733,framework,Application resources and network,sub_0060e870,classified,,vtable slot of ResourceManager@Sexy[9]
+0x0060e690,475,framework,Application resources and network,ResourceManager_LoadSound,identified,,
+0x0060e870,1733,framework,Application resources and network,ResourceManager_LoadFont,identified,,
 0x0060ef40,162,framework,Application resources and network,sub_0060ef40,unknown,,
-0x0060eff0,315,framework,Application resources and network,sub_0060eff0,classified,,vtable slot of ResourceManager@Sexy[12]
-0x0060f130,186,framework,Application resources and network,sub_0060f130,classified,,vtable slot of ResourceManager@Sexy[14]
+0x0060eff0,315,framework,Application resources and network,ResourceManager_LoadNext,documented,re/resources.md,pictures then sounds then fonts; skips loaded
+0x0060f130,186,framework,Application resources and network,ResourceManager_StartLoading,identified,,begins a group
 0x0060f1f0,127,framework,Application resources and network,sub_0060f1f0,classified,,vtable slot of ResourceManager@Sexy[15]
 0x0060f270,164,framework,Application resources and network,sub_0060f270,unknown,,
 0x0060f320,32,framework,Application resources and network,sub_0060f320,unknown,,
@@ -4717,7 +4717,7 @@ address,size,category,group,name,status,doc,notes
 0x00628f50,90,framework,Sound and music,sub_00628f50,unknown,,
 0x00628fb0,712,framework,Sound and music,sub_00628fb0,unknown,,
 0x00629280,1459,framework,Sound and music,sub_00629280,unknown,,
-0x00629840,1727,framework,Sound and music,sub_00629840,classified,,vtable slot of DSoundManager@Sexy[3]
+0x00629840,1727,framework,Sound and music,DSoundManager_LoadSound,documented,re/resources.md,cached wav mp3 ogg au
 0x00629f00,162,framework,Sound and music,sub_00629f00,classified,,vtable slot of DSoundManager@Sexy[2]
 0x00629fb0,96,framework,Sound and music,sub_00629fb0,classified,,vtable slot of DSoundManager@Sexy[4]
 0x0062a010,63,framework,Sound and music,sub_0062a010,classified,,vtable slot of DSoundManager@Sexy[16]
@@ -4882,7 +4882,7 @@ address,size,category,group,name,status,doc,notes
 0x00636ca0,29,framework,Image files,sub_00636ca0,unknown,,
 0x00636cc0,7,framework,Image files,sub_00636cc0,unknown,,
 0x00636cd0,1035,framework,Image files,sub_00636cd0,unknown,,
-0x006370e0,2427,framework,Image files,sub_006370e0,unknown,,
+0x006370e0,2427,framework,Image files,ImageLib_FindImage,documented,re/resources.md,endings and then _name and name_ as alpha
 0x00637a60,431,framework,Image files,Crc32,documented,re/saved_level.md,"start value, data, length; table at 0x6ead58"
 0x00637c10,208,framework,Image files,sub_00637c10,unknown,,
 0x00637ce0,715,framework,Image files,SexyApp_Construct,identified,,base constructor called first by GameApp_Construct
@@ -4902,7 +4902,7 @@ address,size,category,group,name,status,doc,notes
 0x0063a700,882,framework,PopCap application and licence client,sub_0063a700,classified,,"vtable slot of SexyApp@Sexy[90], vtable_6f19e0[90]"
 0x0063aa80,99,framework,PopCap application and licence client,sub_0063aa80,classified,,"vtable slot of SexyApp@Sexy[21], vtable_6f19e0[21]"
 0x0063aaf0,142,framework,PopCap application and licence client,sub_0063aaf0,classified,,"vtable slot of SexyApp@Sexy[104], vtable_6f19e0[104]"
-0x0063ab80,946,framework,PopCap application and licence client,sub_0063ab80,classified,,vtable slot of SexyApp@Sexy[45]
+0x0063ab80,946,framework,PopCap application and licence client,SexyApp_CommandLineArgument,documented,re/app_life.md,-version -betasite and others
 0x0063af40,1042,framework,PopCap application and licence client,sub_0063af40,classified,,"vtable slot of SexyApp@Sexy[40], vtable_6f19e0[40]"
 0x0063b360,655,framework,PopCap application and licence client,sub_0063b360,classified,,"vtable slot of SexyApp@Sexy[41], vtable_6f19e0[41]"
 0x0063b5f0,72,framework,PopCap application and licence client,sub_0063b5f0,classified,,vtable slot of SexyApp@Sexy[26]

@@ -35,7 +35,7 @@ Buttons work on release, everything else when the button goes down. The click co
 - **Shovel**: *one click takes one plant away, on an empty square nothing; in a pumpkin the plant inside goes first.* No sun comes back. Removing 43 leaves a lily pad. *The shovel is put back in every case.*
 - **Cannon** (0x46c7e0, 0x413190): a click on a loaded one takes aim, the next one fires. Within 30 updates the second click must be 100 pixels away; above y 80 it is dropped.
 - A lying packet that is put back for the first time gets time back: its age becomes at most 1,200.
-- With the developer switch at app 0x915, a click at the end of a level ends it at once.
+- With the developer switch at app 0x915, a click at the end of a level ends it at once. Nothing sets that switch.
 
 ## Keys (0x41f0c0)
 Space pauses. Escape puts back what is held, else opens the options. Space and Enter start the next round of the vase levels. Letters go to the typed words (0x41ea90).

@@ -46,7 +46,7 @@ Burning a row (0x421000) shows twelve flames, one every 68 pixels, which end one
 Edge per row at 0x624 (800 = none), time left at 0x63c, set by type 12. Counts down; at 0 the row is free again. The last 10 updates it fades.
 
 ## Looks by typed words (0x41ea90)
-Words typed in play switch looks on and off for all present and later zombies and mowers: 0x5779 moustaches (an achievement), 0x577a mowers, 0x577b plant heads, and with the tree at 1,000, 500 and 100 feet 0x577c daisies, 0x577d glasses, 0x577e sweets.
+Words typed in play switch looks on and off for all present and later zombies and mowers: 0x5779 moustaches (an achievement), 0x577a mowers, 0x577b sunglasses, 0x577f another groan (sound 11 for 13), and with the tree at 1,000, 500 and 100 feet 0x577c sweets when a head falls, 0x577d dancing, 0x577e flowers at death.
 Without the tree's height a message says so. The application keeps them (0x9d8 on), so they last until the program ends.
 
 ## Round the lawn

@@ -75,7 +75,7 @@ Both keep three looks, changing below two thirds and one third. Flying ones, bob
 - **Graves:** risen ones start 200 deep and need 150 updates, in water 150 deep and 50. Then the state their type starts with.
 
 ## Looks
-- Dressing (0x5388b0, 0x538bb0): the shared picture parts are hidden and shown per type; in water rows also the ring. The three typed words for moustache, plant heads and dance change parts here (three moustaches at random).
+- Dressing (0x5388b0, 0x538bb0): the shared picture parts are hidden and shown per type; in water rows also the ring. The three typed words for moustache, sunglasses and dance change parts here (three moustaches at random).
 - Colours: frozen and slowed blue, charmed reddish, burnt black, just hit brighter; type 25 pulses below a tenth of its health.
 - Water, portals and the edge of the house cut the picture off (0x542a80, 0x548b90).
 - The dance group has a light on it: from 700 updates on it changes colour every 100, five colours.
