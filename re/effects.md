@@ -44,9 +44,9 @@ A system (0x2C) has emitters (0xB0), an emitter has particles (0xA0). Names are 
 |---|---|
 | Circle | EmitterRadius away at the launch angle, any angle if none is given |
 | Box | anywhere in EmitterBoxX by EmitterBoxY |
-| BoxPath | on the edge of the box, at the part of the way EmitterPath |
-| CirclePath | on the circle at EmitterPath, the angle outwards |
-| CircleEvenSpacing | the particles of one update share the circle evenly |
+| BoxPath | on the edge of the box, at the part of the way EmitterPath: *down the left side first, then along the bottom, up and back along the top* |
+| CirclePath | on the circle at EmitterPath, the angle outwards, *with LaunchAngle added to both* (no file uses the two paths) |
+| CircleEvenSpacing | *the particles of one update share the circle evenly*, LaunchAngle added |
 
 **A particle, each update (0x525680):** its Fields, then place + speed, then turning by ParticleSpinSpeed and the change of ParticleSpinAngle, then its picture by AnimationRate.
 At the end of its time: ParticleLoops starts over, OnDuration (used by no file) goes over to the emitter of that name over that one's CrossFadeDuration.

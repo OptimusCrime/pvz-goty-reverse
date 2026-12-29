@@ -1,6 +1,6 @@
 # Particle systems and trails in detail
 
-Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`). Short overview: [effects.md](effects.md). Fields and offsets of the definition: `definitions.csv`. 106 systems, one trail.
+Read from the code. Lines marked * were run in the emulator (`tools/animation_rules.py`, `tools/ways_effects.py`). Short overview: [effects.md](effects.md). Fields and offsets of the definition: `definitions.csv`. 106 systems, one trail.
 
 ## Values over time
 Nearly every field is a list of keys: time, low, high, curve to the next key, spread.
@@ -40,16 +40,16 @@ Pools of 1,024 each. A system starts all its emitters except those with CrossFad
 | ParticleSpinSpeed, SpinAngle | degrees: speed x 0.01 per update, and the change of the angle curve |
 | Image, ImageRow, ImageCol, ImageFrames | cell of the picture; several frames and no animation: one at random |
 | Animated | the frames once over the life |
-| AnimationRate | rounds of frames x 0.01 per update, instead |
-| ClipTop, Bottom, Left, Right | share of the picture cut off |
+| AnimationRate | rounds of frames x 0.01 per update, instead. A negative one hangs the program: the loop back into 0 to 1 adds 0 instead of 1 (0x5258a9). One file has the field, with 5 |
+| ClipTop, Bottom, Left, Right | share of the picture cut off; *the rest is drawn half the cut further right or down than it was*. One file (`ZombieRise`, ClipTop) |
 
-Flags: 0 any angle at start, 1 angle of launch, 2 whole pixels, 3 system loops, 4 particle loops, 5 particles stay when the emitter is moved, 6 starts at a random age, 7 DieIfOverloaded, 8 adds to the picture below, 9 fills the whole screen with its colour, 10 only without 3D, 11 only with 3D.
+*Flags 2, 5, 8 to 11 run:* 0 any angle at start, 1 angle of launch, 2 whole pixels, 3 system loops, 4 particle loops, 5 particles stay when the emitter is moved, 6 starts at a random age, 7 DieIfOverloaded, 8 adds to the picture below, 9 fills the whole screen with its colour, 10 only without 3D, 11 only with 3D.
 Not given: colours, alpha, brightness, scale and stretch 1, limits -1.
 
 ## Order of an update
 **Emitter (0x525cd0):** age + 1 (it starts at -1, so the first is 0), time = age / (duration - 1), SystemFields, its particles, then new ones, each with its first update at once. *When its time is over all its living particles are taken away in that update, however young (0x525a40)*; only those being faded from stay, and the emitter is gone when they are. *With SystemLoops its age goes back to 0 and the particles live on.* The start itself makes one update, so a burst is there in the frame in which it is made.
 **Particle (0x525680):** end of life?, time = age / (duration - 1), fields in file order, place + speed, turning, picture, age + 1.
-At the end of its life: ParticleLoops: age 0. Being faded from: waits. OnDuration: goes over to that emitter. Otherwise it is gone.
+At the end of its life: *ParticleLoops: age 0, from the place where it is.* Being faded from: waits. *OnDuration: goes over to the emitter of that name, in any case of letters; unknown or without a CrossFadeDuration: gone, as otherwise.*
 
 *Fields, particle at (130, 140) with speed (3, 4), emitter at (100, 100):*
 
@@ -69,12 +69,12 @@ At the end of its life: ParticleLoops: age 0. Being faded from: waits. OnDuratio
 - Position and SystemPosition add the change of the curve, so they go together with speed.
 
 ## Going over to another emitter (0x525b60, 0x526e40, 0x526f00)
-Only to an emitter with a CrossFadeDuration; without one nothing happens. *The particle makes a partner in the new emitter, which lives its own ParticleDuration or, if none is given, CrossFadeDuration (at least 1).* The old one waits as long, held at its end. Only the partner is drawn: place, size, stretch, angle and colour run from old to new. A value that only one side gives is taken from it unmixed.
+Only to an emitter with a CrossFadeDuration; without one nothing happens. *The particle makes a partner in the new emitter, which lives its own ParticleDuration or, if none is given, CrossFadeDuration (at least 1).* The old one waits as long, held at its end. Only the partner is drawn: place, size, stretch, angle and colour run from old to new. *A place, size, stretch or angle that only one side gives is taken from it unmixed; colours are always mixed*, as the emitter's white (255) already counts as given.
 *New part = partner's age / (CrossFadeDuration - 1), not limited: a partner that lives longer goes beyond its own values.* No file has that: the five emitters with a CrossFadeDuration (all `FadeOut`, 25 or 50 updates) give no ParticleDuration.
-*When the partner is gone the old one goes too*, and the other way round. Emitters fade the same way, with a counter of their own (0x5c): new particles are then made by the target's rates. If the emitter pool is too full the system ends instead.
+*When the partner is gone the old one goes too*, and the other way round. Emitters fade the same way, with a counter of their own (0x5c): *new particles are then made by the target's rates, each with a partner. If some are left in the update in which the counter runs out, the emitter goes on like that until the target ends.* The five in the files have no rates, so nothing new comes and all end together. *If the emitter pool is too full the system ends instead.*
 
 ## Drawing (0x526b10, 0x526590)
-Emitters in file order; in each the newest particle first, so the oldest lies on top. Colour also x the emitter's (0x3c), scale x the emitter's (0x50); from outside a replacement picture (0x54), a second, added pass (0x4c) and a fixed frame (0x60) can be set. Colours are cut off at 255. No picture: that of the particle it comes from; if there is none either, nothing, also with flag 9. The five systems with flag 9 carry a white picture of one pixel.
+Emitters in file order; in each the newest particle first, so the oldest lies on top. Colour also x the emitter's (0x3c), scale x the emitter's (0x50); *from outside a replacement picture (0x54), a second, added pass (0x4c) and a fixed frame (0x60) can be set. Colours are cut off at 0 and 255; with alpha 0 nothing is drawn. Frame: the fixed one, else by AnimationRate, else by age if Animated, else the particle's own; beyond the last column the last.* No picture: that of the particle it comes from; if there is none either, nothing, also with flag 9. The five systems with flag 9 carry a white picture of one pixel.
 
 ## Trail (0xEC)
 - *A place is added only when it is more than MinPointDistance from the last; the newest MaxPoints stay, never fewer than 2 or more than 20 (0x52a360).* It lives TrailDuration, *then is gone, or begins its time again when it loops (0x52a430).*
