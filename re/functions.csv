@@ -252,7 +252,7 @@ address,size,category,group,name,status,doc,notes
 0x004161f0,340,game,Game code,sub_004161f0,unknown,,
 0x00416350,170,game,Game code,sub_00416350,unknown,,
 0x00416400,470,game,Game code,sub_00416400,unknown,,
-0x004165e0,319,game,Game code,sub_004165e0,unknown,,
+0x004165e0,319,game,Game code,Board_UpdateObjects,documented,re/board.md#update-order,fixed order over the pools
 0x00416720,60,game,Game code,sub_00416720,unknown,,
 0x00416760,184,game,Game code,sub_00416760,unknown,,
 0x00416820,95,game,Game code,sub_00416820,unknown,,
@@ -270,14 +270,14 @@ address,size,category,group,name,status,doc,notes
 0x00417760,610,game,Game code,sub_00417760,unknown,,
 0x004179d0,1935,game,Game code,sub_004179d0,unknown,,
 0x00418160,3086,game,Game code,sub_00418160,unknown,,
-0x00418d70,1047,game,Game code,sub_00418d70,unknown,,
+0x00418d70,1047,game,Game code,Board_UpdateLevel,identified,,calls Board_UpdateObjects
 0x00419190,830,game,Game code,Board_Update,identified,,Board slot 22; contains the string Board::Update
 0x004194d0,201,game,Game code,sub_004194d0,unknown,,
 0x004195a0,43,game,Game code,sub_004195a0,unknown,,
 0x004195d0,323,game,Game code,sub_004195d0,unknown,,
 0x00419720,1114,game,Game code,sub_00419720,unknown,,
 0x00419b80,457,game,Game code,sub_00419b80,unknown,,
-0x00419d50,2852,game,Game code,sub_00419d50,unknown,,
+0x00419d50,2852,game,Game code,Board_DrawSorted,documented,re/board.md#drawing,"collects, sorts and draws"
 0x0041a880,139,game,Game code,sub_0041a880,unknown,,
 0x0041a910,176,game,Game code,sub_0041a910,unknown,,
 0x0041a9c0,2270,game,Game code,sub_0041a9c0,unknown,,
@@ -288,7 +288,7 @@ address,size,category,group,name,status,doc,notes
 0x0041bbb0,1737,game,Game code,sub_0041bbb0,unknown,,
 0x0041c280,231,game,Game code,sub_0041c280,unknown,,
 0x0041c370,4032,game,Game code,sub_0041c370,unknown,,
-0x0041d330,1005,game,Game code,sub_0041d330,unknown,,
+0x0041d330,1005,game,Game code,Board_DrawOverlayPass,classified,,"walks plants, zombies, lawnmowers, projectiles and draws; purpose not established"
 0x0041d720,178,game,Game code,sub_0041d720,unknown,,
 0x0041d7e0,320,game,Game code,sub_0041d7e0,unknown,,
 0x0041d920,548,game,Game code,sub_0041d920,unknown,,
@@ -334,15 +334,15 @@ address,size,category,group,name,status,doc,notes
 0x00420230,63,game,Game code,sub_00420230,unknown,,
 0x00420270,121,game,Game code,sub_00420270,unknown,,
 0x004202f0,175,game,Game code,sub_004202f0,unknown,,
-0x004203a0,45,game,Game code,sub_004203a0,unknown,,
+0x004203a0,45,game,Game code,Board_ZombieFromId,documented,re/board.md,"id to record, or null when the id is out of date"
 0x004203d0,47,game,Game code,sub_004203d0,unknown,,
 0x00420400,147,game,Game code,sub_00420400,unknown,,
-0x004204a0,90,game,Game code,sub_004204a0,unknown,,
-0x00420500,90,game,Game code,sub_00420500,unknown,,
-0x00420560,87,game,Game code,sub_00420560,unknown,,
-0x004205c0,87,game,Game code,sub_004205c0,unknown,,
-0x00420620,84,game,Game code,sub_00420620,unknown,,
-0x00420680,87,game,Game code,sub_00420680,unknown,,
+0x004204a0,90,game,Game code,Board_NextZombie,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
+0x00420500,90,game,Game code,Board_NextPlant,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
+0x00420560,87,game,Game code,Board_NextProjectile,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
+0x004205c0,87,game,Game code,Board_NextCoin,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
+0x00420620,84,game,Game code,Board_NextLawnMower,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
+0x00420680,87,game,Game code,Board_NextGridItem,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
 0x004206e0,82,game,Game code,sub_004206e0,unknown,,
 0x00420740,90,game,Game code,sub_00420740,unknown,,
 0x004207a0,100,game,Game code,sub_004207a0,unknown,,
@@ -384,11 +384,11 @@ address,size,category,group,name,status,doc,notes
 0x00421f40,147,game,Game code,sub_00421f40,unknown,,
 0x00421fe0,30,game,Game code,sub_00421fe0,unknown,,
 0x00422000,264,game,Game code,sub_00422000,unknown,,
-0x00422110,180,game,Game code,sub_00422110,unknown,,
-0x004221d0,111,game,Game code,sub_004221d0,unknown,,
-0x00422240,168,game,Game code,sub_00422240,unknown,,
-0x004222f0,168,game,Game code,sub_004222f0,unknown,,
-0x004223a0,100,game,Game code,sub_004223a0,unknown,,
+0x00422110,180,game,Game code,ZombiePool_Clear,documented,re/board.md,frees every record
+0x004221d0,111,game,Game code,PlantPool_Clear,documented,re/board.md,frees every record
+0x00422240,168,game,Game code,ProjectilePool_Clear,documented,re/board.md,frees every record
+0x004222f0,168,game,Game code,CoinPool_Clear,documented,re/board.md,frees every record
+0x004223a0,100,game,Game code,LawnMowerPool_Clear,documented,re/board.md,frees every record
 0x00422410,111,game,Game code,sub_00422410,unknown,,
 0x00422480,324,game,Game code,sub_00422480,unknown,,
 0x004225d0,730,game,Game code,sub_004225d0,unknown,,
@@ -575,7 +575,7 @@ address,size,category,group,name,status,doc,notes
 0x00434800,77,game,Game code,sub_00434800,unknown,,
 0x00434850,895,game,Game code,sub_00434850,unknown,,
 0x00434bd0,1722,game,Game code,sub_00434bd0,unknown,,
-0x00435290,440,game,Game code,sub_00435290,unknown,,
+0x00435290,440,game,Game code,Coin_Update,identified,,called per coin by Board_UpdateObjects
 0x00435450,201,game,Game code,sub_00435450,unknown,,
 0x00435520,54,game,Game code,sub_00435520,unknown,,
 0x00435560,1828,game,Game code,sub_00435560,unknown,,
@@ -1127,7 +1127,7 @@ address,size,category,group,name,status,doc,notes
 0x0045e220,468,game,Game code,sub_0045e220,unknown,,
 0x0045e400,845,game,Game code,sub_0045e400,unknown,,
 0x0045e750,415,game,Game code,sub_0045e750,unknown,,
-0x0045e8f0,913,game,Game code,sub_0045e8f0,unknown,,
+0x0045e8f0,913,game,Game code,LawnMower_Update,identified,,called per lawnmower by Board_UpdateObjects
 0x0045ec90,645,game,Game code,sub_0045ec90,unknown,,
 0x0045ef20,141,game,Game code,sub_0045ef20,unknown,,
 0x0045efb0,258,game,Game code,sub_0045efb0,unknown,,
@@ -1256,7 +1256,7 @@ address,size,category,group,name,status,doc,notes
 0x004699b0,857,game,Game code,sub_004699b0,unknown,,
 0x00469d10,33,game,Game code,sub_00469d10,unknown,,
 0x00469d40,1307,game,Game code,sub_00469d40,unknown,,
-0x0046a260,170,game,Game code,sub_0046a260,unknown,,
+0x0046a260,170,game,Game code,Plant_Update,identified,,called per plant by Board_UpdateObjects
 0x0046a310,56,game,Game code,sub_0046a310,unknown,,
 0x0046a350,767,game,Game code,sub_0046a350,unknown,,
 0x0046a650,345,game,Game code,sub_0046a650,unknown,,
@@ -1385,7 +1385,7 @@ address,size,category,group,name,status,doc,notes
 0x00475ca0,192,game,Game code,sub_00475ca0,unknown,,
 0x00475d60,714,game,Game code,sub_00475d60,unknown,,
 0x00476030,1119,game,Game code,sub_00476030,unknown,,
-0x00476490,211,game,Game code,sub_00476490,unknown,,
+0x00476490,211,game,Game code,Projectile_Update,identified,,called per projectile by Board_UpdateObjects
 0x00476570,901,game,Game code,sub_00476570,unknown,,
 0x00476900,610,game,Game code,sub_00476900,unknown,,
 0x00476b70,152,game,Game code,sub_00476b70,unknown,,
@@ -1583,11 +1583,11 @@ address,size,category,group,name,status,doc,notes
 0x0048fda0,188,game,Game code,sub_0048fda0,unknown,,
 0x0048fe60,118,game,Game code,sub_0048fe60,unknown,,
 0x0048fee0,232,game,Game code,sub_0048fee0,unknown,,
-0x0048ffd0,767,game,Game code,sub_0048ffd0,unknown,,
-0x004902d0,764,game,Game code,sub_004902d0,unknown,,
-0x004905d0,269,game,Game code,sub_004905d0,unknown,,
+0x0048ffd0,767,game,Game code,SavedLevel_Sync,identified,,reads or writes the board's parts in order; called by the load and save functions
+0x004902d0,764,game,Game code,SavedLevel_FixPointers,classified,,goes over all six pools after SavedLevel_Sync; purpose inferred
+0x004905d0,269,game,Game code,SavedLevel_Other,classified,,the other caller of SavedLevel_Sync; also calls 0x4902d0
 0x004906e0,5,game,Game code,sub_004906e0,unknown,,
-0x004906f0,405,game,Game code,sub_004906f0,unknown,,
+0x004906f0,405,game,Game code,SavedLevel_FromFile_or_ToFile,classified,,builds the game%d_%d.dat name; direction not established
 0x00490890,187,game,Game code,sub_00490890,unknown,,
 0x00490950,229,game,Game code,sub_00490950,unknown,,
 0x00490a40,229,game,Game code,sub_00490a40,unknown,,
@@ -2245,7 +2245,7 @@ address,size,category,group,name,status,doc,notes
 0x0053f440,746,game,Game code,sub_0053f440,unknown,,
 0x0053f730,256,game,Game code,sub_0053f730,unknown,,
 0x0053f830,19,game,Game code,sub_0053f830,unknown,,
-0x0053f850,409,game,Game code,sub_0053f850,unknown,,
+0x0053f850,409,game,Game code,Zombie_Update,identified,,called per zombie by Board_UpdateObjects
 0x0053f9f0,243,game,Game code,sub_0053f9f0,unknown,,
 0x0053faf0,364,game,Game code,sub_0053faf0,unknown,,
 0x0053fc60,184,game,Game code,sub_0053fc60,unknown,,
@@ -2308,7 +2308,7 @@ address,size,category,group,name,status,doc,notes
 0x00544fb0,360,game,Game code,sub_00544fb0,unknown,,
 0x00545120,297,game,Game code,sub_00545120,unknown,,
 0x00545250,210,game,Game code,sub_00545250,unknown,,
-0x00545330,250,game,Game code,sub_00545330,unknown,,
+0x00545330,250,game,Game code,Zombie_Release,identified,,called for each record by ZombiePool_Clear
 0x00545430,161,game,Game code,sub_00545430,unknown,,
 0x005454e0,426,game,Game code,sub_005454e0,unknown,,
 0x00545690,622,game,Game code,sub_00545690,unknown,,
