@@ -21,9 +21,6 @@ def told(m, a): n, room = m.u32(a + 0x14), m.u32(a + 0x18); return m.read(m.u32(
 def f64(m, a): return struct.unpack("<d", m.read(a, 8))[0]
 def halves(v): return struct.unpack("<2I", struct.pack("<d", v))
 def real(m, a, v): m.write(a, struct.pack("<d", v))
-def st0(m):  # the result of a function that returns a number with a fraction
-    from unicorn.x86_const import UC_X86_REG_ST0
-    mant, exp = m.u.reg_read(UC_X86_REG_ST0); return 0.0 if not mant else (-1 if exp >> 15 else 1) * mant / (1 << 63) * 2.0 ** ((exp & 0x7FFF) - 16383)
 
 class Widgets:
     """A manager and plain widgets; what the program tells a widget is written down."""

@@ -30,11 +30,11 @@ A second kind for pieces that come and go all the time: a global table at 0x72f9
 | Functions | Key | Value | Node | Owner |
 |---|---|---|---|---|
 | 0x446490 to 0x446da0, 0x447120 to 0x447410, 0x446f80, 0x447820, 0x4477b0 | number or pointer | pointer or number | 0x18 | saved files: two maps, old number to record and back (0x4462f0, 0x446370) |
-| 0x44bae0, 0x44bbe0, 0x44bcb0, 0x44b600 | picture and kind | changed picture | 0x18 | grey, white and washed-out copies of pictures (0x44ba30) |
+| 0x44bae0, 0x44bbe0, 0x44bcb0, 0x44b600 | picture | changed picture | 0x18 | three maps at 0x732640, 0x20 bytes each: grey, white and washed-out copies of pictures (0x44ba30) |
 | 0x4490f0, 0x4491e0, 0x449310, 0x4496c0, 0x449830 | text | text | 0x48 | attributes of an XML element |
 | 0x461c50, 0x461d50, 0x461eb0, 0x462190, 0x462230 | number | open music | 0x48 | music player (0x62c9b0) |
 | 0x473490, 0x4735e0, 0x473a20 to 0x474610 | text without case | player record | 0x64c0 | player list (app 0x948) |
-| 0x48e250, 0x48e860, 0x48ead0, 0x48ecb0, 0x48e9f0, 0x48f120, 0x48f4a0 to 0x48f550, 0x48f930 | text | number | 0x30 | numbers from the properties file (app 0x6d4) |
+| 0x48e250, 0x48e860, 0x48ead0, 0x48ecb0, 0x48e9f0, 0x48f120, 0x48f4a0 to 0x48f550, 0x48f930 | text | number | 0x30 | numbers from the properties file (app 0x6d4); a second map of this kind at 0x7e2d38 is never used |
 | 0x48e310, 0x48e3e0, 0x48e5b0, 0x48e630, 0x48ed40, 0x48ee30, 0x48ef00, 0x48f5c0 | pointer | number | 0x18 | the number of a picture (0 to 878) for saved levels (0x7e3ef4) |
 | 0x521c90, 0x521d20, 0x522530, 0x522bc0, 0x522cc0, 0x5233b0, 0x523430 | character | letter's data | 0x24 | fonts |
 | 0x521e00, 0x522750, 0x522f70, 0x5232b0 | text without case | none (set) | 0x2c | names of loaded resource groups |
@@ -45,7 +45,8 @@ A second kind for pieces that come and go all the time: a global table at 0x72f9
 | Functions | Element | Owner |
 |---|---|---|
 | 0x4499b0 | number | checksum of definitions while it is worked out; emitters of a system that ends (0x524840) |
-| 0x45c300, 0x45c340, 0x45c3d0, 0x45c550, 0x45c0f0 | text | text lists of the application and of XML elements |
+| 0x45c0f0, 0x45c300 | number or pointer | two lists of the application (0x888, 0x8a4), made and freed, never filled |
+| 0x45c340, 0x45c3d0, 0x45c550 | text | part of an advertisement's record (0x5fe030) |
 | 0x45c0c0, 0x45c5b0 | pointer | open dialogs (app 0x344) |
 | 0x40a6b0 to 0x40aca0, 0x40ad40 | 0x18 bytes | the award screen's list; the empty array 0x40a6b0 also for tooltips and saved files |
 | 0x4478a0, 0x447940, 0x447a40, 0x447b30, 0x447340, 0x447010 | wide letters | texts in Windows' own coding |

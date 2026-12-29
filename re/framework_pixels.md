@@ -41,7 +41,7 @@ Asked for by 0x573920 (rectangle), 0x5766a0 and 0x57ae20 (line), 0x58a260 and 0x
 - 0x573a10, 0x575500 lines over and added (*over equals our stepping in 16 and 32 bits*), 0x57b530, 0x57ba90 rectangles.
 - **Not alike on both ways:** 0x576960 draws smooth lines on surfaces, but what 0x57ae20 hands to memory gets the plain line; mirrored and stretched (0x599d00) always takes the nearest pixel.
 - 0x58a6b0 without 3D turns by the angle 0 (0x58a850). So the game does reach the turning code: through pictures at a place with a fraction (0x59f900, 0x59f9a0). *They lose their edge: 8 x 8 white pixels at a whole place leave 6 x 7, half a pixel further 7 x 7.*
-- 0x596790 stretched: *here colour and adding do count, smooth or fast.* The blocks for each colour format were only partly read in 0x57bf40, 0x5824e0, 0x5865c0, 0x588420, 0x5b34d0, 0x58a850, 0x596790 and 0x599d00; 0x576960 was partly read and not run.
+- 0x596790 stretched: *here colour and adding do count, smooth or fast.* The blocks for each colour format were only partly read in 0x57bf40, 0x5824e0, 0x5865c0, 0x588420, 0x5b34d0, 0x58a850 and 0x596790. 0x599d00 and 0x576960 are read and run whole: [framework_textures.md](framework_textures.md).
 
 ## With Direct3D
 | Function | Does |

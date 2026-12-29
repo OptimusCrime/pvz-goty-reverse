@@ -15,7 +15,7 @@ What the game plays and when: [music.md](music.md). Which file is tried first: [
 
 | Function | Rule |
 |---|---|
-| 0x629f00, 0x60e690 | by name: the place that has it, else the highest free one; from the list: volume and position are put on |
+| 0x629f00, 0x60e690 | by name: the place that has it, else the highest free one; from the list: the lowest free one (0x62a010), volume and position are put on |
 | 0x62ace0 | an instance with the volume and position of the list; none if the file is not loaded |
 | 0x628570, 0x62afe0 | free place: at most once a second all instances go that were given up, or remove themselves and have played out; else the first such or empty place. None free: no sound |
 | 0x62af60, 0x62b090 | all removed; all stopped |

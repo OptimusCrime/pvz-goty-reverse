@@ -62,4 +62,4 @@ The same few functions exist up to three times: open 0x4603a0, 0x460410, 0x52751
 **A picture entered by the program itself (0x5216b0):** a new picture record (0x134 bytes) goes into the resource list's map of pictures under its name, so later requests find it. Its record is freed by 0x51f720 and 0x51f4c0: name, path and texts, then the picture's own data.
 
 ## Unknown
-What `variant` does here (never used; `nobits` drops the pixels once a texture or screen copy exists, 0x60dfe0, 0x5b0100); whether `minsubdivide` changes anything visible.
+What `variant` does here (never used; `nobits` drops the pixels once a texture or screen copy exists, 0x60dfe0, 0x5b0100); whether `minsubdivide` changes anything visible (it makes fewer, larger textures, [framework_textures.md](framework_textures.md)).

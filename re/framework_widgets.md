@@ -81,7 +81,7 @@ If the list changes while the children are being updated, a flag (0x28) and the 
 ## Advertisements: in the program, not reached
 0x5ff3e0 runs each update with four downloads, but its queue is filled only from `adlist.txt`, which is not delivered, and an empty list is not written. Never run therefore: 0x5fe030 (a line of the list), 0x5fdc40, 0x5fdd70, 0x5ff7e0,
 0x5ff8a0, 0x5ff940 (are the files there, may it be shown). The transfer itself (0x6017d0 back to the start, 0x6018a0 result through a recorded session) serves also the crash report.
-Not described: 0x601e30, 0x601fa0, 0x602150, a second transfer used only by the beta login.
+0x601e30, 0x601fa0, 0x602150: a second transfer used only by the beta login, see [framework_small.md](framework_small.md).
 
 ## Unknown
 What the game would show for the widget at the manager's 0x64 (nothing was seen setting it on purpose); whether a player's Windows ever takes the ways for old systems. How the updates look with a fraction (0x54dca0) on a fast screen was only read.

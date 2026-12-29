@@ -39,7 +39,7 @@ Marks in the 21 numbers, from the functions that write and test them:
 
 | In memory | Meaning |
 |---|---|
-| 0x334 | set with the three below by a developer key in the menu (0x450800) that cannot be reached, tested in 0x4534c0, for which no direct caller was found; meaning open |
+| 0x334 | set with the three below by a developer key in the menu (0x450800) that cannot be reached, read by 0x4534c0, whose only caller (loading an animation, 0x47b660, through the pointer at 0x725978) drops the answer: no effect |
 | 0x338 | the snail has been woken once: no hint any more |
 | 0x33c | how often a further packet slot was refused at a level's start (0x4412ec, 0x441754, 0x441cd8), both offers together; none after two (0x43edd0, 0x43ee30) |
 | 0x340 | time the snail last had chocolate |
