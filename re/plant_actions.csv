@@ -30,8 +30,8 @@ type,zombie,update,what,detail
 2,far,0,start,health 300 state 0 every 0 first 0 asleep 0
 2,far,100,gone,health 300
 2,near,0,start,health 300 state 0 every 0 first 0 asleep 0
-2,near,100,damage,1800 to the zombie in row 2 at 241
 2,near,100,damage,1800 to the zombie in row 1 at 241
+2,near,100,damage,1800 to the zombie in row 2 at 241
 2,near,100,damage,1800 to the zombie in row 3 at 240
 2,near,100,gone,health 300
 3,far,0,start,health 4000 state 0 every 0 first 0 asleep 0
@@ -97,8 +97,8 @@ type,zombie,update,what,detail
 7,far,815,damage,20 to the zombie in row 2 at 374
 7,far,839,damage,20 to the zombie in row 2 at 368
 7,far,928,projectile,"type 0 at 265,292 row 2"
-7,far,953,projectile,"type 0 at 265,292 row 2"
 7,far,953,damage,20 to the zombie in row 2 at 347
+7,far,953,projectile,"type 0 at 265,292 row 2"
 7,far,977,damage,20 to the zombie in row 2 at 345
 7,far,1076,projectile,"type 0 at 264,295 row 2"
 7,far,1101,projectile,"type 0 at 266,290 row 2"
@@ -186,14 +186,14 @@ type,zombie,update,what,detail
 13,near,488,gone,health 0
 14,far,0,start,health 300 state 0 every 0 first 0 asleep 0
 14,far,1,state,"0 to 2, zombie at 500"
-14,far,100,damage,20 to the zombie in row 2 at 482
 14,far,100,damage,20 to the zombie in row 1 at 481
+14,far,100,damage,20 to the zombie in row 2 at 482
 14,far,100,damage,20 to the zombie in row 3 at 481
 14,far,100,gone,health 300
 14,near,0,start,health 300 state 0 every 0 first 0 asleep 0
 14,near,1,state,"0 to 2, zombie at 260"
-14,near,100,damage,20 to the zombie in row 2 at 242
 14,near,100,damage,20 to the zombie in row 1 at 241
+14,near,100,damage,20 to the zombie in row 2 at 242
 14,near,100,damage,20 to the zombie in row 3 at 241
 14,near,100,gone,health 300
 15,far,0,start,health 300 state 0 every 0 first 0 asleep 0
@@ -201,8 +201,8 @@ type,zombie,update,what,detail
 15,far,100,gone,health 300
 15,near,0,start,health 300 state 0 every 0 first 0 asleep 0
 15,near,1,state,"0 to 2, zombie at 260"
-15,near,100,damage,1800 to the zombie in row 2 at 241
 15,near,100,damage,1800 to the zombie in row 1 at 241
+15,near,100,damage,1800 to the zombie in row 2 at 241
 15,near,100,damage,1800 to the zombie in row 3 at 240
 15,near,100,gone,health 300
 16,far,0,start,health 300 state 48 every 0 first 0 asleep 0
@@ -220,66 +220,66 @@ type,zombie,update,what,detail
 17,near,187,state,"6 to 7, zombie at 232"
 17,near,287,gone,health 300
 18,far,0,start,health 300 state 0 every 150 first 71 asleep 0
-18,far,105,projectile,"type 0 at 248,293 row 3"
-18,far,105,projectile,"type 0 at 248,290 row 2"
 18,far,105,projectile,"type 0 at 248,287 row 1"
-18,far,173,damage,20 to the zombie in row 2 at 476
+18,far,105,projectile,"type 0 at 248,290 row 2"
+18,far,105,projectile,"type 0 at 248,293 row 3"
 18,far,173,damage,20 to the zombie in row 1 at 474
+18,far,173,damage,20 to the zombie in row 2 at 476
 18,far,173,damage,20 to the zombie in row 3 at 475
-18,far,245,projectile,"type 0 at 248,293 row 3"
-18,far,245,projectile,"type 0 at 248,290 row 2"
 18,far,245,projectile,"type 0 at 248,287 row 1"
-18,far,306,damage,20 to the zombie in row 2 at 449
+18,far,245,projectile,"type 0 at 248,290 row 2"
+18,far,245,projectile,"type 0 at 248,293 row 3"
 18,far,306,damage,20 to the zombie in row 1 at 449
+18,far,306,damage,20 to the zombie in row 2 at 449
 18,far,306,damage,20 to the zombie in row 3 at 450
-18,far,390,projectile,"type 0 at 248,293 row 3"
-18,far,390,projectile,"type 0 at 248,290 row 2"
 18,far,390,projectile,"type 0 at 248,287 row 1"
-18,far,444,damage,20 to the zombie in row 2 at 428
+18,far,390,projectile,"type 0 at 248,290 row 2"
+18,far,390,projectile,"type 0 at 248,293 row 3"
 18,far,444,damage,20 to the zombie in row 1 at 428
+18,far,444,damage,20 to the zombie in row 2 at 428
 18,far,444,damage,20 to the zombie in row 3 at 428
-18,far,532,projectile,"type 0 at 248,293 row 3"
-18,far,532,projectile,"type 0 at 248,290 row 2"
 18,far,532,projectile,"type 0 at 248,287 row 1"
-18,far,578,damage,20 to the zombie in row 2 at 403
+18,far,532,projectile,"type 0 at 248,290 row 2"
+18,far,532,projectile,"type 0 at 248,293 row 3"
 18,far,578,damage,20 to the zombie in row 1 at 399
+18,far,578,damage,20 to the zombie in row 2 at 403
 18,far,578,damage,20 to the zombie in row 3 at 400
-18,far,681,projectile,"type 0 at 248,293 row 3"
-18,far,681,projectile,"type 0 at 248,290 row 2"
 18,far,681,projectile,"type 0 at 248,287 row 1"
+18,far,681,projectile,"type 0 at 248,290 row 2"
+18,far,681,projectile,"type 0 at 248,293 row 3"
 18,far,721,damage,20 to the zombie in row 1 at 380
 18,far,721,damage,20 to the zombie in row 3 at 379
 18,far,722,damage,20 to the zombie in row 2 at 383
-18,far,817,projectile,"type 0 at 248,293 row 3"
-18,far,817,projectile,"type 0 at 248,290 row 2"
 18,far,817,projectile,"type 0 at 248,287 row 1"
+18,far,817,projectile,"type 0 at 248,290 row 2"
+18,far,817,projectile,"type 0 at 248,293 row 3"
 18,far,850,damage,20 to the zombie in row 1 at 358
 18,far,850,damage,20 to the zombie in row 3 at 356
 18,far,852,damage,20 to the zombie in row 2 at 364
-18,far,962,projectile,"type 0 at 248,293 row 3"
-18,far,962,projectile,"type 0 at 248,290 row 2"
 18,far,962,projectile,"type 0 at 248,287 row 1"
+18,far,962,projectile,"type 0 at 248,290 row 2"
+18,far,962,projectile,"type 0 at 248,293 row 3"
 18,far,989,damage,20 to the zombie in row 1 at 337
 18,far,989,damage,20 to the zombie in row 3 at 337
 18,far,990,damage,20 to the zombie in row 2 at 342
-18,far,1110,projectile,"type 0 at 248,293 row 3"
-18,far,1110,projectile,"type 0 at 248,290 row 2"
 18,far,1110,projectile,"type 0 at 248,287 row 1"
+18,far,1110,projectile,"type 0 at 248,290 row 2"
+18,far,1110,projectile,"type 0 at 248,293 row 3"
 18,far,1177,damage,20 to the zombie in row 1 at 473
 18,far,1178,damage,20 to the zombie in row 3 at 473
 18,far,1180,damage,20 to the zombie in row 2 at 481
-18,far,1260,projectile,"type 0 at 248,293 row 3"
-18,far,1260,projectile,"type 0 at 248,290 row 2"
 18,far,1260,projectile,"type 0 at 248,287 row 1"
+18,far,1260,projectile,"type 0 at 248,290 row 2"
+18,far,1260,projectile,"type 0 at 248,293 row 3"
 18,near,0,start,health 300 state 0 every 150 first 71 asleep 0
-18,near,105,damage,20 to the zombie in row 2 at 241
 18,near,105,damage,20 to the zombie in row 1 at 240
+18,near,105,damage,20 to the zombie in row 2 at 241
 18,near,105,damage,20 to the zombie in row 3 at 240
-18,near,245,damage,20 to the zombie in row 2 at 231
 18,near,245,damage,20 to the zombie in row 1 at 215
+18,near,245,damage,20 to the zombie in row 2 at 231
 18,near,245,damage,20 to the zombie in row 3 at 215
-18,near,390,damage,20 to the zombie in row 2 at 231
 18,near,390,damage,20 to the zombie in row 1 at 194
+18,near,390,damage,20 to the zombie in row 2 at 231
 18,near,390,damage,20 to the zombie in row 3 at 193
 18,near,488,gone,health 0
 19,far,0,start,health 300 state 0 every 0 first 0 asleep 0
@@ -385,54 +385,54 @@ type,zombie,update,what,detail
 28,near,488,gone,health 0
 29,far,0,start,health 300 state 0 every 150 first 71 asleep 0
 29,far,393,projectile,"type 7 at 222,305 row 2"
-29,far,393,projectile,"type 7 at 225,308 row 2"
 29,far,393,projectile,"type 7 at 225,302 row 2"
-29,far,393,projectile,"type 7 at 228,307 row 2"
+29,far,393,projectile,"type 7 at 225,308 row 2"
 29,far,393,projectile,"type 7 at 228,303 row 2"
+29,far,393,projectile,"type 7 at 228,307 row 2"
 29,far,463,damage,20 to the zombie in row 1 at 428
 29,far,463,damage,20 to the zombie in row 3 at 428
 29,far,538,projectile,"type 7 at 222,305 row 2"
-29,far,538,projectile,"type 7 at 225,308 row 2"
 29,far,538,projectile,"type 7 at 225,302 row 2"
-29,far,538,projectile,"type 7 at 228,307 row 2"
+29,far,538,projectile,"type 7 at 225,308 row 2"
 29,far,538,projectile,"type 7 at 228,303 row 2"
+29,far,538,projectile,"type 7 at 228,307 row 2"
 29,far,597,damage,20 to the zombie in row 1 at 399
 29,far,597,damage,20 to the zombie in row 3 at 399
 29,far,688,projectile,"type 7 at 222,305 row 2"
-29,far,688,projectile,"type 7 at 225,308 row 2"
 29,far,688,projectile,"type 7 at 225,302 row 2"
-29,far,688,projectile,"type 7 at 228,307 row 2"
+29,far,688,projectile,"type 7 at 225,308 row 2"
 29,far,688,projectile,"type 7 at 228,303 row 2"
+29,far,688,projectile,"type 7 at 228,307 row 2"
 29,far,740,damage,20 to the zombie in row 1 at 378
 29,far,740,damage,20 to the zombie in row 3 at 378
 29,far,836,projectile,"type 7 at 222,305 row 2"
-29,far,836,projectile,"type 7 at 225,308 row 2"
 29,far,836,projectile,"type 7 at 225,302 row 2"
-29,far,836,projectile,"type 7 at 228,307 row 2"
+29,far,836,projectile,"type 7 at 225,308 row 2"
 29,far,836,projectile,"type 7 at 228,303 row 2"
+29,far,836,projectile,"type 7 at 228,307 row 2"
 29,far,878,damage,20 to the zombie in row 1 at 350
 29,far,881,damage,20 to the zombie in row 3 at 351
 29,far,981,projectile,"type 7 at 222,305 row 2"
-29,far,981,projectile,"type 7 at 225,308 row 2"
 29,far,981,projectile,"type 7 at 225,302 row 2"
-29,far,981,projectile,"type 7 at 228,307 row 2"
+29,far,981,projectile,"type 7 at 225,308 row 2"
 29,far,981,projectile,"type 7 at 228,303 row 2"
+29,far,981,projectile,"type 7 at 228,307 row 2"
 29,far,1017,damage,20 to the zombie in row 1 at 332
 29,far,1019,damage,20 to the zombie in row 2 at 337
 29,near,0,start,health 300 state 0 every 150 first 71 asleep 0
 29,near,253,projectile,"type 7 at 222,305 row 2"
-29,near,253,projectile,"type 7 at 225,308 row 2"
 29,near,253,projectile,"type 7 at 225,302 row 2"
-29,near,253,projectile,"type 7 at 228,307 row 2"
+29,near,253,projectile,"type 7 at 225,308 row 2"
 29,near,253,projectile,"type 7 at 228,303 row 2"
+29,near,253,projectile,"type 7 at 228,307 row 2"
 29,near,254,damage,40 to the zombie in row 2 at 231
 29,near,260,damage,20 to the zombie in row 1 at 211
 29,near,275,damage,20 to the zombie in row 3 at 210
 29,near,393,projectile,"type 7 at 222,305 row 2"
-29,near,393,projectile,"type 7 at 225,308 row 2"
 29,near,393,projectile,"type 7 at 225,302 row 2"
-29,near,393,projectile,"type 7 at 228,307 row 2"
+29,near,393,projectile,"type 7 at 225,308 row 2"
 29,near,393,projectile,"type 7 at 228,303 row 2"
+29,near,393,projectile,"type 7 at 228,307 row 2"
 29,near,394,damage,40 to the zombie in row 2 at 231
 29,near,400,damage,20 to the zombie in row 1 at 192
 29,near,415,damage,20 to the zombie in row 3 at 189
@@ -492,25 +492,25 @@ type,zombie,update,what,detail
 38,near,488,gone,health 0
 39,far,0,start,health 300 state 0 every 300 first 188 asleep 0
 39,far,223,projectile,"type 3 at 227,234 row 2"
-39,far,336,damage,80 to the zombie in row 2 at 446
 39,far,336,damage,26 to the zombie in row 1 at 444
 39,far,336,damage,26 to the zombie in row 3 at 444
+39,far,336,damage,80 to the zombie in row 2 at 446
 39,far,516,projectile,"type 3 at 227,234 row 2"
-39,far,629,damage,80 to the zombie in row 2 at 398
 39,far,629,damage,26 to the zombie in row 1 at 397
 39,far,629,damage,26 to the zombie in row 3 at 398
+39,far,629,damage,80 to the zombie in row 2 at 398
 39,far,813,projectile,"type 3 at 226,234 row 2"
-39,far,926,damage,80 to the zombie in row 2 at 348
 39,far,926,damage,26 to the zombie in row 1 at 348
 39,far,926,damage,26 to the zombie in row 3 at 347
+39,far,926,damage,80 to the zombie in row 2 at 348
 39,far,1112,projectile,"type 3 at 227,234 row 2"
-39,far,1225,damage,80 to the zombie in row 2 at 470
 39,far,1225,damage,26 to the zombie in row 1 at 467
 39,far,1225,damage,26 to the zombie in row 3 at 467
+39,far,1225,damage,80 to the zombie in row 2 at 470
 39,near,0,start,health 300 state 0 every 300 first 188 asleep 0
-39,near,223,damage,80 to the zombie in row 2 at 231
 39,near,223,damage,26 to the zombie in row 1 at 221
 39,near,223,damage,26 to the zombie in row 3 at 219
+39,near,223,damage,80 to the zombie in row 2 at 231
 39,near,488,gone,health 0
 40,far,0,start,health 300 state 0 every 150 first 71 asleep 0
 40,far,103,projectile,"type 0 at 276,289 row 2"
@@ -547,8 +547,8 @@ type,zombie,update,what,detail
 40,far,616,damage,20 to the zombie in row 2 at 399
 40,far,679,projectile,"type 0 at 275,293 row 2"
 40,far,696,projectile,"type 0 at 276,290 row 2"
-40,far,712,projectile,"type 0 at 278,290 row 2"
 40,far,712,damage,20 to the zombie in row 2 at 385
+40,far,712,projectile,"type 0 at 278,290 row 2"
 40,far,728,damage,20 to the zombie in row 2 at 382
 40,far,729,projectile,"type 0 at 281,291 row 2"
 40,far,743,damage,20 to the zombie in row 2 at 379
@@ -603,23 +603,23 @@ type,zombie,update,what,detail
 41,near,488,gone,health 0
 42,far,0,start,health 300 state 0 every 200 first 172 asleep 0
 42,near,0,start,health 300 state 0 every 200 first 172 asleep 0
-42,near,246,damage,20 to the zombie in row 2 at 231
 42,near,246,damage,20 to the zombie in row 1 at 214
+42,near,246,damage,20 to the zombie in row 2 at 231
 42,near,246,damage,20 to the zombie in row 3 at 215
-42,near,274,damage,20 to the zombie in row 2 at 231
 42,near,274,damage,20 to the zombie in row 1 at 210
+42,near,274,damage,20 to the zombie in row 2 at 231
 42,near,274,damage,20 to the zombie in row 3 at 210
-42,near,302,damage,20 to the zombie in row 2 at 231
 42,near,302,damage,20 to the zombie in row 1 at 209
+42,near,302,damage,20 to the zombie in row 2 at 231
 42,near,302,damage,20 to the zombie in row 3 at 210
-42,near,330,damage,20 to the zombie in row 2 at 231
 42,near,330,damage,20 to the zombie in row 1 at 206
+42,near,330,damage,20 to the zombie in row 2 at 231
 42,near,330,damage,20 to the zombie in row 3 at 206
-42,near,439,damage,20 to the zombie in row 2 at 231
 42,near,439,damage,20 to the zombie in row 1 at 188
+42,near,439,damage,20 to the zombie in row 2 at 231
 42,near,439,damage,20 to the zombie in row 3 at 188
-42,near,467,damage,20 to the zombie in row 2 at 231
 42,near,467,damage,20 to the zombie in row 1 at 188
+42,near,467,damage,20 to the zombie in row 2 at 231
 42,near,467,damage,20 to the zombie in row 3 at 188
 42,near,488,gone,health 0
 43,far,0,start,health 300 state 0 every 150 first 71 asleep 0
@@ -675,28 +675,28 @@ type,zombie,update,what,detail
 43,near,488,gone,health 0
 44,far,0,start,health 300 state 0 every 300 first 188 asleep 0
 44,far,223,projectile,"type 5 at 227,234 row 2"
-44,far,336,damage,80 to the zombie in row 2 at 446
 44,far,336,damage,26 to the zombie in row 1 at 444
 44,far,336,damage,26 to the zombie in row 3 at 444
+44,far,336,damage,80 to the zombie in row 2 at 446
 44,far,516,projectile,"type 5 at 227,234 row 2"
-44,far,629,damage,80 to the zombie in row 2 at 428
 44,far,629,damage,26 to the zombie in row 1 at 424
 44,far,629,damage,26 to the zombie in row 3 at 426
+44,far,629,damage,80 to the zombie in row 2 at 428
 44,far,813,projectile,"type 5 at 227,234 row 2"
-44,far,926,damage,80 to the zombie in row 2 at 398
 44,far,926,damage,26 to the zombie in row 1 at 397
 44,far,926,damage,26 to the zombie in row 3 at 397
+44,far,926,damage,80 to the zombie in row 2 at 398
 44,far,1112,projectile,"type 5 at 226,234 row 2"
-44,far,1225,damage,80 to the zombie in row 2 at 377
 44,far,1225,damage,26 to the zombie in row 1 at 376
 44,far,1225,damage,26 to the zombie in row 3 at 377
+44,far,1225,damage,80 to the zombie in row 2 at 377
 44,near,0,start,health 300 state 0 every 300 first 188 asleep 0
-44,near,223,damage,80 to the zombie in row 2 at 231
 44,near,223,damage,26 to the zombie in row 1 at 221
 44,near,223,damage,26 to the zombie in row 3 at 219
-44,near,516,damage,80 to the zombie in row 2 at 231
+44,near,223,damage,80 to the zombie in row 2 at 231
 44,near,516,damage,26 to the zombie in row 1 at 198
 44,near,516,damage,26 to the zombie in row 3 at 197
+44,near,516,damage,80 to the zombie in row 2 at 231
 45,far,0,start,health 300 state 0 every 0 first 0 asleep 0
 45,near,0,start,health 300 state 0 every 0 first 0 asleep 0
 45,near,488,gone,health 0

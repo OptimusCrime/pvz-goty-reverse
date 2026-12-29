@@ -9,7 +9,6 @@
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
-- Meaning of the four options of the triangle drawers; 28 of the 86 string-free functions are not registered there.
 - Region borders in `re/regions.csv` are estimates from strings and vtables.
 
 ## Session log

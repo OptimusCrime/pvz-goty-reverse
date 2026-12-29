@@ -19,5 +19,5 @@ Application object, known fields (byte offsets): 0x00 and 0x04 vtables; 0xc0 wid
 ## Software triangle drawing
 
 `RegisterTriangleDrawers` (0x51ee30) registers 64 functions: four pixel formats (8888, 888, 565, 555) times sixteen
-combinations of four yes/no options. The options' meaning is not established. Two functions serve both 8888 and 888.
+combinations of four yes/no options. The options: 8 picture has alpha, 4 corner colours, 2 whole colour, 1 smoothing (table: [drawing.md](drawing.md)). Two functions serve both 8888 and 888.
 These are the large functions without strings. They only matter when drawing without 3D hardware, so they have low priority.

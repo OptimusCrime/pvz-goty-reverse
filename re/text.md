@@ -28,7 +28,7 @@ What flag 2 does was not found: none of the functions that draw text tests it.
 Other words in braces are places for values or signs for Dave's mouth, hands and sounds ([intro.md](intro.md)).
 Lines are broken at spaces to the width of the box (0x5282d0), each line can stand left, right or in the middle (0x527ff0), the whole can be centred in height (0x5287c0).
 
-## Messages over the lawn (board 0x158, 0x45f230 to 0x46035a)
+## Messages over the lawn (board 0x158, 0x45f230 to 0x460350)
 One message at a time; a new one takes the place of the old. The style decides time, height and look:
 
 | Style | Updates | Height | Look |

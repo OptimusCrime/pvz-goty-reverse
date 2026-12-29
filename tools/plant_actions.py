@@ -45,4 +45,4 @@ if __name__ == "__main__":
             print(f"-- type {kind} {how}: {n} updates, {len(out)} events {note}"); rows += out
             for r in out if len(kinds) < 53 else out[:6]: print("  ", *r[2:])
     if len(kinds) == 53:
-        with (RE / "plant_actions.csv").open("w", encoding="utf-8", newline="") as f: csv.writer(f, lineterminator="\n").writerows([HEAD] + rows)
+        with (RE / "plant_actions.csv").open("w", encoding="utf-8", newline="") as f: csv.writer(f, lineterminator="\n").writerows([HEAD] + sorted(rows, key=lambda r: (r[0], r[1], r[2], r[3], str(r[4]))))  # same order every time
