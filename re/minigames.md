@@ -61,7 +61,7 @@ Then every zombie takes 1,800 damage, but not in the zombie puzzles nor in 23, w
 ## Nut bowling (17, 33, level 5)
 - Plants only in columns 0 to 2; further right the answer is 7. The red line is drawn while 0x64 is set. Belt: 3 (85) and 49 (15); mode 33 also 50 (15). No money from zombies.
 - *Type 3 takes 900 from a head item, 400 from a shield, otherwise kills a type 0 at once; hit from the side (while it runs slantwise) a shield does not help.* A shield in front keeps the zombie behind it unhurt.
-- *It turns up or down by chance at each hit and back at the edge of the lawn, crossing one row in about 125 pixels.* Its 2nd, 3rd and 4th hit give one to three coins of type 1, the 5th a type 2 and an achievement (not early in the first adventure).
+- *It turns up or down by chance at each hit and back at the edge of the lawn, crossing one row in about 125 pixels.* Its 2nd, 3rd and 4th hit give one to three coins of type 1, the 5th *and each later one* a type 2, and an achievement (not early in the first adventure).
 - *Type 49 explodes at the first zombie* (90 pixels, one row either way). *Type 50 rolls straight on and kills all in its way, items or not.*
 
 ## Slot machine (18)

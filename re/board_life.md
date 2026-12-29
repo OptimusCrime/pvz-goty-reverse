@@ -53,7 +53,7 @@ Without the tree's height a message says so. *The application keeps them (0x9d8 
 - *Left edges of the packets: 85 + 59n up to seven slots, 81 + 54n for eight, 80 + 52n for nine, 79 + 51n for ten;* on a belt 91 + 50n; mode 18 247 + 59n.
 - *Prices of the upgrades (40 to 47) rise by 50 for each of that type standing, in modes 11 to 15* (run with 40).
 - **Meter (0x41a9c0):** at 600, 575; fills from the right by 0x5628 of 150. Flags at every full set of waves. Instead of it a count: 75 matches (modes 20, 24), 7 (mode 49), 2,000 sun (18), 1,000 sun (23), five brains (the zombie puzzles).
-  None before the first wave, in modes 22, 36, 40, 71, 72, the garden, the tree and the vases.
+  Before the first wave only in *modes 18, 20, 24, 35, 49, the zombie puzzles* and level 50. Never in modes 22, 36, 40, 71, 72, the garden, the tree and the vases.
 - **Name of the level (0x41b3c0):** right of the lawn at the bottom, moved left when there is a meter; with rounds or a streak where the mode counts them.
 - **Tool tips (0x4123f0):** packets, tools, and while choosing plants the zombies walking on the street. A red line gives the first reason that holds: still loading, not enough sun, the plant to upgrade is missing. None while paused, while a dialog is open or a message fades.
 - **Ground (0x419720):** by scene; in levels 1, 2 and 4 of the first round, and in mode 38, the grass is rolled out over 0x556c = 0 to 1,000.

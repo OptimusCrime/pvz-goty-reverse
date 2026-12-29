@@ -16,12 +16,12 @@ Measured by calling the original's own routines in the emulator (`tools/rules.py
 | 10 | there is a hole |
 | 11 | on water only on a type 16 |
 | 12 | types 21 and 46 stand on the ground only, not on water, roof or anything else |
-| 13 | type 35 needs a sleeping plant that is not waking yet (0x130) and has no 35 |
+| 13 | *type 35 needs a sleeping plant that is not waking yet (0x130); on a square that has a 35 already the answer is 1* |
 
 Planting (0x413250) shows a text of its own for each of 2 to 13, none for 1. 6 and 7 come from 0x4290d0: 6 is the wrong plant for the picture (16 and 30 go anywhere), 7 is beyond the red line in nut bowling (columns 0 to 2 are free). See [minigames.md](minigames.md).
 1 also stands for column 8 against the last enemy, squares (4, 1) and (6, 1) of mode 36, and in the zombie puzzles for zombies left of the line: free from column 4 (modes 61 to 65), 5 (66 to 68, 70) or 6 (69).
 - **Type 30** goes over any other plant, except type 47. ***Types 3, 23 and 30** may be put over their own kind once it has lost more than a third of its health, if bought (player 0x260).*
-- **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 31, 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
+- **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 31, 46 over 21, 47 over two 34 side by side. With app 0x934 set, which was never seen to happen, they need no plant below.
 - **Type 33** needs an empty square, ground or roof.
 
 ## Waiting for a packet (0x4981d0, 0x495880, 0x497560) — `tools/packets.py`
@@ -48,13 +48,13 @@ Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Pe
 | type 17, a garden plant | adventure 24, survival and others 12, endless 3; none in the first adventure or with 32 garden plants |
 | type 23, chocolate | three times the garden plant's, once bought (player 0x23c) and with fewer than ten |
 
-- Nothing before level 11 of the first adventure; nothing from a zombie that has already left something, or once the level is lost.
-- Modes 21, 25 (small ones): only one zombie in four leaves anything. Mode 23 and zombie puzzles: nothing. Mode 27: chances divided by five.
+- Nothing before level 11 of the first adventure; nothing from a zombie that has already left something, or once the level is ending as won (*the prize has come*, or 0x561c or 0x5618 is running). A lost level does not ask here; the zombies stand still then.
+- *Mode 25 and level 25 (small ones): only one zombie in four leaves anything (0x459110). Mode 23 and zombie puzzles: nothing.* Mode 21 is not among them. Mode 27: chances divided by five.
 - After 70 (board 0x5598) only the rewards below and the hammer's suns still come.
 - Bowling levels (level 5, modes 17, 33): no money.
 - **Level 11, first adventure:** something certain falls from wave 6 on if nothing has yet; money there is held back so that it stays under the price of the next purchase (inferred).
 - **Hammer levels** (level 15, mode 30): three suns at once, 2,500 per point up to 200 sun, 1,200 up to 350, 600 up to 500, then 300.
-- **Type 19** always leaves four coins of type 3.
+- **Type 19** always leaves four coins of type 3, unless one of the rules above says nothing.
 - Level 22 and 36, first adventure: a note or a taco (coin 25, 26) from the first zombie after wave 5, once.
 
 ## Achievements (0x45bc00: number, player 0x24 + number)

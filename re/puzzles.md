@@ -31,7 +31,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 - **Packets 60 to 74** stand for zombies (0x42dc30): 60 type 0 (50 sun), 61 type 2 (75), 62 type 3 (75), 63 type 4 (125), 64 type 21 (150), 65 type 17 (125),
   66 type 20 (125), 67 type 7 (175), 68 type 16 (150), 69 type 6 (100), 72 type 8 (350), 73 type 23 (300), 74 type 24 (50). 70 (type 12) and 71 (type 18) are in no mode.
 - **Goal:** five grid items of type 12 at the left edge with 70 health each, bitten like plants. The first four drop coin type 1, the last ends the level (in mode 70 it drops one too, except in a round with a present).
-- **Sun:** a type 1 plant gives one sun (25) per 40 health lost, eight altogether.
+- **Sun:** a type 1 plant gives one sun (25) each time its health falls below a multiple of 40, *at 276, 236, 196, 156, 116, 76, 36*, and one when it is eaten up: eight altogether. The first comes after 24 health.
 
 ## Others
 | Mode | Rule |

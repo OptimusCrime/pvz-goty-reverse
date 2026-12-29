@@ -35,7 +35,7 @@ None in modes 21 and 47 (the storm) and level 40.
 
 - Fog on a square comes back by 3 per update when 0x5ec is 0, by 1 while it is below 2,000, by 20 above; it goes by 6, 2 and 40. *At the start 0x5ec is 200, so it is full after about 220 updates.*
 - *Type 25 clears everything up to 3 columns and 2 rows away, except the four corners. Type 22 clears its own square and the four next to it.*
-- Type 27 sets the counter 0x5ec to about 4,000: the fog drifts to the right (1,065 - 80 x first column with fog: 585 pixels in level 31, 745 from 37 on) and comes back during the last 2,000, half way after about 2,700.
+- Type 27 sets the counter 0x5ec to about 4,000: the fog drifts to the right (1,065 - 80 x first column with fog: 585 pixels in level 31, 745 from 37 on) and comes back during the last 2,000, half way after about 2,600.
 
 ## Survival and other facts
 From the code; the water list and the lines marked * were run in the emulator.
