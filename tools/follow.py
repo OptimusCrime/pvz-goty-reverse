@@ -124,6 +124,7 @@ class Follower:
                 if t in PLANT and plain: c("plants start with the health of the table", i32(p, 0x40) == PLANT[t][0], f"type {t}: {i32(p, 0x40)}, table {PLANT[t][0]}")
                 if t in (8, 9, 10, 12, 13, 14, 15, 24, 31, 42) and plain and b["scene"] < 6: c("plants that sleep are asleep by day, awake by night", bool(p[0x143]) == (b["scene"] not in (1, 3, 5)), f"type {t} scene {b['scene']}: asleep {p[0x143]}")
                 continue
+            if p[0x142]: continue  # crushed flat: it does nothing any more
             every, n0, n1 = i32(p, 0x5C), i32(before, 0x58), i32(p, 0x58)
             if 0 < n1 < n0 and i32(p, 0x48) == 1 and not p[0x143] and not before[0x143]: c("a plant's timer counts one per update", n0 - n1 == gone or n1 >= every - 15 - gone, f"type {t}: {n0} to {n1} in {gone}")
             if every and n1 > n0 and i32(p, 0x48) == 1: c("a plant's timer starts again at its time between actions, less at most 15", every - 15 - gone <= n1 <= every, f"type {t}: {n1} of {every}")
