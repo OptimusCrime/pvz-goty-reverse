@@ -93,6 +93,18 @@ def parts(data, after, n=12):
         cuts.append(i)
     cuts = sorted({c for c in cuts if c < len(e) - 1}); return [(data, 0, (e[b][0] + 3 if b else e[-1][0]), True, a) for a, b in zip(cuts, cuts[1:] + [0])]
 def job(x): return x, play(*x)
+def click(active):
+    """The original's own window making (its end, 0x5dbbe1), widget manager and a button where the title has its own: does it take the click that was recorded there?
+    active: what Windows says when the game asks for the active window."""
+    m = Machine(); app, manager, button, listener, table, frame = m.alloc(0xA18), m.alloc(0x400), m.alloc(0x200), m.alloc(8), m.alloc(0x80), m.alloc(0x800) + 0x700; clicks = []
+    m.replace(0x69FD92, lambda x: x.ret(x.alloc(max(x.arg(0), 1)))); m.replace(0x69FD0A, lambda x: x.ret()); m.replace(0x6A2B64, lambda x: x.ret()); m.import_(0x6D53DC, lambda x: x.ret(active)); m.import_(0x6D5308, lambda x: x.ret(1))
+    vt = m.alloc(0x200); m.put(app, vt); m.put(app + 0x374, 77); m.put(app + 0x320, manager)
+    for i in range(0x80): f = m.alloc(16); m.put(vt + 4 * i, f); m.replace(f, lambda x, n={0x3E: 4, 0x3F: 4, 0x55: 8}.get(i, 0): x.ret(0, n))
+    for i in range(0x20): f = m.alloc(16); m.put(table + 4 * i, f); m.replace(f, lambda x, i=i: (i == 2 and clicks.append(x.arg(0)), x.ret(0, 8 if i in (0, 1) else 4)))
+    m.put(listener, table); m.call(0x54E2C0, app, ecx=manager); m.call(0x559A90, 5, listener, ecx=button); m.put(manager + 0x48, 800, 600)
+    m.call(m.u32(m.u32(button) + 0xA0), 240, 529, 314, 50, ecx=button); m.call(m.u32(m.u32(manager) + 0xC), button, ecx=manager)
+    m.write(app + 0x53E, b"\1\0"); m.write(app + 0x542, b"\1"); m.put(frame - 0x280, app); m.replace(0x5DBCA1, lambda x: x.ret()); m.call(0x5DBBE1, ebp=frame)  # as the constructor leaves it, then the window
+    m.call(0x54FB90, 393, 559, ecx=manager); m.call(0x54F9D0, 393, 559, 1, ecx=manager); m.call(0x54F8C0, 393, 559, 1, ecx=manager); return clicks == [5]
 def last_step(x):
     """The original's own last step of loading, with these files in the cloud."""
     data, asks, until, cloud = x
@@ -105,6 +117,8 @@ def main():
     if full_screen(Recording(data)):
         small = in_window(data, 1920, 1080); a, b = list(Recording(data).commands()), list(Recording(small).commands()); f = lambda v: ((v[0] - 240) * 800 // 1440, v[1] * 600 // 1080) + tuple(v[2:])
         ok = len(a) == len(b) and all(p[:2] == q[:2] and (tuple(max(0, w) for w in f(p[2])) if p[1] in ("move", "press", "release") else p[2]) == q[2] for p, q in zip(a, b)); good &= ok; print(f"{'ok  ' if ok else 'FAIL'} mouse in the window: {len(b)} entries, times and contents kept"); data = small
+    for active, name, right in ((77, "its own window counts as active", True), (0, "another window in front", False)):
+        same = click(active) == right; good &= same; print(f"{'ok  ' if same else 'FAIL'} a click on a button, {name}: {'taken' if right == same else 'not taken'}")
     with ProcessPoolExecutor(6) as pool:
         ways = [({}, "the cloud as it was when recorded (empty)", True), ({"users.dat": bytes(22)}, "the cloud as it is afterwards", False)]
         for (_, name, right), (same, why) in zip(ways, pool.map(last_step, [(data, asks, until, w[0]) for w in ways for asks in (331,)])):

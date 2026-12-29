@@ -21,6 +21,8 @@
 - Four causes, one behind the other: the recording was asked before it was loaded; loading and main thread read it without order; the last step of loading belongs to the main thread;
   Steam's cloud had other files than when it was recorded (crash dump: 0x63ce21; the emulator gives the same place and callers). Each has a test now that fails without its cure.
 - Playing back has its own cloud and data folder now (`src/pvzre/replay/world.cpp`): it can neither read nor change the player's saves.
+- Observed in the next try: loading done, checksums the same up to update 738; then the click on the title was not taken (window not active when it was made), all of the menu 208 updates late,
+  its random numbers otherwise the same. Cured and tested with the original's own button.
 - Not known yet: whether the level itself then plays out the same. Next: `python tools/session.py play try1 original`, then the long recording.
 
 ### 2026-12-29 (5): the goal is the whole game in our own code; rewriting begun (the game was not run)

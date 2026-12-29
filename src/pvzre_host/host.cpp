@@ -43,8 +43,10 @@ static void TellWorld(void* app) {
     sprintf_s(path, "%s../outside.dat", g_folderSet); const int outside = write(); sprintf_s(path, "%suserdata/user1.dat", g_folderSet); const int inside = write();
     Text n{0, path, {}, static_cast<int>(strlen(path)), MAX_PATH}; reinterpret_cast<bool(__thiscall*)(void*, const Text*)>(pvzre::kEraseFileAt)(app, &n);
     const char* first = s->NameAndSize(0, &size);
-    printf("cloud %d %d %s, then %d %d %d %d, first %s %d, room %d, stats %d, folder %d, written %d %d, erased %d\n", before, old, got, s->Count(), s->Exists("new.dat"), s->Size("new.dat"), s->Exists("no.dat"), first, size, s->Room(&all, &left) && left > 0,
-           stats != nullptr, strstr(g_folderSet, "pvzre.play\\") != nullptr, outside, inside, !there());
+    *reinterpret_cast<void**>(pvzre::kWindowOwnerAt) = app; *reinterpret_cast<int*>(static_cast<unsigned char*>(app) + pvzre::kWindowOf) = 4321;
+    const int window = (*reinterpret_cast<int(__stdcall**)()>(pvzre::kActiveWindowSlot))();
+    printf("cloud %d %d %s, then %d %d %d %d, first %s %d, room %d, stats %d, folder %d, written %d %d, erased %d, window %d\n", before, old, got, s->Count(), s->Exists("new.dat"), s->Size("new.dat"), s->Exists("no.dat"), first, size, s->Room(&all, &left) && left > 0,
+           stats != nullptr, strstr(g_folderSet, "pvzre.play\\") != nullptr, outside, inside, !there(), window);
 }
 
 // Playing back: a start, a loader and a seed of our own at the game's places, then the head by which the launcher knows the game.

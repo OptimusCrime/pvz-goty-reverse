@@ -35,6 +35,10 @@ private:
 Storage g_storage;
 Storage* __cdecl GetStorage() { return &g_storage; }
 void* __cdecl NoService() { return nullptr; }
+HWND __stdcall OwnWindow() {
+    auto* app = *reinterpret_cast<unsigned char**>(kWindowOwnerAt);
+    return app ? *reinterpret_cast<HWND*>(app + kWindowOf) : nullptr;
+}
 
 struct Text { std::uint32_t unknown0; union { char letters[16]; const char* far_; }; std::uint32_t length, room; const char* Get() const { return room > 15 ? far_ : letters; } };
 static_assert(sizeof(Text) == 0x1C);
@@ -75,7 +79,7 @@ int World_Enter(const std::wstring& cloud, const std::string& data) {
         std::ifstream in(f.path(), std::ios::binary); const std::vector<char> all((std::istreambuf_iterator<char>(in)), {});
         g_storage.Write(f.path().filename().string().c_str(), all.data(), static_cast<int>(all.size()));
     }
-    return Lead(kStorageSlot, reinterpret_cast<void*>(GetStorage)) && Lead(kStatsSlot, reinterpret_cast<void*>(NoService)) ? g_storage.Count() : -1;
+    return Lead(kStorageSlot, reinterpret_cast<void*>(GetStorage)) && Lead(kStatsSlot, reinterpret_cast<void*>(NoService)) && Lead(kActiveWindowSlot, reinterpret_cast<void*>(OwnWindow)) ? g_storage.Count() : -1;
 }
 void World_Attach() {
     DetourAttach(reinterpret_cast<void**>(&g_setFolder), reinterpret_cast<void*>(SetFolder));
