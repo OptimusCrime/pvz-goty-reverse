@@ -13,7 +13,7 @@ def run(job):
     mode, level = job; from world import World
     m = None
     try:
-        m = World(level=level, mode=mode, rounds=1 if mode else 0); note = ""
+        m = World(level=level, mode=mode, rounds=1 if mode else 0); m.begin(); note = ""
         b = m.board; i = lambda o: m.i32(b + o); bank = m.u32(b + 0x15C)
         row = [i(0x5564), "".join(str(i(0x5F0 + 4 * r)) for r in range(6)), i(0x557C), i(0x55B4), i(0x5578), m.i32(bank + 0x24), i(0x5EC),
                " ".join(str(t) for t, on in enumerate(m.read(b + 0x54EC, 34)) if on), " ".join(f"{m.i32(a+8)}:{m.i32(a+0x10)},{m.i32(a+0x14)}" for a in m.records(0x134, 0xEC, 0x20)),

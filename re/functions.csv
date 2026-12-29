@@ -182,7 +182,7 @@ address,size,category,group,name,status,doc,notes
 0x0040ee20,666,game,Game code,Board_AddRandomGraves,classified,,also modes with grid items
 0x0040f0c0,188,game,Game code,Board_PlaceLawnMowers,documented,re/pickups.md,
 0x0040f180,200,game,Game code,Board_ShowAdviceAtStart,classified,,
-0x0040f250,322,game,Game code,Board_StartLevel,identified,,"music, mode set-up, rounds"
+0x0040f250,322,game,Game code,Board_BeginPlay,identified,,"music, mode set-up, rounds; around 0x40e3f0"
 0x0040f3a0,72,game,Game code,Board_BottomLawnMower,documented,re/pickups.md,highest row still waiting
 0x0040f3f0,847,game,Game code,Board_UpdateFinish,identified,,end of level: 0x561c counts down; next round
 0x0040f740,280,game,Game code,Board_CollectAndCount,classified,,coins are added when the level is left

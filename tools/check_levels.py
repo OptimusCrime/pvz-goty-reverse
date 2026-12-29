@@ -14,7 +14,7 @@ STILL = (1, 35, 50)  # nothing planted yet in the tutorial; vases; the last leve
 
 def run(job):
     level, kill = job; began = time.time(); from world import World
-    m = World(level=level, random=1000 + level); b = m.board; waves = m.i32(b + 0x557C); starts = []; bad = []; seen = {}; pause = None; early = 0
+    m = World(level=level, random=1000 + level); m.begin(); b = m.board; waves = m.i32(b + 0x557C); starts = []; bad = []; seen = {}; pause = None; early = 0
     big = lambda w: level != 1 and ((w + 1) % 10 == 0 or (waves < 10 and w == waves - 1)); still = 0
     try:
         n = 0; last = m.i32(b + 0x55B4)

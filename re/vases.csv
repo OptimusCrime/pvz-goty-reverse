@@ -1,0 +1,18 @@
+mode,level,round,vases,contents,looks,columns,same_contents_each_time
+0,35,0,15,plant0x5 plant17x5 zombie0x4 zombie4x1,3x15,678,yes
+0,35,1,20,plant0x4 plant17x4 plant5x5 zombie0x5 zombie4x1 zombie7x1,3x18 4x2,5678,yes
+0,35,2,25,plant0x5 plant12x5 plant5x5 zombie0x6 zombie15x1 zombie4x2 zombie8x1,3x22 4x3,45678,yes
+51,1,0,25,plant0x5 plant17x5 plant5x5 zombie0x6 zombie15x1 zombie4x3,3x23 4x2,45678,yes
+52,1,0,25,plant3x3 plant4x2 plant5x3 plant52x7 zombie0x6 zombie15x1 zombie4x3,3x23 4x2,34567,yes
+53,1,0,30,plant12x3 plant17x2 plant3x3 plant5x4 plant52x6 zombie0x8 zombie15x1 zombie4x2 zombie8x1,3x28 4x2,345678,yes
+54,1,0,35,plant12x4 plant52x4 plant8x11 zombie0x7 zombie15x8 zombie7x1,3x33 4x2,2345678,yes
+55,1,0,35,plant12x2 plant17x4 plant30x3 plant31x3 plant5x2 plant52x6 zombie0x6 zombie15x1 zombie4x5 zombie7x3,3x33 4x2,2345678,yes
+56,1,0,35,plant17x2 plant18x2 plant22x4 plant23x5 plant52x7 zombie0x7 zombie15x1 zombie3x5 zombie7x2,3x33 4x2,2345678,yes
+57,1,0,30,plant17x3 plant21x13 plant3x3 zombie0x10 zombie4x1,3x28 4x2,345678,yes
+58,1,0,35,plant17x5 plant23x3 plant52x4 plant8x7 zombie0x4 zombie15x8 zombie18x4,3x33 4x2,2345678,yes
+59,1,0,35,plant0x2 plant17x5 plant18x2 plant25x1 plant3x1 plant4x1 plant5x2 plant52x6 zombie0x8 zombie15x1 zombie23x1 zombie4x5,3x33 4x2,2345678,yes
+60,1,0,35,plant0x1 plant17x5 plant18x2 plant25x1 plant3x1 plant4x1 plant5x2 plant52x6 sunx1 zombie0x8 zombie15x1 zombie23x1 zombie4x5,3x33 4x2,2345678,yes
+60,1,1,35,plant0x1 plant17x5 plant18x2 plant25x1 plant3x1 plant4x1 plant5x2 plant52x6 sunx1 zombie0x8 zombie15x1 zombie23x1 zombie4x5,3x33 4x2,2345678,yes
+60,1,5,35,plant0x1 plant17x5 plant18x2 plant25x1 plant3x1 plant4x1 plant5x2 plant52x6 sunx1 zombie0x8 zombie15x1 zombie23x1 zombie4x5,3x33 4x2,2345678,yes
+60,1,10,35,plant0x1 plant17x5 plant18x2 plant25x1 plant3x1 plant4x1 plant5x2 plant52x6 sunx1 zombie0x7 zombie15x1 zombie23x2 zombie4x5,3x33 4x2,2345678,yes
+60,1,20,35,plant0x1 plant17x5 plant18x2 plant25x1 plant3x1 plant4x1 plant5x2 plant52x6 sunx1 zombie0x6 zombie15x1 zombie23x3 zombie4x5,3x33 4x2,2345678,yes

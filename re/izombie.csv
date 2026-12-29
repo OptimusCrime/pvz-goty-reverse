@@ -1,0 +1,11 @@
+mode,sun,packets,plants,plants_by_type,columns,same_plants_each_time
+61,150,60=zombie0:50 63=zombie4:125 67=zombie7:175,20,0x6 1x9 5x2 17x3,0123,yes
+62,150,60=zombie0:50 69=zombie6:100 63=zombie4:125,20,0x5 1x7 5x4 21x4,0123,yes
+63,150,60=zombie0:50 63=zombie4:125 65=zombie17:125,20,0x7 1x7 4x2 22x3 28x1,0123,yes
+64,150,60=zombie0:50 63=zombie4:125 64=zombie21:150,20,0x4 1x7 3x5 5x2 10x2,0123,yes
+65,150,60=zombie0:50 63=zombie4:125 66=zombie20:125 68=zombie16:150,20,0x8 1x7 5x2 26x2 31x1,0123,yes
+66,150,60=zombie0:50 62=zombie3:75 63=zombie4:125 73=zombie23:300,25,0x5 1x8 5x1 17x2 21x3 22x2 34x2 36x2,01234,yes
+67,150,60=zombie0:50 62=zombie3:75 63=zombie4:125 72=zombie8:350,25,1x8 4x9 6x8,01234,yes
+68,150,74=zombie24:50 61=zombie2:75 63=zombie4:125 66=zombie20:125 65=zombie17:125 64=zombie21:150,25,0x8 1x8 3x3 4x2 17x2 31x2,01234,yes
+69,150,74=zombie24:50 61=zombie2:75 62=zombie3:75 63=zombie4:125 66=zombie20:125 65=zombie17:125 64=zombie21:150 67=zombie7:175,30,0x3 1x9 4x4 5x1 6x3 10x1 13x1 17x1 18x1 22x1 23x1 28x2 29x1 31x1,012345,yes
+70,150,74=zombie24:50 61=zombie2:75 62=zombie3:75 63=zombie4:125 66=zombie20:125 65=zombie17:125 64=zombie21:150 67=zombie7:175 72=zombie8:350,25,1x8 4x4 6x3 10x4 17x3 21x3,01234,no

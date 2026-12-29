@@ -36,6 +36,7 @@ class World(Machine):
         m.put(m.app, 0x6F19E0); m.replace(0x45BB90, lambda x: (x.sounds.append(hex(x.arg(0))), x.ret(0, 4)))  # play a sample
         m.lost = 0; m.replace(0x4168F0, lambda x: (setattr(x, 'lost', x.lost + 1), x.ret(0, 8)))  # a zombie got through: ends the level
         m.replace(0x5E0480, lambda x: x.ret(0, 4)); m.replace(0x44C830, lambda x: x.ret()); m.replace(0x5A1300, lambda x: x.ret(80)); m.replace(0x5A1320, lambda x: x.ret(80))  # mouse pointer, buttons, size of a picture's cell
+        m.replace(0x461910, lambda x: x.ret())  # choice of music
         m.replace(0x45F410, lambda x: x.ret(0, 4))  # letters of a message, placed by the widths of a font
         seed(m, random); vt, stub = m.alloc(0x400), m.alloc(0x400)
         for i in range(64): m.put(vt + 4 * i, stub + 16 * i); m.replace(stub + 16 * i, lambda x, i=i: x.ret(0, {3: 16, 4: 4}.get(i, 0)))
@@ -66,6 +67,9 @@ class World(Machine):
     def coins(m): return m.records(0xFC, 0xD8, 0x38, 0xD0)
     def add_zombie(m, kind, row=0, wave=0): return m.call(0x411290, kind, row, eax=m.board, ebx=wave) & 0xFFFFFFFF
     def add_plant(m, column, row, kind, copies=-1): return m.call(0x4102A0, column, row, kind, copies, eax=m.board) & 0xFFFFFFFF
+    def begin(m):
+        """What the intro and the start of play add: mowers, preset plants and graves (0x43ec40), then the mode's own set-up (0x40f250)."""
+        m.call(0x43EC40, esi=m.u32(m.board + 0x174)); m.call(0x40F250, eax=m.board, seconds=20)
     def step(m, n=1, watch=False):
         """n complete updates in the order of the program (0x4577a0): free finished records, Board_Update, free finished effects.
         The loop runs inside the emulator. With watch it ends early when the wave countdown does anything but go down by one or stand still. Returns the updates done."""
