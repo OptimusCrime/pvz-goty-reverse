@@ -45,23 +45,21 @@ Types not listed have no routine of their own here; those that shoot are handled
 
 | Types | Routine |
 |---|---|
-| 17 | 0x466d70 |
+| 0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 32, 34, 36, 38, 39, 40, 41, 42, 43, 44, 46, 49, 50, 51, 52 | 0x465d30 |
+| 6 | 0x4676c0 |
+| 9 | 0x465f20 |
+| 14 | inline: state 2 |
 | 15 | 0x467180 |
-| 14, 6 | 0x4676c0 |
+| 16, 33 | inline: state 0 |
+| 17 | 0x466d70 |
+| 26 | 0x467590 |
 | 27 | 0x4672b0 |
-| 33, 16, 48 | 0x46d140 |
+| 31 | 0x468150 |
 | 35 | 0x467310 |
 | 37 | 0x467350 |
-| 47 | 0x4673d0 |
-| 26 | 0x467590 |
-| 31 | 0x468150 |
 | 45 | 0x468a40 |
-| 9 | 0x465f20 |
-| 38, 11 | 0x466020 |
-| 22 | 0x4669b0 |
-| 4 | 0x4661d0 |
-| 21, 46, 19 | 0x466410 |
-| 13 | 0x4667d0 |
+| 47 | 0x4673d0 |
+| 48 | 0x46d140 |
 
 ## Zombies: starting values and damage
 `re/zombie_start.csv` lists starting state, health, head item and shield for all 34 types (`tools/zombie_start.py`; it follows
@@ -69,7 +67,7 @@ the initialiser with a known type, so special modes can differ; type 25's health
 
 **Damage (0x5462a0)** is taken in this order, the rest passing on each time: 0xe4 (only in states 73 and 74), the shield 0xd8/0xdc,
 the head item 0xc4/0xd0, the zombie itself 0xc8. The damage flags change this: bit 0 skips the shield; bit 1 lets the full
-damage through to what is behind it; bit 3 suppresses the flash (0x54, inferred). Nothing happens in states 1, 2, 3 and 16 or when gone.
+damage through to what is behind it; in states 73 and 74, 0x54 is set to 25 unless bit 3 is set. Nothing happens in states 1, 2, 3 and 16 or when gone.
 
 **Projectiles:** damage by type is in the table at 0x726888 (type, unknown, damage; 14 entries, types 0 to 13).
 **Splash (0x4753a0):** the zombie hit takes the full damage, others in reach a third each. If those thirds together exceed
