@@ -1,0 +1,49 @@
+situation,zombie value,of 30000
+"adventure, first time",1,coin3x1:14 coin2x1:236 coin1x1:2250
+"adventure, first time",2,coin3x1:28 coin2x1:472 coin1x1:4500
+"adventure, first time",4,coin3x1:56 coin2x1:944 coin1x1:9000
+"adventure, first time",10,coin3x1:140 coin2x1:2360 coin1x1:22500
+"adventure, later",1,coin17x1:24 coin3x1:14 coin2x1:236 coin1x1:2250
+"adventure, later",2,coin17x1:48 coin3x1:28 coin2x1:472 coin1x1:4500
+"adventure, later",4,coin17x1:96 coin3x1:56 coin2x1:944 coin1x1:9000
+"adventure, later",10,coin17x1:240 coin3x1:140 coin2x1:2360 coin1x1:22500
+"adventure, later, chocolate on",1,coin17x1:24 coin23x1:72 coin3x1:14 coin2x1:236 coin1x1:2250
+"adventure, later, chocolate on",2,coin17x1:48 coin23x1:144 coin3x1:28 coin2x1:472 coin1x1:4500
+"adventure, later, chocolate on",4,coin17x1:96 coin23x1:288 coin3x1:56 coin2x1:944 coin1x1:9000
+"adventure, later, chocolate on",10,coin17x1:240 coin23x1:720 coin3x1:140 coin2x1:2360 coin1x1:22500
+survival normal (1),1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2250
+survival normal (1),2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4500
+survival normal (1),4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:9000
+survival normal (1),10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22500
+survival hard (6),1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2250
+survival hard (6),2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4500
+survival hard (6),4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:9000
+survival hard (6),10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22500
+survival endless (13),1,coin17x1:3 coin23x1:9 coin3x1:14 coin2x1:236 coin1x1:2250
+survival endless (13),2,coin17x1:6 coin23x1:18 coin3x1:28 coin2x1:472 coin1x1:4500
+survival endless (13),4,coin17x1:12 coin23x1:36 coin3x1:56 coin2x1:944 coin1x1:9000
+survival endless (13),10,coin17x1:30 coin23x1:90 coin3x1:140 coin2x1:2360 coin1x1:22500
+mini game (16),1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2250
+mini game (16),2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4500
+mini game (16),4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:9000
+mini game (16),10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22500
+mini game (27),1,coin17x1:3 coin23x1:7 coin3x1:3 coin2x1:47 coin1x1:450
+mini game (27),2,coin17x1:5 coin23x1:15 coin3x1:5 coin2x1:95 coin1x1:900
+mini game (27),4,coin17x1:10 coin23x1:29 coin3x1:11 coin2x1:189 coin1x1:1800
+mini game (27),10,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4500
+"hammer (30), 150 sun",1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2202 coin4x3:2500
+"hammer (30), 150 sun",2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4404 coin4x3:5000
+"hammer (30), 150 sun",4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:8808 coin4x3:10000
+"hammer (30), 150 sun",10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22020 coin4x3:5000
+"hammer (30), 300 sun",1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2202 coin4x3:1200
+"hammer (30), 300 sun",2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4404 coin4x3:2400
+"hammer (30), 300 sun",4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:8808 coin4x3:4800
+"hammer (30), 300 sun",10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22020 coin4x3:5000
+"hammer (30), 400 sun",1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2202 coin4x3:600
+"hammer (30), 400 sun",2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4404 coin4x3:1200
+"hammer (30), 400 sun",4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:8808 coin4x3:2400
+"hammer (30), 400 sun",10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22020 coin4x3:5000
+"hammer (30), 600 sun",1,coin17x1:12 coin23x1:36 coin3x1:14 coin2x1:236 coin1x1:2202 coin4x3:300
+"hammer (30), 600 sun",2,coin17x1:24 coin23x1:72 coin3x1:28 coin2x1:472 coin1x1:4404 coin4x3:600
+"hammer (30), 600 sun",4,coin17x1:48 coin23x1:144 coin3x1:56 coin2x1:944 coin1x1:8808 coin4x3:1200
+"hammer (30), 600 sun",10,coin17x1:120 coin23x1:360 coin3x1:140 coin2x1:2360 coin1x1:22020 coin4x3:3000

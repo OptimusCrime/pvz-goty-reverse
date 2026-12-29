@@ -2,7 +2,7 @@
 
 Read from 0x40e3f0 and checked by letting the original start every level and mode in the emulator: `re/levels.csv` (`tools/levels.py`),
 one row each with scene, rows, waves, sun, seed slots, fog, allowed zombies, graves, plants and fixed seeds.
-Values are for a new player who has bought nothing. Modes 43 and 50 (gardens) do not start there yet. Not yet observed in the running game.
+Values are for a new player who has bought nothing. Mode 43 (the garden) starts there, but stops while running. Not yet observed in the running game.
 
 **Scene (board 0x5564)** in the adventure: 0 day (levels 1 to 10), 1 night (11 to 20 and 35), 2 pool (21 to 30), 3 fog (31 to 40), 4 roof (41 to 49), 5 roof at night (50).
 Other modes also use 7, 8 and 9. Tests: night 1, 3, 5, 6, 8; pool 2, 3; roof 4, 5.
@@ -18,7 +18,11 @@ random numbers: its start is board 0x5634 + player number (0x20) + 101 x complet
 **Falling sun (0x416f60):** first after 425 + random(276), then min(425 + 10n, 950) + random(275), n being the number fallen so far.
 None at night (scenes 1, 3, 5, 6, 8), while the level is ending, or in modes 19, 23, 31, 42, 43, 49 to 60, 61 to 72.
 
-**First wave:** after 1800; 5000 in level 2 the first time; 600 in survival after the first round.
+**First wave:** after 1800; 5000 in level 2 the first time; 600 in survival after the first round. Belt and special levels differ, set when play begins (0x40f250):
+200 in levels 5, 15, 25, 40, 45 and modes 17, 20, 21, 24, 25, 26, 30, 33, 47, 48; 100 in levels 10, 20, 30; 2400 in mode 27; 4500 in 28 and 41; 5500 in 34.
+
+**Preset plants (0x43ec40, 0x40f250):** roofs start with type 33 on the first five columns in level 41, four in 42, three in 43 to 50 and the roof modes.
+Modes 20 and 24 start with a full field of six types, 46 and 49 with type 3 on every square, 23 with two swimming zombies. Lawnmowers: `re/pickups.md`. More on the modes: `re/puzzles.md`.
 
 **Fog (0x5ec):** 200 in the fog scene.
 

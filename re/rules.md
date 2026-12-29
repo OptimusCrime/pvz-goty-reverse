@@ -1,0 +1,70 @@
+# Planting, what zombies leave, achievements
+
+Measured by calling the original's own routines in the emulator (`tools/rules.py`), achievements read from the code. Not yet observed in the running game.
+
+## May this plant go here? (0x411520, eax = row; board, column, type) — `re/planting.csv`
+| Answer | Meaning |
+|---|---|
+| 0 | allowed |
+| 1 | not here: outside, taken, iced, bare ground, over a square blocked by an item of type 7 |
+| 2 | type 11 needs a grave |
+| 3 | types 16, 19, 24 need water |
+| 4 | type 4 cannot stand on water, not even on a type 16 |
+| 5 | on a roof only on a type 33 |
+| 8 | an upgrade: needs the plant it replaces |
+| 9 | there is a grave |
+| 10 | there is a hole |
+| 11 | on water only on a type 16 |
+| 12 | types 21 and 46 stand on the ground only, not on water, roof or anything else |
+| 13 | type 35 needs a sleeping plant |
+
+(What the answers mean is inferred from when they come; the texts were not matched. 6 and 7 are other answers of the modes.)
+- **Type 30** goes over any other plant, except type 47. **Types 3, 23 and 30** may be put over their own kind once it has lost more than a third of its health, if bought (player 0x260).
+- **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 26 (inferred), 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
+- **Type 33** needs an empty square, ground or roof.
+
+## What a fallen zombie leaves (0x544c20, 0x420960) — `re/drops.csv`
+Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Per point, of 30,000:
+| Leaves | Chance |
+|---|---|
+| coin type 1 | 2,250 |
+| type 2 | 236 |
+| type 3 | 14, only once type 3 is unlocked (player 0x240), else these go to type 2 |
+| type 17, a garden plant | adventure 24, survival and others 12, endless 3; none in the first adventure or with 32 garden plants |
+| type 23, chocolate | three times the garden plant's, once bought (player 0x23c) and with fewer than ten |
+
+- Nothing before level 11 of the first adventure; nothing from a zombie that has already left something, or once the level is lost.
+- Modes 21, 25 (small ones): only one zombie in four leaves anything. Mode 23 and zombie puzzles: nothing. Mode 27: chances divided by five.
+- After 70 (board 0x5598) only the rewards below and the hammer's suns still come.
+- Bowling levels (level 5, modes 17, 33): no money.
+- **Level 11, first adventure:** something certain falls from wave 6 on if nothing has yet; money there is held back so that it stays under the price of the next purchase (inferred).
+- **Hammer levels** (level 15, mode 30): three suns at once, 2,500 per point up to 200 sun, 1,200 up to 350, 600 up to 500, then 300.
+- **Type 19** always leaves four coins of type 3.
+- Level 22 and 36, first adventure: a note or a taco (coin 25, 26) from the first zombie after wave 5, once.
+
+## Achievements (0x45bc00: number, player 0x24 + number)
+| No. | Unlocked when |
+|---|---|
+| 0 | level 50 finished |
+| 1 | every trophy (0x45b510) |
+| 2 | mode 70 reaches round 10 |
+| 3 | mode 60 reaches round 15 |
+| 4 | a type 4 kills at least one zombie |
+| 5 | one type 2 kills ten at once |
+| 6 | all of types 40 to 48 bought |
+| 7 | pool level by day finished without types 0, 5, 7, 18, 28, 40 |
+| 8 | five zombies hit by one rolling type 3 |
+| 9 | roof level finished without types 32, 34, 39, 44; not on belts |
+| 10 | a type 19 met in level 40 of the adventure, or the adventure finished past that level |
+| 11 | 30 coins of types 1 and 2 picked up one after another in a level; one that fades away starts the count again |
+| 12 | 8,000 sun |
+| 13 | projectiles of type 11 have killed enough zombies in one level (count 0x578c against 2, the 2 inferred) |
+| 14 | day level finished with only types that sleep by day (and 35) |
+| 15 | night level finished without those |
+| 16 | every mini game finished |
+| 17 | endless survival reaches 20 rounds |
+| 18 | tree of 100 |
+| 19 | the mustache switch used |
+| 20 | a type 8 zombie turned to the player's side |
+
+Not in 14 and 15: hammer, vase, bowling levels and modes other than adventure, survival and puzzles. The board keeps notes for these in 0x5784, 0x5785, 0x5788, 0x578c, 0x5790 and 0x5791.
