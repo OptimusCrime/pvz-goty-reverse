@@ -12,6 +12,7 @@ def run(*words): return subprocess.run([sys.executable, "tools/session.py", *wor
 def main():
     option = lambda n, usual: next((a.split("=")[1] for a in sys.argv if a.startswith(f"--{n}=")), usual); updates, seed = option("updates", "9000"), option("seed", "1"); good = 0
     games = [a for a in sys.argv[1:] if ":" in a] or (SOME if "some" in sys.argv else GAMES); more = ["--all"] if "--all" in sys.argv else []
+    games = sorted(games, key=lambda g: g not in SOME)  # the most telling ones first
     for g in games:
         kind, number = g.split(":"); name = f"made-{kind}{number}-{updates}-{seed}"; begin = time.time(); said = ""
         if not (session.RAW / f"{name}.recorded.trace").exists():

@@ -73,9 +73,9 @@ void InLevel(const Board* board) {
         const Packet& p = bank->packets[Below(bank->count)];
         g_clicks.push_back({bank->place.x + p.place.x + 25, bank->place.y + p.place.y + 35}); g_clicks.push_back(OnLawn()); g_wait = Chance(50) ? 10 : 60; return;
     }
-    if (what < 88) { g_clicks.push_back({560 + Below(80), 35}); g_clicks.push_back(OnLawn()); return; }  // the shovel
+    if (what >= 85 && what < 88) { g_clicks.push_back({560 + Below(80), 35}); g_clicks.push_back(OnLawn()); return; }  // the shovel
     if (what < 97) g_clicks.push_back(OnLawn());
-    g_wait = Chance(50) ? 20 : 100;
+    g_wait = !bank || bank->count == 0 ? 15 : Chance(50) ? 20 : 100;
 }
 void Idea(App* app) {
     constexpr int kPlaying = 3, kYes = 1000;

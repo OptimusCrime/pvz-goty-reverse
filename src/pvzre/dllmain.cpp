@@ -1,6 +1,6 @@
 // pvzre.dll: joins the original game started through Steam and leads its functions to ours (Detours). Loaded by the launcher.
 // pvzre.txt next to the DLL, one word a line: `original` replaces nothing, `trace` writes checksums of every update to pvzre.trace
-// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), `fast` hurries it, `again` plays back with this computer's own drawing, sounds and clock and notes them as while recording, `made` lets a made-up player play while the original records (replay/made_player.h), `look` writes the plain bytes of the level now and then to pvzre.look, any other word is a function to leave out. What happened is written to pvzre.log.
+// (replay/trace.h), `play` loads a recording early enough (replay/play_start.h), `fast` hurries it, `count` writes how often each of our functions was called to pvzre.counts, `again` plays back with this computer's own drawing, sounds and clock and notes them as while recording, `made` lets a made-up player play while the original records (replay/made_player.h), `look` writes the plain bytes of the level now and then to pvzre.look, any other word is a function to leave out. What happened is written to pvzre.log.
 #include <windows.h>
 #include <detours.h>
 #include <tlhelp32.h>
@@ -14,6 +14,7 @@
 #include "replay/draws.h"
 #include "replay/made_player.h"
 #include "replay/play_start.h"
+#include "replay/progress.h"
 #include "replay/sounds.h"
 #include "replay/trace.h"
 #include "replay/turns.h"
@@ -39,7 +40,7 @@ void Log(const char* format, ...) {
 // One update of the whole game (App_UpdateFrame), passed on to the original and then noted.
 void(__thiscall* g_updateFrame)(pvzre::App*) = reinterpret_cast<void(__thiscall*)(pvzre::App*)>(0x4577A0);
 FILE* g_trace = nullptr;
-FILE* g_look = nullptr;  // to find out why a checksum differs: update, then the level and its mode's part
+FILE* g_look = nullptr;  // to find out why a checksum differs: update, the level, its mode's part, then zombies, plants, mowers: number, size of one, all of them
 // The original's own factor for the speed of playing back (its keys + and -), and no waiting for the screen. Only once loading is over.
 bool g_fast = false, g_made = false;
 void HurryUp(unsigned char* app) {
@@ -47,14 +48,33 @@ void HurryUp(unsigned char* app) {
     if (!g_fast || !app[kLoadingDone]) return;
     *reinterpret_cast<double*>(app + kSpeed) = 20; app[kWaitForScreen] = 0;
 }
+// Counting calls: each of our functions is reached over a few bytes that add one and go on.
+std::vector<const Replacement*> g_counted; volatile long* g_counts = nullptr;
+void* Counting(const Replacement* r, size_t most) {
+    static unsigned char* code = nullptr;
+    if (!code) { code = static_cast<unsigned char*>(VirtualAlloc(nullptr, most * 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE)); g_counts = new long[most](); }
+    unsigned char* at = code + 16 * g_counted.size(); const auto count = reinterpret_cast<std::uint32_t>(&g_counts[g_counted.size()]), entry = reinterpret_cast<std::uint32_t>(r->entry);
+    const unsigned char add[] = {0xF0, 0xFF, 0x05}; memcpy(at, add, 3); memcpy(at + 3, &count, 4);  // lock inc [count]
+    at[7] = 0xE9; const std::uint32_t way = entry - reinterpret_cast<std::uint32_t>(at + 12); memcpy(at + 8, &way, 4);  // jmp entry
+    g_counted.push_back(r); return at;
+}
+void WriteCounts() {
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, Beside(L"pvzre.counts").c_str(), L"wb") || !f) return;
+    for (size_t i = 0; i < g_counted.size(); ++i) if (g_counts[i]) fprintf(f, "%s %ld\n", g_counted[i]->name, g_counts[i]);
+    fclose(f);
+}
 void __fastcall TracedUpdateFrame(pvzre::App* app) {
     pvzre::Clock_BeforeUpdate(app); pvzre::Draws_BeforeUpdate(app); HurryUp(reinterpret_cast<unsigned char*>(app));
     if (g_made) pvzre::MadePlayer_Update(app);
     g_updateFrame(app);
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
+    if (!g_counted.empty() && row.update % 500 == 0) WriteCounts();
     if (g_look && app->board && app->board->challenge && row.update % 300 == 0) {
-        fwrite(&row.update, 4, 1, g_look); fwrite(app->board, sizeof(pvzre::Board), 1, g_look); fwrite(app->board->challenge, sizeof(pvzre::Challenge), 1, g_look); fflush(g_look);
+        fwrite(&row.update, 4, 1, g_look); fwrite(app->board, sizeof(pvzre::Board), 1, g_look); fwrite(app->board->challenge, sizeof(pvzre::Challenge), 1, g_look);
+        auto pool = [](const auto& p) { const std::uint32_t head[2] = {p.used, sizeof p.block[0]}; fwrite(head, 8, 1, g_look); fwrite(p.block, sizeof p.block[0], p.used, g_look); };
+        pool(app->board->zombies); pool(app->board->plants); pool(app->board->mowers); fflush(g_look);
     }
     if (row.update % 100 == 0) fflush(g_trace);  // a crash loses a second at most
 }
@@ -139,7 +159,7 @@ DWORD WINAPI Install(void*) {
     originals.resize(rows.size()); DetourTransactionBegin(); unsigned installed = 0;
     for (size_t i = 0; i < rows.size(); ++i) {
         originals[i] = reinterpret_cast<void*>(rows[i]->address);
-        if (LONG e = DetourAttach(&originals[i], reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
+        if (LONG e = DetourAttach(&originals[i], without.count("count") ? Counting(rows[i], rows.size()) : reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
     }
     if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
     if (without.count("look")) _wfopen_s(&g_look, Beside(L"pvzre.look").c_str(), L"wb");
@@ -155,6 +175,8 @@ DWORD WINAPI Install(void*) {
     if (follow || (g_trace && pvzre::Draws_Note(Beside(L"pvzre.drawn")))) pvzre::Draws_Attach();
     const bool clock = follow && pvzre::Clock_Follow(Beside(L"pvzre.clock"));
     if (!follow && g_trace) pvzre::Clock_Note(Beside(L"pvzre.began"));
+    if (follow) pvzre::Progress_Follow(Beside(L"pvzre.progress"));
+    if (follow || (g_trace && pvzre::Progress_Note(Beside(L"pvzre.loading")))) pvzre::Progress_Attach();
     const int ends = follow ? pvzre::Sounds_Follow(Beside(L"pvzre.sounds")) : 0;
     if (follow || (g_trace && pvzre::Sounds_Note(Beside(L"pvzre.heard")))) pvzre::Sounds_Attach();
     if (play) {

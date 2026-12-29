@@ -26,7 +26,7 @@ def begin(options):
     subprocess.Popen([steam, "-applaunch", str(APP), *options])
 def run(options, words, trace):
     """Starts the game with these options, joins it and waits for its end."""
-    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", *NOTED.values())]
+    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", "pvzre.counts", *NOTED.values())]
     print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if {"play", "made"} & set(words) else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
     said = joiner.communicate()[0].strip(); print(said)
     if joiner.returncode: return False
@@ -71,7 +71,7 @@ def made_files(kind, number):
     done = kind != "level"; records = [0] * 100; marks = [0] * 21
     if done: records = [int(0 < m < 71 and m != number) for m in range(1, 101)]; marks[(0x34C - 0x32C) // 4] = marks[(0x350 - 0x32C) // 4] = marks[(0x364 - 0x32C) // 4] = 1
     return {"users.dat": struct.pack("<IHH4sII", 14, 1, 4, b"Made", 1, 1), "user1.dat": struct.pack("<I3i100i80i21i", 12, 30 if done else number, 500, int(done), *records, *[0] * 80, *marks) + bytes(42 + 1) + struct.pack("<i", 0) + bytes(21)}
-NOTED = {"draws": "pvzre.drawn", "sounds": "pvzre.heard", "clock": "pvzre.began"}  # after which updates a picture was drawn, when a sound had ended, the time of day at the first update
+NOTED = {"draws": "pvzre.drawn", "sounds": "pvzre.heard", "clock": "pvzre.began", "progress": "pvzre.loading"}  # after which updates a picture was drawn, when a sound had ended, the time of day at the first update
 def keep_noted(name): [shutil.move(BIN / file, RAW / f"{name}.{n}") for n, file in NOTED.items() if (BIN / file).exists()]
 def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ("record", "play", "compare", "again", "made"): print(__doc__); return 2
@@ -107,8 +107,9 @@ def main():
     copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves(); [(BIN / f"pvzre.{n}").unlink(missing_ok=True) for n in NOTED]
     for n in NOTED:
         if (RAW / f"{name}.{n}").exists(): shutil.copy(RAW / f"{name}.{n}", BIN / f"pvzre.{n}")
-    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
+    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["count"] * (mode == "ours") + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
     if what == "again": keep_noted(name)
+    if (BIN / "pvzre.counts").exists(): shutil.move(BIN / "pvzre.counts", RAW / f"{name}.counts")  # how often each of our functions was called
     print("your own saves: " + (f"CHANGED while playing back: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
     return not (done and compared(name))
 if __name__ == "__main__": sys.exit(main())

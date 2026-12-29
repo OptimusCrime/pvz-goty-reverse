@@ -10,6 +10,7 @@
 #include "replay/clock.h"
 #include "replay/draws.h"
 #include "replay/play_start.h"
+#include "replay/progress.h"
 #include "replay/sounds.h"
 #include "replay/world.h"
 
@@ -53,7 +54,9 @@ static void TellPictures(unsigned char* app) {
 // Sounds: the two places where the game asks, with a sound card whose sounds have all ended and which has no channel. In updates 1 and 2 each is asked twice.
 static bool __fastcall NeverPlays(void*) { return false; }
 static void* __fastcall NoChannel(void*, void*, unsigned) { return nullptr; }
+static double __fastcall Quarter(void*) { return .25; }
 static void PrepareSounds() {
+    Jump(pvzre::kProgressAt, Quarter);
     *reinterpret_cast<void**>(pvzre::kTimeSlot) = reinterpret_cast<void*>(GetSystemTimeAsFileTime);
     Jump(pvzre::kSoundPlaysAt, NeverPlays); Jump(pvzre::kGetChannelAt, NoChannel);
     const unsigned char plays[] = {0xB8, 0x70, 0xB9, 0x62, 0, 0xFF, 0xD0, 0xC3}, channel[] = {0x6A, 5, 0xB8, 0xE0, 0xAC, 0x62, 0, 0xFF, 0xD0, 0xC3};  // mov eax, function; call eax; ret
@@ -65,7 +68,8 @@ static void TellSounds(unsigned char* app) {
         *reinterpret_cast<int*>(app + 0x4E4) = i;
         for (int k = 0; k < 2; ++k) printf(" %d%d", reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kAskedForEnd - 7)(app), reinterpret_cast<void*(__thiscall*)(void*)>(pvzre::kAskedForChannel - 9)(app) != nullptr);
     }
-    printf(", others %d\n", reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kSoundPlaysAt)(app));
+    auto progress = [app] { return reinterpret_cast<double(__thiscall*)(void*)>(pvzre::kProgressAt)(app); }; const double a = progress(), b = progress(), c = progress();
+    printf(", loading %.2f %.2f %.2f, others %d\n", a, b, c, reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kSoundPlaysAt)(app));
 }
 static void TellWorld(void* app) {
     auto* s = (*reinterpret_cast<Storage*(__cdecl**)()>(pvzre::kStorageSlot))(); void* stats = (*reinterpret_cast<void*(__cdecl**)()>(pvzre::kStatsSlot))();
