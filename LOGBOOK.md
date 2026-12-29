@@ -3,15 +3,18 @@
 ## Current focus
 1. **The running game:** nothing is `observed` yet. Order for the first run: `python tools/watch.py`, then `python tools/follow.py`, both read-only; then the observer (`tools/probes.py`, `launcher --wait`). Start the game from Steam.
 2. Real player files and saved levels: `tools/userfile.py`, `tools/savedlevel.py`, once the game has been played on this PC.
-3. What is left to read: 106 small game functions that are only sorted, the framework functions below 100 bytes, the colour-format blocks of the largest drawing functions, the bodies of most container functions.
+3. What is left to read: colour-format blocks of seven drawing functions (0x57bf40, 0x5824e0, 0x5865c0, 0x588420, 0x5b34d0, 0x58a850, 0x596790 in `re/framework_pixels.md`). The rest without a description is C runtime, libraries and the licence side.
 
 ## Open questions
 - Does the observer work in the real game? Checked only on our own program so far.
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
-- Element types of about 600 container copies in the framework.
 
 ## Session log
+### 2026-12-29 (4): leftovers (static and emulator only, the game was not run)
+- **Containers:** 1,223 copies of map, list, array and stream code in the framework got their role by the shape of their code (`tools/containers.py`, `re/framework_containers.md`); 22 trees, 8 arrays and 5 lists run against plain Python, all as expected. Many older names were guesses by size and wrong.
+- **Small functions** of the game (367) and the framework (386), textures, mirrored and smoothed drawing: read, partly run. Player number 0x334 has no effect; `minsubdivide` makes fewer, larger textures.
+- **Checks:** `check_all.py` starts long tools first and runs slow ones side by side where they do not disturb each other.
 ### 2026-12-29 (3): the whole game mapped (static and emulator only, the game was not run)
 - **Emulator:** `tools/world.py` prepares a level with the original's own code and runs its updates, with real animations. All 50 levels were played to their last wave, every mode starts.
 - **Written up:** zombies, plants, board, loose objects, last enemy, mini-games, vases and zombie puzzles, garden, tree, shop, screens, dialogs, plant choice, saving, resources, music, texts, animations, particles, drawing, framework. All in `re/`.

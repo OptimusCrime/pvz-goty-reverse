@@ -149,4 +149,6 @@ def run(job):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as pool:
-        for (i, arg), text in pool.map(run, [(i, a) for i, c in enumerate(CASES) for a in c[2]]): print(f"{CASES[i][0]} {arg}: {text}")
+        jobs = [(i, a) for i, c in enumerate(CASES) for a in c[2]]; long = lambda j: CASES[j[0]][1] not in (hammer, first_group, graves)  # these play whole levels: start them first
+        started = {j: pool.submit(run, j) for j in sorted(jobs, key=long)}
+        for j in jobs: (i, arg), text = started[j].result(); print(f"{CASES[i][0]} {arg}: {text}")

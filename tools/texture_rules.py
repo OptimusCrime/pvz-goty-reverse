@@ -36,7 +36,7 @@ class Seen:
             if a not in self.done:
                 if gaps and gaps[-1][1] == a: gaps[-1][1] = a + 1
                 else: gaps.append([a, a + 1])
-        return f"{len(self.done)} of {self.size} bytes of the function run, not run: " + (", ".join(f"{a:#x} ({b - a})" for a, b in gaps) or "nothing")
+        return f"{len(self.done)} of {self.size} bytes of the function run, left out: " + (", ".join(f"{a:#x} ({b - a})" for a, b in gaps) or "nothing")
 def far(p, want, masks):
     """Largest distance of a pixel from exact shares 0 to 255, in steps of the format."""
     return max(abs(((p & k) >> low(k)) - v * ((1 << wide(k)) - 1) / 255) for k, v in zip(masks, want))

@@ -7,7 +7,7 @@
 Each line of the report: ok, DIFF or "not seen", the number of cases, the finding and the functions it rests on. Details and the recording
 (all records, board, hand, packets, player) go to analysis/observed/.
 """
-import collections, csv, gzip, json, os, pickle, struct, sys, time
+import collections, csv, gzip, json, os, pickle, random, struct, sys, time
 from watch import Memory, attach, board_of
 rows = lambda n: csv.DictReader(open(f"re/{n}.csv", encoding="utf-8"))
 START = {int(r["type"]): r for r in rows("zombie_start")}; START[24]["health"] = 270; START[13]["head_health"] = 300  # the table: puzzle health, no helmet
@@ -178,13 +178,17 @@ def use_packet(m, i, look, forget):
 
 def emulated(job):
     """A level in the emulator, looked at every few updates as from outside. broken: a rule changed on purpose."""
-    level, plants, broken = job; import contextlib, io, tempfile
+    level, plants, broken, updates = (*job, 14000)[:4]; import contextlib, io, tempfile
     from world import World
     m = World(level=level, random=level) if isinstance(level, int) else World(mode=level[1], random=level[1]); mem = Memory(m.read); path = os.path.join(tempfile.gettempdir(), f"follow_{os.getpid()}.tape"); tape = mem.tape = Tape(m.read, path); mem.read = tape.read; m.begin(); m.put(m.board + 0x5578, 500); f = Follower(mem); n = 0; out = io.StringIO(); app = m.app; f.sample(app, m.board)
-    for col, row, kind in plants: m.add_plant(col, row, kind); f.sample(app, m.board); m.step()
+    any_plant = random.Random(plants) if isinstance(plants, int) else None  # a number instead of a list: any plant anywhere the original allows, all the time
+    for col, row, kind in [] if any_plant else plants: m.add_plant(col, row, kind); f.sample(app, m.board); m.step()
     if broken == "sun": m.write(0x4346F0 + 0x1F, m.read(0x4346F0 + 0x1F, 0)) or m.replace(0x4346F0, lambda x: (x.write(x.eax + 0x38, b"\1"), x.put(m.board + 0x5578, x.u32(m.board + 0x5578) + 30), x.ret()))
-    while n < 14000 and not m.lost:
+    while n < updates and not m.lost:
         m.step(26); n += 26  # more than 25: the fast way
+        for _ in range(4 if any_plant and n % 104 < 26 else 0):
+            c, r, k = any_plant.randrange(9), any_plant.randrange(6), any_plant.randrange(48)
+            if m.call(0x411520, m.board, c, k, eax=r) == 0: m.add_plant(c, r, k)
         if broken == "health": [m.put(z + 0xC8, 260) for z in m.zombies() if m.i32(z + 0x60) <= 26 and m.i32(z + 0xC8) == 270]
         if broken == "age" and n % 400 < 27: [m.put(z + 0x60, m.i32(z + 0x60) + 5) for z in m.zombies()]
         if broken != 'lying' and n % 200 < 27: [m.call(0x435DC0, ecx=c) for c in m.coins() if m.i32(c + 0x58) in (1, 2, 3, 4, 5, 6) and not m.read(c + 0x50, 1)[0]]
@@ -193,7 +197,7 @@ def emulated(job):
     tape.file.close(); again = replay(path); same = (again.seen, again.bad, again.kinds) == (f.seen, f.bad, f.kinds)
     with contextlib.redirect_stdout(out): wrong = f.report(); print("replayed from the tape:", "the same" if same else "DIFFERENT", os.path.getsize(path) // 1024, "KB"); wrong += 0 if same else 100
     os.remove(path)
-    return job, wrong, n, out.getvalue()
+    return job[:3], wrong, n, out.getvalue()
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--test"]:

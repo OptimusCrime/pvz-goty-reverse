@@ -9,8 +9,9 @@ import difflib, os, pathlib, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RUNS = ROOT / "re/runs"
 VERDICT = ["inventory.py check", "check_notes.py", "check_observer.py", "watch.py --test", "compiled.py check", "check_waves.py", "check_emulated.py", "check_saved_level.py"]
-SLOW = ["follow.py --test", "check_follow_live.py", "reanim.py check", "check_levels.py"]
+SLOW = [["follow.py --test", "reanim.py check"], ["check_follow_live.py"], ["check_levels.py"]]  # side by side only within a group: the second needs steady timing, the third 14 processes
 PRINTED = ["animation_rules", "app_rules", "board_rules", "container_rules", "credits_rules", "draw_rules", "framework_rules", "framework_small_rules", "garden_rules", "input_rules", "minigame_rules", "more_rules", "object_rules", "pixel_rules", "plant_rules", "screen_rules", "small_rules", "state_rules", "texture_rules", "zombie_rules"]
+LONG = ("minigame_rules", "zombie_rules", "pixel_rules", "object_rules")  # started first
 KNOWN = {"reanim.py check": "142 files identical, 4,382,191 values compared, 2 with differences"}  # the two are the original files' own: re/file_formats.md
 
 def run(command):
@@ -35,6 +36,8 @@ if __name__ == "__main__":
     args = sys.argv[1:]; store = "--store" in args; chosen = [a for a in args if not a.startswith("--")] or PRINTED; good = True
     with ThreadPoolExecutor(3) as pool:
         if not store: good &= all([verdict(r) for r in pool.map(run, VERDICT)])
-        good &= all([printed(r, store) for r in pool.map(run, [c + ".py" for c in chosen])])
-    if not store and "--quick" not in args: good &= all([verdict(run(c)) for c in SLOW])
+        good &= all([printed(r, store) for r in pool.map(run, [c + ".py" for c in sorted(chosen, key=lambda c: c not in LONG)])])
+    if not store and "--quick" not in args:
+        for group in SLOW:
+            with ThreadPoolExecutor(2) as pool: good &= all([verdict(r) for r in pool.map(run, group)])
     print("PASS" if good else "FAIL"); sys.exit(not good)
