@@ -7,7 +7,7 @@ function do with these inputs". Calls into Windows stop the run unless a stand-i
   from emulate import Machine
   m = Machine(); board = m.alloc(0x57d8); result = m.call(0x40c560, 9, edx=board)
 """
-import struct
+import os, struct
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UcError
 from unicorn.x86_const import *
 from survey import IMG, SECTIONS, BASE, ROOT
@@ -27,6 +27,9 @@ HEAP, HEAP_SIZE, STACK, STACK_SIZE, STOP = 0x10000000, 0x4000000, 0x0F000000, 0x
 IMPORT_CODE, REPLACED = 0x0EF00000, 0x0EF80000
 NEW, DELETE, FREE = 0x68EAD7, 0x69FD0A, 0x6A00DB
 
+COVER = os.environ.get("PVZ_COVER")  # a folder: which ways the code took is noted there (tools/coverage.py)
+if COVER: from ways import watch
+
 class Machine:
     def __init__(self):
         self.u = u = Uc(UC_ARCH_X86, UC_MODE_32)
@@ -37,6 +40,7 @@ class Machine:
         u.hook_add(UC_HOOK_CODE, lambda u, a, s, d: self.actions[a](self), None, REPLACED, REPLACED + 0x3FFF)
         self.replace(NEW, lambda m: m.ret(m.alloc(max(m.arg(0), 1)))); self.replace(DELETE, lambda m: m.ret(0)); self.replace(FREE, lambda m: m.ret(0))
         u.hook_add(UC_HOOK_MEM_INVALID, self._invalid)
+        if COVER: watch(u)
         self.bad = None; self.names = {}
         u.mem_map(IMPORT_CODE, 0x4000)
         for n, (slot, name) in enumerate(IMPORTS.items()): self.put(slot, IMPORT_CODE + 8 * n); self.names[IMPORT_CODE + 8 * n] = name
