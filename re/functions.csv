@@ -207,7 +207,7 @@ address,size,category,group,name,status,doc,notes
 0x00410a70,96,game,Game code,sub_00410a70,unknown,,
 0x00410ad0,108,game,Game code,sub_00410ad0,unknown,,
 0x00410b40,86,game,Game code,sub_00410b40,unknown,,
-0x00410ba0,54,game,Game code,Board_AddProjectile,classified,,small caller of the projectile allocator
+0x00410ba0,54,game,Game code,Board_AddProjectile,documented,re/projectiles.md,"x, y, drawing order, row, type; board in eax"
 0x00410be0,130,game,Game code,Zombie_AllowedInLevel,documented,re/waves.md,
 0x00410c70,121,game,Game code,Board_NewZombieOfLevel,documented,re/waves.md,
 0x00410cf0,235,game,Game code,Board_PickGraveZombie,identified,re/waves.md,used for grave zombies
@@ -1294,7 +1294,7 @@ address,size,category,group,name,status,doc,notes
 0x0046e3d0,56,game,Game code,sub_0046e3d0,unknown,,
 0x0046e410,26,game,Game code,sub_0046e410,unknown,,
 0x0046e430,46,game,Game code,sub_0046e430,unknown,,
-0x0046e460,150,game,Game code,sub_0046e460,unknown,,
+0x0046e460,150,game,Game code,Plant_HitBox,identified,,
 0x0046e500,586,game,Game code,Plant_Reach,identified,re/plants.md,rectangle in which it can hit
 0x0046e750,155,game,Game code,sub_0046e750,unknown,,
 0x0046e7f0,99,game,Game code,sub_0046e7f0,unknown,,
@@ -1369,30 +1369,30 @@ address,size,category,group,name,status,doc,notes
 0x00474670,80,game,Game code,sub_00474670,unknown,,
 0x004746c0,69,game,Game code,sub_004746c0,unknown,,
 0x00474710,61,game,Game code,sub_00474710,unknown,,
-0x00474750,862,game,Game code,Projectile_Initialise,identified,re/records.md,"position, drawing order, row, type"
-0x00474ab0,398,game,Game code,sub_00474ab0,unknown,,
-0x00474c40,261,game,Game code,sub_00474c40,unknown,,
-0x00474d50,314,game,Game code,sub_00474d50,unknown,,
-0x00474e90,521,game,Game code,sub_00474e90,unknown,,
+0x00474750,862,game,Game code,Projectile_Initialise,documented,re/projectiles.md,"position, drawing order, row, type"
+0x00474ab0,398,game,Game code,Projectile_FindPlant,documented,re/projectiles.md,types 9 and 13
+0x00474c40,261,game,Game code,Projectile_AtTorch,documented,re/projectiles.md,plant type 22
+0x00474d50,314,game,Game code,Projectile_FindZombie,documented,re/projectiles.md,leftmost in its row
+0x00474e90,521,game,Game code,Projectile_CheckHit,documented,re/projectiles.md,also removes it outside the lawn
 0x004750a0,51,game,Game code,sub_004750a0,unknown,,
-0x004750e0,279,game,Game code,sub_004750e0,unknown,,
-0x00475200,62,game,Game code,sub_00475200,unknown,,
-0x00475240,118,game,Game code,sub_00475240,unknown,,
-0x004752c0,222,game,Game code,sub_004752c0,unknown,,
+0x004750e0,279,game,Game code,Projectile_CheckGround,documented,re/projectiles.md,"lands, or meets a high square"
+0x00475200,62,game,Game code,Projectile_IsSplash,documented,re/projectiles.md,"types 3, 5, 6"
+0x00475240,118,game,Game code,Projectile_DamageFlags,documented,re/projectiles.md,
+0x004752c0,222,game,Game code,Projectile_InSplash,documented,re/projectiles.md,is this zombie in reach
 0x004753a0,247,game,Game code,Projectile_Splash,documented,re/records.md,
-0x004754a0,1069,game,Game code,Projectile_MoveThrown,identified,re/records.md,0x58 = 1
-0x004758d0,973,game,Game code,Projectile_MoveStraight,identified,re/records.md,all other ways of moving
-0x00475ca0,192,game,Game code,Projectile_Move,identified,re/records.md,"straight, or thrown when 0x58 is 1; follows the slope of the ground"
-0x00475d60,714,game,Game code,sub_00475d60,unknown,,
-0x00476030,1119,game,Game code,Projectile_Hit,identified,re/records.md,
-0x00476490,211,game,Game code,Projectile_Update,identified,,called per projectile by Board_UpdateObjects
+0x004754a0,1069,game,Game code,Projectile_MoveThrown,documented,re/projectiles.md,0x58 = 1
+0x004758d0,973,game,Game code,Projectile_MoveStraight,documented,re/projectiles.md,all other ways of moving
+0x00475ca0,192,game,Game code,Projectile_Move,documented,re/projectiles.md,also follows the slope of the ground
+0x00475d60,714,game,Game code,Projectile_HitSound,identified,,by type and by what was hit
+0x00476030,1119,game,Game code,Projectile_Hit,documented,re/projectiles.md,damage checked in the emulator
+0x00476490,211,game,Game code,Projectile_Update,documented,re/projectiles.md,
 0x00476570,901,game,Game code,sub_00476570,unknown,,
 0x00476900,610,game,Game code,sub_00476900,unknown,,
-0x00476b70,152,game,Game code,Projectile_Remove,classified,re/records.md,
-0x00476c10,232,game,Game code,sub_00476c10,unknown,,
+0x00476b70,152,game,Game code,Projectile_Remove,identified,re/projectiles.md,also ends its attached effect
+0x00476c10,232,game,Game code,Projectile_HitBox,identified,re/projectiles.md,
 0x00476d00,333,game,Game code,sub_00476d00,unknown,,
 0x00476e50,116,game,Game code,sub_00476e50,unknown,,
-0x00476ed0,122,game,Game code,sub_00476ed0,unknown,,
+0x00476ed0,122,game,Game code,Vector_Normalise,classified,,used for direction
 0x00476f50,507,game,Game code,sub_00476f50,unknown,,
 0x00477150,376,game,Game code,sub_00477150,unknown,,
 0x004772d0,564,game,Game code,sub_004772d0,unknown,,

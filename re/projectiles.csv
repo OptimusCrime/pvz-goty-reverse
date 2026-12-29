@@ -1,0 +1,45 @@
+kind,number,different,measured
+way of moving,0,,"x/y/height per update at 1, 50, 70: +3.33/+0.00/+0.00 +3.33/+0.00/+0.00 +3.33/+0.00/+0.00; gone after 151 at x 803, row 2"
+way of moving,1,,"x/y/height per update at 1, 50, 70: +3.00/+0.00/-6.89 +3.00/+0.00/-1.25 +3.00/+0.00/+1.05; gone after 132 at x 696, row 2"
+way of moving,2,,"x/y/height per update at 1, 50, 70: +3.33/+2.00/+0.00 +3.33/+0.45/+0.00 +3.33/+0.24/+0.00; gone after 151 at x 803, row 2"
+way of moving,3,,"x/y/height per update at 1, 50, 70: +3.33/-0.50/+0.00 +3.33/-0.50/+0.00 +3.33/+0.00/+0.00; gone after 151 at x 803, row 2"
+way of moving,4,,"x/y/height per update at 1, 50, 70: -3.33/-0.50/+0.00 -3.33/-0.50/+0.00 -3.33/+0.00/+0.00; gone after 103 at x -43, row 2"
+way of moving,5,,"x/y/height per update at 1, 50, 70: +3.33/+0.00/+0.00 +3.33/+0.00/+0.00 +3.33/+0.00/+0.00; gone after 75 at x 550, row 2"
+way of moving,6,,"x/y/height per update at 1, 50, 70: -3.33/+0.00/+0.00 -3.33/+0.00/+0.00 -3.33/+0.00/+0.00; gone after 103 at x -43, row 2"
+way of moving,7,,"x/y/height per update at 1, 50, 70: +3.00/+1.00/+0.00 +3.00/+1.00/+0.00 +3.00/+1.00/+0.00; gone after 167 at x 801, row 2"
+way of moving,8,,"x/y/height per update at 1, 50, 70: +0.40/-5.00/+0.00 +0.40/-4.90/+0.00 +0.40/-4.86/+0.00; gone after 1250 at x 800, row 2"
+way of moving,9,,"x/y/height per update at 1, 50, 70: +3.00/+1.00/+0.00 +3.00/+1.00/+0.00 +3.00/+1.00/+0.00; gone after 167 at x 801, row 2"
+type,none (aimed at nothing),,plain: nothing; cone: nothing; door: nothing
+type,0,,plain: health -20; cone: head item -20; door: shield -20
+type,1,,"plain: health -20, slowed +1000; cone: head item -20, slowed +1000; door: shield -20"
+type,2,,plain: health -40; cone: head item -40; door: shield -40
+type,3,,"plain: health -80; cone: head item -80; door: health -80, shield -80"
+type,4,,plain: health -20; cone: head item -20; door: shield -20
+type,5,,"plain: health -80, slowed +1000; cone: head item -80, slowed +1000; door: health -80, shield -80, slowed +1000"
+type,6,,plain: health -40; cone: head item -40; door: shield -40
+type,7,,plain: health -20; cone: head item -20; door: shield -20
+type,8,,plain: health -20; cone: head item -20; door: shield -20
+type,9,,plain: health -75; cone: head item -75; door: shield -75
+type,10,,plain: health -20; cone: head item -20; door: shield -20
+type,11,,plain: health -270; cone: head item -300; door: shield -300
+type,12,,"plain: health -40, held +400; cone: head item -40, held +400; door: shield -40, held +400"
+type,13,,plain: nothing; cone: nothing; door: nothing
+plant,0,1,type 0 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,5,1,type 1 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,7,1,type 0 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,8,1,type 4 moving 5 targets 0x9 speed +0.0/+0.0/+0.0/+0.0
+plant,10,0,
+plant,13,1,type 4 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,18,2,type 0 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0; type 0 moving 2 targets 0x1 speed +0.0/+2.91/+0.0/+0.0
+plant,24,1,type 4 moving 5 targets 0x9 speed +0.0/+0.0/+0.0/+0.0
+plant,26,1,type 8 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,28,1,type 0 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,29,0,
+plant,32,1,type 2 moving 1 targets 0xd speed +5.39/+0.0/-7.04/+0.12
+plant,34,1,type 10 moving 1 targets 0xd speed +5.28/+0.0/-6.83/+0.12
+plant,39,1,type 3 moving 1 targets 0xd speed +5.23/+0.0/-6.75/+0.12
+plant,40,1,type 0 moving 0 targets 0x1 speed +0.0/+0.0/+0.0/+0.0
+plant,42,0,
+plant,43,1,type 8 moving 9 targets 0xb speed +2.0/+0.0/+0.0/+0.0
+plant,44,1,type 5 moving 1 targets 0xd speed +5.23/+0.0/-6.75/+0.12
+plant,47,0,

@@ -83,4 +83,5 @@ class World(Machine):
             for change in (b"\x48", b"\x40"): code += change + b"\x3b\x05" + p(m.board + 0x55B4); code += bytes((0x74, 256 - len(code) - 2))
             assert len(code) == end
             m.write(a, code + b"\xc3")
-        m.put(m.left, n, int(watch)); m.call(m.loop, seconds=60); return n - m.i32(m.left)
+        m.put(m.left, n, int(watch)); m.call(m.loop, limit=n * 20_000_000, seconds=60 if n > 25 else 0)  # starting a time limit costs about 15 ms
+        return n - m.i32(m.left)

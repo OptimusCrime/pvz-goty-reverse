@@ -1,0 +1,60 @@
+# Projectiles
+
+Read from the code and measured in the emulator (`tools/projectiles.py`, results in `re/projectiles.csv`). Not yet checked in the running game.
+
+## Fields
+| Offset | Meaning |
+|---|---|
+| 0x30, 0x34, 0x38 | x, y on the ground plan, height (negative is up) |
+| 0x3c, 0x40, 0x44, 0x48 | speeds of those three, and gravity |
+| 0x4c | y of its shadow, 67 below the start; drawn there, and used to see when it reaches the ground |
+| 0x58 | way of moving, see below |
+| 0x5c | type |
+| 0x60 | age |
+| 0x68, 0x6c | angle and turning speed |
+| 0x70 | started over a high square (kind 4 in the squares at board + 0x180, column * 6 + row): it is not stopped by one |
+| 0x74 | what it may hit, the same bits as a plant's targets; 0 hits nothing |
+| 0x78 | column of the last plant of type 22 it passed |
+| 0x80, 0x84 | target of type 11: x and row |
+| 0x88 | id of the zombie followed, way of moving 9 |
+
+## Ways of moving (0x58), per update
+| Value | Movement |
+|---|---|
+| 0 | x + 3.33 |
+| 1 | thrown: all three speeds, gravity added to the vertical one; can only hit after 20 updates and while falling |
+| 2 | x + 3.33 and into the next row: the sideways speed shrinks by 3% each update |
+| 3 | x + 3.33, up 0.5 during the first 60 |
+| 4 | as 3, to the left |
+| 5 | as 0, but gone after 75 updates |
+| 6 | x - 3.33 |
+| 7 | its own two speeds (five directions of plant type 29) |
+| 8 | x + 0.4, height speed dying away, hits nothing |
+| 9 | turns towards the zombie it follows, more sharply the older it is; speed 2; the row follows its position |
+It is removed at x above 800 or when wholly left of 0.
+
+## What each type does
+Damage is exactly the table at 0x726888, measured on zombies with nothing, a head item and a shield:
+
+| Type | Damage | Besides |
+|---|---|---|
+| 0, 4, 7, 8, 10 | 20 | |
+| 1 | 20 | slows for 1000; not through a shield |
+| 2 | 40 | |
+| 3 | 80 | splash; hits the shield and what is behind it |
+| 5 | 80 | as 3, and slows for 1000 |
+| 6 | 40 | splash of a third in its own row only; ends slowness. No splash on types 12 and 22 and on shields 1 and 3 |
+| 9 | 75 | |
+| 11 | 300 | flies up, then comes down on its target; splash; shakes the picture |
+| 12 | 40 | holds for 400, also through a shield |
+| 13 | 20 | hits plants, not zombies; passes types 4, 8, 9, 16, 21, 46 |
+
+- **Damage flags (0x475240):** 1 (past the shield) when thrown, moving 6, or moving 7 to the left; 2 (shield and zombie both) for the splash types; 4 (cold) for types 1 and 5.
+- **Splash reach (0x4752c0):** touching boxes in its own row and the rows beside it.
+- **Which zombie (0x474d50):** of those in its row that it touches and may hit, the one furthest left. Type 25 counts in every row.
+- Types 0 and 1 flying straight do not hit anything while they touch a plant of type 22 (0x474c40), so it can change them first.
+- Types 0 and 7 do not hit while 0x4c is more than 90 below their y.
+- **Reaching the ground (0x4750e0):** types 0, 1, 6, 8 and 11 at 28 above 0x4c, type 4 at 0x4c itself. Types 0, 1, 4, 6 and 7 also stop at a high square unless they started on one.
+
+## What plants fire
+In `re/projectiles.csv`: type, way of moving, target bits and starting speed. Target bits: 1 ordinary, 9 short reach, 0xd thrown, 0xb followed.
