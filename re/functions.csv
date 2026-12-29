@@ -18,31 +18,31 @@ address,size,category,group,name,status,doc,notes
 0x00401a90,74,game,Game code,String_Tidy401a90,classified,,Runtime library: shrinks a string to its short form
 0x00401ae0,38,game,Game code,String_Free,identified,,Frees a string
 0x00401b10,15,game,Game code,ButtonListener_ButtonPressTwice,identified,,Default: passes a double press on as a plain one
-0x00401b20,2496,game,Game code,AlmanacScreen_Construct,identified,,0x006eb4f8; almanac strings in its constructor's range
-0x004024e0,30,game,Game code,AlmanacScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6eb4f8 slot 0"
+0x00401b20,2496,game,Game code,AlmanacScreen_Construct,documented,re/almanac.md,0x006eb4f8; almanac strings in its constructor's range
+0x004024e0,30,game,Game code,AlmanacScreen_Delete,documented,re/almanac.md,"frees it, vtable slot 0; vtable 6eb4f8 slot 0"
 0x00402500,7,game,Game code,sub_00402500,unknown,,
-0x00402510,455,game,Game code,AlmanacScreen_Destruct,identified,,0x006eb4f8; almanac strings in its constructor's range
-0x004026e0,156,game,Game code,Almanac_FreePictures,identified,,
-0x00402780,33,game,Game code,AlmanacScreen_Added,identified,,when it joins the widget manager; vtable 6eb4f8 slot 20
-0x004027b0,40,game,Game code,AlmanacScreen_Removed,identified,,when it leaves the widget manager; vtable 6eb4f8 slot 21
-0x004027e0,247,game,Game code,Almanac_MakePlantPicture,classified,,
+0x00402510,455,game,Game code,AlmanacScreen_Destruct,documented,re/almanac.md,0x006eb4f8; almanac strings in its constructor's range
+0x004026e0,156,game,Game code,Almanac_FreePictures,documented,re/almanac.md,
+0x00402780,33,game,Game code,AlmanacScreen_Added,documented,re/almanac.md,when it joins the widget manager; vtable 6eb4f8 slot 20
+0x004027b0,40,game,Game code,AlmanacScreen_Removed,documented,re/almanac.md,when it leaves the widget manager; vtable 6eb4f8 slot 21
+0x004027e0,247,game,Game code,Almanac_MakePlantPicture,documented,re/almanac.md,
 0x004028e0,74,game,Game code,Plant_ConstructEmpty,classified,,Empty plant record
-0x00402930,3178,game,Game code,Almanac_DrawPlantCard,identified,re/screens.md,
-0x004035a0,112,game,Game code,Almanac_MakeZombiePicture,classified,,
-0x00403610,1226,game,Game code,Almanac_DrawZombieCard,identified,,
-0x00403ae0,359,game,Game code,Almanac_MakePictures,classified,,plant and zombie shown
-0x00403c50,332,game,Game code,AlmanacScreen_Update,identified,,vtable 6eb4f8 slot 22
-0x00403da0,491,game,Game code,Almanac_DrawIndex,identified,,
-0x00403f90,1854,game,Game code,Almanac_DrawPlants,identified,,plant page
-0x004046d0,2758,game,Game code,Almanac_DrawZombies,identified,,zombie page
-0x004051a0,329,game,Game code,AlmanacScreen_Draw,identified,,vtable 6eb4f8 slot 26
-0x004052f0,201,game,Game code,Almanac_PlantAt,classified,,under the pointer
-0x004053c0,256,game,Game code,Almanac_ZombieKnown,identified,,which cards are open
-0x004054c0,119,game,Game code,Almanac_ZombieHidden,classified,,
-0x00405540,160,game,Game code,Almanac_ZombieAt,classified,,
-0x004055e0,182,game,Game code,AlmanacScreen_MouseUp,identified,,vtable 6eb4f8 slot 56
-0x004056a0,292,game,Game code,AlmanacScreen_MouseDown,identified,,vtable 6eb4f8 slot 54
-0x004057d0,173,game,Game code,AlmanacScreen_MouseWheel,identified,,vtable 6eb4f8 slot 59
+0x00402930,3178,game,Game code,Almanac_DrawPlantCard,documented,re/almanac.md,
+0x004035a0,112,game,Game code,Almanac_MakeZombiePicture,documented,re/almanac.md,
+0x00403610,1226,game,Game code,Almanac_DrawZombieCard,documented,re/almanac.md,
+0x00403ae0,359,game,Game code,Almanac_MakePictures,documented,re/almanac.md,plant and zombie shown
+0x00403c50,332,game,Game code,AlmanacScreen_Update,documented,re/almanac.md,vtable 6eb4f8 slot 22
+0x00403da0,491,game,Game code,Almanac_DrawIndex,documented,re/almanac.md,
+0x00403f90,1854,game,Game code,Almanac_DrawPlants,documented,re/almanac.md,plant page
+0x004046d0,2758,game,Game code,Almanac_DrawZombies,documented,re/almanac.md,zombie page
+0x004051a0,329,game,Game code,AlmanacScreen_Draw,documented,re/almanac.md,vtable 6eb4f8 slot 26
+0x004052f0,201,game,Game code,Almanac_PlantAt,documented,re/almanac.md,under the pointer
+0x004053c0,256,game,Game code,Almanac_ZombieKnown,documented,re/almanac.md,which cards are open
+0x004054c0,119,game,Game code,Almanac_ZombieReadable,documented,re/almanac.md,True if name and text are shown
+0x00405540,160,game,Game code,Almanac_ZombieAt,documented,re/almanac.md,
+0x004055e0,182,game,Game code,AlmanacScreen_MouseUp,documented,re/almanac.md,vtable 6eb4f8 slot 56
+0x004056a0,292,game,Game code,AlmanacScreen_MouseDown,documented,re/almanac.md,vtable 6eb4f8 slot 54
+0x004057d0,173,game,Game code,AlmanacScreen_MouseWheel,documented,re/almanac.md,vtable 6eb4f8 slot 59
 0x00405880,17,game,Game code,sub_00405880,unknown,,
 0x004058a0,23,game,Game code,sub_004058a0,unknown,,
 0x004058c0,18,game,Game code,sub_004058c0,unknown,,
@@ -1308,8 +1308,8 @@ address,size,category,group,name,status,doc,notes
 0x00470430,1066,game,Game code,Player_Save,documented,re/user_file.md,"writes, then reads back and compares"
 0x00470860,286,game,Game code,Player_DeleteFiles,documented,re/user_file.md,player file and saved levels 0 to 0x49
 0x00470980,267,game,Game code,Player_Reset,documented,re/user_file.md,starting values
-0x00470a90,47,game,Game code,Player_AddZombatar,identified,,"Stores a made-up zombie face, 72 bytes, 100 at most (player 0x4848, 0x484c), saves"
-0x00470ac0,119,game,Game code,Zombatar_CopyTo470ac0,classified,,
+0x00470a90,47,game,Game code,Player_AddZombatar,documented,re/almanac.md,"Stores a made-up zombie face, 72 bytes, 100 at most (player 0x4848, 0x484c), saves"
+0x00470ac0,119,game,Game code,Player_DeleteZombatar,documented,re/almanac.md,"Removes one of the player's faces, the later ones move down"
 0x00470b40,388,game,Game code,Achievements_CheckService,identified,,
 0x00470cd0,474,game,Game code,Player_SaveToCloud,identified,,Writes the player and the saved levels through the cloud functions
 0x00470eb0,87,game,Game code,PottedPlant_New,identified,,
@@ -1394,16 +1394,16 @@ address,size,category,group,name,status,doc,notes
 0x00476e50,116,game,Game code,Projectile_LeaveFire476e50,classified,,
 0x00476ed0,122,game,Game code,Vector_Normalise,classified,,used for direction
 0x00476f50,507,game,Game code,PlantImage_Create,classified,,
-0x00477150,376,game,Game code,AlmanacCard_DrawReanim,classified,,
-0x004772d0,564,game,Game code,AlmanacCard_DrawMower,classified,,
-0x00477510,832,game,Game code,AlmanacCard_DrawPlant,classified,,
-0x00477850,1230,game,Game code,AlmanacCard_DrawZombie,classified,,
-0x00477d20,265,game,Game code,AlmanacCard_Construct477d20,classified,,
-0x00477e30,208,game,Game code,AlmanacCard_FreeAll,classified,,
-0x00477f00,334,game,Game code,AlmanacCard_FindCached,classified,,
-0x00478050,97,game,Game code,AlmanacCard_DrawMowerCached,classified,,
-0x004780c0,84,game,Game code,AlmanacCard_DrawZombieCached,classified,,
-0x00478120,135,game,Game code,AlmanacCard_AddCached,identified,,
+0x00477150,376,game,Game code,AlmanacCard_DrawReanim,documented,re/almanac.md,
+0x004772d0,564,game,Game code,AlmanacCard_DrawMower,documented,re/almanac.md,
+0x00477510,832,game,Game code,AlmanacCard_DrawPlant,documented,re/almanac.md,
+0x00477850,1230,game,Game code,AlmanacCard_DrawZombie,documented,re/almanac.md,
+0x00477d20,265,game,Game code,AlmanacCard_Construct477d20,documented,re/almanac.md,
+0x00477e30,208,game,Game code,AlmanacCard_FreeAll,documented,re/almanac.md,
+0x00477f00,334,game,Game code,AlmanacCard_FindCached,documented,re/almanac.md,
+0x00478050,97,game,Game code,AlmanacCard_DrawMowerCached,documented,re/almanac.md,
+0x004780c0,84,game,Game code,AlmanacCard_DrawZombieCached,documented,re/almanac.md,
+0x00478120,135,game,Game code,AlmanacCard_AddCached,documented,re/almanac.md,
 0x004781b0,52,game,Game code,Atlas_Clear,classified,,64 places
 0x004781f0,224,game,Game code,Atlas_NewPicture,classified,,
 0x004782d0,175,game,Game code,Atlas_4782d0,classified,,
@@ -2118,50 +2118,50 @@ address,size,category,group,name,status,doc,notes
 0x00530db0,223,game,Game code,ZenGarden_SetupLeaveButton,classified,,
 0x00530e90,53,game,Game code,ZenGarden_RandomPlant,documented,re/garden.md,One of types 0 to 39 but not 33 and 38
 0x00530ed0,284,game,Game code,ZenGarden_LeaveGarden,classified,,collects what lies about
-0x00530ff0,262,game,Game code,ZombatarColours_Construct,identified,,
-0x00531100,30,game,Game code,ZombatarColours_Delete,identified,,"frees it, vtable slot 0; vtable 6fa490 slot 0"
-0x00531120,75,game,Game code,ZombatarColours_Destruct,identified,,
-0x00531170,20,game,Game code,ZombatarColours_Update,identified,,vtable 6fa490 slot 22
-0x00531190,748,game,Game code,ZombatarColours_Draw,identified,,vtable 6fa490 slot 26
-0x00531480,81,game,Game code,ZombatarColours_MouseUp,identified,,vtable 6fa490 slot 56
-0x005314e0,28,game,Game code,ZombatarColours_MouseMove,identified,,vtable 6fa490 slot 52
-0x00531500,172,game,Game code,Zombatar_ColourCount,identified,,
-0x005315b0,232,game,Game code,ZombatarColours_ColourAt,identified,,Colour below the pointer
-0x005316a0,3253,game,Game code,Zombatar_Construct,identified,,
-0x00532360,30,game,Game code,Zombatar_Delete,identified,,"frees it, vtable slot 0; vtable 6fabe0 slot 0"
-0x00532380,419,game,Game code,Zombatar_Destruct,identified,,
-0x00532530,660,game,Game code,Zombatar_Update,identified,,vtable 6fabe0 slot 22
-0x005327d0,1816,game,Game code,Zombatar_Draw,identified,,vtable 6fabe0 slot 26
+0x00530ff0,262,game,Game code,ZombatarColours_Construct,documented,re/almanac.md,
+0x00531100,30,game,Game code,ZombatarColours_Delete,documented,re/almanac.md,"frees it, vtable slot 0; vtable 6fa490 slot 0"
+0x00531120,75,game,Game code,ZombatarColours_Destruct,documented,re/almanac.md,
+0x00531170,20,game,Game code,ZombatarColours_Update,documented,re/almanac.md,vtable 6fa490 slot 22
+0x00531190,748,game,Game code,ZombatarColours_Draw,documented,re/almanac.md,vtable 6fa490 slot 26
+0x00531480,81,game,Game code,ZombatarColours_MouseUp,documented,re/almanac.md,vtable 6fa490 slot 56
+0x005314e0,28,game,Game code,ZombatarColours_MouseMove,documented,re/almanac.md,vtable 6fa490 slot 52
+0x00531500,172,game,Game code,ZombatarColours_SetKind,documented,re/almanac.md,"Kind 0 skin, 1 hair, 2 bright, 4 none: first colour and number"
+0x005315b0,232,game,Game code,ZombatarColours_ColourAt,documented,re/almanac.md,Colour below the pointer
+0x005316a0,3253,game,Game code,Zombatar_Construct,documented,re/almanac.md,
+0x00532360,30,game,Game code,Zombatar_Delete,documented,re/almanac.md,"frees it, vtable slot 0; vtable 6fabe0 slot 0"
+0x00532380,419,game,Game code,Zombatar_Destruct,documented,re/almanac.md,
+0x00532530,660,game,Game code,Zombatar_Update,documented,re/almanac.md,vtable 6fabe0 slot 22
+0x005327d0,1816,game,Game code,Zombatar_Draw,documented,re/almanac.md,vtable 6fabe0 slot 26
 0x00532ef0,5,game,Game code,Widget_AddedDefault,identified,,Jump to the framework's version
-0x00532f00,33,game,Game code,Zombatar_Removed,identified,,when it leaves the widget manager; vtable 6fabe0 slot 21
-0x00532f30,972,game,Game code,Zombatar_ButtonReleased,identified,,
-0x00533300,1023,game,Game code,Zombatar_MouseUp,identified,,vtable 6fabe0 slot 56
-0x00533700,142,game,Game code,Zombatar_MouseMove,identified,,vtable 6fabe0 slot 52
-0x00533790,1044,game,Game code,Zombatar_UpdateButtons,classified,,
-0x00533bb0,304,game,Game code,Zombatar_DrawTabs,classified,,
-0x00533ce0,215,game,Game code,Zombatar_ItemAt,identified,,Item below the pointer
-0x00533dc0,204,game,Game code,Zombatar_PartCount,classified,,
-0x00533e90,237,game,Game code,Zombatar_ButtonState,classified,,
-0x00533f80,1808,game,Game code,Zombatar_DrawControls,identified,,
-0x00534690,832,game,Game code,Zombatar_PlaceParts,classified,,
-0x005349d0,228,game,Game code,Zombatar_SetColour,identified,,
-0x00534ac0,790,game,Game code,Zombatar_DrawParts,classified,,
+0x00532f00,33,game,Game code,Zombatar_Removed,documented,re/almanac.md,when it leaves the widget manager; vtable 6fabe0 slot 21
+0x00532f30,972,game,Game code,Zombatar_ButtonReleased,documented,re/almanac.md,
+0x00533300,1023,game,Game code,Zombatar_MouseUp,documented,re/almanac.md,vtable 6fabe0 slot 56
+0x00533700,142,game,Game code,Zombatar_MouseMove,documented,re/almanac.md,vtable 6fabe0 slot 52
+0x00533790,1044,game,Game code,Zombatar_OpenPage,documented,re/almanac.md,
+0x00533bb0,304,game,Game code,Zombatar_DrawTabs,documented,re/almanac.md,
+0x00533ce0,215,game,Game code,Zombatar_ItemAt,documented,re/almanac.md,Item below the pointer
+0x00533dc0,204,game,Game code,Zombatar_ChosenPart,documented,re/almanac.md,Part record (40 bytes) chosen for one of the nine choices
+0x00533e90,237,game,Game code,Zombatar_SyncColours,documented,re/almanac.md,
+0x00533f80,1808,game,Game code,Zombatar_DrawControls,documented,re/almanac.md,
+0x00534690,832,game,Game code,Zombatar_SetStep,documented,re/almanac.md,Which buttons work in steps 0 to 4
+0x005349d0,228,game,Game code,Zombatar_NewFace,documented,re/almanac.md,"Skin 0, background 4, nothing else"
+0x00534ac0,790,game,Game code,Zombatar_DrawParts,documented,re/almanac.md,
 0x00534de0,1461,game,Game code,Zombie_ShowTrackVariant,classified,,switches tracks of its animation on and off
-0x005353a0,405,game,Game code,Zombie_ApplyZombatar,classified,,
-0x00535540,544,game,Game code,Zombatar_SavePicture,identified,,Zombatar_%d.jpg
-0x00535760,106,game,Game code,Zombatar_Load,classified,,
-0x005357d0,404,game,Game code,Zombatar_Finish,classified,,
+0x005353a0,405,game,Game code,Zombie_ApplyZombatar,documented,re/almanac.md,
+0x00535540,544,game,Game code,Zombatar_SavePicture,documented,re/almanac.md,Zombatar_%d.jpg
+0x00535760,106,game,Game code,Zombatar_DeleteShown,documented,re/almanac.md,Deletes the face shown
+0x005357d0,404,game,Game code,Zombatar_AskSaved,documented,re/almanac.md,
 0x00535970,611,game,Game code,ZombatarDialog_Construct,identified,,
 0x00535be0,30,game,Game code,ZombatarDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6fad08 slot 0"
 0x00535c00,149,game,Game code,ZombatarDialog_Destruct,identified,,
-0x00535ca0,140,game,Game code,Zombatar_MakeZombie,identified,,
+0x00535ca0,140,game,Game code,Zombatar_MakeZombie,documented,re/almanac.md,
 0x00535d30,102,game,Game code,ZombatarDialog_Update,identified,,vtable 6fad08 slot 22
 0x00535da0,432,game,Game code,ZombatarDialog_Draw,identified,,vtable 6fad08 slot 26
 0x00535f50,22,game,Game code,ZombatarDialog_Added,identified,,when it joins the widget manager; vtable 6fad08 slot 20
 0x00535f70,26,game,Game code,ZombatarDialog_ButtonPress,identified,,button goes down; vtable 6fae40 slot 1
 0x00535f90,3,game,Game code,Empty_OneArgument,identified,,"Does nothing, takes one argument; default of many virtual functions"
 0x00535fa0,73,game,Game code,ZombatarDialog_Removed,identified,,when it leaves the widget manager; vtable 6fad08 slot 21
-0x00535ff0,75,game,Game code,Zombatar_ShowFirstPage,classified,,"Page 4 if the player has pictures, else 0"
+0x00535ff0,75,game,Game code,Zombatar_ShowFirstPage,documented,re/almanac.md,"Page 4 if the player has pictures, else 0"
 0x00536040,1054,game,Game code,AvatarTermsDialog_Construct,identified,,0x006fae88; avatar maker terms text
 0x00536460,30,game,Game code,AvatarTermsDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6fae88 slot 0"
 0x00536480,187,game,Game code,AvatarTermsDialog_Destruct,identified,,0x006fae88; avatar maker terms text
