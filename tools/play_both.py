@@ -15,6 +15,7 @@ def prepare(what, ours):
     m = World(mode=what[1]) if isinstance(what, tuple) else World(level=what); dll = Dll(); dll.load(m); m.calls = collections.Counter()
     if ours:
         for address, entry in dll.entries.items():
+            if address in m.stand_ins: continue  # absent in the emulator
             m.write(address, b"\xe9" + struct.pack("<i", entry - address - 5))
             m.u.hook_add(UC_HOOK_CODE, lambda u, a, n, x: m.calls.update((x,)), address, address, address)
         m.u.ctl_flush_tb()

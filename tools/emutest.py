@@ -17,7 +17,7 @@ from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_FP0, UC_X86_REG_FPSW
 from brief import MD, IMG, ROWS, offset
 from survey import ROOT
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", ROOT / "src/pvzre"
-AT = 0x30000000  # where our DLL lies in the emulator
+AT = 0x40000000  # where our DLL lies in the emulator
 REGISTERS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
 LINE = re.compile(r"^REPLACE(?:_VOID)?\((0x[0-9A-Fa-f]+), (\d+), (\w+), ([\w, ]+)\)", re.M)
 
@@ -73,14 +73,21 @@ JUMPS = lambda y: y.mnemonic.startswith("j") and y.mnemonic != "jmp"
 
 class Bench:
     """A level to work on, put back after every run."""
-    def __init__(self, level=33):
+    def __init__(self, level=33, crowd=False):
         from world import World
         self.m = m = World(level=level); m.begin(); self.dll = Dll(); self.dll.load(m)
         for c, r, k in ((0, 0, 0), (1, 0, 1), (2, 1, 5), (3, 2, 16), (3, 2, 7), (4, 3, 19), (0, 4, 9), (1, 5, 41), (5, 1, 17), (6, 0, 3), (2, 4, 30)): m.add_plant(c, r, k)
         for i, k in enumerate((0, 2, 4, 7, 11, 12, 22, 25)): m.add_zombie(k, i % 6)
         for i, k in enumerate((1, 2, 4, 5, 16)): m.call(0x40CB10, 300 + 40 * i, 200, k, 3, ecx=m.board) if 0 else None
+        if crowd:  # for the files about zombies: one of every kind, some beside a plant, one with a ladder on its square
+            for i, k in enumerate((8, 16, 3, 14, 17, 18, 20, 21, 23, 24, 13, 5, 6, 1, 15, 19, 26, 28, 29, 30, 27, 9)): m.add_zombie(k, i % 6 if k not in (14, 11) else 2)
         m.step(40); pools = m.board
         self.places = {"Board*": [m.board], "App*": [m.app], "Player*": [m.user], "Garden*": [m.garden], "Challenge*": [m.u32(m.board + 0x178)], "Plant*": m.plants(), "Zombie*": m.zombies(), "Projectile*": self.fill(0xE0, 0x94), "Coin*": self.fill(0xFC, 0xD8), "Mower*": self.fill(0x118, 0x48), "GridItem*": self.fill(0x134, 0xEC)}
+        if crowd:
+            for i, z in enumerate(self.places["Zombie*"][8:16]): m.put(z + 0x2C, float(60 + 80 * i)); m.put(z + 8, 60 + 80 * i)
+            of = {m.u32(z + 0x24): z for z in self.places["Zombie*"]}; ids = [m.u32(of[k] + 0x164) for k in (8, 9, 0, 2)]; m.put(of[9] + 0xF0, ids[0]); m.put(of[8] + 0xF4, *ids[1:], ids[1])  # a group of dancers
+            for z in (of[26], of[29]): m.call(0x47BC70, 0x6F29C4, 3, 0, eax=0, esi=m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(z + 0x144) & 0xFFFF))  # these heads are shooting
+            for i, (g, z) in enumerate(zip(self.places["GridItem*"], self.places["Zombie*"][8:12])): m.put(g + 8, 3); m.put(g + 0x10, i); m.put(g + 0x14, m.u32(z + 0x1C))
         spare = m.alloc(0x1000); rnd = m.alloc(0x1000); m.call(0x5FD530, 1234, ecx=rnd)  # room for results and lists; a generator of its own
         self.places |= {f"Pool<{k}>*": [m.board + at] for k, at in (("Zombie", 0xA8), ("Plant", 0xC4), ("Projectile", 0xE0), ("Coin", 0xFC), ("Mower", 0x118), ("GridItem", 0x134))}
         self.places |= {"Hand*": [m.u32(m.board + 0x150)], "Message*": [m.u32(m.board + 0x158)], "Bank*": [m.u32(m.board + 0x15C)], "Intro*": [m.u32(m.board + 0x174)], "Packet*": [m.u32(m.board + 0x15C) + 0x28 + 0x50 * i for i in range(6)], "PlantsOn*": [spare], "WavePlan*": [spare], "Hit*": [spare], "Square*": [spare], "Random*": [rnd]}
@@ -91,13 +98,17 @@ class Bench:
         effects = m.u32(m.app + 0x940); pool = m.u32(effects + 8); block, used = m.u32(pool), m.u32(pool + 4)
         self.places["Animation*"] = [block + 160 * i for i in range(used) if m.u32(block + 160 * i + 0x9C) >> 16][:12]; self.ids = [m.u32(a + n) for kind, n in (("Zombie*", 0x164), ("Plant*", 0x148), ("Animation*", 0x9C)) for a in self.places[kind]]
         m.put(0x7E51A4, 1)  # the processor has SSE2: numbers too large for a whole number become 0x80000000, as in the game
+        self.loaded = set(m.loaded)  # animations; what a run loads is forgotten with its memory
+        self.fixed = {m.u32(effects + 4 * i) + at + 0xC for i in (0, 2, 3) for at in ((0, 0x1C, 0x38) if i == 0 else (0,))}  # next free slot of the effects: a new one must not land on one that is there
         self.outside = []  # what was called of the parts that are absent in the emulator (pictures, sound, Windows), in order
         for at, act in list(m.actions.items()): m.actions[at] = lambda x, at=at, act=act: (self.outside.append(f"{at:#x}"), act(x))[1]
         self.scratch = m.alloc(0x100); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
         self.pages = set(); self.read = {}
         self.base = {p: m.read(p << 12, 4096) for a, n in ((0, 0x1000), (0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
         def wrote(u, kind, address, size, value, data): self.pages.add(address >> 12); self.pages.add(address + size - 1 >> 12)
-        m.u.hook_add(UC_HOOK_MEM_WRITE, wrote)
+        m.u.hook_add(UC_HOOK_MEM_WRITE, wrote); write = m.write
+        def noted(a, data): self.pages.update(range(a >> 12, (a + len(data) + 4095) >> 12)); write(a, data)  # the parts done in Python write past the emulator's eyes
+        m.write = noted
     def heap(self): import emulate; return emulate.HEAP
     def fill(self, head, size, n=4):
         """Records of a pool, live ones made by hand where the level has none: all zero but the id."""
@@ -119,17 +130,43 @@ class Bench:
         self.pages.clear(); return out
     def run(self, at, stack, regs, pops, limit=300_000):
         """(result, registers, differences) of one run, or the reason why it did not finish."""
-        m = self.m; m.u.reg_write(UC_X86_REG_FPSW, 0); self.outside.clear(); m.sounds.clear(); m.top = self.free
+        m = self.m; m.u.reg_write(UC_X86_REG_FPSW, 0); self.outside.clear(); m.sounds.clear(); m.top = self.free; m.loaded = set(self.loaded)
+        import emulate; m.u.mem_write(emulate.STACK + emulate.STACK_SIZE - 0x11000, bytes(0x10000))  # what earlier runs left there would find its way into unused parts of texts
         try: m.call(at, *stack, limit=limit, **regs)
-        except (RuntimeError, MemoryError) as e: self.restore(); return None, str(e)
+        except Exception as e: self.restore(); return None, str(e)
+        if any(self.end <= p << 12 < self.low + 0x8000000 for p in self.pages): self.restore(); return None, "writes behind the level"  # a slot that no pool has: nothing would put that back
         top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0) if top else None
         return {"eax": m.eax & 0xFFFFFFFF, "st0": st0, "regs": {r: getattr(m, r) & 0xFFFFFFFF for r in REGISTERS}, "esp": m.esp, "outside": list(self.outside) + list(m.sounds), "memory": self.restore()}, None
 
 TRACKS = (0x6F2F28, 0x6FB5A8, 0x6F28D4, 0x6FB348, 0x6FB3BC, 0x6EE470, 0x6FBC38, 0x6F29C4, 0x6FB3EC)  # names of parts of animations, in the original's own data (const char*)
 SECONDS = float(os.environ.get("PVZRE_SECONDS", 40))  # how long to look for ways not seen yet
 SMALL = {"column": range(-1, 10), "row": range(-1, 7), "type": range(-1, 54), "kind": range(-1, 54), "x": range(-60, 860), "y": range(-60, 660), "amount": range(0, 400), "cost": range(0, 400), "wave": range(0, 30)}
+CROWD = None
+def crowd():
+    """The level with many zombies, made when the first function about them is tested."""
+    global CROWD
+    CROWD = CROWD or Bench(crowd=True); return CROWD
+def zombie_case(b, pokes, mine, reals, rng):
+    """Values a zombie's own fields really take, another moment of its animation and other random numbers."""
+    m = b.m; at = next((x for x in mine if x in b.places["Zombie*"]), 0); f32 = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
+    if at and rng.random() < .6:
+        for _ in range(rng.choice((1, 1, 2, 3))):
+            field = rng.choice((0x28, 0x28, 0x28, 0x28, 0x64, 0x68, 0x84, 0x2C, 0xC8, 0x6C, 0x60, 0xAC, 0xB4, 0xB0, 0x48, 0x74, 0x12C, 0x1C))
+            if field in (0x84, 0x2C):
+                v = rng.uniform(-60, 130) if field == 0x84 else rng.uniform(-250, 950); pokes[at + field, 4] = f32(v)
+                if field == 0x2C: pokes[at + 8, 4] = int(v) & 0xFFFFFFFF
+            else: pokes[at + field, 4] = rng.choice({0x28: range(96), 0x64: range(11), 0x68: (0, 1, 2, 5, 19, 20, 21, 40, 100, 200, 400), 0xC8: (0, 1, 20, 60, 100, 180, 270, 500, 1800, 3000), 0x6C: (0, 1, -2, -3, -4), 0x60: range(64), 0x48: range(-1, 12), 0x74: range(4), 0x12C: range(3), 0x1C: range(6)}.get(field, (0, 0, 1, 2, 300))) & 0xFFFFFFFF
+    if at and rng.random() < .5:
+        body = m.u32(m.u32(m.u32(m.app + 0x940) + 8)) + 0xA0 * (m.u32(at + 0x118) & 0xFFFF); v = rng.choice([x for x in reals if 0 < x < 1] or [.5]) if rng.random() < .7 else rng.random()
+        pokes[body + 4, 4] = f32(min(1, v + .004)); pokes[body + 0x94, 4] = f32(max(0, v - .004))
+    if at and rng.random() < .3:  # another one of its group
+        group = [x for x in (m.u32(at + n) for n in (0xF0, 0xF4, 0xF8, 0xFC, 0x100)) if x]
+        if group: pokes[m.u32(m.board + 0xA8) + 0x168 * (rng.choice(group) & 0xFFFF) + rng.choice((0xB0, 0xB4, 0x50, 0xAC, 0xEC, 0xB8)), 4] = rng.choice((0, 1, 0x100))
+    if rng.random() < .15: v = rng.choice((1, 3, 4)); pokes.update({(m.board + 0x180 + 4 * n, 4): v for n in range(54)})  # the whole lawn grass, water or raised
+    if rng.random() < .6:
+        i = m.u32(0x7E2E00 + 0x9C0); pokes.update({(0x7E2E00 + 4 * n, 4): rng.getrandbits(32) for n in range(i, min(i + 6, 624))})
 def test(address, spec, cases, seed):
-    name, pops, places, result, args, source = spec; b = BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
+    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; b = crowd() if zoo else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
     if not entry: return address, dict(name=name, source=source, error="not in the DLL: build it")
     lines = code(address); jumps = {y.address: (int(y.op_str, 16), y.address + y.size) for y in lines if JUMPS(y)}; seen = collections.Counter(); last = [None, False]
     def step(u, a, size, data):
@@ -137,9 +174,11 @@ def test(address, spec, cases, seed):
             seen[last[0], a] += 1
             if never and f"{last[0]:#x}->{a:#x}" in never: last[1] = True
         last[0] = a if a in jumps else None
+        if last[0]: visited.add(a)
+    visited = set(); front = {}  # conditions met in this run; cases that led to a condition not seen both ways yet
     hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0
+    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = False; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
     while ran < cases or (ran < 40 * cases and way() < 2 * len(jumps) and time.time() - start < SECONDS):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
@@ -155,7 +194,8 @@ def test(address, spec, cases, seed):
             if place.startswith("s"): stack[int(place[1:])] = v & 0xFFFFFFFF
             else: regs[place] = v & 0xFFFFFFFF
         if pokes_kept and rng.random() < .7:  # go on from a case that found a new way: the same arguments (sometimes one other) and level
-            old_regs, old_stack, old = rng.choice(pokes_kept[-4:] if rng.random() < .5 else pokes_kept); keep = rng.choice(places) if rng.random() < .3 and places else None
+            aim = [a for a in front if any((a, t) not in seen for t in jumps[a])] if RANDOM.random() < .5 else []
+            old_regs, old_stack, old = RANDOM.choice(front[RANDOM.choice(aim)]) if aim else rng.choice(pokes_kept[-4:] if rng.random() < .5 else pokes_kept); keep = rng.choice(places) if rng.random() < .3 and places else None
             for place in places:
                 if place == keep: continue
                 if place.startswith("s"): stack[int(place[1:])] = old_stack[int(place[1:])]
@@ -163,6 +203,7 @@ def test(address, spec, cases, seed):
             pokes = {**pokes, **old}
         readers = list(b.read); mine = [regs[p] if not p.startswith("s") else stack[int(p[1:])] for p, (k, _) in zip(places, args) if k.endswith("*")]
         for eip, (at, size) in [(e, near(b.read[e], mine)) for e in [rng.choice(readers) for _ in range(rng.choice((0, 1, 1, 2, 3, 5)))]] if readers else ():
+            if at in b.fixed: continue
             old = int.from_bytes(m.read(at, size), "little")
             if size == 4 and b.low <= old < b.end:  # a pointer stays, or is missing
                 if rng.random() < .1: pokes[at, size] = 0
@@ -173,13 +214,28 @@ def test(address, spec, cases, seed):
             if rng.random() < .15:  # the same everywhere this instruction looks (whole lists full, empty, all of a kind)
                 for place in list(b.read[eip])[:64]:
                     if place[1] == size: pokes[place] = pokes[at, size]
+        if ran > cases and RANDOM.random() < .7:  # after the first round: what is read right before a condition not seen both ways yet, and what it is compared with
+            a = RANDOM.choice([a for a, ts in jumps.items() if any((a, t) not in seen for t in ts)] or list(jumps) or [0]); back = lines[max(0, index.get(a, 0) - 8):index.get(a, 0)]
+            for y in [y for y in back if y.address in b.read][-RANDOM.choice((1, 2)):]:
+                at, size = near(b.read[y.address], mine); old = int.from_bytes(m.read(at, size), "little"); wanted = [int(n, 0) for z in back[-2:] if z.mnemonic in ("cmp", "test") for n in re.findall(r"(?<!\w)-?(?:0x[0-9a-f]+|\d+)$", z.op_str)] or [0, 1]
+                if size == 4 and b.low <= old < b.end: pokes[at, size] = 0; continue
+                pokes[at, size] = struct.unpack("<I", struct.pack("<f", RANDOM.choice(reals)))[0] if size == 4 and reads_float(y.address) else RANDOM.choice(wanted) + RANDOM.choice((0, 0, 0, 1, -1)) & (1 << 8 * size) - 1
+        if lawn:  # match three copies the lawn into a field on its stack: its plants stay on the lawn; often its own mode, a run lying there, or the lesson with the shovel
+            if RANDOM.random() < .5: pokes[m.app + 0x918, 4] = RANDOM.choice((20, 24))
+            elif RANDOM.random() < .3: pokes[m.app + 0x918, 4] = 33; pokes[m.board + 0x559C, 4] = RANDOM.choice((0, 15, 16, 17))
+            if RANDOM.random() < .3: pokes.update({(p + at, 4): v for i, p in enumerate(b.places["Plant*"][:3]) for at, v in ((0x1C, 1), (0x24, 0), (0x28, 2 + i))})
+            for at, size in pokes:
+                if 0 <= at - lawn < 0x14C * 1024 and (at - lawn) % 0x14C in (0x1C, 0x28): pokes[at, size] %= 6 if (at - lawn) % 0x14C == 0x1C else 9
+        if zoo: zombie_case(b, pokes, mine, reals, rng)
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
-        words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False
-        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
-        stuck += want is None and "did not finish" in why  # one that often goes round for ever is mostly given up early
+        words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False; visited.clear()
+        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
+        stuck += want is None and "did not finish" in why; long = long or stuck == 10 and not done  # one that often goes round for ever is mostly given up early, one that never ends in time gets more
         if want is None or last[1]: skipped += 1; continue  # it can not stand this, or it can not happen
+        for a in visited:
+            if any((a, t) not in seen for t in jumps[a]): cases_ = front.setdefault(a, []); cases_.append((dict(regs), dict(stack), dict(pokes))); len(cases_) > 8 and cases_.pop(RANDOM.randrange(8))
         if way() > before: pokes_kept.append((dict(regs), dict(stack), dict(pokes)))
-        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 900_000); seen.clear(); seen.update(ways); done += 1
+        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 9_000_000 if long else 900_000); seen.clear(); seen.update(ways); done += 1
         mask = {"bool": 0xFF, "void": 0, "float": 0, "double": 0}.get(result, 0xFFFFFFFF); wrong = []
         if got is None: wrong = [f"ours: {why}"]
         else:
