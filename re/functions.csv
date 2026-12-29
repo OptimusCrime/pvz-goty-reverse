@@ -27,14 +27,14 @@ address,size,category,group,name,status,doc,notes
 0x004027b0,40,game,Game code,sub_004027b0,classified,,vtable slot of vtable_6eb4f8[21]
 0x004027e0,247,game,Game code,sub_004027e0,unknown,,
 0x004028e0,74,game,Game code,sub_004028e0,unknown,,
-0x00402930,3178,game,Game code,sub_00402930,unknown,,
+0x00402930,3178,game,Game code,Almanac_DrawPlantCard,identified,re/screens.md,
 0x004035a0,112,game,Game code,sub_004035a0,unknown,,
-0x00403610,1226,game,Game code,sub_00403610,unknown,,
+0x00403610,1226,game,Game code,Almanac_DrawZombieCard,identified,,
 0x00403ae0,359,game,Game code,sub_00403ae0,unknown,,
 0x00403c50,332,game,Game code,sub_00403c50,classified,,vtable slot of vtable_6eb4f8[22]
 0x00403da0,491,game,Game code,sub_00403da0,unknown,,
-0x00403f90,1854,game,Game code,sub_00403f90,unknown,,
-0x004046d0,2758,game,Game code,sub_004046d0,unknown,,
+0x00403f90,1854,game,Game code,Almanac_DrawPlants,identified,,plant page
+0x004046d0,2758,game,Game code,Almanac_DrawZombies,identified,,zombie page
 0x004051a0,329,game,Game code,sub_004051a0,classified,,vtable slot of vtable_6eb4f8[26]
 0x004052f0,201,game,Game code,sub_004052f0,unknown,,
 0x004053c0,256,game,Game code,sub_004053c0,unknown,,
@@ -103,13 +103,13 @@ address,size,category,group,name,status,doc,notes
 0x004085c0,5,game,Game code,sub_004085c0,classified,,"vtable slot of vtable_6ebb20[40], vtable_6f99a8[40]"
 0x004085d0,445,game,Game code,sub_004085d0,unknown,,
 0x00408790,546,game,Game code,sub_00408790,unknown,,
-0x004089c0,1497,game,Game code,sub_004089c0,unknown,,
+0x004089c0,1497,game,Game code,Achievements_Draw,identified,,
 0x00408fa0,3611,game,Game code,sub_00408fa0,classified,,vtable slot of vtable_6ebb20[26]
 0x00409dc0,997,game,Game code,sub_00409dc0,classified,,vtable slot of vtable_6ebb20[22]
 0x0040a1b0,5,game,Game code,sub_0040a1b0,classified,,"vtable slot of vtable_6ebb20[21], vtable_6eec88[21], vtable_6fa490[21]"
 0x0040a1c0,28,game,Game code,sub_0040a1c0,classified,,vtable slot of vtable_6ebb20[47]
 0x0040a1e0,295,game,Game code,sub_0040a1e0,unknown,,
-0x0040a310,614,game,Game code,sub_0040a310,unknown,,
+0x0040a310,614,game,Game code,AwardScreen_Leave,identified,,which screen comes next
 0x0040a580,152,game,Game code,sub_0040a580,classified,,vtable slot of vtable_6ebb20[54]
 0x0040a620,130,game,Game code,sub_0040a620,classified,,vtable slot of vtable_6ebb20[56]
 0x0040a6b0,79,game,Game code,sub_0040a6b0,unknown,,
@@ -179,24 +179,24 @@ address,size,category,group,name,status,doc,notes
 0x0040e2d0,133,game,Game code,sub_0040e2d0,unknown,,
 0x0040e360,132,game,Game code,sub_0040e360,unknown,,
 0x0040e3f0,2603,game,Game code,Board_StartLevel,documented,re/levels.md,"scene, rows, graves, waves, sun, first seeds; checked in the emulator"
-0x0040ee20,666,game,Game code,sub_0040ee20,unknown,,
-0x0040f0c0,188,game,Game code,sub_0040f0c0,unknown,,
+0x0040ee20,666,game,Game code,Board_AddRandomGraves,classified,,also modes with grid items
+0x0040f0c0,188,game,Game code,Board_PlaceLawnMowers,documented,re/pickups.md,
 0x0040f180,200,game,Game code,sub_0040f180,unknown,,
 0x0040f250,322,game,Game code,sub_0040f250,unknown,,
-0x0040f3a0,72,game,Game code,sub_0040f3a0,unknown,,
-0x0040f3f0,847,game,Game code,sub_0040f3f0,unknown,,
+0x0040f3a0,72,game,Game code,Board_BottomLawnMower,documented,re/pickups.md,highest row still waiting
+0x0040f3f0,847,game,Game code,Board_UpdateFinish,identified,,end of level: 0x561c counts down; next round
 0x0040f740,280,game,Game code,sub_0040f740,unknown,,
-0x0040f860,1572,game,Game code,sub_0040f860,unknown,,
+0x0040f860,1572,game,Game code,Board_LevelWon,identified,,or next round in endless modes
 0x0040fe90,56,game,Game code,sub_0040fe90,unknown,,
 0x0040fed0,81,game,Game code,sub_0040fed0,unknown,,
 0x0040ff30,87,game,Game code,sub_0040ff30,unknown,,
-0x0040ff90,457,game,Game code,Board_AddCoin,classified,,caller of the coin allocator
+0x0040ff90,457,game,Game code,Board_AddCoin,documented,re/pickups.md,"x, y, type, way of moving; board in ecx"
 0x00410160,40,game,Game code,sub_00410160,unknown,,
 0x00410190,100,game,Game code,sub_00410190,unknown,,
 0x00410200,116,game,Game code,sub_00410200,unknown,,
 0x00410280,26,game,Game code,sub_00410280,unknown,,
 0x004102a0,54,game,Game code,Board_AddPlant,classified,,small caller of the plant allocator
-0x004102e0,694,game,Game code,sub_004102e0,unknown,,
+0x004102e0,694,game,Game code,Board_PlantingEffects,classified,,sound and earth
 0x004105a0,385,game,Game code,sub_004105a0,unknown,,
 0x00410730,124,game,Game code,sub_00410730,unknown,,
 0x004107b0,124,game,Game code,sub_004107b0,unknown,,
@@ -220,23 +220,23 @@ address,size,category,group,name,status,doc,notes
 0x00411400,111,game,Game code,sub_00411400,unknown,,
 0x00411470,65,game,Game code,Board_RemovePreviewZombies,documented,re/board.md,wave -2
 0x004114c0,84,game,Game code,sub_004114c0,unknown,,
-0x00411520,1283,game,Game code,sub_00411520,unknown,,
-0x00411a30,561,game,Game code,sub_00411a30,unknown,,
+0x00411520,1283,game,Game code,Board_CanPlantAt,identified,,returns the reason when not
+0x00411a30,561,game,Game code,Board_UpdatePointer,identified,,
 0x00411c70,254,game,Game code,sub_00411c70,unknown,,
 0x00411d70,186,game,Game code,sub_00411d70,unknown,,
 0x00411e30,359,game,Game code,sub_00411e30,unknown,,
 0x00411fa0,1095,game,Game code,Board_UpdateMouse,classified,,hover and pointer
-0x004123f0,3485,game,Game code,sub_004123f0,unknown,,
+0x004123f0,3485,game,Game code,Board_UpdateToolTip,identified,,
 0x00413190,189,game,Game code,sub_00413190,unknown,,
-0x00413250,4651,game,Game code,sub_00413250,unknown,,
+0x00413250,4651,game,Game code,Board_ClickWithPlant,identified,,"planting: checks, advice, new plant"
 0x00414480,33,game,Game code,sub_00414480,unknown,,
 0x004144b0,116,game,Game code,sub_004144b0,unknown,,
 0x00414530,59,game,Game code,sub_00414530,unknown,,
 0x00414570,535,game,Game code,sub_00414570,unknown,,
 0x00414790,482,game,Game code,sub_00414790,unknown,,
-0x00414980,697,game,Game code,sub_00414980,unknown,,
-0x00414c40,1242,game,Game code,sub_00414c40,unknown,,
-0x00415120,769,game,Game code,sub_00415120,unknown,,
+0x00414980,697,game,Game code,Board_PlantAt,identified,,which plant is under the pointer
+0x00414c40,1242,game,Game code,Board_HitTest,identified,,what is under the pointer
+0x00415120,769,game,Game code,Board_PickTool,identified,,"shovel, watering can and others"
 0x00415430,1040,game,Game code,sub_00415430,classified,,vtable slot of vtable_6ecc60[54]
 0x00415840,342,game,Game code,sub_00415840,unknown,,
 0x004159a0,174,game,Game code,sub_004159a0,unknown,,
@@ -267,27 +267,27 @@ address,size,category,group,name,status,doc,notes
 0x004170f0,242,game,Game code,Board_WaveSounds,identified,re/waves.md,
 0x004171f0,1020,game,Game code,Board_UpdateWaves,documented,re/waves.md,
 0x004175f0,366,game,Game code,sub_004175f0,unknown,,
-0x00417760,610,game,Game code,sub_00417760,unknown,,
+0x00417760,610,game,Game code,Board_UpdateMeter,identified,,progress value 0x5628
 0x004179d0,1935,game,Game code,Tutorial_Update,classified,,only states of 0x559c
-0x00418160,3086,game,Game code,sub_00418160,unknown,,
+0x00418160,3086,game,Game code,Tutorial_SetState,identified,,board 0x559c; shows its text
 0x00418d70,1047,game,Game code,Board_UpdateLevel,identified,,calls Board_UpdateObjects
 0x00419190,830,game,Game code,Board_Update,identified,,Board slot 22; contains the string Board::Update
 0x004194d0,201,game,Game code,sub_004194d0,unknown,,
 0x004195a0,43,game,Game code,sub_004195a0,unknown,,
 0x004195d0,323,game,Game code,sub_004195d0,unknown,,
-0x00419720,1114,game,Game code,sub_00419720,unknown,,
+0x00419720,1114,game,Game code,Board_DrawScenery,identified,,"background by scene, pool"
 0x00419b80,457,game,Game code,sub_00419b80,unknown,,
 0x00419d50,2852,game,Game code,Board_DrawSorted,documented,re/board.md#drawing,"collects, sorts and draws"
 0x0041a880,139,game,Game code,sub_0041a880,unknown,,
 0x0041a910,176,game,Game code,sub_0041a910,unknown,,
-0x0041a9c0,2270,game,Game code,sub_0041a9c0,unknown,,
+0x0041a9c0,2270,game,Game code,Board_DrawProgressMeter,identified,,
 0x0041b2a0,109,game,Game code,sub_0041b2a0,unknown,,
 0x0041b310,161,game,Game code,sub_0041b310,unknown,,
-0x0041b3c0,1481,game,Game code,sub_0041b3c0,unknown,,
+0x0041b3c0,1481,game,Game code,Board_DrawLevelName,identified,,
 0x0041b990,536,game,Game code,sub_0041b990,unknown,,
-0x0041bbb0,1737,game,Game code,sub_0041bbb0,unknown,,
+0x0041bbb0,1737,game,Game code,Board_DrawShovelAndTools,identified,,also the garden tools
 0x0041c280,231,game,Game code,sub_0041c280,unknown,,
-0x0041c370,4032,game,Game code,sub_0041c370,unknown,,
+0x0041c370,4032,game,Game code,Board_DrawDebugText,identified,,"developer texts: waves, music"
 0x0041d330,1005,game,Game code,Board_DrawOverlayPass,classified,,"walks plants, zombies, lawnmowers, projectiles and draws; purpose not established"
 0x0041d720,178,game,Game code,sub_0041d720,unknown,,
 0x0041d7e0,320,game,Game code,sub_0041d7e0,unknown,,
@@ -295,20 +295,20 @@ address,size,category,group,name,status,doc,notes
 0x0041db50,407,game,Game code,sub_0041db50,unknown,,
 0x0041dcf0,406,game,Game code,sub_0041dcf0,unknown,,
 0x0041de90,347,game,Game code,sub_0041de90,unknown,,
-0x0041dff0,717,game,Game code,sub_0041dff0,unknown,,
+0x0041dff0,717,game,Game code,Board_DrawIceOrWaterEdge,classified,,
 0x0041e2c0,62,game,Game code,sub_0041e2c0,unknown,,
-0x0041e300,652,game,Game code,sub_0041e300,unknown,,
+0x0041e300,652,game,Game code,Board_DrawTop,identified,,"progress, texts, buttons, by layer"
 0x0041e590,352,game,Game code,Board_Draw,identified,,"Board slot 26, the widget classes' drawing slot (by position)"
 0x0041e6f0,206,game,Game code,sub_0041e6f0,unknown,,
 0x0041e7c0,94,game,Game code,sub_0041e7c0,unknown,,
 0x0041e820,110,game,Game code,sub_0041e820,unknown,,
 0x0041e890,245,game,Game code,sub_0041e890,unknown,,
 0x0041e990,245,game,Game code,sub_0041e990,unknown,,
-0x0041ea90,1578,game,Game code,sub_0041ea90,unknown,,
+0x0041ea90,1578,game,Game code,Board_TypedCheat,identified,,"typed words and their effect, texts from the level"
 0x0041f0c0,298,game,Game code,sub_0041f0c0,classified,,vtable slot of vtable_6ecc60[48]
 0x0041f1f0,12,game,Game code,sub_0041f1f0,classified,,vtable slot of vtable_6ecc60[47]
-0x0041f200,711,game,Game code,sub_0041f200,unknown,,
-0x0041f4d0,99,game,Game code,sub_0041f4d0,unknown,,
+0x0041f200,711,game,Game code,Board_CheckAchievements,classified,,at the end of a level
+0x0041f4d0,99,game,Game code,Board_AddSun,identified,re/pickups.md,amount in ecx
 0x0041f540,109,game,Game code,sub_0041f540,unknown,,
 0x0041f5b0,109,game,Game code,sub_0041f5b0,unknown,,
 0x0041f620,69,game,Game code,sub_0041f620,unknown,,
@@ -348,7 +348,7 @@ address,size,category,group,name,status,doc,notes
 0x004207a0,100,game,Game code,sub_004207a0,unknown,,
 0x00420810,261,game,Game code,sub_00420810,unknown,,
 0x00420920,51,game,Game code,sub_00420920,unknown,,
-0x00420960,1288,game,Game code,sub_00420960,unknown,,
+0x00420960,1288,game,Game code,Board_DropReward,identified,,"coin, diamond or prize for a zombie or plant"
 0x00420e70,83,game,Game code,sub_00420e70,unknown,,
 0x00420ed0,105,game,Game code,sub_00420ed0,unknown,,
 0x00420f40,60,game,Game code,sub_00420f40,unknown,,
@@ -376,7 +376,7 @@ address,size,category,group,name,status,doc,notes
 0x00421c10,46,game,Game code,sub_00421c10,unknown,,
 0x00421c40,162,game,Game code,CoinPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421cf0,44,game,Game code,sub_00421cf0,unknown,,
-0x00421d20,97,game,Game code,sub_00421d20,unknown,,
+0x00421d20,97,game,Game code,LawnMowerPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421d90,44,game,Game code,sub_00421d90,unknown,,
 0x00421dc0,116,game,Game code,GridItemPool_Allocate,documented,re/board.md#creating-objects,takes the first free slot
 0x00421e40,66,game,Game code,sub_00421e40,unknown,,
@@ -391,7 +391,7 @@ address,size,category,group,name,status,doc,notes
 0x004223a0,100,game,Game code,LawnMowerPool_Clear,documented,re/board.md,frees every record
 0x00422410,111,game,Game code,sub_00422410,unknown,,
 0x00422480,324,game,Game code,sub_00422480,unknown,,
-0x004225d0,730,game,Game code,sub_004225d0,unknown,,
+0x004225d0,730,game,Game code,Tree_Copy4225d0,classified,,
 0x004228b0,173,game,Game code,sub_004228b0,unknown,,
 0x00422960,99,game,Game code,sub_00422960,unknown,,
 0x004229d0,140,game,Game code,sub_004229d0,unknown,,
@@ -403,21 +403,21 @@ address,size,category,group,name,status,doc,notes
 0x00422d50,357,game,Game code,Challenge_Construct,identified,re/board.md,board + 0x178
 0x00422ec0,92,game,Game code,sub_00422ec0,unknown,,
 0x00422f20,863,game,Game code,Challenge_Start,identified,re/board.md,called last by Board_StartLevel
-0x00423280,2650,game,Game code,sub_00423280,unknown,,
+0x00423280,2650,game,Game code,Challenge_InitLevel,identified,,"per mode: first advice, countdown, starting objects"
 0x00423ce0,54,game,Game code,sub_00423ce0,unknown,,
 0x00423d20,138,game,Game code,sub_00423d20,unknown,,
 0x00423db0,94,game,Game code,sub_00423db0,unknown,,
-0x00423e10,991,game,Game code,sub_00423e10,unknown,,
+0x00423e10,991,game,Game code,Beghouled_DragPlant,classified,,
 0x004241f0,106,game,Game code,sub_004241f0,unknown,,
 0x00424260,117,game,Game code,sub_00424260,unknown,,
-0x004242e0,742,game,Game code,sub_004242e0,unknown,,
+0x004242e0,742,game,Game code,BeghouledTwist_Click,classified,,
 0x004245d0,259,game,Game code,sub_004245d0,unknown,,
 0x004246e0,244,game,Game code,sub_004246e0,unknown,,
 0x004247e0,236,game,Game code,sub_004247e0,unknown,,
 0x004248d0,78,game,Game code,sub_004248d0,unknown,,
 0x00424920,89,game,Game code,sub_00424920,unknown,,
 0x00424980,216,game,Game code,sub_00424980,unknown,,
-0x00424a60,1333,game,Game code,sub_00424a60,unknown,,
+0x00424a60,1333,game,Game code,Beghouled_MatchFound,identified,,"sun, score and refill"
 0x00424fa0,127,game,Game code,sub_00424fa0,unknown,,
 0x00425020,92,game,Game code,sub_00425020,unknown,,
 0x00425080,103,game,Game code,sub_00425080,unknown,,
@@ -429,28 +429,28 @@ address,size,category,group,name,status,doc,notes
 0x004253e0,125,game,Game code,sub_004253e0,unknown,,
 0x00425460,141,game,Game code,sub_00425460,unknown,,
 0x004254f0,345,game,Game code,sub_004254f0,unknown,,
-0x00425650,754,game,Game code,sub_00425650,unknown,,
+0x00425650,754,game,Game code,Hammer_HitZombie,identified,,the mode with the hammer
 0x00425950,244,game,Game code,sub_00425950,unknown,,
-0x00425a50,670,game,Game code,sub_00425a50,unknown,,
+0x00425a50,670,game,Game code,Challenge_Click,identified,,per mode
 0x00425cf0,41,game,Game code,sub_00425cf0,unknown,,
 0x00425d20,170,game,Game code,sub_00425d20,unknown,,
 0x00425dd0,95,game,Game code,sub_00425dd0,unknown,,
 0x00425e30,390,game,Game code,sub_00425e30,unknown,,
 0x00425fc0,143,game,Game code,sub_00425fc0,unknown,,
-0x00426050,598,game,Game code,sub_00426050,unknown,,
+0x00426050,598,game,Game code,Beghouled_FindMoves,classified,,
 0x004262b0,357,game,Game code,sub_004262b0,unknown,,
 0x00426420,77,game,Game code,sub_00426420,unknown,,
 0x00426470,176,game,Game code,sub_00426470,unknown,,
-0x00426520,728,game,Game code,sub_00426520,unknown,,
-0x00426800,2015,game,Game code,sub_00426800,unknown,,
+0x00426520,728,game,Game code,Beghouled_Update,identified,,
+0x00426800,2015,game,Game code,Challenge_UpdateConveyor,identified,,"picks the next packet by weights, per mode"
 0x00426fe0,488,game,Game code,sub_00426fe0,unknown,,
 0x004271d0,407,game,Game code,sub_004271d0,unknown,,
-0x00427370,3221,game,Game code,sub_00427370,unknown,,
+0x00427370,3221,game,Game code,Challenge_UpdateSlotMachine,identified,re/levels.md,"reels, prizes, 2000 sun wins"
 0x00428010,197,game,Game code,sub_00428010,unknown,,
 0x004280e0,287,game,Game code,sub_004280e0,unknown,,
-0x00428200,853,game,Game code,sub_00428200,unknown,,
+0x00428200,853,game,Game code,Challenge_Update,identified,,calls each mode's own update
 0x00428560,71,game,Game code,sub_00428560,unknown,,
-0x004285b0,581,game,Game code,sub_004285b0,unknown,,
+0x004285b0,581,game,Game code,Challenge_PuzzleDone,identified,,pays out all; last effect and sound
 0x00428800,329,game,Game code,sub_00428800,unknown,,
 0x00428950,465,game,Game code,sub_00428950,unknown,,
 0x00428b30,546,game,Game code,sub_00428b30,unknown,,
@@ -459,20 +459,20 @@ address,size,category,group,name,status,doc,notes
 0x00428fe0,236,game,Game code,sub_00428fe0,unknown,,
 0x004290d0,314,game,Game code,sub_004290d0,unknown,,
 0x00429210,427,game,Game code,sub_00429210,unknown,,
-0x004293c0,1361,game,Game code,sub_004293c0,unknown,,
+0x004293c0,1361,game,Game code,Challenge_SetAllowedZombies,identified,,per mode
 0x00429920,545,game,Game code,sub_00429920,unknown,,
-0x00429b50,1395,game,Game code,sub_00429b50,unknown,,
+0x00429b50,1395,game,Game code,Challenge_UpdateHammerZombies,identified,,"spawns from graves, mode with the hammer"
 0x0042a0d0,154,game,Game code,sub_0042a0d0,unknown,,
 0x0042a170,150,game,Game code,sub_0042a170,unknown,,
 0x0042a210,319,game,Game code,sub_0042a210,unknown,,
 0x0042a350,454,game,Game code,sub_0042a350,unknown,,
 0x0042a520,251,game,Game code,sub_0042a520,unknown,,
 0x0042a620,104,game,Game code,sub_0042a620,unknown,,
-0x0042a690,744,game,Game code,sub_0042a690,unknown,,
+0x0042a690,744,game,Game code,Challenge_DrawStorm,classified,,
 0x0042a980,209,game,Game code,sub_0042a980,unknown,,
 0x0042aa60,84,game,Game code,sub_0042aa60,unknown,,
 0x0042aac0,222,game,Game code,sub_0042aac0,unknown,,
-0x0042aba0,785,game,Game code,sub_0042aba0,unknown,,
+0x0042aba0,785,game,Game code,Portal_MoveThings,identified,,"zombies, projectiles and mowers go through the portals"
 0x0042aec0,69,game,Game code,sub_0042aec0,unknown,,
 0x0042af10,88,game,Game code,sub_0042af10,unknown,,
 0x0042af70,304,game,Game code,sub_0042af70,unknown,,
@@ -489,27 +489,27 @@ address,size,category,group,name,status,doc,notes
 0x0042b880,395,game,Game code,sub_0042b880,unknown,,
 0x0042ba10,161,game,Game code,sub_0042ba10,unknown,,
 0x0042bac0,136,game,Game code,sub_0042bac0,unknown,,
-0x0042bb50,1133,game,Game code,sub_0042bb50,unknown,,
+0x0042bb50,1133,game,Game code,Zombiquarium_Update,identified,,"sun, snorkel zombie, trophy at 1000"
 0x0042bfc0,39,game,Game code,sub_0042bfc0,unknown,,
 0x0042bff0,152,game,Game code,sub_0042bff0,unknown,,
 0x0042c090,151,game,Game code,sub_0042c090,unknown,,
-0x0042c130,4119,game,Game code,sub_0042c130,unknown,,
+0x0042c130,4119,game,Game code,Challenge_PlaceVases,identified,re/levels.md,"modes 0x33 to 0x3c, a layout for each"
 0x0042d150,391,game,Game code,sub_0042d150,unknown,,
 0x0042d2e0,79,game,Game code,sub_0042d2e0,unknown,,
 0x0042d330,106,game,Game code,sub_0042d330,unknown,,
 0x0042d3a0,369,game,Game code,sub_0042d3a0,unknown,,
 0x0042d520,66,game,Game code,sub_0042d520,unknown,,
 0x0042d570,318,game,Game code,sub_0042d570,unknown,,
-0x0042d6b0,740,game,Game code,sub_0042d6b0,unknown,,
+0x0042d6b0,740,game,Game code,VaseBreaker_OpenVase,identified,,"plant, zombie or sun comes out"
 0x0042d9a0,154,game,Game code,sub_0042d9a0,unknown,,
 0x0042da40,493,game,Game code,sub_0042da40,unknown,,
 0x0042dc30,162,game,Game code,sub_0042dc30,unknown,,
 0x0042dce0,285,game,Game code,sub_0042dce0,unknown,,
-0x0042de00,799,game,Game code,sub_0042de00,unknown,,
+0x0042de00,799,game,Game code,IZombie_ClickWithZombie,identified,,"places a zombie, checks the line and the sun"
 0x0042e120,377,game,Game code,sub_0042e120,unknown,,
 0x0042e2a0,81,game,Game code,sub_0042e2a0,unknown,,
 0x0042e300,389,game,Game code,sub_0042e300,unknown,,
-0x0042e490,2866,game,Game code,sub_0042e490,unknown,,
+0x0042e490,2866,game,Game code,Challenge_PlacePuzzlePlants,identified,re/levels.md,modes 0x3d to 0x46
 0x0042efd0,163,game,Game code,sub_0042efd0,unknown,,
 0x0042f080,494,game,Game code,sub_0042f080,unknown,,
 0x0042f270,81,game,Game code,sub_0042f270,unknown,,
@@ -523,15 +523,15 @@ address,size,category,group,name,status,doc,notes
 0x0042f870,78,game,Game code,sub_0042f870,unknown,,
 0x0042f8c0,306,game,Game code,sub_0042f8c0,unknown,,
 0x0042fa00,349,game,Game code,sub_0042fa00,unknown,,
-0x0042fb60,916,game,Game code,sub_0042fb60,unknown,,
+0x0042fb60,916,game,Game code,Challenge_PlaceSquirrels,identified,,
 0x0042ff00,268,game,Game code,sub_0042ff00,unknown,,
 0x00430010,125,game,Game code,sub_00430010,unknown,,
-0x00430090,642,game,Game code,sub_00430090,unknown,,
+0x00430090,642,game,Game code,Challenge_UpdateRain,classified,,
 0x00430320,317,game,Game code,sub_00430320,unknown,,
-0x00430460,689,game,Game code,sub_00430460,unknown,,
+0x00430460,689,game,Game code,Survival_NextRound,identified,,
 0x00430720,128,game,Game code,sub_00430720,unknown,,
-0x004307a0,1195,game,Game code,sub_004307a0,unknown,,
-0x00430c50,771,game,Game code,sub_00430c50,unknown,,
+0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
+0x00430c50,771,game,Game code,TreeOfWisdom_Construct,identified,,"tree, grass, clouds by its height"
 0x00430f60,391,game,Game code,sub_00430f60,unknown,,
 0x004310f0,277,game,Game code,sub_004310f0,unknown,,
 0x00431210,166,game,Game code,sub_00431210,unknown,,
@@ -548,49 +548,49 @@ address,size,category,group,name,status,doc,notes
 0x00432000,30,game,Game code,sub_00432000,classified,,vtable slot of vtable_6ed9f0[0]
 0x00432020,284,game,Game code,ChallengeScreen_Destruct,identified,,0x006ed9f0; challenge list text
 0x00432140,110,game,Game code,sub_00432140,unknown,,
-0x004321b0,630,game,Game code,sub_004321b0,unknown,,
+0x004321b0,630,game,Game code,ChallengeScreen_LockReason,identified,,how many more to unlock
 0x00432430,36,game,Game code,sub_00432430,unknown,,
 0x00432460,382,game,Game code,sub_00432460,unknown,,
 0x004325e0,107,game,Game code,sub_004325e0,unknown,,
-0x00432650,2121,game,Game code,sub_00432650,unknown,,
+0x00432650,2121,game,Game code,ChallengeScreen_DrawButton,identified,,one game's button with name and record
 0x00432ea0,1044,game,Game code,sub_00432ea0,classified,,vtable slot of vtable_6ed9f0[26]
 0x004332c0,289,game,Game code,sub_004332c0,classified,,vtable slot of vtable_6ed9f0[22]
 0x004333f0,106,game,Game code,sub_004333f0,classified,,vtable slot of vtable_6ed9f0[20]
 0x00433460,106,game,Game code,sub_00433460,classified,,vtable slot of vtable_6ed9f0[21]
 0x004334d0,26,game,Game code,sub_004334d0,classified,,vtable slot of vtable_6edb08[1]
 0x004334f0,158,game,Game code,sub_004334f0,classified,,vtable slot of vtable_6edb08[2]
-0x00433590,868,game,Game code,sub_00433590,unknown,,
+0x00433590,868,game,Game code,ChallengeScreen_UpdateToolTip,identified,,
 0x00433900,39,game,Game code,sub_00433900,unknown,,
 0x00433930,27,game,Game code,sub_00433930,unknown,,
 0x00433950,10,game,Game code,sub_00433950,unknown,,
 0x00433960,4,game,Game code,sub_00433960,unknown,,
 0x00433970,3,game,Game code,sub_00433970,classified,,"vtable slot of vtable_6edbb4[0], vtable_6f2380[0]"
 0x00433980,5,game,Game code,sub_00433980,classified,,"vtable slot of vtable_6edbb4[1], vtable_6edbb4[2], vtable_6edbb4[3] and 4 more"
-0x00433990,759,game,Game code,sub_00433990,unknown,,
-0x00433c90,2556,game,Game code,Coin_Initialise,identified,re/records.md,"position, type and motion"
+0x00433990,759,game,Game code,App_FinishCheatDialog,classified,,developer level choice
+0x00433c90,2556,game,Game code,Coin_Initialise,documented,re/pickups.md,"position, type and motion"
 0x00434690,24,game,Game code,Coin_IsMoney,documented,re/records.md,types 1 to 3; checked in the emulator
 0x004346b0,24,game,Game code,Coin_IsSun,documented,re/records.md,types 4 to 6; checked in the emulator
-0x004346d0,24,game,Game code,sub_004346d0,unknown,,
-0x004346f0,271,game,Game code,sub_004346f0,unknown,,
-0x00434800,77,game,Game code,sub_00434800,unknown,,
-0x00434850,895,game,Game code,sub_00434850,unknown,,
-0x00434bd0,1722,game,Game code,sub_00434bd0,unknown,,
-0x00435290,440,game,Game code,Coin_Update,identified,,called per coin by Board_UpdateObjects
-0x00435450,201,game,Game code,sub_00435450,unknown,,
+0x004346d0,24,game,Game code,Coin_IsPresent,classified,,types 25 to 27
+0x004346f0,271,game,Game code,Coin_AddWorth,documented,re/pickups.md,sun or money; checked in the emulator
+0x00434800,77,game,Game code,Coin_UpdateFade,documented,re/pickups.md,15 updates
+0x00434850,895,game,Game code,Coin_UpdateFall,documented,re/pickups.md,checked in the emulator
+0x00434bd0,1722,game,Game code,Coin_UpdateCollected,identified,re/pickups.md,flies to its counter; big ones to the middle
+0x00435290,440,game,Game code,Coin_Update,documented,re/pickups.md,
+0x00435450,201,game,Game code,Coin_Colour,classified,,
 0x00435520,54,game,Game code,sub_00435520,unknown,,
-0x00435560,1828,game,Game code,sub_00435560,unknown,,
+0x00435560,1828,game,Game code,Coin_Draw,identified,,
 0x00435c90,195,game,Game code,sub_00435c90,unknown,,
 0x00435d60,81,game,Game code,sub_00435d60,unknown,,
-0x00435dc0,2358,game,Game code,sub_00435dc0,unknown,,
+0x00435dc0,2358,game,Game code,Coin_Collect,identified,re/pickups.md,by type
 0x00436700,40,game,Game code,sub_00436700,unknown,,
 0x00436730,32,game,Game code,sub_00436730,unknown,,
 0x00436750,132,game,Game code,sub_00436750,unknown,,
 0x004367e0,99,game,Game code,sub_004367e0,unknown,,
 0x00436850,251,game,Game code,sub_00436850,unknown,,
 0x00436950,455,game,Game code,sub_00436950,unknown,,
-0x00436b20,72,game,Game code,sub_00436b20,unknown,,
+0x00436b20,72,game,Game code,Coin_Remove,identified,re/pickups.md,
 0x00436b70,350,game,Game code,sub_00436b70,unknown,,
-0x00436cd0,84,game,Game code,sub_00436cd0,unknown,,
+0x00436cd0,84,game,Game code,Coin_IsShownInMiddle,documented,re/pickups.md,"types 7 to 15, 18 to 22, 24"
 0x00436d30,97,game,Game code,sub_00436d30,unknown,,
 0x00436da0,116,game,Game code,sub_00436da0,unknown,,
 0x00436e20,29,game,Game code,sub_00436e20,unknown,,
@@ -607,21 +607,21 @@ address,size,category,group,name,status,doc,notes
 0x00437f60,182,game,Game code,CreditScreen_Destruct,identified,,0x006ee068; credits resources
 0x00438020,65,game,Game code,sub_00438020,classified,,vtable slot of vtable_6ee068[20]
 0x00438070,93,game,Game code,sub_00438070,classified,,vtable slot of vtable_6ee068[21]
-0x004380d0,3626,game,Game code,sub_004380d0,unknown,,
+0x004380d0,3626,game,Game code,Credits_LoadStep,classified,re/screens.md,pictures and animations
 0x00438f00,231,game,Game code,sub_00438f00,unknown,,
 0x00438ff0,443,game,Game code,sub_00438ff0,unknown,,
-0x004391b0,698,game,Game code,sub_004391b0,unknown,,
-0x00439470,748,game,Game code,sub_00439470,unknown,,
+0x004391b0,698,game,Game code,Credits_DrawRays,classified,,
+0x00439470,748,game,Game code,Credits_DrawFogOrDisco,classified,,
 0x00439760,106,game,Game code,sub_00439760,classified,,vtable slot of vtable_6ee068[44]
 0x004397d0,123,game,Game code,sub_004397d0,unknown,,
 0x00439850,195,game,Game code,sub_00439850,unknown,,
 0x00439920,3514,game,Game code,sub_00439920,classified,,vtable slot of vtable_6ee068[26]
 0x0043a6e0,223,game,Game code,sub_0043a6e0,unknown,,
 0x0043a7c0,510,game,Game code,sub_0043a7c0,classified,,vtable slot of vtable_6ee068[22]
-0x0043a9c0,4915,game,Game code,sub_0043a9c0,unknown,,
+0x0043a9c0,4915,game,Game code,Credits_Update,identified,re/screens.md,follows the song's timing
 0x0043bd00,146,game,Game code,sub_0043bd00,unknown,,
 0x0043bda0,67,game,Game code,sub_0043bda0,unknown,,
-0x0043bdf0,1047,game,Game code,sub_0043bdf0,unknown,,
+0x0043bdf0,1047,game,Game code,Credits_UpdateMusicTime,classified,,
 0x0043c210,258,game,Game code,sub_0043c210,unknown,,
 0x0043c320,40,game,Game code,sub_0043c320,classified,,vtable slot of vtable_6ee068[48]
 0x0043c350,61,game,Game code,sub_0043c350,classified,,vtable slot of vtable_6ee180[1]
@@ -636,54 +636,54 @@ address,size,category,group,name,status,doc,notes
 0x0043c900,43,game,Game code,sub_0043c900,unknown,,
 0x0043c930,307,game,Game code,sub_0043c930,unknown,,
 0x0043ca70,156,game,Game code,sub_0043ca70,unknown,,
-0x0043cb10,1267,game,Game code,sub_0043cb10,unknown,,
+0x0043cb10,1267,game,Game code,Board_DrawBackground,classified,,garden and grid items
 0x0043d010,76,game,Game code,sub_0043d010,unknown,,
 0x0043d060,267,game,Game code,sub_0043d060,unknown,,
-0x0043d170,580,game,Game code,sub_0043d170,unknown,,
+0x0043d170,580,game,Game code,Board_DrawPlantPreview,identified,,the plant under the pointer
 0x0043d3c0,46,game,Game code,sub_0043d3c0,classified,,"vtable slot of vtable_6ee1b0[0]; constructs or destroys vtable_6ee1b0, vtable_6ee320"
 0x0043d3f0,172,game,Game code,sub_0043d3f0,classified,,vtable slot of vtable_6ee1b0[81]
 0x0043d4a0,289,game,Game code,sub_0043d4a0,classified,,vtable slot of vtable_6ee1b0[89]
 0x0043d5d0,86,game,Game code,sub_0043d5d0,classified,,vtable slot of vtable_6ee1b0[86]
 0x0043d630,82,game,Game code,sub_0043d630,unknown,,
-0x0043d690,640,game,Game code,sub_0043d690,unknown,,
+0x0043d690,640,game,Game code,Intro_AddStreetZombie,identified,,at its place in the street
 0x0043d910,207,game,Game code,sub_0043d910,unknown,,
 0x0043d9e0,230,game,Game code,sub_0043d9e0,unknown,,
 0x0043dad0,161,game,Game code,sub_0043dad0,unknown,,
-0x0043db80,2817,game,Game code,sub_0043db80,unknown,,
-0x0043e690,1449,game,Game code,sub_0043e690,unknown,,
+0x0043db80,2817,game,Game code,Intro_LoadStep,classified,,pictures and animations of the level
+0x0043e690,1449,game,Game code,Intro_PlaceStreetZombies,identified,,the preview zombies by allowed type
 0x0043ec40,120,game,Game code,sub_0043ec40,unknown,,
 0x0043ecc0,48,game,Game code,sub_0043ecc0,unknown,,
 0x0043ecf0,97,game,Game code,sub_0043ecf0,unknown,,
 0x0043ed60,97,game,Game code,sub_0043ed60,unknown,,
 0x0043edd0,96,game,Game code,sub_0043edd0,unknown,,
 0x0043ee30,96,game,Game code,sub_0043ee30,unknown,,
-0x0043ee90,2705,game,Game code,sub_0043ee90,unknown,,
+0x0043ee90,2705,game,Game code,Intro_Start,identified,,chooses the kind of introduction by level and mode
 0x0043f930,25,game,Game code,sub_0043f930,unknown,,
-0x0043f950,726,game,Game code,sub_0043f950,unknown,,
+0x0043f950,726,game,Game code,Intro_Finish,identified,,all remaining steps at once
 0x0043fc30,69,game,Game code,sub_0043fc30,unknown,,
 0x0043fc80,205,game,Game code,sub_0043fc80,unknown,,
-0x0043fd50,2411,game,Game code,sub_0043fd50,unknown,,
+0x0043fd50,2411,game,Game code,Intro_UpdateLawn,identified,,"sods, mowers, zombies rise, start"
 0x004406c0,159,game,Game code,Intro_ShowReadyText,classified,,sets board 0x5609 unless the mode has none
 0x00440760,30,game,Game code,sub_00440760,unknown,,
 0x00440780,447,game,Game code,Intro_Update,identified,re/board.md,"board + 0x174; runs in application state 2, 10 time units per update, ends in state 3"
 0x00440940,75,game,Game code,sub_00440940,unknown,,
-0x00440990,1273,game,Game code,sub_00440990,unknown,,
+0x00440990,1273,game,Game code,Intro_UpdateZombiesWon,identified,,state 4
 0x00440e90,56,game,Game code,sub_00440e90,unknown,,
-0x00440ed0,1183,game,Game code,sub_00440ed0,unknown,,
-0x00441370,1142,game,Game code,sub_00441370,unknown,,
-0x004417f0,1437,game,Game code,sub_004417f0,unknown,,
+0x00440ed0,1183,game,Game code,Intro_MouseClick440ed0,classified,,
+0x00441370,1142,game,Game code,Intro_MouseDown,classified,,
+0x004417f0,1437,game,Game code,Intro_KeyDown,classified,,also buttons of the trial screens
 0x00441d90,269,game,Game code,sub_00441d90,unknown,,
 0x00441ea0,269,game,Game code,sub_00441ea0,unknown,,
 0x00441fb0,334,game,Game code,Board_ClearObjects,identified,re/board.md,"all pools, effects of the level"
-0x00442100,3240,game,Game code,sub_00442100,unknown,,
-0x00442db0,2625,game,Game code,sub_00442db0,unknown,,
-0x00443800,2513,game,Game code,sub_00443800,unknown,,
+0x00442100,3240,game,Game code,Intro_CutScene442100,classified,,as 0x444250
+0x00442db0,2625,game,Game code,Intro_CutScene442db0,classified,,as 0x444250
+0x00443800,2513,game,Game code,Intro_CutScene443800,classified,,as 0x444250
 0x004441e0,110,game,Game code,sub_004441e0,unknown,,
-0x00444250,3894,game,Game code,sub_00444250,unknown,,
-0x00445190,1510,game,Game code,sub_00445190,unknown,,
+0x00444250,3894,game,Game code,Intro_CutScene444250,classified,,places plants and zombies by hand; mode 0x47 or 0x48
+0x00445190,1510,game,Game code,Intro_UpdateUpsell,identified,,script by time and lines of speech; mode 0x47
 0x00445780,349,game,Game code,sub_00445780,unknown,,
 0x004458e0,272,game,Game code,sub_004458e0,unknown,,
-0x004459f0,1016,game,Game code,sub_004459f0,unknown,,
+0x004459f0,1016,game,Game code,Intro_DrawPresents,identified,,
 0x00445df0,9,game,Game code,sub_00445df0,unknown,,
 0x00445e00,35,game,Game code,sub_00445e00,unknown,,
 0x00445e30,185,game,Game code,sub_00445e30,unknown,,
@@ -726,7 +726,7 @@ address,size,category,group,name,status,doc,notes
 0x00447200,56,game,Game code,sub_00447200,unknown,,
 0x00447240,241,game,Game code,sub_00447240,unknown,,
 0x00447340,201,game,Game code,sub_00447340,unknown,,
-0x00447410,710,game,Game code,sub_00447410,unknown,,
+0x00447410,710,game,Game code,Tree_Insert447410,classified,,std map
 0x004476e0,55,game,Game code,sub_004476e0,unknown,,
 0x00447720,80,game,Game code,sub_00447720,unknown,,
 0x00447770,56,game,Game code,sub_00447770,unknown,,
@@ -762,7 +762,7 @@ address,size,category,group,name,status,doc,notes
 0x00447f90,96,game,Game code,sub_00447f90,unknown,,
 0x00447ff0,158,game,Game code,sub_00447ff0,unknown,,
 0x00448090,298,game,Game code,sub_00448090,unknown,,
-0x004481c0,906,game,Game code,sub_004481c0,unknown,,
+0x004481c0,906,game,Game code,Definition_LoadImage,identified,,by name
 0x00448550,133,game,Game code,sub_00448550,unknown,,
 0x004485e0,145,game,Game code,sub_004485e0,unknown,,
 0x00448680,91,game,Game code,sub_00448680,unknown,,
@@ -791,7 +791,7 @@ address,size,category,group,name,status,doc,notes
 0x004492c0,37,game,Game code,sub_004492c0,unknown,,
 0x004492f0,5,game,Game code,sub_004492f0,unknown,,
 0x00449300,4,game,Game code,sub_00449300,unknown,,
-0x00449310,775,game,Game code,sub_00449310,unknown,,
+0x00449310,775,game,Game code,Tree_Insert449310,classified,,std map
 0x00449620,43,game,Game code,sub_00449620,unknown,,
 0x00449650,55,game,Game code,sub_00449650,unknown,,
 0x00449690,29,game,Game code,sub_00449690,unknown,,
@@ -822,7 +822,7 @@ address,size,category,group,name,status,doc,notes
 0x0044a7b0,170,game,Game code,sub_0044a7b0,unknown,,
 0x0044a860,57,game,Game code,sub_0044a860,unknown,,
 0x0044a8a0,275,game,Game code,sub_0044a8a0,unknown,,
-0x0044a9c0,1515,game,Game code,sub_0044a9c0,unknown,,
+0x0044a9c0,1515,game,Game code,Triangles_Clip,classified,,clips to 800 x 600
 0x0044afb0,141,game,Game code,sub_0044afb0,unknown,,
 0x0044b040,166,game,Game code,sub_0044b040,unknown,,
 0x0044b0f0,111,game,Game code,sub_0044b0f0,unknown,,
@@ -851,7 +851,7 @@ address,size,category,group,name,status,doc,notes
 0x0044c2a0,128,game,Game code,sub_0044c2a0,classified,,constructs or destroys vtable_6ee668
 0x0044c320,42,game,Game code,sub_0044c320,classified,,vtable slot of vtable_6ee668[2]
 0x0044c350,91,game,Game code,sub_0044c350,classified,,vtable slot of vtable_6ee668[1]
-0x0044c3b0,1119,game,Game code,sub_0044c3b0,unknown,,
+0x0044c3b0,1119,game,Game code,Button_Draw,identified,,
 0x0044c810,27,game,Game code,sub_0044c810,unknown,,
 0x0044c830,378,game,Game code,sub_0044c830,unknown,,
 0x0044c9b0,31,game,Game code,sub_0044c9b0,classified,,vtable slot of vtable_6ee668[3]
@@ -868,9 +868,9 @@ address,size,category,group,name,status,doc,notes
 0x0044d1f0,5244,game,Game code,MainMenu_Construct,identified,,0x006eec88; SelectorScreen resource names
 0x0044e670,30,game,Game code,sub_0044e670,classified,,vtable slot of vtable_6eec88[0]
 0x0044e690,85,game,Game code,MainMenu_Destruct,identified,,0x006eec88; SelectorScreen resource names
-0x0044e6f0,1117,game,Game code,sub_0044e6f0,unknown,,
+0x0044e6f0,1117,game,Game code,GameSelector_PlaceButtons,identified,,
 0x0044eb50,60,game,Game code,sub_0044eb50,unknown,,
-0x0044eb90,819,game,Game code,sub_0044eb90,unknown,,
+0x0044eb90,819,game,Game code,GameSelector_SyncPlayer,identified,,"shows buttons, name and progress of the player"
 0x0044eed0,336,game,Game code,sub_0044eed0,unknown,,
 0x0044f020,69,game,Game code,sub_0044f020,classified,,vtable slot of vtable_6eec88[26]
 0x0044f070,1799,game,Game code,sub_0044f070,classified,,vtable slot of vtable_6eec88[44]
@@ -883,11 +883,11 @@ address,size,category,group,name,status,doc,notes
 0x00450960,338,game,Game code,sub_00450960,classified,,vtable slot of vtable_6eec88[54]
 0x00450ac0,127,game,Game code,sub_00450ac0,classified,,vtable slot of vtable_6eeda0[4]
 0x00450b40,74,game,Game code,sub_00450b40,classified,,vtable slot of vtable_6eeda0[0]
-0x00450b90,795,game,Game code,sub_00450b90,unknown,,
+0x00450b90,795,game,Game code,GameSelector_StartAdventure,classified,,asks to replay; hand from the grave
 0x00450eb0,45,game,Game code,sub_00450eb0,unknown,,
 0x00450ee0,700,game,Game code,sub_00450ee0,classified,,vtable slot of vtable_6eeda0[2]
-0x004511a0,1180,game,Game code,sub_004511a0,unknown,,
-0x00451640,958,game,Game code,sub_00451640,unknown,,
+0x004511a0,1180,game,Game code,Player_DebugSetLevel,classified,,developer choices: full unlock and world starts
+0x00451640,958,game,Game code,GameSelector_DrawSign,classified,,
 0x00451a00,83,game,Game code,sub_00451a00,unknown,,
 0x00451a60,41,game,Game code,sub_00451a60,unknown,,
 0x00451a90,77,game,Game code,sub_00451a90,unknown,,
@@ -898,10 +898,10 @@ address,size,category,group,name,status,doc,notes
 0x00451c40,200,game,Game code,sub_00451c40,unknown,,
 0x00451d10,276,game,Game code,sub_00451d10,unknown,,
 0x00451e30,339,game,Game code,sub_00451e30,unknown,,
-0x00451f90,741,game,Game code,sub_00451f90,unknown,,
+0x00451f90,741,game,Game code,AwardScreen_DrawBottom451f90,classified,,
 0x00452280,463,game,Game code,sub_00452280,unknown,,
-0x00452450,639,game,Game code,sub_00452450,unknown,,
-0x004526d0,1252,game,Game code,sub_004526d0,unknown,,
+0x00452450,639,game,Game code,AwardScreen_DrawTop452450,classified,,
+0x004526d0,1252,game,Game code,AwardScreen_DrawPrize,classified,,draws packets and tools by cursor type
 0x00452bc0,182,game,Game code,sub_00452bc0,unknown,,
 0x00452c80,287,game,Game code,sub_00452c80,unknown,,
 0x00452da0,427,game,Game code,sub_00452da0,unknown,,
@@ -951,14 +951,14 @@ address,size,category,group,name,status,doc,notes
 0x00455160,245,game,Game code,sub_00455160,unknown,,
 0x00455260,205,game,Game code,sub_00455260,unknown,,
 0x00455330,505,game,Game code,sub_00455330,unknown,,
-0x00455530,681,game,Game code,sub_00455530,unknown,,
+0x00455530,681,game,Game code,App_AskDialog,classified,,"two buttons, returns the answer"
 0x004557e0,266,game,Game code,sub_004557e0,classified,,vtable slot of vtable_6f19e0[72]
 0x004558f0,176,game,Game code,GameApp_ShowUserDialog,identified,,0x006fa120; user name text nearby
 0x004559a0,209,game,Game code,sub_004559a0,unknown,,
 0x00455a80,163,game,Game code,sub_00455a80,unknown,,
-0x00455b30,856,game,Game code,sub_00455b30,unknown,,
+0x00455b30,856,game,Game code,App_FinishUserDialog,identified,,new player's name checks
 0x00455e90,369,game,Game code,sub_00455e90,unknown,,
-0x00456010,571,game,Game code,sub_00456010,unknown,,
+0x00456010,571,game,Game code,App_DeleteUser,classified,,
 0x00456250,219,game,Game code,sub_00456250,unknown,,
 0x00456330,545,game,Game code,sub_00456330,unknown,,
 0x00456560,63,game,Game code,sub_00456560,unknown,,
@@ -990,7 +990,7 @@ address,size,category,group,name,status,doc,notes
 0x00458580,5,game,Game code,sub_00458580,classified,,vtable slot of vtable_6f19e0[26]
 0x00458590,1196,game,Game code,sub_00458590,classified,,vtable slot of vtable_6f19e0[2]
 0x00458a40,438,game,Game code,sub_00458a40,unknown,,
-0x00458c00,636,game,Game code,sub_00458c00,unknown,,
+0x00458c00,636,game,Game code,App_AskCloudConflict,identified,,Steam cloud or local copy
 0x00458e80,24,game,Game code,App_PlaySoundGroup,identified,re/tables.md,nothing when 0x9e5 is set
 0x00458ea0,31,game,Game code,App_PlaySound,identified,re/tables.md,nothing when 0x9e5 is set
 0x00458ec0,81,game,Game code,sub_00458ec0,unknown,,
@@ -1021,7 +1021,7 @@ address,size,category,group,name,status,doc,notes
 0x004594e0,51,game,Game code,sub_004594e0,unknown,,
 0x00459520,47,game,Game code,sub_00459520,unknown,,
 0x00459550,159,game,Game code,sub_00459550,unknown,,
-0x004595f0,663,game,Game code,sub_004595f0,unknown,,
+0x004595f0,663,game,Game code,CrazyDave_StartLine,identified,,picks the text and fills in name and money
 0x00459890,30,game,Game code,sub_00459890,unknown,,
 0x004598b0,39,game,Game code,sub_004598b0,unknown,,
 0x004598e0,82,game,Game code,sub_004598e0,unknown,,
@@ -1034,10 +1034,10 @@ address,size,category,group,name,status,doc,notes
 0x00459c70,102,game,Game code,sub_00459c70,unknown,,
 0x00459ce0,126,game,Game code,sub_00459ce0,unknown,,
 0x00459d60,67,game,Game code,sub_00459d60,unknown,,
-0x00459db0,2508,game,Game code,sub_00459db0,unknown,,
+0x00459db0,2508,game,Game code,CrazyDave_UpdateTalk,identified,,reads markers in the text and starts animations and sounds
 0x0045a780,361,game,Game code,sub_0045a780,unknown,,
-0x0045a8f0,693,game,Game code,sub_0045a8f0,unknown,,
-0x0045abb0,898,game,Game code,sub_0045abb0,unknown,,
+0x0045a8f0,693,game,Game code,CrazyDave_Update,identified,,
+0x0045abb0,898,game,Game code,CrazyDave_DrawTalk,identified,,speech bubble
 0x0045af40,156,game,Game code,sub_0045af40,unknown,,
 0x0045afe0,516,game,Game code,sub_0045afe0,unknown,,
 0x0045b1f0,360,game,Game code,sub_0045b1f0,classified,,vtable slot of vtable_6f19e0[12]
@@ -1048,14 +1048,14 @@ address,size,category,group,name,status,doc,notes
 0x0045b550,21,game,Game code,sub_0045b550,unknown,,
 0x0045b570,45,game,Game code,sub_0045b570,unknown,,
 0x0045b5a0,323,game,Game code,sub_0045b5a0,classified,,vtable slot of vtable_6f19e0[19]
-0x0045b6f0,711,game,Game code,sub_0045b6f0,unknown,,
+0x0045b6f0,711,game,Game code,Text_FormatMoney,identified,,
 0x0045b9c0,368,game,Game code,sub_0045b9c0,unknown,,
 0x0045bb30,27,game,Game code,sub_0045bb30,unknown,,
 0x0045bb50,27,game,Game code,sub_0045bb50,unknown,,
 0x0045bb70,24,game,Game code,sub_0045bb70,unknown,,
 0x0045bb90,17,game,Game code,sub_0045bb90,classified,,vtable slot of vtable_6f19e0[54]
 0x0045bbb0,79,game,Game code,sub_0045bbb0,classified,,vtable slot of vtable_6f19e0[68]
-0x0045bc00,690,game,Game code,sub_0045bc00,unknown,,
+0x0045bc00,690,game,Game code,Achievements_Unlock,identified,,shows the message
 0x0045bec0,155,game,Game code,sub_0045bec0,unknown,,
 0x0045bf60,155,game,Game code,sub_0045bf60,unknown,,
 0x0045c000,71,game,Game code,sub_0045c000,unknown,,
@@ -1101,7 +1101,7 @@ address,size,category,group,name,status,doc,notes
 0x0045caa0,118,game,Game code,sub_0045caa0,unknown,,
 0x0045cb20,1265,game,Game code,sub_0045cb20,classified,,"constructs or destroys vtable_6f1d38, vtable_6f93d8"
 0x0045d020,156,game,Game code,sub_0045d020,classified,,"constructs or destroys vtable_6f1d38, vtable_6f93d8"
-0x0045d0c0,570,game,Game code,sub_0045d0c0,unknown,,
+0x0045d0c0,570,game,Game code,Dialog_LayOut,classified,,
 0x0045d300,93,game,Game code,sub_0045d300,classified,,"vtable slot of vtable_6f1d38[20], vtable_6f92a0[20]"
 0x0045d360,143,game,Game code,sub_0045d360,classified,,"vtable slot of vtable_6f1d38[21], vtable_6f92a0[21]"
 0x0045d3f0,89,game,Game code,sub_0045d3f0,classified,,"vtable slot of vtable_6eb4f8[76], vtable_6edd78[76], vtable_6f1d38[76] and 6 more"
@@ -1124,22 +1124,22 @@ address,size,category,group,name,status,doc,notes
 0x0045e170,37,game,Game code,sub_0045e170,classified,,vtable slot of vtable_6f1f88[20]
 0x0045e1a0,37,game,Game code,sub_0045e1a0,classified,,vtable slot of vtable_6f1f88[21]
 0x0045e1d0,74,game,Game code,sub_0045e1d0,classified,,vtable slot of vtable_6f1f88[58]
-0x0045e220,468,game,Game code,sub_0045e220,unknown,,
-0x0045e400,845,game,Game code,sub_0045e400,unknown,,
-0x0045e750,415,game,Game code,sub_0045e750,unknown,,
-0x0045e8f0,913,game,Game code,LawnMower_Update,identified,,called per lawnmower by Board_UpdateObjects
-0x0045ec90,645,game,Game code,sub_0045ec90,unknown,,
-0x0045ef20,141,game,Game code,sub_0045ef20,unknown,,
-0x0045efb0,258,game,Game code,sub_0045efb0,unknown,,
+0x0045e220,468,game,Game code,LawnMower_Initialise,documented,re/pickups.md,kind by scene and purchases
+0x0045e400,845,game,Game code,LawnMower_UpdatePool,identified,,goes under water
+0x0045e750,415,game,Game code,LawnMower_HitZombie,documented,re/pickups.md,
+0x0045e8f0,913,game,Game code,LawnMower_Update,documented,re/pickups.md,checked in the emulator
+0x0045ec90,645,game,Game code,LawnMower_Draw,identified,,
+0x0045ef20,141,game,Game code,LawnMower_Remove,documented,re/pickups.md,also brings in one from the reserve
+0x0045efb0,258,game,Game code,LawnMower_Start,documented,re/pickups.md,
 0x0045f0c0,170,game,Game code,sub_0045f0c0,unknown,,
 0x0045f170,83,game,Game code,sub_0045f170,unknown,,
 0x0045f1d0,83,game,Game code,sub_0045f1d0,unknown,,
 0x0045f230,466,game,Game code,sub_0045f230,unknown,,
-0x0045f410,702,game,Game code,sub_0045f410,unknown,,
-0x0045f6d0,592,game,Game code,sub_0045f6d0,unknown,,
-0x0045f920,649,game,Game code,sub_0045f920,unknown,,
+0x0045f410,702,game,Game code,Message_LayOut,classified,,"letters as an animation, needs the font"
+0x0045f6d0,592,game,Game code,Message_Update,identified,,time left 0x88
+0x0045f920,649,game,Game code,Message_DrawLetters,identified,,
 0x0045fbb0,66,game,Game code,sub_0045fbb0,unknown,,
-0x0045fc00,1882,game,Game code,sub_0045fc00,unknown,,
+0x0045fc00,1882,game,Game code,LevelMeter_Draw45fc00,classified,,"flags completed, record"
 0x00460360,41,game,Game code,sub_00460360,unknown,,
 0x00460390,15,game,Game code,sub_00460390,unknown,,
 0x004603a0,112,game,Game code,sub_004603a0,unknown,,
@@ -1149,7 +1149,7 @@ address,size,category,group,name,status,doc,notes
 0x004604e0,38,game,Game code,sub_004604e0,unknown,,
 0x00460510,46,game,Game code,sub_00460510,unknown,,
 0x00460540,81,game,Game code,sub_00460540,unknown,,
-0x004605a0,1015,game,Game code,sub_004605a0,unknown,,
+0x004605a0,1015,game,Game code,Music_LoadFile,identified,,"wav, ogg or mp3"
 0x004609a0,370,game,Game code,sub_004609a0,unknown,,
 0x00460b20,208,game,Game code,sub_00460b20,unknown,,
 0x00460bf0,303,game,Game code,sub_00460bf0,unknown,,
@@ -1157,10 +1157,10 @@ address,size,category,group,name,status,doc,notes
 0x00460e10,101,game,Game code,Music_Stop,identified,re/startup.md,application + 0x95c
 0x00460e80,83,game,Game code,sub_00460e80,unknown,,
 0x00460ee0,307,game,Game code,sub_00460ee0,unknown,,
-0x00461020,832,game,Game code,sub_00461020,unknown,,
+0x00461020,832,game,Game code,Music_Play,identified,,one of the numbered tunes
 0x00461360,132,game,Game code,sub_00461360,unknown,,
 0x004613f0,21,game,Game code,sub_004613f0,unknown,,
-0x00461410,1021,game,Game code,sub_00461410,unknown,,
+0x00461410,1021,game,Game code,Music_UpdateBurst,identified,,drums in and out by zombies on the board
 0x00461810,209,game,Game code,Music_Update,identified,re/startup.md,application + 0x95c
 0x004618f0,27,game,Game code,sub_004618f0,unknown,,
 0x00461910,435,game,Game code,sub_00461910,unknown,,
@@ -1214,7 +1214,7 @@ address,size,category,group,name,status,doc,notes
 0x004651b0,105,game,Game code,sub_004651b0,unknown,,
 0x00465220,939,game,Game code,Plant_StartAction,identified,re/plants.md,looks for a target and starts the shooting animation
 0x004655d0,451,game,Game code,sub_004655d0,unknown,,
-0x004657a0,625,game,Game code,sub_004657a0,unknown,,
+0x004657a0,625,game,Game code,Plant_FindTargetsAround,classified,,type 29's directions
 0x00465a20,52,game,Game code,sub_00465a20,unknown,,
 0x00465a60,380,game,Game code,sub_00465a60,unknown,,
 0x00465be0,328,game,Game code,Plant_UpdateShooting,identified,re/records.md,only when 0x48 is 1
@@ -1224,66 +1224,66 @@ address,size,category,group,name,status,doc,notes
 0x00466020,286,game,Game code,sub_00466020,unknown,,
 0x00466140,136,game,Game code,sub_00466140,unknown,,
 0x004661d0,572,game,Game code,Plant_UpdateBuried,documented,re/plants.md,type 4: 1500 updates until armed
-0x00466410,703,game,Game code,sub_00466410,unknown,,
+0x00466410,703,game,Game code,Plant_UpdateTangleKelp,identified,,pulls the zombie under
 0x004666d0,71,game,Game code,sub_004666d0,unknown,,
 0x00466720,168,game,Game code,sub_00466720,unknown,,
 0x004667d0,480,game,Game code,sub_004667d0,unknown,,
 0x004669b0,223,game,Game code,sub_004669b0,unknown,,
 0x00466a90,235,game,Game code,sub_00466a90,unknown,,
 0x00466b80,493,game,Game code,sub_00466b80,unknown,,
-0x00466d70,1033,game,Game code,sub_00466d70,unknown,,
+0x00466d70,1033,game,Game code,Plant_UpdateSquash,identified,,"looks, jumps, lands; states by 0x54"
 0x00467180,296,game,Game code,sub_00467180,unknown,,
 0x004672b0,82,game,Game code,sub_004672b0,unknown,,
 0x00467310,50,game,Game code,sub_00467310,unknown,,
 0x00467350,121,game,Game code,sub_00467350,unknown,,
 0x004673d0,441,game,Game code,sub_004673d0,unknown,,
 0x00467590,300,game,Game code,sub_00467590,unknown,,
-0x004676c0,685,game,Game code,sub_004676c0,unknown,,
+0x004676c0,685,game,Game code,Plant_UpdateChomper,identified,,"bite, chew 0x54, swallow"
 0x00467970,48,game,Game code,sub_00467970,unknown,,
-0x004679a0,1764,game,Game code,sub_004679a0,unknown,,
+0x004679a0,1764,game,Game code,Plant_MagnetPull,identified,,"takes the metal item: bucket, helmet, door, ladder, pogo, box, pickaxe"
 0x00468090,177,game,Game code,sub_00468090,unknown,,
-0x00468150,1531,game,Game code,sub_00468150,unknown,,
+0x00468150,1531,game,Game code,Plant_UpdateMagnet,identified,,finds metal within reach; types 31
 0x00468750,280,game,Game code,sub_00468750,unknown,,
 0x00468870,278,game,Game code,sub_00468870,unknown,,
 0x00468990,175,game,Game code,sub_00468990,unknown,,
-0x00468a40,875,game,Game code,sub_00468a40,unknown,,
+0x00468a40,875,game,Game code,Plant_UpdateGoldMagnet,identified,,picks up coins
 0x00468db0,427,game,Game code,sub_00468db0,unknown,,
 0x00468f60,339,game,Game code,sub_00468f60,unknown,,
-0x004690c0,1167,game,Game code,sub_004690c0,unknown,,
+0x004690c0,1167,game,Game code,Plant_UpdateSquashOrChew,classified,,types 28 and 29 excluded; also coin
 0x00469550,702,game,Game code,Plant_UpdateByType,documented,re/records.md,dispatch by type
 0x00469810,65,game,Game code,sub_00469810,unknown,,
 0x00469860,335,game,Game code,sub_00469860,unknown,,
-0x004699b0,857,game,Game code,sub_004699b0,unknown,,
+0x004699b0,857,game,Game code,Plant_UpdateSquashAndStretch,classified,,
 0x00469d10,33,game,Game code,sub_00469d10,unknown,,
-0x00469d40,1307,game,Game code,sub_00469d40,unknown,,
+0x00469d40,1307,game,Game code,Plant_UpdateAnimation,classified,,
 0x0046a260,170,game,Game code,Plant_Update,identified,,called per plant by Board_UpdateObjects
 0x0046a310,56,game,Game code,sub_0046a310,unknown,,
-0x0046a350,767,game,Game code,sub_0046a350,unknown,,
+0x0046a350,767,game,Game code,Plant_UpdateBlink,identified,,
 0x0046a650,345,game,Game code,sub_0046a650,unknown,,
 0x0046a7b0,133,game,Game code,sub_0046a7b0,unknown,,
 0x0046a840,102,game,Game code,sub_0046a840,unknown,,
 0x0046a8b0,509,game,Game code,sub_0046a8b0,unknown,,
 0x0046aab0,220,game,Game code,sub_0046aab0,unknown,,
 0x0046ab90,178,game,Game code,sub_0046ab90,unknown,,
-0x0046ac50,1410,game,Game code,sub_0046ac50,unknown,,
+0x0046ac50,1410,game,Game code,Plant_UpdateShooting,identified,,head animation while firing
 0x0046b1e0,307,game,Game code,sub_0046b1e0,unknown,,
 0x0046b320,331,game,Game code,sub_0046b320,unknown,,
-0x0046b470,830,game,Game code,sub_0046b470,unknown,,
+0x0046b470,830,game,Game code,Plant_DrawOffset,identified,,"up or down with the ground, by type"
 0x0046b7b0,221,game,Game code,sub_0046b7b0,unknown,,
 0x0046b890,529,game,Game code,sub_0046b890,unknown,,
-0x0046bab0,1061,game,Game code,sub_0046bab0,unknown,,
-0x0046bee0,1519,game,Game code,sub_0046bee0,unknown,,
-0x0046c4d0,777,game,Game code,sub_0046c4d0,unknown,,
+0x0046bab0,1061,game,Game code,Plant_DrawShadow,identified,,
+0x0046bee0,1519,game,Game code,Plant_Draw,identified,,
+0x0046c4d0,777,game,Game code,PlantImage_Draw,identified,,"a plant as a picture, by type"
 0x0046c7e0,135,game,Game code,sub_0046c7e0,unknown,,
 0x0046c870,138,game,Game code,Plant_FreezeAll,documented,re/plants.md,every zombie on the board
 0x0046c900,252,game,Game code,Plant_BurnRow,identified,re/plants.md,ends slowdown and freezing in the row
 0x0046ca00,159,game,Game code,sub_0046ca00,unknown,,
 0x0046caa0,79,game,Game code,sub_0046caa0,unknown,,
-0x0046caf0,1309,game,Game code,sub_0046caf0,unknown,,
+0x0046caf0,1309,game,Game code,Plant_DoSpecial,identified,,"explosions, freeze, burn row, coffee; by type"
 0x0046d010,298,game,Game code,sub_0046d010,unknown,,
 0x0046d140,173,game,Game code,sub_0046d140,unknown,,
 0x0046d1f0,175,game,Game code,sub_0046d1f0,unknown,,
-0x0046d2a0,1969,game,Game code,sub_0046d2a0,unknown,,
+0x0046d2a0,1969,game,Game code,Plant_Fire,identified,,"makes the projectile: type, start and speed by plant type"
 0x0046da60,752,game,Game code,Plant_FindTarget,documented,re/plants.md,goes through the zombies; returns the best one in reach
 0x0046dd50,244,game,Game code,sub_0046dd50,unknown,,
 0x0046de50,332,game,Game code,Plant_Remove,identified,re/records.md,called when health is below 0
@@ -1317,7 +1317,7 @@ address,size,category,group,name,status,doc,notes
 0x00470f40,321,game,Game code,sub_00470f40,unknown,,
 0x00471090,218,game,Game code,sub_00471090,unknown,,
 0x00471170,313,game,Game code,sub_00471170,unknown,,
-0x004712b0,2251,game,Game code,sub_004712b0,unknown,,
+0x004712b0,2251,game,Game code,Pool_Draw,identified,,the moving water
 0x00471b80,38,game,Game code,sub_00471b80,unknown,,
 0x00471bb0,61,game,Game code,sub_00471bb0,unknown,,
 0x00471bf0,126,game,Game code,sub_00471bf0,classified,,constructs or destroys vtable_6f2e84
@@ -1344,11 +1344,11 @@ address,size,category,group,name,status,doc,notes
 0x004731f0,270,game,Game code,sub_004731f0,unknown,,
 0x00473300,394,game,Game code,sub_00473300,unknown,,
 0x00473490,321,game,Game code,sub_00473490,unknown,,
-0x004735e0,909,game,Game code,sub_004735e0,unknown,,
+0x004735e0,909,game,Game code,PlayerList_Tree4735e0,classified,,map insertion
 0x00473970,121,game,Game code,sub_00473970,unknown,,
 0x004739f0,43,game,Game code,sub_004739f0,unknown,,
 0x00473a20,95,game,Game code,sub_00473a20,unknown,,
-0x00473a80,590,game,Game code,sub_00473a80,unknown,,
+0x00473a80,590,game,Game code,Player_CopyFrom,classified,,
 0x00473cd0,115,game,Game code,sub_00473cd0,unknown,,
 0x00473d50,533,game,Game code,sub_00473d50,unknown,,
 0x00473f70,128,game,Game code,sub_00473f70,unknown,,
@@ -1386,8 +1386,8 @@ address,size,category,group,name,status,doc,notes
 0x00475d60,714,game,Game code,Projectile_HitSound,identified,,by type and by what was hit
 0x00476030,1119,game,Game code,Projectile_Hit,documented,re/projectiles.md,damage checked in the emulator
 0x00476490,211,game,Game code,Projectile_Update,documented,re/projectiles.md,
-0x00476570,901,game,Game code,sub_00476570,unknown,,
-0x00476900,610,game,Game code,sub_00476900,unknown,,
+0x00476570,901,game,Game code,Projectile_Draw,identified,,
+0x00476900,610,game,Game code,Projectile_DrawShadow,identified,,
 0x00476b70,152,game,Game code,Projectile_Remove,identified,re/projectiles.md,also ends its attached effect
 0x00476c10,232,game,Game code,Projectile_HitBox,identified,re/projectiles.md,
 0x00476d00,333,game,Game code,sub_00476d00,unknown,,
@@ -1395,9 +1395,9 @@ address,size,category,group,name,status,doc,notes
 0x00476ed0,122,game,Game code,Vector_Normalise,classified,,used for direction
 0x00476f50,507,game,Game code,sub_00476f50,unknown,,
 0x00477150,376,game,Game code,sub_00477150,unknown,,
-0x004772d0,564,game,Game code,sub_004772d0,unknown,,
-0x00477510,832,game,Game code,sub_00477510,unknown,,
-0x00477850,1230,game,Game code,sub_00477850,unknown,,
+0x004772d0,564,game,Game code,AlmanacCard_DrawMower,classified,,
+0x00477510,832,game,Game code,AlmanacCard_DrawPlant,classified,,
+0x00477850,1230,game,Game code,AlmanacCard_DrawZombie,classified,,
 0x00477d20,265,game,Game code,sub_00477d20,unknown,,
 0x00477e30,208,game,Game code,sub_00477e30,unknown,,
 0x00477f00,334,game,Game code,sub_00477f00,unknown,,
@@ -1410,10 +1410,10 @@ address,size,category,group,name,status,doc,notes
 0x00478380,141,game,Game code,sub_00478380,unknown,,
 0x00478410,185,game,Game code,sub_00478410,unknown,,
 0x004784d0,243,game,Game code,sub_004784d0,unknown,,
-0x004785d0,559,game,Game code,sub_004785d0,unknown,,
+0x004785d0,559,game,Game code,AnimationAtlas_Draw,classified,,
 0x00478800,64,game,Game code,sub_00478800,unknown,,
 0x00478840,328,game,Game code,sub_00478840,unknown,,
-0x00478990,1113,game,Game code,sub_00478990,unknown,,
+0x00478990,1113,game,Game code,TextFormat_List478990,classified,,
 0x00478df0,451,game,Game code,sub_00478df0,unknown,,
 0x00478fc0,111,game,Game code,sub_00478fc0,unknown,,
 0x00479030,130,game,Game code,sub_00479030,unknown,,
@@ -1438,7 +1438,7 @@ address,size,category,group,name,status,doc,notes
 0x00479f70,208,game,Game code,sub_00479f70,unknown,,
 0x0047a040,156,game,Game code,sub_0047a040,unknown,,
 0x0047a0e0,553,game,Game code,sub_0047a0e0,unknown,,
-0x0047a310,2041,game,Game code,sub_0047a310,unknown,,
+0x0047a310,2041,game,Game code,Animation_DrawTrack,identified,,"one track: picture, text or attached effect"
 0x0047ab10,134,game,Game code,sub_0047ab10,unknown,,
 0x0047aba0,411,game,Game code,sub_0047aba0,unknown,,
 0x0047ad40,163,game,Game code,sub_0047ad40,unknown,,
@@ -1470,74 +1470,74 @@ address,size,category,group,name,status,doc,notes
 0x0047bb60,132,game,Game code,sub_0047bb60,unknown,,
 0x0047bbf0,121,game,Game code,sub_0047bbf0,unknown,,
 0x0047bc70,106,game,Game code,sub_0047bc70,unknown,,
-0x0047bce0,585,game,Game code,sub_0047bce0,unknown,,
+0x0047bce0,585,game,Game code,Animation_ParseLoopText,classified,,"hold, once"
 0x0047bf30,502,game,Game code,sub_0047bf30,unknown,,
-0x0047c130,1267,game,Game code,sub_0047c130,unknown,,
+0x0047c130,1267,game,Game code,Animation_LoadFile,classified,,"reads reanim files, attaches effects"
 0x0047c630,67,game,Game code,sub_0047c630,unknown,,
 0x0047c680,49,game,Game code,sub_0047c680,unknown,,
 0x0047c6c0,82,game,Game code,sub_0047c6c0,unknown,,
 0x0047c720,46,game,Game code,sub_0047c720,unknown,,
 0x0047c750,114,game,Game code,sub_0047c750,unknown,,
-0x0047c7d0,1910,game,Game code,sub_0047c7d0,unknown,,
+0x0047c7d0,1910,game,Game code,Resources_LoadGroupByName,identified,re/startup.md,one generated loader per group
 0x0047cf50,68,game,Game code,sub_0047cf50,unknown,,
-0x0047cfa0,15471,game,Game code,sub_0047cfa0,unknown,,
+0x0047cfa0,15471,game,Game code,Resources_Load_Zombatar,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00480c0f,25,game,Game code,sub_00480c0f,unknown,,
-0x00480c30,1616,game,Game code,sub_00480c30,unknown,,
+0x00480c30,1616,game,Game code,Resources_Load_Almanac,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00481280,25,game,Game code,sub_00481280,unknown,,
-0x004812a0,153,game,Game code,sub_004812a0,unknown,,
+0x004812a0,153,game,Game code,Resources_Load_AwardScreen,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00481339,25,game,Game code,sub_00481339,unknown,,
-0x00481360,335,game,Game code,sub_00481360,unknown,,
+0x00481360,335,game,Game code,Resources_Load_Background1,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004814af,25,game,Game code,sub_004814af,unknown,,
-0x004814d0,335,game,Game code,sub_004814d0,unknown,,
+0x004814d0,335,game,Game code,Resources_Load_Background2,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x0048161f,25,game,Game code,sub_0048161f,unknown,,
-0x00481640,335,game,Game code,sub_00481640,unknown,,
+0x00481640,335,game,Game code,Resources_Load_Background3,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x0048178f,25,game,Game code,sub_0048178f,unknown,,
-0x004817b0,513,game,Game code,sub_004817b0,unknown,,
+0x004817b0,513,game,Game code,Resources_Load_Background4,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004819b1,25,game,Game code,sub_004819b1,unknown,,
-0x004819d0,246,game,Game code,sub_004819d0,unknown,,
+0x004819d0,246,game,Game code,Resources_Load_Background5,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00481ac6,25,game,Game code,sub_00481ac6,unknown,,
-0x00481ae0,246,game,Game code,sub_00481ae0,unknown,,
+0x00481ae0,246,game,Game code,Resources_Load_Background6,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00481bd6,25,game,Game code,sub_00481bd6,unknown,,
-0x00481bf0,326,game,Game code,sub_00481bf0,unknown,,
+0x00481bf0,326,game,Game code,Resources_Load_BackgroundUnsodded,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00481d36,25,game,Game code,sub_00481d36,unknown,,
-0x00481d50,755,game,Game code,sub_00481d50,unknown,,
+0x00481d50,755,game,Game code,Resources_Load_ChallengeScreen,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00482043,25,game,Game code,sub_00482043,unknown,,
-0x00482060,1062,game,Game code,sub_00482060,unknown,,
+0x00482060,1062,game,Game code,Resources_Load_Credits,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00482486,25,game,Game code,sub_00482486,unknown,,
-0x004824a0,153,game,Game code,sub_004824a0,unknown,,
+0x004824a0,153,game,Game code,Resources_Load_GreenHouseGarden,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00482539,25,game,Game code,sub_00482539,unknown,,
-0x00482560,153,game,Game code,sub_00482560,unknown,,
+0x00482560,153,game,Game code,Resources_Load_GreenHouseOverlay,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004825f9,25,game,Game code,sub_004825f9,unknown,,
-0x00482620,153,game,Game code,sub_00482620,unknown,,
+0x00482620,153,game,Game code,Resources_Load_MushroomGarden,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004826b9,25,game,Game code,sub_004826b9,unknown,,
-0x004826e0,2131,game,Game code,sub_004826e0,unknown,,
+0x004826e0,2131,game,Game code,Resources_Load_Store,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00482f33,25,game,Game code,sub_00482f33,unknown,,
-0x00482f50,8,game,Game code,sub_00482f50,unknown,,
-0x00482f60,153,game,Game code,sub_00482f60,unknown,,
+0x00482f50,8,game,Game code,Resources_Load_TreeOfWisdom,identified,re/startup.md,generated: fetches each picture or sound of the group
+0x00482f60,153,game,Game code,Resources_Load_ZombieFinalNote,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00482ff9,25,game,Game code,sub_00482ff9,unknown,,
-0x00483020,153,game,Game code,sub_00483020,unknown,,
+0x00483020,153,game,Game code,Resources_Load_ZombieNote,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004830b9,25,game,Game code,sub_004830b9,unknown,,
-0x004830e0,153,game,Game code,sub_004830e0,unknown,,
+0x004830e0,153,game,Game code,Resources_Load_ZombieNote1,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00483179,25,game,Game code,sub_00483179,unknown,,
-0x004831a0,153,game,Game code,sub_004831a0,unknown,,
+0x004831a0,153,game,Game code,Resources_Load_ZombieNote2,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00483239,25,game,Game code,sub_00483239,unknown,,
-0x00483260,153,game,Game code,sub_00483260,unknown,,
+0x00483260,153,game,Game code,Resources_Load_ZombieNote3,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004832f9,25,game,Game code,sub_004832f9,unknown,,
-0x00483320,153,game,Game code,sub_00483320,unknown,,
+0x00483320,153,game,Game code,Resources_Load_ZombieNote4,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004833b9,25,game,Game code,sub_004833b9,unknown,,
-0x004833e0,153,game,Game code,sub_004833e0,unknown,,
+0x004833e0,153,game,Game code,Resources_Load_ZombieNoteHelp,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00483479,25,game,Game code,sub_00483479,unknown,,
-0x004834a0,334,game,Game code,sub_004834a0,unknown,,
+0x004834a0,334,game,Game code,Resources_Load_Zombiquarium,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x004835ee,25,game,Game code,sub_004835ee,unknown,,
-0x00483610,335,game,Game code,sub_00483610,unknown,,
+0x00483610,335,game,Game code,Resources_Load_Init,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x0048375f,25,game,Game code,sub_0048375f,unknown,,
-0x00483780,766,game,Game code,sub_00483780,unknown,,
+0x00483780,766,game,Game code,Resources_Load_LoaderBar,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00483a7e,25,game,Game code,sub_00483a7e,unknown,,
-0x00483aa0,1347,game,Game code,sub_00483aa0,unknown,,
+0x00483aa0,1347,game,Game code,Resources_Load_LoadingFonts,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x00483fe3,25,game,Game code,sub_00483fe3,unknown,,
-0x00484000,32408,game,Game code,sub_00484000,unknown,,
+0x00484000,32408,game,Game code,Resources_Load_LoadingImages,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x0048be98,28,game,Game code,sub_0048be98,unknown,,
-0x0048bec0,8743,game,Game code,sub_0048bec0,unknown,,
+0x0048bec0,8743,game,Game code,Resources_Load_LoadingSounds,identified,re/startup.md,generated: fetches each picture or sound of the group
 0x0048e0e7,25,game,Game code,sub_0048e0e7,unknown,,
 0x0048e100,305,game,Game code,sub_0048e100,unknown,,
 0x0048e240,9,game,Game code,sub_0048e240,unknown,,
@@ -1563,13 +1563,13 @@ address,size,category,group,name,status,doc,notes
 0x0048ed40,237,game,Game code,sub_0048ed40,unknown,,
 0x0048ee30,207,game,Game code,sub_0048ee30,unknown,,
 0x0048ef00,532,game,Game code,sub_0048ef00,unknown,,
-0x0048f120,746,game,Game code,sub_0048f120,unknown,,
+0x0048f120,746,game,Game code,Tree_Insert48f120,classified,,std map
 0x0048f410,80,game,Game code,sub_0048f410,unknown,,
 0x0048f460,55,game,Game code,sub_0048f460,unknown,,
 0x0048f4a0,147,game,Game code,sub_0048f4a0,unknown,,
 0x0048f533,21,game,Game code,sub_0048f533,unknown,,
 0x0048f550,97,game,Game code,sub_0048f550,unknown,,
-0x0048f5c0,720,game,Game code,sub_0048f5c0,unknown,,
+0x0048f5c0,720,game,Game code,Tree_Insert48f5c0,classified,,std map
 0x0048f890,69,game,Game code,sub_0048f890,unknown,,
 0x0048f8e0,73,game,Game code,sub_0048f8e0,unknown,,
 0x0048f930,86,game,Game code,sub_0048f930,unknown,,
@@ -1606,12 +1606,12 @@ address,size,category,group,name,status,doc,notes
 0x00491620,21,game,Game code,sub_00491620,classified,,vtable slot of vtable_6f92a0[22]
 0x00491640,67,game,Game code,sub_00491640,unknown,,
 0x00491690,365,game,Game code,sub_00491690,classified,,vtable slot of vtable_6f92a0[26]
-0x00491800,566,game,Game code,sub_00491800,unknown,,
+0x00491800,566,game,Game code,ImitaterScreen_UpdateToolTip,identified,,
 0x00491a40,254,game,Game code,sub_00491a40,classified,,vtable slot of vtable_6f92a0[54]
 0x00491b40,3,game,Game code,sub_00491b40,classified,,"vtable slot of ButtonListener@Sexy[6], Dialog@Sexy[6], ScrollListener@Sexy[0] and 26 more"
 0x00491b50,2833,game,Game code,SeedChooser_Construct,identified,,0x006f9180; choose your plants text
 0x00492670,30,game,Game code,sub_00492670,classified,,vtable slot of vtable_6f9180[0]
-0x00492690,681,game,Game code,sub_00492690,unknown,,
+0x00492690,681,game,Game code,SeedChooser_PlacePackets,identified,,
 0x00492940,453,game,Game code,sub_00492940,unknown,,
 0x00492b10,115,game,Game code,sub_00492b10,unknown,,
 0x00492b90,65,game,Game code,sub_00492b90,unknown,,
@@ -1620,7 +1620,7 @@ address,size,category,group,name,status,doc,notes
 0x00492d00,31,game,Game code,sub_00492d00,unknown,,
 0x00492d20,62,game,Game code,sub_00492d20,unknown,,
 0x00492d60,1388,game,Game code,sub_00492d60,classified,,vtable slot of vtable_6f9180[26]
-0x004932d0,914,game,Game code,sub_004932d0,unknown,,
+0x004932d0,914,game,Game code,SeedChooser_Update,classified,,
 0x00493670,105,game,Game code,sub_00493670,unknown,,
 0x004936e0,332,game,Game code,sub_004936e0,unknown,,
 0x00493830,397,game,Game code,sub_00493830,classified,,vtable slot of vtable_6f9180[22]
@@ -1628,14 +1628,14 @@ address,size,category,group,name,status,doc,notes
 0x004939f0,80,game,Game code,sub_004939f0,unknown,,
 0x00493a40,78,game,Game code,sub_00493a40,unknown,,
 0x00493a90,472,game,Game code,sub_00493a90,unknown,,
-0x00493c70,932,game,Game code,sub_00493c70,unknown,,
+0x00493c70,932,game,Game code,SeedChooser_CheckWarnings,identified,,advice before starting
 0x00494020,511,game,Game code,sub_00494020,unknown,,
 0x00494220,462,game,Game code,sub_00494220,classified,,vtable slot of vtable_6f9180[71]
 0x004943f0,148,game,Game code,sub_004943f0,unknown,,
 0x00494490,96,game,Game code,sub_00494490,unknown,,
 0x004944f0,405,game,Game code,sub_004944f0,unknown,,
 0x00494690,284,game,Game code,sub_00494690,unknown,,
-0x004947b0,1196,game,Game code,sub_004947b0,unknown,,
+0x004947b0,1196,game,Game code,SeedChooser_UpdateToolTip,identified,,
 0x00494c60,38,game,Game code,sub_00494c60,unknown,,
 0x00494c90,167,game,Game code,sub_00494c90,classified,,vtable slot of vtable_6f9180[56]
 0x00494d40,126,game,Game code,sub_00494d40,unknown,,
@@ -1648,15 +1648,15 @@ address,size,category,group,name,status,doc,notes
 0x004956c0,250,game,Game code,sub_004956c0,unknown,,
 0x004957c0,191,game,Game code,sub_004957c0,unknown,,
 0x00495880,297,game,Game code,sub_00495880,unknown,,
-0x004959b0,888,game,Game code,sub_004959b0,unknown,,
-0x00495d30,2938,game,Game code,sub_00495d30,unknown,,
-0x004968b0,743,game,Game code,sub_004968b0,unknown,,
+0x004959b0,888,game,Game code,SeedPacket_DrawPlant,classified,,
+0x00495d30,2938,game,Game code,SeedPacket_Draw,identified,,
+0x004968b0,743,game,Game code,SeedPacket_DrawInBank,identified,,cooldown and shading
 0x00496ba0,143,game,Game code,sub_00496ba0,unknown,,
-0x00496c30,2347,game,Game code,sub_00496c30,unknown,,
+0x00496c30,2347,game,Game code,SeedPacket_Click,identified,,checks and advice why it cannot be used
 0x00497560,196,game,Game code,sub_00497560,unknown,,
 0x00497630,99,game,Game code,sub_00497630,unknown,,
-0x004976a0,1570,game,Game code,sub_004976a0,unknown,,
-0x00497cd0,826,game,Game code,sub_00497cd0,unknown,,
+0x004976a0,1570,game,Game code,SeedBank_Construct,classified,,
+0x00497cd0,826,game,Game code,SeedBank_Draw,identified,,"sun number, packets, conveyor"
 0x00498010,159,game,Game code,sub_00498010,unknown,,
 0x004980b0,43,game,Game code,sub_004980b0,unknown,,
 0x004980e0,108,game,Game code,sub_004980e0,unknown,,
@@ -1678,12 +1678,12 @@ address,size,category,group,name,status,doc,notes
 0x004994a0,139,game,Game code,sub_004994a0,unknown,,
 0x00499530,251,game,Game code,sub_00499530,unknown,,
 0x00499630,365,game,Game code,sub_00499630,unknown,,
-0x004997a0,1329,game,Game code,sub_004997a0,unknown,,
-0x00499ce0,844,game,Game code,sub_00499ce0,unknown,,
+0x004997a0,1329,game,Game code,Store_DrawItem,identified,,
+0x00499ce0,844,game,Game code,Store_Draw,identified,,
 0x0049a030,1383,game,Game code,sub_0049a030,classified,,vtable slot of vtable_6f9700[26]
 0x0049a5a0,114,game,Game code,sub_0049a5a0,classified,,vtable slot of vtable_6f9700[44]
 0x0049a620,37,game,Game code,sub_0049a620,unknown,,
-0x0049a650,844,game,Game code,sub_0049a650,unknown,,
+0x0049a650,844,game,Game code,Store_Update,classified,,
 0x0049a9a0,289,game,Game code,sub_0049a9a0,unknown,,
 0x0049aad0,1028,game,Game code,sub_0049aad0,classified,,vtable slot of vtable_6f9700[22]
 0x0049aee0,81,game,Game code,sub_0049aee0,classified,,vtable slot of vtable_6f9700[20]
@@ -1694,8 +1694,8 @@ address,size,category,group,name,status,doc,notes
 0x0049b06a,261,game,Game code,sub_0049b06a,unknown,,
 0x0049b170,33,game,Game code,sub_0049b170,classified,,vtable slot of vtable_6f9700[47]
 0x0049b1a0,284,game,Game code,sub_0049b1a0,unknown,,
-0x0049b2c0,2293,game,Game code,sub_0049b2c0,unknown,,
-0x0049bbc0,662,game,Game code,sub_0049bbc0,unknown,,
+0x0049b2c0,2293,game,Game code,Store_BuyItem,identified,,"asks, takes the money, sets the purchase"
+0x0049bbc0,662,game,Game code,Store_ShowOffer,classified,,bag of coins
 0x0049be60,446,game,Game code,sub_0049be60,classified,,vtable slot of vtable_6f9700[54]
 0x0049c020,188,game,Game code,sub_0049c020,unknown,,
 0x0049c0e0,266,game,Game code,sub_0049c0e0,unknown,,
@@ -1826,7 +1826,7 @@ address,size,category,group,name,status,doc,notes
 0x00520040,167,game,Particles trails and definitions,sub_00520040,unknown,,
 0x005200f0,189,game,Particles trails and definitions,sub_005200f0,unknown,,
 0x005201b0,15,game,Particles trails and definitions,sub_005201b0,unknown,,
-0x005201c0,1952,game,Particles trails and definitions,sub_005201c0,unknown,,
+0x005201c0,1952,game,Particles trails and definitions,Text_DrawWithTransform,classified,,
 0x00520960,85,game,Particles trails and definitions,sub_00520960,unknown,,
 0x005209c0,127,game,Particles trails and definitions,sub_005209c0,unknown,,
 0x00520a40,373,game,Particles trails and definitions,sub_00520a40,unknown,,
@@ -1862,7 +1862,7 @@ address,size,category,group,name,status,doc,notes
 0x00522110,47,game,Particles trails and definitions,sub_00522110,unknown,,
 0x00522140,29,game,Particles trails and definitions,sub_00522140,unknown,,
 0x00522160,12,game,Particles trails and definitions,sub_00522160,unknown,,
-0x00522170,939,game,Particles trails and definitions,sub_00522170,unknown,,
+0x00522170,939,game,Particles trails and definitions,Text_ReadEntries,classified,,the text list file
 0x00522520,10,game,Particles trails and definitions,sub_00522520,unknown,,
 0x00522530,462,game,Particles trails and definitions,sub_00522530,unknown,,
 0x00522700,38,game,Particles trails and definitions,sub_00522700,unknown,,
@@ -1930,12 +1930,12 @@ address,size,category,group,name,status,doc,notes
 0x00524610,221,game,Particles trails and definitions,sub_00524610,unknown,,
 0x005246f0,331,game,Particles trails and definitions,sub_005246f0,unknown,,
 0x00524840,145,game,Particles trails and definitions,sub_00524840,unknown,,
-0x005248e0,1669,game,Particles trails and definitions,sub_005248e0,unknown,,
+0x005248e0,1669,game,Particles trails and definitions,Emitter_SpawnParticle,identified,,
 0x00524f70,47,game,Particles trails and definitions,sub_00524f70,unknown,,
-0x00524fa0,1352,game,Particles trails and definitions,sub_00524fa0,unknown,,
+0x00524fa0,1352,game,Particles trails and definitions,Particle_ApplyField,classified,,
 0x005254f0,252,game,Particles trails and definitions,sub_005254f0,unknown,,
 0x005255f0,140,game,Particles trails and definitions,sub_005255f0,unknown,,
-0x00525680,604,game,Particles trails and definitions,sub_00525680,unknown,,
+0x00525680,604,game,Particles trails and definitions,Particle_Update,identified,,
 0x005258e0,339,game,Particles trails and definitions,sub_005258e0,unknown,,
 0x00525a40,55,game,Particles trails and definitions,sub_00525a40,unknown,,
 0x00525a80,107,game,Particles trails and definitions,sub_00525a80,unknown,,
@@ -1943,8 +1943,8 @@ address,size,category,group,name,status,doc,notes
 0x00525b60,166,game,Particles trails and definitions,sub_00525b60,unknown,,
 0x00525c10,190,game,Particles trails and definitions,sub_00525c10,unknown,,
 0x00525cd0,313,game,Particles trails and definitions,sub_00525cd0,unknown,,
-0x00525e10,1908,game,Particles trails and definitions,sub_00525e10,unknown,,
-0x00526590,1008,game,Particles trails and definitions,sub_00526590,unknown,,
+0x00525e10,1908,game,Particles trails and definitions,Particle_Draw,classified,,
+0x00526590,1008,game,Particles trails and definitions,Particle_DrawImage,classified,,
 0x00526980,348,game,Particles trails and definitions,sub_00526980,unknown,,
 0x00526ae0,45,game,Particles trails and definitions,sub_00526ae0,unknown,,
 0x00526b10,161,game,Particles trails and definitions,sub_00526b10,unknown,,
@@ -1980,8 +1980,8 @@ address,size,category,group,name,status,doc,notes
 0x00527d50,229,game,Particles trails and definitions,sub_00527d50,unknown,,
 0x00527e40,233,game,Particles trails and definitions,sub_00527e40,unknown,,
 0x00527f30,187,game,Particles trails and definitions,sub_00527f30,unknown,,
-0x00527ff0,732,game,Particles trails and definitions,sub_00527ff0,unknown,,
-0x005282d0,1250,game,Particles trails and definitions,sub_005282d0,unknown,,
+0x00527ff0,732,game,Particles trails and definitions,Text_DrawLine,classified,,format marks
+0x005282d0,1250,game,Particles trails and definitions,Text_DrawLines,classified,,wraps and draws text with format marks
 0x005287c0,276,game,Particles trails and definitions,sub_005287c0,unknown,,
 0x005288e0,144,game,Particles trails and definitions,sub_005288e0,unknown,,
 0x00528970,500,game,Particles trails and definitions,sub_00528970,unknown,,
@@ -1992,7 +1992,7 @@ address,size,category,group,name,status,doc,notes
 0x00528fe0,127,game,Particles trails and definitions,sub_00528fe0,unknown,,
 0x00529060,126,game,Particles trails and definitions,sub_00529060,unknown,,
 0x005290e0,127,game,Particles trails and definitions,sub_005290e0,unknown,,
-0x00529160,1051,game,Particles trails and definitions,sub_00529160,unknown,,
+0x00529160,1051,game,Particles trails and definitions,ToolTip_Draw,identified,,
 0x00529580,67,game,Particles trails and definitions,sub_00529580,unknown,,
 0x005295d0,26,game,Particles trails and definitions,sub_005295d0,unknown,,
 0x005295f0,50,game,Particles trails and definitions,sub_005295f0,unknown,,
@@ -2029,7 +2029,7 @@ address,size,category,group,name,status,doc,notes
 0x0052a360,200,game,Particles trails and definitions,sub_0052a360,unknown,,
 0x0052a430,54,game,Particles trails and definitions,sub_0052a430,unknown,,
 0x0052a470,398,game,Particles trails and definitions,sub_0052a470,unknown,,
-0x0052a600,1745,game,Particles trails and definitions,sub_0052a600,unknown,,
+0x0052a600,1745,game,Particles trails and definitions,Trail_Draw,identified,,
 0x0052ace0,85,game,Particles trails and definitions,sub_0052ace0,unknown,,
 0x0052ad40,58,game,Particles trails and definitions,sub_0052ad40,unknown,,
 0x0052ad80,135,game,Particles trails and definitions,sub_0052ad80,unknown,,
@@ -2052,7 +2052,7 @@ address,size,category,group,name,status,doc,notes
 0x0052b890,22,game,Particles trails and definitions,sub_0052b890,classified,,vtable slot of vtable_6fa280[2]
 0x0052b8b0,55,game,Particles trails and definitions,sub_0052b8b0,unknown,,
 0x0052b8f0,43,game,Particles trails and definitions,sub_0052b8f0,unknown,,
-0x0052b920,646,game,Particles trails and definitions,sub_0052b920,unknown,,
+0x0052b920,646,game,Particles trails and definitions,ZenGarden_DrawPottedPlant,identified,,
 0x0052bbb0,546,game,Particles trails and definitions,sub_0052bbb0,unknown,,
 0x0052bde0,110,game,Particles trails and definitions,sub_0052bde0,unknown,,
 0x0052be50,118,game,Particles trails and definitions,sub_0052be50,unknown,,
@@ -2062,7 +2062,7 @@ address,size,category,group,name,status,doc,notes
 0x0052bfc0,196,game,Particles trails and definitions,sub_0052bfc0,unknown,,
 0x0052c090,167,game,Game code,sub_0052c090,unknown,,
 0x0052c140,138,game,Game code,sub_0052c140,unknown,,
-0x0052c1d0,1917,game,Game code,sub_0052c1d0,unknown,,
+0x0052c1d0,1917,game,Game code,ZenGarden_SellPlant,identified,,also hands the plant to the buyer
 0x0052c950,538,game,Game code,sub_0052c950,unknown,,
 0x0052cb70,382,game,Game code,sub_0052cb70,unknown,,
 0x0052ccf0,90,game,Game code,sub_0052ccf0,unknown,,
@@ -2077,24 +2077,24 @@ address,size,category,group,name,status,doc,notes
 0x0052d380,114,game,Game code,sub_0052d380,unknown,,
 0x0052d400,149,game,Game code,sub_0052d400,unknown,,
 0x0052d4a0,315,game,Game code,sub_0052d4a0,unknown,,
-0x0052d5e0,1710,game,Game code,sub_0052d5e0,unknown,,
+0x0052d5e0,1710,game,Game code,ZenGarden_UseTool,identified,,"water, food, spray, music"
 0x0052dc90,120,game,Game code,sub_0052dc90,unknown,,
-0x0052dd10,732,game,Game code,sub_0052dd10,unknown,,
+0x0052dd10,732,game,Game code,ZenGarden_UpdateTutorial,identified,,
 0x0052dff0,378,game,Game code,sub_0052dff0,unknown,,
-0x0052e170,575,game,Game code,sub_0052e170,unknown,,
+0x0052e170,575,game,Game code,ZenGarden_MovePlant,identified,,
 0x0052e3b0,495,game,Game code,sub_0052e3b0,unknown,,
 0x0052e5a0,387,game,Game code,sub_0052e5a0,unknown,,
-0x0052e730,1109,game,Game code,sub_0052e730,unknown,,
+0x0052e730,1109,game,Game code,ZenGarden_SnailThink,identified,,chooses where to go
 0x0052eb90,161,game,Game code,sub_0052eb90,unknown,,
 0x0052ec40,105,game,Game code,sub_0052ec40,unknown,,
 0x0052ecb0,400,game,Game code,sub_0052ecb0,unknown,,
 0x0052ee40,140,game,Game code,sub_0052ee40,unknown,,
 0x0052eed0,129,game,Game code,sub_0052eed0,unknown,,
-0x0052ef60,1465,game,Game code,sub_0052ef60,unknown,,
+0x0052ef60,1465,game,Game code,ZenGarden_UpdateSnail,identified,,"picks up coins; crawls, turns, sleeps"
 0x0052f520,104,game,Game code,sub_0052f520,unknown,,
 0x0052f590,442,game,Game code,sub_0052f590,unknown,,
 0x0052f750,63,game,Game code,sub_0052f750,unknown,,
-0x0052f790,939,game,Game code,sub_0052f790,unknown,,
+0x0052f790,939,game,Game code,ZenGarden_NextGarden,identified,,"greenhouse, mushroom, aquarium"
 0x0052fb40,393,game,Game code,sub_0052fb40,unknown,,
 0x0052fcd0,137,game,Game code,sub_0052fcd0,unknown,,
 0x0052fd60,49,game,Game code,sub_0052fd60,unknown,,
@@ -2105,8 +2105,8 @@ address,size,category,group,name,status,doc,notes
 0x0052ff60,293,game,Game code,sub_0052ff60,unknown,,
 0x00530090,307,game,Game code,sub_00530090,unknown,,
 0x005301d0,207,game,Game code,sub_005301d0,unknown,,
-0x005302a0,672,game,Game code,sub_005302a0,unknown,,
-0x00530540,570,game,Game code,sub_00530540,unknown,,
+0x005302a0,672,game,Game code,ZenGarden_Click,classified,,
+0x00530540,570,game,Game code,ZenGarden_AnimateNeeds,classified,,
 0x00530780,118,game,Game code,sub_00530780,unknown,,
 0x00530800,309,game,Game code,sub_00530800,unknown,,
 0x00530940,186,game,Game code,sub_00530940,unknown,,
@@ -2137,16 +2137,16 @@ address,size,category,group,name,status,doc,notes
 0x00532f30,972,game,Game code,sub_00532f30,classified,,vtable slot of vtable_6fabe0[70]
 0x00533300,1023,game,Game code,sub_00533300,classified,,vtable slot of vtable_6fabe0[56]
 0x00533700,142,game,Game code,sub_00533700,classified,,vtable slot of vtable_6fabe0[52]
-0x00533790,1044,game,Game code,sub_00533790,unknown,,
+0x00533790,1044,game,Game code,Zombatar_UpdateButtons,classified,,
 0x00533bb0,304,game,Game code,sub_00533bb0,unknown,,
 0x00533ce0,215,game,Game code,sub_00533ce0,unknown,,
 0x00533dc0,204,game,Game code,sub_00533dc0,unknown,,
 0x00533e90,237,game,Game code,sub_00533e90,unknown,,
-0x00533f80,1808,game,Game code,sub_00533f80,unknown,,
-0x00534690,832,game,Game code,sub_00534690,unknown,,
+0x00533f80,1808,game,Game code,Zombatar_Draw,identified,,
+0x00534690,832,game,Game code,Zombatar_PlaceParts,classified,,
 0x005349d0,228,game,Game code,sub_005349d0,unknown,,
-0x00534ac0,790,game,Game code,sub_00534ac0,unknown,,
-0x00534de0,1461,game,Game code,sub_00534de0,unknown,,
+0x00534ac0,790,game,Game code,Zombatar_DrawParts,classified,,
+0x00534de0,1461,game,Game code,Zombie_ShowTrackVariant,classified,,switches tracks of its animation on and off
 0x005353a0,405,game,Game code,sub_005353a0,unknown,,
 0x00535540,544,game,Game code,sub_00535540,unknown,,
 0x00535760,106,game,Game code,sub_00535760,unknown,,
@@ -2187,12 +2187,12 @@ address,size,category,group,name,status,doc,notes
 0x00538bb0,263,game,Game code,sub_00538bb0,unknown,,
 0x00538cc0,285,game,Game code,sub_00538cc0,unknown,,
 0x00538de0,262,game,Game code,sub_00538de0,unknown,,
-0x00538ef0,644,game,Game code,sub_00538ef0,unknown,,
+0x00538ef0,644,game,Game code,Zombie_BungeePickTarget,identified,,
 0x00539180,240,game,Game code,sub_00539180,unknown,,
 0x00539270,506,game,Game code,sub_00539270,unknown,,
 0x00539470,244,game,Game code,sub_00539470,unknown,,
 0x00539570,375,game,Game code,sub_00539570,unknown,,
-0x005396f0,660,game,Game code,sub_005396f0,unknown,,
+0x005396f0,660,game,Game code,Boss_StompOrHand5396f0,classified,,type 20's target taking; states not checked
 0x00539990,461,game,Game code,Zombie_UpdateType20,identified,re/zombies.md,
 0x00539b60,244,game,Game code,sub_00539b60,unknown,,
 0x00539c60,19,game,Game code,Zombie_IsBouncing,documented,re/zombies.md,states 20 to 28; checked in the emulator
@@ -2203,21 +2203,21 @@ address,size,category,group,name,status,doc,notes
 0x0053a360,123,game,Game code,Zombie_FlyingEnds,documented,re/zombies.md,state 73 to 74; checked in the emulator
 0x0053a3e0,246,game,Game code,sub_0053a3e0,unknown,,
 0x0053a4e0,223,game,Game code,sub_0053a4e0,unknown,,
-0x0053a5c0,969,game,Game code,sub_0053a5c0,unknown,,
+0x0053a5c0,969,game,Game code,Zombie_UpdatePoleVaulter,identified,,states 11 and 12
 0x0053a990,66,game,Game code,sub_0053a990,unknown,,
-0x0053a9e0,1328,game,Game code,sub_0053a9e0,unknown,,
-0x0053af10,948,game,Game code,sub_0053af10,unknown,,
-0x0053b2d0,555,game,Game code,sub_0053b2d0,unknown,,
-0x0053b500,1486,game,Game code,sub_0053b500,unknown,,
+0x0053a9e0,1328,game,Game code,Zombie_UpdateDolphinRider,identified,,states 51 to 55
+0x0053af10,948,game,Game code,Zombie_UpdateSnorkel,identified,,states 58 to 62
+0x0053b2d0,555,game,Game code,Zombie_UpdateJackInTheBox,identified,,states 15 and 16
+0x0053b500,1486,game,Game code,Zombie_UpdateGargantuar,identified,,throw and smash
 0x0053bad0,240,game,Game code,sub_0053bad0,unknown,,
 0x0053bbc0,493,game,Game code,sub_0053bbc0,unknown,,
 0x0053bdb0,395,game,Game code,sub_0053bdb0,unknown,,
-0x0053bf40,848,game,Game code,sub_0053bf40,unknown,,
-0x0053c290,1140,game,Game code,sub_0053c290,unknown,,
+0x0053bf40,848,game,Game code,Zombie_UpdatePeaHead,identified,,shoots at plants
+0x0053c290,1140,game,Game code,Zombie_UpdateSquashHead,identified,,states 92 to 95
 0x0053c710,292,game,Game code,sub_0053c710,unknown,,
 0x0053c840,484,game,Game code,sub_0053c840,unknown,,
 0x0053ca30,202,game,Game code,sub_0053ca30,unknown,,
-0x0053cb00,1094,game,Game code,sub_0053cb00,unknown,,
+0x0053cb00,1094,game,Game code,Zombie_UpdateDigger,identified,,states 32 to 36
 0x0053cf50,524,game,Game code,sub_0053cf50,unknown,,
 0x0053d160,216,game,Game code,sub_0053d160,unknown,,
 0x0053d240,167,game,Game code,sub_0053d240,unknown,,
@@ -2225,8 +2225,8 @@ address,size,category,group,name,status,doc,notes
 0x0053d370,332,game,Game code,sub_0053d370,unknown,,
 0x0053d4c0,543,game,Game code,sub_0053d4c0,unknown,,
 0x0053d6e0,299,game,Game code,sub_0053d6e0,unknown,,
-0x0053d810,623,game,Game code,sub_0053d810,unknown,,
-0x0053da80,1047,game,Game code,sub_0053da80,unknown,,
+0x0053d810,623,game,Game code,Zombie_AquariumFindFood,identified,,
+0x0053da80,1047,game,Game code,Zombie_UpdateAquarium,identified,,"swims, eats, drops sun"
 0x0053dea0,236,game,Game code,sub_0053dea0,unknown,,
 0x0053df90,142,game,Game code,sub_0053df90,unknown,,
 0x0053e020,115,game,Game code,sub_0053e020,unknown,,
@@ -2234,15 +2234,15 @@ address,size,category,group,name,status,doc,notes
 0x0053e0c0,90,game,Game code,sub_0053e0c0,unknown,,
 0x0053e120,308,game,Game code,sub_0053e120,unknown,,
 0x0053e260,201,game,Game code,sub_0053e260,unknown,,
-0x0053e330,1269,game,Game code,sub_0053e330,unknown,,
-0x0053e830,1596,game,Game code,sub_0053e830,unknown,,
+0x0053e330,1269,game,Game code,Zombie_DropHead,identified,,by type
+0x0053e830,1596,game,Game code,Zombie_DropArm,identified,,by type; the arm flies off
 0x0053ee70,267,game,Game code,sub_0053ee70,unknown,,
 0x0053ef80,136,game,Game code,sub_0053ef80,unknown,,
 0x0053f010,406,game,Game code,sub_0053f010,unknown,,
 0x0053f1b0,296,game,Game code,sub_0053f1b0,unknown,,
 0x0053f2e0,73,game,Game code,sub_0053f2e0,unknown,,
 0x0053f330,267,game,Game code,sub_0053f330,unknown,,
-0x0053f440,746,game,Game code,sub_0053f440,unknown,,
+0x0053f440,746,game,Game code,Zombie_Walk,identified,,moves by the ground track of the animation
 0x0053f730,256,game,Game code,sub_0053f730,unknown,,
 0x0053f830,19,game,Game code,sub_0053f830,unknown,,
 0x0053f850,409,game,Game code,Zombie_Update,identified,,called per zombie by Board_UpdateObjects
@@ -2252,34 +2252,34 @@ address,size,category,group,name,status,doc,notes
 0x0053fd20,539,game,Game code,Zombie_UpdateAlive,documented,re/zombies.md,"sounds, countdowns, walking, eating, loss of health without a head"
 0x0053ff40,75,game,Game code,sub_0053ff40,unknown,,
 0x0053ff90,244,game,Game code,sub_0053ff90,unknown,,
-0x00540090,656,game,Game code,sub_00540090,unknown,,
+0x00540090,656,game,Game code,Zombie_UpdateYetiOrHypnosis,classified,,turns or groans
 0x00540320,505,game,Game code,sub_00540320,unknown,,
 0x00540520,352,game,Game code,sub_00540520,unknown,,
 0x00540680,466,game,Game code,sub_00540680,unknown,,
 0x00540860,102,game,Game code,sub_00540860,unknown,,
 0x005408d0,125,game,Game code,sub_005408d0,unknown,,
-0x00540950,944,game,Game code,sub_00540950,unknown,,
-0x00540d00,956,game,Game code,sub_00540d00,unknown,,
-0x005410c0,953,game,Game code,sub_005410c0,unknown,,
+0x00540950,944,game,Game code,Zombie_DrawPart540950,classified,,clipped picture
+0x00540d00,956,game,Game code,Zombie_UpdateAnimation,classified,,
+0x005410c0,953,game,Game code,Zombie_DrawBungeeOrHead,classified,,
 0x00541480,549,game,Game code,sub_00541480,unknown,,
 0x005416b0,324,game,Game code,sub_005416b0,unknown,,
-0x00541800,564,game,Game code,sub_00541800,unknown,,
-0x00541a40,1776,game,Game code,sub_00541a40,unknown,,
+0x00541800,564,game,Game code,Zombie_DrawBossParts,classified,,
+0x00541a40,1776,game,Game code,Zombie_DrawAnimation,identified,,picks the way of drawing by type
 0x00542130,63,game,Game code,Zombie_HeadItemStage,identified,re/zombies.md,compares with thirds of the full health
 0x00542170,111,game,Game code,Zombie_BodyStage,identified,re/zombies.md,
 0x005421e0,63,game,Game code,Zombie_ShieldStage,identified,re/zombies.md,
 0x00542220,537,game,Game code,sub_00542220,unknown,,
-0x00542440,1456,game,Game code,sub_00542440,unknown,,
+0x00542440,1456,game,Game code,Zombie_PlaceEffects,classified,,offsets per type
 0x005429f0,73,game,Game code,sub_005429f0,unknown,,
 0x00542a40,54,game,Game code,sub_00542a40,unknown,,
 0x00542a80,306,game,Game code,sub_00542a80,unknown,,
 0x00542bc0,411,game,Game code,sub_00542bc0,unknown,,
 0x00542d60,462,game,Game code,sub_00542d60,unknown,,
-0x00542f30,700,game,Game code,sub_00542f30,unknown,,
+0x00542f30,700,game,Game code,Zombie_CanEatPlant,identified,,
 0x005431f0,187,game,Game code,sub_005431f0,unknown,,
 0x005432b0,215,game,Game code,sub_005432b0,unknown,,
 0x00543390,120,game,Game code,sub_00543390,unknown,,
-0x00543410,617,game,Game code,sub_00543410,unknown,,
+0x00543410,617,game,Game code,Zombie_DestroyZamboni,identified,,
 0x00543680,413,game,Game code,sub_00543680,unknown,,
 0x00543820,319,game,Game code,sub_00543820,unknown,,
 0x00543960,24,game,Game code,Zombie_IsHeld,documented,re/zombies.md,0xb0 or 0xb4 above 0; checked in the emulator
@@ -2296,9 +2296,9 @@ address,size,category,group,name,status,doc,notes
 0x00544440,89,game,Game code,sub_00544440,unknown,,
 0x005444a0,63,game,Game code,sub_005444a0,unknown,,
 0x005444e0,266,game,Game code,sub_005444e0,unknown,,
-0x005445f0,707,game,Game code,sub_005445f0,unknown,,
+0x005445f0,707,game,Game code,Zombie_EatPlant,identified,,4 health per bite step; butter and garlic
 0x005448c0,52,game,Game code,sub_005448c0,unknown,,
-0x00544900,792,game,Game code,sub_00544900,unknown,,
+0x00544900,792,game,Game code,Zombie_DropFinalReward,identified,,"prize, or next round, when the last zombie is gone"
 0x00544c20,372,game,Game code,sub_00544c20,unknown,,
 0x00544da0,27,game,Game code,sub_00544da0,unknown,,
 0x00544dc0,144,game,Game code,sub_00544dc0,unknown,,
@@ -2321,7 +2321,7 @@ address,size,category,group,name,status,doc,notes
 0x00546460,115,game,Game code,Zombie_CanBeSlowed,documented,re/zombies.md,re/predicates.csv; checked in the emulator
 0x005464e0,111,game,Game code,Zombie_CanBeFrozen,documented,re/zombies.md,re/predicates.csv; checked in the emulator
 0x00546550,515,game,Game code,Zombie_CanBeTarget,identified,re/zombies.md,compares with the target flags
-0x00546760,969,game,Game code,sub_00546760,unknown,,
+0x00546760,969,game,Game code,Zombie_RiseFromGrave,identified,,also out of water
 0x00546b30,70,game,Game code,sub_00546b30,unknown,,
 0x00546b80,131,game,Game code,Zombie_HitBox,identified,re/zombies.md,rectangle
 0x00546c10,176,game,Game code,sub_00546c10,unknown,,
@@ -2333,20 +2333,20 @@ address,size,category,group,name,status,doc,notes
 0x00546fe0,91,game,Game code,sub_00546fe0,unknown,,
 0x00547040,356,game,Game code,Zombie_EndHold,identified,re/zombies.md,
 0x005471b0,267,game,Game code,Zombie_Hold,documented,re/zombies.md,0xb0 to 400; thrown by type 34
-0x005472c0,867,game,Game code,sub_005472c0,unknown,,
+0x005472c0,867,game,Game code,Zombie_MowDown,identified,,
 0x00547630,43,game,Game code,Zombie_EndSlowDown,identified,re/zombies.md,
-0x00547660,1172,game,Game code,sub_00547660,unknown,,
+0x00547660,1172,game,Game code,Zombie_Burn,identified,,"ash animation by type, 1800 damage"
 0x00547b00,218,game,Game code,sub_00547b00,unknown,,
 0x00547be0,227,game,Game code,sub_00547be0,unknown,,
 0x00547cd0,68,game,Game code,sub_00547cd0,unknown,,
 0x00547d20,66,game,Game code,sub_00547d20,unknown,,
-0x00547d70,853,game,Game code,sub_00547d70,unknown,,
+0x00547d70,853,game,Game code,Zombie_PlayDeath,identified,,
 0x005480d0,271,game,Game code,sub_005480d0,unknown,,
 0x005481e0,2156,game,Game code,Zombie_UpdateDying,identified,re/zombies.md,state 1
 0x00548a50,100,game,Game code,Zombie_UpdateState3,identified,re/zombies.md,state 3
 0x00548ac0,201,game,Game code,sub_00548ac0,unknown,,
 0x00548b90,167,game,Game code,sub_00548b90,unknown,,
-0x00548c40,1328,game,Game code,sub_00548c40,unknown,,
+0x00548c40,1328,game,Game code,Zombie_DrawShadow,identified,,
 0x00549170,149,game,Game code,sub_00549170,unknown,,
 0x00549210,19,game,Game code,Zombie_IsFlying,documented,re/zombies.md,states 73 and 74; checked in the emulator
 0x00549230,84,game,Game code,sub_00549230,unknown,,
@@ -2369,7 +2369,7 @@ address,size,category,group,name,status,doc,notes
 0x0054a250,405,game,Game code,sub_0054a250,unknown,,
 0x0054a3f0,497,game,Game code,sub_0054a3f0,unknown,,
 0x0054a5f0,488,game,Game code,sub_0054a5f0,unknown,,
-0x0054a7e0,1058,game,Game code,sub_0054a7e0,unknown,,
+0x0054a7e0,1058,game,Game code,Boss_Update54a7e0,classified,,leaves with the head hanging
 0x0054ac10,1558,game,Game code,Zombie_UpdateType25,identified,re/zombies.md,
 0x0054b230,273,game,Game code,sub_0054b230,unknown,,
 0x0054b350,323,game,Game code,sub_0054b350,unknown,,
@@ -2390,11 +2390,11 @@ address,size,category,group,name,status,doc,notes
 0x0054bd50,435,game,Game code,sub_0054bd50,classified,,"vtable slot of ButtonWidget@Sexy[3], Checkbox@Sexy[3], Dialog@Sexy[3] and 36 more"
 0x0054bf10,233,game,Game code,sub_0054bf10,classified,,"vtable slot of ButtonWidget@Sexy[5], Checkbox@Sexy[5], Dialog@Sexy[5] and 36 more"
 0x0054c000,404,game,Game code,sub_0054c000,classified,,"vtable slot of ButtonWidget@Sexy[4], Checkbox@Sexy[4], Dialog@Sexy[4] and 36 more"
-0x0054c1a0,610,game,Game code,sub_0054c1a0,unknown,,
+0x0054c1a0,610,game,Game code,Editor_Draw54c1a0,classified,,framework
 0x0054c410,226,game,Game code,sub_0054c410,unknown,,
 0x0054c500,39,game,Game code,sub_0054c500,classified,,"vtable slot of ButtonWidget@Sexy[9], Checkbox@Sexy[9], Dialog@Sexy[9] and 36 more"
 0x0054c530,198,game,Game code,sub_0054c530,classified,,"vtable slot of ButtonWidget@Sexy[10], Checkbox@Sexy[10], Dialog@Sexy[10] and 36 more"
-0x0054c600,820,game,Game code,sub_0054c600,unknown,,
+0x0054c600,820,game,Game code,Widget_Tree54c600,classified,,framework container
 0x0054c940,509,game,Game code,sub_0054c940,classified,,"vtable slot of ButtonWidget@Sexy[11], Checkbox@Sexy[11], Dialog@Sexy[11] and 36 more"
 0x0054cb40,440,game,Game code,sub_0054cb40,classified,,"vtable slot of ButtonWidget@Sexy[12], Checkbox@Sexy[12], Dialog@Sexy[12] and 36 more"
 0x0054cd00,540,game,Game code,sub_0054cd00,classified,,"vtable slot of ButtonWidget@Sexy[13], Checkbox@Sexy[13], Dialog@Sexy[13] and 36 more"
@@ -2419,7 +2419,7 @@ address,size,category,group,name,status,doc,notes
 0x0054e6a0,52,game,Game code,sub_0054e6a0,unknown,,
 0x0054e6e0,69,game,Game code,sub_0054e6e0,unknown,,
 0x0054e730,89,game,Game code,sub_0054e730,unknown,,
-0x0054e790,687,game,Game code,sub_0054e790,unknown,,
+0x0054e790,687,game,Game code,HyperLink_Draw54e790,classified,,
 0x0054ea40,140,game,Game code,sub_0054ea40,unknown,,
 0x0054ead0,139,game,Game code,sub_0054ead0,unknown,,
 0x0054eb60,68,game,Game code,sub_0054eb60,unknown,,
@@ -2433,7 +2433,7 @@ address,size,category,group,name,status,doc,notes
 0x0054f090,75,game,Game code,sub_0054f090,unknown,,
 0x0054f0e0,150,game,Game code,sub_0054f0e0,unknown,,
 0x0054f180,87,game,Game code,sub_0054f180,unknown,,
-0x0054f1e0,1111,game,Game code,sub_0054f1e0,unknown,,
+0x0054f1e0,1111,game,Game code,HyperLink_Draw54f1e0,classified,,
 0x0054f640,75,game,Game code,sub_0054f640,unknown,,
 0x0054f690,57,game,Game code,sub_0054f690,unknown,,
 0x0054f6d0,58,game,Game code,sub_0054f6d0,unknown,,

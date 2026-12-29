@@ -47,8 +47,8 @@ everything into one list, sorts it, and draws it in that order.
 
 ## Creating objects
 
-Each pool has its own allocator: zombies 0x4219d0, plants 0x421a80, projectiles 0x421b60, coins 0x421c40, grid items 0x421dc0.
-The one for lawnmowers was not found this way; it is probably built into its caller. The small functions that call an allocator
+Each pool has its own allocator: zombies 0x4219d0, plants 0x421a80, projectiles 0x421b60, coins 0x421c40, lawnmowers 0x421d20, grid items 0x421dc0.
+The small functions that call an allocator
 and then initialise the record are the general way in: 0x411290, 0x4102a0, 0x410ba0, 0x40ff90.
 
 ## One update (0x4577a0)
