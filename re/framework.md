@@ -71,7 +71,7 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 | libpng | 1.0.5 | version text passed and compared (0x72284c) | 0x648020, 0x650dd0, 0x657ec0, 0x65e7c0, 0x664510 |
 | zlib | 1.1.3 | version text and copyright line | 0x637a60, 0x658750, 0x66b490, 0x6830e0, 0x68add0 |
 | libjpeg | 6b, 27-Mar-1998 | version text | 0x650a40, 0x652d80, 0x657140, 0x6687f0, 0x672e20, 0x687ac0 |
-| Ogg Vorbis, decoder with whole numbers | not found | `vorbis` header text; 32-bit fractions such as 0x5a82799a in the transform 0x68b570; no version text | 0x646140, 0x65af30, 0x66fe40, 0x684b00, 0x68b490 |
+| Ogg Vorbis, decoder with whole numbers | Tremor, about 2002 to early 2008 (inferred), see [libraries.md](libraries.md) | `vorbis` header text; 32-bit fractions such as 0x5a82799a in the transform 0x68b570; no version text | 0x646140, 0x65af30, 0x66fe40, 0x684b00, 0x68b490 |
 | MD5 | - | start values 0x67452301 and so on | 0x645070 |
 | loaded at run time | - | `bass.dll`, `fmod.dll` (the older FSOUND functions), `j2k-codec.dll` | 0x62bab0, 0x62dc90, 0x636cd0 |
 

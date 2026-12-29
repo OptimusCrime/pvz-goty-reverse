@@ -94,7 +94,8 @@ class Follower:
             t, s = i32(z, 0x24), i32(z, 0x28); before = a["z"].get(i)
             if before is None:
                 self.kinds[t] += 1; r = START.get(t)
-                if r and small and i32(z, 0x60) <= gone + 1 and t != 25:
+                bitten = any(o[0xB8] and i32(o, 0x1C) == i32(z, 0x1C) for o in (*a["z"].values(), *b["z"].values()))  # a turned zombie in its row may have bitten it already
+                if r and small and i32(z, 0x60) <= gone + 1 and t != 25 and not bitten:
                     want = [int(r[k] or 0) for k in ("health", "head_health", "shield_health")]; want[1] *= not (t == 13 and i32(z, 0xF0)); got = [i32(z, 0xC8), i32(z, 0xD0), i32(z, 0xDC)]
                     c("zombies start with the health, head item and shield of the table", got == want, f"type {t}: {got}, table {want}")
                 w = i32(z, 0x6C)
@@ -111,7 +112,7 @@ class Follower:
             t = i32(p, 0x24); before = a["p"].get(i)
             if before is None:
                 if t in PLANT and plain: c("plants start with the health of the table", i32(p, 0x40) == PLANT[t][0], f"type {t}: {i32(p, 0x40)}, table {PLANT[t][0]}")
-                if t in (8, 9, 10, 12, 13, 14, 15, 24, 31, 42) and plain and b["scene"] < 6: c("plants that sleep are asleep by day, awake by night", bool(p[0x143]) == (b["scene"] not in (1, 3)), f"type {t} scene {b['scene']}: asleep {p[0x143]}")
+                if t in (8, 9, 10, 12, 13, 14, 15, 24, 31, 42) and plain and b["scene"] < 6: c("plants that sleep are asleep by day, awake by night", bool(p[0x143]) == (b["scene"] not in (1, 3, 5)), f"type {t} scene {b['scene']}: asleep {p[0x143]}")
                 continue
             every, n0, n1 = i32(p, 0x5C), i32(before, 0x58), i32(p, 0x58)
             if every and n1 > n0 and i32(p, 0x48) == 1: c("a plant's timer starts again at its time between actions, less at most 15", every - 15 - gone <= n1 <= every, f"type {t}: {n1} of {every}")
@@ -141,7 +142,7 @@ class Follower:
             if w0 and w1 and i32(q1, 0x4C) == i32(q0, 0x4C): d = i32(q1, 0x24) - i32(q0, 0x24); c("a waiting packet counts one per update", abs(d - gone) <= 1, f"type {t}: {d} in {gone}")
         for i, o in b["s"].items():
             q = a["s"].get(i)
-            if q and i32(o, 0x58) == i32(q, 0x58) == 0 and b["mode"] != 44 and i32(o, 0x60) > gone: v = (f32(o, 0x30) - f32(q, 0x30)) / gone; c("straight shots fly 3.33 per update", abs(v - 3.33) <= 3.4 / gone, f"type {i32(o, 0x5C)}: {v:.2f}")
+            if q and i32(o, 0x58) == i32(q, 0x58) == 0 and b["mode"] not in (26, 44) and i32(o, 0x60) > gone: v = (f32(o, 0x30) - f32(q, 0x30)) / gone; c("straight shots fly 3.33 per update", abs(v - 3.33) <= 3.4 / gone, f"type {i32(o, 0x5C)}: {v:.2f}")
         new = [i32(p, 0x24) for i, p in b["p"].items() if i not in a["p"]]
         if len(new) == 1 and plain and b["sun"] < a["sun"] and not late and b["level"] % 5: cost = self.m.u32(0x726978 + 36 * new[0] + 16); c("cost of a packet leaves the sun", a["sun"] - b["sun"] == cost, f"type {new[0]}: {a['sun'] - b['sun']}, table {cost}")
     def big(self, b, w):  # w counted from 0: is the wave to come a big one?

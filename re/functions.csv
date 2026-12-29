@@ -4905,8 +4905,8 @@ address,size,category,group,name,status,doc,notes
 0x00636cc0,7,framework,Image files,ImageLib_J2KCloseCallback,documented,re/framework_small.md,
 0x00636cd0,1035,framework,Image files,ImageLib_ReadJpeg2000,documented,re/framework_fonts.md,
 0x006370e0,2427,framework,Image files,ImageLib_FindImage,documented,re/resources.md,endings and then _name and name_ as alpha
-0x00637a60,431,framework,Image files,Crc32,documented,re/saved_level.md,"start value, data, length; table at 0x6ead58"
-0x00637c10,208,framework,Image files,Zlib_Uncompress,documented,re/framework_small.md,
+0x00637a60,431,framework,Image files,Zlib_Crc32,documented,re/libraries.md,crc32 (crc32.c)
+0x00637c10,208,framework,Image files,Zlib_Uncompress,documented,re/libraries.md,uncompress (uncompr.c)
 0x00637ce0,715,framework,Image files,SexyApp_Construct,documented,re/framework_widgets.md,base constructor called first by GameApp_Construct
 0x00637fb0,44,framework,Image files,SexyApp_Delete,documented,re/framework_small.md,destroys and frees
 0x00637fe0,359,framework,Image files,SexyApp_Destruct,documented,re/framework_small.md,
@@ -5102,666 +5102,666 @@ address,size,category,group,name,status,doc,notes
 0x006450b0,295,framework,PopCap application and licence client,Md5_Update,identified,,
 0x006451e0,226,framework,PopCap application and licence client,Md5_Finish,classified,,
 0x006452d0,3683,framework,PopCap application and licence client,Md5_Transform,classified,,
-0x00646140,85,framework,PopCap application and licence client,OggFile_646140,classified,,by its place among the library's functions
-0x006461a0,141,framework,PopCap application and licence client,OggFile_6461a0,classified,,by its place among the library's functions
-0x00646230,73,framework,PopCap application and licence client,OggFile_646230,classified,,by its place among the library's functions
-0x00646280,294,framework,PopCap application and licence client,OggFile_646280,classified,,by its place among the library's functions
-0x006463b0,341,framework,PopCap application and licence client,OggFile_6463b0,classified,,by its place among the library's functions
-0x00646510,689,framework,PopCap application and licence client,OggFile_646510,classified,,by its place among the library's functions
-0x006467d0,547,framework,PopCap application and licence client,OggFile_6467d0,classified,,by its place among the library's functions
-0x00646a00,1089,framework,PopCap application and licence client,OggFile_646a00,classified,,by its place among the library's functions
-0x00646e50,151,framework,PopCap application and licence client,OggFile_646e50,classified,,by its place among the library's functions
-0x00646ef0,359,framework,PopCap application and licence client,OggFile_646ef0,classified,,by its place among the library's functions
-0x00647060,48,framework,PopCap application and licence client,OggFile_647060,classified,,by its place among the library's functions
-0x00647090,1138,framework,PopCap application and licence client,OggFile_647090,classified,,by its place among the library's functions
-0x00647510,364,framework,PopCap application and licence client,OggFile_647510,classified,,by its place among the library's functions
-0x00647680,85,framework,PopCap application and licence client,OggFile_647680,classified,,by its place among the library's functions
-0x006476e0,346,framework,PopCap application and licence client,OggFile_6476e0,classified,,by its place among the library's functions
-0x00647840,86,framework,PopCap application and licence client,OggFile_647840,classified,,by its place among the library's functions
-0x006478a0,172,framework,PopCap application and licence client,OggFile_6478a0,classified,,by its place among the library's functions
-0x00647950,1216,framework,PopCap application and licence client,OggFile_647950,classified,,by its place among the library's functions
-0x00647e10,97,framework,PopCap application and licence client,OggFile_647e10,classified,,by its place among the library's functions
-0x00647e80,414,framework,PopCap application and licence client,OggFile_647e80,classified,,by its place among the library's functions
-0x00648020,298,thirdparty,libpng zlib libjpeg Vorbis,Png_GetIHDR,identified,,
-0x00648150,1133,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteInfo,classified,,
-0x006485c0,375,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteEnd,classified,,
-0x00648740,266,thirdparty,libpng zlib libjpeg Vorbis,Png_CreateWriteStruct,classified,,
-0x00648850,71,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteImage,classified,,
-0x006488a0,800,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteRow,classified,,
-0x00648bc0,340,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteFlush,classified,,
-0x00648d20,282,thirdparty,libpng zlib libjpeg Vorbis,Png_DestroyWriteStruct,classified,,
-0x00648e40,420,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteDestroy,classified,,
-0x00648ff0,939,thirdparty,libpng zlib libjpeg Vorbis,Png_SetFilter,classified,,
-0x006493a0,23,thirdparty,libpng zlib libjpeg Vorbis,Png_6493a0,classified,,by its place among the library's functions
-0x006493c0,23,thirdparty,libpng zlib libjpeg Vorbis,Png_6493c0,classified,,by its place among the library's functions
-0x006493e0,4872,thirdparty,libpng zlib libjpeg Vorbis,Png_InitReadTransformations,classified,,
-0x0064a6f0,1617,thirdparty,libpng zlib libjpeg Vorbis,Png_DoReadTransformations,classified,,
-0x0064ad50,534,thirdparty,libpng zlib libjpeg Vorbis,Png_64ad50,classified,,by its place among the library's functions
-0x0064af70,811,thirdparty,libpng zlib libjpeg Vorbis,Png_64af70,classified,,by its place among the library's functions
-0x0064b2a0,148,thirdparty,libpng zlib libjpeg Vorbis,Png_64b2a0,classified,,by its place among the library's functions
-0x0064b340,834,thirdparty,libpng zlib libjpeg Vorbis,Png_64b340,classified,,by its place among the library's functions
-0x0064b690,846,thirdparty,libpng zlib libjpeg Vorbis,Png_64b690,classified,,by its place among the library's functions
-0x0064b9e0,1808,thirdparty,libpng zlib libjpeg Vorbis,Png_64b9e0,classified,,by its place among the library's functions
-0x0064c0f0,912,thirdparty,libpng zlib libjpeg Vorbis,Png_64c0f0,classified,,by its place among the library's functions
-0x0064c480,3223,thirdparty,libpng zlib libjpeg Vorbis,Png_64c480,classified,,by its place among the library's functions
-0x0064d120,7128,thirdparty,libpng zlib libjpeg Vorbis,Png_64d120,classified,,by its place among the library's functions
-0x0064ed00,1720,thirdparty,libpng zlib libjpeg Vorbis,Png_64ed00,classified,,by its place among the library's functions
-0x0064f3c0,1031,thirdparty,libpng zlib libjpeg Vorbis,Png_64f3c0,classified,,by its place among the library's functions
-0x0064f7d0,1821,thirdparty,libpng zlib libjpeg Vorbis,Png_64f7d0,classified,,by its place among the library's functions
-0x0064fef0,628,thirdparty,libpng zlib libjpeg Vorbis,Png_64fef0,classified,,by its place among the library's functions
-0x00650170,2245,thirdparty,libpng zlib libjpeg Vorbis,Png_BuildGammaTable,classified,,
-0x00650a40,354,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_650a40,classified,,by its place among the library's functions
-0x00650bb0,291,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_650bb0,classified,,by its place among the library's functions
-0x00650ce0,225,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_650ce0,classified,,by its place among the library's functions
-0x00650dd0,456,thirdparty,libpng zlib libjpeg Vorbis,Png_CreateReadStruct,classified,,
-0x00650fa0,1271,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadInfo,classified,,
-0x006514a0,1756,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadRow,classified,,
-0x00651b80,261,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadImage,classified,,
-0x00651c90,1062,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadEnd,classified,,
-0x006520c0,212,thirdparty,libpng zlib libjpeg Vorbis,Png_DestroyReadStruct,classified,,
-0x006521a0,847,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadDestroy,classified,,
-0x006524f0,55,thirdparty,libpng zlib libjpeg Vorbis,Png_6524f0,classified,,by its place among the library's functions
-0x00652530,130,thirdparty,libpng zlib libjpeg Vorbis,Png_652530,classified,,by its place among the library's functions
-0x006525c0,43,thirdparty,libpng zlib libjpeg Vorbis,Png_6525c0,classified,,by its place among the library's functions
-0x006525f0,43,thirdparty,libpng zlib libjpeg Vorbis,Png_6525f0,classified,,by its place among the library's functions
-0x00652620,270,thirdparty,libpng zlib libjpeg Vorbis,Png_652620,classified,,by its place among the library's functions
-0x00652730,64,thirdparty,libpng zlib libjpeg Vorbis,Png_652730,classified,,by its place among the library's functions
-0x00652770,403,thirdparty,libpng zlib libjpeg Vorbis,Png_652770,classified,,by its place among the library's functions
-0x00652910,64,thirdparty,libpng zlib libjpeg Vorbis,Png_652910,classified,,by its place among the library's functions
-0x00652950,54,thirdparty,libpng zlib libjpeg Vorbis,Png_652950,classified,,by its place among the library's functions
-0x00652990,55,thirdparty,libpng zlib libjpeg Vorbis,Png_652990,classified,,by its place among the library's functions
-0x006529d0,45,thirdparty,libpng zlib libjpeg Vorbis,Png_6529d0,classified,,by its place among the library's functions
-0x00652a00,241,thirdparty,libpng zlib libjpeg Vorbis,Png_652a00,classified,,by its place among the library's functions
-0x00652b00,447,thirdparty,libpng zlib libjpeg Vorbis,Png_652b00,classified,,by its place among the library's functions
-0x00652cc0,72,thirdparty,libpng zlib libjpeg Vorbis,Png_652cc0,classified,,by its place among the library's functions
-0x00652d10,100,thirdparty,libpng zlib libjpeg Vorbis,Png_652d10,classified,,by its place among the library's functions
-0x00652d80,379,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_652d80,classified,,by its place among the library's functions
-0x00652f00,730,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_652f00,classified,,by its place among the library's functions
-0x006531e0,178,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6531e0,classified,,by its place among the library's functions
-0x006532a0,279,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6532a0,classified,,by its place among the library's functions
-0x006533c0,272,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6533c0,classified,,by its place among the library's functions
-0x006534d0,90,thirdparty,libpng zlib libjpeg Vorbis,Png_6534d0,classified,,by its place among the library's functions
-0x00653530,120,thirdparty,libpng zlib libjpeg Vorbis,Png_653530,classified,,by its place among the library's functions
-0x006535b0,21,thirdparty,libpng zlib libjpeg Vorbis,Png_6535b0,classified,,by its place among the library's functions
-0x006535d0,28,thirdparty,libpng zlib libjpeg Vorbis,Png_CalculateCrc,classified,,
-0x006535f0,119,thirdparty,libpng zlib libjpeg Vorbis,Png_UpdateCrc,identified,,
-0x00653670,52,thirdparty,libpng zlib libjpeg Vorbis,Png_653670,classified,,by its place among the library's functions
-0x006536b0,24,thirdparty,libpng zlib libjpeg Vorbis,Png_6536b0,classified,,by its place among the library's functions
-0x006536d0,251,thirdparty,libpng zlib libjpeg Vorbis,Png_InfoDestroy,classified,,
-0x006537d0,14,thirdparty,libpng zlib libjpeg Vorbis,Png_6537d0,classified,,by its place among the library's functions
-0x006537e0,56,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadData,classified,,
-0x00653820,61,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultRead,classified,,
-0x00653860,107,thirdparty,libpng zlib libjpeg Vorbis,Png_SetReadFunction,classified,,
-0x006538d0,364,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6538d0,classified,,by its place among the library's functions
-0x00653a40,17,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_653a40,classified,,by its place among the library's functions
-0x00653a60,155,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_653a60,classified,,by its place among the library's functions
-0x00653b00,414,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_653b00,classified,,by its place among the library's functions
-0x00653ca0,287,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_653ca0,classified,,by its place among the library's functions
-0x00653dc0,1539,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_653dc0,classified,,by its place among the library's functions
-0x006543d0,1328,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6543d0,classified,,by its place among the library's functions
-0x00654900,1238,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_654900,classified,,by its place among the library's functions
-0x00654de0,1118,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_654de0,classified,,by its place among the library's functions
-0x00655240,487,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_655240,classified,,by its place among the library's functions
-0x00655430,943,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_655430,classified,,by its place among the library's functions
-0x006557e0,325,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6557e0,classified,,by its place among the library's functions
-0x00655930,572,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_655930,classified,,by its place among the library's functions
-0x00655b70,323,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_655b70,classified,,by its place among the library's functions
-0x00655cc0,537,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_655cc0,classified,,by its place among the library's functions
-0x00655ee0,301,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_655ee0,classified,,by its place among the library's functions
-0x00656010,1142,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_656010,classified,,by its place among the library's functions
-0x00656490,212,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_656490,classified,,by its place among the library's functions
-0x00656570,376,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_656570,classified,,by its place among the library's functions
-0x006566f0,93,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6566f0,classified,,by its place among the library's functions
-0x00656750,184,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_656750,classified,,by its place among the library's functions
-0x00656810,20,thirdparty,libpng zlib libjpeg Vorbis,Png_656810,classified,,by its place among the library's functions
-0x00656830,144,thirdparty,libpng zlib libjpeg Vorbis,Png_656830,classified,,by its place among the library's functions
-0x006568c0,98,thirdparty,libpng zlib libjpeg Vorbis,Png_6568c0,classified,,by its place among the library's functions
-0x00656930,109,thirdparty,libpng zlib libjpeg Vorbis,Png_656930,classified,,by its place among the library's functions
-0x006569a0,143,thirdparty,libpng zlib libjpeg Vorbis,Png_6569a0,classified,,by its place among the library's functions
-0x00656a30,1325,thirdparty,libpng zlib libjpeg Vorbis,Png_656a30,classified,,by its place among the library's functions
-0x00656f60,467,thirdparty,libpng zlib libjpeg Vorbis,Png_656f60,classified,,by its place among the library's functions
-0x00657140,284,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657140,classified,,by its place among the library's functions
-0x00657260,61,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657260,classified,,by its place among the library's functions
-0x006572a0,69,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6572a0,classified,,by its place among the library's functions
-0x006572f0,41,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6572f0,classified,,by its place among the library's functions
-0x00657320,183,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657320,classified,,by its place among the library's functions
-0x006573e0,121,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6573e0,classified,,by its place among the library's functions
-0x00657460,407,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657460,classified,,by its place among the library's functions
-0x00657600,184,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657600,classified,,by its place among the library's functions
-0x006576c0,1552,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6576c0,classified,,by its place among the library's functions
-0x00657cd0,183,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657cd0,classified,,by its place among the library's functions
-0x00657d90,302,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_657d90,classified,,by its place among the library's functions
-0x00657ec0,49,thirdparty,libpng zlib libjpeg Vorbis,Png_Error,classified,,
-0x00657f00,51,thirdparty,libpng zlib libjpeg Vorbis,Png_Warning,classified,,
-0x00657f40,294,thirdparty,libpng zlib libjpeg Vorbis,Png_FormatChunkName,classified,,
-0x00658070,66,thirdparty,libpng zlib libjpeg Vorbis,Png_ChunkError,classified,,
-0x006580c0,66,thirdparty,libpng zlib libjpeg Vorbis,Png_ChunkWarning,classified,,
-0x00658110,42,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultError,classified,,
-0x00658140,31,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultWarning,classified,,
-0x00658160,32,thirdparty,libpng zlib libjpeg Vorbis,Png_SetErrorFunction,classified,,
-0x00658180,113,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658180,classified,,by its place among the library's functions
-0x00658200,52,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658200,classified,,by its place among the library's functions
-0x00658240,48,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658240,classified,,by its place among the library's functions
-0x00658270,48,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658270,classified,,by its place among the library's functions
-0x006582a0,68,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6582a0,classified,,by its place among the library's functions
-0x006582f0,104,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6582f0,classified,,by its place among the library's functions
-0x00658360,158,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658360,classified,,by its place among the library's functions
-0x00658400,92,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658400,classified,,by its place among the library's functions
-0x00658460,41,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658460,classified,,by its place among the library's functions
-0x00658490,86,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658490,classified,,by its place among the library's functions
-0x006584f0,98,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6584f0,classified,,by its place among the library's functions
-0x00658560,317,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_658560,classified,,by its place among the library's functions
-0x006586a0,29,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6586a0,classified,,by its place among the library's functions
-0x006586c0,140,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6586c0,classified,,by its place among the library's functions
-0x00658750,756,thirdparty,libpng zlib libjpeg Vorbis,Zlib_658750,classified,,by its place among the library's functions
-0x00658a50,209,thirdparty,libpng zlib libjpeg Vorbis,Zlib_658a50,classified,,by its place among the library's functions
-0x00658b30,80,thirdparty,libpng zlib libjpeg Vorbis,Zlib_658b30,classified,,by its place among the library's functions
-0x00658b80,197,thirdparty,libpng zlib libjpeg Vorbis,Zlib_658b80,classified,,by its place among the library's functions
-0x00658c50,899,thirdparty,libpng zlib libjpeg Vorbis,Zlib_658c50,classified,,by its place among the library's functions
-0x00658fe0,286,thirdparty,libpng zlib libjpeg Vorbis,Zlib_658fe0,classified,,by its place among the library's functions
-0x00659100,152,thirdparty,libpng zlib libjpeg Vorbis,Zlib_659100,classified,,by its place among the library's functions
-0x006591a0,230,thirdparty,libpng zlib libjpeg Vorbis,Zlib_6591a0,classified,,by its place among the library's functions
-0x00659290,778,thirdparty,libpng zlib libjpeg Vorbis,Zlib_659290,classified,,by its place among the library's functions
-0x006595a0,551,thirdparty,libpng zlib libjpeg Vorbis,Zlib_6595a0,classified,,by its place among the library's functions
-0x006597d0,576,thirdparty,libpng zlib libjpeg Vorbis,Zlib_6597d0,classified,,by its place among the library's functions
-0x00659a10,1320,thirdparty,libpng zlib libjpeg Vorbis,Zlib_659a10,classified,,by its place among the library's functions
-0x00659f40,1723,thirdparty,libpng zlib libjpeg Vorbis,Zlib_659f40,classified,,by its place among the library's functions
-0x0065a600,107,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateReset,classified,,
-0x0065a670,107,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateEnd,classified,,
-0x0065a6e0,360,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateInit,classified,,
-0x0065a850,27,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateInitForward,classified,,
-0x0065a870,1724,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Inflate,classified,,
-0x0065af30,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65af30,classified,,by its place among the library's functions
-0x0065af70,21,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65af70,classified,,by its place among the library's functions
-0x0065af90,169,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65af90,classified,,by its place among the library's functions
-0x0065b040,42,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65b040,classified,,by its place among the library's functions
-0x0065b070,474,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65b070,classified,,by its place among the library's functions
-0x0065b250,330,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65b250,classified,,by its place among the library's functions
-0x0065b3a0,338,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65b3a0,classified,,by its place among the library's functions
-0x0065b500,1140,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65b500,classified,,by its place among the library's functions
-0x0065b980,307,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65b980,classified,,by its place among the library's functions
-0x0065bac0,52,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bac0,classified,,by its place among the library's functions
-0x0065bb00,184,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bb00,classified,,by its place among the library's functions
-0x0065bbc0,175,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bbc0,classified,,by its place among the library's functions
-0x0065bc70,59,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bc70,classified,,by its place among the library's functions
-0x0065bcb0,590,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bcb0,classified,,by its place among the library's functions
-0x0065bf00,159,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bf00,classified,,by its place among the library's functions
-0x0065bfa0,35,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bfa0,classified,,by its place among the library's functions
-0x0065bfd0,356,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65bfd0,classified,,by its place among the library's functions
-0x0065c140,1717,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65c140,classified,,by its place among the library's functions
-0x0065c800,139,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65c800,classified,,by its place among the library's functions
-0x0065c890,52,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65c890,classified,,by its place among the library's functions
-0x0065c8d0,26,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65c8d0,classified,,by its place among the library's functions
-0x0065c8f0,174,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65c8f0,classified,,by its place among the library's functions
-0x0065c9a0,27,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65c9a0,classified,,by its place among the library's functions
-0x0065c9c0,179,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65c9c0,classified,,by its place among the library's functions
-0x0065ca80,101,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65ca80,classified,,by its place among the library's functions
-0x0065caf0,55,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65caf0,classified,,by its place among the library's functions
-0x0065cb30,59,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cb30,classified,,by its place among the library's functions
-0x0065cb70,24,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cb70,classified,,by its place among the library's functions
-0x0065cb90,34,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cb90,classified,,by its place among the library's functions
-0x0065cbc0,247,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cbc0,classified,,by its place among the library's functions
-0x0065ccc0,139,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65ccc0,classified,,by its place among the library's functions
-0x0065cd50,318,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cd50,classified,,by its place among the library's functions
-0x0065ce90,133,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65ce90,classified,,by its place among the library's functions
-0x0065cf20,43,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cf20,classified,,by its place among the library's functions
-0x0065cf50,105,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cf50,classified,,by its place among the library's functions
-0x0065cfc0,38,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cfc0,classified,,by its place among the library's functions
-0x0065cff0,57,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65cff0,classified,,by its place among the library's functions
-0x0065d030,83,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d030,classified,,by its place among the library's functions
-0x0065d090,100,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d090,classified,,by its place among the library's functions
-0x0065d100,103,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d100,classified,,by its place among the library's functions
-0x0065d170,105,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d170,classified,,by its place among the library's functions
-0x0065d1e0,55,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d1e0,classified,,by its place among the library's functions
-0x0065d220,224,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d220,classified,,by its place among the library's functions
-0x0065d300,234,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d300,classified,,by its place among the library's functions
-0x0065d3f0,45,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d3f0,classified,,by its place among the library's functions
-0x0065d420,48,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d420,classified,,by its place among the library's functions
-0x0065d450,48,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d450,classified,,by its place among the library's functions
-0x0065d480,48,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d480,classified,,by its place among the library's functions
-0x0065d4b0,42,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d4b0,classified,,by its place among the library's functions
-0x0065d4e0,42,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d4e0,classified,,by its place among the library's functions
-0x0065d510,42,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d510,classified,,by its place among the library's functions
-0x0065d540,52,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d540,classified,,by its place among the library's functions
-0x0065d580,67,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d580,classified,,by its place among the library's functions
-0x0065d5d0,238,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d5d0,classified,,by its place among the library's functions
-0x0065d6c0,100,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d6c0,classified,,by its place among the library's functions
-0x0065d730,170,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d730,classified,,by its place among the library's functions
-0x0065d7e0,899,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65d7e0,classified,,by its place among the library's functions
-0x0065db70,82,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65db70,classified,,by its place among the library's functions
-0x0065dbd0,45,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65dbd0,classified,,by its place among the library's functions
-0x0065dc00,59,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65dc00,classified,,by its place among the library's functions
-0x0065dc40,139,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65dc40,classified,,by its place among the library's functions
-0x0065dcd0,661,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65dcd0,classified,,by its place among the library's functions
-0x0065df70,267,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65df70,classified,,by its place among the library's functions
-0x0065e080,210,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e080,classified,,by its place among the library's functions
-0x0065e160,28,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e160,classified,,by its place among the library's functions
-0x0065e180,680,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e180,classified,,by its place among the library's functions
-0x0065e430,23,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e430,classified,,by its place among the library's functions
-0x0065e450,43,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e450,classified,,by its place among the library's functions
-0x0065e480,58,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e480,classified,,by its place among the library's functions
-0x0065e4c0,69,thirdparty,libpng zlib libjpeg Vorbis,Ogg_65e4c0,classified,,by its place among the library's functions
-0x0065e510,527,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65e510,classified,,by its place among the library's functions
-0x0065e720,153,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_65e720,classified,,by its place among the library's functions
-0x0065e7c0,56,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteData,classified,,
-0x0065e800,61,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultWrite,classified,,
-0x0065e840,35,thirdparty,libpng zlib libjpeg Vorbis,Png_65e840,classified,,by its place among the library's functions
-0x0065e870,35,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultFlush,classified,,
-0x0065e8a0,127,thirdparty,libpng zlib libjpeg Vorbis,Png_SetWriteFunction,classified,,
-0x0065e920,71,thirdparty,libpng zlib libjpeg Vorbis,Png_PutInt32,classified,,
-0x0065e970,71,thirdparty,libpng zlib libjpeg Vorbis,Png_PutSignedInt32,classified,,
-0x0065e9c0,36,thirdparty,libpng zlib libjpeg Vorbis,Png_PutInt16,classified,,
-0x0065e9f0,57,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunk,classified,,
-0x0065ea30,90,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunkStart,classified,,
-0x0065ea90,57,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunkData,classified,,
-0x0065ead0,48,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunkEnd,classified,,
-0x0065eb00,52,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteSignature,classified,,
-0x0065eb40,1128,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteIHDR,classified,,
-0x0065efb0,247,thirdparty,libpng zlib libjpeg Vorbis,Png_WritePLTE,classified,,
-0x0065f0b0,45,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteIDAT,classified,,
-0x0065f0e0,41,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteIEND,classified,,
-0x0065f110,94,thirdparty,libpng zlib libjpeg Vorbis,Png_WritegAMA,classified,,
-0x0065f170,60,thirdparty,libpng zlib libjpeg Vorbis,Png_WritesRGB,classified,,
-0x0065f1b0,362,thirdparty,libpng zlib libjpeg Vorbis,Png_WritesBIT,classified,,
-0x0065f320,980,thirdparty,libpng zlib libjpeg Vorbis,Png_WritecHRM,classified,,
-0x0065f700,268,thirdparty,libpng zlib libjpeg Vorbis,Png_WritetRNS,classified,,
-0x0065f810,292,thirdparty,libpng zlib libjpeg Vorbis,Png_WritebKGD,classified,,
-0x0065f940,148,thirdparty,libpng zlib libjpeg Vorbis,Png_WritehIST,classified,,
-0x0065f9e0,612,thirdparty,libpng zlib libjpeg Vorbis,Png_CheckKeyword,classified,,
-0x0065fc50,195,thirdparty,libpng zlib libjpeg Vorbis,Png_WritetEXt,classified,,
-0x0065fd20,1330,thirdparty,libpng zlib libjpeg Vorbis,Png_WritezTXt,classified,,
-0x00660260,114,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteoFFs,classified,,
-0x006602e0,453,thirdparty,libpng zlib libjpeg Vorbis,Png_WritepCAL,classified,,
-0x006604b0,114,thirdparty,libpng zlib libjpeg Vorbis,Png_WritepHYs,classified,,
-0x00660530,208,thirdparty,libpng zlib libjpeg Vorbis,Png_WritetIME,classified,,
-0x00660600,633,thirdparty,libpng zlib libjpeg Vorbis,Png_660600,classified,,by its place among the library's functions
-0x00660880,708,thirdparty,libpng zlib libjpeg Vorbis,Png_660880,classified,,by its place among the library's functions
-0x00660b50,828,thirdparty,libpng zlib libjpeg Vorbis,Png_660b50,classified,,by its place among the library's functions
-0x00660e90,6385,thirdparty,libpng zlib libjpeg Vorbis,Png_660e90,classified,,by its place among the library's functions
-0x00662790,340,thirdparty,libpng zlib libjpeg Vorbis,Png_662790,classified,,by its place among the library's functions
-0x006628f0,86,thirdparty,libpng zlib libjpeg Vorbis,Png_6628f0,classified,,by its place among the library's functions
-0x00662950,23,thirdparty,libpng zlib libjpeg Vorbis,Png_662950,classified,,by its place among the library's functions
-0x00662970,65,thirdparty,libpng zlib libjpeg Vorbis,Png_Allocate,classified,,
-0x006629c0,31,thirdparty,libpng zlib libjpeg Vorbis,Png_Free,classified,,
-0x006629e0,59,thirdparty,libpng zlib libjpeg Vorbis,Png_CopyChecked,classified,,
-0x00662a20,59,thirdparty,libpng zlib libjpeg Vorbis,Png_SetChecked,classified,,
-0x00662a60,480,thirdparty,libpng zlib libjpeg Vorbis,Png_662a60,classified,,by its place among the library's functions
-0x00662c40,614,thirdparty,libpng zlib libjpeg Vorbis,Png_662c40,classified,,by its place among the library's functions
-0x00662eb0,1016,thirdparty,libpng zlib libjpeg Vorbis,Png_662eb0,classified,,by its place among the library's functions
-0x006632b0,834,thirdparty,libpng zlib libjpeg Vorbis,Png_6632b0,classified,,by its place among the library's functions
-0x00663600,846,thirdparty,libpng zlib libjpeg Vorbis,Png_663600,classified,,by its place among the library's functions
-0x00663950,258,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_663950,classified,,by its place among the library's functions
-0x00663a60,836,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_663a60,classified,,by its place among the library's functions
-0x00663db0,234,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_663db0,classified,,by its place among the library's functions
-0x00663ea0,907,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_663ea0,classified,,by its place among the library's functions
-0x00664230,551,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_664230,classified,,by its place among the library's functions
-0x00664460,67,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_664460,classified,,by its place among the library's functions
-0x006644b0,82,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6644b0,classified,,by its place among the library's functions
-0x00664510,56,thirdparty,libpng zlib libjpeg Vorbis,Png_GetUInt32,classified,,
-0x00664550,34,thirdparty,libpng zlib libjpeg Vorbis,Png_GetUInt16,classified,,
-0x00664580,45,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadCrcData,classified,,
-0x006645b0,231,thirdparty,libpng zlib libjpeg Vorbis,Png_FinishCrc,classified,,
-0x006646a0,144,thirdparty,libpng zlib libjpeg Vorbis,Png_CrcError,classified,,
-0x00664730,724,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadIHDR,classified,,
-0x00664a10,525,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadPLTE,classified,,
-0x00664c20,106,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadIEND,classified,,
-0x00664c90,474,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadgAMA,classified,,
-0x00664e70,477,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadsBIT,classified,,
-0x00665050,1884,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadcHRM,classified,,
-0x006657b0,824,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadsRGB,classified,,
-0x00665af0,784,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadtRNS,classified,,
-0x00665e00,769,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadbKGD,classified,,
-0x00666110,430,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadhIST,classified,,
-0x006662c0,312,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadpHYs,classified,,
-0x00666400,312,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadoFFs,classified,,
-0x00666540,804,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadpCAL,classified,,
-0x00666870,289,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadtIME,classified,,
-0x006669a0,300,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadtEXt,classified,,
-0x00666ad0,1271,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadzTXt,classified,,
-0x00666fd0,108,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadUnknown,classified,,
-0x00667040,226,thirdparty,libpng zlib libjpeg Vorbis,Png_CheckChunkName,classified,,
-0x00667130,1218,thirdparty,libpng zlib libjpeg Vorbis,Png_667130,classified,,by its place among the library's functions
-0x00667600,1608,thirdparty,libpng zlib libjpeg Vorbis,Png_667600,classified,,by its place among the library's functions
-0x00667c50,956,thirdparty,libpng zlib libjpeg Vorbis,Png_UndoFilter,classified,,
-0x00668010,1021,thirdparty,libpng zlib libjpeg Vorbis,Png_FinishRow,classified,,
-0x00668410,978,thirdparty,libpng zlib libjpeg Vorbis,Png_StartRow,classified,,
-0x006687f0,800,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6687f0,classified,,by its place among the library's functions
-0x00668b10,678,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_668b10,classified,,by its place among the library's functions
-0x00668dc0,221,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_668dc0,classified,,by its place among the library's functions
-0x00668ea0,92,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_668ea0,classified,,by its place among the library's functions
-0x00668f00,20,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_668f00,classified,,by its place among the library's functions
-0x00668f20,275,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_668f20,classified,,by its place among the library's functions
-0x00669040,100,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669040,classified,,by its place among the library's functions
-0x006690b0,104,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6690b0,classified,,by its place among the library's functions
-0x00669120,44,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669120,classified,,by its place among the library's functions
-0x00669150,452,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669150,classified,,by its place among the library's functions
-0x00669320,242,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669320,classified,,by its place among the library's functions
-0x00669420,259,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669420,classified,,by its place among the library's functions
-0x00669530,273,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669530,classified,,by its place among the library's functions
-0x00669650,161,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669650,classified,,by its place among the library's functions
-0x00669700,161,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669700,classified,,by its place among the library's functions
-0x006697b0,711,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6697b0,classified,,by its place among the library's functions
-0x00669a80,332,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669a80,classified,,by its place among the library's functions
-0x00669bd0,335,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669bd0,classified,,by its place among the library's functions
-0x00669d20,507,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669d20,classified,,by its place among the library's functions
-0x00669f20,510,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_669f20,classified,,by its place among the library's functions
-0x0066a120,442,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a120,classified,,by its place among the library's functions
-0x0066a2e0,93,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a2e0,classified,,by its place among the library's functions
-0x0066a340,511,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a340,classified,,by its place among the library's functions
-0x0066a540,114,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a540,classified,,by its place among the library's functions
-0x0066a5c0,38,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a5c0,classified,,by its place among the library's functions
-0x0066a5f0,51,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a5f0,classified,,by its place among the library's functions
-0x0066a630,313,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a630,classified,,by its place among the library's functions
-0x0066a770,327,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a770,classified,,by its place among the library's functions
-0x0066a8c0,58,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a8c0,classified,,by its place among the library's functions
-0x0066a900,305,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66a900,classified,,by its place among the library's functions
-0x0066aa40,343,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66aa40,classified,,by its place among the library's functions
-0x0066aba0,249,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66aba0,classified,,by its place among the library's functions
-0x0066aca0,220,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66aca0,classified,,by its place among the library's functions
-0x0066ad80,77,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66ad80,classified,,by its place among the library's functions
-0x0066add0,21,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66add0,classified,,by its place among the library's functions
-0x0066adf0,99,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66adf0,classified,,by its place among the library's functions
-0x0066ae60,368,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66ae60,classified,,by its place among the library's functions
-0x0066afd0,292,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66afd0,classified,,by its place among the library's functions
-0x0066b100,22,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b100,classified,,by its place among the library's functions
-0x0066b120,199,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b120,classified,,by its place among the library's functions
-0x0066b1f0,123,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b1f0,classified,,by its place among the library's functions
-0x0066b270,19,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b270,classified,,by its place among the library's functions
-0x0066b290,30,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b290,classified,,by its place among the library's functions
-0x0066b2b0,119,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b2b0,classified,,by its place among the library's functions
-0x0066b330,28,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b330,classified,,by its place among the library's functions
-0x0066b350,23,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b350,classified,,by its place among the library's functions
-0x0066b370,287,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_66b370,classified,,by its place among the library's functions
-0x0066b490,150,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66b490,classified,,by its place among the library's functions
-0x0066b530,204,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66b530,classified,,by its place among the library's functions
-0x0066b600,393,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66b600,classified,,by its place among the library's functions
-0x0066b790,782,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66b790,classified,,by its place among the library's functions
-0x0066baa0,204,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66baa0,classified,,by its place among the library's functions
-0x0066bb70,917,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66bb70,classified,,by its place among the library's functions
-0x0066bf10,416,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66bf10,classified,,by its place among the library's functions
-0x0066c0b0,2657,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66c0b0,classified,,by its place among the library's functions
-0x0066cb20,180,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66cb20,classified,,by its place among the library's functions
-0x0066cbe0,1265,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66cbe0,classified,,by its place among the library's functions
-0x0066d0e0,309,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66d0e0,classified,,by its place among the library's functions
-0x0066d220,1209,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66d220,classified,,by its place among the library's functions
-0x0066d6e0,934,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66d6e0,classified,,by its place among the library's functions
-0x0066da90,2024,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66da90,classified,,by its place among the library's functions
-0x0066e280,168,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e280,classified,,by its place among the library's functions
-0x0066e330,63,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e330,classified,,by its place among the library's functions
-0x0066e370,229,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e370,classified,,by its place among the library's functions
-0x0066e460,184,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e460,classified,,by its place among the library's functions
-0x0066e520,264,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e520,classified,,by its place among the library's functions
-0x0066e630,576,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e630,classified,,by its place among the library's functions
-0x0066e870,39,thirdparty,libpng zlib libjpeg Vorbis,Zlib_AllocateCallback,classified,,
-0x0066e8a0,17,thirdparty,libpng zlib libjpeg Vorbis,Zlib_FreeCallback,classified,,
-0x0066e8c0,187,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e8c0,classified,,by its place among the library's functions
-0x0066e980,260,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66e980,classified,,by its place among the library's functions
-0x0066ea90,4916,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateBlocks,classified,,
-0x0066fdd0,97,thirdparty,libpng zlib libjpeg Vorbis,Zlib_66fdd0,classified,,by its place among the library's functions
-0x0066fe40,58,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_66fe40,classified,,by its place among the library's functions
-0x0066fe80,156,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_66fe80,classified,,by its place among the library's functions
-0x0066ff20,101,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_66ff20,classified,,by its place among the library's functions
-0x0066ff90,799,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_66ff90,classified,,by its place among the library's functions
-0x006702b0,98,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6702b0,classified,,by its place among the library's functions
-0x00670320,108,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670320,classified,,by its place among the library's functions
-0x00670390,33,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670390,classified,,by its place among the library's functions
-0x006703c0,827,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6703c0,classified,,by its place among the library's functions
-0x00670700,126,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670700,classified,,by its place among the library's functions
-0x00670780,267,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670780,classified,,by its place among the library's functions
-0x00670890,136,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670890,classified,,by its place among the library's functions
-0x00670920,790,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670920,classified,,by its place among the library's functions
-0x00670c40,209,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670c40,classified,,by its place among the library's functions
-0x00670d20,1102,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_670d20,classified,,by its place among the library's functions
-0x00671170,69,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_671170,classified,,by its place among the library's functions
-0x006711c0,29,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6711c0,classified,,by its place among the library's functions
-0x006711e0,141,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6711e0,classified,,by its place among the library's functions
-0x00671270,43,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_671270,classified,,by its place among the library's functions
-0x006712a0,1357,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6712a0,classified,,by its place among the library's functions
-0x006717f0,909,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6717f0,classified,,by its place among the library's functions
-0x00671b80,141,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_671b80,classified,,by its place among the library's functions
-0x00671c10,403,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_671c10,classified,,by its place among the library's functions
-0x00671db0,52,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_671db0,classified,,by its place among the library's functions
-0x00671df0,562,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_671df0,classified,,by its place among the library's functions
-0x00672030,324,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_672030,classified,,by its place among the library's functions
-0x00672180,296,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_672180,classified,,by its place among the library's functions
-0x006722b0,420,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6722b0,classified,,by its place among the library's functions
-0x00672460,425,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_672460,classified,,by its place among the library's functions
-0x00672610,441,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_672610,classified,,by its place among the library's functions
-0x006727d0,483,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6727d0,classified,,by its place among the library's functions
-0x006729c0,1117,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6729c0,classified,,by its place among the library's functions
-0x00672e20,442,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_672e20,classified,,by its place among the library's functions
-0x00672fe0,333,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_672fe0,classified,,by its place among the library's functions
-0x00673130,187,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673130,classified,,by its place among the library's functions
-0x006731f0,1560,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6731f0,classified,,by its place among the library's functions
-0x00673810,122,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673810,classified,,by its place among the library's functions
-0x00673890,371,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673890,classified,,by its place among the library's functions
-0x00673a10,28,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673a10,classified,,by its place among the library's functions
-0x00673a30,29,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673a30,classified,,by its place among the library's functions
-0x00673a50,453,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673a50,classified,,by its place among the library's functions
-0x00673c20,425,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673c20,classified,,by its place among the library's functions
-0x00673dd0,189,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673dd0,classified,,by its place among the library's functions
-0x00673e90,172,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673e90,classified,,by its place among the library's functions
-0x00673f40,219,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_673f40,classified,,by its place among the library's functions
-0x00674020,248,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674020,classified,,by its place among the library's functions
-0x00674120,320,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674120,classified,,by its place among the library's functions
-0x00674260,376,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674260,classified,,by its place among the library's functions
-0x006743e0,577,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6743e0,classified,,by its place among the library's functions
-0x00674630,100,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674630,classified,,by its place among the library's functions
-0x006746a0,343,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6746a0,classified,,by its place among the library's functions
-0x00674800,33,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674800,classified,,by its place among the library's functions
-0x00674830,239,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674830,classified,,by its place among the library's functions
-0x00674920,776,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674920,classified,,by its place among the library's functions
-0x00674c30,173,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674c30,classified,,by its place among the library's functions
-0x00674ce0,47,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674ce0,classified,,by its place among the library's functions
-0x00674d10,351,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674d10,classified,,by its place among the library's functions
-0x00674e70,13,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674e70,classified,,by its place among the library's functions
-0x00674e80,14,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674e80,classified,,by its place among the library's functions
-0x00674e90,276,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674e90,classified,,by its place among the library's functions
-0x00674fb0,149,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_674fb0,classified,,by its place among the library's functions
-0x00675050,205,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675050,classified,,by its place among the library's functions
-0x00675120,324,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675120,classified,,by its place among the library's functions
-0x00675270,506,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675270,classified,,by its place among the library's functions
-0x00675470,715,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675470,classified,,by its place among the library's functions
-0x00675740,910,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675740,classified,,by its place among the library's functions
-0x00675ad0,197,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675ad0,classified,,by its place among the library's functions
-0x00675ba0,758,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675ba0,classified,,by its place among the library's functions
-0x00675ea0,862,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_675ea0,classified,,by its place among the library's functions
-0x00676200,327,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676200,classified,,by its place among the library's functions
-0x00676350,1720,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676350,classified,,by its place among the library's functions
-0x00676a10,223,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676a10,classified,,by its place among the library's functions
-0x00676af0,297,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676af0,classified,,by its place among the library's functions
-0x00676c20,332,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676c20,classified,,by its place among the library's functions
-0x00676d70,176,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676d70,classified,,by its place among the library's functions
-0x00676e20,40,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676e20,classified,,by its place among the library's functions
-0x00676e50,146,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676e50,classified,,by its place among the library's functions
-0x00676ef0,382,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_676ef0,classified,,by its place among the library's functions
-0x00677070,5,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677070,classified,,by its place among the library's functions
-0x00677080,752,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677080,classified,,by its place among the library's functions
-0x00677370,125,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677370,classified,,by its place among the library's functions
-0x006773f0,30,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6773f0,classified,,by its place among the library's functions
-0x00677410,94,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677410,classified,,by its place among the library's functions
-0x00677470,695,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677470,classified,,by its place among the library's functions
-0x00677730,571,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677730,classified,,by its place among the library's functions
-0x00677970,540,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677970,classified,,by its place among the library's functions
-0x00677b90,366,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677b90,classified,,by its place among the library's functions
-0x00677d00,2939,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_677d00,classified,,by its place among the library's functions
-0x00678880,393,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_678880,classified,,by its place among the library's functions
-0x00678a10,209,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_678a10,classified,,by its place among the library's functions
-0x00678af0,105,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_678af0,classified,,by its place among the library's functions
-0x00678b60,96,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_678b60,classified,,by its place among the library's functions
-0x00678bc0,1254,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_678bc0,classified,,by its place among the library's functions
-0x006790b0,472,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6790b0,classified,,by its place among the library's functions
-0x00679290,407,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679290,classified,,by its place among the library's functions
-0x00679430,253,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679430,classified,,by its place among the library's functions
-0x00679530,1052,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679530,classified,,by its place among the library's functions
-0x00679950,690,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679950,classified,,by its place among the library's functions
-0x00679c10,497,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679c10,classified,,by its place among the library's functions
-0x00679e10,277,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679e10,classified,,by its place among the library's functions
-0x00679f30,955,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_679f30,classified,,by its place among the library's functions
-0x0067a2f0,255,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a2f0,classified,,by its place among the library's functions
-0x0067a3f0,58,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a3f0,classified,,by its place among the library's functions
-0x0067a430,412,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a430,classified,,by its place among the library's functions
-0x0067a5d0,27,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a5d0,classified,,by its place among the library's functions
-0x0067a5f0,473,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a5f0,classified,,by its place among the library's functions
-0x0067a7d0,297,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a7d0,classified,,by its place among the library's functions
-0x0067a900,39,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a900,classified,,by its place among the library's functions
-0x0067a930,278,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67a930,classified,,by its place among the library's functions
-0x0067aa50,83,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67aa50,classified,,by its place among the library's functions
-0x0067aab0,546,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67aab0,classified,,by its place among the library's functions
-0x0067ace0,796,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ace0,classified,,by its place among the library's functions
-0x0067b000,188,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b000,classified,,by its place among the library's functions
-0x0067b0c0,280,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b0c0,classified,,by its place among the library's functions
-0x0067b1e0,380,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b1e0,classified,,by its place among the library's functions
-0x0067b360,300,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b360,classified,,by its place among the library's functions
-0x0067b490,240,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b490,classified,,by its place among the library's functions
-0x0067b580,182,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b580,classified,,by its place among the library's functions
-0x0067b640,165,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b640,classified,,by its place among the library's functions
-0x0067b6f0,473,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b6f0,classified,,by its place among the library's functions
-0x0067b8d0,44,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b8d0,classified,,by its place among the library's functions
-0x0067b900,323,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67b900,classified,,by its place among the library's functions
-0x0067ba50,295,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ba50,classified,,by its place among the library's functions
-0x0067bb80,165,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bb80,classified,,by its place among the library's functions
-0x0067bc30,259,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bc30,classified,,by its place among the library's functions
-0x0067bd40,270,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bd40,classified,,by its place among the library's functions
-0x0067be50,232,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67be50,classified,,by its place among the library's functions
-0x0067bf40,17,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bf40,classified,,by its place among the library's functions
-0x0067bf60,8,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bf60,classified,,by its place among the library's functions
-0x0067bf70,33,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bf70,classified,,by its place among the library's functions
-0x0067bfa0,7,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bfa0,classified,,by its place among the library's functions
-0x0067bfb0,273,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67bfb0,classified,,by its place among the library's functions
-0x0067c0d0,349,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c0d0,classified,,by its place among the library's functions
-0x0067c230,212,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c230,classified,,by its place among the library's functions
-0x0067c310,399,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c310,classified,,by its place among the library's functions
-0x0067c4a0,131,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c4a0,classified,,by its place among the library's functions
-0x0067c530,173,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c530,classified,,by its place among the library's functions
-0x0067c5e0,960,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c5e0,classified,,by its place among the library's functions
-0x0067c9a0,128,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67c9a0,classified,,by its place among the library's functions
-0x0067ca20,242,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ca20,classified,,by its place among the library's functions
-0x0067cb20,211,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67cb20,classified,,by its place among the library's functions
-0x0067cc00,837,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67cc00,classified,,by its place among the library's functions
-0x0067cf50,1753,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67cf50,classified,,by its place among the library's functions
-0x0067d630,386,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67d630,classified,,by its place among the library's functions
-0x0067d7c0,742,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67d7c0,classified,,by its place among the library's functions
-0x0067dab0,687,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67dab0,classified,,by its place among the library's functions
-0x0067dd60,60,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67dd60,classified,,by its place among the library's functions
-0x0067dda0,179,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67dda0,classified,,by its place among the library's functions
-0x0067de60,289,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67de60,classified,,by its place among the library's functions
-0x0067df90,122,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67df90,classified,,by its place among the library's functions
-0x0067e010,248,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67e010,classified,,by its place among the library's functions
-0x0067e110,693,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67e110,classified,,by its place among the library's functions
-0x0067e3d0,687,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67e3d0,classified,,by its place among the library's functions
-0x0067e680,511,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67e680,classified,,by its place among the library's functions
-0x0067e880,286,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67e880,classified,,by its place among the library's functions
-0x0067e9a0,103,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67e9a0,classified,,by its place among the library's functions
-0x0067ea10,68,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ea10,classified,,by its place among the library's functions
-0x0067ea60,531,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ea60,classified,,by its place among the library's functions
-0x0067ec80,617,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ec80,classified,,by its place among the library's functions
-0x0067eef0,330,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67eef0,classified,,by its place among the library's functions
-0x0067f040,258,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67f040,classified,,by its place among the library's functions
-0x0067f150,666,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67f150,classified,,by its place among the library's functions
-0x0067f3f0,944,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67f3f0,classified,,by its place among the library's functions
-0x0067f7a0,873,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67f7a0,classified,,by its place among the library's functions
-0x0067fb10,235,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67fb10,classified,,by its place among the library's functions
-0x0067fc00,119,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67fc00,classified,,by its place among the library's functions
-0x0067fc80,145,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67fc80,classified,,by its place among the library's functions
-0x0067fd20,361,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67fd20,classified,,by its place among the library's functions
-0x0067fe90,81,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67fe90,classified,,by its place among the library's functions
-0x0067fef0,202,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67fef0,classified,,by its place among the library's functions
-0x0067ffc0,262,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_67ffc0,classified,,by its place among the library's functions
-0x006800d0,911,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6800d0,classified,,by its place among the library's functions
-0x00680460,571,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680460,classified,,by its place among the library's functions
-0x006806a0,551,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6806a0,classified,,by its place among the library's functions
-0x006808d0,554,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6808d0,classified,,by its place among the library's functions
-0x00680b00,105,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680b00,classified,,by its place among the library's functions
-0x00680b70,337,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680b70,classified,,by its place among the library's functions
-0x00680cd0,41,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680cd0,classified,,by its place among the library's functions
-0x00680d00,105,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680d00,classified,,by its place among the library's functions
-0x00680d70,65,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680d70,classified,,by its place among the library's functions
-0x00680dc0,204,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680dc0,classified,,by its place among the library's functions
-0x00680e90,263,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680e90,classified,,by its place among the library's functions
-0x00680fa0,483,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_680fa0,classified,,by its place among the library's functions
-0x00681190,613,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681190,classified,,by its place among the library's functions
-0x00681400,293,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681400,classified,,by its place among the library's functions
-0x00681530,1095,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681530,classified,,by its place among the library's functions
-0x00681980,102,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681980,classified,,by its place among the library's functions
-0x006819f0,277,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6819f0,classified,,by its place among the library's functions
-0x00681b10,119,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681b10,classified,,by its place among the library's functions
-0x00681b90,526,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681b90,classified,,by its place among the library's functions
-0x00681da0,782,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_681da0,classified,,by its place among the library's functions
-0x006820b0,73,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6820b0,classified,,by its place among the library's functions
-0x00682100,339,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682100,classified,,by its place among the library's functions
-0x00682260,54,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682260,classified,,by its place among the library's functions
-0x006822a0,605,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6822a0,classified,,by its place among the library's functions
-0x00682500,234,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682500,classified,,by its place among the library's functions
-0x006825f0,457,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6825f0,classified,,by its place among the library's functions
-0x006827c0,203,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6827c0,classified,,by its place among the library's functions
-0x00682890,372,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682890,classified,,by its place among the library's functions
-0x00682a10,275,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682a10,classified,,by its place among the library's functions
-0x00682b30,1001,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682b30,classified,,by its place among the library's functions
-0x00682f20,303,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_682f20,classified,,by its place among the library's functions
-0x00683050,137,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_683050,classified,,by its place among the library's functions
-0x006830e0,2066,thirdparty,libpng zlib libjpeg Vorbis,Zlib_BuildHuffmanTable,classified,,
-0x00683900,172,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateTreesBits,classified,,
-0x006839b0,397,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateTreesDynamic,classified,,
-0x00683b40,46,thirdparty,libpng zlib libjpeg Vorbis,Zlib_683b40,classified,,by its place among the library's functions
-0x00683b70,471,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateFlush,classified,,
-0x00683d50,87,thirdparty,libpng zlib libjpeg Vorbis,Zlib_683d50,classified,,by its place among the library's functions
-0x00683db0,3364,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateCodes,classified,,
-0x00684ae0,27,thirdparty,libpng zlib libjpeg Vorbis,Zlib_CallCheckFunction,identified,,
-0x00684b00,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_684b00,classified,,by its place among the library's functions
-0x00684b40,203,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_684b40,classified,,by its place among the library's functions
-0x00684c10,43,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_684c10,classified,,by its place among the library's functions
-0x00684c40,46,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_684c40,classified,,by its place among the library's functions
-0x00684c70,410,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_684c70,classified,,by its place among the library's functions
-0x00684e10,643,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_684e10,classified,,by its place among the library's functions
-0x006850a0,625,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6850a0,classified,,by its place among the library's functions
-0x00685320,127,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685320,classified,,by its place among the library's functions
-0x006853a0,127,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6853a0,classified,,by its place among the library's functions
-0x00685420,530,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685420,classified,,by its place among the library's functions
-0x00685640,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685640,classified,,by its place among the library's functions
-0x00685680,213,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685680,classified,,by its place among the library's functions
-0x00685760,410,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685760,classified,,by its place among the library's functions
-0x00685900,58,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685900,classified,,by its place among the library's functions
-0x00685940,651,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685940,classified,,by its place among the library's functions
-0x00685bd0,1328,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_685bd0,classified,,by its place among the library's functions
-0x00686100,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686100,classified,,by its place among the library's functions
-0x00686140,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686140,classified,,by its place among the library's functions
-0x00686180,749,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686180,classified,,by its place among the library's functions
-0x00686470,21,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686470,classified,,by its place among the library's functions
-0x00686490,768,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686490,classified,,by its place among the library's functions
-0x00686790,109,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686790,classified,,by its place among the library's functions
-0x00686800,321,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686800,classified,,by its place among the library's functions
-0x00686950,954,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686950,classified,,by its place among the library's functions
-0x00686d10,343,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686d10,classified,,by its place among the library's functions
-0x00686e70,107,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686e70,classified,,by its place among the library's functions
-0x00686ee0,70,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686ee0,classified,,by its place among the library's functions
-0x00686f30,109,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686f30,classified,,by its place among the library's functions
-0x00686fa0,140,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_686fa0,classified,,by its place among the library's functions
-0x00687030,1258,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_687030,classified,,by its place among the library's functions
-0x00687520,48,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_687520,classified,,by its place among the library's functions
-0x00687550,96,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_687550,classified,,by its place among the library's functions
-0x006875b0,304,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6875b0,classified,,by its place among the library's functions
-0x006876e0,385,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_6876e0,classified,,by its place among the library's functions
-0x00687870,428,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_687870,classified,,by its place among the library's functions
-0x00687a20,145,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_687a20,classified,,by its place among the library's functions
-0x00687ac0,1606,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_687ac0,classified,,by its place among the library's functions
-0x00688110,695,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_688110,classified,,by its place among the library's functions
-0x006883d0,92,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6883d0,classified,,by its place among the library's functions
-0x00688430,2282,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_688430,classified,,by its place among the library's functions
-0x00688d20,2438,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_688d20,classified,,by its place among the library's functions
-0x006896b0,2913,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_6896b0,classified,,by its place among the library's functions
-0x0068a220,874,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_68a220,classified,,by its place among the library's functions
-0x0068a590,1187,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_68a590,classified,,by its place among the library's functions
-0x0068aa40,898,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_68aa40,classified,,by its place among the library's functions
-0x0068add0,1714,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateFast,classified,,
-0x0068b490,223,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_68b490,classified,,by its place among the library's functions
-0x0068b570,508,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_68b570,classified,,by its place among the library's functions
-0x0068b770,1424,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_68b770,classified,,by its place among the library's functions
-0x0068bd00,4315,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_68bd00,classified,,by its place among the library's functions
-0x0068cde0,190,crt,C and C++ runtime,sub_0068cde0,unknown,,
-0x0068cea0,60,crt,C and C++ runtime,sub_0068cea0,unknown,,
-0x0068cee0,1568,crt,C and C++ runtime,sub_0068cee0,unknown,,
-0x0068d500,5479,crt,C and C++ runtime,sub_0068d500,unknown,,
+0x00646140,85,framework,PopCap application and licence client,OggFile_ClipTo16Bits,identified,re/libraries.md,CLIP_TO_15 (vorbisfile.c)
+0x006461a0,141,framework,PopCap application and licence client,OggFile_GetData,identified,re/libraries.md,_get_data (vorbisfile.c)
+0x00646230,73,framework,PopCap application and licence client,OggFile_SeekHelper,identified,re/libraries.md,_seek_helper (vorbisfile.c)
+0x00646280,294,framework,PopCap application and licence client,OggFile_GetNextPage,identified,re/libraries.md,_get_next_page (vorbisfile.c)
+0x006463b0,341,framework,PopCap application and licence client,OggFile_GetPrevPage,identified,re/libraries.md,_get_prev_page (vorbisfile.c)
+0x00646510,689,framework,PopCap application and licence client,OggFile_BisectForwardSerialno,identified,re/libraries.md,_bisect_forward_serialno (vorbisfile.c)
+0x006467d0,547,framework,PopCap application and licence client,OggFile_FetchHeaders,identified,re/libraries.md,_fetch_headers (vorbisfile.c)
+0x00646a00,1089,framework,PopCap application and licence client,OggFile_PrefetchAllHeaders,identified,re/libraries.md,_prefetch_all_headers (vorbisfile.c)
+0x00646e50,151,framework,PopCap application and licence client,OggFile_MakeDecodeReady,identified,re/libraries.md,_make_decode_ready (vorbisfile.c)
+0x00646ef0,359,framework,PopCap application and licence client,OggFile_OpenSeekable2,identified,re/libraries.md,_open_seekable2 (vorbisfile.c)
+0x00647060,48,framework,PopCap application and licence client,OggFile_DecodeClear,identified,re/libraries.md,_decode_clear (vorbisfile.c)
+0x00647090,1138,framework,PopCap application and licence client,OggFile_FetchAndProcessPacket,identified,re/libraries.md,_fetch_and_process_packet (vorbisfile.c)
+0x00647510,364,framework,PopCap application and licence client,OggFile_Open1,identified,re/libraries.md,_ov_open1 (vorbisfile.c)
+0x00647680,85,framework,PopCap application and licence client,OggFile_Open2,identified,re/libraries.md,_ov_open2 (vorbisfile.c)
+0x006476e0,346,framework,PopCap application and licence client,OggFile_Clear,documented,re/libraries.md,ov_clear (vorbisfile.c)
+0x00647840,86,framework,PopCap application and licence client,OggFile_OpenCallbacks,documented,re/libraries.md,ov_open_callbacks (vorbisfile.c)
+0x006478a0,172,framework,PopCap application and licence client,OggFile_PcmTotal,documented,re/libraries.md,ov_pcm_total (vorbisfile.c)
+0x00647950,1216,framework,PopCap application and licence client,OggFile_RawSeek,identified,re/libraries.md,ov_raw_seek (vorbisfile.c)
+0x00647e10,97,framework,PopCap application and licence client,OggFile_Info,documented,re/libraries.md,ov_info (vorbisfile.c)
+0x00647e80,414,framework,PopCap application and licence client,OggFile_Read,documented,re/libraries.md,ov_read (vorbisfile.c)
+0x00648020,298,thirdparty,libpng zlib libjpeg Vorbis,Png_GetIHDR,documented,re/libraries.md,png_get_IHDR (pngget.c)
+0x00648150,1133,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteInfo,identified,re/libraries.md,png_write_info (pngwrite.c)
+0x006485c0,375,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteEnd,identified,re/libraries.md,png_write_end (pngwrite.c)
+0x00648740,266,thirdparty,libpng zlib libjpeg Vorbis,Png_CreateWriteStruct,documented,re/libraries.md,png_create_write_struct (pngwrite.c)
+0x00648850,71,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteRows,identified,re/libraries.md,png_write_rows (pngwrite.c)
+0x006488a0,800,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteRow,identified,re/libraries.md,png_write_row (pngwrite.c)
+0x00648bc0,340,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteFlush,identified,re/libraries.md,png_write_flush (pngwrite.c)
+0x00648d20,282,thirdparty,libpng zlib libjpeg Vorbis,Png_DestroyWriteStruct,identified,re/libraries.md,png_destroy_write_struct (pngwrite.c)
+0x00648e40,420,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteDestroy,identified,re/libraries.md,png_write_destroy (pngwrite.c)
+0x00648ff0,939,thirdparty,libpng zlib libjpeg Vorbis,Png_SetFilterHeuristics,identified,re/libraries.md,png_set_filter_heuristics (pngwrite.c)
+0x006493a0,23,thirdparty,libpng zlib libjpeg Vorbis,Png_SetExpand,documented,re/libraries.md,png_set_expand (pngrtran.c)
+0x006493c0,23,thirdparty,libpng zlib libjpeg Vorbis,Png_SetGrayToRgb,documented,re/libraries.md,png_set_gray_to_rgb (pngrtran.c)
+0x006493e0,4872,thirdparty,libpng zlib libjpeg Vorbis,Png_InitReadTransformations,identified,re/libraries.md,png_init_read_transformations (pngrtran.c)
+0x0064a6f0,1617,thirdparty,libpng zlib libjpeg Vorbis,Png_DoReadTransformations,identified,re/libraries.md,png_do_read_transformations (pngrtran.c)
+0x0064ad50,534,thirdparty,libpng zlib libjpeg Vorbis,Png_DoUnpack,identified,re/libraries.md,png_do_unpack (pngrtran.c)
+0x0064af70,811,thirdparty,libpng zlib libjpeg Vorbis,Png_DoUnshift,identified,re/libraries.md,png_do_unshift (pngrtran.c)
+0x0064b2a0,148,thirdparty,libpng zlib libjpeg Vorbis,Png_DoChop,identified,re/libraries.md,png_do_chop (pngrtran.c)
+0x0064b340,834,thirdparty,libpng zlib libjpeg Vorbis,Png_DoReadSwapAlpha,identified,re/libraries.md,png_do_read_swap_alpha (pngrtran.c)
+0x0064b690,846,thirdparty,libpng zlib libjpeg Vorbis,Png_DoReadInvertAlpha,identified,re/libraries.md,png_do_read_invert_alpha (pngrtran.c)
+0x0064b9e0,1808,thirdparty,libpng zlib libjpeg Vorbis,Png_DoReadFiller,identified,re/libraries.md,png_do_read_filler (pngrtran.c)
+0x0064c0f0,912,thirdparty,libpng zlib libjpeg Vorbis,Png_DoGrayToRgb,identified,re/libraries.md,png_do_gray_to_rgb (pngrtran.c)
+0x0064c480,3223,thirdparty,libpng zlib libjpeg Vorbis,Png_DoRgbToGray,identified,re/libraries.md,png_do_rgb_to_gray (pngrtran.c)
+0x0064d120,7128,thirdparty,libpng zlib libjpeg Vorbis,Png_DoBackground,identified,re/libraries.md,png_do_background (pngrtran.c)
+0x0064ed00,1720,thirdparty,libpng zlib libjpeg Vorbis,Png_DoGamma,identified,re/libraries.md,png_do_gamma (pngrtran.c)
+0x0064f3c0,1031,thirdparty,libpng zlib libjpeg Vorbis,Png_DoExpandPalette,identified,re/libraries.md,png_do_expand_palette (pngrtran.c)
+0x0064f7d0,1821,thirdparty,libpng zlib libjpeg Vorbis,Png_DoExpand,identified,re/libraries.md,png_do_expand (pngrtran.c)
+0x0064fef0,628,thirdparty,libpng zlib libjpeg Vorbis,Png_DoDither,identified,re/libraries.md,png_do_dither (pngrtran.c)
+0x00650170,2245,thirdparty,libpng zlib libjpeg Vorbis,Png_BuildGammaTable,identified,re/libraries.md,png_build_gamma_table (pngrtran.c)
+0x00650a40,354,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartDecompress,documented,re/libraries.md,jpeg_start_decompress (jdapistd.c)
+0x00650bb0,291,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_OutputPassSetup,identified,re/libraries.md,output_pass_setup (jdapistd.c)
+0x00650ce0,225,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ReadScanlines,documented,re/libraries.md,jpeg_read_scanlines (jdapistd.c)
+0x00650dd0,456,thirdparty,libpng zlib libjpeg Vorbis,Png_CreateReadStruct,documented,re/libraries.md,png_create_read_struct (pngread.c)
+0x00650fa0,1271,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadInfo,documented,re/libraries.md,png_read_info (pngread.c)
+0x006514a0,1756,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadRow,identified,re/libraries.md,png_read_row (pngread.c)
+0x00651b80,261,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadRows,documented,re/libraries.md,png_read_rows (pngread.c)
+0x00651c90,1062,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadEnd,documented,re/libraries.md,png_read_end (pngread.c)
+0x006520c0,212,thirdparty,libpng zlib libjpeg Vorbis,Png_DestroyReadStruct,documented,re/libraries.md,png_destroy_read_struct (pngread.c)
+0x006521a0,847,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadDestroy,identified,re/libraries.md,png_read_destroy (pngread.c)
+0x006524f0,55,thirdparty,libpng zlib libjpeg Vorbis,Png_SetBKGD,identified,re/libraries.md,png_set_bKGD (pngset.c)
+0x00652530,130,thirdparty,libpng zlib libjpeg Vorbis,Png_SetCHRM,identified,re/libraries.md,png_set_cHRM (pngset.c)
+0x006525c0,43,thirdparty,libpng zlib libjpeg Vorbis,Png_SetGAMA,identified,re/libraries.md,png_set_gAMA (pngset.c)
+0x006525f0,43,thirdparty,libpng zlib libjpeg Vorbis,Png_SetHIST,identified,re/libraries.md,png_set_hIST (pngset.c)
+0x00652620,270,thirdparty,libpng zlib libjpeg Vorbis,Png_SetIHDR,identified,re/libraries.md,png_set_IHDR (pngset.c)
+0x00652730,64,thirdparty,libpng zlib libjpeg Vorbis,Png_SetOFFs,identified,re/libraries.md,png_set_oFFs (pngset.c)
+0x00652770,403,thirdparty,libpng zlib libjpeg Vorbis,Png_SetPCAL,identified,re/libraries.md,png_set_pCAL (pngset.c)
+0x00652910,64,thirdparty,libpng zlib libjpeg Vorbis,Png_SetPHYs,documented,re/libraries.md,png_set_pHYs (pngset.c)
+0x00652950,54,thirdparty,libpng zlib libjpeg Vorbis,Png_SetPLTE,identified,re/libraries.md,png_set_PLTE (pngset.c)
+0x00652990,55,thirdparty,libpng zlib libjpeg Vorbis,Png_SetSBIT,documented,re/libraries.md,png_set_sBIT (pngset.c)
+0x006529d0,45,thirdparty,libpng zlib libjpeg Vorbis,Png_SetSRGB,identified,re/libraries.md,png_set_sRGB (pngset.c)
+0x00652a00,241,thirdparty,libpng zlib libjpeg Vorbis,Png_SetSRGBGAMAAndCHRM,identified,re/libraries.md,png_set_sRGB_gAMA_and_cHRM (pngset.c)
+0x00652b00,447,thirdparty,libpng zlib libjpeg Vorbis,Png_SetText,identified,re/libraries.md,png_set_text (pngset.c)
+0x00652cc0,72,thirdparty,libpng zlib libjpeg Vorbis,Png_SetTIME,identified,re/libraries.md,png_set_tIME (pngset.c)
+0x00652d10,100,thirdparty,libpng zlib libjpeg Vorbis,Png_SetTRNS,identified,re/libraries.md,png_set_tRNS (pngset.c)
+0x00652d80,379,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CreateDecompress,documented,re/libraries.md,jpeg_CreateDecompress (jdapimin.c)
+0x00652f00,730,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DefaultDecompressParms,identified,re/libraries.md,default_decompress_parms (jdapimin.c)
+0x006531e0,178,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ReadHeader,documented,re/libraries.md,jpeg_read_header (jdapimin.c)
+0x006532a0,279,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ConsumeInput,identified,re/libraries.md,jpeg_consume_input (jdapimin.c)
+0x006533c0,272,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishDecompress,documented,re/libraries.md,jpeg_finish_decompress (jdapimin.c)
+0x006534d0,90,thirdparty,libpng zlib libjpeg Vorbis,Png_SigCmp,identified,re/libraries.md,png_sig_cmp (png.c)
+0x00653530,120,thirdparty,libpng zlib libjpeg Vorbis,Png_Zalloc,identified,re/libraries.md,png_zalloc (png.c)
+0x006535b0,21,thirdparty,libpng zlib libjpeg Vorbis,Png_Zfree,identified,re/libraries.md,png_zfree (png.c)
+0x006535d0,28,thirdparty,libpng zlib libjpeg Vorbis,Png_ResetCrc,identified,re/libraries.md,png_reset_crc (png.c)
+0x006535f0,119,thirdparty,libpng zlib libjpeg Vorbis,Png_CalculateCrc,identified,re/libraries.md,png_calculate_crc (png.c)
+0x00653670,52,thirdparty,libpng zlib libjpeg Vorbis,Png_CreateInfoStruct,documented,re/libraries.md,png_create_info_struct (png.c)
+0x006536b0,24,thirdparty,libpng zlib libjpeg Vorbis,Png_InfoInit,identified,re/libraries.md,png_info_init (png.c)
+0x006536d0,251,thirdparty,libpng zlib libjpeg Vorbis,Png_InfoDestroy,identified,re/libraries.md,png_info_destroy (png.c)
+0x006537d0,14,thirdparty,libpng zlib libjpeg Vorbis,Png_InitIo,documented,re/libraries.md,png_init_io (png.c)
+0x006537e0,56,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadData,identified,re/libraries.md,png_read_data (pngrio.c)
+0x00653820,61,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultReadData,identified,re/libraries.md,png_default_read_data (pngrio.c)
+0x00653860,107,thirdparty,libpng zlib libjpeg Vorbis,Png_SetReadFunction,documented,re/libraries.md,png_set_read_fn (pngrio.c)
+0x006538d0,364,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CreateCompress,documented,re/libraries.md,jpeg_CreateCompress (jcapimin.c)
+0x00653a40,17,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DestroyBoth,documented,re/libraries.md,jpeg_destroy_compress (jcapimin.c)
+0x00653a60,155,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SuppressTables,identified,re/libraries.md,jpeg_suppress_tables (jcapimin.c)
+0x00653b00,414,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishCompress,documented,re/libraries.md,jpeg_finish_compress (jcapimin.c)
+0x00653ca0,287,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetSoi,identified,re/libraries.md,get_soi (jdmarker.c)
+0x00653dc0,1539,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetSof,identified,re/libraries.md,get_sof (jdmarker.c)
+0x006543d0,1328,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetSos,identified,re/libraries.md,get_sos (jdmarker.c)
+0x00654900,1238,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetDht,identified,re/libraries.md,get_dht (jdmarker.c)
+0x00654de0,1118,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetDqt,identified,re/libraries.md,get_dqt (jdmarker.c)
+0x00655240,487,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetDri,identified,re/libraries.md,get_dri (jdmarker.c)
+0x00655430,943,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ExamineApp0,identified,re/libraries.md,examine_app0 (jdmarker.c)
+0x006557e0,325,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ExamineApp14,identified,re/libraries.md,examine_app14 (jdmarker.c)
+0x00655930,572,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetInterestingAppn,identified,re/libraries.md,get_interesting_appn (jdmarker.c)
+0x00655b70,323,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SkipVariable,identified,re/libraries.md,skip_variable (jdmarker.c)
+0x00655cc0,537,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NextMarker,identified,re/libraries.md,next_marker (jdmarker.c)
+0x00655ee0,301,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FirstMarker,identified,re/libraries.md,first_marker (jdmarker.c)
+0x00656010,1142,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ReadMarkers,identified,re/libraries.md,read_markers (jdmarker.c)
+0x00656490,212,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ReadRestartMarker,identified,re/libraries.md,read_restart_marker (jdmarker.c)
+0x00656570,376,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ResyncToRestart,identified,re/libraries.md,jpeg_resync_to_restart (jdmarker.c)
+0x006566f0,93,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ResetMarkerReader,identified,re/libraries.md,reset_marker_reader (jdmarker.c)
+0x00656750,184,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitMarkerReader,identified,re/libraries.md,jinit_marker_reader (jdmarker.c)
+0x00656810,20,thirdparty,libpng zlib libjpeg Vorbis,Png_SetBgr,documented,re/libraries.md,png_set_bgr (pngtrans.c)
+0x00656830,144,thirdparty,libpng zlib libjpeg Vorbis,Png_SetFiller,documented,re/libraries.md,png_set_filler (pngtrans.c)
+0x006568c0,98,thirdparty,libpng zlib libjpeg Vorbis,Png_DoInvert,identified,re/libraries.md,png_do_invert (pngtrans.c)
+0x00656930,109,thirdparty,libpng zlib libjpeg Vorbis,Png_DoSwap,identified,re/libraries.md,png_do_swap (pngtrans.c)
+0x006569a0,143,thirdparty,libpng zlib libjpeg Vorbis,Png_DoPackswap,identified,re/libraries.md,png_do_packswap (pngtrans.c)
+0x00656a30,1325,thirdparty,libpng zlib libjpeg Vorbis,Png_DoStripFiller,identified,re/libraries.md,png_do_strip_filler (pngtrans.c)
+0x00656f60,467,thirdparty,libpng zlib libjpeg Vorbis,Png_DoBgr,identified,re/libraries.md,png_do_bgr (pngtrans.c)
+0x00657140,284,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AddQuantTable,identified,re/libraries.md,jpeg_add_quant_table (jcparam.c)
+0x00657260,61,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SetLinearQuality,identified,re/libraries.md,jpeg_set_linear_quality (jcparam.c)
+0x006572a0,69,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_QualityScaling,identified,re/libraries.md,jpeg_quality_scaling (jcparam.c)
+0x006572f0,41,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SetQuality,identified,re/libraries.md,jpeg_set_quality (jcparam.c)
+0x00657320,183,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AddHuffTable,identified,re/libraries.md,add_huff_table (jcparam.c)
+0x006573e0,121,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StdHuffTables,identified,re/libraries.md,std_huff_tables (jcparam.c)
+0x00657460,407,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SetDefaults,documented,re/libraries.md,jpeg_set_defaults (jcparam.c)
+0x00657600,184,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DefaultColorspace,identified,re/libraries.md,jpeg_default_colorspace (jcparam.c)
+0x006576c0,1552,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SetColorspace,documented,re/libraries.md,jpeg_set_colorspace (jcparam.c)
+0x00657cd0,183,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartCompress,documented,re/libraries.md,jpeg_start_compress (jcapistd.c)
+0x00657d90,302,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteScanlines,documented,re/libraries.md,jpeg_write_scanlines (jcapistd.c)
+0x00657ec0,49,thirdparty,libpng zlib libjpeg Vorbis,Png_Error,identified,re/libraries.md,png_error (pngerror.c)
+0x00657f00,51,thirdparty,libpng zlib libjpeg Vorbis,Png_Warning,identified,re/libraries.md,png_warning (pngerror.c)
+0x00657f40,294,thirdparty,libpng zlib libjpeg Vorbis,Png_FormatBuffer,identified,re/libraries.md,png_format_buffer (pngerror.c)
+0x00658070,66,thirdparty,libpng zlib libjpeg Vorbis,Png_ChunkError,identified,re/libraries.md,png_chunk_error (pngerror.c)
+0x006580c0,66,thirdparty,libpng zlib libjpeg Vorbis,Png_ChunkWarning,identified,re/libraries.md,png_chunk_warning (pngerror.c)
+0x00658110,42,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultError,documented,re/libraries.md,png_default_error (pngerror.c)
+0x00658140,31,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultWarning,identified,re/libraries.md,png_default_warning (pngerror.c)
+0x00658160,32,thirdparty,libpng zlib libjpeg Vorbis,Png_SetErrorFunction,identified,re/libraries.md,png_set_error_fn (pngerror.c)
+0x00658180,113,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Abort,identified,re/libraries.md,jpeg_abort (jcomapi.c)
+0x00658200,52,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Destroy,identified,re/libraries.md,jpeg_destroy (jcomapi.c)
+0x00658240,48,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocQuantTable,identified,re/libraries.md,jpeg_alloc_quant_table (jcomapi.c)
+0x00658270,48,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocHuffTable,identified,re/libraries.md,jpeg_alloc_huff_table (jcomapi.c)
+0x006582a0,68,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitDestination,identified,re/libraries.md,init_destination (jdatadst.c)
+0x006582f0,104,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmptyOutputBuffer,identified,re/libraries.md,empty_output_buffer (jdatadst.c)
+0x00658360,158,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_TermDestination,identified,re/libraries.md,term_destination (jdatadst.c)
+0x00658400,92,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StdioDest,documented,re/libraries.md,jpeg_stdio_dest (jdatadst.c)
+0x00658460,41,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ErrorExit,identified,re/libraries.md,error_exit (jerror.c)
+0x00658490,86,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_OutputMessage,documented,re/libraries.md,output_message (jerror.c)
+0x006584f0,98,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitMessage,identified,re/libraries.md,emit_message (jerror.c)
+0x00658560,317,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FormatMessage,identified,re/libraries.md,format_message (jerror.c)
+0x006586a0,29,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ResetErrorMgr,identified,re/libraries.md,reset_error_mgr (jerror.c)
+0x006586c0,140,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StdError,identified,re/libraries.md,jpeg_std_error (jerror.c)
+0x00658750,756,thirdparty,libpng zlib libjpeg Vorbis,Zlib_DeflateInit2,identified,re/libraries.md,deflateInit2_ (deflate.c)
+0x00658a50,209,thirdparty,libpng zlib libjpeg Vorbis,Zlib_DeflateReset,identified,re/libraries.md,deflateReset (deflate.c)
+0x00658b30,80,thirdparty,libpng zlib libjpeg Vorbis,Zlib_PutShortMSB,identified,re/libraries.md,putShortMSB (deflate.c)
+0x00658b80,197,thirdparty,libpng zlib libjpeg Vorbis,Zlib_FlushPending,identified,re/libraries.md,flush_pending (deflate.c)
+0x00658c50,899,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Deflate,identified,re/libraries.md,deflate (deflate.c)
+0x00658fe0,286,thirdparty,libpng zlib libjpeg Vorbis,Zlib_DeflateEnd,identified,re/libraries.md,deflateEnd (deflate.c)
+0x00659100,152,thirdparty,libpng zlib libjpeg Vorbis,Zlib_ReadBuf,identified,re/libraries.md,read_buf (deflate.c)
+0x006591a0,230,thirdparty,libpng zlib libjpeg Vorbis,Zlib_LmInit,identified,re/libraries.md,lm_init (deflate.c)
+0x00659290,778,thirdparty,libpng zlib libjpeg Vorbis,Zlib_LongestMatch,identified,re/libraries.md,longest_match (deflate.c)
+0x006595a0,551,thirdparty,libpng zlib libjpeg Vorbis,Zlib_FillWindow,identified,re/libraries.md,fill_window (deflate.c)
+0x006597d0,576,thirdparty,libpng zlib libjpeg Vorbis,Zlib_DeflateStored,documented,re/libraries.md,deflate_stored (deflate.c)
+0x00659a10,1320,thirdparty,libpng zlib libjpeg Vorbis,Zlib_DeflateFast,documented,re/libraries.md,deflate_fast (deflate.c)
+0x00659f40,1723,thirdparty,libpng zlib libjpeg Vorbis,Zlib_DeflateSlow,identified,re/libraries.md,deflate_slow (deflate.c)
+0x0065a600,107,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateReset,identified,re/libraries.md,inflateReset (inflate.c)
+0x0065a670,107,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateEnd,identified,re/libraries.md,inflateEnd (inflate.c)
+0x0065a6e0,360,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateInit2,identified,re/libraries.md,inflateInit2_ (inflate.c)
+0x0065a850,27,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateInit,identified,re/libraries.md,inflateInit_ (inflate.c)
+0x0065a870,1724,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Inflate,identified,re/libraries.md,inflate (inflate.c)
+0x0065af30,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_ReadString,identified,re/libraries.md,_v_readstring (info.c)
+0x0065af70,21,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_CommentInit,identified,re/libraries.md,vorbis_comment_init (info.c)
+0x0065af90,169,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_CommentClear,identified,re/libraries.md,vorbis_comment_clear (info.c)
+0x0065b040,42,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_InfoInit,identified,re/libraries.md,vorbis_info_init (info.c)
+0x0065b070,474,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_InfoClear,identified,re/libraries.md,vorbis_info_clear (info.c)
+0x0065b250,330,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_UnpackInfo,identified,re/libraries.md,_vorbis_unpack_info (info.c)
+0x0065b3a0,338,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_UnpackComment,documented,re/libraries.md,_vorbis_unpack_comment (info.c)
+0x0065b500,1140,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_UnpackBooks,identified,re/libraries.md,_vorbis_unpack_books (info.c)
+0x0065b980,307,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SynthesisHeaderin,identified,re/libraries.md,vorbis_synthesis_headerin (info.c)
+0x0065bac0,52,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BlockInit,identified,re/libraries.md,vorbis_block_init (block.c)
+0x0065bb00,184,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BlockAlloc,identified,re/libraries.md,_vorbis_block_alloc (block.c)
+0x0065bbc0,175,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BlockRipcord,identified,re/libraries.md,_vorbis_block_ripcord (block.c)
+0x0065bc70,59,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BlockClear,identified,re/libraries.md,vorbis_block_clear (block.c)
+0x0065bcb0,590,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_VdsInit,identified,re/libraries.md,_vds_init (block.c)
+0x0065bf00,159,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SynthesisRestart,identified,re/libraries.md,vorbis_synthesis_restart (block.c)
+0x0065bfa0,35,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SynthesisInit,identified,re/libraries.md,vorbis_synthesis_init (block.c)
+0x0065bfd0,356,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_DspClear,identified,re/libraries.md,vorbis_dsp_clear (block.c)
+0x0065c140,1717,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SynthesisBlockin,identified,re/libraries.md,vorbis_synthesis_blockin (block.c)
+0x0065c800,139,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SynthesisPcmout,identified,re/libraries.md,vorbis_synthesis_pcmout (block.c)
+0x0065c890,52,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SynthesisRead,identified,re/libraries.md,vorbis_synthesis_read (block.c)
+0x0065c8d0,26,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferCreate,documented,re/libraries.md,ogg_buffer_create (framing.c)
+0x0065c8f0,174,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferDestroyIfIdle,identified,re/libraries.md,_ogg_buffer_destroy (framing.c)
+0x0065c9a0,27,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferDestroy,identified,re/libraries.md,ogg_buffer_destroy (framing.c)
+0x0065c9c0,179,thirdparty,libpng zlib libjpeg Vorbis,Ogg_FetchBuffer,identified,re/libraries.md,_fetch_buffer (framing.c)
+0x0065ca80,101,thirdparty,libpng zlib libjpeg Vorbis,Ogg_FetchRef,identified,re/libraries.md,_fetch_ref (framing.c)
+0x0065caf0,55,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferAlloc,identified,re/libraries.md,ogg_buffer_alloc (framing.c)
+0x0065cb30,59,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferRealloc,identified,re/libraries.md,ogg_buffer_realloc (framing.c)
+0x0065cb70,24,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferMarkOne,identified,re/libraries.md,_ogg_buffer_mark_one (framing.c)
+0x0065cb90,34,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferMark,identified,re/libraries.md,ogg_buffer_mark (framing.c)
+0x0065cbc0,247,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferSub,identified,re/libraries.md,ogg_buffer_sub (framing.c)
+0x0065ccc0,139,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferDup,identified,re/libraries.md,ogg_buffer_dup (framing.c)
+0x0065cd50,318,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferSplit,identified,re/libraries.md,ogg_buffer_split (framing.c)
+0x0065ce90,133,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferReleaseOne,identified,re/libraries.md,ogg_buffer_release_one (framing.c)
+0x0065cf20,43,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferRelease,identified,re/libraries.md,ogg_buffer_release (framing.c)
+0x0065cf50,105,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferPretruncate,identified,re/libraries.md,ogg_buffer_pretruncate (framing.c)
+0x0065cfc0,38,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferWalk,identified,re/libraries.md,ogg_buffer_walk (framing.c)
+0x0065cff0,57,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BufferCat,identified,re/libraries.md,ogg_buffer_cat (framing.c)
+0x0065d030,83,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BytePositionBack,identified,re/libraries.md,_positionB (framing.c)
+0x0065d090,100,thirdparty,libpng zlib libjpeg Vorbis,Ogg_BytePositionForward,identified,re/libraries.md,_positionF (framing.c)
+0x0065d100,103,thirdparty,libpng zlib libjpeg Vorbis,Ogg_ByteInit,identified,re/libraries.md,oggbyte_init (framing.c)
+0x0065d170,105,thirdparty,libpng zlib libjpeg Vorbis,Ogg_ByteSet4,identified,re/libraries.md,oggbyte_set4 (framing.c)
+0x0065d1e0,55,thirdparty,libpng zlib libjpeg Vorbis,Ogg_ByteRead1,identified,re/libraries.md,oggbyte_read1 (framing.c)
+0x0065d220,224,thirdparty,libpng zlib libjpeg Vorbis,Ogg_ByteRead4,identified,re/libraries.md,oggbyte_read4 (framing.c)
+0x0065d300,234,thirdparty,libpng zlib libjpeg Vorbis,Ogg_ByteRead8,identified,re/libraries.md,oggbyte_read8 (framing.c)
+0x0065d3f0,45,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageVersion,identified,re/libraries.md,ogg_page_version (framing.c)
+0x0065d420,48,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageContinued,identified,re/libraries.md,ogg_page_continued (framing.c)
+0x0065d450,48,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageBos,identified,re/libraries.md,ogg_page_bos (framing.c)
+0x0065d480,48,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageEos,identified,re/libraries.md,ogg_page_eos (framing.c)
+0x0065d4b0,42,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageGranulepos,identified,re/libraries.md,ogg_page_granulepos (framing.c)
+0x0065d4e0,42,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageSerialno,identified,re/libraries.md,ogg_page_serialno (framing.c)
+0x0065d510,42,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PagePageno,identified,re/libraries.md,ogg_page_pageno (framing.c)
+0x0065d540,52,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SyncCreate,identified,re/libraries.md,ogg_sync_create (framing.c)
+0x0065d580,67,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SyncDestroy,identified,re/libraries.md,ogg_sync_destroy (framing.c)
+0x0065d5d0,238,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SyncBufferin,identified,re/libraries.md,ogg_sync_bufferin (framing.c)
+0x0065d6c0,100,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SyncWrote,identified,re/libraries.md,ogg_sync_wrote (framing.c)
+0x0065d730,170,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageChecksum,identified,re/libraries.md,_checksum (framing.c)
+0x0065d7e0,899,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SyncPageseek,identified,re/libraries.md,ogg_sync_pageseek (framing.c)
+0x0065db70,82,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SyncReset,identified,re/libraries.md,ogg_sync_reset (framing.c)
+0x0065dbd0,45,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamCreate,identified,re/libraries.md,ogg_stream_create (framing.c)
+0x0065dc00,59,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamDestroy,identified,re/libraries.md,ogg_stream_destroy (framing.c)
+0x0065dc40,139,thirdparty,libpng zlib libjpeg Vorbis,Ogg_NextLace,identified,re/libraries.md,_next_lace (framing.c)
+0x0065dcd0,661,thirdparty,libpng zlib libjpeg Vorbis,Ogg_SpanQueuedPage,identified,re/libraries.md,_span_queued_page (framing.c)
+0x0065df70,267,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamPagein,identified,re/libraries.md,ogg_stream_pagein (framing.c)
+0x0065e080,210,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamReset,identified,re/libraries.md,ogg_stream_reset (framing.c)
+0x0065e160,28,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamResetSerialno,identified,re/libraries.md,ogg_stream_reset_serialno (framing.c)
+0x0065e180,680,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamPacketOutInner,identified,re/libraries.md,_packetout (framing.c)
+0x0065e430,23,thirdparty,libpng zlib libjpeg Vorbis,Ogg_StreamPacketout,identified,re/libraries.md,ogg_stream_packetout (framing.c)
+0x0065e450,43,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PacketRelease,identified,re/libraries.md,ogg_packet_release (framing.c)
+0x0065e480,58,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageRelease,identified,re/libraries.md,ogg_page_release (framing.c)
+0x0065e4c0,69,thirdparty,libpng zlib libjpeg Vorbis,Ogg_PageDup,identified,re/libraries.md,ogg_page_dup (framing.c)
+0x0065e510,527,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Synthesis,identified,re/libraries.md,vorbis_synthesis (synthesis.c)
+0x0065e720,153,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_PacketBlocksize,identified,re/libraries.md,vorbis_packet_blocksize (synthesis.c)
+0x0065e7c0,56,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteData,identified,re/libraries.md,png_write_data (pngwio.c)
+0x0065e800,61,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultWriteData,identified,re/libraries.md,png_default_write_data (pngwio.c)
+0x0065e840,35,thirdparty,libpng zlib libjpeg Vorbis,Png_Flush,identified,re/libraries.md,png_flush (pngwio.c)
+0x0065e870,35,thirdparty,libpng zlib libjpeg Vorbis,Png_DefaultFlush,identified,re/libraries.md,png_default_flush (pngwio.c)
+0x0065e8a0,127,thirdparty,libpng zlib libjpeg Vorbis,Png_SetWriteFunction,identified,re/libraries.md,png_set_write_fn (pngwio.c)
+0x0065e920,71,thirdparty,libpng zlib libjpeg Vorbis,Png_SaveUint32,identified,re/libraries.md,png_save_uint_32 (pngwutil.c)
+0x0065e970,71,thirdparty,libpng zlib libjpeg Vorbis,Png_SaveInt32,identified,re/libraries.md,png_save_int_32 (pngwutil.c)
+0x0065e9c0,36,thirdparty,libpng zlib libjpeg Vorbis,Png_SaveUint16,identified,re/libraries.md,png_save_uint_16 (pngwutil.c)
+0x0065e9f0,57,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunk,identified,re/libraries.md,png_write_chunk (pngwutil.c)
+0x0065ea30,90,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunkStart,identified,re/libraries.md,png_write_chunk_start (pngwutil.c)
+0x0065ea90,57,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunkData,identified,re/libraries.md,png_write_chunk_data (pngwutil.c)
+0x0065ead0,48,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteChunkEnd,identified,re/libraries.md,png_write_chunk_end (pngwutil.c)
+0x0065eb00,52,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteSig,identified,re/libraries.md,png_write_sig (pngwutil.c)
+0x0065eb40,1128,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteIHDR,identified,re/libraries.md,png_write_IHDR (pngwutil.c)
+0x0065efb0,247,thirdparty,libpng zlib libjpeg Vorbis,Png_WritePLTE,identified,re/libraries.md,png_write_PLTE (pngwutil.c)
+0x0065f0b0,45,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteIDAT,identified,re/libraries.md,png_write_IDAT (pngwutil.c)
+0x0065f0e0,41,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteIEND,identified,re/libraries.md,png_write_IEND (pngwutil.c)
+0x0065f110,94,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteGAMA,identified,re/libraries.md,png_write_gAMA (pngwutil.c)
+0x0065f170,60,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteSRGB,identified,re/libraries.md,png_write_sRGB (pngwutil.c)
+0x0065f1b0,362,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteSBIT,identified,re/libraries.md,png_write_sBIT (pngwutil.c)
+0x0065f320,980,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteCHRM,identified,re/libraries.md,png_write_cHRM (pngwutil.c)
+0x0065f700,268,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteTRNS,identified,re/libraries.md,png_write_tRNS (pngwutil.c)
+0x0065f810,292,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteBKGD,identified,re/libraries.md,png_write_bKGD (pngwutil.c)
+0x0065f940,148,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteHIST,identified,re/libraries.md,png_write_hIST (pngwutil.c)
+0x0065f9e0,612,thirdparty,libpng zlib libjpeg Vorbis,Png_CheckKeyword,identified,re/libraries.md,png_check_keyword (pngwutil.c)
+0x0065fc50,195,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteTEXt,identified,re/libraries.md,png_write_tEXt (pngwutil.c)
+0x0065fd20,1330,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteZTXt,identified,re/libraries.md,png_write_zTXt (pngwutil.c)
+0x00660260,114,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteOFFs,identified,re/libraries.md,png_write_oFFs (pngwutil.c)
+0x006602e0,453,thirdparty,libpng zlib libjpeg Vorbis,Png_WritePCAL,identified,re/libraries.md,png_write_pCAL (pngwutil.c)
+0x006604b0,114,thirdparty,libpng zlib libjpeg Vorbis,Png_WritePHYs,identified,re/libraries.md,png_write_pHYs (pngwutil.c)
+0x00660530,208,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteTIME,identified,re/libraries.md,png_write_tIME (pngwutil.c)
+0x00660600,633,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteStartRow,identified,re/libraries.md,png_write_start_row (pngwutil.c)
+0x00660880,708,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteFinishRow,identified,re/libraries.md,png_write_finish_row (pngwutil.c)
+0x00660b50,828,thirdparty,libpng zlib libjpeg Vorbis,Png_DoWriteInterlace,identified,re/libraries.md,png_do_write_interlace (pngwutil.c)
+0x00660e90,6385,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteFindFilter,identified,re/libraries.md,png_write_find_filter (pngwutil.c)
+0x00662790,340,thirdparty,libpng zlib libjpeg Vorbis,Png_WriteFilteredRow,identified,re/libraries.md,png_write_filtered_row (pngwutil.c)
+0x006628f0,86,thirdparty,libpng zlib libjpeg Vorbis,Png_CreateStruct,identified,re/libraries.md,png_create_struct (pngmem.c)
+0x00662950,23,thirdparty,libpng zlib libjpeg Vorbis,Png_DestroyStruct,identified,re/libraries.md,png_destroy_struct (pngmem.c)
+0x00662970,65,thirdparty,libpng zlib libjpeg Vorbis,Png_Malloc,identified,re/libraries.md,png_malloc (pngmem.c)
+0x006629c0,31,thirdparty,libpng zlib libjpeg Vorbis,Png_Free,identified,re/libraries.md,png_free (pngmem.c)
+0x006629e0,59,thirdparty,libpng zlib libjpeg Vorbis,Png_MemcpyCheck,identified,re/libraries.md,png_memcpy_check (pngmem.c)
+0x00662a20,59,thirdparty,libpng zlib libjpeg Vorbis,Png_MemsetCheck,identified,re/libraries.md,png_memset_check (pngmem.c)
+0x00662a60,480,thirdparty,libpng zlib libjpeg Vorbis,Png_DoWriteTransformations,identified,re/libraries.md,png_do_write_transformations (pngwtran.c)
+0x00662c40,614,thirdparty,libpng zlib libjpeg Vorbis,Png_DoPack,identified,re/libraries.md,png_do_pack (pngwtran.c)
+0x00662eb0,1016,thirdparty,libpng zlib libjpeg Vorbis,Png_DoShift,identified,re/libraries.md,png_do_shift (pngwtran.c)
+0x006632b0,834,thirdparty,libpng zlib libjpeg Vorbis,Png_DoWriteSwapAlpha,identified,re/libraries.md,png_do_write_swap_alpha (pngwtran.c)
+0x00663600,846,thirdparty,libpng zlib libjpeg Vorbis,Png_DoWriteInvertAlpha,identified,re/libraries.md,png_do_write_invert_alpha (pngwtran.c)
+0x00663950,258,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_UseMergedUpsample,identified,re/libraries.md,use_merged_upsample (jdmaster.c)
+0x00663a60,836,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CalcOutputDimensions,identified,re/libraries.md,jpeg_calc_output_dimensions (jdmaster.c)
+0x00663db0,234,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PrepareRangeLimitTable,identified,re/libraries.md,prepare_range_limit_table (jdmaster.c)
+0x00663ea0,907,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MasterSelection,identified,re/libraries.md,master_selection (jdmaster.c)
+0x00664230,551,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PrepareForOutputPass,identified,re/libraries.md,prepare_for_output_pass (jdmaster.c)
+0x00664460,67,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishOutputPass,identified,re/libraries.md,finish_output_pass (jdmaster.c)
+0x006644b0,82,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitMasterDecompress,identified,re/libraries.md,jinit_master_decompress (jdmaster.c)
+0x00664510,56,thirdparty,libpng zlib libjpeg Vorbis,Png_GetUint32,identified,re/libraries.md,png_get_uint_32 (pngrutil.c)
+0x00664550,34,thirdparty,libpng zlib libjpeg Vorbis,Png_GetUint16,identified,re/libraries.md,png_get_uint_16 (pngrutil.c)
+0x00664580,45,thirdparty,libpng zlib libjpeg Vorbis,Png_CrcRead,identified,re/libraries.md,png_crc_read (pngrutil.c)
+0x006645b0,231,thirdparty,libpng zlib libjpeg Vorbis,Png_CrcFinish,identified,re/libraries.md,png_crc_finish (pngrutil.c)
+0x006646a0,144,thirdparty,libpng zlib libjpeg Vorbis,Png_CrcError,identified,re/libraries.md,png_crc_error (pngrutil.c)
+0x00664730,724,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleIHDR,identified,re/libraries.md,png_handle_IHDR (pngrutil.c)
+0x00664a10,525,thirdparty,libpng zlib libjpeg Vorbis,Png_HandlePLTE,identified,re/libraries.md,png_handle_PLTE (pngrutil.c)
+0x00664c20,106,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleIEND,identified,re/libraries.md,png_handle_IEND (pngrutil.c)
+0x00664c90,474,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleGAMA,identified,re/libraries.md,png_handle_gAMA (pngrutil.c)
+0x00664e70,477,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleSBIT,identified,re/libraries.md,png_handle_sBIT (pngrutil.c)
+0x00665050,1884,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleCHRM,identified,re/libraries.md,png_handle_cHRM (pngrutil.c)
+0x006657b0,824,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleSRGB,identified,re/libraries.md,png_handle_sRGB (pngrutil.c)
+0x00665af0,784,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleTRNS,identified,re/libraries.md,png_handle_tRNS (pngrutil.c)
+0x00665e00,769,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleBKGD,identified,re/libraries.md,png_handle_bKGD (pngrutil.c)
+0x00666110,430,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleHIST,identified,re/libraries.md,png_handle_hIST (pngrutil.c)
+0x006662c0,312,thirdparty,libpng zlib libjpeg Vorbis,Png_HandlePHYs,identified,re/libraries.md,png_handle_pHYs (pngrutil.c)
+0x00666400,312,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleOFFs,identified,re/libraries.md,png_handle_oFFs (pngrutil.c)
+0x00666540,804,thirdparty,libpng zlib libjpeg Vorbis,Png_HandlePCAL,identified,re/libraries.md,png_handle_pCAL (pngrutil.c)
+0x00666870,289,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleTIME,identified,re/libraries.md,png_handle_tIME (pngrutil.c)
+0x006669a0,300,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleTEXt,identified,re/libraries.md,png_handle_tEXt (pngrutil.c)
+0x00666ad0,1271,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleZTXt,identified,re/libraries.md,png_handle_zTXt (pngrutil.c)
+0x00666fd0,108,thirdparty,libpng zlib libjpeg Vorbis,Png_HandleUnknown,identified,re/libraries.md,png_handle_unknown (pngrutil.c)
+0x00667040,226,thirdparty,libpng zlib libjpeg Vorbis,Png_CheckChunkName,identified,re/libraries.md,png_check_chunk_name (pngrutil.c)
+0x00667130,1218,thirdparty,libpng zlib libjpeg Vorbis,Png_CombineRow,identified,re/libraries.md,png_combine_row (pngrutil.c)
+0x00667600,1608,thirdparty,libpng zlib libjpeg Vorbis,Png_DoReadInterlace,identified,re/libraries.md,png_do_read_interlace (pngrutil.c)
+0x00667c50,956,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadFilterRow,identified,re/libraries.md,png_read_filter_row (pngrutil.c)
+0x00668010,1021,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadFinishRow,identified,re/libraries.md,png_read_finish_row (pngrutil.c)
+0x00668410,978,thirdparty,libpng zlib libjpeg Vorbis,Png_ReadStartRow,identified,re/libraries.md,png_read_start_row (pngrutil.c)
+0x006687f0,800,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitialSetup_Jdinput,identified,re/libraries.md,initial_setup (jdinput.c)
+0x00668b10,678,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PerScanSetup_Jdinput,identified,re/libraries.md,per_scan_setup (jdinput.c)
+0x00668dc0,221,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_LatchQuantTables,identified,re/libraries.md,latch_quant_tables (jdinput.c)
+0x00668ea0,92,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartInputPass_Jdinput,identified,re/libraries.md,start_input_pass (jdinput.c)
+0x00668f00,20,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishInputPass,identified,re/libraries.md,finish_input_pass (jdinput.c)
+0x00668f20,275,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ConsumeMarkers,identified,re/libraries.md,consume_markers (jdinput.c)
+0x00669040,100,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ResetInputController,identified,re/libraries.md,reset_input_controller (jdinput.c)
+0x006690b0,104,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitInputController,identified,re/libraries.md,jinit_input_controller (jdinput.c)
+0x00669120,44,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_OutOfMemory,identified,re/libraries.md,out_of_memory (jmemmgr.c)
+0x00669150,452,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocSmall,identified,re/libraries.md,alloc_small (jmemmgr.c)
+0x00669320,242,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocLarge,identified,re/libraries.md,alloc_large (jmemmgr.c)
+0x00669420,259,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocSarray,identified,re/libraries.md,alloc_sarray (jmemmgr.c)
+0x00669530,273,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocBarray,identified,re/libraries.md,alloc_barray (jmemmgr.c)
+0x00669650,161,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RequestVirtSarray,identified,re/libraries.md,request_virt_sarray (jmemmgr.c)
+0x00669700,161,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RequestVirtBarray,identified,re/libraries.md,request_virt_barray (jmemmgr.c)
+0x006697b0,711,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RealizeVirtArrays,identified,re/libraries.md,realize_virt_arrays (jmemmgr.c)
+0x00669a80,332,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DoSarrayIo,identified,re/libraries.md,do_sarray_io (jmemmgr.c)
+0x00669bd0,335,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DoBarrayIo,identified,re/libraries.md,do_barray_io (jmemmgr.c)
+0x00669d20,507,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AccessVirtSarray,identified,re/libraries.md,access_virt_sarray (jmemmgr.c)
+0x00669f20,510,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AccessVirtBarray,identified,re/libraries.md,access_virt_barray (jmemmgr.c)
+0x0066a120,442,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FreePool,identified,re/libraries.md,free_pool (jmemmgr.c)
+0x0066a2e0,93,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SelfDestruct,identified,re/libraries.md,self_destruct (jmemmgr.c)
+0x0066a340,511,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitMemoryMgr,documented,re/libraries.md,jinit_memory_mgr (jmemmgr.c)
+0x0066a540,114,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitByte,identified,re/libraries.md,emit_byte (jcmarker.c)
+0x0066a5c0,38,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitMarker,identified,re/libraries.md,emit_marker (jcmarker.c)
+0x0066a5f0,51,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Emit2bytes,identified,re/libraries.md,emit_2bytes (jcmarker.c)
+0x0066a630,313,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitDqt,identified,re/libraries.md,emit_dqt (jcmarker.c)
+0x0066a770,327,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitDht,identified,re/libraries.md,emit_dht (jcmarker.c)
+0x0066a8c0,58,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitDri,identified,re/libraries.md,emit_dri (jcmarker.c)
+0x0066a900,305,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitSof,identified,re/libraries.md,emit_sof (jcmarker.c)
+0x0066aa40,343,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitSos,identified,re/libraries.md,emit_sos (jcmarker.c)
+0x0066aba0,249,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitJfifApp0,identified,re/libraries.md,emit_jfif_app0 (jcmarker.c)
+0x0066aca0,220,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitAdobeApp14,identified,re/libraries.md,emit_adobe_app14 (jcmarker.c)
+0x0066ad80,77,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteMarkerHeader,identified,re/libraries.md,write_marker_header (jcmarker.c)
+0x0066add0,21,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteMarkerByte,identified,re/libraries.md,write_marker_byte (jcmarker.c)
+0x0066adf0,99,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteFileHeader,identified,re/libraries.md,write_file_header (jcmarker.c)
+0x0066ae60,368,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteFrameHeader,identified,re/libraries.md,write_frame_header (jcmarker.c)
+0x0066afd0,292,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteScanHeader,identified,re/libraries.md,write_scan_header (jcmarker.c)
+0x0066b100,22,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteFileTrailer,identified,re/libraries.md,write_file_trailer (jcmarker.c)
+0x0066b120,199,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_WriteTablesOnly,identified,re/libraries.md,write_tables_only (jcmarker.c)
+0x0066b1f0,123,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitMarkerWriter,identified,re/libraries.md,jinit_marker_writer (jcmarker.c)
+0x0066b270,19,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DivRoundUp,identified,re/libraries.md,jdiv_round_up (jutils.c)
+0x0066b290,30,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RoundUp,identified,re/libraries.md,jround_up (jutils.c)
+0x0066b2b0,119,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CopySampleRows,identified,re/libraries.md,jcopy_sample_rows (jutils.c)
+0x0066b330,28,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CopyBlockRow,identified,re/libraries.md,jcopy_block_row (jutils.c)
+0x0066b350,23,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ZeroFar,identified,re/libraries.md,jzero_far (jutils.c)
+0x0066b370,287,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitCompressMaster,identified,re/libraries.md,jinit_compress_master (jcinit.c)
+0x0066b490,150,thirdparty,libpng zlib libjpeg Vorbis,Zlib_TreesInit,identified,re/libraries.md,_tr_init (trees.c)
+0x0066b530,204,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InitBlock,identified,re/libraries.md,init_block (trees.c)
+0x0066b600,393,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Pqdownheap,identified,re/libraries.md,pqdownheap (trees.c)
+0x0066b790,782,thirdparty,libpng zlib libjpeg Vorbis,Zlib_GenBitlen,identified,re/libraries.md,gen_bitlen (trees.c)
+0x0066baa0,204,thirdparty,libpng zlib libjpeg Vorbis,Zlib_GenCodes,identified,re/libraries.md,gen_codes (trees.c)
+0x0066bb70,917,thirdparty,libpng zlib libjpeg Vorbis,Zlib_BuildTree,identified,re/libraries.md,build_tree (trees.c)
+0x0066bf10,416,thirdparty,libpng zlib libjpeg Vorbis,Zlib_ScanTree,identified,re/libraries.md,scan_tree (trees.c)
+0x0066c0b0,2657,thirdparty,libpng zlib libjpeg Vorbis,Zlib_SendTree,identified,re/libraries.md,send_tree (trees.c)
+0x0066cb20,180,thirdparty,libpng zlib libjpeg Vorbis,Zlib_BuildBlTree,identified,re/libraries.md,build_bl_tree (trees.c)
+0x0066cbe0,1265,thirdparty,libpng zlib libjpeg Vorbis,Zlib_SendAllTrees,identified,re/libraries.md,send_all_trees (trees.c)
+0x0066d0e0,309,thirdparty,libpng zlib libjpeg Vorbis,Zlib_TreesStoredBlock,identified,re/libraries.md,_tr_stored_block (trees.c)
+0x0066d220,1209,thirdparty,libpng zlib libjpeg Vorbis,Zlib_TreesAlign,identified,re/libraries.md,_tr_align (trees.c)
+0x0066d6e0,934,thirdparty,libpng zlib libjpeg Vorbis,Zlib_TreesFlushBlock,identified,re/libraries.md,_tr_flush_block (trees.c)
+0x0066da90,2024,thirdparty,libpng zlib libjpeg Vorbis,Zlib_CompressBlock,identified,re/libraries.md,compress_block (trees.c)
+0x0066e280,168,thirdparty,libpng zlib libjpeg Vorbis,Zlib_SetDataType,identified,re/libraries.md,set_data_type (trees.c)
+0x0066e330,63,thirdparty,libpng zlib libjpeg Vorbis,Zlib_BiReverse,identified,re/libraries.md,bi_reverse (trees.c)
+0x0066e370,229,thirdparty,libpng zlib libjpeg Vorbis,Zlib_BiFlush,identified,re/libraries.md,bi_flush (trees.c)
+0x0066e460,184,thirdparty,libpng zlib libjpeg Vorbis,Zlib_BiWindup,identified,re/libraries.md,bi_windup (trees.c)
+0x0066e520,264,thirdparty,libpng zlib libjpeg Vorbis,Zlib_CopyBlock,identified,re/libraries.md,copy_block (trees.c)
+0x0066e630,576,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Adler32,identified,re/libraries.md,adler32 (adler32.c)
+0x0066e870,39,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Zcalloc,identified,re/libraries.md,zcalloc (zutil.c)
+0x0066e8a0,17,thirdparty,libpng zlib libjpeg Vorbis,Zlib_Zcfree,documented,re/libraries.md,zcfree (zutil.c)
+0x0066e8c0,187,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateBlocksReset,documented,re/libraries.md,inflate_blocks_reset (infblock.c)
+0x0066e980,260,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateBlocksNew,identified,re/libraries.md,inflate_blocks_new (infblock.c)
+0x0066ea90,4916,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateBlocks,documented,re/libraries.md,inflate_blocks (infblock.c)
+0x0066fdd0,97,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateBlocksFree,identified,re/libraries.md,inflate_blocks_free (infblock.c)
+0x0066fe40,58,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_AdvHalt,documented,re/libraries.md,_adv_halt (bitwise.c)
+0x0066fe80,156,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Span,identified,re/libraries.md,_span (bitwise.c)
+0x0066ff20,101,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BitsReadinit,identified,re/libraries.md,oggpack_readinit (bitwise.c)
+0x0066ff90,799,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BitsLook,identified,re/libraries.md,oggpack_look (bitwise.c)
+0x006702b0,98,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BitsAdv,identified,re/libraries.md,oggpack_adv (bitwise.c)
+0x00670320,108,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_SpanOne,documented,re/libraries.md,_span_one (bitwise.c)
+0x00670390,33,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_HaltOne,documented,re/libraries.md,_halt_one (bitwise.c)
+0x006703c0,827,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BitsRead,identified,re/libraries.md,oggpack_read (bitwise.c)
+0x00670700,126,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_FloatTimesInt,identified,re/libraries.md,VFLOAT_MULTI (sharedbook.c)
+0x00670780,267,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_FloatAdd,identified,re/libraries.md,VFLOAT_ADD (sharedbook.c)
+0x00670890,136,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Float32Unpack,identified,re/libraries.md,_float32_unpack (sharedbook.c)
+0x00670920,790,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MakeWords,identified,re/libraries.md,_make_words (sharedbook.c)
+0x00670c40,209,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookMaptype1Quantvals,identified,re/libraries.md,_book_maptype1_quantvals (sharedbook.c)
+0x00670d20,1102,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookUnquantize,identified,re/libraries.md,_book_unquantize (sharedbook.c)
+0x00671170,69,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_StaticbookClear,identified,re/libraries.md,vorbis_staticbook_clear (sharedbook.c)
+0x006711c0,29,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_StaticbookDestroy,identified,re/libraries.md,vorbis_staticbook_destroy (sharedbook.c)
+0x006711e0,141,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookClear,identified,re/libraries.md,vorbis_book_clear (sharedbook.c)
+0x00671270,43,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Sort32a,identified,re/libraries.md,sort32a (sharedbook.c)
+0x006712a0,1357,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookInitDecode,identified,re/libraries.md,vorbis_book_init_decode (sharedbook.c)
+0x006717f0,909,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_StaticbookUnpack,documented,re/libraries.md,vorbis_staticbook_unpack (codebook.c)
+0x00671b80,141,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BitReverse,identified,re/libraries.md,bitreverse (codebook.c)
+0x00671c10,403,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_DecodePackedEntryNumber,identified,re/libraries.md,decode_packed_entry_number (codebook.c)
+0x00671db0,52,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookDecode,identified,re/libraries.md,vorbis_book_decode (codebook.c)
+0x00671df0,562,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookDecodevsAdd,identified,re/libraries.md,vorbis_book_decodevs_add (codebook.c)
+0x00672030,324,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookDecodevAdd,identified,re/libraries.md,vorbis_book_decodev_add (codebook.c)
+0x00672180,296,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookDecodevSet,identified,re/libraries.md,vorbis_book_decodev_set (codebook.c)
+0x006722b0,420,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BookDecodevvAdd,identified,re/libraries.md,vorbis_book_decodevv_add (codebook.c)
+0x00672460,425,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Window,identified,re/libraries.md,_vorbis_window (window.c)
+0x00672610,441,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_ApplyWindow,identified,re/libraries.md,_vorbis_apply_window (window.c)
+0x006727d0,483,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassHuffDecoder,identified,re/libraries.md,start_pass_huff_decoder (jdhuff.c)
+0x006729c0,1117,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MakeDDerivedTbl,identified,re/libraries.md,jpeg_make_d_derived_tbl (jdhuff.c)
+0x00672e20,442,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FillBitBuffer,identified,re/libraries.md,jpeg_fill_bit_buffer (jdhuff.c)
+0x00672fe0,333,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_HuffDecode,identified,re/libraries.md,jpeg_huff_decode (jdhuff.c)
+0x00673130,187,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ProcessRestart_Jdhuff,identified,re/libraries.md,process_restart (jdhuff.c)
+0x006731f0,1560,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecodeMcu,identified,re/libraries.md,decode_mcu (jdhuff.c)
+0x00673810,122,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitHuffDecoder,identified,re/libraries.md,jinit_huff_decoder (jdhuff.c)
+0x00673890,371,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SelectNcolors,identified,re/libraries.md,select_ncolors (jquant1.c)
+0x00673a10,28,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_OutputValue,identified,re/libraries.md,output_value (jquant1.c)
+0x00673a30,29,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_LargestInputValue,identified,re/libraries.md,largest_input_value (jquant1.c)
+0x00673a50,453,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CreateColormap,identified,re/libraries.md,create_colormap (jquant1.c)
+0x00673c20,425,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CreateColorindex,identified,re/libraries.md,create_colorindex (jquant1.c)
+0x00673dd0,189,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MakeOditherArray,identified,re/libraries.md,make_odither_array (jquant1.c)
+0x00673e90,172,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CreateOditherTables,identified,re/libraries.md,create_odither_tables (jquant1.c)
+0x00673f40,219,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ColorQuantize,identified,re/libraries.md,color_quantize (jquant1.c)
+0x00674020,248,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ColorQuantize3,identified,re/libraries.md,color_quantize3 (jquant1.c)
+0x00674120,320,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_QuantizeOrdDither,identified,re/libraries.md,quantize_ord_dither (jquant1.c)
+0x00674260,376,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Quantize3OrdDither,identified,re/libraries.md,quantize3_ord_dither (jquant1.c)
+0x006743e0,577,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_QuantizeFsDither,identified,re/libraries.md,quantize_fs_dither (jquant1.c)
+0x00674630,100,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocFsWorkspace,identified,re/libraries.md,alloc_fs_workspace (jquant1.c)
+0x006746a0,343,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPass1Quant,identified,re/libraries.md,start_pass_1_quant (jquant1.c)
+0x00674800,33,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NewColorMap1Quant,identified,re/libraries.md,new_color_map_1_quant (jquant1.c)
+0x00674830,239,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Init1passQuantizer,identified,re/libraries.md,jinit_1pass_quantizer (jquant1.c)
+0x00674920,776,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPass,identified,re/libraries.md,start_pass (jddctmgr.c)
+0x00674c30,173,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitInverseDct,identified,re/libraries.md,jinit_inverse_dct (jddctmgr.c)
+0x00674ce0,47,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassUpsample,identified,re/libraries.md,start_pass_upsample (jdsample.c)
+0x00674d10,351,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SepUpsample,identified,re/libraries.md,sep_upsample (jdsample.c)
+0x00674e70,13,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FullsizeUpsample,identified,re/libraries.md,fullsize_upsample (jdsample.c)
+0x00674e80,14,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NoopUpsample,identified,re/libraries.md,noop_upsample (jdsample.c)
+0x00674e90,276,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_IntUpsample,identified,re/libraries.md,int_upsample (jdsample.c)
+0x00674fb0,149,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v1Upsample,identified,re/libraries.md,h2v1_upsample (jdsample.c)
+0x00675050,205,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v2Upsample,identified,re/libraries.md,h2v2_upsample (jdsample.c)
+0x00675120,324,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v1FancyUpsample,identified,re/libraries.md,h2v1_fancy_upsample (jdsample.c)
+0x00675270,506,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v2FancyUpsample,identified,re/libraries.md,h2v2_fancy_upsample (jdsample.c)
+0x00675470,715,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitUpsampler,identified,re/libraries.md,jinit_upsampler (jdsample.c)
+0x00675740,910,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassPhuffDecoder,identified,re/libraries.md,start_pass_phuff_decoder (jdphuff.c)
+0x00675ad0,197,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ProcessRestart_Jdphuff,identified,re/libraries.md,process_restart (jdphuff.c)
+0x00675ba0,758,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecodeMcuDCFirst,identified,re/libraries.md,decode_mcu_DC_first (jdphuff.c)
+0x00675ea0,862,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecodeMcuACFirst,identified,re/libraries.md,decode_mcu_AC_first (jdphuff.c)
+0x00676200,327,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecodeMcuDCRefine,documented,re/libraries.md,decode_mcu_DC_refine (jdphuff.c)
+0x00676350,1720,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecodeMcuACRefine,documented,re/libraries.md,decode_mcu_AC_refine (jdphuff.c)
+0x00676a10,223,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitPhuffDecoder,identified,re/libraries.md,jinit_phuff_decoder (jdphuff.c)
+0x00676af0,297,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_BuildYccRgbTable_Jdcolor,identified,re/libraries.md,build_ycc_rgb_table (jdcolor.c)
+0x00676c20,332,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_YccRgbConvert,identified,re/libraries.md,ycc_rgb_convert (jdcolor.c)
+0x00676d70,176,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NullConvert_Jdcolor,identified,re/libraries.md,null_convert (jdcolor.c)
+0x00676e20,40,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GrayscaleConvert_Jdcolor,identified,re/libraries.md,grayscale_convert (jdcolor.c)
+0x00676e50,146,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GrayRgbConvert,identified,re/libraries.md,gray_rgb_convert (jdcolor.c)
+0x00676ef0,382,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_YcckCmykConvert,documented,re/libraries.md,ycck_cmyk_convert (jdcolor.c)
+0x00677070,5,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NothingToDo,documented,re/libraries.md,empty; many empty functions merged
+0x00677080,752,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitColorDeconverter,identified,re/libraries.md,jinit_color_deconverter (jdcolor.c)
+0x00677370,125,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartIMCURow_Jdcoefct,identified,re/libraries.md,start_iMCU_row (jdcoefct.c)
+0x006773f0,30,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartInputPass_Jdcoefct,identified,re/libraries.md,start_input_pass (jdcoefct.c)
+0x00677410,94,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartOutputPass,identified,re/libraries.md,start_output_pass (jdcoefct.c)
+0x00677470,695,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecompressOnepass,identified,re/libraries.md,decompress_onepass (jdcoefct.c)
+0x00677730,571,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ConsumeData,identified,re/libraries.md,consume_data (jdcoefct.c)
+0x00677970,540,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecompressData,identified,re/libraries.md,decompress_data (jdcoefct.c)
+0x00677b90,366,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SmoothingOk,identified,re/libraries.md,smoothing_ok (jdcoefct.c)
+0x00677d00,2939,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DecompressSmoothData,documented,re/libraries.md,decompress_smooth_data (jdcoefct.c)
+0x00678880,393,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitDCoefController,identified,re/libraries.md,jinit_d_coef_controller (jdcoefct.c)
+0x00678a10,209,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PrescanQuantize,identified,re/libraries.md,prescan_quantize (jquant2.c)
+0x00678af0,105,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FindBiggestColorPop,identified,re/libraries.md,find_biggest_color_pop (jquant2.c)
+0x00678b60,96,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FindBiggestVolume,identified,re/libraries.md,find_biggest_volume (jquant2.c)
+0x00678bc0,1254,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_UpdateBox,identified,re/libraries.md,update_box (jquant2.c)
+0x006790b0,472,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MedianCut,identified,re/libraries.md,median_cut (jquant2.c)
+0x00679290,407,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ComputeColor,identified,re/libraries.md,compute_color (jquant2.c)
+0x00679430,253,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SelectColors,identified,re/libraries.md,select_colors (jquant2.c)
+0x00679530,1052,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FindNearbyColors,identified,re/libraries.md,find_nearby_colors (jquant2.c)
+0x00679950,690,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FindBestColors,identified,re/libraries.md,find_best_colors (jquant2.c)
+0x00679c10,497,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FillInverseCmap,identified,re/libraries.md,fill_inverse_cmap (jquant2.c)
+0x00679e10,277,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Pass2NoDither,identified,re/libraries.md,pass2_no_dither (jquant2.c)
+0x00679f30,955,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Pass2FsDither,identified,re/libraries.md,pass2_fs_dither (jquant2.c)
+0x0067a2f0,255,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitErrorLimit,identified,re/libraries.md,init_error_limit (jquant2.c)
+0x0067a3f0,58,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishPass1,identified,re/libraries.md,finish_pass1 (jquant2.c)
+0x0067a430,412,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPass2Quant,identified,re/libraries.md,start_pass_2_quant (jquant2.c)
+0x0067a5d0,27,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NewColorMap2Quant,identified,re/libraries.md,new_color_map_2_quant (jquant2.c)
+0x0067a5f0,473,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Init2passQuantizer,identified,re/libraries.md,jinit_2pass_quantizer (jquant2.c)
+0x0067a7d0,297,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_BuildYccRgbTable_Jdmerge,identified,re/libraries.md,build_ycc_rgb_table (jdmerge.c)
+0x0067a900,39,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassMergedUpsample,identified,re/libraries.md,start_pass_merged_upsample (jdmerge.c)
+0x0067a930,278,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Merged2vUpsample,identified,re/libraries.md,merged_2v_upsample (jdmerge.c)
+0x0067aa50,83,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Merged1vUpsample,identified,re/libraries.md,merged_1v_upsample (jdmerge.c)
+0x0067aab0,546,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v1MergedUpsample,identified,re/libraries.md,h2v1_merged_upsample (jdmerge.c)
+0x0067ace0,796,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v2MergedUpsample,identified,re/libraries.md,h2v2_merged_upsample (jdmerge.c)
+0x0067b000,188,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitMergedUpsampler,identified,re/libraries.md,jinit_merged_upsampler (jdmerge.c)
+0x0067b0c0,280,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_AllocFunnyPointers,identified,re/libraries.md,alloc_funny_pointers (jdmainct.c)
+0x0067b1e0,380,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MakeFunnyPointers,identified,re/libraries.md,make_funny_pointers (jdmainct.c)
+0x0067b360,300,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SetWraparoundPointers,identified,re/libraries.md,set_wraparound_pointers (jdmainct.c)
+0x0067b490,240,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SetBottomPointers,identified,re/libraries.md,set_bottom_pointers (jdmainct.c)
+0x0067b580,182,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassMain_Jdmainct,identified,re/libraries.md,start_pass_main (jdmainct.c)
+0x0067b640,165,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ProcessDataSimpleMain_Jdmainct,identified,re/libraries.md,process_data_simple_main (jdmainct.c)
+0x0067b6f0,473,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ProcessDataContextMain,identified,re/libraries.md,process_data_context_main (jdmainct.c)
+0x0067b8d0,44,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ProcessDataCrankPost,identified,re/libraries.md,process_data_crank_post (jdmainct.c)
+0x0067b900,323,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitDMainController,identified,re/libraries.md,jinit_d_main_controller (jdmainct.c)
+0x0067ba50,295,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassDpost,identified,re/libraries.md,start_pass_dpost (jdpostct.c)
+0x0067bb80,165,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PostProcess1pass,identified,re/libraries.md,post_process_1pass (jdpostct.c)
+0x0067bc30,259,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PostProcessPrepass,identified,re/libraries.md,post_process_prepass (jdpostct.c)
+0x0067bd40,270,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PostProcess2pass,identified,re/libraries.md,post_process_2pass (jdpostct.c)
+0x0067be50,232,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitDPostController,identified,re/libraries.md,jinit_d_post_controller (jdpostct.c)
+0x0067bf40,17,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GetSmall,identified,re/libraries.md,jpeg_get_small (jmemnobs.c)
+0x0067bf60,8,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MemAvailable,documented,re/libraries.md,jpeg_mem_available (jmemnobs.c)
+0x0067bf70,33,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_OpenBackingStore,identified,re/libraries.md,jpeg_open_backing_store (jmemnobs.c)
+0x0067bfa0,7,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MemInit,documented,re/libraries.md,jpeg_mem_init (jmemnobs.c)
+0x0067bfb0,273,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RgbYccStart,identified,re/libraries.md,rgb_ycc_start (jccolor.c)
+0x0067c0d0,349,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RgbYccConvert,identified,re/libraries.md,rgb_ycc_convert (jccolor.c)
+0x0067c230,212,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_RgbGrayConvert,identified,re/libraries.md,rgb_gray_convert (jccolor.c)
+0x0067c310,399,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CmykYcckConvert,identified,re/libraries.md,cmyk_ycck_convert (jccolor.c)
+0x0067c4a0,131,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GrayscaleConvert_Jccolor,identified,re/libraries.md,grayscale_convert (jccolor.c)
+0x0067c530,173,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_NullConvert_Jccolor,identified,re/libraries.md,null_convert (jccolor.c)
+0x0067c5e0,960,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitColorConverter,identified,re/libraries.md,jinit_color_converter (jccolor.c)
+0x0067c9a0,128,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassMain_Jcmainct,identified,re/libraries.md,start_pass_main (jcmainct.c)
+0x0067ca20,242,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ProcessDataSimpleMain_Jcmainct,identified,re/libraries.md,process_data_simple_main (jcmainct.c)
+0x0067cb20,211,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitCMainController,identified,re/libraries.md,jinit_c_main_controller (jcmainct.c)
+0x0067cc00,837,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitialSetup_Jcmaster,identified,re/libraries.md,initial_setup (jcmaster.c)
+0x0067cf50,1753,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ValidateScript,identified,re/libraries.md,validate_script (jcmaster.c)
+0x0067d630,386,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SelectScanParameters,identified,re/libraries.md,select_scan_parameters (jcmaster.c)
+0x0067d7c0,742,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PerScanSetup_Jcmaster,identified,re/libraries.md,per_scan_setup (jcmaster.c)
+0x0067dab0,687,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PrepareForPass,identified,re/libraries.md,prepare_for_pass (jcmaster.c)
+0x0067dd60,60,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PassStartup,identified,re/libraries.md,pass_startup (jcmaster.c)
+0x0067dda0,179,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishPassMaster,identified,re/libraries.md,finish_pass_master (jcmaster.c)
+0x0067de60,289,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitCMasterControl,identified,re/libraries.md,jinit_c_master_control (jcmaster.c)
+0x0067df90,122,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartIMCURow_Jccoefct,identified,re/libraries.md,start_iMCU_row (jccoefct.c)
+0x0067e010,248,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassCoef,identified,re/libraries.md,start_pass_coef (jccoefct.c)
+0x0067e110,693,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CompressData,identified,re/libraries.md,compress_data (jccoefct.c)
+0x0067e3d0,687,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CompressFirstPass,identified,re/libraries.md,compress_first_pass (jccoefct.c)
+0x0067e680,511,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CompressOutput,identified,re/libraries.md,compress_output (jccoefct.c)
+0x0067e880,286,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitCCoefController,identified,re/libraries.md,jinit_c_coef_controller (jccoefct.c)
+0x0067e9a0,103,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassPrep,identified,re/libraries.md,start_pass_prep (jcprepct.c)
+0x0067ea10,68,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ExpandBottomEdge,identified,re/libraries.md,expand_bottom_edge (jcprepct.c)
+0x0067ea60,531,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PreProcessData,identified,re/libraries.md,pre_process_data (jcprepct.c)
+0x0067ec80,617,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_PreProcessContext,identified,re/libraries.md,pre_process_context (jcprepct.c)
+0x0067eef0,330,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_CreateContextBuffer,identified,re/libraries.md,create_context_buffer (jcprepct.c)
+0x0067f040,258,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitCPrepController,identified,re/libraries.md,jinit_c_prep_controller (jcprepct.c)
+0x0067f150,666,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassFdctmgr,identified,re/libraries.md,start_pass_fdctmgr (jcdctmgr.c)
+0x0067f3f0,944,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ForwardDCT,identified,re/libraries.md,forward_DCT (jcdctmgr.c)
+0x0067f7a0,873,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ForwardDCTFloat,identified,re/libraries.md,forward_DCT_float (jcdctmgr.c)
+0x0067fb10,235,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitForwardDct,identified,re/libraries.md,jinit_forward_dct (jcdctmgr.c)
+0x0067fc00,119,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_ExpandRightEdge,identified,re/libraries.md,expand_right_edge (jcsample.c)
+0x0067fc80,145,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_SepDownsample,identified,re/libraries.md,sep_downsample (jcsample.c)
+0x0067fd20,361,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_IntDownsample,identified,re/libraries.md,int_downsample (jcsample.c)
+0x0067fe90,81,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FullsizeDownsample,identified,re/libraries.md,fullsize_downsample (jcsample.c)
+0x0067fef0,202,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v1Downsample,identified,re/libraries.md,h2v1_downsample (jcsample.c)
+0x0067ffc0,262,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v2Downsample,identified,re/libraries.md,h2v2_downsample (jcsample.c)
+0x006800d0,911,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_H2v2SmoothDownsample,identified,re/libraries.md,h2v2_smooth_downsample (jcsample.c)
+0x00680460,571,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FullsizeSmoothDownsample,identified,re/libraries.md,fullsize_smooth_downsample (jcsample.c)
+0x006806a0,551,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitDownsampler,identified,re/libraries.md,jinit_downsampler (jcsample.c)
+0x006808d0,554,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassPhuff,identified,re/libraries.md,start_pass_phuff (jcphuff.c)
+0x00680b00,105,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DumpBuffer_Jcphuff,identified,re/libraries.md,dump_buffer (jcphuff.c)
+0x00680b70,337,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitBits_Jcphuff,identified,re/libraries.md,emit_bits (jcphuff.c)
+0x00680cd0,41,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FlushBits_Jcphuff,identified,re/libraries.md,flush_bits (jcphuff.c)
+0x00680d00,105,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitSymbol,identified,re/libraries.md,emit_symbol (jcphuff.c)
+0x00680d70,65,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitBufferedBits,identified,re/libraries.md,emit_buffered_bits (jcphuff.c)
+0x00680dc0,204,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitEobrun,identified,re/libraries.md,emit_eobrun (jcphuff.c)
+0x00680e90,263,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitRestart_Jcphuff,identified,re/libraries.md,emit_restart (jcphuff.c)
+0x00680fa0,483,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeMcuDCFirst,identified,re/libraries.md,encode_mcu_DC_first (jcphuff.c)
+0x00681190,613,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeMcuACFirst,identified,re/libraries.md,encode_mcu_AC_first (jcphuff.c)
+0x00681400,293,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeMcuDCRefine,identified,re/libraries.md,encode_mcu_DC_refine (jcphuff.c)
+0x00681530,1095,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeMcuACRefine,identified,re/libraries.md,encode_mcu_AC_refine (jcphuff.c)
+0x00681980,102,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishPassPhuff,identified,re/libraries.md,finish_pass_phuff (jcphuff.c)
+0x006819f0,277,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishPassGatherPhuff,identified,re/libraries.md,finish_pass_gather_phuff (jcphuff.c)
+0x00681b10,119,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitPhuffEncoder,identified,re/libraries.md,jinit_phuff_encoder (jcphuff.c)
+0x00681b90,526,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_StartPassHuff,identified,re/libraries.md,start_pass_huff (jchuff.c)
+0x00681da0,782,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_MakeCDerivedTbl,identified,re/libraries.md,jpeg_make_c_derived_tbl (jchuff.c)
+0x006820b0,73,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_DumpBuffer_Jchuff,identified,re/libraries.md,dump_buffer (jchuff.c)
+0x00682100,339,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitBits_Jchuff,identified,re/libraries.md,emit_bits (jchuff.c)
+0x00682260,54,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FlushBits_Jchuff,identified,re/libraries.md,flush_bits (jchuff.c)
+0x006822a0,605,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeOneBlock,identified,re/libraries.md,encode_one_block (jchuff.c)
+0x00682500,234,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EmitRestart_Jchuff,identified,re/libraries.md,emit_restart (jchuff.c)
+0x006825f0,457,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeMcuHuff,identified,re/libraries.md,encode_mcu_huff (jchuff.c)
+0x006827c0,203,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishPassHuff,identified,re/libraries.md,finish_pass_huff (jchuff.c)
+0x00682890,372,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_HtestOneBlock,identified,re/libraries.md,htest_one_block (jchuff.c)
+0x00682a10,275,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_EncodeMcuGather,identified,re/libraries.md,encode_mcu_gather (jchuff.c)
+0x00682b30,1001,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_GenOptimalTable,identified,re/libraries.md,jpeg_gen_optimal_table (jchuff.c)
+0x00682f20,303,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FinishPassGather,identified,re/libraries.md,finish_pass_gather (jchuff.c)
+0x00683050,137,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_InitHuffEncoder,identified,re/libraries.md,jinit_huff_encoder (jchuff.c)
+0x006830e0,2066,thirdparty,libpng zlib libjpeg Vorbis,Zlib_HuftBuild,identified,re/libraries.md,huft_build (inftrees.c)
+0x00683900,172,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateTreesBits,identified,re/libraries.md,inflate_trees_bits (inftrees.c)
+0x006839b0,397,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateTreesDynamic,identified,re/libraries.md,inflate_trees_dynamic (inftrees.c)
+0x00683b40,46,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateTreesFixed,identified,re/libraries.md,inflate_trees_fixed (inftrees.c)
+0x00683b70,471,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateFlush,identified,re/libraries.md,inflate_flush (infutil.c)
+0x00683d50,87,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateCodesNew,identified,re/libraries.md,inflate_codes_new (infcodes.c)
+0x00683db0,3364,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateCodes,identified,re/libraries.md,inflate_codes (infcodes.c)
+0x00684ae0,27,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateCodesFree,identified,re/libraries.md,inflate_codes_free (infcodes.c)
+0x00684b00,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res0FreeInfo,identified,re/libraries.md,res0_free_info (res012.c)
+0x00684b40,203,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res0FreeLook,identified,re/libraries.md,res0_free_look (res012.c)
+0x00684c10,43,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Ilog,identified,re/libraries.md,ilog (res012.c)
+0x00684c40,46,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Icount,identified,re/libraries.md,icount (res012.c)
+0x00684c70,410,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res0Unpack,identified,re/libraries.md,res0_unpack (res012.c)
+0x00684e10,643,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res0Look,identified,re/libraries.md,res0_look (res012.c)
+0x006850a0,625,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res01Inverse,identified,re/libraries.md,_01inverse (res012.c)
+0x00685320,127,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res0Inverse,documented,re/libraries.md,res0_inverse (res012.c)
+0x006853a0,127,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res1Inverse,identified,re/libraries.md,res1_inverse (res012.c)
+0x00685420,530,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Res2Inverse,identified,re/libraries.md,res2_inverse (res012.c)
+0x00685640,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Mapping0FreeInfo,identified,re/libraries.md,mapping0_free_info (mapping0.c)
+0x00685680,213,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Mapping0FreeLook,identified,re/libraries.md,mapping0_free_look (mapping0.c)
+0x00685760,410,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Mapping0Look,identified,re/libraries.md,mapping0_look (mapping0.c)
+0x00685900,58,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_BitsForCount,identified,re/libraries.md,ilog (mapping0.c)
+0x00685940,651,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Mapping0Unpack,identified,re/libraries.md,mapping0_unpack (mapping0.c)
+0x00685bd0,1328,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Mapping0Inverse,identified,re/libraries.md,mapping0_inverse (mapping0.c)
+0x00686100,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor1FreeInfo,identified,re/libraries.md,floor1_free_info (floor1.c)
+0x00686140,51,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor1FreeLook,identified,re/libraries.md,floor1_free_look (floor1.c)
+0x00686180,749,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor1Unpack,identified,re/libraries.md,floor1_unpack (floor1.c)
+0x00686470,21,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Icomp,identified,re/libraries.md,icomp (floor1.c)
+0x00686490,768,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor1Look,identified,re/libraries.md,floor1_look (floor1.c)
+0x00686790,109,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_RenderPoint,identified,re/libraries.md,render_point (floor1.c)
+0x00686800,321,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_RenderLine,identified,re/libraries.md,render_line (floor1.c)
+0x00686950,954,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor1Inverse1,identified,re/libraries.md,floor1_inverse1 (floor1.c)
+0x00686d10,343,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor1Inverse2,identified,re/libraries.md,floor1_inverse2 (floor1.c)
+0x00686e70,107,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_InvsqlookI,identified,re/libraries.md,vorbis_invsqlook_i (floor0.c)
+0x00686ee0,70,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Coslook2I,identified,re/libraries.md,vorbis_coslook2_i (floor0.c)
+0x00686f30,109,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_CoslookI,identified,re/libraries.md,vorbis_coslook_i (floor0.c)
+0x00686fa0,140,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_ToBARK,identified,re/libraries.md,toBARK (floor0.c)
+0x00687030,1258,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_LspToCurve,identified,re/libraries.md,vorbis_lsp_to_curve (floor0.c)
+0x00687520,48,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor0FreeInfo,identified,re/libraries.md,floor0_free_info (floor0.c)
+0x00687550,96,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor0FreeLook,identified,re/libraries.md,floor0_free_look (floor0.c)
+0x006875b0,304,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor0Unpack,documented,re/libraries.md,floor0_unpack (floor0.c)
+0x006876e0,385,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor0Look,identified,re/libraries.md,floor0_look (floor0.c)
+0x00687870,428,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor0Inverse1,identified,re/libraries.md,floor0_inverse1 (floor0.c)
+0x00687a20,145,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Floor0Inverse2,identified,re/libraries.md,floor0_inverse2 (floor0.c)
+0x00687ac0,1606,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Idct4x4,identified,re/libraries.md,jpeg_idct_4x4 (jidctred.c)
+0x00688110,695,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Idct2x2,identified,re/libraries.md,jpeg_idct_2x2 (jidctred.c)
+0x006883d0,92,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_Idct1x1,identified,re/libraries.md,jpeg_idct_1x1 (jidctred.c)
+0x00688430,2282,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_IdctFloat,identified,re/libraries.md,jpeg_idct_float (jidctflt.c)
+0x00688d20,2438,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_IdctIfast,identified,re/libraries.md,jpeg_idct_ifast (jidctfst.c)
+0x006896b0,2913,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_IdctIslow,identified,re/libraries.md,jpeg_idct_islow (jidctint.c)
+0x0068a220,874,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FdctFloat,identified,re/libraries.md,jpeg_fdct_float (jfdctflt.c)
+0x0068a590,1187,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FdctIslow,identified,re/libraries.md,jpeg_fdct_islow (jfdctint.c)
+0x0068aa40,898,thirdparty,libpng zlib libjpeg Vorbis,Jpeg_FdctIfast,identified,re/libraries.md,jpeg_fdct_ifast (jfdctfst.c)
+0x0068add0,1714,thirdparty,libpng zlib libjpeg Vorbis,Zlib_InflateFast,identified,re/libraries.md,inflate_fast (inffast.c)
+0x0068b490,223,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctButterfly8,identified,re/libraries.md,mdct_butterfly_8 (mdct.c)
+0x0068b570,508,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctButterfly16,identified,re/libraries.md,mdct_butterfly_16 (mdct.c)
+0x0068b770,1424,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctButterfly32,identified,re/libraries.md,mdct_butterfly_32 (mdct.c)
+0x0068bd00,4315,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctButterflyGeneric,identified,re/libraries.md,mdct_butterfly_generic (mdct.c)
+0x0068cde0,190,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctButterflies,identified,re/libraries.md,mdct_butterflies (mdct.c)
+0x0068cea0,60,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_Bitrev12,identified,re/libraries.md,bitrev12 (mdct.c)
+0x0068cee0,1568,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctBitreverse,identified,re/libraries.md,mdct_bitreverse (mdct.c)
+0x0068d500,5479,thirdparty,libpng zlib libjpeg Vorbis,Vorbis_MdctBackward,identified,re/libraries.md,mdct_backward (mdct.c)
 0x0068ea67,55,crt,C and C++ runtime,sub_0068ea67,unknown,,
 0x0068ea9f,55,crt,C and C++ runtime,sub_0068ea9f,unknown,,
 0x0068ead7,11,crt,C and C++ runtime,sub_0068ead7,unknown,,
