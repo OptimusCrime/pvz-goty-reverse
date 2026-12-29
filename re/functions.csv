@@ -161,7 +161,7 @@ address,size,category,group,name,status,doc,notes
 0x0040c3b0,103,game,Game code,sub_0040c3b0,unknown,,
 0x0040c420,52,game,Game code,sub_0040c420,unknown,,
 0x0040c460,52,game,Game code,sub_0040c460,unknown,,
-0x0040c4a0,134,game,Game code,sub_0040c4a0,unknown,,
+0x0040c4a0,134,game,Game code,Board_AddGraves,identified,re/levels.md,"number of graves in a column, from a generator with a fixed seed"
 0x0040c530,48,game,Game code,sub_0040c530,unknown,,
 0x0040c560,104,game,Game code,Board_IsBigWave,documented,re/waves.md,
 0x0040c5d0,122,game,Game code,sub_0040c5d0,unknown,,
@@ -170,15 +170,15 @@ address,size,category,group,name,status,doc,notes
 0x0040c780,70,game,Game code,Board_PlaceMissingTypes,documented,re/waves.md,adds allowed types that were never drawn
 0x0040c7d0,3454,game,Game code,Board_PlanWaves,documented,re/waves.md,
 0x0040d550,78,game,Game code,sub_0040d550,unknown,,
-0x0040d5a0,1015,game,Game code,sub_0040d5a0,unknown,,
-0x0040d9a0,1473,game,Game code,sub_0040d9a0,unknown,,
+0x0040d5a0,1015,game,Game code,Board_LoadScenePictures,identified,re/levels.md,asks for the picture group of the scene
+0x0040d9a0,1473,game,Game code,Board_SetScene,documented,re/levels.md,"scene per level or mode, kinds of rows and cells, graves; checked in the emulator"
 0x0040df70,150,game,Game code,Board_SetAllowedZombies,documented,re/waves.md,
-0x0040e010,247,game,Game code,sub_0040e010,unknown,,
+0x0040e010,247,game,Game code,Board_PrepareWaves,documented,re/levels.md,"allowed zombies, plan, first countdown; checked in the emulator"
 0x0040e110,161,game,Game code,sub_0040e110,unknown,,
 0x0040e1c0,269,game,Game code,sub_0040e1c0,unknown,,
 0x0040e2d0,133,game,Game code,sub_0040e2d0,unknown,,
 0x0040e360,132,game,Game code,sub_0040e360,unknown,,
-0x0040e3f0,2603,game,Game code,sub_0040e3f0,unknown,,
+0x0040e3f0,2603,game,Game code,Board_StartLevel,documented,re/levels.md,"scene, rows, graves, waves, sun, first seeds; checked in the emulator"
 0x0040ee20,666,game,Game code,sub_0040ee20,unknown,,
 0x0040f0c0,188,game,Game code,sub_0040f0c0,unknown,,
 0x0040f180,200,game,Game code,sub_0040f180,unknown,,
@@ -252,18 +252,18 @@ address,size,category,group,name,status,doc,notes
 0x004161f0,340,game,Game code,Board_SpawnFromGraves,identified,re/waves.md,
 0x00416350,170,game,Game code,Board_WaveHealth,documented,re/waves.md,
 0x00416400,470,game,Game code,Board_StartWave,identified,re/waves.md,
-0x004165e0,319,game,Game code,Board_UpdateObjects,documented,re/board.md#update-order,fixed order over the pools
+0x004165e0,319,game,Game code,Board_UpdateObjects,documented,re/board.md,"plants, zombies, projectiles, coins, mowers, then the rest"
 0x00416720,60,game,Game code,sub_00416720,unknown,,
 0x00416760,184,game,Game code,Board_RoundsPlayed,identified,re/waves.md,used to lower the weights
 0x00416820,95,game,Game code,sub_00416820,unknown,,
 0x00416880,98,game,Game code,sub_00416880,unknown,,
-0x004168f0,1228,game,Game code,sub_004168f0,unknown,,
+0x004168f0,1228,game,Game code,Board_ZombieGotThrough,identified,re/levels.md,the level is lost
 0x00416dc0,72,game,Game code,sub_00416dc0,unknown,,
 0x00416e10,179,game,Game code,sub_00416e10,unknown,,
 0x00416ed0,42,game,Game code,sub_00416ed0,unknown,,
 0x00416f00,33,game,Game code,sub_00416f00,unknown,,
-0x00416f30,33,game,Game code,sub_00416f30,unknown,,
-0x00416f60,393,game,Game code,sub_00416f60,unknown,,
+0x00416f30,33,game,Game code,Board_IsEnding,documented,re/levels.md,"0x5624, 0x561c above 0 or 0x5618 not negative; checked in the emulator"
+0x00416f60,393,game,Game code,Board_UpdateFallingSun,documented,re/levels.md,"countdown 0x5550, number fallen 0x5554"
 0x004170f0,242,game,Game code,Board_WaveSounds,identified,re/waves.md,
 0x004171f0,1020,game,Game code,Board_UpdateWaves,documented,re/waves.md,
 0x004175f0,366,game,Game code,sub_004175f0,unknown,,
@@ -315,15 +315,15 @@ address,size,category,group,name,status,doc,notes
 0x0041f670,21,game,Game code,sub_0041f670,unknown,,
 0x0041f690,879,game,Game code,sub_0041f690,unknown,,
 0x0041fa00,130,game,Game code,sub_0041fa00,unknown,,
-0x0041fa90,292,game,Game code,sub_0041fa90,unknown,,
-0x0041fbc0,37,game,Game code,sub_0041fbc0,unknown,,
+0x0041fa90,292,game,Game code,Board_SeedSlots,documented,re/levels.md,number of seed slots; checked in the emulator
+0x0041fbc0,37,game,Game code,Board_IsNight,documented,re/levels.md,"scenes 1, 3, 5, 6, 8; checked in the emulator"
 0x0041fbf0,112,game,Game code,sub_0041fbf0,unknown,,
-0x0041fc60,22,game,Game code,sub_0041fc60,unknown,,
-0x0041fc80,22,game,Game code,sub_0041fc80,unknown,,
+0x0041fc60,22,game,Game code,Board_HasPool,documented,re/levels.md,scenes 2 and 3; checked in the emulator
+0x0041fc80,22,game,Game code,Board_HasRoof,documented,re/levels.md,scenes 4 and 5; checked in the emulator
 0x0041fca0,114,game,Game code,sub_0041fca0,unknown,,
-0x0041fd20,65,game,Game code,sub_0041fd20,unknown,,
+0x0041fd20,65,game,Game code,Board_HasFog,identified,re/levels.md,scene 3; checked in the emulator
 0x0041fd70,70,game,Game code,sub_0041fd70,unknown,,
-0x0041fdc0,121,game,Game code,sub_0041fdc0,unknown,,
+0x0041fdc0,121,game,Game code,Board_SeedSlotX,identified,re/levels.md,result goes to the slot's x
 0x0041fe40,53,game,Game code,sub_0041fe40,unknown,,
 0x0041fe80,69,game,Game code,sub_0041fe80,unknown,,
 0x0041fed0,401,game,Game code,sub_0041fed0,unknown,,
@@ -332,7 +332,7 @@ address,size,category,group,name,status,doc,notes
 0x00420100,248,game,Game code,sub_00420100,unknown,,
 0x00420200,44,game,Game code,sub_00420200,unknown,,
 0x00420230,63,game,Game code,sub_00420230,unknown,,
-0x00420270,121,game,Game code,sub_00420270,unknown,,
+0x00420270,121,game,Game code,Board_GroundHeight,identified,re/records.md,by row and x
 0x004202f0,175,game,Game code,sub_004202f0,unknown,,
 0x004203a0,45,game,Game code,Board_ZombieFromId,documented,re/board.md,"id to record, or null when the id is out of date"
 0x004203d0,47,game,Game code,sub_004203d0,unknown,,
@@ -400,9 +400,9 @@ address,size,category,group,name,status,doc,notes
 0x00422bf0,167,game,Game code,sub_00422bf0,unknown,,
 0x00422ca0,129,game,Game code,sub_00422ca0,unknown,,
 0x00422d30,29,game,Game code,sub_00422d30,unknown,,
-0x00422d50,357,game,Game code,sub_00422d50,unknown,,
+0x00422d50,357,game,Game code,Challenge_Construct,identified,re/board.md,board + 0x178
 0x00422ec0,92,game,Game code,sub_00422ec0,unknown,,
-0x00422f20,863,game,Game code,sub_00422f20,unknown,,
+0x00422f20,863,game,Game code,Challenge_Start,identified,re/board.md,called last by Board_StartLevel
 0x00423280,2650,game,Game code,sub_00423280,unknown,,
 0x00423ce0,54,game,Game code,sub_00423ce0,unknown,,
 0x00423d20,138,game,Game code,sub_00423d20,unknown,,
@@ -568,8 +568,8 @@ address,size,category,group,name,status,doc,notes
 0x00433980,5,game,Game code,sub_00433980,classified,,"vtable slot of vtable_6edbb4[1], vtable_6edbb4[2], vtable_6edbb4[3] and 4 more"
 0x00433990,759,game,Game code,sub_00433990,unknown,,
 0x00433c90,2556,game,Game code,Coin_Initialise,identified,re/records.md,"position, type and motion"
-0x00434690,24,game,Game code,sub_00434690,unknown,,
-0x004346b0,24,game,Game code,sub_004346b0,unknown,,
+0x00434690,24,game,Game code,Coin_IsMoney,documented,re/records.md,types 1 to 3; checked in the emulator
+0x004346b0,24,game,Game code,Coin_IsSun,documented,re/records.md,types 4 to 6; checked in the emulator
 0x004346d0,24,game,Game code,sub_004346d0,unknown,,
 0x004346f0,271,game,Game code,sub_004346f0,unknown,,
 0x00434800,77,game,Game code,sub_00434800,unknown,,
@@ -807,12 +807,12 @@ address,size,category,group,name,status,doc,notes
 0x00449940,5,game,Game code,sub_00449940,unknown,,
 0x00449950,81,game,Game code,sub_00449950,unknown,,
 0x004499b0,50,game,Game code,sub_004499b0,unknown,,
-0x004499f0,338,game,Game code,sub_004499f0,unknown,,
+0x004499f0,338,game,Game code,Effects_Construct,identified,re/board.md,checked in the emulator
 0x00449b50,266,game,Game code,sub_00449b50,unknown,,
 0x00449c60,55,game,Game code,sub_00449c60,unknown,,
 0x00449ca0,152,game,Game code,sub_00449ca0,unknown,,
 0x00449d40,512,game,Game code,sub_00449d40,unknown,,
-0x00449f40,282,game,Game code,sub_00449f40,unknown,,
+0x00449f40,282,game,Game code,Effects_Update,documented,re/board.md,"all particle systems, animations and trails; checked in the emulator"
 0x0044a060,412,game,Game code,sub_0044a060,unknown,,
 0x0044a200,419,game,Game code,sub_0044a200,unknown,,
 0x0044a3b0,250,game,Game code,sub_0044a3b0,unknown,,
@@ -846,7 +846,7 @@ address,size,category,group,name,status,doc,notes
 0x0044bf30,5,game,Game code,sub_0044bf30,classified,,"vtable slot of ButtonWidget@Sexy[56], Dialog@Sexy[56], DialogButton@Sexy[56] and 13 more"
 0x0044bf40,5,game,Game code,sub_0044bf40,unknown,,
 0x0044bf50,393,game,Game code,sub_0044bf50,unknown,,
-0x0044c0e0,413,game,Game code,sub_0044c0e0,classified,,constructs or destroys vtable_6ee668
+0x0044c0e0,413,game,Game code,Button_Construct,identified,re/board.md,
 0x0044c280,30,game,Game code,sub_0044c280,classified,,vtable slot of vtable_6ee668[0]
 0x0044c2a0,128,game,Game code,sub_0044c2a0,classified,,constructs or destroys vtable_6ee668
 0x0044c320,42,game,Game code,sub_0044c320,classified,,vtable slot of vtable_6ee668[2]
@@ -991,25 +991,25 @@ address,size,category,group,name,status,doc,notes
 0x00458590,1196,game,Game code,sub_00458590,classified,,vtable slot of vtable_6f19e0[2]
 0x00458a40,438,game,Game code,sub_00458a40,unknown,,
 0x00458c00,636,game,Game code,sub_00458c00,unknown,,
-0x00458e80,24,game,Game code,sub_00458e80,unknown,,
-0x00458ea0,31,game,Game code,sub_00458ea0,unknown,,
+0x00458e80,24,game,Game code,App_PlaySoundGroup,identified,re/tables.md,nothing when 0x9e5 is set
+0x00458ea0,31,game,Game code,App_PlaySound,identified,re/tables.md,nothing when 0x9e5 is set
 0x00458ec0,81,game,Game code,sub_00458ec0,unknown,,
-0x00458f20,22,game,Game code,sub_00458f20,unknown,,
-0x00458f40,32,game,Game code,sub_00458f40,unknown,,
-0x00458f60,46,game,Game code,sub_00458f60,unknown,,
-0x00458f90,99,game,Game code,sub_00458f90,unknown,,
-0x00459000,23,game,Game code,sub_00459000,unknown,,
-0x00459020,71,game,Game code,sub_00459020,unknown,,
+0x00458f20,22,game,Game code,App_IsSurvival,documented,re/levels.md,modes 1 to 15; checked in the emulator
+0x00458f40,32,game,Game code,App_IsPuzzle,documented,re/levels.md,modes 51 to 70; checked in the emulator
+0x00458f60,46,game,Game code,App_IsSpecialMode,documented,re/levels.md,"modes 16 to 50, 71, 72; checked in the emulator"
+0x00458f90,99,game,Game code,App_WavesGoOn,identified,re/levels.md,modes 18 20 22 24 35 36 40 71 72 and level 50; checked in the emulator
+0x00459000,23,game,Game code,App_IsMode49,documented,re/levels.md,checked in the emulator
+0x00459020,71,game,Game code,App_IsZombiePuzzle,documented,re/levels.md,modes 61 to 70; checked in the emulator
 0x00459070,23,game,Game code,sub_00459070,unknown,,
-0x00459090,47,game,Game code,sub_00459090,unknown,,
+0x00459090,47,game,Game code,App_IsNutLevel,documented,re/levels.md,"modes 17, 33 and level 5"
 0x004590c0,23,game,Game code,sub_004590c0,unknown,,
-0x004590e0,42,game,Game code,sub_004590e0,unknown,,
-0x00459110,42,game,Game code,sub_00459110,unknown,,
-0x00459140,38,game,Game code,sub_00459140,unknown,,
+0x004590e0,42,game,Game code,App_IsHammerLevel,documented,re/levels.md,mode 30 and level 15
+0x00459110,42,game,Game code,App_IsSmallZombieLevel,documented,re/levels.md,mode 25 and level 25
+0x00459140,38,game,Game code,App_IsVasePuzzle,documented,re/levels.md,modes 51 to 60 and level 35; checked in the emulator
 0x00459170,42,game,Game code,sub_00459170,unknown,,
 0x004591a0,42,game,Game code,sub_004591a0,unknown,,
 0x004591d0,65,game,Game code,sub_004591d0,unknown,,
-0x00459220,42,game,Game code,sub_00459220,unknown,,
+0x00459220,42,game,Game code,App_IsFinalBoss,documented,re/levels.md,mode 35 and level 50; checked in the emulator
 0x00459250,67,game,Game code,sub_00459250,unknown,,
 0x004592a0,27,game,Game code,sub_004592a0,classified,,vtable slot of vtable_6f19e0[96]
 0x004592c0,32,game,Game code,sub_004592c0,classified,,vtable slot of vtable_6f19e0[87]
@@ -1027,7 +1027,7 @@ address,size,category,group,name,status,doc,notes
 0x004598e0,82,game,Game code,sub_004598e0,unknown,,
 0x00459940,74,game,Game code,sub_00459940,unknown,,
 0x00459990,22,game,Game code,sub_00459990,unknown,,
-0x004599b0,31,game,Game code,sub_004599b0,unknown,,
+0x004599b0,31,game,Game code,App_IsFirstAdventure,documented,re/levels.md,mode 0 and no completed adventure
 0x004599d0,318,game,Game code,sub_004599d0,unknown,,
 0x00459b10,103,game,Game code,sub_00459b10,unknown,,
 0x00459b80,226,game,Game code,sub_00459b80,unknown,,
@@ -1154,7 +1154,7 @@ address,size,category,group,name,status,doc,notes
 0x00460b20,208,game,Game code,sub_00460b20,unknown,,
 0x00460bf0,303,game,Game code,sub_00460bf0,unknown,,
 0x00460d20,227,game,Game code,sub_00460d20,unknown,,
-0x00460e10,101,game,Game code,sub_00460e10,unknown,,
+0x00460e10,101,game,Game code,Music_Stop,identified,re/startup.md,application + 0x95c
 0x00460e80,83,game,Game code,sub_00460e80,unknown,,
 0x00460ee0,307,game,Game code,sub_00460ee0,unknown,,
 0x00461020,832,game,Game code,sub_00461020,unknown,,
@@ -1207,23 +1207,23 @@ address,size,category,group,name,status,doc,notes
 0x00463e60,3171,game,Game code,Plant_Initialise,identified,re/records.md,"column on the stack, row in eax"
 0x00464ad0,151,game,Game code,sub_00464ad0,unknown,,
 0x00464b70,686,game,Game code,Plant_SetAsleep,identified,re/records.md,
-0x00464e20,179,game,Game code,sub_00464e20,unknown,,
+0x00464e20,179,game,Game code,Plant_TargetFlags,identified,re/plants.md,which kinds of zombie it can hit
 0x00464ee0,33,game,Game code,sub_00464ee0,unknown,,
 0x00464f10,246,game,Game code,sub_00464f10,unknown,,
 0x00465010,404,game,Game code,sub_00465010,unknown,,
 0x004651b0,105,game,Game code,sub_004651b0,unknown,,
-0x00465220,939,game,Game code,sub_00465220,unknown,,
+0x00465220,939,game,Game code,Plant_StartAction,identified,re/plants.md,looks for a target and starts the shooting animation
 0x004655d0,451,game,Game code,sub_004655d0,unknown,,
 0x004657a0,625,game,Game code,sub_004657a0,unknown,,
 0x00465a20,52,game,Game code,sub_00465a20,unknown,,
 0x00465a60,380,game,Game code,sub_00465a60,unknown,,
 0x00465be0,328,game,Game code,Plant_UpdateShooting,identified,re/records.md,only when 0x48 is 1
 0x00465d30,24,game,Game code,Plant_IsProducer,classified,re/records.md,"yes for types 1, 9, 41; what they produce is inferred"
-0x00465d50,457,game,Game code,sub_00465d50,unknown,,
-0x00465f20,255,game,Game code,sub_00465f20,unknown,,
+0x00465d50,457,game,Game code,Plant_UpdateProducer,documented,re/plants.md,"countdown 0x58, what falls out per type; checked in the emulator"
+0x00465f20,255,game,Game code,Plant_UpdateGrowing,documented,re/plants.md,"type 9: small, growing, full size"
 0x00466020,286,game,Game code,sub_00466020,unknown,,
 0x00466140,136,game,Game code,sub_00466140,unknown,,
-0x004661d0,572,game,Game code,sub_004661d0,unknown,,
+0x004661d0,572,game,Game code,Plant_UpdateBuried,documented,re/plants.md,type 4: 1500 updates until armed
 0x00466410,703,game,Game code,sub_00466410,unknown,,
 0x004666d0,71,game,Game code,sub_004666d0,unknown,,
 0x00466720,168,game,Game code,sub_00466720,unknown,,
@@ -1275,8 +1275,8 @@ address,size,category,group,name,status,doc,notes
 0x0046bee0,1519,game,Game code,sub_0046bee0,unknown,,
 0x0046c4d0,777,game,Game code,sub_0046c4d0,unknown,,
 0x0046c7e0,135,game,Game code,sub_0046c7e0,unknown,,
-0x0046c870,138,game,Game code,sub_0046c870,unknown,,
-0x0046c900,252,game,Game code,sub_0046c900,unknown,,
+0x0046c870,138,game,Game code,Plant_FreezeAll,documented,re/plants.md,every zombie on the board
+0x0046c900,252,game,Game code,Plant_BurnRow,identified,re/plants.md,ends slowdown and freezing in the row
 0x0046ca00,159,game,Game code,sub_0046ca00,unknown,,
 0x0046caa0,79,game,Game code,sub_0046caa0,unknown,,
 0x0046caf0,1309,game,Game code,sub_0046caf0,unknown,,
@@ -1284,7 +1284,7 @@ address,size,category,group,name,status,doc,notes
 0x0046d140,173,game,Game code,sub_0046d140,unknown,,
 0x0046d1f0,175,game,Game code,sub_0046d1f0,unknown,,
 0x0046d2a0,1969,game,Game code,sub_0046d2a0,unknown,,
-0x0046da60,752,game,Game code,sub_0046da60,unknown,,
+0x0046da60,752,game,Game code,Plant_FindTarget,documented,re/plants.md,goes through the zombies; returns the best one in reach
 0x0046dd50,244,game,Game code,sub_0046dd50,unknown,,
 0x0046de50,332,game,Game code,Plant_Remove,identified,re/records.md,called when health is below 0
 0x0046dfa0,248,game,Game code,Plant_Cost,documented,re/tables.md,
@@ -1295,7 +1295,7 @@ address,size,category,group,name,status,doc,notes
 0x0046e410,26,game,Game code,sub_0046e410,unknown,,
 0x0046e430,46,game,Game code,sub_0046e430,unknown,,
 0x0046e460,150,game,Game code,sub_0046e460,unknown,,
-0x0046e500,586,game,Game code,sub_0046e500,unknown,,
+0x0046e500,586,game,Game code,Plant_Reach,identified,re/plants.md,rectangle in which it can hit
 0x0046e750,155,game,Game code,sub_0046e750,unknown,,
 0x0046e7f0,99,game,Game code,sub_0046e7f0,unknown,,
 0x0046e860,47,game,Game code,sub_0046e860,unknown,,
@@ -1380,9 +1380,9 @@ address,size,category,group,name,status,doc,notes
 0x00475240,118,game,Game code,sub_00475240,unknown,,
 0x004752c0,222,game,Game code,sub_004752c0,unknown,,
 0x004753a0,247,game,Game code,Projectile_Splash,documented,re/records.md,
-0x004754a0,1069,game,Game code,sub_004754a0,unknown,,
-0x004758d0,973,game,Game code,sub_004758d0,unknown,,
-0x00475ca0,192,game,Game code,sub_00475ca0,unknown,,
+0x004754a0,1069,game,Game code,Projectile_MoveThrown,identified,re/records.md,0x58 = 1
+0x004758d0,973,game,Game code,Projectile_MoveStraight,identified,re/records.md,all other ways of moving
+0x00475ca0,192,game,Game code,Projectile_Move,identified,re/records.md,"straight, or thrown when 0x58 is 1; follows the slope of the ground"
 0x00475d60,714,game,Game code,sub_00475d60,unknown,,
 0x00476030,1119,game,Game code,Projectile_Hit,identified,re/records.md,
 0x00476490,211,game,Game code,Projectile_Update,identified,,called per projectile by Board_UpdateObjects
@@ -1432,7 +1432,7 @@ address,size,category,group,name,status,doc,notes
 0x004799b0,47,game,Game code,sub_004799b0,unknown,,
 0x004799e0,115,game,Game code,sub_004799e0,unknown,,
 0x00479a60,178,game,Game code,sub_00479a60,unknown,,
-0x00479b20,630,game,Game code,sub_00479b20,unknown,,
+0x00479b20,630,game,Game code,Animation_Update,identified,re/board.md,"one animation, one step"
 0x00479da0,318,game,Game code,sub_00479da0,unknown,,
 0x00479ee0,141,game,Game code,sub_00479ee0,unknown,,
 0x00479f70,208,game,Game code,sub_00479f70,unknown,,
@@ -1662,7 +1662,7 @@ address,size,category,group,name,status,doc,notes
 0x004980e0,108,game,Game code,sub_004980e0,unknown,,
 0x00498150,81,game,Game code,sub_00498150,unknown,,
 0x004981b0,32,game,Game code,sub_004981b0,unknown,,
-0x004981d0,275,game,Game code,sub_004981d0,unknown,,
+0x004981d0,275,game,Game code,SeedPacket_Set,identified,re/levels.md,plant type in a slot
 0x004982f0,76,game,Game code,sub_004982f0,unknown,,
 0x00498340,118,game,Game code,sub_00498340,unknown,,
 0x004983c0,77,game,Game code,sub_004983c0,unknown,,
@@ -1842,7 +1842,7 @@ address,size,category,group,name,status,doc,notes
 0x00521420,147,game,Particles trails and definitions,sub_00521420,unknown,,
 0x005214c0,46,game,Particles trails and definitions,sub_005214c0,unknown,,
 0x005214f0,207,game,Particles trails and definitions,sub_005214f0,unknown,,
-0x005215c0,228,game,Particles trails and definitions,sub_005215c0,unknown,,
+0x005215c0,228,game,Particles trails and definitions,Pictures_LoadGroup,identified,re/levels.md,takes a group name
 0x005216b0,211,game,Particles trails and definitions,sub_005216b0,unknown,,
 0x00521790,440,game,Particles trails and definitions,sub_00521790,unknown,,
 0x00521950,133,game,Particles trails and definitions,sub_00521950,unknown,,
@@ -1939,7 +1939,7 @@ address,size,category,group,name,status,doc,notes
 0x005258e0,339,game,Particles trails and definitions,sub_005258e0,unknown,,
 0x00525a40,55,game,Particles trails and definitions,sub_00525a40,unknown,,
 0x00525a80,107,game,Particles trails and definitions,sub_00525a80,unknown,,
-0x00525af0,109,game,Particles trails and definitions,sub_00525af0,unknown,,
+0x00525af0,109,game,Particles trails and definitions,Particles_UpdateSystem,identified,re/board.md,called for every live particle system
 0x00525b60,166,game,Particles trails and definitions,sub_00525b60,unknown,,
 0x00525c10,190,game,Particles trails and definitions,sub_00525c10,unknown,,
 0x00525cd0,313,game,Particles trails and definitions,sub_00525cd0,unknown,,
@@ -1975,7 +1975,7 @@ address,size,category,group,name,status,doc,notes
 0x00527810,428,game,Particles trails and definitions,sub_00527810,unknown,,
 0x005279c0,311,game,Particles trails and definitions,sub_005279c0,unknown,,
 0x00527b00,114,game,Particles trails and definitions,sub_00527b00,unknown,,
-0x00527b80,287,game,Particles trails and definitions,sub_00527b80,unknown,,
+0x00527b80,287,game,Particles trails and definitions,Text_Find,identified,re/startup.md,"name to text, in the table at application + 0x694"
 0x00527ca0,174,game,Particles trails and definitions,sub_00527ca0,unknown,,
 0x00527d50,229,game,Particles trails and definitions,sub_00527d50,unknown,,
 0x00527e40,233,game,Particles trails and definitions,sub_00527e40,unknown,,
@@ -2193,14 +2193,14 @@ address,size,category,group,name,status,doc,notes
 0x00539470,244,game,Game code,sub_00539470,unknown,,
 0x00539570,375,game,Game code,sub_00539570,unknown,,
 0x005396f0,660,game,Game code,sub_005396f0,unknown,,
-0x00539990,461,game,Game code,sub_00539990,unknown,,
+0x00539990,461,game,Game code,Zombie_UpdateType20,identified,re/zombies.md,
 0x00539b60,244,game,Game code,sub_00539b60,unknown,,
-0x00539c60,19,game,Game code,sub_00539c60,unknown,,
-0x00539c80,682,game,Game code,sub_00539c80,unknown,,
+0x00539c60,19,game,Game code,Zombie_IsBouncing,documented,re/zombies.md,states 20 to 28; checked in the emulator
+0x00539c80,682,game,Game code,Zombie_UpdateType18,identified,re/zombies.md,
 0x00539f30,338,game,Game code,sub_00539f30,unknown,,
 0x0053a090,315,game,Game code,sub_0053a090,unknown,,
 0x0053a1d0,390,game,Game code,sub_0053a1d0,unknown,,
-0x0053a360,123,game,Game code,sub_0053a360,unknown,,
+0x0053a360,123,game,Game code,Zombie_FlyingEnds,documented,re/zombies.md,state 73 to 74; checked in the emulator
 0x0053a3e0,246,game,Game code,sub_0053a3e0,unknown,,
 0x0053a4e0,223,game,Game code,sub_0053a4e0,unknown,,
 0x0053a5c0,969,game,Game code,sub_0053a5c0,unknown,,
@@ -2248,8 +2248,8 @@ address,size,category,group,name,status,doc,notes
 0x0053f850,409,game,Game code,Zombie_Update,identified,,called per zombie by Board_UpdateObjects
 0x0053f9f0,243,game,Game code,sub_0053f9f0,unknown,,
 0x0053faf0,364,game,Game code,sub_0053faf0,unknown,,
-0x0053fc60,184,game,Game code,sub_0053fc60,unknown,,
-0x0053fd20,539,game,Game code,sub_0053fd20,unknown,,
+0x0053fc60,184,game,Game code,Zombie_CheckGotThrough,identified,re/zombies.md,"left edge, by type"
+0x0053fd20,539,game,Game code,Zombie_UpdateAlive,documented,re/zombies.md,"sounds, countdowns, walking, eating, loss of health without a head"
 0x0053ff40,75,game,Game code,sub_0053ff40,unknown,,
 0x0053ff90,244,game,Game code,sub_0053ff90,unknown,,
 0x00540090,656,game,Game code,sub_00540090,unknown,,
@@ -2265,9 +2265,9 @@ address,size,category,group,name,status,doc,notes
 0x005416b0,324,game,Game code,sub_005416b0,unknown,,
 0x00541800,564,game,Game code,sub_00541800,unknown,,
 0x00541a40,1776,game,Game code,sub_00541a40,unknown,,
-0x00542130,63,game,Game code,sub_00542130,unknown,,
-0x00542170,111,game,Game code,sub_00542170,unknown,,
-0x005421e0,63,game,Game code,sub_005421e0,unknown,,
+0x00542130,63,game,Game code,Zombie_HeadItemStage,identified,re/zombies.md,compares with thirds of the full health
+0x00542170,111,game,Game code,Zombie_BodyStage,identified,re/zombies.md,
+0x005421e0,63,game,Game code,Zombie_ShieldStage,identified,re/zombies.md,
 0x00542220,537,game,Game code,sub_00542220,unknown,,
 0x00542440,1456,game,Game code,sub_00542440,unknown,,
 0x005429f0,73,game,Game code,sub_005429f0,unknown,,
@@ -2282,17 +2282,17 @@ address,size,category,group,name,status,doc,notes
 0x00543410,617,game,Game code,sub_00543410,unknown,,
 0x00543680,413,game,Game code,sub_00543680,unknown,,
 0x00543820,319,game,Game code,sub_00543820,unknown,,
-0x00543960,24,game,Game code,sub_00543960,unknown,,
+0x00543960,24,game,Game code,Zombie_IsHeld,documented,re/zombies.md,0xb0 or 0xb4 above 0; checked in the emulator
 0x00543980,188,game,Game code,sub_00543980,unknown,,
 0x00543a40,22,game,Game code,sub_00543a40,unknown,,
 0x00543a60,88,game,Game code,sub_00543a60,unknown,,
-0x00543ac0,507,game,Game code,sub_00543ac0,unknown,,
+0x00543ac0,507,game,Game code,Zombie_SetAnimationSpeed,identified,re/zombies.md,"0 while held, slower while slowed"
 0x00543cc0,129,game,Game code,sub_00543cc0,unknown,,
 0x00543d50,355,game,Game code,sub_00543d50,unknown,,
 0x00543ec0,125,game,Game code,sub_00543ec0,unknown,,
 0x00543f40,522,game,Game code,sub_00543f40,unknown,,
 0x00544150,411,game,Game code,sub_00544150,unknown,,
-0x005442f0,326,game,Game code,sub_005442f0,unknown,,
+0x005442f0,326,game,Game code,Zombie_CheckEating,identified,re/zombies.md,
 0x00544440,89,game,Game code,sub_00544440,unknown,,
 0x005444a0,63,game,Game code,sub_005444a0,unknown,,
 0x005444e0,266,game,Game code,sub_005444e0,unknown,,
@@ -2309,7 +2309,7 @@ address,size,category,group,name,status,doc,notes
 0x00545120,297,game,Game code,sub_00545120,unknown,,
 0x00545250,210,game,Game code,sub_00545250,unknown,,
 0x00545330,250,game,Game code,Zombie_Release,identified,,called for each record by ZombiePool_Clear
-0x00545430,161,game,Game code,sub_00545430,unknown,,
+0x00545430,161,game,Game code,Zombie_SlowDown,documented,re/zombies.md,"0xac to 1000 or 2000, never shorter; checked in the emulator"
 0x005454e0,426,game,Game code,sub_005454e0,unknown,,
 0x00545690,622,game,Game code,Zombie_DamageShield,identified,re/records.md,
 0x00545900,417,game,Game code,sub_00545900,unknown,,
@@ -2318,23 +2318,23 @@ address,size,category,group,name,status,doc,notes
 0x005462a0,191,game,Game code,Zombie_TakeDamage,documented,re/records.md,"order: flying, shield, head item, own"
 0x00546360,162,game,Game code,sub_00546360,unknown,,
 0x00546410,80,game,Game code,sub_00546410,unknown,,
-0x00546460,115,game,Game code,sub_00546460,unknown,,
-0x005464e0,111,game,Game code,sub_005464e0,unknown,,
-0x00546550,515,game,Game code,sub_00546550,unknown,,
+0x00546460,115,game,Game code,Zombie_CanBeSlowed,documented,re/zombies.md,re/predicates.csv; checked in the emulator
+0x005464e0,111,game,Game code,Zombie_CanBeFrozen,documented,re/zombies.md,re/predicates.csv; checked in the emulator
+0x00546550,515,game,Game code,Zombie_CanBeTarget,identified,re/zombies.md,compares with the target flags
 0x00546760,969,game,Game code,sub_00546760,unknown,,
 0x00546b30,70,game,Game code,sub_00546b30,unknown,,
-0x00546b80,131,game,Game code,sub_00546b80,unknown,,
+0x00546b80,131,game,Game code,Zombie_HitBox,identified,re/zombies.md,rectangle
 0x00546c10,176,game,Game code,sub_00546c10,unknown,,
 0x00546cc0,202,game,Game code,sub_00546cc0,unknown,,
 0x00546d90,130,game,Game code,sub_00546d90,unknown,,
-0x00546e20,106,game,Game code,sub_00546e20,unknown,,
-0x00546e90,236,game,Game code,sub_00546e90,unknown,,
+0x00546e20,106,game,Game code,Zombie_EndFreeze,documented,re/zombies.md,
+0x00546e90,236,game,Game code,Zombie_Freeze,documented,re/zombies.md,"0xb4; 400 to 600, 300 to 400 when already slowed; 20 damage; checked in the emulator"
 0x00546f80,86,game,Game code,sub_00546f80,unknown,,
 0x00546fe0,91,game,Game code,sub_00546fe0,unknown,,
-0x00547040,356,game,Game code,sub_00547040,unknown,,
-0x005471b0,267,game,Game code,sub_005471b0,unknown,,
+0x00547040,356,game,Game code,Zombie_EndHold,identified,re/zombies.md,
+0x005471b0,267,game,Game code,Zombie_Hold,documented,re/zombies.md,0xb0 to 400; thrown by type 34
 0x005472c0,867,game,Game code,sub_005472c0,unknown,,
-0x00547630,43,game,Game code,sub_00547630,unknown,,
+0x00547630,43,game,Game code,Zombie_EndSlowDown,identified,re/zombies.md,
 0x00547660,1172,game,Game code,sub_00547660,unknown,,
 0x00547b00,218,game,Game code,sub_00547b00,unknown,,
 0x00547be0,227,game,Game code,sub_00547be0,unknown,,
@@ -2342,13 +2342,13 @@ address,size,category,group,name,status,doc,notes
 0x00547d20,66,game,Game code,sub_00547d20,unknown,,
 0x00547d70,853,game,Game code,sub_00547d70,unknown,,
 0x005480d0,271,game,Game code,sub_005480d0,unknown,,
-0x005481e0,2156,game,Game code,sub_005481e0,unknown,,
-0x00548a50,100,game,Game code,sub_00548a50,unknown,,
+0x005481e0,2156,game,Game code,Zombie_UpdateDying,identified,re/zombies.md,state 1
+0x00548a50,100,game,Game code,Zombie_UpdateState3,identified,re/zombies.md,state 3
 0x00548ac0,201,game,Game code,sub_00548ac0,unknown,,
 0x00548b90,167,game,Game code,sub_00548b90,unknown,,
 0x00548c40,1328,game,Game code,sub_00548c40,unknown,,
 0x00549170,149,game,Game code,sub_00549170,unknown,,
-0x00549210,19,game,Game code,sub_00549210,unknown,,
+0x00549210,19,game,Game code,Zombie_IsFlying,documented,re/zombies.md,states 73 and 74; checked in the emulator
 0x00549230,84,game,Game code,sub_00549230,unknown,,
 0x00549290,33,game,Game code,sub_00549290,unknown,,
 0x005492c0,72,game,Game code,sub_005492c0,unknown,,
@@ -2370,7 +2370,7 @@ address,size,category,group,name,status,doc,notes
 0x0054a3f0,497,game,Game code,sub_0054a3f0,unknown,,
 0x0054a5f0,488,game,Game code,sub_0054a5f0,unknown,,
 0x0054a7e0,1058,game,Game code,sub_0054a7e0,unknown,,
-0x0054ac10,1558,game,Game code,sub_0054ac10,unknown,,
+0x0054ac10,1558,game,Game code,Zombie_UpdateType25,identified,re/zombies.md,
 0x0054b230,273,game,Game code,sub_0054b230,unknown,,
 0x0054b350,323,game,Game code,sub_0054b350,unknown,,
 0x0054b4a0,160,game,Game code,sub_0054b4a0,unknown,,

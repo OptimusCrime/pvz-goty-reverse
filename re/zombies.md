@@ -1,0 +1,54 @@
+# Zombies: states, damage, effects
+
+Read from the code and checked by running the original functions in the emulator (`tools/zombie_states.py`, `tools/check_emulated.py`).
+Not yet observed in the running game. Times are in updates. All runs: `re/zombie_states.csv`. Yes/no tests: `re/predicates.csv`.
+Starting values: `re/zombie_start.csv`; it leaves out type 13's head item (300) and gives type 24 70 health, which holds only in some modes (270 otherwise).
+
+## States (0x28)
+The emulator shows which type uses a state and for how long; the short descriptions are inferred from what the record does meanwhile.
+
+| Type | States |
+|---|---|
+| any | 0 walks and eats; 1 dying (0x5481e0); 2 counts 0x68 down and is then removed; 3 own routine 0x548a50 |
+| 3 | 11 fast walk; 12 leap over the first plant, 180, about 150 further left; 13 ordinary walk |
+| 5 | 29 with shield; 30 shield lost, stands still for 164; 31 faster |
+| 8 | 40 comes in, about 300; 41 for 38; 43 for 200, calls four of type 9 around it; 44 walks. Type 9 starts in 44 |
+| 11 | 57 walks to the pool; 58 for 119; 59 under water; 60 comes up at a plant, 51; 61 eats; 62 goes under, 51 |
+| 13 | 17 rides; 19 for 150 when the ride ends; then 0 |
+| 14 | 51 walks to the pool; 52 for 282; 53 rides; 54 leap over the first plant, 231; 55 swims |
+| 15 | 15 with a random fuse (0x68); 16 for 110, then it is gone together with the plants near it |
+| 16 | 73 flies (height 25, extra health 20); 74 for 118 when that health is gone; 75 walks |
+| 17 | 32 under ground to x of about 10; 33 rises, 130; 36 for 350; 37 walks to the right and eats from behind |
+| 18 | 20 bounces, 80 each; 21 at a plant, 80; 27 bounce over the plant, 80; after losing its device 0 |
+| 19 | 0; 91 turns round after a random time and leaves to the right |
+| 20 | 4 target shown, falls; 5 for 187; 6 for 300; 7 for 63; 8 rises with the plant. It does not walk |
+| 21 | 76 with ladder; 77 for 51 puts it on the first plant and loses its shield |
+| 22 | drives to x of about 650, then 67 for 134 and 68 for 166 in turn: 75 damage per 300 to the plant |
+| 23, 32 | 70 for 207: removes the plant in front of it |
+| 25 | 78 at the start; 79 and 80 in turn |
+| 30 | 92 walks; at a plant 93 for 95, 94 for 10, 95 for 100, then it is gone |
+
+Eating takes 4 health from the plant every 4 updates (300 health last about 300). Type 26 to 31 carry a plant's head and act like that plant.
+
+## Losing parts
+Below two thirds of the full health the arm goes (0xbb), below one third the head (0xba). Without a head, health falls by itself:
+on average one point in five updates, 3 points at a time when the full health is 500 or more, 10 for type 19. At 0 the zombie is in state 1.
+Types 12 and 22 do the same below 200 health although they keep their head.
+Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change their look at two thirds and one third as well.
+
+## Effects
+| Field | Meaning | Values |
+|---|---|---|
+| 0xac | slowed: about half speed | 1000 from projectile type 1, 2000 from freezing; never shortened by a second hit |
+| 0xb4 | frozen: stands still | random 400 to 600; 300 to 400 when already slowed or frozen; always 300 when 0xbd is set. Freezing also does 20 damage |
+| 0xb0 | held: stands still | 400, from projectile type 12 |
+| 0xb8 | switched sides | walks to the right and fights the others |
+| 0x51 | eating | 0 or 1 |
+| 0x3c | time to the next sound | 500 to 1500, only a share of the zombies makes one |
+| 0x54 | flash after a hit | 25, counts on below 0 |
+
+Fire (plant type 20, projectile type 6) ends slowdown and freezing. Which types and states can be slowed or frozen is in `re/predicates.csv`:
+types 12 and 25 never, type 20 can be slowed but not frozen.
+
+## Getting through (0x53fc60)
+The level is lost when the zombie's screen x is at or below -100; -130 for types 8, 9 and 11; -150 for 3, 23 and 32; -175 for 7, 12 and 22.
