@@ -11,7 +11,7 @@ Not yet observed in the running game. Times are in updates. Health is 300 unless
 | 3, 23, 30 | in the way | 4000, 8000, 4000 health |
 | 4 | armed after 1500, risen after 106 more | 1800 damage |
 | 5 | shoots projectile 1 | every 136 to 150, slows |
-| 6 | eats the zombie | states 10 (70), 11 (35), 13 |
+| 6 | eats the zombie | bites after 70 (state 10), 35 more (11), chews 4000 (13), swallows 234 (14). Type 23 is not eaten: 40 damage and free again after 105 |
 | 7 | shoots projectile 0 twice | 25 apart |
 | 8, 24 | short reach, projectile 4 | about four cells; 24 stands in water |
 | 9 | as 1 with small sun, after growing with full sun | grows after a set time |
@@ -23,23 +23,37 @@ Not yet observed in the running game. Times are in updates. Health is 300 unless
 | 16, 33 | carry another plant | 100 to settle |
 | 17 | jumps on a near zombie | 80, 45, 50; 1800 damage |
 | 18 | one projectile in each of three rows | every 136 to 150 |
+| 19 | pulls a zombie in the water under | took one 45 pixels away (0x466410), both gone 100 later, whatever its health; types 11 and 14 passed it untouched |
 | 20 | gone after 100 | 1800 damage in the whole row |
 | 21, 46 | hurts what stands on it | 20 every 101; 46 has 450 health and hits twice |
+| 22 | peas passing it change (0x4669b0) | type 0 becomes 6: 40 damage and 13 to a zombie 40 pixels further; type 1 becomes 0 |
 | 26 | shoots projectile 8, hits what flies | |
 | 27 | gone after 50 + 200 | drives fog and flying zombies away |
 | 29 | five of projectile 7 in five directions | every 145 to 150 |
+| 31 | takes metal from one zombie | see below; free again after 1500 |
 | 32, 34, 39, 44 | throw projectile 2; 10 or sometimes 12; 3; 5 | every 293 to 300; damage 40; 20 or 40; 80 with splash; 80 with splash and slowdown |
 | 35 | gone after 169 | wakes a sleeping plant |
+| 36 | the zombie that bites it changes rows | stops biting 70 updates after its first bite, 20 health lost, changes row 170 after it; over at 270 |
+| 37 | throws back what comes from above | within one square in every direction: bungee zombies leave with nothing (measured); thrown balls too (read) |
 | 38 | lets money fall | as 1 in time; type 1, in one of ten cases type 2; lasts 6000 after the last wave has come |
 | 40 | shoots projectile 0 four times | 17 apart |
 | 42 | four spikes of damage all round | every 200 |
 | 43 | shoots projectile 8 at any row | two per 150 |
-| 47 | loaded after 500 + 125 | fires where the player says |
+| 45 | takes coins, five at a time | in after about 160; ready again after about 530 |
+| 47 | loaded after 500 + 125 | fires where the player says; lands 373 later, 1800 damage about a square and a half round the point in three rows; loaded again 850 after firing |
 | 48 | becomes the plant it copies after 200 + 120 | |
 
-No action of their own in these runs: 19, 22, 25, 31, 36, 37, 45, 49 to 52. Several of them work on other objects (projectiles, plants beside them, metal), which was not set up.
+No action of their own in these runs: 25 and 49 to 52.
+
+**Metal (0x468150).** Types 4, 6, 7, 15, 17, 18, 21 have some. Two rows up or down at most; the item's holder must touch a circle of 270 pixels round the
+plant, 320 while it bites: x up to 430 in its own row and 385 two rows away (480 and 445 biting) for a plant at x 200. Behind the plant the same. A row counts
+as 80 pixels more when it picks the nearest. Ladders standing on plants within two squares are taken too.
+Measured with `tools/plant_extras.py`.
 
 **Targets (0x46da60).** The plant goes through all zombies, takes those in its row (or its own rule for types 42 and 43), whose
 kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e500), and picks the one it prefers.
 **Timer (0x465be0).** At 0 the timer 0x58 is set to the time between actions less random(15). Types 7 and 52 act again at 25 left, 43 at 50, 28 to the other side at 25.
 **Producers (0x465d50)** stop once the level is ending; for the last 100 updates before the sun falls 0xb8 makes them glow (inferred).
+
+**Reach** (`re/plant_boxes.csv`, from the plant's place): most plants see everything from 60 pixels right of their place to the edge, in their row (80 high). Shorter: types 8 and 24 230 pixels, 10 340,
+6 from 80 to 120, 4 the first 55, 17 from 20 to 65, 19 its own square, 21 and 46 from 20 to 50, 22 from 50 to 80. Type 42 sees one square round itself in every direction, 43 the whole lawn, 52 only to the left.

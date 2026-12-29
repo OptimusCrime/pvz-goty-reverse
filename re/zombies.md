@@ -52,3 +52,26 @@ types 12 and 25 never, type 20 can be slowed but not frozen.
 
 ## Getting through (0x53fc60)
 The level is lost when the zombie's screen x is at or below -100; -130 for types 8, 9 and 11; -150 for 3, 23 and 32; -175 for 7, 12 and 22.
+
+## Walking (`tools/boxes.py`, re/zombie_walk.csv)
+On an empty lawn, four random starts each; pixels per 100 updates. A row is 80 pixels to a square.
+
+| Types | Speed | Slowed | Through after |
+|---|---|---|---|
+| 0, 2, 4, 5, 6, 10, 24, 26, 27, 29, 31, and 23, 32 | 11 to 18, drawn at the start | half | 5,000 to 8,900 |
+| 1, 9, 33 | 22 | half | 4,100 |
+| 8 | 22 | half | 3,500 |
+| 3, 7, 15 | 32 to 33 | half | 3,000 (15 goes off first) |
+| 11 | 20 | 0.4 | 4,200 |
+| 12 | 12, slower the further it comes | not | 8,000 |
+| 13 | 15 to 17 | - | 5,100 to 5,900 |
+| 14 | 90 in the water | 0.4 | 1,450 |
+| 16, 22 | 23 to 37, drawn at the start | 0.4 | 2,450 to 4,400 |
+| 17 | 67 under the ground | not | - |
+| 18 | 45 | 0.4 | 2,000 |
+| 21, 30 | 38 to 39 | half | 2,300 |
+
+The types slowed to half are moved by their animation's ground track, the ones slowed to 0.4 by a speed of their own (inferred from the two factors).
+
+**Rectangles** (from the record's place 0x8, 0xc): most types are hit in x 36 to 78 and bite in x 20 to 70, all 115 high. Large ones: 12 and 22 are hit from 0 to 153, 23 and 32 from -17 to 108.
+A plant is hit in x 10 to 70 of its square, type 47 to 90. Overlap of 20 pixels lets a zombie bite (0x5431f0).
