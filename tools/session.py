@@ -8,8 +8,8 @@
 Add --direct to hand the options to steam.exe itself instead of a steam:// address: that may do without Steam's question (not tried yet).
 Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
 """
-import pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
-from recording import Recording
+import ctypes, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
+from recording import Recording, full_screen, in_window
 from trace import align, compare, rows
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build/x86/bin/Release"; APP = 3590
 def url(*options): return f"steam://run/{APP}//{urllib.parse.quote(' '.join(options))}/"
@@ -48,5 +48,8 @@ def main():
         r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
     mode = next((a for a in sys.argv[3:] if a != "--direct"), "ours")
     if mode not in ("ours", "original") or not file.exists(): print("play <name> ours|original, after recording it"); return 2
+    data = file.read_bytes()
+    if full_screen(Recording(data)):  # played back in a window always: the mouse has to fit that
+        ctypes.windll.user32.SetProcessDPIAware(); screen = [ctypes.windll.user32.GetSystemMetrics(i) for i in (0, 1)]; file = RAW / f"{name}.window.dmo"; file.write_bytes(in_window(data, *screen)); print(f"recorded in full screen ({screen[0]} x {screen[1]}): mouse fitted to the window")
     return not (run(["-play", f"-demofile={file}"], ["play", "trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace") and compared(name))
 if __name__ == "__main__": sys.exit(main())

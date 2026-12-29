@@ -50,6 +50,28 @@ class Recording:
             name, read = LONG[n]; values = read(b)
             if n == 0: x, y = values
             if n != 31: yield now, name, values
+def full_screen(recording):
+    """Was it recorded in full screen? Then positions are those of the screen, else those of the game's 800 x 600."""
+    return any(v[0] > 800 or v[1] > 600 for _, n, v in recording.commands() if n == "move")
+def in_window(data, width, height):
+    """The same recording with the mouse in the game's 800 x 600: the original plays back in a window of that size only, and takes the positions as they are.
+    As 0x54ead0 maps them: a picture of 4:3 in the middle of the screen."""
+    r = Recording(data); b = Bits(r.body); wide = min(width, height * 4 // 3); high = min(height, width * 3 // 4); left, top = (width - wide) // 2, (height - high) // 2; out = []; x = y = 0
+    cut = lambda v, most: max(0, min(most - 1, v))
+    put = lambda v, n: out.extend(v >> i & 1 for i in range(n))
+    while not b.end():
+        start = b.at; time = b.bits(4); moved = False
+        if b.bits(1):
+            if b.bits(1): b.bits(4)
+            else: x += b.bits(6, True); y += b.bits(6, True); moved = True
+        else:
+            n = b.bits(5); values = LONG[n][1](b)
+            if n == 0: x, y = values; moved = True
+        if moved: put(time, 4); put(0, 1); put(0, 5); put(cut((x - left) * 800 // wide, 800), 12); put(cut((y - top) * 600 // high, 600), 12)
+        else: out.extend(b.data[i >> 3] >> (i & 7) & 1 for i in range(start, b.at))
+    body = bytearray((len(out) + 7) // 8)
+    for i, bit in enumerate(out): body[i >> 3] |= bit << (i & 7)
+    return data[:len(data) - len(r.body)] + bytes(body)
 def short(v): return f"<{len(v)} bytes>" if isinstance(v, bytes) else f"<text of {len(v)}>" if isinstance(v, str) else str(v)
 def test():
     """The original writes a made-up session, plays it back (what it tells its widgets is written down) and we read the same bytes."""

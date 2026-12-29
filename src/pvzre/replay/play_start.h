@@ -5,6 +5,6 @@
 #include <cstdint>
 
 namespace pvzre {
-inline constexpr std::uint32_t kInitAt = 0x456950, kHoldAt = 0x456985, kReadDemoAt = 0x5CD540, kSeedAt = 0x605330, kAppAt = 0x731C50;
+inline constexpr std::uint32_t kInitAt = 0x456950, kHoldAt = 0x456985, kReadDemoAt = 0x5CD540, kSeedAt = 0x605330, kPrepareAt = 0x5D89A0, kPlayAt = 0x5D8AA0, kAppAt = 0x731C50;
 inline constexpr unsigned char kHold[2] = {0xEB, 0xFE}, kHoldPlace[2] = {0x38, 0x9D};  // jump on the spot; what stands there otherwise
 }  // namespace pvzre

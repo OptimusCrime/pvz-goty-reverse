@@ -8,6 +8,12 @@ file and plays it back update by update (`-record`, `-play`, `re/framework_app.m
 **The original can not play back by itself:** at its start it asks the recording for `properties\default.xml` before it has loaded the recording
 ("Unable to open properties file"). So the launcher holds the game in `GameApp_Init` just after it has read its options, our DLL has the recording loaded there by the original's own
 function, and the game goes on (`src/pvzre/replay/play_start.h`; checked by `check_pvzre.py` and, with a real recording, `check_play_start.py`; not yet in the real game).
+Two more faults of the original's playing back, seen with the first recording and put right:
+- **Two threads read the recording.** If loading is quicker than when it was recorded, it takes the wrong bits; letters nobody typed and clicks at the wrong time come out.
+  Now main thread and loading thread take turns (`src/pvzre/replay/turns.cpp`; `tools/check_playing.py`: six loading speeds, every key and button in time).
+- **Full screen:** the positions recorded are those of the screen, but playing back is always in a window of 800 x 600 and takes them as they are. `session.py` fits them (`in_window`),
+  for the screen's size of today and for a session that was in full screen all the time. Do not switch to another program while recording, nor between window and full screen.
+
 `pvzre.log` next to the DLL says "play: recording loaded", or why not. Unknown: whether anything outside the recording (time of day in the garden, Steam's cloud) makes two runs differ.
 
 ## Record (about five minutes of yours)

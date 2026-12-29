@@ -52,5 +52,5 @@
 | `python tools/check_follow_live.py` | try follower and watcher on a living process of our own that mirrors an emulated level |
 | `python tools/watch.py` | check board and wave findings in the running game, read-only (`--test` without it) |
 | `python tools/session.py record\|play <name>` | record a session with the original's own recorder and play it back with its functions or ours, compared by checksums (`docs/replaying.md`) |
-| `python tools/recording.py`, `tools/trace.py`, `tools/check_pvzre.py`, `tools/check_play_start.py` | read a recording; compare checksums; does the DLL join a process rightly; does a recording load at the start |
+| `python tools/recording.py`, `tools/trace.py`, `tools/check_pvzre.py`, `tools/check_play_start.py`, `tools/check_playing.py` | read a recording; compare checksums; does the DLL join a process rightly; does a recording load at the start; do keys and buttons come in time |
 | `launcher --wait` | load the observer into the game once you start it; list in `probes.txt`, counts in `observer.log` |
