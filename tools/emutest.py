@@ -18,7 +18,7 @@ from brief import MD, IMG, ROWS, offset
 from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
-from emunudges import NUDGES
+from emunudges import NUDGES, ALWAYS
 import emuintro
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
@@ -248,7 +248,7 @@ DESKED = ("Plant_Name", "Plant_ToolTipText", "Board_BeginPlay", "Board_UpdateFin
     "TreeOfWisdom_OpenStore", "ZenGarden_OpenStore", "TreeOfWisdom_Leave", "ZenGarden_NextGarden", "ZenGarden_SellPlant", "ZenGarden_PlacePot", "ZenGarden_Update", "ZenGarden_ClickDave", "ZenGarden_Click", "ZenGarden_LeaveGarden", "TreeOfWisdom_Click",
     "TreeOfWisdom_Grow", "TreeOfWisdom_Update", "Challenge_UpdateSlotMachine", "Challenge_InitLevel", "Challenge_PuzzleDone", "Challenge_Click", "Challenge_Update", "Challenge_ToolTip", "VaseBreaker_ShowShovelAdvice", "VaseBreaker_TalkBetweenRounds",
     "VaseBreaker_OpenVase", "Beghouled_MatchFound", "Beghouled_Update", "Beghouled_ClickUpgrade", "LastStand_UpdateButton", "IZombie_Update", "Squirrel_Uncovered", "Squirrel_Update", "ZenGarden_StartLesson", "TreeOfWisdom_Construct", "Beghouled_NoMovesMessage", "Zombiquarium_Update", "Survival_NextRound", "Challenge_RoundPresent",
-    "Coin_Collect", "Coin_UpdateCollected", "Board_AddCoin", "Board_ClickCoins", "SeedPacket_Click")  # of the board and the garden, but they open windows
+    "Coin_Collect", "Coin_UpdateCollected", "Board_AddCoin", "Board_ClickCoins", "SeedPacket_Click", "Board_TrySave", "Board_TryLoad", "Board_LoadScenePictures")  # of the board and the garden, but they open windows
 CROWD = DESK = WIDGETS = None
 def desk():
     """The level with stand-ins for what lies outside of it, for the files about the program, its screens, players and texts."""
@@ -714,7 +714,7 @@ def test(address, spec, cases, seed):
             HINTS[name](b, pokes, mine, give, rng, exact)
         if source.startswith(("game/garden_", "game/mode_")):  # the states single functions ask for: emugarden.py
             hint(b, pokes, source, name, {arg: stack[int(p[1:])] if p.startswith("s") else regs[p] for p, (_, arg) in zip(places, args)}, lambda arg, v: [stack.__setitem__(int(p[1:]), v & 0xFFFFFFFF) if p.startswith("s") else regs.__setitem__(p, v & 0xFFFFFFFF) for p, (_, x) in zip(places, args) if x == arg], rng)
-        if name in NUDGES and rng.random() < .3:
+        if name in NUDGES and rng.random() < (.9 if name in ALWAYS else .3):
             def give(argument, v): [stack.__setitem__(int(p[1:]), v & 0xFFFFFFFF) if p.startswith("s") else regs.__setitem__(p, v & 0xFFFFFFFF) for p, (_, arg) in zip(places, args) if arg == argument]
             NUDGES[name](b, pokes, {arg: stack[int(p[1:])] if p.startswith("s") else regs[p] for p, (_, arg) in zip(places, args)}, give, rng)
         for at, size in pokes:  # the waves hold only the 33 kinds there are (-1: the end): others count beyond the list of the kinds, onto the way back

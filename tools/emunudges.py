@@ -3,6 +3,7 @@
 import struct
 f32 = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
 NUDGES = {}
+ALWAYS = ("Board_DrawTestFrames", "Board_LoadScenePictures", "Board_TryLoad", "Board_TrySave")  # these have no other states
 def nudge(*names): return lambda f: (NUDGES.update({n: f for n in names}), f)[1]
 def now(b, pokes, at): return pokes.get((at, 4), b.m.u32(at))
 
@@ -33,3 +34,18 @@ def no_effects(b, pokes, arg, give, rng): pokes[b.m.app + 0x940, 4] = 0
 def empty_lawn(b, pokes, arg, give, rng): pokes.update({(p + 0x141, 1): 1 for p in b.m.plants()})
 @nudge("Store_BuyItem")
 def poor(b, pokes, arg, give, rng): pokes[b.m.user + 0x54, 4] = rng.choice((0, 1, 10))
+@nudge("Board_DrawTestFrames")
+def frames(b, pokes, arg, give, rng):
+    m = b.m; pokes[m.board + 0x5610, 4] = rng.choice((4, 4, 4, 4, 3)); pokes.update({(p + 0x24, 4): rng.choice((4, 6, 8, 10, 17, 19, 21, 22, 24, 28, 28, 42, 43, 46, 52, 1)) for p in m.plants() if rng.random() < .7}); pokes.update({(z + 0x28, 4): rng.randrange(4) for z in m.zombies() if rng.random() < .3})
+    if rng.random() < .1: pokes.update({(q + 0x50, 1): 1 for q in b.places["Projectile*"]})
+    if rng.random() < .1: pokes.update({(q + 0x30, 1): 1 for q in b.places["Mower*"]})
+    pokes[m.app + 0x918, 4] = rng.choice((0, 0, 1, 17, 33)); pokes[m.user + 0x50, 4] = rng.choice((5, 6)); pokes.update({(q + 0x5C, 4): rng.choice((11, 0)) for q in b.places["Projectile*"]})
+@nudge("Board_LoadScenePictures", "Board_TryLoad")
+def scenes(b, pokes, arg, give, rng):
+    m = b.m; pokes[m.board + 0x5564, 4] = rng.choice((0, 0, 0, *range(11))); pokes[m.board + 0x5568, 4] = rng.choice((1, 4, 5)); pokes[m.app + 0x918, 4] = rng.choice((0, 0, 1, 0x26)); pokes[m.user + 0x58, 4] = rng.randrange(2)
+    if rng.random() < .1: pokes[m.app + 0x94C, 4] = 0
+    d = getattr(b, "desk", None)
+    if "name" in arg: give("name", b.scratch); pokes.update({(b.scratch + 4, 4): 0x676E6F6C, (b.scratch + 8, 1): 0, (b.scratch + 0x14, 4): 4, (b.scratch + 0x18, 4): 15, (d.saved_level, 4): rng.randrange(2)})
+@nudge("Board_TrySave")
+def leaving(b, pokes, arg, give, rng):
+    m = b.m; pokes[m.app + 0x918, 4] = rng.choice((0, 0, 0, 0, 0x2A, 0x47, 0x48, 0x2B, 0x32)); pokes[m.app + 0x91C, 4] = rng.choice((3, 3, 3, 2)); pokes[m.board + 0x5618, 4] = rng.choice((0xFFFFFFFF, 0xFFFFFFFF, 0, 5)); pokes[b.desk.long, 4] = rng.randrange(2)

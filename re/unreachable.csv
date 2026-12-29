@@ -904,3 +904,10 @@ GridItem_DrawCrater,0x452681->0x45268d,scene 5 has gone to 0x452626 at 0x452621
 GameSelector_StartAdventure,0x450c76->0x450c85,the name of a saved level has at least 20 letters (0x45c997): always in memory of its own
 MainMenu_KeyChar,0x450942->0x450951,the name of a saved level has at least 20 letters (0x45c997): always in memory of its own
 Intro_Start,0x43f245->0x43f24d,the same player has been read through at 0x43f22e
+Board_LoadScenePictures,0x40d60f->0x40d61e,the name of the group has at least 20 letters: always in memory of its own
+Board_LoadScenePictures,0x40d674->0x40d986,the name of the group has at least 20 letters: always in memory of its own
+Board_LoadScenePictures,0x40d6db->0x40d986,the name of the group has at least 20 letters: always in memory of its own
+Board_LoadScenePictures,0x40d746->0x40d986,the name of the group has at least 20 letters: always in memory of its own
+Board_LoadScenePictures,0x40d79e->0x40d986,the name of the group has at least 20 letters: always in memory of its own
+Board_DrawTestFrames,0x41d5aa->0x41d620,Board_NextZombie passes over zombies that are gone
+Board_TrySave,0x40c25c->0x40c26b,the name of a saved level has at least 20 letters (0x45c997)

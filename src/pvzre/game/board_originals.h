@@ -73,7 +73,7 @@ ORIGINAL(0x550990, void, Widget_Update, (Board* widget), REG(ecx, 0))
 ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
 ORIGINAL(0x449F40, void, Effects_Update, (Effects* effects), REG(edi, 0))
 void Message_Update(Message* message);
-ORIGINAL(0x40D5A0, void, Board_LoadScenePictures, (Board* board), REG(esi, 0))
+void Board_LoadScenePictures(Board* board);
 void Board_UpdateMouse(Board* board);
 void Tutorial_Update(Board* board);
 void Intro_Update(Intro* intro);
@@ -118,7 +118,7 @@ ORIGINAL(0x470EB0, void, PottedPlant_New, (PottedPlant* pot, PlantKind type), ST
 PlantKind ZenGarden_RandomPlant();
 void ZenGarden_PlacePot(Garden* garden, PottedPlant* plant);
 void Board_LevelWon(Board* board);
-ORIGINAL(0x40C110, void, Board_TrySave, (Board* board), STACK(0))
+void Board_TrySave(Board* board);
 bool App_AfterLevelDone(App* app);
 ORIGINAL(0x5E0480, void, App_SetCursor, (App* app, int kind), STACK(1) REG(ecx, 0))
 int App_CountTrophies(App* app, int page);

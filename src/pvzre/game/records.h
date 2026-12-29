@@ -764,6 +764,7 @@ struct Board { union { char all[0x57D8];
     AT(0x5604, int, advice);  // number of the message shown, -1 for none
     AT(0x5609, bool, shovelShown);
     AT(0x560C, int, moneyShown);
+    AT(0x5610, int, testView);      // 0 none, 1 waves, 2 music, 3 memory, 4 frames
     AT(0x5614, bool, finished);
     AT(0x5618, int, fadeOut);
     AT(0x561C, int, nextRoundIn);
