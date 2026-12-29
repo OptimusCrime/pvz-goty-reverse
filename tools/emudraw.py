@@ -95,7 +95,7 @@ def end(b):
     d.there = {}; m.u.ctl_flush_tb()
 def case(b, pokes, name, places, args, regs, stack, exact, rng, general=()):
     if name in ("Board_DrawSorted", "Hand_Draw", "Board_DrawHeldGardenTool", "Board_Draw", "Message_Draw", "Message_DrawLetters", "Board_DrawProgressMeter", "Board_DrawLevelName", "Board_DrawGardenTools"): [f(rng) for f in general]
-    s = emuboard.Scene(b, pokes, places, args, regs, stack, exact, rng); s.d = b.drawing; page(s)
+    s = emuboard.Scene(b, pokes, places, args, regs, stack, exact, rng); s.d = b.drawing; s.name = name; page(s)
     if name in STATES: STATES[name](s)
 
 def page(s):

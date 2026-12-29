@@ -199,7 +199,7 @@ void Almanac_MakePictures(AlmanacScreen* almanac, int page);
 void Almanac_FreePictures(AlmanacScreen* almanac);
 ORIGINAL(0x45D360, void, BaseDialog_Removed, (void* dialog, void* manager), STACK(1) REG(ecx, 0))
 void Widget_Resize(Widget* widget, int x, int y, int width, int height);
-ORIGINAL(0x432460, void, ChallengeScreen_LayOutButtons, (ChallengeScreen* screen), STACK(0))
+void ChallengeScreen_LayOutButtons(ChallengeScreen* screen);
 ORIGINAL(0x60E550, void, Resources_DeletePicture, (void* resources, const Text* name), STACK(1) REG(ecx, 0))
 bool Board_CheckAchievements(Board* board);
 bool Board_SurvivalGoalReached(Board* board);
@@ -224,7 +224,7 @@ void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace,
 void Plant_Remove(Plant* plant);
 void Zombie_Remove(Zombie* zombie);
 void Zombie_FreeWithAttachment(Zombie* zombie);
-ORIGINAL(0x433590, void, ChallengeScreen_UpdateToolTip, (ChallengeScreen* screen), REG(ecx, 0))
+void ChallengeScreen_UpdateToolTip(ChallengeScreen* screen);
 void Store_BuyItem(StoreScreen* store, int item);
 ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Message_LayOut(Message* message);

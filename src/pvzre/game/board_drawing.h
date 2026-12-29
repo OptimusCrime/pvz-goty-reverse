@@ -19,7 +19,7 @@ void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
 ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
-ORIGINAL(0x478050, void, AlmanacCard_DrawMowerCached, (void* pictures, Graphics* g, int kind, float x, float y), STACK(4) STACK(3) REG(ebx, 0) REG(ecx, 1) REG(eax, 2))
+void AlmanacCard_DrawMowerCached(void* pictures, Graphics* g, int kind, float x, float y);
 ORIGINAL(0x5213C0, Colour*, Colour_Flash, (Colour* result, int period, int now), STACK(2) REG(edi, 0) REG(esi, 1))
 void Image_DrawScaledCentre(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
@@ -34,9 +34,9 @@ ORIGINAL(0x59F130, void, Graphics_DrawString, (Graphics* g, const Text* text, in
 ORIGINAL(0x44C3B0, void, Button_Draw, (Button* button, Graphics* g), REG(esi, 0) REG(ecx, 1))
 void Message_Draw(Message* message, Graphics* g);
 void ToolTip_Draw(ToolTip* tip, Graphics* g);
-ORIGINAL(0x45ABB0, void, CrazyDave_DrawTalk, (App* app, Graphics* g), STACK(1) REG(ecx, 0))
-ORIGINAL(0x445780, void, Intro_DrawGardenButton, (Intro* intro, Graphics* g), STACK(1) REG(ebx, 0))
-ORIGINAL(0x4459F0, void, Intro_DrawPresents, (Intro* intro, Graphics* g), STACK(0) REG(ecx, 1))
+void CrazyDave_DrawTalk(App* app, Graphics* g);
+void Intro_DrawGardenButton(Intro* intro, Graphics* g);
+void Intro_DrawPresents(Intro* intro, Graphics* g);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
 void SeedPacket_Draw(Graphics* g, float x, float y, PlantKind type, PlantKind copied, float notReady, int brightness, bool showsCost, bool dimmed);
 void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind copied, int look);

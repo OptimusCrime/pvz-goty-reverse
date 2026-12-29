@@ -19,7 +19,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro
+import emuintro, emuscreens
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -162,7 +162,7 @@ class Bench:
         self.programs = {}; self.outside = []  # what was called of the parts that are absent in the emulator (pictures, sound, Windows), in order
         for at, act in [(at, act) for at, act in m.actions.items() if at not in getattr(self, "silent", ())]: m.actions[at] = lambda x, at=at, act=act: (self.outside.append(f"{at:#x}"), act(x))[1]
         if particles: emuparticles.prepare(self)
-        if crowd: pictures_drawn(self)
+        if crowd: pictures_drawn(self); emuscreens.prepare(self)
         m.u32(m.app + 0x3A0) or m.put(m.app + 0x3A0, m.alloc(0x100))  # the graphics card
         self.scratch = m.alloc(0x100); m.u32(0x731C9C) or m.put(0x731C9C, m.alloc(0x800)); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
         self.pages = set(); self.read = {}

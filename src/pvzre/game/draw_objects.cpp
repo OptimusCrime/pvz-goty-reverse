@@ -8,7 +8,7 @@ int Zombie_DanceFrame(Zombie* zombie);
 Animation* Reanim_SetDefaults(Animation* animation);
 void Reanim_LoadAndInitialise(Animation* animation, int kind, float x, float y);
 void Reanim_FreeWithSlot(Animation* animation);
-ORIGINAL(0x4780C0, void, AlmanacCard_DrawZombieCached, (void* pictures, Graphics* g, int kind, float x, float y), STACK(4) STACK(3) REG(ebx, 0) REG(ecx, 1) REG(eax, 2))
+void AlmanacCard_DrawZombieCached(void* pictures, Graphics* g, int kind, float x, float y);
 ORIGINAL(0x59F6C0, void, Graphics_DrawImageMirrorStretched, (Graphics* g, void* picture, const Rect* to, const Rect* from, bool mirrored), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 namespace {

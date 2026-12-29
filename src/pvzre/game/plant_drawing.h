@@ -19,8 +19,8 @@ void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
-ORIGINAL(0x477F00, void, AlmanacCard_FindCached, (void* pictures, int look, Graphics* g, float x, float y, PlantKind type), STACK(5) STACK(4) STACK(3) STACK(2) REG(eax, 0) REG(edx, 1))
-ORIGINAL(0x4780C0, void, AlmanacCard_DrawZombieCached, (void* pictures, Graphics* g, int kind, float x, float y), STACK(4) STACK(3) REG(ebx, 0) REG(ecx, 1) REG(eax, 2))
+void AlmanacCard_FindCached(void* pictures, int copied, Graphics* g, float x, float y, PlantKind plant);
+void AlmanacCard_DrawZombieCached(void* pictures, Graphics* g, int kind, float x, float y);
 int IZombie_PacketToZombie(int packet);
 Plant* Board_IsPumpkinAt(Board* board, int column, int row);
 bool Reanim_ShowsTrack(Animation* animation, const char* track);
