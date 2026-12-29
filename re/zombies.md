@@ -75,3 +75,29 @@ The types slowed to half are moved by their animation's ground track, the ones s
 
 **Rectangles** (from the record's place 0x8, 0xc): most types are hit in x 36 to 78 and bite in x 20 to 70, all 115 high. Large ones: 12 and 22 are hit from 0 to 153, 23 and 32 from -17 to 108.
 A plant is hit in x 10 to 70 of its square, type 47 to 90. Overlap of 20 pixels lets a zombie bite (0x5431f0).
+
+## Attacks other than biting (`tools/zombie_attacks.py`)
+Against type 3 plants with much health. A squashed plant keeps its place with flag 0x142 for 500 updates, then the record goes.
+
+| Type | What | Numbers |
+|---|---|---|
+| 12 | squashes every plant it drives over; ice behind it | the row's ice edge (board 0x624) follows at x + 118, never under 25 (500 on roofs); the ice lasts 3,000 after the last push (0x63c). Speed falls from x 700 on |
+| 15 | goes off at the end of its fuse (518 to 2,206 in 59 starts) | 110 after state 16 begins. Plants whose hit box is within 90 pixels, and charmed zombies; a charmed one spares plants and hits the other zombies, 1,800 damage within 115 pixels and one row |
+| 22 | throws at the leftmost plant of its row from x 650 | first ball 76 after stopping, then one every 300; 75 damage about 115 later; 20 loads, then it drives on |
+| 23, 32 | hits the plant in front (state 70) | squashed 134 after the blow begins, walks on after 207; type 46 only loses health and hurts it |
+| 23, 32 | throws its type 24 (state 69) | below half its health, once: leaves its hand after 110, on again after 143 |
+| 26 | shoots projectile 13 to the left | one every 150, 20 damage; goes on while it bites |
+| 28 | burns the whole row when its fuse ends (1,570 to 3,646 in 59 starts) | all plants of the row gone, and it too |
+| 29 | four of projectile 13 | 15, 15 and 20 apart, every 150 |
+| 30 | jumps on the first plant it bites | squashed 103 after, itself gone 100 later |
+
+The throw, 21 runs with the big one placed by hand: the small one leaves 136 pixels left of it after 106 and lands at
+
+| Big one at x | Lands at x |
+|---|---|
+| 850 | 183 to 246 |
+| 700 | 165 to 222 |
+| 600 | 143 to 197 |
+| 500 | 106 |
+| 420 | 77 |
+| 400 or less | no throw |
