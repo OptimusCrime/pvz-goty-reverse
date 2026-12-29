@@ -1,7 +1,7 @@
 # The garden: tools, moving, clock, snail and tree
 
 Read from the code. What plants want, pay and drop, and the numbers of the snail: [garden.md](garden.md). The shop: [shop.md](shop.md).
-Lines or cells marked * were run in the emulator (`tools/garden_rules.py`). Nothing here was observed in the running game.
+Lines or cells marked * were run in the emulator (`tools/garden_rules.py`, `tools/ways_plants.py`). Nothing here was observed in the running game.
 
 ## Places
 | Garden (object + 8) | Spots | Takes | Next |
@@ -14,7 +14,7 @@ Lines or cells marked * were run in the emulator (`tools/garden_rules.py`). Noth
 - *Gardens not owned are skipped (0x52f790): with only the tree, the first click goes there. From the tree (mode 50) it is back to the greenhouse.*
 - *Full means 32 plants in the greenhouse. Those in the wheelbarrow, the mushroom garden and the aquarium do not count* (0x52bf60). When asked for the shop or a find, pots still lying on the ground count too.
 - New plants always go to the greenhouse.
-- Pots are drawn in the greenhouse always, in the mushroom garden only under water plants, in the aquarium never. Size 0.5 at age 1, then 0.75 and 1; the sprout (age 0, picture of type 51) is drawn full size.
+- *Pots stand in the greenhouse always, in the mushroom garden only under water plants that have grown past the sprout, in the aquarium never. The plant's size is 0.5 at age 1, then 0.75 and 1; the sprout (age 0, picture of type 51) and the pot are full size.*
 
 ## The clock
 The computer's own clock and local date are used, nothing counts while the game is closed.
@@ -30,23 +30,24 @@ The computer's own clock and local date are used, nothing counts while the game 
 | 10, 11 | 7, 8 | plant food, spray | one is used up |
 | 12 | 9 | music | no stock |
 | 13 | 10 | chocolate | plant or snail |
-| 14 | 11 | glove | picks the plant up (then held kind 3) |
+| 14 | 11 | glove | *picks the plant up (then held kind 3)* |
 | 15 | 12 | for sale | asks for a price |
 | 16 | 13 | wheelbarrow | puts in, or takes out |
 | - | 14, 15 | tree food (mode 50 only), next garden | |
 
 - *Slots are 70 wide and 72 high from x 30, or from 0 when all eight are there. Missing ones leave no gap.* Food, spray and chocolate stay visible at stock 0 but cannot be picked up.
   The sign needs the first adventure finished, the arrow any second place.
-- A tool works on the plant the pointer has lit (plant 0x145). With none lit it is put back unused. The can also looks for a thirsty plant a little up and left.
+- A tool works on the plant the pointer has lit (plant 0x145). *With none lit it is put back unused.* The can also looks for a thirsty plant a little up and left.
 - *Food and spray are taken from the stock at the click; the effect comes when the tool's animation ends, 79 updates later for food (0x52f520, 0x52dd10). Used on a plant that wants something else they are lost.*
 - *The golden can waters what has its middle within 89 left to 70 right and 80 above or below of the pointer.*
 - **Chocolate** (0x52bed0): *only full-grown plants whose wish was met today, not again within 300 seconds.* The snail takes it when none is working.
-- **Look (0x52cfc0),** plant state: 0 thirsty, dry pot, also a sleeping plant that wants nothing; 0x2b wants nothing; 0x2c other wish; 0x2d served today, with a glow. Night plants sleep in the greenhouse.
+- **Look (0x52cfc0),** plant state: 0 thirsty, dry pot, also a sleeping plant that wants nothing; *0x2b wants nothing; 0x2c other wish; 0x2d served today, with a glow on the pot, or on the plant where it has none.* Night plants sleep in the greenhouse, *but not on the day their wish was met*.
+- **Speed of the plants' movement (0x530540):** *10 to 15 pictures a second, 15 to 20 for 0, 5, 7, 18, 28, 38, 40 and 52, 12 for 4; twice that, at least 25, for 300 seconds after chocolate.*
 - **Nothing done for 3,000 updates*:** tools and buttons are hidden until the pointer moves (challenge state 8).
 
 ## Moving and selling
-- The wheelbarrow holds one plant. *In it the plant wants nothing, and it travels to every garden; set down in the wrong place it stays in.* A glove plant can be put in by clicking its slot; the glove takes one out.
-- Moving keeps everything the plant had.
+- The wheelbarrow holds one plant. *In it the plant wants nothing, and it travels to every garden; set down in the wrong garden, on a taken place or beside all places it stays in. A glove plant is put in by a click on its slot if it is empty; the glove takes one out.*
+- Moving keeps everything the plant had; *the pot goes along (0x52e170)*.
 - **Selling (0x52c1d0):** the shopkeeper names the price and asks. *Yes: the money comes, the record goes, later records move up one and the plants on the board are renumbered. No: nothing changes.*
 - **Leaving (0x530ed0):** *a tool under way takes effect at once; coins already picked up are counted; coins still lying are lost.* The snail's place is kept.
 
@@ -55,7 +56,7 @@ Starts with the shopkeeper on the first visit; a player without plants gets two 
 0x16 take the can, 0x17 water, 0x18 go on, 0x19 to the shop (when one wants food), 0x1a feed (five free, filled up again when they run out), 0x1b once every plant has grown.
 
 ## Snail
-- With an empty hand it can only be woken. With chocolate in hand it stops and shows a bubble if it can have some.
+- With an empty hand it can only be woken. *With chocolate in hand it stops* and shows a bubble *if it can have some*.
 - Speed 6, with chocolate 12 and a trail of twelve pictures. Slower when nearly level with its goal.
 - It takes coins within 20 pixels. *Only the coin it is already heading for counts as nearer: 20 pixels, and up to 40 more as its age goes from 3,000 to 6,000. The age of other coins does not matter (0x52e730).*
 - It lives in the greenhouse only.
@@ -72,6 +73,7 @@ Height is player 0x120; buying sets it to 1. Object: board 0x178, state 0x54, co
 | 0xd | silent: 700 to 1,000, at the start up to 1,500 |
 | 0xe | *speaks by itself, 400 updates* (600 for a repeat) |
 
+- *The clock runs only while the game is in play (app 0x91c is 3).*
 - One food at a time; the stock falls at the click, it grows when the animation ends. Achievement 18 at height 100.
 - *Food may be dropped in a box that widens with height: x 275 to 450 at 1, 155 to 460 from 12 on.*
 - **After growing*:** line number height - 1, up to 49; 800 at exactly 100, 900 at 500, 1000 at 1,000, 1100 above that.
