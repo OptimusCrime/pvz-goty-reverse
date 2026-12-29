@@ -10,9 +10,21 @@ function do with these inputs". Calls into Windows stop the run unless a stand-i
 import struct
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UcError
 from unicorn.x86_const import *
-from survey import IMG, SECTIONS, BASE
+from survey import IMG, SECTIONS, BASE, ROOT
+
+def _imports():
+    """slot address -> (name, bytes of arguments removed by the function; None when unknown)"""
+    import pefile
+    pe = pefile.PE(str(ROOT / "analysis/game_image.bin"), fast_load=True); pe.parse_data_directories([pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
+    return {i.address: (i.name or b"#%d" % i.ordinal).decode() for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports}
+IMPORTS = _imports()
+# harmless stand-ins: name -> (arguments, result). Anything else stops the run and is named.
+QUIET = {"EnterCriticalSection": (1, 0), "LeaveCriticalSection": (1, 0), "InitializeCriticalSection": (1, 0), "InitializeCriticalSectionAndSpinCount": (2, 1), "DeleteCriticalSection": (1, 0),
+         "GetTickCount": (0, 1000), "timeGetTime": (0, 1000), "GetCurrentThreadId": (0, 1), "GetCurrentProcessId": (0, 1), "GetLastError": (0, 0), "SetLastError": (1, 0),
+         "TlsGetValue": (1, 0), "GetProcessHeap": (0, 1), "InterlockedIncrement": (1, 1), "InterlockedDecrement": (1, 0), "SteamRemoteStorage": (0, 0), "Sleep": (1, 0)}
 REGS = {n: globals()["UC_X86_REG_" + n.upper()] for n in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp", "eip")}
 HEAP, HEAP_SIZE, STACK, STACK_SIZE, STOP = 0x10000000, 0x4000000, 0x0F000000, 0x100000, 0x0EFF0000
+IMPORT_CODE = 0x0EF00000
 NEW, DELETE, FREE = 0x68EAD7, 0x69FD0A, 0x6A00DB
 
 class Machine:
@@ -24,7 +36,17 @@ class Machine:
         self.top, self.stand_ins, self.log, self.trace = HEAP + 0x1000, {}, [], None
         self.replace(NEW, lambda m: m.ret(m.alloc(max(m.arg(0), 1)))); self.replace(DELETE, lambda m: m.ret(0)); self.replace(FREE, lambda m: m.ret(0))
         u.hook_add(UC_HOOK_MEM_INVALID, self._invalid)
-        self.bad = None
+        self.bad = None; self.names = {}
+        u.mem_map(IMPORT_CODE, 0x4000)
+        for n, (slot, name) in enumerate(IMPORTS.items()): self.put(slot, IMPORT_CODE + 8 * n); self.names[IMPORT_CODE + 8 * n] = name
+        u.hook_add(UC_HOOK_CODE, self._import, None, IMPORT_CODE, IMPORT_CODE + 0x3FFF)
+    def _import(self, u, address, size, data):
+        name = self.names.get(address, "?")
+        if name in QUIET: self.ret(QUIET[name][1], 4 * QUIET[name][0])
+        elif name in ("HeapAlloc",): n = self.arg(2); self.ret(self.alloc(n), 12)
+        elif name in ("QueryPerformanceCounter", "QueryPerformanceFrequency"): self.put(self.arg(0), 1000, 0); self.ret(1, 4)
+        elif name == "HeapFree": self.ret(1, 12)
+        else: self.bad = f"calls Windows function {name}, callers {[hex(a) for a in self.callers()]}"; u.emu_stop()
     # memory
     def alloc(self, n):
         a = self.top; self.top += (n + 0x1F) & ~0xF
@@ -56,14 +78,22 @@ class Machine:
     def import_(self, slot, action):
         """Give an import address table slot a stand-in."""
         a = STOP + 0x100 + 16 * len(self.stand_ins); self.put(slot, a); self.replace(a, action)
+    def callers(self, n=8):
+        """Return addresses found on the stack, innermost first (may include stale ones)."""
+        out, sp = [], self.esp
+        while len(out) < n and sp < STACK + STACK_SIZE - 0x1000:
+            v = self.u32(sp); sp += 4
+            if 0x401000 <= v < 0x6D4E9C and (self.read(v - 5, 1) == b"\xe8" or self.read(v - 2, 1) == b"\xff" or self.read(v - 3, 1) == b"\xff"): out.append(v)
+        return out
     def _invalid(self, u, kind, address, size, value, data):
-        self.bad = f"touches {address:#x} at {self.eip:#x}"; return False
-    def call(self, address, *stack, limit=200_000_000, **regs):
+        self.bad = f"touches {address:#x} at {self.eip:#x}, callers {[hex(a) for a in self.callers()]}"; return False
+    def call(self, address, *stack, limit=5_000_000, **regs):
         """Call with stack arguments and registers; returns eax as a signed number."""
         sp = STACK + STACK_SIZE - 0x1000; self.put(sp, STOP, *stack)
         for r in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp"): self.set(**{r: regs.get(r, 0)})
-        self.set(esp=sp); self.bad = None
+        self.set(esp=sp); self.u.reg_write(UC_X86_REG_FPCW, 0x27F); self.bad = None
         try: self.u.emu_start(address, STOP, count=limit)
         except UcError as e: raise RuntimeError(f"{address:#x}: {self.bad or e} (eip {self.eip:#x})") from None
+        if self.bad: raise RuntimeError(f"{address:#x}: {self.bad}")
         if self.eip != STOP: raise RuntimeError(f"{address:#x}: did not finish (eip {self.eip:#x})")
         v = self.eax; return v - (1 << 32) if v >> 31 else v
