@@ -15,7 +15,7 @@ HEAD = ["type", "zombie", "update", "what", "detail"]
 def run(job):
     kind, how = job; from world import World
     steps = 700 if how == "near" else 3200 if kind in (1, 4, 9, 38, 41, 47) else 1300
-    m = World(level=11, scene=1); out, note, n = [], "", 0
+    m = World(level=11, scene=1); m.put(m.board + 0x55B4, 1 << 30); out, note, n = [], "", 0
     try:
         zs = [m.add_zombie(0, r) for r in (2, 1, 3)]
         for z in zs: m.put(z + 0x2C, 500.0 if how == 'far' else 260.0); m.put(z + 0xC8, 100000, 100000)

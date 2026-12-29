@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """An emulated level: application, board, pools, effect system and real animations, for running original functions.
 
-Built by the original's own constructors where they need no window; the rest is set as re/ describes.
-Pictures and sounds are absent: drawing, sound and message functions are replaced by empty ones.
+The board is built by the original's own constructor and level start. The application object is only filled in where they read it.
+Pictures, fonts, buttons and sounds are absent: the functions that load or play them are replaced by empty ones.
 """
 import struct
 import emulate
@@ -20,11 +20,11 @@ def animation(kind):
     return CACHE[kind]
 
 class World(Machine):
-    def __init__(self, level=1, rounds=0, mode=0, scene=0, random=5489):
+    def __init__(self, level=1, rounds=0, mode=0, scene=None, random=5489):
         super().__init__(); m = self
         m.replace(0x69FD92, lambda x: x.ret(x.alloc(max(x.arg(0), 1))))
-        m.app, m.user, m.board = m.alloc(0xA18), m.alloc(0x6500), m.alloc(0x57D8)
-        m.put(0x731C50, m.app); m.put(0x731CDC, m.app); m.put(m.app + 0x918, mode); m.put(m.app + 0x94C, m.user); m.put(m.app + 0x868, m.board); m.put(m.app + 0x91C, 3)
+        m.app, m.user = m.alloc(0xA18), m.alloc(0x6500)
+        m.put(0x731C50, m.app); m.put(0x731CDC, m.app); m.put(m.app + 0x918, mode); m.put(m.app + 0x94C, m.user); m.put(m.app + 0x91C, 3)
         m.put(m.user + 0x50, level); m.put(m.user + 0x58, rounds)
         m.effects = m.alloc(16); m.put(m.app + 0x940, m.effects); m.call(0x4499F0, eax=m.effects)
         m.sounds, m.particles, m.messages = [], [], []
@@ -34,13 +34,15 @@ class World(Machine):
         m.replace(0x5237C0, lambda x: (x.sounds.append(x.eax), x.ret(0, 4)))
         m.put(m.app, 0x6F19E0); m.replace(0x45BB90, lambda x: (x.sounds.append(hex(x.arg(0))), x.ret(0, 4)))  # play a sample
         m.lost = 0; m.replace(0x4168F0, lambda x: (setattr(x, 'lost', x.lost + 1), x.ret(0, 8)))  # a zombie got through: ends the level
-        seed(m, random); b = m.board
-        m.put(b, 0x6ECC60); m.put(b + 0xA4, m.app); m.put(b + 0x5564, scene); m.put(b + 0x5568, level)
-        for head, size, room, first in ((0xA8, 0x168, 1024, 1), (0xC4, 0x14C, 1024, 2), (0xE0, 0x94, 1024, 3), (0xFC, 0xD8, 1024, 4), (0x118, 0x48, 32, 5), (0x134, 0xEC, 128, 6)):
-            m.put(b + head, m.alloc(size * room), 0, room, 0, 0, first)
-        for at, size in ((0x150, 0x4C), (0x154, 0x2C), (0x158, 0x400), (0x15C, 0x350), (0x16C, 0x100), (0x170, 0x100), (0x174, 0x4C), (0x178, 0x100)):
-            p = m.alloc(size); m.put(b + at, p); m.put(p, m.app, b)
-        m.call(0x40DF70, edi=b, edx=level); m.call(0x40C7D0, edi=b)  # allowed zombies and the waves
+        seed(m, random); vt, stub = m.alloc(0x400), m.alloc(0x400)
+        for i in range(64): m.put(vt + 4 * i, stub + 16 * i); m.replace(stub + 16 * i, lambda x, i=i: x.ret(0, {3: 16, 4: 4}.get(i, 0)))
+        def empty(x): x.write(x.esi, bytes(0x140)); x.put(x.esi, vt); x.ret(x.esi, 4)
+        m.replace(0x44C0E0, empty); m.replace(0x5BAEA0, lambda x: x.ret(x.ecx, 0x14)); m.replace(0x5215C0, lambda x: x.ret(1))  # buttons, fonts, loading pictures
+        end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x44, b"\1\1"); m.put(m.app + 0x694, end); m.put(m.app + 0x694 + 0x18, end)  # an empty text table
+        m.put(m.app + 0x95C, m.alloc(0x60)); m.board = b = m.alloc(0x57D8)
+        m.call(0x40B060, b, ecx=m.app); parent = m.alloc(0x100); m.put(parent, vt); m.put(b + 0x20, parent)
+        m.call(0x40E3F0, b)  # Board_StartLevel: scene, rows, graves, allowed zombies, waves, sun
+        if scene is not None: m.put(b + 0x5564, scene)
     def load(m, kind):
         """What the loader does: missing values take the previous frame's, the first frame starts from fixed ones."""
         if kind in m.loaded: return

@@ -24,7 +24,7 @@ QUIET = {"EnterCriticalSection": (1, 0), "LeaveCriticalSection": (1, 0), "Initia
          "TlsGetValue": (1, 0), "GetProcessHeap": (0, 1), "InterlockedIncrement": (1, 1), "InterlockedDecrement": (1, 0), "SteamRemoteStorage": (0, 0), "Sleep": (1, 0)}
 REGS = {n: globals()["UC_X86_REG_" + n.upper()] for n in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp", "eip")}
 HEAP, HEAP_SIZE, STACK, STACK_SIZE, STOP = 0x10000000, 0x4000000, 0x0F000000, 0x100000, 0x0EFF0000
-IMPORT_CODE = 0x0EF00000
+IMPORT_CODE, REPLACED = 0x0EF00000, 0x0EF80000
 NEW, DELETE, FREE = 0x68EAD7, 0x69FD0A, 0x6A00DB
 
 class Machine:
@@ -33,7 +33,8 @@ class Machine:
         u.mem_map(BASE, 0x400000); u.mem_map(HEAP, HEAP_SIZE); u.mem_map(STACK, STACK_SIZE); u.mem_map(STOP, 0x1000)
         u.mem_map(0, 0x1000)  # thread block for the exception list at fs:[0]; segment base is 0
         for va, raw, size in SECTIONS: u.mem_write(va, IMG[raw:raw + size])
-        self.top, self.stand_ins, self.log, self.trace = HEAP + 0x1000, {}, [], None
+        self.top, self.stand_ins, self.actions = HEAP + 0x1000, {}, {}; u.mem_map(REPLACED, 0x4000)
+        u.hook_add(UC_HOOK_CODE, lambda u, a, s, d: self.actions[a](self), None, REPLACED, REPLACED + 0x3FFF)
         self.replace(NEW, lambda m: m.ret(m.alloc(max(m.arg(0), 1)))); self.replace(DELETE, lambda m: m.ret(0)); self.replace(FREE, lambda m: m.ret(0))
         u.hook_add(UC_HOOK_MEM_INVALID, self._invalid)
         self.bad = None; self.names = {}
@@ -45,6 +46,7 @@ class Machine:
         if name in QUIET: self.ret(QUIET[name][1], 4 * QUIET[name][0])
         elif name in ("HeapAlloc",): n = self.arg(2); self.ret(self.alloc(n), 12)
         elif name in ("QueryPerformanceCounter", "QueryPerformanceFrequency"): self.put(self.arg(0), 1000, 0); self.ret(1, 4)
+        elif name == "GetSystemTimeAsFileTime": self.put(self.arg(0), 0, 0x01D00000); self.ret(1, 4)
         elif name == "HeapFree": self.ret(1, 12)
         else: self.bad = f"calls Windows function {name}, callers {[hex(a) for a in self.callers()]}"; u.emu_stop()
     # memory
@@ -73,8 +75,11 @@ class Machine:
         if value is not None: self.set(eax=value)
         self.set(esp=self.esp + 4 + pop, eip=back)
     def replace(self, address, action):
-        if address in self.stand_ins: self.u.hook_del(self.stand_ins[address])
-        self.stand_ins[address] = self.u.hook_add(UC_HOOK_CODE, lambda u, a, s, d: action(self), None, address, address)
+        """One hook per address slows everything down, so the address gets a jump into one shared, hooked region."""
+        if address not in self.stand_ins:
+            self.stand_ins[address] = at = REPLACED + 16 * len(self.stand_ins)
+            self.write(address, b"\xe9" + struct.pack("<i", at - address - 5)); self.u.ctl_flush_tb()
+        self.actions[self.stand_ins[address]] = action
     def import_(self, slot, action):
         """Give an import address table slot a stand-in."""
         a = STOP + 0x100 + 16 * len(self.stand_ins); self.put(slot, a); self.replace(a, action)
