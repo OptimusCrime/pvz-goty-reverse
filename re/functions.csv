@@ -345,7 +345,7 @@ address,size,category,group,name,status,doc,notes
 0x00420680,87,game,Game code,Board_NextGridItem,documented,re/board.md,"walks the pool; board in edx, cursor in esi"
 0x004206e0,82,game,Game code,Board_NextParticleSystem,classified,,
 0x00420740,90,game,Game code,Board_NextTrailEffect420740,classified,,
-0x004207a0,100,game,Game code,Board_KillPlantsInRadius,identified,,counts for an achievement
+0x004207a0,100,game,Game code,Board_KillPlantsInRadius,documented,re/zombies.md,counts for an achievement
 0x00420810,261,game,Game code,Board_PlantFitsScene,identified,,night and roof plants
 0x00420920,51,game,Game code,Board_CountCoins,classified,,Counts the coins of one type (ebx) on the board
 0x00420960,1288,game,Game code,Board_DropReward,documented,re/rules.md,"coin, diamond or prize for a zombie or plant"
@@ -635,7 +635,7 @@ address,size,category,group,name,status,doc,notes
 0x0043c890,110,game,Game code,String_Compare,classified,,
 0x0043c900,43,game,Game code,sub_0043c900,unknown,,
 0x0043c930,307,game,Game code,Pointer_Construct,identified,,"preview of the held thing, hammer"
-0x0043ca70,156,game,Game code,Pointer_Update,identified,,
+0x0043ca70,156,game,Game code,Pointer_Update,documented,re/board.md,
 0x0043cb10,1267,game,Game code,Board_DrawBackground,classified,,garden and grid items
 0x0043d010,76,game,Game code,HeldPacket_Construct,classified,,Pointer object: what the player holds
 0x0043d060,267,game,Game code,Board_UpdateHeldPacketGlow,classified,,which plants can stand somewhere
@@ -1044,7 +1044,7 @@ address,size,category,group,name,status,doc,notes
 0x0045b360,241,game,Game code,Text_FormatCount,identified,,
 0x0045b460,114,game,Game code,App_CountTrophies,identified,,puzzles and survival
 0x0045b4e0,41,game,Game code,App_TrophiesMissing,identified,,Of 48
-0x0045b510,64,game,Game code,App_AllTrophies,identified,,"48 trophies in three groups, after the first adventure"
+0x0045b510,64,game,Game code,App_AllTrophies,documented,re/rules.md,"48 trophies in three groups, after the first adventure"
 0x0045b550,21,game,Game code,App_ReportIngame,classified,,Tells the outer client the state; not looked into
 0x0045b570,45,game,Game code,App_IsTrial,identified,,"Tests whether some things are locked (the outer client's answer is used here, not looked into)"
 0x0045b5a0,323,game,Game code,sub_0045b5a0,classified,,vtable slot of vtable_6f19e0[19]
@@ -1221,23 +1221,23 @@ address,size,category,group,name,status,doc,notes
 0x00465d30,24,game,Game code,Plant_IsProducer,classified,re/records.md,"yes for types 1, 9, 41; what they produce is inferred"
 0x00465d50,457,game,Game code,Plant_UpdateProducer,documented,re/plants.md,"countdown 0x58, what falls out per type; checked in the emulator"
 0x00465f20,255,game,Game code,Plant_UpdateGrowing,documented,re/plants.md,"type 9: small, growing, full size"
-0x00466020,286,game,Game code,Plant_UpdateGraveBuster,identified,,"states 8 and 9; 400 updates, then the grave is gone and 0x57bc counts up"
+0x00466020,286,game,Game code,Plant_UpdateGraveBuster,documented,re/plants.md,"states 8 and 9; 400 updates, then the grave is gone and 0x57bc counts up"
 0x00466140,136,game,Game code,Plant_PlayTrack,identified,,
 0x004661d0,572,game,Game code,Plant_UpdateBuried,documented,re/plants.md,type 4: 1500 updates until armed
 0x00466410,703,game,Game code,Plant_UpdateTangleKelp,documented,re/plants.md,pulls the zombie under
 0x004666d0,71,game,Game code,Plant_StartFume,identified,,State 18 for 100
-0x00466720,168,game,Game code,Plant_UpdateFumeOrGloom,classified,,
-0x004667d0,480,game,Game code,Plant_UpdateScaredy,identified,,states 20 to 22
+0x00466720,168,game,Game code,Plant_UpdateFumeOrGloom,documented,re/plants.md,
+0x004667d0,480,game,Game code,Plant_UpdateScaredy,documented,re/plants.md,states 20 to 22
 0x004669b0,223,game,Game code,Plant_UpdateTorchwood,documented,re/plants.md,turns projectiles in reach to fire
 0x00466a90,235,game,Game code,Plant_SquashLand,identified,,1800 damage in reach
 0x00466b80,493,game,Game code,Plant_FindSquashTarget,identified,,
-0x00466d70,1033,game,Game code,Plant_UpdateSquash,identified,,"looks, jumps, lands; states by 0x54"
-0x00467180,296,game,Game code,Plant_UpdateDoomOrIceCharge,identified,,
-0x004672b0,82,game,Game code,Plant_UpdateExplosive467250,classified,,goes off when anim_loop ends
-0x00467310,50,game,Game code,Plant_RemoveWhenShown,identified,,State 2: removed when its animation has run once
-0x00467350,121,game,Game code,Plant_UpdateLyingFlower467350,classified,,states 40 and 41
+0x00466d70,1033,game,Game code,Plant_UpdateSquash,documented,re/plants.md,"looks, jumps, lands; states by 0x54"
+0x00467180,296,game,Game code,Plant_UpdateDoomOrIceCharge,documented,re/plants.md,
+0x004672b0,82,game,Game code,Plant_UpdateBlover,documented,re/plants.md,goes off when anim_loop ends
+0x00467310,50,game,Game code,Plant_RemoveWhenShown,documented,re/plants.md,State 2: removed when its animation has run once
+0x00467350,121,game,Game code,Plant_UpdateUmbrella,documented,re/plants.md,states 40 and 41
 0x004673d0,441,game,Game code,Plant_UpdateCobCannon,documented,re/plants.md,states 35 to 38
-0x00467590,300,game,Game code,Plant_UpdateCactus,identified,,"states 30 to 33: low, rising, high, lowering"
+0x00467590,300,game,Game code,Plant_UpdateCactus,documented,re/plants.md,"states 30 to 33: low, rising, high, lowering"
 0x004676c0,685,game,Game code,Plant_UpdateChomper,documented,re/plants.md,"bite, chew 0x54, swallow"
 0x00467970,48,game,Game code,Plant_FreeMagnetPlace,identified,,"Type 45 has five places, 31 one (0xc8, 20 bytes each)"
 0x004679a0,1764,game,Game code,Plant_MagnetPull,documented,re/plants.md,"takes the metal item: bucket, helmet, door, ladder, pogo, box, pickaxe"
@@ -1281,7 +1281,7 @@ address,size,category,group,name,status,doc,notes
 0x0046caa0,79,game,Game code,Plant_RemoveSquare,identified,,Removes every plant of the square
 0x0046caf0,1309,game,Game code,Plant_DoSpecial,identified,,"explosions, freeze, burn row, coffee; by type"
 0x0046d010,298,game,Game code,Plant_Imitate,classified,,becomes the real plant
-0x0046d140,173,game,Game code,Plant_UpdateImitater,identified,,
+0x0046d140,173,game,Game code,Plant_UpdateImitater,documented,re/plants.md,
 0x0046d1f0,175,game,Game code,Plant_LaunchCob,documented,re/plants.md,
 0x0046d2a0,1969,game,Game code,Plant_Fire,identified,,"makes the projectile: type, start and speed by plant type"
 0x0046da60,752,game,Game code,Plant_FindTarget,documented,re/plants.md,goes through the zombies; returns the best one in reach
@@ -1290,7 +1290,7 @@ address,size,category,group,name,status,doc,notes
 0x0046dfa0,248,game,Game code,Plant_Cost,documented,re/tables.md,
 0x0046e0a0,639,game,Game code,Plant_Name,identified,re/tables.md,
 0x0046e320,126,game,Game code,Plant_ToolTipText,identified,,
-0x0046e3a0,46,game,Game code,Plant_RechargeTime,documented,re/tables.md,
+0x0046e3a0,46,game,Game code,Plant_RechargeTime,documented,re/rules.md,
 0x0046e3d0,56,game,Game code,Plant_SleepsByDay,identified,,"Types 8, 9, 10, 12 to 15, 24, 31, 42"
 0x0046e410,26,game,Game code,Plant_FloatsOnWater,identified,,"Types 16, 19, 24, 43"
 0x0046e430,46,game,Game code,Plant_IsUpgrade,identified,,Types 40 to 47
@@ -1647,13 +1647,13 @@ address,size,category,group,name,status,doc,notes
 0x00495570,336,game,Game code,SeedChooser_SlotsChanged,classified,,after buying a slot
 0x004956c0,250,game,Game code,SeedPacket_RollSlot,identified,,weighted pick for the slot machine
 0x004957c0,191,game,Game code,SeedPacket_Deactivate,identified,,
-0x00495880,297,game,Game code,SeedPacket_Update,identified,,"cooldown, slot machine roll"
+0x00495880,297,game,Game code,SeedPacket_Update,documented,re/rules.md,"cooldown, slot machine roll"
 0x004959b0,888,game,Game code,SeedPacket_DrawPlant,classified,,
 0x00495d30,2938,game,Game code,SeedPacket_Draw,identified,,
 0x004968b0,743,game,Game code,SeedPacket_DrawInBank,identified,,cooldown and shading
 0x00496ba0,143,game,Game code,SeedPacket_MouseOver,classified,,
 0x00496c30,2347,game,Game code,SeedPacket_Click,identified,,checks and advice why it cannot be used
-0x00497560,196,game,Game code,SeedPacket_WasPlanted,identified,,starts the cooldown
+0x00497560,196,game,Game code,SeedPacket_WasPlanted,documented,re/rules.md,starts the cooldown
 0x00497630,99,game,Game code,SeedPacket_HitBox,classified,,
 0x004976a0,1570,game,Game code,SeedBank_Construct,classified,,
 0x00497cd0,826,game,Game code,SeedBank_Draw,identified,,"sun number, packets, conveyor"
@@ -1662,10 +1662,10 @@ address,size,category,group,name,status,doc,notes
 0x004980e0,108,game,Game code,SeedPacket_ConveyorAdd,identified,,
 0x00498150,81,game,Game code,SeedBank_RemovePacket,identified,,"Takes a packet off the belt; the ones after it move up, their gap grows by 51"
 0x004981b0,32,game,Game code,SeedBank_PacketsUsed,identified,,
-0x004981d0,275,game,Game code,SeedPacket_Set,identified,re/levels.md,plant type in a slot
+0x004981d0,275,game,Game code,SeedPacket_Set,documented,re/rules.md,plant type in a slot
 0x004982f0,76,game,Game code,SeedBank_MoveBelt,identified,,Every fourth update each packet moves one pixel to the left
 0x00498340,118,game,Game code,SeedBank_Refresh,classified,,
-0x004983c0,77,game,Game code,SeedBank_RefreshAll,identified,,All packets ready again between two survival rounds
+0x004983c0,77,game,Game code,SeedBank_RefreshAll,documented,re/rules.md,All packets ready again between two survival rounds
 0x00498410,34,game,Game code,sub_00498410,unknown,,
 0x00498440,477,game,Game code,Cloud_Write,documented,re/user_file.md,Steam remote storage
 0x00498620,446,game,Game code,Cloud_Read,documented,re/user_file.md,Steam remote storage
@@ -2197,9 +2197,9 @@ address,size,category,group,name,status,doc,notes
 0x00539b60,244,game,Game code,Zombie_LosePogo,identified,,
 0x00539c60,19,game,Game code,Zombie_IsBouncing,documented,re/zombies.md,states 20 to 28; checked in the emulator
 0x00539c80,682,game,Game code,Zombie_UpdateType18,identified,re/zombies.md,
-0x00539f30,338,game,Game code,Zombie_CatapultThrow,identified,,
+0x00539f30,338,game,Game code,Zombie_CatapultThrow,documented,re/zombies.md,
 0x0053a090,315,game,Game code,Zombie_CatapultFindTarget,identified,,leftmost plant
-0x0053a1d0,390,game,Game code,Zombie_UpdateCatapult,identified,,states 67 and 68; 4 loads shown
+0x0053a1d0,390,game,Game code,Zombie_UpdateCatapult,documented,re/zombies.md,states 67 and 68; 4 loads shown
 0x0053a360,123,game,Game code,Zombie_FlyingEnds,documented,re/zombies.md,state 73 to 74; checked in the emulator
 0x0053a3e0,246,game,Game code,Zombie_UpdateBalloon,identified,,states 74: popping
 0x0053a4e0,223,game,Game code,Zombie_UpdateNewspaper,identified,,state 30 to 31: angry
@@ -2207,13 +2207,13 @@ address,size,category,group,name,status,doc,notes
 0x0053a990,66,game,Game code,Zombie_SpikeHeld,identified,,Some plant in state 34 has caught this zombie (plant 0x12c = zombie number)
 0x0053a9e0,1328,game,Game code,Zombie_UpdateDolphinRider,identified,,states 51 to 55
 0x0053af10,948,game,Game code,Zombie_UpdateSnorkel,identified,,states 58 to 62
-0x0053b2d0,555,game,Game code,Zombie_UpdateJackInTheBox,identified,,states 15 and 16
-0x0053b500,1486,game,Game code,Zombie_UpdateGargantuar,identified,,throw and smash
-0x0053bad0,240,game,Game code,Zombie_UpdateThrownImp,identified,,states 71 (in the air) and 72 (landing)
-0x0053bbc0,493,game,Game code,Zombie_UpdateGatlingHead,identified,,
-0x0053bdb0,395,game,Game code,Zombie_UpdateJalapenoHead,identified,,
-0x0053bf40,848,game,Game code,Zombie_UpdatePeaHead,identified,,shoots at plants
-0x0053c290,1140,game,Game code,Zombie_UpdateSquashHead,identified,,states 92 to 95
+0x0053b2d0,555,game,Game code,Zombie_UpdateJackInTheBox,documented,re/zombies.md,states 15 and 16
+0x0053b500,1486,game,Game code,Zombie_UpdateGargantuar,documented,re/zombies.md,throw and smash
+0x0053bad0,240,game,Game code,Zombie_UpdateThrownImp,documented,re/zombies.md,states 71 (in the air) and 72 (landing)
+0x0053bbc0,493,game,Game code,Zombie_UpdateGatlingHead,documented,re/zombies.md,
+0x0053bdb0,395,game,Game code,Zombie_UpdateJalapenoHead,documented,re/zombies.md,
+0x0053bf40,848,game,Game code,Zombie_UpdatePeaHead,documented,re/zombies.md,shoots at plants
+0x0053c290,1140,game,Game code,Zombie_UpdateSquashHead,documented,re/zombies.md,states 92 to 95
 0x0053c710,292,game,Game code,Zombie_LoseBalloonOrPaper,classified,,
 0x0053c840,484,game,Game code,Zombie_JumpOnPlants,identified,,squash head's impact; 500 damage nearby
 0x0053ca30,202,game,Game code,Zombie_LosePickaxe,identified,,a digger without tool walks up
@@ -2239,7 +2239,7 @@ address,size,category,group,name,status,doc,notes
 0x0053ee70,267,game,Game code,Zombie_DieFromDamage,identified,,
 0x0053ef80,136,game,Game code,Zombie_XAfter,identified,,where it will be after so many updates
 0x0053f010,406,game,Game code,Zombie_SpeedNow,identified,,"slowed, frozen, dancing"
-0x0053f1b0,296,game,Game code,Zombie_UpdateZamboni,identified,,"ice behind, speed by place"
+0x0053f1b0,296,game,Game code,Zombie_UpdateZamboni,documented,re/zombies.md,"ice behind, speed by place"
 0x0053f2e0,73,game,Game code,Zombie_StartWalking,identified,,Special types go to state 91 and walk
 0x0053f330,267,game,Game code,Zombie_UpdateLadder,identified,,states 76 and 77: places the ladder
 0x0053f440,746,game,Game code,Zombie_Walk,identified,,moves by the ground track of the animation
@@ -2276,9 +2276,9 @@ address,size,category,group,name,status,doc,notes
 0x00542bc0,411,game,Game code,Zombie_HeadPosition,classified,,
 0x00542d60,462,game,Game code,Zombie_Draw,identified,,
 0x00542f30,700,game,Game code,Zombie_CanEatPlant,identified,,
-0x005431f0,187,game,Game code,Zombie_FindPlantInFront,identified,,overlap of 20 or more in the same row
+0x005431f0,187,game,Game code,Zombie_FindPlantInFront,documented,re/zombies.md,overlap of 20 or more in the same row
 0x005432b0,215,game,Game code,Zombie_FindZombieToEat,identified,,other side only
-0x00543390,120,game,Game code,Zombie_SquishAt,identified,,the plants on a square
+0x00543390,120,game,Game code,Zombie_SquishAt,documented,re/zombies.md,the plants on a square
 0x00543410,617,game,Game code,Zombie_DestroyZamboni,identified,,
 0x00543680,413,game,Game code,Zombie_DestroyCatapult,identified,,
 0x00543820,319,game,Game code,Zombie_FindPlantToEat,identified,,
@@ -2320,7 +2320,7 @@ address,size,category,group,name,status,doc,notes
 0x00546410,80,game,Game code,Zombie_FreeWithAttachment,classified,,"Frees the attachment, then the zombie"
 0x00546460,115,game,Game code,Zombie_CanBeSlowed,documented,re/zombies.md,re/predicates.csv; checked in the emulator
 0x005464e0,111,game,Game code,Zombie_CanBeFrozen,documented,re/zombies.md,re/predicates.csv; checked in the emulator
-0x00546550,515,game,Game code,Zombie_CanBeTarget,identified,re/zombies.md,compares with the target flags
+0x00546550,515,game,Game code,Zombie_CanBeTarget,documented,re/zombies.md,compares with the target flags
 0x00546760,969,game,Game code,Zombie_RiseFromGrave,identified,,also out of water
 0x00546b30,70,game,Game code,Zombie_FitsWaterRow,documented,re/levels.md,"Types 0, 1, 2, 4, 11, 14, 16, 26 to 29, 31, 33"
 0x00546b80,131,game,Game code,Zombie_HitBox,documented,re/zombies.md,rectangle
@@ -2343,7 +2343,7 @@ address,size,category,group,name,status,doc,notes
 0x00547d70,853,game,Game code,Zombie_PlayDeath,identified,,
 0x005480d0,271,game,Game code,Zombie_DustWhenFalling,classified,,"effect 99, not in water or on a roof"
 0x005481e0,2156,game,Game code,Zombie_UpdateDying,documented,re/zombies.md,state 1
-0x00548a50,100,game,Game code,Zombie_UpdateState3,identified,re/zombies.md,state 3
+0x00548a50,100,game,Game code,Zombie_UpdateState3,documented,re/zombies.md,state 3
 0x00548ac0,201,game,Game code,Zombie_HasShadow548ac0,classified,,
 0x00548b90,167,game,Game code,Zombie_ClipAtDoor,identified,,"while walking into the house (0x6c = -4), by scene"
 0x00548c40,1328,game,Game code,Zombie_DrawShadow,identified,,

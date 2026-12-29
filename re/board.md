@@ -37,7 +37,7 @@ Other parts made by the constructor: 0x150 (0x4c bytes), 0x154 (0x2c), 0x15c (0x
 
 `Board_Update` (0x419190) -> `Board_UpdateLevel` (0x418d70) -> `Board_UpdateObjects` (0x4165e0). The last one goes through
 the pools in this order and updates every live record once: plants, zombies, projectiles, coins, lawnmowers.
-Then come the parts at 0x43d060, 0x43ca70 and 0x495880 (not identified). Grid items are not in this function.
+Then come the glow of the packet in hand (0x43d060), the pointer (0x43ca70) and the seed packets (0x495880). Grid items are not in this function.
 The order matters: a zombie acts on what the plants did in the same step, a projectile on where the zombies are after moving.
 
 ## Drawing

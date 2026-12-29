@@ -18,7 +18,7 @@ Not yet observed in the running game. Times are in updates. Health is 300 unless
 | 10 | cloud over about four cells | 20 damage to all in it, every 150 |
 | 11 | removes the grave it stands on | 56 + 400, then money |
 | 12 | is eaten: the zombie changes sides | |
-| 13 | projectile 4, but hides (states 20, 21) when a zombie is near | |
+| 13 | projectile 4, but hides when a zombie is near, see below | |
 | 14 | gone after 100 | freezes every zombie, 20 damage |
 | 16, 33 | carry another plant | 100 to settle |
 | 17 | jumps on a near zombie | 80, 45, 50; 1800 damage |
@@ -27,7 +27,7 @@ Not yet observed in the running game. Times are in updates. Health is 300 unless
 | 20 | gone after 100 | 1800 damage in the whole row |
 | 21, 46 | hurts what stands on it | 20 every 101; 46 has 450 health and hits twice |
 | 22 | peas passing it change (0x4669b0) | type 0 becomes 6: 40 damage and 13 to a zombie 40 pixels further; type 1 becomes 0 |
-| 26 | shoots projectile 8, hits what flies | |
+| 26 | shoots projectile 8, hits what flies, see below | |
 | 27 | gone after 50 + 200 | drives fog and flying zombies away |
 | 29 | five of projectile 7 in five directions | every 145 to 150 |
 | 31 | takes metal from one zombie | see below; free again after 1500 |
@@ -57,3 +57,17 @@ kind it can hit (0x464e20, 0x546550) and whose rectangle meets its reach (0x46e5
 
 **Reach** (`re/plant_boxes.csv`, from the plant's place): most plants see everything from 60 pixels right of their place to the edge, in their row (80 high). Shorter: types 8 and 24 230 pixels, 10 340,
 6 from 80 to 120, 4 the first 55, 17 from 20 to 65, 19 its own square, 21 and 46 from 20 to 50, 22 from 50 to 80. Type 42 sees one square round itself in every direction, 43 the whole lawn, 52 only to the left.
+
+## States of single plants (0x466020 to 0x46d140, distances and times run in the emulator)
+| Type | States (record 0x3c) |
+|---|---|
+| 11 | 8 arrives; 9 for 400; then grave and plant go, and a reward falls |
+| 13 | 1 shoots; 20 ducks for 130, 21 hidden, 22 comes up for 85. Hides from a zombie 190 left to 80 right of it, in its own and the two next rows; charmed and dying ones do not count |
+| 17 | 3 looks at its target for 80; 4 jumps for 45, then aims again; 5 falls for 50. Starts with a zombie of its row 50 left to 100 right of it |
+| 26 | 30 low; 31 rises for 125 when something flies in its row; 32 high, shoots there; 33 comes down for 109 when it is gone |
+| 15 | once awake: 2 for 100 (counter 0x50), then its effect |
+| 27 | effect when counter 0x50 reaches 0 |
+| 37 | 40 is put down, 41 settles, 0 lies |
+| 48 | 0x54 runs down, 42 turns, then the copied plant takes its place |
+
+Distances are zombie x (0x2c) minus plant x, measured in steps of 10 with type 0.

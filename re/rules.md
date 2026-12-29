@@ -23,6 +23,20 @@ Measured by calling the original's own routines in the emulator (`tools/rules.py
 - **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 26 (inferred), 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
 - **Type 33** needs an empty square, ground or roof.
 
+## Waiting for a packet (0x4981d0, 0x495880, 0x497560) — `tools/packets.py`
+Run for all 48 plants in 13 kinds of level. A packet is ready one update after its counter 0x24 passes the wait 0x28.
+
+| After planting | At the start | Types |
+|---|---|---|
+| 750 | ready | 0, 1, 5 to 11, 13, 16, 18, 21, 22, 26 to 29, 31 to 37, 39 |
+| 3,000 | 2,000 | 3, 4, 12, 17, 19, 23, 24, 25, 30, 38 |
+| 5,000 | 3,500 | 2, 14, 15, 20, 40 to 47 |
+
+- All ready at the start: later rounds of survival, modes 20, 23, 24, 31, vases and zombie puzzles; from the code also the hammer levels.
+- No wait after planting: modes 17 and 18, and mode 31 between its rounds.
+- The code also has a start wait of 8,000 for upgrades in survival, but no type reaches it.
+- Type 48 waits as long as the plant it copies (code).
+
 ## What a fallen zombie leaves (0x544c20, 0x420960) — `re/drops.csv`
 Chances grow with the zombie's cost in wave points (`re/tables.md`), 1 to 10. Per point, of 30,000:
 | Leaves | Chance |
