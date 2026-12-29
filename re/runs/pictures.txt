@@ -1,0 +1,3 @@
+30 groups, 30 as listed: 879 names, 879 variables, 0 shared; unknown group: answer 0
+loaded but used nowhere: 18: Image in DelayLoad_Zombatar 7, Image in LoadingFonts 1, Image in LoadingImages 10
+PASS

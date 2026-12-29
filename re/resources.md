@@ -1,6 +1,6 @@
 # Pictures, sounds and fonts: the resource list
 
-Read from the code (`Pictures_…`, `Resources_…`, framework 0x60a570 to 0x60f1f0, 0x6370e0, 0x629840) and counted in the archive. Nothing here was run or watched.
+Read from the code (`Pictures_…`, `Resources_…`, framework 0x60a570 to 0x60f1f0, 0x6370e0, 0x629840) and counted in the archive. Lines marked * were run in the emulator (`tools/pictures.py`, `tools/audit_framework.py`); nothing was watched in the running game.
 File formats: [file_formats.md](file_formats.md). Sound kinds with random pitch: [music.md](music.md), table 0x727198.
 
 ## The list (`properties/resources.xml`, read once by 0x60d780)
@@ -32,6 +32,11 @@ A path that begins with `!program` is a picture made by the program. An error in
 - **Dropped: never.** No code of the game calls the function that empties a group. Only the title picture is let go; all else stays to the end.
 - 0x4578f0 loads a group piece by piece and counts progress; 0x521790 fetches one entry, 0x60eff0 the next one of the list not loaded yet, whichever of the three kinds.
 - Missing file: in the loading thread a message, and loading stops (0x56d). In a group loaded later (0x5215c0) the program ends after the message (0x5ddda0, 0x5d4700).
+
+- *All 30 generated functions ask for exactly the names of their group in the list, 879 together, and each name has a variable of its own; an unknown group is refused.* `tools/pictures.py write` puts the table into `analysis/`, and `tools/dump.py` then shows the names in the code.
+- A second table (0x725990) holds the address of all 879 variables, for finding a picture's number.
+- **Loaded but used nowhere, 18 pictures** (no code but the loaders, no other table and no definition file names them; `tools/pictures.py unused`): six buttons of a "quick play" that is not in the game, seven of the picture maker (among them part 7 of its accessories),
+  three parts of zombies (types 18, 12 and 20 by their names), one of water and a font's picture that its font loads itself.
 
 ## How a picture is found (0x6370e0)
 1. A name with an ending is tried only as that kind; one without in the order `.tga`, `.jpg`, `.gif`, `.jp2`, `.j2k`, `.png`.

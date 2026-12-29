@@ -30,6 +30,7 @@ with its own name, characters, art, levels and music.
 | `python tools/check_observer.py` | check the hooks on our own program |
 | `python tools/probes.py [documented\|all\|report]` | write the observer's address list (small by default); `report` reads its log with names |
 | `python tools/check_all.py [--quick]` | every check; `--store` renews the kept outputs in `re/runs/` |
+| `python tools/pictures.py write` | check the resource loaders and write the names of picture, sound and font variables for `dump.py` |
 | `python tools/dump.py <address ...>`, `tools/brief.py` | read a function: instructions with names; callers, texts, fields |
 | `python tools/<topic>_rules.py`, `tools/world.py` | single rules run in the emulator; the emulated level behind them |
 | `python tools/follow.py` | compare a running level with the notes, read-only, and record it (`--accept <report>` lists what a real session may set to observed, `--replay <tape>` checks a recording again, `--test` without the game) |

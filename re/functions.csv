@@ -326,7 +326,7 @@ address,size,category,group,name,status,doc,notes
 0x0041fd70,70,game,Game code,Board_FogColumns,documented,re/levels.md,"First column with fog: 6 in level 31, 5 in 32 to 36, 4 in 37 to 40; mode 41: 6"
 0x0041fdc0,121,game,Game code,Board_SeedSlotX,documented,re/board_life.md,result goes to the slot's x
 0x0041fe40,53,game,Game code,SeedBank_ExtraWidth,documented,re/small_functions.md,wider bank for more than six packets
-0x0041fe80,69,game,Game code,Board_PlantingColumn,documented,re/playing.md,"Column under the pointer; types 11, 35 15 to the right, 21, 46 15 to the left"
+0x0041fe80,69,game,Game code,Board_PlantingColumn,documented,re/playing.md,"Column under the pointer; types 11, 35 look 15 lower, 21, 46 15 higher, which only the garden uses"
 0x0041fed0,401,game,Game code,Board_RowUnderTool,documented,re/board_life.md,"sleeping, modes"
 0x00420070,102,game,Game code,Board_PixelToColumn,documented,re/playing.md,
 0x004200e0,31,game,Game code,Board_PixelToColumnMin0,documented,re/playing.md,"PixelToColumn, never below 0"

@@ -8,6 +8,9 @@ from calls import MD,ROWS
 from survey import IMG,offset
 import struct
 FULL = '--full' in sys.argv
+import csv, pathlib
+NAMED = pathlib.Path(__file__).resolve().parent.parent / 'analysis' / 'variables.csv'  # pictures, sounds, fonts: made by pictures.py write
+VARIABLE = {int(r['variable'],16): r['name'] for r in csv.DictReader(NAMED.open(encoding='utf-8'))} if NAMED.exists() else {}
 def txt(v):
     try:
         o=offset(v); s=IMG[o:IMG.index(b"\0",o)]
@@ -30,7 +33,8 @@ for a in [x for x in sys.argv[1:] if x != '--full']:
         t=re.search(r"0x([67][0-9a-f]{5})",o)
         if t:
             x=txt(int(t[1],16)); 
-            if x: o+=f" '{x}'"
+            if int(t[1],16) in VARIABLE: o+=f" <{VARIABLE[int(t[1],16)]}>"
+            elif x: o+=f" '{x}'"
             elif i.mnemonic.startswith("f"): o+=f" {fl(int(t[1],16))}"
         out.append(f"{i.address-a:x}:{i.mnemonic} {o}")
     print(f"## {a:x} {r['name']} {r['size']}: "+"; ".join(out)+"\n")
