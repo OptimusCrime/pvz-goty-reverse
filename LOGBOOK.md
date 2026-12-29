@@ -22,12 +22,18 @@
 - Helpers settled functions that had open ways; mistakes found and corrected are in the commits.
 
 ### 2026-12-29, night (2): 294 more functions, and the whole list in the game
-- **All 42 levels, modes and menu screens of `play_made.py` the same in the running game** with 1,157 of our functions, 9,000 updates each.
+- **All 44 levels, modes and menu screens of `play_made.py` the same in the running game** with all 1,451 functions, 9,000 updates each; the user's session too (`session.py again try1 noted2`: 289,500 updates, the first
+  28,500 with the user's input, the rest without any). 1,414 of 1,451 proven one by one; the others agree in every case but have not shown every way.
+- **1,074 functions observed** (`re/in_game.csv`): they ran in those games. Counting works now, at the first instruction of ours.
+- The running game crashed after 800 updates with the windows' functions, the emulator had said nothing: a menu that closes itself takes its parent out of the manager during its turn; the original keeps the manager in one loop
+  and asks again in the other, ours asked again in both. The bench does such things now and finds the old mistake. **A game that stopped early was called "the same"** by `session.py`: it is a failure now.
+- `noted1` can no longer be played back exactly, not by the original either: recorded before moves that are not written were held back (22:22). `noted2` takes its place.
+- Open: `ZenGarden_SellPlant` shows a false alarm now and then (a text that is an address on the stack).
 - Level 18 showed one more gap in playing back: a file written by an update before it counts itself was taken by the original's player, which knows nothing of it; everything after was read wrongly. Cured (`turns.cpp`).
 - Joined since: drawing (36), introduction, Dave, lessons, shop, menus (55), windows and buttons of the framework (203). Files that wait for their proof are called `.cpp.draft`.
 - The tester is stricter: reading through a null pointer (first 4 KB) is now a difference, or leaves the case out if the original does it. It showed a dozen wrong orders of asking in ours. `--rounds`: ways seen in several rounds add up.
 - Two mistakes of the tester: its small bridges overlapped by one byte at some lengths (false alarms only), and pictures, graphics card and particle table were missing, so that some functions had no case at all.
-- `play_both.py` and `pvzre.counts` counted only calls through the original's addresses (17 functions); now they count in ours. `in_game.py --write` has not been run yet.
+- `play_both.py` and `pvzre.counts` counted only calls through the original's addresses (17 functions); now they count in ours.
 - A second reader went through 338 new rows of `re/unreachable.csv`; one wrong row (`Zombie_CanEatPlant`) had been found before and is out. The rows hold for games of the original, not for damaged player files.
 - Steam's box "already running": a start waits now until Steam has noted the end of the game before (`session.py`).
 - Sources below the Temp folder: MSBuild does not see changed headers there; build from scratch.
