@@ -30,7 +30,7 @@ Level 1 shows 5, levels 10, 20, 30, 40 and 25 thirteen to nineteen, level 45 thr
   and number of adventures, so another try has the same three. Never: 40 to 48, 27 (except in fog or when type 16 comes), 22 on the roof, 37 (except where types 20 or 22 come), and what does not fit:
   - by day 8, 9, 10, 12, 13, 14, 15, 24, 31, 42 (they sleep), 11, 25 without fog, 33 without a roof, 16, 19, 24, 43 without water, 21 and 46 on a roof, 35 by night.
   - 35 among the chosen ones takes the first reason away (0x492cc0).
-- The random button (0x494020) fills the free slots from all owned plants without looking at any of this, except 48, and starts at once.
+- The random button (0x494020), there only with the cheat flag app 0x915, fills the free slots from all owned plants without looking at any of this, except 48, and starts at once.
 - Mode 22 begins with type 29 already chosen.
 - Survival's later rounds: the choice comes again; packets still recharging keep the time they had.
 - Questions before the start (0x493c70), each can be refused:

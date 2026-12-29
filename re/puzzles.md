@@ -43,7 +43,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 | 28 | all rows iced from column 5 on, sleds can come at once; first wave after 4,500 |
 | 29 | the level routine (0x418d70) runs a second time in every update: zombies, waves and all else twice as fast (code) |
 | 46, 49 | the field starts full of type 3; in 49 eight squares hide an animal (grid item 8), to be found |
-| 47 and level 40 | dark: lightning of kinds 5, 6, 7, each after 450 + random(100) to 450 + random(450) |
+| 47 and level 40 | dark: lightning of kinds 5, 6, 7, each after 450 + random(100) to 450 + random(450); while a type 19 is on the board after 350 + random(101) (0x4271d0) |
 
 ## Match three (modes 20 and 24)
 Read from 0x424a60 to 0x426520 and played by an automatic player, 360 moves (`tools/match3.py`).

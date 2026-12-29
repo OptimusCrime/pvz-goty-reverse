@@ -3,7 +3,7 @@
 Measured in the emulator with the game's own routines and a clock of our own (`tools/garden.py`, `tools/shop.py`). Not yet observed in the running game.
 
 ## Plants
-Game mode 43. A plant is 88 bytes in the player record from 0x388 on; 0x37c is their number, 32 fit (carried ones not counted).
+Game mode 43. A plant is 88 bytes in the player record from 0x388 on; 0x37c is their number, 32 fit into the greenhouse (those in the wheelbarrow and the other gardens are not counted).
 
 | Offset | Meaning |
 |---|---|
@@ -24,7 +24,7 @@ Game mode 43. A plant is 88 bytes in the player record from 0x388 on; 0x37c is t
 2. Nothing for an hour after growing.
 3. Full grown and its wish met: nothing within the hour and on the same calendar day.
 4. Water plants are never thirsty. In the aquarium they want plant food, elsewhere nothing; full grown a wish in any place.
-5. Water until the count is reached, 7 to 15 seconds apart.
+5. Water until the count is reached, 8 to 16 seconds apart, 7 in the lesson.
 6. Plant food, if not full grown.
 7. Full grown: spray or music, one in two, drawn at the first watering.
 
@@ -65,7 +65,7 @@ Player 0x23c time it was last woken, 0x340 time of its last chocolate, 0x344 and
 ## The tree (game mode 50)
 Read from the code. Its height is the best result of mode 50. Each food makes it grow by one; at 100 there is an achievement.
 It speaks 120 updates after growing for the first time; the line depends on the height: a fixed one for every height up to 50, then again at 100, 500 and 1,000, where typed words start to work.
-Later it repeats a random line it has already said, after a wait of 700 to 1,000; from 100 on one time in 47 the special ones.
+Later it repeats a random line it has already said, after a silence of 700 to 1,000 (more: [garden_life.md](garden_life.md)); from 100 on one time in 47 the special ones.
 
 ## The shop
 All 30 numbers are in [shop.csv](shop.csv): page, place, price, from when, how many. Bought numbers are player 0x1ec + 4 x item.

@@ -20,7 +20,7 @@ Measured by calling the original's own routines in the emulator (`tools/rules.py
 
 (What the answers mean is inferred from when they come; the texts were not matched. 6 and 7 come from 0x4290d0: 6 is the wrong plant for the picture, 7 is beyond the red line in nut bowling. See [minigames.md](minigames.md).)
 - **Type 30** goes over any other plant, except type 47. **Types 3, 23 and 30** may be put over their own kind once it has lost more than a third of its health, if bought (player 0x260).
-- **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 26 (inferred), 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
+- **Upgrades:** 40 over 7, 41 over 1, 42 over 10, 43 over 16, 44 over 39, 45 over 31, 46 over 21, 47 over two 34 side by side. In a mode with app 0x934 set they need no plant below.
 - **Type 33** needs an empty square, ground or roof.
 
 ## Waiting for a packet (0x4981d0, 0x495880, 0x497560) — `tools/packets.py`

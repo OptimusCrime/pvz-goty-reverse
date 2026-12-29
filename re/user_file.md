@@ -26,7 +26,7 @@ One routine reads and writes; offsets are those of the player record in memory (
 | flag | 0x381 | terms of the picture maker accepted | read |
 | number | 0x4848 | custom zombie heads | inferred from the screens using it |
 | 18 numbers per head | 0x4870, 0x484c | nine pairs, one from each half | set |
-| 20 flags, 1 flag | 0x646c, 0x380 | second: picture maker's end seen | first unknown |
+| 20 flags, 1 flag | 0x646c, 0x380 | second: the notice that made-up faces are saved was read | first unknown |
 
 Two checks on this reading: the loader refuses files under 0x334 bytes, exactly the size of everything up to the garden
 plants; and the arrays fill the memory between their neighbours exactly (200 x 0x58 from 0x388 ends at 0x4848, 100 x 0x48 from 0x484c at 0x646c).

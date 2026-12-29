@@ -1,13 +1,13 @@
 address,size,category,group,name,status,doc,notes
-0x00401000,219,game,Game code,AchievementsScreen_Construct,identified,,
-0x004010e0,31,game,Game code,AchievementsScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6eb1d0 slot 0"
-0x00401100,91,game,Game code,AchievementsScreen_Destruct,identified,,
-0x00401160,1470,game,Game code,AchievementsScreen_Draw,identified,,vtable 6eb1d0 slot 26
-0x00401720,151,game,Game code,AchievementsScreen_MouseDown,identified,,vtable 6eb1d0 slot 54
-0x004017c0,264,game,Game code,AchievementsScreen_MouseUp,identified,,vtable 6eb1d0 slot 56
-0x004018d0,48,game,Game code,AchievementsScreen_MouseWheel,identified,,vtable 6eb1d0 slot 59
-0x00401900,64,game,Game code,AchievementsScreen_KeyDown,identified,,a key goes down; vtable 6eb1d0 slot 48
-0x00401940,128,game,Game code,AchievementsScreen_Update,identified,,vtable 6eb1d0 slot 22
+0x00401000,219,game,Game code,AchievementsScreen_Construct,documented,re/screens_detail.md,
+0x004010e0,31,game,Game code,AchievementsScreen_Delete,documented,re/screens_detail.md,
+0x00401100,91,game,Game code,AchievementsScreen_Destruct,documented,re/screens_detail.md,
+0x00401160,1470,game,Game code,AchievementsScreen_Draw,documented,re/screens_detail.md,
+0x00401720,151,game,Game code,AchievementsScreen_MouseDown,documented,re/screens_detail.md,
+0x004017c0,264,game,Game code,AchievementsScreen_MouseUp,documented,re/screens_detail.md,
+0x004018d0,48,game,Game code,AchievementsScreen_MouseWheel,documented,re/screens_detail.md,
+0x00401900,64,game,Game code,AchievementsScreen_KeyDown,documented,re/screens_detail.md,
+0x00401940,128,game,Game code,AchievementsScreen_Update,documented,re/screens_detail.md,
 0x004019c0,22,game,Game code,Rect_Set,identified,,
 0x004019e0,14,game,Game code,sub_004019e0,unknown,,
 0x004019f0,42,game,Game code,sub_004019f0,unknown,,
@@ -96,29 +96,29 @@ address,size,category,group,name,status,doc,notes
 0x004071f0,119,game,Game code,Pool_4071f0,classified,,
 0x00407270,5,game,Game code,sub_00407270,unknown,,
 0x00407280,16,game,Game code,sub_00407280,unknown,,
-0x00407290,4597,game,Game code,AwardScreen_Construct,identified,,0x006ebb20; award and unlock text in its drawing
-0x00408490,30,game,Game code,AwardScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6ebb20 slot 0"
-0x004084b0,184,game,Game code,AwardScreen_Destruct,identified,,0x006ebb20; award and unlock text in its drawing
+0x00407290,4597,game,Game code,AwardScreen_Construct,documented,re/screens_detail.md,
+0x00408490,30,game,Game code,AwardScreen_Delete,documented,re/screens_detail.md,
+0x004084b0,184,game,Game code,AwardScreen_Destruct,documented,re/screens_detail.md,
 0x00408570,71,game,Game code,AwardScreen_IsNote,documented,re/screens.md,"Kinds 1 and 2, or levels 10, 20, 30, 40, 50"
-0x004085c0,5,game,Game code,AwardScreen_Resize,identified,,vtable 6ebb20 slot 40
-0x004085d0,445,game,Game code,Achievements_DrawOne,classified,,
-0x00408790,546,game,Game code,AwardScreen_DrawNewPlant,identified,,
-0x004089c0,1497,game,Game code,Achievements_Draw,identified,,
-0x00408fa0,3611,game,Game code,AwardScreen_Draw,identified,,vtable 6ebb20 slot 26
-0x00409dc0,997,game,Game code,AwardScreen_Update,identified,,vtable 6ebb20 slot 22
+0x004085c0,5,game,Game code,AwardScreen_Resize,documented,re/screens_detail.md,
+0x004085d0,445,game,Game code,AwardScreen_DrawPage,documented,re/screens_detail.md,Heading; name and text of a present
+0x00408790,546,game,Game code,AwardScreen_DrawNewPlant,documented,re/screens_detail.md,
+0x004089c0,1497,game,Game code,AwardScreen_DrawAchievements,documented,re/screens_detail.md,New achievements sliding up
+0x00408fa0,3611,game,Game code,AwardScreen_Draw,documented,re/screens_detail.md,
+0x00409dc0,997,game,Game code,AwardScreen_Update,documented,re/screens_detail.md,
 0x0040a1b0,5,game,Game code,Widget_RemovedDefault,identified,,Jump to the framework's version
-0x0040a1c0,28,game,Game code,AwardScreen_KeyChar,identified,,a typed character; vtable 6ebb20 slot 47
-0x0040a1e0,295,game,Game code,AwardScreen_NextPage,classified,,achievements
+0x0040a1c0,28,game,Game code,AwardScreen_KeyChar,documented,re/screens_detail.md,
+0x0040a1e0,295,game,Game code,AwardScreen_NextPage,documented,re/screens_detail.md,
 0x0040a310,614,game,Game code,AwardScreen_Leave,documented,re/screens.md,which screen comes next
-0x0040a580,152,game,Game code,AwardScreen_MouseDown,identified,,vtable 6ebb20 slot 54
-0x0040a620,130,game,Game code,AwardScreen_MouseUp,identified,,vtable 6ebb20 slot 56
+0x0040a580,152,game,Game code,AwardScreen_MouseDown,documented,re/screens_detail.md,
+0x0040a620,130,game,Game code,AwardScreen_MouseUp,documented,re/screens_detail.md,
 0x0040a6b0,79,game,Game code,Vector_Construct40a6b0,classified,,Empty vector
 0x0040a700,156,game,Game code,Vector_40a700,classified,,std
 0x0040a7a0,10,game,Game code,sub_0040a7a0,unknown,,
 0x0040a7b0,201,game,Game code,Vector_40a7b0,classified,,std
 0x0040a880,32,game,Game code,sub_0040a880,unknown,,
 0x0040a8a0,8,game,Game code,sub_0040a8a0,unknown,,
-0x0040a8b0,359,game,Game code,AwardScreen_Copy40a8b0,classified,,
+0x0040a8b0,359,game,Game code,Vector_InsertAchievementEntries,identified,,Standard library: inserts entries of 24 bytes
 0x0040aa17,12,game,Game code,Unwind_40aa17,classified,,Error path of a compiled-file reader or container
 0x0040aa23,264,game,Game code,String_40aa23,classified,,std
 0x0040ab30,153,game,Game code,String_40ab30,classified,,std
@@ -229,7 +229,7 @@ address,size,category,group,name,status,doc,notes
 0x004123f0,3485,game,Game code,Board_UpdateToolTip,documented,re/board_life.md,
 0x00413190,189,game,Game code,Board_FireCannon,documented,re/playing.md,pointer 8 only
 0x00413250,4651,game,Game code,Board_ClickWithPlant,documented,re/playing.md,"planting: checks, advice, new plant"
-0x00414480,33,game,Game code,ZenGarden_DoneWithTool,classified,,
+0x00414480,33,game,Game code,Hit_AsPlant,identified,,hit result of kind plant
 0x004144b0,116,game,Game code,Tutorial_ShowArrow,identified,,0x55a0
 0x00414530,59,game,Game code,Board_StopTutorialArrow,documented,re/board_life.md,Ends the particle system at board 0x55a0
 0x00414570,535,game,Game code,Board_ClickWithShovel,documented,re/playing.md,also removes a plant when digging
@@ -531,7 +531,7 @@ address,size,category,group,name,status,doc,notes
 0x00430460,689,game,Game code,Survival_NextRound,documented,re/level_end.md,
 0x00430720,128,game,Game code,Challenge_HammerLesson,documented,re/tutorial.md,
 0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
-0x00430c50,771,game,Game code,TreeOfWisdom_Construct,identified,,"tree, grass, clouds by its height"
+0x00430c50,771,game,Game code,TreeOfWisdom_Construct,documented,re/garden_life.md,
 0x00430f60,391,game,Game code,TreeOfWisdom_Grow,documented,re/garden.md,"animation by height, achievement at 100"
 0x004310f0,277,game,Game code,TreeOfWisdom_Feed,documented,re/garden.md,
 0x00431210,166,game,Game code,TreeOfWisdom_PickMessage,documented,re/garden.md,
@@ -539,27 +539,27 @@ address,size,category,group,name,status,doc,notes
 0x00431340,191,game,Game code,TreeOfWisdom_NextMessage,documented,re/garden.md,
 0x00431400,366,game,Game code,TreeOfWisdom_Update,documented,re/garden.md,states 11 to 14
 0x00431570,76,game,Game code,TreeOfWisdom_TakeFood,documented,re/garden.md,"Uses up the food items (grid item 9), each makes the tree grow"
-0x004315c0,141,game,Game code,TreeOfWisdom_Leave,classified,,
+0x004315c0,141,game,Game code,TreeOfWisdom_Leave,documented,re/garden_life.md,
 0x00431650,222,game,Game code,TreeOfWisdom_OpenStore,identified,,
-0x00431730,64,game,Game code,TreeOfWisdom_Click,identified,,Feeds the tree if food is held and the tree is under the pointer
-0x00431770,162,game,Game code,TreeOfWisdom_HitTest,classified,,
-0x00431820,72,game,Game code,TreeOfWisdom_CanFeed,identified,,No food under way and the tree not growing
-0x00431870,1932,game,Game code,ChallengeScreen_Construct,identified,,0x006ed9f0; challenge list text
-0x00432000,30,game,Game code,ChallengeScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6ed9f0 slot 0"
-0x00432020,284,game,Game code,ChallengeScreen_Destruct,identified,,0x006ed9f0; challenge list text
-0x00432140,110,game,Game code,ChallengeScreen_SelectPage,classified,,
+0x00431730,64,game,Game code,TreeOfWisdom_Click,identified,,
+0x00431770,162,game,Game code,TreeOfWisdom_HitTest,documented,re/garden_life.md,box widens with height
+0x00431820,72,game,Game code,TreeOfWisdom_CanFeed,documented,re/garden_life.md,one food at a time
+0x00431870,1932,game,Game code,ChallengeScreen_Construct,documented,re/screens_detail.md,
+0x00432000,30,game,Game code,ChallengeScreen_Delete,documented,re/screens_detail.md,
+0x00432020,284,game,Game code,ChallengeScreen_Destruct,documented,re/screens_detail.md,
+0x00432140,110,game,Game code,ChallengeScreen_SelectPage,documented,re/screens_detail.md,
 0x004321b0,630,game,Game code,ChallengeScreen_LockReason,documented,re/screens.md,how many more to unlock
-0x00432430,36,game,Game code,ChallengeScreen_TrialLocks,documented,re/screens.md,Pages other than 0 and 3 in the trial
-0x00432460,382,game,Game code,ChallengeScreen_LayOutButtons,classified,,
+0x00432430,36,game,Game code,ChallengeScreen_PagesSwitchable,documented,re/screens_detail.md,Cheat flag 0x915 and page 1 or 2
+0x00432460,382,game,Game code,ChallengeScreen_LayOutButtons,documented,re/screens_detail.md,
 0x004325e0,107,game,Game code,ChallengeScreen_IsLocked,documented,re/screens.md,
-0x00432650,2121,game,Game code,ChallengeScreen_DrawButton,identified,,one game's button with name and record
-0x00432ea0,1044,game,Game code,ChallengeScreen_Draw,identified,,vtable 6ed9f0 slot 26
-0x004332c0,289,game,Game code,ChallengeScreen_Update,identified,,vtable 6ed9f0 slot 22
-0x004333f0,106,game,Game code,ChallengeScreen_Added,identified,,when it joins the widget manager; vtable 6ed9f0 slot 20
-0x00433460,106,game,Game code,ChallengeScreen_Removed,identified,,when it leaves the widget manager; vtable 6ed9f0 slot 21
-0x004334d0,26,game,Game code,ChallengeScreen_ButtonPress,identified,,button goes down; vtable 6edb08 slot 1
+0x00432650,2121,game,Game code,ChallengeScreen_DrawButton,documented,re/screens_detail.md,
+0x00432ea0,1044,game,Game code,ChallengeScreen_Draw,documented,re/screens_detail.md,
+0x004332c0,289,game,Game code,ChallengeScreen_Update,documented,re/screens_detail.md,
+0x004333f0,106,game,Game code,ChallengeScreen_Added,documented,re/screens_detail.md,
+0x00433460,106,game,Game code,ChallengeScreen_Removed,documented,re/screens_detail.md,
+0x004334d0,26,game,Game code,ChallengeScreen_ButtonPress,documented,re/screens_detail.md,
 0x004334f0,158,game,Game code,ChallengeScreen_ButtonReleased,documented,re/screens.md,what each button does; vtable 6edb08 slot 2
-0x00433590,868,game,Game code,ChallengeScreen_UpdateToolTip,identified,,
+0x00433590,868,game,Game code,ChallengeScreen_UpdateToolTip,documented,re/screens_detail.md,
 0x00433900,39,game,Game code,String_Part,classified,,Part of a text
 0x00433930,27,game,Game code,sub_00433930,unknown,,
 0x00433950,10,game,Game code,sub_00433950,unknown,,
@@ -594,42 +594,42 @@ address,size,category,group,name,status,doc,notes
 0x00436d30,97,game,Game code,Coin_MustNotBeMissed,documented,re/objects_life.md,
 0x00436da0,116,game,Game code,Coin_LyingTime,documented,re/objects_life.md,
 0x00436e20,29,game,Game code,sub_00436e20,unknown,,
-0x00436e40,892,game,Game code,ContinueDialog_Construct,identified,,0x006edd78; continue and new game text nearby
-0x004371c0,30,game,Game code,ContinueDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6edd78 slot 0"
-0x004371e0,120,game,Game code,ContinueDialog_Destruct,identified,,0x006edd78; continue and new game text nearby
-0x00437260,139,game,Game code,ContinueDialog_Resize,identified,,vtable 6edd78 slot 40
-0x004372f0,49,game,Game code,ContinueDialog_Added,identified,,when it joins the widget manager; vtable 6edd78 slot 20
-0x00437330,49,game,Game code,ContinueDialog_Removed,identified,,when it leaves the widget manager; vtable 6edd78 slot 21
-0x00437370,229,game,Game code,ContinueDialog_RestartSounds,identified,,Zombies on the lawn start their loops again
-0x00437460,1102,game,Game code,ContinueDialog_ButtonReleased,documented,re/screens.md,what each button does; vtable 6edeb0 slot 2
-0x004378b0,1672,game,Game code,CreditScreen_Construct,identified,,0x006ee068; credits resources
-0x00437f40,30,game,Game code,CreditScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6ee068 slot 0"
-0x00437f60,182,game,Game code,CreditScreen_Destruct,identified,,0x006ee068; credits resources
-0x00438020,65,game,Game code,CreditScreen_Added,identified,,when it joins the widget manager; vtable 6ee068 slot 20
-0x00438070,93,game,Game code,CreditScreen_Removed,identified,,when it leaves the widget manager; vtable 6ee068 slot 21
-0x004380d0,3626,game,Game code,Credits_LoadStep,classified,re/screens.md,pictures and animations
+0x00436e40,892,game,Game code,ContinueDialog_Construct,documented,re/dialogs.md,
+0x004371c0,30,game,Game code,ContinueDialog_Delete,documented,re/dialogs.md,
+0x004371e0,120,game,Game code,ContinueDialog_Destruct,documented,re/dialogs.md,
+0x00437260,139,game,Game code,ContinueDialog_Resize,documented,re/dialogs.md,
+0x004372f0,49,game,Game code,ContinueDialog_Added,documented,re/dialogs.md,
+0x00437330,49,game,Game code,ContinueDialog_Removed,documented,re/dialogs.md,
+0x00437370,229,game,Game code,ContinueDialog_RestartSounds,documented,re/dialogs.md,
+0x00437460,1102,game,Game code,ContinueDialog_ButtonReleased,documented,re/dialogs.md,
+0x004378b0,1672,game,Game code,CreditScreen_Construct,documented,re/screens_detail.md,
+0x00437f40,30,game,Game code,CreditScreen_Delete,documented,re/screens_detail.md,
+0x00437f60,182,game,Game code,CreditScreen_Destruct,documented,re/screens_detail.md,
+0x00438020,65,game,Game code,CreditScreen_Added,documented,re/screens_detail.md,
+0x00438070,93,game,Game code,CreditScreen_Removed,documented,re/screens_detail.md,
+0x004380d0,3626,game,Game code,Credits_LoadStep,identified,,Loads pictures and animations
 0x00438f00,231,game,Game code,Credits_FindEntry,documented,re/screens.md,
 0x00438ff0,443,game,Game code,Credits_PlayScene,documented,re/screens.md,
-0x004391b0,698,game,Game code,Credits_DrawRays,classified,,
-0x00439470,748,game,Game code,Credits_DrawFogOrDisco,classified,,
-0x00439760,106,game,Game code,CreditScreen_DrawOverlay,identified,,drawn above all widgets; vtable 6ee068 slot 44
-0x004397d0,123,game,Game code,Credits_DrawLine,classified,,
-0x00439850,195,game,Game code,Credits_DrawActor,classified,,
-0x00439920,3514,game,Game code,CreditScreen_Draw,identified,,vtable 6ee068 slot 26
-0x0043a6e0,223,game,Game code,Credits_StartBlink,identified,,
-0x0043a7c0,510,game,Game code,CreditScreen_Update,identified,,vtable 6ee068 slot 22
-0x0043a9c0,4915,game,Game code,Credits_Update,identified,re/screens.md,follows the song's timing
-0x0043bd00,146,game,Game code,Credits_UpdateTongue,classified,,
-0x0043bda0,67,game,Game code,Credits_NowMs,classified,,System time in milliseconds
+0x004391b0,698,game,Game code,Credits_DrawRays,identified,,
+0x00439470,748,game,Game code,Credits_DrawFogOrDisco,identified,,
+0x00439760,106,game,Game code,CreditScreen_DrawOverlay,identified,,
+0x004397d0,123,game,Game code,Credits_DrawLine,identified,,
+0x00439850,195,game,Game code,Credits_DrawActor,identified,,
+0x00439920,3514,game,Game code,CreditScreen_Draw,identified,,
+0x0043a6e0,223,game,Game code,Credits_StartBlink,documented,re/screens_detail.md,
+0x0043a7c0,510,game,Game code,CreditScreen_Update,documented,re/screens_detail.md,
+0x0043a9c0,4915,game,Game code,Credits_Update,documented,re/screens_detail.md,
+0x0043bd00,146,game,Game code,Credits_UpdateTongue,identified,,Tongue track shown only every fourth part
+0x0043bda0,67,game,Game code,Credits_SetClock,documented,re/screens_detail.md,Remembers the system time as start of the song
 0x0043bdf0,1047,game,Game code,Credits_UpdateMusicTime,documented,re/screens.md,
 0x0043c210,258,game,Game code,Credits_Pause,documented,re/screens.md,
-0x0043c320,40,game,Game code,CreditScreen_KeyDown,identified,,a key goes down; vtable 6ee068 slot 48
-0x0043c350,61,game,Game code,CreditScreen_ButtonPress,identified,,button goes down; vtable 6ee180 slot 1
+0x0043c320,40,game,Game code,CreditScreen_KeyDown,documented,re/screens_detail.md,
+0x0043c350,61,game,Game code,CreditScreen_ButtonPress,documented,re/screens_detail.md,
 0x0043c390,155,game,Game code,CreditScreen_ButtonReleased,documented,re/screens.md,what each button does; vtable 6ee180 slot 2
-0x0043c430,169,game,Game code,Credits_DrawScroll,classified,,
-0x0043c4e0,185,game,Game code,Credits_DrawTextCentred,classified,,
-0x0043c5a0,192,game,Game code,Credits_DrawText,classified,,
-0x0043c660,379,game,Game code,Credits_DrawTextShadowed,identified,,"Four times shifted, then in colour"
+0x0043c430,169,game,Game code,Credits_MeasureScroll,documented,re/screens_detail.md,Length of the names and roles
+0x0043c4e0,185,game,Game code,Credits_DrawTextCentred,identified,,
+0x0043c5a0,192,game,Game code,Credits_DrawText,identified,,
+0x0043c660,379,game,Game code,Credits_DrawTextShadowed,identified,,Four times shifted; then in colour
 0x0043c7e0,35,game,Game code,sub_0043c7e0,unknown,,
 0x0043c810,116,game,Game code,Vector_43c810,classified,,std
 0x0043c890,110,game,Game code,String_Compare,classified,,
@@ -845,57 +845,57 @@ address,size,category,group,name,status,doc,notes
 0x0044bef0,55,game,Game code,sub_0044bef0,unknown,,
 0x0044bf30,5,game,Game code,Widget_MouseUpDefault,identified,,Jump to the framework's version
 0x0044bf40,5,game,Game code,sub_0044bf40,unknown,,
-0x0044bf50,393,game,Game code,Button_DrawText,classified,,
-0x0044c0e0,413,game,Game code,Button_Construct,identified,re/board.md,
-0x0044c280,30,game,Game code,Button_Delete,identified,,
-0x0044c2a0,128,game,Game code,Button_Destruct,identified,,
-0x0044c320,42,game,Game code,ButtonFont_SetFont,identified,,
-0x0044c350,91,game,Game code,ButtonFont_DrawText,identified,,
-0x0044c3b0,1119,game,Game code,Button_Draw,identified,,
+0x0044bf50,393,game,Game code,Button_DrawText,documented,re/dialogs.md,
+0x0044c0e0,413,game,Game code,Button_Construct,documented,re/dialogs.md,
+0x0044c280,30,game,Game code,Button_Delete,documented,re/dialogs.md,
+0x0044c2a0,128,game,Game code,Button_Destruct,documented,re/dialogs.md,
+0x0044c320,42,game,Game code,ButtonFont_SetFont,documented,re/dialogs.md,
+0x0044c350,91,game,Game code,ButtonFont_DrawText,documented,re/dialogs.md,
+0x0044c3b0,1119,game,Game code,Button_Draw,documented,re/dialogs.md,
 0x0044c810,27,game,Game code,Mouse_WidgetReady,classified,,"Widget visible, not disabled, 0x105 not set"
-0x0044c830,378,game,Game code,Button_UpdateMouse,identified,,
-0x0044c9b0,31,game,Game code,ButtonFont_SetArea,identified,,
+0x0044c830,378,game,Game code,Button_UpdateMouse,documented,re/dialogs.md,
+0x0044c9b0,31,game,Game code,ButtonFont_SetArea,documented,re/dialogs.md,
 0x0044c9d0,104,game,Game code,sub_0044c9d0,classified,,vtable slot of vtable_6ee668[4]
 0x0044ca40,20,game,Game code,sub_0044ca40,classified,,vtable slot of vtable_6ee668[5]
-0x0044ca60,100,game,Game code,Button_SetText,identified,,
-0x0044cad0,86,game,Game code,DialogButton_DrawText,identified,,
-0x0044cb30,151,game,Game code,DialogButton_Construct,identified,,
-0x0044cbd0,174,game,Game code,PictureButton_Construct,identified,,
-0x0044cc80,30,game,Game code,DialogButton_Delete,identified,,
-0x0044cca0,1076,game,Game code,PictureButton_Draw,identified,,"Button of three pictures: up, over, down, and one when disabled"
-0x0044d0e0,80,game,Game code,PictureButton_IsPointVisible,identified,,By default asks the picture of the button
-0x0044d130,188,game,Game code,PictureButton_Make,identified,,
-0x0044d1f0,5244,game,Game code,MainMenu_Construct,identified,,0x006eec88; SelectorScreen resource names
-0x0044e670,30,game,Game code,MainMenu_Delete,identified,,"frees it, vtable slot 0; vtable 6eec88 slot 0"
-0x0044e690,85,game,Game code,MainMenu_Destruct,identified,,0x006eec88; SelectorScreen resource names
-0x0044e6f0,1117,game,Game code,GameSelector_PlaceButtons,identified,,
-0x0044eb50,60,game,Game code,GameSelector_AddLeaves,classified,,Particle system 82 on the menu
+0x0044ca60,100,game,Game code,Button_SetText,documented,re/dialogs.md,
+0x0044cad0,86,game,Game code,DialogButton_DrawText,documented,re/dialogs.md,
+0x0044cb30,151,game,Game code,DialogButton_Construct,documented,re/dialogs.md,
+0x0044cbd0,174,game,Game code,PictureButton_Construct,documented,re/dialogs.md,
+0x0044cc80,30,game,Game code,DialogButton_Delete,documented,re/dialogs.md,
+0x0044cca0,1076,game,Game code,PictureButton_Draw,documented,re/dialogs.md,
+0x0044d0e0,80,game,Game code,PictureButton_IsPointVisible,documented,re/dialogs.md,
+0x0044d130,188,game,Game code,PictureButton_Make,documented,re/dialogs.md,
+0x0044d1f0,5244,game,Game code,MainMenu_Construct,documented,re/screens_detail.md,
+0x0044e670,30,game,Game code,MainMenu_Delete,documented,re/screens_detail.md,
+0x0044e690,85,game,Game code,MainMenu_Destruct,documented,re/screens_detail.md,
+0x0044e6f0,1117,game,Game code,GameSelector_PlaceButtons,documented,re/screens_detail.md,
+0x0044eb50,60,game,Game code,GameSelector_AddLeaves,documented,re/screens_detail.md,
 0x0044eb90,819,game,Game code,GameSelector_SyncPlayer,documented,re/screens.md,"shows buttons, name and progress of the player"
-0x0044eed0,336,game,Game code,GameSelector_SyncTrophies,classified,,
-0x0044f020,69,game,Game code,MainMenu_Draw,identified,,vtable 6eec88 slot 26
-0x0044f070,1799,game,Game code,MainMenu_DrawOverlay,identified,,drawn above all widgets; vtable 6eec88 slot 44
-0x0044f780,455,game,Game code,GameSelector_ShowTrophyToolTip,classified,,
+0x0044eed0,336,game,Game code,GameSelector_SyncTrophies,documented,re/screens_detail.md,
+0x0044f020,69,game,Game code,MainMenu_Draw,documented,re/screens_detail.md,
+0x0044f070,1799,game,Game code,MainMenu_DrawOverlay,documented,re/screens_detail.md,
+0x0044f780,455,game,Game code,GameSelector_ShowTrophyToolTip,documented,re/screens_detail.md,
 0x0044f950,2570,game,Game code,MainMenu_Update,documented,re/screens.md,vtable 6eec88 slot 22
-0x00450360,159,game,Game code,MainMenu_TrackOffset,identified,,Moves the buttons with the animation of the signs
-0x00450400,36,game,Game code,MainMenu_Added,identified,,when it joins the widget manager; vtable 6eec88 slot 20
-0x00450430,967,game,Game code,MainMenu_KeyDown,identified,,a key goes down; vtable 6eec88 slot 48
-0x00450800,344,game,Game code,MainMenu_KeyChar,identified,,a typed character; vtable 6eec88 slot 47
-0x00450960,338,game,Game code,MainMenu_MouseDown,identified,,vtable 6eec88 slot 54
-0x00450ac0,127,game,Game code,MainMenu_ButtonEnter,identified,,pointer comes over a button; vtable 6eeda0 slot 4
-0x00450b40,74,game,Game code,MainMenu_ButtonPressTwice,identified,,button down with click count; vtable 6eeda0 slot 0
+0x00450360,159,game,Game code,MainMenu_TrackOffset,documented,re/screens_detail.md,
+0x00450400,36,game,Game code,MainMenu_Added,documented,re/screens_detail.md,
+0x00450430,967,game,Game code,MainMenu_KeyDown,documented,re/screens_detail.md,
+0x00450800,344,game,Game code,MainMenu_KeyChar,documented,re/screens_detail.md,
+0x00450960,338,game,Game code,MainMenu_MouseDown,documented,re/screens_detail.md,
+0x00450ac0,127,game,Game code,MainMenu_ButtonEnter,documented,re/screens_detail.md,
+0x00450b40,74,game,Game code,MainMenu_ButtonPressTwice,documented,re/screens_detail.md,
 0x00450b90,795,game,Game code,GameSelector_StartAdventure,documented,re/screens.md,asks to replay; hand from the grave
 0x00450eb0,45,game,Game code,GameSelector_NoGardenYet,documented,re/screens.md,First adventure at level 45 without a garden plant
 0x00450ee0,700,game,Game code,MainMenu_ButtonReleased,documented,re/screens.md,what each button does; vtable 6eeda0 slot 2
-0x004511a0,1180,game,Game code,Player_DebugSetLevel,classified,,developer choices: full unlock and world starts
-0x00451640,958,game,Game code,GameSelector_DrawSign,classified,,
-0x00451a00,83,game,Game code,GameSelector_451a00,classified,,
+0x004511a0,1180,game,Game code,Player_MakeReadyPlayers,documented,re/screens_detail.md,Developer flag: six players
+0x00451640,958,game,Game code,GameSelector_DrawSign,documented,re/screens_detail.md,
+0x00451a00,83,game,Game code,GameSelector_DrawMoreWaysPanel,documented,re/screens_detail.md,Background of the panel with the three lists
 0x00451a60,41,game,Game code,GameSelector_StartSlide,documented,re/screens.md,"Sets start, end and time (75) of a move"
 0x00451a90,77,game,Game code,GameSelector_SlideZombatar,documented,re/screens.md,Starts a move of the menu over 75 updates to the picture maker
 0x00451ae0,60,game,Game code,GameSelector_SlideRight,documented,re/screens.md,Starts a move of the menu over 75 updates
 0x00451b20,76,game,Game code,GameSelector_SlideBack,documented,re/screens.md,Starts a move of the menu over 75 updates back
 0x00451b70,87,game,Game code,GridItem_Construct,documented,re/objects_life.md,
 0x00451bd0,111,game,Game code,GridItem_Remove,documented,re/objects_life.md,with its effects
-0x00451c40,200,game,Game code,ZenGarden_DrawSnailSpeech,classified,,
+0x00451c40,200,game,Game code,ZenGarden_DrawSnailSpeech,documented,re/garden_life.md,
 0x00451d10,276,game,Game code,GridItem_Draw,documented,re/objects_life.md,by type 0xc
 0x00451e30,339,game,Game code,GridItem_DrawBrain,documented,re/objects_life.md,Item type 12; flashes with the money when it is short
 0x00451f90,741,game,Game code,GridItem_DrawGrave,documented,re/objects_life.md,Rises for 100 after its counter starts; shape and place from two tables in the board
@@ -946,25 +946,25 @@ address,size,category,group,name,status,doc,notes
 0x00454ec0,163,game,Game code,GameApp_ShowAlmanacScreen,identified,,0x006eb4f8; almanac strings in its constructor's range
 0x00454f70,196,game,Game code,GameApp_ShowAvatarTermsDialog,identified,,0x006fae88; avatar maker terms text
 0x00455040,149,game,Game code,GameApp_ShowContinueDialog,identified,,0x006edd78; continue and new game text nearby
-0x004550e0,54,game,Game code,App_CloseZombatar,classified,,"Loads the picture maker's data, closes dialog 0x36"
-0x00455120,53,game,Game code,App_AgreeZombatar,documented,re/user_file.md,"Remembers that the player agreed (player 0x380), saves"
+0x004550e0,54,game,Game code,App_DeleteFaceConfirmed,documented,re/dialogs.md,Dialog 54 yes
+0x00455120,53,game,Game code,App_FacesNoticeRead,documented,re/dialogs.md,Dialog 55: player 0x380
 0x00455160,245,game,Game code,App_FindCloudUsers,documented,re/screens.md,
 0x00455260,205,game,Game code,App_CopyCloudUsers,documented,re/screens.md,
-0x00455330,505,game,Game code,PauseDialog_Show,identified,,
-0x00455530,681,game,Game code,App_AskDialog,classified,,"two buttons, returns the answer"
+0x00455330,505,game,Game code,PauseDialog_Show,documented,re/dialogs.md,Dialog 19
+0x00455530,681,game,Game code,App_AskDialog,documented,re/dialogs.md,Waits for the answer
 0x004557e0,266,game,Game code,GameApp_ShowDialogText,identified,,Vtable slot 72: texts are looked up first
 0x004558f0,176,game,Game code,GameApp_ShowUserDialog,identified,,0x006fa120; user name text nearby
 0x004559a0,209,game,Game code,App_SelectUser,documented,re/screens.md,
 0x00455a80,163,game,Game code,App_ShowCreateUserDialog,identified,,
-0x00455b30,856,game,Game code,App_FinishUserDialog,identified,,new player's name checks
-0x00455e90,369,game,Game code,App_AskDeleteUser,identified,,
+0x00455b30,856,game,Game code,App_FinishUserDialog,documented,re/dialogs.md,Dialog 30; complaints as 33
+0x00455e90,369,game,Game code,App_AskDeleteUser,documented,re/dialogs.md,Dialog 31
 0x00456010,571,game,Game code,App_DeleteUser,documented,re/screens.md,
-0x00456250,219,game,Game code,App_ShowNewUserDialog,identified,,From the list of players
+0x00456250,219,game,Game code,App_ShowRenameUserDialog,identified,,Dialog 32
 0x00456330,545,game,Game code,App_RenameUser,documented,re/screens.md,
-0x00456560,63,game,Game code,App_ShowDialog456560,classified,,Shows a dialog
-0x004565a0,169,game,Game code,App_CheckCheatWord,classified,,
+0x00456560,63,game,Game code,App_BackToNameField,documented,re/dialogs.md,After dialogs 33 and 34
+0x004565a0,169,game,Game code,App_RestartFromContinue,documented,re/dialogs.md,Dialog 39 yes: erases the save; new level
 0x00456650,174,game,Game code,GameApp_NewDialog,identified,,vtable slot 25
-0x00456700,130,game,Game code,App_456700,classified,,
+0x00456700,130,game,Game code,App_CloseOptions,documented,re/dialogs.md,Applies the two boxes; closes dialog 2
 0x00456790,47,game,Game code,App_CloseDialog3,classified,,Closes dialog 3 if open
 0x004567c0,144,game,Game code,App_ToggleTrackInfo,classified,,
 0x00456850,126,game,Game code,GameApp_LostFocus,identified,,"vtable slot 80: pauses board, music and sounds"
@@ -986,9 +986,9 @@ address,size,category,group,name,status,doc,notes
 0x00458110,382,game,Game code,GameApp_OpenBrowser,identified,,vtable slot 35
 0x00458290,31,game,Game code,GameApp_BrowserOpened,identified,,vtable slot 36
 0x004582b0,318,game,Game code,GameApp_ShowOpeningBrowser,identified,,vtable slot 37
-0x004583f0,389,game,Game code,App_AskQuit,identified,,
+0x004583f0,389,game,Game code,App_AskQuit,documented,re/dialogs.md,Dialog 13
 0x00458580,5,game,Game code,sub_00458580,classified,,vtable slot of vtable_6f19e0[26]
-0x00458590,1196,game,Game code,GameApp_ButtonReleased,identified,,"vtable slot 2: buttons of the dialogs, by dialog id"
+0x00458590,1196,game,Game code,GameApp_ButtonReleased,documented,re/dialogs.md,2000 + number yes; 3000 + number no
 0x00458a40,438,game,Game code,Cloud_CopyFile,identified,,
 0x00458c00,636,game,Game code,App_AskCloudConflict,documented,re/screens.md,Steam cloud or local copy
 0x00458e80,24,game,Game code,App_PlaySoundGroup,documented,re/music.md,nothing when 0x9e5 is set
@@ -1029,15 +1029,15 @@ address,size,category,group,name,status,doc,notes
 0x00459990,22,game,Game code,App_AdventureDone,documented,re/screens.md,At least one adventure finished
 0x004599b0,31,game,Game code,App_IsFirstAdventure,documented,re/levels.md,mode 0 and no completed adventure
 0x004599d0,318,game,Game code,CrazyDave_Enter,documented,re/intro.md,
-0x00459b10,103,game,Game code,CrazyDave_Free,identified,,
+0x00459b10,103,game,Game code,CrazyDave_Free,identified,,removes him and stops his voice
 0x00459b80,226,game,Game code,CrazyDave_Leave,documented,re/intro.md,
 0x00459c70,102,game,Game code,CrazyDave_Say,documented,re/intro.md,
-0x00459ce0,126,game,Game code,CrazyDave_ClearHand,identified,,
-0x00459d60,67,game,Game code,CrazyDave_StopSounds,identified,,Sounds 95 to 98
+0x00459ce0,126,game,Game code,CrazyDave_ClearHand,identified,,frees what his hand holds
+0x00459d60,67,game,Game code,CrazyDave_StopSounds,identified,,sounds 95 to 98
 0x00459db0,2508,game,Game code,CrazyDave_UpdateTalk,documented,re/intro.md,reads markers in the text and starts animations and sounds
 0x0045a780,361,game,Game code,CrazyDave_StopTalking,documented,re/intro.md,
 0x0045a8f0,693,game,Game code,CrazyDave_Update,documented,re/intro.md,
-0x0045abb0,898,game,Game code,CrazyDave_DrawTalk,identified,,speech bubble
+0x0045abb0,898,game,Game code,CrazyDave_DrawTalk,identified,,bubble; marks for shaking and no click
 0x0045af40,156,game,Game code,App_IsPlantPreloaded,classified,,
 0x0045afe0,516,game,Game code,App_PreloadForPlayer,classified,,
 0x0045b1f0,360,game,Game code,GameApp_UpdatePointer,identified,,Vtable slot 12: chooses the Windows pointer
@@ -1056,9 +1056,9 @@ address,size,category,group,name,status,doc,notes
 0x0045bb90,17,game,Game code,GameApp_PlaySample,identified,,vtable slot 54: silent when sound is off (0x9e5)
 0x0045bbb0,79,game,Game code,sub_0045bbb0,classified,,vtable slot of vtable_6f19e0[68]
 0x0045bc00,690,game,Game code,Achievements_Unlock,documented,re/rules.md,shows the message
-0x0045bec0,155,game,Game code,Achievements_Name,classified,,
-0x0045bf60,155,game,Game code,Achievements_Description,classified,,
-0x0045c000,71,game,Game code,Achievements_ServiceName,identified,,Name used by the outer service
+0x0045bec0,155,game,Game code,Achievements_Name,identified,,table 0x7290d0
+0x0045bf60,155,game,Game code,Achievements_Description,identified,,
+0x0045c000,71,game,Game code,Achievements_ServiceName,identified,,
 0x0045c050,99,game,Game code,CheatText_Matches45c050,classified,,
 0x0045c0c0,38,game,Game code,List_Next45c0c0,classified,,Runtime library
 0x0045c0f0,91,game,Game code,String_45c0f0,classified,,std
@@ -1091,39 +1091,39 @@ address,size,category,group,name,status,doc,notes
 0x0045c730,33,game,Game code,sub_0045c730,unknown,,
 0x0045c760,5,game,Game code,Widget_MouseDownDefault,identified,,Jump to the framework's version
 0x0045c770,5,game,Game code,sub_0045c770,classified,,"vtable slot of ButtonWidget@Sexy[57], Dialog@Sexy[57], DialogButton@Sexy[57] and 19 more"
-0x0045c780,30,game,Game code,EditField_Delete,identified,,"frees it, vtable slot 0; vtable 6f1bb0 slot 0"
-0x0045c7a0,49,game,Game code,EditField_KeyDown,identified,,a key goes down; vtable 6f1bb0 slot 48
-0x0045c7e0,68,game,Game code,EditField_KeyChar,identified,,a typed character; vtable 6f1bb0 slot 47
-0x0045c830,182,game,Game code,NameField_Construct,identified,,
-0x0045c8f0,118,game,Game code,Screen_AddButton45c8f0,classified,,
+0x0045c780,30,game,Game code,EditField_Delete,documented,re/dialogs.md,
+0x0045c7a0,49,game,Game code,EditField_KeyDown,documented,re/dialogs.md,
+0x0045c7e0,68,game,Game code,EditField_KeyChar,documented,re/dialogs.md,
+0x0045c830,182,game,Game code,NameField_Construct,identified,,Text field of the name dialogs
+0x0045c8f0,118,game,Game code,Checkbox_Make,identified,,Box with the two pictures of the options
 0x0045c970,166,game,Game code,App_SavedLevelName,identified,,
 0x0045ca20,117,game,Game code,Date_45ca20,classified,,days
 0x0045caa0,118,game,Game code,Matrix_45caa0,classified,,
-0x0045cb20,1265,game,Game code,BaseDialog_Construct,identified,,"Up to two buttons: yes/no, OK/cancel or one"
-0x0045d020,156,game,Game code,BaseDialog_Destruct,identified,,
+0x0045cb20,1265,game,Game code,BaseDialog_Construct,documented,re/dialogs.md,
+0x0045d020,156,game,Game code,BaseDialog_Destruct,documented,re/dialogs.md,
 0x0045d0c0,570,game,Game code,Dialog_LayOut,classified,,
-0x0045d300,93,game,Game code,BaseDialog_Added,identified,,when it joins the widget manager; vtable 6f1d38 slot 20
-0x0045d360,143,game,Game code,BaseDialog_Removed,identified,,when it leaves the widget manager; vtable 6f1d38 slot 21
-0x0045d3f0,89,game,Game code,BaseDialog_SetButtonFont,identified,,
-0x0045d450,110,game,Game code,BaseDialog_Update,identified,,vtable 6f1d38 slot 22
-0x0045d4c0,26,game,Game code,BaseDialog_ButtonPress,identified,,button goes down; vtable 6f93d8 slot 1
-0x0045d4e0,19,game,Game code,BaseDialog_ButtonReleased,identified,,what each button does; vtable 6f93d8 slot 2
+0x0045d300,93,game,Game code,BaseDialog_Added,documented,re/dialogs.md,
+0x0045d360,143,game,Game code,BaseDialog_Removed,documented,re/dialogs.md,
+0x0045d3f0,89,game,Game code,BaseDialog_SetButtonFont,documented,re/dialogs.md,
+0x0045d450,110,game,Game code,BaseDialog_Update,documented,re/dialogs.md,
+0x0045d4c0,26,game,Game code,BaseDialog_ButtonPress,documented,re/dialogs.md,
+0x0045d4e0,19,game,Game code,BaseDialog_ButtonReleased,documented,re/dialogs.md,
 0x0045d500,26,game,Game code,sub_0045d500,classified,,"vtable slot of vtable_6eb4f8[77], vtable_6edd78[77], vtable_6f1d38[77] and 5 more"
-0x0045d520,135,game,Game code,BaseDialog_KeyDown,identified,,a key goes down; vtable 6f1d38 slot 48
-0x0045d5b0,654,game,Game code,BaseDialog_Resize,identified,,vtable 6f1d38 slot 40
-0x0045d840,910,game,Game code,BaseDialog_Draw,identified,,vtable 6f1d38 slot 26
-0x0045dbd0,65,game,Game code,DialogCover_Construct,identified,,
-0x0045dc20,31,game,Game code,DialogCover_Delete,identified,,"frees it, vtable slot 0; vtable 6f1e70 slot 0"
-0x0045dc40,109,game,Game code,DialogCover_Destruct,identified,,
-0x0045dcb0,247,game,Game code,PauseDialog_Construct,classified,,
-0x0045ddb0,26,game,Game code,DialogCover_Draw,identified,,vtable 6f1e70 slot 26
-0x0045ddd0,31,game,Game code,DialogCover_Update,identified,,vtable 6f1e70 slot 22
-0x0045ddf0,648,game,Game code,GameOverDialog_Construct,identified,,A zombie got into the house: try again or menu
-0x0045e080,30,game,Game code,BaseDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6f1d38 slot 0"
+0x0045d520,135,game,Game code,BaseDialog_KeyDown,documented,re/dialogs.md,
+0x0045d5b0,654,game,Game code,BaseDialog_Resize,documented,re/dialogs.md,
+0x0045d840,910,game,Game code,BaseDialog_Draw,documented,re/dialogs.md,
+0x0045dbd0,65,game,Game code,DialogCover_Construct,documented,re/dialogs.md,
+0x0045dc20,31,game,Game code,DialogCover_Delete,documented,re/dialogs.md,
+0x0045dc40,109,game,Game code,DialogCover_Destruct,documented,re/dialogs.md,
+0x0045dcb0,247,game,Game code,DialogCover_SetAnimation,documented,re/dialogs.md,Pause: animation 30
+0x0045ddb0,26,game,Game code,DialogCover_Draw,documented,re/dialogs.md,
+0x0045ddd0,31,game,Game code,DialogCover_Update,documented,re/dialogs.md,
+0x0045ddf0,648,game,Game code,GameOverDialog_Construct,documented,re/dialogs.md,
+0x0045e080,30,game,Game code,BaseDialog_Delete,documented,re/dialogs.md,
 0x0045e0a0,202,game,Game code,GameOverDialog_ButtonReleased,documented,re/screens.md,what each button does; vtable 6f20c0 slot 2
-0x0045e170,37,game,Game code,GameOverDialog_Added,identified,,when it joins the widget manager; vtable 6f1f88 slot 20
-0x0045e1a0,37,game,Game code,GameOverDialog_Removed,identified,,when it leaves the widget manager; vtable 6f1f88 slot 21
-0x0045e1d0,74,game,Game code,GameOverDialog_MouseDrag,identified,,vtable 6f1f88 slot 58
+0x0045e170,37,game,Game code,GameOverDialog_Added,documented,re/dialogs.md,
+0x0045e1a0,37,game,Game code,GameOverDialog_Removed,documented,re/dialogs.md,
+0x0045e1d0,74,game,Game code,GameOverDialog_MouseDrag,documented,re/dialogs.md,
 0x0045e220,468,game,Game code,LawnMower_Initialise,documented,re/pickups.md,kind by scene and purchases
 0x0045e400,845,game,Game code,LawnMower_UpdatePool,documented,re/objects_life.md,goes under water
 0x0045e750,415,game,Game code,LawnMower_HitZombie,documented,re/pickups.md,
@@ -1180,28 +1180,28 @@ address,size,category,group,name,status,doc,notes
 0x00462190,119,game,Game code,Map_462190,classified,,std
 0x00462210,28,game,Game code,sub_00462210,unknown,,
 0x00462230,87,game,Game code,Vector_462230,classified,,std
-0x00462290,1966,game,Game code,OptionsDialog_Construct,identified,,0x006f2388; options text
-0x00462a40,30,game,Game code,OptionsDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6f2388 slot 0"
-0x00462a60,248,game,Game code,OptionsDialog_Destruct,identified,,0x006f2388; options text
+0x00462290,1966,game,Game code,OptionsDialog_Construct,documented,re/dialogs.md,
+0x00462a40,30,game,Game code,OptionsDialog_Delete,documented,re/dialogs.md,
+0x00462a60,248,game,Game code,OptionsDialog_Destruct,documented,re/dialogs.md,
 0x00462b60,11,game,Game code,sub_00462b60,classified,,vtable slot of vtable_6f2388[73]
-0x00462b70,145,game,Game code,OptionsDialog_Added,identified,,when it joins the widget manager; vtable 6f2388 slot 20
-0x00462c10,145,game,Game code,OptionsDialog_Removed,identified,,when it leaves the widget manager; vtable 6f2388 slot 21
-0x00462cb0,381,game,Game code,OptionsDialog_Resize,identified,,vtable 6f2388 slot 40
-0x00462e30,1038,game,Game code,OptionsDialog_Draw,identified,,vtable 6f2388 slot 26
-0x00463240,148,game,Game code,OptionsDialog_SliderMoved,identified,,Volume of music (times 0.65) and sounds
-0x004632e0,696,game,Game code,OptionsDialog_BoxChecked,identified,,Full screen and hardware acceleration with their warnings
-0x004635a0,88,game,Game code,OptionsDialog_KeyDown,identified,,a key goes down; vtable 6f2388 slot 48
-0x00463600,26,game,Game code,OptionsDialog_ButtonPress,identified,,button goes down; vtable 6f24b8 slot 1
-0x00463620,800,game,Game code,OptionsDialog_ButtonReleased,documented,re/screens.md,what each button does; vtable 6f24b8 slot 2
-0x00463940,451,game,Game code,NameDialog_Construct,identified,,"New player or rename, with a text field"
-0x00463b10,30,game,Game code,NameDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6f2510 slot 0"
-0x00463b30,112,game,Game code,NameDialog_Destruct,identified,,
-0x00463ba0,51,game,Game code,NameDialog_Added,identified,,when it joins the widget manager; vtable 6f2510 slot 20
-0x00463be0,33,game,Game code,NameDialog_Removed,identified,,when it leaves the widget manager; vtable 6f2510 slot 21
-0x00463c10,89,game,Game code,NameDialog_Resize,identified,,vtable 6f2510 slot 40
-0x00463c70,94,game,Game code,NameDialog_Draw,identified,,vtable 6f2510 slot 26
-0x00463cd0,24,game,Game code,NameDialog_TextEntered,identified,,Enter in the field presses OK
-0x00463cf0,38,game,Game code,NameDialog_AllowsCharacter,identified,,"Letters, digits and space"
+0x00462b70,145,game,Game code,OptionsDialog_Added,documented,re/dialogs.md,
+0x00462c10,145,game,Game code,OptionsDialog_Removed,documented,re/dialogs.md,
+0x00462cb0,381,game,Game code,OptionsDialog_Resize,documented,re/dialogs.md,
+0x00462e30,1038,game,Game code,OptionsDialog_Draw,documented,re/dialogs.md,
+0x00463240,148,game,Game code,OptionsDialog_SliderMoved,documented,re/dialogs.md,Music directly; sounds times 0.65
+0x004632e0,696,game,Game code,OptionsDialog_BoxChecked,documented,re/dialogs.md,
+0x004635a0,88,game,Game code,OptionsDialog_KeyDown,documented,re/dialogs.md,
+0x00463600,26,game,Game code,OptionsDialog_ButtonPress,documented,re/dialogs.md,
+0x00463620,800,game,Game code,OptionsDialog_ButtonReleased,documented,re/dialogs.md,
+0x00463940,451,game,Game code,NameDialog_Construct,documented,re/dialogs.md,
+0x00463b10,30,game,Game code,NameDialog_Delete,documented,re/dialogs.md,
+0x00463b30,112,game,Game code,NameDialog_Destruct,documented,re/dialogs.md,
+0x00463ba0,51,game,Game code,NameDialog_Added,documented,re/dialogs.md,
+0x00463be0,33,game,Game code,NameDialog_Removed,documented,re/dialogs.md,
+0x00463c10,89,game,Game code,NameDialog_Resize,documented,re/dialogs.md,
+0x00463c70,94,game,Game code,NameDialog_Draw,documented,re/dialogs.md,
+0x00463cd0,24,game,Game code,NameDialog_TextEntered,documented,re/dialogs.md,
+0x00463cf0,38,game,Game code,NameDialog_AllowsCharacter,documented,re/dialogs.md,
 0x00463d20,258,game,Game code,Text_TrimSpaces,classified,,
 0x00463e30,44,game,Game code,sub_00463e30,unknown,,
 0x00463e60,3171,game,Game code,Plant_Initialise,documented,re/records.md,"column on the stack, row in eax"
@@ -1302,16 +1302,16 @@ address,size,category,group,name,status,doc,notes
 0x0046e890,32,game,Game code,Math_Atan2,classified,,
 0x0046e8b0,128,game,Game code,Player_SyncSummary,documented,re/user_file.md,"name, use order, id"
 0x0046e930,6043,game,Game code,Player_Sync,documented,re/user_file.md,reads or writes the whole player file
-0x004700cb,83,game,Game code,Achievements_4700cb,classified,,
-0x00470120,734,game,Game code,Player_Load,identified,re/user_file.md,file or Steam cloud
-0x004703fe,43,game,Game code,Player_ReadFailed,classified,,Error path
+0x004700cb,83,game,Game code,Player_SyncEnd,classified,,end part of Player_Sync
+0x00470120,734,game,Game code,Player_Load,identified,,file or cloud
+0x004703fe,43,game,Game code,Player_ReadFailed,identified,,error box and exit
 0x00470430,1066,game,Game code,Player_Save,documented,re/user_file.md,"writes, then reads back and compares"
 0x00470860,286,game,Game code,Player_DeleteFiles,documented,re/user_file.md,player file and saved levels 0 to 0x49
 0x00470980,267,game,Game code,Player_Reset,documented,re/user_file.md,starting values
 0x00470a90,47,game,Game code,Player_AddZombatar,documented,re/almanac.md,"Stores a made-up zombie face, 72 bytes, 100 at most (player 0x4848, 0x484c), saves"
 0x00470ac0,119,game,Game code,Player_DeleteZombatar,documented,re/almanac.md,"Removes one of the player's faces, the later ones move down"
 0x00470b40,388,game,Game code,Achievements_CheckService,identified,,
-0x00470cd0,474,game,Game code,Player_SaveToCloud,identified,,Writes the player and the saved levels through the cloud functions
+0x00470cd0,474,game,Game code,Player_SaveToCloud,identified,,player and saved levels
 0x00470eb0,87,game,Game code,PottedPlant_New,identified,,
 0x00470f10,36,game,Game code,sub_00470f10,unknown,,
 0x00470f40,321,game,Game code,PoolEffect_Load,identified,,
@@ -1327,7 +1327,7 @@ address,size,category,group,name,status,doc,notes
 0x00471d30,186,game,Game code,PlayerList_IndexOf,classified,,
 0x00471df0,55,game,Game code,PlayerList_Clear471df0,classified,,"Empties the list, player number 1 next"
 0x00471e30,518,game,Game code,PlayerList_Sync,documented,re/user_file.md,version 14
-0x00472040,544,game,Game code,Player_SyncPlant,classified,,one pot of the garden
+0x00472040,544,game,Game code,Player_Assign,identified,,copies a whole record; was SyncPlant
 0x00472260,980,game,Game code,PlayerList_Load,identified,re/user_file.md,
 0x00472634,34,game,Game code,PlayerList_LoadUnwind,classified,,Error path
 0x00472656,79,game,Game code,PlayerList_LoadFailed,classified,,Error path
@@ -1340,7 +1340,7 @@ address,size,category,group,name,status,doc,notes
 0x00472d20,244,game,Game code,PlayerList_RemoveUnused,classified,,"Loops over the list of players, removes entries"
 0x00472e20,244,game,Game code,PlayerList_ByIndex,classified,,
 0x00472f20,281,game,Game code,PlayerList_CompareCloud,identified,,
-0x00473040,426,game,Game code,Player_New,classified,,
+0x00473040,426,game,Game code,Player_New,identified,,at most 200 players
 0x004731f0,270,game,Game code,PlayerList_Copy,classified,,
 0x00473300,394,game,Game code,PlayerList_RemoveOldest,classified,,
 0x00473490,321,game,Game code,Tree_FindOrInsert473490,classified,,
@@ -1348,10 +1348,10 @@ address,size,category,group,name,status,doc,notes
 0x00473970,121,game,Game code,PlayerList_Find,classified,,
 0x004739f0,43,game,Game code,Iterator_Value4739f0,classified,,Runtime library
 0x00473a20,95,game,Game code,Map_473a20,classified,,std
-0x00473a80,590,game,Game code,Player_CopyFrom,classified,,
+0x00473a80,590,game,Game code,Player_CopyFrom,identified,,copy constructor
 0x00473cd0,115,game,Game code,Map_473cd0,classified,,std
 0x00473d50,533,game,Game code,Tree_Erase473d50,classified,,std map
-0x00473f70,128,game,Game code,Player_Clear473f70,classified,,
+0x00473f70,128,game,Game code,Player_Clear473f70,identified,,frees map nodes of players
 0x00473ff0,444,game,Game code,Tree_Insert473ff0,classified,,std map
 0x004741b0,79,game,Game code,sub_004741b0,unknown,,
 0x00474200,31,game,Game code,Tree_Last474200,classified,,Runtime library
@@ -1588,7 +1588,7 @@ address,size,category,group,name,status,doc,notes
 0x004905d0,269,game,Game code,SavedLevel_Load,documented,re/saved_level.md,"checks the header, syncs, then repairs pointers; called from 0x40c2c0"
 0x004906e0,5,game,Game code,sub_004906e0,unknown,,
 0x004906f0,405,game,Game code,SavedLevel_Save,documented,re/saved_level.md,"writes the header, syncs, writes the file; called from 0x40c110"
-0x00490890,187,game,Game code,Achievements_Save,classified,,SyncBytes and Cloud_Write
+0x00490890,187,game,Game code,SavedLevel_Upload,identified,,was Achievements_Save: saved level to the cloud
 0x00490950,229,game,Game code,SyncZombiePool,documented,re/saved_level.md,"three header values, then the used records"
 0x00490a40,229,game,Game code,SyncPlantPool,identified,re/saved_level.md,same size and shape as SyncZombiePool
 0x00490b30,229,game,Game code,SyncProjectilePool,identified,re/saved_level.md,same shape
@@ -1599,52 +1599,52 @@ address,size,category,group,name,status,doc,notes
 0x00491000,229,game,Game code,SavedLevel_SyncPool491000,classified,,
 0x004910f0,229,game,Game code,SyncPool_ec,identified,re/saved_level.md,"grid items, and a second pool with the same record size"
 0x004911e0,229,game,Game code,SavedLevel_SyncPool4911e0,classified,,
-0x004912d0,475,game,Game code,CopySeedDialog_Construct,identified,,Choice of the plant that type 48 copies
-0x004914b0,74,game,Game code,CopySeedDialog_Destruct,identified,,
-0x00491500,153,game,Game code,ImitaterScreen_PlantAt,classified,,
-0x004915a0,121,game,Game code,ImitaterScreen_Pointer,classified,,
-0x00491620,21,game,Game code,CopySeedDialog_Update,identified,,vtable 6f92a0 slot 22
-0x00491640,67,game,Game code,ImitaterScreen_SlotPlace,identified,,"Eight across, 51 by 71"
-0x00491690,365,game,Game code,CopySeedDialog_Draw,identified,,vtable 6f92a0 slot 26
-0x00491800,566,game,Game code,ImitaterScreen_UpdateToolTip,identified,,
-0x00491a40,254,game,Game code,CopySeedDialog_MouseDown,identified,,vtable 6f92a0 slot 54
+0x004912d0,475,game,Game code,CopySeedDialog_Construct,documented,re/seed_choice.md,
+0x004914b0,74,game,Game code,CopySeedDialog_Destruct,documented,re/seed_choice.md,
+0x00491500,153,game,Game code,ImitaterScreen_PlantAt,documented,re/seed_choice.md,
+0x004915a0,121,game,Game code,ImitaterScreen_Pointer,documented,re/seed_choice.md,
+0x00491620,21,game,Game code,CopySeedDialog_Update,documented,re/seed_choice.md,
+0x00491640,67,game,Game code,ImitaterScreen_SlotPlace,documented,re/seed_choice.md,
+0x00491690,365,game,Game code,CopySeedDialog_Draw,documented,re/seed_choice.md,
+0x00491800,566,game,Game code,ImitaterScreen_UpdateToolTip,documented,re/seed_choice.md,
+0x00491a40,254,game,Game code,CopySeedDialog_MouseDown,documented,re/seed_choice.md,
 0x00491b40,3,game,Game code,Empty_ThreeArguments,identified,,"Does nothing, takes three arguments"
 0x00491b50,2833,game,Game code,SeedChooser_Construct,documented,re/intro.md,0x006f9180; choose your plants text
-0x00492670,30,game,Game code,SeedChooser_Delete,identified,,"frees it, vtable slot 0; vtable 6f9180 slot 0"
+0x00492670,30,game,Game code,SeedChooser_Delete,documented,re/seed_choice.md,
 0x00492690,681,game,Game code,SeedChooser_DaveChooses,documented,re/intro.md,"Three plants in later adventures, equally likely, fixed seed"
-0x00492940,453,game,Game code,App_SeedAvailable,identified,,which plants the player has
-0x00492b10,115,game,Game code,SeedChooser_CountAvailable,identified,,
-0x00492b90,65,game,Game code,SeedChooser_SlotPlace,identified,,
-0x00492be0,218,game,Game code,SeedChooser_Destruct,identified,,0x006f9180; choose your plants text
+0x00492940,453,game,Game code,SeedChooser_ShowsUpgradeRow,documented,re/seed_choice.md,Does not ask for type 46; checked in the emulator
+0x00492b10,115,game,Game code,SeedChooser_PlaceInChoice,documented,re/seed_choice.md,Place of a packet; checked in the emulator
+0x00492b90,65,game,Game code,SeedChooser_SlotPlace,documented,re/seed_choice.md,
+0x00492be0,218,game,Game code,SeedChooser_Destruct,documented,re/seed_choice.md,
 0x00492cc0,52,game,Game code,SeedChooser_PlantFits,documented,re/intro.md,What does not suit the scene; bit 1 dropped when type 35 is chosen
 0x00492d00,31,game,Game code,Seed_NotForNow,documented,re/intro.md,"Types 1, 8, 9, 24, 41: the seed chooser warns by day or night (inferred)"
-0x00492d20,62,game,Game code,SeedChooser_KeyWorks,classified,,Keys 0x11 and 0x12 under certain conditions
-0x00492d60,1388,game,Game code,SeedChooser_Draw,identified,,vtable 6f9180 slot 26
+0x00492d20,62,game,Game code,SeedChooser_LockedInTrial,documented,re/seed_choice.md,Types 17 and 18; checked in the emulator
+0x00492d60,1388,game,Game code,SeedChooser_Draw,documented,re/seed_choice.md,
 0x004932d0,914,game,Game code,SeedChooser_UpdateViewLawn,documented,re/intro.md,"Look at the lawn while choosing: moves the view, click to continue"
 0x00493670,105,game,Game code,SeedChooser_Settle,documented,re/intro.md,
 0x004936e0,332,game,Game code,SeedChooser_UpdatePointer,documented,re/intro.md,Hand or arrow
-0x00493830,397,game,Game code,SeedChooser_Update,identified,,vtable 6f9180 slot 22
+0x00493830,397,game,Game code,SeedChooser_Update,documented,re/seed_choice.md,Moves packets; tooltip; buttons
 0x004939c0,41,game,Game code,SeedChooser_Warn,documented,re/intro.md,Asks; true if the player goes on
 0x004939f0,80,game,Game code,SeedChooser_WavesHaveJack16,documented,re/intro.md,True if type 16 comes in any wave
 0x00493a40,78,game,Game code,SeedChooser_BoardHas43or26,documented,re/intro.md,True if a plant of type 43 or 26 stands on the board
-0x00493a90,472,game,Game code,SeedChooser_UpgradeWarning,documented,re/intro.md,
-0x00493c70,932,game,Game code,SeedChooser_CheckWarnings,documented,re/intro.md,advice before starting
+0x00493a90,472,game,Game code,SeedChooser_UpgradeWarning,documented,re/seed_choice.md,Not in modes 1 to 15
+0x00493c70,932,game,Game code,SeedChooser_CheckWarnings,documented,re/seed_choice.md,Order of the questions checked in the emulator
 0x00494020,511,game,Game code,SeedChooser_FillRandom,documented,re/intro.md,Fills the free slots and starts
 0x00494220,462,game,Game code,SeedChooser_ButtonReleased,documented,re/intro.md,"Start, random, almanac, shop, options, copy"
-0x004943f0,148,game,Game code,SeedChooser_SeedAt,identified,,
+0x004943f0,148,game,Game code,SeedChooser_SeedAt,documented,re/seed_choice.md,
 0x00494490,96,game,Game code,SeedChooser_SeedInSlot,documented,re/intro.md,Which type lies in a slot
 0x004944f0,405,game,Game code,SeedChooser_ReturnPacket,documented,re/intro.md,"Chosen packet goes back, the ones after it move up"
 0x00494690,284,game,Game code,SeedChooser_TakePacket,documented,re/intro.md,Packet flies to the next free slot
-0x004947b0,1196,game,Game code,SeedChooser_UpdateToolTip,identified,,
-0x00494c60,38,game,Game code,SeedChooser_SkipStoreMove,classified,,Timer 0xd54 in state 1
-0x00494c90,167,game,Game code,SeedChooser_MouseUp,identified,,vtable 6f9180 slot 56
-0x00494d40,126,game,Game code,SeedChooser_ImitaterButton,classified,,
-0x00494dc0,1378,game,Game code,SeedChooser_MouseDown,identified,,vtable 6f9180 slot 54
+0x004947b0,1196,game,Game code,SeedChooser_UpdateToolTip,documented,re/seed_choice.md,
+0x00494c60,38,game,Game code,SeedChooser_EndLawnView,documented,re/seed_choice.md,Timer 0xd54 from 100 to 250 becomes 251
+0x00494c90,167,game,Game code,SeedChooser_MouseUp,documented,re/seed_choice.md,
+0x00494d40,126,game,Game code,SeedChooser_ImitaterButton,documented,re/seed_choice.md,
+0x00494dc0,1378,game,Game code,SeedChooser_MouseDown,documented,re/seed_choice.md,
 0x00495330,51,game,Game code,SeedChooser_IsChosen,documented,re/intro.md,"Whether a type is among the chosen seeds, also as copied one"
 0x00495370,354,game,Game code,SeedChooser_FillSeedBank,documented,re/intro.md,also survival's kept packets
-0x004954e0,20,game,Game code,SeedChooser_KeyDown,identified,,a key goes down; vtable 6f9180 slot 48
-0x00495500,104,game,Game code,SeedChooser_KeyChar,identified,,a typed character; vtable 6f9180 slot 47
-0x00495570,336,game,Game code,SeedChooser_SlotsChanged,identified,,
+0x004954e0,20,game,Game code,SeedChooser_KeyDown,documented,re/seed_choice.md,
+0x00495500,104,game,Game code,SeedChooser_KeyChar,documented,re/seed_choice.md,
+0x00495570,336,game,Game code,SeedChooser_SlotsChanged,documented,re/seed_choice.md,
 0x004956c0,250,game,Game code,SeedPacket_RollSlot,documented,re/minigames.md,weights in puzzles.md
 0x004957c0,191,game,Game code,SeedPacket_Taken,documented,re/playing.md,
 0x00495880,297,game,Game code,SeedPacket_Update,documented,re/rules.md,"cooldown, slot machine roll"
@@ -1670,46 +1670,46 @@ address,size,category,group,name,status,doc,notes
 0x00498440,477,game,Game code,Cloud_Write,documented,re/user_file.md,Steam remote storage
 0x00498620,446,game,Game code,Cloud_Read,documented,re/user_file.md,Steam remote storage
 0x004987e0,319,game,Game code,Cloud_IsNewer,identified,,Compares the file of the cloud with the local one
-0x00498920,2144,game,Game code,StoreScreen_Construct,identified,,0x006f9700; store text
-0x00499180,30,game,Game code,StoreScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6f9700 slot 0"
-0x004991a0,293,game,Game code,StoreScreen_Destruct,identified,,0x006f9700; store text
+0x00498920,2144,game,Game code,StoreScreen_Construct,identified,,
+0x00499180,30,game,Game code,StoreScreen_Delete,identified,,
+0x004991a0,293,game,Game code,StoreScreen_Destruct,identified,,
 0x004992d0,363,game,Game code,Store_ItemOnPage,documented,re/garden.md,
-0x00499440,83,game,Game code,Store_HiddenInTrial,classified,,Trial version only
+0x00499440,83,game,Game code,Store_HiddenInTrial,documented,re/shop.md,trial version only
 0x004994a0,139,game,Game code,Store_ItemHidden,documented,re/garden.md,"Not shown at all: garden items before the first adventure is finished, wheelbarrow without a second garden, tree food without the tree"
 0x00499530,251,game,Game code,Store_ItemSoldOut,documented,re/garden.md,Whether enough of it was bought
 0x00499630,365,game,Game code,Store_ItemComingSoon,documented,re/garden.md,Not offered yet: by level or before the first adventure is finished
 0x004997a0,1329,game,Game code,Store_DrawItem,identified,,
-0x00499ce0,844,game,Game code,Store_Draw,identified,,
-0x0049a030,1383,game,Game code,StoreScreen_Draw,identified,,vtable 6f9700 slot 26
-0x0049a5a0,114,game,Game code,StoreScreen_DrawOverlay,identified,,drawn above all widgets; vtable 6f9700 slot 44
-0x0049a620,37,game,Game code,Store_DaveSays,classified,,Crazy Dave speaks in the shop
-0x0049a650,844,game,Game code,Store_Update,classified,,
-0x0049a9a0,289,game,Game code,Store_DaveArrives,classified,,
-0x0049aad0,1028,game,Game code,StoreScreen_Update,identified,,vtable 6f9700 slot 22
-0x0049aee0,81,game,Game code,StoreScreen_Added,identified,,when it joins the widget manager; vtable 6f9700 slot 20
-0x0049af40,92,game,Game code,StoreScreen_Removed,identified,,when it leaves the widget manager; vtable 6f9700 slot 21
-0x0049afa0,43,game,Game code,StoreScreen_ButtonPress,identified,,button goes down; vtable 6f9830 slot 1
-0x0049afd0,114,game,Game code,Store_PageShown,classified,,
-0x0049b050,26,game,Game code,StoreScreen_ButtonReleased,identified,,what each button does; vtable 6f9830 slot 2
-0x0049b06a,261,game,Game code,StoreScreen_KeyPart,identified,,Inner part of a function
-0x0049b170,33,game,Game code,StoreScreen_KeyChar,identified,,a typed character; vtable 6f9700 slot 47
+0x00499ce0,844,game,Game code,Store_DrawSlot,identified,,one place with price and state
+0x0049a030,1383,game,Game code,StoreScreen_Draw,documented,re/shop.md,background and trunk
+0x0049a5a0,114,game,Game code,StoreScreen_DrawOverlay,identified,,
+0x0049a620,37,game,Game code,Store_DaveSays,identified,,line with its time and click flag
+0x0049a650,844,game,Game code,Store_PointerOver,documented,re/shop.md,item under the pointer and its line
+0x0049a9a0,289,game,Game code,Store_DaveArrives,identified,,
+0x0049aad0,1028,game,Game code,StoreScreen_Update,documented,re/shop.md,
+0x0049aee0,81,game,Game code,StoreScreen_Added,identified,,
+0x0049af40,92,game,Game code,StoreScreen_Removed,identified,,
+0x0049afa0,43,game,Game code,StoreScreen_ButtonPress,identified,,
+0x0049afd0,114,game,Game code,Store_PageShown,documented,re/shop.md,
+0x0049b050,26,game,Game code,StoreScreen_ButtonReleased,identified,,
+0x0049b06a,261,game,Game code,StoreScreen_PageButtons,documented,re/shop.md,arrows skip hidden pages
+0x0049b170,33,game,Game code,StoreScreen_KeyChar,documented,re/shop.md,space and enter go on
 0x0049b1a0,284,game,Game code,Store_ItemPrice,documented,re/garden.md,
 0x0049b2c0,2293,game,Game code,Store_BuyItem,documented,re/garden.md,"asks, takes the money, sets the purchase"
-0x0049bbc0,662,game,Game code,Store_ShowOffer,classified,,bag of coins
-0x0049be60,446,game,Game code,StoreScreen_MouseDown,identified,,vtable 6f9700 slot 54
-0x0049c020,188,game,Game code,Store_DaveTalks,classified,,
-0x0049c0e0,266,game,Game code,StoreScreen_WaitForResult,classified,,
-0x0049c1f0,495,game,Game code,TitleScreen_Construct,identified,,0x006f99a8; loading text
-0x0049c3e0,30,game,Game code,TitleScreen_Delete,identified,,"frees it, vtable slot 0; vtable 6f99a8 slot 0"
-0x0049c400,94,game,Game code,TitleScreen_Destruct,identified,,0x006f99a8; loading text
-0x0049c460,1717,game,Game code,TitleScreen_Draw,identified,,vtable 6f99a8 slot 26
-0x0049cb20,2276,game,Game code,TitleScreen_Update,identified,,vtable 6f99a8 slot 22
-0x0049d410,35,game,Game code,TitleScreen_Added,identified,,when it joins the widget manager; vtable 6f99a8 slot 20
-0x0049d440,35,game,Game code,TitleScreen_Removed,identified,,when it leaves the widget manager; vtable 6f99a8 slot 21
-0x0049d470,23,game,Game code,TitleScreen_ButtonPress,identified,,button goes down; vtable 6f9ac0 slot 1
-0x0049d490,37,game,Game code,TitleScreen_ButtonReleased,identified,,what each button does; vtable 6f9ac0 slot 2
-0x0049d4c0,55,game,Game code,TitleScreen_MouseDown,identified,,vtable 6f99a8 slot 54
-0x0049d500,93,game,Game code,TitleScreen_KeyDown,identified,,a key goes down; vtable 6f99a8 slot 48
+0x0049bbc0,662,game,Game code,Store_NextLine,documented,re/shop.md,
+0x0049be60,446,game,Game code,StoreScreen_MouseDown,documented,re/shop.md,
+0x0049c020,188,game,Game code,Store_EnableButtons,identified,,
+0x0049c0e0,266,game,Game code,StoreScreen_StartWithLine,documented,re/shop.md,
+0x0049c1f0,495,game,Game code,TitleScreen_Construct,documented,re/screens_detail.md,
+0x0049c3e0,30,game,Game code,TitleScreen_Delete,documented,re/screens_detail.md,
+0x0049c400,94,game,Game code,TitleScreen_Destruct,documented,re/screens_detail.md,
+0x0049c460,1717,game,Game code,TitleScreen_Draw,documented,re/screens_detail.md,
+0x0049cb20,2276,game,Game code,TitleScreen_Update,documented,re/screens_detail.md,
+0x0049d410,35,game,Game code,TitleScreen_Added,documented,re/screens_detail.md,
+0x0049d440,35,game,Game code,TitleScreen_Removed,documented,re/screens_detail.md,
+0x0049d470,23,game,Game code,TitleScreen_ButtonPress,documented,re/screens_detail.md,
+0x0049d490,37,game,Game code,TitleScreen_ButtonReleased,documented,re/screens_detail.md,
+0x0049d4c0,55,game,Game code,TitleScreen_MouseDown,documented,re/screens_detail.md,
+0x0049d500,93,game,Game code,TitleScreen_KeyDown,documented,re/screens_detail.md,
 0x0049d560,4757,game,Game code,DrawTriangle_49d560,classified,,software triangle drawing: 8888 flags 10001; 888 flags 10001
 0x0049e800,3945,game,Game code,DrawTriangle_49e800,classified,,software triangle drawing: 8888 flags 10010
 0x0049f770,6249,game,Game code,DrawTriangle_49f770,classified,,software triangle drawing: 8888 flags 10011
@@ -1987,12 +1987,12 @@ address,size,category,group,name,status,doc,notes
 0x00528970,500,game,Particles trails and definitions,String_ReplaceChars,identified,,Library: replaces a part of a text
 0x00528b70,138,game,Particles trails and definitions,Map_528b70,classified,,std
 0x00528c00,4,game,Particles trails and definitions,sub_00528c00,unknown,,
-0x00528c10,488,game,Particles trails and definitions,ToolTip_SplitLines,classified,,
-0x00528e00,473,game,Particles trails and definitions,ToolTip_CalculateSize,classified,,
-0x00528fe0,127,game,Particles trails and definitions,ToolTip_SetTitle,identified,,
-0x00529060,126,game,Particles trails and definitions,ToolTip_SetText,identified,,
-0x005290e0,127,game,Particles trails and definitions,ToolTip_SetWarning,identified,,
-0x00529160,1051,game,Particles trails and definitions,ToolTip_Draw,identified,,
+0x00528c10,488,game,Particles trails and definitions,ToolTip_SplitLines,documented,re/dialogs.md,
+0x00528e00,473,game,Particles trails and definitions,ToolTip_CalculateSize,documented,re/dialogs.md,
+0x00528fe0,127,game,Particles trails and definitions,ToolTip_SetBody,documented,re/dialogs.md,
+0x00529060,126,game,Particles trails and definitions,ToolTip_SetHeading,documented,re/dialogs.md,
+0x005290e0,127,game,Particles trails and definitions,ToolTip_SetWarning,documented,re/dialogs.md,
+0x00529160,1051,game,Particles trails and definitions,ToolTip_Draw,documented,re/dialogs.md,
 0x00529580,67,game,Particles trails and definitions,sub_00529580,unknown,,
 0x005295d0,26,game,Particles trails and definitions,sub_005295d0,unknown,,
 0x005295f0,50,game,Particles trails and definitions,sub_005295f0,unknown,,
@@ -2036,88 +2036,88 @@ address,size,category,group,name,status,doc,notes
 0x0052ae10,231,game,Particles trails and definitions,Input_TypedMatches,identified,,for typed words
 0x0052af00,41,game,Particles trails and definitions,sub_0052af00,unknown,,
 0x0052af30,143,game,Particles trails and definitions,String_52af30,classified,,
-0x0052afc0,1097,game,Particles trails and definitions,UserDialog_Construct,identified,,0x006fa120; user name text nearby
-0x0052b410,30,game,Particles trails and definitions,UserDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6fa120 slot 0"
-0x0052b430,158,game,Particles trails and definitions,UserDialog_Destruct,identified,,0x006fa120; user name text nearby
-0x0052b4d0,180,game,Particles trails and definitions,UserDialog_Resize,identified,,vtable 6fa120 slot 40
+0x0052afc0,1097,game,Particles trails and definitions,UserDialog_Construct,documented,re/dialogs.md,
+0x0052b410,30,game,Particles trails and definitions,UserDialog_Delete,documented,re/dialogs.md,
+0x0052b430,158,game,Particles trails and definitions,UserDialog_Destruct,documented,re/dialogs.md,
+0x0052b4d0,180,game,Particles trails and definitions,UserDialog_Resize,documented,re/dialogs.md,
 0x0052b590,18,game,Particles trails and definitions,sub_0052b590,classified,,vtable slot of vtable_6fa120[73]
-0x0052b5b0,65,game,Particles trails and definitions,UserDialog_Added,identified,,when it joins the widget manager; vtable 6fa120 slot 20
-0x0052b600,65,game,Particles trails and definitions,UserDialog_Removed,identified,,when it leaves the widget manager; vtable 6fa120 slot 21
-0x0052b650,88,game,Particles trails and definitions,UserDialog_Fill,classified,,
-0x0052b6b0,185,game,Particles trails and definitions,UserDialog_SelectRow,classified,,
-0x0052b770,5,game,Particles trails and definitions,UserDialog_Draw,identified,,vtable 6fa120 slot 26
-0x0052b780,62,game,Particles trails and definitions,UserDialog_RowClicked,identified,,"Selects a player, or opens the dialog for a new one"
-0x0052b7c0,166,game,Particles trails and definitions,UserDialog_ButtonReleased,identified,,what each button does; vtable 6fa258 slot 2
-0x0052b870,24,game,Particles trails and definitions,UserDialog_TextEntered,identified,,
-0x0052b890,22,game,Particles trails and definitions,UserDialog_AllowsCharacter,identified,,
+0x0052b5b0,65,game,Particles trails and definitions,UserDialog_Added,documented,re/dialogs.md,
+0x0052b600,65,game,Particles trails and definitions,UserDialog_Removed,documented,re/dialogs.md,
+0x0052b650,88,game,Particles trails and definitions,UserDialog_SelectedName,documented,re/dialogs.md,Name in the chosen row
+0x0052b6b0,185,game,Particles trails and definitions,UserDialog_RowDeleted,documented,re/dialogs.md,Takes a row out and chooses its neighbour
+0x0052b770,5,game,Particles trails and definitions,UserDialog_Draw,documented,re/dialogs.md,
+0x0052b780,62,game,Particles trails and definitions,UserDialog_RowClicked,documented,re/dialogs.md,
+0x0052b7c0,166,game,Particles trails and definitions,UserDialog_ButtonReleased,documented,re/dialogs.md,
+0x0052b870,24,game,Particles trails and definitions,UserDialog_TextEntered,documented,re/dialogs.md,
+0x0052b890,22,game,Particles trails and definitions,UserDialog_AllowsCharacter,documented,re/dialogs.md,
 0x0052b8b0,55,game,Particles trails and definitions,sub_0052b8b0,unknown,,
-0x0052b8f0,43,game,Particles trails and definitions,ZenGarden_DrawPotSmall,classified,,Pot at scale 0.7
-0x0052b920,646,game,Particles trails and definitions,ZenGarden_DrawPottedPlant,identified,,
+0x0052b8f0,43,game,Particles trails and definitions,ZenGarden_DrawPotSmall,identified,,pot at 0.7 of its size
+0x0052b920,646,game,Particles trails and definitions,ZenGarden_DrawPottedPlant,documented,re/garden_life.md,size by age
 0x0052bbb0,546,game,Particles trails and definitions,ZenGarden_CreatePlant,documented,re/garden.md,from the player's saved pots
-0x0052bde0,110,game,Particles trails and definitions,ZenGarden_RemovePlant,classified,,
+0x0052bde0,110,game,Particles trails and definitions,ZenGarden_RemovePlant,documented,re/garden_life.md,
 0x0052be50,118,game,Particles trails and definitions,ZenGarden_Start,documented,re/garden.md,
-0x0052bed0,82,game,Particles trails and definitions,ZenGarden_WantsChocolate,classified,,"Full grown, content today and no chocolate in the last 300 s"
-0x0052bf30,39,game,Particles trails and definitions,ZenGarden_CanDropChocolate,identified,,Bought and fewer than ten
+0x0052bed0,82,game,Particles trails and definitions,ZenGarden_WantsChocolate,documented,re/garden_life.md,
+0x0052bf30,39,game,Particles trails and definitions,ZenGarden_CanDropChocolate,documented,re/garden_life.md,
 0x0052bf60,95,game,Particles trails and definitions,ZenGarden_IsFull,documented,re/garden.md,"True with 32 plants or more; with its argument set, plants still lying about as coins count too"
 0x0052bfc0,196,game,Particles trails and definitions,ZenGarden_FreePot,documented,re/garden.md,
 0x0052c090,167,game,Game code,ZenGarden_PlacePot,documented,re/garden.md,first free one
 0x0052c140,138,game,Game code,ZenGarden_PlantPrice,documented,re/garden.md,By age; ten times this is paid
-0x0052c1d0,1917,game,Game code,ZenGarden_SellPlant,identified,,also hands the plant to the buyer
+0x0052c1d0,1917,game,Game code,ZenGarden_SellPlant,documented,re/garden_life.md,
 0x0052c950,538,game,Game code,ZenGarden_GrowPlant,documented,re/garden.md,"One age more, coins by the new age"
 0x0052cb70,382,game,Game code,ZenGarden_WishMet,documented,re/garden.md,Spray or music given: three or five gold coins
-0x0052ccf0,90,game,Game code,ZenGarden_AnyNeeds,classified,,
-0x0052cd50,47,game,Game code,ZenGarden_PlantThirsty,identified,,The garden plant at hand needs water
-0x0052cd80,97,game,Game code,ZenGarden_AnyPlantNeedsCare,classified,,
-0x0052cdf0,51,game,Game code,ZenGarden_AllWatered,classified,,Whether every garden plant has a first need met (tutorial)
+0x0052ccf0,90,game,Game code,ZenGarden_AnyThirsty,identified,,any plant that wants water
+0x0052cd50,47,game,Game code,ZenGarden_PlantThirsty,identified,,one plant wants water
+0x0052cd80,97,game,Game code,ZenGarden_CountWantFood,identified,,plants that want food
+0x0052cdf0,51,game,Game code,ZenGarden_AllSprouted,documented,re/garden_life.md,every plant has grown once: end of the lesson
 0x0052ce30,396,game,Game code,ZenGarden_WaterPlant,documented,re/garden.md,"One watering more, a silver coin; draws the wish of a full-grown plant"
-0x0052cfc0,441,game,Game code,ZenGarden_PreparePlant,classified,,
-0x0052d180,208,game,Game code,ZenGarden_PotPosition,classified,,
-0x0052d250,167,game,Game code,ZenGarden_FindPlant,classified,,
+0x0052cfc0,441,game,Game code,ZenGarden_UpdateLook,documented,re/garden_life.md,plant state from its wish
+0x0052d180,208,game,Game code,ZenGarden_AddGlow,documented,re/garden_life.md,
+0x0052d250,167,game,Game code,ZenGarden_RemoveGlow,identified,,
 0x0052d300,114,game,Game code,ZenGarden_WishMetToday,documented,re/garden.md,Within the hour or still on the same day
 0x0052d380,114,game,Game code,ZenGarden_NewDaySinceWater,documented,re/garden.md,More than an hour ago and on an earlier day
-0x0052d400,149,game,Game code,ZenGarden_PlantsNeedCare,documented,re/garden.md,
+0x0052d400,149,game,Game code,ZenGarden_NewDay,documented,re/garden_life.md,was PlantsNeedCare: resets waterings on a new day
 0x0052d4a0,315,game,Game code,ZenGarden_PlantNeed,documented,re/garden.md,what a potted plant wants
-0x0052d5e0,1710,game,Game code,ZenGarden_UseTool,identified,,"water, food, spray, music"
+0x0052d5e0,1710,game,Game code,ZenGarden_UseTool,documented,re/garden_life.md,
 0x0052dc90,120,game,Game code,ZenGarden_FeedChocolate,documented,re/garden.md,"Sets the time of the chocolate, 300 s"
 0x0052dd10,732,game,Game code,ZenGarden_ToolLands,documented,re/garden.md,"Works a tool on the plant below: water, food, spray, music, golden can; also moves the lesson on"
-0x0052dff0,378,game,Game code,ZenGarden_UseHeldTool,identified,,by pointer kind
-0x0052e170,575,game,Game code,ZenGarden_MovePlant,identified,,
-0x0052e3b0,495,game,Game code,ZenGarden_PlantOffset,classified,,
+0x0052dff0,378,game,Game code,ZenGarden_UseHeldTool,documented,re/garden_life.md,by kind held
+0x0052e170,575,game,Game code,ZenGarden_MovePlant,documented,re/garden_life.md,
+0x0052e3b0,495,game,Game code,ZenGarden_PlantOffset,identified,,drawing offset per type
 0x0052e5a0,387,game,Game code,ZenGarden_AddSnail,documented,re/garden.md,
 0x0052e730,1109,game,Game code,ZenGarden_SnailThink,documented,re/garden.md,chooses where to go
 0x0052eb90,161,game,Game code,ZenGarden_SnailWakes,documented,re/garden.md,
-0x0052ec40,105,game,Game code,ZenGarden_SnailGoesIn,classified,,
+0x0052ec40,105,game,Game code,ZenGarden_SnailGoesIn,identified,,
 0x0052ecb0,400,game,Game code,ZenGarden_SnailSleep,documented,re/garden.md,
-0x0052ee40,140,game,Game code,ZenGarden_SnailAnimation,classified,,
-0x0052eed0,129,game,Game code,ZenGarden_SnailSpeedUp,classified,,"chocolate for an hour (3,600)"
+0x0052ee40,140,game,Game code,ZenGarden_SnailTrail,documented,re/garden_life.md,twelve after-images with chocolate
+0x0052eed0,129,game,Game code,ZenGarden_SnailSpeedUp,identified,,
 0x0052ef60,1465,game,Game code,ZenGarden_UpdateSnail,documented,re/garden.md,"picks up coins; crawls, turns, sleeps"
-0x0052f520,104,game,Game code,ZenGarden_UpdateEffects,classified,,
+0x0052f520,104,game,Game code,ZenGarden_ToolAnimationDone,documented,re/garden_life.md,effect when the animation ends
 0x0052f590,442,game,Game code,ZenGarden_Update,identified,,
-0x0052f750,63,game,Game code,ZenGarden_FindSnail,identified,,The snail is grid item type 10
-0x0052f790,939,game,Game code,ZenGarden_NextGarden,identified,,"greenhouse, mushroom, aquarium"
-0x0052fb40,393,game,Game code,ZenGarden_PlacePottedPlant,identified,,water plants only in the aquarium
-0x0052fcd0,137,game,Game code,ZenGarden_UseFertilizer,classified,,
-0x0052fd60,49,game,Game code,ZenGarden_InWheelbarrow,identified,,The garden plant whose place is 2
-0x0052fda0,116,game,Game code,ZenGarden_PixelToColumn,identified,,
-0x0052fe20,116,game,Game code,ZenGarden_PixelToRow,identified,,
-0x0052fea0,96,game,Game code,ZenGarden_ColumnToPixel,identified,,
-0x0052ff00,96,game,Game code,ZenGarden_RowToPixel,identified,,
-0x0052ff60,293,game,Game code,ZenGarden_DrawToolTarget,classified,,
-0x00530090,307,game,Game code,ZenGarden_NextTutorial,classified,,
-0x005301d0,207,game,Game code,ZenGarden_ClickTutorial,classified,,
-0x005302a0,672,game,Game code,ZenGarden_Click,classified,,
-0x00530540,570,game,Game code,ZenGarden_AnimateNeeds,classified,,
+0x0052f750,63,game,Game code,ZenGarden_FindSnail,identified,,
+0x0052f790,939,game,Game code,ZenGarden_NextGarden,documented,re/garden_life.md,
+0x0052fb40,393,game,Game code,ZenGarden_PlacePottedPlant,documented,re/garden_life.md,out of the wheelbarrow onto a spot
+0x0052fcd0,137,game,Game code,ZenGarden_IntoWheelbarrow,documented,re/garden_life.md,was UseFertilizer
+0x0052fd60,49,game,Game code,ZenGarden_InWheelbarrow,identified,,the plant carried or none
+0x0052fda0,116,game,Game code,ZenGarden_PixelToColumn,documented,re/garden_life.md,boxes of 80 x 85
+0x0052fe20,116,game,Game code,ZenGarden_PixelToRow,documented,re/garden_life.md,
+0x0052fea0,96,game,Game code,ZenGarden_ColumnToPixel,documented,re/garden_life.md,
+0x0052ff00,96,game,Game code,ZenGarden_RowToPixel,documented,re/garden_life.md,
+0x0052ff60,293,game,Game code,ZenGarden_DrawToolTarget,identified,,
+0x00530090,307,game,Game code,ZenGarden_LessonPickCan,identified,,state after the can is taken
+0x005301d0,207,game,Game code,ZenGarden_ClickDave,identified,,click while the shopkeeper talks
+0x005302a0,672,game,Game code,ZenGarden_Click,documented,re/garden_life.md,
+0x00530540,570,game,Game code,ZenGarden_AnimationSpeed,documented,re/garden_life.md,doubled for 300 s after chocolate
 0x00530780,118,game,Game code,ZenGarden_PlantIsHappy,documented,re/garden.md,300 s
 0x00530800,309,game,Game code,ZenGarden_UpdatePlantNeeds,documented,re/garden.md,
-0x00530940,186,game,Game code,ZenGarden_UpdateSpeech,classified,,
+0x00530940,186,game,Game code,ZenGarden_UpdatePlant,documented,re/garden_life.md,zeroes times that lie in the future
 0x00530a00,184,game,Game code,ZenGarden_DrawNeed,identified,,
 0x00530ac0,169,game,Game code,ZenGarden_WakeSnail,documented,re/garden.md,Sets the time it was last woken (player 0x23c): awake for 180 s from then
 0x00530b70,39,game,Game code,ZenGarden_SnailHasChocolate,documented,re/garden.md,"Within 3,600 s of its chocolate (player 0x340)"
 0x00530ba0,67,game,Game code,ZenGarden_SnailAwake,documented,re/garden.md,"Within 3,600 s of chocolate or 180 s of being woken"
-0x00530bf0,441,game,Game code,ZenGarden_OpenStore,identified,,
-0x00530db0,223,game,Game code,ZenGarden_SetupLeaveButton,classified,,
+0x00530bf0,441,game,Game code,ZenGarden_OpenStore,documented,re/garden_life.md,
+0x00530db0,223,game,Game code,ZenGarden_StartLesson,documented,re/garden_life.md,was SetupLeaveButton
 0x00530e90,53,game,Game code,ZenGarden_RandomPlant,documented,re/garden.md,One of types 0 to 39 but not 33 and 38
-0x00530ed0,284,game,Game code,ZenGarden_LeaveGarden,classified,,collects what lies about
+0x00530ed0,284,game,Game code,ZenGarden_LeaveGarden,documented,re/garden_life.md,
 0x00530ff0,262,game,Game code,ZombatarColours_Construct,documented,re/almanac.md,
 0x00531100,30,game,Game code,ZombatarColours_Delete,documented,re/almanac.md,"frees it, vtable slot 0; vtable 6fa490 slot 0"
 0x00531120,75,game,Game code,ZombatarColours_Destruct,documented,re/almanac.md,
@@ -2151,32 +2151,32 @@ address,size,category,group,name,status,doc,notes
 0x00535540,544,game,Game code,Zombatar_SavePicture,documented,re/almanac.md,Zombatar_%d.jpg
 0x00535760,106,game,Game code,Zombatar_DeleteShown,documented,re/almanac.md,Deletes the face shown
 0x005357d0,404,game,Game code,Zombatar_AskSaved,documented,re/almanac.md,
-0x00535970,611,game,Game code,ZombatarDialog_Construct,identified,,
-0x00535be0,30,game,Game code,ZombatarDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6fad08 slot 0"
-0x00535c00,149,game,Game code,ZombatarDialog_Destruct,identified,,
+0x00535970,611,game,Game code,ZombatarDialog_Construct,documented,re/dialogs.md,
+0x00535be0,30,game,Game code,ZombatarDialog_Delete,documented,re/dialogs.md,
+0x00535c00,149,game,Game code,ZombatarDialog_Destruct,documented,re/dialogs.md,
 0x00535ca0,140,game,Game code,Zombatar_MakeZombie,documented,re/almanac.md,
-0x00535d30,102,game,Game code,ZombatarDialog_Update,identified,,vtable 6fad08 slot 22
-0x00535da0,432,game,Game code,ZombatarDialog_Draw,identified,,vtable 6fad08 slot 26
-0x00535f50,22,game,Game code,ZombatarDialog_Added,identified,,when it joins the widget manager; vtable 6fad08 slot 20
-0x00535f70,26,game,Game code,ZombatarDialog_ButtonPress,identified,,button goes down; vtable 6fae40 slot 1
+0x00535d30,102,game,Game code,ZombatarDialog_Update,documented,re/dialogs.md,
+0x00535da0,432,game,Game code,ZombatarDialog_Draw,documented,re/dialogs.md,
+0x00535f50,22,game,Game code,ZombatarDialog_Added,documented,re/dialogs.md,
+0x00535f70,26,game,Game code,ZombatarDialog_ButtonPress,documented,re/dialogs.md,
 0x00535f90,3,game,Game code,Empty_OneArgument,identified,,"Does nothing, takes one argument; default of many virtual functions"
-0x00535fa0,73,game,Game code,ZombatarDialog_Removed,identified,,when it leaves the widget manager; vtable 6fad08 slot 21
+0x00535fa0,73,game,Game code,ZombatarDialog_Removed,documented,re/dialogs.md,
 0x00535ff0,75,game,Game code,Zombatar_ShowFirstPage,documented,re/almanac.md,"Page 4 if the player has pictures, else 0"
-0x00536040,1054,game,Game code,AvatarTermsDialog_Construct,identified,,0x006fae88; avatar maker terms text
-0x00536460,30,game,Game code,AvatarTermsDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6fae88 slot 0"
-0x00536480,187,game,Game code,AvatarTermsDialog_Destruct,identified,,0x006fae88; avatar maker terms text
-0x00536540,96,game,Game code,AvatarTermsDialog_BoxChecked,identified,,
-0x005365a0,5,game,Game code,AvatarTermsDialog_Resize,identified,,vtable 6fae88 slot 40
+0x00536040,1054,game,Game code,AvatarTermsDialog_Construct,documented,re/dialogs.md,
+0x00536460,30,game,Game code,AvatarTermsDialog_Delete,documented,re/dialogs.md,
+0x00536480,187,game,Game code,AvatarTermsDialog_Destruct,documented,re/dialogs.md,
+0x00536540,96,game,Game code,AvatarTermsDialog_BoxChecked,documented,re/dialogs.md,
+0x005365a0,5,game,Game code,AvatarTermsDialog_Resize,documented,re/dialogs.md,
 0x005365b0,16,game,Game code,sub_005365b0,classified,,"vtable slot of vtable_6edd78[73], vtable_6f2510[73], vtable_6fae88[73]"
-0x005365c0,49,game,Game code,AvatarTermsDialog_Added,identified,,when it joins the widget manager; vtable 6fae88 slot 20
-0x00536600,49,game,Game code,AvatarTermsDialog_Removed,identified,,when it leaves the widget manager; vtable 6fae88 slot 21
-0x00536640,539,game,Game code,AvatarTermsDialog_Draw,identified,,vtable 6fae88 slot 26
-0x00536860,114,game,Game code,AvatarTermsDialog_Update,identified,,vtable 6fae88 slot 22
-0x005368e0,26,game,Game code,AvatarTermsDialog_ButtonPress,identified,,button goes down; vtable 6fafc0 slot 1
-0x00536900,198,game,Game code,AvatarTermsDialog_ButtonReleased,identified,,what each button does; vtable 6fafc0 slot 2
-0x005369d0,104,game,Game code,AvatarTermsDialog_MouseUp,identified,,vtable 6fae88 slot 56
-0x00536a40,53,game,Game code,AvatarTermsDialog_SliderMoved,identified,,
-0x00536a80,11,game,Game code,AvatarTermsDialog_BoxCheckedThunk,identified,,Thunk to 0x536540
+0x005365c0,49,game,Game code,AvatarTermsDialog_Added,documented,re/dialogs.md,
+0x00536600,49,game,Game code,AvatarTermsDialog_Removed,documented,re/dialogs.md,
+0x00536640,539,game,Game code,AvatarTermsDialog_Draw,documented,re/dialogs.md,
+0x00536860,114,game,Game code,AvatarTermsDialog_Update,documented,re/dialogs.md,
+0x005368e0,26,game,Game code,AvatarTermsDialog_ButtonPress,documented,re/dialogs.md,
+0x00536900,198,game,Game code,AvatarTermsDialog_ButtonReleased,documented,re/dialogs.md,
+0x005369d0,104,game,Game code,AvatarTermsDialog_MouseUp,documented,re/dialogs.md,
+0x00536a40,53,game,Game code,AvatarTermsDialog_SliderMoved,documented,re/dialogs.md,
+0x00536a80,11,game,Game code,AvatarTermsDialog_BoxCheckedThunk,documented,re/dialogs.md,
 0x00536a90,98,game,Game code,Zombie_Construct,documented,re/zombie_life.md,called on each newly allocated record
 0x00536b00,7488,game,Game code,Zombie_Initialise,documented,re/records.md,"row, type, a flag, parent, wave"
 0x00538840,105,game,Game code,Zombie_ShowArms,documented,re/zombie_life.md,
@@ -2381,7 +2381,7 @@ address,size,category,group,name,status,doc,notes
 0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,documented,re/zombie_life.md,"Sets the flags 0x5c, 0x5e, 0x5f of a track"
 0x0054ba50,6,game,Game code,sub_0054ba50,unknown,,
 0x0054ba60,38,game,Game code,sub_0054ba60,unknown,,
-0x0054ba90,297,game,Game code,HyperLink_54ba90,classified,,
+0x0054ba90,297,game,Game code,WidgetContainer_Construct,identified,,Framework
 0x0054bbc0,44,game,Game code,sub_0054bbc0,classified,,vtable slot of WidgetContainer@Sexy[0]
 0x0054bbf0,33,game,Game code,sub_0054bbf0,unknown,,
 0x0054bc20,174,game,Game code,sub_0054bc20,classified,,"vtable slot of ButtonWidget@Sexy[7], Checkbox@Sexy[7], Dialog@Sexy[7] and 34 more"
@@ -2415,25 +2415,25 @@ address,size,category,group,name,status,doc,notes
 0x0054e4d0,44,game,Game code,sub_0054e4d0,classified,,vtable slot of WidgetManager@Sexy[0]
 0x0054e500,87,game,Game code,Vector_54e500,classified,,std
 0x0054e560,222,game,Game code,sub_0054e560,classified,,vtable slot of WidgetManager@Sexy[6]
-0x0054e640,83,game,Game code,HyperLink_54e640,classified,,framework
+0x0054e640,83,game,Game code,WidgetManager_ModalFlags,identified,,Framework: flags with those of the open dialog
 0x0054e6a0,52,game,Game code,sub_0054e6a0,unknown,,
 0x0054e6e0,69,game,Game code,sub_0054e6e0,unknown,,
-0x0054e730,89,game,Game code,HyperLink_54e730,classified,,framework
-0x0054e790,687,game,Game code,HyperLink_Draw54e790,classified,,
-0x0054ea40,140,game,Game code,HyperLink_54ea40,classified,,framework
-0x0054ead0,139,game,Game code,HyperLink_54ead0,classified,,framework
+0x0054e730,89,game,Game code,WidgetManager_ReleaseAll,identified,,Framework
+0x0054e790,687,game,Game code,WidgetManager_DrawOverlays,identified,,Framework
+0x0054ea40,140,game,Game code,WidgetManager_SendMouseUps,identified,,Framework
+0x0054ead0,139,game,Game code,WidgetManager_RemapPointer,identified,,Framework
 0x0054eb60,68,game,Game code,sub_0054eb60,unknown,,
 0x0054ebb0,68,game,Game code,sub_0054ebb0,unknown,,
-0x0054ec00,392,game,Game code,HyperLink_Layout54ec00,classified,,framework
-0x0054ed90,146,game,Game code,HyperLink_54ed90,classified,,framework
+0x0054ec00,392,game,Game code,WidgetManager_SetModal,identified,,Framework
+0x0054ed90,146,game,Game code,WidgetManager_PushModal,identified,,Framework
 0x0054ee30,34,game,Game code,sub_0054ee30,unknown,,
-0x0054ee60,252,game,Game code,HyperLink_54ee60,classified,,framework
-0x0054ef60,122,game,Game code,HyperLink_54ef60,classified,,framework
+0x0054ee60,252,game,Game code,WidgetManager_PopModal,identified,,Framework
+0x0054ef60,122,game,Game code,WidgetManager_Resize,identified,,Framework
 0x0054efe0,172,game,Game code,sub_0054efe0,classified,,vtable slot of WidgetManager@Sexy[8]
 0x0054f090,75,game,Game code,sub_0054f090,unknown,,
-0x0054f0e0,150,game,Game code,HyperLink_54f0e0,classified,,framework
-0x0054f180,87,game,Game code,HyperLink_54f180,classified,,framework
-0x0054f1e0,1111,game,Game code,HyperLink_Draw54f1e0,classified,,
+0x0054f0e0,150,game,Game code,WidgetManager_LostFocus,identified,,Framework
+0x0054f180,87,game,Game code,WidgetManager_StartFlags,identified,,Framework
+0x0054f1e0,1111,game,Game code,WidgetManager_Draw,identified,,Framework
 0x0054f640,75,game,Game code,sub_0054f640,unknown,,
 0x0054f690,57,game,Game code,sub_0054f690,unknown,,
 0x0054f6d0,58,game,Game code,sub_0054f6d0,unknown,,
@@ -2443,12 +2443,12 @@ address,size,category,group,name,status,doc,notes
 0x0054f9d0,443,game,Game code,Editor_Layout54f9d0,classified,,framework
 0x0054fb90,86,game,Game code,Editor_54fb90,classified,,framework
 0x0054fbf0,378,game,Game code,Widget_54fbf0,classified,,framework
-0x0054fd70,83,game,Game code,HyperLink_54fd70,classified,,framework
+0x0054fd70,83,game,Game code,WidgetManager_PointerLeft,identified,,Framework: pointer left the window
 0x0054fdd0,72,game,Game code,sub_0054fdd0,unknown,,
-0x0054fe20,140,game,Game code,HyperLink_54fe20,classified,,framework
-0x0054feb0,104,game,Game code,HyperLink_54feb0,classified,,framework
-0x0054ff20,126,game,Game code,HyperLink_54ff20,classified,,framework
-0x0054ffa0,276,game,Game code,HyperLink_Construct54ffa0,classified,,framework
+0x0054fe20,140,game,Game code,WidgetManager_KeyChar,identified,,Framework
+0x0054feb0,104,game,Game code,WidgetManager_KeyDown,identified,,Framework
+0x0054ff20,126,game,Game code,WidgetManager_KeyUp,identified,,Framework
+0x0054ffa0,276,game,Game code,Widget_Construct,identified,,Framework: first step of every widget constructor
 0x005500c0,172,framework,Widgets,sub_005500c0,unknown,,
 0x00550170,424,framework,Widgets,sub_00550170,unknown,,
 0x00550320,15,framework,Widgets,sub_00550320,classified,,"vtable slot of ButtonWidget@Sexy[60], Checkbox@Sexy[60], Dialog@Sexy[60] and 33 more"

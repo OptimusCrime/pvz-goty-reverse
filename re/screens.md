@@ -62,4 +62,4 @@ If the copy in Steam's cloud and the one on disk differ, the player chooses betw
 
 ## Credits (0x4378b0)
 Three animations (120, 121, 122) one after the other. A table (0x7292a8) of 16-byte entries holds the frames at which something changes; the time comes
-from the music's position (0x43bdf0), not from the updates, so picture and song stay together. A key or click pauses (0x43c210).
+from the music's position (0x43bdf0), not from the updates, so picture and song stay together. Space, Enter and Esc pause (0x43c320, 0x43c210), a click does not.
