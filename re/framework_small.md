@@ -33,7 +33,7 @@ Generators of their own (graves, level zombies, Dave's plants, a lightning flash
 | 0x5d4000 | slot 39, first thing after a crash: music silent, window hidden, mark 0x364 |
 | 0x5e01f0 | slot 47, second start: only if one copy is allowed (0xfc), calls the first by a message to all windows and ends |
 | 0x5dd410, 0x5dd220 | one step of the loop until something was updated; steps until the end, a wait inside (0x366) is taken back |
-| 0x5d47a0 | update with a fraction, not while minimised (0x53f) or halted (0x654, which nothing was found to set) |
+| 0x5d47a0 | update with a fraction, not while minimised (0x53f) and only when counting by the refresh (0x654, never set) |
 | 0x5dbfe0, 0x5ceab0 | loading thread, once, the main thread one step higher in priority; waiting for it in steps of 20 ms |
 | 0x5dc1b0, 0x5dc190 | thread of the pointer, once |
 | 0x5e0480, 0x5e04b0 | number of the pointer; own pictures allowed; both put it on at once |

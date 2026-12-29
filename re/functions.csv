@@ -2289,7 +2289,7 @@ address,size,category,group,name,status,doc,notes
 0x00542440,1456,game,Game code,Zombie_PlaceEffects,documented,re/zombie_life.md,offsets per type
 0x005429f0,73,game,Game code,Zombie_DanceFrame,documented,re/zombie_life.md,"Common step of dancers from the game's counter: 23 steps of 20, or 11 of 10 in state 40"
 0x00542a40,54,game,Game code,Zombie_DanceTrack,documented,re/zombie_life.md,"Which step the dancers show: 44, 45, 46 or 48"
-0x00542a80,306,game,Game code,Zombie_ClipRect,documented,re/zombie_life.md,for water and portals
+0x00542a80,306,game,Game code,Zombie_DrawIceBlock,documented,re/zombie_life.md,"ice at the feet of a frozen one, back and front part"
 0x00542bc0,411,game,Game code,Zombie_HeadPosition,documented,re/zombie_life.md,
 0x00542d60,462,game,Game code,Zombie_Draw,documented,re/zombie_life.md,
 0x00542f30,700,game,Game code,Zombie_CanEatPlant,documented,re/zombie_life.md,

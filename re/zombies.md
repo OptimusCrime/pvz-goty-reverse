@@ -22,7 +22,7 @@ Parts marked *: `tools/state_rules.py`.
 | 15 | 15 with a random fuse (0x68); 16 for 110, then it is gone together with the plants near it |
 | 16 | 73 flies (height 25, extra health 20); 74 for 118 when that health is gone; 75 walks |
 | 17 | 32 under ground to x of about 10; 33 rises, 130; 36 for 350; 37 walks to the right and eats from behind. *Without its pickaxe: 34 for 200, 35 lands, 130, 38 walks on to the left* |
-| 18 | 20 bounces, 80 each; 21 at a plant, 80; 27 bounce over the plant, 80; after losing its device 0 |
+| 18 | 20 bounces, 80 each, *to a height of 49, over a plant 99*; 21 at a plant, 80; 27 bounce over the plant, 80; after losing its device 0 |
 | 19 | 0; 91 turns round after a random time and leaves to the right |
 | 20 | 4 target shown, falls; 5 for 187; 6 for 300; 7 for 63; 8 rises with the plant. It does not walk |
 | 21 | 76 with ladder; 77 for 51 puts it on the first plant and loses its shield |
@@ -45,7 +45,7 @@ Types 12, 22, 23 and 32 lose no arm in the runs. Shield and head item change the
 |---|---|---|
 | 0xac | slowed: about half speed | 1000 from projectile type 1, *2000 from freezing; never shortened by a second hit* |
 | 0xb4 | frozen: stands still | *random 400 to 600; 300 to 400 when already slowed or frozen; always 300 when 0xbd is set. What can be frozen also takes 20 damage* |
-| 0xb0 | held: stands still | 400, from projectile type 12; *not without a head, not type 12, nor 3 in its leap or 13 in its sled*, nor charmed ones, 25 and any other that cannot be frozen (0x5471b0, 0x5464e0) |
+| 0xb0 | held: stands still | 400, from projectile type 12; *not without a head, not type 12, nor 3 in its leap, 13 in its sled, 16 in the air, 17 under the ground, 18 while it bounces or 20 on its way*, nor charmed ones, 25 and any other that cannot be frozen (0x5471b0, 0x5464e0) |
 | 0xb8 | switched sides | walks to the right and fights the others |
 | 0x51 | eating | 0 or 1 |
 | 0x3c | time to the next sound | 500 to 1500, only a share of the zombies makes one |
@@ -87,13 +87,13 @@ Against type 3 plants with much health. A squashed plant keeps its place with fl
 | Type | What | Numbers |
 |---|---|---|
 | 12 | squashes the plants it drives over (exceptions: [zombie_life.md](zombie_life.md)); ice behind it | the row's ice edge (board 0x624) follows at x + 118, never under 25 (500 on roofs); the ice lasts 3,000 after the last push (0x63c), *in mode 28 for good*. Speed falls from x 700 on |
-| 15 | goes off at the end of its fuse (518 to 2,206 in 59 starts), *never without its head* | 110 after state 16 begins. Plants whose hit box is within 90 pixels, and charmed zombies; a charmed one spares plants and hits the other zombies, 1,800 damage within 115 pixels and one row |
-| 22 | throws at the leftmost plant of its row from x 650 | first ball 76 after stopping, then one every 300; 75 damage about 115 later; 20 loads, then it drives on |
-| 23, 32 | hits the plant in front (state 70) | squashed 134 after the blow begins, walks on after 207; type 46 only loses health and hurts it |
+| 15 | goes off at the end of its fuse (518 to 2,206 in 59 starts), *never without its head* | 110 after state 16 begins, *with a shake of the picture*. Plants whose hit box is within 90 pixels, and charmed zombies; a charmed one spares plants and hits the other zombies, 1,800 damage within 115 pixels and one row |
+| 22 | throws at the leftmost plant of its row from x 650 | first ball 76 after stopping, then one every 300; 75 damage about 115 later; 20 loads, then it drives on. *A plant 37 beside the target throws the ball back, also one that was still lying* |
+| 23, 32 | hits the plant in front (state 70) | squashed 134 after the blow begins, walks on after 207; type 46 only loses health and hurts it *by 20. A vase in the vase levels and a brain in the zombie puzzles start the blow too: it opens the one and flattens the other* |
 | 23, 32 | throws its type 24 (state 69) | below half its health, once: leaves its hand after 110, on again after 143 |
 | 26 | shoots projectile 13 to the left | one every 150, 20 damage; goes on while it bites |
-| 28 | burns the whole row when its fuse ends (1,570 to 3,646 in 59 starts) | all plants of the row gone, and it too |
-| 29 | four of projectile 13 | 17, 16 and 17 apart, every 150 (0x53bf40; type 26 has 0x53bbc0) |
+| 28 | burns the whole row when its fuse ends (1,570 to 3,646 in 59 starts) | all plants of the row gone, *except a leaping 17 and carried ones*, and it too; *no zombie is hurt and ice stays* |
+| 29 | four of projectile 13 | 17, 16 and 17 apart, every 150, *not without its head* (0x53bf40; type 26 has 0x53bbc0) |
 | 30 | jumps on the first plant it bites | squashed 103 after, itself gone 100 later |
 
 The throw, 21 runs with the big one placed by hand: the small one leaves 136 pixels left of it after 106 and lands at
@@ -106,3 +106,5 @@ The throw, 21 runs with the big one placed by hand: the small one leaves 136 pix
 | 500 | 106 |
 | 420 | 77 |
 | 400 or less | no throw |
+
+*Nor does it throw while held or frozen, without its head or once the small one is gone. On a roof the small one flies less far: from 850 to 339, from 500 to 154. It takes a slowdown along.*

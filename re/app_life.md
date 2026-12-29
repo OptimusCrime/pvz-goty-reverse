@@ -1,6 +1,6 @@
 # The program from start to end
 
-Read from the code. Lines marked * were run in the emulator (`tools/app_rules.py`). Nothing here was watched in the running game.
+Read from the code. Lines marked * were run in the emulator (`tools/app_rules.py`, `tools/ways_texts.py`, `tools/ways_app.py`). Nothing here was watched in the running game.
 Start of `WinMain`: [startup.md](startup.md). Screens: [screens.md](screens.md). Dialogs: [dialogs.md](dialogs.md). The licence client (app 0x998, 0x9a4) was not looked at.
 
 ## Start (0x456950)
@@ -19,14 +19,14 @@ Three numbers from the properties: `MaxExecutions` (0x928), `MaxPlays` (0x92c), 
 | animations for this player (0x45afe0) | 68 each * |
 | group `LoadingSounds` | 54 per sound |
 
-- Animations loaded ahead: ten fixed ones, one per plant the player has, one per zombie met (types 12, 17, 22, 23, 25 left out). *New player 14, level 10 24, level 50 73, after an adventure 92.* The others load when first used. A click on the title stops this step early.
+- Animations loaded ahead: ten fixed ones, one per plant the player has, one per zombie met (types 12, 17, 22, 23, 25 left out). *New player 14, level 10 24, level 50 73, after an adventure 92.* The others load when first used. *First the ten, then plants, then zombies in order of their types. A click on the title ends the step after the animation in hand and counts it as done; so does the end of the program (0x365) or a closed window (0x954), without the rest of the count.*
 - Progress = 0x57c / 0x578. Flags: 0x56a finished, 0x56d stop or failed, 0x954 the player asked to close while loading, 0x365 shutting down. Every step looks at the last three.
 - The last player is read from the registry on the main thread (0x5d47e0), once before and once after loading.
 
 ## Main loop (0x5dd5a0 to 0x5dca10)
-- **100 updates a second**: 10 ms each (0x4b4), multiplier 0x4f0 = 1. Time since the last pass counts for 200 ms at most, so a long halt is not made up for.
-- When drawing is late up to ten updates run before a picture is drawn. After long work (saving, dialogs, leaving) the account is cleared (0x5cd4c0).
-- With `WaitForVSync` or full screen the updates are counted per screen refresh (0x650) with a fraction carried on (0x4c0); if 100 passes take 800 ms or less three times running, the screen does not hold the program back and this is turned off (0x655).
+- ***100 updates a second***: 10 ms each (0x4b4), multiplier 0x4f0 = 1 (only the playback of a recorded session changes it). *At most one picture for each update. Time since the last pass counts for 200 ms at most: after a longer halt twenty updates are made up. After long work (saving, dialogs, leaving) the account is cleared and none are (0x5cd4c0).*
+- *When drawing is late at most nine updates run before the next picture, so the game itself gets slower only when a picture takes more than 90 ms. While loading (0x56b clear) there is no such limit.*
+- **The screen's refresh does not count.** The code can count updates by it (0x650, with a fraction carried on in 0x4c0), but asks a mark (0x654) that nothing sets. *It would not make up missed pictures.* `WaitForVSync` (0x664) only makes the game in a window wait until one refresh has passed since the last picture (0x5d5a04).
 - Minimised: widgets are not updated.
 - One update of the game (0x4577a0): free finished records, widgets, music, finished effects, end of the level (0x4575c0, see [level_end.md](level_end.md)), then Steam. The two speed flags 0x731c3a (slow) and 0x731c3b (fast) are read here, but nothing in the program sets them.
 
@@ -61,16 +61,21 @@ Closing the window while loading only marks 0x954; the program ends at the next 
 ## Players (`users.dat`, list at app 0x948)
 *At most **200**: a new one beyond that deletes the player used longest ago with all files* (0x473040, 0x472d20). *Names are compared without regard to case: a second one is refused, renaming to another case of the own name works.* Each choice of a player gives a new "last used" number (list 0x28, player 0x1c); numbers of files come from the list's 0x24 (player 0x20).
 Names are compared without case; renaming to other letters of the same name is allowed. A name is trimmed and *blanks inside shrink to one* (0x463d20).
-Cloud files without a list: a list with made-up names is built from the files found (0x472260). App 0xa14 = 1: files on disk only; when the cloud is used: [user_file.md](user_file.md).
+*Cloud files without a list: one is built from the files `userN.dat`, each player named "Recovered" and the number* (0x472260). Loading a list sets both counters one above the highest found (0x471e30). App 0xa14 = 1: files on disk only; when the cloud is used: [user_file.md](user_file.md).
 
 ## Command line (0x5de470 splits, 0x4573b0, 0x63ab80, 0x5de990)
+*Parts are separated by blanks outside quotation marks and by a closing mark; the value follows `=` (every further `=` is dropped). Names count letter by letter: `-PLAY` is unknown.*
+
 | Option | Effect |
 |---|---|
-| `-play`, `-record`, `-recnum=`, `-playnum=`, `-demofile=` | records or plays back a session (`.dmo`, five files kept by default) |
-| `-changedir=`, `-screensaver`, `-betasite=`, `-version` | folder, 0x37c, beta address, version box and end |
-| `-crash` | crashes on purpose, to test the report |
-| `-tod` | known but without effect: treated like an unknown one |
-| anything else | message and end |
+| `-play`, `-record` | *play back or record a session; the last of the two holds* |
+| `-recnum=` | *records into `popcap<number>.dmo`, one above the highest there. With as many as asked there (5 if no number is given) the lowest is deleted, never more than one* |
+| `-playnum=` | *plays back: 1 the newest number, 2 the one before, without looking whether it is there* |
+| `-demofile=` | *name of the recording, put behind the program's folder unless it has a drive* |
+| `-changedir=`, `-screensaver`, `-betasite=`, `-version` | *folder (0x98), 0x37c*, beta address, version box and end |
+| `-crash` | *writes to address 0*, to test the crash report |
+| `-tod` | known but without effect: *treated like an unknown one* |
+| anything else | *message with its name, and end* |
 
 ## Registry (read 0x5d2ed0, written 0x5d2390)
 Key: `RegistryKey` from `partner.xml`, here `SteamPopCap\PlantsVsZombies`; without it `PopCap\PlantsVsZombies`. The start reads the properties first, then the registry (0x5df250).

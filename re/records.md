@@ -14,8 +14,10 @@ mowers in full: [projectiles.md](projectiles.md), [pickups.md](pickups.md). How 
 | | 0x34 | walking speed |
 | | 0x3c, 0x60 | time to the next sound; age in updates |
 | | 0x50, 0x51 | set for one new zombie in five: another groan and face; eating |
-| | 0x54, 0x58, 0x5c | flash after a hit on body or head item (25), flash of the shield (25), shaking of the shield (12, inferred) |
+| | 0x54, 0x58, 0x5c | flash after a hit on body or head item (25), flash of the shield (25), shaking of the shield (12; *not after a hit with flag 2*) |
 | | 0x64, 0x68 | kind of height; countdown of the state |
+| | 0x7c | *column of the last ladder it climbed* |
+| | 0x160 | *type 33: which of the player's faces* |
 | | 0x6c | wave it belongs to; -2 the street while plants are chosen, -3 made up for pictures |
 | | 0x70 | has already left something |
 | | 0xac, 0xb0, 0xb4 | time left slowed, held, frozen |
