@@ -1,12 +1,12 @@
 # The shop
 
-Read from the code. All prices and places: [shop.csv](shop.csv). Lines or cells marked * were run in the emulator (`tools/garden_rules.py shop`). Nothing here was observed in the running game.
+Read from the code. All prices and places: [shop.csv](shop.csv). Text between * or cells marked * were run in the emulator (`tools/garden_rules.py shop`, `tools/ways_screens.py`). Nothing here was observed in the running game.
 
 ## Pages
-- *Page 1 always, 2 from level 42, 3 from level 45, 4 when the first adventure is finished* (0x49afd0). *In a later adventure all pages are shown at every level.* The arrows only appear from level 42 *or in a later adventure*; they skip hidden pages and go round.
+- *Page 1 always, 2 from level 42, 3 from level 45, 4 when the first adventure is finished* (0x49afd0). *In a later adventure all pages are shown at every level.* The arrows only appear from level 42 *or in a later adventure*; *they skip hidden pages and go round.*
 - Eight places a page (0x4992d0): four at x 422 + 74i, y 206, four at x 372 + 74i, y 310. Click box 50 x 87.
-- Turning a page closes the trunk and shakes it for 50 updates; opening takes 150. While it is shut nothing can be bought, *nor in the first 120 updates of the shop* (store 0x180, 0x49be60).
-- The background is the night one at levels 11 to 20, 31 to 40 and 50.
+- Turning a page closes the trunk and shakes it for 50 updates; opening takes 150. *It jumps by one pixel up or down at random, with the buttons, and lies still for the last 35 (0x49aad0). Then the buttons come on, unless a line waits for a click.* While it is shut nothing can be bought, *nor in the first 120 updates of the shop* (store 0x180, 0x49be60).
+- *The background is the night one at levels 11 to 20, 31 to 40 and 50; while the trunk is shut or moves no items are drawn (0x49a030).*
 
 ## What can be had
 Asked in this order (0x499ce0):
@@ -41,9 +41,9 @@ Asked in this order (0x499ce0):
 Money is in tens throughout.
 
 ## The shopkeeper's talk
-- **Pointing** at an item gives its line, from 120 updates after opening on (table at 0x49a920): items 0 to 9 lines 2,000 to 2,009, marigolds 2,010, the seed slot 2,011 to 2,014 by how many are owned, the others 2,019 to 2,034. It stays 100 updates after the pointer has left and until the voice has ended.
-- **By himself:** one of lines 2,015 to 2,018, never the one before again. Three weigh 100; the fourth 20, and only after the first adventure. The first wait is 200 updates, then 500 to 1,000.
-- **First line on entering** (store 0x1c8, set by 0x49c0e0): the trunk is shut and the buttons are off until all of it was clicked through; a click, space or enter goes on (0x49bbc0).
+- **Pointing** at an item gives its line, *from 120 updates after opening on, not while the trunk moves or a line waits for a click* (table at 0x49a920): *items 0 to 8 lines 2,000 to 2,008,* 9 2,009, *marigolds 2,010, the seed slot 2,011 to 2,014 by how many are owned, the others 2,019 to 2,033. It stays 100 updates after the pointer has left and until the voice has ended. The hand shows only over what can be bought now.*
+- **By himself:** *one of lines 2,015 to 2,018, never the one before again. Three weigh 100; the fourth 20, and only after the first adventure.* The first wait is 200 updates, *then 500 to 1,000; 500 after a talk that was clicked through.*
+- **First line on entering** (store 0x1c8, set by 0x49c0e0; *said when the trunk is still*): the trunk is shut and the buttons are off until all of it was clicked through; *a click, space or enter goes on, Esc does not (0x49bbc0)*.
 
 | When | Line |
 |---|---|
@@ -52,9 +52,9 @@ Money is in tens throughout.
 | level 42 | 3100 |
 | the garden's lesson | 2600 |
 
-- Lines 303, 606, 2601 and 3100 open the trunk.
-- Line 603 clears player 0x36c, saves and drops a bag of coins at (80, 520).
-- Lines 902 and 1002 give 1,000 of money.
+- *Lines 303, 606, 2601 and 3100 open the trunk (3100 when it is clicked away).*
+- *Line 603 clears player 0x36c, saves and drops a bag of coins* at (80, 520).
+- *Lines 902 and 1002 give 1,000 of money.*
 
 ## Store object
 | Offset | Meaning |

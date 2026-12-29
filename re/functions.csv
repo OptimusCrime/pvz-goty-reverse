@@ -665,7 +665,7 @@ address,size,category,group,name,status,doc,notes
 0x0043fc30,69,game,Game code,Intro_GraveEffects,documented,re/intro.md,Earth flies up at each grave
 0x0043fc80,205,game,Game code,Intro_PlacePresetPlants,documented,re/board_small_parts.md,
 0x0043fd50,2411,game,Game code,Intro_UpdateLawn,documented,re/intro.md,"sods, mowers, zombies rise, start"
-0x004406c0,159,game,Game code,Intro_ShowReadyText,documented,re/intro.md,sets board 0x5609 unless the mode has none
+0x004406c0,159,game,Game code,Intro_GiveShovel,documented,re/intro.md,sets board 0x5609 (shovel is there) unless level or mode has none
 0x00440760,30,game,Game code,Board_ShovelLesson,documented,re/board_life.md,"Lesson states 15, 16, 17"
 0x00440780,447,game,Game code,Intro_Update,documented,re/intro.md,"board + 0x174; runs in application state 2, 10 time units per update, ends in state 3"
 0x00440940,75,game,Game code,Intro_StartLosing,documented,re/intro.md,"The zombie got through: stops the music, clears the pointer"

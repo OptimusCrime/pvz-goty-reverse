@@ -1,6 +1,6 @@
 # Players, cloud, compiled files and small helpers
 
-Read from the code. Lines marked * were run in the emulator (`tools/draw_rules.py`). Drawing: [drawing_details.md](drawing_details.md). Contents of the files: [user_file.md](user_file.md), [file_formats.md](file_formats.md).
+Read from the code. Lines marked * were run in the emulator (`tools/draw_rules.py`, `tools/ways_screens.py`). Drawing: [drawing_details.md](drawing_details.md). Contents of the files: [user_file.md](user_file.md), [file_formats.md](file_formats.md).
 
 ## The list of players (app 0x948, 0x2c bytes, made in 0x471bf0)
 A sorted map of whole player records: 0x1c the head node, 0x20 how many, 0x24 the next file number, 0x28 the next use number (0x473040).
@@ -20,7 +20,7 @@ A sorted map of whole player records: 0x1c the head node, 0x20 how many, 0x24 th
 - **Load (0x470120):** when the cloud is in use the file is first fetched to `userdata/`, read from there and erased again. The name in the cloud can be given apart from the player's number, which the repair below needs.
 - **Repair:** cloud files but no list: files are counted (0x471bb0) and named (0x4987e0) one by one; each whose name begins like a player's becomes an entry with a made-up name and the number from the file name; then the list is written (0x4726b0).
 - **Move to the cloud (0x470cd0):** the player, then the saved levels of modes 0 to 73, then the files on disk are erased. Whether the cloud took them is not looked at. A copy goes to `userdata_backup/` even when the upload fails (0x498440), but a saved level whose mark, version or build number differs is neither sent nor copied (0x490890) and yet erased.
-- A saved level goes up only if it begins with the right mark, version 2 and this build's own number (0x490890). Others are silently left behind and erased with the rest.
+- *A saved level goes up only if it begins with the right mark, version 2 and this build's own number (0x490890).* Others are silently left behind and erased with the rest.
 - **Achievements (0x470b40),** only with the service there: one that Steam has and the record has not is entered as earned and as shown. When all twenty mini-games of page 1 are won, number 16 is given. Done once per loaded player (mark 0x6480), at loading or at the first update with the service there (0x4577a0).
 - Names, descriptions and the service's names of achievements: table 0x7290d0, 12 bytes each (0x45bec0, 0x45bf60, 0x45c000).
 
@@ -58,7 +58,7 @@ Name + `.compiled` under `compiled` (0x448d20), read whole and inflated (0x448b1
 | 0x454ec0, 0x454a80 | almanac (with a number: at once on the card of that enemy), shop |
 | 0x4582b0, 0x458110 | browser: notice 11, then opened; if it fails the address goes to the clipboard and is shown |
 | 0x45bbb0 | window or full screen; the box in open options follows |
-| 0x45b1f0 | pointer by app 0x510: 0 own arrow, 1 hand, 2 grip, 3 text, 4 forbidden, 5 to 9 sizes, 10 wait, 11 and 12 none, else Windows' arrow |
+| 0x45b1f0 | pointer by app 0x510: *0 own arrow, 1 hand, 2 grip, 3 text, 4 forbidden, 5 to 9 sizes, 10 wait, 11 and 12 none, else Windows' arrow* |
 | 0x45c830, 0x45c8f0 | text field (32: a rename does not start with a capital), box to tick |
 
 ## Sums and texts

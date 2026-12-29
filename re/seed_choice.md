@@ -1,6 +1,6 @@
 # Choosing the plants
 
-Read from the code; not yet checked in the running game. Lines marked * were run in the emulator (`tools/screen_rules.py`).
+Read from the code; not yet checked in the running game. Text between * or lines marked * were run in the emulator (`tools/screen_rules.py`, `tools/ways_screens.py`).
 When it comes, how long it slides, Dave's own picks and the list of questions before the start: [intro.md](intro.md). Here: the screen itself (app 0x874, 0xd58 bytes, 0x491b50 to 0x495570).
 
 ## Buttons
@@ -34,12 +34,14 @@ One record of 60 bytes per type from 0xbc on:
 
 - *Places: x = 22 + 53 column, eight across. Five rows from y 128, 73 apart; with the sixth row from y 123, 70 apart.* In the bank: the slot's x, y + 8.
 - *The sixth row is shown (0x492940) after a finished adventure or as soon as one of the types 40 to 45 or 47 is owned. Type 46 is not asked for: a player in the first adventure who bought only that one does not see it.*
-- Up: 25 updates, back and moving up: 25 and 15. Any click while something flies first puts all packets in their places.
-- Not owned: only an outline. Grey 115: not allowed, or not advised here. Dave's can not be given back: a buzzer, and the red line of the tooltip blinks for 70 updates.
+- *Up: 25 updates, back and moving up: 25 and 15. Any click while something flies first puts all packets in their places. A full bank takes no more.*
+- *Not owned: only an outline. Grey 115: not allowed, or not advised here. The place that a chosen one has left shows it at 55. Nothing is drawn while a dialog 3 or 4 is open (0x492d60).* *Dave's can not be given back: a buzzer, and the red line of the tooltip blinks for 70 updates.*
 - *In the trial (app 0x9e4 and others) types 17 and 18 are locked (0x492d20)*; a click asks about the full version.
-- Mode 31 forbids 1, 8, 9, 24 and 41. Mode 22 begins with 29 chosen.
-- Start hands the packets to the bank in the order of the slots, with their recharge, and closes the choice (0x495370).
-- If fewer plants are known than the bank has slots, neither start nor random does anything.
+- *Mode 31 forbids 1, 8, 9, 24 and 41: a click does nothing, without a sound.* Mode 22 begins with 29 chosen.
+- *Start hands the packets to the bank in the order of the slots, with their recharge, and closes the choice (0x495370).*
+- *The pointer is a hand over a plant and over a button in use; an arrow over Dave's plants, those that mode 31 forbids, and while the lawn is looked at. During steps 15 to 17 of the lesson, in mode 71 and with a dialog open it is left alone (0x4936e0).*
+- *Nothing is drawn before the level is loaded (intro 0x34).*
+- *If fewer plants are known than the bank has slots, neither start nor random does anything. No button works while a packet flies or the lawn is looked at.*
 - If a slot is bought from here, everything is laid out again (0x495570).
 
 **Red line of the tooltip,** the first that fits: not allowed in this mode, full version only, Dave's choice, sleeps by day, not advised for this level.
@@ -64,7 +66,7 @@ Asked one after the other, but pool is skipped when sun was asked*; each with "y
 A type copied by 48 counts as chosen (0x495330). Mode 31 is not asked about sun, but is about the pool*.
 
 ## Looking at the lawn, and the street
-- Button 102 sets state 1 and the view goes to the lawn; a click there, Space, Enter or Esc between 100 and 250 on the timer sets it to 251, and it comes back (0x494c60, called by the board's mouse routine). Without that it stays.
+- Button 102 sets state 1 and the view goes to the lawn; *it takes 100, and a click there, Space, Enter or Esc from then on (timer 101 to 250) sets it to 251, and it comes back in another 100* (0x494c60, called by the board's mouse routine). *Without that it stays.*
 - A click on an enemy in the street (not type 32) opens its almanac card, from level 15 or in a later adventure (0x459890).
 - Esc is the random choice with the cheat flag. All other keys go to the board, so typed words work here.
 

@@ -1,11 +1,11 @@
 # Music and sounds
 
-Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x523dc0). Not heard: nothing here is observed in the running game.
+Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x523dc0). Text between * under Tunes and Sounds was run in the emulator (`tools/ways_screens.py`). Not heard: nothing here is observed in the running game.
 
 ## Files (0x460bf0, 0x460d20)
 | Handle | File | Use |
 |---|---|---|
-| 1 | `mainmusic.mo3` | loaded for the title |
+| 1 | `mainmusic.mo3` | loaded for the title; *if a score can not be read there is no music at all (0x41 = 1) (0x460b20)* |
 | 2 | same file, opened again | the drums, silent at first |
 | 3 | `mainmusic_hihats.mo3` | cymbals |
 | 4 | `ZombiesOnYourLawn.ogg` | credits, loaded when needed |
@@ -22,7 +22,7 @@ so that the three copies play different parts of the same score:
 | others | all 30 | all 30 (tune 2) | |
 
 ## Tunes (0x461020)
-| Tune | Start position | Copies | Played |
+| Tune | *Start position* | *Copies* | Played |
 |---|---|---|---|
 | 1 | 0 | 1, 2, 3 | day |
 | 2 | 0x30, drums 0x5c | 1, 2 | night |
@@ -38,6 +38,7 @@ so that the three copies play different parts of the same score:
 | 12 | 0x9e | 1 | level 50, mode 35 |
 | 13 | file 4 | 4 | credits |
 
+*At the start copy 1 is loud, 2 and 3 are silent; only in tune 2 copy 2 starts loud as well.*
 Choice for a level: 0x461910. In the storm levels the music stops altogether.
 
 ## Drums that follow the fight (0x461410)
@@ -51,20 +52,21 @@ Tunes 1 to 5, not in mode 72. State at music 0x24:
 Lines marked * were run (`tools/app_rules.py`, with a made-up clock for the score).
 
 A bar is 32 rows of the score.
-The copies drift: every update 0x461360 compares their row with the first and changes their tempo (155) by one or two until they agree.
-Fading out: 0x44 counts down from 0x48, volume in proportion, then all stops. A pause keeps the position (0x38, 0x3c) and starts from there.
+The copies drift: every update 0x461360 compares their row with the first *and sets their tempo to 155 less or more by one, from 3 rows on by two; from 129 rows on, or while the board is paused, nothing (0x461810).*
+Fading out: *0x44 counts down from 0x48, volume in proportion, then all stops.* *A pause stops every copy and keeps the position of the first (0x38), in tune 2 also of the second (0x3c), for the credits' file in bytes; going on starts from there (0x461ad0).*
 
 ## Sounds
-104 kinds (table 0x727198, `re/tables.md`), each with up to ten recordings and eight places to play at once. No free place: the sound is dropped.
-A kind that began less than ten updates ago is not started again, unless it repeats. Each call shifts the pitch by a random part of the range in the table.
+104 kinds (table 0x727198, `re/tables.md`), each with up to ten recordings and *eight places to play at once. No free place: the sound is dropped.
+A kind that began less than ten updates ago is not started again, unless it repeats (0x5237c0).* Each call shifts the pitch by a random part of the range in the table.
 
 | Flag | Meaning | Kinds |
 |---|---|---|
-| 1 | repeats until released | 14, 33, 49 |
-| 2 | one at a time, uses are counted | 14, 33, 100 |
-| 4 | halts while the game is paused and goes on from there | 14, 33, 49, 54, 100 |
-| 8 | takes over a new volume while it plays | 59 |
-| 16 | never the same recording twice in a row | 95, 96, 97 |
+| 1 | *repeats until released* | 14, 33, 49 |
+| 2 | *one at a time, uses are counted* | 14, 33, 100 |
+| 4 | *halts while the game is paused and goes on from there* | 14, 33, 49, 54, 100 |
+| 8 | *takes over a new volume while it plays* | 59 |
+| 16 | *never the same recording twice in a row* | 95, 96, 97 |
 
 25 kinds have several recordings, 12 and 13 the most (9); in 3, 34, 38, 41, 66 and 72 one is listed more than once, so it comes more often. 57 kinds change their pitch.
+*Zombie type 8 plays sound 100 when it calls its four for the first time, only with at most 15 zombies on the board, counted as for the drums; the four come in any case, and later calls are silent (0x53d4c0).*
 Sound off for everything: application 0x9e5.
