@@ -14,6 +14,7 @@
 #include "replay/draws.h"
 #include "replay/made_player.h"
 #include "replay/play_start.h"
+#include "replay/moves.h"
 #include "replay/progress.h"
 #include "replay/sounds.h"
 #include "replay/trace.h"
@@ -71,16 +72,10 @@ void __fastcall TracedUpdateFrame(pvzre::App* app) {
     const pvzre::TraceRow row = pvzre::TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
     if (!g_counted.empty() && row.update % 500 == 0) WriteCounts();
-    if (g_look && app->title) {  // while loading: the title's bar, and how far loading is
-        const auto* t = static_cast<const unsigned char*>(app->title); const auto* a = reinterpret_cast<const unsigned char*>(app); FILE* f = nullptr;
-        if (!_wfopen_s(&f, Beside(L"pvzre.title").c_str(), L"ab") && f) {
-            fprintf(f, "%u state %d bar %.4f speed %.4f full %d known %.4f, ended %d done %d, time %d\n", row.update, *reinterpret_cast<const int*>(t + 0xCC), *reinterpret_cast<const float*>(t + 0xA8), *reinterpret_cast<const float*>(t + 0xB0),
-                    t[0xB9], *reinterpret_cast<const float*>(t + 0xC8), a[0x56A], a[0x56B], *reinterpret_cast<const int*>(t + 0xD0));
-            if (a[0x56B]) {  // the bytes of the title, its button and the window system
-                const void* parts[] = {t, *reinterpret_cast<void* const*>(t + 0xA4), app->keys};
-                for (const void* p : parts) { fprintf(f, "%u", row.update); for (int i = 0; i < 0x130; i += 4) fprintf(f, " %x", *reinterpret_cast<const std::uint32_t*>(static_cast<const char*>(p) + i)); fputc('\n', f); }
-            }
-            fclose(f);
+    if (g_look && app->board && app->board->challenge) {  // the record of the mode, every update: words that are not addresses
+        FILE* f = nullptr;
+        if (!_wfopen_s(&f, Beside(L"pvzre.mode").c_str(), L"ab") && f) {
+            fprintf(f, "%u", row.update); for (int i = 8; i < 0xBC; i += 4) fprintf(f, " %x", *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(app->board->challenge) + i)); fputc('\n', f); fclose(f);
         }
     }
     if (g_look && app->board && app->board->challenge && row.update % 300 == 0) {
@@ -187,6 +182,7 @@ DWORD WINAPI Install(void*) {
     if (follow || (g_trace && pvzre::Draws_Note(Beside(L"pvzre.drawn")))) pvzre::Draws_Attach();
     const bool clock = follow && pvzre::Clock_Follow(Beside(L"pvzre.clock"));
     if (!follow && g_trace) pvzre::Clock_Note(Beside(L"pvzre.began"));
+    if (!play && g_trace && !pvzre::Moves_Attach()) Log("mouse moves are handed on as always");
     if (follow) pvzre::Progress_Follow(Beside(L"pvzre.progress"));
     if (follow || (g_trace && pvzre::Progress_Note(Beside(L"pvzre.loading")))) pvzre::Progress_Attach();
     const int ends = follow ? pvzre::Sounds_Follow(Beside(L"pvzre.sounds")) : 0;

@@ -32,10 +32,11 @@ def run(options, words, trace):
     if joiner.returncode: return False
     pid = int(next(l for l in said.splitlines() if l.startswith("game process")).split()[-1]); print("joined; waiting for the end of the game", flush=True)
     limit = next((float(a[8:]) for a in sys.argv if a.startswith("--limit=")), 1e9); since = time.time(); trace_now = BIN / "pvzre.trace"; size, still = 0, time.time()
+    first = trace.with_name(trace.name.split(".")[0] + ".recorded.trace"); whole = first.stat().st_size if first.exists() else 0
     while f'"{pid}"' in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/fo", "csv", "/nh"], capture_output=True, text=True).stdout:
         time.sleep(1); now = trace_now.stat().st_size if trace_now.exists() else 0
         if now != size: size, still = now, time.time()
-        if "play" in words and size and "--direct" in sys.argv and time.time() - still > 10: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box
+        if "play" in words and size and "--direct" in sys.argv and time.time() - still > (10 if now >= .9 * whole else 60): subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); time.sleep(3); break  # at the recording's end the game may go on by itself, or show its error box
         if time.time() - since > limit: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); print(f"ended after {limit:.0f} s: the game did not come to its end"); since = 1e18; time.sleep(3)
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
     if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)

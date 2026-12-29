@@ -10,6 +10,7 @@
 #include "replay/clock.h"
 #include "replay/draws.h"
 #include "replay/play_start.h"
+#include "replay/moves.h"
 #include "replay/progress.h"
 #include "replay/sounds.h"
 #include "replay/world.h"
@@ -71,6 +72,19 @@ static void TellSounds(unsigned char* app) {
     auto progress = [app] { return reinterpret_cast<double(__thiscall*)(void*)>(pvzre::kProgressAt)(app); }; const double a = progress(), b = progress(), c = progress();
     printf(", loading %.2f %.2f %.2f, others %d\n", a, b, c, reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kSoundPlaysAt)(app));
 }
+// Mouse moves while recording: three messages, the second without a change of place.
+static char g_moves[64];
+static bool __fastcall NoteMove(void*, void*, int x, int y) { char one[16]; sprintf_s(one, " %d,%d", x, y); strcat_s(g_moves, one); return true; }
+static void PrepareMoves() {
+    const unsigned char handOn[] = {0xFF, 0x74, 0x24, 8, 0xFF, 0x74, 0x24, 8, 0xE8, 0, 0, 0, 0, 0xC2, 8, 0};  // push both; call WidgetManager_MouseMove; ret 8
+    memcpy(reinterpret_cast<void*>(pvzre::kHandsMoveOn - 8), handOn, sizeof handOn);
+    Jump(pvzre::kHandsMoveOn, reinterpret_cast<void*>(0x54FB90)); *reinterpret_cast<unsigned char*>(pvzre::kHandsMoveOn) = 0xE8; Jump(0x54FB90, NoteMove);
+}
+static void TellMoves(unsigned char* app) {
+    *reinterpret_cast<void* volatile*>(pvzre::kAppAt) = app;
+    for (const int x : {3, 3, 5}) { *reinterpret_cast<int*>(app + 0x5E8) = x; *reinterpret_cast<int*>(app + 0x5EC) = 4; reinterpret_cast<bool(__thiscall*)(void*, int, int)>(pvzre::kHandsMoveOn - 8)(app, x, 4); }
+    printf("moves%s\n", g_moves);
+}
 static void TellWorld(void* app) {
     auto* s = (*reinterpret_cast<Storage*(__cdecl**)()>(pvzre::kStorageSlot))(); void* stats = (*reinterpret_cast<void*(__cdecl**)()>(pvzre::kStatsSlot))();
     if (reinterpret_cast<int>(s) == 1) { puts("STEAM'S OWN CLOUD"); return; }
@@ -120,7 +134,7 @@ int wmain(int argc, wchar_t** argv) {
     FreeLibrary(table);
     const unsigned char answer[] = {0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0xC3, 0x90, 0x90};
     for (int i = 0; i < count; ++i) memcpy(reinterpret_cast<void*>(places[i]), answer, sizeof answer);
-    memcpy(reinterpret_cast<void*>(kUpdateFrame), answer, sizeof answer); Jump(pvzre::kDrawAt, NoPicture); PrepareSounds();
+    memcpy(reinterpret_cast<void*>(kUpdateFrame), answer, sizeof answer); Jump(pvzre::kDrawAt, NoPicture); PrepareSounds(); PrepareMoves();
     if (!LoadLibraryW(argv[1])) { puts("the DLL does not load"); return 4; }
     int replaced = 0;
     for (int tries = 0; tries < 100 && replaced < count; ++tries) { Sleep(50); replaced = 0; for (int i = 0; i < count; ++i) replaced += *reinterpret_cast<unsigned char*>(places[i]) == 0xE9; }
@@ -128,7 +142,7 @@ int wmain(int argc, wchar_t** argv) {
     int three = 3, kept = 0, worth = CallWithEax(kMoneyWorth, reinterpret_cast<int>(&three), &kept);
     static unsigned char app[0xA18]; *reinterpret_cast<int*>(app + 0x918) = 7; *reinterpret_cast<int*>(app + pvzre::kStartTimeOf) = 4711;
     for (int i = 1; i <= 100; ++i) { *reinterpret_cast<int*>(app + 0x4E4) = i; reinterpret_cast<void(__thiscall*)(void*)>(kUpdateFrame)(app); if (i % 3) reinterpret_cast<bool(__thiscall*)(void*)>(pvzre::kDrawAt)(app); }
-    TellSounds(app);
+    TellSounds(app); TellMoves(app);
     printf("%d of %d replaced, worth %d, register kept %d\n", replaced, count, worth, kept);
     return 0;
 }
