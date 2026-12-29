@@ -34,6 +34,7 @@ with its own name, characters, art, levels and music.
 | `python tools/<topic>_rules.py`, `tools/world.py` | single rules run in the emulator; the emulated level behind them |
 | `python tools/follow.py` | compare a running level with the notes, read-only, and record it (`--accept <report>` lists what a real session may set to observed, `--replay <tape>` checks a recording again, `--test` without the game) |
 | `python tools/follow_all.py [plants] [5000] [1/2]` | the follower on all levels and modes in the emulator; with any plants, so many updates, one half of the work |
+| `python tools/coverage.py [record\|list\|show]` | which conditions of the code the emulator tests have seen go both ways; where to look for what a note leaves out |
 | `python tools/containers.py` | role of every list and map copy in the framework, by the shape of its code |
 | `python tools/check_follow_live.py` | try follower and watcher on a living process of our own that mirrors an emulated level |
 | `python tools/watch.py` | check board and wave findings in the running game, read-only (`--test` without it) |

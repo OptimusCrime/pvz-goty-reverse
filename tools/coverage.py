@@ -5,10 +5,11 @@
   python tools/coverage.py                     totals, by note; renews re/coverage.csv
   python tools/coverage.py list [note.md ...]  functions with the most conditions seen one way only or never
   python tools/coverage.py show <address ...>  the conditions of a function that were not seen both ways
+While writing a test: PVZ_COVER=<empty folder> python tools/<test>.py, then the same variable with show or list: what the test adds.
 A condition is a conditional jump. "One way" means the tests never made it come out the other way: a place where a note may lack a
 condition. Seen is not the same as checked: a test may run through code without looking at what it did.
 """
-import collections, csv, os, subprocess, sys, time
+import collections, csv, os, pathlib, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from brief import MD, ROWS, IMG, offset
 from survey import BASE, ROOT
@@ -27,6 +28,10 @@ def record(tools):
     if not tools:
         with ThreadPoolExecutor(2) as pool: list(pool.map(one, EXTRA))
     merge(STORE)
+def ways():
+    """What was recorded, and what the folder in PVZ_COVER adds to it."""
+    seen = merge(STORE); more = os.environ.get("PVZ_COVER")
+    return bytes(a | b for a, b in zip(seen, merge(pathlib.Path(more)))) if more else seen
 def conditions(a):
     """(address, instruction before it and itself as text, where it jumps, what follows)"""
     n = int(ROWS[a]["size"]); o = offset(a); out = []; before = None
@@ -38,7 +43,7 @@ def judge(a, seen):
     """per condition: which of (jumps, goes on) was seen"""
     return [(c, bool(seen[c[4] - BASE] & JUMPED), bool(seen[c[4] - BASE] & WENT_ON)) for c in conditions(a)]
 def table():
-    seen = merge(STORE); rows = []
+    seen = ways(); rows = []
     for a, r in ROWS.items():
         if r["category"] not in ("game", "framework"): continue
         j = judge(a, seen); both = sum(x and y for _, x, y in j); one = sum(x != y for _, x, y in j)
@@ -49,7 +54,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] == ["record"]: record(args[1:]); args = []
     if args[:1] == ["show"]:
-        seen = merge(STORE)
+        seen = ways()
         for t in args[1:]:
             a = int(t, 16); print(f"{a:#x} {ROWS[a]['name']} ({ROWS[a]['doc']})")
             for (at, before, how, to, on), x, y in judge(a, seen):
