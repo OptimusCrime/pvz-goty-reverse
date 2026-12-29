@@ -1,0 +1,50 @@
+# Texts and messages
+
+Read from the code. The mark table was made by running its start-up code (0x6d2d40) in the emulator; names and marks were counted in the user's own archive. No text of the game is kept here.
+
+## The text file (`properties\LawnStrings.txt`)
+Plain text, one byte per letter. An entry is a line `[NAME]` and then its text up to the next `[`; carriage returns are dropped and white space at both ends is cut (0x5275e0, 0x527750).
+So a text can never contain `[`. The file has 1,118 names, all different and in capitals. They are put into a map at app 0x694 (0x527810) and found by name (0x527b80); a missing one is shown as such.
+If the file cannot be read the program shows an error box and goes on (0x527b00).
+Everywhere in the code a text beginning with `[` is a name to look up, anything else is shown as it is (0x527ca0, 0x527d50).
+Values are put in place of a word in braces: 0x521a30 for text, 0x521af0 for numbers. For counts there are two entries, for one and for many (0x45b360).
+
+## Marks inside a text (table 0x72cb48, 12 of 32 bytes)
+A mark changes everything after it, until the next one. Each has a font (none: keep), a colour (alpha 0: keep), a change to the line distance and flags.
+
+| Mark | Colour | Lines | Flags |
+|---|---|---|---|
+| NORMAL | 40, 50, 90 | 0 | |
+| FLAVOR | 143, 67, 27 | 0 | 1: line ends in the file count as spaces |
+| KEYWORD | 143, 67, 27 | 0 | |
+| NOCTURNAL | 136, 50, 170 | 0 | |
+| AQUATIC | 11, 161, 219 | 0 | |
+| STAT, METAL | 204, 36, 29 | 0 | METAL 2 |
+| KEYMETAL | 143, 67, 27 | 0 | 2 |
+| SHORTLINE, EXTRASHORTLINE | kept | -9, -14 | |
+| CREDITS1, CREDITS2 | kept | 3, 2 | |
+
+What flag 2 does was not found: none of the functions that draw text tests it.
+Other words in braces are places for values or signs for Dave's mouth, hands and sounds ([intro.md](intro.md)).
+Lines are broken at spaces to the width of the box (0x5282d0), each line can stand left, right or in the middle (0x527ff0), the whole can be centred in height (0x5287c0).
+
+## Messages over the lawn (board 0x158, 0x45f230 to 0x46035a)
+One message at a time; a new one takes the place of the old. The style decides time, height and look:
+
+| Style | Updates | Height | Look |
+|---|---|---|---|
+| 1, 2 | 500, until taken away | 400 | dark band, 110 high |
+| 3, 4, 5 | 500, 500, until taken away | 476 | dark band, 100 high |
+| 6, 7, 8 | 1,500, 500, until taken away | 527 | dark band, 55 high |
+| 9, 10, 11 | 500, 500, 1,500 | 476 | dark band, 100 high |
+| 12, 13 | 1,500, 500 | 300 | dark band, 110 high |
+| 14 | 250 | 550 | white, fades out in its last 17; in survival also the number of flags |
+| 15 | 750 | 330 | red letters that fly in one by one |
+| 16 | 750 | 93 | |
+| 17 | 1,500 | 514 | dark band, 55 high |
+| 18 | 250 | 476 | dark band, 100 high |
+
+"Until taken away" is the value 10,000, which is never counted down. Texts on a band pulse with a period of 75 updates.
+Style 15: letters are separate animations, 60 frames a second to come, and leave when as many updates are left as the text has letters plus 100;
+a message that comes meanwhile waits (0x298, style 0x318).
+The number of the advice is kept (board 0x5604), so that only the one meant is taken away (0x40ff30). Most are shown once a level (flags from board 0x55c0, 0x40fe90).

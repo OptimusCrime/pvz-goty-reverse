@@ -34,7 +34,7 @@ def one(job):
         m.put(m.board, saved)
         f = [m.i32(intro + o) for o in (0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24)]
         if getattr(m, "skipped", False): return [mode, level, rounds, 0, 0, "", *[0] * 7, 0]
-        base = m.u32(0x7320F8); street = m.call(0x43ECF0, eax=intro) & 255; chooser = m.call(0x43ED60, edx=intro) & 255
+        base = m.u32(0x7320F8); street = m.call(0x43ECF0, eax=intro) & 255; chooser = m.call(0x40F180, edi=m.board) & 255
         return [mode, level, rounds, int(not street), chooser, m.i32(intro + 0x28) if m.i32(intro + 0x28) > 0 else "", *f, base + sum(f)]
     except Exception as e: return [mode, level, rounds, "", "", "", *[""] * 7, f"not run: {str(e)[:60]}"]
 def main():

@@ -181,15 +181,15 @@ address,size,category,group,name,status,doc,notes
 0x0040e3f0,2603,game,Game code,Board_StartLevel,documented,re/levels.md,"scene, rows, graves, waves, sun, first seeds; checked in the emulator"
 0x0040ee20,666,game,Game code,Board_AddRandomGraves,classified,,also modes with grid items
 0x0040f0c0,188,game,Game code,Board_PlaceLawnMowers,documented,re/pickups.md,
-0x0040f180,200,game,Game code,Board_ShowAdviceAtStart,classified,,
+0x0040f180,200,game,Game code,Board_PlantsAreChosen,documented,re/intro.md,True if the player chooses plants before the level
 0x0040f250,322,game,Game code,Board_BeginPlay,documented,re/levels.md,"music, mode set-up, rounds; around 0x40e3f0"
 0x0040f3a0,72,game,Game code,Board_BottomLawnMower,documented,re/pickups.md,highest row still waiting
 0x0040f3f0,847,game,Game code,Board_UpdateFinish,identified,,end of level: 0x561c counts down; next round
 0x0040f740,280,game,Game code,Board_CollectAndCount,classified,,coins are added when the level is left
 0x0040f860,1572,game,Game code,Board_LevelWon,identified,,or next round in endless modes
-0x0040fe90,56,game,Game code,Board_ShowAdviceOnce,identified,,A message shown only if its flag 0x55c0+n is not set yet
-0x0040fed0,81,game,Game code,Board_AdviceShown,classified,,
-0x0040ff30,87,game,Game code,Board_ClearAdvice,identified,,
+0x0040fe90,56,game,Game code,Board_ShowAdviceOnce,documented,re/text.md,A message shown only if its flag 0x55c0+n is not set yet
+0x0040fed0,81,game,Game code,Board_EndAdvice,documented,re/text.md,Ends the message at once
+0x0040ff30,87,game,Game code,Board_ClearAdvice,documented,re/text.md,
 0x0040ff90,457,game,Game code,Board_AddCoin,documented,re/pickups.md,"x, y, type, way of moving; board in ecx"
 0x00410160,40,game,Game code,Board_HoldsPacket,identified,,Pointer states 1 to 5 hold a plant
 0x00410190,100,game,Game code,Board_PointerSeed,classified,,kind held
@@ -314,7 +314,7 @@ address,size,category,group,name,status,doc,notes
 0x0041f620,69,game,Game code,Board_SpendSun,identified,,"Takes the sun, counting sun on its way; else red numbers for 70 updates"
 0x0041f670,21,game,Game code,Board_CanPay,identified,,Counting sun on its way
 0x0041f690,879,game,Game code,Board_FreeFinished,documented,re/board.md,all six pools; checked in the emulator
-0x0041fa00,130,game,Game code,Board_HasSeedPackets,classified,,
+0x0041fa00,130,game,Game code,Board_HasBelt,documented,re/intro.md,Levels and modes in which a belt brings the plants
 0x0041fa90,292,game,Game code,Board_SeedSlots,documented,re/levels.md,number of seed slots; checked in the emulator
 0x0041fbc0,37,game,Game code,Board_IsNight,documented,re/levels.md,"scenes 1, 3, 5, 6, 8; checked in the emulator"
 0x0041fbf0,112,game,Game code,Board_ScenePlain41fbf0,classified,,
@@ -654,7 +654,7 @@ address,size,category,group,name,status,doc,notes
 0x0043ec40,120,game,Game code,Intro_AddLevelThings,documented,re/levels.md,"graves, mowers, plants"
 0x0043ecc0,48,game,Game code,Intro_IsNextRound,identified,,"Survival after the first round, in state 2"
 0x0043ecf0,97,game,Game code,Intro_SkipsStreet,documented,re/intro.md,
-0x0043ed60,97,game,Game code,Intro_ShowsSeedChooser,documented,re/intro.md,
+0x0043ed60,97,game,Game code,Intro_StartsAtHouse,documented,re/intro.md,"Board starts 220 to the right, at the house"
 0x0043edd0,96,game,Game code,Intro_OffersEighthSlot,documented,re/user_file.md,Dave's visits
 0x0043ee30,96,game,Game code,Intro_OffersNinthSlot,documented,re/user_file.md,Dave's visits
 0x0043ee90,2705,game,Game code,Intro_Start,documented,re/intro.md,chooses the kind of introduction by level and mode
@@ -1041,7 +1041,7 @@ address,size,category,group,name,status,doc,notes
 0x0045af40,156,game,Game code,App_IsPlantPreloaded,classified,,
 0x0045afe0,516,game,Game code,App_PreloadForPlayer,classified,,
 0x0045b1f0,360,game,Game code,GameApp_UpdatePointer,identified,,Vtable slot 12: chooses the Windows pointer
-0x0045b360,241,game,Game code,Text_FormatCount,identified,,
+0x0045b360,241,game,Game code,Text_FormatCount,documented,re/text.md,
 0x0045b460,114,game,Game code,App_CountTrophies,documented,re/screens.md,puzzles and survival
 0x0045b4e0,41,game,Game code,App_TrophiesMissing,identified,,Of 48
 0x0045b510,64,game,Game code,App_AllTrophies,documented,re/rules.md,"48 trophies in three groups, after the first adventure"
@@ -1133,13 +1133,13 @@ address,size,category,group,name,status,doc,notes
 0x0045efb0,258,game,Game code,LawnMower_Start,documented,re/pickups.md,
 0x0045f0c0,170,game,Game code,LawnMower_Crush,identified,,flat for 500 updates
 0x0045f170,83,game,Game code,LawnMower_ShowTricked,classified,,
-0x0045f1d0,83,game,Game code,Message_Clear,identified,,
-0x0045f230,466,game,Game code,Message_Show,identified,,style decides time and place
-0x0045f410,702,game,Game code,Message_LayOut,classified,,"letters as an animation, needs the font"
-0x0045f6d0,592,game,Game code,Message_Update,identified,,time left 0x88
-0x0045f920,649,game,Game code,Message_DrawLetters,identified,,
-0x0045fbb0,66,game,Game code,LevelMeter_LevelFont,classified,,Font by kind
-0x0045fc00,1882,game,Game code,LevelMeter_Draw,identified,,"Name of the level, flags completed, record"
+0x0045f1d0,83,game,Game code,Message_Clear,documented,re/text.md,
+0x0045f230,466,game,Game code,Message_Show,documented,re/text.md,style decides time and place
+0x0045f410,702,game,Game code,Message_LayOut,documented,re/text.md,"letters as an animation, needs the font"
+0x0045f6d0,592,game,Game code,Message_Update,documented,re/text.md,time left 0x88
+0x0045f920,649,game,Game code,Message_DrawLetters,documented,re/text.md,
+0x0045fbb0,66,game,Game code,Message_Font,documented,re/text.md,Font by kind
+0x0045fc00,1882,game,Game code,Message_Draw,documented,re/text.md,"By style: height, band, colour"
 0x00460360,41,game,Game code,sub_00460360,unknown,,
 0x00460390,15,game,Game code,sub_00460390,unknown,,
 0x004603a0,112,game,Game code,Pak_FileOpen4603a0,classified,,
@@ -1823,7 +1823,7 @@ address,size,category,group,name,status,doc,notes
 0x0051ff50,66,game,Particles trails and definitions,Curve_BetweenTimes,identified,,Curve between two values over two whole times
 0x0051ffa0,105,game,Particles trails and definitions,Curve_WholeNumber,identified,re/waves.md,interpolates between two times
 0x00520010,41,game,Particles trails and definitions,Random_Between,identified,,Random number between two
-0x00520040,167,game,Particles trails and definitions,Text_DrawCentred,classified,,
+0x00520040,167,game,Particles trails and definitions,Text_DrawCentred,documented,re/text.md,
 0x005200f0,189,game,Particles trails and definitions,Image_DrawTiled,classified,,
 0x005201b0,15,game,Particles trails and definitions,Object_Construct5201b0,classified,,
 0x005201c0,1952,game,Particles trails and definitions,Text_DrawWithTransform,classified,,
@@ -1847,8 +1847,8 @@ address,size,category,group,name,status,doc,notes
 0x00521790,440,game,Particles trails and definitions,Pictures_LoadNext,classified,,
 0x00521950,133,game,Particles trails and definitions,Pool_521950,classified,,
 0x005219e0,80,game,Particles trails and definitions,Pools_FreeAll,classified,,Empties a list of tables at exit
-0x00521a30,187,game,Particles trails and definitions,Text_ReplaceName,identified,,
-0x00521af0,211,game,Particles trails and definitions,Message_FindText,classified,,
+0x00521a30,187,game,Particles trails and definitions,Text_ReplaceName,documented,re/text.md,
+0x00521af0,211,game,Particles trails and definitions,Text_ReplaceNumber,documented,re/text.md,
 0x00521bd0,176,game,Particles trails and definitions,Vector_521bd0,classified,,std
 0x00521c80,14,game,Particles trails and definitions,sub_00521c80,unknown,,
 0x00521c90,138,game,Particles trails and definitions,Map_521c90,classified,,std
@@ -1862,7 +1862,7 @@ address,size,category,group,name,status,doc,notes
 0x00522110,47,game,Particles trails and definitions,sub_00522110,unknown,,
 0x00522140,29,game,Particles trails and definitions,sub_00522140,unknown,,
 0x00522160,12,game,Particles trails and definitions,sub_00522160,unknown,,
-0x00522170,939,game,Particles trails and definitions,Text_ReadEntries,classified,,the text list file
+0x00522170,939,game,Particles trails and definitions,String_ReplacePart,identified,,Library: replaces a part of a text
 0x00522520,10,game,Particles trails and definitions,sub_00522520,unknown,,
 0x00522530,462,game,Particles trails and definitions,Tree_Balance522530,classified,,std map
 0x00522700,38,game,Particles trails and definitions,sub_00522700,unknown,,
@@ -1969,22 +1969,22 @@ address,size,category,group,name,status,doc,notes
 0x005274e0,38,game,Particles trails and definitions,Pool_GetParticle,classified,,Particle of an id
 0x00527510,112,game,Particles trails and definitions,Pak_FileOpen527510,classified,,
 0x00527580,96,game,Particles trails and definitions,Pak_FileOpen527580,classified,,
-0x005275e0,275,game,Particles trails and definitions,Text_MeasureWord,classified,,
-0x00527700,67,game,Particles trails and definitions,Text_RemoveReturns,identified,,Removes character 13
-0x00527750,192,game,Particles trails and definitions,Text_527750,classified,,
-0x00527810,428,game,Particles trails and definitions,Text_527810,classified,,
-0x005279c0,311,game,Particles trails and definitions,Text_5279c0,classified,,
-0x00527b00,114,game,Particles trails and definitions,Text_LoadListOrStop,classified,,
-0x00527b80,287,game,Particles trails and definitions,Text_Find,identified,re/startup.md,"name to text, in the table at application + 0x694"
-0x00527ca0,174,game,Particles trails and definitions,Text_Plural,classified,,
-0x00527d50,229,game,Particles trails and definitions,Text_Translate,identified,,replaces names in brackets
-0x00527e40,233,game,Particles trails and definitions,Text_Exists,identified,,
-0x00527f30,187,game,Particles trails and definitions,Text_WidthOfPart,identified,,
-0x00527ff0,732,game,Particles trails and definitions,Text_DrawLine,classified,,format marks
-0x005282d0,1250,game,Particles trails and definitions,Text_DrawLines,classified,,wraps and draws text with format marks
-0x005287c0,276,game,Particles trails and definitions,Text_DrawWrapped,identified,,
+0x005275e0,275,game,Particles trails and definitions,Text_ReadName,documented,re/text.md,Between [ and ]
+0x00527700,67,game,Particles trails and definitions,Text_RemoveReturns,documented,re/text.md,Removes character 13
+0x00527750,192,game,Particles trails and definitions,Text_ReadValue,documented,re/text.md,Up to the next [
+0x00527810,428,game,Particles trails and definitions,Text_ReadEntries,documented,re/text.md,
+0x005279c0,311,game,Particles trails and definitions,Text_LoadFile,documented,re/text.md,
+0x00527b00,114,game,Particles trails and definitions,Text_LoadListOrStop,documented,re/text.md,
+0x00527b80,287,game,Particles trails and definitions,Text_Find,documented,re/text.md,"name to text, in the table at application + 0x694"
+0x00527ca0,174,game,Particles trails and definitions,Text_Lookup,documented,re/text.md,[NAME] to its text
+0x00527d50,229,game,Particles trails and definitions,Text_Translate,documented,re/text.md,replaces names in brackets
+0x00527e40,233,game,Particles trails and definitions,Text_Exists,documented,re/text.md,
+0x00527f30,187,game,Particles trails and definitions,Text_ApplyMark,documented,re/text.md,"Font, colour, line distance and flags of the mark at this place"
+0x00527ff0,732,game,Particles trails and definitions,Text_DrawLine,documented,re/text.md,format marks
+0x005282d0,1250,game,Particles trails and definitions,Text_DrawLines,documented,re/text.md,wraps and draws text with format marks
+0x005287c0,276,game,Particles trails and definitions,Text_DrawWrapped,documented,re/text.md,
 0x005288e0,144,game,Particles trails and definitions,Map_5288e0,classified,,std
-0x00528970,500,game,Particles trails and definitions,Text_LoadList,classified,,
+0x00528970,500,game,Particles trails and definitions,String_ReplaceChars,identified,,Library: replaces a part of a text
 0x00528b70,138,game,Particles trails and definitions,Map_528b70,classified,,std
 0x00528c00,4,game,Particles trails and definitions,sub_00528c00,unknown,,
 0x00528c10,488,game,Particles trails and definitions,ToolTip_SplitLines,classified,,

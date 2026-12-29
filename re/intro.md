@@ -16,7 +16,9 @@ The intro (board 0x174, 0x43ee90, 0x440780) counts in milliseconds, 10 per updat
 | end | the starting words, 1,830 (not in levels 1 and 2, nor where nothing is chosen) |
 
 A usual level takes 8,380 besides the choice, a night level 9,380, a fog level 9,780, level 50 18,880. Dave adds 2,500 at the front and stops the clock while he talks.
-No street and no choice: levels 5, 15 and 35 and modes 17, 23, 30, 33, 42, 43, 46, 49 to 71. Mode 50, 51 and 61 only have Dave the first time.
+No street and no choice: levels 5, 15 and 35 and modes 17, 23, 30, 33, 42, 43, 46, 49 to 71.
+A street but no choice (0x40f180): levels 1 to 7 of the first adventure, where the bank is filled with the plants known, the levels with a belt (0x41fa00):
+10, 20, 25, 30, 40, 45 and 50, and modes 18 to 21, 24 to 27, 35, 47, 48 and 72 (belts, slot machine, swapping plants and other games with their own packets). The clock then runs on without stopping at 4,250. Mode 50, 51 and 61 only have Dave the first time.
 
 ## Who stands in the street (0x43e690)
 About ten zombies. Every type of the level's waves is there at least once, except 1 and 19 and 33; the others share the places by how often they come.
