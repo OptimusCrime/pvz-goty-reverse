@@ -179,7 +179,7 @@ address,size,category,group,name,status,doc,notes
 0x0040e2d0,133,game,Game code,Board_HasShovel,documented,re/playing.md,
 0x0040e360,132,game,Game code,Board_FirstTool,documented,re/board_life.md,garden tools
 0x0040e3f0,2603,game,Game code,Board_StartLevel,documented,re/levels.md,"scene, rows, graves, waves, sun, first seeds; checked in the emulator"
-0x0040ee20,666,game,Game code,Board_AddRandomGraves,documented,re/board_life.md,also modes with grid items
+0x0040ee20,666,game,Game code,Board_PlaceRake,documented,re/objects_life.md,"one use per level, column 7 or before the vases"
 0x0040f0c0,188,game,Game code,Board_PlaceLawnMowers,documented,re/pickups.md,
 0x0040f180,200,game,Game code,Board_PlantsAreChosen,documented,re/intro.md,True if the player chooses plants before the level
 0x0040f250,322,game,Game code,Board_BeginPlay,documented,re/levels.md,"music, mode set-up, rounds; around 0x40e3f0"
@@ -570,29 +570,29 @@ address,size,category,group,name,status,doc,notes
 0x00433c90,2556,game,Game code,Coin_Initialise,documented,re/pickups.md,"position, type and motion"
 0x00434690,24,game,Game code,Coin_IsMoney,documented,re/records.md,types 1 to 3; checked in the emulator
 0x004346b0,24,game,Game code,Coin_IsSun,documented,re/records.md,types 4 to 6; checked in the emulator
-0x004346d0,24,game,Game code,Coin_IsPresent,classified,,types 25 to 27
+0x004346d0,24,game,Game code,Coin_UnlocksMode,documented,re/objects_life.md,
 0x004346f0,271,game,Game code,Coin_AddWorth,documented,re/pickups.md,sun or money; checked in the emulator
 0x00434800,77,game,Game code,Coin_UpdateFade,documented,re/pickups.md,15 updates
 0x00434850,895,game,Game code,Coin_UpdateFall,documented,re/pickups.md,checked in the emulator
-0x00434bd0,1722,game,Game code,Coin_UpdateCollected,identified,re/pickups.md,flies to its counter; big ones to the middle
+0x00434bd0,1722,game,Game code,Coin_UpdateCollected,documented,re/objects_life.md,flies to its counter; big ones to the middle
 0x00435290,440,game,Game code,Coin_Update,documented,re/pickups.md,
-0x00435450,201,game,Game code,Coin_Colour,classified,,
-0x00435520,54,game,Game code,Coin_AwardPlant,identified,,Plant won with the level in the first adventure
-0x00435560,1828,game,Game code,Coin_Draw,identified,,
-0x00435c90,195,game,Game code,Coin_FanOut,classified,,breaks up into others
+0x00435450,201,game,Game code,Coin_Colour,documented,re/objects_life.md,
+0x00435520,54,game,Game code,Coin_AwardPlant,documented,re/objects_life.md,Plant won with the level in the first adventure
+0x00435560,1828,game,Game code,Coin_Draw,documented,re/objects_life.md,
+0x00435c90,195,game,Game code,Coin_FanOut,documented,re/objects_life.md,breaks up into others
 0x00435d60,81,game,Game code,Coin_CollectAtLevelEnd,documented,re/level_end.md,"When the level is won, picks up what lies there; money only when already in state 5"
-0x00435dc0,2358,game,Game code,Coin_Collect,identified,re/pickups.md,by type
-0x00436700,40,game,Game code,Coin_SunWorth,identified,,"25, 15 or 50 for types 4, 5, 6"
-0x00436730,32,game,Game code,Coin_MoneyWorth,identified,,"1, 5, 100 for types 1, 2, 3"
-0x00436750,132,game,Game code,Coin_PlayAppearSound,identified,,
-0x004367e0,99,game,Game code,Coin_PlayLandSound,classified,,
-0x00436850,251,game,Game code,Coin_PlayPickUpSound,identified,,
+0x00435dc0,2358,game,Game code,Coin_Collect,documented,re/objects_life.md,by type
+0x00436700,40,game,Game code,Coin_SunWorth,documented,re/objects_life.md,"25, 15 or 50 for types 4, 5, 6"
+0x00436730,32,game,Game code,Coin_MoneyWorth,documented,re/objects_life.md,"1, 5, 100 for types 1, 2, 3"
+0x00436750,132,game,Game code,Coin_PlayAppearSound,documented,re/objects_life.md,
+0x004367e0,99,game,Game code,Coin_PlayLandSound,documented,re/objects_life.md,
+0x00436850,251,game,Game code,Coin_PlayPickUpSound,documented,re/objects_life.md,
 0x00436950,455,game,Game code,Board_ClickCoins,documented,re/playing.md,
-0x00436b20,72,game,Game code,Coin_Remove,identified,re/pickups.md,
+0x00436b20,72,game,Game code,Coin_Remove,documented,re/objects_life.md,
 0x00436b70,350,game,Game code,Coin_HitTest,documented,re/playing.md,
 0x00436cd0,84,game,Game code,Coin_IsShownInMiddle,documented,re/pickups.md,"types 7 to 15, 18 to 22, 24"
-0x00436d30,97,game,Game code,Coin_ShownInMiddle,classified,,
-0x00436da0,116,game,Game code,Coin_FinalLook,classified,,
+0x00436d30,97,game,Game code,Coin_MustNotBeMissed,documented,re/objects_life.md,
+0x00436da0,116,game,Game code,Coin_LyingTime,documented,re/objects_life.md,
 0x00436e20,29,game,Game code,sub_00436e20,unknown,,
 0x00436e40,892,game,Game code,ContinueDialog_Construct,identified,,0x006edd78; continue and new game text nearby
 0x004371c0,30,game,Game code,ContinueDialog_Delete,identified,,"frees it, vtable slot 0; vtable 6edd78 slot 0"
@@ -893,24 +893,24 @@ address,size,category,group,name,status,doc,notes
 0x00451a90,77,game,Game code,GameSelector_SlideZombatar,documented,re/screens.md,Starts a move of the menu over 75 updates to the picture maker
 0x00451ae0,60,game,Game code,GameSelector_SlideRight,documented,re/screens.md,Starts a move of the menu over 75 updates
 0x00451b20,76,game,Game code,GameSelector_SlideBack,documented,re/screens.md,Starts a move of the menu over 75 updates back
-0x00451b70,87,game,Game code,GridItem_Construct,classified,,
-0x00451bd0,111,game,Game code,GridItem_Remove,identified,,with its effects
+0x00451b70,87,game,Game code,GridItem_Construct,documented,re/objects_life.md,
+0x00451bd0,111,game,Game code,GridItem_Remove,documented,re/objects_life.md,with its effects
 0x00451c40,200,game,Game code,ZenGarden_DrawSnailSpeech,classified,,
-0x00451d10,276,game,Game code,GridItem_Draw,identified,,by type 0xc
-0x00451e30,339,game,Game code,GridItem_DrawBrain,identified,,Item type 12; flashes with the money when it is short
-0x00451f90,741,game,Game code,GridItem_DrawGrave,identified,,Rises for 100 after its counter starts; shape and place from two tables in the board
-0x00452280,463,game,Game code,GridItem_DrawRake,identified,,"Item type 10, whose animation is at 0x34, with a trail of places (0xe4, 0x5c)"
-0x00452450,639,game,Game code,GridItem_DrawCrater,identified,,"By scene, fades during the last 25"
-0x004526d0,1252,game,Game code,GridItem_DrawVase,identified,,"Item type 7: with what is in it, when lit up"
-0x00452bc0,182,game,Game code,GridItem_DrawLadder,identified,,
-0x00452c80,287,game,Game code,GridItem_GraveEffects,identified,,earth and sound as a grave rises
+0x00451d10,276,game,Game code,GridItem_Draw,documented,re/objects_life.md,by type 0xc
+0x00451e30,339,game,Game code,GridItem_DrawBrain,documented,re/objects_life.md,Item type 12; flashes with the money when it is short
+0x00451f90,741,game,Game code,GridItem_DrawGrave,documented,re/objects_life.md,Rises for 100 after its counter starts; shape and place from two tables in the board
+0x00452280,463,game,Game code,GridItem_DrawSnail,documented,re/objects_life.md,
+0x00452450,639,game,Game code,GridItem_DrawCrater,documented,re/objects_life.md,"By scene, fades during the last 25"
+0x004526d0,1252,game,Game code,GridItem_DrawVase,documented,re/objects_life.md,"Item type 7: with what is in it, when lit up"
+0x00452bc0,182,game,Game code,GridItem_DrawLadder,documented,re/objects_life.md,
+0x00452c80,287,game,Game code,GridItem_GraveEffects,documented,re/objects_life.md,earth and sound as a grave rises
 0x00452da0,427,game,Game code,Portal_MakeOne,identified,,
-0x00452f50,162,game,Game code,GridItem_ClosePortal,identified,,
-0x00453000,280,game,Game code,GridItem_UpdatePortal,identified,,"opening, pulsing, closing"
-0x00453120,181,game,Game code,GridItem_UpdateVaseLight,identified,,"a vase shows its inside (0x4c up to 50) with a type 25 plant within one square, or with the cheat byte and a key"
-0x004531e0,182,game,Game code,GridItem_Update,identified,,
-0x004532a0,211,game,Game code,GridItem_RakeFindZombie,identified,,
-0x00453380,356,game,Game code,GridItem_UpdateRake,identified,,"states 26 to 28; 1800 damage once, gone after 200"
+0x00452f50,162,game,Game code,GridItem_ClosePortal,documented,re/objects_life.md,
+0x00453000,280,game,Game code,GridItem_UpdatePortal,documented,re/objects_life.md,"opening, pulsing, closing"
+0x00453120,181,game,Game code,GridItem_UpdateVaseLight,documented,re/objects_life.md,"a vase shows its inside (0x4c up to 50) with a type 25 plant within one square, or with the cheat byte and a key"
+0x004531e0,182,game,Game code,GridItem_Update,documented,re/objects_life.md,
+0x004532a0,211,game,Game code,GridItem_RakeFindZombie,documented,re/objects_life.md,
+0x00453380,356,game,Game code,GridItem_UpdateRake,documented,re/objects_life.md,"states 26 to 28; 1800 damage once, gone after 200"
 0x004534f0,470,game,Game code,WinMain,documented,re/startup.md,"Steam start, application object, resources, run, delete"
 0x004536d0,828,game,Game code,GameApp_Construct,documented,re/startup.md,"application object, 0xa18 bytes, vtables 0x6f19e0 and 0x6f1b90"
 0x00453a10,30,game,Game code,GameApp_Delete,identified,,vtable slot 17
@@ -1125,14 +1125,14 @@ address,size,category,group,name,status,doc,notes
 0x0045e1a0,37,game,Game code,GameOverDialog_Removed,identified,,when it leaves the widget manager; vtable 6f1f88 slot 21
 0x0045e1d0,74,game,Game code,GameOverDialog_MouseDrag,identified,,vtable 6f1f88 slot 58
 0x0045e220,468,game,Game code,LawnMower_Initialise,documented,re/pickups.md,kind by scene and purchases
-0x0045e400,845,game,Game code,LawnMower_UpdatePool,identified,,goes under water
+0x0045e400,845,game,Game code,LawnMower_UpdatePool,documented,re/objects_life.md,goes under water
 0x0045e750,415,game,Game code,LawnMower_HitZombie,documented,re/pickups.md,
 0x0045e8f0,913,game,Game code,LawnMower_Update,documented,re/pickups.md,checked in the emulator
-0x0045ec90,645,game,Game code,LawnMower_Draw,identified,,
+0x0045ec90,645,game,Game code,LawnMower_Draw,documented,re/objects_life.md,
 0x0045ef20,141,game,Game code,LawnMower_Remove,documented,re/pickups.md,also brings in one from the reserve
 0x0045efb0,258,game,Game code,LawnMower_Start,documented,re/pickups.md,
-0x0045f0c0,170,game,Game code,LawnMower_Crush,identified,,flat for 500 updates
-0x0045f170,83,game,Game code,LawnMower_ShowTricked,classified,,
+0x0045f0c0,170,game,Game code,LawnMower_Crush,documented,re/objects_life.md,flat for 500 updates
+0x0045f170,83,game,Game code,LawnMower_ShowTricked,documented,re/objects_life.md,
 0x0045f1d0,83,game,Game code,Message_Clear,documented,re/text.md,
 0x0045f230,466,game,Game code,Message_Show,documented,re/text.md,style decides time and place
 0x0045f410,702,game,Game code,Message_LayOut,documented,re/text.md,"letters as an animation, needs the font"
@@ -1273,7 +1273,7 @@ address,size,category,group,name,status,doc,notes
 0x0046b890,529,game,Game code,Plant_DrawSeedPacketFace,documented,re/plant_life.md,
 0x0046bab0,1061,game,Game code,Plant_DrawShadow,documented,re/plant_life.md,
 0x0046bee0,1519,game,Game code,Plant_Draw,documented,re/plant_life.md,
-0x0046c4d0,777,game,Game code,PlantImage_Draw,identified,,"a plant as a picture, by type"
+0x0046c4d0,777,game,Game code,PlantImage_Draw,documented,re/objects_life.md,"a plant as a picture, by type"
 0x0046c7e0,135,game,Game code,Board_AimCannon,documented,re/playing.md,
 0x0046c870,138,game,Game code,Plant_FreezeAll,documented,re/plants.md,every zombie on the board
 0x0046c900,252,game,Game code,Plant_BurnRow,documented,re/plant_life.md,ends slowdown and freezing in the row
@@ -1374,7 +1374,7 @@ address,size,category,group,name,status,doc,notes
 0x00474c40,261,game,Game code,Projectile_AtTorch,documented,re/projectiles.md,plant type 22
 0x00474d50,314,game,Game code,Projectile_FindZombie,documented,re/projectiles.md,leftmost in its row
 0x00474e90,521,game,Game code,Projectile_CheckHit,documented,re/projectiles.md,also removes it outside the lawn
-0x004750a0,51,game,Game code,Projectile_CanHitPuffs,classified,,"Types 0, 1, 4, 6, 7 not in ways 6 or 9 and not yet at a torch (inferred)"
+0x004750a0,51,game,Game code,Projectile_CanHitPuffs,documented,re/objects_life.md,"Types 0, 1, 4, 6, 7 not in ways 6 or 9 and not yet at a torch (inferred)"
 0x004750e0,279,game,Game code,Projectile_CheckGround,documented,re/projectiles.md,"lands, or meets a high square"
 0x00475200,62,game,Game code,Projectile_IsSplash,documented,re/projectiles.md,"types 3, 5, 6"
 0x00475240,118,game,Game code,Projectile_DamageFlags,documented,re/projectiles.md,
@@ -1383,17 +1383,17 @@ address,size,category,group,name,status,doc,notes
 0x004754a0,1069,game,Game code,Projectile_MoveThrown,documented,re/projectiles.md,0x58 = 1
 0x004758d0,973,game,Game code,Projectile_MoveStraight,documented,re/projectiles.md,all other ways of moving
 0x00475ca0,192,game,Game code,Projectile_Move,documented,re/projectiles.md,also follows the slope of the ground
-0x00475d60,714,game,Game code,Projectile_HitSound,identified,,by type and by what was hit
+0x00475d60,714,game,Game code,Projectile_HitSound,documented,re/objects_life.md,by type and by what was hit
 0x00476030,1119,game,Game code,Projectile_Hit,documented,re/projectiles.md,damage checked in the emulator
 0x00476490,211,game,Game code,Projectile_Update,documented,re/projectiles.md,
-0x00476570,901,game,Game code,Projectile_Draw,identified,,
-0x00476900,610,game,Game code,Projectile_DrawShadow,identified,,
-0x00476b70,152,game,Game code,Projectile_Remove,identified,re/projectiles.md,also ends its attached effect
-0x00476c10,232,game,Game code,Projectile_HitBox,identified,re/projectiles.md,
-0x00476d00,333,game,Game code,Projectile_TurnToFire,identified,,through a torch
-0x00476e50,116,game,Game code,Projectile_LeaveFire476e50,classified,,
+0x00476570,901,game,Game code,Projectile_Draw,documented,re/objects_life.md,
+0x00476900,610,game,Game code,Projectile_DrawShadow,documented,re/objects_life.md,
+0x00476b70,152,game,Game code,Projectile_Remove,documented,re/objects_life.md,also ends its attached effect
+0x00476c10,232,game,Game code,Projectile_HitBox,documented,re/objects_life.md,
+0x00476d00,333,game,Game code,Projectile_TurnToFire,documented,re/objects_life.md,through a torch
+0x00476e50,116,game,Game code,Projectile_LeaveFire,documented,re/objects_life.md,
 0x00476ed0,122,game,Game code,Vector_Normalise,classified,,used for direction
-0x00476f50,507,game,Game code,PlantImage_Create,classified,,
+0x00476f50,507,game,Game code,PlantImage_Create,documented,re/objects_life.md,
 0x00477150,376,game,Game code,AlmanacCard_DrawReanim,documented,re/almanac.md,
 0x004772d0,564,game,Game code,AlmanacCard_DrawMower,documented,re/almanac.md,
 0x00477510,832,game,Game code,AlmanacCard_DrawPlant,documented,re/almanac.md,
@@ -2353,7 +2353,7 @@ address,size,category,group,name,status,doc,notes
 0x00549290,33,game,Game code,Zombie_IsDying,documented,re/zombie_life.md,"Gone or in states 1, 2, 3"
 0x005492c0,72,game,Game code,Zombie_IntroRoofOffset,documented,re/zombie_life.md,Offset 0x84 on roofs during the intro
 0x00549310,464,game,Game code,Zombie_WalkIntoHouse,documented,re/zombie_life.md,Walks through the door
-0x005494e0,118,game,Game code,Boss_DrawFrozen,classified,,
+0x005494e0,118,game,Game code,Boss_DrawFrozen,documented,re/objects_life.md,
 0x00549560,416,game,Game code,Boss_DrawOrThrowVan,documented,re/boss.md,Two in one: draws at the arm's place; starts state 85
 0x00549700,548,game,Game code,Boss_VanHits,documented,re/boss.md,"Van lands: squashes plants, sets the counters afresh; behind it the start of state 80"
 0x00549930,107,game,Game code,Boss_AddZombieOnRow,documented,re/boss.md,"kinds by time: 3,500, 8,000 and 12,500 updates"
@@ -2361,21 +2361,21 @@ address,size,category,group,name,status,doc,notes
 0x00549ad0,141,game,Game code,Boss_StompArea,documented,re/boss.md,plants there
 0x00549b60,498,game,Game code,Boss_StompHits,documented,re/boss.md,The foot comes down: squashes plants on two rows from column 5; behind it in the same block the start of state 82 (bungees)
 0x00549d60,176,game,Game code,Boss_AddBungee,documented,re/boss.md,
-0x00549e10,138,game,Game code,Boss_BungeesLeave,identified,,
+0x00549e10,138,game,Game code,Boss_BungeesLeave,documented,re/objects_life.md,
 0x00549ea0,83,game,Game code,Boss_BungeesGone,documented,re/boss.md,
 0x00549f00,146,game,Game code,Boss_HeadEnter,documented,re/boss.md,
 0x00549fa0,500,game,Game code,Boss_ShootHead,documented,re/boss.md,fire or ice ball
 0x0054a1a0,169,game,Game code,Boss_MeltIceBall,documented,re/boss.md,Ends the ball if it is ice
 0x0054a250,405,game,Game code,Boss_PutOutFireBall,documented,re/boss.md,Ends the ball if it is fire
-0x0054a3f0,497,game,Game code,Boss_UpdateDamage,identified,,Jaw and smoke
+0x0054a3f0,497,game,Game code,Boss_UpdateDamage,documented,re/objects_life.md,Jaw and smoke
 0x0054a5f0,488,game,Game code,Boss_UpdateBall,documented,re/boss.md,rolls in its row
-0x0054a7e0,1058,game,Game code,Boss_UpdateDying,identified,,Leaves with the head hanging
+0x0054a7e0,1058,game,Game code,Boss_UpdateDying,documented,re/objects_life.md,Leaves with the head hanging
 0x0054ac10,1558,game,Game code,Zombie_UpdateType25,documented,re/boss.md,
 0x0054b230,273,game,Game code,Boss_Defeated,documented,re/boss.md,removes every other zombie
-0x0054b350,323,game,Game code,Boss_Construct,identified,,parts and layers
-0x0054b4a0,160,game,Game code,Boss_DrawPart,identified,,layer by layer
+0x0054b350,323,game,Game code,Boss_Construct,documented,re/objects_life.md,parts and layers
+0x0054b4a0,160,game,Game code,Boss_DrawPart,documented,re/objects_life.md,layer by layer
 0x0054b540,286,game,Game code,Zombie_PreloadReanim,documented,re/zombie_life.md,
-0x0054b660,395,game,Game code,Boss_ShowDamage,identified,,head parts
+0x0054b660,395,game,Game code,Boss_ShowDamage,documented,re/objects_life.md,head parts
 0x0054b7f0,244,game,Game code,Zombie_ShowMustache,documented,re/zombie_life.md,
 0x0054b8f0,260,game,Game code,Zombie_ShowPlantHead,documented,re/zombie_life.md,types 26 to 31
 0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,documented,re/zombie_life.md,"Sets the flags 0x5c, 0x5e, 0x5f of a track"
