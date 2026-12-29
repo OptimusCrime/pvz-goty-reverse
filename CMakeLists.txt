@@ -16,3 +16,11 @@ add_executable(launcher src/launcher/launcher.cpp)
 target_include_directories(launcher PRIVATE src)
 add_executable(selftest_target src/observer/selftest_target.cpp)
 target_include_directories(selftest_target PRIVATE src)
+
+# The reimplementation. The game code itself is plain C++; x87 arithmetic, because the original's results come from it.
+file(GLOB_RECURSE PVZRE_SOURCES CONFIGURE_DEPENDS src/pvzre/*.cpp src/pvzre/*.h)
+add_library(pvzre SHARED ${PVZRE_SOURCES})
+target_include_directories(pvzre PRIVATE src src/pvzre)
+target_link_libraries(pvzre PRIVATE detours)
+target_compile_options(pvzre PRIVATE /W4 /wd4201 /arch:IA32 /fp:precise /GS- /permissive-)
+target_link_options(pvzre PRIVATE /OPT:NOREF /OPT:NOICF)

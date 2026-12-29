@@ -1,15 +1,16 @@
 # Plants vs. Zombies, taken apart
 
-Notes and tools that explain how the original Windows program of *Plants vs. Zombies: Game of the Year Edition* (PopCap, build of
-10 December 2010) works: every function of the game named, its rules written down in our own words and checked against the original's own code.
+A new program that behaves like *Plants vs. Zombies: Game of the Year Edition* (PopCap, build of 10 December 2010), written from scratch in our own C++,
+together with the notes and tools it rests on. It is being built piece by piece: each of our functions takes the place of one of the original's and must do
+exactly the same in automatic tests. **It can not be played on its own yet, and it will always need your own copy of the game**, whose pictures, sounds and texts it reads.
 
 **[Progress page](https://optimuscrime.github.io/pvz-goty-reverse/)**: overview, a map and a searchable list of every function, test coverage, history.
 
 ## What this is not
 
-- **Not a copy of the game.** There are no original files here: no program, pictures, sounds, music or texts. Nothing here can be played.
+- **Not a copy of the game.** There are no original files here: no program, pictures, sounds, music, texts or keys. A check before every commit looks for them (`tools/guard.py`).
 - **Not a crack.** The licence check stays as it is and its code is not studied. The tools read the copy of the game you own and change nothing in it.
-- **Not decompiler output, and not a rebuilt source.** The notes describe behaviour, formats and tables in our own words.
+- **Not the original's source, and not decompiler output.** We study what the program does, write that down in our own words, and write our own code for it. Nothing comes from leaked or published PopCap sources or from other projects.
 - **Not affiliated with or endorsed by** PopCap Games or Electronic Arts. *Plants vs. Zombies* is a trademark of Electronic Arts.
 - **Not finished.** The notes are checked in an emulator. No function counts as checked in the running game yet.
 
@@ -25,7 +26,7 @@ Notes and tools that explain how the original Windows program of *Plants vs. Zom
 
 ![Progress](docs/progress.svg)
 
-Green: checked in the running game. Dark blue: documented, and run in the emulator. Light blue: documented from reading the code. Yellow: purpose known.
+Purple: rewritten in our own C++ and the same as the original in tests. Green: checked in the running game. Dark blue: documented, and run in the emulator. Light blue: documented from reading the code. Yellow: purpose known.
 Dark grey: library or runtime code of which only the origin is known. Light grey: not looked at (runtime and licence code).
 
 `python tools/progress.py` writes the page's data, this picture and the table below. Every push to `main` that changes them publishes the page
@@ -70,13 +71,44 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Hooks in the running game | planned | `launcher --wait` with a short list of functions. |
 | Findings set to observed | planned | Only what a real session has shown. |
 
+**Rewriting the game in our own C++**
+
+| Milestone | State | |
+|---|---|---|
+| Our functions in place of the original's | done | `pvzre.dll`: ordinary C++, joined to the original by Detours. |
+| Automatic comparison | done | Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`). |
+| Board, plants, zombies, projectiles | **in progress** | Rewritten in batches, each proven the same. |
+| Modes, garden, screens, players | planned |  |
+| Animation, drawing, sound, framework | planned |  |
+
+**Recording and replaying a game**
+
+| Milestone | State | |
+|---|---|---|
+| Record a real session | planned | Mouse, keys, clock and random numbers of the running game. |
+| Replay it exactly | planned | The same session with the original's functions and with ours must end the same. |
+
+**A program of its own**
+
+| Milestone | State | |
+|---|---|---|
+| Standalone program | planned | Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs. |
+| macOS and 64 bits | planned | Without the parts that only work on 32-bit Windows. |
+
+**Something new**
+
+| Milestone | State | |
+|---|---|---|
+| New modes and new plants | planned | Only after the whole game is rewritten and stands on its own. |
+
 <!-- roadmap:end -->
 
 ## Where to find what
 
 - [`re/`](re/README.md): the notes by topic, `functions.csv` with every function, tables, and the kept outputs of the checks (`re/runs/`).
 - `tools/`: readers for the game's file formats, the emulator and the checks built on it, tools that watch a running game without changing it.
-- `src/`: launcher and observer, a small library that counts calls in the running game.
+- `src/pvzre/`: the rewritten game code. `src/launcher`, `src/observer`: what joins the running game, and a small library that counts calls in it.
 - `CLAUDE.md`, `LOGBOOK.md`: working rules with all commands, and what was done when.
 
 The tools need your own copy of the game in `Plants Vs Zombies/`, which git ignores, and Python 3.12 with `capstone`, `unicorn` and `pefile`.
+After cloning, switch on the check before commits: `git config core.hooksPath .githooks`.

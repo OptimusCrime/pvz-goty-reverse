@@ -175,8 +175,8 @@
   <header class="masthead">
     <div>
       <h1>Plants vs. Zombies, taken apart</h1>
-      <p class="lede">How the original program from 2010 works: every function of the game named, its rules written down in our own words,
-        and checked against the original's own code. No game files, no copied code.</p>
+      <p class="lede">How the original program from 2010 works, and a new program that behaves the same, written from scratch in our own C++.
+        Every rewritten function is tested against the original. No game files, no copied code: playing will need your own copy of the game.</p>
     </div>
     <div class="generated" id="generated"></div>
   </header>
@@ -263,8 +263,8 @@
 <script>
 "use strict";
 const data = window.PROGRESS_DATA, NOTES = "https://github.com/OptimusCrime/pvz-goty-reverse/blob/main/re/";
-const [READ, RUN, OBSERVED] = [3, 4, 5], ORDER = [5, 4, 3, 2, 1, 0];  // kinds, best first
-const LIGHT = new Set([1, 4, 5]);  // kinds whose colour takes white letters
+const [READ, RUN, OBSERVED, OURS] = [3, 4, 5, 6], ORDER = [6, 5, 4, 3, 2, 1, 0];  // kinds, best first
+const LIGHT = new Set([1, 4, 5, 6]);  // kinds whose colour takes white letters
 const $ = (id) => document.getElementById(id);
 const hex = (a) => "0x" + a.toString(16).padStart(8, "0");
 const pct = (part, whole, digits = 1) => {  // never rounded up to 100% while something is left
@@ -495,6 +495,7 @@ $("standing").innerHTML = [
   [pct(game.known, game.size), "of the game's code documented", `in ${fmt(data.notes)} notes, each rule in our own words`, "functions"],
   [pct(game.ran, game.size), "of the game's code run in the emulator", "the original's own machine code, called by our tests", "tests"],
   [pct(game.both, game.conditions), "of the game's conditions seen both ways", `by ${fmt(data.claims)} written claims and the other test tools`, "tests"],
+  [`${fmt(tree.counts[OURS])}`, "functions rewritten in our own C++", `${pct(game.bytes[OURS], game.size)} of the game's code; same results as the original in every test`, "functions"],
   [fmt(tree.counts[OBSERVED]), "functions checked in the running game", "the next big step: it needs a real play session", "overview"],
   [`${done} of ${milestones.length}`, "milestones reached", "", "overview"],
 ].map(([n, part, about, tab]) => `<li><b>${n}</b><span><a class="part" href="#${tab}">${part}</a>${about ? `<br><span class="muted">${about}</span>` : ""}</span></li>`).join("");

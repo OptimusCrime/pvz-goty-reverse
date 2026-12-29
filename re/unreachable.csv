@@ -1,0 +1,2 @@
+function,way,reason
+Board_CountZombies,0x40c086->0x40c0b1,Board_NextZombie never hands out a removed enemy

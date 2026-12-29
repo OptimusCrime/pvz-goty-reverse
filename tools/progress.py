@@ -7,9 +7,9 @@ From re/functions.csv, re/coverage.csv (what ran in the emulator, tools/coverage
 import collections, csv, datetime, html, json, pathlib, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATUSES = ["unknown", "classified", "identified", "documented", "observed"]  # as in re/functions.csv
-KINDS = ["unknown", "classified", "identified", "read", "run", "observed"]  # as shown: "documented" split by whether the function ran in the emulator
-COLOURS = ["#c9ccd1", "#7d8590", "#f2c86b", "#a8c8e6", "#4f8fc0", "#3d9a50"]
-LABELS = ["Not looked at", "Library or runtime, only its origin known", "Purpose known", "Documented from reading the code", "Documented, and run in the emulator", "Checked in the running game"]
+KINDS = ["unknown", "classified", "identified", "read", "run", "observed", "ours"]  # as shown: "documented" split by whether the function ran in the emulator; ours: rewritten, and the same as the original in tools/emutest.py (re/verified.csv)
+COLOURS = ["#c9ccd1", "#7d8590", "#f2c86b", "#a8c8e6", "#4f8fc0", "#3d9a50", "#7a4fb5"]
+LABELS = ["Not looked at", "Library or runtime, only its origin known", "Purpose known", "Documented from reading the code", "Documented, and run in the emulator", "Checked in the running game", "Rewritten in our own C++, same as the original in tests"]
 CATEGORIES = {"game": "Game code (PopCap)", "framework": "PopCap's framework", "crt": "C and C++ runtime", "thirdparty": "Third-party libraries"}
 # Areas of the game's own code, by the first word of a function's name; the first line that has it counts.
 AREAS = [(a, set(w.split())) for a, w in (
@@ -76,19 +76,19 @@ def picture(tree, width=1600, height=900):
     """The picture of README.md: headline, two bars, the map."""
     n = lambda v: f"{v:.1f}".rstrip("0").rstrip("."); esc = html.escape
     def total(cats): c = collections.Counter(); [c.update({k: s}) for cat in cats for fs in tree[cat].values() for s, k in fs]; return c
-    game = total(["game"]); everything = total(tree); known = sum(game[k] for k in (3, 4, 5))
+    game = total(["game"]); everything = total(tree); known = sum(game[k] for k in (3, 4, 5, 6))
     out = [f'<text x="24" y="66" font-size="56" font-weight="600" fill="#1e2924">{100.0 if known == sum(game.values()) else min(99.9, 100 * known / sum(game.values())):.1f}%</text>', '<text x="224" y="62" font-size="28" fill="#1e2924">of the game code is documented</text>']; y = 100
     for label, c in (("Game code", game), ("All code", everything)):
         out.append(f'<text x="24" y="{y + 27}" font-size="20" font-weight="600" fill="#1e2924">{label}</text>'); x, whole = 170, sum(c.values())
-        for k in (5, 4, 3, 2, 1, 0):
+        for k in (6, 5, 4, 3, 2, 1, 0):
             w = (width - 194) * c[k] / whole; share = f"{100 * c[k] / whole:.1f}%"
             if not w: continue
             out.append(f'<rect x="{n(x)}" y="{y}" width="{n(w)}" height="40" fill="{COLOURS[k]}"/>')
-            if w > 70: out.append(f'<text x="{n(x + w / 2)}" y="{y + 27}" font-size="18" font-weight="600" text-anchor="middle" fill="{"#ffffff" if k in (1, 4, 5) else "#1e2924"}">{share}</text>')
+            if w > 70: out.append(f'<text x="{n(x + w / 2)}" y="{y + 27}" font-size="18" font-weight="600" text-anchor="middle" fill="{"#ffffff" if k in (1, 4, 5, 6) else "#1e2924"}">{share}</text>')
             x += w
         y += 54
     x = 170; y += 8
-    for k in (5, 4, 3, 2, 1, 0):
+    for k in (6, 5, 4, 3, 2, 1, 0):
         w = 24 + 9.2 * len(LABELS[k])
         if x + w > width - 24: x = 170; y += 28
         out.append(f'<rect x="{n(x)}" y="{y}" width="16" height="16" fill="{COLOURS[k]}"/><text x="{n(x + 24)}" y="{y + 14}" font-size="19" fill="#1e2924">{LABELS[k]}</text>'); x += w + 36
@@ -118,9 +118,11 @@ def readme(roadmap):
 
 def main():
     text = (ROOT / "re/functions.csv").read_text(encoding="utf-8"); cover = {r["address"]: r for r in csv.DictReader((ROOT / "re/coverage.csv").read_text(encoding="utf-8").splitlines())}
+    ours = {int(r["address"], 16) for r in csv.DictReader((ROOT / "re/verified.csv").read_text(encoding="utf-8").splitlines()) if r["ok"] == "1"}
     groups, functions, tree, docs = [], [], {}, []
     for r in csv.DictReader(text.splitlines()):
         g = list(place(r)); c = cover.get(r["address"]); ran = bool(c and c["run"] == "1"); k = {"documented": 4 if ran else 3, "observed": 5}.get(r["status"], STATUSES.index(r["status"]))
+        if int(r["address"], 16) in ours: k = 6
         if g not in groups: groups.append(g)
         doc = r["doc"].removeprefix("re/")
         if doc not in docs: docs.append(doc)

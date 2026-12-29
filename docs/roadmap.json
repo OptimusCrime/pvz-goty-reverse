@@ -17,4 +17,18 @@
  {"name":"Checking against the running game","milestones":[
   {"title":"First session with the read-only follower","status":"next","detail":"Needs somebody who plays: `tools/watch.py`, then `tools/follow.py`."},
   {"title":"Hooks in the running game","status":"planned","detail":"`launcher --wait` with a short list of functions."},
-  {"title":"Findings set to observed","status":"planned","detail":"Only what a real session has shown."}]}]}
+  {"title":"Findings set to observed","status":"planned","detail":"Only what a real session has shown."}]},
+ {"name":"Rewriting the game in our own C++","milestones":[
+  {"title":"Our functions in place of the original's","status":"done","detail":"`pvzre.dll`: ordinary C++, joined to the original by Detours."},
+  {"title":"Automatic comparison","status":"done","detail":"Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`)."},
+  {"title":"Board, plants, zombies, projectiles","status":"current","detail":"Rewritten in batches, each proven the same."},
+  {"title":"Modes, garden, screens, players","status":"planned","detail":""},
+  {"title":"Animation, drawing, sound, framework","status":"planned","detail":""}]},
+ {"name":"Recording and replaying a game","milestones":[
+  {"title":"Record a real session","status":"planned","detail":"Mouse, keys, clock and random numbers of the running game."},
+  {"title":"Replay it exactly","status":"planned","detail":"The same session with the original's functions and with ours must end the same."}]},
+ {"name":"A program of its own","milestones":[
+  {"title":"Standalone program","status":"planned","detail":"Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs."},
+  {"title":"macOS and 64 bits","status":"planned","detail":"Without the parts that only work on 32-bit Windows."}]},
+ {"name":"Something new","milestones":[
+  {"title":"New modes and new plants","status":"planned","detail":"Only after the whole game is rewritten and stands on its own."}]}]}

@@ -2,7 +2,9 @@
 
 **Goal (user, 2026-12-29):** reimplement the game from scratch in our own C++, behaving exactly like the original, playable only with the user's own copy of the GOTY edition (Steam), whose files are read at runtime. The same approach as `../settlers3-reverse`: our functions replace the original's one by one through Detours, each proven identical by automated tests, later input recording and replay, at the end a standalone program.
 
-**Limits:** the code is hand-written from our own analysis: no decompiler output, no code from other PvZ projects or published PopCap sources. No game text, art, sound or files in the repository.
+**Afterwards (user, 2026-12-29):** once everything is rewritten and runs without the original exe, drop what is tied to 32 bits and Windows (the game shall run on macOS), as in Settlers 3. New modes and plants come last, only after that.
+
+**Limits:** behaviour must be the same, the code need not be: hand-written from our own analysis, no decompiler output, no code from other PvZ projects or published PopCap sources. Never in the repository: the game's text, art, sound, files, CD keys or serial numbers (`tools/guard.py` runs before every commit; new clone: `git config core.hooksPath .githooks`).
 
 ## Rules
 - `Plants Vs Zombies/` and `analysis/` are ignored by git; never commit anything from them.
@@ -11,6 +13,12 @@
 - Start of a session: read `LOGBOOK.md`. End: update it, run the checks, commit.
 - The repository is public (`origin`, OptimusCrime/pvz-goty-reverse): commit and push finished pieces of work as they come (user, 2026-12-29). Before a push nothing of the game may be in it.
 - When a milestone starts or ends, update `docs/roadmap.json`. Run `python tools/progress.py` before a push: every push to `main` publishes the page (`.github/workflows/pages.yml`).
+
+## Reimplementation
+- `src/pvzre/game/`: plain C++ without Windows, assembler or addresses except in the `REPLACE` lines (`src/pvzre/replace.h`), which say where the original takes its arguments. The game's records: `game/records.h`. Readable names and short comments; a number with a meaning gets a name.
+- A new function: write it, build, `python tools/emutest.py <name>`; it must agree and every condition must be seen both ways. A way that can not happen goes with its reason into `re/unreachable.csv`. The whole run writes `re/verified.csv`, which the progress page shows.
+- After a batch also `python tools/play_both.py some`: whole levels with all our functions, all memory equal.
+- Status `observed` still needs the running game; the emulator does not count.
 
 ## Facts
 - `PlantsVsZombies.exe` is a wrapper. The game is a second program inside it at file offset 0x1A71A2 (2010-12-10, MSVC 9, base 0x400000).
@@ -27,6 +35,8 @@
 | `python tools/progress.py` | write the data of `docs/progress.html`, the picture and the roadmap of `README.md` |
 | `python tools/pak.py list` | list the archive |
 | `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer (cmake is Visual Studio's own, not on the PATH) |
+| `python tools/emutest.py [name]`, `tools/play_both.py [some]` | our functions against the original: one by one, and in whole levels |
+| `python tools/guard.py` | is anything of the game in the repository? |
 | `python tools/check_observer.py` | check the hooks on our own program |
 | `python tools/probes.py [documented\|all\|report]` | write the observer's address list (small by default); `report` reads its log with names |
 | `python tools/check_all.py [--quick]` | every check; `--store` renews the kept outputs in `re/runs/` |
