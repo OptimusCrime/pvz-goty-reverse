@@ -1,16 +1,25 @@
 # Logbook
 
 ## Current focus
-1. **The running game:** nothing is `observed` yet. Order for the first run: `python tools/watch.py`, then `python tools/follow.py`, both read-only; then the observer (`tools/probes.py`, `launcher --wait`). Start the game from Steam.
-2. Real player files and saved levels: `tools/userfile.py`, `tools/savedlevel.py`, once the game has been played on this PC.
-3. Reading is done apart from what is left out on purpose (licence, registration, beta login, C runtime) and stream and number formatting code of the C++ library. What remains is the check in the running game.
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): in batches by area, each function the same as the original in the emulator. What is done: `re/verified.csv` and the progress page. Next: what is left of board, zombies, plants, modes; then screens, players, animation, drawing, framework.
+2. **First session in the running game** (needs the user, about ten minutes, Steam running): `docs/replaying.md`. It answers whether Steam and the wrapper hand on `-record`, whether playing back is exact, and whether our functions hold in the real game. After that also `tools/watch.py` and `tools/follow.py`.
+3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
 ## Open questions
-- Does the observer work in the real game? Checked only on our own program so far.
+- Do observer and `pvzre.dll` work in the real game? Checked only on our own programs so far.
+- Does the wrapper hand Steam's launch options on to the game (`-record`)? Does the time of day matter when playing back?
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2026-12-29 (5): the goal is the whole game in our own code; rewriting begun (the game was not run)
+- **Goal made clear by the user:** the same as Settlers 3, the whole game rewritten, played with one's own copy; behaviour the same, code our own. The limit "documentation only" was our own mistake and is gone. Later: no 32-bit or Windows ties (macOS), then new modes and plants. Never commit files, text or keys of the game: `tools/guard.py` runs before each commit.
+- **Page:** progress page after the model of Settlers 3, published by GitHub Pages (to be switched on in the repository's settings).
+- **How it works:** `REPLACE` bridges the original's odd calling (arguments in any register, others must survive). `tools/emutest.py` runs original and ours on the same emulated level with made-up arguments: result, all memory, registers, calls to the outside, and every condition seen both ways. It found several misreadings at once (yeti's direction, the full magnet, the roof's slope when reading the row).
+- **Whole games:** `tools/play_both.py` plays levels, `tools/play_game.py` a made-up player at the mouse from the main menu, original and ours side by side, all memory compared.
+- **Recording:** the original has a recorder of its own (`-record`, `-play`), with everything from outside in one file. Reader (`tools/recording.py`), checksums after every update (`src/pvzre/replay`), session tool (`tools/session.py`). Only the first two fields of a record hold addresses, so checksums of two runs can be compared.
+- **Joining a process** was checked on a program of our own that lies where the game would (`tools/check_pvzre.py`).
+- **Other work of the day:** 11 ways through the whole program by mouse and keys, 45 more claims on play, fights and puzzles; four more ways are unfinished (`tools/ways_tour.py`: almanac, renaming, losing, going on with a saved level).
 ### 2026-12-29 (4): leftovers (static and emulator only, the game was not run)
 - **Containers:** 1,223 copies of map, list, array and stream code in the framework got their role by the shape of their code (`tools/containers.py`, `re/framework_containers.md`); 22 trees, 8 arrays and 5 lists run against plain Python, all as expected. Many older names were guesses by size and wrong.
 - **Small functions** of the game (367) and the framework (386), textures, mirrored and smoothed drawing: read, partly run. Player number 0x334 has no effect; `minsubdivide` makes fewer, larger textures.

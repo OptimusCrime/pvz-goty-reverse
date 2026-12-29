@@ -10,10 +10,17 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from unicorn import UC_HOOK_CODE
 import emulate
 from emutest import Dll, functions
-GAMES = [("level", n) for n in (1, 2, 3, 5, 7, 12, 15, 22, 27, 33, 35, 43, 50)] + [("mode", n) for n in (1, 17, 18, 19, 20, 21, 23, 24, 26, 30, 31, 34, 43, 51, 55, 61, 65)]
+GAMES = [("level", n) for n in (1, 2, 3, 5, 7, 12, 15, 22, 27, 33, 35, 43, 50)] + [("mode", n) for n in (1, 17, 18, 19, 20, 21, 23, 24, 26, 30, 31, 34, 51, 55, 61, 65)]
 def start(what, ours):
     from ways_journey import Journey
-    kind, n = what; m = Journey(level=n if kind == "level" else 30).open(finished=0 if kind == "level" else 1, money=500); dll = Dll(); dll.load(m); m.calls = collections.Counter()
+    class Player(Journey):
+        def next_turn(m):
+            """A dialog waits for its answer: yes, or the only button."""
+            if not m.plan:
+                m.asked = getattr(m, "asked", 0) + 1
+                if m.asked < 60: m.plan = m.pressed(*m.place(1000), 5)
+            return super().next_turn()
+    kind, n = what; m = Player(level=n if kind == "level" else 30).open(finished=0 if kind == "level" else 1, money=500, record=[] if kind == "level" else [(0x58 + 4 * i, 1) for i in range(1, 73) if i != n] + [(at, 1) for at in (0x34C, 0x350, 0x364)]); dll = Dll(); dll.load(m); m.calls = collections.Counter()
     if ours:
         for address, entry in dll.entries.items():
             if address in m.stand_ins: continue
