@@ -153,9 +153,9 @@ address,size,category,group,name,status,doc,notes
 0x0040bff0,88,game,Game code,sub_0040bff0,unknown,,
 0x0040c050,128,game,Game code,sub_0040c050,unknown,,
 0x0040c0d0,59,game,Game code,sub_0040c0d0,unknown,,
-0x0040c110,368,game,Game code,sub_0040c110,unknown,,
+0x0040c110,368,game,Game code,Board_TrySave,classified,re/saved_level.md,calls SavedLevel_Save
 0x0040c280,51,game,Game code,sub_0040c280,unknown,,
-0x0040c2c0,89,game,Game code,sub_0040c2c0,unknown,,
+0x0040c2c0,89,game,Game code,Board_TryLoad,classified,re/saved_level.md,calls SavedLevel_Load
 0x0040c320,71,game,Game code,sub_0040c320,unknown,,
 0x0040c370,60,game,Game code,sub_0040c370,unknown,,
 0x0040c3b0,103,game,Game code,sub_0040c3b0,unknown,,
@@ -1574,7 +1574,7 @@ address,size,category,group,name,status,doc,notes
 0x0048f8e0,73,game,Game code,sub_0048f8e0,unknown,,
 0x0048f930,86,game,Game code,sub_0048f930,unknown,,
 0x0048f990,28,game,Game code,sub_0048f990,unknown,,
-0x0048f9b0,142,game,Game code,sub_0048f9b0,unknown,,
+0x0048f9b0,142,game,Game code,SyncBytes,documented,re/saved_level.md,"length first, then the bytes; a wrong length or short file marks the load as failed and gives zeros"
 0x0048fa40,167,game,Game code,sub_0048fa40,unknown,,
 0x0048faf0,153,game,Game code,sub_0048faf0,unknown,,
 0x0048fb90,147,game,Game code,sub_0048fb90,unknown,,
@@ -1583,21 +1583,21 @@ address,size,category,group,name,status,doc,notes
 0x0048fda0,188,game,Game code,sub_0048fda0,unknown,,
 0x0048fe60,118,game,Game code,sub_0048fe60,unknown,,
 0x0048fee0,232,game,Game code,sub_0048fee0,unknown,,
-0x0048ffd0,767,game,Game code,SavedLevel_Sync,identified,,reads or writes the board's parts in order; called by the load and save functions
-0x004902d0,764,game,Game code,SavedLevel_FixPointers,classified,,goes over all six pools after SavedLevel_Sync; purpose inferred
-0x004905d0,269,game,Game code,SavedLevel_Other,classified,,the other caller of SavedLevel_Sync; also calls 0x4902d0
+0x0048ffd0,767,game,Game code,SavedLevel_Sync,documented,re/saved_level.md,"one function for both directions, in order"
+0x004902d0,764,game,Game code,SavedLevel_FixPointers,documented,re/saved_level.md,runs only after a load
+0x004905d0,269,game,Game code,SavedLevel_Load,documented,re/saved_level.md,"checks the header, syncs, then repairs pointers; called from 0x40c2c0"
 0x004906e0,5,game,Game code,sub_004906e0,unknown,,
-0x004906f0,405,game,Game code,SavedLevel_FromFile_or_ToFile,classified,,builds the game%d_%d.dat name; direction not established
+0x004906f0,405,game,Game code,SavedLevel_Save,documented,re/saved_level.md,"writes the header, syncs, writes the file; called from 0x40c110"
 0x00490890,187,game,Game code,sub_00490890,unknown,,
-0x00490950,229,game,Game code,sub_00490950,unknown,,
-0x00490a40,229,game,Game code,sub_00490a40,unknown,,
-0x00490b30,229,game,Game code,sub_00490b30,unknown,,
-0x00490c20,229,game,Game code,sub_00490c20,unknown,,
-0x00490d10,232,game,Game code,sub_00490d10,unknown,,
+0x00490950,229,game,Game code,SyncZombiePool,documented,re/saved_level.md,"three header values, then the used records"
+0x00490a40,229,game,Game code,SyncPlantPool,identified,re/saved_level.md,same size and shape as SyncZombiePool
+0x00490b30,229,game,Game code,SyncProjectilePool,identified,re/saved_level.md,same shape
+0x00490c20,229,game,Game code,SyncCoinPool,identified,re/saved_level.md,same shape
+0x00490d10,232,game,Game code,SyncLawnMowerPool,identified,re/saved_level.md,same shape
 0x00490e00,260,game,Game code,sub_00490e00,unknown,,
 0x00490f10,229,game,Game code,sub_00490f10,unknown,,
 0x00491000,229,game,Game code,sub_00491000,unknown,,
-0x004910f0,229,game,Game code,sub_004910f0,unknown,,
+0x004910f0,229,game,Game code,SyncPool_ec,identified,re/saved_level.md,"grid items, and a second pool with the same record size"
 0x004911e0,229,game,Game code,sub_004911e0,unknown,,
 0x004912d0,475,game,Game code,sub_004912d0,classified,,"constructs or destroys vtable_6f92a0, vtable_6f93d8"
 0x004914b0,74,game,Game code,sub_004914b0,classified,,"vtable slot of vtable_6f92a0[0]; constructs or destroys vtable_6f92a0, vtable_6f93d8"
