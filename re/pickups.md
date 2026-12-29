@@ -30,7 +30,7 @@ Read from the code and measured in the emulator (`tools/pickups.py`, results in 
 | 6 | enters from the right in a high arc |
 | 7 | does not move |
 
-**Staying:** 750 updates at rest, then fades for 15. Types 3, 17 and 23 stay 1,500. The types shown in the middle of the screen when picked
+**Staying:** 750 updates at rest, then fades for 15. Types 3, 17 and 23 stay 1,500. *In mode 31 they age only while a round plays (challenge 0x54 = 10), not while the player builds.* The types shown in the middle of the screen when picked
 up (0x436cd0: 7 to 15, 18 to 22, 24) and 25 to 27 did not go within 5,000.
 
 ## Lawnmowers
@@ -52,4 +52,4 @@ up (0x436cd0: 7 to 15, 18 to 22, 24) and 25 to 27 did not go within 5,000.
 - **Speed:** 3.33 per update, 2.5 for kind 1. For 25 updates after the start, and 50 after each later hit, it is slower and speeds up again.
 - It takes every zombie on its way and is gone past x 800; *an ordinary one in a water row sinks at x 50.*
 - The wave number of the last use is stored per row at board + 0x608.
-- Mowers in reserve: board 0x620 counts them; while there are any, a new one comes in for a used one (0x45ef20).
+- Mowers in reserve: board 0x620 counts them; while there are any, a new one comes in for a used one (0x45ef20), *unless the level is won or ending (0x5624, 0x561c, 0x5618)*.

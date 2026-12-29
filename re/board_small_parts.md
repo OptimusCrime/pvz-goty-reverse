@@ -26,7 +26,7 @@ A hint flashes for 300 (plant 0xbc).
 ## Vases and zombie puzzles
 - 0x42d150: advice about the shovel, level 35 only, once per board. 0x42efd0: the goal, shown at the start of a zombie puzzle.
 - 0x425950: in the pause between the rounds of the vases a click or key moves the neighbour's talk on; at lines 2702 and 2801 the new vases are placed, with a sound.
-- 0x42d520: is a present due? Every third round in mode 70, every tenth in 60, never elsewhere; asked for the last brain.
+- 0x42d520: is a present due? *Every third round in mode 70, every tenth in 60, every round in the other modes*, never in the adventure (read); asked for the last brain.
 - 0x42e300: puts a number of plants of one type on free squares, evenly drawn, in one row or in all, only left of the red line; fewer if there is no room. Types 3 and 22: [puzzle_rules.md](puzzle_rules.md).
 - **A zombie from a packet (0x42dce0)** starts *30 left of its square's edge: column 5 at x 410; type 20 right on it, x 440*, with the column at 0x80.
 - 0x42f720: a zombie bites a brain, one point a bite; at 0 it is swallowed and counted. 0x42f270: packets 60 to 74 are zombies.

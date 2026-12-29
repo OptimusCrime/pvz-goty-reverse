@@ -38,7 +38,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 |---|---|
 | 20, 24 | match three on 8 x 5 squares with types 0, 3, 5, 8, 29, 31. Upgrades: 7 for 1,000, 10 for 500, 23 for 250, new board 100, repair of a hole 200. An eaten plant leaves a hole. Details below |
 | 19 | packets fall from the sky: first after the start value, then every 500 + random(500), at x 100 + random(550); lasts like a coin. Kinds the player owns and that suit the scene, no upgrades, not 1, 9, 35, 37, 48 (code) |
-| 23 | aquarium: two of type 11 swim. Health 200, 10 less every 100; from 150 down they look for food, which gives 200 up to the maximum. Food costs 5 sun, three pieces at most. One sun per zombie after about 250, then about every 1,200. Zombie packet 100, trophy 1,000. Lost when none is left (they live 2,000 without food) |
+| 23 | aquarium: two of type 11 swim. Health 200, 10 less every 100; from 150 down they look for food *that is at least 15 updates old*, which gives 200 up to the maximum. Food costs 5 sun, three pieces at most. One sun per zombie after about 250, then about every 1,200. Zombie packet 100, trophy 1,000. Lost when none is left (they live 2,000 without food) |
 | 26 | four gates in two pairs (grid items 4 and 5) carry zombies, projectiles and mowers. One of the gates moves after 9,000, then every 6,000; warning 500 before; the old one fades for 120 |
 | 28 | all rows iced from column 5 on, sleds can come at once; first wave after 4,500 |
 | 29 | the level routine (0x418d70) runs a second time in every update: zombies, waves and all else twice as fast (code) |
@@ -54,4 +54,4 @@ Read from 0x424a60 to 0x426520 and played by an automatic player, 360 moves (`to
 - New plants fall in from above; the board is still again 80 updates after a plain move, 95 to 145 with a chain.
 - The progress meter (board 0x5628) goes from 1 to 150 with the points.
 - 1,500 updates without a move show a possible one. Without any left, all plants are replaced after 500; the same can be bought for 100.
-- The first run opens the four packets; the fifth (repair) appears with the first hole.
+- The first run opens the four packets; the fifth (repair) appears with the first hole *made after that*.

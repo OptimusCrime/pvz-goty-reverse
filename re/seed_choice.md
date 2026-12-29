@@ -9,9 +9,9 @@ When it comes, how long it slides, Dave's own picks and the list of questions be
 | 100 | (154, 545) 156 x 42 | start, grey (64) until all slots are filled | always |
 | 101 | (332, 546) 100 x 30 | random choice, starts at once | only with the cheat flag app 0x915 |
 | 102 | (22, 561) 111 x 26 | look at the lawn | survival's later rounds |
-| 103 | (560, 572) 111 x 26 | almanac | from level 15 |
+| 103 | (560, 572) 111 x 26 | almanac | from level 15, *or in a later adventure* |
 | 104 | (681, -10) 117 x 46 | options | always |
-| 105 | (680, 572) 111 x 26 | store | from level 25 or player 0x374 |
+| 105 | (680, 572) 111 x 26 | store | from level 25 or player 0x374, *or in a later adventure* |
 | 106 | (464, 515) | copying plant | if type 48 is owned |
 
 Fields: 0xa0 start, 0xa4 lawn, 0xa8 store, 0xac almanac, 0xb0 random, 0xb4 menu, 0xb8 copying plant, 0xd28 app, 0xd2c board, 0xd34 clock, 0xd38 packets in flight, 0xd3c chosen,
@@ -49,15 +49,15 @@ Asked one after the other, but pool is skipped when sun was asked*; each with "y
 
 | Situation* | Asked |
 |---|---|
-| level 8 or later, by day or night, no sun maker | sun |
+| level 8 or later, by day or night, no sun maker; *not in later rounds of survival* (0x43ecc0) | sun |
 | level 22, later adventure, neither sun maker nor pool plant | sun only |
 | level 11, first adventure, neither 8 nor a sun maker | both: type 8, then sun (own text for this level) |
 | later adventure, level 11 | sun only |
 | level 21, first adventure, no 16 | own text for this level |
-| pool without 16, 19 and 24 | pool |
+| pool without 16, 19 and 24; *not in later rounds of survival* | pool |
 | roof in the first adventure, 33 not known yet | nothing |
 | roof later, without 33 (not in the trial) | roof |
-| level 33 (type 16 comes) without 26, 27 and 43 | flying enemies |
+| type 16 is among the planned enemies (level 33) without 26, 27 and 43, *and no 43 or 26 stands on the lawn already* (0x493a40) | flying enemies |
 | modes 22, 36, 40 without 29; 3; 3, 29 and 37 | what the picture needs |
 
 *The upgrades are looked at last, in this order: 40 (on 7), 44 (39), 41 (1), 46 (21), 47 (34), 45 (31), 42 (10), 43 (16).* Not in modes 1 to 15.

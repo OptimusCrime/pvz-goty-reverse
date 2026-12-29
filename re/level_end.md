@@ -4,7 +4,7 @@ Read from the code; the lines marked * were run in the emulator (`tools/last_zom
 
 ## The last zombie's reward (0x544900)
 When a zombie dies, its place becomes the reward if all waves are out, no other enemy with a head is left, the level is not already ending and no reward has been given (board 0x5624).
-Zombies with 0x6c at -2 or -3 (the street's and the made-up ones) never count. In hammer levels the wave countdown must also have run out; in vase levels every vase must be open;
+Zombies with 0x6c at -2 or -3 (the street's and the made-up ones) never bring the reward themselves, *but standing there alive with a head they hold it back like any other*. In hammer levels the wave countdown must also have run out; in vase levels every vase must be open;
 against the last enemy only type 25 itself brings it. All other zombies are removed when the reward falls, unless survival rounds remain (0x4113a0).
 
 | Level or mode | What it leaves* |
@@ -28,7 +28,7 @@ against the last enemy only type 25 itself brings it. All other zombies are remo
 4. At 300 before the end a sound is played, except in the five levels above and between rounds.
 5. *If the player leaves earlier, 0x40f740 pays every mower that still waits (5 each, not in levels 1 to 10 of the first adventure), but only the coins already picked up; what still lies there is lost.*
 
-**With rounds left** (modes 1 to 15, 31, vase 60, zombies 70, level 35) 0x561c counts 500 down instead. Then the vase and zombie levels place the next set, mode 31 lets the player
+**With rounds left** (modes 1 to 15, 31, vase 60, zombies 70, level 35) 0x561c counts 500 down instead (*level 35: at 300 the neighbour comes, the field is cleared and the count jumps to 100*; it stands still while they speak, and the talk places the next vases: read, 0x40f3f0, 0x425950). Then the vase and zombie levels place the next set, mode 31 lets the player
 plant again, and modes 1 to 15 are saved at 1 and go to the choice of plants (0x40e1c0). *Mode 31's board does not finish.*
 Between the rounds of mode 31 (0x430460) all packets are ready again and *the counter 0x54 of plants in states 13 (type 6), 35 (type 47), 26 and 27 (type 31) becomes at most 200*.
 Between survival rounds the time left of the ice becomes at most 500 (0x40f860).

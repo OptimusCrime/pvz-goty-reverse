@@ -81,7 +81,7 @@ A new place is any free square of columns 0 to 9 outside the rows of the pair. *
 
 ## Hammer (30, level 15)
 - *Mode 30: 12 waves of 2,000 updates, 22,500 in all; 12 zombies in the first, about 20 in the middle, 33 to 50 before the last, which has 20 at once.* They rise from graves; from the second wave on each brings the graves up to 5, at least one more: *10 to 20*. Level 15 has 8 waves.
-- *The first group comes at once when a wave starts, only the last wave waits 300*; none in the last 300 of a wave. The pause between groups falls from 100-200 to 30-60. Groups are of one, later two or three. *Type 2 from wave 5, type 4 from wave 7. Speed 0.5 to 1 at first, up to 3 later.*
+- *The first group comes at once when a wave starts, only the last wave waits 300*; none in the last 300 of a wave. The pause between groups falls from 100-200 towards 30-60 with (wave - 1) / 11: *before the last wave 37-73 in mode 30, but 62-124 in level 15 with its 8 waves*. Groups are of one, later two or three. *Type 2 from wave 5, type 4 from wave 7. Speed 0.5 to 1 at first, up to 3 later in mode 30, up to 2 in level 15.*
 - A blow hits the front-most zombie within 45 pixels: 900 off a head item, otherwise the zombie. *Type 0 one blow, 2 two, 4 three.* Suns and coins in reach are taken along. The bank slides in with the first sun.
 
 ## Last stand (31)

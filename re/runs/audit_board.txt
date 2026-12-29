@@ -1,0 +1,47 @@
+board_small_parts: a present is due every third round in mode 70, every tenth in 60, every round elsewhere: {'1-30': '51-59 61-69', '10 20 30': '60', '3 6 9 12 15 18 21 24 27 30': '70'}: agrees
+board_small_parts: the repair packet is there while there is a hole, only with five packets (four without, with a hole; five the same): [0, 0, 0, 1]: agrees
+board_small_parts: the shovel advice comes in level 35 only: [1, 0]: agrees
+board_small_parts: last stand's button at (300, 559) 210 wide before the first round, at (270, 559) 257 wide later; not while it plays, nor in the pause: [(300, 559, 210), (270, 559, 257), None, None]: agrees
+seed_choice: survival without a sun maker: question in the first round, not in a later one: [1, 0]: agrees
+seed_choice: survival on the pool without 16, 19, 24: question in the first round, not in a later one: [1, 0]: agrees
+seed_choice: survival on the roof without 33: question in the first round and in a later one: [1, 1]: agrees
+seed_choice: level 33 without 26, 27, 43: question with an empty lawn, with a type 0, a 43, a 26 standing (not for the last two): [1, 1, 0, 0]: agrees
+seed_choice: a click while looking at the lawn sets the timer to 251 between 100 and 250 (exact limits read again), not in the other state: [100, 251, 251, 251, 100, 101, 250, 251]: read again
+seed_choice: almanac from level 15, store from level 25 or by 0x374; both in level 1 of a later adventure: [15, True, 25, True, True]: agrees
+pickups: a sun stays 750 at rest and fades for 15; type 3 stays 750 longer: (765, 750): agrees
+pickups: in last stand a sun ages while a round plays, not while building: [765, 'never']: agrees
+pickups: way 5 is picked up by itself after 80 updates, sun and money: [80, 80]: agrees
+pickups: one of types 1 and 2 that fades away starts the count again, no other type: 1-2: agrees
+pickups: while there are mowers in reserve one comes in for a used one, not when the level is won or ends (reserve, mowers): [(1, 5), (2, 4), (2, 4), (2, 4)]: agrees
+pickups: mowers go 3.33 per update, those for water 2.5, and are gone past x 800: [3.33, True, 2.5, True]: agrees
+objects_life: a flattened mower lies 500 updates and takes no part: (500, 0): agrees
+objects_life: lying time 1,500 for 3, 17, 23 and marked ones, 750 for others; 6,000 for all in the garden; packets 1,500 in the vase modes, mode 18 and level 35: [{750: '1-2 4-16 18-22 24-27', 1500: '3 17 23'}, 1500, 6000, 6000, '18 51-60', 1500]: agrees
+objects_life: marked: those shown in the middle and 25 to 27; 1 and 2 only in level 11 of the first round until one was dropped: ['1-2 7-15 18-22 24-27', '7-15 18-22 24-27', '7-15 18-22 24-27', '7-15 18-22 24-27']: agrees
+objects_life: sun flies to 15, 0, money to 39, 558, trophies to 35, 487: [True, True, True]: agrees
+objects_life: a plant for the garden shines 200 updates, then fades for 15: (200, 215): agrees
+objects_life: shots' boxes (left, top, width, height for a picture of 40 x 30): {(-15, 0, 55, 30): '0-1 13', (0, 0, 40, 30): '2 4 7 9-10 12', (20, 0, 60, 30): '3 5', (0, 0, 30, 30): '6', (-25, 0, 65, 30): '8', (-95, -100, 230, 230): '11'}: agrees
+objects_life: a torch makes 0 into 6, 1 into 0; the same column does not work twice, the next one does: [6, 0, 0, 6]: agrees
+waves: big waves: every 10th; first adventure under 10 waves the last; never in level 1 the first time (waves, indices): [(4, 'none'), (20, '9 19'), (8, '7'), (20, '9 19'), (20, '9 19'), (20, '9 19')]: agrees
+waves: more than 400 passed and health at or below the threshold cut the time to 200, a shorter time stays: [2000, 200, 2000, 200, 150]: agrees
+waves: the pause of 750 begins before a big wave only: [[], [750]]: agrees
+board_life: killed in a circle: rows one up and down, not one beyond the reach, only the dead are counted; ladders within one column and row: (3, [1, 2, 3], ((2, 1), (4, 3), 9)): agrees
+board_life: survival's last wave: one more grave at night only, under 8 in modes 1 to 5, under 12 in the others (with 7, 8, 11, 12): [[0, 0, 0, 0], [1, 0, 0, 0], [1, 1, 1, 0], [1, 1, 1, 0]]: agrees
+board_life: new graves of the waves stand in columns 4 to 8: 4-8: agrees
+level_end: reward: alone yes; other with a head no, without yes, other at -2 and -3 counts too, so no; itself at -2 and -3 no; a wave left no; hammer level with time left no, without yes: [True, False, True, False, False, False, False, False, False, True]: agrees
+level_end: picked up at the end: money, sun, 17, 23, 25 to 27; money in way 5 not: ['1-6 17 23 25-27', '4-6 17 23 25-27']: agrees
+level_end: between the rounds of level 35 the count goes from 300 to 100: after 199 and 200 updates: [301, 100]: agrees
+level_end: mowers left pay from level 11 on in the first adventure, always in later ones: ['11-50', '1-50']: agrees
+minigames: hammer, mode 30: the pause between groups has fallen to 30-60 before the last wave, speed up to 3: 12 waves, pause 30-60 or a little more, speed up to 3: agrees
+minigames: hammer, level 15: does not get as far: 8 waves, pause 62-124, speed up to 2: agrees
+minigames: types allowed: modes 1 to 5 0 and 2, 6 to 15 and those without a list 0, 2, 4; from the second adventure on 19 as well, not in 30 and 25, which has its own list: {'0 2': [(0, 1), (0, 5)], '0 2 4': [(0, 6), (0, 15), (0, 22), (0, 36), (0, 30), (2, 30)], '0 2 7 11': [(0, 25), (2, 25)], '0 2 19': [(2, 1), (2, 5)], '0 2 4 19': [(2, 6), (2, 15), (2, 22), (2, 36)]}: read again
+minigames: a gate's new place is any free square of columns 0 to 9 outside the rows of the pair: ('0-9', 3, True): agrees
+minigames: mode 37 lets fall type 6 instead of 4: [[4], [6]]: agrees
+minigames: pictures: no end with one missing, none with a wrong plant there, end with the right one: [(0, 0, 1), (0, 0, 1), (0, 0, 1)]: agrees
+puzzles: belt waits with 0, 4, 5, 6, 7, 8, 9 packets and their factors: {'L10': [400, 400, 425, 425, 500, 500, 1000], 'L50': [350, 350, 371, 371, 437, 437, 875], 'm35': [350, 350, 371, 371, 437, 437, 875], 'm26': [600, 600, 637, 637, 750, 750, 1500], 'm46': [600, 600, 637, 637, 750, 750, 1500], 'm21': [800, 800, 850, 850, 1000, 1000, 2000], 'm27': [1200, 1200, 1275, 1275, 1500, 1500, 3000]}: agrees
+puzzles: weight 1 for type 16 with 18, for 33 with 35, in mode 27 with 45, not with one fewer: [[False, False, True], [False, False, True], [False, False, False, True]]: agrees
+puzzles: aquarium: from health 150 down they eat, 200 more up to the maximum of 300; food of 14 updates not yet, of 15: [300, 151, 150, 300]: agrees
+puzzles: match three: a hole brings the fifth packet once the first run has opened four, none before that (packets after a hole with 0 and with 4): [0, 5]: agrees
+puzzles: match three: 1,500 updates without a move light up the three plants of a possible one: (1500, 3): agrees
+data_details: rectangles that only meet at an edge do not overlap: [0, 1, 0, 0, 1]: agrees
+data_details: a new pot plant wants 3 to 5 waterings and faces one of two ways: ('3-5', '0-1', 7): agrees
+46 claims, 44 agree, 2 read again

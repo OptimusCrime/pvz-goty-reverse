@@ -14,7 +14,7 @@ Read from the code. Lines marked * were run in the emulator (`tools/object_rules
 - **Types 17 and 19** (a plant for the garden) shine for 200, then fade; with 32 plants in the first garden only a message. **Types 23 and 24** (chocolate) count at player 0x254, which starts at 1,001 for one.
 - In level 11 of the first round the first money shows a hint.
 - **Marked coins** (0x436d30, asked once when a coin is made, kept at 0xc8): the types shown in the middle, 25 to 27, and money of types 1 and 2 in level 11 of the first round until some has been dropped there (board 0x5764). When it lands such a coin gets a marker effect and 0xc9 is set.
-- Lying time: 750, or 1,500 for types 3, 17, 23 and those marked at 0xc9; a packet (16) in the vase levels and mode 18 1,500; in the garden everything 6,000.
+- Lying time (in mode 31 only while a round plays): 750, or 1,500 for types 3, 17, 23 and those marked at 0xc9; a packet (16) in the vase levels and mode 18 1,500; in the garden everything 6,000.
 
 ## Fixed items (kind at 0x8, look or state at 0xc, column and row at 0x10, 0x14, count at 0x18)
 | Kind | What | Course |
