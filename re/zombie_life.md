@@ -1,0 +1,82 @@
+# A zombie from its arrival to its end
+
+Read from the code. Numbers of states, speeds and attacks: [zombies.md](zombies.md). Lines marked * were run in the emulator (`tools/zombie_rules.py`).
+
+## One update (0x53f850)
+1. Before play and while the level is lost only the zombies of the street or of the losing scene move.
+2. State 2 counts down and is removed; 3 has its own routine; 1 goes on walking while it falls.
+3. Otherwise: the countdown 0x68, then the living part (0x53fd20): sounds, slow and freeze countdowns, height (0x64), the routine of its type (0x53faf0), walking, eating, loss of health without a head.
+4. The flashes 0x54, 0x58, 0x5c count down; 0x74 fades it away and removes it at 0. Attached effects follow.
+
+## Height (0x64)
+| Value | Meaning |
+|---|---|
+| 0 | on the ground of its row |
+| 1, 2 | sinks into water to -40, comes up again (type 11 twice as fast) |
+| 3 | pulled under by plant 19 |
+| 4, 5 | up to 30, down from it: raised ground, square kind 4 |
+| 6 | climbs a ladder: 0.8 per update to 90 (120 on raised ground), slow ones also move back a little |
+| 7 | falls back to the ground, 1 per update, type 3 in state 11 twice as fast |
+| 8 | on the roof in the street and losing scenes |
+| 9 | hangs from a type 20, not drawn by itself |
+| 10 | mode 23, swims |
+
+**Water:** checked at x + 75 and x + 45, both must be water, and not past x 680. It then gets the ring and splashes; with ice on the pool it freezes at once instead (board 0x5630).
+
+## Walking
+- *Slowed ones move at 0.4 of their speed or half their animation. In a dance group one slowed member slows all five, one held, frozen or eating member stops all.*
+- It drifts up or down by at most 1 per update to the height of its row, so roofs and row changes look smooth.
+- The ones that walk to the right (0x5408d0): charmed ones, 17 after it has come up, 19 on its way out.
+- Charmed ones are removed past x 850.
+
+## Eating (0x543f40, 0x542f30)
+- Looked for every 4 updates, every 8 when slowed*: *4 health a bite, 200 in 200 updates, 100 when slowed.* First an enemy of the other side, then a plant.
+- Overlap of 20 pixels with the plant is enough. Not eaten: 19, a jumping 17, flattened or carried plants, 21 and 46 (only 12, 23 and 32 can crush them, unless they stand on water or in a pot).
+- On one square the order is pumpkin, plant, then what they stand on.
+- *Type 12 turns the one that bites it, if it is awake: it walks back at once.* A turned one counts as gone for the level's end.
+- Type 36 gives a wry face and later a change of row; the first bite only starts it.
+- Type 21 with its ladder does not bite plants 3, 23 and 30 but puts the ladder on them, one per square; the other zombies then climb it.
+
+## The jumpers*
+| Type | Over plant 3 | Over plant 23 |
+|---|---|---|
+| 3 | leaps, walks on without the pole | bumps into it, loses the pole, eats |
+| 18 | bounces over and goes on bouncing | loses the device, eats |
+
+A leap over a ladder's square becomes climbing. In bowling levels type 3 jumps straight down.
+
+## Losing things
+| Part | When | Then |
+|---|---|---|
+| shield (0xd8): 1 door, 2 paper, 3 ladder | its health is 0 | 2: stands still, gasps, runs. Sounds of metal for 1 and 3 |
+| head item (0xc4): 1 cone, 2 bucket, 3 helmet, 4 hard hat, 7 bobsled, 8, 9 of the plant heads | its health is 0 | hair appears; 7: all four fall off and walk |
+| arm | below two thirds | not while the hands hold door or paper, nor in water and jumps |
+| head | below one third | this is where the coin falls and where the level may end, not at the last bit of health |
+
+Both keep three looks, changing below two thirds and one third. Flying ones, bobsledders in their sled, 12, 14 in a jump, 20, 22, 23, 25 and 32 lose no parts.
+
+## Ends
+- **Falls over (0x547d70):** state 1 if there is an animation for it; else gone at once. 14 only when it swims, 11 never while it jumps.
+- **Burnt (0x547660):** *with less than 1,800 health it is gone, charred if it stands free on the ground; from 1,800 on it loses 1,800 (type 23: 3,000 to 1,200).* Never type 25 this way.
+- **Mown (0x5472c0):** *12, 17, 22 and 23 vanish at once with an effect; the others are flattened (state 3).*
+- **Shot down machines:** 12 and 22 explode. 12 stands on its hind wheel for 280 first, in one of four cases (left of x 600) differently; a spiked tyre does the same.
+- Removing one (0x544fb0) stops its sound, takes the team of a sled or the prey of a 20 along and asks for the level's reward.
+
+## Types with a plan of their own
+- **Type 20:** target by weight among the squares, 10,000 for one with a plant, 1 for an empty one; no graves, no squares of kind 2, no plants 11 and 47, no second one on the same square.
+  *The last plant of types 1, 9 and 41 that no other is after is left alone: with one of them none was taken, with two one, with four three.*
+  It falls 8 per update; the shadow of its target appears first. *Plant 37 beside the target throws it back: gone after 457 updates instead of 816, and the plant stays.*
+- **Type 8:** walks in for a while, then calls four of type 9: above, below, 100 left and right, only into rows that exist and have the same ground. Lost ones are replaced
+  when it reaches beat 12 of the dance (0x54 of its count runs), unless it has lost its head or is past x 700. Every beat is 20 updates, 23 beats a round, the same for all because it comes from the program's clock.
+- **Type 17:** under ground to x 10, rises to a height of 20, turns; a taken pickaxe (plant 31) brings it up where it is, after 200.
+- **Type 19:** turns and leaves when its own countdown ends.
+- **Type 13:** the sled keeps its row's ice alive; where the ice ends, 6 health per update. All four sit in one record group: 0xf0 the leader, 0xf4 to 0xfc the others.
+- **Type 22:** takes the leftmost plant of its row that is at least 100 left of it.
+- **Graves:** risen ones start 200 deep and need 150 updates, in water 150 deep and 50. Then the state their type starts with.
+
+## Looks
+- Dressing (0x5388b0, 0x538bb0): the shared picture parts are hidden and shown per type; in water rows also the ring. The three typed words for moustache, plant heads and dance change parts here (three moustaches at random).
+- Colours: frozen and slowed blue, charmed reddish, burnt black, just hit brighter; type 25 pulses below a tenth of its health.
+- Water, portals and the edge of the house cut the picture off (0x542a80, 0x548b90).
+- The dance group has a light on it: from 700 updates on it changes colour every 100, five colours.
+- No shadow while jumping, rising, dying, in water, under ground, for 12, 22 and 25, and in mode 23.

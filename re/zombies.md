@@ -1,7 +1,7 @@
 # Zombies: states, damage, effects
 
 Read from the code and checked by running the original functions in the emulator (`tools/zombie_states.py`, `tools/check_emulated.py`).
-Not yet observed in the running game. Times are in updates. All runs: `re/zombie_states.csv`. Yes/no tests: `re/predicates.csv`.
+How a zombie arrives, walks, eats and ends: [zombie_life.md](zombie_life.md). Not yet observed in the running game. Times are in updates. All runs: `re/zombie_states.csv`. Yes/no tests: `re/predicates.csv`.
 Starting values: `re/zombie_start.csv`; it leaves out type 13's head item (300) and gives type 24 70 health, which holds only in some modes (270 otherwise).
 
 ## States (0x28)

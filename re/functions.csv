@@ -1439,7 +1439,7 @@ address,size,category,group,name,status,doc,notes
 0x0047a040,156,game,Game code,Reanim_InterpolateTrack,documented,re/effects.md,
 0x0047a0e0,553,game,Game code,Animation_TrackMatrix,classified,,
 0x0047a310,2041,game,Game code,Animation_DrawTrack,identified,,"one track: picture, text or attached effect"
-0x0047ab10,134,game,Game code,Zombie_CatapultPole,classified,,
+0x0047ab10,134,game,Game code,Zombie_CatapultPole,documented,re/zombie_life.md,
 0x0047aba0,411,game,Game code,Animation_TrackSize,classified,,
 0x0047ad40,163,game,Game code,Reanim_FrameAt,documented,re/effects.md,
 0x0047adf0,181,game,Game code,Reanim_DrawAll,classified,,
@@ -2177,36 +2177,36 @@ address,size,category,group,name,status,doc,notes
 0x005369d0,104,game,Game code,AvatarTermsDialog_MouseUp,identified,,vtable 6fae88 slot 56
 0x00536a40,53,game,Game code,AvatarTermsDialog_SliderMoved,identified,,
 0x00536a80,11,game,Game code,AvatarTermsDialog_BoxCheckedThunk,identified,,Thunk to 0x536540
-0x00536a90,98,game,Game code,Zombie_Construct,classified,re/records.md,called on each newly allocated record
+0x00536a90,98,game,Game code,Zombie_Construct,documented,re/zombie_life.md,called on each newly allocated record
 0x00536b00,7488,game,Game code,Zombie_Initialise,documented,re/records.md,"row, type, a flag, parent, wave"
-0x00538840,105,game,Game code,Zombie_ShowArms,classified,,
-0x005388b0,408,game,Game code,Zombie_HideParts,identified,,everything a plain zombie lacks
-0x00538a50,104,game,Game code,Zombie_RestoreArm,classified,,
-0x00538ac0,138,game,Game code,Zombie_ShowWater,identified,,
-0x00538b50,86,game,Game code,Zombie_HideWater538b50,classified,,
-0x00538bb0,263,game,Game code,Zombie_SetUpReanim,identified,,
-0x00538cc0,285,game,Game code,Zombie_LoadReanim,identified,,
-0x00538de0,262,game,Game code,Zombie_BungeeSquareTaken,identified,,
-0x00538ef0,644,game,Game code,Zombie_BungeePickTarget,identified,,
-0x00539180,240,game,Game code,Zombie_BungeeCarry,identified,,drops off another zombie (0x64 = 9)
-0x00539270,506,game,Game code,Zombie_StartWalkAnimation,identified,,
-0x00539470,244,game,Game code,Zombie_BungeeGrab,identified,,
-0x00539570,375,game,Game code,Zombie_BungeeLiftPlant,identified,,type 20 takes the plant; one planted on water (43) leaves type 16 behind
-0x005396f0,660,game,Game code,Zombie_BungeeLand,identified,,type 20
-0x00539990,461,game,Game code,Zombie_UpdateType20,identified,re/zombies.md,
-0x00539b60,244,game,Game code,Zombie_LosePogo,identified,,
+0x00538840,105,game,Game code,Zombie_ShowArms,documented,re/zombie_life.md,
+0x005388b0,408,game,Game code,Zombie_HideParts,documented,re/zombie_life.md,everything a plain zombie lacks
+0x00538a50,104,game,Game code,Zombie_RestoreArm,documented,re/zombie_life.md,
+0x00538ac0,138,game,Game code,Zombie_ShowWater,documented,re/zombie_life.md,
+0x00538b50,86,game,Game code,Zombie_HideWater538b50,documented,re/zombie_life.md,
+0x00538bb0,263,game,Game code,Zombie_SetUpReanim,documented,re/zombie_life.md,
+0x00538cc0,285,game,Game code,Zombie_LoadReanim,documented,re/zombie_life.md,
+0x00538de0,262,game,Game code,Zombie_BungeeSquareTaken,documented,re/zombie_life.md,
+0x00538ef0,644,game,Game code,Zombie_BungeePickTarget,documented,re/zombie_life.md,
+0x00539180,240,game,Game code,Zombie_BungeeCarry,documented,re/zombie_life.md,drops off another zombie (0x64 = 9)
+0x00539270,506,game,Game code,Zombie_StartWalkAnimation,documented,re/zombie_life.md,
+0x00539470,244,game,Game code,Zombie_BungeeGrab,documented,re/zombie_life.md,
+0x00539570,375,game,Game code,Zombie_BungeeLiftPlant,documented,re/zombie_life.md,type 20 takes the plant; one planted on water (43) leaves type 16 behind
+0x005396f0,660,game,Game code,Zombie_BungeeLand,documented,re/zombie_life.md,type 20
+0x00539990,461,game,Game code,Zombie_UpdateType20,documented,re/zombie_life.md,
+0x00539b60,244,game,Game code,Zombie_LosePogo,documented,re/zombie_life.md,
 0x00539c60,19,game,Game code,Zombie_IsBouncing,documented,re/zombies.md,states 20 to 28; checked in the emulator
-0x00539c80,682,game,Game code,Zombie_UpdateType18,identified,re/zombies.md,
+0x00539c80,682,game,Game code,Zombie_UpdateType18,documented,re/zombie_life.md,
 0x00539f30,338,game,Game code,Zombie_CatapultThrow,documented,re/zombies.md,
-0x0053a090,315,game,Game code,Zombie_CatapultFindTarget,identified,,leftmost plant
+0x0053a090,315,game,Game code,Zombie_CatapultFindTarget,documented,re/zombie_life.md,leftmost plant
 0x0053a1d0,390,game,Game code,Zombie_UpdateCatapult,documented,re/zombies.md,states 67 and 68; 4 loads shown
 0x0053a360,123,game,Game code,Zombie_FlyingEnds,documented,re/zombies.md,state 73 to 74; checked in the emulator
-0x0053a3e0,246,game,Game code,Zombie_UpdateBalloon,identified,,states 74: popping
-0x0053a4e0,223,game,Game code,Zombie_UpdateNewspaper,identified,,state 30 to 31: angry
-0x0053a5c0,969,game,Game code,Zombie_UpdatePoleVaulter,identified,,states 11 and 12
-0x0053a990,66,game,Game code,Zombie_SpikeHeld,identified,,Some plant in state 34 has caught this zombie (plant 0x12c = zombie number)
-0x0053a9e0,1328,game,Game code,Zombie_UpdateDolphinRider,identified,,states 51 to 55
-0x0053af10,948,game,Game code,Zombie_UpdateSnorkel,identified,,states 58 to 62
+0x0053a3e0,246,game,Game code,Zombie_UpdateBalloon,documented,re/zombie_life.md,states 74: popping
+0x0053a4e0,223,game,Game code,Zombie_UpdateNewspaper,documented,re/zombie_life.md,state 30 to 31: angry
+0x0053a5c0,969,game,Game code,Zombie_UpdatePoleVaulter,documented,re/zombie_life.md,states 11 and 12
+0x0053a990,66,game,Game code,Zombie_SpikeHeld,documented,re/zombie_life.md,Some plant in state 34 has caught this zombie (plant 0x12c = zombie number)
+0x0053a9e0,1328,game,Game code,Zombie_UpdateDolphinRider,documented,re/zombie_life.md,states 51 to 55
+0x0053af10,948,game,Game code,Zombie_UpdateSnorkel,documented,re/zombie_life.md,states 58 to 62
 0x0053b2d0,555,game,Game code,Zombie_UpdateJackInTheBox,documented,re/zombies.md,states 15 and 16
 0x0053b500,1486,game,Game code,Zombie_UpdateGargantuar,documented,re/zombies.md,throw and smash
 0x0053bad0,240,game,Game code,Zombie_UpdateThrownImp,documented,re/zombies.md,states 71 (in the air) and 72 (landing)
@@ -2214,145 +2214,145 @@ address,size,category,group,name,status,doc,notes
 0x0053bdb0,395,game,Game code,Zombie_UpdateJalapenoHead,documented,re/zombies.md,
 0x0053bf40,848,game,Game code,Zombie_UpdatePeaHead,documented,re/zombies.md,shoots at plants
 0x0053c290,1140,game,Game code,Zombie_UpdateSquashHead,documented,re/zombies.md,states 92 to 95
-0x0053c710,292,game,Game code,Zombie_LoseBalloonOrPaper,classified,,
-0x0053c840,484,game,Game code,Zombie_JumpOnPlants,identified,,squash head's impact; 500 damage nearby
-0x0053ca30,202,game,Game code,Zombie_LosePickaxe,identified,,a digger without tool walks up
-0x0053cb00,1094,game,Game code,Zombie_UpdateDigger,identified,,states 32 to 36
-0x0053cf50,524,game,Game code,Zombie_SummonBackupDancer,identified,,"row must exist, in water none"
-0x0053d160,216,game,Game code,Zombie_SummonBackupDancers,identified,,four places round it
-0x0053d240,167,game,Game code,Zombie_DancersMissing,identified,,which of four rows can have one
-0x0053d2f0,124,game,Game code,Zombie_PlayTrack,identified,,
-0x0053d370,332,game,Game code,Zombie_BackupDancerRises,identified,,
-0x0053d4c0,543,game,Game code,Zombie_UpdateDancer,identified,,states 40 to 47
-0x0053d6e0,299,game,Game code,Zombie_EnterOrLeavePool,classified,,
+0x0053c710,292,game,Game code,Zombie_BobsledCrash,documented,re/zombie_life.md,
+0x0053c840,484,game,Game code,Zombie_JumpOnPlants,documented,re/zombie_life.md,squash head's impact; 500 damage nearby
+0x0053ca30,202,game,Game code,Zombie_LosePickaxe,documented,re/zombie_life.md,a digger without tool walks up
+0x0053cb00,1094,game,Game code,Zombie_UpdateDigger,documented,re/zombie_life.md,states 32 to 36
+0x0053cf50,524,game,Game code,Zombie_SummonBackupDancer,documented,re/zombie_life.md,"row must exist, in water none"
+0x0053d160,216,game,Game code,Zombie_SummonBackupDancers,documented,re/zombie_life.md,four places round it
+0x0053d240,167,game,Game code,Zombie_DancersMissing,documented,re/zombie_life.md,which of four rows can have one
+0x0053d2f0,124,game,Game code,Zombie_PlayTrack,documented,re/zombie_life.md,
+0x0053d370,332,game,Game code,Zombie_BackupDancerRises,documented,re/zombie_life.md,
+0x0053d4c0,543,game,Game code,Zombie_UpdateDancer,documented,re/zombie_life.md,states 40 to 47
+0x0053d6e0,299,game,Game code,Zombie_RiseStep,documented,re/zombie_life.md,"state 14: out of the ground, then the state of its type"
 0x0053d810,623,game,Game code,Zombie_AquariumFindFood,documented,re/puzzles.md,
 0x0053da80,1047,game,Game code,Zombie_UpdateAquarium,documented,re/puzzles.md,"swims, eats, drops sun"
-0x0053dea0,236,game,Game code,Zombie_UpdateFalling,classified,,0x64 = 1 to 3
-0x0053df90,142,game,Game code,Zombie_UpdateClimb,identified,,"Climbs a ladder: height state 0x64 is 4, falls: 5"
-0x0053e020,115,game,Game code,Zombie_UpdateFallingBodies,classified,,
-0x0053e0a0,20,game,Game code,Zombie_ScaleParticles,classified,,
-0x0053e0c0,90,game,Game code,Zombie_CopyScale53e0c0,classified,,
-0x0053e120,308,game,Game code,Zombie_HideArms,classified,,
-0x0053e260,201,game,Game code,Zombie_HidePole,classified,,
-0x0053e330,1269,game,Game code,Zombie_DropHead,identified,,by type
-0x0053e830,1596,game,Game code,Zombie_DropArm,identified,,by type; the arm flies off
-0x0053ee70,267,game,Game code,Zombie_DieFromDamage,identified,,
-0x0053ef80,136,game,Game code,Zombie_XAfter,identified,,where it will be after so many updates
-0x0053f010,406,game,Game code,Zombie_SpeedNow,identified,,"slowed, frozen, dancing"
+0x0053dea0,236,game,Game code,Zombie_UpdateFalling,documented,re/zombie_life.md,0x64 = 1 to 3
+0x0053df90,142,game,Game code,Zombie_UpdateClimb,documented,re/zombie_life.md,"Climbs a ladder: height state 0x64 is 4, falls: 5"
+0x0053e020,115,game,Game code,Zombie_UpdateFallingBodies,documented,re/zombie_life.md,
+0x0053e0a0,20,game,Game code,Zombie_ScaleParticles,documented,re/zombie_life.md,
+0x0053e0c0,90,game,Game code,Zombie_CopyScale53e0c0,documented,re/zombie_life.md,
+0x0053e120,308,game,Game code,Zombie_HideArms,documented,re/zombie_life.md,
+0x0053e260,201,game,Game code,Zombie_HidePole,documented,re/zombie_life.md,
+0x0053e330,1269,game,Game code,Zombie_DropHead,documented,re/zombie_life.md,by type
+0x0053e830,1596,game,Game code,Zombie_DropArm,documented,re/zombie_life.md,by type; the arm flies off
+0x0053ee70,267,game,Game code,Zombie_DieFromDamage,documented,re/zombie_life.md,
+0x0053ef80,136,game,Game code,Zombie_XAfter,documented,re/zombie_life.md,where it will be after so many updates
+0x0053f010,406,game,Game code,Zombie_SpeedNow,documented,re/zombie_life.md,"slowed, frozen, dancing"
 0x0053f1b0,296,game,Game code,Zombie_UpdateZamboni,documented,re/zombies.md,"ice behind, speed by place"
-0x0053f2e0,73,game,Game code,Zombie_StartWalking,identified,,Special types go to state 91 and walk
-0x0053f330,267,game,Game code,Zombie_UpdateLadder,identified,,states 76 and 77: places the ladder
-0x0053f440,746,game,Game code,Zombie_Walk,identified,,moves by the ground track of the animation
-0x0053f730,256,game,Game code,Zombie_UpdateWalk,identified,,
-0x0053f830,19,game,Game code,Zombie_IsOnBoard,identified,,Row number 0x6c not -2 or -3 (those of the menu and the intro)
-0x0053f850,409,game,Game code,Zombie_Update,identified,,called per zombie by Board_UpdateObjects
-0x0053f9f0,243,game,Game code,Zombie_ClimbLadder,identified,,"0x64 = 6 while a ladder (grid item 3) is there, then 7"
-0x0053faf0,364,game,Game code,Zombie_UpdateByType,identified,,switch on 0x24
+0x0053f2e0,73,game,Game code,Zombie_TurnBackType19,documented,re/zombie_life.md,
+0x0053f330,267,game,Game code,Zombie_UpdateLadder,documented,re/zombie_life.md,states 76 and 77: places the ladder
+0x0053f440,746,game,Game code,Zombie_Walk,documented,re/zombie_life.md,moves by the ground track of the animation
+0x0053f730,256,game,Game code,Zombie_UpdateWalk,documented,re/zombie_life.md,
+0x0053f830,19,game,Game code,Zombie_IsOnBoard,documented,re/zombie_life.md,Row number 0x6c not -2 or -3 (those of the menu and the intro)
+0x0053f850,409,game,Game code,Zombie_Update,documented,re/zombie_life.md,called per zombie by Board_UpdateObjects
+0x0053f9f0,243,game,Game code,Zombie_ClimbLadder,documented,re/zombie_life.md,"0x64 = 6 while a ladder (grid item 3) is there, then 7"
+0x0053faf0,364,game,Game code,Zombie_UpdateByType,documented,re/zombie_life.md,switch on 0x24
 0x0053fc60,184,game,Game code,Zombie_CheckGotThrough,documented,re/zombies.md,"left edge, by type"
 0x0053fd20,539,game,Game code,Zombie_UpdateAlive,documented,re/zombies.md,"sounds, countdowns, walking, eating, loss of health without a head"
-0x0053ff40,75,game,Game code,Zombie_HasGarlicFace,identified,,"Types 0 to 6, 8, 9, 10, 33 can show it, not with board 0x577b"
-0x0053ff90,244,game,Game code,Zombie_ShowGarlicFace,identified,,other head tracks
+0x0053ff40,75,game,Game code,Zombie_HasGarlicFace,documented,re/zombie_life.md,"Types 0 to 6, 8, 9, 10, 33 can show it, not with board 0x577b"
+0x0053ff90,244,game,Game code,Zombie_ShowGarlicFace,documented,re/zombie_life.md,other head tracks
 0x00540090,656,game,Game code,Zombie_UpdateGarlic,documented,re/plants.md,"0xc0: groan at 70, new row at 170, over at 270"
-0x00540320,505,game,Game code,Zombie_Bite,identified,,"each bite: type 12 awake turns the zombie, 36 starts the garlic count, nuts (3, 23, 30) sound softer"
-0x00540520,352,game,Game code,Zombie_CheckHeadless,classified,,loses health without a head
-0x00540680,466,game,Game code,Zombie_UpdateFrame,identified,,body frame; when to bite
-0x00540860,102,game,Game code,Zombie_DrawFlag540860,classified,,
-0x005408d0,125,game,Game code,Zombie_CanTouchGround5408d0,classified,,
-0x00540950,944,game,Game code,Zombie_DrawClipped,identified,,"A picture of the body cut off at the clip height (0x7c, 0x18): rising, under water"
-0x00540d00,956,game,Game code,Zombie_UpdateAnimation,classified,,
-0x005410c0,953,game,Game code,Zombie_DrawBungeeOrHead,classified,,
-0x00541480,549,game,Game code,Zombie_DrawBossOrEaten,classified,,
-0x005416b0,324,game,Game code,Zombie_DrawBungeeTarget,identified,,
-0x00541800,564,game,Game code,Zombie_DrawBossParts,classified,,
-0x00541a40,1776,game,Game code,Zombie_DrawAnimation,identified,,picks the way of drawing by type
-0x00542130,63,game,Game code,Zombie_HeadItemStage,identified,re/zombies.md,compares with thirds of the full health
-0x00542170,111,game,Game code,Zombie_BodyStage,identified,re/zombies.md,
-0x005421e0,63,game,Game code,Zombie_ShieldStage,identified,re/zombies.md,
-0x00542220,537,game,Game code,Zombie_DrawBungeeCord,identified,,
-0x00542440,1456,game,Game code,Zombie_PlaceEffects,classified,,offsets per type
-0x005429f0,73,game,Game code,Zombie_DanceFrame,identified,,"Common step of dancers from the game's counter: 23 steps of 20, or 11 of 10 in state 40"
-0x00542a40,54,game,Game code,Zombie_DanceTrack,identified,,"Which step the dancers show: 44, 45, 46 or 48"
-0x00542a80,306,game,Game code,Zombie_ClipRect,classified,,for water and portals
-0x00542bc0,411,game,Game code,Zombie_HeadPosition,classified,,
-0x00542d60,462,game,Game code,Zombie_Draw,identified,,
-0x00542f30,700,game,Game code,Zombie_CanEatPlant,identified,,
+0x00540320,505,game,Game code,Zombie_Bite,documented,re/zombie_life.md,"each bite: type 12 awake turns the zombie, 36 starts the garlic count, nuts (3, 23, 30) sound softer"
+0x00540520,352,game,Game code,Zombie_ShowBite,documented,re/zombie_life.md,"flash of the bitten plant, crumbs from types 3 and 23"
+0x00540680,466,game,Game code,Zombie_UpdateFrame,documented,re/zombie_life.md,body frame; when to bite
+0x00540860,102,game,Game code,Zombie_DrawFlag540860,documented,re/zombie_life.md,
+0x005408d0,125,game,Game code,Zombie_WalksRight,documented,re/zombie_life.md,"charmed, 17 after rising, 19 leaving"
+0x00540950,944,game,Game code,Zombie_DrawClipped,documented,re/zombie_life.md,"A picture of the body cut off at the clip height (0x7c, 0x18): rising, under water"
+0x00540d00,956,game,Game code,Zombie_UpdateAnimation,documented,re/zombie_life.md,
+0x005410c0,953,game,Game code,Zombie_DrawBobsled,documented,re/zombie_life.md,
+0x00541480,549,game,Game code,Zombie_DrawBungee,documented,re/zombie_life.md,
+0x005416b0,324,game,Game code,Zombie_DrawBungeeTarget,documented,re/zombie_life.md,
+0x00541800,564,game,Game code,Zombie_DrawDancerLight,documented,re/zombie_life.md,
+0x00541a40,1776,game,Game code,Zombie_DrawAnimation,documented,re/zombie_life.md,picks the way of drawing by type
+0x00542130,63,game,Game code,Zombie_HeadItemStage,documented,re/zombie_life.md,compares with thirds of the full health
+0x00542170,111,game,Game code,Zombie_BodyStage,documented,re/zombie_life.md,
+0x005421e0,63,game,Game code,Zombie_ShieldStage,documented,re/zombie_life.md,
+0x00542220,537,game,Game code,Zombie_DrawBungeeCord,documented,re/zombie_life.md,
+0x00542440,1456,game,Game code,Zombie_PlaceEffects,documented,re/zombie_life.md,offsets per type
+0x005429f0,73,game,Game code,Zombie_DanceFrame,documented,re/zombie_life.md,"Common step of dancers from the game's counter: 23 steps of 20, or 11 of 10 in state 40"
+0x00542a40,54,game,Game code,Zombie_DanceTrack,documented,re/zombie_life.md,"Which step the dancers show: 44, 45, 46 or 48"
+0x00542a80,306,game,Game code,Zombie_ClipRect,documented,re/zombie_life.md,for water and portals
+0x00542bc0,411,game,Game code,Zombie_HeadPosition,documented,re/zombie_life.md,
+0x00542d60,462,game,Game code,Zombie_Draw,documented,re/zombie_life.md,
+0x00542f30,700,game,Game code,Zombie_CanEatPlant,documented,re/zombie_life.md,
 0x005431f0,187,game,Game code,Zombie_FindPlantInFront,documented,re/zombies.md,overlap of 20 or more in the same row
-0x005432b0,215,game,Game code,Zombie_FindZombieToEat,identified,,other side only
+0x005432b0,215,game,Game code,Zombie_FindZombieToEat,documented,re/zombie_life.md,other side only
 0x00543390,120,game,Game code,Zombie_SquishAt,documented,re/zombies.md,the plants on a square
-0x00543410,617,game,Game code,Zombie_DestroyZamboni,identified,,
-0x00543680,413,game,Game code,Zombie_DestroyCatapult,identified,,
-0x00543820,319,game,Game code,Zombie_FindPlantToEat,identified,,
+0x00543410,617,game,Game code,Zombie_DestroyZamboni,documented,re/zombie_life.md,
+0x00543680,413,game,Game code,Zombie_DestroyCatapult,documented,re/zombie_life.md,
+0x00543820,319,game,Game code,Zombie_FindPlantToEat,documented,re/zombie_life.md,
 0x00543960,24,game,Game code,Zombie_IsHeld,documented,re/zombies.md,0xb0 or 0xb4 above 0; checked in the emulator
-0x00543980,188,game,Game code,Zombie_CopySpeedToGroup,classified,,
-0x00543a40,22,game,Game code,Zombie_SetReanimSpeed,identified,,Stores 0x124 and sets the animation's speed
-0x00543a60,88,game,Game code,Zombie_SetSpeedOfAnimation,classified,,
+0x00543980,188,game,Game code,Zombie_IsSlowed,documented,re/zombie_life.md,itself or anyone of its dance group
+0x00543a40,22,game,Game code,Zombie_SetReanimSpeed,documented,re/zombie_life.md,Stores 0x124 and sets the animation's speed
+0x00543a60,88,game,Game code,Zombie_SetSpeedOfAnimation,documented,re/zombie_life.md,
 0x00543ac0,507,game,Game code,Zombie_SetAnimationSpeed,documented,re/zombies.md,"0 while held, slower while slowed"
-0x00543cc0,129,game,Game code,Zombie_StartEating,identified,,
-0x00543d50,355,game,Game code,Zombie_ChooseWalkAnimation,identified,,
-0x00543ec0,125,game,Game code,Zombie_StopEating,identified,,
-0x00543f40,522,game,Game code,Zombie_UpdateEating,identified,,
-0x00544150,411,game,Game code,Zombie_Splash,identified,,enters or leaves water
-0x005442f0,326,game,Game code,Zombie_CheckEating,identified,re/zombies.md,
-0x00544440,89,game,Game code,Zombie_AttachmentMoved544440,classified,,
-0x005444a0,63,game,Game code,Zombie_UpdateHeightState,classified,,"Height state 4 while going up, 5 coming down"
-0x005444e0,266,game,Game code,Zombie_TurnToOurSide,identified,,sets 0xb8; achievement for type 8; leaves its dancing group
+0x00543cc0,129,game,Game code,Zombie_StartEating,documented,re/zombie_life.md,
+0x00543d50,355,game,Game code,Zombie_ChooseWalkAnimation,documented,re/zombie_life.md,
+0x00543ec0,125,game,Game code,Zombie_StopEating,documented,re/zombie_life.md,
+0x00543f40,522,game,Game code,Zombie_UpdateEating,documented,re/zombie_life.md,
+0x00544150,411,game,Game code,Zombie_Splash,documented,re/zombie_life.md,enters or leaves water
+0x005442f0,326,game,Game code,Zombie_CheckEating,documented,re/zombie_life.md,
+0x00544440,89,game,Game code,Zombie_OnRaisedGround,documented,re/zombie_life.md,
+0x005444a0,63,game,Game code,Zombie_UpdateHeightState,documented,re/zombie_life.md,"Height state 4 while going up, 5 coming down"
+0x005444e0,266,game,Game code,Zombie_TurnToOurSide,documented,re/zombie_life.md,sets 0xb8; achievement for type 8; leaves its dancing group
 0x005445f0,707,game,Game code,Zombie_EatPlant,documented,re/zombies.md,4 health per bite step; butter and garlic
-0x005448c0,52,game,Game code,Zombie_BiteZombie,identified,,Zombies on different sides: 4 damage a bite
+0x005448c0,52,game,Game code,Zombie_BiteZombie,documented,re/zombie_life.md,Zombies on different sides: 4 damage a bite
 0x00544900,792,game,Game code,Zombie_DropFinalReward,documented,re/level_end.md,"prize, or next round, when the last zombie is gone"
 0x00544c20,372,game,Game code,Zombie_DropLoot,documented,re/rules.md,"which coin falls, by chance table"
-0x00544da0,27,game,Game code,Zombie_DieWithLoot,identified,,Removes the zombie and lets it leave something
-0x00544dc0,144,game,Game code,Zombie_RemoveBobsledTeam,identified,,
-0x00544e50,107,game,Game code,Zombie_BurnBobsledTeam,classified,,
-0x00544ec0,103,game,Game code,Zombie_DropCarriedPlant,identified,,
-0x00544f30,128,game,Game code,Zombie_RemoveCarried,classified,,bungee's catch
-0x00544fb0,360,game,Game code,Zombie_Remove,identified,,"with effects, loot check"
-0x00545120,297,game,Game code,Zombie_AppearSound,identified,,
-0x00545250,210,game,Game code,Zombie_StartLoop,classified,,sound by type
-0x00545330,250,game,Game code,Zombie_Release,identified,,called for each record by ZombiePool_Clear
+0x00544da0,27,game,Game code,Zombie_DieWithLoot,documented,re/zombie_life.md,Removes the zombie and lets it leave something
+0x00544dc0,144,game,Game code,Zombie_RemoveBobsledTeam,documented,re/zombie_life.md,
+0x00544e50,107,game,Game code,Zombie_BurnBobsledTeam,documented,re/zombie_life.md,
+0x00544ec0,103,game,Game code,Zombie_DropCarriedPlant,documented,re/zombie_life.md,
+0x00544f30,128,game,Game code,Zombie_RemoveCarried,documented,re/zombie_life.md,bungee's catch
+0x00544fb0,360,game,Game code,Zombie_Remove,documented,re/zombie_life.md,"with effects, loot check"
+0x00545120,297,game,Game code,Zombie_AppearSound,documented,re/zombie_life.md,
+0x00545250,210,game,Game code,Zombie_StartLoop,documented,re/zombie_life.md,sound by type
+0x00545330,250,game,Game code,Zombie_Release,documented,re/zombie_life.md,called for each record by ZombiePool_Clear
 0x00545430,161,game,Game code,Zombie_SlowDown,documented,re/zombies.md,"0xac to 1000 or 2000, never shorter; checked in the emulator"
-0x005454e0,426,game,Game code,Zombie_DropShield,identified,,
-0x00545690,622,game,Game code,Zombie_DamageShield,identified,re/records.md,
-0x00545900,417,game,Game code,Zombie_DropHeadItem,identified,,
-0x00545ab0,770,game,Game code,Zombie_DamageHeadItem,identified,re/records.md,
-0x00545dc0,1236,game,Game code,Zombie_DamageBody,identified,re/records.md,
+0x005454e0,426,game,Game code,Zombie_DropShield,documented,re/zombie_life.md,
+0x00545690,622,game,Game code,Zombie_DamageShield,documented,re/zombie_life.md,
+0x00545900,417,game,Game code,Zombie_DropHeadItem,documented,re/zombie_life.md,
+0x00545ab0,770,game,Game code,Zombie_DamageHeadItem,documented,re/zombie_life.md,
+0x00545dc0,1236,game,Game code,Zombie_DamageBody,documented,re/zombie_life.md,
 0x005462a0,191,game,Game code,Zombie_TakeDamage,documented,re/records.md,"order: flying, shield, head item, own"
-0x00546360,162,game,Game code,Zombie_PosYForRow,identified,,
-0x00546410,80,game,Game code,Zombie_FreeWithAttachment,classified,,"Frees the attachment, then the zombie"
+0x00546360,162,game,Game code,Zombie_PosYForRow,documented,re/zombie_life.md,
+0x00546410,80,game,Game code,Zombie_FreeWithAttachment,documented,re/zombie_life.md,"Frees the attachment, then the zombie"
 0x00546460,115,game,Game code,Zombie_CanBeSlowed,documented,re/zombies.md,re/predicates.csv; checked in the emulator
 0x005464e0,111,game,Game code,Zombie_CanBeFrozen,documented,re/zombies.md,re/predicates.csv; checked in the emulator
 0x00546550,515,game,Game code,Zombie_CanBeTarget,documented,re/zombies.md,compares with the target flags
-0x00546760,969,game,Game code,Zombie_RiseFromGrave,identified,,also out of water
+0x00546760,969,game,Game code,Zombie_RiseFromGrave,documented,re/zombie_life.md,also out of water
 0x00546b30,70,game,Game code,Zombie_FitsWaterRow,documented,re/levels.md,"Types 0, 1, 2, 4, 11, 14, 16, 26 to 29, 31, 33"
 0x00546b80,131,game,Game code,Zombie_HitBox,documented,re/zombies.md,rectangle
 0x00546c10,176,game,Game code,Zombie_BiteBox,documented,re/zombies.md,by animation
-0x00546cc0,202,game,Game code,Zombie_RemoveColdOrButter,identified,,
-0x00546d90,130,game,Game code,Zombie_ShiftCold546d90,classified,,attachment 0x110
+0x00546cc0,202,game,Game code,Zombie_AttachParticles,documented,re/zombie_life.md,
+0x00546d90,130,game,Game code,Zombie_AttachReanim,documented,re/zombie_life.md,
 0x00546e20,106,game,Game code,Zombie_EndFreeze,documented,re/zombies.md,
 0x00546e90,236,game,Game code,Zombie_Freeze,documented,re/zombies.md,"0xb4; 400 to 600, 300 to 400 when already slowed; 20 damage; checked in the emulator"
-0x00546f80,86,game,Game code,Zombie_IsStillAir546f80,classified,,looks for a plant with this target
-0x00546fe0,91,game,Game code,Zombie_HatAt546fe0,classified,,
-0x00547040,356,game,Game code,Zombie_EndHold,identified,re/zombies.md,
+0x00546f80,86,game,Game code,Zombie_IsPulledUnder,documented,re/zombie_life.md,height 3 or target of a plant 19
+0x00546fe0,91,game,Game code,Zombie_StopHatAnimation,documented,re/zombie_life.md,
+0x00547040,356,game,Game code,Zombie_EndHold,documented,re/zombie_life.md,
 0x005471b0,267,game,Game code,Zombie_Hold,documented,re/zombies.md,0xb0 to 400; thrown by type 34
-0x005472c0,867,game,Game code,Zombie_MowDown,identified,,
-0x00547630,43,game,Game code,Zombie_EndSlowDown,identified,re/zombies.md,
-0x00547660,1172,game,Game code,Zombie_Burn,identified,,"ash animation by type, 1800 damage"
-0x00547b00,218,game,Game code,Zombie_ShowShield,identified,,"door, paper, ladder"
-0x00547be0,227,game,Game code,Zombie_UpdatePaper,identified,,newspaper falls apart by damage
-0x00547cd0,68,game,Game code,Zombie_HideTrack,identified,,Hides a track of the zombie's animation
-0x00547d20,66,game,Game code,Zombie_SetTrackPicture,identified,,Replacement picture for a track of the zombie
-0x00547d70,853,game,Game code,Zombie_PlayDeath,identified,,
-0x005480d0,271,game,Game code,Zombie_DustWhenFalling,classified,,"effect 99, not in water or on a roof"
+0x005472c0,867,game,Game code,Zombie_MowDown,documented,re/zombie_life.md,
+0x00547630,43,game,Game code,Zombie_EndSlowDown,documented,re/zombie_life.md,
+0x00547660,1172,game,Game code,Zombie_Burn,documented,re/zombie_life.md,"ash animation by type, 1800 damage"
+0x00547b00,218,game,Game code,Zombie_ShowShield,documented,re/zombie_life.md,"door, paper, ladder"
+0x00547be0,227,game,Game code,Zombie_ClearShield,documented,re/zombie_life.md,
+0x00547cd0,68,game,Game code,Zombie_HideTrack,documented,re/zombie_life.md,Hides a track of the zombie's animation
+0x00547d20,66,game,Game code,Zombie_SetTrackPicture,documented,re/zombie_life.md,Replacement picture for a track of the zombie
+0x00547d70,853,game,Game code,Zombie_PlayDeath,documented,re/zombie_life.md,
+0x005480d0,271,game,Game code,Zombie_DustWhenFalling,documented,re/zombie_life.md,"effect 99, not in water or on a roof"
 0x005481e0,2156,game,Game code,Zombie_UpdateDying,documented,re/zombies.md,state 1
 0x00548a50,100,game,Game code,Zombie_UpdateState3,documented,re/zombies.md,state 3
-0x00548ac0,201,game,Game code,Zombie_HasShadow,identified,,
-0x00548b90,167,game,Game code,Zombie_ClipAtDoor,identified,,"while walking into the house (0x6c = -4), by scene"
-0x00548c40,1328,game,Game code,Zombie_DrawShadow,identified,,
-0x00549170,149,game,Game code,Zombie_TrackPosition,identified,,
+0x00548ac0,201,game,Game code,Zombie_HasShadow,documented,re/zombie_life.md,
+0x00548b90,167,game,Game code,Zombie_ClipAtDoor,documented,re/zombie_life.md,"while walking into the house (0x6c = -4), by scene"
+0x00548c40,1328,game,Game code,Zombie_DrawShadow,documented,re/zombie_life.md,
+0x00549170,149,game,Game code,Zombie_TrackPosition,documented,re/zombie_life.md,
 0x00549210,19,game,Game code,Zombie_IsFlying,documented,re/zombies.md,states 73 and 74; checked in the emulator
-0x00549230,84,game,Game code,Zombie_BobsledPosition,identified,,
-0x00549290,33,game,Game code,Zombie_IsDying,identified,,"Gone or in states 1, 2, 3"
-0x005492c0,72,game,Game code,Zombie_IntroRoofOffset,classified,,Offset 0x84 on roofs during the intro
-0x00549310,464,game,Game code,Zombie_WalkIntoHouse,identified,,Walks through the door
+0x00549230,84,game,Game code,Zombie_BobsledPosition,documented,re/zombie_life.md,
+0x00549290,33,game,Game code,Zombie_IsDying,documented,re/zombie_life.md,"Gone or in states 1, 2, 3"
+0x005492c0,72,game,Game code,Zombie_IntroRoofOffset,documented,re/zombie_life.md,Offset 0x84 on roofs during the intro
+0x00549310,464,game,Game code,Zombie_WalkIntoHouse,documented,re/zombie_life.md,Walks through the door
 0x005494e0,118,game,Game code,Boss_DrawFrozen,classified,,
 0x00549560,416,game,Game code,Boss_DrawOrThrowVan,documented,re/boss.md,Two in one: draws at the arm's place; starts state 85
 0x00549700,548,game,Game code,Boss_VanHits,documented,re/boss.md,"Van lands: squashes plants, sets the counters afresh; behind it the start of state 80"
@@ -2374,11 +2374,11 @@ address,size,category,group,name,status,doc,notes
 0x0054b230,273,game,Game code,Boss_Defeated,documented,re/boss.md,removes every other zombie
 0x0054b350,323,game,Game code,Boss_Construct,identified,,parts and layers
 0x0054b4a0,160,game,Game code,Boss_DrawPart,identified,,layer by layer
-0x0054b540,286,game,Game code,Zombie_PreloadReanim,identified,,
+0x0054b540,286,game,Game code,Zombie_PreloadReanim,documented,re/zombie_life.md,
 0x0054b660,395,game,Game code,Boss_ShowDamage,identified,,head parts
-0x0054b7f0,244,game,Game code,Zombie_ShowMustache,identified,,
-0x0054b8f0,260,game,Game code,Zombie_ShowPlantHead,identified,,types 26 to 31
-0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,classified,,"Sets the flags 0x5c, 0x5e, 0x5f of a track"
+0x0054b7f0,244,game,Game code,Zombie_ShowMustache,documented,re/zombie_life.md,
+0x0054b8f0,260,game,Game code,Zombie_ShowPlantHead,documented,re/zombie_life.md,types 26 to 31
+0x0054ba00,65,game,Game code,Zombie_SetTrackFlags,documented,re/zombie_life.md,"Sets the flags 0x5c, 0x5e, 0x5f of a track"
 0x0054ba50,6,game,Game code,sub_0054ba50,unknown,,
 0x0054ba60,38,game,Game code,sub_0054ba60,unknown,,
 0x0054ba90,297,game,Game code,HyperLink_54ba90,classified,,
