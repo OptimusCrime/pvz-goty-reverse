@@ -24,7 +24,7 @@ type,zombie,update,what,detail
 0,near,488,gone,health 0
 1,far,0,start,health 300 state 0 every 2500 first 634 asleep 0
 1,far,634,coin,"type 4 at 200,277 moves 2"
-1,far,3059,coin,"type 4 at 200,277 moves 2"
+1,far,3059,coin,"type 4 at 200,278 moves 2"
 1,near,0,start,health 300 state 0 every 2500 first 634 asleep 0
 1,near,488,gone,health 0
 2,far,0,start,health 300 state 0 every 0 first 0 asleep 0
@@ -133,7 +133,7 @@ type,zombie,update,what,detail
 8,near,500,gone,health 0
 9,far,0,start,health 300 state 23 every 2500 first 634 asleep 0
 9,far,634,coin,"type 5 at 197,278 moves 2"
-9,far,3063,coin,"type 5 at 197,277 moves 2"
+9,far,3063,coin,"type 5 at 197,278 moves 2"
 9,near,0,start,health 300 state 23 every 2500 first 634 asleep 0
 9,near,500,gone,health 0
 10,far,0,start,health 300 state 0 every 150 first 71 asleep 0
@@ -597,8 +597,8 @@ type,zombie,update,what,detail
 41,far,0,start,health 300 state 0 every 2500 first 634 asleep 0
 41,far,634,coin,"type 4 at 200,277 moves 2"
 41,far,634,coin,"type 4 at 200,278 moves 2"
-41,far,3059,coin,"type 4 at 200,278 moves 2"
-41,far,3059,coin,"type 4 at 200,278 moves 2"
+41,far,3059,coin,"type 4 at 200,277 moves 2"
+41,far,3059,coin,"type 4 at 200,277 moves 2"
 41,near,0,start,health 300 state 0 every 2500 first 634 asleep 0
 41,near,488,gone,health 0
 42,far,0,start,health 300 state 0 every 200 first 172 asleep 0

@@ -218,14 +218,14 @@ address,size,category,group,name,status,doc,notes
 0x00411290,267,game,Game code,Board_AddZombie,classified,,caller of the zombie allocator
 0x004113a0,86,game,Game code,sub_004113a0,unknown,,
 0x00411400,111,game,Game code,sub_00411400,unknown,,
-0x00411470,65,game,Game code,sub_00411470,unknown,,
+0x00411470,65,game,Game code,Board_RemovePreviewZombies,documented,re/board.md,wave -2
 0x004114c0,84,game,Game code,sub_004114c0,unknown,,
 0x00411520,1283,game,Game code,sub_00411520,unknown,,
 0x00411a30,561,game,Game code,sub_00411a30,unknown,,
 0x00411c70,254,game,Game code,sub_00411c70,unknown,,
 0x00411d70,186,game,Game code,sub_00411d70,unknown,,
 0x00411e30,359,game,Game code,sub_00411e30,unknown,,
-0x00411fa0,1095,game,Game code,sub_00411fa0,unknown,,
+0x00411fa0,1095,game,Game code,Board_UpdateMouse,classified,,hover and pointer
 0x004123f0,3485,game,Game code,sub_004123f0,unknown,,
 0x00413190,189,game,Game code,sub_00413190,unknown,,
 0x00413250,4651,game,Game code,sub_00413250,unknown,,
@@ -268,7 +268,7 @@ address,size,category,group,name,status,doc,notes
 0x004171f0,1020,game,Game code,Board_UpdateWaves,documented,re/waves.md,
 0x004175f0,366,game,Game code,sub_004175f0,unknown,,
 0x00417760,610,game,Game code,sub_00417760,unknown,,
-0x004179d0,1935,game,Game code,sub_004179d0,unknown,,
+0x004179d0,1935,game,Game code,Tutorial_Update,classified,,only states of 0x559c
 0x00418160,3086,game,Game code,sub_00418160,unknown,,
 0x00418d70,1047,game,Game code,Board_UpdateLevel,identified,,calls Board_UpdateObjects
 0x00419190,830,game,Game code,Board_Update,identified,,Board slot 22; contains the string Board::Update
@@ -313,7 +313,7 @@ address,size,category,group,name,status,doc,notes
 0x0041f5b0,109,game,Game code,sub_0041f5b0,unknown,,
 0x0041f620,69,game,Game code,sub_0041f620,unknown,,
 0x0041f670,21,game,Game code,sub_0041f670,unknown,,
-0x0041f690,879,game,Game code,sub_0041f690,unknown,,
+0x0041f690,879,game,Game code,Board_FreeFinished,documented,re/board.md,all six pools; checked in the emulator
 0x0041fa00,130,game,Game code,sub_0041fa00,unknown,,
 0x0041fa90,292,game,Game code,Board_SeedSlots,documented,re/levels.md,number of seed slots; checked in the emulator
 0x0041fbc0,37,game,Game code,Board_IsNight,documented,re/levels.md,"scenes 1, 3, 5, 6, 8; checked in the emulator"
@@ -663,9 +663,9 @@ address,size,category,group,name,status,doc,notes
 0x0043fc30,69,game,Game code,sub_0043fc30,unknown,,
 0x0043fc80,205,game,Game code,sub_0043fc80,unknown,,
 0x0043fd50,2411,game,Game code,sub_0043fd50,unknown,,
-0x004406c0,159,game,Game code,sub_004406c0,unknown,,
+0x004406c0,159,game,Game code,Intro_ShowReadyText,classified,,sets board 0x5609 unless the mode has none
 0x00440760,30,game,Game code,sub_00440760,unknown,,
-0x00440780,447,game,Game code,sub_00440780,unknown,,
+0x00440780,447,game,Game code,Intro_Update,identified,re/board.md,"board + 0x174; runs in application state 2, 10 time units per update, ends in state 3"
 0x00440940,75,game,Game code,sub_00440940,unknown,,
 0x00440990,1273,game,Game code,sub_00440990,unknown,,
 0x00440e90,56,game,Game code,sub_00440e90,unknown,,
@@ -674,7 +674,7 @@ address,size,category,group,name,status,doc,notes
 0x004417f0,1437,game,Game code,sub_004417f0,unknown,,
 0x00441d90,269,game,Game code,sub_00441d90,unknown,,
 0x00441ea0,269,game,Game code,sub_00441ea0,unknown,,
-0x00441fb0,334,game,Game code,sub_00441fb0,unknown,,
+0x00441fb0,334,game,Game code,Board_ClearObjects,identified,re/board.md,"all pools, effects of the level"
 0x00442100,3240,game,Game code,sub_00442100,unknown,,
 0x00442db0,2625,game,Game code,sub_00442db0,unknown,,
 0x00443800,2513,game,Game code,sub_00443800,unknown,,
@@ -811,7 +811,7 @@ address,size,category,group,name,status,doc,notes
 0x00449b50,266,game,Game code,sub_00449b50,unknown,,
 0x00449c60,55,game,Game code,sub_00449c60,unknown,,
 0x00449ca0,152,game,Game code,sub_00449ca0,unknown,,
-0x00449d40,512,game,Game code,sub_00449d40,unknown,,
+0x00449d40,512,game,Game code,Effects_FreeFinished,identified,re/board.md,
 0x00449f40,282,game,Game code,Effects_Update,documented,re/board.md,"all particle systems, animations and trails; checked in the emulator"
 0x0044a060,412,game,Game code,sub_0044a060,unknown,,
 0x0044a200,419,game,Game code,sub_0044a200,unknown,,
@@ -977,7 +977,7 @@ address,size,category,group,name,status,doc,notes
 0x004573b0,46,game,Game code,sub_004573b0,classified,,vtable slot of vtable_6f19e0[45]
 0x004573e0,471,game,Game code,sub_004573e0,unknown,,
 0x004575c0,477,game,Game code,sub_004575c0,unknown,,
-0x004577a0,335,game,Game code,sub_004577a0,classified,,vtable slot of vtable_6f19e0[8]
+0x004577a0,335,game,Game code,App_UpdateFrame,documented,re/board.md,"order: free finished records, widgets, music, free finished effects; 20 or 1/4 updates per frame by two flags"
 0x004578f0,422,game,Game code,sub_004578f0,unknown,,
 0x00457aa0,1060,game,Game code,sub_00457aa0,classified,,vtable slot of vtable_6f19e0[22]
 0x00457ed0,77,game,Game code,sub_00457ed0,unknown,,
@@ -1161,7 +1161,7 @@ address,size,category,group,name,status,doc,notes
 0x00461360,132,game,Game code,sub_00461360,unknown,,
 0x004613f0,21,game,Game code,sub_004613f0,unknown,,
 0x00461410,1021,game,Game code,sub_00461410,unknown,,
-0x00461810,209,game,Game code,sub_00461810,unknown,,
+0x00461810,209,game,Game code,Music_Update,identified,re/startup.md,application + 0x95c
 0x004618f0,27,game,Game code,sub_004618f0,unknown,,
 0x00461910,435,game,Game code,sub_00461910,unknown,,
 0x00461ad0,354,game,Game code,sub_00461ad0,unknown,,
@@ -1576,13 +1576,13 @@ address,size,category,group,name,status,doc,notes
 0x0048f990,28,game,Game code,sub_0048f990,unknown,,
 0x0048f9b0,142,game,Game code,SyncBytes,documented,re/saved_level.md,"length first, then the bytes; a wrong length or short file marks the load as failed and gives zeros"
 0x0048fa40,167,game,Game code,sub_0048fa40,unknown,,
-0x0048faf0,153,game,Game code,sub_0048faf0,unknown,,
-0x0048fb90,147,game,Game code,sub_0048fb90,unknown,,
-0x0048fc30,157,game,Game code,sub_0048fc30,unknown,,
-0x0048fcd0,204,game,Game code,sub_0048fcd0,unknown,,
-0x0048fda0,188,game,Game code,sub_0048fda0,unknown,,
-0x0048fe60,118,game,Game code,sub_0048fe60,unknown,,
-0x0048fee0,232,game,Game code,sub_0048fee0,unknown,,
+0x0048faf0,153,game,Game code,SyncParticleType,documented,re/saved_level.md,"number, -1 for none"
+0x0048fb90,147,game,Game code,SyncTrailType,documented,re/saved_level.md,
+0x0048fc30,157,game,Game code,SyncPicture,documented,re/saved_level.md,"number in the picture list, 0x36f for none"
+0x0048fcd0,204,game,Game code,SyncIdList,documented,re/saved_level.md,"count, then a block of 4 bytes per id"
+0x0048fda0,188,game,Game code,SyncEmitter,documented,re/saved_level.md,
+0x0048fe60,118,game,Game code,SyncParticleSystem,documented,re/saved_level.md,
+0x0048fee0,232,game,Game code,SyncAnimation,documented,re/saved_level.md,"type, tracks, pictures"
 0x0048ffd0,767,game,Game code,SavedLevel_Sync,documented,re/saved_level.md,"one function for both directions, in order"
 0x004902d0,764,game,Game code,SavedLevel_FixPointers,documented,re/saved_level.md,runs only after a load
 0x004905d0,269,game,Game code,SavedLevel_Load,documented,re/saved_level.md,"checks the header, syncs, then repairs pointers; called from 0x40c2c0"
@@ -3042,8 +3042,8 @@ address,size,category,group,name,status,doc,notes
 0x005a1250,101,framework,Fonts and images,sub_005a1250,unknown,,
 0x005a12c0,17,framework,Fonts and images,sub_005a12c0,unknown,,
 0x005a12e0,17,framework,Fonts and images,sub_005a12e0,unknown,,
-0x005a1300,24,framework,Fonts and images,sub_005a1300,unknown,,
-0x005a1320,24,framework,Fonts and images,sub_005a1320,unknown,,
+0x005a1300,24,framework,Fonts and images,Image_CellHeight,documented,re/file_formats.md,height / rows
+0x005a1320,24,framework,Fonts and images,Image_CellWidth,documented,re/file_formats.md,width / columns
 0x005a1340,149,framework,Fonts and images,sub_005a1340,unknown,,
 0x005a13e0,113,framework,Fonts and images,sub_005a13e0,unknown,,
 0x005a1460,919,framework,Fonts and images,sub_005a1460,unknown,,
@@ -3540,8 +3540,8 @@ address,size,category,group,name,status,doc,notes
 0x005d2e90,58,framework,Application resources and network,sub_005d2e90,unknown,,
 0x005d2ed0,1216,framework,Application resources and network,sub_005d2ed0,classified,,vtable slot of SexyAppBase@Sexy[24]
 0x005d3390,920,framework,Application resources and network,sub_005d3390,unknown,,
-0x005d3730,43,framework,Application resources and network,sub_005d3730,unknown,,
-0x005d3760,1887,framework,Application resources and network,sub_005d3760,unknown,,
+0x005d3730,43,framework,Application resources and network,App_WriteBuffer,identified,re/saved_level.md,"name, buffer"
+0x005d3760,1887,framework,Application resources and network,App_ReadBuffer,identified,re/saved_level.md,"name, buffer"
 0x005d3ec0,243,framework,Application resources and network,sub_005d3ec0,unknown,,
 0x005d3fc0,52,framework,Application resources and network,sub_005d3fc0,unknown,,
 0x005d4000,76,framework,Application resources and network,sub_005d4000,classified,,"vtable slot of SexyApp@Sexy[39], SexyAppBase@Sexy[39], vtable_6f19e0[39]"
@@ -4185,7 +4185,7 @@ address,size,category,group,name,status,doc,notes
 0x00606cd0,142,framework,Application resources and network,sub_00606cd0,unknown,,
 0x00606d60,181,framework,Application resources and network,sub_00606d60,unknown,,
 0x00606e20,493,framework,Application resources and network,sub_00606e20,unknown,,
-0x00607010,151,framework,Application resources and network,sub_00607010,unknown,,
+0x00607010,151,framework,Application resources and network,Text_Format,identified,re/startup.md,"printf style, returns a string object"
 0x006070b0,1095,framework,Application resources and network,sub_006070b0,unknown,,
 0x00607500,754,framework,Application resources and network,sub_00607500,unknown,,
 0x00607800,1194,framework,Application resources and network,sub_00607800,unknown,,

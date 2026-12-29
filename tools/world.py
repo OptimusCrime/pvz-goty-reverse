@@ -28,17 +28,20 @@ class World(Machine):
         m.put(m.user + 0x50, level); m.put(m.user + 0x58, rounds)
         m.effects = m.alloc(16); m.put(m.app + 0x940, m.effects); m.call(0x4499F0, eax=m.effects)
         m.sounds, m.particles, m.messages = [], [], []
+        m.replace(0x607010, lambda x: (x.put(x.arg(0) + 0x14, 0, 15), x.write(x.arg(0) + 4, b"\0"), x.ret(x.arg(0))))  # formatted text: empty
         m.put(m.app + 0x884, m.alloc(0x4000)); m.put(0x731C90, m.alloc(0x4000)); m.write(m.app + 0x9E5, b"\1")  # 0x9e5: sound off
         m.reanims = m.alloc(0x90 * 16); m.put(0x731C78, m.reanims); m.put(0x731C74, 0x90); m.put(0x731C7C, 0x90); m.put(0x731C80, 0x728A08); m.loaded = set()
         m.replace(0x47B660, lambda x: (x.load(x.arg(0)), x.ret()))
         m.replace(0x5237C0, lambda x: (x.sounds.append(x.eax), x.ret(0, 4)))
         m.put(m.app, 0x6F19E0); m.replace(0x45BB90, lambda x: (x.sounds.append(hex(x.arg(0))), x.ret(0, 4)))  # play a sample
         m.lost = 0; m.replace(0x4168F0, lambda x: (setattr(x, 'lost', x.lost + 1), x.ret(0, 8)))  # a zombie got through: ends the level
+        m.replace(0x5E0480, lambda x: x.ret(0, 4)); m.replace(0x44C830, lambda x: x.ret()); m.replace(0x5A1300, lambda x: x.ret(80)); m.replace(0x5A1320, lambda x: x.ret(80))  # mouse pointer, buttons, size of a picture's cell
         seed(m, random); vt, stub = m.alloc(0x400), m.alloc(0x400)
         for i in range(64): m.put(vt + 4 * i, stub + 16 * i); m.replace(stub + 16 * i, lambda x, i=i: x.ret(0, {3: 16, 4: 4}.get(i, 0)))
         def empty(x): x.write(x.esi, bytes(0x140)); x.put(x.esi, vt); x.ret(x.esi, 4)
         m.replace(0x44C0E0, empty); m.replace(0x5BAEA0, lambda x: x.ret(x.ecx, 0x14)); m.replace(0x5215C0, lambda x: x.ret(1))  # buttons, fonts, loading pictures
-        end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x44, b"\1\1"); m.put(m.app + 0x694, end); m.put(m.app + 0x694 + 0x18, end)  # an empty text table
+        end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x44, b"\1\1"); m.write(end + 0x14, b"\0\1\0\0")
+        for at, head in ((0x694, 0x18), (0x324, 0x18), (0x344, 0x14)): m.put(m.app + at, end); m.put(m.app + at + head, end)  # empty tables: texts, open dialogs
         m.put(m.app + 0x95C, m.alloc(0x60)); m.board = b = m.alloc(0x57D8)
         m.call(0x40B060, b, ecx=m.app); parent = m.alloc(0x100); m.put(parent, vt); m.put(b + 0x20, parent)
         m.call(0x40E3F0, b)  # Board_StartLevel: scene, rows, graves, allowed zombies, waves, sun
@@ -63,5 +66,5 @@ class World(Machine):
     def add_zombie(m, kind, row=0, wave=0): return m.call(0x411290, kind, row, eax=m.board, ebx=wave) & 0xFFFFFFFF
     def add_plant(m, column, row, kind, copies=-1): return m.call(0x4102A0, column, row, kind, copies, eax=m.board) & 0xFFFFFFFF
     def step(m, n=1):
-        """One update of a level as Board_Update does it: the level, then the effect system."""
-        for _ in range(n): m.call(0x418D70, ecx=m.board); m.call(0x449F40, edi=m.effects)
+        """n complete updates in the order of the program (0x4577a0): free finished records, Board_Update, free finished effects."""
+        for _ in range(n): m.call(0x41F690, esi=m.board); m.call(0x419190, ecx=m.board); m.call(0x449D40, m.effects)

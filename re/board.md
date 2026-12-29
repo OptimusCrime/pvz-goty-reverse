@@ -50,3 +50,10 @@ everything into one list, sorts it, and draws it in that order.
 Each pool has its own allocator: zombies 0x4219d0, plants 0x421a80, projectiles 0x421b60, coins 0x421c40, grid items 0x421dc0.
 The one for lawnmowers was not found this way; it is probably built into its caller. The small functions that call an allocator
 and then initialise the record are the general way in: 0x411290, 0x4102a0, 0x410ba0, 0x40ff90.
+
+## One update (0x4577a0)
+1. Free every record marked gone, all pools (0x41f690). 2. Update the widgets, the board among them (0x419190). 3. Music.
+4. Free finished effects (0x449d40). Two flags change the speed: at 0x731c3a one update in four frames, at 0x731c3b 20 per frame.
+
+The board's own update runs the intro (application state 0x91c = 2) or the level (state 3), and stops early while paused (0x17c).
+The emulator runs this whole order on levels started by the original's own code (`tools/world.py`).
