@@ -26,9 +26,9 @@ with its own name, characters, art, levels and music.
 | `python tools/name.py` | name a function and set its status |
 | `python tools/progress.py` | refresh `docs/progress.html`'s data |
 | `python tools/pak.py list` | list the archive |
-| `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer |
+| `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer (cmake is Visual Studio's own, not on the PATH) |
 | `python tools/check_observer.py` | check the hooks on our own program |
-| `python tools/probes.py [all]` | write the observer's address list |
+| `python tools/probes.py [documented\|all\|report]` | write the observer's address list (small by default); `report` reads its log with names |
 | `python tools/check_all.py [--quick]` | every check; `--store` renews the kept outputs in `re/runs/` |
 | `python tools/dump.py <address ...>`, `tools/brief.py` | read a function: instructions with names; callers, texts, fields |
 | `python tools/<topic>_rules.py`, `tools/world.py` | single rules run in the emulator; the emulated level behind them |
