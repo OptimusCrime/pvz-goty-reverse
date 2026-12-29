@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 import pefile
 from emulate import Machine
 from emutest import AT, DLL, Dll
-from recording import LONG, Recording, full_screen, in_window
+from recording import Bits, LONG, Recording, full_screen, in_window
 RAW = pathlib.Path(__file__).resolve().parent.parent / "recordings/raw"
 def play(data, asks, until, turns):
     """asks: the update from which the loading thread is ready for its first entry; None: main thread only."""
@@ -20,6 +20,15 @@ def play(data, asks, until, turns):
         m.replace(at, lambda x, name=name, n=n: (name and told.append((now(), name, tuple(struct.unpack("<i", struct.pack("<I", x.arg(i)))[0] for i in range(n)))), x.ret(0, 4 * n)))
     pe = pefile.PE(str(DLL)); ours = {e.name.decode().strip("@").split("@")[0]: AT + e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols}; Dll().load(m)
     if turns: m.write(0x5D8B03, b"\xe8" + struct.pack("<i", ours["pvzre_next"] - 0x5D8B08))
+    def loading(x):  # the loading thread, while the main thread waits: once it is ready it reads the entry that is due
+        waited[0] += 1
+        if waited[0] < 5000 and rounds + waited[0] < asks: return x.ret(1)
+        if waited[0] >= 5000 or not ours_may(x): return x.ret(0)
+        b = Bits(r.body); b.at = m.u32(buffer + 0x20); got.append(LONG[m.u32(app + 0x5F8)][1](b)[-1]); m.put(buffer + 0x20, b.at); m.write(app + 0x5F4, b"\1"); x.ret(1)
+    def ours_may(x): turn = m.u32(app + 0x5F4) & 0xFF; return not turn and give()
+    def give(): t = turn_at(); ok = m.u32(t) == 1; ok and m.put(t, 2); return ok
+    turn_at = lambda: turn_place[0]
+    waited, turn_place = [0], [ours["pvzre_turn"]]; m.replace(0x5CD500, loading)
     room = m.alloc(len(r.body) + 16); m.write(room, r.body); m.u.ctl_flush_tb(); m.call(0x63C200, ecx=buffer); m.put(buffer + 0x10, room, room + len(r.body), room + len(r.body)); m.put(buffer + 0x1C, 8 * len(r.body), 0)
     m.write(app + 0x581, b"\1"); m.write(app + 0x5F4, b"\1"); before = next((i for i, (t, n, v) in enumerate(events) if n == "loaded"), 0); need = [e for e in events[:before] if e[1] in SYNC and e[0] > 0]; got = []
     def read(kind):  # what the original's readers do with an entry
@@ -34,9 +43,10 @@ def play(data, asks, until, turns):
     update = rounds = 0
     while update <= until and rounds < 4 * until:
         rounds += 1; m.put(app + 0x4E4, update)
-        if m.u32(app + 0x5F0) == update: m.call(ours["pvzre_play"], app, seconds=30) if turns else m.call(0x5D8AA0, ecx=app, seconds=30)
-        if len(got) < len(need) and rounds >= asks and (not turns or m.call(ours["pvzre_may_take"], app) & 0xFF): got.append(read(need[len(got)][1]))
-        if not turns or m.u32(app + 0x5F0) != update: update += 1  # the original does not go on while an entry is due (0x5d4889)
+        if m.u32(app + 0x5F0) == update: waited[0] = 0; m.call(0x5D8AA0, ecx=app, seconds=30)
+        if not turns and len(got) < len(need) and rounds >= asks: got.append(read(need[len(got)][1]))
+        if turns and m.u32(app + 0x5F0) == update: return False, len(told), 0, f"the game hangs at update {update}: an entry is due and the player is not called again", len(got), len(need)
+        update += 1
     want = [e for e in events if e[1] in SHOWN and 0 < e[0] <= until]; return told == want and got == [v[-1] for _, _, v in need], len(told), len(want), next((f"{a} instead of {b}" for a, b in zip(told, want) if a != b), "the end is missing" if len(told) < len(want) else ""), len(got), len(need)
 SHOWN = {"press", "release", "letter", "key down", "key up", "wheel"}; SYNC = {LONG[i][0] for i in (11, 12, 13, 14, 15, 16, 18)}
 def job(x): return x, play(*x)

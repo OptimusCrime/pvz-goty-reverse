@@ -20,10 +20,8 @@ __declspec(allocate(".repl$z")) extern const Replacement g_last{0, nullptr, null
 extern "C" __declspec(dllexport) const Replacement* const pvzre_table[2] = {&g_first, &g_last};
 
 extern "C" __declspec(dllexport) void pvzre_trace(const pvzre::App* app, pvzre::TraceRow* row) { *row = pvzre::TraceNow(app); }  // for tools/trace.py
-// for tools/check_playing.py: main thread's side and the loading thread's
-extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt)); }
-extern "C" __declspec(dllexport) void __cdecl pvzre_play(pvzre::Player* app) { pvzre::Turns_Play(app, reinterpret_cast<pvzre::PlayCommands>(pvzre::kPlayAt)); }
-extern "C" __declspec(dllexport) bool __cdecl pvzre_may_take(pvzre::Player* app) { return pvzre::Turns_LoadingMayTake(app); }
+// for tools/check_playing.py: the main thread's side
+extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt), reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest)); }
 
 namespace {
 wchar_t g_folder[MAX_PATH];
@@ -62,10 +60,17 @@ bool __fastcall ReadDemoOnce(unsigned char* app, void*, void* error) {
 }
 // Main thread and loading thread take turns with the recording (replay/turns.h).
 pvzre::PrepareCommand g_prepare = reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt);
-pvzre::PlayCommands g_play = reinterpret_cast<pvzre::PlayCommands>(pvzre::kPlayAt);
 DWORD g_mainThread = 0; volatile bool g_playing = false;
+// Looking at the messages without taking one keeps Windows from calling the game dead. A minute at most.
+bool __cdecl WaitForLoading() {
+    static int waited = 0; static bool said = false; MSG m;
+    PeekMessageW(&m, nullptr, 0, 0, PM_NOREMOVE); Sleep(1);
+    if (++waited < 60000) return true;
+    if (!said) Log("play: the loading thread did not take its entry within a minute"); said = true;
+    return false;
+}
 bool __fastcall PrepareInTurn(pvzre::Player* app, void*, bool required) {
-    if (!required) return pvzre::Turns_NextForPlayer(app, g_prepare);
+    if (!required) return pvzre::Turns_NextForPlayer(app, g_prepare, WaitForLoading);
     if (g_demoLoaded && g_playing && GetCurrentThreadId() != g_mainThread) {
         int waited = 0;
         while (!pvzre::Turns_LoadingMayTake(app) && waited < 60000) { Sleep(1); ++waited; }
@@ -73,7 +78,6 @@ bool __fastcall PrepareInTurn(pvzre::Player* app, void*, bool required) {
     }
     return g_prepare(app, true);
 }
-void __fastcall PlayInTurn(pvzre::Player* app) { pvzre::Turns_Play(app, g_play); }
 bool IsHeld(const std::vector<HANDLE>& threads) {
     for (HANDLE t : threads) {
         CONTEXT c{}; c.ContextFlags = CONTEXT_CONTROL;
@@ -116,7 +120,6 @@ DWORD WINAPI Install(void*) {
     if (play) {
         DetourAttach(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
         DetourAttach(reinterpret_cast<void**>(&g_prepare), reinterpret_cast<void*>(PrepareInTurn));
-        DetourAttach(reinterpret_cast<void**>(&g_play), reinterpret_cast<void*>(PlayInTurn));
     }
     std::vector<HANDLE> threads = OtherThreads(); HeapLock(GetProcessHeap());  // held first, so that no thread stands still inside the heap
     for (HANDLE t : threads) DetourUpdateThread(t);

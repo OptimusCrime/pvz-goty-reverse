@@ -5,7 +5,7 @@
 
 namespace pvzre {
 #pragma pack(push, 1)
-struct BitBuffer { std::uint32_t unknown0[4]; const std::uint8_t* bytes; const std::uint8_t* bytesEnd; std::uint32_t unknown18; std::int32_t bitCount, readAt; };
+struct BitBuffer { std::uint32_t unknown0[4]; const std::uint8_t* bytes; const std::uint8_t* bytesEnd; std::uint32_t unknown18; std::int32_t bitCount; volatile std::int32_t readAt; };
 struct Player {
     std::uint8_t unknown0[0x4E4]; std::int32_t updates;
     std::uint8_t unknown4E8[0x5BC - 0x4E8]; BitBuffer entries;
@@ -16,14 +16,13 @@ struct Player {
 #pragma pack(pop)
 static_assert(offsetof(Player, entries) == 0x5BC && offsetof(Player, entryTime) == 0x5F0 && offsetof(Player, headWanted) == 0x5F4 && offsetof(Player, kind) == 0x5F8 && offsetof(Player, loadedMet) == 0x604);
 
+enum Turn { kNobody, kOffered, kGiven };
+extern "C" __declspec(dllexport) volatile Turn pvzre_turn = kNobody;  // seen by tools/check_playing.py
+
 namespace {
 enum Kind { kRegistryRead = 11, kRegistryWritten, kRegistryErased, kFileThere, kFileRead, kFileWritten, kInternet, kData };
-constexpr std::int32_t kHidden = 0x40000000;  // added to an entry's time while the player shall not see it
-enum Turn { kNobody, kOffered, kGiven };
-volatile Turn g_turn = kNobody;
+volatile Turn& g_turn = pvzre_turn;
 std::int32_t g_end = 0;   // where the entry that was offered ends, in bits
-bool g_hidden = false;
-int g_strays = 0;
 
 // Looks ahead without moving the original's place.
 struct Ahead {
@@ -47,7 +46,6 @@ std::int32_t EndOf(const Player& app) {
     return a.at;
 }
 bool IsForLoading(const Player& app) { return !app.isShort && app.kind >= kRegistryRead && app.kind <= kData && app.kind != kInternet; }
-bool Hide(Player* app) { app->entryTime += kHidden; g_hidden = true; return false; }  // the player's loop ends when the time is not now
 }  // namespace
 
 bool Turns_LoadingMayTake(Player* app) {
@@ -57,20 +55,15 @@ bool Turns_LoadingMayTake(Player* app) {
     return true;
 }
 
-bool Turns_NextForPlayer(Player* app, PrepareCommand prepare) {
-    if (g_turn == kGiven && app->headWanted && app->entries.readAt >= g_end) g_turn = kNobody;  // read to its end
-    if (g_turn != kNobody) return Hide(app);
-    if (!prepare(app, false)) return false;
-    if (!IsForLoading(*app)) return true;
-    if (app->loadedMet) { ++g_strays; return true; }
-    g_end = EndOf(*app);
-    g_turn = kOffered;
-    return Hide(app);
+bool Turns_NextForPlayer(Player* app, PrepareCommand prepare, Wait wait) {
+    while (prepare(app, false)) {
+        if (app->loadedMet || !IsForLoading(*app)) return true;
+        g_end = EndOf(*app);
+        g_turn = kOffered;
+        while (!(g_turn == kGiven && app->headWanted && app->entries.readAt >= g_end))
+            if (!wait()) { g_turn = kNobody; return true; }
+        g_turn = kNobody;
+    }
+    return false;
 }
-
-void Turns_Play(Player* app, PlayCommands play) {
-    play(app);
-    if (g_hidden) { app->entryTime -= kHidden; g_hidden = false; }
-}
-int Turns_Strays() { return g_strays; }
 }  // namespace pvzre
