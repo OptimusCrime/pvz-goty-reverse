@@ -5,7 +5,8 @@ Start of `WinMain`: [startup.md](startup.md). Screens: [screens.md](screens.md).
 
 ## Start (0x456950)
 Command line, framework (archive, window), save folder (0x9f8 = application data + `userdata/`), resource list, group `Init`, properties, title screen (0x86c), music (0x95c), sounds (0x884), effects (0x940), typed words.
-`properties\default.xml` gives three numbers: `MaxExecutions` (0x928), `MaxPlays` (0x92c), `MaxTime` (0x930, 60 if missing).
+Three numbers from the properties: `MaxExecutions` (0x928), `MaxPlays` (0x92c), `MaxTime` (0x930, 60 if missing); of these the files give only `MaxTime` (`properties\partner.xml`, 60).
+`partner.xml` also gives registry key, names, size and the partner's logo (0x63b640; signature checked). Its `MarketingMode` with the value `StageLocked` would make a trial version (0x9e0, 0x45b5a0); here it is empty.
 
 ## Loading thread (0x457aa0, started by the title)
 | Step | Progress units |
@@ -25,7 +26,7 @@ Command line, framework (archive, window), save folder (0x9f8 = application data
 ## Main loop (0x5dd5a0 to 0x5dca10)
 - **100 updates a second**: 10 ms each (0x4b4), multiplier 0x4f0 = 1. Time since the last pass counts for 200 ms at most, so a long halt is not made up for.
 - When drawing is late up to ten updates run before a picture is drawn. After long work (saving, dialogs, leaving) the account is cleared (0x5cd4c0).
-- With `WaitForVSync` or full screen the updates are counted per screen refresh (0x650) with a fraction carried on (0x4c0); three slow measurements within 800 ms turn this off (0x655).
+- With `WaitForVSync` or full screen the updates are counted per screen refresh (0x650) with a fraction carried on (0x4c0); if 100 passes take 800 ms or less three times running, the screen does not hold the program back and this is turned off (0x655).
 - Minimised: widgets are not updated.
 - One update of the game (0x4577a0): free finished records, widgets, music, finished effects, end of the level (0x4575c0, see [level_end.md](level_end.md)), then Steam. The two speed flags 0x731c3a (slow) and 0x731c3b (fast) are read here, but nothing in the program sets them.
 
@@ -71,8 +72,9 @@ Cloud files without a list: a list with made-up names is built from the files fo
 | `-tod` | known but without effect: treated like an unknown one |
 | anything else | message and end |
 
-## Registry (`PopCap\PlantsVsZombies`, read 0x5d2ed0, written 0x5d2390)
-`MusicVolume`, `SfxVolume` (hundredths; 85 and 55 at first), `Muted`, `ScreenMode` (0 window), `PreferredX`, `PreferredY`, `CustomCursors`, `InProgress`, `WaitForVSync`, `CurUser` (last player); `MarketingMode` with the value `StageLocked` makes a trial version (0x9e0).
+## Registry (read 0x5d2ed0, written 0x5d2390)
+Key: `RegistryKey` from `partner.xml`, here `SteamPopCap\PlantsVsZombies`; without it `PopCap\PlantsVsZombies`.
+`MusicVolume`, `SfxVolume` (hundredths; 85 and 55 at first), `Muted`, `ScreenMode` (0 window), `PreferredX`, `PreferredY`, `CustomCursors`, `InProgress`, `WaitForVSync`, `CurUser` (last player).
 
 ## Keys and words that still work
 - **Typed words**, in play, in the pause and in the menu (0x41ea90, 0x450430): nine words and one series of arrows and two letters (a sound only). *Only the last letters typed count, so extra ones before do no harm.* They last until the program ends.

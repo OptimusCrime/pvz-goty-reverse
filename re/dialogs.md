@@ -76,7 +76,7 @@ Accept: player 0x381 = 1, saved, and the menu slides to the picture maker. Dialo
 The wrap width is that of heading or warning less 30, at least 100. Kept on the screen; colour 255, 255, 200, black frame.
 
 ## Buttons
-- Stone button (0x44bf50): left end, middle repeated, right end; text 1 pixel lower when pressed. Off or invisible ones are skipped.
+- Stone button (0x44bf50): left end, middle repeated, right end; pressed it has pictures of its own, all moves 1 pixel right and the text also 1 down. Off or invisible ones are skipped.
 - 0x44c830 works out "over" and "pressed" from the pointer for buttons drawn by the board or the choice itself; nothing while a dialog is open that the button does not belong to.
 - Constructors 0x44c0e0, 0x44cb30 and 0x44cbd0 only set starting values; 0x44c320 to 0x44ca60 set font, area and text.
-- Picture button (0x44cca0): up, over, down and off pictures; hit area is the picture itself (0x44d0e0) or, with 0x164, four corners at 0x168.
+- Picture button (0x44cca0): up, over, down and off pictures; hit area (0x44d0e0) is the whole rectangle, clear parts included, or, with 0x164, four corners at 0x168.

@@ -30,26 +30,27 @@ A path that begins with `!program` is a picture made by the program. An error in
 
 - **Load (0x5215c0):** everything of the group, then a generated function per group (0x47c7d0 chooses) puts the pointers into fixed global variables. A second request returns at once: the names of loaded groups are remembered.
 - **Dropped: never.** No code of the game calls the function that empties a group. Only the title picture is let go; all else stays to the end.
-- 0x4578f0 loads a group piece by piece and counts progress; 0x521790 fetches one entry, 0x60eff0 the next one in order (pictures, sounds, fonts).
-- Missing file: message, and the program stops loading (0x56d).
+- 0x4578f0 loads a group piece by piece and counts progress; 0x521790 fetches one entry, 0x60eff0 the next one of the list not loaded yet, whichever of the three kinds.
+- Missing file: in the loading thread a message, and loading stops (0x56d). In a group loaded later (0x5215c0) the program ends after the message (0x5ddda0, 0x5d4700).
 
 ## How a picture is found (0x6370e0)
-1. Name as given, then with `.tga`, `.jpg`, `.gif`, `.jp2`, `.j2k`, `.png`.
-2. Then the separate alpha: first `_name`, then `name_`. Its blue channel becomes the alpha; the sizes must agree.
+1. A name with an ending is tried only as that kind; one without in the order `.tga`, `.jpg`, `.gif`, `.jp2`, `.j2k`, `.png`.
+2. Then the separate alpha: first `_name`, then `name_`. Its blue channel becomes the alpha; one of another size is dropped without a word.
 3. Alpha alone is enough: the picture is then one colour (0x7230dc, white unless `alphacolor` says otherwise).
-4. `alphaimage` names another file for the alpha (0x60dd70); `alphagrid` uses one cell for all cells of a sheet (0x60da20).
+4. `alphaimage` names another file for the alpha (0x60dd70); `alphagrid` uses one cell for all cells of a sheet (0x60da20). Here a wrong size is an error.
 
 In the archive, for the 691: 639 png alone, 35 jpg alone, 13 with a separate `name_` file, 2 gif, 1 alpha alone, and 1 not there (`partner_logo`). Ten of the font pictures use `_name`.
 
 ## Pictures outside the list (0x4481c0)
-Animations and particles name their pictures. The name is looked up in the list first; if it is not there the file is taken from a folder by the start of the name:
+Animations and particles name their pictures. The name is looked up in the list first; if it is not there four pairs (0x729218) are tried in order, each cutting off as many letters as its start has, without comparing them:
 
-| Name begins | Folders tried in this order |
+| Start cut off | Folder |
 |---|---|
-| `IMAGE_` | the main one, `particles\` |
-| `IMAGE_REANIM_` | `reanim\`, `images\` |
+| `IMAGE_` | the main one, then `particles\` |
+| `IMAGE_REANIM_` | `reanim\`, then `images\` |
 
-That is how the 1,668 pictures in `reanim/` and 36 in `particles/` get in. A name without file only fails that definition.
+`reanim/` has 1,668 pictures that are not in the list (15 of them separate alphas), `particles/` 36. Names used: 107 in the list, 1,552 from `reanim/`, 32 `particles/`, 12 `images/`;
+two have no file (`IMAGE_PROJECTILE`, `IMAGE_SUN`). A name without file only fails that definition.
 
 ## Sounds (0x629840)
 256 places. Tried: `cached\` + name + `.wav`, then `.wav`, `.mp3` (if switched on), `.ogg`, `.au`. Of the 168 files 166 are ogg and 2 au. Volume and position from the list, then the program's volume.

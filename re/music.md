@@ -11,7 +11,15 @@ Read from the code (`Music_…` 0x460540 to 0x461c30, `Sound_…` 0x523670 to 0x
 | 4 | `ZombiesOnYourLawn.ogg` | credits, loaded when needed |
 
 One module file holds twelve tunes; a tune is a start position in it. Before a start the channels that do not belong to the tune are set to volume 0 (0x4609a0),
-so that the three copies play different parts of the same score.
+so that the three copies play different parts of the same score:
+
+| Tune | Copy 1 | Copy 2 | Copy 3 |
+|---|---|---|---|
+| 1 | 0 to 23 | 24 to 26 | 27 |
+| 3 | 0 to 17 | 18 to 28 | 18 to 24, 29 |
+| 4 | 0 to 15 | 16 to 22 | 23 |
+| 5 | 0 to 17 | 18 to 20 | 21 |
+| others | all 30 | all 30 (tune 2) | |
 
 ## Tunes (0x461020)
 | Tune | Start position | Copies | Played |
@@ -58,5 +66,5 @@ A kind that began less than ten updates ago is not started again, unless it repe
 | 8 | takes over a new volume while it plays | 59 |
 | 16 | never the same recording twice in a row | 95, 96, 97 |
 
-25 kinds have several recordings, 12 and 13 the most (9). 57 kinds change their pitch.
+25 kinds have several recordings, 12 and 13 the most (9); in 3, 34, 38, 41, 66 and 72 one is listed more than once, so it comes more often. 57 kinds change their pitch.
 Sound off for everything: application 0x9e5.

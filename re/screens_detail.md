@@ -8,7 +8,7 @@ Every screen begins with the framework's own widget constructor (0x54ffa0); butt
 | State (0xcc) | What happens |
 |---|---|
 | 1 | first maker's logo: 200 (150 with the partner's logo after it), fades of 50 |
-| 2 | partner's logo, only with that setting: 200, fades of 35 |
+| 2 | partner's logo, only with `DisplayPartnerLogo` in `properties\partner.xml` (here false): 200, fades of 35 |
 | 3 | loading: in 100 updates the name falls from y -150 to 10 and settles at 15, the bar rises from 650 to 534 and settles at 529 |
 
 - The bar is 314 wide at (240, 529). Its speed is guessed from the time used so far and corrected; it waits at 99% for the loading thread.
@@ -60,12 +60,12 @@ Table 0x72a370: 72 entries of 24 bytes (mode, picture, page, row, column, name).
 - Heading at y 58, name at y 326, text (285, 361) 230 x 90. Next button (100) at (324, 500) 156 x 42, 20 lower on letters, before the credits (325, 505) 190 x 73.
   Menu (101) at (677, 16); missing in the first adventure up to level 3, for kinds 1 and 2, outside the adventure, and in the trial's level 25 the first time.
 - **New achievements come first** (0xd8): one under the other, the n-th starts at 150 + 100 n and slides up in 100 updates; each is marked as shown (player 0x39 + number) and saved. The next button comes with the last one.
-- Space, Enter and Esc do what the next button does. The store waits 301 updates at level 25, 601 at 35, 3,100 at 42; if it was left by its menu button (0x246), the menu follows.
+- Space, Enter and Esc do what the next button does. The store opens with line 301 at level 25, 601 at 35, 3,100 at 42 ([shop.md](shop.md)); if it was left by its menu button (0x246), the menu follows.
 
 ## Credits (app 0x87c, 0x4378b0 to 0x43c660)
-- Scenes (0xac) begin at 0, 57,142 and 112,000 ms of the song, then the scroll of names. Each step makes as many updates as the clock is ahead; if it is more than 10 s behind, the song's own time is taken again.
-- Table 0x7292a8 has 268 entries of 16 bytes: frame, mouth 0 to 4, x, kind of hop. A brain hops from word to word (y 485 to 505), kind 4 leaves, 5 waits. Blinks every 700.
+- Scenes (0xac) begin at 0, 57,142 and 112,000 ms of the song, then the scroll of names. Each step makes as many updates as the clock is ahead; if it is more than 10 s behind, the next scene begins and the song is set to its start (0x43bdf0).
+- Table 0x7292a8 has 268 entries of 16 bytes: frame, mouth 0 to 4, x, kind of hop. A brain hops from word to word (y 505 up to 485): kind 0 comes in from the left, 1 drops onto the first word, 2 hops on, 3 jumps off, 4 leaves to the right, 5 no brain. Blinks every 700.
 - The names move 0.25 per update and start again after their length + 120. Then the screen darkens in 50 updates and two buttons appear: menu (298, 554), again (10, 530).
 - Only Space, Enter and Esc pause (dialog 48: go on or menu). A music volume under 0.1 is raised to 0.85 while they run and put back afterwards.
 
-Unknown: where the partner setting of the title comes from, and who sees page 2 of the lists besides the makers.
+Unknown: who sees page 2 of the lists besides the makers.

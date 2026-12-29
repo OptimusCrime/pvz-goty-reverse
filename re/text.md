@@ -10,12 +10,12 @@ Everywhere in the code a text beginning with `[` is a name to look up, anything 
 Values are put in place of a word in braces: 0x521a30 for text, 0x521af0 for numbers. For counts there are two entries, for one and for many (0x45b360).
 
 ## Marks inside a text (table 0x72cb48, 12 of 32 bytes)
-A mark changes everything after it, until the next one. Each has a font (none: keep), a colour (alpha 0: keep), a change to the line distance and flags.
+A mark changes everything after it, until the next one. Each has a font (none: keep; no mark has one), a colour (all four parts 0: keep, 0x527f30), a change to the line distance and flags.
 
 | Mark | Colour | Lines | Flags |
 |---|---|---|---|
 | NORMAL | 40, 50, 90 | 0 | |
-| FLAVOR | 143, 67, 27 | 0 | 1: line ends in the file count as spaces |
+| FLAVOR | 143, 67, 27 | 0 | 1: line ends in the file count as spaces, several blanks as one |
 | KEYWORD | 143, 67, 27 | 0 | |
 | NOCTURNAL | 136, 50, 170 | 0 | |
 | AQUATIC | 11, 161, 219 | 0 | |
@@ -24,7 +24,8 @@ A mark changes everything after it, until the next one. Each has a font (none: k
 | SHORTLINE, EXTRASHORTLINE | kept | -9, -14 | |
 | CREDITS1, CREDITS2 | kept | 3, 2 | |
 
-What flag 2 does was not found: none of the functions that draw text tests it.
+**Flag 2** belongs to the almanac: before a zombie's text is drawn (0x4046d0) the marks with it get alpha 0 and a line distance of -17, so that hints about metal are invisible and take no room,
+until the player knows more than 31 plants (0x459310), the magnet among them. In the trial they stay hidden.
 Other words in braces are places for values or signs for Dave's mouth, hands and sounds ([intro.md](intro.md)).
 Lines are broken at spaces to the width of the box (0x5282d0), each line can stand left, right or in the middle (0x527ff0), the whole can be centred in height (0x5287c0).
 

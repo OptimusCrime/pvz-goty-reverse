@@ -62,7 +62,7 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 - **Shared cache** 0x612410: pictures, fonts and sounds can come ready-made from a second program through the file mapping `SexyCacheData`. The game switches it off at the start (0x612530 from 0x456950) unless the developer flag, application 0x915, is set; nothing sets it.
 - **Archive**: the parts that read files (sound, pictures, XML, application) each have a copy of the same small functions; they find the archive through a mapping named after the process number.
 - **Sounds** 0x629840: tries wav, mp3 (needs FMOD), ogg and au in this order.
-- **3D test** 0x571ad0: before 3D is used, the card's name is compared with lists (`vhwb.dat`, `vhw.dat`), then five small pictures are drawn and compared; the result is kept in the registry.
+- **3D test** 0x571ad0: before 3D is used, the card's name is looked for in lists (`vhwb.dat` refused, `vhw.dat` allowed); neither file comes with the game, and then a driver file from 2002 on or a name with nvidia, radeon or ati will do (0x56f7a0). Then five drawing tests (alpha, additive, both, coloured, clipped) are read back and compared (0x571a30); the result is kept in the registry.
 - **Crash report** 0x5f80a0: walks the call stack itself or with DBGHELP, writes `crash.txt`, shows a window, and can send the report.
 
 ## Libraries inside
@@ -76,4 +76,4 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 | loaded at run time | - | `bass.dll`, `fmod.dll` (the older FSOUND functions), `j2k-codec.dll` | 0x62bab0, 0x62dc90, 0x636cd0 |
 
 ## Unknown
-Which cards the lists name; whether the advertisement loader (0x5fda20) is ever used by this game; element types of about 600 container copies (only their first user is noted).
+Whether the advertisement loader (0x5fda20) is ever used by this game; element types of about 600 container copies (only their first user is noted).

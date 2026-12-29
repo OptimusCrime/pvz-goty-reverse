@@ -697,8 +697,8 @@ address,size,category,group,name,status,doc,notes
 0x00445fe0,25,game,Game code,Exception_Copy445fe0,identified,,
 0x00446000,163,game,Game code,DataReader_Read,documented,re/user_file.md,from memory or a file; throws at the end
 0x004460b0,88,game,Game code,DataReader_ReadString,documented,re/user_file.md,2-byte length
-0x00446110,88,game,Game code,String_446110,identified,,text helper of the library
-0x00446170,166,game,Game code,String_Substring,documented,re/containers.md,
+0x00446110,88,game,Game code,String_Fill,identified,,one letter from a place on
+0x00446170,166,game,Game code,String_AppendRepeated,documented,re/containers.md,one letter so many times
 0x00446220,46,game,Game code,String_Resize,identified,,
 0x00446250,35,game,Game code,String_ResizeZero,identified,,
 0x00446280,30,game,Game code,sub_00446280,classified,,vtable slot of vtable_6ee530[0]
@@ -2052,7 +2052,7 @@ address,size,category,group,name,status,doc,notes
 0x0052ad80,135,game,Particles trails and definitions,Input_AddKey,identified,,letter made a key
 0x0052ae10,231,game,Particles trails and definitions,Input_TypedMatches,documented,re/app_life.md,keeps the last keys; true on the last one
 0x0052af00,41,game,Particles trails and definitions,String_ConstructRange,identified,,from two iterators
-0x0052af30,143,game,Particles trails and definitions,String_52af30,documented,re/containers.md,
+0x0052af30,143,game,Particles trails and definitions,String_SetRepeated,documented,re/containers.md,one letter so many times
 0x0052afc0,1097,game,Particles trails and definitions,UserDialog_Construct,documented,re/dialogs.md,
 0x0052b410,30,game,Particles trails and definitions,UserDialog_Delete,documented,re/dialogs.md,
 0x0052b430,158,game,Particles trails and definitions,UserDialog_Destruct,documented,re/dialogs.md,
@@ -2163,7 +2163,7 @@ address,size,category,group,name,status,doc,notes
 0x00534690,832,game,Game code,Zombatar_SetStep,documented,re/almanac.md,Which buttons work in steps 0 to 4
 0x005349d0,228,game,Game code,Zombatar_NewFace,documented,re/almanac.md,"Skin 0, background 4, nothing else"
 0x00534ac0,790,game,Game code,Zombatar_DrawParts,documented,re/almanac.md,
-0x00534de0,1461,game,Game code,Zombie_ShowTrackVariant,classified,,switches tracks of its animation on and off
+0x00534de0,1461,game,Game code,Zombie_HideFaceTracks,documented,re/almanac.md,all tracks of the made-up faces
 0x005353a0,405,game,Game code,Zombie_ApplyZombatar,documented,re/almanac.md,
 0x00535540,544,game,Game code,Zombatar_SavePicture,documented,re/almanac.md,Zombatar_%d.jpg
 0x00535760,106,game,Game code,Zombatar_DeleteShown,documented,re/almanac.md,Deletes the face shown
@@ -2915,7 +2915,7 @@ address,size,category,group,name,status,doc,notes
 0x0056f200,754,framework,DirectDraw and Direct3D drawing,D3DTester_ReadResults,classified,,from the registry
 0x0056f500,378,framework,DirectDraw and Direct3D drawing,D3DTester_WriteResults,classified,,to the registry
 0x0056f680,284,framework,DirectDraw and Direct3D drawing,D3DTester_IsCardListed,classified,,reads a card list file
-0x0056f7a0,247,framework,DirectDraw and Direct3D drawing,D3DTester_CheckCardLists,classified,,
+0x0056f7a0,247,framework,DirectDraw and Direct3D drawing,D3DTester_CheckCardLists,documented,re/framework.md,vhwb.dat vhw.dat driver year or maker
 0x0056f8a0,2997,framework,DirectDraw and Direct3D drawing,D3DTester_Init,classified,,
 0x00570455,46,framework,DirectDraw and Direct3D drawing,D3DTester_InitCatch,identified,,
 0x00570483,49,framework,DirectDraw and Direct3D drawing,D3DTester_InitLeave,identified,,
@@ -2941,7 +2941,7 @@ address,size,category,group,name,status,doc,notes
 0x005717c0,435,framework,DirectDraw and Direct3D drawing,D3DTester_TestClip,classified,,
 0x00571973,57,framework,DirectDraw and Direct3D drawing,D3DTester_CatchTestClip,classified,,
 0x005719ac,119,framework,DirectDraw and Direct3D drawing,D3DTester_FinishTestClip,classified,,
-0x00571a30,108,framework,DirectDraw and Direct3D drawing,D3DTester_TestAll,classified,,
+0x00571a30,108,framework,DirectDraw and Direct3D drawing,D3DTester_TestAll,documented,re/framework.md,five drawing tests
 0x00571aa0,37,framework,DirectDraw and Direct3D drawing,D3DTester_SetFieldsB0AndB4,classified,,
 0x00571ad0,244,framework,DirectDraw and Direct3D drawing,D3DTester_TestOrReadResults,classified,,
 0x00571bd0,113,framework,DirectDraw and Direct3D drawing,DDImage_Construct,classified,,
@@ -3570,7 +3570,7 @@ address,size,category,group,name,status,doc,notes
 0x005d4050,1230,framework,Application resources and network,SexyAppBase_GetSEHInfo,classified,,
 0x005d4520,388,framework,Application resources and network,SexyAppBase_ShutDown,classified,,
 0x005d46b0,71,framework,Application resources and network,SexyAppBase_RestoreResolution,classified,,
-0x005d4700,30,framework,Application resources and network,SexyAppBase_RestoreResolutionOnce,classified,,
+0x005d4700,30,framework,Application resources and network,SexyAppBase_ExitProgram,documented,re/resources.md,restores the resolution then exit
 0x005d4720,121,framework,Application resources and network,SexyAppBase_Update,documented,re/app_life.md,widgets unless minimised
 0x005d47a0,62,framework,Application resources and network,SexyAppBase_UpdateFramesF,classified,,
 0x005d47e0,362,framework,Application resources and network,SexyAppBase_UpdateFrames,documented,re/app_life.md,reads the last player on the main thread
