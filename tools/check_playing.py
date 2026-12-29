@@ -11,8 +11,9 @@ from emulate import Machine
 from emutest import AT, DLL, Dll
 from recording import Bits, LONG, Recording, full_screen, in_window
 RAW = pathlib.Path(__file__).resolve().parent.parent / "recordings/raw"
-def play(data, asks, until, turns, first=0):
-    """asks: the update from which the loading thread is ready for its first entry; None: main thread only. first: begin with this entry, long after loading."""
+def play(data, asks, until, turns, first=0, cloud=None):
+    """asks: the update from which the loading thread is ready for its first entry; None: main thread only. first: begin with this entry, long after loading.
+    cloud: files in Steam's cloud; then the last step of loading is the original's own (0x457ff0), otherwise one of ours that reads what was recorded."""
     r = Recording(data); places = []; events = [(places.append(r.at), e)[1] for e in r.commands()]; before = next((i for i, (t, n, v) in enumerate(events) if n == "loaded"), 0); m = Machine(); app = m.alloc(0xA18); buffer = app + 0x5BC; vt, own = m.alloc(0x200), m.alloc(0x200); m.put(app, vt); m.put(app + 0x320, own); m.put(own, vt); told = []; now = lambda: m.u32(app + 0x4E4)
     m.replace(0x6A2B64, lambda x: x.ret()); m.replace(0x69FD92, lambda x: x.ret(x.alloc(max(x.arg(0), 1)))); m.replace(0x5D8760, lambda x: x.ret())
     for i in range(0x80): f = m.alloc(16); m.put(vt + 4 * i, f); m.replace(f, lambda x, p={0x24: 4, 0x3E: 4, 0x3F: 4}.get(i, 0): x.ret(0, p))
@@ -34,7 +35,18 @@ def play(data, asks, until, turns, first=0):
         for t, kind, v in later.pop((now(), name), ()): head = m.u32(app + 0x5F4) & 0xFF; assert head or m.u32(app + 0x5F0) == t, (t, kind); wrong.extend([] if (take(kind) if v else skip()) == (v[-1] if v else None) else [(t, kind)])
     def skip(): m.write(app + 0x5F4, b"\1") if not m.u32(app + 0x5F4) & 0xFF else take("registry erased")
     def updated(x): went.append(now()); m.put(app + 0x4E4, now() + 1); answer(x, "update"); x.ret()
-    m.replace(m.u32(vt + 0x40), completed); m.replace(m.u32(vt + 0x20), updated); went, wrong = [], []
+    if cloud is None: m.replace(m.u32(vt + 0x40), completed)
+    else:
+        m.put(vt + 0x40, 0x457FF0); m.put(0x731CDC, app); m.write(app + 0x80, b"key\0"); m.put(app + 0x90, 3, 15); players = m.alloc(0x40); m.put(app + 0x948, players); storage, table = m.alloc(8), m.alloc(0x20); m.put(storage, table); m.import_(0x6D548C, lambda x: x.ret(storage))
+        text = lambda x, i: x.read(x.arg(i), 64).split(b"\0")[0].decode()
+        def fetched(x): n = cloud[text(x, 0)]; x.write(x.arg(1), n[:x.arg(2)]); x.ret(len(n), 12)
+        for i, f in enumerate((None, lambda x: x.ret(len(cloud[text(x, 0)]), 4), fetched, lambda x: x.ret(int(text(x, 0) in cloud), 4), lambda x: x.ret(len(cloud)))):
+            if f: at = m.alloc(16); m.put(table + 4 * i, at); m.replace(at, f)
+        m.replace(0x606B20, lambda x: x.ret(0)); m.replace(0x606CA0, lambda x: (x.write(x.arg(0), x.read(x.arg(1), 0x1C)), x.ret(x.arg(0)))); m.replace(0x6053F0, lambda x: x.ret(1)); m.replace(0x69FD0A, lambda x: x.ret()); m.replace(0x68EAD7, lambda x: x.ret(x.alloc(max(x.arg(0), 1)))); m.replace(0x6A00DB, lambda x: x.ret())
+        def chosen(x):  # nobody has the name: here all the step reads has been read
+            x.ret(0); at = m.u32(buffer + 0x20); got.extend(v[-1] for _, _, v in need[own:]) if at == places[before][0] else wrong.append(("read up to bit", at, "instead of", places[before][0]))
+        m.replace(0x471D30, chosen)
+    m.replace(m.u32(vt + 0x20), updated); went, wrong = [], []
     def loading(x):  # the loading thread, while the main thread waits: once it is ready it reads the entry that is due
         waited[0] += 1
         if waited[0] < 5000 and rounds + waited[0] < asks: return x.ret(1)
@@ -81,6 +93,11 @@ def parts(data, after, n=12):
         cuts.append(i)
     cuts = sorted({c for c in cuts if c < len(e) - 1}); return [(data, 0, (e[b][0] + 3 if b else e[-1][0]), True, a) for a, b in zip(cuts, cuts[1:] + [0])]
 def job(x): return x, play(*x)
+def last_step(x):
+    """The original's own last step of loading, with these files in the cloud."""
+    data, asks, until, cloud = x
+    try: same, _, _, why, got, need = play(data, asks, until, True, cloud=cloud); return same, why or f"{got} of {need} entries for loading"
+    except (RuntimeError, AssertionError) as e: return False, f"the game breaks: {e}"
 def main():
     numbers = [a for a in sys.argv[1:] if a.isdigit()]; names = [a for a in sys.argv[1:] if not a.isdigit()]; found = sorted(p for p in RAW.glob("*.dmo") if ".window." not in p.name); path = pathlib.Path(names[0]) if names else found[0] if found else None
     if not path: print("no recording to check"); return 0
@@ -89,6 +106,9 @@ def main():
         small = in_window(data, 1920, 1080); a, b = list(Recording(data).commands()), list(Recording(small).commands()); f = lambda v: ((v[0] - 240) * 800 // 1440, v[1] * 600 // 1080) + tuple(v[2:])
         ok = len(a) == len(b) and all(p[:2] == q[:2] and (tuple(max(0, w) for w in f(p[2])) if p[1] in ("move", "press", "release") else p[2]) == q[2] for p, q in zip(a, b)); good &= ok; print(f"{'ok  ' if ok else 'FAIL'} mouse in the window: {len(b)} entries, times and contents kept"); data = small
     with ProcessPoolExecutor(6) as pool:
+        ways = [({}, "the cloud as it was when recorded (empty)", True), ({"users.dat": bytes(22)}, "the cloud as it is afterwards", False)]
+        for (_, name, right), (same, why) in zip(ways, pool.map(last_step, [(data, asks, until, w[0]) for w in ways for asks in (331,)])):
+            good &= same == right; print(f"{'ok  ' if same == right else 'FAIL'} the original's own last step of loading, {name}: {'as recorded' if same else 'goes wrong, as it must'}, {why}")
         for (_, asks, last, turns, *first), (same, n, all_, why, got, need) in pool.map(job, [(data, asks, until, turns) for turns in (True, False) for asks in ((1, 100, 230, 331, 420, 900) if turns else (100, 230, 305))] + parts(data, until)):
             if turns: good &= same
             print(f"{'ok  ' if same else 'FAIL' if turns else 'note'} {'taking turns' if turns else 'as the original'}, {f'later on from entry {first[0]}' if first else f'loading asks from update {asks}'}, to update {last}: {n} of {all_} keys and buttons, {got} of {need} entries for loading" + (f"; first {why}" if why else ""))

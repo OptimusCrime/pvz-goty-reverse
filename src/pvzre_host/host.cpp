@@ -8,6 +8,7 @@
 #include "game_build.h"
 #include "replace.h"
 #include "replay/play_start.h"
+#include "replay/world.h"
 
 // The program itself lies at 0x300000, this behind it, over all of the game's place.
 #pragma section(".game", read)  // the linker makes it writable and executable
@@ -18,6 +19,32 @@ static int CallWithEax(std::uint32_t address, int eax, int* ebxKept) {
     __asm { push ebx __asm mov ebx, 1234 __asm mov eax, eax __asm mov eax, [eax] __asm call address __asm mov result, eax __asm mov kept, ebx __asm pop ebx }
     *ebxKept = kept == 1234;
     return result;
+}
+
+// The world of playing back (replay/world.h): the cloud through the game's own slot, the data folder, a file written and erased.
+struct Storage { virtual bool Write(const char*, const void*, int) = 0; virtual int Size(const char*) = 0; virtual int Read(const char*, void*, int) = 0; virtual bool Exists(const char*) = 0; virtual int Count() = 0; virtual const char* NameAndSize(int, int*) = 0; virtual bool Room(int*, int*) = 0; };
+struct Text { int unknown0; const char* far_; int unknown8[3]; int length, room; };
+static const char* g_folderSet = "";
+static void __cdecl NoteFolder(const Text* t) { g_folderSet = _strdup(t->far_); }
+static void Jump(unsigned at, void* to) { auto* p = reinterpret_cast<unsigned char*>(at); p[0] = 0xE9; *reinterpret_cast<int*>(p + 1) = reinterpret_cast<int>(to) - static_cast<int>(at) - 5; }
+static bool __fastcall Agree3(void*, void*, const Text*, const void*, unsigned) { return true; }
+static bool __fastcall Agree1(void*, void*, const Text*) { return true; }
+static void* __cdecl RealService() { return reinterpret_cast<void*>(1); }
+static void PrepareWorld() {
+    Jump(pvzre::kSetFolderAt, NoteFolder); Jump(pvzre::kWriteFileAt, Agree3); Jump(pvzre::kEraseFileAt, Agree1);
+    *reinterpret_cast<void**>(pvzre::kStorageSlot) = *reinterpret_cast<void**>(pvzre::kStatsSlot) = reinterpret_cast<void*>(RealService);
+}
+static void TellWorld(void* app) {
+    auto* s = (*reinterpret_cast<Storage*(__cdecl**)()>(pvzre::kStorageSlot))(); void* stats = (*reinterpret_cast<void*(__cdecl**)()>(pvzre::kStatsSlot))();
+    if (reinterpret_cast<int>(s) == 1) { puts("STEAM'S OWN CLOUD"); return; }
+    char got[8] = {}; int size = 0, all = 0, left = 0; const int before = s->Count(), old = s->Read("old.dat", got, 7); s->Write("new.dat", "12345", 5);
+    Text t{0, "C:/elsewhere", {}, 12, 15 + 1}; reinterpret_cast<void(__cdecl*)(const Text*)>(pvzre::kSetFolderAt)(&t);
+    char path[MAX_PATH]; auto there = [&] { return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES; }; auto write = [&] { Text n{0, path, {}, static_cast<int>(strlen(path)), MAX_PATH}; reinterpret_cast<bool(__thiscall*)(void*, const Text*, const void*, unsigned)>(pvzre::kWriteFileAt)(app, &n, "abc", 3); return there(); };
+    sprintf_s(path, "%s../outside.dat", g_folderSet); const int outside = write(); sprintf_s(path, "%suserdata/user1.dat", g_folderSet); const int inside = write();
+    Text n{0, path, {}, static_cast<int>(strlen(path)), MAX_PATH}; reinterpret_cast<bool(__thiscall*)(void*, const Text*)>(pvzre::kEraseFileAt)(app, &n);
+    const char* first = s->NameAndSize(0, &size);
+    printf("cloud %d %d %s, then %d %d %d %d, first %s %d, room %d, stats %d, folder %d, written %d %d, erased %d\n", before, old, got, s->Count(), s->Exists("new.dat"), s->Size("new.dat"), s->Exists("no.dat"), first, size, s->Room(&all, &left) && left > 0,
+           stats != nullptr, strstr(g_folderSet, "pvzre.play\\") != nullptr, outside, inside, !there());
 }
 
 // Playing back: a start, a loader and a seed of our own at the game's places, then the head by which the launcher knows the game.
@@ -31,12 +58,14 @@ static int Play(int early) {
     const unsigned char load[] = {0xFF, 0x81, 0x04, 0x06, 0, 0, 0xC7, 0x41, 0x08, 77, 0, 0, 0, 0xB0, 0x01, 0xC2, 0x04, 0x00};
     const unsigned char sow[] = {0x8B, 0x44, 0x24, 0x04, 0xA3, 0, 0, 0x7E, 0, 0xC3};
     memcpy(reinterpret_cast<void*>(pvzre::kInitAt), start, sizeof start); memcpy(reinterpret_cast<void*>(pvzre::kReadDemoAt), load, sizeof load); memcpy(reinterpret_cast<void*>(pvzre::kSeedAt), sow, sizeof sow);
+    PrepareWorld();
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(0x400000); auto* nt = reinterpret_cast<IMAGE_NT_HEADERS32*>(0x400100);
     nt->FileHeader.TimeDateStamp = kGameTimestamp; nt->OptionalHeader.AddressOfEntryPoint = kGameEntryRva; dos->e_lfanew = 0x100; dos->e_magic = IMAGE_DOS_SIGNATURE;
     Sleep(early); *reinterpret_cast<void* volatile*>(pvzre::kAppAt) = app;
     const int before = reinterpret_cast<int(__thiscall*)(void*)>(pvzre::kInitAt)(app);
     *seed = 5; char error[28]; const bool good = reinterpret_cast<bool(__thiscall*)(void*, void*)>(pvzre::kReadDemoAt)(app, error);
     printf("loaded %d before the start, %d in all, answer %d, seed %d %d\n", before, *count, good, *seed, *reinterpret_cast<int*>(0x7E0000));
+    TellWorld(app);
     return 0;
 }
 

@@ -29,6 +29,17 @@ def run(options, words, trace):
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
     if (BIN / "pvzre.trace").exists(): shutil.move(BIN / "pvzre.trace", trace)
     return True
+def steam_cloud():
+    """Steam's folder with the game's cloud files of whoever is signed in; None if there is none."""
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key: steam = pathlib.Path(winreg.QueryValueEx(key, "SteamPath")[0])
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam\ActiveProcess") as key: user = winreg.QueryValueEx(key, "ActiveUser")[0]
+    folder = steam / f"userdata/{user}/{APP}/remote"; return folder if user and folder.is_dir() else None
+USERDATA = pathlib.Path(os.environ["ProgramData"]) / "Steam/PlantsVsZombies/userdata"
+def copied(source, to):
+    """A copy of the files in this folder; empty if it is not there."""
+    if to.exists(): shutil.rmtree(to)
+    to.mkdir(parents=True); files = [p for p in source.iterdir() if p.is_file()] if source and source.is_dir() else []; [shutil.copy2(p, to) for p in files]; return len(files)
+def saves(): return {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for d in (steam_cloud(), USERDATA, USERDATA.with_name("userdata_backup")) if d and d.is_dir() for p in d.iterdir()}
 def compared(name):
     first = RAW / f"{name}.recorded.trace"; good = True
     for other in ("original", "ours"):
@@ -43,6 +54,8 @@ def main():
     if " " in str(file): print("the folder's path must not have blanks"); return 2
     if what == "record":
         if file.exists(): print(f"{file} is there already: take another name"); return 2
+        if not steam_cloud(): print("note: Steam has no cloud files for this game, or nobody is signed in")
+        print(f"saves at the start: {copied(steam_cloud(), RAW / f'{name}.cloud')} in the cloud, {copied(USERDATA, RAW / f'{name}.userdata')} on disk")  # what the recording does not hold (docs/replaying.md)
         if not run(["-record", f"-demofile={file}"], ["original", "trace"], RAW / f"{name}.recorded.trace"): return 1
         if not file.exists(): print("the game wrote no recording"); return 1
         r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
@@ -51,5 +64,9 @@ def main():
     data = file.read_bytes()
     if full_screen(Recording(data)):  # played back in a window always: the mouse has to fit that
         ctypes.windll.user32.SetProcessDPIAware(); screen = [ctypes.windll.user32.GetSystemMetrics(i) for i in (0, 1)]; file = RAW / f"{name}.window.dmo"; file.write_bytes(in_window(data, *screen)); print(f"recorded in full screen ({screen[0]} x {screen[1]}): mouse fitted to the window")
-    return not (run(["-play", f"-demofile={file}"], ["play", "trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace") and compared(name))
+    if not (RAW / f"{name}.cloud").exists(): print("no copy of the cloud from the start of this recording: taken as empty")
+    copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves()
+    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["original"] * (mode == "original"), RAW / f"{name}.{mode}.trace")
+    print("your own saves: " + ("untouched" if saves() == before else "CHANGED while playing back; this should not happen, please tell"))
+    return not (done and compared(name))
 if __name__ == "__main__": sys.exit(main())

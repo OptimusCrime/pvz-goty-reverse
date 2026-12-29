@@ -19,9 +19,9 @@ def main():
             print(f"{'ok  ' if ok else 'FAIL'} {words}: {re.sub(r'[0-9]+ of [0-9]+ replaced', 'all replaced' if m and m[1] == m[2] else 'none replaced' if m and m[1] == '0' else 'SOME replaced', p.stdout.strip())}; {len(t)} updates noted" + ("" if ok else f"; code {p.returncode}, {log}"))
         shutil.copy(DLL.parent / "launcher.exe", folder); (folder / "popcapgame1.exe").write_bytes(exe)
         for early, name in ((60, "held at its start"), (0, "as fast as it can")):
-            (folder / "pvzre.txt").write_text("original\nplay"); (folder / "pvzre.log").unlink(missing_ok=True); joiner = subprocess.Popen([str(folder / "launcher.exe"), "--ours", "--play", "--wait", "15"], stdout=subprocess.PIPE, text=True); time.sleep(.3)
+            (folder / "pvzre.cloud").mkdir(exist_ok=True); (folder / "pvzre.cloud/old.dat").write_bytes(b"xyz"); (folder / "pvzre.txt").write_text("original\nplay"); (folder / "pvzre.log").unlink(missing_ok=True); joiner = subprocess.Popen([str(folder / "launcher.exe"), "--ours", "--play", "--wait", "15"], stdout=subprocess.PIPE, text=True); time.sleep(.3)
             game = subprocess.Popen([str(folder / "popcapgame1.exe"), "-", str(early)], stdout=subprocess.PIPE, text=True); said = game.communicate(timeout=30)[0].strip(); joined = joiner.communicate(timeout=30)[0].strip(); log = (folder / "pvzre.log").read_text().strip() if (folder / "pvzre.log").exists() else "no log"
-            ok = said == "loaded 1 before the start, 1 in all, answer 1, seed 77 77" and "play: recording loaded" in log; good &= ok or not early
+            world = "cloud 1 3 xyz, then 2 1 5 0, first new.dat 5, room 1, stats 0, folder 1, written 0 1, erased 1"; ok = said.splitlines() == ["loaded 1 before the start, 1 in all, answer 1, seed 77 77", world] and "play: recording loaded" in log; good &= ok or not early
             print(f"{'ok  ' if ok else 'FAIL' if early else 'note'} play, {name}: {said}" + ("" if ok else f"; {joined}; {log}"))
     return not good
 if __name__ == "__main__": sys.exit(main())

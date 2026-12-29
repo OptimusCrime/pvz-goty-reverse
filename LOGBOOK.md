@@ -16,6 +16,13 @@
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2026-12-29, evening: a recording of the running game, and why it did not play back
+- The first real recording (`try1`, 297 s) was made. Observed in the running game: checksums the same for updates 1 to 346, then to 331 with a stop, then a crash at the end of loading.
+- Four causes, one behind the other: the recording was asked before it was loaded; loading and main thread read it without order; the last step of loading belongs to the main thread;
+  Steam's cloud had other files than when it was recorded (crash dump: 0x63ce21; the emulator gives the same place and callers). Each has a test now that fails without its cure.
+- Playing back has its own cloud and data folder now (`src/pvzre/replay/world.cpp`): it can neither read nor change the player's saves.
+- Not known yet: whether the level itself then plays out the same. Next: `python tools/session.py play try1 original`, then the long recording.
+
 ### 2026-12-29 (5): the goal is the whole game in our own code; rewriting begun (the game was not run)
 - **Goal made clear by the user:** the same as Settlers 3, the whole game rewritten, played with one's own copy; behaviour the same, code our own. The limit "documentation only" was our own mistake and is gone. Later: no 32-bit or Windows ties (macOS), then new modes and plants. Never commit files, text or keys of the game: `tools/guard.py` runs before each commit.
 - **Page:** progress page after the model of Settlers 3, published by GitHub Pages (to be switched on in the repository's settings).

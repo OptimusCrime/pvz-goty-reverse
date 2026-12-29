@@ -13,6 +13,7 @@
 #include "replay/play_start.h"
 #include "replay/trace.h"
 #include "replay/turns.h"
+#include "replay/world.h"
 
 using pvzre::Replacement;
 __declspec(allocate(".repl$a")) extern const Replacement g_first{0, nullptr, nullptr};
@@ -120,6 +121,11 @@ DWORD WINAPI Install(void*) {
     if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
     const bool play = without.count("play") != 0;
     if (play) {
+        char data[MAX_PATH]; WideCharToMultiByte(CP_ACP, 0, Beside(L"pvzre.play\\").c_str(), -1, data, MAX_PATH, nullptr, nullptr);
+        const int files = pvzre::World_Enter(Beside(L"pvzre.cloud"), data);
+        if (files < 0) { Log("play: Steam's cloud can not be kept out, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
+        Log("play: a cloud of its own with %d files, a data folder of its own", files);
+        pvzre::World_Attach();
         DetourAttach(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
         DetourAttach(reinterpret_cast<void**>(&g_prepare), reinterpret_cast<void*>(PrepareInTurn));
     }
@@ -127,6 +133,7 @@ DWORD WINAPI Install(void*) {
     for (HANDLE t : threads) DetourUpdateThread(t);
     LONG e = DetourTransactionCommit(); HeapUnlock(GetProcessHeap()); for (HANDLE t : threads) CloseHandle(t);
     Log("replaced %u of %u, result %ld", installed, unsigned(rows.size()), e);
+    if (play && e) { Log("play: without its own world nothing is played back, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }
     if (play) LoadDemoAndLetGo();
     return 0;
 }

@@ -12,6 +12,10 @@ Two more faults of the original's playing back, seen with the first recording an
 - **Two threads read the recording.** If loading is quicker than when it was recorded, it takes the wrong bits; letters nobody typed and clicks at the wrong time come out.
   Now main thread and loading thread take turns (`src/pvzre/replay/turns.cpp`; `tools/check_playing.py`: six loading speeds, every key and button in time).
   The main thread has to wait inside the player: once that returns with an entry still due, the game's loop never calls it again and hangs.
+- **A world of its own** (`src/pvzre/replay/world.cpp`). The recording holds what the game read, but not what is in Steam's cloud, and after saving the game looks at the disk
+  itself and ends if the file is not there (0x47067c). A cloud with other files than at the time of the recording shifts the entries: the game broke at the end of loading (0x63ce21).
+  So playing back has a cloud in memory, a data folder of its own (`pvzre.play` next to the DLL) and no achievements; the player's saves are neither read nor written.
+  `session.py record` keeps the cloud's and the disk's files of the start in `recordings/raw/<name>.cloud` and `.userdata`; after playing back it says whether the real saves are untouched.
 - **The end of loading** is a step of the main thread. It reads the list of players, and the recording has the mark "loaded" behind that; playing back, the original does the step
   only after the mark. Now it is done when its first entry is due and the loading thread has ended. The test plays all of the first recording in the emulator, with the original's own step.
 - **Full screen:** the positions recorded are those of the screen, but playing back is always in a window of 800 x 600 and takes them as they are. `session.py` fits them (`in_window`),
