@@ -16,7 +16,7 @@
 
 ## Reimplementation
 - `src/pvzre/game/`: plain C++ without Windows, assembler or addresses except in the `REPLACE` lines (`src/pvzre/replace.h`), which say where the original takes its arguments. The game's records: `game/records.h`. Readable names and short comments; a number with a meaning gets a name.
-- A new function: write it, build, `python tools/emutest.py <name>`; it must agree and every condition must be seen both ways. A way that can not happen goes with its reason into `re/unreachable.csv`. The whole run writes `re/verified.csv`, which the progress page shows.
+- A new function: write it, `python tools/build.py`, `python tools/emutest.py <name>`; it must agree and every condition must be seen both ways. A way that can not happen goes with its reason into `re/unreachable.csv`. The whole run writes `re/verified.csv`, which the progress page shows.
 - After a batch also `python tools/play_both.py some`: whole levels with all our functions, all memory equal.
 - Status `observed` still needs the running game; the emulator does not count.
 
@@ -34,7 +34,7 @@
 | `python tools/name.py` | name a function and set its status |
 | `python tools/progress.py` | write the data of `docs/progress.html`, the picture and the roadmap of `README.md` |
 | `python tools/pak.py list` | list the archive |
-| `cmake --preset x86`, `cmake --build --preset x86` | build launcher and observer (cmake is Visual Studio's own, not on the PATH) |
+| `python tools/build.py [target]` | build launcher, observer and `pvzre.dll` (finds Visual Studio's own cmake) |
 | `python tools/emutest.py [name]`, `tools/play_both.py [some]` | our functions against the original: one by one, and in whole levels |
 | `python tools/guard.py` | is anything of the game in the repository? |
 | `python tools/check_observer.py` | check the hooks on our own program |

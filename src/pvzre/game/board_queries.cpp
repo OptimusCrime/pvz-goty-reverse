@@ -52,7 +52,7 @@ int Board_CountZombies(Board* board) {
 REPLACE(0x40C050, 0, Board_CountZombies, ebx)
 
 Zombie* Board_FindBoss(Board* board) {
-    for (Zombie& z : Live{board->zombies}) if (z.type == 25) return &z;
+    for (Zombie& z : Live{board->zombies}) if (z.type == ZombieKind::Boss) return &z;
     return nullptr;
 }
 REPLACE(0x420F40, 0, Board_FindBoss, edx)
@@ -85,12 +85,12 @@ REPLACE(0x40C370, 0, Board_FindRake, edx)
 
 int Board_CountSunPlants(Board* board) {
     int count = 0;
-    for (Plant& p : Live{board->plants}) if (p.type == 1 || p.type == 9 || p.type == 41) ++count;
+    for (Plant& p : Live{board->plants}) if (IsOneOf(p.type, PlantKind::Sunflower, PlantKind::SunShroom, PlantKind::TwinSunflower)) ++count;
     return count;
 }
 REPLACE(0x410930, 0, Board_CountSunPlants, edx)
 
-int Board_CountPlants(Board* board, int type) {
+int Board_CountPlants(Board* board, PlantKind type) {
     int count = 0;
     for (Plant& p : Live{board->plants}) if (p.type == type) ++count;
     return count;

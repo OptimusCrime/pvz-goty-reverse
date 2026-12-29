@@ -1,2 +1,5 @@
 function,way,reason
 Board_CountZombies,0x40c086->0x40c0b1,Board_NextZombie never hands out a removed enemy
+Zombie_BobsledPosition,0x54927d->0x54927f,a member of a sled is always in its leader's list; the original gives back an address then
+Zombie_BobsledPosition,0x54924e->0x549251,asks a second time whether there is a leader
+Zombie_IsSlowed,0x5439a5->0x5439a7,asks a second time for the type

@@ -7,6 +7,7 @@
 //
 //   REPLACE(0x410280, 0, Board_IsWater, eax, ecx, edx)     address, bytes the function takes off the stack, ours, where its arguments are
 //
+// REPLACE_VOID is the same for functions without a result in eax (void, float, double): eax, too, stays as it was.
 // Places: eax ebx ecx edx esi edi ebp, and s0 to s9 for the stack in the original's order. A result is in eax or, for float and double, on the x87 stack.
 // The table is plain data, so that tools/emutest.py can read it without starting the DLL. tools/emutest.py also reads these lines and
 // the function's declaration above them to make up arguments.
@@ -17,6 +18,7 @@ struct Replacement { std::uint32_t address; const char* name; void (*entry)(); }
 }
 #ifndef _M_IX86  // the standalone program on other systems: the functions alone, no bridges
 #define REPLACE(...)
+#define REPLACE_VOID(...)
 #else
 #pragma section(".repl$a", read)
 #pragma section(".repl$m", read)
@@ -51,10 +53,14 @@ struct Replacement { std::uint32_t address; const char* name; void (*entry)(); }
 #define PV_PICK(a, b, c, d, e, f, g, h, n, ...) n
 #define PV_EXPAND(x) x
 #define PV_PUSH(...) PV_EXPAND(PV_EXPAND(PV_PICK(__VA_ARGS__, PV_8, PV_7, PV_6, PV_5, PV_4, PV_3, PV_2, PV_1))(__VA_ARGS__))
-#define REPLACE(address, pops, ours, ...)                                                                             \
+#define PV_KEEP_EAX() __asm mov dword ptr [ebp + AT_eax], eax
+#define PV_KEEP_NOTHING()
+#define REPLACE(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_EAX, __VA_ARGS__)
+#define REPLACE_VOID(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_NOTHING, __VA_ARGS__)
+#define PV_BRIDGE(address, pops, ours, result, ...)                                                                   \
     __declspec(naked) void ours##_entry() {                                                                           \
         __asm pushad __asm mov ebp, esp PV_PUSH(__VA_ARGS__) __asm call ours __asm mov esp, ebp                       \
-        __asm mov dword ptr [ebp + AT_eax], eax __asm popad __asm ret pops }                                          \
+        result() __asm popad __asm ret pops }                                          \
     extern const Replacement ours##_row;                                                                              \
     __declspec(allocate(".repl$m")) const Replacement ours##_row{address, #ours, &ours##_entry};
 
