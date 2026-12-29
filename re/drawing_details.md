@@ -45,9 +45,10 @@ One function draws every packet: bank, choice, almanac, award, shop, vases, pack
 ## The bank (0x497cd0, made in 0x4976a0)
 - 0x34c counts the belt, 0x348 is the grey before play (255 at the start). Ten packets of 50 x 70 are always made; 0x24 says how many are used.
 - *The board behind the packets is 60, 76, 112 or 153 pixels wider with 7, 8, 9 or 10 slots* (0x498340, called again after a purchase); its right end is drawn apart.
-- Sun is centred at (38, 78), never below 0, red for 10 of 20 updates while 0x5590 runs. No sun on a belt.
+- *Not drawn while plants are chosen (that screen draws it itself). Mode 18 has a picture of its own, with a second one over the packets at (189, -2).*
+- *Sun is centred at (38, 78), never shown below 0, red for 10 of 20 updates while 0x5590 runs.* No sun on a belt.
 - Belt: the band has six pictures, one more every 4th update; packets are cut off outside x 90 to 591.
-- Before play the bank does not follow the board when that slides or shakes.
+- *Before play the bank takes the board's shift (0x40) back, so it does not follow when that slides or shakes; in play the shift stays.*
 
 **The belt (0x4980e0, 0x4982f0, 0x498150):** packet 0x30 is how far it still has to go from the left end of its own place.
 - *A new one starts at 515 - 51 x place, but at least 40 behind the one before it. All go one pixel every 4th update until 0.*
@@ -55,7 +56,10 @@ One function draws every packet: bank, choice, almanac, award, shop, vases, pack
 
 ## The shop's places (0x4997a0, 0x499ce0)
 What is offered and when: [shop.md](shop.md).
-- Items 0 to 7 are drawn as packets of type 40 + item, 8 has a picture of its own, 10 to 12 show the marigold in its pot, 9 nothing. The seed slot shows the number of slots one would have; plant food and spray carry a small number.
+- *Places 0 to 3 at (422, 206), 4 to 7 at (372, 310), 74 apart.*
+- *Items 0 to 7 are drawn as packets of type 40 + item, 26 as packet 66; 10 to 12 show the marigold in its pot, 9 nothing. All others have a picture of their own, moved from the place by:*
+  *8 (0, 0); 13 (-14, -4); 14 (-11, -2); 15, 16, 17 and 19 (-12, 3); 18, 25 and 27 (-8, 2); 20 (-24, 14); 21 (-7, 7); 22 (1, 7); 23 (0, 28); 24 (-5, 10); 28 (-11, -2); 29 (-1, 13); 30 (0, -9).*
+  The seed slot (21) shows the number of slots one would have; plant food (14) and spray (15) carry a small number at (54, 62).
 - Price label at 70 below, the price centred on it. "Coming soon" and "sold out" stand in red over the item, boxes of 60 x 70 and 50 x 70; the first hides the second.
 - Under the pointer: items 0 to 8 get a frame, all others are drawn once more as added light (alpha 96, the seed slot 32).
 - The shop's own coins are drawn by a second widget over everything (0x17c, 0x49a5a0).
@@ -75,8 +79,9 @@ Leaving (0x459b10) frees his animation, text and the four voices 95 to 98 (0x459
 
 ## Letters through a matrix (0x5201c0)
 For texts that are turned or scaled: packets, the tree's number, the menu's sign, flying letters of messages, texts inside animations.
-Each letter gives one piece per layer of the font: offset, picture part, colour (text colour x layer / 255 + layer, at most 255), and kerning to the next letter. Pieces are sorted by the layer's order (0 to 255) and drawn with the matrix, each about its own middle.
-Room for 4,096 pieces; what is beyond is left out without a word. A font that is not ready draws nothing.
+*Each letter gives one piece per layer of the font: offset, picture part, colour (text colour x layer / 255 + layer, at most 255), and kerning to the next letter. Pieces are sorted by the layer's order (0 to 255) and drawn with the matrix, each about its own middle.
+Without turning every piece lies exactly where the framework's plain writing (0x5a97b0) puts it: compared for all 20 fonts of the game, 3,220 pieces. The font's own scale (0x58) moves the pieces closer but does not make them smaller.
+Room for 4,096 pieces, in plain writing too; what is beyond is left out without a word. A font that is not ready draws nothing* (`tools/ways_drawing.py`).
 
 ## Garden
 Rules: [garden_life.md](garden_life.md).
