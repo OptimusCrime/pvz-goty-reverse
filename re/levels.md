@@ -27,3 +27,20 @@ Modes 20 and 24 start with a full field of six types, 46 and 49 with type 3 on e
 **Fog (0x5ec):** 200 in the fog scene.
 
 **Kinds of mode:** 0 adventure, 1 to 15 survival, 16 to 50 and 71, 72 special, 51 to 60 vases, 61 to 70 zombies played by the player.
+
+## Fog (0x41dcf0, 0x41de90; run in the emulator)
+Board 0x4e0: 9 columns of 7 numbers, 0 clear to 255 thick. First column with fog: 6 in level 31, 5 in 32 to 36, 4 in 37 to 40 (counted from 0), 6 in mode 41, 5 in fog survival. It goes to 200, all behind it to 255.
+None in level 40 and mode 47 (0x2f), the storm.
+
+- Fog comes back by 3 per update. At the start of play it needs about 250 updates.
+- Type 25 clears everything up to 3 columns and 2 rows away, except the four corners. Type 22 clears the squares next to it.
+- Type 27 sets the counter 0x5ec to about 4,000: the fog drifts 745 pixels to the right and comes back during the last 2,000, half way after about 2,700.
+
+## Survival and other facts
+From the code; the water list was run in the emulator.
+
+- Waves per round: 10 in modes 1 to 5 and 31, 20 in 6 to 15. Every tenth wave has a flag. Won after 5 rounds (first five modes) or 10; the endless ones never.
+- Last stand (mode 31): 5 rounds.
+- Rewards: every third round of mode 70, every tenth of mode 60.
+- Zombies that can come in a water row (0x546b30): 0, 1, 2, 4, 11, 14, 16, 26 to 29, 31, 33.
+- Asleep by day: 8, 9, 10, 12 to 15, 24, 31, 42.

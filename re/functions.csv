@@ -293,8 +293,8 @@ address,size,category,group,name,status,doc,notes
 0x0041d7e0,320,game,Game code,Board_DrawModeButton,classified,,
 0x0041d920,548,game,Game code,Board_DrawSeedBankLayer,classified,,
 0x0041db50,407,game,Game code,Board_DrawMoney,identified,,
-0x0041dcf0,406,game,Game code,Board_UpdateFog,classified,,
-0x0041de90,347,game,Game code,Board_UpdateFogAll,identified,,plantern pushes fog away
+0x0041dcf0,406,game,Game code,Board_ClearFogAround,documented,re/levels.md,"Thins the fog round one plant; type 25 four squares without corners, type 22 one"
+0x0041de90,347,game,Game code,Board_UpdateFogAll,documented,re/levels.md,plantern pushes fog away
 0x0041dff0,717,game,Game code,Board_DrawIceOrWaterEdge,classified,,
 0x0041e2c0,62,game,Game code,Board_ShowsVaseNext,identified,,Vase levels between two rounds with a dialog open
 0x0041e300,652,game,Game code,Board_DrawTop,identified,,"progress, texts, buttons, by layer"
@@ -321,8 +321,8 @@ address,size,category,group,name,status,doc,notes
 0x0041fc60,22,game,Game code,Board_HasPool,documented,re/levels.md,scenes 2 and 3; checked in the emulator
 0x0041fc80,22,game,Game code,Board_HasRoof,documented,re/levels.md,scenes 4 and 5; checked in the emulator
 0x0041fca0,114,game,Game code,Board_CanHaveGraves,identified,,
-0x0041fd20,65,game,Game code,Board_HasFog,identified,re/levels.md,scene 3; checked in the emulator
-0x0041fd70,70,game,Game code,Board_FogColumns,identified,,"First column with fog: 6 in level 31, 5 in 32 to 36, 4 in 37 to 40; mode 41: 6"
+0x0041fd20,65,game,Game code,Board_HasFog,documented,re/levels.md,scene 3; checked in the emulator
+0x0041fd70,70,game,Game code,Board_FogColumns,documented,re/levels.md,"First column with fog: 6 in level 31, 5 in 32 to 36, 4 in 37 to 40; mode 41: 6"
 0x0041fdc0,121,game,Game code,Board_SeedSlotX,identified,re/levels.md,result goes to the slot's x
 0x0041fe40,53,game,Game code,SeedBank_ExtraWidth,identified,,"Wider bank with more than 6 slots: 60, 76, 112, 153"
 0x0041fe80,69,game,Game code,Board_PlantingColumn,identified,,"Column under the pointer; types 11, 35 15 to the right, 21, 46 15 to the left"
@@ -352,7 +352,7 @@ address,size,category,group,name,status,doc,notes
 0x00420e70,83,game,Game code,Board_NoLootHere420e70,classified,,
 0x00420ed0,105,game,Game code,Board_BungeeAt,classified,,another one on the way there
 0x00420f40,60,game,Game code,Board_FindBoss,identified,,Zombie of type 25
-0x00420f80,117,game,Game code,Board_UmbrellaAt,identified,,type 37 within one square
+0x00420f80,117,game,Game code,Board_UmbrellaAt,documented,re/plants.md,type 37 within one square
 0x00421000,485,game,Game code,Board_BurnRow,identified,,flames from left to right
 0x004211f0,258,game,Game code,Board_UpdateFwoosh,identified,,"the burning row, 0x575c counts"
 0x00421300,144,game,Game code,Board_UpdateGridItems,identified,,
@@ -405,22 +405,22 @@ address,size,category,group,name,status,doc,notes
 0x00422f20,863,game,Game code,Challenge_Start,identified,re/board.md,called last by Board_StartLevel
 0x00423280,2650,game,Game code,Challenge_InitLevel,identified,,"per mode: first advice, countdown, starting objects"
 0x00423ce0,54,game,Game code,Beghouled_CanTurnFour,identified,,Twist game (mode 24): a block of 2 x 2 without holes
-0x00423d20,138,game,Game code,Beghouled_FindRun,classified,,
+0x00423d20,138,game,Game code,Beghouled_FindRun,documented,re/puzzles.md,
 0x00423db0,94,game,Game code,Beghouled_FirstSwap423db0,classified,,
-0x00423e10,991,game,Game code,Beghouled_DragPlant,classified,,
+0x00423e10,991,game,Game code,BeghouledTwist_Click,documented,re/puzzles.md,"Mode 24: turns the four plants round the point clicked if that makes a run (challenge, x, y)"
 0x004241f0,106,game,Game code,Beghouled_ClearMessage,classified,,
 0x00424260,117,game,Game code,Beghouled_424260,classified,,
-0x004242e0,742,game,Game code,BeghouledTwist_Click,classified,,
+0x004242e0,742,game,Game code,Beghouled_DragPlant,documented,re/puzzles.md,"Mode 20: a drag of 10 pixels or more swaps two neighbours if that makes a run, else the plant jumps 30 pixels and back"
 0x004245d0,259,game,Game code,Beghouled_4245d0,classified,,vertical fall
 0x004246e0,244,game,Game code,Beghouled_4246e0,classified,,
 0x004247e0,236,game,Game code,Beghouled_CanSwap,classified,,
-0x004248d0,78,game,Game code,Beghouled_AnySwap,identified,,Looks through the 8 x 5 field for a possible swap
+0x004248d0,78,game,Game code,Beghouled_AnySwap,documented,re/puzzles.md,Looks through the 8 x 5 field for a possible swap
 0x00424920,89,game,Game code,Beghouled_UpdatePackets,classified,,
 0x00424980,216,game,Game code,Beghouled_ShowMessage,classified,,
-0x00424a60,1333,game,Game code,Beghouled_MatchFound,identified,,"sun, score and refill"
-0x00424fa0,127,game,Game code,Beghouled_ClearMatches,identified,,
-0x00425020,92,game,Game code,Beghouled_MatchAcross,classified,,
-0x00425080,103,game,Game code,Beghouled_MatchDown,classified,,
+0x00424a60,1333,game,Game code,Beghouled_MatchFound,documented,re/puzzles.md,"sun, score and refill"
+0x00424fa0,127,game,Game code,Beghouled_ClearMatches,documented,re/puzzles.md,
+0x00425020,92,game,Game code,Beghouled_MatchAcross,documented,re/puzzles.md,
+0x00425080,103,game,Game code,Beghouled_MatchDown,documented,re/puzzles.md,
 0x004250f0,70,game,Game code,Beghouled_AnyRun,identified,,Three alike in a row anywhere
 0x00425140,244,game,Game code,Beghouled_DrawCell425140,classified,,
 0x00425240,96,game,Game code,Beghouled_NewField,classified,,
@@ -435,19 +435,19 @@ address,size,category,group,name,status,doc,notes
 0x00425cf0,41,game,Game code,Challenge_SlotHandle,classified,,"Rectangle of the slot machine's handle, 55 x 80 at 473 of the bank"
 0x00425d20,170,game,Game code,Beghouled_ShowDragAdvice,identified,,
 0x00425dd0,95,game,Game code,Challenge_PointerCleared,classified,,
-0x00425e30,390,game,Game code,Beghouled_FillGaps,classified,,new plants fall in
+0x00425e30,390,game,Game code,Beghouled_FillGaps,documented,re/puzzles.md,new plants fall in
 0x00425fc0,143,game,Game code,Beghouled_425fc0,classified,,
 0x00426050,598,game,Game code,Beghouled_FindMoves,classified,,
 0x004262b0,357,game,Game code,Beghouled_HasMove,classified,,
 0x00426420,77,game,Game code,Beghouled_StopPlants,identified,,Limits the plants' counter 0xbc to 25
-0x00426470,176,game,Game code,Beghouled_CheckBoard,classified,,
-0x00426520,728,game,Game code,Beghouled_Update,identified,,
+0x00426470,176,game,Game code,Beghouled_CheckBoard,documented,re/puzzles.md,
+0x00426520,728,game,Game code,Beghouled_Update,documented,re/puzzles.md,
 0x00426800,2015,game,Game code,Challenge_UpdateConveyor,documented,re/puzzles.md,"picks the next packet by weights, per mode"
 0x00426fe0,488,game,Game code,Challenge_UpdateRainingSeeds,documented,re/puzzles.md,
 0x004271d0,407,game,Game code,Challenge_UpdateStorm,documented,re/puzzles.md,lightning and darkness
 0x00427370,3221,game,Game code,Challenge_UpdateSlotMachine,documented,re/puzzles.md,"reels, prizes, 2000 sun wins"
-0x00428010,197,game,Game code,Beghouled_NoMovesMessage,identified,,
-0x004280e0,287,game,Game code,Beghouled_PlantEaten,identified,,leaves a crater
+0x00428010,197,game,Game code,Beghouled_NoMovesMessage,documented,re/puzzles.md,
+0x004280e0,287,game,Game code,Beghouled_PlantEaten,documented,re/puzzles.md,leaves a crater
 0x00428200,853,game,Game code,Challenge_Update,identified,,calls each mode's own update
 0x00428560,71,game,Game code,Challenge_ArtPlant,identified,,"Plant wanted on a square in modes 36, 40, 22: tables 0x72aa30, 0x72ab08, 0x72abe0, nine columns"
 0x004285b0,581,game,Game code,Challenge_PuzzleDone,identified,,pays out all; last effect and sound
@@ -482,8 +482,8 @@ address,size,category,group,name,status,doc,notes
 0x0042b3a0,140,game,Game code,Portal_FindOther,identified,,
 0x0042b430,106,game,Game code,Portal_LeftOf,classified,,
 0x0042b4a0,120,game,Game code,Portal_TargetBeyond,identified,,
-0x0042b520,516,game,Game code,Beghouled_ClickUpgrade,identified,,replaces all plants of a kind
-0x0042b730,138,game,Game code,Beghouled_ReplacePlants42b730,classified,,
+0x0042b520,516,game,Game code,Beghouled_ClickUpgrade,documented,re/puzzles.md,replaces all plants of a kind
+0x0042b730,138,game,Game code,Beghouled_ReplaceAllPlants,documented,re/puzzles.md,
 0x0042b7c0,34,game,Game code,Beghouled_AnyCrater,identified,,"A square with a hole (challenge 0x14, 9 x 6)"
 0x0042b7f0,142,game,Game code,Zombiquarium_AddZombie,documented,re/puzzles.md,
 0x0042b880,395,game,Game code,Zombiquarium_ClickPacket,identified,,"100 snorkel, 1000 trophy"
@@ -1224,11 +1224,11 @@ address,size,category,group,name,status,doc,notes
 0x00466020,286,game,Game code,Plant_UpdateGraveBuster,identified,,"states 8 and 9; 400 updates, then the grave is gone and 0x57bc counts up"
 0x00466140,136,game,Game code,Plant_PlayTrack,identified,,
 0x004661d0,572,game,Game code,Plant_UpdateBuried,documented,re/plants.md,type 4: 1500 updates until armed
-0x00466410,703,game,Game code,Plant_UpdateTangleKelp,identified,,pulls the zombie under
+0x00466410,703,game,Game code,Plant_UpdateTangleKelp,documented,re/plants.md,pulls the zombie under
 0x004666d0,71,game,Game code,Plant_StartFume,identified,,State 18 for 100
 0x00466720,168,game,Game code,Plant_UpdateFumeOrGloom,classified,,
 0x004667d0,480,game,Game code,Plant_UpdateScaredy,identified,,states 20 to 22
-0x004669b0,223,game,Game code,Plant_UpdateTorchwood,identified,,turns projectiles in reach to fire
+0x004669b0,223,game,Game code,Plant_UpdateTorchwood,documented,re/plants.md,turns projectiles in reach to fire
 0x00466a90,235,game,Game code,Plant_SquashLand,identified,,1800 damage in reach
 0x00466b80,493,game,Game code,Plant_FindSquashTarget,identified,,
 0x00466d70,1033,game,Game code,Plant_UpdateSquash,identified,,"looks, jumps, lands; states by 0x54"
@@ -1236,17 +1236,17 @@ address,size,category,group,name,status,doc,notes
 0x004672b0,82,game,Game code,Plant_UpdateExplosive467250,classified,,goes off when anim_loop ends
 0x00467310,50,game,Game code,Plant_RemoveWhenShown,identified,,State 2: removed when its animation has run once
 0x00467350,121,game,Game code,Plant_UpdateLyingFlower467350,classified,,states 40 and 41
-0x004673d0,441,game,Game code,Plant_UpdateCobCannon,identified,,states 35 to 38
+0x004673d0,441,game,Game code,Plant_UpdateCobCannon,documented,re/plants.md,states 35 to 38
 0x00467590,300,game,Game code,Plant_UpdateCactus,identified,,"states 30 to 33: low, rising, high, lowering"
-0x004676c0,685,game,Game code,Plant_UpdateChomper,identified,,"bite, chew 0x54, swallow"
+0x004676c0,685,game,Game code,Plant_UpdateChomper,documented,re/plants.md,"bite, chew 0x54, swallow"
 0x00467970,48,game,Game code,Plant_FreeMagnetPlace,identified,,"Type 45 has five places, 31 one (0xc8, 20 bytes each)"
-0x004679a0,1764,game,Game code,Plant_MagnetPull,identified,,"takes the metal item: bucket, helmet, door, ladder, pogo, box, pickaxe"
+0x004679a0,1764,game,Game code,Plant_MagnetPull,documented,re/plants.md,"takes the metal item: bucket, helmet, door, ladder, pogo, box, pickaxe"
 0x00468090,177,game,Game code,Plant_DrawBehind,classified,,types 31 and 45: magnet's catch
-0x00468150,1531,game,Game code,Plant_UpdateMagnet,identified,,finds metal within reach; types 31
+0x00468150,1531,game,Game code,Plant_UpdateMagnet,documented,re/plants.md,finds metal within reach; types 31
 0x00468750,280,game,Game code,Plant_FindCoinToPull,identified,,nearest coin
 0x00468870,278,game,Game code,Plant_PullCoin,identified,,
 0x00468990,175,game,Game code,Plant_GoldMagnetIsNearest,classified,,
-0x00468a40,875,game,Game code,Plant_UpdateGoldMagnet,identified,,picks up coins
+0x00468a40,875,game,Game code,Plant_UpdateGoldMagnet,documented,re/plants.md,picks up coins
 0x00468db0,427,game,Game code,Plant_RemoveEffects,identified,,
 0x00468f60,339,game,Game code,Plant_Squish,identified,,flattened; special plants go off
 0x004690c0,1167,game,Game code,Plant_UpdateSquashOrChew,classified,,types 28 and 29 excluded; also coin
@@ -1282,7 +1282,7 @@ address,size,category,group,name,status,doc,notes
 0x0046caf0,1309,game,Game code,Plant_DoSpecial,identified,,"explosions, freeze, burn row, coffee; by type"
 0x0046d010,298,game,Game code,Plant_Imitate,classified,,becomes the real plant
 0x0046d140,173,game,Game code,Plant_UpdateImitater,identified,,
-0x0046d1f0,175,game,Game code,Plant_LaunchCob,identified,,
+0x0046d1f0,175,game,Game code,Plant_LaunchCob,documented,re/plants.md,
 0x0046d2a0,1969,game,Game code,Plant_Fire,identified,,"makes the projectile: type, start and speed by plant type"
 0x0046da60,752,game,Game code,Plant_FindTarget,documented,re/plants.md,goes through the zombies; returns the best one in reach
 0x0046dd50,244,game,Game code,Plant_FindBuriedTarget,identified,,who sets off the mine
@@ -1294,7 +1294,7 @@ address,size,category,group,name,status,doc,notes
 0x0046e3d0,56,game,Game code,Plant_SleepsByDay,identified,,"Types 8, 9, 10, 12 to 15, 24, 31, 42"
 0x0046e410,26,game,Game code,Plant_FloatsOnWater,identified,,"Types 16, 19, 24, 43"
 0x0046e430,46,game,Game code,Plant_IsUpgrade,identified,,Types 40 to 47
-0x0046e460,150,game,Game code,Plant_HitBox,identified,,
+0x0046e460,150,game,Game code,Plant_HitBox,documented,re/plants.md,
 0x0046e500,586,game,Game code,Plant_Reach,documented,re/plants.md,rectangle in which it can hit
 0x0046e750,155,game,Game code,Plant_PreloadReanim,identified,,
 0x0046e7f0,99,game,Game code,Plant_PlayIdle,identified,,
@@ -2252,7 +2252,7 @@ address,size,category,group,name,status,doc,notes
 0x0053fd20,539,game,Game code,Zombie_UpdateAlive,documented,re/zombies.md,"sounds, countdowns, walking, eating, loss of health without a head"
 0x0053ff40,75,game,Game code,Zombie_HasGarlicFace,identified,,"Types 0 to 6, 8, 9, 10, 33 can show it, not with board 0x577b"
 0x0053ff90,244,game,Game code,Zombie_ShowGarlicFace,identified,,other head tracks
-0x00540090,656,game,Game code,Zombie_UpdateGarlic,identified,,"0xc0: groan at 70, new row at 170, over at 270"
+0x00540090,656,game,Game code,Zombie_UpdateGarlic,documented,re/plants.md,"0xc0: groan at 70, new row at 170, over at 270"
 0x00540320,505,game,Game code,Zombie_Bite,identified,,"each bite: type 12 awake turns the zombie, 36 starts the garlic count, nuts (3, 23, 30) sound softer"
 0x00540520,352,game,Game code,Zombie_CheckHeadless,classified,,loses health without a head
 0x00540680,466,game,Game code,Zombie_UpdateFrame,identified,,body frame; when to bite
@@ -2286,7 +2286,7 @@ address,size,category,group,name,status,doc,notes
 0x00543980,188,game,Game code,Zombie_CopySpeedToGroup,classified,,
 0x00543a40,22,game,Game code,Zombie_SetReanimSpeed,identified,,Stores 0x124 and sets the animation's speed
 0x00543a60,88,game,Game code,Zombie_SetSpeedOfAnimation,classified,,
-0x00543ac0,507,game,Game code,Zombie_SetAnimationSpeed,identified,re/zombies.md,"0 while held, slower while slowed"
+0x00543ac0,507,game,Game code,Zombie_SetAnimationSpeed,documented,re/zombies.md,"0 while held, slower while slowed"
 0x00543cc0,129,game,Game code,Zombie_StartEating,identified,,
 0x00543d50,355,game,Game code,Zombie_ChooseWalkAnimation,identified,,
 0x00543ec0,125,game,Game code,Zombie_StopEating,identified,,
@@ -2296,7 +2296,7 @@ address,size,category,group,name,status,doc,notes
 0x00544440,89,game,Game code,Zombie_AttachmentMoved544440,classified,,
 0x005444a0,63,game,Game code,Zombie_UpdateHeightState,classified,,"Height state 4 while going up, 5 coming down"
 0x005444e0,266,game,Game code,Zombie_TurnToOurSide,identified,,sets 0xb8; achievement for type 8; leaves its dancing group
-0x005445f0,707,game,Game code,Zombie_EatPlant,identified,,4 health per bite step; butter and garlic
+0x005445f0,707,game,Game code,Zombie_EatPlant,documented,re/zombies.md,4 health per bite step; butter and garlic
 0x005448c0,52,game,Game code,Zombie_BiteZombie,identified,,Zombies on different sides: 4 damage a bite
 0x00544900,792,game,Game code,Zombie_DropFinalReward,identified,,"prize, or next round, when the last zombie is gone"
 0x00544c20,372,game,Game code,Zombie_DropLoot,documented,re/rules.md,"which coin falls, by chance table"
@@ -2322,9 +2322,9 @@ address,size,category,group,name,status,doc,notes
 0x005464e0,111,game,Game code,Zombie_CanBeFrozen,documented,re/zombies.md,re/predicates.csv; checked in the emulator
 0x00546550,515,game,Game code,Zombie_CanBeTarget,identified,re/zombies.md,compares with the target flags
 0x00546760,969,game,Game code,Zombie_RiseFromGrave,identified,,also out of water
-0x00546b30,70,game,Game code,Zombie_FitsWaterRow,identified,,"Types 0, 1, 2, 4, 11, 14, 16, 26 to 29, 31, 33"
-0x00546b80,131,game,Game code,Zombie_HitBox,identified,re/zombies.md,rectangle
-0x00546c10,176,game,Game code,Zombie_BiteBox,identified,,by animation
+0x00546b30,70,game,Game code,Zombie_FitsWaterRow,documented,re/levels.md,"Types 0, 1, 2, 4, 11, 14, 16, 26 to 29, 31, 33"
+0x00546b80,131,game,Game code,Zombie_HitBox,documented,re/zombies.md,rectangle
+0x00546c10,176,game,Game code,Zombie_BiteBox,documented,re/zombies.md,by animation
 0x00546cc0,202,game,Game code,Zombie_RemoveColdOrButter546cc0,classified,,attachment 0x110
 0x00546d90,130,game,Game code,Zombie_ShiftCold546d90,classified,,attachment 0x110
 0x00546e20,106,game,Game code,Zombie_EndFreeze,documented,re/zombies.md,

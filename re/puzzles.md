@@ -36,7 +36,7 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 ## Others
 | Mode | Rule |
 |---|---|
-| 20, 24 | match three on 8 x 5 squares with types 0, 3, 5, 8, 29, 31. Upgrades: 7 for 1,000, 10 for 500, 23 for 250, new board 100, repair of a hole 200. An eaten plant leaves a hole |
+| 20, 24 | match three on 8 x 5 squares with types 0, 3, 5, 8, 29, 31. Upgrades: 7 for 1,000, 10 for 500, 23 for 250, new board 100, repair of a hole 200. An eaten plant leaves a hole. Details below |
 | 19 | packets fall from the sky: first after the start value, then every 500 + random(500), at x 100 + random(550); lasts like a coin. Kinds the player owns and that suit the scene, no upgrades, not 1, 9, 35, 37 (code) |
 | 23 | aquarium: two of type 11 swim. Health 200, 10 less every 100; below 150 they look for food, which gives 200 up to the maximum. Food costs 5 sun, three pieces at most. One sun per zombie after about 250, then about every 1,200. Zombie packet 100, trophy 1,000. Lost when none is left (they live 2,000 without food) |
 | 26 | four gates in two pairs (grid items 4 and 5) carry zombies, projectiles and mowers. One of the gates moves after 9,000, then every 6,000; warning 500 before; the old one fades for 120 |
@@ -44,3 +44,14 @@ Not yet observed in the running game. Times in updates, plant and zombie types a
 | 29 | the level routine (0x418d70) runs a second time in every update: zombies, waves and all else twice as fast (code) |
 | 46, 49 | the field starts full of type 3; in 49 eight squares hide an animal (grid item 8), to be found |
 | 47 and level 40 | dark: lightning of kinds 5, 6, 7, each after 450 + random(100) to 450 + random(450) |
+
+## Match three (modes 20 and 24)
+Read from 0x424a60 to 0x426520 and played by an automatic player, 360 moves (`tools/match3.py`).
+
+- Mode 20: dragging a plant 10 pixels or more swaps it with its neighbour, if that makes a run; otherwise it only jumps 30 pixels that way. Mode 24: a click turns the four plants round the point, if that makes a run.
+- A run is three or more alike in a line. Each gives **one point; 75 win**, however long it is.
+- **Suns** (type 4, 25 each) per run: its place in the chain (1, 2, 3 ... for runs that follow by falling) + length - 3, two more from length five on; never over five. So a run of three gives 1, of four 2, of five 5; a chain of three runs of three 1 + 2 + 3.
+- New plants fall in from above; the board is still again 80 updates after a plain move, 95 to 145 with a chain.
+- The progress meter (board 0x5628) goes from 1 to 150 with the points.
+- 1,500 updates without a move show a possible one. Without any left, all plants are replaced after 500; the same can be bought for 100.
+- The first run opens the four packets; the fifth (repair) appears with the first hole.
