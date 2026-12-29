@@ -1,0 +1,31 @@
+item,page,place,offered_from,price,stock_at_which_it_is_sold_out
+0,1,5,level 1,5000,1
+1,1,6,level 1,5000,1
+2,1,7,level 35,7500,1
+3,1,8,level 35,10000,1
+4,2,3,after the first adventure,10000,1
+5,2,2,level 41,3000,1
+6,2,1,level 41,7500,1
+7,2,4,after the first adventure,20000,1
+8,2,5,after the first adventure,30000,1
+9,,,level 1,2000; 5000,2
+10,3,1,level 1,2500,none
+11,3,2,level 1,2500,none
+12,3,3,level 1,2500,none
+13,3,4,level 1,10000,1
+14,3,5,level 1,750,16
+15,3,6,level 1,1000,16
+16,3,7,level 1,15000,1
+17,3,8,level 1,1000,1
+18,4,1,level 1,30000,1
+19,4,3,level 1,200,1
+20,4,4,level 1,3000,1
+21,1,1,level 1,750; 5000; 20000; 80000,4
+22,1,2,level 1,1000,1
+23,1,4,level 42,3000,1
+24,1,3,level 1,200,1
+25,4,2,level 1,30000,1
+26,,,level 1,,not sold
+27,4,5,level 1,10000,1
+28,4,6,level 1,2500,10
+29,2,6,after the first adventure,2000,1

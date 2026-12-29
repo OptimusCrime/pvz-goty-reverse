@@ -143,7 +143,7 @@ address,size,category,group,name,status,doc,notes
 0x0040afd0,25,game,Game code,sub_0040afd0,unknown,,
 0x0040aff0,39,game,Game code,Round,identified,,Nearest whole number
 0x0040b020,54,game,Game code,Distance2D,identified,,Distance of two points
-0x0040b060,2667,game,Game code,Board_Construct,identified,,0x006ecc60; the string Board::Update
+0x0040b060,2667,game,Game code,Board_Construct,documented,re/board.md,0x006ecc60; the string Board::Update
 0x0040bad0,30,game,Game code,sub_0040bad0,classified,,vtable slot of vtable_6ecc60[0]
 0x0040baf0,7,game,Game code,sub_0040baf0,unknown,,
 0x0040bb00,863,game,Game code,Board_Destruct,identified,,0x006ecc60; the string Board::Update
@@ -182,7 +182,7 @@ address,size,category,group,name,status,doc,notes
 0x0040ee20,666,game,Game code,Board_AddRandomGraves,classified,,also modes with grid items
 0x0040f0c0,188,game,Game code,Board_PlaceLawnMowers,documented,re/pickups.md,
 0x0040f180,200,game,Game code,Board_ShowAdviceAtStart,classified,,
-0x0040f250,322,game,Game code,Board_BeginPlay,identified,,"music, mode set-up, rounds; around 0x40e3f0"
+0x0040f250,322,game,Game code,Board_BeginPlay,documented,re/levels.md,"music, mode set-up, rounds; around 0x40e3f0"
 0x0040f3a0,72,game,Game code,Board_BottomLawnMower,documented,re/pickups.md,highest row still waiting
 0x0040f3f0,847,game,Game code,Board_UpdateFinish,identified,,end of level: 0x561c counts down; next round
 0x0040f740,280,game,Game code,Board_CollectAndCount,classified,,coins are added when the level is left
@@ -195,7 +195,7 @@ address,size,category,group,name,status,doc,notes
 0x00410190,100,game,Game code,Board_PointerSeed,classified,,kind held
 0x00410200,116,game,Game code,Board_DropPacketBack,identified,,
 0x00410280,26,game,Game code,Board_IsWater,identified,,Square kind 3
-0x004102a0,54,game,Game code,Board_AddPlant,classified,,small caller of the plant allocator
+0x004102a0,54,game,Game code,Board_AddPlant,documented,re/board.md,small caller of the plant allocator
 0x004102e0,694,game,Game code,Board_PlantingEffects,classified,,sound and earth
 0x004105a0,385,game,Game code,Board_AddPlantWithEffects,identified,,also counts for achievements
 0x00410730,124,game,Game code,Board_IsPumpkinAt,classified,,type 30
@@ -215,7 +215,7 @@ address,size,category,group,name,status,doc,notes
 0x00411000,295,game,Game code,Board_RowAllowed,identified,,"for a zombie type, wave and mode"
 0x00411130,295,game,Game code,Board_PickRow,identified,,smoothed weights
 0x00411260,36,game,Game code,Board_AnyIce,identified,,Ice in some row left of x 700
-0x00411290,267,game,Game code,Board_AddZombie,classified,,caller of the zombie allocator
+0x00411290,267,game,Game code,Board_AddZombie,documented,re/board.md,caller of the zombie allocator
 0x004113a0,86,game,Game code,Board_RemoveAllOtherZombies,classified,,
 0x00411400,111,game,Game code,Board_RemoveWalkedOut,classified,,
 0x00411470,65,game,Game code,Board_RemovePreviewZombies,documented,re/board.md,wave -2
@@ -270,8 +270,8 @@ address,size,category,group,name,status,doc,notes
 0x00417760,610,game,Game code,Board_UpdateMeter,identified,,progress value 0x5628
 0x004179d0,1935,game,Game code,Tutorial_Update,classified,,only states of 0x559c
 0x00418160,3086,game,Game code,Tutorial_SetState,identified,,board 0x559c; shows its text
-0x00418d70,1047,game,Game code,Board_UpdateLevel,identified,,calls Board_UpdateObjects
-0x00419190,830,game,Game code,Board_Update,identified,,Board slot 22; contains the string Board::Update
+0x00418d70,1047,game,Game code,Board_UpdateLevel,documented,re/board.md,calls Board_UpdateObjects
+0x00419190,830,game,Game code,Board_Update,documented,re/board.md,Board slot 22; contains the string Board::Update
 0x004194d0,201,game,Game code,Board_ApplyCheatLooks,classified,,
 0x004195a0,43,game,Game code,Board_RowInUse,identified,,Row not bare; mode 38: rows 0 to 4 all
 0x004195d0,323,game,Game code,Board_DrawIce,identified,,
@@ -470,7 +470,7 @@ address,size,category,group,name,status,doc,notes
 0x0042a620,104,game,Game code,Challenge_DrawWeather,identified,,
 0x0042a690,744,game,Game code,Challenge_DrawStorm,classified,,
 0x0042a980,209,game,Game code,Challenge_DrawStormFront,classified,,
-0x0042aa60,84,game,Game code,IZombie_PlaceZombies42aa60,classified,,
+0x0042aa60,84,game,Game code,Challenge_PlaceBoss,documented,re/boss.md,"Puts the type 25 zombie on the board (level 50, mode 35) during the intro"
 0x0042aac0,222,game,Game code,Portal_StartLevel,identified,,
 0x0042aba0,785,game,Game code,Portal_MoveThings,identified,,"zombies, projectiles and mowers go through the portals"
 0x0042aec0,69,game,Game code,Portal_Partner,identified,,The other gate of the same kind
@@ -532,13 +532,13 @@ address,size,category,group,name,status,doc,notes
 0x00430720,128,game,Game code,Challenge_UpdateTutorialMode430720,classified,,
 0x004307a0,1195,game,Game code,TreeOfWisdom_Draw,identified,,
 0x00430c50,771,game,Game code,TreeOfWisdom_Construct,identified,,"tree, grass, clouds by its height"
-0x00430f60,391,game,Game code,TreeOfWisdom_Grow,identified,,"animation by height, achievement at 100"
-0x004310f0,277,game,Game code,TreeOfWisdom_Feed,identified,,
-0x00431210,166,game,Game code,TreeOfWisdom_PickMessage,identified,,
-0x004312c0,128,game,Game code,TreeOfWisdom_MessageGone,classified,,
-0x00431340,191,game,Game code,TreeOfWisdom_NextMessage,identified,,
-0x00431400,366,game,Game code,TreeOfWisdom_Update,identified,,states 11 to 14
-0x00431570,76,game,Game code,TreeOfWisdom_TakeFood,identified,,"Uses up the food items (grid item 9), each makes the tree grow"
+0x00430f60,391,game,Game code,TreeOfWisdom_Grow,documented,re/garden.md,"animation by height, achievement at 100"
+0x004310f0,277,game,Game code,TreeOfWisdom_Feed,documented,re/garden.md,
+0x00431210,166,game,Game code,TreeOfWisdom_PickMessage,documented,re/garden.md,
+0x004312c0,128,game,Game code,TreeOfWisdom_MessageGone,documented,re/garden.md,
+0x00431340,191,game,Game code,TreeOfWisdom_NextMessage,documented,re/garden.md,
+0x00431400,366,game,Game code,TreeOfWisdom_Update,documented,re/garden.md,states 11 to 14
+0x00431570,76,game,Game code,TreeOfWisdom_TakeFood,documented,re/garden.md,"Uses up the food items (grid item 9), each makes the tree grow"
 0x004315c0,141,game,Game code,TreeOfWisdom_Leave,classified,,
 0x00431650,222,game,Game code,TreeOfWisdom_OpenStore,identified,,
 0x00431730,64,game,Game code,TreeOfWisdom_Click,identified,,Feeds the tree if food is held and the tree is under the pointer
@@ -651,7 +651,7 @@ address,size,category,group,name,status,doc,notes
 0x0043dad0,161,game,Game code,Intro_StreetPlace,classified,,
 0x0043db80,2817,game,Game code,Intro_LoadStep,classified,,pictures and animations of the level
 0x0043e690,1449,game,Game code,Intro_PlaceStreetZombies,identified,,the preview zombies by allowed type
-0x0043ec40,120,game,Game code,Intro_AddLevelThings,identified,,"graves, mowers, plants"
+0x0043ec40,120,game,Game code,Intro_AddLevelThings,documented,re/levels.md,"graves, mowers, plants"
 0x0043ecc0,48,game,Game code,Intro_IsNextRound,identified,,"Survival after the first round, in state 2"
 0x0043ecf0,97,game,Game code,Intro_ShowsStreet43ecf0,classified,,
 0x0043ed60,97,game,Game code,Intro_ShowsSeedChooser43ed60,classified,,
@@ -811,7 +811,7 @@ address,size,category,group,name,status,doc,notes
 0x00449b50,266,game,Game code,Definitions_FreeAll,classified,,
 0x00449c60,55,game,Game code,Pool_Free449c60,classified,,Frees a pool
 0x00449ca0,152,game,Game code,Effects_UpdateAll,classified,,
-0x00449d40,512,game,Game code,Effects_FreeFinished,identified,re/board.md,
+0x00449d40,512,game,Game code,Effects_FreeFinished,documented,re/board.md,
 0x00449f40,282,game,Game code,Effects_Update,documented,re/board.md,"all particle systems, animations and trails; checked in the emulator"
 0x0044a060,412,game,Game code,Triangles_ClipRight,classified,,
 0x0044a200,419,game,Game code,Triangles_ClipLeft,classified,,
@@ -917,7 +917,7 @@ address,size,category,group,name,status,doc,notes
 0x00453a30,1011,game,Game code,sub_00453a30,classified,,"constructs or destroys vtable_6f19e0, vtable_6f1b90"
 0x00453e30,78,game,Game code,Object_Free453e30,classified,,Frees an object with two strings
 0x00453e80,353,game,Game code,GameApp_Shutdown,documented,re/startup.md,"slot 42; saves and frees the board, then the other parts"
-0x00453ff0,129,game,Game code,App_RemoveBoard,identified,,
+0x00453ff0,129,game,Game code,App_RemoveBoard,documented,re/screens.md,
 0x00454080,79,game,Game code,App_CanPause,identified,,"A board, no dialog, the level not over, not the two gardens"
 0x004540d0,29,game,Game code,sub_004540d0,classified,,vtable slot of vtable_6f19e0[83]
 0x004540f0,173,game,Game code,sub_004540f0,classified,,vtable slot of vtable_6f19e0[23]
@@ -1204,10 +1204,10 @@ address,size,category,group,name,status,doc,notes
 0x00463cf0,38,game,Game code,sub_00463cf0,classified,,vtable slot of vtable_6f2648[2]
 0x00463d20,258,game,Game code,Text_TrimSpaces,classified,,
 0x00463e30,44,game,Game code,sub_00463e30,unknown,,
-0x00463e60,3171,game,Game code,Plant_Initialise,identified,re/records.md,"column on the stack, row in eax"
+0x00463e60,3171,game,Game code,Plant_Initialise,documented,re/records.md,"column on the stack, row in eax"
 0x00464ad0,151,game,Game code,Plant_DrawOrder,identified,,"row * 10,000 and column, by kind"
 0x00464b70,686,game,Game code,Plant_SetAsleep,identified,re/records.md,
-0x00464e20,179,game,Game code,Plant_TargetFlags,identified,re/plants.md,which kinds of zombie it can hit
+0x00464e20,179,game,Game code,Plant_TargetFlags,documented,re/plants.md,which kinds of zombie it can hit
 0x00464ee0,33,game,Game code,Plant_InWater,identified,,Its square is water
 0x00464f10,246,game,Game code,Plant_SpikeAttack,identified,,"kills a vehicle, takes 50 or itself"
 0x00465010,404,game,Game code,Plant_DamageRow,identified,,fume and gloom: every zombie in reach
@@ -1217,7 +1217,7 @@ address,size,category,group,name,status,doc,notes
 0x004657a0,625,game,Game code,Plant_FindTargetsAround,classified,,type 29's directions
 0x00465a20,52,game,Game code,Plant_StartGloom,identified,,Shoots if anything is around
 0x00465a60,380,game,Game code,Plant_FireStarfruit,classified,,several projectiles
-0x00465be0,328,game,Game code,Plant_UpdateShooting,identified,re/records.md,only when 0x48 is 1
+0x00465be0,328,game,Game code,Plant_UpdateShooting,documented,re/plants.md,only when 0x48 is 1
 0x00465d30,24,game,Game code,Plant_IsProducer,classified,re/records.md,"yes for types 1, 9, 41; what they produce is inferred"
 0x00465d50,457,game,Game code,Plant_UpdateProducer,documented,re/plants.md,"countdown 0x58, what falls out per type; checked in the emulator"
 0x00465f20,255,game,Game code,Plant_UpdateGrowing,documented,re/plants.md,"type 9: small, growing, full size"
@@ -1295,7 +1295,7 @@ address,size,category,group,name,status,doc,notes
 0x0046e410,26,game,Game code,Plant_FloatsOnWater,identified,,"Types 16, 19, 24, 43"
 0x0046e430,46,game,Game code,Plant_IsUpgrade,identified,,Types 40 to 47
 0x0046e460,150,game,Game code,Plant_HitBox,identified,,
-0x0046e500,586,game,Game code,Plant_Reach,identified,re/plants.md,rectangle in which it can hit
+0x0046e500,586,game,Game code,Plant_Reach,documented,re/plants.md,rectangle in which it can hit
 0x0046e750,155,game,Game code,Plant_PreloadReanim,identified,,
 0x0046e7f0,99,game,Game code,Plant_PlayIdle,identified,,
 0x0046e860,47,game,Game code,Vector_Length,identified,,Length
@@ -1305,7 +1305,7 @@ address,size,category,group,name,status,doc,notes
 0x004700cb,83,game,Game code,Achievements_4700cb,classified,,
 0x00470120,734,game,Game code,Player_Load,identified,re/user_file.md,file or Steam cloud
 0x004703fe,43,game,Game code,Player_ReadFailed,classified,,Error path
-0x00470430,1066,game,Game code,Player_Save,identified,re/user_file.md,"writes, then reads back and compares"
+0x00470430,1066,game,Game code,Player_Save,documented,re/user_file.md,"writes, then reads back and compares"
 0x00470860,286,game,Game code,Player_DeleteFiles,documented,re/user_file.md,player file and saved levels 0 to 0x49
 0x00470980,267,game,Game code,Player_Reset,documented,re/user_file.md,starting values
 0x00470a90,47,game,Game code,Player_AddZombatar,identified,,"Stores a made-up zombie face, 72 bytes, 100 at most (player 0x4848, 0x484c), saves"
@@ -1667,17 +1667,17 @@ address,size,category,group,name,status,doc,notes
 0x00498340,118,game,Game code,SeedBank_Refresh,classified,,
 0x004983c0,77,game,Game code,SeedBank_RefreshAll,identified,,All packets ready again between two survival rounds
 0x00498410,34,game,Game code,sub_00498410,unknown,,
-0x00498440,477,game,Game code,Cloud_Write,identified,re/user_file.md,Steam remote storage
-0x00498620,446,game,Game code,Cloud_Read,identified,re/user_file.md,Steam remote storage
+0x00498440,477,game,Game code,Cloud_Write,documented,re/user_file.md,Steam remote storage
+0x00498620,446,game,Game code,Cloud_Read,documented,re/user_file.md,Steam remote storage
 0x004987e0,319,game,Game code,Cloud_FindNewer4987e0,classified,,
 0x00498920,2144,game,Game code,StoreScreen_Construct,identified,,0x006f9700; store text
 0x00499180,30,game,Game code,sub_00499180,classified,,vtable slot of vtable_6f9700[0]
 0x004991a0,293,game,Game code,StoreScreen_Destruct,identified,,0x006f9700; store text
-0x004992d0,363,game,Game code,Store_ItemOnPage,classified,,
-0x00499440,83,game,Game code,Store_ItemAt,classified,,
-0x004994a0,139,game,Game code,Store_ItemIsBought,identified,,
-0x00499530,251,game,Game code,Store_ItemNotReady,identified,,
-0x00499630,365,game,Game code,Store_ItemSoldOut,identified,,
+0x004992d0,363,game,Game code,Store_ItemOnPage,documented,re/garden.md,
+0x00499440,83,game,Game code,Store_HiddenInTrial,classified,,Trial version only
+0x004994a0,139,game,Game code,Store_ItemHidden,documented,re/garden.md,"Not shown at all: garden items before the first adventure is finished, wheelbarrow without a second garden, tree food without the tree"
+0x00499530,251,game,Game code,Store_ItemSoldOut,documented,re/garden.md,Whether enough of it was bought
+0x00499630,365,game,Game code,Store_ItemComingSoon,documented,re/garden.md,Not offered yet: by level or before the first adventure is finished
 0x004997a0,1329,game,Game code,Store_DrawItem,identified,,
 0x00499ce0,844,game,Game code,Store_Draw,identified,,
 0x0049a030,1383,game,Game code,sub_0049a030,classified,,vtable slot of vtable_6f9700[26]
@@ -1693,8 +1693,8 @@ address,size,category,group,name,status,doc,notes
 0x0049b050,26,game,Game code,sub_0049b050,classified,,vtable slot of vtable_6f9830[2]
 0x0049b06a,261,game,Game code,Store_49b06a,classified,,
 0x0049b170,33,game,Game code,sub_0049b170,classified,,vtable slot of vtable_6f9700[47]
-0x0049b1a0,284,game,Game code,Store_ItemPrice,identified,,
-0x0049b2c0,2293,game,Game code,Store_BuyItem,identified,,"asks, takes the money, sets the purchase"
+0x0049b1a0,284,game,Game code,Store_ItemPrice,documented,re/garden.md,
+0x0049b2c0,2293,game,Game code,Store_BuyItem,documented,re/garden.md,"asks, takes the money, sets the purchase"
 0x0049bbc0,662,game,Game code,Store_ShowOffer,classified,,bag of coins
 0x0049be60,446,game,Game code,sub_0049be60,classified,,vtable slot of vtable_6f9700[54]
 0x0049c020,188,game,Game code,Store_DaveTalks,classified,,
@@ -2053,44 +2053,44 @@ address,size,category,group,name,status,doc,notes
 0x0052b8b0,55,game,Particles trails and definitions,sub_0052b8b0,unknown,,
 0x0052b8f0,43,game,Particles trails and definitions,ZenGarden_DrawPotSmall,classified,,Pot at scale 0.7
 0x0052b920,646,game,Particles trails and definitions,ZenGarden_DrawPottedPlant,identified,,
-0x0052bbb0,546,game,Particles trails and definitions,ZenGarden_CreatePlant,identified,,from the player's saved pots
+0x0052bbb0,546,game,Particles trails and definitions,ZenGarden_CreatePlant,documented,re/garden.md,from the player's saved pots
 0x0052bde0,110,game,Particles trails and definitions,ZenGarden_RemovePlant,classified,,
-0x0052be50,118,game,Particles trails and definitions,ZenGarden_Start,identified,,
-0x0052bed0,82,game,Particles trails and definitions,ZenGarden_PlantIsSleepy52bed0,classified,,
+0x0052be50,118,game,Particles trails and definitions,ZenGarden_Start,documented,re/garden.md,
+0x0052bed0,82,game,Particles trails and definitions,ZenGarden_WantsChocolate,classified,,"Full grown, content today and no chocolate in the last 300 s"
 0x0052bf30,39,game,Particles trails and definitions,ZenGarden_CanDropChocolate,identified,,Bought and fewer than ten
-0x0052bf60,95,game,Particles trails and definitions,ZenGarden_CanGetPlant,identified,,room for one of 32 kinds
-0x0052bfc0,196,game,Particles trails and definitions,ZenGarden_FreePot,identified,,
-0x0052c090,167,game,Game code,ZenGarden_PlacePot,identified,,first free one
-0x0052c140,138,game,Game code,ZenGarden_52c140,classified,,
+0x0052bf60,95,game,Particles trails and definitions,ZenGarden_IsFull,documented,re/garden.md,"True with 32 plants or more; with its argument set, plants still lying about as coins count too"
+0x0052bfc0,196,game,Particles trails and definitions,ZenGarden_FreePot,documented,re/garden.md,
+0x0052c090,167,game,Game code,ZenGarden_PlacePot,documented,re/garden.md,first free one
+0x0052c140,138,game,Game code,ZenGarden_PlantPrice,documented,re/garden.md,By age; ten times this is paid
 0x0052c1d0,1917,game,Game code,ZenGarden_SellPlant,identified,,also hands the plant to the buyer
-0x0052c950,538,game,Game code,ZenGarden_FertilizeAll,classified,,
-0x0052cb70,382,game,Game code,ZenGarden_PlantFed,classified,,coins by growth
+0x0052c950,538,game,Game code,ZenGarden_GrowPlant,documented,re/garden.md,"One age more, coins by the new age"
+0x0052cb70,382,game,Game code,ZenGarden_WishMet,documented,re/garden.md,Spray or music given: three or five gold coins
 0x0052ccf0,90,game,Game code,ZenGarden_AnyNeeds,classified,,
 0x0052cd50,47,game,Game code,ZenGarden_PlantThirsty,identified,,The garden plant at hand needs water
 0x0052cd80,97,game,Game code,ZenGarden_AnyPlantNeedsCare,classified,,
 0x0052cdf0,51,game,Game code,ZenGarden_AllWatered,classified,,Whether every garden plant has a first need met (tutorial)
-0x0052ce30,396,game,Game code,ZenGarden_TutorialStep,classified,,
+0x0052ce30,396,game,Game code,ZenGarden_WaterPlant,documented,re/garden.md,"One watering more, a silver coin; draws the wish of a full-grown plant"
 0x0052cfc0,441,game,Game code,ZenGarden_PreparePlant,classified,,
 0x0052d180,208,game,Game code,ZenGarden_PotPosition,classified,,
 0x0052d250,167,game,Game code,ZenGarden_FindPlant,classified,,
-0x0052d300,114,game,Game code,ZenGarden_WateredLately,classified,,"an hour (3,600)"
-0x0052d380,114,game,Game code,ZenGarden_FedLately,classified,,"an hour (3,600)"
-0x0052d400,149,game,Game code,ZenGarden_PlantsNeedCare,identified,,
-0x0052d4a0,315,game,Game code,ZenGarden_PlantNeed,identified,,what a potted plant wants
+0x0052d300,114,game,Game code,ZenGarden_WishMetToday,documented,re/garden.md,Within the hour or still on the same day
+0x0052d380,114,game,Game code,ZenGarden_NewDaySinceWater,documented,re/garden.md,More than an hour ago and on an earlier day
+0x0052d400,149,game,Game code,ZenGarden_PlantsNeedCare,documented,re/garden.md,
+0x0052d4a0,315,game,Game code,ZenGarden_PlantNeed,documented,re/garden.md,what a potted plant wants
 0x0052d5e0,1710,game,Game code,ZenGarden_UseTool,identified,,"water, food, spray, music"
-0x0052dc90,120,game,Game code,ZenGarden_UseBugSprayOrMusic,classified,,
-0x0052dd10,732,game,Game code,ZenGarden_UpdateTutorial,identified,,
+0x0052dc90,120,game,Game code,ZenGarden_FeedChocolate,documented,re/garden.md,"Sets the time of the chocolate, 300 s"
+0x0052dd10,732,game,Game code,ZenGarden_ToolLands,documented,re/garden.md,"Works a tool on the plant below: water, food, spray, music, golden can; also moves the lesson on"
 0x0052dff0,378,game,Game code,ZenGarden_UseHeldTool,identified,,by pointer kind
 0x0052e170,575,game,Game code,ZenGarden_MovePlant,identified,,
 0x0052e3b0,495,game,Game code,ZenGarden_PlantOffset,classified,,
-0x0052e5a0,387,game,Game code,ZenGarden_AddSnail,identified,,
-0x0052e730,1109,game,Game code,ZenGarden_SnailThink,identified,,chooses where to go
-0x0052eb90,161,game,Game code,ZenGarden_SnailWakes,identified,,
+0x0052e5a0,387,game,Game code,ZenGarden_AddSnail,documented,re/garden.md,
+0x0052e730,1109,game,Game code,ZenGarden_SnailThink,documented,re/garden.md,chooses where to go
+0x0052eb90,161,game,Game code,ZenGarden_SnailWakes,documented,re/garden.md,
 0x0052ec40,105,game,Game code,ZenGarden_SnailGoesIn,classified,,
-0x0052ecb0,400,game,Game code,ZenGarden_SnailSleep,identified,,
+0x0052ecb0,400,game,Game code,ZenGarden_SnailSleep,documented,re/garden.md,
 0x0052ee40,140,game,Game code,ZenGarden_SnailAnimation,classified,,
 0x0052eed0,129,game,Game code,ZenGarden_SnailSpeedUp,classified,,"chocolate for an hour (3,600)"
-0x0052ef60,1465,game,Game code,ZenGarden_UpdateSnail,identified,,"picks up coins; crawls, turns, sleeps"
+0x0052ef60,1465,game,Game code,ZenGarden_UpdateSnail,documented,re/garden.md,"picks up coins; crawls, turns, sleeps"
 0x0052f520,104,game,Game code,ZenGarden_UpdateEffects,classified,,
 0x0052f590,442,game,Game code,ZenGarden_Update,identified,,
 0x0052f750,63,game,Game code,ZenGarden_FindSnail,identified,,The snail is grid item type 10
@@ -2107,16 +2107,16 @@ address,size,category,group,name,status,doc,notes
 0x005301d0,207,game,Game code,ZenGarden_ClickTutorial,classified,,
 0x005302a0,672,game,Game code,ZenGarden_Click,classified,,
 0x00530540,570,game,Game code,ZenGarden_AnimateNeeds,classified,,
-0x00530780,118,game,Game code,ZenGarden_PlantIsHappy,classified,,300 s
-0x00530800,309,game,Game code,ZenGarden_UpdatePlantNeeds,identified,,
+0x00530780,118,game,Game code,ZenGarden_PlantIsHappy,documented,re/garden.md,300 s
+0x00530800,309,game,Game code,ZenGarden_UpdatePlantNeeds,documented,re/garden.md,
 0x00530940,186,game,Game code,ZenGarden_UpdateSpeech,classified,,
 0x00530a00,184,game,Game code,ZenGarden_DrawNeed,identified,,
-0x00530ac0,169,game,Game code,ZenGarden_AddFertilizer,classified,,
-0x00530b70,39,game,Game code,ZenGarden_SnailAwake530b70,identified,,Within an hour after chocolate
-0x00530ba0,67,game,Game code,ZenGarden_SnailAwake,identified,,"For an hour (3,600 s) after chocolate (player 0x340)"
+0x00530ac0,169,game,Game code,ZenGarden_WakeSnail,documented,re/garden.md,Sets the time it was last woken (player 0x23c): awake for 180 s from then
+0x00530b70,39,game,Game code,ZenGarden_SnailHasChocolate,documented,re/garden.md,"Within 3,600 s of its chocolate (player 0x340)"
+0x00530ba0,67,game,Game code,ZenGarden_SnailAwake,documented,re/garden.md,"Within 3,600 s of chocolate or 180 s of being woken"
 0x00530bf0,441,game,Game code,ZenGarden_OpenStore,identified,,
 0x00530db0,223,game,Game code,ZenGarden_SetupLeaveButton,classified,,
-0x00530e90,53,game,Game code,ZenGarden_RandomPlant,identified,,One of types 0 to 39 but not 33 and 38
+0x00530e90,53,game,Game code,ZenGarden_RandomPlant,documented,re/garden.md,One of types 0 to 39 but not 33 and 38
 0x00530ed0,284,game,Game code,ZenGarden_LeaveGarden,classified,,collects what lies about
 0x00530ff0,262,game,Game code,sub_00530ff0,classified,,constructs or destroys vtable_6fa490
 0x00531100,30,game,Game code,sub_00531100,classified,,vtable slot of vtable_6fa490[0]
@@ -2178,7 +2178,7 @@ address,size,category,group,name,status,doc,notes
 0x00536a40,53,game,Game code,sub_00536a40,classified,,vtable slot of vtable_6fafe0[0]
 0x00536a80,11,game,Game code,sub_00536a80,classified,,vtable slot of vtable_6fafdc[0]
 0x00536a90,98,game,Game code,Zombie_Construct,classified,re/records.md,called on each newly allocated record
-0x00536b00,7488,game,Game code,Zombie_Initialise,identified,re/records.md,"row, type, a flag, parent, wave"
+0x00536b00,7488,game,Game code,Zombie_Initialise,documented,re/records.md,"row, type, a flag, parent, wave"
 0x00538840,105,game,Game code,Zombie_ShowArms,classified,,
 0x005388b0,408,game,Game code,Zombie_HideParts,identified,,everything a plain zombie lacks
 0x00538a50,104,game,Game code,Zombie_RestoreArm,classified,,
@@ -2248,7 +2248,7 @@ address,size,category,group,name,status,doc,notes
 0x0053f850,409,game,Game code,Zombie_Update,identified,,called per zombie by Board_UpdateObjects
 0x0053f9f0,243,game,Game code,Zombie_ClimbLadder,identified,,"0x64 = 6 while a ladder (grid item 3) is there, then 7"
 0x0053faf0,364,game,Game code,Zombie_UpdateByType,identified,,switch on 0x24
-0x0053fc60,184,game,Game code,Zombie_CheckGotThrough,identified,re/zombies.md,"left edge, by type"
+0x0053fc60,184,game,Game code,Zombie_CheckGotThrough,documented,re/zombies.md,"left edge, by type"
 0x0053fd20,539,game,Game code,Zombie_UpdateAlive,documented,re/zombies.md,"sounds, countdowns, walking, eating, loss of health without a head"
 0x0053ff40,75,game,Game code,Zombie_HasGarlicFace,identified,,"Types 0 to 6, 8, 9, 10, 33 can show it, not with board 0x577b"
 0x0053ff90,244,game,Game code,Zombie_ShowGarlicFace,identified,,other head tracks
@@ -2342,7 +2342,7 @@ address,size,category,group,name,status,doc,notes
 0x00547d20,66,game,Game code,Zombie_SetTrackPicture,identified,,Replacement picture for a track of the zombie
 0x00547d70,853,game,Game code,Zombie_PlayDeath,identified,,
 0x005480d0,271,game,Game code,Zombie_DustWhenFalling,classified,,"effect 99, not in water or on a roof"
-0x005481e0,2156,game,Game code,Zombie_UpdateDying,identified,re/zombies.md,state 1
+0x005481e0,2156,game,Game code,Zombie_UpdateDying,documented,re/zombies.md,state 1
 0x00548a50,100,game,Game code,Zombie_UpdateState3,identified,re/zombies.md,state 3
 0x00548ac0,201,game,Game code,Zombie_HasShadow548ac0,classified,,
 0x00548b90,167,game,Game code,Zombie_ClipAtDoor,identified,,"while walking into the house (0x6c = -4), by scene"
@@ -2354,24 +2354,24 @@ address,size,category,group,name,status,doc,notes
 0x005492c0,72,game,Game code,Zombie_IntroRoofOffset,classified,,Offset 0x84 on roofs during the intro
 0x00549310,464,game,Game code,Zombie_DrawForWin549310,classified,,walks through the door
 0x005494e0,118,game,Game code,Boss_DrawFrozen,classified,,
-0x00549560,416,game,Game code,Boss_ThrowVan,identified,,
-0x00549700,548,game,Game code,Boss_SpawnZombie,identified,,one of five arm animations by row
-0x00549930,107,game,Game code,Boss_AddZombieOnRow,classified,,"kinds by time: 3,500, 8,000 and 12,500 updates"
-0x005499a0,304,game,Game code,Boss_Stomp,identified,,
-0x00549ad0,141,game,Game code,Boss_StompArea,identified,,plants there
-0x00549b60,498,game,Game code,Boss_DropBungees,identified,,
-0x00549d60,176,game,Game code,Boss_AddBungee,classified,,
+0x00549560,416,game,Game code,Boss_DrawOrThrowVan,documented,re/boss.md,Two in one: draws at the arm's place; starts state 85
+0x00549700,548,game,Game code,Boss_VanHits,documented,re/boss.md,"Van lands: squashes plants, sets the counters afresh; behind it the start of state 80"
+0x00549930,107,game,Game code,Boss_AddZombieOnRow,documented,re/boss.md,"kinds by time: 3,500, 8,000 and 12,500 updates"
+0x005499a0,304,game,Game code,Boss_Stomp,documented,re/boss.md,
+0x00549ad0,141,game,Game code,Boss_StompArea,documented,re/boss.md,plants there
+0x00549b60,498,game,Game code,Boss_StompHits,documented,re/boss.md,The foot comes down: squashes plants on two rows from column 5; behind it in the same block the start of state 82 (bungees)
+0x00549d60,176,game,Game code,Boss_AddBungee,documented,re/boss.md,
 0x00549e10,138,game,Game code,Boss_BungeesLeave,identified,,
-0x00549ea0,83,game,Game code,Boss_BungeesGone,classified,,
-0x00549f00,146,game,Game code,Boss_HeadEnter,identified,,
-0x00549fa0,500,game,Game code,Boss_ShootHead,identified,,fire or ice ball
-0x0054a1a0,169,game,Game code,Boss_BallGone,identified,,melted by fire or ice
-0x0054a250,405,game,Game code,Boss_ShowFrozen,classified,,
+0x00549ea0,83,game,Game code,Boss_BungeesGone,documented,re/boss.md,
+0x00549f00,146,game,Game code,Boss_HeadEnter,documented,re/boss.md,
+0x00549fa0,500,game,Game code,Boss_ShootHead,documented,re/boss.md,fire or ice ball
+0x0054a1a0,169,game,Game code,Boss_MeltIceBall,documented,re/boss.md,Ends the ball if it is ice
+0x0054a250,405,game,Game code,Boss_PutOutFireBall,documented,re/boss.md,Ends the ball if it is fire
 0x0054a3f0,497,game,Game code,Boss_Update54a3f0,classified,,jaw and smoke
-0x0054a5f0,488,game,Game code,Boss_UpdateBall,identified,,rolls in its row
+0x0054a5f0,488,game,Game code,Boss_UpdateBall,documented,re/boss.md,rolls in its row
 0x0054a7e0,1058,game,Game code,Boss_Update54a7e0,classified,,leaves with the head hanging
-0x0054ac10,1558,game,Game code,Zombie_UpdateType25,identified,re/zombies.md,
-0x0054b230,273,game,Game code,Boss_Defeated,identified,,removes every other zombie
+0x0054ac10,1558,game,Game code,Zombie_UpdateType25,documented,re/boss.md,
+0x0054b230,273,game,Game code,Boss_Defeated,documented,re/boss.md,removes every other zombie
 0x0054b350,323,game,Game code,Boss_Construct,identified,,parts and layers
 0x0054b4a0,160,game,Game code,Boss_DrawPart,identified,,layer by layer
 0x0054b540,286,game,Game code,Zombie_PreloadReanim,identified,,

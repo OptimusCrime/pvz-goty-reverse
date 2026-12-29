@@ -44,7 +44,7 @@ class World(Machine):
         m.replace(0x44C0E0, empty); m.replace(0x5BAEA0, lambda x: x.ret(x.ecx, 0x14)); m.replace(0x5215C0, lambda x: x.ret(1))  # buttons, fonts, loading pictures
         end = m.alloc(0x60); m.put(end, end, end, end); m.write(end + 0x44, b"\1\1"); m.write(end + 0x14, b"\0\1\0\0")
         for at, head in ((0x694, 0x18), (0x324, 0x18), (0x344, 0x14)): m.put(m.app + at, end); m.put(m.app + at + head, end)  # empty tables: texts, open dialogs
-        m.put(m.app + 0x95C, m.alloc(0x60)); m.board = b = m.alloc(0x57D8)
+        m.put(m.app + 0x95C, m.alloc(0x60)); m.board = b = m.alloc(0x57D8); m.garden = m.alloc(0x100); m.put(m.garden, m.app, b); m.put(m.app + 0x93C, m.garden)
         m.call(0x40B060, b, ecx=m.app); parent = m.alloc(0x100); m.put(parent, vt); m.put(b + 0x20, parent)
         m.call(0x40E3F0, b)  # Board_StartLevel: scene, rows, graves, allowed zombies, waves, sun
         if scene is not None: m.put(b + 0x5564, scene)
@@ -68,7 +68,8 @@ class World(Machine):
     def add_zombie(m, kind, row=0, wave=0): return m.call(0x411290, kind, row, eax=m.board, ebx=wave) & 0xFFFFFFFF
     def add_plant(m, column, row, kind, copies=-1): return m.call(0x4102A0, column, row, kind, copies, eax=m.board) & 0xFFFFFFFF
     def begin(m):
-        """What the intro and the start of play add: mowers, preset plants and graves (0x43ec40), then the mode's own set-up (0x40f250)."""
+        """What the intro and the start of play add: the last enemy (0x42aa60) in level 50 and mode 35, mowers, preset plants and graves (0x43ec40), then the mode's own set-up (0x40f250)."""
+        if m.u32(m.app + 0x918) == 35 or m.u32(m.app + 0x918) == 0 and m.u32(m.board + 0x5568) == 50: m.call(0x42AA60, eax=m.u32(m.board + 0x178))
         m.call(0x43EC40, esi=m.u32(m.board + 0x174)); m.call(0x40F250, eax=m.board, seconds=20)
     def step(m, n=1, watch=False):
         """n complete updates in the order of the program (0x4577a0): free finished records, Board_Update, free finished effects.
