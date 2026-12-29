@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RUNS = ROOT / "re/runs"
 VERDICT = ["inventory.py check", "check_notes.py", "check_observer.py", "watch.py --test", "compiled.py check", "check_waves.py", "check_emulated.py", "check_saved_level.py"]
 SLOW = ["follow.py --test", "check_follow_live.py", "reanim.py check", "check_levels.py"]
-PRINTED = ["animation_rules", "app_rules", "board_rules", "credits_rules", "draw_rules", "framework_rules", "garden_rules", "minigame_rules", "more_rules", "object_rules", "plant_rules", "screen_rules", "zombie_rules"]
+PRINTED = ["animation_rules", "app_rules", "board_rules", "credits_rules", "draw_rules", "framework_rules", "garden_rules", "input_rules", "minigame_rules", "more_rules", "object_rules", "plant_rules", "screen_rules", "zombie_rules"]
 KNOWN = {"reanim.py check": "142 files identical, 4,382,191 values compared, 2 with differences"}  # the two are the original files' own: re/file_formats.md
 
 def run(command):

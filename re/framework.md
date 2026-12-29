@@ -46,7 +46,7 @@ Widget fields: 0x20 manager, 0x24 parent, 0x38 count of updates, 0x3c marked for
 Manager fields: 0x7c popup, 0xa0 focus, 0xa4 last pressed, 0xa8 under the mouse, 0xac modal, 0x108 and 0x10c mouse, 0x11c keys held.
 
 ## From a window message to a widget
-1. `WindowProc` 0x5d78c0 puts mouse and key messages into a list; it answers only a few itself (focus, closing, painting).
+1. `WindowProc` 0x5d78c0 puts mouse and key messages into a list; it answers only a few itself (focus, closing, painting); focus and closing go into the list too, and nothing after a close.
 2. The loop takes them out in 0x5dd270 and gives them to 0x5d9e70. While a recorded session is played, 0x5d8aa0 takes them from the recording instead.
 3. Mouse places are turned into places on the canvas (0x54ead0). The manager looks for the widget under them (0x54c1a0): front to back, children before parents, only visible ones that take the mouse, nothing below a modal one.
 4. Another widget than before: slot 51 of the old, 50 of the new. A press makes it the pressed one and gives it the focus if it wants it; until the button is up it gets slot 58, wherever the mouse is. A press outside a popup closes the popup.
@@ -63,7 +63,7 @@ overlapping them, slot 27, 26, then the second drawings by their number, then 0x
 - **Archive**: the parts that read files (sound, pictures, XML, application) each have a copy of the same small functions; they find the archive through a mapping named after the process number.
 - **Sounds** 0x629840: tries wav, mp3 (needs FMOD), ogg and au in this order.
 - **3D test** 0x571ad0: before 3D is used, the card's name is looked for in lists (`vhwb.dat` refused, `vhw.dat` allowed); neither file comes with the game, and then a driver file from 2002 on or a name with nvidia, radeon or ati will do (0x56f7a0). Then five drawing tests (alpha, additive, both, coloured, clipped) are read back and compared (0x571a30); the result is kept in the registry.
-- **Crash report** 0x5f80a0: walks the call stack itself or with DBGHELP, writes `crash.txt`, shows a window, and can send the report.
+- **Crash report** 0x5f80a0: walks the call stack itself or with DBGHELP, writes `crash.txt`, copies the report to the clipboard, shows a window, and can send it.
 
 ## Libraries inside
 | Library | Version | Evidence | Addresses |
