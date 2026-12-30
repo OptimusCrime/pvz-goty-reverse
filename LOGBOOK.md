@@ -11,6 +11,7 @@
 - One recorded game (level 45) hung once at its start with an empty trace; 16 repeats were fine. Not explained.
 - Does the observer work in the real game? Checked only on our own programs so far (`pvzre.dll` does).
 - A drag that leaves the window to the left or above is recorded wrongly by the original (12 bits without a sign); not cured.
+- `check_playing.py` stops at the end of `noted1` and `noted2` (update 29,670, where the player quits and the registry is written), only in the test that writes files a moment later; 25 parts before it pass. Last night's DLL gives the same, so it is not from the new functions. Not looked into.
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
