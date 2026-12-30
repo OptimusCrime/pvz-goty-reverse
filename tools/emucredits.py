@@ -51,7 +51,7 @@ def prepare(b):
     for i, t in enumerate((b"Words", b"Words3", b"Wolds")): m.write(c.lists + 0x300 + 16 * i, t + b"\0")
     for i, kind in enumerate((0x79, 0x7A, 0x8A)): m.put(c.loads + 16 * kind, c.load_tracks + 36 * i)
     c.shown_pictures = (0x72F3FC, 0x72F874, 0x72EB68, 0x72F0B8, 0x72F2FC, 0x72EB54, 0x72F7D8, 0x72EF58, 0x72EF00, 0x72EBB8, 0x72F4E4, 0x72F544, 0x72F850, 0x72EFC0, 0x72F2F8, 0x72F6A0, 0x72F5E4, 0x72F574, 0x72EFD0)
-    c.even = m.alloc(0x200) + 0xFF & ~0xFF
+    c.even = m.alloc(0x200) + 0xFF & ~0xFF; c.song = m.alloc(0x60)
     b.left = emuleft.Left(b)
     b.places |= {"CreditScreen*": [show], "CreditEntry*": [0x7292A8]}
 
@@ -151,6 +151,28 @@ PAGE = ((0x59EB60, "smooth", 4, "ecx"), (0x59EA70, "colour", 4, "ecx"), (0x59EB8
 FRAMES |= {"CreditScreen_Draw": (*PAGE, (0x47AEB0, "group of the stage", 8, "ecx"), (0x526AE0, "system", 0, "edi ebx"), (0x4712B0, "water", 12, ""), (0x439470, "fog", 12, ""), (0x4397D0, "names", 4, "edi")),
            "Credits_LoadStep": ((0x460D20, "song", 0, "esi"), (0x47B660, "loaded", 8, ""), (0x4799E0, "packed", 0, "eax esi"), (0x5210D0, "edges", 0, "edi")), "Credits_WarmUpAnimation": ((0x47B660, "loaded", 8, ""), (0x47ADF0, "animation", 0, "edi esi")),
            "TitleScreen_Draw": PAGE, "TitleScreen_Update": ((0x550990, "widget", 0, "ecx"), (0x460B20, "music", 0, "ecx"), (0x5DBFE0, "loading begins", 0, "ecx"), (0x449F40, "effects", 0, "edi"), (0x459460, "added", 12, "eax ebx", 5), (0x457ED0, "to a mode", 4, "eax"), (0x454720, "menu closed", 0, "esi"), (0x454970, "games", 4, "esi"), (0x4541D0, "mode", 8, "esi"), (0x454870, "credits", 0, "esi"))}
+FRAMES["Credits_Update"] = ((0x43A6E0, "blinks", 0, "edi"), (0x438FF0, "scene", 4, "eax", 5), (0x479B20, "moves on", 0, "ecx"), (0x449F40, "effects", 0, "edi"), (0x43BD00, "tongue", 8, "ecx"),
+                            (0x5237C0, "sound", 4, "ecx eax"), (0x523A20, "sound off", 0, "edi eax"), (0x524840, "ends", 4, ""), (0x526BC0, "placed", 8, "edi"))
+UPDATE = {"from": 0x20, "to": 0x24, "share": 0x28, "system": 0x2C, 7: 0x30, 124: 0x34, 138: 0x38}  # answers for Credits_Update, by what is asked, behind two entries of the song
+def updated(b, put, say):
+    """What the credits' update asks: who sings, in which row a part lies, which words come now."""
+    c = b.credits; m = b.m; told = lambda x, k: x.u32(c.song + UPDATE[k])
+    def row(x): name = x.read(x.arg(0), 60).split(b"\0")[0]; say("row", hex(x.ebx), name); x.ret(sum(name) % x.u32(x.u32(x.ebx + 0xC) + 4), 4)
+    def words(x): x.put(x.ebx, told(x, "from")); x.put(x.edi, told(x, "to")); x.put(x.esi, told(x, "share")); x.ret(0, 0)
+    put(0x47AFA0, row); put(0x438F00, words); put(0x47C6C0, lambda x: (say("inside", hex(x.ecx), x.arg(0)), x.ret(told(x, x.arg(0)), 4))[1])
+    put(0x5271E0, lambda x: (say("added", hex(x.esi), *[hex(x.arg(i)) for i in range(4)]), x.ret(told(x, "system"), 16))[1])
+    put(0x479EE0, lambda x: (say("state", x.arg(0)), x.write(x.eax, struct.pack("<8f", 12.5, 3, 0, 0, 1, 1, 0, 1)), x.ret(0, 4))[2])
+def update_cases(b, pokes, rng, stage):
+    """A moment close to a frame at which something happens."""
+    c = b.credits; m = b.m; pick = rng.choice; show = c.show; f = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]; moving = [a for a in b.places["Animation*"] if m.u32(a + 0xC) and m.u32(a + 0x58) and m.u32(a + 0x9C)]; systems = [p for p in b.places["Particles*"] if m.u32(p + 0x28) >> 16]
+    scene = rng.randrange(4); frame = pick(({0: (*range(128, 143, 2), 136.5, 330, 336, 330, 336), 1: (111.5, 115.5, 119.5, 121.5, 123.5, 125.5, 127.5, *(131.5 + 4 * i for i in range(29)), 112, 120, 124, 188, 248, 332.75, 336, 342), 2: (65, 65, 65, *range(111, 124, 2), *range(219, 248, 4), 112, 120, 124, 255), 3: (7,)}[scene]))
+    pokes[m.u32(m.u32(stage + 0xC)) + 8, 4] = 400; pokes[stage + 0x94, 4] = f(max(0, frame - rng.random()) / 399); pokes[stage + 4, 4] = f((frame + rng.random()) / 399); pokes[stage + 0x5C, 4] = rng.randrange(3) == 0
+    singer, other, bubble = (rng.sample([a for a in moving if a != stage], 3)); system = pick(systems); pokes.update({(a + 8, 4): f(12.0) for a in (stage, singer, other)}); pokes.update({(show + 0xAC, 4): scene, (show + 0xB0, 4): pick((0, 48, 49, 49, 50)), (show + 0xB8, 4): pick((0, m.u32(pick(systems) + 0x28), m.u32(pick(systems) + 0x28), 0x5FFFF, m.u32(pick(systems) + 0x28) + 0x10000)), (m.app + 0x9E5, 1): rng.random() < .3, (show + 0xCC, 1): 1})
+    for q in systems: pokes[q, 4] = pick((0, 0, 104, 100))
+    if rng.random() < .3: pokes.update({(q + 0x28, 4): 0 for q in systems if q != system and rng.random() < .6})
+    for kind in (0x55, 0x33): pokes[m.u32(0x731C90) + 0x34 * kind + 4, 4] = pick((0, f(5.0)))
+    for i in (0, 1): e = c.song + 16 * i; pokes.update({(e, 4): f(100 + 3 * i + pick((0, .3, 2))), (e + 4, 4): pick((0, 1, 2, 3, 4, 4, 5, -1)) & 0xFFFFFFFF, (e + 8, 4): 100 + 90 * i, (e + 12, 4): pick((0, 1, 2, 3, 4, 5))})
+    for k, v in {"from": pick((c.song,) * 5 + (0,)), "to": pick((c.song + 16,) * 5 + (0,)), "share": f(pick((0.0, .02, .5, .97, 1.0, rng.random()))), "system": system, 7: pick((singer, singer, singer, 0)), 124: other, 138: pick((bubble, bubble, 0))}.items(): pokes[c.song + UPDATE[k], 4] = v
 def shown(b, put, say):
     """What the drawing of the credits and of the title asks: pages are really copied, states of the scenery come from the case."""
     c = b.credits; m = b.m; near = lambda v: "stack" if 0x0F000000 <= v < 0x0F100000 else hex(v); name = b.testing; letters = lambda x, a: x.read(a, 60).split(b"\0")[0]; answer = lambda x, i: x.u32(c.answer + 4 * i)
@@ -188,6 +210,7 @@ def frames(b, put, say):
     for row in FRAMES.get(name, ()):
         note(*row)
     if name in SHOWN: shown(b, put, say); return
+    if name == "Credits_Update": updated(b, put, say)
     if name == "App_StartLevelOrLoad":
         def path(x): t = b"C:/a/long/path/of/a/level" if answer(x, 2) & 1 else b"game1_0.dat"; to = c.floats + 0x40 if len(t) > 15 else x.edx + 4; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.edx + 4, to); x.put(x.edx + 0x14, len(t), max(15, len(t))); say("path", x.ecx, x.arg(0)); x.ret(x.edx, 0)
         def cloud(x): t = b"game%d_%d.dat" % (x.arg(2), x.arg(3)); to = c.floats + 0x80 if len(t) > 15 else x.arg(0) + 4; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.arg(0) + 4, to); x.put(x.arg(0) + 0x14, len(t), max(15, len(t))); say("cloud name", letters(x, x.arg(1))); x.ret(x.arg(0), 0)
@@ -239,6 +262,7 @@ def frame_cases(b, pokes, mine, give, rng, exact):
     if name == "Credits_UpdateMusicTime": give("frame", f(pick((0.0, float(pick((60, 64, 124, 128, 144, 188, 216, 240, 248, 272, 304, 320, 340, 368, 400))) + pick((-1, 0, 0, 1)), rng.uniform(0, 420)))))
     if name == "Credits_StartBlink": pokes[m.u32(m.u32(stage + 0xC)) + 8, 4] = pick((800, 1100, frames))
     if name == "Credits_FindEntry": give("from", c.said); give("to", c.said + 4); give("share", c.said + 8); r(3) == 0 and pokes.__setitem__((stage + 4, 4), f(pick((0.0, 1 / frames, 1.0, 900 / frames, -0.1))))
+    if name == "Credits_Update": update_cases(b, pokes, rng, stage)
     if name == "Credits_SetClock": give("timer", show + 0xE0); give("milliseconds", r(-10, 200000))
     if name.startswith("Credits_DrawL") or name.startswith("Credits_DrawRight"):
         for i, what in enumerate(("what", "who", "text")): at = c.said + 0x1C * i; t = pick((b"^Head", b"^A heading of many letters", b"Somebody", b"", b"A name longer than fifteen")); far = c.floats + 0x100 + 0x40 * i; to = far if len(t) > 15 else at + 4; pokes.update({(to + k, 4): int.from_bytes(t.ljust(32, b"\0")[k:k + 4], "little") for k in range(0, 32 if to == far else 16, 4)}); (to == far) and pokes.__setitem__((at + 4, 4), far); pokes[at + 0x14, 4] = len(t); pokes[at + 0x18, 4] = 31 if to == far else 15; give(what, at)
