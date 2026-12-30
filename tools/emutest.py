@@ -277,7 +277,7 @@ AREAS = [
     Area(["game/make_app_start"], lambda b: b.dialogs.makes.beginnings(), long=("GameApp_Init", "GameApp_LoadingThread"), widgets=True, dialogs=True),  # the program's start
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
     Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
-    Area(emugraphics.PREFIXES, worn(emugraphics.Drawing), emugraphics.checks, longest=emugraphics.LONG, wide=emugraphics.WIDE),  # pictures, canvases and fonts made by hand
+    Area(emugraphics.PREFIXES, worn(emugraphics.Drawing), emugraphics.checks, longest=emugraphics.LONG, wide=emugraphics.WIDE, few=emugraphics.FEW),  # pictures, canvases and fonts made by hand
     Area(emumisc.PREFIXES, worn(emumisc.Misc), emumisc.checks, long=("ImageLib_ReadGif",)),  # texts, files, an archive and the program of the framework
     Area([emucontainers.PREFIX], lambda b: None, test=emucontainers.test),  # strings, arrays, lists and maps of their own
 ]

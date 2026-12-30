@@ -29,6 +29,8 @@ enum DeviceCall : int {
     kDeviceAbilities = 0xC, kDeviceListFormats = 0x10, kDeviceBegin = 0x14, kDeviceEnd = 0x18, kDeviceSetTarget = 0x20, kDeviceClear = 0x28, kDeviceSetViewport = 0x34, kDeviceSetState = 0x50, kDeviceDraw = 0x64, kDeviceSetTexture = 0x8C,
     kDeviceSetStageState = 0x94
 };
+enum State : int { kDepthTest = 7, kDepthWrite = 0xE, kSourceShare = 0x13, kGroundShare = 0x14, kCulling = 0x16, kDithering = 0x1A, kBlending = 0x1B, kShine = 0x1D, kLighting = 0x89 };  // of the device
+constexpr int kShareOne = 2, kShareAlpha = 5, kShareOppositeAlpha = 6, kNoCulling = 1, kClearPicture = 1;
 enum DirectDrawCall : int { kDrawMakePalette = 0x14, kDrawMakeSurface = 0x18 };
 enum SurfaceCall : int { kSurfaceCopy = 0x14, kSurfaceDescribe = 0x58, kSurfaceLock = 0x64, kSurfaceSetPalette = 0x7C, kSurfaceUnlock = 0x80 };
 constexpr int kPaletteRead = 0x10;
@@ -145,22 +147,23 @@ struct TestImage {
 struct Tester { union { void* table; char all[0xC0];
     AT(0x04, void*, directDraw);
     AT(0x08, void*, target);
-    AT(0x0C, void*, direct3D);
-    AT(0x10, void*, device);
-    AT(0x14, void*, texture);
-    AT(0x18, void*, otherTexture);
+    AT(0x0C, void*, texture);
+    AT(0x10, void*, otherTexture);
+    AT(0x14, void*, direct3D);
+    AT(0x18, void*, device);
     AT(0x1C, void*, settings);     // the key of Windows' registry with the results
     AT_LIST(0x20, int, card, [4]);        // its number
     AT(0x30, Text, driver);
-    AT(0x4C, Text, version);
+    AT(0x4C, Text, cardName);
     AT(0x68, TestImage, image);
     AT(0x78, Text, error);
     AT(0x94, Text, notice);
     AT(0xB0, int, leastMemory);
     AT(0xB4, int, wantedMemory);
     AT(0xB8, bool, mayKeepResults);
-    AT(0xBA, bool, works);
-    AT(0xBC, int, formats);
+    AT(0xB9, bool, hasNewResults);
+    AT(0xBA, bool, works);         // was tested now, not read
+    AT(0xBC, int, driverYear);
 }; };
 static_assert(sizeof(Tester) == 0xC0);
 

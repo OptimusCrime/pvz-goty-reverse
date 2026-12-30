@@ -19,9 +19,8 @@ THIS_AND(0x405F00, void, String_FromLetters, (Text* text, const char* letters), 
 THIS_AND(0x5D2300, bool, Program_WriteSetting, (void* program, const Text* name, const Text* value), STACK(2) STACK(1))
 
 // States of the device and of its texture unit, by the numbers of Direct3D 7.
-enum State : int { kDepthTest = 7, kDepthWrite = 0xE, kSourceShare = 0x13, kGroundShare = 0x14, kCulling = 0x16, kDithering = 0x1A, kBlending = 0x1B, kShine = 0x1D, kLighting = 0x89 };
 enum StageState : int { kAlphaHow = 4, kAcrossOver = 0xD, kDownOver = 0xE, kEnlarge = 0x10, kReduce = 0x11, kSmallerCopies = 0x12 };
-constexpr int kShareOne = 2, kShareAlpha = 5, kShareOppositeAlpha = 6, kNoCulling = 1, kHold = 3, kMultiply = 4, kPoint = 1, kSmooth = 2;
+constexpr int kHold = 3, kMultiply = 4, kPoint = 1, kSmooth = 2;
 void SetState(D3DInterface* card, State state, int value) { CallDirectX(card->device, kDeviceSetState, state, value); }
 void SetStage(D3DInterface* card, StageState state, int value) { CallDirectX(card->device, kDeviceSetStageState, 0, state, value); }
 
@@ -155,7 +154,7 @@ bool D3DInterface_InitDirect3D(D3DInterface* card) {
     const void* const kHardware = reinterpret_cast<const void*>(0x6FCEFC);
     void* const kCollectFormat = reinterpret_cast<void*>(0x568450);
     void* const kKeepDepth = reinterpret_cast<void*>(0x568560);
-    constexpr int kSquareOnly = 0x100, kPaletteAlpha = 0x80, kClearPicture = 1;
+    constexpr int kSquareOnly = 0x100, kPaletteAlpha = 0x80;
     struct { int before[23]; int textures; int unused[7]; int leastWidth, leastHeight, mostWidth, mostHeight, unused2, mostRatio, after[22]; } abilities;
     static_assert(offsetof(decltype(abilities), textures) == 0x5C && offsetof(decltype(abilities), leastWidth) == 0x7C && offsetof(decltype(abilities), mostRatio) == 0x90 && sizeof abilities == 0xEC);
 

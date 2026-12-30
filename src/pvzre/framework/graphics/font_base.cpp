@@ -24,6 +24,10 @@ REPLACE_VOID(0x59E480, 0, Font_Destruct, ecx)
 Font* Font_Delete(Font* font, int how) { return DeleteWith(font, how, Font_Destruct); }
 REPLACE(0x59E400, 4, Font_Delete, ecx, s0)
 
+// The first field of any record; a system font asks a colour for its red with it.
+int Record_ReadField0(const int* record) { return *record; }
+REPLACE(0x567E10, 0, Record_ReadField0, ecx)
+
 int Font_GetAscent(const Font* font) { return font->ascent; }
 REPLACE(0x567E20, 0, Font_GetAscent, ecx)
 
