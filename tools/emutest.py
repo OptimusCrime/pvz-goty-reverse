@@ -7,7 +7,8 @@ Every case starts from the same level. The arguments are made up from our declar
 what the function reads of the level is overwritten with numbers that its own code compares with, so the cases find their way into every branch.
 Then the original and ours run, and must agree in: the result, every byte of the level and of the program's data, the stack, and every register the
 original leaves alone (its callers may count on it). A case the original itself can not stand is no case. A function passes without a difference and
-with every condition seen both ways, or with the open ones listed in re/unreachable.csv (what can not happen; cases that go there do not count). Exit code 0 if all pass. Results: re/verified.csv.
+with every condition seen both ways, or with the open ones listed in re/unreachable.csv (what can not happen; cases that go there do not count). Exit code 0 if all pass. Results: re/verified.csv,
+written by a run over everything; --note renews there only the functions of this run.
 """
 import collections, csv, os, pathlib, random, re, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -853,8 +854,10 @@ def main():
             if turn + 1 < rounds and todo: print(f"round {turn + 1}: {time.time() - start:.0f} s, {len(todo)} agree but have not shown every way: once more", flush=True)
             if not todo: break
     good = sum(r["ok"] for r in results.values()); print(f"{len(results)} functions, {good} the same as the original, {len(results) - good} not; {sum(r.get('cases', 0) for r in results.values()):,} cases, {time.time() - start:.0f} s")
-    if not parts and not listed:
-        with (ROOT / "re/verified.csv").open("w", encoding="utf-8", newline="") as f:
-            w = csv.writer(f, lineterminator="\n"); w.writerow(("address", "name", "source", "ok", "ways")); w.writerows((f"{k:#010x}", r["name"], FILES[k], int(r["ok"]), r.get("ways", 0)) for k, r in sorted(results.items()))
+    if not parts and not listed or "--note" in a:
+        path = ROOT / "re/verified.csv"; kept = {int(r["address"], 16): tuple(r.values())[1:] for r in csv.DictReader(path.read_text(encoding="utf-8").splitlines())} if parts or listed else {}
+        kept = {k: v for k, v in kept.items() if k in all_} | {k: (r["name"], FILES[k], int(r["ok"]), r.get("ways", 0)) for k, r in results.items()}
+        with path.open("w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, lineterminator="\n"); w.writerow(("address", "name", "source", "ok", "ways")); w.writerows((f"{k:#010x}", *v) for k, v in sorted(kept.items()))
     return good != len(results)
 if __name__ == "__main__": sys.exit(main())
