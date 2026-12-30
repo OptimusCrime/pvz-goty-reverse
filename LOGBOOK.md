@@ -1,7 +1,7 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): @@FUNCTIONS@@ functions are joined, all of the game's own code but the start that asks Steam, the licence client and a few small pieces; about four fifths of the framework.
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,379 functions are joined, all of the game's own code but the start that asks Steam, the licence client and a few small pieces; about four fifths of the framework.
    Next: the functions of `re/verified.csv` with `ok` 0 (ways not seen yet), then what is still the original's (below), then the program without the original's exe.
    Still the original's in the framework: adverts and network, crash report and debug dialogs, writing and reading PNG and JPEG, tests of the graphics card, the cache of fonts and surfaces, the start of DirectDraw and of the program as far as not listed as ours.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
@@ -16,7 +16,7 @@
 
 ## Session log
 ### 2026-12-30: the rest of the game and most of the framework
-- From 1,451 to @@FUNCTIONS@@ functions: particles, saving, all screens and their constructors, dialogs, definitions and groups of resources, drawing; of the framework containers, triangles, pictures, fonts, Direct3D, files, XML, resources, sound, the program's loop.
+- From 1,451 to 4,379 functions: particles, saving, all screens and their constructors, dialogs, definitions and groups of resources, drawing; of the framework containers, triangles, pictures, fonts, Direct3D, files, XML, resources, sound, the program's loop.
 - **In the running game:** nine recorded games (levels 3, 15, 25, 45, modes 18, 24, 51, 61, menu 109; 9,001 updates each) the same with 4,335 of our functions. In the emulator eight whole levels, with the 1,936 functions of the morning.
 - Two mistakes only the running game showed, both in recording and playing back, not in the game: our functions called hooked functions directly, past the hook; and the framework's `SexyAppBase_PlaySample`, now ours, was taken for the game's list of sounds
   because the asker lay in our DLL. The list says itself that it asks now (`replay/seams.h`). Found by halving 694 functions in twelve games.

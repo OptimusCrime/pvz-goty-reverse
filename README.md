@@ -68,7 +68,7 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Milestone | State | |
 |---|---|---|
 | First session with the read-only follower | next | Needs somebody who plays: `tools/watch.py`, then `tools/follow.py`. |
-| Hooks in the running game | done | `pvzre.dll` joins the game started through Steam; over 1,100 of our functions run in it together. |
+| Hooks in the running game | done | `pvzre.dll` joins the game started through Steam; over 4,300 of our functions run in it together. |
 | Findings set to observed | **in progress** | Functions that ran in a replay with every checksum the same (`tools/in_game.py`). |
 
 **Rewriting the game in our own C++**
@@ -77,9 +77,9 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 |---|---|---|
 | Our functions in place of the original's | done | `pvzre.dll`: ordinary C++, joined to the original by Detours. |
 | Automatic comparison | done | Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`). |
-| Board, plants, zombies, projectiles | **in progress** | Rewritten in batches, each proven the same. |
-| Modes, garden, screens, players | **in progress** | Modes, garden, coins, seed packets and most screens are written; saving is next. |
-| Animation, drawing, sound, framework | **in progress** | Animation is written; drawing, particles and windows are begun. |
+| Board, plants, zombies, projectiles | done | Rewritten in batches, each compared with the original. |
+| Modes, garden, screens, players | done | All modes, the garden, every screen and dialog, reading and writing players and saved levels. |
+| Animation, drawing, sound, framework | **in progress** | Animation, particles, drawing, windows, sound, pictures, fonts and files are written; adverts, crash reports and parts of the start are still the original's. |
 
 **Recording and replaying a game**
 
