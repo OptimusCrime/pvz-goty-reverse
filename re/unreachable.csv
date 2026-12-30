@@ -1261,3 +1261,4 @@ GameApp_OpenBrowser,0x458254->0x458263,the word on the button always has 18 lett
 GameApp_ShowOpeningBrowser,0x45835a->0x458369,the words always have 17 letters
 GameApp_ShowOpeningBrowser,0x45837a->0x458389,the words always have 17 letters
 GameApp_ShowOpeningBrowser,0x4583a2->0x4583a4,the text for the button is always empty
+SexyAppBase_GetDesktopFolder,0x5e19dd->0x5e19df,a function was found so its library is there
