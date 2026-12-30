@@ -3,15 +3,15 @@
 #include "replace.h"
 
 namespace pvzre {
-bool Coin_IsMoney(Coin* coin) { return IsOneOf(coin->type, 1, 2, 3); }
+bool Coin_IsMoney(Coin* coin) { return IsOneOf(coin->type, CoinKind::Silver, CoinKind::Gold, CoinKind::Diamond); }
 REPLACE(0x434690, 0, Coin_IsMoney, eax)
-bool Coin_IsSun(Coin* coin) { return IsOneOf(coin->type, 4, 5, 6); }
+bool Coin_IsSun(Coin* coin) { return IsOneOf(coin->type, CoinKind::Sun, CoinKind::SmallSun, CoinKind::LargeSun); }
 REPLACE(0x4346B0, 0, Coin_IsSun, eax)
-bool Coin_UnlocksMode(Coin* coin) { return IsOneOf(coin->type, 25, 26, 27); }
+bool Coin_UnlocksMode(Coin* coin) { return IsOneOf(coin->type, CoinKind::MoreGames, CoinKind::MorePuzzles, CoinKind::MoreSurvival); }
 REPLACE(0x4346D0, 0, Coin_UnlocksMode, eax)
-int Coin_SunWorth(Coin* coin) { return coin->type == 4 ? 25 : coin->type == 5 ? 15 : coin->type == 6 ? 50 : 0; }
+int Coin_SunWorth(Coin* coin) { return coin->type == CoinKind::Sun ? 25 : coin->type == CoinKind::SmallSun ? 15 : coin->type == CoinKind::LargeSun ? 50 : 0; }
 REPLACE(0x436700, 0, Coin_SunWorth, eax)
-int Coin_MoneyWorth(int type) { return type == 1 ? 1 : type == 2 ? 5 : type == 3 ? 100 : 0; }  // in tens
+int Coin_MoneyWorth(CoinKind type) { return type == CoinKind::Silver ? 1 : type == CoinKind::Gold ? 5 : type == CoinKind::Diamond ? 100 : 0; }  // in tens
 REPLACE(0x436730, 0, Coin_MoneyWorth, eax)
 
 bool Plant_IsProducer(Plant* plant) { return IsOneOf(plant->type, PlantKind::Sunflower, PlantKind::SunShroom, PlantKind::TwinSunflower); }
@@ -20,7 +20,7 @@ bool Plant_StandsStill(Plant* plant) { return plant->asleepFlag && plant->app->m
 REPLACE(0x469D10, 0, Plant_StandsStill, eax)
 // Nothing can touch it: a squash in its jump, flattened, carried off, or removed.
 bool Plant_IsAbsent(Plant* plant) {
-    const bool inTheAir = plant->type == PlantKind::Squash && IsOneOf(plant->state, 5, 6, 7);
+    const bool inTheAir = plant->type == PlantKind::Squash && IsOneOf(plant->state, PlantState::SquashFalls, PlantState::SquashLands, PlantState::SquashLies);
     return inTheAir || plant->flat || plant->carried == 2 || plant->gone;
 }
 REPLACE(0x46A310, 0, Plant_IsAbsent, eax)
@@ -39,7 +39,7 @@ REPLACE(0x4750A0, 0, Projectile_PassesRaised, ecx)
 
 // Shots that also hurt what stands around the one they hit. Fire does not spread from vehicles and shields.
 bool Projectile_IsSplash(Projectile* shot, Zombie* target) {
-    if (shot->type == ShotKind::FirePea && target && (IsOneOf(target->type, ZombieKind::Catapult, ZombieKind::IceMachine) || IsOneOf(target->shield, 1, 3))) return false;
+    if (shot->type == ShotKind::FirePea && target && (IsOneOf(target->type, ZombieKind::Catapult, ZombieKind::IceMachine) || IsOneOf(target->shield, ShieldKind::Door, ShieldKind::Ladder))) return false;
     return IsOneOf(shot->type, ShotKind::Melon, ShotKind::WinterMelon, ShotKind::FirePea);
 }
 REPLACE(0x475200, 0, Projectile_IsSplash, eax, ecx)

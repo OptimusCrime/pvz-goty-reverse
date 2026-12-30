@@ -110,21 +110,21 @@ void StartKind(Plant* plant, PlantKind type, Animation* body, int animation) {
                 plant->stateTime = 1500;
             } else {
                 Reanim_SetPart(body, "anim_armed");
-                plant->state = 16;
+                plant->state = PlantState::MineReady;
             }
             break;
         case PlantKind::GraveBuster:
             if (!Plant_StandsStill(plant)) break;
             Reanim_SetPart(body, "anim_land");
             body->loop = kHold;
-            plant->state = 8;
+            plant->state = PlantState::BusterArrives;
             App_PlaySoundGroup(plant->app, 54);
             break;
         case PlantKind::SunShroom:  // small at first
             body->childOrder = 6;
             if (Plant_StandsStill(plant)) shiftALittle(5);
             else Reanim_SetPart(body, plant->asleep ? "anim_bigsleep" : "anim_bigidle");
-            plant->state = 23;
+            plant->state = PlantState::SunSmall;
             plant->stateTime = 12000;
             break;
         case PlantKind::PuffShroom: case PlantKind::SeaShroom: if (Plant_StandsStill(plant)) shiftALittle(3); break;
@@ -133,25 +133,25 @@ void StartKind(Plant* plant, PlantKind type, Animation* body, int animation) {
             plant->place.width = 120;
             Reanim_SetTrackGroup(body, "Pumpkin_back", 1);
             break;
-        case PlantKind::Chomper: case PlantKind::ScaredyShroom: plant->state = 1; break;
+        case PlantKind::Chomper: case PlantKind::ScaredyShroom: plant->state = PlantState::Ready; break;
         case PlantKind::Plantern:
             plant->stateTime = 50;
             if (!plant->onBoard || plant->app->mode != Mode::Garden) Plant_AddParticle(plant, plant->place.x + 40, plant->place.y + 40, 500001, 46);
             if (Plant_StandsStill(plant)) PlaySample(plant->app, g_soundLantern);
             break;
         case PlantKind::Marigold: body->rate = Random_Between(15, 20); break;
-        case PlantKind::Cactus: plant->state = 30; break;
+        case PlantKind::Cactus: plant->state = PlantState::CactusLow; break;
         case PlantKind::CoffeeBean: plant->effectTime = 100; break;
         case PlantKind::CobCannon:
             if (!Plant_StandsStill(plant)) break;
-            plant->state = 35;
+            plant->state = PlantState::CannonEmpty;
             plant->stateTime = 500;
             Reanim_SetPart(body, "anim_unarmed_idle");
             break;
         case PlantKind::KernelPult: Reanim_SetGroupByPrefix(body, "Cornpult_butter", -1); break;
         case PlantKind::Spikerock: plant->health = 450; break;
-        case PlantKind::FlowerPot: if (Plant_StandsStill(plant)) { plant->state = 47; plant->stateTime = 100; } break;
-        case PlantKind::LilyPad: if (Plant_StandsStill(plant)) { plant->state = 48; plant->stateTime = 100; } break;
+        case PlantKind::FlowerPot: if (Plant_StandsStill(plant)) { plant->state = PlantState::PotLands; plant->stateTime = 100; } break;
+        case PlantKind::LilyPad: if (Plant_StandsStill(plant)) { plant->state = PlantState::LeafLands; plant->stateTime = 100; } break;
         default: break;
     }
 }
@@ -171,7 +171,8 @@ void Plant_Initialise(Plant* plant, int column, int row, PlantKind type, PlantKi
     plant->shakeX = plant->shakeY = 0;
     plant->targetX = plant->targetY = -1;
     plant->startRow = row;
-    plant->state = plant->effectTime = plant->stateTime = 0;
+    plant->state = PlantState::Plain;
+    plant->effectTime = plant->stateTime = 0;
     plant->gone = plant->flat = plant->asleep = false;
     plant->type = type;
     plant->copied = copied;

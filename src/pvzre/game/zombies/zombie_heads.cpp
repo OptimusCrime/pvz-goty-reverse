@@ -63,10 +63,9 @@ REPLACE_VOID(0x53BDB0, 0, Zombie_UpdateJalapenoHead, edi)
 
 // The head leaves the body when it eats, jumps up over the square and comes down on it.
 void Zombie_UpdateSquashHead(Zombie* zombie) {
-    enum { kSits = 92, kRises, kFalls, kLies };
     constexpr double kLeft = 6, kUp = 21;
     Board* board = zombie->board;
-    if (zombie->hasHead && zombie->eating && zombie->state == kSits) {
+    if (zombie->hasHead && zombie->eating && zombie->state == ZombieState::SquashSits) {
         Zombie_StopEating(zombie);
         Zombie_PlayTrack(zombie, "anim_idle", 0, 20, 12);
         zombie->hasHead = false;
@@ -78,11 +77,11 @@ void Zombie_UpdateSquashHead(Zombie* zombie) {
         Attachment_DetachById(&TrackOf(SurelyBodyOf(zombie), "anim_head1").attached);
         head->scaleX = head->scaleY = 0.75f;
         *reinterpret_cast<float*>(head->all + 0x30) = 0;
-        zombie->state = kRises;
+        zombie->state = ZombieState::SquashRises;
         zombie->stateTime = 95;
     }
     const auto squareX = [&] { return Board_ColumnToPixelX(board, Board_PixelToColumnMin0(board, zombie->place.x, zombie->place.y), zombie->row); };
-    if (zombie->state == kRises) {
+    if (zombie->state == ZombieState::SquashRises) {
         const int toX = squareX();
         Animation* head = HeadOf(zombie);
         const int up = Curve_WholeNumber(50, 20, zombie->stateTime, 0, -20, 4);
@@ -92,11 +91,11 @@ void Zombie_UpdateSquashHead(Zombie* zombie) {
         head->moveY = y;
         if (zombie->stateTime == 0) {
             StartPart(head, "anim_jumpdown", 60);
-            zombie->state = kFalls;
+            zombie->state = ZombieState::SquashFalls;
             zombie->stateTime = 10;
         }
     }
-    if (zombie->state == kFalls) {
+    if (zombie->state == ZombieState::SquashFalls) {
         const int down = Curve_WholeNumber(10, 0, zombie->stateTime, -20, 74, 1);
         const int toX = squareX();
         Animation* head = HeadOf(zombie);
@@ -104,13 +103,13 @@ void Zombie_UpdateSquashHead(Zombie* zombie) {
         head->moveY = static_cast<float>(zombie->y - kUp + down);
         if (zombie->stateTime == 2) Zombie_SquishAt(zombie, Board_PixelToColumnMin0(board, zombie->place.x, zombie->place.y), zombie->row, kEats);
         if (zombie->stateTime == 0) {
-            zombie->state = kLies;
+            zombie->state = ZombieState::SquashLies;
             zombie->stateTime = 100;
             ShakeBoard(board, 1, 4);
             PlayVaried(zombie->app, 40);
         }
     }
-    if (zombie->state == kLies && zombie->stateTime == 0) {
+    if (zombie->state == ZombieState::SquashLies && zombie->stateTime == 0) {
         Reanim_Free(HeadOf(zombie));
         zombie->extraAnimation = 0;
         Zombie_TakeDamage(zombie, kPastShield | kNoFlash, 1800);

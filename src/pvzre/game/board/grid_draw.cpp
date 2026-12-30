@@ -16,12 +16,12 @@ float Narrow(double value) { return static_cast<float>(value); }
 
 // The earth over a grave gives way while the plant that eats it goes down.
 int SunkByPlant(const GridItem& grave) {
-    constexpr int kGoingDown = 9, kFrom = 400;
+    constexpr int kFrom = 400;
     Board* board = grave.board;
     if (grave.column > 8 || grave.row > 5 || (IsNutLevel(*board->app) && !Board_ShovelLesson(board->intro))) return 0;
     PlantsOn on;
     Board_PlantsAt(&on, board, grave.column, grave.row);
-    if (!on.plant || on.plant->state != kGoingDown) return 0;
+    if (!on.plant || on.plant->state != PlantState::BusterEats) return 0;
     const float done = Narrow((on.plant->stateTime - kFrom) / -400.0);
     const float sunk = done <= 0 ? 10.0f : done >= 1 ? 40.0f : Narrow(done * 30.0 + 10.0);
     return static_cast<int>(sunk);
@@ -66,7 +66,6 @@ REPLACE_VOID(0x451F90, 8, GridItem_DrawGrave, s0, s1)
 
 // The garden's snail with every second place it has just been at, paler the longer ago.
 void GridItem_DrawSnail(GridItem* item, Graphics* g) {
-    constexpr int kSnail = 10;
     Animation& snail = item->app->effects->animations->block[item->animation & 0xFFFF];
     const float now = snail.at;
     for (int i = item->trailLength - 1; i >= 0; --i) {
@@ -86,7 +85,7 @@ void GridItem_DrawSnail(GridItem* item, Graphics* g) {
         g->y -= below;
     }
     snail.at = now;
-    if (item->type == kSnail && item->lit) {
+    if (item->type == ItemKind::Snail && item->lit) {
         snail.hasAdded = true;
         const Colour light = White(196);
         snail.added[0] = light.red;
@@ -101,7 +100,7 @@ REPLACE_VOID(0x452280, 4, GridItem_DrawSnail, s0, eax)
 
 // A crater by the ground it is in; in the pool it bobs, near its end it looks shallower and then fades.
 void GridItem_DrawCrater(GridItem* item, Graphics* g) {
-    constexpr int kFadeTime = 25, kShallowBelow = 9000, kWater = 3;
+    constexpr int kFadeTime = 25, kShallowBelow = 9000;
     Board* board = item->board;
     const int column = item->column, row = item->row;
     float x = Narrow(Board_ColumnToPixelX(board, column, row) - 8.0), y = Narrow(Board_ColumnToPixelY(board, column, row) + 40.0);
@@ -113,7 +112,7 @@ void GridItem_DrawCrater(GridItem* item, Graphics* g) {
     const bool shallow = item->count < kShallowBelow;
     void* picture = g_pictureCrater;
     int cell = shallow;
-    if (column >= 0 && row >= 0 && board->squares[column][row] == kWater) {
+    if (column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) {
         picture = Board_IsNight(board) ? g_pictureCraterPoolNight : g_pictureCraterPool;
         const float place = Narrow(row * kPi + column * 0.7853981852531433), time = Narrow(board->counter * 6.2831854820251465 / 200.0);
         const float angle = place + time, wave = Narrow(std::sin(static_cast<double>(angle))), rise = wave + wave;
@@ -138,15 +137,14 @@ void GridItem_DrawLadder(GridItem* item, Graphics* g) {
 REPLACE_VOID(0x452BC0, 8, GridItem_DrawLadder, s0, s1)
 
 void GridItem_Draw(GridItem* item, Graphics* g) {
-    enum { kGrave = 1, kCrater = 2, kLadder = 3, kStillBrain = 6, kVase = 7, kSnail = 10, kBrain = 12 };
     switch (item->type) {
-    case kGrave: GridItem_DrawGrave(item, g); break;
-    case kCrater: GridItem_DrawCrater(item, g); break;
-    case kLadder: GridItem_DrawLadder(item, g); break;
-    case kStillBrain: Graphics_DrawImageF(g, g_pictureBrain, item->x, item->y); break;
-    case kVase: GridItem_DrawVase(item, g); break;
-    case kSnail: return GridItem_DrawSnail(item, g);
-    case kBrain: GridItem_DrawBrain(item, g); break;
+    case ItemKind::Grave: GridItem_DrawGrave(item, g); break;
+    case ItemKind::Crater: GridItem_DrawCrater(item, g); break;
+    case ItemKind::Ladder: GridItem_DrawLadder(item, g); break;
+    case ItemKind::AquariumFood: Graphics_DrawImageF(g, g_pictureBrain, item->x, item->y); break;
+    case ItemKind::Vase: GridItem_DrawVase(item, g); break;
+    case ItemKind::Snail: return GridItem_DrawSnail(item, g);
+    case ItemKind::Brain: GridItem_DrawBrain(item, g); break;
     default: break;
     }
     if (item->app->effects)

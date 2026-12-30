@@ -42,7 +42,7 @@ void CrazyDave_Enter(App* app) {
     app->neighbour = kComes;
     Silent(app);
     BlinkTime(app) = NextBlink();
-    if (app->state == 2 && app->board && ModeOrLevel(app, Mode::NoFog, 40)) {  // the storm: he is dark
+    if (app->state == AppState::Intro && app->board && ModeOrLevel(app, Mode::NoFog, 40)) {  // the storm: he is dark
         for (int part = 0; part < 3; ++part) body->tint[part] = 64;
         body->tint[3] = 255;
     }

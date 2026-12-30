@@ -38,12 +38,12 @@ int Board_FogColumns(Board* board) {
 }
 REPLACE(0x41FD70, 0, Board_FogColumns, ecx)
 
-bool Board_IsWater(Board* board, int column, int row) { return column >= 0 && row >= 0 && board->squares[column][row] == 3; }
+bool Board_IsWater(Board* board, int column, int row) { return column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water; }
 REPLACE(0x410280, 0, Board_IsWater, edx, eax, ecx)
 
 bool Board_RowInUse(Board* board, int row) {
     if (row < 0 || row > 5) return false;
-    return (board->app->mode == Mode::Bobsled && row <= 4) || board->rowKinds[row] != 0;
+    return (board->app->mode == Mode::Bobsled && row <= 4) || board->rowKinds[row] != RowKind::Bare;
 }
 REPLACE(0x4195A0, 0, Board_RowInUse, ecx, eax)
 

@@ -118,7 +118,7 @@ void Beghouled_MatchFound(Challenge* challenge, int column, int row, int length,
     } else {
         int suns = challenge->chain + length - 2 + (length >= 5 ? 2 : 0);
         suns = suns <= 1 ? 1 : suns >= 5 ? 5 : suns;
-        for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, static_cast<int>(x - 10.0 + i * 20.0), static_cast<int>(y), 4, 3);
+        for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, static_cast<int>(x - 10.0 + i * 20.0), static_cast<int>(y), CoinKind::Sun, 3);
     }
     ++challenge->chain;
 }
@@ -132,7 +132,7 @@ bool Beghouled_FillGaps(Challenge* challenge, Plant* plant) {
     if (goalX == plant->place.x && goalY == plant->place.y) return false;
     plant->place.x += stepX;
     plant->place.y += stepY;
-    if (plant->state == 26 || plant->state == 27) {  // the piece of metal on its way comes along
+    if (plant->state == PlantState::MagnetPulls || plant->state == PlantState::MagnetRests) {  // the piece of metal on its way comes along
         plant->metal[0].x += static_cast<float>(stepX);
         plant->metal[0].y += static_cast<float>(stepY);
     }

@@ -7,7 +7,6 @@ void Challenge_PuzzleDone(Challenge* challenge, int column, int row);
 
 namespace {
 constexpr PlantKind kSun{0x38}, kDiamond{0x39};  // packets that are no plants
-enum Coins { kCoinDiamond = 3, kCoinSun = 4, kCoinPacket = 16 };
 constexpr int kEnoughSun = 2000, kTurns = 4, kReelStyle = 16, kFromPrize = 3, kFirstX = 320, kWidth = 60, kY = 85;
 
 void ShowPrize(Board* board, const char* name) {
@@ -16,15 +15,15 @@ void ShowPrize(Board* board, const char* name) {
     board->advice = -1;
 }
 // So many prizes side by side.
-void Drop(Challenge* challenge, int count, Coins kind, PlantKind plant) {
+void Drop(Challenge* challenge, int count, CoinKind kind, PlantKind plant) {
     for (int i = 0; i < count; ++i) {
         Coin* coin = Board_AddCoin(challenge->board, kFirstX + i * kWidth / count, kY, kind, kFromPrize);
-        if (kind == kCoinPacket) coin->plant = plant;
+        if (kind == CoinKind::LyingPacket) coin->plant = plant;
     }
 }
-void DropOne(Challenge* challenge, Coins kind, PlantKind plant) {
+void DropOne(Challenge* challenge, CoinKind kind, PlantKind plant) {
     Coin* coin = Board_AddCoin(challenge->board, 360, kY, kind, kFromPrize);
-    if (kind == kCoinPacket) coin->plant = plant;
+    if (kind == CoinKind::LyingPacket) coin->plant = plant;
 }
 void GivePrize(Challenge* challenge) {
     constexpr int kSoundPrize = 15;
@@ -34,15 +33,15 @@ void GivePrize(Challenge* challenge) {
     PlaySound(challenge->app, kSoundPrize);
     Board* board = challenge->board;
     if (a == b && b == c) {
-        if (a == kDiamond) { ShowPrize(board, names::slotsThreeDiamonds); Drop(challenge, 5, kCoinDiamond, a); }
-        else if (a == kSun) { ShowPrize(board, names::slotsThreeSuns); Drop(challenge, 20, kCoinSun, a); }
-        else { ShowPrize(board, names::slotsThreePlants); Drop(challenge, 3, kCoinPacket, a); }
+        if (a == kDiamond) { ShowPrize(board, names::slotsThreeDiamonds); Drop(challenge, 5, CoinKind::Diamond, a); }
+        else if (a == kSun) { ShowPrize(board, names::slotsThreeSuns); Drop(challenge, 20, CoinKind::Sun, a); }
+        else { ShowPrize(board, names::slotsThreePlants); Drop(challenge, 3, CoinKind::LyingPacket, a); }
         return;
     }
     const PlantKind pair = a == b || a == c ? a : b;
-    if (pair == kDiamond) { ShowPrize(board, names::slotsTwoDiamonds); DropOne(challenge, kCoinDiamond, pair); }
-    else if (pair == kSun) { ShowPrize(board, names::slotsTwoSuns); Drop(challenge, 4, kCoinSun, pair); }
-    else { ShowPrize(board, names::slotsTwoPlants); DropOne(challenge, kCoinPacket, pair); }
+    if (pair == kDiamond) { ShowPrize(board, names::slotsTwoDiamonds); DropOne(challenge, CoinKind::Diamond, pair); }
+    else if (pair == kSun) { ShowPrize(board, names::slotsTwoSuns); Drop(challenge, 4, CoinKind::Sun, pair); }
+    else { ShowPrize(board, names::slotsTwoPlants); DropOne(challenge, CoinKind::LyingPacket, pair); }
 }
 }  // namespace
 

@@ -12,7 +12,7 @@ void Plant_AddParticle(Plant* plant, int x, int y, int order, int kind);
 void Plant_Remove(Plant* plant);
 void Plant_DoSpecial(Plant* plant);
 bool Plant_OnRaisedGround(Plant* plant);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 Rect* Projectile_HitBox(Rect* box, Projectile* shot);
 void Projectile_TurnToFire(Projectile* shot, int column);
 void Projectile_LeaveFire(Projectile* shot, int column);
@@ -25,7 +25,7 @@ void Plant_UpdateProducer(Plant* plant) {
     Board* board = plant->board;
     if (!plant->onBoard || IsOneOf(app->mode, Mode::Garden, Mode::Tree) || App_IsZombiePuzzle(app) || IsOneOf(app->mode, Mode::Advert, Mode::Credits) || Board_IsEnding(board)) return;
     if (plant->type == PlantKind::Marigold && board->wavesStarted == board->waves) {  // once the last wave is there it goes on for a while only
-        if (plant->state != 46) { plant->state = 46; plant->stateTime = 6000; }
+        if (plant->state != PlantState::GardenSleeps) { plant->state = PlantState::GardenSleeps; plant->stateTime = 6000; }
         else if (plant->stateTime == 0) return;
     }
     if (app->mode == Mode::LastStand && board->challenge->state != 10) return;
@@ -38,36 +38,36 @@ void Plant_UpdateProducer(Plant* plant) {
     if (plant->actionTime > 0) return;
     plant->actionTime = RandomBelow(151) + (plant->interval - 150);
     App_PlaySoundGroup(app, 4);
-    constexpr int kSilver = 1, kGold = 2, kSun = 4, kSmallSun = 5, kFromPlant = 2, kMoneyFromPlant = 3;
+    constexpr int kFromPlant = 2, kMoneyFromPlant = 3;
     const int x = plant->place.x, y = plant->place.y;
     switch (plant->type) {
-        case PlantKind::SunShroom: Board_AddCoin(board, x, y, plant->state == 23 ? kSmallSun : kSun, kFromPlant); break;
-        case PlantKind::Sunflower: Board_AddCoin(board, x, y, kSun, kFromPlant); break;
+        case PlantKind::SunShroom: Board_AddCoin(board, x, y, plant->state == PlantState::SunSmall ? CoinKind::SmallSun : CoinKind::Sun, kFromPlant); break;
+        case PlantKind::Sunflower: Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant); break;
         case PlantKind::TwinSunflower:
-            Board_AddCoin(board, x, y, kSun, kFromPlant);
-            Board_AddCoin(board, x, y, kSun, kFromPlant);
+            Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant);
+            Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant);
             break;
-        case PlantKind::Marigold: Board_AddCoin(board, x, y, RandomBelow(100) < 10 ? kGold : kSilver, kMoneyFromPlant); break;
+        case PlantKind::Marigold: Board_AddCoin(board, x, y, RandomBelow(100) < 10 ? CoinKind::Gold : CoinKind::Silver, kMoneyFromPlant); break;
         default: break;
     }
     if (app->mode == Mode::BigPlants) {
-        if (plant->type == PlantKind::Sunflower) Board_AddCoin(board, x, y, kSun, kFromPlant);
-        else if (plant->type == PlantKind::Marigold) Board_AddCoin(board, x, y, kSilver, kMoneyFromPlant);
+        if (plant->type == PlantKind::Sunflower) Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant);
+        else if (plant->type == PlantKind::Marigold) Board_AddCoin(board, x, y, CoinKind::Silver, kMoneyFromPlant);
     }
 }
 REPLACE_VOID(0x465D50, 0, Plant_UpdateProducer, edi)
 
 // The sun-shroom: small (23), growing (24), large (25).
 void Plant_UpdateGrowing(Plant* plant) {
-    if (plant->state == 24) {
+    if (plant->state == PlantState::SunGrows) {
         if (BodyOf(plant).loops <= 0) return;
         Plant_PlayTrack(plant, "anim_bigidle", kLoop, RandomRate(3, 12), 10);
-        plant->state = 25;
+        plant->state = PlantState::SunLarge;
         return;
     }
-    if (plant->state == 23 && plant->stateTime == 0) {
+    if (plant->state == PlantState::SunSmall && plant->stateTime == 0) {
         Plant_PlayTrack(plant, "anim_grow", kHold, 12, 10);
-        plant->state = 24;
+        plant->state = PlantState::SunGrows;
         App_PlaySoundGroup(plant->app, 63);
     }
     Plant_UpdateProducer(plant);
@@ -77,14 +77,14 @@ REPLACE_VOID(0x465F20, 0, Plant_UpdateGrowing, eax)
 // Settles on a grave (8), eats it (9); then both are gone and there may be something in it.
 void Plant_UpdateGraveBuster(Plant* plant) {
     const int x = plant->place.x, y = plant->place.y;
-    if (plant->state == 8) {
+    if (plant->state == PlantState::BusterArrives) {
         if (BodyOf(plant).loops <= 0) return;
         Plant_PlayTrack(plant, "anim_idle", kLoop, 12, 10);
         plant->stateTime = 400;
-        plant->state = 9;
+        plant->state = PlantState::BusterEats;
         Plant_AddParticle(plant, x + 40, y + 40, plant->drawOrder + 4, 24);
-    } else if (plant->state == 9 && plant->stateTime == 0) {
-        if (GridItem* grave = Board_GridItemAt(plant->board, 1, plant->column, plant->row)) {
+    } else if (plant->state == PlantState::BusterEats && plant->stateTime == 0) {
+        if (GridItem* grave = Board_GridItemAt(plant->board, ItemKind::Grave, plant->column, plant->row)) {
             GridItem_Remove(grave);
             ++plant->board->gravesCleared;
         }
@@ -97,14 +97,14 @@ REPLACE_VOID(0x466020, 4, Plant_UpdateGraveBuster, s0)
 
 // The mine: under the ground (0), rises (15), armed (16). Its light blinks the faster the nearer a zombie is.
 void Plant_UpdateBuried(Plant* plant) {
-    if (plant->state == 0) {
+    if (plant->state == PlantState::Plain) {
         if (plant->stateTime) return;
         const Rect& p = plant->place;
         Effects_AddParticles(plant->app->effects->particles, Whole(p.x + p.width / 2), Whole(p.y + p.height / 2), plant->drawOrder, 49);
         Plant_PlayTrack(plant, "anim_rise", kHold, 18, 20);
-        plant->state = 15;
+        plant->state = PlantState::MineRises;
         App_PlaySoundGroup(plant->app, 80);
-    } else if (plant->state == 15) {
+    } else if (plant->state == PlantState::MineRises) {
         Animation& body = BodyOf(plant);
         if (body.loops <= 0) return;
         const float rate = RandomRate(3, 12);
@@ -118,9 +118,9 @@ void Plant_UpdateBuried(Plant* plant) {
         Reanim_KeepUntilGone(light, "anim_glow");
         plant->lightAnimation = light->id;
         Reanim_AttachTo(light, &body, "anim_light");
-        plant->state = 16;
+        plant->state = PlantState::MineReady;
         plant->blinkTime = RandomBelow(400) + 400;
-    } else if (plant->state == 16) {
+    } else if (plant->state == PlantState::MineReady) {
         if (Plant_FindTarget(plant, plant->row, 0)) Plant_DoSpecial(plant);
         else if (Animation* light = FindAnimation(plant->app, plant->lightAnimation)) light->frameCount = Curve_WholeNumber(200, 50, Plant_FindBuriedTarget(plant), 10, 3, kStraight);
     }
@@ -129,16 +129,16 @@ REPLACE_VOID(0x4661D0, 0, Plant_UpdateBuried, eax)
 
 // Takes hold of a zombie in the water (34) and drags it under: at 50 it goes down, at 20 the water closes, at 0 both are gone.
 void Plant_UpdateTangleKelp(Plant* plant) {
-    if (plant->state != 34) {
+    if (plant->state != PlantState::KelpPulls) {
         Zombie* z = Plant_FindTarget(plant, plant->row, 0);
         if (!z) return;
         App_PlaySoundGroup(plant->app, 68);
-        plant->state = 34;
+        plant->state = PlantState::KelpPulls;
         plant->stateTime = 100;
         Zombie_Splash(z, 0);
         int x = -13, y = 15;
         if (z->type == ZombieKind::Snorkel) { x = -43; y = 55; }
-        if (z->state == 53) { x = -20; y = 37; }
+        if (z->state == ZombieState::DolphinRides) { x = -20; y = 37; }
         if (Animation* arms = Zombie_AttachReanim(z, 51, x, y)) {
             Reanim_SetPart(arms, "anim_Grab");
             arms->rate = 24;
@@ -149,7 +149,7 @@ void Plant_UpdateTangleKelp(Plant* plant) {
     }
     if (plant->stateTime == 50) {
         if (Zombie* z = plant->board->zombies.Find(plant->target)) {
-            z->heightKind = 3;
+            z->heightKind = HeightKind::PulledUnder;
             Zombie_StopEating(z);
             Zombie_HideWater538b50(z);
             Zombie_Splash(z, 0);
@@ -172,12 +172,11 @@ void Plant_UpdateTangleKelp(Plant* plant) {
 }
 REPLACE_VOID(0x466410, 4, Plant_UpdateTangleKelp, s0)
 
-constexpr int kStinging = 18;
 void Plant_StartSpikes(Plant* plant) {
-    if (plant->state == kStinging) return;
+    if (plant->state == PlantState::SpikesSting) return;
     Plant_PlayTrack(plant, "anim_attack", kHold, 18, 20);
     PlaySample(plant->app, g_soundThrow);
-    plant->state = kStinging;
+    plant->state = PlantState::SpikesSting;
     plant->stateTime = 100;
 }
 REPLACE_VOID(0x4666D0, 0, Plant_StartSpikes, esi)
@@ -221,12 +220,12 @@ REPLACE_VOID(0x464F10, 0, Plant_SpikesWear, esi)
 
 // For the two kinds of spikes, in spite of the name: the weed stings once in a round, the rock twice.
 void Plant_UpdateFumeOrGloom(Plant* plant) {
-    if (plant->state != kStinging) {
+    if (plant->state != PlantState::SpikesSting) {
         if (Plant_FindTarget(plant, plant->row, 0)) Plant_StartSpikes(plant);
         return;
     }
     const int time = plant->stateTime;
-    if (time == 0) plant->state = 0;
+    if (time == 0) plant->state = PlantState::Plain;
     else if (plant->type == PlantKind::Spikerock ? time == 70 || time == 32 : time == 75) Plant_DamageRow(plant, 0x21);
     if (BodyOf(plant).loops > 0) Plant_PlayIdle(plant, RandomRate(3, 12));
 }
@@ -240,20 +239,20 @@ void Plant_UpdateScaredy(Plant* plant) {
         Rect body;
         Zombie_HitBox(&body, &z);
         const int rowsApart = z.type == ZombieKind::Boss ? 0 : z.row - plant->row;
-        if (z.turned || z.gone || IsOneOf(z.state, 1, 2, 3) || rowsApart < -1 || rowsApart > 1) continue;
+        if (z.turned || z.gone || IsOneOf(z.state, ZombieState::Dying, ZombieState::Burnt, ZombieState::Mown) || rowsApart < -1 || rowsApart > 1) continue;
         if (Rect_NearCircle(&body, plant->place.x, plant->place.y + 20, 120)) { near = true; break; }
     }
     const auto shown = [plant] { return BodyOf(plant).loops > 0; };
-    if (plant->state == 1) {
-        if (near) { plant->state = 20; Plant_PlayTrack(plant, "anim_scared", kHold, 10, 10); }
-    } else if (plant->state == 20) {
-        if (shown()) { plant->state = 21; Plant_PlayTrack(plant, "anim_scaredidle", kLoop, 0, 10); }
-    } else if (plant->state == 21) {
-        if (!near) { plant->state = 22; Plant_PlayTrack(plant, "anim_grow", kHold, RandomRate(5, 7), 10); }
-    } else if (plant->state == 22) {
-        if (shown()) { plant->state = 1; Plant_PlayIdle(plant, RandomRate(5, 10)); }
+    if (plant->state == PlantState::Ready) {
+        if (near) { plant->state = PlantState::ScaredyDucks; Plant_PlayTrack(plant, "anim_scared", kHold, 10, 10); }
+    } else if (plant->state == PlantState::ScaredyDucks) {
+        if (shown()) { plant->state = PlantState::ScaredyHides; Plant_PlayTrack(plant, "anim_scaredidle", kLoop, 0, 10); }
+    } else if (plant->state == PlantState::ScaredyHides) {
+        if (!near) { plant->state = PlantState::ScaredyRises; Plant_PlayTrack(plant, "anim_grow", kHold, RandomRate(5, 7), 10); }
+    } else if (plant->state == PlantState::ScaredyRises) {
+        if (shown()) { plant->state = PlantState::Ready; Plant_PlayIdle(plant, RandomRate(5, 10)); }
     }
-    if (plant->state != 1) plant->actionTime = plant->interval;
+    if (plant->state != PlantState::Ready) plant->actionTime = plant->interval;
 }
 REPLACE_VOID(0x4667D0, 4, Plant_UpdateScaredy, s0)
 

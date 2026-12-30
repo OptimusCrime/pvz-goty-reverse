@@ -42,11 +42,11 @@ void Zombie_HideWater538b50(Zombie* zombie) {
 }
 REPLACE_VOID(0x538B50, 0, Zombie_HideWater538b50, eax)
 
-bool Zombie_IsBouncing(Zombie* zombie) { return zombie->state >= 20 && zombie->state <= 28; }
+bool Zombie_IsBouncing(Zombie* zombie) { return zombie->state >= ZombieState::PogoBounces && zombie->state <= ZombieState::PogoLeapsFar; }
 REPLACE(0x539C60, 0, Zombie_IsBouncing, eax)
-bool Zombie_IsFlying(Zombie* zombie) { return IsOneOf(zombie->state, 73, 74); }
+bool Zombie_IsFlying(Zombie* zombie) { return IsOneOf(zombie->state, ZombieState::BalloonFlies, ZombieState::BalloonPops); }
 REPLACE(0x549210, 0, Zombie_IsFlying, eax)
-bool Zombie_IsDying(Zombie* zombie) { return zombie->gone || IsOneOf(zombie->state, 1, 2, 3); }
+bool Zombie_IsDying(Zombie* zombie) { return zombie->gone || IsOneOf(zombie->state, ZombieState::Dying, ZombieState::Burnt, ZombieState::Mown); }
 REPLACE(0x549290, 0, Zombie_IsDying, eax)
 bool Zombie_IsOnBoard(Zombie* zombie) { return !IsOneOf(zombie->wave, -2, -3); }
 REPLACE(0x53F830, 0, Zombie_IsOnBoard, eax)
@@ -61,8 +61,8 @@ bool Zombie_DancersMissing(Zombie* zombie) {
         if (i >= 2) return true;
         const int row = i == 0 ? zombie->row - 1 : zombie->row + 1;
         if (!Board_RowInUse(zombie->board, row)) continue;
-        if (board.app->mode == Mode::Bobsled && board.rowKinds[row] == 0 && board.wavesStarted < 5) continue;
-        if (board.rowKinds[row] != 2) return true;  // not into the water
+        if (board.app->mode == Mode::Bobsled && board.rowKinds[row] == RowKind::Bare && board.wavesStarted < 5) continue;
+        if (board.rowKinds[row] != RowKind::Water) return true;  // not into the water
     }
     return false;
 }
@@ -70,14 +70,14 @@ REPLACE(0x53D240, 0, Zombie_DancersMissing, edi)
 
 // On a ladder it goes up by one each update to 30 and down again behind it.
 void Zombie_UpdateClimb(Zombie* zombie) {
-    constexpr int kUp = 4, kDown = 5; constexpr float kTop = 30;
+    constexpr float kTop = 30;
     if (zombie->type == ZombieKind::Pogo) return;
-    if (zombie->heightKind == kUp) {
+    if (zombie->heightKind == HeightKind::GoesUp) {
         zombie->height += 1;
-        if (zombie->height >= kTop) { zombie->heightKind = 0; zombie->height = kTop; }
-    } else if (zombie->heightKind == kDown) {
+        if (zombie->height >= kTop) { zombie->heightKind = HeightKind::Ground; zombie->height = kTop; }
+    } else if (zombie->heightKind == HeightKind::GoesDown) {
         zombie->height -= 1;
-        if (zombie->height <= 0) { zombie->height = 0; zombie->heightKind = 0; zombie->raised = false; }
+        if (zombie->height <= 0) { zombie->height = 0; zombie->heightKind = HeightKind::Ground; zombie->raised = false; }
     }
 }
 REPLACE_VOID(0x53DF90, 0, Zombie_UpdateClimb, ecx)
@@ -91,10 +91,10 @@ REPLACE(0x53FF40, 0, Zombie_HasGarlicFace, eax)
 
 bool Zombie_WalksRight(Zombie* zombie) {
     if (zombie->turned) return true;
-    if (zombie->heightKind == 10 && (zombie->angle < 1.5707963705062866 || zombie->angle > 4.71238899230957f)) return true;
+    if (zombie->heightKind == HeightKind::Swims && (zombie->angle < 1.5707963705062866 || zombie->angle > 4.71238899230957f)) return true;
     if (zombie->type == ZombieKind::Digger) {
-        if (IsOneOf(zombie->state, 33, 36, 37)) return true;
-        return IsOneOf(zombie->state, 1, 2, 3) && zombie->facesRight;
+        if (IsOneOf(zombie->state, ZombieState::DiggerComesUp, ZombieState::DiggerDizzy, ZombieState::DiggerWalksBack)) return true;
+        return IsOneOf(zombie->state, ZombieState::Dying, ZombieState::Burnt, ZombieState::Mown) && zombie->facesRight;
     }
     return zombie->type == ZombieKind::Yeti && !zombie->facesRight;
 }
@@ -113,7 +113,7 @@ REPLACE(0x542170, 0, Zombie_BodyStage, eax)
 // All dancers keep the same step, taken from the program's counter; faster while they come out of the ground.
 int Zombie_DanceFrame(Zombie* zombie) {
     if (zombie->wave == -3 || Zombie_IsHeld(zombie)) return 0;
-    const int steps = zombie->state == 40 ? 11 : 23, length = zombie->state == 40 ? 10 : 20;
+    const int steps = zombie->state == ZombieState::DancerComesIn ? 11 : 23, length = zombie->state == ZombieState::DancerComesIn ? 10 : 20;
     return zombie->app->counter % (steps * length) / length;
 }
 REPLACE(0x5429F0, 0, Zombie_DanceFrame, eax)

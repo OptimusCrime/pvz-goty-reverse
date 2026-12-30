@@ -144,8 +144,23 @@ int DoublePlace_Distance(const DoublePlace* place, const DoublePlace* from) { re
 REPLACE(0x6212B0, 4, DoublePlace_Distance, ecx, s0)
 int ColourPlace_Distance(const ColourPlace* place, const ColourPlace* from) { return place->Distance(*from); }
 REPLACE(0x55F640, 4, ColourPlace_Distance, ecx, s0)
+StringVectorPlace* StringVectorPlace_Plus(const StringVectorPlace* place, StringVectorPlace* result, int count) { StringVectorPlace moved = *place; *result = *moved.Advance(count); return result; }
+REPLACE(0x529C10, 4, StringVectorPlace_Plus, eax, s0, ebx)
 int* IntPlace_Value(const IntPlace* place) { return place->Value(); }
 REPLACE(0x6211B0, 0, IntPlace_Value, ecx)
 IntPlace* IntPlace_Make(IntPlace* result, int* record, const IntVector* vector) { return result->Construct(record, vector); }
 REPLACE(0x5C5830, 8, IntPlace_Make, ecx, s0, s1)
+
+// Letters copied to a place in an array, the last one first. The originals have places that run backwards for that.
+LetterPlace* CopyReversed(LetterPlace* result, const char16_t* behind, const char16_t* first, LetterPlace to) {
+    char16_t* letter = to.at;
+    to.Advance(static_cast<int>(behind - first));
+    while (behind != first) *letter++ = *--behind;
+    *result = to;
+    return result;
+}
+LetterPlace* Letters_CopyReversed(LetterPlace* result, const char16_t* behind, const char16_t* first, LetterPlace to, int, int, int) { return CopyReversed(result, behind, first, to); }
+REPLACE(0x6270B0, 0, Letters_CopyReversed, s0, s1, s2, s3, s4, s5, s6, s7)
+LetterPlace* Letters_CopyReversedPlaces(LetterPlace* result, int, const char16_t* behind, int, const char16_t* first, LetterPlace to) { return CopyReversed(result, behind, first, to); }
+REPLACE(0x6265C0, 0, Letters_CopyReversedPlaces, s0, s1, s2, s3, s4, s5, s6)
 }  // namespace pvzre::containers

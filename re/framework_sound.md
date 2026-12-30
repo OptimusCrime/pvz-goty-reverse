@@ -54,7 +54,9 @@ Each piece has a record of 0x28 bytes: module 0, stream 4, volume 8, change per 
 
 The game does not fade with this: tune changes and drums set the volume themselves ([music.md](music.md)).
 
-**FMOD version (not reached):** 0x62efc0 loads a module, 0x62eb80 a stream, 0x62ec60 two streams as one, the first played once and the second repeated; both must have the same speed and kind.
+**FMOD version (not reached):** 0x62efc0 loads a module, 0x62eb80 a stream, 0x62ec60 two streams as one, the first played once and the second repeated; both must have the same speed and kind. *A slip: the second is read from the place where the first one ends, not from its own start (seen in the emulator with a made-up library).*
+
+**Our code:** all of it is rewritten: `src/pvzre/framework/sound/`. The bench for files is `tools/emusoundfiles.py`: wav, au and samples made up by chance, no file of the game.
 
 ## Unknown
 How far the loudest value of the au table can be heard in other files; what BASS does itself (its own library, not looked at). Fades of the interface were read, not run.

@@ -19,13 +19,13 @@ REPLACE_VOID(0x5494E0, 0, Boss_DrawFrozen, eax, esi)
 
 // The van it throws, or its foot, over the square it is meant for.
 void Boss_DrawVan(Zombie* boss, Graphics* g, const BodyPlace* place) {
-    constexpr int kVan = 85, kStompFirst = 82, kStompLast = 84, kGroup = 6;
+    constexpr int kGroup = 6;
     float right = 0, down = 0;
     const double column = boss->targetColumn;
-    if (boss->state == kVan) {
+    if (boss->state == ZombieState::BossThrowsVan) {
         right = static_cast<float>(column * 80.0);
         down = static_cast<float>((boss->targetRow - 1) * 85.0 - column * 20.0);
-    } else if (boss->state >= kStompFirst && boss->state <= kStompLast) {
+    } else if (boss->state >= ZombieState::BossSendsBungees && boss->state <= ZombieState::BossBungeesLeave) {
         right = static_cast<float>(column * 80.0 - 23.0);
     }
     Animation* body = SurelyBodyOf(boss);

@@ -12,7 +12,7 @@ bool Coin_UnlocksMode(Coin* coin);
 
 namespace {
 float Narrow(double value) { return static_cast<float>(value); }
-bool IsCoin(const Coin& coin) { return IsOneOf(coin.type, kSilver, kGold); }
+bool IsCoin(const Coin& coin) { return IsOneOf(coin.type, CoinKind::Silver, CoinKind::Gold); }
 
 void DrawGlow(const Coin& coin, Graphics* g, double left, double up) {
     Graphics_SetColorizeImages(g, true);
@@ -20,9 +20,9 @@ void DrawGlow(const Coin& coin, Graphics* g, double left, double up) {
     Graphics_SetColorizeImages(g, false);
 }
 void DrawBehind(Coin& coin, Graphics* g) {
-    if (coin.type == kDiamond) DrawGlow(coin, g, 56, 66);
-    if (coin.type == kPresent || (coin.type == kPrizePresent && coin.collected)) DrawGlow(coin, g, 50, 64);
-    if (IsOneOf(coin.type, kChocolate, kPrizeChocolate)) DrawGlow(coin, g, 56, 50);
+    if (coin.type == CoinKind::Diamond) DrawGlow(coin, g, 56, 66);
+    if (coin.type == CoinKind::Present || (coin.type == CoinKind::PrizePresent && coin.collected)) DrawGlow(coin, g, 50, 64);
+    if (IsOneOf(coin.type, CoinKind::Chocolate, CoinKind::PrizeChocolate)) DrawGlow(coin, g, 56, 50);
     if (coin.attachment == 0) return;
     GraphicsCopy still(g);
     still.x = Narrow(static_cast<double>(still.x) - coin.place.x);
@@ -53,21 +53,21 @@ Look LookOf(Coin& coin) {
     const double middleX = -(coin.place.width / 2), middleY = -(coin.place.height / 2);
     if (Coin_UnlocksMode(&coin)) return coin.collected ? Look{g_picturePresentOpen, -10, -10} : Look{g_picturePresent, 0, -20};
     switch (coin.type) {
-    case kSilver: return {g_pictureSilverCoin, 8, 10};
-    case kGold: return {g_pictureGoldCoin, 8, 10};
-    case kPresent: case kPrizePresent: return {g_picturePresent, 0, -20};
-    case kPrizeMoneyBag: case kPrizeDiamond: return {g_pictureLargeMoneyBag, middleX, middleY, 0.5};
-    case kChocolate: case kPrizeChocolate: return {g_pictureChocolate};
-    case kPrizeTrophy: return {g_pictureLargeTrophy, middleX, middleY, 0.5};
-    case kPrizeSilverFlower: return {g_pictureFlowerTrophy, -5, 0, 0.6f, 0};
-    case kPrizeGoldFlower: return {g_pictureFlowerTrophy, -5, 0, 0.6f, 1};
-    case kPrizeShovel: return {g_pictureLargeShovel, -20, -20, 0.5};
-    case kPrizeKeys: return {g_pictureCarKeys};
-    case kPrizeAlmanac: return {g_pictureAlmanac};
-    case kPrizeTaco: return {g_pictureTaco};
-    case kPrizeVase: return {g_pictureVase};
-    case kPrizeCan: return {g_pictureWateringCan};
-    case kPrizeNote: return {g_pictureSmallNote};
+    case CoinKind::Silver: return {g_pictureSilverCoin, 8, 10};
+    case CoinKind::Gold: return {g_pictureGoldCoin, 8, 10};
+    case CoinKind::Present: case CoinKind::PrizePresent: return {g_picturePresent, 0, -20};
+    case CoinKind::PrizeMoneyBag: case CoinKind::PrizeDiamond: return {g_pictureLargeMoneyBag, middleX, middleY, 0.5};
+    case CoinKind::Chocolate: case CoinKind::PrizeChocolate: return {g_pictureChocolate};
+    case CoinKind::PrizeTrophy: return {g_pictureLargeTrophy, middleX, middleY, 0.5};
+    case CoinKind::PrizeSilverFlower: return {g_pictureFlowerTrophy, -5, 0, 0.6f, 0};
+    case CoinKind::PrizeGoldFlower: return {g_pictureFlowerTrophy, -5, 0, 0.6f, 1};
+    case CoinKind::PrizeShovel: return {g_pictureLargeShovel, -20, -20, 0.5};
+    case CoinKind::PrizeKeys: return {g_pictureCarKeys};
+    case CoinKind::PrizeAlmanac: return {g_pictureAlmanac};
+    case CoinKind::PrizeTaco: return {g_pictureTaco};
+    case CoinKind::PrizeVase: return {g_pictureVase};
+    case CoinKind::PrizeCan: return {g_pictureWateringCan};
+    case CoinKind::PrizeNote: return {g_pictureSmallNote};
     default: return {};
     }
 }
@@ -78,17 +78,17 @@ void Coin_Draw(Coin* coin, Graphics* g) {
     Colour colour;
     Graphics_SetColor(g, Coin_Colour(&colour, coin));
     DrawBehind(*coin, g);
-    if ((IsCoin(*coin) && coin->landed && !coin->collected) || coin->type == kDiamond) return;  // these are animations that hang on it
+    if ((IsCoin(*coin) && coin->landed && !coin->collected) || coin->type == CoinKind::Diamond) return;  // these are animations that hang on it
     if (Coin_IsShownInMiddle(coin) && !coin->collected) Graphics_SetColor(g, Colour_Flash(&colour, kFlashTime, coin->age));
     if (IsCoin(*coin)) {
         Graphics_SetColorizeImages(g, true);
         Image_DrawScaledCentre(g_pictureCoinGlow, g, Narrow(coin->x - 14.0), Narrow(coin->y - 12.0), coin->scale, coin->scale);
         Graphics_SetColorizeImages(g, false);
     }
-    if (IsOneOf(coin->type, kSun, kSmallSun, kLargeSun)) return;
-    if (coin->type == kPrizePacket) return DrawPrizePacket(*coin, g);
-    if (coin->type == kLyingPacket) return DrawLyingPacket(*coin, g);
-    if (IsOneOf(coin->type, kPresent, kPrizePresent) && coin->collected)
+    if (IsOneOf(coin->type, CoinKind::Sun, CoinKind::SmallSun, CoinKind::LargeSun)) return;
+    if (coin->type == CoinKind::PrizePacket) return DrawPrizePacket(*coin, g);
+    if (coin->type == CoinKind::LyingPacket) return DrawLyingPacket(*coin, g);
+    if (IsOneOf(coin->type, CoinKind::Present, CoinKind::PrizePresent) && coin->collected)
         return ZenGarden_DrawPotSmall(coin->app->garden, g, &coin->potted, Narrow(coin->x + 10.0), Narrow(coin->y - 20.0));
     const Look look = LookOf(*coin);
     const float scale = Narrow(coin->scale * look.scale);

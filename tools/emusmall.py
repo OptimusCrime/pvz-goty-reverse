@@ -97,6 +97,15 @@ def argument(c, kind, arg, places):
     if "NewProxy" in name: return [c.junk(0x20)]
     if "FreeProxy" in name: return [c.put(c.junk(0x20), c.room(4))]
     if name.startswith("StringNode_"): a = c.room(0x28); c.string(at=a + 8); return [a]
+    if name.startswith("Letters_CopyReversed"):
+        if arg == "behind": c.many = r.randrange(5); c.start = c.run("char16_t", c.many); return [c.start + 2 * c.many]
+        if arg == "to": made = c.vector("char16_t"); proxy, first, n, size = c.vectors[made]; return [proxy if c.yes(.95) else 0, first + 2 * r.randrange(n + 1)]
+        return [c.junk(8) if arg == "result" else c.start if arg == "first" else r.getrandbits(32)]
+    if name == "Colour_Swap": last = getattr(c, "last_byte", 0); c.last_byte = last if last and c.yes(.3) else c.junk(4); return [c.last_byte]
+    if name in ("Letter_Less", "LetterRect_Make") and kind == "signed char*": return [c.bytes(c.room(4), r.choice((b"\x7f", b"\x80", b"\0", b"a", b"b")))]
+    if name == "LetterRect_Make": return [c.junk(0x14)]
+    if name == "LetterData_Destroy": a = c.junk(0x44); emutrees.Tree(c, "KerningMap", a + 0x1C); return [a]
+    if name == "StringVectorPlace_Plus" and arg == "count": n = c.vectors[c.made["Vector String"][0]][2]; return [r.randrange(-n - 1, n + 2)]
     if name == "Letters_Fill": return {"room": [c.junk(0x40)], "count": [r.randrange(9)]}.get(arg)
     if name.startswith("String_CopyInto") and arg == "room": return [0 if c.yes(.2) else c.junk(0x1C)]
     if name.startswith(("Allocator_", "Block_PlaceIn", "Node_PartAt", "Slot_Store")) and kind != "Address*": return [r.getrandbits(32)]

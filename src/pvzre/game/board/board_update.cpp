@@ -29,7 +29,6 @@ void Board_UpdateWaves(Board* board);
 namespace {
 constexpr int kMeterFull = 150, kIceEdge = 27, kIceEnd = 800, kFlames = 12, kFlameAnimation = 34;
 constexpr int kLongBlow = 2000;  // a fresh wind on the fog
-constexpr int kPottedPlant = 16; // in the hand
 
 // Shows a named part from its beginning.
 void ShowPart(Animation& a, const char* part) {
@@ -44,7 +43,7 @@ int Within(int value, int least, int most) { return value <= least ? least : val
 // The hand's picture follows the pointer.
 void Pointer_Update(Hand* hand) {
     App& app = *hand->app;
-    if ((app.state != 3 && !IsOneOf(hand->board->intro->board->lesson, 15, 16, 17)) || !app.keys->pointerInside) {
+    if ((app.state != AppState::Playing && !IsOneOf(hand->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn)) || !app.keys->pointerInside) {
         hand->visible = false;
         return;
     }
@@ -59,7 +58,7 @@ REPLACE_VOID(0x43CA70, 0, Pointer_Update, esi)
 void Board_UpdateHeldPacketGlow(Glow* glow) {
     App& app = *glow->app;
     glow->visible = false;
-    if (app.state != 3 || !app.keys->pointerInside) return;
+    if (app.state != AppState::Playing || !app.keys->pointerInside) return;
     Board* board = glow->board;
     const PlantKind type = Board_PointerSeed(board);
     const int x = app.keys->pointerX, y = app.keys->pointerY;
@@ -67,7 +66,7 @@ void Board_UpdateHeldPacketGlow(Glow* glow) {
     glow->row = Board_RowUnderTool(board, type, x, y);
     if (glow->column < 0 || glow->column >= 9 || glow->row < 0 || glow->row >= 6) return;
     const auto fits = [&] { return Board_CanPlantAt(board, glow->column, glow->row, type) == 0; };
-    const bool shown = (Board_HoldsPacket(board) && fits()) || (board->hand->holds == kPottedPlant && ZenGarden_InWheelbarrow(app.garden) && fits());
+    const bool shown = (Board_HoldsPacket(board) && fits()) || (board->hand->holds == Holds::Wheelbarrow && ZenGarden_InWheelbarrow(app.garden) && fits());
     if (!shown) return;
     glow->place.x = Board_ColumnToPixelX(board, glow->column, glow->row);
     glow->place.y = Board_ColumnToPixelY(board, glow->column, glow->row);
@@ -163,7 +162,7 @@ void Board_UpdateFogAll(Board* board) {
         for (int& fog : board->fog[column]) fog = fog + step < (column == first ? 200 : 255) ? fog + step : column == first ? 200 : 255;
     }
     for (Plant& p : Each<Plant>(board)) {
-        const bool jumps = p.type == PlantKind::Squash && p.state >= 5 && p.state <= 7;
+        const bool jumps = p.type == PlantKind::Squash && p.state >= PlantState::SquashFalls && p.state <= PlantState::SquashLies;
         if (jumps || p.flat || p.carried == 2 || p.gone) continue;
         if (p.type == PlantKind::Plantern) Board_ClearFogAround(board, &p, 4);
         else if (p.type == PlantKind::Torchwood) Board_ClearFogAround(board, &p, 1);
@@ -215,7 +214,7 @@ void MoveFog(Board& board) {
     const App& app = *board.app;
     if (IsStormLevel(app) || app.mode == Mode::StormyNight || board.scene != Scene::Fog || board.fogBlownFor <= 0) return;
     const float away = static_cast<float>(1065.0 - Board_FogColumns(&board) * 80.0);
-    if (app.state == 2) {
+    if (app.state == AppState::Intro) {
         const float part = static_cast<float>((board.fogBlownFor - 200) / -200.0);
         if (part <= 0) board.fogShift = away;
         else if (part >= 1) board.fogShift = 0;
@@ -233,9 +232,9 @@ void MoveFog(Board& board) {
 // The first two levels teach how to play.
 void StartLesson(Board& board) {
     if (!IsFirstAdventure(*board.app)) return;
-    if (board.level == 1) return Tutorial_SetState(&board, 1);
+    if (board.level == 1) return Tutorial_SetState(&board, Lesson::TakePacket);
     if (board.level != 2) return;
-    Tutorial_SetState(&board, 5);
+    Tutorial_SetState(&board, Lesson::Flowers);
     Text text;
     String_FromC(&text, g_textMoreFlowers);
     Message_Show(board.message, &text, 3);
@@ -249,7 +248,7 @@ void StartLesson(Board& board) {
 void Board_UpdateLevel(Board* board) {
     Board_UpdateObjects(board);
     MoveFog(*board);
-    if (board->app->state != 3) {
+    if (board->app->state != AppState::Playing) {
         const Intro& intro = *board->intro;
         if (!IsOneOf(intro.app->mode, Mode::Advert, Mode::Credits) || intro.done) return;
     }
@@ -292,7 +291,7 @@ void Shake(Board& board) {
 
 void UpdatePool(Board& board) {
     App& app = *board.app;
-    if (IsOneOf(board.scene, Scene::Pool, Scene::Fog) && board.poolFrozen == 0 && app.state != 4 && !Intro_IsNextRound(board.intro)) ++app.poolSurface->counter;
+    if (IsOneOf(board.scene, Scene::Pool, Scene::Fog) && board.poolFrozen == 0 && app.state != AppState::Lost && !Intro_IsNextRound(board.intro)) ++app.poolSurface->counter;
     if (board.scene == Scene::Pool && board.poolSparkle == 0 && board.drawCount > 0) board.poolSparkle = App_AddParticles(&app, 450, 295, 220000, kPoolSparkle)->id;
 }
 }  // namespace

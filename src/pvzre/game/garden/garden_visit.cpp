@@ -7,34 +7,30 @@ namespace pvzre {
 PottedPlant* ZenGarden_InWheelbarrow(Garden* garden);
 void ZenGarden_IntoWheelbarrow(Garden* garden, Plant* plant);
 
-namespace {
-enum Tool { kFirstUsed = 9, kLastUsed = 13, kGlove = 14, kSell = 15, kWheelbarrow = 16 };  // Hand::holds
-}
-
-void ZenGarden_UseHeldTool(Garden* garden, int tool, int x, int y) {
-    if (tool == kWheelbarrow && ZenGarden_InWheelbarrow(garden)) {
+void ZenGarden_UseHeldTool(Garden* garden, Holds tool, int x, int y) {
+    if (tool == Holds::Wheelbarrow && ZenGarden_InWheelbarrow(garden)) {
         ZenGarden_PlacePottedPlant(garden, x, y);
         Board_ClearPointer(garden->board);
         return;
     }
-    if (tool >= kFirstUsed && tool <= kLastUsed) { ZenGarden_UseTool(garden, x, y, tool); return; }
-    constexpr int kHitPlant = 1, kHoldsPlant = 3, kSoundNothing = 9;
+    if (tool >= Holds::WateringCan && tool <= Holds::Chocolate) { ZenGarden_UseTool(garden, x, y, tool); return; }
+    constexpr int kHitPlant = 1, kSoundNothing = 9;
     Hit hit;
     Board_HitTest(garden->board, x, y, &hit);
     Plant* plant = hit.kind == kHitPlant ? Hit_AsPlant(&hit, garden->board) : nullptr;
     if (!plant || plant->pot == -1) {
         PlaySound(garden->app, kSoundNothing);
         Board_ClearPointer(garden->board);
-    } else if (tool == kSell) {
+    } else if (tool == Holds::MoneySign) {
         ZenGarden_SellPlant(garden, plant);
-    } else if (tool == kWheelbarrow) {
+    } else if (tool == Holds::Wheelbarrow) {
         ZenGarden_IntoWheelbarrow(garden, plant);
         Board_ClearPointer(garden->board);
-    } else if (tool == kGlove) {
+    } else if (tool == Holds::Glove) {
         Hand& hand = *garden->board->hand;
         hand.type = plant->type;
         hand.copied = plant->copied;
-        hand.holds = kHoldsPlant;
+        hand.holds = Holds::GardenPlant;
         hand.gardenPlant = plant->id;
         PlaySample(garden->app, g_soundTap);
     }

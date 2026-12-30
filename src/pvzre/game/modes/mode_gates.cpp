@@ -8,8 +8,8 @@ void Portal_MakeOne(GridItem* gate);
 
 namespace {
 constexpr int kFading = 2;  // look of a gate that is about to go
-bool IsOpenGate(const GridItem& g) { return g.look != kFading && (g.type == 4 || g.type == 5); }
-void NewGate(Board* board, const int& type, int column, int row) {
+bool IsOpenGate(const GridItem& g) { return g.look != kFading && (g.type == ItemKind::RoundGate || g.type == ItemKind::SquareGate); }
+void NewGate(Board* board, const ItemKind& type, int column, int row) {
     GridItem* gate = GridItemPool_Allocate(&board->gridItems);
     gate->type = type;
     gate->column = column;
@@ -87,7 +87,7 @@ REPLACE(0x42B4A0, 8, Portal_TargetInReach, s0, eax, s1)
 
 // Opens a gate where it stands now.
 void Portal_MakeOne(GridItem* gate) {
-    constexpr int kRound = 0x66, kSquare = 0x67, kSquareGate = 5, kSoundOpens = 0x52;
+    constexpr int kRound = 0x66, kSquare = 0x67, kSoundOpens = 0x52;
     float x = static_cast<float>(gate->column * 80.0 - 6.0), y = static_cast<float>(Board_ColumnToPixelY(gate->board, 0, gate->row) - 65.0);
     Animation* animation = FindAnimation(*gate->app, gate->animation);
     if (animation) {
@@ -95,7 +95,7 @@ void Portal_MakeOne(GridItem* gate) {
         animation->moveY = y;
     } else {
         int kind = kRound;
-        if (gate->type == kSquareGate) {
+        if (gate->type == ItemKind::SquareGate) {
             kind = kSquare;
             y = static_cast<float>(y + 25.0);
             x = static_cast<float>(x - 4.0);
@@ -114,7 +114,7 @@ void Portal_MakeOne(GridItem* gate) {
 REPLACE_VOID(0x452DA0, 0, Portal_MakeOne, eax)
 
 void Portal_StartLevel(Challenge* challenge) {
-    static constexpr struct { int type, column, row; } kGates[] = {{5, 2, 0}, {5, 9, 1}, {4, 9, 3}, {4, 2, 4}};
+    static constexpr struct { ItemKind type; int column, row; } kGates[] = {{ItemKind::SquareGate, 2, 0}, {ItemKind::SquareGate, 9, 1}, {ItemKind::RoundGate, 9, 3}, {ItemKind::RoundGate, 2, 4}};
     challenge->stateTime = 9000;
     for (const auto& g : kGates) NewGate(challenge->board, g.type, g.column, g.row);
     constexpr int kFirstWave = 200;

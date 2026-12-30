@@ -4,7 +4,6 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-constexpr int kSledPushed = 17, kJumpsIn = 18, kSledBreaks = 19, kBurnt = 2;
 enum Scenes { kRoofDay = 4, kRoofNight = 5 };
 
 // Four sit in it and each is drawn on its own: which of them draws the inside of the sled and which its side.
@@ -14,9 +13,9 @@ SledParts PartsToDraw(Zombie* z, int position, bool before) {
     if (z->wave == -2) return {before, !before};
     const SledParts both{true, true}, none;
     const auto pushed = [&] { return position == kThird && before ? both : none; };
-    if (z->state == kSledBreaks) return position == kFirst && !before ? both : none;
-    if (z->state == kSledPushed || z->state == kBurnt) return pushed();
-    if (z->state != kJumpsIn) return none;
+    if (z->state == ZombieState::SledBreaks) return position == kFirst && !before ? both : none;
+    if (z->state == ZombieState::SledPushed || z->state == ZombieState::Burnt) return pushed();
+    if (z->state != ZombieState::SledRides) return none;
     if (0.5f > SurelyBodyOf(z)->at) return pushed();
     return {position == kLast && before, position == kFirst && !before};
 }
@@ -35,7 +34,7 @@ void Zombie_DrawBobsled(Zombie* zombie, Graphics* g, const BodyPlace* place, boo
     float x = static_cast<float>(double(first->x) + place->x - zombie->x - 76.0), y = 15;
     int stage = kGone;
     Picture side = Picture::Bobsled4;
-    if (zombie->state == kSledBreaks) {  // slides on, sinks and fades
+    if (zombie->state == ZombieState::SledBreaks) {  // slides on, sinks and fades
         const int time = zombie->stateTime, alpha = Curve_WholeNumber(kFadeTime, 0, time, kFull, 0, kEven);
         x = static_cast<float>((kLeft - time) * double(zombie->speed) * 0.5 + x);
         const float slid = Part(time, -150.0);
@@ -54,7 +53,7 @@ void Zombie_DrawBobsled(Zombie* zombie, Graphics* g, const BodyPlace* place, boo
         if (parts.inside && stage != kGone) Graphics_DrawImageF(g, PictureOf(Picture::BobsledInside), x, y);
         if (parts.side) Graphics_DrawImageF(g, PictureOf(side), x, y);
     };
-    if (zombie->state == kBurnt) DrawTinted(g, kNothingAdded);
+    if (zombie->state == ZombieState::Burnt) DrawTinted(g, kNothingAdded);
     draw();
     if (first->flash > 0) {
         Graphics_SetDrawMode(g, kAdd);
@@ -68,7 +67,6 @@ REPLACE_VOID(0x5410C0, 8, Zombie_DrawBobsled, ecx, s0, s1, eax)
 
 // The rope, piece by piece up to the edge of the window. Behind the machine of the boss it ends below that.
 void Zombie_DrawBungeeCord(Zombie* zombie, int below, Graphics* g) {
-    constexpr int kHeadDown = 84;
     void* cord = PictureOf(Picture::Bungeecord);
     const int piece = Whole(Image_CellHeight(cord) * double(zombie->size));
     float x, y;
@@ -77,7 +75,7 @@ void Zombie_DrawBungeeCord(Zombie* zombie, int below, Graphics* g) {
     if (!IsOnlyShown(*zombie) && IsBossLevel(*zombie->app)) {
         const Zombie* boss = Board_FindBoss(zombie->board);
         int edge = 55;
-        if (boss->state == kHeadDown) edge = Whole(Curve_BetweenF(1, 0, 0.2f, SurelyBodyOf(boss)->at, 55, 0));
+        if (boss->state == ZombieState::BossBungeesLeave) edge = Whole(Curve_BetweenF(1, 0, 0.2f, SurelyBodyOf(boss)->at, 55, 0));
         if (zombie->targetColumn > boss->targetColumn) {
             const Rect rest{Whole(0.0 - g->x), Whole(edge - double(g->y)), 800, 600};
             Graphics_SetClipRectOf(g, &rest);
@@ -93,7 +91,7 @@ REPLACE_VOID(0x542220, 8, Zombie_DrawBungeeCord, s0, s1, ebx)
 
 // It hangs before and behind what it carries: another zombie, or the plant it takes.
 void Zombie_DrawBungee(Zombie* zombie, Graphics* g) {
-    constexpr int kBehind = 0, kInFront = 2, kRises = 8, kFlatColumns = 4;
+    constexpr int kBehind = 0, kInFront = 2, kFlatColumns = 4;
     Animation* body = BodyOf(zombie);
     Board* board = zombie->board;
     Zombie_DrawBungeeCord(zombie, -22, g);
@@ -108,7 +106,7 @@ void Zombie_DrawBungee(Zombie* zombie, Graphics* g) {
     } else if (Plant* plant = board->plants.Find(zombie->targetPlant)) {
         GraphicsCopy copy(g);
         copy.y = static_cast<float>(30.0 - zombie->height + copy.y);
-        if (zombie->state == kRises && IsSpikes(plant->type)) copy.y = static_cast<float>(copy.y - 34.0);
+        if (zombie->state == ZombieState::BungeeRises && IsSpikes(plant->type)) copy.y = static_cast<float>(copy.y - 34.0);
         const int scene = static_cast<int>(board->scene);
         if (plant->column <= kFlatColumns && (scene == kRoofDay || scene == kRoofNight)) copy.y = static_cast<float>(copy.y + 10.0);
         Plant_Draw(plant, &copy);
@@ -119,13 +117,13 @@ REPLACE_VOID(0x541480, 4, Zombie_DrawBungee, ecx, s0)
 
 // The mark on the lawn where one will come down.
 void Zombie_DrawBungeeTarget(Zombie* zombie, Graphics* g) {
-    constexpr int kFalls = 4, kHangs = 5, kGrabs = 8, kIsUp = 9, kEaseIn = 1;
+    constexpr int kEaseIn = 1;
     if (IsOnlyShown(*zombie) || IsBossLevel(*zombie->app)) return;
-    if (zombie->state == kIsUp || zombie->state == kGrabs || zombie->leader) return;
+    if (zombie->state == ZombieState::BungeeHit || zombie->state == ZombieState::BungeeRises || zombie->leader) return;
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
     float x = static_cast<float>(zombie->place.x + 10.0), y = static_cast<float>(zombie->place.y + 60.0 + place.bodyY + place.y);
-    if (zombie->state == kFalls || zombie->state == kHangs) {
+    if (zombie->state == ZombieState::BungeeTarget || zombie->state == ZombieState::BungeeComes) {
         const int height = Whole(zombie->height);
         x = Curve_BetweenTimes(3000, 2600, height, 30, 0, kEaseIn) + x;
         y = Curve_BetweenTimes(3000, 2600, height, -600, 0, kEaseIn) + y;
@@ -137,8 +135,8 @@ REPLACE_VOID(0x5416B0, 4, Zombie_DrawBungeeTarget, edi, s0)
 // He dances in a beam of changing colours.
 void Zombie_DrawDancerLight(Graphics* g, Zombie* zombie) {
     static constexpr Colour kLights[] = {{250, 250, 160, kFull}, {114, 234, 170, kFull}, {216, 126, 202, kFull}, {90, 110, 140, kFull}, {240, 90, 130, kFull}};
-    constexpr int kSelectsPlants = 4, kWalksIn = 40, kPoints = 41, kFirstLight = 700;
-    const bool lit = !IsOneOf(zombie->state, kWalksIn, kPoints, 0, 1) && zombie->app->state != kSelectsPlants;
+    constexpr int kFirstLight = 700;
+    const bool lit = !IsOneOf(zombie->state, ZombieState::DancerComesIn, ZombieState::DancerPointsFirst, ZombieState::Walks, ZombieState::Dying) && zombie->app->state != AppState::Lost;
     const int number = zombie->age < kFirstLight ? 0 : zombie->age / 100 * 7 % 5;
     const auto shine = [&](Picture picture, float y) {
         if (!lit) return;

@@ -5,7 +5,7 @@
 
 namespace pvzre {
 namespace {
-constexpr int kSnail = 10, kWokenAt = 20;  // kind of thing on the lawn; the shop's number whose place holds the time
+constexpr int kSnail = 10;  // kind of thing on the lawn; the shop's number whose place holds the time
 constexpr int kStaysAwake = 180, kAdviceWakeSnail = 0x3A;
 enum State { kGoesOn = 0x13, kGoesTo = 0x14, kGoesBack = 0x15, kGoesSlow = 0x16, kSleeps = 0x17, kGoesIn = 0x18, kComesOut = 0x19 };
 constexpr float kSlow = 6, kFast = 12;
@@ -13,7 +13,7 @@ int SinceFed(const Garden& garden) { return SecondsNow(nullptr) - garden.app->pl
 }  // namespace
 
 GridItem* ZenGarden_FindSnail(Garden* garden) {
-    for (GridItem& g : Each<GridItem>(garden->board)) if (g.type == kSnail) return &g;
+    for (GridItem& g : Each<GridItem>(garden->board)) if (g.type == ItemKind::Snail) return &g;
     return nullptr;
 }
 REPLACE(0x52F750, 0, ZenGarden_FindSnail, ebx)
@@ -21,12 +21,12 @@ REPLACE(0x52F750, 0, ZenGarden_FindSnail, ebx)
 bool ZenGarden_SnailHasChocolate(Garden* garden) { return SinceFed(*garden) < kHour; }
 REPLACE(0x530B70, 4, ZenGarden_SnailHasChocolate, s0)
 
-bool ZenGarden_SnailAwake(Garden* garden) { return SinceFed(*garden) < kHour || SecondsNow(nullptr) - garden->app->player->bought[kWokenAt] <= kStaysAwake; }
+bool ZenGarden_SnailAwake(Garden* garden) { return SinceFed(*garden) < kHour || SecondsNow(nullptr) - garden->app->player->bought[wares::kSnail] <= kStaysAwake; }
 REPLACE(0x530BA0, 0, ZenGarden_SnailAwake, esi)
 
 void ZenGarden_WakeSnail(Garden* garden) {
     const int now = SecondsNow(nullptr);
-    garden->app->player->bought[kWokenAt] = now;
+    garden->app->player->bought[wares::kSnail] = now;
     PlaySample(garden->app, g_soundTap);
     EndAdvice(garden->board, kAdviceWakeSnail);
     g_app->player->snailKnown = 1;
@@ -99,14 +99,14 @@ REPLACE_VOID(0x52ECB0, 12, ZenGarden_SnailSleep, s0, s1, s2)
 void ZenGarden_AddSnail(Garden* garden) {
     constexpr int kAnimationSnail = 0x6F;
     const Player& player = *garden->app->player;
-    if (player.bought[kWokenAt] == 0 || garden->shown != kInGreenhouse) return;
+    if (player.bought[wares::kSnail] == 0 || garden->shown != kInGreenhouse) return;
     if (!player.snailGiven) {
         garden->app->player->snailGiven = true;
         const int now = SecondsNow(nullptr);
-        garden->app->player->bought[kWokenAt] = now;
+        garden->app->player->bought[wares::kSnail] = now;
     }
     GridItem* snail = GridItemPool_Allocate(&garden->board->gridItems);
-    snail->type = kSnail;
+    snail->type = ItemKind::Snail;
     snail->x = static_cast<float>(garden->app->player->snailX);
     snail->y = static_cast<float>(garden->app->player->snailY);
     snail->goalX = snail->x;

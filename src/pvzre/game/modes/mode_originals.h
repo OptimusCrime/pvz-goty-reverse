@@ -57,13 +57,13 @@ GridItem* GridItemPool_Allocate(Pool<GridItem>* pool);
 void GridItem_Remove(GridItem* item);
 bool Board_EnemyWithHeadLeft(Board* board);
 int Board_CanPlantAt(Board* board, int column, int row, PlantKind type);
-Coin* Board_AddCoin(Board* board, int x, int y, int type, int way);
+Coin* Board_AddCoin(Board* board, int x, int y, CoinKind type, int way);
 bool Board_SpendSun(Board* board, int cost);
 int Board_FlagsDone(Board* board);
 bool Board_HitTest(Board* board, int x, int y, Hit* hit);
 void Board_DropReward(Board* board, int x, int y, int times);
 void Board_PlantingEffects(Board* board, int column, int row, Plant* plant);
-void Tutorial_SetState(Board* board, int state);
+void Tutorial_SetState(Board* board, Lesson state);
 ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
 ORIGINAL(0x51F840, Weighted*, WeightedPick, (Weighted* list, int count), REG(edi, 1) STACK(0))
@@ -243,7 +243,7 @@ ORIGINAL(0x6A211F, int, LocalDate, (CalendarTime* date, const std::int64_t* seco
 // Of this area, not rewritten yet.
 void Challenge_PlaceVases(Challenge* challenge);
 void Challenge_UpdateHammerZombies(Challenge* challenge);
-void ZenGarden_UseTool(Garden* garden, int x, int y, int tool);
+void ZenGarden_UseTool(Garden* garden, int x, int y, Holds tool);
 void ZenGarden_PlacePottedPlant(Garden* garden, int x, int y);
 void ZenGarden_SellPlant(Garden* garden, Plant* plant);
 void ZenGarden_SnailThink(Garden* garden, GridItem* snail);
