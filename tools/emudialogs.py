@@ -112,7 +112,8 @@ class Dialogs:
         def formatted(x):  # a pattern with its texts and numbers put in; one without places gets the first two numbers behind it
             word = lambda at: x.read(at, 200).split(b"\0")[0]; t = word(x.arg(1)); found = re.findall(rb"%[-0-9.]*[a-z]", t); a = x.arg(0)
             for i, f in enumerate(found): t = t.replace(f, word(x.arg(2 + i)) if f.endswith(b"s") else str(x.arg(2 + i)).encode(), 1)
-            if not found: t += b"%d%d" % (x.arg(2), x.arg(3))
+            if not found and self.name.startswith("UserDialog"): t += word(x.arg(2))  # one name is all it is given
+            elif not found: t += b"%d%d" % (x.arg(2), x.arg(3))
             at = a + 4
             if len(t) > 15: at = x.alloc(len(t) + 1); x.put(a + 4, at)
             x.write(at, t + b"\0"); x.put(a + 0x14, len(t), 15 if len(t) < 16 else len(t)); x.ret(a, 0)

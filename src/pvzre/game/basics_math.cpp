@@ -102,4 +102,15 @@ bool Point_InFourCorners(const Spot* point, const Spot* corners) {
     return true;
 }
 REPLACE(0x521BD0, 0, Point_InFourCorners, esi, edx)
+
+void PointF_Set(float* point, float x, float y) {
+    point[0] = x;
+    point[1] = y;
+}
+REPLACE_VOID(0x407280, 8, PointF_Set, eax, s0, s1)
+float* PointF_Clear(float* point) {
+    point[0] = point[1] = 0;
+    return point;
+}
+REPLACE(0x44B260, 0, PointF_Clear, ecx)
 }  // namespace pvzre

@@ -1929,3 +1929,28 @@ DDImage_BltRotated,0x59268e->0x592694,the surface's number of bits was compared 
 DDImage_BltRotated,0x592a1b->0x593143,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
 GameApp_Destruct,0x453c69->0x453c73,taking the screen out of the window system leaves the program's pointer to it as it is
 GameApp_Destruct,0x453cd5->0x453cd7,the text is empty
+StoreScreen_Destruct,0x499253->0x499255,the pool of coins was ended a few lines before
+AlmanacScreen_Construct,0x40238e->0x4023b2,the scroll bar was made just before with both its buttons
+AlmanacScreen_Construct,0x4023ba->0x4023de,the scroll bar was made just before with both its buttons
+AlmanacScreen_Construct,0x4023a2->0x4023ac,taking the button out of the scroll bar leaves the pointer to it as it is
+AlmanacScreen_Construct,0x4023ce->0x4023d8,taking the button out of the scroll bar leaves the pointer to it as it is
+ContinueDialog_ButtonReleased,0x437780->0x437782,the text's name has 10 letters and lies in the text itself
+AlmanacScreen_Construct,0x4020f0->0x4020f2,the text's name has 13 letters and lies in the text itself
+AlmanacScreen_Construct,0x402266->0x402268,the text's name has 14 letters and lies in the text itself
+AwardScreen_Construct,0x40783e->0x407b5b,the text's name has 21 letters
+AwardScreen_Construct,0x4078a2->0x4078b1,the text's name has 21 letters
+AwardScreen_Construct,0x4078f3->0x407902,the text's name has 20 letters
+AwardScreen_Construct,0x407945->0x407b5b,the text's name has 21 letters
+AwardScreen_Construct,0x407997->0x4079a6,the text's name has 21 letters
+AwardScreen_Construct,0x4079d6->0x4079e5,the text's name has 20 letters
+AwardScreen_Construct,0x407a16->0x407b5b,the text's name has 21 letters
+AwardScreen_Construct,0x407e15->0x407e24,the text's name has 24 letters
+AwardScreen_Construct,0x407f83->0x407f85,the text's name has 14 letters and lies in the text itself
+AwardScreen_Construct,0x408130->0x40813f,the text's name has 18 letters
+AwardScreen_Construct,0x4081ce->0x4081dd,the text's name has 17 letters
+AwardScreen_Construct,0x4082a0->0x4082af,the text's name has 17 letters
+AwardScreen_Construct,0x4083f4->0x408403,the text's name has 17 letters
+ContinueDialog_ButtonReleased,0x437538->0x437547,the name of a saved level (0x6F1B98 with two numbers) has at least 20 letters
+ContinueDialog_ButtonReleased,0x43781f->0x43783c,modes are 0 to 72 and 0 was asked for just before
+AwardScreen_Construct,0x40816c->0x40822f,the player's level was read before without asking whether there is a player
+UserDialog_Construct,0x52b2ce->0x52b2d4,the library's own check of its places: the tree has its helper record
