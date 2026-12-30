@@ -1357,3 +1357,4 @@ AwardScreen_Construct,0x4083f4->0x408403,the text's name has 17 letters
 ContinueDialog_ButtonReleased,0x437538->0x437547,the name of a saved level (0x6F1B98 with two numbers) has at least 20 letters
 ContinueDialog_ButtonReleased,0x43781f->0x43783c,modes are 0 to 72 and 0 was asked for just before
 AwardScreen_Construct,0x40816c->0x40822f,the player's level was read before without asking whether there is a player
+UserDialog_Construct,0x52b2ce->0x52b2d4,the library's own check of its places: the tree has its helper record
