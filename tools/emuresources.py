@@ -20,6 +20,7 @@ class Resources:
                 n = max((i for i in range(len(t) + 1) if self.is_real(t[:i])), default=0)
                 if n: x.write(x.arg(2), struct.pack("<d", float(t[:n])))
                 return x.ret(int(n > 0))
+            start = pattern.split(b"%")[0]; t = t[len(start):] if t.startswith(start) else b""  # the letters before the number must be there
             n = number(t, 16 if pattern == b"%x" else 10)
             if n is not None: x.put(x.arg(2), int(n, 16 if pattern == b"%x" else 10))
             x.ret(int(n is not None))
@@ -113,6 +114,7 @@ class Resources:
         give("flags", rng.randrange(2)); data = None
         if short == "ReadTga": w, h = rng.randrange(5), rng.randrange(5); data = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, choose((32, 32, 32, 24)), choose((40, 40, 40, 8))) + bytes(rng.randrange(256) for _ in range(4 * w * h))
         if short == "ReadGif": data = self.gif()
+        self.library_case(short)
         if short == "ReadGifBlock": data = bytes([choose((0, 3, 9))]) + bytes(range(20)); give("to", self.content + 0x4000)
         if short.startswith("Jpeg"):
             data = choose((b"", bytes(range(50)), bytes(50) * 100)); s = self.jpeg_source; pokes[self.jpeg + 0x18, 4] = s if short != "JpegSetSource" else choose((0, s)); pokes[s + 0x1C, 4] = self.open; pokes[s + 0x24, 1] = rng.randrange(2); pokes[s, 4] = self.content + 0x5000; pokes[s + 4, 4] = choose((0, 7, 100)); give("count", choose((0, -3, 5, 7, 40, 200))); give("file", self.open)

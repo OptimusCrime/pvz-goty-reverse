@@ -5,7 +5,7 @@
 
 namespace pvzre {
 ORIGINAL(0x56CCF0, bool, D3DInterface_RecoverBits, (void* card, MemoryPicture* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BBCE0, bool, Palette_Quantize, (const std::uint32_t* bits, int width, int height, std::uint8_t* numbers, std::uint32_t* colours), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
+bool Palette_Quantize(const std::uint32_t* bits, int width, int height, std::uint8_t* numbers, std::uint32_t* colours);
 
 namespace {
 constexpr int kLongestRun = 255;

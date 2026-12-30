@@ -13,6 +13,10 @@ struct MusicPlayer; MusicPlayer* MusicInterface_Construct(MusicPlayer* player);
 struct FmodPlayer; FmodPlayer* FModMusicInterface_Construct(FmodPlayer* player, void*);
 struct BassPlayer; BassPlayer* BassMusicInterface_Construct(BassPlayer* player, void* window);
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
+void SexyAppBase_ShowDisplayInfo(Program* program);
+bool Perf_IsOn();
+Text* Perf_GetResults(Text* result);
+void SexyAppBase_TakeScreenshot(Program* program);
 namespace {
 ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A154C, int, Library_PrintReal, (char* room, const char* pattern, double number), STACK(3) STACK(2) STACK(1) STACK(0))
@@ -21,13 +25,10 @@ inline void* NoMusic_Construct(void* music) { return Same<void*>(static_cast<Mus
 inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<FmodPlayer* (*)(FmodPlayer*, void*)>(pvzre::FModMusicInterface_Construct), music, window); }
 inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<BassPlayer* (*)(BassPlayer*, void*)>(pvzre::BassMusicInterface_Construct), music, window); }
 inline void Timer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
-ORIGINAL(0x5FD120, bool, Measuring_IsOn, (), )
 ORIGINAL(0x5FD130, void, Measuring_Begin, (int unused), STACK(0))
 ORIGINAL(0x5FD190, void, Measuring_End, (), )
-ORIGINAL(0x5FD2A0, Text*, Measuring_Results, (Text* result), REG(ecx, 0))
-ORIGINAL(0x5D8FE0, void, ShowDisplayInfo, (Program* program), REG(ecx, 0))
 ORIGINAL(0x5CEF00, void, DumpProgramInfo, (Program* program), REG(ecx, 0))
-ORIGINAL(0x5CEAF0, void, TakeScreenshot, (Program* program), REG(ecx, 0))
+
 namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
 constexpr int kMillisecondsInSecond = 1000;
 
@@ -77,14 +78,14 @@ void SwitchCard(Program* program) {
     program->lastDrawn = Call<std::uint32_t>(kTime);
 }
 void SwitchMeasuring(Program* program) {
-    if (!Measuring_IsOn()) {
+    if (!Perf_IsOn()) {
         SexyAppBase_ForgetLateTime(program, false);
         Measuring_Begin(0);
         return;
     }
     Measuring_End();
     {
-        LocalText heading("Perf Results"), results([](Text* t) { Measuring_Results(t); }), text(Letters(results));
+        LocalText heading("Perf Results"), results([](Text* t) { Perf_GetResults(t); }), text(Letters(results));
         CallVirtual<int>(program, place::Message, static_cast<Text*>(&text), static_cast<Text*>(&heading), 0);
     }
     SexyAppBase_ForgetLateTime(program, false);
@@ -139,12 +140,12 @@ bool SexyAppBase_DebugKey(Program* program, int key) {
         case kF3: SwitchNumbers(program, shift); return false;
         case kF8:
             if (shift) SwitchCard(program);
-            else ShowDisplayInfo(program);
+            else SexyAppBase_ShowDisplayInfo(program);
             return true;
         case kF10: return true;
         case kF11:
             if (shift) DumpProgramInfo(program);
-            else TakeScreenshot(program);
+            else SexyAppBase_TakeScreenshot(program);
             return true;
         case kF2: SwitchMeasuring(program); return false;
         default: return false;

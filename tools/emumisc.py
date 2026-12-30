@@ -6,6 +6,8 @@ from emulate import IMPORTS
 from survey import IMG, offset
 from emuresources import Resources
 from emuprogram import ProgramParts
+from emutapewindows import TapeDialogs
+from emupicturelibs import PictureLibraries
 
 PREFIXES = ("game/text_", "game/file_", "game/pack_", "game/parse_", "game/resource_", "game/program_")
 OWN = ((0x5CAD40, 0x5F7000), (0x5FB3C0, 0x5FD9D0), (0x6052A0, 0x607E40), (0x60A110, 0x613B70), (0x625A70, 0x626480), (0x627E60, 0x628140), (0x631D30, 0x637CE0), (0x63BF50, 0x63CEC0), (0x63F850, 0x641180), (0x645070, 0x646140))
@@ -31,9 +33,9 @@ def checks(lines):
         if y.mnemonic == "jbe" and i + 1 < len(lines) and lines[i + 1].mnemonic == "call" and lines[i + 1].op_str == "0x6a05b2": out[f"{y.address:#x}->{y.address + y.size:#x}"] = "the library's check of a place in a text or row; it ends in the stop of the program"
     return out
 
-class Misc(Resources, ProgramParts):
+class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
     def __init__(self, b):
-        self.b, self.m = b, b.m; m = b.m; b.silent = getattr(b, "silent", set()); b.fixed = getattr(b, "fixed", set())
+        self.b, self.m = b, b.m; m = b.m; b.silent = getattr(b, "silent", set()); b.asks = True; b.fixed = getattr(b, "fixed", set())
         for at in [a for a in m.stand_ins if any(low <= a < high for low, high in OWN)]: m.write(at, IMG[offset(at):offset(at) + 5]); m.stand_ins.pop(at)  # these run themselves here
         m.u.ctl_flush_tb(); self.low = m.alloc(0x10); cell = lambda n=4: m.alloc(n)
         self.answer, self.bits, self.count, self.at, self.length, self.gives = (cell() for _ in range(6)); self.missing = cell(); self.content = cell(0x8000); self.interface = cell(8)
@@ -41,7 +43,7 @@ class Misc(Resources, ProgramParts):
         for at, act in ((0x69FD92, lambda x: self.new(x)), (0x68EAD7, lambda x: self.new(x)), (0x69FD0A, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0))), (0x6A00DB, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0)))): self.quiet(at, act)
         def speed(x): v = x.u32(self.gives); x.ret(v); x.set(edx=-(v >> 31) if v != 7 else 1)
         self.quiet(0x5FCBC0, speed)
-        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs()
+        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs(); self.libraries(); self.tape_dialogs(); self.neighbours()
         # places for our arguments
         b.places |= {"Text*": self.texts, "WideText*": self.wides}
     # helpers
@@ -81,7 +83,7 @@ class Misc(Resources, ProgramParts):
         out = {b"GetFileVersionInfoSizeA": self.stub(size), b"GetFileVersionInfoA": self.stub(read), b"VerQueryValueA": self.stub(find)}; self.versions = self.m.alloc(12); self.m.put(self.versions, *out.values()); return out
     def windows(self):
         m = self.m; say = self.note; call = self.windows_call
-        def found(x, a): n = x.u32(self.count); x.put(self.count, n - 1); kind = x.u32(self.gives) >> n % 8 * 4 & 15; name = (b".", b"..", b"inner", b"a.txt", b"a long name of a file.txt")[kind % 5] if "OldDemos" not in self.name else (b"12.dmo", b"3.dmo", b"other", b"7.dmo", b"104.dmo")[kind % 5]; x.write(a, struct.pack("<11I", 0x10 if kind % 5 < 3 or kind > 12 else 0x20, *range(11, 21))); x.write(a + 0x2C, name + b"\0")
+        def found(x, a): n = x.u32(self.count); x.put(self.count, n - 1); kind = x.u32(self.gives) >> n % 8 * 4 & 15; name = (b".", b"..", b"inner", b"a.txt", b"a long name of a file.txt")[kind % 5] if "OldDemos" not in self.name and "Screenshot" not in self.name else (b"image12.png", b"image3.png", b"other.png", b"image7.png", b"image104.png")[kind % 5] if "OldDemos" not in self.name else (b"12.dmo", b"3.dmo", b"other", b"7.dmo", b"104.dmo")[kind % 5]; x.write(a, struct.pack("<11I", 0x10 if kind % 5 < 3 or kind > 12 else 0x20, *range(11, 21))); x.write(a + 0x2C, name + b"\0")
         def first(x):
             say(f"find {self.letters(x, x.arg(0))}")
             if not x.u32(self.count): return -1
@@ -115,7 +117,7 @@ class Misc(Resources, ProgramParts):
                 if name == b"SetEntriesInAclA": say(f"{x.read(words[1], 32)}"); x.put(words[3], 0x6666)
                 say(f"{name} {[self.shown(w) for w in words]}"); good = x.u32(self.gives) >> k & 1; x.ret(1 - good if name == b"SetEntriesInAclA" else good, 4 * n)
             stubs[name] = self.stub(act)
-        call("GetProcAddress", 2, lambda x: say(f"function {self.letters(x, x.arg(1))}") or (stubs.get(self.letters(x, x.arg(1)), 0) if self.letters(x, x.arg(1)) not in rights or list(rights).index(self.letters(x, x.arg(1))) != x.u32(self.missing) else 0))
+        call("GetProcAddress", 2, lambda x: self.find_function(x)); self.find_function = (lambda x: say(f"function {self.letters(x, x.arg(1))}") or (stubs.get(self.letters(x, x.arg(1)), 0) if self.letters(x, x.arg(1)) not in rights or list(rights).index(self.letters(x, x.arg(1))) != x.u32(self.missing) else 0))
         for at, name in ((0x6A6543, "make folder"), (0x6C0512, "remove folder")): self.quiet(at, lambda x, name=name: (say(f"{name} {self.letters(x, x.arg(0))}"), x.ret(-self.bit() & 0xFFFFFFFF)))
         self.quiet(0x6A677B, lambda x: (x.write(x.arg(0), b"C:\\Game\0"), x.ret(x.arg(0))))
     def disk(self):
@@ -271,7 +273,7 @@ class Misc(Resources, ProgramParts):
         if name.startswith(("XMLParser", "PropertiesParser", "DescParser", "ListData", "SingleData", "DataElement")): self.parser_case(names)
         if name.startswith("ResourceManager"): self.resource_case(names)
         if name.startswith("ImageLib"): self.picture_case(names)
-        if name.startswith(("SexyAppBase", "App_", "Shell")): self.program_case(names)
+        if name.startswith(("SexyApp", "App_", "Shell")): self.program_case(names)
         hint = getattr(self, "case_" + name, None); hint and hint()
     def by_value(self, arg, wide):
         fake = {}; a = self.wides[3] if wide else self.texts[5]; letters = self.words(); self.text(fake, a, letters, wide); [self.pokes.__setitem__(k, v) for k, v in fake.items()]

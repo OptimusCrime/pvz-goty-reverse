@@ -13,6 +13,7 @@ void* CriticalSection_Construct(void* section);
 struct Ratio; Ratio* Ratio_Construct(Ratio* ratio);
 struct App; struct WidgetManager; WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app);
 struct ResourceManager; ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* program);
+void ImageLib_FindJ2KLibrary();
 namespace {
 using Order = const char*;  // an empty record that says how a map is ordered
 inline void Shape_Construct(Shape* shape) { return Same<void>(static_cast<Ratio* (*)(Ratio*)>(pvzre::Ratio_Construct), shape); }
@@ -31,7 +32,6 @@ ORIGINAL(0x55E3F0, void, LateDeletes_Construct, (void* ring), REG(ecx, 0))
 ORIGINAL(0x5E3450, void, Marks_Construct, (void* ring), REG(ecx, 0))
 inline WindowManager* WindowManager_Construct(void* room, Program* program) { return Same<WindowManager*>(static_cast<WidgetManager* (*)(WidgetManager*, App*)>(pvzre::WidgetManager_Construct), room, program); }
 inline ResourceManager* ResourceManager_Construct(void* room, Program* program) { return Same<ResourceManager*>(static_cast<ResourceManager* (*)(ResourceManager*, void*)>(pvzre::ResourceManager_Construct), room, program); }
-ORIGINAL(0x636B50, int, FindJ2KLibrary, (), )
 ORIGINAL(0x5E24F0, WideText*, WideString_FromC, (WideText* text, const char16_t* from), STACK(1) REG(ecx, 0))
 constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kListsAt = 0x714;
 
@@ -66,7 +66,7 @@ void FindLibraries() {
     drawing[0] = Call<void*>(kLoadLibrary, "ddraw.dll");
     drawing[1] = Call<void*>(kLoadLibrary, "dsound.dll");
     drawing[3] = Call<void*>(kFunctionOfLibrary, Call<void*>(kModule, "user32.dll"), "GetLastInputInfo");
-    FindJ2KLibrary();
+    ImageLib_FindJ2KLibrary();
 }
 
 void FindItself(Program* program) {

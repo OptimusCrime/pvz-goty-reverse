@@ -8,15 +8,14 @@
 namespace pvzre {
 using namespace misc;
 FilePicture* ImageLib_ReadPng(const Text* path);
+FilePicture* ImageLib_ReadJpeg(const Text* path);
+FilePicture* ImageLib_ReadJpeg2000(const Text* path);
 FilePicture* ImageLib_ReadGif(const Text* path);
 FilePicture* ImageLib_ReadTga(const Text* path);
 FilePicture* ImageLib_FindImage(const Text* path, bool withAlpha);
 namespace {
 ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
 ORIGINAL(0x6A0DB3, int, Library_CompareNoCase, (const char* a, const char* b), STACK(1) STACK(0))
-ORIGINAL(0x6320F0, FilePicture*, ReadPng, (const Text* path), STACK(0))
-ORIGINAL(0x636770, FilePicture*, ReadJpeg, (const Text* path), STACK(0))
-ORIGINAL(0x636CD0, FilePicture*, ReadJpeg2000, (const Text* path), STACK(0))
 Text& g_pathRead = *reinterpret_cast<Text*>(0x7E39F8);       // the file read last
 Text& g_alphaPathRead = *reinterpret_cast<Text*>(0x7E39C0);  // and the one with its transparency
 }  // namespace
@@ -70,7 +69,7 @@ REPLACE(0x632340, 0, ImageLib_ReadTga, s0)
 namespace {
 constexpr std::uint32_t kColors = 0xFFFFFF;
 struct Ending { const char* letters; FilePicture* (*read)(const Text* path); };
-constexpr Ending kEndings[] = {{".tga", ImageLib_ReadTga}, {".jpg", ReadJpeg}, {".gif", ImageLib_ReadGif}, {".jp2", ReadJpeg2000}, {".j2k", ReadJpeg2000}, {".png", ReadPng}};
+constexpr Ending kEndings[] = {{".tga", ImageLib_ReadTga}, {".jpg", ImageLib_ReadJpeg}, {".gif", ImageLib_ReadGif}, {".jp2", ImageLib_ReadJpeg2000}, {".j2k", ImageLib_ReadJpeg2000}, {".png", ImageLib_ReadPng}};
 
 // name.gif: transparency in _name.gif, else in name_.gif.
 FilePicture* FindAlpha(const Text* path, int slash, const Text& name) {
