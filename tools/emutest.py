@@ -19,7 +19,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro, emuscreens, emucredits
+import emuintro, emuscreens, emucredits, emucontainers
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -36,10 +36,10 @@ def functions():
         s = path.read_text(encoding="utf-8")
         for m in LINE.finditer(s):
             address, pops, name, places = int(m[1], 16), int(m[2]), m[3], m[4].replace(" ", "").split(",")
-            d = re.search(rf"^([\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
+            d = re.search(rf"^(?:const )?([\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
             if not d: raise SystemExit(f"{path.name}: no declaration of {name} at the start of a line")
             args = [(*re.sub(r"\s*/\*.*?\*/", "", a).strip().rsplit(" ", 1), "unnamed")[:2] for a in d[2].split(",") if a.strip()]
-            args = [x for k, n in args for x in (((k, n),) if k != "double" else (("double", n), ("double", n + " high")))]  # two places on the stack
+            args = [(k, n + (" high" if k == "double" else f" {i}") * (i > 0)) for k, n in args for i in range(emucontainers.WORDS.get(k, 1))]  # a double takes two places on the stack, a whole text seven
             if not args: places = []  # the bridge wants a place even so
             if len(args) != len(places): raise SystemExit(f"{name}: {len(args)} arguments, {len(places)} places")
             out[address] = name, pops, places, d[1], args, "game/" + path.name; FILES[address] = path.relative_to(SOURCES).as_posix()
@@ -254,7 +254,7 @@ DESKED = ("Plant_Name", "Plant_ToolTipText", "Board_BeginPlay", "Board_UpdateFin
     "TreeOfWisdom_Grow", "TreeOfWisdom_Update", "Challenge_UpdateSlotMachine", "Challenge_InitLevel", "Challenge_PuzzleDone", "Challenge_Click", "Challenge_Update", "Challenge_ToolTip", "VaseBreaker_ShowShovelAdvice", "VaseBreaker_TalkBetweenRounds",
     "VaseBreaker_OpenVase", "Beghouled_MatchFound", "Beghouled_Update", "Beghouled_ClickUpgrade", "LastStand_UpdateButton", "IZombie_Update", "Squirrel_Uncovered", "Squirrel_Update", "ZenGarden_StartLesson", "TreeOfWisdom_Construct", "Beghouled_NoMovesMessage", "Zombiquarium_Update", "Survival_NextRound", "Challenge_RoundPresent",
     "Coin_Collect", "Coin_UpdateCollected", "Board_AddCoin", "Board_ClickCoins", "SeedPacket_Click", "Board_TrySave", "Board_TryLoad", "Board_LoadScenePictures")  # of the board and the garden, but they open windows
-CROWD = DESK = WIDGETS = DIALOGS = SOUNDS = None
+CROWD = DESK = WIDGETS = DIALOGS = SOUNDS = CONTAINERS = None
 def dialogs():
     """The game's own dialogs, for its files about them."""
     global DIALOGS
@@ -263,6 +263,10 @@ def desk():
     """The level with stand-ins for what lies outside of it, for the files about the program, its screens, players and texts."""
     global DESK
     DESK = DESK or Bench(desk=True); return DESK
+def containers():
+    """Strings, arrays, lists and maps of their own."""
+    global CONTAINERS
+    CONTAINERS = CONTAINERS or Bench(); return CONTAINERS
 def sounds():
     """The level with managers of sounds and music."""
     global SOUNDS
@@ -613,6 +617,7 @@ def plant_case(b, pokes, mine, reals, exact, rng, name, stack):
     if name == "Plant_UpdateByType" and rng.random() < .1: pokes[at + 0x24, 4] = 14; pokes[at + 0x143, 1] = 1
     if at and name in ("Plant_StartAction", "Plant_UpdateShooting", "Plant_Fire") and pokes.get((at + 0x24, 4), m.u32(at + 0x24)) not in SHOOTERS + (47,) * (name == "Plant_Fire"): pokes[at + 0x24, 4] = rng.choice(SHOOTERS)
 def test(address, spec, cases, seed):
+    if spec[5].startswith(emucontainers.PREFIX): return emucontainers.test(containers(), address, spec, cases, seed, EXCUSED, REGISTERS)
     name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED; b = dialogs() if source.startswith(emudialogs.PREFIXES) else particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else sounds() if source.startswith("game/sound_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
     if not entry: return address, dict(name=name, source=source, error="not in the DLL: build it")
     selves = [address] if program or name == "Plant_Draw" or source.startswith(("game/draw_", "game/widget_", "game/sound_", *emudialogs.PREFIXES)) else []  # stand-ins for the others, themselves they are the original's
@@ -772,7 +777,7 @@ def excused():
             if first <= y.address <= last and JUMPS(y): out.update({(r["function"], f"{y.address:#x}->{t:#x}"): r["reason"] for t in (int(y.op_str, 16), y.address + y.size)})
     from emuwidgets import checks
     import emusound
-    out.update(emudialogs.checks(functions(), code))
+    out.update(emudialogs.checks(functions(), code)); out.update(emucontainers.checks(functions()))
     for a, spec in functions().items():  # the library's checks in the framework, compiled without optimisation
         if spec[5].startswith("game/widget_"): out.update({(spec[0], w): r for w, r in checks(code(a)).items()})
         if spec[5].startswith("game/sound_"): out.update({(spec[0], w): r for w, r in emusound.checks(code(a)).items()})
