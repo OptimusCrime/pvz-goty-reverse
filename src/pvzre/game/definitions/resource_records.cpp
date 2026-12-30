@@ -69,8 +69,9 @@ REPLACE(0x51F580, 4, PictureRecord_Construct, s0)
 void Picture_FreeAnimData(CellMovement* cells) {
     for (int i = 3; i >= 0; --i) {
         NumberList& list = cells->lists[i];
-        if (list.items || i % 2 == 0) Crt_Delete(list.items);  // two of them are freed without asking
-        list.items = list.end = list.roomEnd = nullptr;
+        const bool grows = i % 2 != 0;  // the other two have a fixed size and are left as they are
+        if (list.items || !grows) Crt_Delete(list.items);
+        if (grows) list.items = list.end = list.roomEnd = nullptr;
     }
 }
 REPLACE_VOID(0x51F6D0, 0, Picture_FreeAnimData, esi)

@@ -1190,6 +1190,23 @@ Reanim_EnsureLoaded,0x47b796->0x47b7a2,without its file the game has ended befor
 Reanim_EnsureLoaded,0x47b796->0x47b798,without its file the game has ended before
 Reanim_EnsureLoaded,0x47b7a0->0x47b7a8,without its file the game has ended before
 Reanim_EnsureLoaded,0x47b7a0->0x47b7a2,without its file the game has ended before
+Pictures_LoadNext,0x5217b3->0x5217b9,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217b7->0x5217b9,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217d2->0x5217d4,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217e1->0x5217e7,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217e1->0x5217e3,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217f2->0x5217f4,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x521810->0x521812,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52181f->0x521825,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52181f->0x521821,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x521830->0x521832,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52189a->0x5218a0,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52189e->0x5218a0,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218b9->0x5218bb,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218c8->0x5218ce,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218c8->0x5218ca,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218d9->0x5218db,"the library checks its iterator, which always belongs to the list and is not at its end"
+Resources_EnterPicture,0x5216e4->0x5216f0,no memory: the program would have ended
 Reanim_LoadDefinition,0x47955c->0x47955e,without its file the game has ended before
 Definition_Load,0x448df0->0x448dff,the path with its folder and ending is never as short as 15 letters
 Definition_Load,0x448e1b->0x448e1d,the path with its folder and ending is never as short as 15 letters

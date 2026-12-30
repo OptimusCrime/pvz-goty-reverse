@@ -140,6 +140,7 @@ class Definitions:
         def following(x):  # fetches one entry
             say("fetch"); n = self.b.outside.count("fetch")
             if n == self.ends: x.write(m.app + 0x365, b"\1")
+            if n != self.stops and n % 2: x.put(x.u32(x.u32(g + 0x12C) + 8) + 0x80, self.counted)
             if n != self.stops: x.put(g + 0x12C, x.u32(x.u32(g + 0x12C)))
             x.ret(n != self.stops)
         def asked(kind):
@@ -213,7 +214,9 @@ class Definitions:
         elif name == "AttacherWish_Destruct": give("wish", self.wish); write(self.wish, m.read(rng.choice(self.texts), 0x1C) + m.read(rng.choice(self.texts), 0x1C))
         elif name.startswith(("ResourceRecord_", "PictureRecord_")):
             if name.endswith("_Construct"): give("record", self.record)
-            else: give("record", rng.choice(self.pictures)); give("how", rng.randrange(4))
+            else:
+                a = rng.choice(self.pictures); give("record", a); give("how", rng.randrange(4))
+                for at in (0x8, 0x24, 0x40, 0x8C, 0xA8, 0xC4): write(a + at, m.read(rng.choice(self.texts), 0x1C))
         elif name == "Picture_FreeAnimData": give("cells", rng.choice(self.pictures) + 0xF4)
         elif name == "Resources_EnterPicture": give("manager", self.manager); give("picture", self.keep); word(self.keep, rng.choice((0, self.counted)), self.images[1], 0)
         elif name in ("Pictures_LoadNext", "Pictures_LoadGroup"):
