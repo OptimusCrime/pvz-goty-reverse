@@ -1,5 +1,6 @@
 // Drawing on a picture in memory: over, added, rectangles (re/framework_pixels.md, "On a picture in memory").
 #include "framework/graphics/blit_memory.h"
+#include <algorithm>
 
 namespace pvzre {
 namespace {
@@ -37,11 +38,9 @@ struct OverColour { const Colour& colour; std::uint32_t operator()(std::uint32_t
     const std::uint32_t red = Scaled(ground, lower, 0xFF0000) + (((pixel & 0xFF0000) * upper >> 8) * colour.red >> 8);
     return alpha << 24 | (blue & 0xFF) | (green & 0xFF00) | (red & 0xFF0000);
 } };
-// On solid ground. The original goes by runs of alike pixels, with the same result.
-std::uint32_t OverSolid(std::uint32_t ground, std::uint32_t pixel) {
+// A partly clear pixel on solid ground.
+std::uint32_t MixedOnSolid(std::uint32_t ground, std::uint32_t pixel) {
     const std::uint32_t alpha = pixel >> 24;
-    if (alpha == kWhole) return pixel;
-    if (alpha == 0) return ground;
     const auto mix = [&](std::uint32_t mask) { return (Scaled(ground, 256 - alpha, mask) + Scaled(pixel, alpha, mask)) & mask; };
     return kSolid | mix(kRedBlue) | mix(kGreen);
 }
@@ -62,14 +61,25 @@ template <class Pixels, class Sum> void EachPixel(MemoryPicture* ground, std::ui
     for (int row = 0; row < part.height; ++row, to += ground->width, from = from.From(fromWidth))
         for (int i = 0; i < part.width; ++i) to[i] = sum(to[i], from[i]);
 }
+// On solid ground, by runs: how many pixels from here on are of one kind, solid, clear or in between, says the byte at each pixel. Where the picture is clear the ground is not touched.
+template <class Pixels> void OverSolidGround(MemoryPicture* ground, std::uint32_t* to, int fromWidth, Pixels from, const std::uint8_t* runs, const Rect& part) {
+    for (int row = 0; row < part.height; ++row, to += ground->width, from = from.From(fromWidth), runs += fromWidth)
+        for (int i = 0; i < part.width;) {
+            const int end = i + std::min<int>(runs[i], part.width - i);
+            const std::uint32_t alpha = from[i] >> 24;
+            if (alpha == 0) i = end;
+            else if (alpha == kWhole) for (; i < end; ++i) to[i] = from[i];
+            else for (; i < end; ++i) to[i] = MixedOnSolid(to[i], from[i]);
+        }
+}
 std::uint32_t* PlaceIn(MemoryPicture* picture, int x, int y) { return CallVirtual<std::uint32_t*>(picture, kPictureGetBits) + y * picture->width + x; }
 
 template <class Pixels> void DrawOver(MemoryPicture* ground, std::uint32_t* to, MemoryPicture* picture, Pixels from, const Rect& part, const Colour& colour) {
     const auto each = [&](const auto& sum) { EachPixel(ground, to, picture->width, from, part, sum); };
     const bool isWhite = IsSame(colour, g_white);
     if (isWhite && !ground->isPartlyClear && !ground->hasClearPixels) {
-        CallVirtual<const std::uint8_t*>(picture, kPictureRuns);  // worked out once and kept
-        each(OverSolid);
+        const std::uint8_t* const runs = CallVirtual<const std::uint8_t*>(picture, kPictureRuns);  // worked out once and kept
+        OverSolidGround(ground, to, picture->width, from, runs + part.y * picture->width + part.x, part);
     } else if (isWhite) each(OverWhite);
     else if (colour.red == colour.green && colour.green == colour.blue) each(OverGrey{static_cast<std::uint32_t>(colour.red), static_cast<std::uint32_t>(colour.alpha)});
     else each(OverColour{colour});

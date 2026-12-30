@@ -114,7 +114,7 @@ void AlmanacScreen_Destruct(AlmanacScreen* almanac) {
     for (Button* button : {almanac->close, almanac->index, almanac->plants, almanac->zombies}) Delete(button);
     Delete(almanac->slider);
     Almanac_FreePictures(almanac);
-    for (Text& text : CardTexts(almanac)) EndText(text);
+    for (int i = kCardTexts - 1; i >= 0; --i) EndText(CardTexts(almanac)[i]);  // the last one first
     BaseDialog_Destruct(AsDialog(almanac));
 }
 REPLACE_VOID(0x402510, 0, AlmanacScreen_Destruct, ecx)

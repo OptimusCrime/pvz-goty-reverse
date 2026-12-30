@@ -6,7 +6,8 @@
 Copies of one template differ only in constants and call targets, so one copy that was read stands for all of its shape.
 Record size and owner of each copy: constants of the code and the nearest callers with a name of their own."""
 import collections, hashlib, re, sys
-from brief import CALLS, IMG, MD, ROWS, UP, offset
+from brief import CALLS, IMG, MD, ROWS, UP, by_copy, offset
+by_copy()
 DOC = "re/framework_containers.md"
 FAMILY = re.compile(r"(RectDouble|D3DTester_HasNoErrorTex.|Record_Copy|Record_FreeInNode|Text_Part|Text_WideCopy|Container|Map|List|Vector|Stream|BlockEnd|Catch|Range|Std|Iterator|FunctionEnd|FunctionCatch)_")
 INNER = re.compile(r"(Record_|Text_Part|Text_WideCopy|Std_|Container|Map|List|Vector|Stream|BlockEnd|Catch|Range|Iterator|Pointer|Tree|Node|Allocator|Empty|Function(End|Catch))")

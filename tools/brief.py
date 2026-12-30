@@ -4,14 +4,18 @@
   python tools/brief.py <address> [...]
 Known names are shown; texts are only printed, never stored.
 """
-import collections, json, os, re, sys
+import collections, csv, json, os, pathlib, re, sys
 from calls import MD, ROWS
 from survey import IMG, offset
+RE = pathlib.Path(__file__).resolve().parent.parent / "re"
 CALLS = {int(a, 16): t for a, t in json.load(open("analysis/calls.json")).items()}
 UP = collections.defaultdict(list)
 for a, t in CALLS.items():
     for x in t: UP[x].append(a)
 KNOWN = {0x918: "app.mode", 0x91C: "app.state", 0x868: "app.board", 0x94C: "app.player", 0x940: "app.effects", 0x95C: "app.music", 0x874: "app.0x874", 0x5564: "scene", 0x5568: "level", 0x5578: "sun", 0x557C: "waves", 0x5594: "wave", 0x55B4: "countdown", 0x178: "board.challenge", 0x174: "board.intro", 0x148: "board.0x148", 0x9E5: "sound off", 0x884: "app.sounds"}
+def by_copy():
+    """For the tools that go by the kind of a container's copy (Map_Erase_5c6560): the names say that kind again, not what our source calls it (re/container_copies.csv)."""
+    for r in csv.DictReader((RE / "container_copies.csv").read_text(encoding="utf-8").splitlines()): ROWS[int(r["address"], 16)]["name"] = r["copy"]
 def name(a): r = ROWS.get(a); return f"{a:x}" + (":" + r["name"] if r and not r["name"].startswith("sub_") else "")
 def text(v):
     try: o = offset(v)

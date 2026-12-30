@@ -6,8 +6,9 @@ A record: left 0, up 4, right 8, value, colour (0 red) one byte before the mark 
 """
 import random, re, sys
 from concurrent.futures import ProcessPoolExecutor
-from brief import IMG, MD, ROWS, offset
+from brief import IMG, MD, ROWS, by_copy, offset
 from framework_rules import machine
+by_copy()
 
 def code(f): return list(MD.disasm(IMG[offset(f):offset(f) + int(ROWS[f]["size"])], f))
 def mark(f, near=3):

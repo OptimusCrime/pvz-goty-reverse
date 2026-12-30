@@ -768,6 +768,9 @@ def test(address, spec, cases, seed):
         if source.startswith(emudefinitions.PREFIXES): b.definitions.case(pokes, name, places, args, regs, stack, pops, rng)
         for at, size in pokes:  # the waves hold only the 33 kinds there are (-1: the end): others count beyond the list of the kinds, onto the way back
             if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
+        if name == "ZenGarden_SellPlant":  # there are 53 kinds of plants; the name of another one is whatever lies behind the list
+            kind = next((stack[int(p[1:])] for p, (_, arg) in zip(places, args) if arg == "plant"), 0) + 0x24
+            if (now := pokes.get((kind, 4), 0)) >= 53: pokes[kind, 4] = now % 53
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
         words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False; visited.clear()
         put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 40_000_000 if longest else 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)

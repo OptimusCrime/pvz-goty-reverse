@@ -102,8 +102,8 @@ void CreditScreen_Destruct(CreditScreen* screen) {
     Delete(screen->again);
     Delete(screen->toMenu);
     Delete(screen->parts[2]);
-    for (Text& who : screen->whos) EndText(who);
-    for (Text& what : screen->whats) EndText(what);
+    for (int i = kMostNames - 1; i >= 0; --i) EndText(screen->whos[i]);  // the last one first
+    for (int i = kMostNames - 1; i >= 0; --i) EndText(screen->whats[i]);
     Widget_Destruct(AsWidget(screen));
 }
 REPLACE_VOID(0x437F60, 0, CreditScreen_Destruct, ecx)

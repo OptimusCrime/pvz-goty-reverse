@@ -8,7 +8,7 @@ from emutest import DLL, functions
 from trace import FIELDS, rows
 STAMP = int(re.search(r"kGameTimestamp\s*=\s*(0x[0-9A-Fa-f]+|\d+)", (pathlib.Path(__file__).resolve().parent.parent / "src/game_build.h").read_text())[1], 0)
 SECOND = (1, 0, 1, 0)  # C++ asks for the last argument first: a channel, then the end
-STANDS = ("WidgetManager_MouseMove", "DSoundInstance_IsPlaying", "DSoundManager_GetSoundInstance", "App_UpdateFrame")  # there the stand-in for the game has functions of its own
+STANDS = ("WidgetManager_MouseMove", "DSoundInstance_IsPlaying", "DSoundManager_GetSoundInstance", "App_UpdateFrame", "SexyAppBase_DrawDirtyStuff", "SexyAppBase_GetLoadingThreadProgress")  # there the stand-in for the game has functions of its own
 def main():
     if "popcapgame1.exe" in subprocess.run(["tasklist"], capture_output=True, text=True, errors="replace").stdout.lower(): print("the game is running: this check starts a stand-in of the same name and would join the game instead"); return 1
     good = True; total = len(functions())

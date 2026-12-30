@@ -149,7 +149,8 @@ bool Zombie_CanBeTarget(Zombie* zombie, int flags) {
     enum { kGround = 1, kAir = 2, kUnderWater = 4, kLeaping = 16, kDying = 32, kUnderGround = 64, kTurned = 128 };
     const ZombieState state = zombie->state; const Z type = zombie->type;
     if (!(flags & kDying) && Zombie_IsDying(zombie)) return false;
-    if (zombie->turned != ((flags & kTurned) != 0)) return false;
+    const bool wantsTurned = (flags & kTurned) != 0;
+    if (zombie->turned ? !wantsTurned : wantsTurned) return false;
     if (type == Z::Bungee && !IsOneOf(state, ZombieState::BungeeWaits, ZombieState::BungeeGrabs)) return false;
     if (zombie->heightKind == HeightKind::Hangs) return false;
     if (type == Z::Boss && !IsOneOf(state, ZombieState::BossHeadDown, ZombieState::BossHeadRests, ZombieState::BossShoots)) return false;
