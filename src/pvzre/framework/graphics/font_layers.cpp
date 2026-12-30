@@ -47,7 +47,8 @@ REPLACE(0x5A1AC0, 0, CharData_Construct, ecx)
 void CharData_Destruct(CharData* data) { FreeMap(&data->kerning, Kerning_Destruct); }
 REPLACE_VOID(0x5A2150, 0, CharData_Destruct, ecx)
 
-void CharData_Destroy(CharData* data) { CharData_Destruct(data); }
+// The same for a letter with its record, as they lie in the map.
+void CharData_Destroy(NamedChar* letter) { CharData_Destruct(&letter->data); }
 REPLACE_VOID(0x5A21D0, 0, CharData_Destroy, ecx)
 
 FontLayer* FontLayer_Construct(FontLayer* layer, FontData* data) {

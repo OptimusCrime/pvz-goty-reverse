@@ -19,7 +19,7 @@ CARD = ("D3DInterface_", "DDInterface_", "D3DTest", "TextureData_", "VertexList_
 LONG = ("ImageFont_DrawStringEx",)  # a text of more letters than a font can keep
 WIDE = ("FontData_HandleCommand",)  # so many commands that it gets four times as long
 # Objects of DirectX by kind: place in the table -> words taken off, the object's own address among them
-DEVICE = {0: 3, 8: 1, 0xC: 2, 0x10: 3, 0x14: 1, 0x18: 1, 0x20: 3, 0x28: 7, 0x34: 2, 0x50: 3, 0x64: 6, 0x8C: 3, 0x94: 4}; SURFACE = {0: 3, 8: 1, 0x14: 6, 0x58: 2, 0x64: 5, 0x7C: 2, 0x80: 2}
+DEVICE = {0: 3, 8: 1, 0xC: 2, 0x10: 3, 0x14: 1, 0x18: 1, 0x20: 3, 0x28: 7, 0x34: 2, 0x50: 3, 0x64: 6, 0x8C: 3, 0x94: 4}; SURFACE = {0: 3, 8: 1, 0x14: 6, 0x44: 2, 0x58: 2, 0x64: 5, 0x68: 2, 0x7C: 2, 0x80: 2}
 DRAW = {0: 3, 8: 1, 0x14: 5, 0x18: 4, 0x50: 3}; DIRECT3D = {0: 3, 8: 1, 0x10: 4, 0x18: 4}; PALETTE = {8: 1, 0x10: 5}
 FONTS = ("ImageFont_", "FontData_", "SysFont_", "FontLayer_", "ActiveFontLayer_", "CharData_")
 
@@ -97,15 +97,15 @@ class Drawing:
         for a in self.places: m.call(0x55E3F0, ecx=a)
         self.make_descriptions(); self.make_windows()
         self.kept = [(begin, m.top)]; places = b.places; m.write(self.rooms2[0], bytes(0x130))
-        places |= {"ImageFont*": self.fonts2, "FontData*": self.datas, "FontLayer*": self.layers, "CharData*": self.shapes, "ActiveFontLayer*": self.actives, "RectList*": self.places, "Element*": self.elements, "FontLayer**": self.numbers,
+        places |= {"ImageFont*": self.fonts2, "FontData*": self.datas, "FontLayer*": self.layers, "CharData*": self.shapes, "NamedChar*": [a - 4 for a in self.shapes], "ActiveFontLayer*": self.actives, "RectList*": self.places, "Element*": self.elements, "FontLayer**": self.numbers,
                    "CharMap*": [a + 0x70 for a in self.layers], "PlaceMap*": [a + 0x10 for a in self.actives], "LetterMap*": [a + 0x98 for a in self.datas], "LayerMap*": [a + 0xD4 for a in self.datas]}
     def make_descriptions(self):
         """Lines of a font's description, read by the original's own parser: for each command some that are right and some that are not. Its files are only noted."""
         m = self.m; u32 = lambda a: struct.unpack("<I", IMG[offset(a):offset(a) + 4])[0]
-        layer = ("a", "a", "End", "a", "nothing", "(a)"); number = ("5", "12", "-3", "0x7F", "0", "1", "x", "(1)"); words = ("(b, C)", "('one')", "()", "7", "(b, (c))"); letters = ("(a, W, i)", "('a', 'W', 'i')", "('a', 'no', 'i')", "(t)", "()", "nothing"); numbers = ("(5, 6, 7)", "(4, 0, -2)", "(9)", "()", "x", "(1, 2)")
-        places = ("((0, 0, 3, 4), (5, 0, 4, 4), (9, 0, 2, 2))", "((0, 0, 3, 4), (5, 0, 4), (9, 0, 2, 2))", "((-1, 0, 3, 4), (5, 0, 4, 4), (9, 0, 2, 2))", "((0, -1, 3, 4), (5, 0, 4, 4), (9, 0, 2, 2))", "((0, 0, 3, 4), (5, 0, 4000, 4), (9, 0, 2, 2))", "((0, 0, 3, 4000), (5, 0, 4, 4), (9, 0, 2, 2))", "((1, 2, 3, 4))", "(x, y, z)", "x"); points = ("((1, 2), (3, 4), (-5, 6))", "((1, 2), (3, 4, 5), (x, y))", "((3, 4))", "x"); colours = ("(0.5, 1, 0.25, 1)", "(1, 1, 1, 1)", "0x80FF4020", "-1", "x", "(1, 1, 1, 1, 'x')")
-        shapes = ((0x6FD9A8, (("new", "word", "Empty", "'q'", "5", "(a)"), ("5", "word", "empty", "(1, word)", "(1, 2)", "(1, (word, 3))"))), (0x6FD9B0, (("row", "word", "empty", "(a)"), ("(1, 2, 3, 4)", "(1, 2, 3, 4)", "(1, 2)", "x"), ("(3, 4, 5)", "()", "x"))), (0x6FD9C8, (number,)), (0x6FD9DC, (letters, letters)),
-                  (0x6FD9E8, (("fresh", "a", "END", "(a)"),)), (0x6FDA0C, (("fresh", "a", "(a)"), layer)), (0x6FDA1C, (layer, words)), (0x6FDA30, (layer, words)), (0x6FDA44, (layer, number, number)), (0x6FDA78, (layer, ("picture", "'a folder/picture'", "word"))), (0x6FDAAC, (layer, number)), (0x6FDAC0, (layer, colours)), (0x6FDAD4, (layer, colours)),
+        layer = ("a", "a", "End", "a", "nothing", "(a)"); number = ("5", "12", "-3", "0x7F", "0", "1", "x", "(1)"); words = ("(b, C)", "('one')", "()", "7", "(b, (c))"); letters = ("('a', 'W', 'i')", "(a, W, i)", "('a', 'no', 'i')", "('a', 'W')", "(t)", "()", "nothing"); numbers = ("(5, 6, 7)", "(4, 0, -2)", "(9)", "()", "x", "(1, 2)")
+        places = ("((0, 0, 3, 4), (5, 0, 4, 4), (9, 0, 2, 2))", "((0, 0, 3, 4), ('p', 'q'), (9, 0, 2, 2))", "((0, 0, 3, 4), (5, 0, 4), (9, 0, 2, 2))", "((-1, 0, 3, 4), (5, 0, 4, 4), (9, 0, 2, 2))", "((0, -1, 3, 4), (5, 0, 4, 4), (9, 0, 2, 2))", "((0, 0, 3, 4), (5, 0, 4000, 4), (9, 0, 2, 2))", "((0, 0, 3, 4000), (5, 0, 4, 4), (9, 0, 2, 2))", "((1, 2, 3, 4))", "(x, y, z)", "x"); points = ("((1, 2), (3, 4), (-5, 6))", "((1, 2), ('p', 'q'), (5, 6))", "((1, 2), (3, 4, 5), (5, 6))", "((1, 2), (3, 4, 5), (x, y))", "((3, 4))", "x"); colours = ("(0.5, 1, 0.25, 1)", "(1, 1, 1, 1)", "0x80FF4020", "-1", "x", "(1, 1, 1, 1, 'x')")
+        shapes = ((0x6FD9A8, (("new", "word", "Empty", "'q'", "5", "(a)"), ("5", "word", "empty", "(1, word)", "(1, 2)", "(1, (word, 3))", "(1, nothing)"))), (0x6FD9B0, (("row", "word", "empty", "(a)"), ("(1, 2, 3, 4)", "(1, 2, 3, 4)", "(1, 2)", "x"), ("(3, 4, 5)", "()", "x"))), (0x6FD9C8, (number,)), (0x6FD9DC, (letters, letters)),
+                  (0x6FD9E8, (("fresh", "a", "END", "(a)"),)), (0x6FDA0C, (("fresh", "a", "(a)"), layer)), (0x6FDA1C, (layer, words)), (0x6FDA30, (layer, words)), (0x6FDA44, (layer, number, number)), (0x6FDA78, (layer, ("picture", "'a folder/picture'", "word", "(1, 2)"))), (0x6FDAAC, (layer, number)), (0x6FDAC0, (layer, colours)), (0x6FDAD4, (layer, colours)),
                   *((a, (layer, number)) for a in (0x6FDA54, 0x6FDA68, 0x6FDAE8, 0x6FDAF8, 0x6FDB10, 0x6FDB50, 0x6FDBD4, 0x6FDC0C)), (0x6FDB2C, (layer, ("(1, 2)", "(-3, 4)", "(1)", "x"))), (0x6FDB3C, (layer, letters, numbers)), (0x6FDB60, (layer, letters, places)), (0x6FDBA8, (layer, letters, points)), (0x6FDBBC, (layer, ("('aW', 'Wi', 'it')", "('aW', 'x', 'it')", "()", "x"), numbers)),
                   (0x6FDBE8, (layer, letters, numbers)), (0x6FDBFC, (layer, letters, letters)), (0x6FD990, (layer,)))  # the last one is no command
         def read(line):
@@ -130,7 +130,11 @@ class Drawing:
         def add(slot, name, n, result, more=lambda x: ""): m.put(slot, self.stub(lambda x: (note(f"{name} {words(x, n)} {more(x)}"), x.ret(result(x) & 0xFFFFFFFF if callable(result) else result, 4 * n))[1]))
         letters = lambda at: lambda x: x.read(x.arg(at), 40).split(bytes(1))[0]; add(0x6D52D0, "tools", 1, 0x111); add(0x6D52C8, "tools back", 2, 1); add(0x6D505C, "ability", 2, 120); add(0x6D50D8, "share", 3, lambda x: x.i32(x.esp + 4) * x.arg(1) // x.arg(2)); add(0x6D5058, "font", 14, 0x222, letters(13)); add(0x6D5040, "choose", 2, lambda x: 0x333 + x.arg(1)); add(0x6D503C, "delete", 1, 1)
         add(0x6D5028, "sizes", 2, 1, lambda x: x.put(x.arg(1), *range(17, 31))); add(0x6D5030, "record", 3, 0x3C, lambda x: x.put(x.arg(2), *range(40, 55))); add(0x6D5060, "font like", 1, 0x444, lambda x: x.read(x.arg(0), 0x3C).hex()); add(0x6D52D4, "text", 6, 14, lambda x: (letters(1)(x), x.put(x.arg(3), 1, 2, 60 + x.arg(2), 20))[0])
-        self.system = [m.alloc(0x20) for _ in range(2)]; [m.put(f, 0x6FDE8C, 9, 2, 14, 3, 0x555, m.app, i) for i, f in enumerate(self.system)]; self.b.places["SysFont*"] = self.system; self.b.places["App*"] = [m.app]
+        self.system = [m.alloc(0x20) for _ in range(2)]; [m.put(f, 0x6FDE8C, 9, 2, 14, 3, 0x555, m.app, i) for i, f in enumerate(self.system)]; self.b.places["SysFont*"] = self.system; self.sections = [m.alloc(4 * 60 * 40) for _ in range(2)]; self.widgets = m.alloc(0x80); empty = m.alloc(0x20); m.call(0x5BF3F0, empty, empty, ecx=empty); self.no_images = struct.unpack("<8I", m.read(empty, 0x20))
+        add(0x6D5020, "tools like", 1, 0x7654); add(0x6D5050, "tools gone", 1, 1); add(0x6D5024, "ground", 2, 1); add(0x6D504C, "colour", 2, 0); add(0x6D5038, "writes", 5, 1, letters(3)); add(0x6D502C, "only in", 5, 1); add(0x6D5034, "stock", 1, lambda x: 0x900 + x.arg(0)); add(0x6D52E0, "fills", 3, 1, lambda x: x.read(x.arg(1), 16).hex())
+        def section(x): n = x.u32(self.sections[1] + 9596) & 1; x.put(self.sections[1] + 9596, 1 - n); note(f"section {words(x, 3)} {x.read(x.arg(1), 40).hex()}"); x.put(x.arg(3), self.sections[n]); x.ret(0x660 + n, 24)
+        m.put(0x6D5054, self.stub(section)); self.quiet(0x573890, lambda x: x.ret(x.u32(x.ecx + 0x70))); self.quiet(0x573530, lambda x: (note(f"only the surface of {x.ecx:#x}"), x.ret(0))[1])
+        table = m.alloc(0x80); self.b.fixed |= {table + 0x1C}; m.write(table, m.read(0x6FDE8C, 0x40)); m.put(table + 0x1C, self.stub(lambda x: (note(f"how wide {self.text(x.arg(0))}"), x.ret(4 * x.u32(x.arg(0) + 0x14) % 60, 4))[1])); [m.put(f, table) for f in self.system]; self.b.places["App*"] = [m.app]
     def find_picture(self, x):
         kind, new = x.u32(self.program + 4), x.u32(self.program + 8); self.note(f"looks for {self.text(x.arg(1))} {self.text(x.arg(2))} {x.read(x.u32(0x731CDC) + 0x574, 1)}"); out = x.arg(0); x.put(out, self.shared[0] if kind == 1 else 0, self.images[0] if kind == 2 else 0); x.write(out + 8, bytes(1)); x.write(x.arg(3), bytes((new,))); x.ret(out, 16)
     def make_card(self):
@@ -197,6 +201,7 @@ class Drawing:
             for at in (0xD28, 0xD20): put(s + at, rng.choice((400, 5, 795, rng.randrange(-40, 840))), rng.choice((300, 5, 590, rng.randrange(-40, 640))))
             [put(s + at, v if rng.random() < .95 else 0) for at, v in ((0xD30, rng.choice(self.images)), (0x60, self.surface), (0xD38, self.surface), (0xD3C, self.surface))]; put(s + 0xCE8, self.images[0]); put(s + 0xD40, *self.images[1:3]); put(s + 0xD18, rng.choice((64, 33, 20)), rng.choice((64, 33, 20))); put(s + 0x68, rng.choice((self.surface, 0))); put(s + 0xB0, 0, 0, w, h); put(s + 0xA0, 800, 600)
             give("surface", self.surface); give("onScreen", rng.randrange(2)); give("x", rng.choice((400, 410, 380, 5, 790, rng.randrange(-40, 840)))); give("y", rng.choice((300, 290, 320, 5, 590, rng.randrange(-40, 640)))); put(self.failing, rng.choice((0, 0, 0x15)))
+            if rng.random() < .05: put(s + 0xD28, 400, 300); put(s + 0xD18, 64, 64); give("x", 464); give("y", 310)  # they touch
         if name == "DDInterface_Construct": give("drawing", self.rooms3)
         if name == "DDInterface_FreeImageSet": give("images", s + 0xCF0)
     def error_name(self, x): a = x.arg(0); x.put(a, 0, *struct.unpack("<4I", b"a failure".ljust(16, b"\0")), 9, 15); x.ret(a)
@@ -212,6 +217,7 @@ class Drawing:
         if kind == "surface" and at == 0x58: more = x.read(args[0], 8).hex(); x.put(args[0] + 8, 600, 800); x.write(args[0] + 0x54, x.read(self.screen, 16))
         if kind == "draw" and at == 0x18: more = x.read(args[0], x.u32(args[0])).hex(); not fails and x.put(args[1], self.surface)
         if kind == "draw" and at == 0x14: more = x.read(args[1], 0x400).hex(); not fails and x.put(args[2], self.palette)
+        if kind == "surface" and at == 0x44 and not fails: x.put(args[0], 0x6789)
         if kind == "palette" and at == 0x10: x.write(args[3], x.read(self.colours256, 0x400))
         if at == 0: x.put(args[1], self.direct3d if kind == "draw" else self.surface)
         if kind == "direct3D" and at == 0x10: x.put(args[2], self.device)
@@ -254,6 +260,7 @@ class Drawing:
         if "GetTexture" in name: give("x", x); give("y", y); [give(n, a) for n, a in zip(("width", "height", "left", "top", "right", "bottom"), self.numbers)]; put(self.numbers[0], w - x + rng.choice((0, 0, 300))); put(self.numbers[1], h - y + rng.choice((0, 0, 300))); return
         if name.startswith("D3DInterface_Copy"): give("x", x := rng.randrange(8)); give("y", y := rng.randrange(6)); give("width", rng.choice((0, 5, 20, 12, 64))); give("height", rng.choice((0, 1, 5, 12, 30))); return
         give("width", rng.choice((16, 64))); give("height", rng.choice((16, 64))); give("count", rng.choice((0, 1, 1, 2, 3, 4, 2, 3, 4, 1, 110)) if "Triangles" in name else 110 if name == "D3DInterface_FillPoly" and rng.random() < .05 else rng.randrange(0, 7))
+        if "Triangles" in name and rng.random() < .05: give("count", 110); give("clip", clip); put(clip, -1000, -1000, 5000, 5000)  # more than go to the card at once, all of them inside
         if name.startswith("VertexList_") and rng.random() < .5: give("list", self.lists[0])
         for word in ("x", "y", "middleX", "middleY"): give(word, near() if name == "D3DInterface_FillPoly" else f32(rng.choice((0.0, 0.0, far()))))
         if name == "D3DInterface_Construct" or name.endswith("_Construct"): give(self.first, self.rooms2[1])
@@ -276,7 +283,9 @@ class Drawing:
         for a in self.numbers: put(a, rng.randrange(-5, 60))
         give("letter", rng.choice(b"aWit wdrz")); give("before", rng.choice((0, *b"aWitwd"))); give("places", rng.choice((0, *self.places))); give("width", rng.choice((0, self.numbers[1]))) if name == "ImageFont_DrawStringEx" else None; give("text", rng.choice(self.texts)); give("pointSize", rng.randrange(6, 30)); give("tag", rng.choice((*self.tags, *self.texts)))
         if "Construct" in name: give(self.first, self.rooms2[1])
-        if name.startswith("SysFont_"): give("name", rng.choice(self.texts)); give("points", rng.randrange(5, 40)); return
+        if name in ("ActiveFontLayer_ConstructCopy", "ActiveFontLayer_Destruct", "ActiveFontLayer_Delete"):
+            for a in self.actives: pokes[a + 0xC, 1] = rng.randrange(2); put(a + 8, rng.choice((0, *self.images[:3])))
+        if name.startswith("SysFont_"): give("name", rng.choice(self.texts)); give("points", rng.randrange(5, 40)); return self.write_case(pokes, rng, give, put) if name == "SysFont_DrawString" else None
         give("name", rng.choice((*self.tags, self.tags[3], *self.texts)))
         if name == "ImageFont_DrawStringEx" and rng.random() < .015:  # more letters than there is room for
             put(self.texts[0], 0, self.many, 0, 0, 0, 1500, 1600); give("text", self.texts[0]); give("places", 0)
@@ -286,6 +295,15 @@ class Drawing:
         if name == "FontData_Error":
             for d in self.datas: n = rng.choice((0, 2, 5)); put(d + 0x48, rng.randrange(90)); put(d + 0x50, *struct.unpack("<4I", "a line!".encode("utf-16le").ljust(16, b"\0")), n, 7)
         if name == "FontData_GetColorFromElement" and rng.random() < .7: give("element", rng.choice(self.values))
+    def write_case(self, pokes, rng, give, put):
+        """Text in a font of Windows: into a surface, or as a picture from how it looks on white and on black."""
+        m = self.m; put(m.app + 0x320, self.widgets); put(m.app + 0x46C, *self.no_images); put(self.widgets + 0x70, rng.choice(self.images)); put(self.failing, rng.choice((0, 0, 0, 0x45))); put(self.sections[1] + 9596, 0); pokes[self.side + 0x38, 1] = rng.randrange(2); pokes[self.cards[0] + 0x3C, 1] = rng.randrange(2)
+        for i in self.images: put(i + 0x70, rng.choice((self.surface, self.surface, 0))); put(i + 0x7C, rng.choice((0, 0, 1, -1)))
+        for f in self.system: put(f + 0xC, rng.choice((0, 3, 14, 20))); pokes[f + 0x1C, 1] = rng.randrange(2); pokes[f + 0x1D, 1] = rng.randrange(2)
+        if rng.random() < .1: [put(g + 4, 0x7AAC70) for g in self.canvases]  # the picture that is none
+        for i in range(1300):
+            kind = rng.randrange(4); shade = [rng.randrange(256) for _ in range(3)]; cover = [rng.randrange(1, 256) for _ in range(3)] if kind else [0] * 3; mix = lambda ground: sum((s * c // 255 + ground * (255 - c) // 255) << 8 * k for k, (s, c) in enumerate(zip(shade, cover))); put(self.sections[0] + 4 * i, 0x102030 if kind == 1 else mix(255)); put(self.sections[1] + 4 * i, 0x102030 if kind == 1 else mix(0))
+        put(self.sections[0], 0xFFFFFF); put(self.sections[1], 0x808080)
     # stand-ins
     def note(self, text): self.b.outside.append(text)
     def quiet(self, at, act): self.m.replace(at, act); self.b.silent.add(self.m.stand_ins[at])
