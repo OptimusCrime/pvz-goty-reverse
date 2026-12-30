@@ -1144,3 +1144,48 @@ Credits_PlayScene,0x439127->0x439187,called with 1 at the start and with 1 to 3 
 App_AskLeaveGame,0x454cfe->0x454d0d,the heading's name has 19 letters
 App_AskLeaveGame,0x454d1d->0x454d1f,the name of the text has 12 letters and lies in the text itself
 App_AskLeaveGame,0x454d47->0x454d49,the foot is empty
+DDImage_NormalBlt,0x57c072->0x57c074,the same mark was asked for in front of this branch
+DDImage_NormalBlt,0x57ca4f->0x57ca51,the same mark was asked for in front of this branch
+DDImage_AdditiveBlt,0x58670e->0x586710,the second lock only counts since the surface is locked already
+DDImage_AdditiveBlt,0x58750e->0x587510,the second lock only counts since the surface is locked already
+DDImage_AdditiveBltMirror,0x58856b->0x58856d,the second lock only counts since the surface is locked already
+DDImage_AdditiveBltMirror,0x589372->0x589374,the second lock only counts since the surface is locked already
+MemoryImage_NormalDrawLine,0x5ac5d2->0x5ad1c3,the condition is a constant
+MemoryImage_NormalDrawLine,0x5ac817->0x5ac840,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5ac831->0x5ac840,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5aca1d->0x5aca39,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5aca37->0x5aca39,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5acdbb->0x5acded,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5acddb->0x5acded,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5ad0f4->0x5ad116,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5ad114->0x5ad116,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad2f9->0x5ad9ab,the condition is a constant
+MemoryImage_AdditiveDrawLine,0x5ad5a9->0x5ad5d2,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad5c3->0x5ad5d2,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad8b9->0x5ad8d5,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad8d3->0x5ad8d5,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573da7->0x573dd0,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573dc1->0x573dd0,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573fc8->0x573fe4,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573fe2->0x573fe4,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57437d->0x5743af,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57439d->0x5743af,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5746dc->0x5746fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5746fc->0x5746fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574a89->0x574abb,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574aa9->0x574abb,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574d0a->0x574d2c,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574d2a->0x574d2c,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5750cc->0x5750fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5750ec->0x5750fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57540e->0x575430,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57542e->0x575430,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575a0e->0x575a37,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575a28->0x575a37,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575d8a->0x575da6,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575da4->0x575da6,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x5761f6->0x576228,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x576216->0x576228,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x576577->0x576599,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x576597->0x576599,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_StretchBlt,0x599c46->0x599c48,the quick way has left the function before
