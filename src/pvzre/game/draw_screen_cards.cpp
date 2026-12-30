@@ -2,7 +2,8 @@
 #include "game/draw_screens.h"
 
 namespace pvzre {
-ORIGINAL(0x4781F0, void*, Atlas_NewPicture, (int width, int height), REG(ecx, 0) REG(ebx, 1))
+struct PixelImage;
+PixelImage* Atlas_NewPicture(int width, int height);
 ORIGINAL(0x521950, BlockPool*, Pool_521950, (int size), REG(edi, 0))
 ORIGINAL(0x447E90, void, Pool_Grow, (BlockPool* pool), REG(esi, 0))
 void PlantImage_Create(Animation* body, int variant);
