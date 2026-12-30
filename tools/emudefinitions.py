@@ -210,6 +210,7 @@ class Definitions:
             give("frame", self.frame); give("wish", self.wish); parts = ["attacher", "__", "__", "file", "anim_walk", "a long name of a movement", "[", "]", "[12]", "[hold]", "[once]", "[.5]", "[other]", "[]", "[7", "[more letters than fit]"]
             w = "attacher" + rng.choice(("", "__file", "__file__track", "__file__a track of many letters")) + "".join(rng.choice(parts[8:]) for _ in range(rng.randrange(4))) if chance(.7) else "".join(rng.choice(parts) for _ in range(rng.randrange(6)))
             write(self.room, w.encode() + b"\0"); word(self.frame + 0x18, f32(rng.choice((0, 0, 0, -1)))); word(self.frame + 0x28, self.room); write(self.wish, m.read(rng.choice(self.texts), 0x1C) + m.read(rng.choice(self.texts), 0x1C) + rng.randbytes(8))
+        elif name == "AttacherWish_Destruct": give("wish", self.wish); write(self.wish, m.read(rng.choice(self.texts), 0x1C) + m.read(rng.choice(self.texts), 0x1C))
         elif name.startswith(("ResourceRecord_", "PictureRecord_")):
             if name.endswith("_Construct"): give("record", self.record)
             else: give("record", rng.choice(self.pictures)); give("how", rng.randrange(4))

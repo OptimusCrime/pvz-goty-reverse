@@ -1,4 +1,5 @@
 // All definitions of the game: read at the start or when first needed, freed at the end (re/data_details.md).
+#include <initializer_list>
 #include <string_view>
 
 #include "game/definitions/definition_shared.h"
@@ -116,6 +117,16 @@ REPLACE(0x51F830, 0, State_DefaultNo, eax)
 constexpr float kHidden = -1;
 ORIGINAL(0x6A0B5D, int, Crt_sscanf, (const char* text, const char* pattern, float* value), STACK(2) STACK(1) STACK(0))
 struct AttacherWish { Text file, track; float rate; int loop; };
+void AttacherWish_Destruct(AttacherWish* wish) {
+    for (Text* text : {&wish->track, &wish->file}) {
+        FreeLetters(*text);
+        text->capacity = kLettersInside;
+        text->size = 0;
+        text->inside[0] = 0;
+    }
+}
+REPLACE_VOID(0x47C630, 0, AttacherWish_Destruct, esi)
+
 void Animation_ParseAttacher(const AnimationFrame* frame, AttacherWish* wish) {
     constexpr const char* kBetween = "__";
     constexpr int kBetweenLength = 2;

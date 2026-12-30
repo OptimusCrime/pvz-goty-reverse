@@ -11,17 +11,13 @@ enum ManagerAsk { kGetPicture = 0x40, kGetSound = 0x44, kGetFont = 0x48 };
 inline bool& g_numbersOutdated = *reinterpret_cast<bool*>(0x731C84);  // a table from picture to number has to be made anew
 
 // What an entry is, the beginning of its name says.
-std::uint32_t Ask(ResourceManager* manager, const char* id) {
-    const OwnText name(id);
-    switch (*id) {
-        case 'S': return CallVirtual<std::uint32_t>(manager, kGetSound, &name);
-        case 'F': return CallVirtual<std::uint32_t>(manager, kGetFont, &name);
-        default: {
-            PictureHold picture;
-            const SharedPicture* const found = CallVirtual<const SharedPicture*>(manager, kGetPicture, &picture.shared, &name);
-            return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(SharedImageRef_GetAsMemoryImage(found)));
-        }
-    }
+std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
+    const OwnText name(id.data());
+    if (id.starts_with("SOUND_")) return CallVirtual<std::uint32_t>(manager, kGetSound, &name);
+    if (id.starts_with("FONT_") && !id.starts_with("FONT_IMAGE_")) return CallVirtual<std::uint32_t>(manager, kGetFont, &name);  // the letters of some fonts are pictures of the list
+    PictureHold picture;
+    const SharedPicture* const found = CallVirtual<const SharedPicture*>(manager, kGetPicture, &picture.shared, &name);
+    return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(SharedImageRef_GetAsMemoryImage(found)));
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {
     g_numbersOutdated = true;

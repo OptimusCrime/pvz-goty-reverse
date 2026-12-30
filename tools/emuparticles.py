@@ -46,7 +46,7 @@ def prepare(b):
     pool = lambda at, size, id_at: [m.u32(p.pools + at) + size * i for i in range(m.u32(p.pools + at + 4)) if m.u32(m.u32(p.pools + at) + size * i + id_at) >> 16]
     p.systems = new; p.emitters = pool(0x1C, EMITTER, 0xAC); p.particles = pool(0x38, PARTICLE, 0x9C)
     p.trails = b.places["Trail*"] = b.places.get("Trail*") or trails(b); p.fields = [m.u32(k + at) + 20 * i for k in p.kinds for at in (0xD4, 0xDC) for i in range(m.u32(k + at + 4))]
-    b.places |= {"Particles*": new, "Emitter*": p.emitters, "Particle*": p.particles, "FieldRow*": p.fields, "EmitterKind*": p.kinds, "ParticlePools*": [p.pools], "SystemKind*": [p.data + 8 * i for i in range(4)], "Effects*": [m.effects], "RowPick*": [m.board + 0x66C], "Pool<Particles>*": [p.pools], "Pool<Emitter>*": [p.pools + 0x1C], "Pool<Particle>*": [p.pools + 0x38]}
+    b.places |= {"Particles*": new, "Emitter*": p.emitters, "Particle*": p.particles, "FieldRow*": p.fields, "EmitterKind*": p.kinds, "ParticlePools*": [p.pools], "SystemKind*": [p.data + 8 * i for i in range(4)], "Effects*": [m.effects], "RowPick*": [m.board + 0x66C], "Pool<Particles>*": [p.pools], "Pool<Emitter>*": [p.pools + 0x1C], "Pool<Particle>*": [p.pools + 0x38], "Pool<Animation>*": [m.u32(m.effects + 8)], "EffectList*": [e + 8 for e in p.emitters] + [s + 0xC for s in p.systems]}
     whole = track(m, [(0, 0, 1, 1, 1)]); p.whole_path = m.u32(whole), 1
     p.tracks = [k + at for k in p.kinds for at in TRACKS if m.u32(k + at + 4)]; b.places["FloatTrack*"] = p.tracks
     weights = m.alloc(0x100); [m.put(weights + 8 * i, 7 + i, (3, 0, 10, 5, 1)[i % 5]) for i in range(10)]; grid = m.alloc(0x100); [m.put(grid + 12 * i, i, i % 5, (3, 0, 10, 5, 1)[i % 5]) for i in range(10)]
@@ -73,6 +73,9 @@ def shapes(b, pokes, name, give, rng):
     """Matrices, four corners, a small picture with visible and invisible pixels, colours."""
     m, p = b.m, b.particles; a, c, r = p.shapes, p.shapes + 0x40, p.shapes + 0x80; real = lambda: f32(rng.choice((0, 1, -1, rng.uniform(-3, 3), rng.uniform(-200, 200))))
     if name.startswith("Matrix_"): give("result", rng.choice((r, a))); give("m", a); give("a", a); give("b", c); pokes.update({(x + 4 * i, 4): real() for x in (a, c) for i in range(9)})
+    if name in ("Matrix_FromScaleAngle", "Math_Floor"): give("matrix", r); [give(k, real()) for k in ("x", "y", "scaleX", "scaleY", "value")]; give("angle", f32(rng.uniform(-7, 7)))
+    if name == "PointF_Clear": give("point", a)
+    if name == "CharRect_Set": give("entry", r); give("place", a); give("character", c); pokes.update({(a + 4 * i, 4): rng.getrandbits(32) for i in range(5)})
     if name.startswith("Point_"):
         give("corners", a); give("point", c); w = rng.uniform(5, 50); lean = rng.uniform(-9, 9); [pokes.__setitem__((a + 4 * i, 4), f32(v)) for i, v in enumerate((lean, 0, w + lean, 1, w, w, 0, w))]; pokes[c, 4], pokes[c + 4, 4] = f32(rng.choice((0, w, rng.uniform(-9, w + 9)))), f32(rng.choice((0, w, rng.uniform(-9, w + 9))))
     if name.startswith("Image_"):
@@ -181,12 +184,15 @@ def case(b, pokes, name, places, args, regs, stack, rng):
     for at in list(pokes):  # what followed a number that is no address
         try: m.u32(at[0])
         except Exception: del pokes[at]
+    if name.startswith("List_Add"):  # the first or the last piece, a store with room or without, one still to be made
+        l = have("list"); store = m.u32(l + 0xC); chance(.3) and pokes.update({(l, 4): 0, (l + 4, 4): 0, (l + 8, 4): 0}); chance(.3) and pokes.update({(l + 0xC, 4): 0, (0x731C8C, 4): 0}); chance(.3) and pokes.__setitem__((store, 4), 0)
+    if name == "Effects_AddReanim": a = have("pool"); chance(.5) and pokes.__setitem__((a + 0xC, 4), m.u32(a + 4)); chance(.3) and pokes.__setitem__((a + 0x14, 4), rng.choice((0xFFFF, 0xFFFE, 5)))
     # pools nearly or quite full
     if chance(.15): at = p.pools + rng.choice((0, 0x1C, 0x38)); pokes[at + 0x10, 4] = m.u32(at + 8) - rng.choice((0, 0, 1, 2)) if chance(.6) else rng.choice((900, 901))
     if "Row_" in name: pokes.update({(m.board + 0x66C + 16 * i + at, 4): f32(rng.choice(v)) for i in range(6) if chance(.7) for at, v in ((4, (0, 0, 1, 1, 1e-7, 30)), (8, (0, 1, 5, 40, 2000)), (12, (0, 3, 9, 60)))}); give("row", rng.randrange(6))
     if name == "WeightedRow_Smooth": give("weight", f32(rng.choice((0, 1e-7, .1, .3, .5, 1, .01)))); give("since", f32(rng.choice((0, 1, 5, 30, 900)))); give("sinceBefore", f32(rng.choice((0, 2, 9, 60, 3000))))
     if name.startswith("WeightedPick"): give("count", rng.choice((1, 2, 3, 5, 9, 10))); wide = 12 if name.endswith("Grid") else 8; pokes.update({(have("list") + wide * i + wide - 4, 4): rng.choice((0, 1, 7, 100)) or i == 0 for i in range(10)})
-    if name.startswith(("Matrix_", "Point_", "Image_", "Colour_", "Color_")): shapes(b, pokes, name, give, rng)
+    if name.startswith(("Matrix_", "Point", "Math_", "CharRect_", "Image_", "Colour_", "Color_")): shapes(b, pokes, name, give, rng)
     if name == "Colour_Flash": give("period", rng.choice((2, 75, 100, 3))); give("now", rng.randrange(0, 5000))
     for t in p.trails:
         if chance(.3): pokes[t + 0xA0, 4] = rng.choice((0, 1, 2, 3, 6, 8, 20))
