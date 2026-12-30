@@ -7,6 +7,7 @@
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
+void App_ErrorBox(const char* words, const char* heading);
 namespace definitions {
 enum class FieldType : int { Whole = 1, Fraction = 2, Text = 3, Choice = 4, List = 6, Curve = 7, Flags = 8, Picture = 9, Font = 10 };
 struct FieldLayout {  // a table ends with an empty name
@@ -46,7 +47,6 @@ struct OwnText : Text {
 // Every field of a layout, in order.
 template <class F> void EachField(const RecordLayout& layout, const F& act) { for (const FieldLayout* field = layout.fields; *field->name; ++field) act(*field); }
 
-void App_ErrorBox(const char* words, const char* heading);
 bool Definition_Load(const Text* name, const RecordLayout* layout, void* record);
 void Definition_DefaultCurve(FloatTrack* track, float value);
 bool Compiled_ReadFields(Stream* stream, const RecordLayout* layout, char* record);

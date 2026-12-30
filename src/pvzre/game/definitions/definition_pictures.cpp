@@ -69,14 +69,5 @@ bool Definition_LoadFont(void** font, Text name) {
 REPLACE(0x448550, 0, Definition_LoadFont, s0, s1, s2, s3, s4, s5, s6, s7)
 
 // A window of the system's, in front of the game's if it has one.
-void App_ErrorBox(const char* words, const char* heading) {
-    constexpr unsigned kWarningSign = 0x30;
-    using ActiveWindow = void*(__stdcall*)();
-    using MessageWindow = int(__stdcall*)(void*, const char*, const char*, unsigned);
-    void* const own = g_newRecordsApp ? TheApp().window : nullptr;
-    void* const above = own ? own : (*reinterpret_cast<ActiveWindow*>(0x6D53DC))();
-    (*reinterpret_cast<MessageWindow*>(0x6D52A4))(above, words, heading, kWarningSign);
-}
-REPLACE_VOID(0x523630, 0, App_ErrorBox, s0, s1)
 }  // namespace definitions
 }  // namespace pvzre

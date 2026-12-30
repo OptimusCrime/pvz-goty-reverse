@@ -248,4 +248,8 @@ def checks(functions, code):
             if y.mnemonic == "push" and y.op_str.startswith("0x") and 0x6D6000 <= int(y.op_str, 16) < 0x71F000: name = letters(int(y.op_str, 16))
             if y.mnemonic == "jb": out[spec[0], f"{y.address:#x}->{int(y.op_str, 16) if len(name) > 15 else y.address + y.size:#x}"] = "the name is always the same one: a long one is freed, a short one never"
     return out
-def prepare(b): b.definitions = Definitions(b)
+def dress(b): b.definitions = Definitions(b)
+def prepare(b):
+    """Its stand-ins write down themselves what is worth it."""
+    before = dict(b.m.actions); dress(b); b.silent = getattr(b, "silent", set()) | {at for at, act in b.m.actions.items() if before.get(at) is not act}
+

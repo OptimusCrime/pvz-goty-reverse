@@ -27,7 +27,7 @@ ORIGINAL(0x5D3390, bool, App_WriteBytes, (App* app, const Text* name, const void
 ORIGINAL(0x606B90, void, File_MakeFolders, (const Text* name), STACK(0))
 ORIGINAL(0x606B20, bool, File_Exists, (const Text* name, int unused), STACK(1) STACK(0))
 
-ORIGINAL(0x523630, void, App_ErrorBox, (const char* words, const char* heading), STACK(1) STACK(0))
+void App_ErrorBox(const char* words, const char* heading);
 inline const char* const g_recoveredName = reinterpret_cast<const char*>(0x6F2E74);
 inline const char* const g_copiesFolder = reinterpret_cast<const char*>(0x6F9568);
 inline const char* const g_copyPattern = reinterpret_cast<const char*>(0x6F9578);

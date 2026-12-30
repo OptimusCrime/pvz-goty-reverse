@@ -4,8 +4,6 @@
 
 namespace pvzre {
 namespace effects {
-Point* PointF_Clear(Point* point) { *point = {0, 0}; return point; }
-REPLACE(0x44B260, 0, PointF_Clear, ecx)
 
 // Only the colours of the corners are set: they say whether one is given.
 void TriangleGroup_Clear(Triangles* triangles) {

@@ -14,7 +14,7 @@ class Left:
         self.text = m.alloc(0x1C); self.far = m.alloc(0x100); self.dialog = m.alloc(0x200); self.field = m.alloc(0x100); m.put(self.dialog + 0x194, self.field); self.cell = m.alloc(4); m.put(self.cell, self.archive)
         b.places |= {"Named": [self.dialog]}
         def system(words, name, value):
-            def act(x): b.outside.append(f"{name} {[x.arg(i) for i in range(words)]}"); x.ret(value, 4 * words)
+            def act(x): b.outside.append(f"{name} {[x.read(x.arg(i), 80).split(bytes(1))[0] if i in (1, 2) else x.arg(i) for i in range(words)]}"); x.ret(value, 4 * words)
             at = m.alloc(16); m.replace(at, act); return at
         m.put(0x6D53DC, system(0, "active window", 0x4321)); m.put(0x6D52A4, system(4, "message", 1))
         # A numbered piece of music has a gap after its number that nobody fills: the original copies there what an earlier text left on the stack. It is emptied, then the original goes on.
