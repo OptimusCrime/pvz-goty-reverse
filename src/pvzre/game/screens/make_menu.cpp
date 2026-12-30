@@ -6,8 +6,9 @@ namespace pvzre {
 void* AchievementsScreen_Construct(void* place, App* app);
 void WidgetContainer_AddWidget(Widget* container, Widget* widget);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
+struct ZombatarDialog;
+ZombatarDialog* ZombatarDialog_Construct(ZombatarDialog* dialog, App* app);
 namespace {
-ORIGINAL(0x535970, Widget*, ZombatarDialog_Construct, (void* place, App* app), STACK(0) REG(ecx, 1))
 VARIABLE(Picture*, g_adventureStone, 0x72F814)
 VARIABLE(Picture*, g_adventureStoneLit, 0x72F744)
 VARIABLE(Picture*, g_gamesStone, 0x72F018)
@@ -184,7 +185,7 @@ void* MainMenu_Construct(void* place, App* app) {
 
     const int height = app->height;
     constexpr std::size_t kFacesSize = 0x1A0, kAchievementsSize = 0xD0;
-    Widget* const faces = ZombatarDialog_Construct(NewBlock(kFacesSize), app);
+    Widget* const faces = reinterpret_cast<Widget*>(ZombatarDialog_Construct(static_cast<ZombatarDialog*>(NewBlock(kFacesSize)), app));
     menu->faceMaker = faces;
     Put(faces, 2 * kScreenWidth, 0, app->width, height);
     Widget* const achievements = static_cast<Widget*>(AchievementsScreen_Construct(NewBlock(kAchievementsSize), app));

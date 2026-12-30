@@ -10,7 +10,6 @@ void App_ShowCreateUserDialog(App* app);
 void App_ShowRenameUserDialog(App* app, const Text* name);
 void App_AskDeleteUser(App* app, const Text* name);
 void App_SelectUser(App* app, bool chosen);
-namespace {
 struct UserDialog : BaseDialog {
     void *listListener, *editListener;
     List* names;
@@ -18,6 +17,7 @@ struct UserDialog : BaseDialog {
     int count;                       // of players; the line behind them is the one for a new player
 };
 static_assert(offsetof(UserDialog, listListener) == 0x18C && offsetof(UserDialog, count) == 0x1A0);
+namespace {
 constexpr std::uint32_t kTable = 0x6FA120, kListenerTable = 0x6FA258, kListTable = 0x6FA274, kEditTable = 0x6FA280;
 constexpr int kNumber = 29, kRename = 0, kRemove = 1, kMostPlayers = 8, kColours = 5;
 constexpr std::uint32_t kCreateNew = 0x6FA0FC;

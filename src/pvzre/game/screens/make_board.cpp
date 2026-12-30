@@ -48,11 +48,11 @@ void EndPools(Board* board) {
 }
 // All squares are grass; what stands on them stands a little beside the middle.
 void MakeSquares(Board* board) {
-    constexpr int kGrass = 1, kGraveLooks = 20;
+    constexpr int kGraveLooks = 20;
     const auto aside = [] { return RandomBelow(10) - 5; };
     for (int column = 0; column < 9; ++column) {
         for (int row = 0; row < 6; ++row) {
-            board->squares[column][row] = kGrass;
+            board->squares[column][row] = SquareKind::Grass;
             board->graveLook[column][row] = RandomBelow(kGraveLooks);
             board->squareShift[column][row].x = aside();
             board->squareShift[column][row].y = aside();
@@ -191,7 +191,8 @@ Board* Board_Construct(void* place, App* app) {
     }
     board->message = NewMessage(app);
     board->scene = Scene::Day;
-    board->counter = board->lesson = 0;
+    board->counter = 0;
+    board->lesson = Lesson::None;
     board->lessonTime = -1;
     board->lessonArrow = 0;
     board->challenge = Challenge_Construct(NewOf<Challenge>(kChallengeSize));
@@ -239,7 +240,7 @@ Hand* Pointer_Construct(Hand* hand) {
     FieldAt<int>(hand, 0x20) = 400000;
     hand->slot = -1;
     hand->type = hand->copied = PlantKind::None;
-    hand->holds = 0;
+    hand->holds = Holds::Nothing;
     hand->coin = hand->gardenPlant = hand->unusedId = hand->cannon = hand->hammer = 0;
     if (app->board && ModeOrLevel(app, Mode::Hammer, 15)) {
         Reanim_EnsureLoaded(kHammer, 1);

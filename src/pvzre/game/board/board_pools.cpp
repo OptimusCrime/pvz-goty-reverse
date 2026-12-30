@@ -5,6 +5,7 @@
 #include "game/board/board_originals.h"
 
 namespace pvzre {
+Attachment* Attachment_Construct(Attachment* attachment);
 GridItem* GridItem_Construct(GridItem* item);
 Zombie* Zombie_Construct(Zombie* zombie);
 
@@ -90,6 +91,9 @@ void LawnMowerPool_Clear(Pool<Mower>* pool) { ClearPool(*pool); }
 REPLACE_VOID(0x4223A0, 0, LawnMowerPool_Clear, eax)
 void LawnMowerPool_Free(Pool<Mower>* pool) { FreePool(*pool); }
 REPLACE_VOID(0x421CF0, 0, LawnMowerPool_Free, esi)
+
+Attachment* Pool_AddAttachment(Pool<Attachment>* pool) { return Attachment_Construct(TakeSlot(*pool)); }
+REPLACE(0x407170, 0, Pool_AddAttachment, esi)
 
 GridItem* GridItemPool_Allocate(Pool<GridItem>* pool) { return GridItem_Construct(TakeSlot(*pool)); }
 REPLACE(0x421DC0, 0, GridItemPool_Allocate, esi)

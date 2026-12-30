@@ -85,7 +85,7 @@ void* ChallengeScreen_Construct(void* place, App* app, int page) {
     tip->centredOnX = true;
     tip->shown = false;
     ChallengeScreen_LayOutButtons(screen);
-    if (app->mode != Mode::Advert || app->state != kStateIntro) PlayUnlessOn(app->music, Tune::Choosing);
+    if (app->mode != Mode::Advert || app->state != AppState::Intro) PlayUnlessOn(app->music, Tune::Choosing);
     ShowUnlocked(screen);
     return screen;
 }

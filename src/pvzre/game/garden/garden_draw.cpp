@@ -62,8 +62,7 @@ REPLACE_VOID(0x530A00, 0, ZenGarden_DrawNeed, ecx, eax, edi)
 
 // A shadow on every free place of the aquarium while a plant is held.
 void ZenGarden_DrawFreeSpots(Garden* garden, Graphics* g) {
-    constexpr int kPacket = 3, kPlantOfGarden = 5, kFromWheelbarrow = 16;  // Hand::holds
-    if (garden->shown != kInAquarium || !IsOneOf(garden->board->hand->holds, kPlantOfGarden, kFromWheelbarrow, kPacket)) return;
+    if (garden->shown != kInAquarium || !IsOneOf(garden->board->hand->holds, Holds::BarrowPlant, Holds::Wheelbarrow, Holds::GardenPlant)) return;
     const int scene = static_cast<int>(garden->board->scene);
     const PotPlace* places = scene == 6 ? g_mushroomPots : scene == 8 ? g_aquariumPots : scene == 7 ? g_greenhousePots : nullptr;
     const int count = !places ? 0 : scene == 7 ? 32 : 8;
@@ -75,8 +74,7 @@ REPLACE_VOID(0x52FF60, 8, ZenGarden_DrawFreeSpots, s0, s1)
 
 // While chocolate is held, the snail asks for it if it had none for an hour.
 void ZenGarden_DrawSnailSpeech(GridItem* snail, Graphics* g) {
-    constexpr int kSnail = 10, kHoldsChocolate = 13;
-    if (snail->type != kSnail || snail->board->hand->holds != kHoldsChocolate) return;
+    if (snail->type != ItemKind::Snail || snail->board->hand->holds != Holds::Chocolate) return;
     if (SecondsNow(nullptr) - snail->app->garden->app->player->snailFedAt < kHour) return;
     constexpr float kSmall = 0.44f;
     Graphics_DrawImage(g, g_picturePlantSpeech, static_cast<int>(snail->x + 50.0), static_cast<int>(snail->y - 36.0));

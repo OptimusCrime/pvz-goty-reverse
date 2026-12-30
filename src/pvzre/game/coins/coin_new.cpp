@@ -36,15 +36,15 @@ void AddAnimation(Coin& coin) {
         Hang(coin, sun, x, y);
         sun->rate = 6;
         Attachment_AddReanim(&coin.attachment, sun, x, y);
-    } else if (IsOneOf(coin.type, kSilver, kGold)) {
+    } else if (IsOneOf(coin.type, CoinKind::Silver, CoinKind::Gold)) {
         Shift(coin, 10, 8);
-        Animation* spin = App_AddReanim(coin.app, 0, 0, 0, coin.type == kSilver ? kSilverAnimation : kGoldAnimation);
+        Animation* spin = App_AddReanim(coin.app, 0, 0, 0, coin.type == CoinKind::Silver ? kSilverAnimation : kGoldAnimation);
         Hang(coin, spin, 9, 9);
         spin->at = RandomFloatBelow(0.99f);
         const float pace = static_cast<float>(RandomFloatBelow(1.0f - 0.6f) + static_cast<double>(0.6f));
         spin->rate = static_cast<float>(static_cast<double>(pace) * spin->rate);
         Attachment_AddReanim(&coin.attachment, spin, 9, 9);
-    } else if (coin.type == kDiamond) {
+    } else if (coin.type == CoinKind::Diamond) {
         Shift(coin, 15, 15);
         Animation* shine = App_AddReanim(coin.app, 0, 0, 0, kDiamondAnimation);
         Hang(coin, shine, -3, 4);
@@ -56,19 +56,19 @@ void AddAnimation(Coin& coin) {
 
 void* PictureOf(Coin& coin) {
     switch (coin.type) {
-    case kPrizePacket: case kLyingPacket: return g_picturePackets;
-    case kPrizeTrophy: return g_pictureTrophy;
-    case kPrizeSilverFlower: case kPrizeGoldFlower: return g_pictureFlowerTrophy;
-    case kPrizeShovel: return g_pictureShovel;
-    case kPrizeKeys: return g_pictureCarKeys;
-    case kPrizeAlmanac: return g_pictureAlmanac;
-    case kPrizeVase: return g_pictureVase;
-    case kPrizeCan: return g_pictureWateringCan;
-    case kPrizeTaco: return g_pictureTaco;
-    case kPrizeNote: return g_pictureSmallNote;
-    case kPresent: case kPrizePresent: return g_picturePresent;
-    case kPrizeMoneyBag: case kPrizeDiamond: return g_pictureMoneyBag;
-    case kChocolate: case kPrizeChocolate: return g_pictureChocolate;
+    case CoinKind::PrizePacket: case CoinKind::LyingPacket: return g_picturePackets;
+    case CoinKind::PrizeTrophy: return g_pictureTrophy;
+    case CoinKind::PrizeSilverFlower: case CoinKind::PrizeGoldFlower: return g_pictureFlowerTrophy;
+    case CoinKind::PrizeShovel: return g_pictureShovel;
+    case CoinKind::PrizeKeys: return g_pictureCarKeys;
+    case CoinKind::PrizeAlmanac: return g_pictureAlmanac;
+    case CoinKind::PrizeVase: return g_pictureVase;
+    case CoinKind::PrizeCan: return g_pictureWateringCan;
+    case CoinKind::PrizeTaco: return g_pictureTaco;
+    case CoinKind::PrizeNote: return g_pictureSmallNote;
+    case CoinKind::Present: case CoinKind::PrizePresent: return g_picturePresent;
+    case CoinKind::PrizeMoneyBag: case CoinKind::PrizeDiamond: return g_pictureMoneyBag;
+    case CoinKind::Chocolate: case CoinKind::PrizeChocolate: return g_pictureChocolate;
     default: return Coin_UnlocksMode(&coin) ? g_picturePresent : nullptr;
     }
 }
@@ -87,11 +87,11 @@ PlantKind PlantInPresent(const Coin& coin) {
 
 void SetSize(Coin& coin) {
     void* picture = PictureOf(coin);
-    if (!picture && !Coin_UnlocksMode(&coin) && (coin.type < kPrizePacket || coin.type > kPrizeChocolate)) return;
+    if (!picture && !Coin_UnlocksMode(&coin) && (coin.type < CoinKind::PrizePacket || coin.type > CoinKind::PrizeChocolate)) return;
     coin.place.width = Image_CellWidth(picture);
     coin.place.height = Image_CellHeight(picture);
-    if (IsOneOf(coin.type, kPresent, kPrizePresent)) PottedPlant_New(&coin.potted, PlantInPresent(coin));
-    else coin.drawOrder = coin.type == kLyingPacket ? kPacketOrder : kInFrontOfAll;
+    if (IsOneOf(coin.type, CoinKind::Present, CoinKind::PrizePresent)) PottedPlant_New(&coin.potted, PlantInPresent(coin));
+    else coin.drawOrder = coin.type == CoinKind::LyingPacket ? kPacketOrder : kInFrontOfAll;
 }
 
 // Jumps out of an enemy or a vase, and stays on the lawn.
@@ -102,12 +102,12 @@ void JumpOut(Coin& coin) {
     coin.rest = Whole(coin.y + 45.0 + more);
     if (coin.rest > 521) coin.rest = 521;
     if (coin.rest < 80) coin.rest = 80;
-    if (IsOneOf(coin.type, kPrizeSilverFlower, kPrizeGoldFlower)) {
+    if (IsOneOf(coin.type, CoinKind::PrizeSilverFlower, CoinKind::PrizeGoldFlower)) {
         coin.y = static_cast<float>(coin.y - 100.0);
         coin.rest = Whole(coin.y + 45.0);
         if (coin.rest > 400) coin.rest = 400;
     }
-    if (coin.type >= kPrizePacket && coin.type <= kLyingPacket) coin.rest -= 30;
+    if (coin.type >= CoinKind::PrizePacket && coin.type <= CoinKind::LyingPacket) coin.rest -= 30;
 }
 
 void StartMoving(Coin& coin) {
@@ -129,7 +129,7 @@ void StartMoving(Coin& coin) {
         coin.speedY = -5;
         coin.speedX = -3;
         coin.x = 750;
-        coin.y = coin.type == kPrizeSilverFlower ? 130.0f : 245.0f;
+        coin.y = coin.type == CoinKind::PrizeSilverFlower ? 130.0f : 245.0f;
         coin.rest = Whole(coin.y + 40.0);
         break;
     case kTakenAtOnce: case kFansOut:
@@ -143,7 +143,7 @@ void StartMoving(Coin& coin) {
 }
 }  // namespace
 
-void Coin_Initialise(Coin* coin, int x, int y, int way, int type) {
+void Coin_Initialise(Coin* coin, int x, int y, int way, CoinKind type) {
     coin->x = static_cast<float>(x);
     coin->y = static_cast<float>(y);
     coin->type = type;
@@ -161,7 +161,7 @@ void Coin_Initialise(Coin* coin, int x, int y, int way, int type) {
     if (IsStormLevel(*coin->app)) coin->drawOrder = kInFrontOfAll;
     SetSize(*coin);
     StartMoving(*coin);
-    coin->scale = (type == kSmallSun ? 0.5f : type == kLargeSun ? 2.0f : 1.0f) * coin->scale;
+    coin->scale = (type == CoinKind::SmallSun ? 0.5f : type == CoinKind::LargeSun ? 2.0f : 1.0f) * coin->scale;
     if (Coin_GetsMarker(coin)) coin->getsMarker = true;
     if (coin->way != kFansOut) Coin_PlayAppearSound(coin);
 }
@@ -178,7 +178,7 @@ void ExplainSun(const App& app, Board& board, int which, const char* key) {
 }
 }  // namespace
 
-Coin* Board_AddCoin(Board* board, int x, int y, int type, int way) {
+Coin* Board_AddCoin(Board* board, int x, int y, CoinKind type, int way) {
     Coin* coin = CoinPool_Allocate(&board->coins);
     Coin_Initialise(coin, x, y, way, type);
     ExplainSun(*board->app, *board, 0, g_textClickSun);
@@ -188,7 +188,7 @@ REPLACE(0x40FF90, 16, Board_AddCoin, ecx, s0, s1, s2, s3)
 
 // The left button on a coin.
 void Board_ClickCoins(Coin* coin, int button) {
-    if (coin->board->paused || coin->app->state != 3 || coin->gone || button < 0 || coin->collected) return;
+    if (coin->board->paused || coin->app->state != AppState::Playing || coin->gone || button < 0 || coin->collected) return;
     Coin_PlayPickUpSound(coin);
     Coin_Collect(coin);
     ExplainSun(*coin->app, *coin->board, 1, g_textSunAdds);

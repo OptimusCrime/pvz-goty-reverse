@@ -40,7 +40,7 @@ float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int
             rocks = IsOneOf(type, PlantKind::LilyPad, PlantKind::TangleKelp, PlantKind::SeaShroom, PlantKind::Cattail);
             if (rocks) time = g_app->counter;
         } else {
-            rocks = (column >= 0 && row >= 0 && board->squares[column][row] == 3) || (plant && board->scene == Scene::Aquarium && column < 5);
+            rocks = (column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) || (plant && board->scene == Scene::Aquarium && column < 5);
             if (rocks) time = board->counter;
         }
         if (rocks) {
@@ -90,7 +90,7 @@ void Plant_UpdateColour(Plant* plant) {
     Board* board = plant->board;
     const PlantKind held = Board_PointerSeed(board);
     const Hand* hand = board->hand;
-    const Plant* moved = hand->holds == 3 ? board->plants.Find(hand->gardenPlant) : nullptr;
+    const Plant* moved = hand->holds == Holds::GardenPlant ? board->plants.Find(hand->gardenPlant) : nullptr;
     const auto fits = [&](int column) { return Board_CanPlantAt(board, column, plant->row, held) == 0; };
     Colour colour{255, 255, 255, 255};
     if (moved && moved->column == plant->column && moved->row == plant->row) {
@@ -139,7 +139,7 @@ void Plant_UpdateAnimation(Plant* plant) {
     if (plant->type == PlantKind::GiantNut) size(2, -76, -64);
     else if (plant->type == PlantKind::CoffeeBean) size(0.8f, 12, 10);
     else if (plant->type == PlantKind::PotatoMine) size(0.8f, 12, 12);
-    if (plant->state == 9) y = static_cast<float>(static_cast<double>(Between(0, 30, static_cast<float>((plant->stateTime - 400) / -400.0))) + y);  // eats its way down
+    if (plant->state == PlantState::BusterEats) y = static_cast<float>(static_cast<double>(Between(0, 30, static_cast<float>((plant->stateTime - 400) / -400.0))) + y);  // eats its way down
     if (plant->wakeTime > 0) {  // stretches while it wakes up
         const float time = static_cast<float>((plant->wakeTime - 70) / -70.0);
         float stretch = 1;
@@ -270,15 +270,15 @@ void Plant_AnimateShootingHead(Plant* plant) {
         } else if (type == PlantKind::SplitPea) {
             if (shoots(1)) Plant_Fire(plant, nullptr, plant->row, 0);
             if (shoots(2)) Plant_Fire(plant, nullptr, plant->row, 1);
-        } else if (plant->state == 30) {
+        } else if (plant->state == PlantState::CactusLow) {
             Plant_Fire(plant, nullptr, row, 1);
         } else if (IsOneOf(type, PlantKind::CabbagePult, PlantKind::KernelPult, PlantKind::MelonPult, PlantKind::WinterMelon)) {
-            const int way = plant->state == 39 ? 1 : 0;
+            const int way = plant->state == PlantState::ButterNext ? 1 : 0;
             if (way) {  // the butter is on its way
                 Animation& body = BodyOf(plant);
                 Reanim_SetGroupByPrefix(&body, "Cornpult_butter", -1);
                 Reanim_SetGroupByPrefix(&body, "Cornpult_kernal", 0);
-                plant->state = 0;
+                plant->state = PlantState::Plain;
             }
             Plant_Fire(plant, Plant_FindTarget(plant, row, way), row, way);
         } else {
@@ -307,7 +307,7 @@ void Plant_AnimateShootingHead(Plant* plant) {
         Animation& back = HeadOf(plant, 2);
         if (head->loops > 0) backInStep(*head, "anim_head_idle");
         if (back.loops > 0) backInStep(back, "anim_splitpea_idle");
-    } else if (plant->state == 32) {
+    } else if (plant->state == PlantState::CactusHigh) {
         if (body->loops <= 0) { plant->shotTime = 1; return; }
         Plant_PlayTrack(plant, "anim_idlehigh", kLoop, 0, 20);
         body->rate = body->data->rate;
@@ -317,7 +317,7 @@ void Plant_AnimateShootingHead(Plant* plant) {
         backInStep(*head, "anim_head_idle");
     } else if (type == PlantKind::CobCannon) {
         if (body->loops <= 0) { plant->shotTime = 1; return; }
-        plant->state = 35;
+        plant->state = PlantState::CannonEmpty;
         plant->stateTime = 3000;
         Reanim_PlayAndStart(body, "anim_unarmed_idle", kLoop, 20, body->data->rate);
     } else if (body && body->loops > 0) {

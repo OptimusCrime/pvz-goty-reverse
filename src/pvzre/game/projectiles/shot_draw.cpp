@@ -63,7 +63,7 @@ void Projectile_DrawShadow(Projectile* shot, Graphics* g) {
     Board* board = shot->board;
     float x = static_cast<float>(static_cast<double>(shot->x) - shot->place.x), y = static_cast<float>(static_cast<double>(shot->y) - shot->place.y);
     const int found = Board_PixelToColumn(board, shot->place.x, shot->place.y);
-    const bool raised = board->squares[found > 0 ? found : 0][shot->row] == 4;
+    const bool raised = board->squares[found > 0 ? found : 0][shot->row] == SquareKind::High;
     if (shot->startedHigh && !raised) y = static_cast<float>(y + 30.0);
     else if (!shot->startedHigh && raised) y = static_cast<float>(y - 30.0);
     const int cell = IsOneOf(board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium) ? 1 : 0;

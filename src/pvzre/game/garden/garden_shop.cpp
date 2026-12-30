@@ -9,7 +9,6 @@ void ZenGarden_Start(Garden* garden);
 
 namespace {
 enum BackTo { kToGarden = 2, kToTree = 3 };
-constexpr int kLessonShop = 0x19, kLessonFeed = 0x1A;
 
 void LabelBack(StoreScreen* shop) {
     NamedText text(names::shopBack);
@@ -39,12 +38,12 @@ void TreeOfWisdom_OpenStore(Challenge* challenge) {
 REPLACE_VOID(0x431650, 4, TreeOfWisdom_OpenStore, s0)
 
 void ZenGarden_OpenStore(Garden* garden) {
-    constexpr int kFirstVisitLine = 2600, kFoodInShop = 14, kFiveGiven = 1005, kUntilFed = 17;
+    constexpr int kFirstVisitLine = 2600, kFiveGiven = 1005, kUntilFed = 17;
     ZenGarden_LeaveGarden(garden);
     StoreScreen* shop = GameApp_ShowStoreScreen(garden->app);
-    if (garden->board->lesson == kLessonShop) {
+    if (garden->board->lesson == Lesson::VisitStore) {
         StoreScreen_StartWithLine(shop, kFirstVisitLine);
-        garden->app->player->bought[kFoodInShop] = kFiveGiven;
+        garden->app->player->bought[wares::kFertilizer] = kFiveGiven;
     }
     LabelBack(shop);
     WaitFor(shop, kToGarden);
@@ -54,13 +53,13 @@ void ZenGarden_OpenStore(Garden* garden) {
         return;
     }
     PlayGardenTune(garden->app);
-    if (garden->board->lesson == kLessonShop) {
+    if (garden->board->lesson == Lesson::VisitStore) {
         {
             NamedText text(names::gardenFeedNow);
             Message_Show(garden->board->message, &text, kUntilFed);
             garden->board->advice = -1;
         }
-        garden->board->lesson = kLessonFeed;
+        garden->board->lesson = Lesson::FeedIt;
     }
     ZenGarden_AddSnail(garden);
 }
@@ -110,7 +109,6 @@ void TreeOfWisdom_Construct(Challenge* challenge) {
 REPLACE_VOID(0x430C50, 4, TreeOfWisdom_Construct, s0)
 
 namespace {
-constexpr int kBoughtMushrooms = 18, kBoughtWheelbarrow = 19, kBoughtAquarium = 25, kBoughtTree = 27;
 constexpr int kAmongMushrooms = 1, kTree = -2;
 constexpr Scene kSceneMushrooms = Scene::MushroomGarden, kSceneGreenhouse = Scene::Greenhouse, kSceneAquarium = Scene::Aquarium;
 
@@ -120,9 +118,9 @@ void LoadPictures(const char* group) {
 }
 // Greenhouse, mushrooms, aquarium, tree and again: the next one the player has.
 int NextOf(const Player& player, int shown) {
-    if (shown == kInGreenhouse && player.bought[kBoughtMushrooms] != 0) return kAmongMushrooms;
-    if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms) && player.bought[kBoughtAquarium] != 0) return kInAquarium;
-    if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms, kInAquarium) && player.bought[kBoughtTree] != 0) return kTree;
+    if (shown == kInGreenhouse && player.bought[wares::kMushroomGarden] != 0) return kAmongMushrooms;
+    if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms) && player.bought[wares::kAquarium] != 0) return kInAquarium;
+    if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms, kInAquarium) && player.bought[wares::kTree] != 0) return kTree;
     return IsOneOf(shown, kAmongMushrooms, kInAquarium) ? kInGreenhouse : shown;
 }
 }  // namespace
@@ -150,7 +148,7 @@ void ZenGarden_NextGarden(Garden* garden) {
         case kSceneAquarium: LoadPictures(names::picturesAquarium); LoadPictures(names::picturesOfGardens); break;
         default: break;
     }
-    if (IsOneOf(garden->board->scene, kSceneMushrooms, kSceneAquarium) && garden->app->player->bought[kBoughtWheelbarrow] == 0)
+    if (IsOneOf(garden->board->scene, kSceneMushrooms, kSceneAquarium) && garden->app->player->bought[wares::kWheelbarrow] == 0)
         ShowAdviceOnce(garden->board, kAdviceWheelbarrow, names::gardenNeedsWheelbarrow, kUntilClicked);
     ZenGarden_Start(garden);
 }

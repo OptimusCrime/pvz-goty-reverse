@@ -8,7 +8,7 @@
 namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 struct TextMarks { const char* name; void** font; Colour colour; int lineChange, flags; };  // what the marks met so far have set
-ORIGINAL(0x527F30, void, Text_ApplyMark, (const char* name, TextMarks* marks), STACK(1) STACK(0))
+void Text_ApplyMark(const char* name, TextMarks* marks);
 ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 void Matrix_Multiply(float* out, const float* left, const float* right);

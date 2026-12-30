@@ -15,7 +15,7 @@ Animation* Reanim_FindInside(Animation* animation, int kind);
 bool Reanim_PassedTime(Animation* animation, float time);
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 float Curve_BetweenF(CurveKind curve, float start, float end, float now, float from, float to);
-ORIGINAL(0x479B20, void, Stage_Update, (Animation* stage), REG(ecx, 0))
+void Reanim_Update(Animation* animation);
 ORIGINAL(0x526BC0, void, ParticleSystem_SetPosition, (Particles* system, float x, float y), STACK(2) STACK(1) REG(edi, 0))
 
 namespace {
@@ -185,7 +185,7 @@ void Credits_Update(CreditScreen* screen) {
     Credits_StartBlink(screen);
     Stage stage(screen);
     App* const app = screen->app;
-    Stage_Update(stage.show);
+    Reanim_Update(stage.show);
     Effects_Update(app->effects);
     ++FieldAt<int>(app->poolSurface, 0xC);  // the water moves
     Credits_UpdateTongue(screen, stage.show, 0);

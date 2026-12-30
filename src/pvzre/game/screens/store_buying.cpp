@@ -19,7 +19,7 @@ void PottedPlant_New(PottedPlant* pot, PlantKind type);
 ORIGINAL(0x6A05C2, int, SecondsNow, (int* unused), STACK(0))
 
 namespace {
-enum Item { kNothing = -1, kLastUpgrade = 8, kLawnMower = 9, kMarigoldFirst = 10, kMarigoldLast = 12, kFertiliser = 14, kBugSpray = 15, kSnail = 20, kSlot = 21, kRake = 24, kTree = 27, kTreeFood = 28, kFirstAid = 29 };
+enum Item { kNothing = -1, kLastUpgrade = 8 };
 enum Button_ { kOkOnly = 4, kYesNo = 1 };
 constexpr int kYes = 1000, kNone = 1000, kMostMoney = 99999, kShakes = 120, kThingWidth = 50, kThingHeight = 87, kPlaces = 8, kDaveListens = 100, kAllUpgrades = 6;
 
@@ -60,19 +60,19 @@ void DaveComments(StoreScreen* store, int line, int time) {
 
 void BuySlot(StoreScreen* store) {
     App* const app = store->app;
-    ++app->player->bought[kSlot];
+    ++app->player->bought[wares::kSlot];
     MadeText words;
     {
         MadeText pattern;
         Text_Translate(&pattern, g_textSlotsNow);
-        Text_FormatNumber(&words, Letters(&pattern), app->player->bought[kSlot] + 6);
+        Text_FormatNumber(&words, Letters(&pattern), app->player->bought[wares::kSlot] + 6);
     }
     Answer(store, Ask(app, 26, g_headingSlotsNow, &words, g_askOk, kOkOnly));
     if (app->board) SeedBank_Refresh(app->board->bank);
 }
 void BuyTree(StoreScreen* store) {
     App* const app = store->app;
-    app->player->bought[kTree] = 1;
+    app->player->bought[wares::kTree] = 1;
     app->player->best[static_cast<int>(Mode::Tree)] = 1;
     void* const dialog = Ask(app, 46, g_headingVisitTree, g_askVisitTree, g_textNothing, kYesNo);
     NameButtons(dialog);
@@ -95,15 +95,15 @@ void AddCounted(int& number, int more) {
 bool HasAllUpgrades(App* app) {
     bool all = true;
     for (int plant = static_cast<int>(PlantKind::GatlingPea); plant <= static_cast<int>(PlantKind::Imitater); ++plant)
-        if (!(plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[0] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant)))) all = false;
+        if (!(plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant)))) all = false;
     return all;
 }
 
 int LineAbout(const StoreScreen* store, int item) {
     static constexpr int kLines[] = {2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2010, 2010, 2019, 2020, 2022, 2021, 2023, 2032, 2024, 2025, 0, 2026, 2027, 2028, 2029, -1, 2030, 2031, 2033, 2034};
     if (item < 0 || item > 30) return -1;
-    if (item != kSlot) return kLines[item];
-    const int have = store->app->player->bought[kSlot];
+    if (item != wares::kSlot) return kLines[item];
+    const int have = store->app->player->bought[wares::kSlot];
     return have >= 0 && have <= 2 ? 2011 + have : 2014;
 }
 }  // namespace
@@ -125,18 +125,18 @@ void Store_BuyItem(StoreScreen* store, int item) {
 
     int* const bought = player->bought;
     switch (item) {
-        case kSlot: BuySlot(store); break;
-        case kLawnMower: ++bought[kLawnMower]; break;
-        case kRake: bought[kRake] = 3; break;  // for so many levels
-        case kSnail: bought[kSnail] = SecondsNow(nullptr); break;
-        case kTreeFood: AddCounted(bought[kTreeFood], 1); break;
-        case kTree: BuyTree(store); break;
-        case kFertiliser:
-        case kBugSpray: AddCounted(bought[item], 5); break;
+        case wares::kSlot: BuySlot(store); break;
+        case wares::kLawnMower: ++bought[wares::kLawnMower]; break;
+        case wares::kRake: bought[wares::kRake] = 3; break;  // for so many levels
+        case wares::kSnail: bought[wares::kSnail] = SecondsNow(nullptr); break;
+        case wares::kTreeFood: AddCounted(bought[wares::kTreeFood], 1); break;
+        case wares::kTree: BuyTree(store); break;
+        case wares::kFertilizer:
+        case wares::kBugSpray: AddCounted(bought[item], 5); break;
         default:
-            if (item >= kMarigoldFirst && item <= kMarigoldLast) BuyMarigold(store, item);
+            if (item >= wares::kFirstMarigold && item <= wares::kLastMarigold) BuyMarigold(store, item);
             else bought[item] = 1;
-            if (item == kFirstAid) DaveComments(store, 3400, 800);
+            if (item == wares::kRepairKit) DaveComments(store, 3400, 800);
     }
     if (app->seedChooser) SeedChooser_SlotsChanged(app->seedChooser);
     if (item >= 0 && item <= kLastUpgrade && HasAllUpgrades(app)) {

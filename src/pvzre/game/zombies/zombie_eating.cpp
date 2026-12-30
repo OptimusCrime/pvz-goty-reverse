@@ -5,9 +5,7 @@ namespace pvzre {
 using Z = ZombieKind;
 using P = PlantKind;
 namespace {
-enum { kGridLadder = 3 };
 enum { kSoundChomp = 5, kSoundChompSoft = 6, kSoundSplash = 19, kSoundGetIn = 52, kSoundFloop = 68 };
-constexpr int kWater = 3;       // kind of a square
 constexpr int kNeedsOverlap = 20;
 inline int& g_soundMindControlled = *reinterpret_cast<int*>(0x72F7FC);
 inline const char* const g_textPeashooterEaten = reinterpret_cast<const char*>(0x6FBAB0);
@@ -25,15 +23,15 @@ bool Zombie_CanEatPlant(Zombie* zombie, Plant* plant, int why) {
     if (IsAbsent(*plant) || plant->type == P::TangleKelp) return false;
     Board* board = zombie->board;
     const int column = plant->column, row = plant->row;
-    if (!zombie->inWater && column >= 0 && row >= 0 && board->squares[column][row] == kWater) return false;
-    if (zombie->state == 32) return plant->type == P::PotatoMine && plant->state == 0;  // under the ground
+    if (!zombie->inWater && column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) return false;
+    if (zombie->state == ZombieState::DiggerTunnels) return plant->type == P::PotatoMine && plant->state == PlantState::Plain;  // under the ground
     if (IsSpikes(plant->type)) return IsGiant(zombie->type) || zombie->type == Z::IceMachine || Board_IsWater(board, column, row) || Board_PotAt(board, column, row);
     if (why == kCrushes) {
         if (IsOneOf(plant->type, P::CherryBomb, P::Jalapeno, P::Blover, P::Squash)) return false;
         if (IsOneOf(plant->type, P::DoomShroom, P::IceShroom)) return plant->asleep;
     }
-    if (zombie->state == 76 || zombie->state == 77) {  // with a ladder
-        const bool forLadder = IsHardShell(plant->type) && !Board_GridItemAt(board, kGridLadder, column, row);
+    if (zombie->state == ZombieState::LadderCarries || zombie->state == ZombieState::LadderPlaces) {  // with a ladder
+        const bool forLadder = IsHardShell(plant->type) && !Board_GridItemAt(board, ItemKind::Ladder, column, row);
         if (why == kEats && forLadder) return false;
         if (why == kSetsLadder) return forLadder;
     }
@@ -64,11 +62,11 @@ REPLACE(0x5431F0, 8, Zombie_FindPlantInFront, s0, s1)
 
 // Zombies of the other side; one that eats is reached a little earlier.
 Zombie* Zombie_FindZombieToEat(Zombie* zombie) {
-    if (zombie->state == 32) return nullptr;
+    if (zombie->state == ZombieState::DiggerTunnels) return nullptr;
     Rect bite;
     Zombie_BiteBox(&bite, zombie);
     for (Zombie& other : Each<Zombie>(zombie->board)) {
-        if (other.turned == zombie->turned || IsOneOf(other.state, 73, 74, 32, 4, 5, 8) || other.heightKind == 9) continue;
+        if (other.turned == zombie->turned || IsOneOf(other.state, ZombieState::BalloonFlies, ZombieState::BalloonPops, ZombieState::DiggerTunnels, ZombieState::BungeeTarget, ZombieState::BungeeComes, ZombieState::BungeeRises) || other.heightKind == HeightKind::Hangs) continue;
         if (Zombie_IsDying(&other) || other.row != zombie->row) continue;
         Rect box;
         Zombie_HitBox(&box, &other);
@@ -106,8 +104,8 @@ REPLACE_VOID(0x543820, 4, Zombie_CrushPlantAhead, s0)
 void Zombie_UpdateEating(Zombie* zombie) {
     if (IsOneOf(zombie->type, Z::Bungee, Z::Giant, Z::RedEyedGiant, Z::IceMachine, Z::Catapult, Z::Boss)) return;
     if (Zombie_IsBouncing(zombie) || Zombie_BobsledPosition(zombie) != -1) return;
-    if (IsOneOf(zombie->state, 11, 12, 14, 30, 33, 34, 35, 36, 41, 42, 43, 50, 51, 52, 53, 54, 56, 57, 58, 71, 72, 77)) return;
-    if (IsOneOf(zombie->heightKind, 9, 6, 1, 2) || Zombie_IsPulledUnder(zombie) || zombie->heightKind == 7) return;
+    if (IsOneOf(zombie->state, ZombieState::PoleRuns, ZombieState::PoleLeaps, ZombieState::RisesFromGrave, ZombieState::PaperLost, ZombieState::DiggerComesUp, ZombieState::DiggerPauses, ZombieState::DiggerComesUpLate, ZombieState::DiggerDizzy, ZombieState::DancerPointsFirst, ZombieState::DancerPoints, ZombieState::DancerWaits, ZombieState::DancerRises, ZombieState::DolphinWalks, ZombieState::DolphinDives, ZombieState::DolphinRides, ZombieState::DolphinLeaps, ZombieState::DolphinLeft, ZombieState::SnorkelWalks, ZombieState::SnorkelDives, ZombieState::ImpFlies, ZombieState::ImpLands, ZombieState::LadderPlaces)) return;
+    if (IsOneOf(zombie->heightKind, HeightKind::Hangs, HeightKind::OnLadder, HeightKind::Sinks, HeightKind::LeavesWater) || Zombie_IsPulledUnder(zombie) || zombie->heightKind == HeightKind::Falls) return;
     if (!zombie->hasHead || Zombie_IsFlying(zombie)) return;
     if (zombie->age % (zombie->slowed > 0 ? 8 : 4) != 0) return;
     if (Zombie* other = Zombie_FindZombieToEat(zombie)) { Zombie_BiteZombie(zombie, other); return; }
@@ -119,7 +117,7 @@ REPLACE_VOID(0x543F40, 0, Zombie_UpdateEating, eax)
 
 void Zombie_Splash(Zombie* zombie, bool goesIn) {
     constexpr int kAnimation = 32, kDrops = 22;
-    const bool dives = zombie->state == 59;
+    const bool dives = zombie->state == ZombieState::SnorkelSwims;
     const float dx = dives ? -14.0f : 23.0f, dy = dives ? 70.0f : 78.0f;
     const double x = zombie->place.x + double(dx), y = zombie->place.y + double(dy);
     Animation* splash = App_AddReanim(zombie->app, static_cast<float>(x), static_cast<float>(y), zombie->drawOrder + 1, kAnimation);
@@ -132,7 +130,7 @@ REPLACE_VOID(0x544150, 4, Zombie_Splash, eax, s0)
 // Those that wade: in the pool as soon as both feet are over water.
 void Zombie_CheckEating(Zombie* zombie) {
     if (!IsOneOf(zombie->type, Z::Ordinary, Z::Flag, Z::Cone, Z::Bucket, Z::OwnFace, Z::Balloon, Z::PeaHead, Z::NutHead, Z::JalapenoHead, Z::GatlingHead, Z::TallNutHead)) return;
-    if (zombie->state == 73 || zombie->state == 74 || zombie->heightKind == 1 || zombie->heightKind == 2) return;
+    if (zombie->state == ZombieState::BalloonFlies || zombie->state == ZombieState::BalloonPops || zombie->heightKind == HeightKind::Sinks || zombie->heightKind == HeightKind::LeavesWater) return;
     Board* board = zombie->board;
     const auto overWater = [&](int dx) { return Board_IsWater(board, Board_PixelToColumn(board, zombie->place.x + dx, zombie->place.y), zombie->row); };
     const bool wet = overWater(75) && overWater(45) && zombie->place.x < 680;
@@ -142,11 +140,11 @@ void Zombie_CheckEating(Zombie* zombie) {
             Zombie_SlowDown(zombie, true);
             return;
         }
-        zombie->heightKind = 1;
+        zombie->heightKind = HeightKind::Sinks;
         zombie->inWater = true;
         Zombie_Splash(zombie, true);
     } else if (zombie->inWater && !wet) {
-        zombie->heightKind = 2;
+        zombie->heightKind = HeightKind::LeavesWater;
         Zombie_ChooseWalkAnimation(zombie, 0);
         Zombie_Splash(zombie, false);
     }
@@ -178,24 +176,24 @@ void Zombie_TurnToOurSide(Zombie* zombie) {
 REPLACE_VOID(0x5444E0, 0, Zombie_TurnToOurSide, esi)
 
 void Zombie_EatPlant(Plant* plant, Zombie* zombie) {
-    constexpr int kDamage = 4, kAdvice = 57, kSilverCoin = 4;
-    if (zombie->state == 40) { zombie->stateTime = 1; return; }  // a dancer that comes in stops here
+    constexpr int kDamage = 4, kAdvice = 57;
+    if (zombie->state == ZombieState::DancerComesIn) { zombie->stateTime = 1; return; }  // a dancer that comes in stops here
     if (zombie->garlic) return;
     Board* board = zombie->board;
-    if (Board_GridItemAt(board, kGridLadder, plant->column, plant->row) && zombie->type != Z::Digger) {
+    if (Board_GridItemAt(board, ItemKind::Ladder, plant->column, plant->row) && zombie->type != Z::Digger) {
         Zombie_StopEating(zombie);
-        if (zombie->heightKind == 0 && zombie->ladderColumn != plant->column) { zombie->heightKind = 6; zombie->ladderColumn = plant->column; }
+        if (zombie->heightKind == HeightKind::Ground && zombie->ladderColumn != plant->column) { zombie->heightKind = HeightKind::OnLadder; zombie->ladderColumn = plant->column; }
         return;
     }
     Zombie_StartEating(zombie);
     // what is about to go off is not eaten any more
-    const bool goesOff = IsOneOf(plant->type, P::Jalapeno, P::CherryBomb, P::DoomShroom, P::IceShroom, P::HypnoShroom) || IsOneOf(plant->state, 47, 48, 3, 4);
-    if ((goesOff && !plant->asleep) || (plant->type == P::PotatoMine && plant->state != 0)) return;
+    const bool goesOff = IsOneOf(plant->type, P::Jalapeno, P::CherryBomb, P::DoomShroom, P::IceShroom, P::HypnoShroom) || IsOneOf(plant->state, PlantState::PotLands, PlantState::LeafLands, PlantState::SquashLooks, PlantState::SquashJumps);
+    if ((goesOff && !plant->asleep) || (plant->type == P::PotatoMine && plant->state != PlantState::Plain)) return;
     if (plant->type == P::Blover) { Plant_DoSpecial(plant); return; }
     if (zombie->slowed > 0 && zombie->age % 2 == 1) return;
     App& app = *zombie->app;
     if (IsZombiePuzzle(app) && plant->type == P::Sunflower && ((plant->health - kDamage) / 40 < plant->health / 40 || plant->health - kDamage <= 0))
-        Board_AddCoin(board, plant->place.x, plant->place.y, kSilverCoin, 2);
+        Board_AddCoin(board, plant->place.x, plant->place.y, CoinKind::Sun, 2);
     plant->health -= kDamage;
     plant->bittenTime = 50;
     if (IsZombiePuzzle(app) && zombie->flash < -500 && IsHardShell(plant->type)) plant->health -= kDamage;
@@ -225,7 +223,7 @@ REPLACE_VOID(0x5448C0, 0, Zombie_BiteZombie, edi, esi)
 
 // The moment of a bite: its sound, and what some plants do to the one that bites.
 void Zombie_Bite(Zombie* zombie) {
-    if (zombie->state == 60) return;
+    if (zombie->state == ZombieState::SnorkelComesUp) return;
     Plant* plant = Zombie_FindPlantInFront(zombie, kEats);
     if (!plant) { PlayVaried(zombie->app, zombie->turned ? kSoundChompSoft : kSoundChomp); return; }
     if (plant->type == P::HypnoShroom && !plant->asleep) {
@@ -254,7 +252,7 @@ REPLACE_VOID(0x540320, 0, Zombie_Bite, eax)
 // The bitten plant or brain lights up; nuts lose crumbs.
 void Zombie_ShowBite(Zombie* zombie) {
     constexpr int kLight = 25, kCrumbs = 35;
-    if (zombie->state == 60) return;
+    if (zombie->state == ZombieState::SnorkelComesUp) return;
     if (IsZombiePuzzle(*zombie->app))
         if (GridItem* brain = IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) { if (brain->light < kLight) brain->light = kLight; return; }
     Plant* plant = Zombie_FindPlantInFront(zombie, kEats);

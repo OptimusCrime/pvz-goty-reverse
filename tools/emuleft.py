@@ -18,7 +18,6 @@ class Left:
 def begin(b, put, say):
     m = b.m; c = b.left; answer = lambda x, i: x.u32(c.answer + 4 * i); near = lambda v: "stack" if 0x0F000000 <= v < 0x0F100000 else hex(v); letters = lambda x, a: x.read(a, 60).split(b"\0")[0]
     put(0x461C50, lambda x: None); m.actions.pop(m.stand_ins[0x461C50]); m.stand_ins[0x461C50] = c.no_gap; m.u.mem_write(0x461C50, b"\xE9" + struct.pack("<i", c.no_gap - 0x461C55))
-    put(0x4603A0, lambda x: x.ret(answer(x, 0), 0))
     def noted(name, words, cells):  # the archive's own takes its arguments off the stack, the library's leaves them there
         def act(x, archive): say(name, archive, *[letters(x, x.arg(i)) if i in cells else hex(x.arg(i)) for i in range(words)]); x.ret(answer(x, 1 + ORDER.index(name)), 4 * words if archive else 0)
         return act
@@ -55,7 +54,7 @@ def text(pokes, at, far, t):
 def _(b, pokes, mine, give, rng, exact):
     m = b.m; c = b.left; pick = rng.choice; library = m.u32(0x731D84); output = m.u32(b.desk.music + 4)
     for at, code in ((0x8C, c.codes[5]), (0x88, c.codes[6]), (0x94, c.codes[7]), (0xA8, c.codes[8])): pokes[library + at, 4] = code
-    pokes[0x731C58, 4] = 1; pokes[0x731C5C, 4] = c.cell; pokes[library + 8, 1] = rng.randrange(2); pokes[output + 0x28, 4] = 0x200
+    pokes[0x731C58, 4] = 1; pokes[0x731C5C, 4] = c.cell; pokes[c.cell, 4] = pick((0, c.archive, c.archive)); pokes[library + 8, 1] = rng.randrange(2); pokes[output + 0x28, 4] = 0x200
     for i, v in enumerate((pick((0, c.archive)), pick((0, 0x777, 0x777, 0x777)), 0, 0, pick((0, 100, 5000)), 0, pick((0, 0x500, 0x500)), pick((0, 0x501, 0x501)), pick((0, 0x502, 0x502)))): pokes[c.answer + 4 * i, 4] = v
     text(pokes, c.text, c.far, pick((b"plain", b"a.mo3", b"b.OGG", b"c.wav", b"d.mp3", b"sounds\\some.thing.Ogg", b"x.oggs", b"", b".")))
     give("name", c.text); give("music", b.desk.music); give("copy", rng.randrange(1, 6))

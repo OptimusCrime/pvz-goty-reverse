@@ -3,22 +3,19 @@
 #include <string_view>
 
 #include "game/app/app_originals.h"
+#include "framework/misc/archive.h"
 #include "framework/sound/sound_shared.h"
 
 namespace pvzre {
 Piece* BassMusicInfo_Construct(Piece* piece);
 int Tune_Handle(Music* music, int copy);
+ArchiveFile* Pak_FileOpen460410(const char* name);
+int Pak_CloseFile(ArchiveFile* file);
+int Pak_Seek(ArchiveFile* file, int from);
+int Pak_Tell(ArchiveFile* file);
+int Pak_Read(void* room, int count, ArchiveFile* file);
 
 namespace {
-// A file of the archive, or beside it if there is none.
-struct ArchiveFile;
-ORIGINAL(0x460410, ArchiveFile*, Pak_FileOpen, (const char* name), REG(eax, 0))
-ORIGINAL(0x460470, int, Pak_CloseFile, (ArchiveFile* file), REG(esi, 0))
-ORIGINAL(0x4604B0, int, Pak_Seek, (ArchiveFile* file, int from), REG(edi, 0) REG(esi, 1))
-ORIGINAL(0x4604E0, int, Pak_Tell, (ArchiveFile* file), REG(esi, 0))
-ORIGINAL(0x460510, int, Pak_Read, (void* to, int size, ArchiveFile* file), REG(ebx, 0) REG(edi, 1) REG(esi, 2))
-ORIGINAL(0x68EAD7, char*, NewArray, (int size), STACK(0))
-ORIGINAL(0x6A00DB, void, FreeArray, (void* block), STACK(0))
 struct NumberedPiece { int number; int unused; Piece piece; };
 struct Inserted { PiecePlace place; bool isNew; };
 ORIGINAL(0x461C50, Inserted*, Pieces_Insert, (Inserted* result, PieceTree* pieces, const NumberedPiece* piece), STACK(2) STACK(1) REG(ebx, 0))
@@ -47,12 +44,12 @@ BassPlayer& PlayerOf(const Music* music) { return *static_cast<BassPlayer*>(musi
 bool Music_LoadFile(const Text* name, Music* music, int copy) {
     BassPlayer& player = PlayerOf(music);
     const bool recording = EndsOn(name, "wav") || EndsOn(name, "ogg") || EndsOn(name, "mp3");
-    ArchiveFile* const file = Pak_FileOpen(Letters(name));
+    ArchiveFile* const file = Pak_FileOpen460410(Letters(name));
     if (!file) return false;
     Pak_Seek(file, kFromEnd);
     const int size = Pak_Tell(file);
     Pak_Seek(file, kFromStart);
-    char* const data = NewArray(size);
+    char* const data = static_cast<char*>(NewArray(size));
     Pak_Read(data, size, file);
     Pak_CloseFile(file);
 

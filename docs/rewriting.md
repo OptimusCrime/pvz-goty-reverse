@@ -7,7 +7,7 @@ function does, as somebody would who knows the rules of the game, not a transcri
 2. **Write it** in `src/pvzre/<folder>/<area>_<topic>.cpp` (folders: `re/source_structure.md`), up to about 300 lines a file, plain C++ in `namespace pvzre`, one comment line where the rule is not obvious.
    The declaration starts at the beginning of a line; `REPLACE(address, bytes taken off the stack, name, where each argument is)` follows it. `REPLACE_VOID` for void, float, double.
    - Fields: `game/records.h` (add missing ones there, sorted by offset, with a name that says what it is; do not rename others'). Kinds: `game/kinds.h`. Tables and variables of the original: `game/tables.h`.
-   - A number with a meaning gets a name. Several functions that do the same share a helper.
+   - A number with a meaning gets a name. What several files need is an `enum class` in `game/kinds.h` (`ZombieState`, `PlantState`, `AppState`, `HeightKind`, `Holds`, `Lesson`, `SquareKind`, `RowKind`, `HeadItem`, `ShieldKind`, `ItemKind`, `CoinKind`, `wares`) and the type of the record's field, so that the compiler finds a wrong one. Several functions that do the same share a helper.
    - Another rewritten function is called by its name (declare it at the top of the file). One that is not rewritten yet gets an `ORIGINAL(...)` line in a header of your area,
      `game/<area>_originals.h`; `REG(ecx, 0) STACK(1)`: argument 0 in ecx, 1 on the stack. Stack arguments: last one first, before the registers. Virtual functions: `CallVirtual<Result>(object, place in bytes, arguments ...)`.
    - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
@@ -26,3 +26,6 @@ leaves them out (`--all` takes them in). `python tools/find_wrong.py <recording>
 Helpers that work at the same time: a scratch folder and a `PVZRE_BUILD` each.
 
 `--rounds 3` looks again, with other numbers, at functions that agree but have not shown every way; the ways add up (a whole run does it by itself). Files called `*.cpp.draft` are not built: written, not proven.
+
+## Changing the shape of finished code
+Names, enums, folders: build before and after, then `python tools/same_program.py <old dll>`: every function must be the same, instruction by instruction. What differs is looked at and tested again.

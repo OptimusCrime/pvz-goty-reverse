@@ -34,8 +34,6 @@ constexpr Colour kSlate = Rgb(42, 42, 90), kGold = Rgb(213, 159, 43), kYellow = 
 inline const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);  // the framework's
 
 ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
-ORIGINAL(0x68EAD7, void*, NewArray, (std::size_t size), STACK(0))
-ORIGINAL(0x6A00DB, void, FreeArray, (void* block), STACK(0))
 void Music_Stop(Music* music);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
 void ToolTip_FreeTexts(ToolTip* tip);
@@ -49,7 +47,6 @@ inline void LoadPictures(const char* group) {
     Pictures_LoadGroup(g_newRecordsApp->resources, &name);
 }
 enum class Tune : int { Choosing = 6, Menu = 7, Garden = 8 };
-constexpr int kStateIntro = 2;   // of the program: the plants are chosen
 constexpr int kFromTheStart = -1;
 inline void PlayUnlessOn(Music* music, Tune tune) {
     if (music->tune == static_cast<int>(tune)) return;

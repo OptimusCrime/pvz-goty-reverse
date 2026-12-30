@@ -12,9 +12,7 @@ void ZenGarden_FreePot(Garden* garden, int* column, int* row);
 void ZenGarden_AddSnail(Garden* garden);
 
 namespace {
-enum State { kPlain = 0, kStands = 43, kWants = 44, kIsHappy = 45 };  // Plant::state in the garden
-constexpr int kSoundPlanted = 7, kSoundCoin = 4, kSoundWish = 0x47, kSilver = 1, kGold = 2, kFromPlant = 3;
-constexpr int kLessonWater = 0x17, kLessonKeepWatering = 0x18, kLessonTakeCan = 0x16;
+constexpr int kSoundPlanted = 7, kSoundCoin = 4, kSoundWish = 0x47, kFromPlant = 3;
 constexpr int kShopDialog = 4, kOtherDialog = 47;
 constexpr float kFastFrom = 25;
 }  // namespace
@@ -101,13 +99,13 @@ void ZenGarden_WaterPlant(Garden* garden, Plant* plant) {
     ++pot.waterings;
     const std::int64_t now = SecondsNowLong(nullptr);
     int earlier = RandomBelow(9);  // so that not all are dry at the same time
-    if (IsOneOf(garden->board->lesson, kLessonWater, kLessonKeepWatering)) earlier = 9;
+    if (IsOneOf(garden->board->lesson, Lesson::WaterIt, Lesson::KeepWatering)) earlier = 9;
     pot.wateredAt = now - earlier;
     PlaySound(garden->app, kSoundCoin);
-    Board_AddCoin(garden->board, plant->place.x + 40, plant->place.y, kSilver, kFromPlant);
+    Board_AddCoin(garden->board, plant->place.x + 40, plant->place.y, CoinKind::Silver, kFromPlant);
     if (pot.age == kFullGrown && pot.wish == 0) pot.wish = RandomBelow(2) + kNeedsSpray;
-    if (garden->board->lesson == kLessonWater) {
-        garden->board->lesson = kLessonKeepWatering;
+    if (garden->board->lesson == Lesson::WaterIt) {
+        garden->board->lesson = Lesson::KeepWatering;
         ShowLongAdvice(garden->board, names::gardenKeepWatering);
     }
 }
@@ -121,10 +119,10 @@ void ZenGarden_WishMet(Garden* garden, Plant* plant) {
     PlaySound(garden->app, kSoundWish);
     PlaySound(garden->app, kSoundCoin);
     const Rect& at = plant->place;
-    Board_AddCoin(garden->board, at.x + 40, at.y, kGold, kFromPlant);
+    Board_AddCoin(garden->board, at.x + 40, at.y, CoinKind::Gold, kFromPlant);
     if (!GrowsAtNight(plant->type) && !GrowsInWater(plant->type)) return;
-    Board_AddCoin(garden->board, at.x + 10, at.y, kGold, kFromPlant);
-    Board_AddCoin(garden->board, at.x + 70, at.y, kGold, kFromPlant);
+    Board_AddCoin(garden->board, at.x + 10, at.y, CoinKind::Gold, kFromPlant);
+    Board_AddCoin(garden->board, at.x + 70, at.y, CoinKind::Gold, kFromPlant);
 }
 REPLACE_VOID(0x52CB70, 4, ZenGarden_WishMet, s0, esi)
 
@@ -163,29 +161,29 @@ void ZenGarden_UpdatePlantNeeds(Garden* garden, Plant* plant) {
     PlaySound(garden->app, kSoundCoin);
     const int drawn = RandomBelow(1000);
     const bool gold = Curve_WholeNumber(kFreshMinutes, kTiredMinutes, ZenGarden_PlantIsHappy(garden, plant), 0, 80, kStraight) + drawn < 100;
-    Board_AddCoin(garden->board, plant->place.x, plant->place.y, gold ? kGold : kSilver, kFromPlant);
+    Board_AddCoin(garden->board, plant->place.x, plant->place.y, gold ? CoinKind::Gold : CoinKind::Silver, kFromPlant);
 }
 REPLACE_VOID(0x530800, 0, ZenGarden_UpdatePlantNeeds, edi, esi)
 
 // How the plant and its pot look, by what it wants.
 void ZenGarden_UpdateLook(Garden* garden, Plant* plant) {
     PottedPlant& pot = PotOf(garden, plant);
-    const int was = plant->state;
+    const PlantState was = plant->state;
     const int need = ZenGarden_PlantNeed(&pot);
-    if (need == kNeedsWater) plant->state = kPlain;
-    else if (need != kNeedsNothing) plant->state = kWants;
-    else if (ZenGarden_WishMetToday(&pot)) plant->state = kIsHappy;
-    else plant->state = plant->asleep ? kPlain : kStands;
+    if (need == kNeedsWater) plant->state = PlantState::Plain;
+    else if (need != kNeedsNothing) plant->state = PlantState::GardenWants;
+    else if (ZenGarden_WishMetToday(&pot)) plant->state = PlantState::GardenHappy;
+    else plant->state = plant->asleep ? PlantState::Plain : PlantState::GardenStands;
     if (was == plant->state) return;
 
     const Plant* under = PotUnder(garden->board, plant->column, plant->row);
     if (under && !GrowsInWater(plant->type)) {
         Animation& potAnimation = AnimationOf(garden->app, under->animations[0]);
-        void* const picture = IsOneOf(plant->state, kStands, kWants, kIsHappy) ? g_pictureWateredPot : nullptr;
+        void* const picture = IsOneOf(plant->state, PlantState::GardenStands, PlantState::GardenWants, PlantState::GardenHappy) ? g_pictureWateredPot : nullptr;
         Reanim_SetPictureOfTrack(&potAnimation, names::partPot, picture);
     }
-    if (was == kIsHappy) ZenGarden_RemoveGlow(garden, plant);
-    if (plant->state == kIsHappy) {
+    if (was == PlantState::GardenHappy) ZenGarden_RemoveGlow(garden, plant);
+    if (plant->state == PlantState::GardenHappy) {
         Plant_SetAsleep(plant, false);
         ZenGarden_AddGlow(garden, plant);
     } else if (Plant_SleepsByDay(plant->type) && !IsOneOf(garden->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium)) {
@@ -220,7 +218,7 @@ void ZenGarden_LessonPickCan(Garden* garden) {
     }
     Tutorial_ShowArrow(board, x + 10, place.y + 10);
     ShowLongAdvice(garden->board, names::gardenTakeCan);
-    garden->board->lesson = kLessonTakeCan;
+    garden->board->lesson = Lesson::TakeCan;
 }
 REPLACE_VOID(0x530090, 4, ZenGarden_LessonPickCan, s0)
 

@@ -94,7 +94,7 @@ void SetName(ButtonWidget* button, std::uint32_t name) {
 }
 // Which of the ways out there are here.
 void ChooseButtons(OptionsDialog* dialog) {
-    constexpr int kPlantsAreChosen = 2, kAlmanacLevel = 15;
+    constexpr int kAlmanacLevel = 15;
     App* const app = dialog->app;
     const Player* const player = app->player;
     if (dialog->fromMenu) {
@@ -105,7 +105,7 @@ void ChooseButtons(OptionsDialog* dialog) {
     }
     const bool gardens = IsOneOf(app->mode, Mode::Garden, Mode::Tree);
     if (gardens || app->mode == Mode::Unfinished) Hide(dialog->restart);
-    const bool choosing = app->state == kPlantsAreChosen;
+    const bool choosing = app->state == AppState::Intro;
     if (choosing && !Intro_IsNextRound(app->board->intro)) Hide(dialog->restart);
     const bool hasAlmanac = player && (player->finished > 0 || player->level >= kAlmanacLevel);
     if (!hasAlmanac || choosing || gardens || dialog->fromMenu) Hide(dialog->almanac);

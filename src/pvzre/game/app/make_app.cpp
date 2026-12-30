@@ -7,6 +7,7 @@
 namespace pvzre {
 void Board_TrySave(Board* board);
 void App_RemoveBoard(App* app);
+TypedWord* Input_DeleteWord(TypedWord* word);
 struct CardPictures;
 void AlmanacCard_FreeAll(CardPictures* cards);
 void Filter_FreeCopies();
@@ -22,7 +23,6 @@ struct TextList { void* proxy; int unused[4]; void* head; int count; };
 static_assert(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C);
 ORIGINAL(0x45C0F0, TextList*, Texts_Construct, (TextList* list), STACK(0))
 ORIGINAL(0x45C300, void, Texts_Clear, (TextList* list), REG(esi, 0))
-ORIGINAL(0x453E30, void, Input_DeleteWord, (TypedWord* word), REG(esi, 0))
 ORIGINAL(0x6A209A, std::int64_t, SecondsNow, (std::int64_t* unused), STACK(0))
 ORIGINAL(0x471BF0, void*, PlayerList_Construct, (void* list), STACK(0))
 ORIGINAL(0x51EE30, void, RegisterTriangleDrawers, (), )

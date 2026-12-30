@@ -104,8 +104,8 @@ void Upsell_SceneRoof(Intro* intro) {
     Board* const board = intro->board;
     Begin(intro);
     board->scene = Scene::Roof;
-    for (int row = 0; row < 6; ++row) board->rowKinds[row] = row < 5 ? 1 : 0;
-    for (auto& column : board->squares) for (int row = 0; row < 6; ++row) column[row] = board->rowKinds[row] ? 1 : 2;
+    for (int row = 0; row < 6; ++row) board->rowKinds[row] = row < 5 ? RowKind::Lawn : RowKind::Bare;
+    for (auto& column : board->squares) for (int row = 0; row < 6; ++row) column[row] = board->rowKinds[row] != RowKind::Bare ? SquareKind::Grass : SquareKind::Bare;
     Build(intro, kRoofPlants, kRoofZombies);
     intro->app->mute = false;
 }

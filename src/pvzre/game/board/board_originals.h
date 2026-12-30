@@ -23,7 +23,7 @@ void Sound_Release(SoundVoices* sounds, int kind);
 void Sound_PauseAll(SoundVoices* sounds, bool pause);
 void Music_Pause(Music* music, bool pause);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
-void Tutorial_SetState(Board* board, int state);
+void Tutorial_SetState(Board* board, Lesson state);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
 // effects and animations
 ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* system), STACK(0))
@@ -50,7 +50,7 @@ void Attachment_EndParticlesOfKind(std::uint32_t* attached, int kind);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
 float Curve_SCurve(float at);
 float Random_Between(float from, float to);
-Coin* Board_AddCoin(Board* board, int x, int y, int type, int way);
+Coin* Board_AddCoin(Board* board, int x, int y, CoinKind type, int way);
 ORIGINAL(0x51F8B0, WeightedSquare*, WeightedPick_Grid, (WeightedSquare* list, int count), REG(edi, 1) STACK(0))
 ORIGINAL(0x51FB50, void, WeightedRow_Taken, (RowPick* rows, int row), REG(ecx, 0) REG(edx, 1))
 ORIGINAL(0x51FA20, int, WeightedRow_Pick, (RowPick* rows), REG(edi, 0))
@@ -145,7 +145,7 @@ void CrazyDave_Update(App* app);
 void Challenge_SetAllowedZombies(Challenge* challenge);
 
 // under the pointer and at a click
-void ZenGarden_UseHeldTool(Garden* garden, int tool, int x, int y);
+void ZenGarden_UseHeldTool(Garden* garden, Holds tool, int x, int y);
 bool ZenGarden_PlantThirsty(Garden* garden, Plant* plant);
 bool ZenGarden_WantsChocolate(Garden* garden, Plant* plant);
 GridItem* ZenGarden_FindSnail(Garden* garden);

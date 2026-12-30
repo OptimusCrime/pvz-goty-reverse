@@ -4,7 +4,6 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-enum { kWaits = 79, kSpawns, kStamps, kSendsBungees, kBungeesWork, kBungeesLeave, kThrowsVan, kHeadComes };
 constexpr int kSoundMoves = 89, kSoundRope = 44, kSoundStamp = 40, kStampedFrom = 5;  // sounds; the first column its foot reaches
 constexpr int kBungees = 3;
 inline int& g_soundVan = *reinterpret_cast<int*>(0x72ED6C);
@@ -18,7 +17,7 @@ bool InItsRows(const Plant& p, int row) { return p.row >= row && p.row <= row + 
 }
 
 void Boss_StartWaiting(Zombie* boss) {
-    boss->state = kWaits;
+    boss->state = ZombieState::BossWaits;
     boss->stateTime = RandomBelow(101) + 100;
     Zombie_PlayTrack(boss, "anim_idle", 0, 0, 6);
 }
@@ -26,7 +25,7 @@ REPLACE_VOID(0x5494B0, 0, Boss_StartWaiting, eax)
 
 void Boss_StartVan(Zombie* boss) {
     Wake(boss);
-    boss->state = kThrowsVan;
+    boss->state = ZombieState::BossThrowsVan;
     boss->targetRow = RandomBelow(4);
     boss->targetColumn = RandomBelow(3);
     Zombie_PlayTrack(boss, "anim_RV_1", 3, 20, 16);
@@ -51,7 +50,7 @@ void Boss_StartSpawn(Zombie* boss) {
     static constexpr const char* kParts[] = {"anim_spawn_1", "anim_spawn_2", "anim_spawn_3", "anim_spawn_4", "anim_spawn_5"};
     static constexpr int kLeast[] = {450, 350, 150};
     Wake(boss);
-    boss->state = kSpawns;
+    boss->state = ZombieState::BossSpawns;
     if (boss->stage >= 0 && boss->stage <= 2) boss->count = kLeast[boss->stage] + RandomBelow(101);
     boss->targetRow = Board_PickRow(boss->board, Z::Ordinary);
     Zombie_PlayTrack(boss, kParts[boss->targetRow], 3, 20, 12);
@@ -81,7 +80,7 @@ REPLACE(0x549AD0, 4, Boss_StompArea, s0, edi)
 void Boss_Stomp(Zombie* boss) {
     static constexpr const char* kParts[] = {"anim_stomp_1", "anim_stomp_2", "anim_stomp_3", "anim_stomp_4"};
     Wake(boss);
-    boss->state = kStamps;
+    boss->state = ZombieState::BossStamps;
     boss->stampIn = RandomBelow(1001) + 5500;
     int rows[4], count = 0;
     for (int row = 0; row < 4; ++row) if (Boss_StompArea(boss, row)) rows[count++] = row;
@@ -102,7 +101,7 @@ REPLACE_VOID(0x549B60, 0, Boss_StompHits, eax)
 
 void Boss_StartBungees(Zombie* boss) {
     Wake(boss);
-    boss->state = kSendsBungees;
+    boss->state = ZombieState::BossSendsBungees;
     boss->bungeesIn = RandomBelow(1001) + 4000;
     boss->targetColumn = RandomBelow(3);
     Zombie_PlayTrack(boss, "anim_bungee_1_enter", 3, 20, 12);
@@ -113,7 +112,7 @@ REPLACE_VOID(0x549C30, 0, Boss_StartBungees, eax)
 
 // Three of them, on columns side by side. (Without room for one the original goes on with none and ends there.)
 void Boss_AddBungee(Zombie* boss) {
-    boss->state = kBungeesWork;
+    boss->state = ZombieState::BossBungeesWork;
     for (int i = 0; i < kBungees; ++i) {
         Zombie* z = NewZombieIn(boss->board, 0, Z::Bungee, 0);
         Zombie_BungeePickTarget(z, boss->targetColumn + i);
@@ -124,7 +123,7 @@ void Boss_AddBungee(Zombie* boss) {
 REPLACE_VOID(0x549D60, 4, Boss_AddBungee, s0)
 
 void Boss_BungeesLeave(Zombie* boss) {
-    boss->state = kBungeesLeave;
+    boss->state = ZombieState::BossBungeesLeave;
     for (int i = 0; i < kBungees; ++i) {
         Zombie* z = boss->board->zombies.Find(boss->followers[i]);
         if (!z || z->held <= 0) continue;
@@ -137,11 +136,10 @@ REPLACE_VOID(0x549E10, 0, Boss_BungeesLeave, eax)
 
 // None is left, or one is on its way up.
 bool Boss_BungeesGone(Zombie* boss) {
-    constexpr int kGoesUp = 8;
     bool none = true;
     for (int i = 0; i < kBungees; ++i)
         if (const Zombie* z = boss->board->zombies.Find(boss->followers[i])) {
-            if (z->state == kGoesUp) return true;
+            if (z->state == ZombieState::BungeeRises) return true;
             none = false;
         }
     return none;
@@ -149,7 +147,7 @@ bool Boss_BungeesGone(Zombie* boss) {
 REPLACE(0x549EA0, 0, Boss_BungeesGone, eax)
 
 void Boss_HeadEnter(Zombie* boss) {
-    boss->state = kHeadComes;
+    boss->state = ZombieState::BossHeadComes;
     boss->headDownIn = RandomBelow(1001) + 4000;
     Zombie_PlayTrack(boss, "anim_head_enter", 3, 20, 12);
     PlayVaried(boss->app, kSoundMoves);

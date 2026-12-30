@@ -21,8 +21,8 @@ Shadow ShadowOf(const Plant* plant) {
         }
         case PlantKind::PuffShroom: return {kUsualX, 42, 0.5f};
         case PlantKind::SunShroom:
-            if (plant->state == 23) return {kUsualX, 42, 0.5f};
-            if (plant->state == 24) return {kUsualX, 42, static_cast<float>(BodyOf(plant).at * 0.5 + 0.5)};  // grows
+            if (plant->state == PlantState::SunSmall) return {kUsualX, 42, 0.5f};
+            if (plant->state == PlantState::SunGrows) return {kUsualX, 42, static_cast<float>(BodyOf(plant).at * 0.5 + 0.5)};  // grows
             return {kUsualX, 42, 1};
         case PlantKind::UmbrellaLeaf: return {-7, 52, 0.5f};
         case PlantKind::FumeShroom: case PlantKind::GloomShroom: return {kUsualX, 47, 1.3f};
@@ -179,11 +179,11 @@ Plant* PumpkinBehind(Plant* plant) {
 }
 // Without an animation: one picture, that flashes when the packet at the pointer does not fit here.
 void DrawAsPicture(Plant* plant, Graphics* g, void* picture, float x, float y) {
-    constexpr int kFlashTime = 90, kShovelStep = 16;
+    constexpr int kFlashTime = 90;
     Board* board = plant->board;
     const PlantKind held = board ? Board_PointerSeed(board) : PlantKind::None;
     const auto fits = [&](int column) { return Board_CanPlantAt(board, column, plant->row, held) == 0; };
-    if ((Plant_IsUpgradeSquare(plant, held) && fits(plant->column)) || (held == PlantKind::CobCannon && fits(plant->column - 1)) || (board && board->lesson == kShovelStep)) {
+    if ((Plant_IsUpgradeSquare(plant, held) && fits(plant->column)) || (held == PlantKind::CobCannon && fits(plant->column - 1)) || (board && board->lesson == Lesson::ShovelTaken)) {
         Graphics_SetColorizeImages(g, true);
         int room[4];
         Graphics_SetColor(g, Colour_Flash(reinterpret_cast<Colour*>(room), kFlashTime, board->counter));

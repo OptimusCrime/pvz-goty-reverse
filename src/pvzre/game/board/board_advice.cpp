@@ -10,9 +10,7 @@ bool Board_NextParticleSystem(Board* board, Particles** at);
 bool Board_NextTrailEffect420740(Board* board, Animation** at);
 
 namespace {
-constexpr int kHoldsPacket = 1, kHoldsLyingPacket = 2, kHoldsCannon = 8, kHoldsGardenPlant = 16;
 constexpr int kFirstTool = 6, kLastTool = 15, kTreeFood = 14;
-constexpr int kCannonLoaded = 37;
 
 // The next record that is in use and has not ended; -1 behind the last one, as the original leaves it.
 template <class T> bool NextInPool(Pool<T>& pool, T** at) {
@@ -124,13 +122,13 @@ bool Board_ToolUnlocked(Board* board, int tool) {
     const int* bought = app.player->bought;
     switch (tool) {
     case 6: return true;                 // the can
-    case 7: return bought[14] > 0;
-    case 8: return bought[15] > 0;
-    case 9: return bought[16] > 0;
-    case 10: return bought[26] > 0;
-    case 11: return bought[17] > 0;
-    case 13: return bought[19] > 0;
-    case 15: return bought[18] != 0 || bought[25] != 0 || bought[27] != 0;  // another garden to go to
+    case 7: return bought[wares::kFertilizer] > 0;
+    case 8: return bought[wares::kBugSpray] > 0;
+    case 9: return bought[wares::kPhonograph] > 0;
+    case 10: return bought[wares::kChocolate] > 0;
+    case 11: return bought[wares::kGlove] > 0;
+    case 13: return bought[wares::kWheelbarrow] > 0;
+    case 15: return bought[wares::kMushroomGarden] != 0 || bought[wares::kAquarium] != 0 || bought[wares::kTree] != 0;  // another garden to go to
     default: return false;
     }
 }
@@ -153,12 +151,12 @@ REPLACE(0x40E360, 8, Board_FirstTool, edi, s0, s1)
 // Puts back what is in the hand. A packet of the lawn lies there again, the first time for longer.
 void Board_DropPacketBack(Board* board) {
     const Hand& hand = *board->hand;
-    if (hand.holds == kHoldsLyingPacket) {
+    if (hand.holds == Holds::LyingPacket) {
         Coin& coin = board->coins.block[hand.coin & 0xFFFF];
         coin.collected = false;
         if (coin.timesDropped == 0 && coin.lying > 1200) coin.lying = 1200;
         ++coin.timesDropped;
-    } else if (hand.holds == kHoldsPacket) board->bank->packets[hand.slot].ready = true;
+    } else if (hand.holds == Holds::Packet) board->bank->packets[hand.slot].ready = true;
     Board_ClearPointer(board);
 }
 REPLACE_VOID(0x410200, 0, Board_DropPacketBack, eax)
@@ -166,22 +164,22 @@ REPLACE_VOID(0x410200, 0, Board_DropPacketBack, eax)
 // The plant in the hand, or none.
 PlantKind Board_PointerSeed(Board* board) {
     const Hand& hand = *board->hand;
-    if (hand.holds == kHoldsGardenPlant) {
+    if (hand.holds == Holds::Wheelbarrow) {
         if (const PottedPlant* pot = ZenGarden_InWheelbarrow(board->app->garden)) return pot->type;
     }
-    if (hand.holds < 1 || hand.holds > 5) return PlantKind::None;
+    if (hand.holds < Holds::Packet || hand.holds > Holds::BarrowPlant) return PlantKind::None;
     return hand.type == PlantKind::Imitater ? hand.copied : hand.type;
 }
 REPLACE(0x410190, 0, Board_PointerSeed, eax)
 
 // A loaded cannon is clicked: the pointer aims, for 30 updates without effect.
 void Board_AimCannon(Plant* cannon, int x, int y) {
-    if (cannon->state != kCannonLoaded) return;
+    if (cannon->state != PlantState::CannonReady) return;
     Board* board = cannon->board;
     Board_ClearPointer(board);
     Hand& hand = *board->hand;
     hand.type = PlantKind::None;
-    hand.holds = kHoldsCannon;
+    hand.holds = Holds::CannonAim;
     hand.slot = -1;
     hand.coin = 0;
     hand.cannon = cannon->id;
@@ -197,7 +195,7 @@ void Board_PauseSet(Board* board, bool paused) {
     board->paused = paused;
     if (paused) {
         if (app->player->money > 0) board->moneyShown = 1000;
-        if (app->state == 2) return;  // the plants are being chosen
+        if (app->state == AppState::Intro) return;  // the plants are being chosen
         Sound_PauseAll(app->sounds, true);
         Music_Pause(app->music, true);
         return;
