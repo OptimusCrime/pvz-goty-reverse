@@ -1185,3 +1185,4 @@ SharedCache_Announce,0x612c40->0x612c42,the library's own check of a place it ha
 DirectX_GetErrorName,0x604828->0x604871,not code: a table that is read as instructions
 DirectX_GetErrorName,0x604828->0x60482a,not code: a table that is read as instructions
 Text_LoadListOrStop,0x527b5e->0x527b6d,the words before the name alone are longer than 15 letters
+GameApp_ShowAvatarTermsDialog,0x454fa2->0x454fad,only when there is no memory left
