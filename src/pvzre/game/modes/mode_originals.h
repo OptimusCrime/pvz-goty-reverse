@@ -182,7 +182,7 @@ ORIGINAL(0x6A00DB, void, Crt_Free, (void* block), STACK(0))
 ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))
 ORIGINAL(0x448FF0, void, Definition_Free, (const void* layout, void* definition), STACK(1) STACK(0))
 ORIGINAL(0x47C750, Animation*, Effects_AddReanim, (Pool<Animation>* animations), REG(edi, 0))
-ORIGINAL(0x407170, Attachment*, Pool_AddAttachment, (Pool<Attachment>* attachments), REG(esi, 0))
+Attachment* Pool_AddAttachment(Pool<Attachment>* pool);
 void Animation_EnsureAtlas(int kind, AnimationData* data);
 void Attacher_Update(Animation* animation, int track);
 ORIGINAL(0x526F00, void, Particles_CrossFadeSystem, (Particles* system, const char* emitter), STACK(0) REG(eax, 1))

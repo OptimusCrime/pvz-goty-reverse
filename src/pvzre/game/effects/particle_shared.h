@@ -97,11 +97,12 @@ static_assert(sizeof(Particle) == 0xA0 && sizeof(Emitter) == 0xB0 && sizeof(Part
 struct ParticleLook { bool hasColour[4], hasScale, hasStretch, hasAngle, hasPlace; float colour[4], scale, stretch, angle, x, y; };
 static_assert(sizeof(ParticleLook) == 0x2C);
 
+struct Direction;
+float Vector_Length(const Direction* vector);
+Direction* Vector_Normalise(Direction* result, const Direction* vector);
 namespace effects {
 ORIGINAL(0x436E20, float, Math_Cos, (float angle), STACK(0))
 ORIGINAL(0x422D30, float, Math_Sin, (float angle), STACK(0))
-float Vector_Length(const Point* vector);
-Point* Vector_Normalise(Point* result, const Point* vector);
 ORIGINAL(0x6A20EB, void, Crt_srand, (std::uint32_t seed), STACK(0))
 ORIGINAL(0x6A20FD, int, Crt_rand, (), REG(eax, 0))
 ORIGINAL(0x6A0DB3, int, Crt_stricmp, (const char* a, const char* b), STACK(1) STACK(0))

@@ -14,6 +14,7 @@ ORIGINAL(0x69FD92, void*, Dialog_NewBlock, (int size), STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
 void GameSelector_SyncPlayer(void* screen, bool changed);
 
+ORIGINAL(0x536040, void*, AvatarTermsDialog_Construct, (void* place, App* app), STACK(1) STACK(0))
 namespace {
 enum Dialog_ { kQuit = 13, kLeaveGame = 22, kUsers = 29, kNewUser = 30, kDeleteUser = 31, kRenameUser = 32, kNewUserWrong = 33, kRenameWrong = 34, kCloudUpload = 56 };
 enum Buttons { kYesNo = 1, kOkCancel = 2, kOkOnly = 4 };
@@ -55,6 +56,18 @@ void App_ShowCreateUserDialog(App* app) {
     CallVirtual<void>(app, 0x12C, kNewUser, dialog);
 }
 REPLACE_VOID(0x455A80, 0, App_ShowCreateUserDialog, edi)
+
+// The terms for the maker of faces: three quarters of the window, in its middle.
+void GameApp_ShowAvatarTermsDialog(App* app) {
+    constexpr int kTerms = 0x34, kTermsDialogSize = 0x1BC;
+    void* const room = Dialog_NewBlock(kTermsDialogSize);
+    void* const dialog = room ? AvatarTermsDialog_Construct(room, app) : nullptr;
+    const int width = FieldAt<int>(app, 0xC0), height = FieldAt<int>(app, 0xC4);
+    CallVirtual<void>(dialog, 0xA0, width / 8, height / 8, width - width / 4, height - height / 4);
+    CallVirtual<void>(app, 0x12C, kTerms, dialog);
+    Focus(app, dialog);
+}
+REPLACE_VOID(0x454F70, 0, GameApp_ShowAvatarTermsDialog, esi)
 
 // The name so far stands in the field, all of it chosen.
 void App_ShowRenameUserDialog(App* app, const Text* name) {
