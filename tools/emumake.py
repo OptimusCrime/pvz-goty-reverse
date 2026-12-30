@@ -68,6 +68,7 @@ class Makes:
         d, m, board = self.d, self.m, self.m.board; pick = lambda *some: rng.choice((0, *some)); give("board", board)
         pokes.update({(board + 0x160, 4): pick(*d.stones), (board + 0x164, 4): pick(*d.stones), (board + 0x16C, 4): pick(d.tip), (board + 0x170, 4): pick(*d.children), (board + 0x174, 4): pick(self.message), (self.message, 4): m.app, (self.message + 0x44, 4): pick(*d.children)})
         [d.text(d.tip + 0x1C * i) for i in range(3)]
+        if rng.random() < .3: pokes[board + 0x160, 4] = 0
         for at in (0xA8, 0xC4, 0xE0, 0xFC, 0x118, 0x134, 0x158):
             if rng.random() < .15: pokes[board + at, 4] = 0
     Board_Delete = Board_Destruct
@@ -87,7 +88,11 @@ class Makes:
         flags(app + 0x915, 1, .5); flags(app + 0x9E4, 1, .5); flags(user + 0x24, 21, pick((0, .2, 1))); flags(user + 0x39, 21, pick((0, .3, 1))); pokes.update({(user + at, 4): pick((0, 1)) for at in range(0x354, 0x364, 4)})
         bank = m.u32(m.board + 0x15C); pokes[bank + 0x24, 4] = pick((0, 1, 6)); music = m.u32(app + 0x95C); pokes.update({(music + 8, 4): pick((6, 7, 8, 1, 2)), (music + 4, 4): pick((0, self.voices, self.voices)), **{(music + at, 4): pick((0xFFFFFFFF, 5)) for at in (0xC, 0x10, 0x14)}})
     def ChallengeScreen_Construct(self, pokes, rng, give): give("page", rng.randrange(4))
-    def AwardScreen_Construct(self, pokes, rng, give): give("kind", rng.choice((0, 0, 0, 1, 2, 3))); give("achievements", rng.randrange(2))
+    def AwardScreen_Construct(self, pokes, rng, give):
+        give("kind", rng.choice((0, 0, 0, 1, 2, 3))); give("achievements", rng.randrange(2)); user, app, way = self.m.user, self.m.app, rng.random()
+        if way < .2: give("kind", 0); give("achievements", 0); pokes[app + 0x94C, 4] = user
+        if way < .06: pokes.update({(user + 0x58 + 4 * i, 4): 99 for i in range(1, 100)}); pokes[user + 0x58, 4] = 1; pokes[app + 0x918, 4] = 31  # every trophy there is
+        elif way < .2: pokes.update({(user + 0x50, 4): rng.choice((24, 25, 25, 26)), (user + 0x58, 4): 0, (app + 0x918, 4): 0, (app + 0x9E4, 1): 0, (app + 0x998, 4): rng.choice((0, 0, self.licence)), (app + 0x9E0, 4): rng.choice((0, 1, 1, 1)), (user + 0x374, 4): rng.choice((0, 1))})
     def ChallengeScreen_Destruct(self, pokes, rng, give): pokes[self.block + 0x1DC, 4] = rng.choice((0, self.d.tip, self.d.tip)); [self.d.text(self.d.tip + 0x1C * i) for i in range(3)]
     def Pointer_Construct(self, pokes, rng, give):
         if rng.random() < .5: pokes.update({(self.m.app + 0x868, 4): self.m.board, (self.m.app + 0x918, 4): 30})

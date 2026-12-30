@@ -13,6 +13,10 @@ class Left:
         for at, code in zip((4, 8, 0xC, 0x10, 0x14), self.codes): m.put(self.table + at, code)
         self.text = m.alloc(0x1C); self.far = m.alloc(0x100); self.dialog = m.alloc(0x200); self.field = m.alloc(0x100); m.put(self.dialog + 0x194, self.field); self.cell = m.alloc(4); m.put(self.cell, self.archive)
         b.places |= {"Named": [self.dialog]}
+        def system(words, name, value):
+            def act(x): b.outside.append(f"{name} {[x.arg(i) for i in range(words)]}"); x.ret(value, 4 * words)
+            at = m.alloc(16); m.replace(at, act); return at
+        m.put(0x6D53DC, system(0, "active window", 0x4321)); m.put(0x6D52A4, system(4, "message", 1))
         # A numbered piece of music has a gap after its number that nobody fills: the original copies there what an earlier text left on the stack. It is emptied, then the original goes on.
         self.no_gap = m.alloc(0x20); code = bytes.fromhex("8B442408 C7400400000000") + m.read(0x461C50, 6); m.write(self.no_gap, code + b"\xE9" + (0x461C56 - (self.no_gap + len(code) + 5) & 0xFFFFFFFF).to_bytes(4, "little"))
 def begin(b, put, say):
@@ -64,6 +68,8 @@ def _(b, pokes, mine, give, rng, exact):
     pokes[node + 0x10, 4] = pick((4, 5))
     if "load music" in b.desk.answers: pokes[b.desk.answers["load music"], 4] = pick((0, 1, 1))
     for at, black in ((top, 1), (m.u32(top), 1), (m.u32(top + 8), 1), (node, 0)): pokes[at + 0x40, 1] = black  # as the library colours a tree
+@hint("App_ErrorBox")
+def _(b, pokes, mine, give, rng, exact): app = b.m.app; pokes[0x731CDC, 4] = rng.choice((0, app, app)); pokes[app + 0x374, 4] = rng.choice((0, 0x1234)); give("words", 0x111); give("heading", 0x222)
 @hint("Text_TrimName")
 def _(b, pokes, mine, give, rng, exact):
     c = b.left; give("dialog", c.dialog); give("result", c.text); text(pokes, c.field + 0xA4, c.far, b"".join(rng.choice((b" ", b" ", b"a", b"B", b"cde")) for _ in range(rng.choice((0, 1, 2, 5, 12, 30)))))
