@@ -1350,3 +1350,15 @@ String_ReplaceChars,0x5289ba->0x5289bc,"the letters of a text never lie before t
 String_ReplaceChars,0x528a73->0x528a75,"the length was looked at right before"
 String_ReplaceChars,0x528a97->0x528b59,"it only grew because the length is more than there was room for, so it is not 0"
 StringVectorPlace_Plus,0x529c3a->0x529c44,"the error above has ended the game"
+SharedCache_CloseRead,0x6127f6->0x6127f8,the library's own check of a place it has just made
+SharedCache_CloseWrite,0x612b36->0x612b38,the library's own check of a place it has just made
+SharedCache_Announce,0x612c40->0x612c42,the library's own check of a place it has just made
+DirectX_GetErrorName,0x604828->0x604871,not code: a table that is read as instructions
+DirectX_GetErrorName,0x604828->0x60482a,not code: a table that is read as instructions
+Text_LoadListOrStop,0x527b5e->0x527b6d,the words before the name alone are longer than 15 letters
+GameApp_ShowAvatarTermsDialog,0x454fa2->0x454fad,only when there is no memory left
+GameApp_OpenBrowser,0x458235->0x458237,the heading always has 14 letters
+GameApp_OpenBrowser,0x458254->0x458263,the word on the button always has 18 letters
+GameApp_ShowOpeningBrowser,0x45835a->0x458369,the words always have 17 letters
+GameApp_ShowOpeningBrowser,0x45837a->0x458389,the words always have 17 letters
+GameApp_ShowOpeningBrowser,0x4583a2->0x4583a4,the text for the button is always empty
