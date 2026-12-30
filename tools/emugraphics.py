@@ -6,6 +6,7 @@ from unicorn import UC_HOOK_CODE
 from survey import IMG
 from brief import offset
 from emuwidgets import checks as asserts
+import emusurfaces
 
 PREFIXES = ("game/graphics_", "game/font_", "game/direct3d_", "game/directdraw_")
 AREA = (0x561EA0, 0x5BD100), (0x5C8330, 0x5C9800), (0x5F6B40, 0x5F6D90)
@@ -20,7 +21,7 @@ LONG = ("ImageFont_DrawStringEx",)  # a text of more letters than a font can kee
 WIDE = ("FontData_HandleCommand",)  # so many commands that it gets four times as long
 # Objects of DirectX by kind: place in the table -> words taken off, the object's own address among them
 DEVICE = {0: 3, 8: 1, 0xC: 2, 0x10: 3, 0x14: 1, 0x18: 1, 0x20: 3, 0x28: 7, 0x34: 2, 0x50: 3, 0x64: 6, 0x8C: 3, 0x94: 4}; SURFACE = {0: 3, 8: 1, 0x14: 6, 0x44: 2, 0x58: 2, 0x64: 5, 0x68: 2, 0x7C: 2, 0x80: 2}
-DRAW = {0: 3, 8: 1, 0x14: 5, 0x18: 4, 0x50: 3}; DIRECT3D = {0: 3, 8: 1, 0x10: 4, 0x18: 4}; PALETTE = {8: 1, 0x10: 5}
+DRAW = {0: 3, 8: 1, 0x14: 5, 0x18: 4, 0x50: 3}; DIRECT3D = {0: 3, 8: 1, 0x10: 4, 0x18: 4}; PALETTE = {8: 1, 0x10: 5}; DRAW |= emusurfaces.DRAW; SURFACE |= emusurfaces.SURFACE
 FONTS = ("ImageFont_", "FontData_", "SysFont_", "FontLayer_", "ActiveFontLayer_", "CharData_")
 
 def checks(lines):
@@ -139,7 +140,7 @@ class Drawing:
         kind, new = x.u32(self.program + 4), x.u32(self.program + 8); self.note(f"looks for {self.text(x.arg(1))} {self.text(x.arg(2))} {x.read(x.u32(0x731CDC) + 0x574, 1)}"); out = x.arg(0); x.put(out, self.shared[0] if kind == 1 else 0, self.images[0] if kind == 2 else 0); x.write(out + 8, bytes(1)); x.write(x.arg(3), bytes((new,))); x.ret(out, 16)
     def make_card(self):
         """The graphics card: objects that note their calls, pictures in one texture and in several, corners and triangles."""
-        b, m = self.b, self.m; begin = m.top; kinds = {"device": DEVICE, "surface": SURFACE, "draw": DRAW, "direct3D": DIRECT3D, "palette": PALETTE}; self.failing = m.alloc(4); self.locked = m.alloc(0x10010); self.ability = m.alloc(0x20); self.tables = {}
+        b, m = self.b, self.m; begin = m.top; kinds = {"device": DEVICE, "surface": SURFACE, "draw": DRAW, "direct3D": DIRECT3D, "palette": PALETTE, "clipper": emusurfaces.CLIPPER}; self.failing = m.alloc(4); self.locked = m.alloc(0x10010); self.ability = m.alloc(0x20); self.tables = {}
         for kind, places in kinds.items():
             table = self.tables[kind] = m.alloc(0x100)
             for at, words in places.items(): m.put(table + at, self.stub(lambda x, kind=kind, at=at, words=words: self.directx(x, kind, at, words)))
@@ -159,7 +160,7 @@ class Drawing:
             if number: node, end = m.alloc(0x2C), m.u32(c + 0x74); m.put(node, end, end); m.put(end, node, node); m.put(c + 0x78, 1); self.kept_matrix = node + 8
         add = lambda slot, name, words, result: m.put(slot, self.stub(lambda x: (self.note(f"{name} {[self.shown(x.arg(i)) for i in range(words)]}"), x.ret(result(x), 4 * words))[1]))
         add(0x6D50C8, "finds", 2, lambda x: x.arg(1) + 5); add(0x6D514C, "makes a guard", 1, lambda x: 0); add(0x6D5158, "drops a guard", 1, lambda x: 0)
-        self.side = m.alloc(0xD64); m.call(0x561EA0, m.app, ecx=self.side); m.put(self.side + 0x30, self.cards[0]); self.screen = m.alloc(16); self.whole = self.functions({0: "p", 0x80: "pp", 0xC4: "p"}); self.pages = [m.alloc(0xEC) for _ in range(4)]; [m.put(a, self.whole) for a in self.pages]
+        self.side = m.alloc(0xD64); m.call(0x561EA0, m.app, ecx=self.side); m.put(self.side + 0x30, self.cards[0]); self.screen = m.alloc(16); self.whole = self.functions({0: "p", 0x80: "pp", 0x94: "rc", 0xC4: "p"}); self.pages = [m.alloc(0xEC) for _ in range(4)]; [m.put(a, self.whole) for a in self.pages]
         for p in self.pixels[:4]: m.put(answer + 0x20, p); m.call(0x5BCBF0, answer, answer + 0x20, ecx=self.side + 0xCF0)
         def page(x): self.note(f"picture for the screen {x.arg(0):#x}"); x.write(x.ecx, bytes(0xEC)); x.put(x.ecx, self.whole); x.ret(x.ecx, 4)
         def tested(x): self.note(f"tests the card {x.arg(0):#x} {x.arg(1):#x}"); wrong = x.u32(self.ability); x.put(x.ecx + 0x78 + 0x14, 0 if wrong & 0x80 else 3); x.put(x.ecx + 0x94 + 0x14, 0 if wrong & 0x100 else 3); x.write(x.ecx + 0xBA, bytes((x.u32(self.ability + 0x14) == 7,))); x.ret(1, 8)
@@ -173,6 +174,7 @@ class Drawing:
         self.quiet(0x5D2300, lambda x: (self.note(f"setting {self.text(x.arg(0))} {self.text(x.arg(1))}"), x.ret(1, 8))[1]); self.quiet(0x602EA0, lambda x: self.error_name(x))
         self.kept.append((begin, m.top)); corners = [a + 0x20 * i for a in self.lists[:2] for i in range(4)]; self.matrices = self.numbers[:3]
         b.places |= {"D3DInterface*": self.cards, "PixelImage*": self.pixels, "TextureData*": self.textures, "ImageSet*": [c + 0x40 for c in self.cards], "VertexList*": self.lists, "Vertex*": corners, "Triangle*": [self.triangles], "DDInterface*": [self.side], "SurfacePixels*": self.formats, "Point*": self.numbers, "Byte*": [self.locked]}
+        self.quiet(0x566500, lambda x: (self.note(f"put back {x.arg(0):#x} {x.arg(1) & 255}"), x.ret(0, 8))[1]); emusurfaces.prepare(self)
         self.rooms3 = m.alloc(0xD64); self.tries = [m.alloc(0x10) for _ in range(2)]; self.tried = m.alloc(4 * 24 * 14); [m.put(a, 0x6FDEC0, self.tried, w, 14) for a, w in zip(self.tries, (24, 11))]; self.testers = [m.alloc(0xC0) for _ in range(2)]; [m.call(0x56F040, ecx=t) for t in self.testers]; self.described = m.alloc(0x7C); m.put(0x6D5008, self.stub(lambda x: (self.note(f"closes {x.arg(0):#x}"), x.ret(0, 4))[1]))
         b.places |= {"TestImage*": self.tries, "Tester*": self.testers, "SurfaceDescription*": [self.described]}; self.kept[-1] = (begin, m.top)
     def test_case(self, name, give, put, rng):
@@ -203,25 +205,30 @@ class Drawing:
             give("surface", self.surface); give("onScreen", rng.randrange(2)); give("x", rng.choice((400, 410, 380, 5, 790, rng.randrange(-40, 840)))); give("y", rng.choice((300, 290, 320, 5, 590, rng.randrange(-40, 640)))); put(self.failing, rng.choice((0, 0, 0x15)))
             if rng.random() < .05: put(s + 0xD28, 400, 300); put(s + 0xD18, 64, 64); give("x", 464); give("y", 310)  # they touch
         if name == "DDInterface_Construct": give("drawing", self.rooms3)
+        if name in ("DDInterface_Init", "DDInterface_Redraw"): emusurfaces.case(self, name, give, put, byte, rng)
         if name == "DDInterface_FreeImageSet": give("images", s + 0xCF0)
     def error_name(self, x): a = x.arg(0); x.put(a, 0, *struct.unpack("<4I", b"a failure".ljust(16, b"\0")), 9, 15); x.ret(a)
     def directx(self, x, kind, at, words):
         """A call into DirectX: noted with what its addresses point to. One of them fails, if the case says so."""
-        args = [x.arg(i) for i in range(1, words)]; fails = self.m.u32(self.failing) == at + 1; more = ""; shown = [self.shown(a) for a in args]
+        args = [x.arg(i) for i in range(1, words)]; fails = self.fails(x, at + 1); more = ""; shown = [self.shown(a) for a in args]
         if kind == "device" and at == 0x64: more = x.read(args[2], min(args[3], 400) * 32).hex()
         if kind == "device" and at == 0x34: more = x.read(args[0], 24).hex()
         if kind == "device" and at == 0xC and not fails: x.write(args[0] + 0x5C, x.read(self.ability, 4)); x.write(args[0] + 0x7C, x.read(self.ability + 4, 24))
         if kind == "device" and at == 0x10: x.put(0x731314, x.u32(0x731314) | x.u32(self.ability + 0x1C))
         if kind == "surface" and at == 0x64 and not fails: x.put(args[1] + 0x10, 0x100 + 4 * (x.u32(self.failing) & 3)); x.put(args[1] + 0x24, self.locked); x.put(args[1] + 8, 12, 30); x.put(args[1] + 0x54, 16 + 16 * (at + x.u32(self.failing) & 1))
         if kind == "surface" and at == 0x14: more = " ".join(x.read(args[i], n).hex() for i, n in ((0, 16), (2, 16), (4, 100)))
-        if kind == "surface" and at == 0x58: more = x.read(args[0], 8).hex(); x.put(args[0] + 8, 600, 800); x.write(args[0] + 0x54, x.read(self.screen, 16))
+        if kind == "surface" and at == 0x58: more = x.read(args[0], 8).hex(); x.put(args[0] + 8, 600, 800); x.write(args[0] + 0x54, x.read(self.screen, 16)); left = x.u32(self.at["describes"]); left and x.put(self.at["describes"], left - 1); left == 1 and x.put(args[0] + 0x54, 24)
         if kind == "draw" and at == 0x18: more = x.read(args[0], x.u32(args[0])).hex(); not fails and x.put(args[1], self.surface)
         if kind == "draw" and at == 0x14: more = x.read(args[1], 0x400).hex(); not fails and x.put(args[2], self.palette)
         if kind == "surface" and at == 0x44 and not fails: x.put(args[0], 0x6789)
         if kind == "palette" and at == 0x10: x.write(args[3], x.read(self.colours256, 0x400))
-        if at == 0: x.put(args[1], self.direct3d if kind == "draw" else self.surface)
+        if at == 0: x.put(args[1], self.direct_draw if args[0] == 0x6FCEAC else self.direct3d if kind == "draw" else self.surface)
         if kind == "direct3D" and at == 0x10: x.put(args[2], self.device)
-        self.note(f"{kind} {self.shown(x.arg(0))} {at:#x} {shown} {more}"); x.ret(0x887601C2 if fails else 0, 4 * words)
+        other = emusurfaces.answers(self, x, kind, at, args, fails); self.note(f"{kind} {self.shown(x.arg(0))} {at:#x} {shown} {more}"); x.ret(x.u32(self.at["code"]) if fails else other or 0, 4 * words)
+    def fails(self, x, call):
+        """The call that fails in this case does so from a certain time on."""
+        if x.u32(self.failing) != call: return False
+        left = x.u32(self.at["skips"]); left and x.put(self.at["skips"], left - 1); return not left
     def card_case(self, pokes, rng, name, give, put, near):
         """What the card can and says, what lies in the pictures' textures, corners in and around a rectangle."""
         if name.startswith("D3DTest"): put(self.failing, 0); return self.test_case(name, give, put, rng)

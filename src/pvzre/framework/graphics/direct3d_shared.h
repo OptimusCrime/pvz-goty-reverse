@@ -75,14 +75,14 @@ enum PixelFormat : int { kNoFormat = 0, k8888 = 1, k4444 = 2, k565 = 4, kNumbere
 struct SurfacePixels { int size, flags, code, bits, red, green, blue, alpha; };
 static_assert(sizeof(SurfacePixels) == 0x20);
 struct SurfaceDescription {
-    int size, flags, height, width, pitch, unused[4];
+    int size, flags, height, width, pitch, backSurfaces, unused[3];
     Byte* bits;
     int unused2[8];
     SurfacePixels pixels;
     int abilities, abilities2, unused3[3];
 };
 static_assert(offsetof(SurfaceDescription, bits) == 0x24 && offsetof(SurfaceDescription, pixels) == 0x48 && offsetof(SurfaceDescription, abilities) == 0x68 && sizeof(SurfaceDescription) == 0x7C);
-enum DescriptionField : int { kHasAbilities = 1, kHasHeight = 2, kHasWidth = 4, kHasPixels = 0x1000 };
+enum DescriptionField : int { kHasAbilities = 1, kHasHeight = 2, kHasWidth = 4, kHasBackSurfaces = 0x20, kHasPixels = 0x1000 };
 constexpr int kOldDescriptionSize = 0x6C;  // of the older surfaces: the same record without its last words
 
 // A picture in the card's textures: cut into pieces, because textures have sides of a power of two.
@@ -126,7 +126,7 @@ struct D3DInterface {
     void* device;
     Viewport viewport;
     bool drawing;               // between begin and end
-    bool unknown3D;
+    bool inWindow;
     using ImageSet = Tree<PixelImage*, void>;
     ImageSet images;            // those with textures
     Chain<Matrix3> transforms;  // the last one is for everything that is drawn
@@ -173,13 +173,21 @@ THIS_AND(0x5BCBF0, void, Images_Add, (ImageSet* images, TreeAdded<ImageSet::Node
 THIS_AND(0x5BCE10, int, Images_Remove, (ImageSet* images, PixelImage* const* image), STACK(1))
 
 // The DirectDraw side of the program: the window's surfaces, the screen's picture and the pointer.
+struct Proportion {  // of a screen's sides, as 4 to 3
+    int across, down;
+    bool operator==(const Proportion&) const = default;
+};
 struct DDInterface { union { void* table; char all[0xD64];
+    AT(0x04, int, pixelBits);        // of the screen
+    AT_LIST(0x08, std::uint32_t, colourMasks, [3]);  // red, green, blue; so are all lists of three
+    AT_LIST(0x14, int, colourBits, [3]);
+    AT_LIST(0x20, int, colourShifts, [3]);
     AT(0x2C, char*, app);
     AT(0x30, D3DInterface*, card);
     AT(0x34, struct Tester*, tester);
     AT(0x38, bool, usesCard);
     AT(0x3C, CriticalSection, busy);
-    AT(0x54, bool, unknown54);
+    AT(0x54, bool, redrawing);         // the pointer waits until that is done
     AT(0x58, void*, oldDirectDraw);
     AT(0x5C, void*, directDraw);
     AT(0x60, void*, primary);       // what the screen shows
@@ -188,24 +196,29 @@ struct DDInterface { union { void* table; char all[0xD64];
     AT_LIST(0x6C, void*, stretching, [4]);  // from the largest size down
     AT(0x7C, int, width);
     AT(0x80, int, height);
-    AT_LIST(0x84, int, firstAspect, [2]);
-    AT_LIST(0x94, int, secondAspect, [2]);
+    AT(0x84, Proportion, proportion);
+    AT(0x8C, int, screenWidth);
+    AT(0x90, int, screenHeight);
+    AT(0x94, Proportion, screenProportion);
+    AT(0x9C, bool, hasEdges);        // the picture has not the size of what is shown
     AT(0xA0, int, fullWidth);        // what is shown without stretching
     AT(0xA4, int, fullHeight);
-    AT_LIST(0xA8, int, lastAspect, [2]);
+    AT(0xA8, Proportion, fullProportion);
     AT(0xB0, Rect, shown);
+    AT(0xC0, int, wantedBits);
     AT(0xC4, int, frequency);
     AT(0xC8, unsigned, millisecondsPerFrame);
-    AT(0xCC, int, unknownCC);
-    AT_LIST(0xD0, void*, tables, [3]);      // for red, green and blue
+    AT(0xCC, int, missedWaits);      // redraws in a row that did not find the ray of the screen
+    AT_LIST(0xD0, int*, limits, [3]);        // for the sum of two parts of a colour: what is too much becomes the most
+    AT_LIST(0xDC, std::uint32_t, shades, [3][256]);  // a part of a colour from 0 to 255 at its place in a pixel
     AT(0xCDC, bool, ready);
     AT(0xCE0, void*, window);
-    AT(0xCE4, bool, unknown3D);
+    AT(0xCE4, bool, inWindow);
     AT(0xCE8, Image*, screenImage);
     AT(0xCEC, Image*, otherScreenImage);
     AT(0xCF0, D3DInterface::ImageSet, images);
     AT(0xD10, bool, drawsInVideo);
-    AT(0xD14, int, unknownD14);
+    AT(0xD14, int, starts);
     AT(0xD18, int, cursorWidth);
     AT(0xD1C, int, cursorHeight);
     AT(0xD20, Point, nextCursor);
