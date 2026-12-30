@@ -1,11 +1,10 @@
 // Length and direction of a vector (re/small_functions.md).
 #include <cmath>
 
-#include "game/records.h"
-#include "replace.h"
+#include "game/modes/mode_originals.h"
 
 namespace pvzre {
-struct Direction { float x, y; };
+using Direction = Point;
 
 float Vector_Length(const Direction* vector) {
     const float square = static_cast<float>(static_cast<double>(vector->x) * vector->x + static_cast<double>(vector->y) * vector->y);
