@@ -6,7 +6,7 @@ from unicorn import UC_HOOK_CODE
 from survey import IMG
 from brief import offset
 from emuwidgets import checks as asserts
-import emusurfaces
+import emusurfaces, emutester
 
 PREFIXES = ("game/graphics_", "game/font_", "game/direct3d_", "game/directdraw_")
 AREA = (0x561EA0, 0x5BD100), (0x5C8330, 0x5C9800), (0x5F6B40, 0x5F6D90)
@@ -17,11 +17,12 @@ PICTURE = {0: "p", 4: "ppccpppb", 8: "rcp", 0xC: "rcp", 0x10: "r", 0x14: "ddddcp
 SIZES = {"r": 16, "c": 16, "m": 36}
 
 CARD = ("D3DInterface_", "DDInterface_", "D3DTest", "TextureData_", "VertexList_")
-LONG = ("ImageFont_DrawStringEx",)  # a text of more letters than a font can keep
+LONG = ("ImageFont_DrawStringEx", *(n for n in emutester.OURS if "Test" in n[10:] or n.endswith(("_Init", "BackPicture"))))  # a text of more letters than a font can keep
+FEW = {"D3DTester_" + n: 40 if n == "TestAll" else 80 for n in ("TestAll", "TestAlpha", "TestAdditive", "TestAlphaAdditive", "TestModulated", "TestClip")}  # they paint and compare whole pictures
 WIDE = ("FontData_HandleCommand",)  # so many commands that it gets four times as long
 # Objects of DirectX by kind: place in the table -> words taken off, the object's own address among them
 DEVICE = {0: 3, 8: 1, 0xC: 2, 0x10: 3, 0x14: 1, 0x18: 1, 0x20: 3, 0x28: 7, 0x34: 2, 0x50: 3, 0x64: 6, 0x8C: 3, 0x94: 4}; SURFACE = {0: 3, 8: 1, 0x14: 6, 0x44: 2, 0x58: 2, 0x64: 5, 0x68: 2, 0x7C: 2, 0x80: 2}
-DRAW = {0: 3, 8: 1, 0x14: 5, 0x18: 4, 0x50: 3}; DIRECT3D = {0: 3, 8: 1, 0x10: 4, 0x18: 4}; PALETTE = {8: 1, 0x10: 5}; DRAW |= emusurfaces.DRAW; SURFACE |= emusurfaces.SURFACE
+DRAW = {0: 3, 8: 1, 0x14: 5, 0x18: 4, 0x50: 3}; DIRECT3D = {0: 3, 8: 1, 0x10: 4, 0x18: 4}; PALETTE = {8: 1, 0x10: 5}; DRAW |= emusurfaces.DRAW | {4: 1, 0x5C: 4, 0x6C: 3}; SURFACE |= emusurfaces.SURFACE
 FONTS = ("ImageFont_", "FontData_", "SysFont_", "FontLayer_", "ActiveFontLayer_", "CharData_")
 
 def checks(lines):
@@ -176,7 +177,7 @@ class Drawing:
         b.places |= {"D3DInterface*": self.cards, "PixelImage*": self.pixels, "TextureData*": self.textures, "ImageSet*": [c + 0x40 for c in self.cards], "VertexList*": self.lists, "Vertex*": corners, "Triangle*": [self.triangles], "DDInterface*": [self.side], "SurfacePixels*": self.formats, "Point*": self.numbers, "Byte*": [self.locked]}
         self.quiet(0x566500, lambda x: (self.note(f"put back {x.arg(0):#x} {x.arg(1) & 255}"), x.ret(0, 8))[1]); emusurfaces.prepare(self)
         self.rooms3 = m.alloc(0xD64); self.tries = [m.alloc(0x10) for _ in range(2)]; self.tried = m.alloc(4 * 24 * 14); [m.put(a, 0x6FDEC0, self.tried, w, 14) for a, w in zip(self.tries, (24, 11))]; self.testers = [m.alloc(0xC0) for _ in range(2)]; [m.call(0x56F040, ecx=t) for t in self.testers]; self.described = m.alloc(0x7C); m.put(0x6D5008, self.stub(lambda x: (self.note(f"closes {x.arg(0):#x}"), x.ret(0, 4))[1]))
-        b.places |= {"TestImage*": self.tries, "Tester*": self.testers, "SurfaceDescription*": [self.described]}; self.kept[-1] = (begin, m.top)
+        b.places |= {"TestImage*": self.tries, "Tester*": self.testers, "SurfaceDescription*": [self.described]}; emutester.prepare(self); self.kept[-1] = (begin, m.top)
     def test_case(self, name, give, put, rng):
         """Small pictures of the card's test: nearly the colour that is expected, stripes, or anything; what the card gave back in several orders of colours."""
         m = self.m; full = lambda: rng.getrandbits(32); plain = rng.choice((0xFF804020, 0xFFFFFFFF, 0xFF000000)); kind = rng.randrange(4)
@@ -214,8 +215,10 @@ class Drawing:
         if kind == "device" and at == 0x64: more = x.read(args[2], min(args[3], 400) * 32).hex()
         if kind == "device" and at == 0x34: more = x.read(args[0], 24).hex()
         if kind == "device" and at == 0xC and not fails: x.write(args[0] + 0x5C, x.read(self.ability, 4)); x.write(args[0] + 0x7C, x.read(self.ability + 4, 24))
+        if kind == "draw" and at in (0x5C, 0x6C): emutester.tells(self, x, at, args, fails)
+        if kind == "device" and at == 0x10 and args[1]: self.note(f"formats {args[0]:#x}"); x.put(args[1], x.u32(self.ability + 0x1C) & 7)
         if kind == "device" and at == 0x10: x.put(0x731314, x.u32(0x731314) | x.u32(self.ability + 0x1C))
-        if kind == "surface" and at == 0x64 and not fails: x.put(args[1] + 0x10, 0x100 + 4 * (x.u32(self.failing) & 3)); x.put(args[1] + 0x24, self.locked); x.put(args[1] + 8, 12, 30); x.put(args[1] + 0x54, 16 + 16 * (at + x.u32(self.failing) & 1))
+        if kind == "surface" and at == 0x64 and not fails: x.put(args[1] + 0x10, 0x100 + 4 * (x.u32(self.failing) & 3)); x.put(args[1] + 0x24, self.locked); x.put(args[1] + 8, 12, 30); x.put(args[1] + 0x54, 16 + 16 * (at + x.u32(self.failing) & 1)); args[2] == 1 and self.b.testing in emutester.OURS and emutester.drawn(self, x, args[1])
         if kind == "surface" and at == 0x14: more = " ".join(x.read(args[i], n).hex() for i, n in ((0, 16), (2, 16), (4, 100)))
         if kind == "surface" and at == 0x58: more = x.read(args[0], 8).hex(); x.put(args[0] + 8, 600, 800); x.write(args[0] + 0x54, x.read(self.screen, 16)); left = x.u32(self.at["describes"]); left and x.put(self.at["describes"], left - 1); left == 1 and x.put(args[0] + 0x54, 24)
         if kind == "draw" and at == 0x18: more = x.read(args[0], x.u32(args[0])).hex(); not fails and x.put(args[1], self.surface)
@@ -231,7 +234,7 @@ class Drawing:
         left = x.u32(self.at["skips"]); left and x.put(self.at["skips"], left - 1); return not left
     def card_case(self, pokes, rng, name, give, put, near):
         """What the card can and says, what lies in the pictures' textures, corners in and around a rectangle."""
-        if name.startswith("D3DTest"): put(self.failing, 0); return self.test_case(name, give, put, rng)
+        if name.startswith("D3DTest"): put(self.failing, 0); self.test_case(name, give, put, rng); return emutester.case(self, name, give, put, rng) if name in emutester.OURS else None
         m = self.m; byte = lambda a, v: pokes.update({(a, 1): int(v)}); real = lambda: rng.choice((0.0, 1.0, .5, rng.uniform(-1, 2))); far = lambda: rng.choice((rng.uniform(-60, 200), float(rng.randrange(-20, 90)))); colour = lambda: rng.choice((0, 0xFFFFFFFF, 0xFF804020, rng.getrandbits(32)))
         put(self.failing, rng.choice((0, 0, 0, 0, 0, 0, 1, 0xD, 0x11, 0x15, 0x19, 0x21, 0x65, 0x65, 0x81, 0x8D))); put(self.ability, rng.choice((0x80, 0x100, 0, 0x180)), *(rng.choice(((1, 1, 1024, 1024), (0, 0, 2048, 4096), (8, 8, 0, 0), (1, 1, 256, 256)))), rng.choice((0, 7)), rng.choice((0, 1, 8)), rng.randrange(16))
         put(0x731314, rng.choice((15, 7, rng.randrange(16)))); byte(0x731C87, rng.randrange(2)); byte(0x7E3E80, rng.random() < .8)

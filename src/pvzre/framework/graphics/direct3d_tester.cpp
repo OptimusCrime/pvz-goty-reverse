@@ -3,23 +3,18 @@
 #include <algorithm>
 #include <cstring>
 
-#include "framework/graphics/direct3d_shared.h"
+#include "framework/graphics/direct3d_tester.h"
 
 namespace pvzre::graphics {
 namespace {
-constexpr std::uint32_t kBlack = 0xFF000000, kWhite = 0xFFFFFFFF, kColourBits = 0xFFFFFF;
-constexpr int kTile = 64;            // the side of the texture
+constexpr std::uint32_t kWhite = 0xFFFFFFFF, kColourBits = 0xFFFFFF;
 constexpr int kStillAlike = 0x300;  // the sum of the squares of the differences of red, green and blue
 
-bool& g_takes8888 = *reinterpret_cast<bool*>(0x731CC9);  // else 4444
 void* const kTestImageTable = reinterpret_cast<void*>(0x6FDEC0);
 void* const kTesterTable = reinterpret_cast<void*>(0x6FDE74);
 
 ORIGINAL(0x6A00DB, void, Array_Free, (void* block), STACK(0))
 ORIGINAL(0x68EAD7, void*, Array_New, (std::uint32_t bytes), STACK(0))
-ORIGINAL(0x570660, void, D3DTester_CheckResult, (int answer, const char* what), STACK(1) STACK(0))  // a failure is thrown
-THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
-void MustWork(int answer, std::uintptr_t what) { D3DTester_CheckResult(answer, reinterpret_cast<const char*>(what)); }
 }  // namespace
 
 void D3DTestImage_Free(TestImage* image) {
@@ -168,13 +163,13 @@ REPLACE_VOID(0x5C86A0, 0, D3DTester_ConvertPixels16, s0, s1)
 Tester* D3DTester_Construct(Tester* tester) {
     tester->table = kTesterTable;
     MakeEmpty(tester->driver);
-    MakeEmpty(tester->version);
+    MakeEmpty(tester->cardName);
     D3DTestImage_Construct(&tester->image);
     MakeEmpty(tester->error);
     MakeEmpty(tester->notice);
     for (void** object : {&tester->directDraw, &tester->target, &tester->direct3D, &tester->device, &tester->texture, &tester->otherTexture, &tester->settings}) *object = nullptr;
     std::memset(tester->card, 0, sizeof tester->card);
-    tester->leastMemory = tester->wantedMemory = tester->formats = 0;
+    tester->leastMemory = tester->wantedMemory = tester->driverYear = 0;
     tester->mayKeepResults = true;
     tester->works = false;
     return tester;
@@ -183,7 +178,7 @@ REPLACE(0x56F040, 0, D3DTester_Construct, ecx)
 
 void D3DTester_CleanUp(Tester* tester) {
     void* const kCloseKey = reinterpret_cast<void*>(0x6D5008);  // of Windows
-    for (void** object : {&tester->directDraw, &tester->texture, &tester->otherTexture, &tester->target, &tester->direct3D, &tester->device}) Release(*object);
+    for (void** object : {&tester->directDraw, &tester->direct3D, &tester->device, &tester->target, &tester->texture, &tester->otherTexture}) Release(*object);
     if (tester->settings) CallLibrary<int>(kCloseKey, 0, tester->settings);
     tester->settings = nullptr;
 }
@@ -195,7 +190,7 @@ void D3DTester_Destruct(Tester* tester) {
     String_Free(&tester->notice);
     String_Free(&tester->error);
     D3DTestImage_Destruct(&tester->image);
-    String_Free(&tester->version);
+    String_Free(&tester->cardName);
     String_Free(&tester->driver);
 }
 REPLACE_VOID(0x56F160, 0, D3DTester_Destruct, ecx)
