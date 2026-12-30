@@ -21,7 +21,7 @@ void Upsell_ScenePool(Intro* intro);
 void Upsell_ScenePool2(Intro* intro);
 void Upsell_SceneFog(Intro* intro);
 void Upsell_SceneRoof(Intro* intro);
-ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
+void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 void Upsell_ShowModeScreen(Intro* intro);
 
 namespace {

@@ -46,13 +46,13 @@ float Board_GroundHeight(Board* board, int row, float x);
 void GridItem_Remove(GridItem* item);
 bool Portal_TargetInReach(Challenge* challenge, Plant* plant, Zombie* zombie);
 void IZombie_SunForPlant(Challenge* challenge, Plant* plant);
-ORIGINAL(0x42F270, bool, Seed_IsZombiePacket, (PlantKind type), REG(eax, 0))
+bool Seed_IsZombiePacket(PlantKind type);
 bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 
 ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int withPictures), STACK(1) STACK(0))
 Plant* Board_PotAt(Board* board, int column, int row);
 Plant* Board_AddPlantWithEffects(Board* board, int column, int row, PlantKind type, PlantKind copied);
-ORIGINAL(0x5213C0, const int*, Colour_Flash, (int* room, int time, int period), STACK(1) REG(esi, 2) REG(edi, 0))
+Colour* Colour_Flash(Colour* result, int period, int now);
 int Board_KillInRadius(Board* board, int row, int x, int y, int radius, int rows, bool burn, int flags);
 void Board_BurnRow(Board* board, int row);
 GridItem* Board_AddCrater(Board* board, int column, int row);

@@ -159,6 +159,7 @@ class Bench:
             for i, w in enumerate(self.words): m.write(w + 4, b"word%d" % i); m.put(w + 0x14, 5, 15); m.put(w + 0x30, 0, 15)
         if sounds: from emusound import Sounds; self.outside = []; self.widgets = Sounds(self)
         if widgets: from emuwidgets import Widgets; self.outside = []; self.widgets = Widgets(self)  # windows of the framework
+        if not (crowd or desk or particles or widgets or dialogs or sounds): import emumake; emumake.numbers(self)
         if dialogs: import emudialogs; emudialogs.prepare(self)  # the game's own dialogs
         self.loaded = set(m.loaded)  # animations; what a run loads is forgotten with its memory
         self.fixed = getattr(self, "fixed", set()) | {m.u32(effects + 4 * i) + at + 0xC for i in (0, 2, 3) for at in ((0, 0x1C, 0x38) if i == 0 else (0,))}  # next free slot of the effects: a new one must not land on one that is there
@@ -701,7 +702,7 @@ def test(address, spec, cases, seed):
             def give(argument, v):
                 for place, (kind, arg) in zip(places, args):
                     if arg == argument and not (kind.endswith("*") and 0 < v < 0x10000): (stack.__setitem__(int(place[1:]), v & 0xFFFFFFFF) if place.startswith("s") else regs.__setitem__(place, v & 0xFFFFFFFF))
-            if source.startswith(emudialogs.PREFIXES): b.dialogs.case(pokes, rng, name, exact, give, args)
+            if source.startswith(emudialogs.PREFIXES): b.dialogs.case(pokes, rng, name, exact, give, args, source)
             elif not program: b.widgets.case(pokes, rng, name, exact, give, args)
             else: b.desk.case(pokes, rng, name, exact, give)
             if source.startswith(("game/mode_", "game/garden_")) and rng.random() < .5: pokes[b.desk.long, 4] = rng.randrange(2)  # short and long texts

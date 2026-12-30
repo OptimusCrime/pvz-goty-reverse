@@ -69,8 +69,8 @@ void SignFalls(MainMenu* menu, Animation* body) {
 void EndOpening(MainMenu* menu, Animation* body) {
     App* const app = menu->app;
     for (const char* const track : {g_menuAdventure, g_menuStart, g_menuGames, g_menuPuzzles, g_menuSurvival}) Reanim_SetTrackGroup(body, track, -1);
-    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->quit, menu->options, menu->help, menu->changePlayer, menu->achievements}) button->locked = false;
-    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->quit, menu->options, menu->help, menu->store, menu->almanac, menu->faces, menu->changePlayer, menu->achievements}) button->takesPointer = true;
+    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->faces, menu->achievements}) button->locked = false;
+    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->store, menu->almanac, menu->changePlayer, menu->faces, menu->achievements}) button->takesPointer = true;
     if (!app->player) {
         App_ShowCreateUserDialog(app);
         if (g_developer) Player_MakeReadyPlayers(menu);
@@ -161,16 +161,16 @@ void MainMenu_Update(MainMenu* menu) {
     place(menu->puzzles, g_menuPuzzles, 800, 0);
     place(menu->garden, g_menuRight, 900, 360);
     place(menu->options, g_menuRight, 1294, 434);
-    place(menu->help, g_menuRight, 1444, 469);
-    place(menu->quit, g_menuRight, 1376, 458);
+    place(menu->quit, g_menuRight, 1444, 469);
+    place(menu->help, g_menuRight, 1376, 458);
     place(menu->almanac, g_menuRight, 1056, 387);
     place(menu->store, g_menuRight, 1134, 441);
-    place(menu->faces, g_menuSignMaker, 824, 10);
-    place(menu->changePlayer, g_menuSignPlayer, 800, 0);
+    place(menu->changePlayer, g_menuSignPlayer, 824, 10);
+    place(menu->faces, g_menuSignMaker, 800, 0);
     place(menu->achievements, g_menuLeft, 820, 480);
     const auto lit = [&](MenuButton* button, const char* track, void* picture) { TrackOf(body, track).picture = button->over || button->down ? picture : nullptr; };
-    lit(menu->faces, g_menuSignMaker, g_menuSignMakerDown);
     lit(menu->changePlayer, g_menuSignPlayer, g_menuSignPlayerDown);
+    lit(menu->faces, g_menuSignMaker, g_menuSignMakerDown);
 }
 REPLACE_VOID(0x44F950, 0, MainMenu_Update, ecx)
 
@@ -301,7 +301,7 @@ void GameSelector_StartAdventure(MainMenu* menu) {
     Music_Stop(app->music);
     PlaySample(app, g_soundLost);
     menu->starting = true;
-    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->options, menu->help, menu->quit, menu->faces, menu->store, menu->almanac, menu->survival, menu->garden, menu->changePlayer, menu->achievements})
+    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->options, menu->quit, menu->help, menu->changePlayer, menu->store, menu->almanac, menu->survival, menu->garden, menu->faces, menu->achievements})
         CallVirtual<void>(button, 0x94, 1);  // does nothing any more
     Animation* const hand = App_AddReanim(app, -70, 10, 0, kHand);
     hand->loop = kOnce;

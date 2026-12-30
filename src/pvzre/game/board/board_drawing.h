@@ -20,7 +20,7 @@ void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell)
 void Reanim_DrawAll(Animation* animation, Graphics* g);
 ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
 void AlmanacCard_DrawMowerCached(void* pictures, Graphics* g, int kind, float x, float y);
-ORIGINAL(0x5213C0, Colour*, Colour_Flash, (Colour* result, int period, int now), STACK(2) REG(edi, 0) REG(esi, 1))
+Colour* Colour_Flash(Colour* result, int period, int now);
 void Image_DrawScaledCentre(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A03A0, void, Graphics_DrawImageCel, (Graphics* g, void* picture, int x, int y, int cell), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))

@@ -1,0 +1,112 @@
+// The credits: made with all names in them, and ended (re/screens_detail.md).
+#include "game/screens/credits_shared.h"
+#include "game/screens/make_shared.h"
+
+namespace pvzre {
+int Credits_MeasureScroll(CreditScreen* screen);
+void Effects_FreeAll(Effects* effects);
+namespace {
+ORIGINAL(0x5FCC90, void, PerfTimer_Construct, (void* timer), REG(ecx, 0))
+VARIABLE(Picture*, g_creditsPlay, 0x72ED80)
+enum CreditsButton { kAgain = 0, kToMenu = 1 };
+constexpr int kFirstBlink = 700;
+constexpr double kQuiet = 0.1, kSongVolume = 0.85;
+
+void* ButtonPart(CreditScreen* screen) { return &FieldAt<char>(screen, table::kButtonPart); }
+
+DialogButton* NewToMenu(CreditScreen* screen) {
+    OwnText name(Name(0x6EDECC));
+    return DialogButton_Construct(kToMenu, ButtonPart(screen), &name);
+}
+PictureButton* NewAgain(CreditScreen* screen) {
+    OwnText name(Name(0x6EDEE8));
+    PictureButton* const button = PictureButton_Make(kAgain, ButtonPart(screen), &name, g_fontHouse16, nullptr, g_creditsPlay, nullptr);
+    button->textDownX = button->textDownY = 1;
+    SetTextColours(button, kWhite, kGold);
+    return button;
+}
+// A line of the credits; a single hyphen in the table stands for an empty one.
+void TakeLine(Text& line, const Text* name) {
+    {
+        FoundText found(name);
+        SetText(line, &found);
+    }
+    if (line.size == 1 && *Letters(&line) == '-') String_AssignLetters(&line, Name(0x6EC86C), 1);
+}
+// The table of texts has them under running numbers.
+void TakeNames(CreditScreen* screen) {
+    struct RolesName : MadeText { explicit RolesName(int number) { Text_FormatNumber(this, Name(0x6EDF00), number); } };
+    struct NamesName : MadeText { explicit NamesName(int number) { Text_FormatNumber(this, Name(0x6EDF18), number); } };
+    for (screen->names = 0;; ++screen->names) {
+        RolesName key(screen->names + 1);
+        if (!Text_Exists(&key)) return;
+        TakeLine(screen->whats[screen->names], &key);
+        {
+            NamesName names(screen->names + 1);
+            SetText(key, &names);
+        }
+        TakeLine(screen->whos[screen->names], &key);
+    }
+}
+}  // namespace
+
+void* CreditScreen_Construct(void* place, App* app) {
+    CreditScreen* const screen = static_cast<CreditScreen*>(place);
+    Widget_Construct(AsWidget(screen));
+    SetScreenTables(screen, table::kCredits, table::kCreditsButtons);
+    PerfTimer_Construct(screen->timer);
+    for (Text& what : screen->whats) MakeEmpty(what);
+    for (Text& who : screen->whos) MakeEmpty(who);
+    screen->app = app;
+    AsWidget(screen)->cutsToSize = false;
+    screen->animation = 0;
+    FieldAt<int>(screen, 0xB8) = 0;
+    screen->updates = screen->loaded = screen->loadedBefore = 0;
+    screen->blinkIn = kFirstBlink;
+    screen->everyUpdate = screen->halted = false;
+    FieldAt<bool>(screen, 0x108) = false;
+    Effects_FreeAll(app->effects);
+    Music_Stop(app->music);
+    LoadPictures(Name(0x6EB6A4));
+    FieldAt<float>(screen, 0xD0) = FieldAt<float>(screen, 0xD4) = 0;
+    screen->scene = screen->sceneTime = 0;
+    FieldAt<bool>(screen, 0xCC) = false;
+
+    DialogButton* const toMenu = NewToMenu(screen);
+    screen->toMenu = toMenu;
+    PictureButton* const again = NewAgain(screen);
+    screen->again = again;
+    Put(toMenu, 298, 554, 209, 46);
+    Put(again, 10, 530, 125, 65);
+    SetVisible(again, false);
+    again->textX = 33;
+    SetVisible(toMenu, false);
+    SetVisible(again, false);
+    again->textY = -5;
+    ScreenOverlay* const overlay = NewOverlay(screen);
+    screen->parts[2] = overlay;
+    Put(overlay, 0, 0, kScreenWidth, kScreenHeight);
+
+    screen->volumeBefore = app->soundVolume;
+    if (app->soundVolume < kQuiet) CallVirtual<void>(app, app_slot::SetMusicVolume, kSongVolume);  // the song is to be heard in any case
+    TakeNames(screen);
+    screen->length = Credits_MeasureScroll(screen);
+    screen->scroll = static_cast<float>(toMenu->place.y - 50);
+    return screen;
+}
+REPLACE(0x4378B0, 4, CreditScreen_Construct, s0, ecx)
+
+void CreditScreen_Destruct(CreditScreen* screen) {
+    SetScreenTables(screen, table::kCredits, table::kCreditsButtons);
+    Delete(screen->again);
+    Delete(screen->toMenu);
+    Delete(screen->parts[2]);
+    for (Text& who : screen->whos) EndText(who);
+    for (Text& what : screen->whats) EndText(what);
+    Widget_Destruct(AsWidget(screen));
+}
+REPLACE_VOID(0x437F60, 0, CreditScreen_Destruct, ecx)
+
+CreditScreen* CreditScreen_Delete(CreditScreen* screen, int how) { return EndAndFree(screen, how, CreditScreen_Destruct); }
+REPLACE(0x437F40, 4, CreditScreen_Delete, ecx, s0)
+}  // namespace pvzre

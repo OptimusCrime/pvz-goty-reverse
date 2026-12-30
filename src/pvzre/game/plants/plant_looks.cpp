@@ -97,7 +97,7 @@ void Plant_UpdateColour(Plant* plant) {
         colour = {128, 128, 128, 255};
     } else if ((Plant_IsUpgradeSquare(plant, held) && fits(plant->column)) || (held == PlantKind::CobCannon && plant->type == PlantKind::KernelPult && fits(plant->column - 1))) {
         int room[4];
-        const int* grey = Colour_Flash(room, board->counter, 90);
+        const int* grey = &Colour_Flash(reinterpret_cast<Colour*>(room), 90, board->counter)->red;
         colour = {grey[0], grey[1], grey[2], grey[3]};
     } else if (plant->type == PlantKind::ExplodingNut) {
         colour = {255, 64, 64, 255};

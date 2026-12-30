@@ -18,6 +18,9 @@ inline SoundRow*& g_soundRows = *reinterpret_cast<SoundRow**>(0x731C90);
 struct TrackFrame { float x, y; float rest[9]; };
 struct TrackData { const char* name; TrackFrame* frames; int count; };
 
+Zombie* ZombiePool_Allocate(Pool<Zombie>* pool);
+float Math_Atan2(float y, float x);
+void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 namespace zombies {
 // Random numbers, sound, particles
 ORIGINAL(0x6052F0, int, RandomBelow, (int limit), STACK(0))
@@ -31,14 +34,11 @@ ORIGINAL(0x526D80, void, Particles_SetImage, (Particles* particles, void* pictur
 // Board and other areas
 ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
-ORIGINAL(0x4219D0, Zombie*, ZombiePool_Allocate, (Pool<Zombie>* pool), REG(esi, 0))
-ORIGINAL(0x46E890, float, Math_Atan2, (float y, float x), STACK(1) STACK(0))
 ORIGINAL(0x59FBE0, void, Graphics_ClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x422000, void, String_AppendLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))
-ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x51F8B0, WeightedSpot*, WeightedPick_Grid, (WeightedSpot* list, int count), REG(edi, 1) STACK(0))
 }  // namespace zombies
 void Reanim_TrackPictureMatrix(Animation* animation, int number, float* out);

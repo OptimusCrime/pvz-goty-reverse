@@ -123,7 +123,7 @@ namespace {
 void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
     const AnimationFrame stone = PartNow(animation, Key(0x6EE934));
     const float restX = static_cast<float>(std::fmod(static_cast<double>(stone.x), 1.0)), restY = static_cast<float>(std::fmod(static_cast<double>(stone.y), 1.0));
-    for (MenuButton* const* place : {&menu->options, &menu->help, &menu->quit}) {
+    for (MenuButton* const* place : {&menu->options, &menu->quit, &menu->help}) {
         MenuButton* const button = *place;
         const float y = static_cast<float>(static_cast<double>(FieldAt<int>(button, 0x160)) + button->y + restY);
         const float x = static_cast<float>(button->x + 800.0 + FieldAt<int>(button, 0x15C) + restX);

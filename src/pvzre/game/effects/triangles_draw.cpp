@@ -11,7 +11,7 @@ struct PagePicture { union { char all[0x48];
 }; };
 struct CanvasPlace { float x, y; };
 ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
-ORIGINAL(0x5210D0, void, Image_FillEdges, (void* picture), REG(edi, 0))
+void Image_FillEdges(void* picture);
 ORIGINAL(0x571DE0, bool, Image_IsScreen3D, (void* target), STACK(0))
 ORIGINAL(0x567E40, std::uint32_t, Color_ToInt, (const Colour* colour), REG(ecx, 0))
 ORIGINAL(0x5F6C70, const CanvasPlace*, Matrix3_TransformPoint, (const float* matrix, CanvasPlace* result, const CanvasPlace* place), STACK(2) STACK(1) REG(ecx, 0))

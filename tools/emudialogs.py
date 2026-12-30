@@ -5,11 +5,11 @@ One object of every kind, made of the framework's empty widget. Their virtual fu
 Every picture and font of the game is an object of its own, so that a wrong one is seen; the cases give them their sizes.
 """
 import csv, pathlib, random, re, struct
-import emuwidgets
+import emuwidgets, emumake
 from brief import MD, IMG, ROWS, offset
 from emuwidgets import u32, pops
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PREFIXES = ("game/dialog_", "game/face_")
+PREFIXES = ("game/dialog_", "game/face_", *emumake.PREFIXES)
 KINDS = {"BaseDialog": (0x6F1D38, 0x50), "DialogCover": (0x6F1E70, 0x46), "ContinueDialog": (0x6EDD78, 0x4E), "GameOverDialog": (0x6F1F88, 0x4E), "NameDialog": (0x6F2510, 0x4E), "CopySeedDialog": (0x6F92A0, 0x4E), "OptionsDialog": (0x6F2388, 0x4C),
          "AvatarTermsDialog": (0x6FAE88, 0x4E), "ZombatarDialog": (0x6FAD08, 0x4E), "ZombatarColours": (0x6FA490, 0x46), "Zombatar": (0x6FABE0, 0x46), "PictureButton": (0x6EE680, 0x4A)}
 PARTS = {"DialogListener*": 0xA0, "EditListener*": 0x18C, "SliderListener*": 0x16C, "BoxListener*": 0x170, "TermsBoxListener*": 0x18C, "TermsSliderListener*": 0x190}  # places in a dialog that hear of its buttons, sliders ...
@@ -56,6 +56,7 @@ class Dialogs:
         for p in self.sizes.values(): b.fixed |= {p + 0x24, p + 0x28}
         for a in self.children: b.fixed |= {a + at for at in (0, 0x18, 0x20)}
         b.places |= {f"{k}*": [a] for k, a in self.objects.items()} | {"Button*": self.stones, "StoneButton*": self.stones, "void*": [self.room], "Text*": self.texts, "Dialog*": [self.objects["BaseDialog"]], "Graphics*": [w.paper], "WidgetManager*": [g], "App*": [m.app], "DialogButton*": self.children, "Spot*": [self.room + 0x1800]}
+        self.makes = emumake.Makes(self)
     # stand-ins
     def slot(self, name, take, value=None, spec=None):
         def act(x): self.w.note(f"{name}({', '.join(self.says(x, x.arg(i), (spec or '')[i:i + 1]) for i in range(take // 4))}) of {self.w.shown(x.ecx)}"); x.ret(value(x) if value else x.u32(self.w.number), take)
@@ -96,7 +97,8 @@ class Dialogs:
         self.noted(0x5287C0, "wrapped", 0, ("edx", "ebx", "ecx"), "trriiib")
         self.noted(0x45DCB0, "cover animation", 12, (), "iii"); self.noted(0x534690, "step", 0, ("eax", "esi"), "ii"); self.noted(0x5E0480, "cursor", 4, ("ecx",), "ii"); self.noted(0x451A90, "slide", 0, ("esi",), "i"); self.noted(0x470430, "save", 4, (), "i")
         self.noted(0x41EA90, "typed", 0, ("edx", "ecx"), "ii"); self.noted(0x59EAC0, "mode", 4, ("ecx",), "ii"); self.noted(0x47ADF0, "animation", 0, ("edi", "esi"), "ii")
-    def case(self, pokes, rng, name, exact, give, args):
+    def case(self, pokes, rng, name, exact, give, args, source=""):
+        self.making = source.startswith(emumake.PREFIXES) or name.startswith("UserDialog")
         m, w = self.m, self.w; names = {a: k.replace("const ", "") for k, a in args}; mine = {}
         for k in [k for k in pokes if k[0] in self.b.fixed]: del pokes[k]
         w.labels.clear(); self.name = name
@@ -133,6 +135,7 @@ class Dialogs:
         for i in range(4): pokes[self.sizes_of(rng) + 0x24, 4] = rng.randrange(1, 60)
         if names.get("font") == "void*": give("font", rng.choice((0, m.u32(0x72F830))))
         special = getattr(self, name, None); special and special(pokes, rng, give)
+        if self.making: self.makes.case(pokes, rng, name, give, names)
     def sizes_of(self, rng): return rng.choice(list(self.sizes.values()))
     def widget(self, pokes, rng, a, kind):
         name_is = self.name.split("_")[-1]

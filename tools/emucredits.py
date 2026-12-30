@@ -30,6 +30,7 @@ def prepare(b):
     m.replace(code, lambda x: (b.outside.append(f"software {[x.arg(i) for i in (0, 1, 2, 5, 6, 7, 8)]} {x.read(x.arg(3), 16).hex()} {x.read(x.arg(4), 16).hex()} {x.read(0x731C86, 1).hex()} {x.read(x.arg(1), 60).hex()}"), x.ret(0, 36))[1])
     told = m.alloc(16); m.put(0x6D53D4, told); m.replace(told, lambda x: (b.outside.append(f"window told {[x.arg(i) for i in range(4)]}"), x.ret(1, 16))[1])
     copy = m.alloc(16); c.copy = room + 0x1A00; m.put(c.copy, c.copy + 16); m.put(c.copy + 16, copy); m.replace(copy, lambda x: (b.outside.append(f"copy goes {x.ecx:#x} {x.arg(0)}"), x.ret(0, 4))[1])
+    read = m.alloc(16); c.readable = m.alloc(0x80); m.put(c.readable + 0x68, read); m.replace(read, lambda x: (b.outside.append(f"read back {x.ecx:#x}"), x.ret(0, 0))[1])
     b.places |= {"PixelImage*": c.pictures, "AnimationAtlas*": [c.atlas], "AtlasEntry*": [c.order[0] + 20 * i for i in range(8)], "AtlasMiddle*": [c.result], "Corner*": [c.corners + 20 * i for i in range(3)], "Triangles*": [c.batch], "Effects*": [m.effects]}
 
     show = c.show = m.alloc(0x1B80); c.parts = [m.alloc(0x200) for _ in range(2)]; c.service = m.alloc(4); table = m.alloc(0x80); c.bar = m.alloc(0x100); c.ray = m.alloc(0x80); c.fontlike = m.alloc(4); m.put(c.service, table); c.said = m.alloc(0x1C * 4)
@@ -53,6 +54,9 @@ def begin(b, address, source):
         if at == address: return
         slot = SLOTS + 16 * len(c.there); c.there[at] = bytes(m.u.mem_read(at, 5)), m.stand_ins.get(at); m.stand_ins[at] = slot; m.of[slot] = at; m.actions[slot] = action; m.u.mem_write(at, b"\xe9" + struct.pack("<i", slot - at - 5))
     say = lambda *w: b.outside.append(" ".join(map(str, w)))
+    if b.testing == "Image_FillEdges":  # the clock, and the pixels read back from the graphics card
+        for at in (0x5FCC90, 0x5FCD20): put(at, lambda x: x.ret(0, 0))
+        put(0x5FCD70, lambda x: None); slot = m.stand_ins[0x5FCD70]; m.actions.pop(slot); m.stand_ins[0x5FCD70] = c.answer + 0x40; m.u.mem_write(0x5FCD70, b"\xe9" + struct.pack("<i", c.answer + 0x40 - 0x5FCD70 - 5))
     if source.startswith("game/animation_attacher"):  # the library's own reading and writing of letters
         letters = lambda x, a: x.read(a, 120).split(b"\0")[0]
         def written(x): t = letters(x, x.arg(1)).replace(b"%s", letters(x, x.arg(2))); to = x.arg(0); far = c.lists + 0x200; x.write(far if len(t) > 15 else to + 4, t + b"\0"); len(t) > 15 and x.put(to + 4, far); x.put(to + 0x14, len(t), max(15, len(t))); x.ret(to, 0)

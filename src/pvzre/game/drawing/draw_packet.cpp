@@ -6,7 +6,7 @@ namespace pvzre {
 struct ImageFont;
 int Plant_Cost(PlantKind type, PlantKind copied);
 int Board_PlantCostNow(Board* board, PlantKind type, PlantKind copied);
-ORIGINAL(0x421680, bool, Seed_IsUpgradeInEndless, (PlantKind type, Board* board), STACK(1) REG(eax, 0))
+bool Seed_IsUpgradeInEndless(PlantKind type, Board* board);
 void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
 void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int column, int row, float scaleX, float scaleY);
 void* Filter_GetPicture(int kind, void* picture);

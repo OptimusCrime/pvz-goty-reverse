@@ -5,6 +5,10 @@
 
 namespace pvzre {
 struct SliderListener; struct BoxListener;
+Checkbox* Checkbox_Make(int id, void* listener, bool checked);
+Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener);
+PictureButton* PictureButton_Make(int id, void* listener, const Text* text, void* font, Picture* over, Picture* picture, Picture* down);
+THIS_AND(0x5DDF20, double, App_GetNumber, (App* app, const Text* name, double otherwise), STACK(3) STACK(2) STACK(1))
 bool App_LevelRuns(Board* board);
 bool Intro_IsNextRound(Intro* intro);
 bool App_ApplyOptions(App* app);
@@ -24,7 +28,7 @@ struct OptionsDialog : Dialog {
     Checkbox *wholeScreen, *byCard;
     ButtonWidget *almanac, *menu, *restart, *back;
     bool fromMenu;
-    int unknown19C, lower[4];        // so much the labels lie lower when there are fewer buttons
+    void* labelFont; int lower[4];       // so much the labels lie lower when there are fewer buttons
 };
 static_assert(offsetof(OptionsDialog, music) == 0x178 && offsetof(OptionsDialog, back) == 0x194 && offsetof(OptionsDialog, lower) == 0x1A0);
 constexpr std::uint32_t kTable = 0x6F2388, kListenerTable = 0x6F24B8, kSliderTable = 0x6F24D4, kBoxTable = 0x6F24D8;
@@ -33,6 +37,13 @@ constexpr int kNoWindow = 10, kNoCard = 16, kAskRestart = 23;
 constexpr double kLoudest = 0.65f;   // for sounds
 VARIABLE(Picture*, g_optionsFrame, 0x72ED7C)
 VARIABLE(void*, g_optionsFont, 0x72ED50)
+VARIABLE(Picture*, g_sliderSlot, 0x72F4C4)
+VARIABLE(Picture*, g_sliderKnob, 0x72F7B0)
+VARIABLE(Picture*, g_backPicture, 0x72F144)
+VARIABLE(Picture*, g_backDown, 0x72F4F8)
+VARIABLE(void*, g_backFont, 0x72F3F0)
+VARIABLE(void*, g_backFontLit, 0x72F150)
+const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
 THIS_AND(0x5E0E20, bool, Program_CanUseCard, (App* app), )
 THIS_AND(0x5E0E70, bool, Program_ShouldUseCard, (App* app), )
 
@@ -53,12 +64,88 @@ void WriteLabel(Graphics* g, std::uint32_t name, int end, int y) {
     constexpr int kDrawText = 0x28;
     CallVirtual<void>(font, kDrawText, g, end - width, y, static_cast<const Text*>(&text), &colour, reinterpret_cast<char*>(g) + 0x20);
 }
-}  // namespace
-
-void OptionsDialog_Destruct(OptionsDialog* dialog) {
+void SetOptionsTables(OptionsDialog* dialog) {
     SetTables(dialog, kTable, kListenerTable);
     SetTable(dialog, kSliderTable, offsetof(OptionsDialog, sliderListener));
     SetTable(dialog, kBoxTable, offsetof(OptionsDialog, boxListener));
+}
+Slider* NewSlider(OptionsDialog* dialog, int id) {
+    return Slider_Construct(static_cast<Slider*>(NewBlock(sizeof(Slider))), g_sliderSlot, g_sliderKnob, id, &dialog->sliderListener);
+}
+// The large one at the foot, back to the game.
+PictureButton* NewBack(OptionsDialog* dialog) {
+    OwnText name(Name(0x6F2194));
+    PictureButton* const back = PictureButton_Make(kYes, ListenerOf(dialog), &name, nullptr, g_backPicture, g_backPicture, g_backDown);
+    back->pushedX = back->pushedY = 0;
+    back->textX = -2;
+    back->textY = -5;
+    back->textDownX = 0;
+    back->textDownY = 1;
+    CallVirtual<void>(back, slot::SetFont, g_backFont);
+    CallVirtual<void>(back, slot::SetColour, 0, &g_plainWhite);
+    CallVirtual<void>(back, slot::SetColour, 1, &g_plainWhite);
+    back->fontOver = g_backFontLit;
+    return back;
+}
+void Hide(Widget* widget) { CallVirtual<void>(widget, slot::SetVisible, false); }
+void SetName(ButtonWidget* button, std::uint32_t name) {
+    OwnText text(Name(name));
+    Button_SetText(button, &text);
+}
+// Which of the ways out there are here.
+void ChooseButtons(OptionsDialog* dialog) {
+    constexpr int kPlantsAreChosen = 2, kAlmanacLevel = 15;
+    App* const app = dialog->app;
+    const Player* const player = app->player;
+    if (dialog->fromMenu) {
+        Hide(dialog->restart);
+        SetName(dialog->back, 0x6EEB20);
+        if (HasFinished(player) && !App_IsTrial(app)) SetName(dialog->menu, 0x6F21A4);  // to the credits
+        else Hide(dialog->menu);
+    }
+    const bool gardens = IsOneOf(app->mode, Mode::Garden, Mode::Tree);
+    if (gardens || app->mode == Mode::Unfinished) Hide(dialog->restart);
+    const bool choosing = app->state == kPlantsAreChosen;
+    if (choosing && !Intro_IsNextRound(app->board->intro)) Hide(dialog->restart);
+    const bool hasAlmanac = player && (player->finished > 0 || player->level >= kAlmanacLevel);
+    if (!hasAlmanac || choosing || gardens || dialog->fromMenu) Hide(dialog->almanac);
+}
+}  // namespace
+
+void* OptionsDialog_Construct(void* place, App* app, bool fromMenu) {
+    OptionsDialog* const dialog = static_cast<OptionsDialog*>(place);
+    constexpr int kNumber = 2, kButtonText = 3, kMusicVolume = 0xE0, kSoundVolume = 0xE4, kSetScale = 0x40;
+    {
+        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6F218C));
+        Dialog_Construct(dialog, nullptr, nullptr, kNumber, true, &heading, &words, &foot, 0);
+    }
+    dialog->fromMenu = fromMenu;
+    SetOptionsTables(dialog);
+    dialog->app = app;
+    constexpr Colour kYellow{255, 255, 100, 255};
+    Dialog_SetColor(dialog, kButtonText, &kYellow);
+    dialog->almanac = NamedButton(dialog, kAlmanac, Name(0x6EB7D4));
+    dialog->restart = NamedButton(dialog, kRestart, Name(0x6EDCE0));
+    dialog->menu = NamedButton(dialog, kMenu, Name(0x6EB7AC));
+    dialog->back = NewBack(dialog);
+    dialog->music = NewSlider(dialog, kMusic);
+    const float volume = static_cast<float>(CallVirtual<double>(app, kMusicVolume));
+    CallVirtual<void>(dialog->music, slot::SetValue, static_cast<double>(volume > 1 ? 1 : volume < 0 ? 0 : volume));
+    dialog->sounds = NewSlider(dialog, kSounds);
+    CallVirtual<void>(dialog->sounds, slot::SetValue, CallVirtual<double>(app, kSoundVolume) / kLoudest);
+    dialog->wholeScreen = Checkbox_Make(kWholeScreen, &dialog->boxListener, !app->windowed);
+    dialog->byCard = Checkbox_Make(kByCard, &dialog->boxListener, Program_DrawsByCard(app));
+    ChooseButtons(dialog);
+    for (int& lower : dialog->lower) lower = 0;
+    dialog->labelFont = g_optionsFont;
+    OwnText scale(Name(0x6F21B0));
+    CallVirtual<void>(dialog->labelFont, kSetScale, App_GetNumber(g_program, &scale, 1.0));
+    return dialog;
+}
+REPLACE(0x462290, 12, OptionsDialog_Construct, s0, s1, s2)
+
+void OptionsDialog_Destruct(OptionsDialog* dialog) {
+    SetOptionsTables(dialog);
     for (Widget* part : std::initializer_list<Widget*>{dialog->music, dialog->sounds, dialog->wholeScreen, dialog->byCard, dialog->almanac, dialog->restart, dialog->menu, dialog->back}) Delete(part);
     Dialog_Destruct(dialog);
 }

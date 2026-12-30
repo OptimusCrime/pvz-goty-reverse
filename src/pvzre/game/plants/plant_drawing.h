@@ -17,7 +17,7 @@ ORIGINAL(0x59F6C0, void, Graphics_DrawImageMirrorStretched, (Graphics* g, void* 
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
-ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
+void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
 void AlmanacCard_FindCached(void* pictures, int copied, Graphics* g, float x, float y, PlantKind plant);
 void AlmanacCard_DrawZombieCached(void* pictures, Graphics* g, int kind, float x, float y);

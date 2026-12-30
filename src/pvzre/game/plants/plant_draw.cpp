@@ -186,7 +186,7 @@ void DrawAsPicture(Plant* plant, Graphics* g, void* picture, float x, float y) {
     if ((Plant_IsUpgradeSquare(plant, held) && fits(plant->column)) || (held == PlantKind::CobCannon && fits(plant->column - 1)) || (board && board->lesson == kShovelStep)) {
         Graphics_SetColorizeImages(g, true);
         int room[4];
-        Graphics_SetColor(g, reinterpret_cast<const Colour*>(Colour_Flash(room, board->counter, kFlashTime)));
+        Graphics_SetColor(g, Colour_Flash(reinterpret_cast<Colour*>(room), kFlashTime, board->counter));
     }
     Image_DrawCellPlain(picture, g, x, y, plant->frame);
     Graphics_SetColorizeImages(g, false);

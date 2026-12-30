@@ -98,8 +98,8 @@ struct ParticleLook { bool hasColour[4], hasScale, hasStretch, hasAngle, hasPlac
 static_assert(sizeof(ParticleLook) == 0x2C);
 
 namespace effects {
-ORIGINAL(0x436E20, float, Math_Cos, (float angle), STACK(0))
-ORIGINAL(0x422D30, float, Math_Sin, (float angle), STACK(0))
+float Math_Cos(float angle);
+float Math_Sin(float angle);
 ORIGINAL(0x46E860, float, Vector_Length, (const Point* vector), REG(eax, 0))
 ORIGINAL(0x476ED0, Point*, Vector_Normalise, (Point* result, const Point* vector), REG(edi, 0) REG(eax, 1))
 ORIGINAL(0x6A20EB, void, Crt_srand, (std::uint32_t seed), STACK(0))

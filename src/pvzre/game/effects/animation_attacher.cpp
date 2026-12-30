@@ -23,7 +23,7 @@ ORIGINAL(0x47BCE0, void, Animation_ParseAttacher, (const AnimationFrame* frame, 
 ORIGINAL(0x607010, Text*, Text_FormatFile, (Text* result, const char* pattern, const char* name), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A0DB3, int, Crt_stricmp, (const char* a, const char* b), STACK(1) STACK(0))
 ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5214F0, void, Colour_Multiply, (int* result, const int* a, const int* b), REG(esi, 0) REG(edi, 1) REG(ebx, 2))
+Colour* Colour_Multiply(Colour* result, const Colour* a, const Colour* b);
 
 namespace {
 constexpr float kAlmostNothing = 9.999999974752427e-07f, kWalkingRate = 12.0f;
@@ -122,7 +122,7 @@ void Attacher_Update(Animation* animation, int track) {
         other->loop = wish.loop;
     }
     int colour[4];
-    Colour_Multiply(colour, own.colour, animation->tint);
+    Colour_Multiply(reinterpret_cast<Colour*>(colour), reinterpret_cast<const Colour*>(own.colour), reinterpret_cast<const Colour*>(animation->tint));
     const int alpha = Rounded(static_cast<float>(static_cast<double>(colour[3]) * moment.alpha));
     colour[3] = alpha <= 0 ? 0 : alpha < 255 ? alpha : 255;
     const bool hasAdded = animation->hasAdded, hasOverlay = animation->hasOverlay;

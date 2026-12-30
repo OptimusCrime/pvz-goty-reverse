@@ -15,7 +15,7 @@ int Store_ItemPrice(int item);
 bool Store_ItemSoldOut(StoreScreen* store, int item);
 void ZenGarden_PlacePot(Garden* garden, PottedPlant* plant);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
-ORIGINAL(0x470EB0, void, PottedPlant_New, (PottedPlant* pot, PlantKind type), STACK(1) REG(esi, 0))
+void PottedPlant_New(PottedPlant* pot, PlantKind type);
 ORIGINAL(0x6A05C2, int, SecondsNow, (int* unused), STACK(0))
 
 namespace {

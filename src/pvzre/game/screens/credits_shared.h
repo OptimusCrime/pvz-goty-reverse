@@ -29,7 +29,7 @@ struct CreditScreen { union { char all[0x1B5C];
     AT_LIST(0x11C, Text, whats, [kMostNames]);
     AT_LIST(0xE3C, Text, whos, [kMostNames]);
 }; };
-struct CreditEntry { float frame; int mouth; float x; int hop; };
+struct CreditEntry { float frame; int mouth; int x; int hop; };
 Animation* Credits_PlayScene(int scene, CreditScreen* screen);
 void Credits_UpdateMusicTime(CreditScreen* screen, int scene, float frame);
 void Credits_SetClock(void* timer, int milliseconds);
