@@ -88,10 +88,10 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 #define REG(r, n) __asm mov r, dword ptr [ebp + 8 + 4 * n]
 #define STACK(n) __asm push dword ptr [ebp + 8 + 4 * n]
 #define ORIGINAL(address, result, name, parameters, places)                                                           \
-    inline constexpr std::uint32_t name##_at = address;                                                               \
+    inline constexpr std::uint32_t name##_at_##address = address;                                                               \
     __pragma(warning(suppress : 4100)) __declspec(naked) inline result __cdecl name parameters {                                                         \
         __asm push ebp __asm mov ebp, esp __asm push ebx __asm push esi __asm push edi places                         \
-        __asm call dword ptr [name##_at] __asm lea esp, [ebp - 12] __asm pop edi __asm pop esi __asm pop ebx __asm pop ebp __asm ret }
+        __asm call dword ptr [name##_at_##address] __asm lea esp, [ebp - 12] __asm pop edi __asm pop esi __asm pop ebx __asm pop ebp __asm ret }
 // While the introduction, lessons and shop are written beside other work: declared in the build that has them, the original's elsewhere.
 #ifdef PVZRE_HAS_INTRO
 #define ORIGINAL_BESIDE(address, result, name, parameters, places) result name parameters;

@@ -37,7 +37,7 @@ public:
     template <class... Values>
     void Add(std::uintptr_t pattern, Values... values) {
         MadeText line;
-        reinterpret_cast<Text*(__cdecl*)(Text*, const char*, ...)>(Text_FormatPlain_at)(&line, Name(pattern), values...);
+        reinterpret_cast<Text*(__cdecl*)(Text*, const char*, ...)>(Text_FormatPlain_at_0x607010)(&line, Name(pattern), values...);
         String_AppendPart(&text_, &line, 0, -1);
     }
     // White with a black edge.

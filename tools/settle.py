@@ -31,6 +31,11 @@ def main():
     files = sorted(GAME.rglob("*.cpp")) + sorted(GAME.rglob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
     rows = [(int(a, 16), n, re.findall(r"\w+", w)) for t in texts.values() for a, n, w in re.findall(r"^REPLACE\w*\((0x[0-9A-Fa-f]+),\s*\d+,\s*(\w+)([^)]*)\)", t, re.M)]
     ours = {a: n for a, n, w in rows}; known = set(ours.values()); taken = {a: w for a, n, w in rows}; count = 0; other = []; structs = set(re.findall(r"^struct (\w+)", "\n".join(texts.values()), re.M)); whole = "\n".join(texts[p] for p in files if p.suffix == ".cpp")
+    places = {}
+    for path, text in texts.items():
+        for m in LINE.finditer(text):
+            if m[0].startswith(("ORIGINAL", "THIS_AND")): places.setdefault((m[3], *types(m[4])), {}).setdefault(int(m[1], 16), path.name)
+    other += [f"{k[0]} is " + " and ".join(f"{a:#x} in {f}" for a, f in v.items()) + ": the linker keeps only one of them" for k, v in places.items() if len(v) > 1]
     for path, text in texts.items():
         def settled(m):
             nonlocal count

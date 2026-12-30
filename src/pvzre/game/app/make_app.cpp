@@ -23,7 +23,7 @@ struct TextList { void* proxy; int unused[4]; void* head; int count; };
 static_assert(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C);
 ORIGINAL(0x45C0F0, TextList*, Texts_Construct, (TextList* list), STACK(0))
 ORIGINAL(0x45C300, void, Texts_Clear, (TextList* list), REG(esi, 0))
-ORIGINAL(0x6A209A, std::int64_t, SecondsNow, (std::int64_t* unused), STACK(0))
+ORIGINAL(0x6A209A, std::int64_t, WholeSecondsNow, (std::int64_t* unused), STACK(0))
 ORIGINAL(0x471BF0, void*, PlayerList_Construct, (void* list), STACK(0))
 ORIGINAL(0x51EE30, void, RegisterTriangleDrawers, (), )
 ORIGINAL(0x449B50, void, Effects_Destruct, (Effects* effects), STACK(0))
@@ -96,7 +96,7 @@ App* GameApp_Construct(App* app) {
     app->height = kScreenHeight;
     FieldAt<int>(app, at::kColourDepth) = kColours;
     app->counter = 0;
-    FieldAt<int>(app, at::kStarted) = static_cast<int>(SecondsNow(nullptr));
+    FieldAt<int>(app, at::kStarted) = static_cast<int>(WholeSecondsNow(nullptr));
     app->soundVolume = 0.85;
     app->masterVolume = 0.5524999797344208;
     app->mute = false;
