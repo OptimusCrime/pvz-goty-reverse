@@ -26,6 +26,7 @@ AT = 0x40000000  # where our DLL lies in the emulator
 REGISTERS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
 REGISTER_NUMBERS = {"eax": 0, "ecx": 1, "edx": 2, "ebx": 3, "esi": 6, "edi": 7}
 SPECS = {}  # the functions of the sources, once a process has started
+FILES = {}  # address -> the file it is in; what a function needs of the tester goes by the beginning of the file's name, whatever folder it is in
 LINE = re.compile(r"^REPLACE(?:_VOID)?\((0x[0-9A-Fa-f]+), (\d+), (\w+), ([\w, ]+)\)", re.M)
 
 def functions():
@@ -41,7 +42,7 @@ def functions():
             args = [x for k, n in args for x in (((k, n),) if k != "double" else (("double", n), ("double", n + " high")))]  # two places on the stack
             if not args: places = []  # the bridge wants a place even so
             if len(args) != len(places): raise SystemExit(f"{name}: {len(args)} arguments, {len(places)} places")
-            out[address] = name, pops, places, d[1], args, path.relative_to(SOURCES).as_posix()
+            out[address] = name, pops, places, d[1], args, "game/" + path.name; FILES[address] = path.relative_to(SOURCES).as_posix()
     return out
 
 class Dll:
@@ -789,7 +790,7 @@ def job(x):
 
 def main():
     a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed, rounds = value("--cases", 400), value("--seed", 1), value("--rounds", 0); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]
-    all_ = functions(); chosen = {k: v for k, v in all_.items() if not parts or any(p.lower() in v[0].lower() or p in v[5] for p in parts)}; excuses = excused()
+    all_ = functions(); chosen = {k: v for k, v in all_.items() if not parts or any(p.lower() in v[0].lower() or p in v[5] or p in FILES[k] for p in parts)}; excuses = excused()
     results = {}; start = time.time(); rounds = rounds or (1 if parts else 3); todo = chosen
     with ProcessPoolExecutor(min(int(os.environ.get("PVZRE_JOBS", 10)), max(1, (len(chosen) + 1) // 2)), initializer=ready) as pool:
         for turn in range(rounds):  # a function that agrees but has not shown every way is looked at again with other numbers; the ways seen add up, a difference stays one
@@ -807,6 +808,6 @@ def main():
     good = sum(r["ok"] for r in results.values()); print(f"{len(results)} functions, {good} the same as the original, {len(results) - good} not; {sum(r.get('cases', 0) for r in results.values()):,} cases, {time.time() - start:.0f} s")
     if not parts:
         with (ROOT / "re/verified.csv").open("w", encoding="utf-8", newline="") as f:
-            w = csv.writer(f, lineterminator="\n"); w.writerow(("address", "name", "source", "ok", "ways")); w.writerows((f"{k:#010x}", r["name"], r["source"], int(r["ok"]), r.get("ways", 0)) for k, r in sorted(results.items()))
+            w = csv.writer(f, lineterminator="\n"); w.writerow(("address", "name", "source", "ok", "ways")); w.writerows((f"{k:#010x}", r["name"], FILES[k], int(r["ok"]), r.get("ways", 0)) for k, r in sorted(results.items()))
     return good != len(results)
 if __name__ == "__main__": sys.exit(main())

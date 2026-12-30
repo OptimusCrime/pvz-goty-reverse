@@ -5,7 +5,7 @@
 Two areas written side by side each reach the other's functions through ORIGINAL; built together such a function would be there twice.
 """
 import pathlib, re, sys
-GAME = pathlib.Path(__file__).resolve().parent.parent / "src/pvzre/game"
+GAME = pathlib.Path(__file__).resolve().parent.parent / "src/pvzre"
 LINE = re.compile(r"^(?:ORIGINAL(?:_\w+)?|THIS_AND)\((0x[0-9A-Fa-f]+),\s*([^,]+?),\s*(\w+),\s*(\((?:[^()]|\([^()]*\))*\)),?(.*)$", re.M)
 def called(places):
     """Where an ORIGINAL line puts each argument, written as in a REPLACE line. The stack is filled from the last one on."""
@@ -18,7 +18,7 @@ def outside(text, known):
     inner = text[begin:end]; moved = [l for l in inner.split("\n") if (m := re.match(r"[A-Za-z][\w:<>*& ]*?[ *&](\w+)\([^{}]*\);$", l)) and m[1] in known]
     return text[:begin] + "".join(l + "\n" for l in moved) + "\n".join(l for l in inner.split("\n") if l not in moved) + text[end:]
 def main():
-    files = sorted(GAME.glob("*.cpp")) + sorted(GAME.glob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
+    files = sorted(GAME.rglob("*.cpp")) + sorted(GAME.rglob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
     rows = [(int(a, 16), n, re.findall(r"\w+", w)) for t in texts.values() for a, n, w in re.findall(r"^REPLACE\w*\((0x[0-9A-Fa-f]+),\s*\d+,\s*(\w+)([^)]*)\)", t, re.M)]
     ours = {a: n for a, n, w in rows}; known = set(ours.values()); taken = {a: w for a, n, w in rows}; count = 0; other = []; whole = "\n".join(texts[p] for p in files if p.suffix == ".cpp")
     for path, text in texts.items():

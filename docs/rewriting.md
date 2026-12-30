@@ -4,7 +4,7 @@ Behaviour is fixed, the shape is free: same result, same writes, same calls to t
 function does, as somebody would who knows the rules of the game, not a transcription of the instructions and never pasted from a decompiler.
 
 1. **Read it:** the note in `re/` (column doc of `re/functions.csv`), then `python tools/code.py <name>` (every instruction, constants with their value).
-2. **Write it** in `src/pvzre/game/<area>_<topic>.cpp`, up to about 300 lines a file, plain C++ in `namespace pvzre`, one comment line where the rule is not obvious.
+2. **Write it** in `src/pvzre/<folder>/<area>_<topic>.cpp` (folders: `re/source_structure.md`), up to about 300 lines a file, plain C++ in `namespace pvzre`, one comment line where the rule is not obvious.
    The declaration starts at the beginning of a line; `REPLACE(address, bytes taken off the stack, name, where each argument is)` follows it. `REPLACE_VOID` for void, float, double.
    - Fields: `game/records.h` (add missing ones there, sorted by offset, with a name that says what it is; do not rename others'). Kinds: `game/kinds.h`. Tables and variables of the original: `game/tables.h`.
    - A number with a meaning gets a name. Several functions that do the same share a helper.

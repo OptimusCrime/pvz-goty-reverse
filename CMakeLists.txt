@@ -26,7 +26,7 @@ endif()
 add_library(pvzre SHARED ${PVZRE_SOURCES})
 target_include_directories(pvzre PRIVATE src src/pvzre)
 target_link_libraries(pvzre PRIVATE detours)
-target_compile_options(pvzre PRIVATE /W4 /wd4201 /arch:IA32 /fp:precise /GS- /permissive-)
+target_compile_options(pvzre PRIVATE /MP /W4 /wd4201 /arch:IA32 /fp:precise /GS- /permissive-)
 target_link_options(pvzre PRIVATE /OPT:NOREF /OPT:NOICF)
 
 # Stands in for the game when tools/check_pvzre.py tries the DLL.
