@@ -82,7 +82,7 @@ FORMAT = {0x607010: ((), 2, 0, None, {0: lambda x, v: 0, 1: chars}, formatted)}
 WIDE = {0x527CA0: (("edx",), 0, 0, None, {0: emudraw.some_text}, lambda x: (words(x, x.edi, (emudraw.some_text(x, x.edx) + b"." * (40 if x.u32(x.b.drawing.flags + 0x48) == 30 else 0))[:9 + x.u32(x.b.drawing.flags + 0x48)]), x.edi)[1]), 0x5A93E0: ((), 1, 4, None, {0: emudraw.some_text}, lambda x: x.u32(x.b.drawing.flags + 0x4C) * x.u32(x.arg(0) + 0x14))}
 TEXTS = FORMAT | {0x5282D0: ((), 11, 0, 0, {1: emudraw.some_text, 2: 16, 5: flag, 6: flag}, lambda x: x.u32(x.b.drawing.flags + 0x44)), 0x527B80: (("ecx",), 1, 0, None, {0: emudraw.some_text, 1: lambda x, v: 0}, found)}
 BUTTON = {0x44C3B0: (("esi", "ecx"), 0, 0, 1, {}, None)}
-FIGURES = {0x477850: ((), 1, 4, None, {}, lambda x: x.b.screens.pictures[4]), 0x548C40: (("eax",), 1, 4, 1, {}, None), 0x542D60: (("edi", "ebx"), 0, 0, 1, {}, None), 0x4712B0: ((), 3, 0, 1, {2: flag}, None)}
+FIGURES = {0x477850: (("ecx",), 0, 0, None, {}, lambda x: x.b.screens.pictures[4]), 0x548C40: (("eax",), 1, 4, 1, {}, None), 0x542D60: (("edi", "ebx"), 0, 0, 1, {}, None), 0x4712B0: ((), 3, 12, 1, {2: flag}, None)}
 for a in (0x403DA0, 0x403F90, 0x4046D0): ONLY[a] = BLEND | TEXTS | FIGURES | {0x63E300: (("ecx",), 0, 0, None, {}, lambda x: x.u32(x.b.drawing.flags + 0x44) == 20)}  # whether a trial is over: only its answer counts
 def named(x): words(x, x.esi, x.b.screens.name); return x.esi
 for a in (0x402930, 0x403610): ONLY[a] = BLEND | TEXTS | WIDE | {0x527D50: (("ecx",), 0, 0, None, {0: lambda x, v: x.read(v, 40).split(b"\0")[0]}, named)}
