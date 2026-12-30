@@ -1,7 +1,5 @@
 // The pointer the program draws itself into the window: what lies under it is kept and put back (re/framework_pixels.md).
-#include <cstring>
-
-#include "framework/graphics/direct3d_shared.h"
+#include "framework/graphics/directdraw_shared.h"
 
 namespace pvzre::graphics {
 void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);
@@ -9,19 +7,6 @@ void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);
 namespace {
 enum CursorSurface : int { kUnder = 0, kWith = 1 };  // what lies under the pointer; the same with the pointer on it
 
-struct Effects { int size, unused[24]; };  // of a copy: none
-static_assert(sizeof(Effects) == 0x64);
-
-struct Edges {
-    int left, top, right, bottom;
-    explicit Edges(const Rect& r) : left(r.x), top(r.y), right(r.x + r.width), bottom(r.y + r.height) {}
-};
-int Copy(void* to, const Rect& toPlace, void* from, const Rect& fromPlace) {
-    constexpr int kWait = 0x1000000;
-    const Effects none{sizeof none, {}};
-    const Edges toEdges(toPlace), fromEdges(fromPlace);
-    return CallDirectX(to, kSurfaceCopy, &toEdges, from, &fromEdges, kWait, &none);
-}
 Rect Common(const Rect& a, const Rect& b) {
     Rect shared;
     Rect_Intersection(&shared, &a, &b);
@@ -36,9 +21,7 @@ struct CursorPlace {
     CursorPlace(const DDInterface* drawing, const Rect& area, const Rect& window, bool onScreen) : outside(Common(area, window)) {
         part = {outside.x - area.x, outside.y - area.y, outside.width, outside.height};
         if (!onScreen) return;
-        void* const kToScreen = reinterpret_cast<void*>(0x6D52E4);  // of Windows
-        Point corner{0, 0};
-        CallLibrary<int>(kToScreen, 0, drawing->window, &corner);
+        const Point corner = CornerOnScreen(drawing->window);
         outside.x += corner.x;
         outside.y += corner.y;
     }
@@ -52,7 +35,7 @@ struct CursorPlace {
 // The picture's corner, if its middle lies in the middle of the pointer's square.
 Point CornerOfImage(const DDInterface* drawing) { return {(drawing->cursorWidth - drawing->cursorImage->width) / 2, (drawing->cursorHeight - drawing->cursorImage->height) / 2}; }
 bool CanDraw(const DDInterface* drawing) { return drawing->cursorImage && drawing->primary && drawing->cursorSurfaces[kUnder] && drawing->cursorSurfaces[kWith]; }
-Rect ShownPart(const DDInterface* drawing) { return drawing->unknown3D ? drawing->shown : Rect{0, 0, drawing->fullWidth, drawing->fullHeight}; }
+Rect ShownPart(const DDInterface* drawing) { return drawing->inWindow ? drawing->shown : Rect{0, 0, drawing->fullWidth, drawing->fullHeight}; }
 Rect WholeScreen(const DDInterface* drawing) {
     SurfaceDescription screen{};
     screen.size = kOldDescriptionSize;

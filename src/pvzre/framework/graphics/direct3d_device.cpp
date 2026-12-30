@@ -67,7 +67,7 @@ D3DInterface* D3DInterface_Construct(D3DInterface* card) {
     card->height = kUsualHeight;
     card->directDraw = card->target = card->depth = card->direct3D = card->device = nullptr;
     card->drawing = false;
-    card->unknown3D = true;
+    card->inWindow = true;
     g_smallestTextureWidth = g_smallestTextureHeight = g_largestTextureWidth = g_largestTextureHeight = kUsualSide;
     g_largestTextureRatio = 1;
     return card;
@@ -199,7 +199,7 @@ bool D3DInterface_InitFromDirectDraw(D3DInterface* card, const DDInterface* draw
     card->width = drawing->width;
     card->height = drawing->height;
     if (!Check(CallDirectX(drawing->drawSurface, kAskFor, kNewSurface, &card->target), call_name::FindDirectDraw)) return false;
-    card->unknown3D = drawing->unknown3D;
+    card->inWindow = drawing->inWindow;
     return D3DInterface_InitDirect3D(card);
 }
 REPLACE(0x5688A0, 4, D3DInterface_InitFromDirectDraw, ecx, s0)

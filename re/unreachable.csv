@@ -2077,3 +2077,6 @@ GameApp_LoadingThread,0x457c8a->0x457c8c,the text is short enough to stay inside
 GameApp_Init,0x456b3d->0x456b4c,the name of the file has 24 letters
 GameApp_LoadingThread,0x457b90->0x457b9f,the name of the file has 21 letters
 SexyAppBase_GetDesktopFolder,0x5e19dd->0x5e19df,a function was found so its library is there
+DDInterface_Init,0x563763->0x563769,with the same proportion in lowest terms the height is larger only where the width is too; that was asked before
+DDInterface_Init,0x563ff6->0x563ff8,less than 60 was made 60 just before
+DDInterface_Init,0x564318->0x564900,making the other surfaces has asked the primary one for its pixels: without one it is over long before

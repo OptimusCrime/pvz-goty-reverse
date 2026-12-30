@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
-#include "framework/graphics/direct3d_shared.h"
+#include "framework/graphics/directdraw_shared.h"
 
 namespace pvzre::graphics {
 struct NativeDisplay;
@@ -15,10 +15,12 @@ Tester* D3DTester_Construct(Tester* tester);
 void D3DTester_SetMemoryLimits(Tester* tester, int least, int wanted);
 bool D3DTester_HasNoErrorText(const Tester* tester);
 
+void DDInterface_DrawCursor(DDInterface* drawing, void* surface, bool onScreen);
+void DDInterface_MoveCursor(DDInterface* drawing, void* surface, bool onScreen, int x, int y);
+
 namespace {
 void* const kDrawingTable = reinterpret_cast<void*>(0x6FDE7C);
 constexpr int kDestroy = 0;           // the first function of our own objects
-constexpr int kScreenImageSize = 0xEC;
 constexpr int kUsualFrequency = 60, kMillisecondsPerSecond = 1000, kUsualCursorSide = 64;
 
 THIS_AND(0x6052A0, void, CriticalSection_Construct, (CriticalSection* section), )
@@ -27,31 +29,15 @@ ORIGINAL(0x6A00DB, void, Array_Free, (void* block), STACK(0))
 THIS_AND(0x405F00, Text*, String_FromLetters, (Text* text, const char* letters), STACK(1))
 THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
 ORIGINAL(0x607010, Text*, Text_FormatTwo, (Text* result, const char* pattern, const char* first, const char* second), STACK(3) STACK(2) STACK(1) STACK(0))
-THIS_AND(0x571BD0, Image*, DDImage_Construct, (void* image, DDInterface* drawing), STACK(1))
 THIS_AND(0x571AD0, bool, D3DTester_TestOrReadResults, (Tester* tester, void* window, void* directDraw), STACK(2) STACK(1))
 THIS_AND(0x5E2B30, void, Images_Find, (ImageSet* images, TreePlace<ImageSet::Node>* place, PixelImage* const* image), STACK(2) STACK(1))
 THIS_AND(0x5BC3D0, void, Images_Erase, (ImageSet* images, TreePlace<ImageSet::Node>* next, TreePlace<ImageSet::Node> place), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x566780, void, DDInterface_DrawCursor, (DDInterface* drawing, void* surface, bool onScreen), STACK(2) STACK(1))
-THIS_AND(0x566F60, void, DDInterface_MoveCursor, (DDInterface* drawing, void* surface, bool onScreen, int x, int y), STACK(4) STACK(3) STACK(2) STACK(1))
 
-enum DrawingCall : int { kSetCooperation = 0x50 };
-enum ImageSlot : int { kImageClear = 0x80, kImageSetSurface = 0xC4 };
-enum SurfaceAbility : int { kOffScreen = 0x40, kInMainMemory = 0x800, kFor3D = 0x2000, kInVideoMemory = 0x4000 };
-constexpr int kWrongPixels = static_cast<int>(0x88760091);  // DirectDraw's word for a format that is not taken
 constexpr int kLockToWrite = 0x21;
 
 template <class Object> void Destroy(Object*& object) {
     if (object) CallVirtual<void*>(object, kDestroy, 1);
     object = nullptr;
-}
-SurfaceDescription Describe(int width, int height, int abilities) {
-    SurfaceDescription wanted{};
-    wanted.size = sizeof wanted;
-    wanted.flags = kHasAbilities | kHasHeight | kHasWidth;
-    wanted.width = width;
-    wanted.height = height;
-    wanted.abilities = abilities;
-    return wanted;
 }
 }  // namespace
 
@@ -59,16 +45,16 @@ DDInterface* DDInterface_Construct(DDInterface* drawing, char* app) {
     NativeDisplay_Construct(reinterpret_cast<NativeDisplay*>(drawing));
     drawing->table = kDrawingTable;
     CriticalSection_Construct(&drawing->busy);
-    for (int* aspect : {drawing->firstAspect, drawing->secondAspect, drawing->lastAspect}) aspect[0] = aspect[1] = 1;
+    for (Proportion* proportion : {&drawing->proportion, &drawing->screenProportion, &drawing->fullProportion}) *proportion = {1, 1};
     drawing->shown = {};
     Images_Construct(&drawing->images, &kEmpty, &kEmpty);
     MakeEmpty(drawing->error);
     drawing->app = app;
     drawing->primary = drawing->drawSurface = drawing->videoSurface = drawing->oldDirectDraw = drawing->directDraw = nullptr;
     drawing->screenImage = drawing->otherScreenImage = nullptr;
-    std::fill(std::begin(drawing->tables), std::end(drawing->tables), nullptr);
-    drawing->ready = drawing->drawsInVideo = drawing->unknown54 = drawing->cursorShown = drawing->usesCard = false;
-    drawing->unknownCC = drawing->unknownD14 = 0;
+    std::fill(std::begin(drawing->limits), std::end(drawing->limits), nullptr);
+    drawing->ready = drawing->drawsInVideo = drawing->redrawing = drawing->cursorShown = drawing->usesCard = false;
+    drawing->missedWaits = drawing->starts = 0;
     drawing->nextCursor = drawing->cursor = {0, 0};
     drawing->cursorWidth = drawing->cursorHeight = kUsualCursorSide;
     drawing->cursorImage = nullptr;
@@ -102,7 +88,6 @@ void DDInterface_CleanUp(DDInterface* drawing) {
     Destroy(drawing->otherScreenImage);
     for (void** surface : {&drawing->drawSurface, &drawing->videoSurface, &drawing->primary}) Release(*surface);
     if (drawing->oldDirectDraw) {
-        constexpr int kOrdinaryWindow = 8;
         CallDirectX(drawing->oldDirectDraw, kSetCooperation, drawing->window, kOrdinaryWindow);
         Release(drawing->oldDirectDraw);
     }
@@ -115,7 +100,7 @@ REPLACE_VOID(0x5621E0, 0, DDInterface_FreeImageSet, ecx)
 
 void DDInterface_Destruct(DDInterface* drawing) {
     drawing->table = kDrawingTable;
-    for (void* table : drawing->tables) Array_Free(table);
+    for (int* table : drawing->limits) Array_Free(table);
     DDInterface_CleanUp(drawing);
     // both stay set: nothing looks at them any more
     if (drawing->card) CallVirtual<void*>(drawing->card, kDestroy, 1);
@@ -221,8 +206,8 @@ void DDInterface_MakeDrawSurface(DDInterface* drawing, int width, int height) {
     const char* const kWhat = reinterpret_cast<const char*>(0x6FD0A0);
     constexpr int kMostHalvings = 3;
     for (void*& surface : drawing->stretching) Release(surface);
-    if (drawing->unknown3D && (drawing->width != width || drawing->height != height)) {
-        SurfaceDescription wanted = Describe(0, 0, drawing->usesCard ? kInVideoMemory | kFor3D | kOffScreen : kOffScreen | kInMainMemory);
+    if (drawing->inWindow && (drawing->width != width || drawing->height != height)) {
+        SurfaceDescription wanted = Describe(0, 0, DrawingAbilities(drawing));
         int made = 0;
         const auto make = [&](int across, int down) {
             wanted.width = across;
@@ -250,7 +235,7 @@ void DDInterface_SetVideoOnlyDraw(DDInterface* drawing, bool inVideo) {
         if (DDInterface_CreateSurface(drawing, &wanted, &drawing->videoSurface, nullptr) < 0) drawing->drawsInVideo = false;
     }
     if (drawing->screenImage) CallVirtual<void*>(drawing->screenImage, kDestroy, 1);
-    drawing->screenImage = DDImage_Construct(Widget_NewBlock(kScreenImageSize), drawing);
+    drawing->screenImage = NewSurfaceImage(drawing);
     CallVirtual<void>(drawing->screenImage, kImageSetSurface, drawing->drawsInVideo ? drawing->videoSurface : drawing->drawSurface);
     constexpr int kNoLocking = 0x75, kInVideoOnly = 0x76;  // of a DirectDraw picture
     for (const int at : {kNoLocking, kInVideoOnly}) reinterpret_cast<bool*>(drawing->screenImage)[at] = drawing->drawsInVideo;
@@ -287,7 +272,7 @@ REPLACE(0x567B40, 4, DDInterface_SetCursorImage, ecx, s0)
 
 void DDInterface_SetCursorPosition(DDInterface* drawing, int x, int y) {
     drawing->nextCursor = {x, y};
-    if (drawing->unknown54) return;
+    if (drawing->redrawing) return;
     const Held held(&drawing->busy);
     if (drawing->cursorShown) DDInterface_MoveCursor(drawing, drawing->primary, true, x, y);
     else {
