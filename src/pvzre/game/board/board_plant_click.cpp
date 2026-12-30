@@ -24,7 +24,6 @@ void Coin_Remove(Coin* coin);
 
 namespace {
 constexpr int kSoundNo = 9, kStyleHint = 7;
-enum Holds : int { kFromBank = 1, kFromCoin = 2, kFromGarden = 3, kFromWheelbarrow = 5 };
 bool IsNut(PlantKind type) { return type == PlantKind::WallNut || type == PlantKind::TallNut; }
 PlantsOn OnSquare(Board* board, int column, int row) {
     PlantsOn on;
@@ -109,14 +108,14 @@ Sleeper MakeRoom(Board* board, int column, int row, PlantKind type) {
 
 void PutDown(Board* board, int column, int row, int x, int y, const Sleeper& before) {
     Hand& hand = *board->hand;
-    if (hand.holds == kFromGarden) ZenGarden_MovePlant(board->app->garden, &board->plants.block[hand.gardenPlant & 0xFFFF], column, row);
-    else if (hand.holds == kFromWheelbarrow) ZenGarden_PlacePottedPlant(board->app->garden, x, y);
-    else if (hand.holds == kFromCoin) {
+    if (hand.holds == Holds::GardenPlant) ZenGarden_MovePlant(board->app->garden, &board->plants.block[hand.gardenPlant & 0xFFFF], column, row);
+    else if (hand.holds == Holds::BarrowPlant) ZenGarden_PlacePottedPlant(board->app->garden, x, y);
+    else if (hand.holds == Holds::LyingPacket) {
         Board_AddPlantWithEffects(board, column, row, hand.type, hand.copied);
         Coin* coin = &board->coins.block[hand.coin & 0xFFFF];
         hand.coin = 0;
         Coin_Remove(coin);
-    } else if (hand.holds == kFromBank) {
+    } else if (hand.holds == Holds::Packet) {
         Plant* plant = Board_AddPlantWithEffects(board, column, row, hand.type, hand.copied);
         if (before.awake) Plant_SetAsleep(plant, false);
         plant->wakeTime = before.wakeTime;
@@ -142,20 +141,20 @@ void FillColumn(Board* board, int column, int rowDone, PlantKind type) {
 
 void GoOnWithLesson(Board* board, PlantKind type) {
     Packet* sunflowers = &board->bank->packets[1];
-    if (board->lesson == 2) Tutorial_SetState(board, board->plants.live >= 2 ? 4 : 3);
-    if (board->lesson == 6) {
+    if (board->lesson == Lesson::PlantIt) Tutorial_SetState(board, board->plants.live >= 2 ? Lesson::SecondStands : Lesson::FirstStands);
+    if (board->lesson == Lesson::FlowersTaken) {
         const int suns = Board_CountSunPlants(board);
         const bool second = type == PlantKind::Sunflower && suns == 2;
         if (second) Say(board, 3, 0x6EC540);
-        if (!second && suns >= 3) Tutorial_SetState(board, 8);
-        else Tutorial_SetState(board, SeedPacket_CanBeTaken(sunflowers) ? 5 : 7);
+        if (!second && suns >= 3) Tutorial_SetState(board, Lesson::FlowersDone);
+        else Tutorial_SetState(board, SeedPacket_CanBeTaken(sunflowers) ? Lesson::Flowers : Lesson::FlowersMore);
     }
-    if (board->lesson != 10) return;
+    if (board->lesson != Lesson::MoreTaken) return;
     if (Board_CountSunPlants(board) >= 3) {
-        Tutorial_SetState(board, 12);
+        Tutorial_SetState(board, Lesson::MoreDone);
         AdviseOnce(board, 60, 4, 0x6EC55C);
         board->lessonTime = -1;
-    } else Tutorial_SetState(board, SeedPacket_CanBeTaken(sunflowers) ? 9 : 11);
+    } else Tutorial_SetState(board, SeedPacket_CanBeTaken(sunflowers) ? Lesson::MoreFlowers : Lesson::MorePlanted);
 }
 }  // namespace
 
@@ -172,12 +171,12 @@ void Board_ClickWithPlant(Board* board, int x, int y, int button) {
     if (column < 0 || column > 8 || row < 0 || row > 5) return dropBack();
     if (const int why = Board_CanPlantAt(board, column, row, type)) {
         AdviseWhyNot(board, why, type, column, row);
-        if (board->hand->holds == kFromGarden || IsHammerLevel(*app)) dropBack();
+        if (board->hand->holds == Holds::GardenPlant || IsHammerLevel(*app)) dropBack();
         return;
     }
     for (int which : {61, 14, 16, 15, 13, 12, 11, 10, 31, 29, 30, 28, 26, 27, 25, 24, 23, 5, 6, 7, 8, 9, 63}) Board_ClearAdvice(which, board);
     const Hand& hand = *board->hand;
-    if (!app->freePlanting && hand.holds == kFromBank && !Board_HasBelt(board)) {
+    if (!app->freePlanting && hand.holds == Holds::Packet && !Board_HasBelt(board)) {
         if (!Board_SpendSun(board, Board_PlantCostNow(board, hand.type, hand.copied))) return;
     }
     const Sleeper before = MakeRoom(board, column, row, type);

@@ -72,13 +72,13 @@ void Zombie_SetAnimationSpeed(Zombie* zombie) {
     Animation* a = BodyOf(zombie);
     if (!a) return;
     if (Zombie_IsHeld(zombie) || (zombie->garlic && zombie->garlicTime < kGarlicOver)) return Zombie_SetSpeedOfAnimation(zombie, 0);
-    const int state = zombie->state;
-    if (IsOneOf(state, 60, 62) || Zombie_IsDying(zombie)) return Zombie_SetSpeedOfAnimation(zombie, zombie->rate);
+    const ZombieState state = zombie->state;
+    if (IsOneOf(state, ZombieState::SnorkelComesUp, ZombieState::SnorkelGoesDown) || Zombie_IsDying(zombie)) return Zombie_SetSpeedOfAnimation(zombie, zombie->rate);
     if (zombie->eating) {
         const bool slow = IsOneOf(zombie->type, Z::PoleVaulter, Z::Balloon, Z::Imp, Z::Digger, Z::JackInTheBox, Z::Snorkel, Z::Yeti);
         return Zombie_SetSpeedOfAnimation(zombie, slow ? 20.0f : 36.0f);
     }
-    if (Zombie_SpeedNow(zombie) || Zombie_BobsledPosition(zombie) != -1 || zombie->type == Z::Catapult || IsOneOf(state, 53, 59)) return Zombie_SetSpeedOfAnimation(zombie, zombie->rate);
+    if (Zombie_SpeedNow(zombie) || Zombie_BobsledPosition(zombie) != -1 || zombie->type == Z::Catapult || IsOneOf(state, ZombieState::DolphinRides, ZombieState::SnorkelSwims)) return Zombie_SetSpeedOfAnimation(zombie, zombie->rate);
     if (!Reanim_HasTrack(a, "_ground")) return;
     const TrackFrame* frames = static_cast<const TrackData*>(a->data->tracks)[Reanim_TrackNumber(a, "_ground")].frames + a->firstFrame;
     const float way = static_cast<float>(static_cast<double>(frames[a->frameCount - 1].x) - frames[0].x);
@@ -99,17 +99,17 @@ REPLACE_VOID(0x53D2F0, 16, Zombie_PlayTrack, edi, s0, s1, s2, s3)
 
 // Speed by state, then by type; many draw it anew each time they set out.
 void Zombie_StartWalkAnimation(Zombie* zombie) {
-    const int state = zombie->state; const Z type = zombie->type;
+    const ZombieState state = zombie->state; const Z type = zombie->type;
     float& speed = zombie->speed;
-    if (state == 59) speed = 0.3f;
-    else if (state == 37) speed = IsZombiePuzzle(*zombie->app) ? 0.23f : 0.12f;
+    if (state == ZombieState::SnorkelSwims) speed = 0.3f;
+    else if (state == ZombieState::DiggerWalksBack) speed = IsZombiePuzzle(*zombie->app) ? 0.23f : 0.12f;
     else if (type == Z::Imp && IsZombiePuzzle(*zombie->app)) speed = 0.9f;
-    else if (state == 91) speed = 0.8f;
+    else if (state == ZombieState::YetiLeaves) speed = 0.8f;
     else if (type == Z::Yeti) speed = 0.4f;
     else if (IsOneOf(type, Z::Dancer, Z::BackupDancer, Z::Pogo, Z::Flag, Z::OwnFace)) speed = 0.45f;
-    else if (IsOneOf(state, 32, 11) || IsOneOf(type, Z::Football, Z::Snorkel, Z::JackInTheBox)) speed = Random_Between(0.66f, 0.68f);
-    else if (state == 76 || type == Z::SquashHead) speed = Random_Between(0.79f, 0.81f);
-    else if (IsOneOf(state, 31, 51, 56)) speed = Random_Between(0.89f, 0.91f);
+    else if (IsOneOf(state, ZombieState::DiggerTunnels, ZombieState::PoleRuns) || IsOneOf(type, Z::Football, Z::Snorkel, Z::JackInTheBox)) speed = Random_Between(0.66f, 0.68f);
+    else if (state == ZombieState::LadderCarries || type == Z::SquashHead) speed = Random_Between(0.79f, 0.81f);
+    else if (IsOneOf(state, ZombieState::PaperAngry, ZombieState::DolphinWalks, ZombieState::DolphinLeft)) speed = Random_Between(0.89f, 0.91f);
     else {
         speed = Random_Between(0.23f, 0.37f);
         zombie->frameLength = speed < 0.3 ? 12 : 15;
@@ -123,9 +123,9 @@ void Zombie_ChooseWalkAnimation(Zombie* zombie, int mixing) {
     if (!a) return;
     const auto play = [&](const char* track) { Zombie_PlayTrack(zombie, track, kLoop, mixing, 0); };
     Zombie_StartWalkAnimation(zombie);
-    if (zombie->state == 76) return play("anim_ladderwalk");
-    if (zombie->state == 31) return play("anim_walk_nopaper");
-    if (zombie->inWater && !IsOneOf(zombie->heightKind, 1, 2) && Reanim_HasTrack(a, "anim_swim")) return play("anim_swim");
+    if (zombie->state == ZombieState::LadderCarries) return play("anim_ladderwalk");
+    if (zombie->state == ZombieState::PaperAngry) return play("anim_walk_nopaper");
+    if (zombie->inWater && !IsOneOf(zombie->heightKind, HeightKind::Sinks, HeightKind::LeavesWater) && Reanim_HasTrack(a, "anim_swim")) return play("anim_swim");
     if (IsOneOf(zombie->type, Z::Ordinary, Z::Cone, Z::Bucket) && zombie->board->dance) return play("anim_dance");
     const int drawn = RandomBelow(2);  // two ways of walking
     const bool second = drawn == 0 || IsOneOf(zombie->type, Z::PeaHead, Z::Flag, Z::OwnFace);
@@ -192,19 +192,18 @@ void Zombie_HidePole(Zombie* zombie) {
 REPLACE_VOID(0x53E260, 0, Zombie_HidePole, eax)
 
 void Zombie_ClearShield(Zombie* zombie) {
-    constexpr int kDoor = 1, kPaper = 2, kLadder = 3;
     if (BodyOf(zombie)) {
-        if (zombie->shield == kDoor) Zombie_RestoreArm(zombie, false);
-        else if (zombie->shield == kPaper) Zombie_HideTrack(zombie, "Zombie_paper_hands", kShown);
-        else if (zombie->shield == kLadder) {
+        if (zombie->shield == ShieldKind::Door) Zombie_RestoreArm(zombie, false);
+        else if (zombie->shield == ShieldKind::Newspaper) Zombie_HideTrack(zombie, "Zombie_paper_hands", kShown);
+        else if (zombie->shield == ShieldKind::Ladder) {
             Zombie_HideTrack(zombie, "Zombie_outerarm", kShown);
-            zombie->state = 0;
+            zombie->state = ZombieState::Walks;
             if (zombie->eating) Zombie_PlayTrack(zombie, "anim_eat", kLoop, 20, 0);
             else Zombie_ChooseWalkAnimation(zombie, 0);
         }
     }
     zombie->shieldHealth = 0;
-    zombie->shield = 0;
+    zombie->shield = ShieldKind::None;
 }
 REPLACE_VOID(0x547BE0, 0, Zombie_ClearShield, eax)
 
@@ -212,20 +211,20 @@ void Zombie_StartEating(Zombie* zombie) {
     if (zombie->eating) return;
     zombie->eating = true;
     const auto play = [&](const char* track) { Zombie_PlayTrack(zombie, track, kLoop, 20, 0); };
-    if (zombie->state == 32) return;
-    if (zombie->state == 76) return play("anim_laddereat");
-    if (zombie->state == 31) return play("anim_eat_nopaper");
+    if (zombie->state == ZombieState::DiggerTunnels) return;
+    if (zombie->state == ZombieState::LadderCarries) return play("anim_laddereat");
+    if (zombie->state == ZombieState::PaperAngry) return play("anim_eat_nopaper");
     if (zombie->type != Z::Snorkel) play("anim_eat");
-    if (zombie->shield == 1) Zombie_RestoreArm(zombie, false);
+    if (zombie->shield == ShieldKind::Door) Zombie_RestoreArm(zombie, false);
 }
 REPLACE_VOID(0x543CC0, 0, Zombie_StartEating, eax)
 
 void Zombie_StopEating(Zombie* zombie) {
     if (!zombie->eating) return;
     zombie->eating = false;
-    if (zombie->state == 32) return;
+    if (zombie->state == ZombieState::DiggerTunnels) return;
     if (BodyOf(zombie) && zombie->type != Z::Snorkel) Zombie_ChooseWalkAnimation(zombie, 20);
-    if (zombie->shield == 1) Zombie_RestoreArm(zombie, true);
+    if (zombie->shield == ShieldKind::Door) Zombie_RestoreArm(zombie, true);
     Zombie_SetAnimationSpeed(zombie);
 }
 REPLACE_VOID(0x543EC0, 0, Zombie_StopEating, edi)

@@ -1,4 +1,7 @@
 // The two libraries for music: small calls, how many use them, and letting them go; the file functions for sounds (re/framework_sound.md, re/framework_small.md).
+#include <cstdio>
+
+#include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
 
 namespace pvzre {
@@ -77,15 +80,51 @@ REPLACE(0x62E1F0, 4, FMod_Delete, ecx, s0)
 
 // Files for the decoders of ogg: out of the archive if it is there, else of the disk.
 namespace {
-struct SoundFile { void* unused[2]; void* onDisk; };
+
 void* Archive() { return **reinterpret_cast<void***>(0x731D80); }
-enum ArchiveCall : int { kSeek = 0xC, kTell = 0x10, kRead = 0x14, kAtEnd = 0x28 };
+enum ArchiveCall : int { kOpen = 4, kClose = 8, kSeek = 0xC, kTell = 0x10, kRead = 0x14, kAtEnd = 0x28 };
 }  // namespace
-ORIGINAL(0x627E60, int, Sound_FindArchive, (), )
 ORIGINAL(0x6A1671, int, Sound_DiskSeek, (void* file, int offset, int from), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A1893, int, Sound_DiskTell, (void* file), STACK(0))
 ORIGINAL(0x6A134B, int, Sound_DiskRead, (void* room, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A4B8F, int, Sound_DiskAtEnd, (void* file), STACK(0))
+
+// The archive is found through a piece of shared memory with the number of this process in its name.
+int Sound_FindArchive() {
+    static void*& g_shared = *reinterpret_cast<void**>(0x731D7C);
+    static void**& g_view = *reinterpret_cast<void***>(0x731D80);
+    void* const processNumber = reinterpret_cast<void*>(0x6D5080);
+    void* const makeShared = reinterpret_cast<void*>(0x6D507C);
+    void* const showShared = reinterpret_cast<void*>(0x6D5078);
+    if (!g_shared) {
+        constexpr int kReadAndWrite = 4, kEverything = 0xF001F, kSize = sizeof(void*);
+        char name[0x104];
+        std::snprintf(name, sizeof name, "gPakInterfaceP_%d", CallLibrary<int>(processNumber, 0));
+        g_shared = CallLibrary<void*>(makeShared, 0, -1, 0, kReadAndWrite, 0, kSize, name);
+        g_view = CallLibrary<void**>(showShared, 0, g_shared, kEverything, 0, 0, kSize);
+    }
+    return reinterpret_cast<int>(*g_view);
+}
+REPLACE(0x627E60, 0, Sound_FindArchive, ecx)
+
+SoundFile* PakFileSound_Open(const char* name, const char* how) {
+    if (Sound_FindArchive()) return CallVirtual<SoundFile*>(Archive(), kOpen, name, how);
+    void* const onDisk = Disk_Open(name, how);
+    if (!onDisk) return nullptr;
+    auto* const file = static_cast<SoundFile*>(Widget_NewBlock(sizeof(SoundFile)));
+    *file = {};
+    file->onDisk = onDisk;
+    return file;
+}
+REPLACE(0x627EF0, 0, PakFileSound_Open, s0, s1)
+
+int PakFileSound_Close(SoundFile* file) {
+    if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kClose, file);
+    const int result = Disk_Close(file->onDisk);
+    Widget_FreeBlock(file);
+    return result;
+}
+REPLACE(0x627FB0, 0, PakFileSound_Close, s0)
 
 int PakFileSound_Seek(SoundFile* file, int offset, int from) {
     if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kSeek, file, offset, from);

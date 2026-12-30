@@ -44,7 +44,7 @@ REPLACE(0x420680, 0, Board_NextGridItem, edx, esi)
 int Board_CountZombies(Board* board) {
     int count = 0;
     for (Zombie& z : Live{board->app->board->zombies}) {
-        const bool dying = z.state >= 1 && z.state <= 3, onlyShown = z.wave == -2 || z.wave == -3;
+        const bool dying = z.state >= ZombieState::Dying && z.state <= ZombieState::Mown, onlyShown = z.wave == -2 || z.wave == -3;
         if (z.hasHead && !dying && !z.turned && !onlyShown) ++count;
     }
     return count;
@@ -71,14 +71,14 @@ Mower* Board_BottomLawnMower(Board* board) {
 }
 REPLACE(0x40F3A0, 0, Board_BottomLawnMower, edx)
 
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row) {
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row) {
     for (GridItem& g : Live{board->gridItems}) if (g.type == type && g.column == column && g.row == row) return &g;
     return nullptr;
 }
 REPLACE(0x40C320, 4, Board_GridItemAt, edx, s0, ebx, edi)
 
 GridItem* Board_FindRake(Board* board) {
-    for (GridItem& g : Live{board->gridItems}) if (g.type == 11) return &g;
+    for (GridItem& g : Live{board->gridItems}) if (g.type == ItemKind::Rake) return &g;
     return nullptr;
 }
 REPLACE(0x40C370, 0, Board_FindRake, edx)
@@ -97,7 +97,7 @@ int Board_CountPlants(Board* board, PlantKind type) {
 }
 REPLACE(0x410970, 0, Board_CountPlants, edx, ebx)
 
-int Board_CountCoins(Board* board, int type) {
+int Board_CountCoins(Board* board, CoinKind type) {
     int count = 0;
     for (Coin& c : Live{board->coins}) if (c.type == type) ++count;
     return count;

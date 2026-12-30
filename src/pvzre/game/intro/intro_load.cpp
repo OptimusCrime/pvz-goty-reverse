@@ -37,14 +37,14 @@ PlantKind PlantOfLevel(int level) {
 
 void LoadOwnPlants(App* app) {
     for (int plant = 0; plant < kPlants; ++plant)
-        if (plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[0] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant))) LoadPlants(plant);
+        if (plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant))) LoadPlants(plant);
 }
 
 void LoadForLevel(const Intro* intro) {
     const App& app = *intro->app;
     const Board* const board = intro->board;
     if (intro->talk != -1) Load(95);  // the neighbour
-    if (app.player->bought[24] != 0) Load(112);  // the rake
+    if (app.player->bought[wares::kRake] != 0) Load(112);  // the rake
     if (app.mode == Mode::Garden) LoadPlants(51, 38);
     Load(IsOneOf(board->scene, Scene::Roof, Scene::RoofNight) ? 89 : 8);  // mowers
     if (IsOneOf(board->scene, Scene::Pool, Scene::Fog)) Load(32, 88);

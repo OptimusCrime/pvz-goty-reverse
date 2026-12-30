@@ -80,7 +80,7 @@ void PlaceEndless(Challenge* challenge, Lawn& lawn) {
 }  // namespace
 
 void Challenge_PlaceVases(Challenge* challenge) {
-    constexpr int kVase = 7, kRightmost = 8;
+    constexpr int kRightmost = 8;
     const Mode mode = challenge->app->mode;
     const int number = static_cast<int>(mode) - static_cast<int>(Mode::VaseFirst);
     Lawn lawn(challenge);
@@ -93,7 +93,7 @@ void Challenge_PlaceVases(Challenge* challenge) {
         lawn.Place(kModes[number]);
     }
     int vases = 0;
-    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == kVase) ++vases;
+    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == ItemKind::Vase) ++vases;
     challenge->vases = vases;
 }
 REPLACE_VOID(0x42C130, 0, Challenge_PlaceVases, edi)

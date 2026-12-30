@@ -61,7 +61,7 @@ void Projectile_Initialise(Projectile* shot, int x, int y, int order, int row, S
     shot->attached = 0;
     shot->targetRow = 0;
     shot->followed = 0;
-    shot->startedHigh = board->squares[column][row] == 4;
+    shot->startedHigh = board->squares[column][row] == SquareKind::High;
     if (IsOneOf(board->scene, Scene::Roof, Scene::RoofNight) && startX < 480) shot->shadowY = static_cast<float>(shot->shadowY - 12.0);
     shot->drawOrder = order;
     shot->angle = shot->turning = 0;
@@ -145,7 +145,7 @@ Zombie* Projectile_FindZombie(Projectile* shot) {
     int bestX = 0;
     for (Zombie& z : Zombies{shot->board}) {
         if (!IsBossOrInRow(z, shot->row) || !Zombie_CanBeTarget(&z, shot->targets)) continue;
-        if (z.state == 59 && !(shot->height > 45)) continue;
+        if (z.state == ZombieState::SnorkelSwims && !(shot->height > 45)) continue;
         if (shot->type == ShotKind::Star && shot->age < 25 && !(shot->speedX < 0) && z.type == ZombieKind::Digger) continue;
         Rect body;
         Zombie_HitBox(&body, &z);
@@ -204,7 +204,7 @@ void Projectile_CheckGround(Projectile* shot) {
     if (shot->type == ShotKind::Star && above < 23) { Projectile_Hit(shot, nullptr); return; }
     if (IsOneOf(shot->way, 6, kFollows) || shot->startedHigh || !IsOneOf(shot->type, ShotKind::Pea, ShotKind::SnowPea, ShotKind::Star, ShotKind::Puff, ShotKind::FirePea)) return;
     const int column = ColumnAt(shot->board, static_cast<int>(shot->x) + 30, static_cast<int>(shot->y));
-    if (shot->board->squares[column][shot->row] == 4) Projectile_Hit(shot, nullptr);
+    if (shot->board->squares[column][shot->row] == SquareKind::High) Projectile_Hit(shot, nullptr);
 }
 REPLACE_VOID(0x4750E0, 0, Projectile_CheckGround, esi)
 
@@ -216,7 +216,7 @@ bool Projectile_InSplash(Zombie* zombie, Projectile* shot) {
     if (fire) box.width = 100;
     int rowsApart = zombie->row - shot->row;
     Zombie_HitBox(&body, zombie);
-    if (fire && (IsOneOf(zombie->type, ZombieKind::Catapult, ZombieKind::IceMachine) || IsOneOf(zombie->shield, 1, 3))) return false;
+    if (fire && (IsOneOf(zombie->type, ZombieKind::Catapult, ZombieKind::IceMachine) || IsOneOf(zombie->shield, ShieldKind::Door, ShieldKind::Ladder))) return false;
     if (zombie->type == ZombieKind::Boss) rowsApart = 0;
     if (fire ? rowsApart != 0 : rowsApart < -1 || rowsApart > 1) return false;
     return Zombie_CanBeTarget(zombie, shot->targets) && OverlapAcross(box, body) >= 0;
@@ -270,7 +270,7 @@ void Projectile_MoveThrown(Projectile* shot) {
             case ShotKind::Cob: from = -60; break;
             default: break;
         }
-        if (board->rowKinds[shot->row] == 2) from += 40;
+        if (board->rowKinds[shot->row] == RowKind::Water) from += 40;
         if (!(shot->height > from)) return;
     }
     Plant* plant = nullptr;
@@ -284,11 +284,11 @@ void Projectile_MoveThrown(Projectile* shot) {
             HurtPlant(plant, shot);
             App_PlaySoundGroup(app, 1);
             Projectile_Remove(shot);
-        } else if (umbrella->state == 41) {
+        } else if (umbrella->state == PlantState::UmbrellaOpen) {
             App_PlaySoundGroup(app, 1);
             App_AddParticles(app, static_cast<float>(shot->x + 20.0), static_cast<float>(shot->y + 20.0), kFront + 1, 55);
             Projectile_Remove(shot);
-        } else if (umbrella->state != 40) {
+        } else if (umbrella->state != PlantState::UmbrellaOpens) {
             App_PlaySoundGroup(app, 73);
             Plant_DoSpecial(umbrella);
         }
@@ -399,8 +399,8 @@ void Projectile_HitSound(Projectile* shot, Zombie* target) {
         case ShotKind::Melon: case ShotKind::WinterMelon: App_PlaySoundGroup(app, 62); plain = false; break;
         default: break;
     }
-    if (target && target->headItem == 2) { App_PlaySoundGroup(app, 46); return; }
-    if (target && IsOneOf(target->headItem, 1, 4, 3)) App_PlaySoundGroup(app, 58);
+    if (target && target->headItem == HeadItem::Bucket) { App_PlaySoundGroup(app, 46); return; }
+    if (target && IsOneOf(target->headItem, HeadItem::Cone, HeadItem::MinersHat, HeadItem::Helmet)) App_PlaySoundGroup(app, 58);
     if (plain) App_PlaySoundGroup(app, 1);
 }
 REPLACE_VOID(0x475D60, 4, Projectile_HitSound, eax, s0)
@@ -460,7 +460,7 @@ void Projectile_Hit(Projectile* shot, Zombie* target) {
     }
     if (splat >= 0 && target) {
         float dx = static_cast<float>(x + 52.0 - target->place.x), dy = static_cast<float>(static_cast<double>(y) - target->place.y);
-        if (IsOneOf(target->state, 59, 55)) dy = static_cast<float>(dy + 60.0);
+        if (IsOneOf(target->state, ZombieState::SnorkelSwims, ZombieState::DolphinSwims)) dy = static_cast<float>(dy + 60.0);
         if (shot->way == 6) dx = static_cast<float>(dx - 80.0);
         else if (shot->x > target->place.x + 40 && shot->way != kThrown) dx = static_cast<float>(dx - 60.0);
         dy = dy <= 20 ? 20 : dy < 100 ? dy : 100;
@@ -474,7 +474,7 @@ REPLACE_VOID(0x476030, 0, Projectile_Hit, ecx, eax)
 
 void Projectile_Update(Projectile* shot) {
     ++shot->age;
-    if (shot->app->state != 3) {
+    if (shot->app->state != AppState::Playing) {
         const Intro* intro = shot->board->intro;
         if (!IsOneOf(intro->app->mode, Mode::Advert, Mode::Credits) || intro->done) return;
     }

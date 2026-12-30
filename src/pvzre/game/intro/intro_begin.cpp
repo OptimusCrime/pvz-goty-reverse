@@ -21,7 +21,7 @@ constexpr int kNoLine = -1, kHouse = 220, kChoiceBelow = 516, kMowerTime = 550, 
 enum Part { kGrass = 0, kGraves = 1, kWords = 2, kFog = 3, kBoss = 4, kNeighbour = 5, kMowers = 6 };
 enum Tune { kTuneAdvertEnd = 3, kTuneChoice = 6, kTuneNeighbour = 7, kTuneGarden = 8 };
 
-bool IsLaterRound(const Intro* intro) { return IsSurvival(intro->app->mode) && intro->board->challenge->rounds > 0 && intro->app->state == 2; }
+bool IsLaterRound(const Intro* intro) { return IsSurvival(intro->app->mode) && intro->board->challenge->rounds > 0 && intro->app->state == AppState::Intro; }
 
 bool HasStartingWords(const Intro* intro) {
     App* const app = intro->app;

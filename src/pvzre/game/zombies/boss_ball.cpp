@@ -20,9 +20,8 @@ Particles* AddParticles(const Zombie* z, float x, float y, int order, int kind) 
 
 void Boss_ShootHead(Zombie* boss) {
     static constexpr const char* kParts[] = {"anim_head_attack_1", "anim_head_attack_2", "anim_head_attack_3", "anim_head_attack_4", "anim_head_attack_5"};
-    constexpr int kShoots = 89;
     if (Animation* old = BallOf(boss)) EndBall(boss, old);
-    boss->state = kShoots;
+    boss->state = ZombieState::BossShoots;
     boss->ballRow = RandomBelow(5);
     boss->ballIsFire = RandomBelow(2) == 0;
     Zombie_PlayTrack(boss, kParts[boss->ballRow], 3, 20, 12);

@@ -219,6 +219,7 @@ def players(b, put, say):
     def make(x, at, n):
         t = (b"", b"Ann", b"Somebody", b"A name longer than fifteen")[n & 3]; to = at + 4 if len(t) < 16 else c.floats + 0x20 + 0x20 * (n >> 2); x.write(to, t + b"\0"); x.put(at + 0x14, len(t), 15)
         if len(t) > 15: x.put(at + 4, to, *(0,) * 3); x.put(at + 0x18, 31)
+    put(0x536040, lambda x: (say("terms dialog", hex(x.arg(1))), x.ret(b.desk.dialog, 8))[1])
     put(0x463940, lambda x: (say("name dialog", hex(x.arg(1)), x.arg(2) & 1), x.ret(b.desk.dialog, 12))[1]); put(0x463D20, lambda x: (say("name", hex(x.arg(0))), make(x, x.arg(1), answer(x, 2)), x.ret(x.arg(1), 8))[2])
     put(0x52B650, lambda x: (say("chosen", hex(x.ecx)), make(x, x.esi, answer(x, 3) + 4), x.ret(x.esi, 0))[2]); put(0x473040, lambda x: (say("new player", hex(x.edi), words(x, x.arg(0))), x.ret(answer(x, 4), 4))[1])
     put(0x472E20, lambda x: (say("by name", hex(x.arg(0)), words(x, x.arg(1))), x.ret(answer(x, 5), 8))[1]); put(0x472800, lambda x: (say("list saved", hex(x.arg(0))), x.ret(1, 4))[1]); put(0x470430, lambda x: (say("player saved", hex(x.arg(0))), x.ret(1, 4))[1])
@@ -228,7 +229,7 @@ def players(b, put, say):
         for at, name, take, reg in ((0x454630, "main menu", 0, "ecx"), (0x456700, "options", 0, "esi"), (0x41F4D0, "sun", 0, "eax"), (0x40C110, "save", 4, None), (0x454BF0, "leave", 0, "eax"), (0x4559A0, "select", 4, "edi"), (0x455B30, "new", 4, "ecx"), (0x456010, "delete", 8, None), (0x456330, "rename", 4, "edi"),
                                     (0x456560, "back", 0, "edi"), (0x4565A0, "again", 0, "ecx"), (0x4550E0, "face", 0, "esi"), (0x455120, "read", 0, "esi"), (0x455160, "cloud", 0, "ebx"), (0x433990, "jump", 4, None), (0x460E10, "music", 0, "esi"), (0x4541D0, "start", 8, "esi")):
             put(at, lambda x, name=name, take=take, reg=reg: (say(name, reg and hex(getattr(x, reg)), [x.arg(i) & (0xFFFFFFFF if i == 0 and take == 8 or name in ("save", "jump") else 0xFF) for i in range(take // 4)]), x.ret(answer(x, 6), take))[1])
-@hint("App_FinishUserDialog", "App_DeleteUser", "App_RenameUser", "App_AskDeleteUser", "App_ShowRenameUserDialog", "GameApp_ButtonReleased", "App_AskQuit", "App_ShowCreateUserDialog", "App_AskCloudUpload", "App_AskLeaveGame")
+@hint("App_FinishUserDialog", "App_DeleteUser", "App_RenameUser", "App_AskDeleteUser", "App_ShowRenameUserDialog", "GameApp_ButtonReleased", "App_AskQuit", "App_ShowCreateUserDialog", "App_AskCloudUpload", "App_AskLeaveGame", "GameApp_ShowAvatarTermsDialog")
 def dialogs(b, pokes, mine, give, rng, exact):
     m = b.m; c = b.credits; d = b.desk; user = m.user; dialog = d.dialog; pokes[d.answers["app dialog?"], 4] = rng.choice((dialog, dialog, dialog, dialog, 0)); pokes[d.which, 4] = rng.choice((0, 0, 0, 29, 32)); give("accepted", rng.choice((0, 1, 1)))
     pokes.update({(c.answer + 4 * i, 4): v for i, v in {2: rng.choice((0, 1, 2, 3)), 3: rng.choice((0, 1, 2, 3)), 4: rng.choice((0, user)), 5: rng.choice((0, user, user)), 6: rng.randrange(2), 7: rng.choice((0, user))}.items()}); pokes[m.app + 0x94C, 4] = rng.choice((user, user, 0)); pokes[m.app + 0x870, 4] = rng.choice((0, d.screens[0]))

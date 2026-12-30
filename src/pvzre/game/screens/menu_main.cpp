@@ -32,7 +32,7 @@ void WidgetManager_RefreshMouse(WidgetManager* manager);
 void App_ShowCreateUserDialog(App* app);
 ORIGINAL(0x4511A0, void, Player_MakeReadyPlayers, (MainMenu* menu), REG(ecx, 0))
 void App_AskQuit(App* app);
-ORIGINAL(0x454F70, void, GameApp_ShowAvatarTermsDialog, (App* app), REG(esi, 0))
+void GameApp_ShowAvatarTermsDialog(App* app);
 
 namespace {
 enum MenuButtonNumber { kStart = 100, kGames, kPuzzles, kOptions, kHelp, kQuit, kPlayer, kStore, kAlmanac, kGarden, kSurvival, kFaces, kFromFaces, kAchievements, kFromAchievements };

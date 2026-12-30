@@ -5,7 +5,7 @@ namespace pvzre {
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
 
 namespace {
-constexpr int kFood = 6, kAdviceFeed = 0x32, kMostFood = 3, kFoodCost = 5;
+constexpr int kAdviceFeed = 0x32, kMostFood = 3, kFoodCost = 5;
 }
 
 Zombie* Zombiquarium_AddZombie(Challenge* challenge) {
@@ -19,7 +19,7 @@ REPLACE(0x42B7F0, 0, Zombiquarium_AddZombie, eax)
 void Zombiquarium_DropFood(Challenge* challenge, int x, int y) {
     EndAdvice(challenge->board, kAdviceFeed);
     GridItem* food = GridItemPool_Allocate(&challenge->board->gridItems);
-    food->type = kFood;
+    food->type = ItemKind::AquariumFood;
     food->drawOrder = 400000;
     food->column = food->row = food->count = 0;
     food->x = static_cast<float>(x - 15.0);
@@ -31,7 +31,7 @@ REPLACE_VOID(0x42BA10, 8, Zombiquarium_DropFood, edi, s0, s1)
 void Zombiquarium_Click(Challenge* challenge, int x, int y) {
     if (x < 80 || x > 720 || y < 90 || y > 430) return;
     int food = 0;
-    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == kFood) ++food;
+    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == ItemKind::AquariumFood) ++food;
     if (food < kMostFood && Board_SpendSun(challenge->board, kFoodCost)) Zombiquarium_DropFood(challenge, x, y);
 }
 REPLACE_VOID(0x42BAC0, 12, Zombiquarium_Click, s0, s1, s2)
@@ -39,7 +39,6 @@ REPLACE_VOID(0x42BAC0, 12, Zombiquarium_Click, s0, s1, s2)
 namespace {
 constexpr int kCostOfSwimmer = 100, kCostOfTrophy = 1000, kUntilClicked = 9;
 constexpr int kAdviceNearlyDone = 0x2F, kAdviceBuyTrophy = 0x30, kAdviceGoal = 0x31, kAdviceBuySwimmer = 0x33;
-constexpr int kLessonBuySwimmer = 0x13, kLessonSwimmerBought = 0x14, kLessonBuyTrophy = 0x15;
 
 void PointAtPacket(Board* board, int number) {
     const Bank& bank = *board->bank;
@@ -48,7 +47,7 @@ void PointAtPacket(Board* board, int number) {
     const int down = Whole(y), right = Whole(x);
     Tutorial_ShowArrow(board, right, down);
 }
-void EndLesson(Board* board, int advice, int next) {
+void EndLesson(Board* board, int advice, Lesson next) {
     Board_StopTutorialArrow(board);
     Board_ClearAdvice(advice, board);
     board->lesson = next;
@@ -71,22 +70,22 @@ void Zombiquarium_Update(Challenge* challenge) {
     challenge->board->meter = Curve_WholeNumber(0, kCostOfTrophy, sun, 0, 150, 1);
     if (sun >= 900) ShowAdviceOnce(challenge->board, kAdviceNearlyDone, names::almostThere, kUntilClicked);
 
-    if (sun >= kCostOfSwimmer + 10 && challenge->board->lesson == 0) {
-        challenge->board->lesson = kLessonBuySwimmer;
+    if (sun >= kCostOfSwimmer + 10 && challenge->board->lesson == Lesson::None) {
+        challenge->board->lesson = Lesson::BuySwimmer;
         PointAtPacket(challenge->board, 0);
         ShowAdviceOnce(challenge->board, kAdviceBuySwimmer, names::swimmersBuySnorkel, kUntilClicked);
-    } else if (sun < kCostOfSwimmer && challenge->board->lesson == kLessonBuySwimmer) EndLesson(challenge->board, kAdviceBuySwimmer, 0);
+    } else if (sun < kCostOfSwimmer && challenge->board->lesson == Lesson::BuySwimmer) EndLesson(challenge->board, kAdviceBuySwimmer, Lesson::None);
 
     if (sun >= kCostOfTrophy) {
-        if (challenge->board->lesson == kLessonSwimmerBought) {
-            challenge->board->lesson = kLessonBuyTrophy;
+        if (challenge->board->lesson == Lesson::SwimmerBought) {
+            challenge->board->lesson = Lesson::BuyTrophy;
             PointAtPacket(challenge->board, 1);
             ShowAdviceOnce(challenge->board, kAdviceBuyTrophy, names::swimmersBuyTrophy, kUntilClicked);
         }
-    } else if (challenge->board->lesson == kLessonBuyTrophy) EndLesson(challenge->board, kAdviceBuyTrophy, kLessonSwimmerBought);
+    } else if (challenge->board->lesson == Lesson::BuyTrophy) EndLesson(challenge->board, kAdviceBuyTrophy, Lesson::SwimmerBought);
 
     for (GridItem& g : Each<GridItem>(challenge->board)) {
-        if (g.type != kFood) continue;
+        if (g.type != ItemKind::AquariumFood) continue;
         constexpr double kSinks = 0.15000000596046448, kGround = 500;
         ++g.count;
         g.y = static_cast<float>(g.y + kSinks);

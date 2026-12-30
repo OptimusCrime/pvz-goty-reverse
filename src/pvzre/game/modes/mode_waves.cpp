@@ -6,7 +6,6 @@ int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind c
 void Challenge_PlaceGraveInWave(Challenge* challenge);
 
 namespace {
-constexpr int kInPlay = 3, kIsLost = 4;  // App::state
 bool IsOneTimeZombie(ZombieKind kind) { return IsOneOf(kind, ZombieKind::Flag, ZombieKind::OwnFace); }
 
 // How many kinds of plants a player of this level can have.
@@ -59,12 +58,12 @@ void Challenge_UpdateStorm(Challenge* challenge) {
     if ((left == kEarlyAt && IsOneOf(flash, kTwice, kEarly)) || (left == kLateAt && IsOneOf(flash, kTwice, kLate))) PlaySound(challenge->app, kSoundThunder);
     if (left > 0) return;
     App& app = *challenge->app;
-    if (app.state == kIsLost) {
+    if (app.state == AppState::Lost) {
         challenge->stateTime = RandomBelow(101) + 100;
         challenge->state = kLate;
         return;
     }
-    if (app.state != kInPlay) { challenge->stateTime = challenge->state = 0; return; }
+    if (app.state != AppState::Playing) { challenge->stateTime = challenge->state = 0; return; }
     for (Zombie& z : Each<Zombie>(app.board)) {
         if (z.type != ZombieKind::Yeti) continue;  // it is not to pass unseen
         challenge->stateTime = RandomBelow(101) + 350;
@@ -80,15 +79,15 @@ REPLACE_VOID(0x4271D0, 0, Challenge_UpdateStorm, edi)
 void Challenge_UpdateRainingSeeds(Challenge* challenge) {
     if (!IsPlaying(*challenge->board) || --challenge->stateTime != 0) return;
     challenge->stateTime = RandomBelow(500) + 500;
-    constexpr int kPacket = 16, kFromSky = 1;
-    Coin* packet = Board_AddCoin(challenge->board, RandomBelow(550) + 100, 60, kPacket, kFromSky);
+    constexpr int kFromSky = 1;
+    Coin* packet = Board_AddCoin(challenge->board, RandomBelow(550) + 100, 60, CoinKind::LyingPacket, kFromSky);
     bool useful = false;
     while (!useful) {
         const PlantKind drawn{RandomBelow(PlantsUpToLevel(*challenge->app))};
         packet->plant = drawn;
         if (Board_PlantFitsScene(challenge->board, drawn) != 0) continue;
         App* app = challenge->app;
-        if (!(drawn == PlantKind::GatlingPea ? app->player->bought[0] > 0 : App_HasSeed(app, drawn))) continue;
+        if (!(drawn == PlantKind::GatlingPea ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, drawn))) continue;
         useful = !IsUpgrade(drawn) && !IsOneOf(drawn, PlantKind::Sunflower, PlantKind::SunShroom, PlantKind::CoffeeBean, PlantKind::UmbrellaLeaf, PlantKind::Imitater);
     }
     int pads = 0;
@@ -130,7 +129,6 @@ REPLACE_VOID(0x429210, 4, Challenge_AllowRandomZombies, s0)
 // The hammer comes down: the frontmost zombie under it loses its bucket or cone, or its life.
 void Hammer_HitZombie(Challenge* challenge, int x, int y) {
     constexpr int kSoundSwing = 0x2F, kSoundHit = 0x30, kSoundCone = 0x3A, kSoundBucket = 0x2E, kParticlesHit = 15, kDamage = 900;
-    enum HeadItem { kNothing = 0, kCone = 1, kBucket = 2 };
     AnimationOf(challenge->app, challenge->board->hand->hammer).at = 0.2f;
     PlaySound(challenge->app, kSoundSwing);
     Zombie* hit = nullptr;
@@ -142,9 +140,9 @@ void Hammer_HitZombie(Challenge* challenge, int x, int y) {
         if (Rect_NearCircle(&box, x, y - 20, 45) && (!hit || z.drawOrder >= hit->drawOrder)) hit = &z;
     }
     if (!hit) return;
-    if (hit->headItem != kNothing) {
-        if (hit->headItem == kBucket) PlaySound(challenge->app, kSoundBucket);
-        else if (hit->headItem == kCone) PlaySound(challenge->app, kSoundCone);
+    if (hit->headItem != HeadItem::None) {
+        if (hit->headItem == HeadItem::Bucket) PlaySound(challenge->app, kSoundBucket);
+        else if (hit->headItem == HeadItem::Cone) PlaySound(challenge->app, kSoundCone);
         Zombie_DamageHeadItem(hit, kDamage, 0);
         return;
     }
@@ -158,10 +156,10 @@ REPLACE_VOID(0x425650, 12, Hammer_HitZombie, s0, s1, s2)
 
 // A flash of rain: two drops on the ground and one ring in the water, each at another place, size and strength.
 void Challenge_UpdateRain(Challenge* challenge) {
-    constexpr int kAnimationRing = 0x71, kAnimationDrop = 0x72, kOrder = 200000, kChoosesSeeds = 2;
+    constexpr int kAnimationRing = 0x71, kAnimationDrop = 0x72, kOrder = 200000;
     if (--challenge->untilDrops >= 0) return;
     const Intro& intro = *challenge->board->intro;
-    if (intro.app->state == kChoosesSeeds && !intro.loaded) return;
+    if (intro.app->state == AppState::Intro && !intro.loaded) return;
     static constexpr struct { int kind; float down; double top; int faintest; float more; } kDrops[] = {
         {kAnimationDrop, 150, 90, 100, 0.5000000596046448f}, {kAnimationRing, 120, 290, 50, 0.4000000357627869f}, {kAnimationDrop, 130, 450, 100, 0.5000000596046448f}};
     for (const auto& d : kDrops) {

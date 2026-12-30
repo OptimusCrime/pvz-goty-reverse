@@ -69,7 +69,7 @@ REPLACE(0x4599B0, 0, App_IsFirstAdventure, eax)
 // An ordinary level is being played, not the garden, the tree or a film.
 bool App_LevelRuns(Board* board) {
     const App* app = board->app;
-    return !IsOneOf(app->mode, Mode::Unfinished, Mode::Advert, Mode::Credits, Mode::Garden, Mode::Tree) && app->state == 3;
+    return !IsOneOf(app->mode, Mode::Unfinished, Mode::Advert, Mode::Credits, Mode::Garden, Mode::Tree) && app->state == AppState::Playing;
 }
 REPLACE(0x40C280, 0, App_LevelRuns, eax)
 }  // namespace pvzre

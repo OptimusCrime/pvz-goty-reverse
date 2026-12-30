@@ -19,8 +19,8 @@ void Board_CheatSweets(Board* board, bool on);
 void Board_CheatDance(Board* board, bool on);
 
 namespace {
-constexpr int kLostState = 4, kLostDialog = 17, kDialogSlot = 0x12C, kDialogSize = 0x190, kLetters = 70;
-constexpr int kDying = 14, kDivingState = 50, kStyleTyped = 13;
+constexpr int kLostDialog = 17, kDialogSlot = 0x12C, kDialogSize = 0x190, kLetters = 70;
+constexpr int kStyleTyped = 13;
 const char* Key(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
 
 // Only the one that got in is left near the house.
@@ -29,9 +29,9 @@ void RemoveOthersInHouse(Board* board, Zombie* winner) {
         if (&z == winner) continue;
         Rect box;
         Zombie_HitBox(&box, &z);
-        if (box.x < -50 || z.state == kDying || z.state == kDivingState) Zombie_Remove(&z);
+        if (box.x < -50 || z.state == ZombieState::RisesFromGrave || z.state == ZombieState::DancerRises) Zombie_Remove(&z);
         const bool giant = IsOneOf(z.type, ZombieKind::Giant, ZombieKind::RedEyedGiant);
-        if (giant && (z.gone || (z.state >= 1 && z.state <= 3)) && z.x < 140) Zombie_Remove(&z);
+        if (giant && (z.gone || (z.state >= ZombieState::Dying && z.state <= ZombieState::Mown)) && z.x < 140) Zombie_Remove(&z);
     }
 }
 void KeepRecord(Board* board) {
@@ -87,13 +87,13 @@ void ShowLoss(Board* board, Text* text) {
 
 // A word that wants a higher tree: a hint while one plays, and the sound for no.
 void RefuseWord(Board* board) {
-    if (board->app->state == 3) Say(board, kStyleTyped, 0x6ECC34);
+    if (board->app->state == AppState::Playing) Say(board, kStyleTyped, 0x6ECC34);
     PlaySample(board->app, g_soundBuzzer);
 }
 }  // namespace
 
 void Board_ZombieGotThrough(Board* board, Zombie* zombie) {
-    if (board->app->state == kLostState) return;
+    if (board->app->state == AppState::Lost) return;
     Board_ClearAdvice(-1, board);
     if (board->nextRoundIn > 0) board->nextRoundIn = 0;
     board->app->levelEnded = 2;
@@ -105,7 +105,7 @@ void Board_ZombieGotThrough(Board* board, Zombie* zombie) {
         String_Free(&text);
         return;
     }
-    board->app->state = kLostState;
+    board->app->state = AppState::Lost;
     Zombie_WalkIntoHouse(zombie);
     Board_ClearAdvice(-1, board);
     Intro_StartLosing(board->intro);
