@@ -28,8 +28,6 @@ ORIGINAL(0x606CA0, Text*, File_GetFolder, (Text* result, const Text* path, bool 
 ORIGINAL(0x606C70, Text*, File_GetFileName, (Text* result, const Text* path, bool withoutEnding), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x421E90, Text*, Text_JoinLetters, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x421F40, Text*, Text_Join, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x68EAD7, void*, NewArray, (int size), STACK(0))
-ORIGINAL(0x6A00DB, void, FreeArray, (void* block), STACK(0))
 inline const char* const kToWrite = Name(0x6EE534);
 
 inline void String_Assign(Text* text, const Text* from) { String_AssignPart(text, from, 0, -1); }
