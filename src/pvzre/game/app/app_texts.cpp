@@ -5,8 +5,8 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {
-ORIGINAL(0x605C80, Text*, String_Trim, (Text* result, const Text* text), STACK(1) STACK(0))
-ORIGINAL(0x6057E0, Text*, String_ToUpper, (Text* result, const Text* text), STACK(1) STACK(0))
+Text* String_Trim(Text* result, const Text* text);
+Text* String_ToUpper(Text* result, const Text* text);
 void Text_RemoveReturns(Text* text);
 struct WideText { int unused; union { wchar_t inside[8]; wchar_t* elsewhere; }; std::uint32_t size, capacity; };
 static_assert(sizeof(WideText) == sizeof(Text));

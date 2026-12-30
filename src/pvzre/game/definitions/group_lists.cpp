@@ -1,8 +1,8 @@
 // The program has a variable for every entry of the resource list. Once a group is loaded its variables are filled, by the group's own list (re/resources.md, "Groups").
 #include <string_view>
 
-#include "game/definitions/resource_groups.h"
-#include "game/definitions/resource_shared.h"
+#include "game/definitions/group_lists.h"
+#include "game/definitions/group_shared.h"
 
 namespace pvzre {
 namespace definitions {

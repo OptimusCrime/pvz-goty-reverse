@@ -20,7 +20,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers, emucontainers, emugraphics
+import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers, emucontainers, emugraphics, emumisc
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -278,6 +278,7 @@ AREAS = [
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
     Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
     Area(emugraphics.PREFIXES, worn(emugraphics.Drawing), emugraphics.checks, longest=emugraphics.LONG, wide=emugraphics.WIDE),  # pictures, canvases and fonts made by hand
+    Area(emumisc.PREFIXES, worn(emumisc.Misc), emumisc.checks, long=("ImageLib_ReadGif",)),  # texts, files, an archive and the program of the framework
     Area([emucontainers.PREFIX], lambda b: None, test=emucontainers.test),  # strings, arrays, lists and maps of their own
 ]
 def area_of(source): return next((a for a in AREAS if source.startswith(a.prefixes)), None)
@@ -817,6 +818,7 @@ def excused():
     out.update(emudialogs.checks(functions(), code)); out.update(emudefinitions.checks(functions(), code)); out.update(emucontainers.checks(functions()))
     for a, spec in functions().items():  # the library's checks in the framework, compiled without optimisation
         if spec[5].startswith("game/widget_"): out.update({(spec[0], w): r for w, r in checks(code(a)).items()})
+        if spec[5].startswith(emumisc.PREFIXES): out.update({(spec[0], w): r for w, r in emumisc.checks(code(a)).items()})
         if spec[5].startswith("game/sound_"): out.update({(spec[0], w): r for w, r in emusound.checks(code(a)).items()})
         area = area_of(spec[5])
         if area and area.checks: out.update({(spec[0], w): r for w, r in area.checks(code(a)).items()})
@@ -828,7 +830,8 @@ def near(places, mine):
 RANDOM = random.Random(1)
 def ready(): global BENCH, EXCUSED; EXCUSED = excused(); SPECS.update(functions()); BENCH = Bench()
 def job(x):
-    address, r = test(*x)
+    try: address, r = test(*x)
+    except Exception as e: address, r = x[0], {"name": x[1][0], "error": f"the tester broke: {type(e).__name__} {e} at line {e.__traceback__.tb_next.tb_lineno}", "bad": [], "ways": 0, "seconds": 0, "cases": 0, "skipped": 0}  # one broken case does not end the run
     if emulate.WRONG: r["error"] = "; ".join(emulate.WRONG); emulate.WRONG.clear()  # a test with a stand-in unlike the original proves nothing
     return address, r
 

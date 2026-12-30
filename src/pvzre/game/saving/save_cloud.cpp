@@ -3,9 +3,9 @@
 
 namespace pvzre {
 ORIGINAL(0x63C880, void, Buffer_SetData, (SavedFile* file, const void* data, int size), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x6053F0, bool, Windows_IsVistaOrLater, (), )
-ORIGINAL(0x606CA0, Text*, File_GetFolder, (Text* result, const Text* path, bool withSlash), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x605BF0, Text*, String_CopyForPath, (Text* result, const Text* from), STACK(1) STACK(0))
+bool Windows_IsVistaOrLater();
+Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
+Text* String_CopyForPath(Text* result, const Text* from);
 
 namespace {
 struct LettersCopy : Text {

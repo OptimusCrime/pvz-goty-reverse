@@ -1,6 +1,7 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
 #include "game/dialogs/dialog_shared.h"
 #include "game/tables.h"
+#include "replay/play_start.h"
 
 namespace pvzre {
 struct ResourceManager;
@@ -126,6 +127,7 @@ bool Stops(const App* app) {
 
 void GameApp_Init(App* app) {
     CallVirtual<void>(app, start_slot::kPrepareProperties);
+    if (g_atStart) g_atStart();
     if (!app->developer) FieldAt<bool>(app, at::kChecksProperties) = true;
     OfferSharedCache();
     FieldAt<int>(app, at::kSessionStart) = TimeOfDay(nullptr);

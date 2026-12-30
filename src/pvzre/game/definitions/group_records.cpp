@@ -1,5 +1,5 @@
 // What the list keeps of each picture, sound and font: made empty, freed, entered (re/resources.md, re/data_details.md).
-#include "game/definitions/resource_shared.h"
+#include "game/definitions/group_shared.h"
 
 namespace pvzre {
 namespace definitions {

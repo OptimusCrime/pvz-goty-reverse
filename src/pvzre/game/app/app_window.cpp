@@ -7,8 +7,8 @@ ORIGINAL(0x5CE820, void, SexyAppBase_URLOpenFailed, (App* app, const Text* page)
 ORIGINAL(0x5CE880, bool, SexyAppBase_OpenURL, (App* app, const Text* page, bool ends), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5E0240, void, SexyAppBase_CopyToClipboard, (App* app, const Text* text), STACK(1) REG(ecx, 0))
 ORIGINAL(0x521790, bool, Pictures_LoadNext, (ResourceManager* manager), REG(esi, 0))
-ORIGINAL(0x60A9B0, bool, ResourceManager_HadError, (ResourceManager* manager), REG(ecx, 0))
-ORIGINAL(0x60F380, int, ResourceManager_CountAll, (ResourceManager* manager, const Text* group), STACK(1) REG(ecx, 0))
+bool ResourceManager_HadError(ResourceManager* manager);
+int ResourceManager_CountAll(ResourceManager* manager, const Text* group);
 ORIGINAL(0x47C7D0, bool, Resources_LoadGroupByName, (ResourceManager* manager, const char* group), STACK(1) STACK(0))
 // The page's address goes over as the whole text object, not its letters.
 ORIGINAL(0x607010, Text*, Text_FormatWholeText, (Text* result, const char* pattern, int, int, int, int, int, int, int), STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))

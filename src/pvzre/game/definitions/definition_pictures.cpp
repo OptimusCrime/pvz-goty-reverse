@@ -1,5 +1,5 @@
 // The pictures and fonts that definitions name: from the list, or else a file that is found by the beginning of its name (re/resources.md, "Pictures outside the list").
-#include "game/definitions/resource_shared.h"
+#include "game/definitions/group_shared.h"
 
 namespace pvzre {
 namespace definitions {

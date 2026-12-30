@@ -2,7 +2,7 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {
-ORIGINAL(0x5FD8E0, int, Key_GetCodeFromName, (const Text* name), STACK(0))
+int Key_GetCodeFromName(const Text* name);
 
 namespace {
 char LowerLetter(char letter) { return letter >= 'A' && letter <= 'Z' ? static_cast<char>(letter + ('a' - 'A')) : letter; }

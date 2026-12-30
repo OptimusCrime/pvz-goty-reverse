@@ -64,7 +64,7 @@ bool SharedCache_OpenRead(SharedCache* cache, const Text* name, const Text* kind
 void SharedCache_CloseRead(SharedCache* cache, std::uint8_t* entry);
 void SharedCache_WriteBytes(std::uint8_t** at, const void* from, int length);
 void SharedCache_ReadBytes(std::uint8_t** at, void* to, int length);
-ORIGINAL(0x6065E0, Text*, File_GetFullPath, (Text* result, const Text* path), STACK(1) STACK(0))
+Text* File_GetFullPath(Text* result, const Text* path);
 namespace {
 struct FullPath : MadeText { explicit FullPath(const Text* path) { File_GetFullPath(this, path); } };
 template <class Value> void Put(std::uint8_t*& at, const Value& value) { SharedCache_WriteBytes(&at, &value, sizeof value); }

@@ -1,5 +1,5 @@
 // Loading a group of the list, one entry after another (re/resources.md, "Groups").
-#include "game/definitions/resource_shared.h"
+#include "game/definitions/group_shared.h"
 
 namespace pvzre {
 namespace definitions {

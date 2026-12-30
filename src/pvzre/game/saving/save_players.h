@@ -24,7 +24,7 @@ ORIGINAL(0x421E90, Text*, String_JoinLetters, (Text* result, const Text* first, 
 ORIGINAL(0x405F00, void, String_FromLetters, (Text* text, const char* letters), STACK(1) REG(ecx, 0))
 // Files of the program
 ORIGINAL(0x5D3390, bool, App_WriteBytes, (App* app, const Text* name, const void* bytes, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x606B90, void, File_MakeFolders, (const Text* name), STACK(0))
+void File_MakeFolders(const Text* name);
 ORIGINAL(0x606B20, bool, File_Exists, (const Text* name, int unused), STACK(1) STACK(0))
 
 void App_ErrorBox(const char* words, const char* heading);

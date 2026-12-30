@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""For tools/emutest.py: definitions and the resource list (game/definition_*, game/resource_*).
+"""For tools/emutest.py: definitions and the resource list (game/definition_*, game/group_*).
 
 Files are made up here from the original's own tables of fields (what lies where in a record), so that every kind of record and every way of being wrong comes along; none is the game's.
 Archive, zlib, the resource manager and the windows of the system are stand-ins that note who was called with what; also every block of memory taken and given back is noted.
@@ -7,7 +7,7 @@ Archive, zlib, the resource manager and the windows of the system are stand-ins 
 import random, struct, zlib
 from emulate import DELETE, FREE, NEW
 from survey import IMG, offset, u32
-PREFIXES = ("game/definition_", "game/resource_")
+PREFIXES = ("game/definition_", "game/group_")
 LONG = ("Particle_LoadAll", "Resources_LoadGroupByName", "Resources_Load_LoadingImages", "Resources_Load_LoadingSounds", "Resources_Load_Zombatar", "Reanim_PrepareTable")
 PARTICLES, TRAIL, ANIMATION = 0x725964, 0x723A24, 0x72687C
 WHOLE, FLOAT, TEXT, CHOICE, LIST, CURVE, FLAGS, PICTURE, FONT = 1, 2, 3, 4, 6, 7, 8, 9, 10

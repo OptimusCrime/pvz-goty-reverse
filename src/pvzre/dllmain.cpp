@@ -157,10 +157,15 @@ bool IsHeld(const std::vector<HANDLE>& threads) {
     }
     return false;
 }
+// The game's own start waits here for the recording when it is ours.
+HANDLE g_startReached = CreateEventW(nullptr, TRUE, FALSE, nullptr), g_mayStart = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+void WaitAtStart() { g_mainThread = GetCurrentThreadId(); SetEvent(g_startReached); WaitForSingleObject(g_mayStart, INFINITE); }
+struct LetsGo { ~LetsGo() { SetEvent(g_mayStart); } };
 void LoadDemoAndLetGo() {
+    const LetsGo atTheEnd;
     auto* start = reinterpret_cast<unsigned char*>(pvzre::kHoldAt); bool here = false;
     if (memcmp(start, pvzre::kHold, sizeof pvzre::kHold)) { Log("play: the launcher does not hold the game"); return; }
-    for (int i = 0; i < 1000 && !here; ++i) { const std::vector<HANDLE> threads = OtherThreads(); here = IsHeld(threads); for (HANDLE t : threads) CloseHandle(t); if (!here) Sleep(5); }
+    for (int i = 0; i < 1000 && !here; ++i) { const std::vector<HANDLE> threads = OtherThreads(); here = WaitForSingleObject(g_startReached, 0) == WAIT_OBJECT_0 || IsHeld(threads); for (HANDLE t : threads) CloseHandle(t); if (!here) Sleep(5); }
     unsigned char* app = *reinterpret_cast<unsigned char**>(pvzre::kAppAt);
     if (g_made) Log(here ? "made: the game starts" : "made: too late, the game had started already");
     else if (!here || !app) Log("play: too late, the game had started already");
@@ -200,6 +205,7 @@ DWORD WINAPI Install(void*) {
     if (play || g_trace) pvzre::Hook(reinterpret_cast<void**>(&g_allocate), reinterpret_cast<void*>(AllocateCleared));
     int pictures = 0;
     g_made = !play && without.count("made");
+    if (play || g_made) pvzre::g_atStart = WaitAtStart;
     g_fast = (play || g_made) && without.count("fast");
     if (g_made && !pvzre::MadePlayer_Read(Beside(L"pvzre.made"))) { Log("made: what shall be played?"); TerminateProcess(GetCurrentProcess(), 1); }
     if (g_made && !pvzre::MadePlayer_Registry()) { Log("made: the registry can not be kept out, so the game is ended"); TerminateProcess(GetCurrentProcess(), 1); }

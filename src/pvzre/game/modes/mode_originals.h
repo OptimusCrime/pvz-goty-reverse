@@ -225,7 +225,7 @@ int Board_CountUpgradeable(Board* board, PlantKind type);
 Zombie* Board_FindBoss(Board* board);
 Text* Text_Translate(Text* result, const char* name);
 ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x606380, Text*, String_WithThousands, (Text* result, int number), STACK(1) STACK(0))
+Text* String_WithThousands(Text* result, int number);
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 Text* CrazyDave_StartLine(App* app, Text* words, int line);
 void CrazyDave_UpdateTalk(App* app, Text* words);

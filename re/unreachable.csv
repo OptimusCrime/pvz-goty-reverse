@@ -1713,6 +1713,76 @@ D3DInterface_BltTrianglesTexture,0x56c2fa->0x56c2fc,three corners cut at four ed
 D3DInterface_BltTrianglesTexture,0x56cb0f->0x56cb11,three corners cut at four edges are never a hundred
 D3DInterface_BltTrianglesTexture,0x56cb48->0x56cb4a,three corners cut at four edges are never a hundred
 D3DInterface_BltTrianglesTexture,0x56cb7a->0x56cb7c,three corners cut at four edges are never a hundred
+File_DeleteTree,0x60692d->0x606940,the same letter would have to be both kinds of slash
+String_FormatWithList,0x606eb3->0x606ee9,the library's function never says more letters than it was given room for: it says -1
+String_FormatWithList,0x606f05->0x606f07,as before: more letters than room are never said
+File_GetPathFromHelper,0x6261aa->0x6261ae,/ is only taken when there is no \ in either text
+Buffer_DecodeUtf8Char,0x63c02e->0x63c036,the loop before it leaves 2 to 6 bytes
+Buffer_DecodeUtf8Char,0x63c034->0x63c036,the loop before it leaves 2 to 6 bytes
+Buffer_DecodeUtf8Char,0x63c0d2->0x63c194,the loop before it leaves 2 to 6 bytes
+EncodingParser_ReadUtf8Char,0x613151->0x613213,the loop before it leaves 2 to 6 bytes
+EncodingParser_ReadUtf16LittleChar,0x6134ce->0x6134d0,the original compares the first half again instead of the second: it is never one
+EncodingParser_ReadUtf16BigChar,0x6135d1->0x6135d3,the original compares the first half again instead of the second: it is never one
+PakInterface_FindClose,0x641133->0x641169,the search is read before it is asked for
+PakInterface_FindFirstFile,0x64100f->0x641054,the search has just been made
+SingleDataElement_Destruct,0x60fbe4->0x60fbf9,asked a second time: the value is there
+ListDataElement_Destruct,0x60fe62->0x60fe77,a list holds no empty places
+ListDataElement_Assign,0x61006f->0x610087,a list holds no empty places
+XMLParser_NextElement,0x5f51cf->0x5f5266,this answer is only for a caller without room for the letter
+XMLParser_NextElement,0x5f679c->0x5f67a2,the end of an element puts its last attribute away and empties the name
+DescParser_LoadDescriptor,0x611fed->0x611fef,this answer is only for a caller without room for the letter
+PropertiesParser_DoParse,0x5fca41->0x5fca5f,its reader has just been asked
+DescParser_Dereference,0x610980->0x610994,the text made for it is always there
+DescParser_ParseToList,0x611b14->0x611b1a,a word is begun together with its first letter
+ResourceManager_DeleteMapAll,0x60a81f->0x60a834,every name in the list has its record
+EncodingParser_ReadUtf8Char,0x6131f3->0x613206,for a letter of six bytes: the loop before it knows first bytes for up to five
+EncodingParser_ReadUtf8Char,0x6131f3->0x6131f5,for a letter of six bytes: the loop before it knows first bytes for up to five
+EncodingParser_ReadUtf8Char,0x6131fb->0x613206,for a letter of six bytes: the loop before it knows first bytes for up to five
+EncodingParser_ReadUtf8Char,0x6131fb->0x6131fd,for a letter of six bytes: the loop before it knows first bytes for up to five
+EncodingParser_ReadUtf8Char,0x61329c->0x6132cf,no code: the table of jumps behind the function
+EncodingParser_ReadUtf8Char,0x61329c->0x61329e,no code: the table of jumps behind the function
+ImageLib_ReadGif,0x6326c9->0x6326cb,new never gives a null pointer
+ImageLib_ReadGif,0x632840->0x63284b,new never gives a null pointer
+ImageLib_FindImage,0x6372fc->0x637385,nothing has been read before the first kind
+ImageLib_FindImage,0x6378cc->0x6378ea,the pointer has been looked at just before
+ResourceManager_LoadAlphaGrid,0x60db9c->0x60dbe2,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaGrid,0x60dbba->0x60dbd8,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaGrid,0x60dd0a->0x60dd50,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaGrid,0x60dd28->0x60dd46,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaImage,0x60deba->0x60deee,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaImage,0x60decc->0x60dee4,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaImage,0x60df82->0x60dfc8,the picture is there: without one the function has already ended
+ResourceManager_LoadAlphaImage,0x60dfa0->0x60dfbe,the picture is there: without one the function has already ended
+ResourceManager_LoadFont,0x60eda0->0x60edbe,the font was made just before
+ResourceManager_ParseSound,0x60b249->0x60b261,the entry was made at the start of the function
+ResourceManager_ParseSound,0x60b27d->0x60b295,the entry was made at the start of the function
+ResourceManager_ParseImage,0x60b5e4->0x60b5fc,the entry was made at the start of the function
+ResourceManager_ParseImage,0x60b618->0x60b630,the entry was made at the start of the function
+ResourceManager_ParseFont,0x60c523->0x60c53b,the entry was made at the start of the function
+ResourceManager_ParseFont,0x60c557->0x60c56f,the entry was made at the start of the function
+ResourceManager_ParseImage,0x60b936->0x60b94a,the text it asks about is made on every way to here
+ResourceManager_DoParseResources,0x60d715->0x60d733,there is a reader: it was asked just before
+ResourceManager_LoadNext,0x60f093->0x60f095,there are only three kinds of things
+Buffer_DecodeUtf8Char,0x63c174->0x63c187,for a letter of six bytes: the loop before it knows first bytes for up to five
+Buffer_DecodeUtf8Char,0x63c174->0x63c176,for a letter of six bytes: the loop before it knows first bytes for up to five
+Buffer_DecodeUtf8Char,0x63c17c->0x63c187,for a letter of six bytes: the loop before it knows first bytes for up to five
+Buffer_DecodeUtf8Char,0x63c17c->0x63c17e,for a letter of six bytes: the loop before it knows first bytes for up to five
+SexyAppBase_RegistryReadKey,0x5d29fa->0x5d2a1e,the length is set to the room just before the two are compared
+SexyAppBase_RegistryReadKey,0x5d2a1e..0x5d2a4b,reached only when the length is not the room which was put into it just before
+SexyAppBase_GetImage,0x5e065a->0x5e0672,the picture is there: it was used just before
+SexyAppBase_ScreenSaverMessage,0x5d77b0..0x5d7820,the tables of the choice above and not instructions
+SexyAppBase_ScreenSaverMessage,0x5d7689->0x5d76de,the same was asked a moment before
+SexyAppBase_ScreenSaverMessage,0x5d7703->0x5d771f,there is a program: it was asked before the password
+SexyAppBase_ScreenSaverMessage,0x5d762f->0x5d7631,of the messages up to 0x1C only 6 0x10 and 0x1C come this far
+SexyAppBase_ProcessDemo,0x5d8b45->0x5d8b4b,one bit is 0 or 1
+SexyAppBase_WindowProc,0x5d84f4..0x5d86c0,the tables of the choices above and not instructions
+SexyAppBase_WindowProc,0x5d78db->0x5d791a,without a program the usual answer at the end would read from nothing
+SexyAppBase_ProcessDemo,0x5d8f88..0x5d8fe0,the tables of the choice above and not instructions
+SexyAppBase_RunUpdates,0x5dca89->0x5dcab0,the same was asked just before
+SexyAppBase_ProcessDemo,0x5d8d90->0x5d8dfd,the round goes on only while the program has not ended
+SexyAppBase_CommandLineArgument,0x5def58->0x5def5a,crashes the program on purpose
+SexyAppBase_CommandLineArgument,0x5deb6a->0x5debaa,the name was made just before and ends with .dmo
+SexyAppBase_ProcessMessage,0x5dae7b->0x5daea0,without the focus the shorter wait before has already taken the other way
 Zombatar_ButtonReleased,0x5332d0->0x533304,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332d0->0x5332d2,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332e0->0x533312,the jump table behind the code read as instructions
@@ -2006,3 +2076,4 @@ GameApp_LoadingThread,0x457b1e->0x457b20,the text is short enough to stay inside
 GameApp_LoadingThread,0x457c8a->0x457c8c,the text is short enough to stay inside
 GameApp_Init,0x456b3d->0x456b4c,the name of the file has 24 letters
 GameApp_LoadingThread,0x457b90->0x457b9f,the name of the file has 21 letters
+SexyAppBase_GetDesktopFolder,0x5e19dd->0x5e19df,a function was found so its library is there

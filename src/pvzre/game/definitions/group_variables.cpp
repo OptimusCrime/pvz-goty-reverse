@@ -1,5 +1,5 @@
-// Which variable of the program each entry of a group belongs to. Written by tools/resource_variables.py: do not change by hand.
-#include "game/definitions/resource_groups.h"
+// Which variable of the program each entry of a group belongs to. Written by tools/group_variables.py: do not change by hand.
+#include "game/definitions/group_lists.h"
 
 namespace pvzre {
 namespace definitions {

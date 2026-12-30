@@ -21,8 +21,8 @@ struct SharedCache {
     EntryMap open;
 };
 static_assert(offsetof(SharedCache, window) == 0x1C && offsetof(SharedCache, message) == 0x28 && offsetof(SharedCache, open) == 0x2C);
-THIS_AND(0x6052A0, void*, CriticalSection_Construct, (void* section), )
-THIS_AND(0x6052C0, void, CriticalSection_Destruct, (void* section), )
+void* CriticalSection_Construct(void* section);
+void CriticalSection_Destruct(void* section);
 THIS_AND(0x61BF70, void, Map_Construct_61bf70, (EntryMap* map, const void* order, const void* allocator), STACK(2) STACK(1))
 THIS_AND(0x61C010, void, Map_Destruct_61c010, (EntryMap* map), )
 THIS_AND(0x616B00, EntryPlace*, Map_Find_616b00, (EntryMap* map, EntryPlace* result, std::uint8_t* const* entry), STACK(2) STACK(1))

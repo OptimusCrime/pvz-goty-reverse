@@ -23,9 +23,9 @@ inline const char* const kToRead = Name(0x6EE4F0);
 ORIGINAL(0x6A0FA1, void*, Disk_Open, (const char* name, const char* how), STACK(1) STACK(0))
 ORIGINAL(0x6A14CA, int, Disk_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A102F, int, Disk_Close, (void* file), STACK(0))
-ORIGINAL(0x606B90, void, File_MakeFolders, (const Text* path), STACK(0))
-ORIGINAL(0x606CA0, Text*, File_GetFolder, (Text* result, const Text* path, bool withSlash), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x606C70, Text*, File_GetFileName, (Text* result, const Text* path, bool withoutEnding), STACK(2) STACK(1) STACK(0))
+void File_MakeFolders(const Text* path);
+Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
+Text* File_GetFileName(Text* result, const Text* path, bool withoutEnding);
 ORIGINAL(0x421E90, Text*, Text_JoinLetters, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x421F40, Text*, Text_Join, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 inline const char* const kToWrite = Name(0x6EE534);
