@@ -123,7 +123,7 @@ class ProgramParts:
         call("RegQueryValueExA", 6, query); call("GetWindowPlacement", 2, lambda x: (say(f"placement {x.arg(0):#x} {x.u32(x.arg(1))}"), x.put(x.arg(1) + 8, x.u32(self.gives) >> 5 & 7), x.put(x.arg(1) + 28, 21, 22, 23, 24), 1)[-1])
         room = m.alloc(0x800); call("GlobalAlloc", 2, lambda x: (say(f"shared room {x.arg(0):#x} {x.arg(1)}"), room)[-1]); call("GlobalLock", 1, lambda x: (say(f"locks {x.arg(0):#x}"), 0 if x.arg(0) == 0x66 else x.arg(0))[-1])
         call("GetClipboardData", 1, lambda x: (say(f"from clipboard {x.arg(0)}"), (0, 0x66, self.content, self.content)[x.u32(self.gives) >> 7 & 3])[-1])
-        def widen(x): n = x.arg(3); t = x.read(x.arg(2), n); say(f"wide {t} {x.arg(5)}"); x.arg(4) and x.write(x.arg(4), b"".join(struct.pack("<H", c) for c in t)); return n
+        def widen(x): n = x.arg(3); t = x.read(x.arg(2), n) if n < 1 << 31 else self.letters(x, x.arg(2)) + b"\0"; n = len(t); say(f"wide {t} {x.arg(5)}"); x.arg(4) and x.write(x.arg(4), b"".join(struct.pack("<H", c) for c in t)); return n
         call("MultiByteToWideChar", 6, widen)
         self.begins(call); self.owns()
         self.tape = m.alloc(0x400); m.call(0x63C200, ecx=host + 0x5BC); m.put(host + 0x5BC + 0x10, self.tape, self.tape, self.tape + 0x400)

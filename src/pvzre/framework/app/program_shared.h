@@ -22,6 +22,7 @@ struct DrawDevice { union { char all[0xD64];  // DirectDraw and Direct3D
     AT(0x38, bool, is3d);
     AT(0x3C, char, section);          // a lock of Windows
     AT(0x58, void*, surface);
+    AT(0x5C, void*, directDraw);
     AT(0x68, void*, shown);  // the surface that stands on the screen
     AT(0x7C, int, width);  AT(0x80, int, height);
     AT(0xA0, int, screenWidth);  AT(0xA4, int, screenHeight);
