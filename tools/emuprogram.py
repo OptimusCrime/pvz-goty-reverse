@@ -190,8 +190,8 @@ class ProgramParts:
             for n in self.messages:
                 kind = choose((3, 5, 5, 0x10, 0x15, 0x1C, 0x1C, 0x7E, 0x100, 0x101, 0x102, 0x103, 0x104, 0x104, 0x105, 0x113, 0x113, 0x113, 0x113, *range(0x200, 0x209), 0x209, 0x20A, 0x20B, 0x114, 0x1F0, 0x50, 0x80, 0x110)); what = choose((0, 1, 2, 13, 13, 0x44, 0x44, 0x1F2)) if kind != 0x20A else choose((120, -120 & 0xFFFF, 240)) << 16
                 for i, v in enumerate((choose((0x33, 0x33, 0x33, 0x34, 0x35, 0x35)), kind, what, choose((100, 90, 130, 400, 0xFFFF)) | choose((100, 120, 160, 500)) << 16, 1, 2, 3)): pokes[n + 8 + 4 * i, 4] = v
-            if rng.random() < .3:
-                n = self.messages[0]; pokes[n + 8, 4], pokes[n + 12, 4] = 0x33, choose((5, 0x113)); byte(0x581, .1); byte(0x39C, 0); byte(0x365, 0); byte(0x364, 0); byte(0x53F); byte(0x469); byte(0x53E); byte(0x420, .8); byte(0x367); word(0x440, 0); word(0x444, 0); word(0x448, 0); pokes[self.gives, 4] = choose((1, 2, 5, 3)) << 5; pokes[self.clock, 4] = choose((22900, 25000))
+            if rng.random() < .55:
+                n = self.messages[0]; pokes[n + 8, 4], pokes[n + 12, 4] = 0x33, choose((5, 5, 0x113, 0x113, 0x113, 0x104)); byte(0x581, .1); byte(0x39C, 0); byte(0x365, 0); byte(0x364, .1); byte(0x36A, .1); byte(0x36B, .1); byte(0x53F); byte(0x469); byte(0x53E); byte(0x420, .8); byte(0x367); word(0x440, 0, 0, 13000, 20000); pokes[0x731D4E, 1] = bit(.2); word(0x444, 0, 22800); word(0x448, 0); pokes[self.gives, 4] = choose((1, 2, 5, 3)) << 5; pokes[self.clock, 4] = choose((22900, 25000)); pokes[n + 12, 4] == 0x104 and pokes.__setitem__((n + 16, 4), 13)
         for at in (0x584, 0x5A0, 0x3CC): text(host + at, b"demo", b"d", b"C:\\demo.dmo", b"a\\\\b", b"") if at != 0x3CC else text(host + at, b"1.2", b"a version of many letters")
         for n in self.marks: text(n + 8, b"here", b"a mark with a longer name"); pokes[n + 0x24, 4] = rng.randrange(99)
         if short in ("WriteDemoBuffer", "ReadDemoBuffer"):
