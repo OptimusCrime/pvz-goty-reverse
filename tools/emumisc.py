@@ -71,9 +71,17 @@ class Misc(Resources, ProgramParts):
         q(0x6A2679, limited)
         def bigger(x): self.note(f"room of {x.arg(1)}"); a = x.alloc(x.arg(1) if x.arg(1) < 0x4000 else 64); x.write(a, x.read(x.arg(0), 64) if x.arg(0) else b""); x.ret(a)
         q(0x6A67C4, bigger); q(0x6A53BD, lambda x: (self.note(f"room gone {x.arg(0):#x}"), x.ret()))
+    def version_functions(self):
+        """Those of version.dll."""
+        def find(x):
+            self.note(f"asks {self.letters(x, x.arg(1))}")
+            if not self.bit(): return x.ret(0, 16)
+            x.put(x.arg(2), x.arg(0)); x.put(x.arg(3), 7); x.ret(1, 16)
+        size = lambda x: (self.note(f"size of {self.letters(x, x.arg(0))} {x.arg(1)}"), x.ret(0 if x.u32(self.gives) & 3 == 0 else 24, 8)); read = lambda x: (self.note(f"reads {self.letters(x, x.arg(0))} {x.arg(1)} {x.arg(2)}"), x.write(x.arg(3), b"1.2.0.1073" + bytes(14)), x.ret(1, 16))
+        out = {b"GetFileVersionInfoSizeA": self.stub(size), b"GetFileVersionInfoA": self.stub(read), b"VerQueryValueA": self.stub(find)}; self.versions = self.m.alloc(12); self.m.put(self.versions, *out.values()); return out
     def windows(self):
         m = self.m; say = self.note; call = self.windows_call
-        def found(x, a): n = x.u32(self.count); x.put(self.count, n - 1); kind = x.u32(self.gives) >> n % 8 * 4 & 15; name = (b".", b"..", b"inner", b"a.txt", b"a long name of a file.txt")[kind % 5]; x.write(a, struct.pack("<11I", 0x10 if kind % 5 < 3 or kind > 12 else 0x20, *range(11, 21))); x.write(a + 0x2C, name + b"\0")
+        def found(x, a): n = x.u32(self.count); x.put(self.count, n - 1); kind = x.u32(self.gives) >> n % 8 * 4 & 15; name = (b".", b"..", b"inner", b"a.txt", b"a long name of a file.txt")[kind % 5] if "OldDemos" not in self.name else (b"12.dmo", b"3.dmo", b"other", b"7.dmo", b"104.dmo")[kind % 5]; x.write(a, struct.pack("<11I", 0x10 if kind % 5 < 3 or kind > 12 else 0x20, *range(11, 21))); x.write(a + 0x2C, name + b"\0")
         def first(x):
             say(f"find {self.letters(x, x.arg(0))}")
             if not x.u32(self.count): return -1
@@ -97,8 +105,8 @@ class Misc(Resources, ProgramParts):
         call("GetVersionExA", 1, version)
         def moment(x, value): x.put(x.arg(0), value & 0xFFFFFFFF, value >> 32); return 1
         call("QueryPerformanceCounter", 1, lambda x: moment(x, 5_000_000_000 + x.u32(self.gives) % 1_000_000)); call("QueryPerformanceFrequency", 1, lambda x: moment(x, 3_579_545))
-        call("LoadLibraryA", 1, lambda x: say(f"library {self.letters(x, x.arg(0))}") or x.u32(self.answer if b"shfolder" not in self.letters(x, x.arg(0)) else self.gives) & 1); call("FreeLibrary", 1, lambda x: say(f"library gone {x.arg(0):#x}") or 1)
-        rights = {b"SetFileSecurityA": 3, b"SetSecurityDescriptorDacl": 4, b"InitializeSecurityDescriptor": 2, b"AllocateAndInitializeSid": 11, b"SetEntriesInAclA": 4, b"FreeSid": 1, b"SHGetFolderPathA": 5}; stubs = {}
+        call("LoadLibraryA", 1, lambda x: say(f"library {self.letters(x, x.arg(0))}") or x.u32(self.answer if self.letters(x, x.arg(0)) not in (b"shfolder.dll", b"PASSWORD.CPL") else self.gives) & 1); call("FreeLibrary", 1, lambda x: say(f"library gone {x.arg(0):#x}") or 1)
+        rights = {b"SetFileSecurityA": 3, b"SetSecurityDescriptorDacl": 4, b"InitializeSecurityDescriptor": 2, b"AllocateAndInitializeSid": 11, b"SetEntriesInAclA": 4, b"FreeSid": 1, b"SHGetFolderPathA": 5}; stubs = {b"VerifyScreenSavePwd": self.stub(lambda x: (say(f"password? {x.arg(0):#x}"), x.ret(self.bit(), 4))), **self.version_functions()}
         for k, (name, n) in enumerate(rights.items()):
             def act(x, name=name, n=n, k=k):
                 words = [x.arg(i) for i in range(n)]
@@ -107,7 +115,7 @@ class Misc(Resources, ProgramParts):
                 if name == b"SetEntriesInAclA": say(f"{x.read(words[1], 32)}"); x.put(words[3], 0x6666)
                 say(f"{name} {[self.shown(w) for w in words]}"); good = x.u32(self.gives) >> k & 1; x.ret(1 - good if name == b"SetEntriesInAclA" else good, 4 * n)
             stubs[name] = self.stub(act)
-        call("GetProcAddress", 2, lambda x: say(f"function {self.letters(x, x.arg(1))}") or (stubs.get(self.letters(x, x.arg(1)), 0) if list(rights).index(self.letters(x, x.arg(1))) != x.u32(self.missing) else 0))
+        call("GetProcAddress", 2, lambda x: say(f"function {self.letters(x, x.arg(1))}") or (stubs.get(self.letters(x, x.arg(1)), 0) if self.letters(x, x.arg(1)) not in rights or list(rights).index(self.letters(x, x.arg(1))) != x.u32(self.missing) else 0))
         for at, name in ((0x6A6543, "make folder"), (0x6C0512, "remove folder")): self.quiet(at, lambda x, name=name: (say(f"{name} {self.letters(x, x.arg(0))}"), x.ret(-self.bit() & 0xFFFFFFFF)))
         self.quiet(0x6A677B, lambda x: (x.write(x.arg(0), b"C:\\Game\0"), x.ret(x.arg(0))))
     def disk(self):

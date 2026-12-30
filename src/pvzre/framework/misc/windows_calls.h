@@ -22,6 +22,7 @@ constexpr std::uint32_t kMessageBox = 0x6D52A4, kMessageBoxWide = 0x6D5310, kScr
 constexpr std::uint32_t kDispatch = 0x6D5318, kPost = 0x6D531C, kShowWindow = 0x6D5320, kPeek = 0x6D533C, kWindowPlace = 0x6D5358, kTranslate = 0x6D535C, kAllWindows = 0x6D5360, kWindowEnabled = 0x6D5374, kToFront = 0x6D5384, kActivate = 0x6D5390, kTime = 0x6D5408;
 constexpr std::uint32_t kThreadId = 0x6D512C, kLoadCursor = 0x6D52A0, kClientToScreen = 0x6D52E4, kCursorPlace = 0x6D5324, kSetFocus = 0x6D536C, kScreenToClient = 0x6D5398, kSetCursor = 0x6D53D8, kStartObjects = 0x6D5470, kWindowAt = 0x6D5370, kKeepMouse = 0x6D5388, kPlayFile = 0x6D5424;
 constexpr std::uint32_t kMoveWindow = 0x6D52BC, kAroundWindow = 0x6D52F8, kSystemValue = 0x6D530C, kMakeWindow = 0x6D5340, kSetWindowValue = 0x6D5350, kStartTimer = 0x6D539C, kDestroyWindow = 0x6D53A4, kActiveWindow = 0x6D53DC;
+constexpr std::uint32_t kRegistryOpenOld = 0x6D5014, kMeasure = 0x6D52C0, kClientArea = 0x6D52D8, kUsualWide = 0x6D52EC, kUsual = 0x6D532C, kWindowValue = 0x6D5348, kPaintAgain = 0x6D534C, kBeginPaint = 0x6D5364, kWindowArea = 0x6D5394, kEndPaint = 0x6D53A8, kProgramPath = 0x6D506C, kDestroyCursor = 0x6D5328, kEndTime = 0x6D5404, kBeginTime = 0x6D540C;
 
 // A lock held while this lives.
 struct SectionLock {

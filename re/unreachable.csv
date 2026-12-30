@@ -1198,3 +1198,19 @@ Buffer_DecodeUtf8Char,0x63c174->0x63c187,for a letter of six bytes: the loop bef
 Buffer_DecodeUtf8Char,0x63c174->0x63c176,for a letter of six bytes: the loop before it knows first bytes for up to five
 Buffer_DecodeUtf8Char,0x63c17c->0x63c187,for a letter of six bytes: the loop before it knows first bytes for up to five
 Buffer_DecodeUtf8Char,0x63c17c->0x63c17e,for a letter of six bytes: the loop before it knows first bytes for up to five
+SexyAppBase_RegistryReadKey,0x5d29fa->0x5d2a1e,the length is set to the room just before the two are compared
+SexyAppBase_RegistryReadKey,0x5d2a1e..0x5d2a4b,reached only when the length is not the room which was put into it just before
+SexyAppBase_GetImage,0x5e065a->0x5e0672,the picture is there: it was used just before
+SexyAppBase_ScreenSaverMessage,0x5d77b0..0x5d7820,the tables of the choice above and not instructions
+SexyAppBase_ScreenSaverMessage,0x5d7689->0x5d76de,the same was asked a moment before
+SexyAppBase_ScreenSaverMessage,0x5d7703->0x5d771f,there is a program: it was asked before the password
+SexyAppBase_ScreenSaverMessage,0x5d762f->0x5d7631,of the messages up to 0x1C only 6 0x10 and 0x1C come this far
+SexyAppBase_ProcessDemo,0x5d8b45->0x5d8b4b,one bit is 0 or 1
+SexyAppBase_WindowProc,0x5d84f4..0x5d86c0,the tables of the choices above and not instructions
+SexyAppBase_WindowProc,0x5d78db->0x5d791a,without a program the usual answer at the end would read from nothing
+SexyAppBase_ProcessDemo,0x5d8f88..0x5d8fe0,the tables of the choice above and not instructions
+SexyAppBase_RunUpdates,0x5dca89->0x5dcab0,the same was asked just before
+SexyAppBase_ProcessDemo,0x5d8d90->0x5d8dfd,the round goes on only while the program has not ended
+SexyAppBase_CommandLineArgument,0x5def58->0x5def5a,crashes the program on purpose
+SexyAppBase_CommandLineArgument,0x5deb6a->0x5debaa,the name was made just before and ends with .dmo
+SexyAppBase_ProcessMessage,0x5dae7b->0x5daea0,without the focus the shorter wait before has already taken the other way

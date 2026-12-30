@@ -791,7 +791,8 @@ def near(places, mine):
 RANDOM = random.Random(1)
 def ready(): global BENCH, EXCUSED; EXCUSED = excused(); SPECS.update(functions()); BENCH = Bench()
 def job(x):
-    address, r = test(*x)
+    try: address, r = test(*x)
+    except Exception as e: address, r = x[0], {"name": x[1][0], "error": f"the tester broke: {type(e).__name__} {e} at line {e.__traceback__.tb_next.tb_lineno}", "bad": [], "ways": 0, "seconds": 0, "cases": 0, "skipped": 0}  # one broken case does not end the run
     if emulate.WRONG: r["error"] = "; ".join(emulate.WRONG); emulate.WRONG.clear()  # a test with a stand-in unlike the original proves nothing
     return address, r
 
