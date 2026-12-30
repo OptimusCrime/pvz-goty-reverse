@@ -4,14 +4,13 @@
 namespace pvzre {
 using namespace misc;
 namespace {
-enum class Part { Program, Xml, Sound, Picture };
+enum class Part { Program, Xml, Picture };
 template <Part> struct Shared { static windows::Handle& Mapping(); static PackInterface**& Memory(); };
 template <std::uint32_t mapping, std::uint32_t memory> struct SharedAt {
     static PackInterface* Get() { return SharedInterface(*reinterpret_cast<windows::Handle*>(mapping), *reinterpret_cast<PackInterface***>(memory)); }
 };
 template <> struct Shared<Part::Program> : SharedAt<0x731CD4, 0x731CD8> {};
 template <> struct Shared<Part::Xml> : SharedAt<0x731D00, 0x731D04> {};
-template <> struct Shared<Part::Sound> : SharedAt<0x731D7C, 0x731D80> {};
 template <> struct Shared<Part::Picture> : SharedAt<0x731D94, 0x731D98> {};
 
 template <Part part> PackFile* Open(const char* path, const char* mode) {
@@ -80,12 +79,6 @@ REPLACE(0x5F4B70, 0, PakFileXml_UnreadChar, s0, s1)
 int PakFileXml_AtEnd(PackFile* file) { return AtEnd<Part::Xml>(file); }
 REPLACE(0x5F4BC0, 0, PakFileXml_AtEnd, s0)
 
-PackInterface* PakFileSound_GetShared() { return Shared<Part::Sound>::Get(); }
-REPLACE(0x627E60, 0, PakFileSound_GetShared, eax)
-PackFile* PakFileSound_Open(const char* path, const char* mode) { return Open<Part::Sound>(path, mode); }
-REPLACE(0x627EF0, 0, PakFileSound_Open, s0, s1)
-int PakFileSound_Close(PackFile* file) { return Close<Part::Sound>(file); }
-REPLACE(0x627FB0, 0, PakFileSound_Close, s0)
 // Reading and seeking for the sounds: framework/sound/sound_libraries.cpp.
 
 PackInterface* PakFileImage_GetShared() { return Shared<Part::Picture>::Get(); }

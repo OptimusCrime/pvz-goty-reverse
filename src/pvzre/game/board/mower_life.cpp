@@ -54,7 +54,7 @@ void LawnMower_Initialise(Mower* mower, int row) {
     mower->visible = true;
     mower->slowTime = mower->comingTime = mower->flatTime = 0;
     mower->lastPortal = -1;
-    mower->kind = Board_HasRoof(board) ? kRoof : board->rowKinds[row] == 2 && app->player->waterMowers != 0 ? kPool : kLawn;
+    mower->kind = Board_HasRoof(board) ? kRoof : board->rowKinds[row] == RowKind::Water && app->player->waterMowers != 0 ? kPool : kLawn;
 
     Animation* a = App_AddReanim(app, 0, 18, mower->order, kAnimations[mower->kind]);
     a->rate = 0;
@@ -79,7 +79,7 @@ void Board_PlaceLawnMowers(Board* board) {
                       IsZombiePuzzle(app) || (Board_HasRoof(board) && app.player->roofMowers == 0);
     for (int row = 0; row < 6; ++row) {
         const bool always = (app.mode == Mode::Bobsled && row <= 4) || (app.mode == Mode::Adventure && board->level == 35);
-        if (!always && (none || board->rowKinds[row] == 0)) continue;
+        if (!always && (none || board->rowKinds[row] == RowKind::Bare)) continue;
         Mower* mower = LawnMowerPool_Allocate(&board->mowers);
         LawnMower_Initialise(mower, row);
         mower->visible = false;
@@ -195,7 +195,7 @@ void ComeIn(Mower& m) {
 void LookForEnemies(Mower& m) {
     const int left = Whole(m.x), right = left + 50;
     for (Zombie& z : Each<Zombie>(m.board)) {
-        if (z.type == ZombieKind::Boss || z.row != m.row || static_cast<int>(z.state) == 3 || Zombie_IsPulledUnder(&z) || !Zombie_CanBeTarget(&z, 0x7F)) continue;
+        if (z.type == ZombieKind::Boss || z.row != m.row || z.state == ZombieState::Mown || Zombie_IsPulledUnder(&z) || !Zombie_CanBeTarget(&z, 0x7F)) continue;
         Rect box;
         Zombie_HitBox(&box, &z);
         if (Overlap(left, right, box.x, box.x + box.width) <= (z.type == ZombieKind::Balloon ? 20 : 0)) continue;
@@ -213,7 +213,7 @@ void Roll(Mower& m) {
     m.x = speed + m.x;
     m.y = static_cast<float>(Board_GroundHeight(m.board, m.row, static_cast<float>(m.x + 40.0)) + 23.0);
     if (m.kind == kPool) LawnMower_UpdatePool(&m);
-    if (m.kind == kLawn && m.board->rowKinds[m.row] == 2 && m.x > 50) {  // not made for water
+    if (m.kind == kLawn && m.board->rowKinds[m.row] == RowKind::Water && m.x > 50) {  // not made for water
         Splash(m, 50, 67);
         PlaySample(m.app, g_soundMowerSinks);
         Sound_Release(m.app->sounds, 2);
@@ -230,7 +230,7 @@ void LawnMower_Update(Mower* mower) {
         return;
     }
     if (mower->state == kComing) return ComeIn(*mower);
-    if (mower->app->state != 3) {
+    if (mower->app->state != AppState::Playing) {
         const Intro& intro = *mower->board->intro;
         if (!IsOneOf(intro.app->mode, Mode::Advert, Mode::Credits) || intro.done) return;
     }
@@ -242,20 +242,20 @@ REPLACE_VOID(0x45E8F0, 4, LawnMower_Update, s0)
 // The rake from the shop: one use per level, on the lawn or in front of the vases.
 void Board_PlaceRake(Board* board) {
     App& app = *board->app;
-    int& rakes = app.player->bought[24];
+    int& rakes = app.player->bought[wares::kRake];
     if (rakes == 0) return;
     int column = 7;
     if (IsVaseLevel(app)) {
-        for (GridItem& vase : Each<GridItem>(board)) if (vase.type == 7 && vase.column <= column && vase.column > 0) column = vase.column - 1;
+        for (GridItem& vase : Each<GridItem>(board)) if (vase.type == ItemKind::Vase && vase.column <= column && vase.column > 0) column = vase.column - 1;
     } else if (!Board_CanHaveGraves(board) || IsMatchThree(app.mode) || app.mode == Mode::IceAge) return;
     Weighted rows[5];
     int count = 0;
-    for (int row = 0; row < 5; ++row) if (board->rowKinds[row] == 1) rows[count++] = {static_cast<std::uintptr_t>(row), 1};
+    for (int row = 0; row < 5; ++row) if (board->rowKinds[row] == RowKind::Lawn) rows[count++] = {static_cast<std::uintptr_t>(row), 1};
     if (count == 0) return;
     const int row = static_cast<int>(WeightedPick(rows, count)->value);
     --rakes;
     GridItem* rake = GridItemPool_Allocate(&board->gridItems);
-    rake->type = 11;
+    rake->type = ItemKind::Rake;
     rake->column = column;
     rake->row = row;
     rake->x = static_cast<float>(Board_ColumnToPixelX(board, column, row));

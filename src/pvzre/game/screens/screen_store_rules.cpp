@@ -15,8 +15,7 @@ bool Sound_IsPlaying(SoundVoices* sounds, int kind);
 
 namespace {
 // What is for sale, by the shop's numbers; 0 to 8 are the plants from the first upgrade on.
-enum Item { kNothing = -1, kGatling = 0, kTwin = 1, kGloom = 2, kCattail = 3, kWinter = 4, kGold = 5, kSpikes = 6, kCob = 7, kImitater = 8, kLawnMower = 9, kMarigoldFirst = 10, kMarigoldLast = 12,
-            kFertiliser = 14, kBugSpray = 15, kWheelbarrow = 19, kSnail = 20, kSlot = 21, kPoolCleaner = 22, kRoofCleaner = 23, kRake = 24, kSecondGarden = 18, kAquarium = 25, kTree = 27, kTreeFood = 28, kFirstAid = 29 };
+enum Item { kNothing = -1, kGatling = 0, kTwin = 1, kGloom = 2, kCattail = 3, kWinter = 4, kGold = 5, kSpikes = 6, kCob = 7, kImitater = 8 };
 constexpr int kPages = 4, kPageTurn = 50, kLidMoves = 150, kPrevious = 101, kNext = 102, kBack = 100, kCounted = 1000;
 bool Reached(const App* app, int level) { return HasFinished(app->player) || app->player->level >= level; }
 bool SellsAll(const StoreScreen* store) { return store->everything || (!App_IsTrial(store->app) && Reached(store->app, 42)); }
@@ -46,10 +45,10 @@ template <class Do> void EachCoin(StoreScreen* store, Do act) {
 // The place on a page to the thing sold there.
 int Store_ItemOnPage(StoreScreen* store, int place) {
     static constexpr int kThings[kPages][8] = {
-        {kSlot, kPoolCleaner, kRake, kRoofCleaner, kGatling, kTwin, kGloom, kCattail},
-        {kSpikes, kGold, kWinter, kCob, kImitater, kFirstAid, kNothing, kNothing},
-        {kMarigoldFirst, 11, kMarigoldLast, 13, kFertiliser, kBugSpray, 16, 17},
-        {kSecondGarden, kAquarium, kWheelbarrow, kSnail, kTree, kTreeFood, kNothing, kNothing}};
+        {wares::kSlot, wares::kPoolCleaner, wares::kRake, wares::kRoofCleaner, kGatling, kTwin, kGloom, kCattail},
+        {kSpikes, kGold, kWinter, kCob, kImitater, wares::kRepairKit, kNothing, kNothing},
+        {wares::kFirstMarigold, 11, wares::kLastMarigold, 13, wares::kFertilizer, wares::kBugSpray, 16, 17},
+        {wares::kMushroomGarden, wares::kAquarium, wares::kWheelbarrow, wares::kSnail, wares::kTree, wares::kTreeFood, kNothing, kNothing}};
     if (store->page < 0 || store->page >= kPages) return place;
     if (place < 0 || place > 7) return kNothing;
     if (store->page == 0 && place == 6 && App_IsTrial(store->app)) return 30;
@@ -57,16 +56,16 @@ int Store_ItemOnPage(StoreScreen* store, int place) {
 }
 REPLACE(0x4992D0, 0, Store_ItemOnPage, edx, eax)
 
-bool Store_HiddenInTrial(StoreScreen* store, int item) { return App_IsTrial(store->app) && (item == kSlot ? store->app->player->bought[kSlot] >= 2 : item == kTwin); }
+bool Store_HiddenInTrial(StoreScreen* store, int item) { return App_IsTrial(store->app) && (item == wares::kSlot ? store->app->player->bought[wares::kSlot] >= 2 : item == kTwin); }
 REPLACE(0x499440, 0, Store_HiddenInTrial, edi, ebx)
 
 // Shown, but only with the words that it will come.
 bool Store_ItemComingSoon(StoreScreen* store, int item) {
     const Player* const player = store->app->player;
     if (Store_HiddenInTrial(store, item)) return true;
-    if (item == kWheelbarrow) return player->bought[18] == 0 && player->bought[25] == 0;
-    if (item >= kMarigoldFirst && item <= kMarigoldLast) return !HasFinished(player);
-    return item == kTreeFood && (player->bought[kTree] == 0 || player->bought[kTreeFood] < kCounted);
+    if (item == wares::kWheelbarrow) return player->bought[wares::kMushroomGarden] == 0 && player->bought[wares::kAquarium] == 0;
+    if (item >= wares::kFirstMarigold && item <= wares::kLastMarigold) return !HasFinished(player);
+    return item == wares::kTreeFood && (player->bought[wares::kTree] == 0 || player->bought[wares::kTreeFood] < kCounted);
 }
 REPLACE(0x4994A0, 0, Store_ItemComingSoon, ecx, eax)
 
@@ -75,11 +74,11 @@ bool Store_ItemSoldOut(StoreScreen* store, int item) {
     const int* const bought = app->player->bought;
     switch (item) {
         case kNothing: return false;
-        case kSlot: return bought[kSlot] >= 4;
-        case kFertiliser: case kBugSpray: return bought[item] - kCounted > 15;
-        case kTreeFood: return bought[kTreeFood] - kCounted >= 10;
-        case kLawnMower: return bought[kLawnMower] >= 2;
-        case kMarigoldFirst: case 11: case kMarigoldLast: {  // one a day
+        case wares::kSlot: return bought[wares::kSlot] >= 4;
+        case wares::kFertilizer: case wares::kBugSpray: return bought[item] - kCounted > 15;
+        case wares::kTreeFood: return bought[wares::kTreeFood] - kCounted >= 10;
+        case wares::kLawnMower: return bought[wares::kLawnMower] >= 2;
+        case wares::kFirstMarigold: case 11: case wares::kLastMarigold: {  // one a day
             const int today = Date_DaysSince2000();
             return ZenGarden_IsFull(app->garden, true) || bought[item] == today;
         }
@@ -93,10 +92,10 @@ bool Store_ItemNotOffered(StoreScreen* store, int item) {
     if (store->everything) return false;
     App* const app = store->app;
     switch (item) {
-        case kRoofCleaner: return App_IsTrial(app) || !Reached(app, 42);
+        case wares::kRoofCleaner: return App_IsTrial(app) || !Reached(app, 42);
         case kGloom: case kCattail: return App_IsTrial(app) || !Reached(app, 35);
         case kSpikes: case kGold: return !Reached(app, 41);
-        case kWinter: case kCob: case kImitater: case kFirstAid: return !HasFinished(app->player);
+        case kWinter: case kCob: case kImitater: case wares::kRepairKit: return !HasFinished(app->player);
         default: return false;
     }
 }
@@ -105,8 +104,8 @@ REPLACE(0x499630, 0, Store_ItemNotOffered, ecx, eax)
 // In tens. The original leaves what was in the register for the numbers without a price.
 int Store_ItemPrice(int item) {
     static constexpr int kPrices[30] = {500, 500, 750, 1000, 1000, 300, 750, 2000, 3000, 0, 250, 250, 250, 1000, 75, 100, 1500, 100, 3000, 20, 300, 0, 100, 300, 20, 3000, 0, 1000, 250, 200};
-    if (item == kLawnMower) return g_newRecordsApp->player->bought[kLawnMower] == 0 ? 200 : 500;
-    if (item == kSlot) return PriceOfNextSlot();
+    if (item == wares::kLawnMower) return g_newRecordsApp->player->bought[wares::kLawnMower] == 0 ? 200 : 500;
+    if (item == wares::kSlot) return PriceOfNextSlot();
     if (item < 0 || item > 29 || item == 26) return static_cast<int>(reinterpret_cast<std::uintptr_t>(g_newRecordsApp));
     return kPrices[item];
 }
@@ -175,7 +174,7 @@ void Store_NextLine(StoreScreen* store) {
         if (app->player) Player_Save(app->player);
         PlaySample(app, g_soundDiamond);
         Coin* const bag = CoinPool_Allocate(&store->coins);
-        Coin_Initialise(bag, 80, 520, 5, 3);
+        Coin_Initialise(bag, 80, 520, 5, CoinKind::Diamond);
         bag->speedX = 0;
         bag->speedY = -5;
     }

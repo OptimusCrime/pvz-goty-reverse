@@ -82,7 +82,6 @@ Plant* ZenGarden_CreatePlant(Garden* garden, int number) {
 REPLACE(0x52BBB0, 8, ZenGarden_CreatePlant, s0, s1)
 
 void ZenGarden_MovePlant(Garden* garden, Plant* plant, int column, int row) {
-    constexpr int kGlows = 0x2D;
     if (garden->app->mode != Mode::Garden) return;
     const int x = Board_ColumnToPixelX(garden->board, column, row), y = Board_ColumnToPixelY(garden->board, column, row);
     const bool slept = plant->asleep;
@@ -110,7 +109,7 @@ void ZenGarden_MovePlant(Garden* garden, Plant* plant, int column, int row) {
     PottedPlant& pot = PotOf(garden, plant);
     pot.column = column;
     pot.row = row;
-    if (static_cast<int>(plant->state) == kGlows) {
+    if (plant->state == PlantState::GardenHappy) {
         ZenGarden_RemoveGlow(garden, plant);
         ZenGarden_AddGlow(garden, plant);
     }

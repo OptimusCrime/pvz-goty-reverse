@@ -35,7 +35,7 @@ constexpr int kPlants = 49, kDavesPlants = 3, kSlotTop = 8, kStreetView = 1180, 
 constexpr int kLookThere = 100, kLookBack = 250, kLookOver = 350, kAdviceClick = 62, kStyleStays = 8, kWarnBlinks = 70, kSleepsByDay = 1, kTuneChoice = 6, kOnlyShown = -2, kYes = 1000;
 enum { kRandomButton = 101, kLawnButton = 102 };
 
-bool Owns(App* app, PlantKind plant) { return plant == PlantKind::GatlingPea ? app->player->bought[0] > 0 : App_HasSeed(app, plant); }
+bool Owns(App* app, PlantKind plant) { return plant == PlantKind::GatlingPea ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, plant); }
 // Upgrades, and what is only good for some levels.
 bool DaveNeverTakes(PlantKind plant) { return (plant >= PlantKind::GatlingPea && plant <= PlantKind::Imitater) || IsOneOf(plant, PlantKind::UmbrellaLeaf, PlantKind::Blover); }
 bool ForbiddenNow(const SeedChooser* chooser, PlantKind plant) { return chooser->app->mode == Mode::LastStand && Seed_NotForNow(plant); }

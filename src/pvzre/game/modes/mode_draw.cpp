@@ -42,9 +42,9 @@ REPLACE_VOID(0x42A980, 4, Challenge_DrawLightning, s0, eax)
 
 // Two layers of the same picture, the nearer one larger and faster.
 void Challenge_DrawRain(Challenge* challenge, Graphics* g) {
-    constexpr int kIntro = 2, kSize = 100, kColumns = 9, kRows = 7;
+    constexpr int kSize = 100, kColumns = 9, kRows = 7;
     const Board& board = *challenge->board;
-    if (board.intro && board.intro->app->state == kIntro && !board.intro->loaded) return;
+    if (board.intro && board.intro->app->state == AppState::Intro && !board.intro->loaded) return;
     if (!App_Is3D(challenge->app)) return;
     const int time = board.animationCounter;
     const int moved = -kSize * ((board.drawnX > 0 ? board.drawnX + kSize : board.drawnX) / kSize);  // covers the window where the lawn is moved
@@ -69,11 +69,11 @@ REPLACE_VOID(0x42A620, 0, Challenge_DrawWeather, esi, edi)
 
 // The machine beside the packets; it flashes until it has been used a few times.
 void Challenge_DrawSlotMachine(Challenge* challenge, Graphics* g) {
-    constexpr int kLevelLost = 4, kKnown = 3, kTurning = 4, kFlashTime = 75;
-    if (challenge->app->state == kLevelLost) return;
+    constexpr int kKnown = 3, kTurning = 4, kFlashTime = 75;
+    if (challenge->app->state == AppState::Lost) return;
     GraphicsCopy page(g);
     Board& board = *challenge->board;
-    if (challenge->pulls < kKnown && board.hand->holds == 0 && challenge->state != kTurning && !Board_IsEnding(&board)) {
+    if (challenge->pulls < kKnown && board.hand->holds == Holds::Nothing && challenge->state != kTurning && !Board_IsEnding(&board)) {
         Colour flash;
         Colour_Flash(&flash, kFlashTime, board.counter);
         Graphics_SetColorizeImages(&page, true);

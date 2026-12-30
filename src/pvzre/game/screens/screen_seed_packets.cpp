@@ -12,7 +12,7 @@ bool SeedChooser_ShowsUpgradeRow(SeedChooser* chooser);
 namespace {
 constexpr int kKinds = 49, kFlight = 25, kMoveUp = 15, kWidth = 50, kHeight = 70, kCurve = 4;
 // The first upgrade counts by the shop, unlike in App_HasSeed.
-bool Owns(App* app, PlantKind plant) { return plant == PlantKind::GatlingPea ? app->player->bought[0] > 0 : App_HasSeed(app, plant); }
+bool Owns(App* app, PlantKind plant) { return plant == PlantKind::GatlingPea ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, plant); }
 Shift PlaceOfSlot(const SeedChooser* chooser, int slot) {
     Board* const board = chooser->board;
     const int x = Board_SeedSlotX(board, slot);

@@ -61,16 +61,16 @@ Zombie* Plant_FindTarget(Plant* plant, int row, int way) {
 
         int further = 0;  // reaches this much more for one that is eating
         if (type == PlantKind::Chomper) {
-            if (z.state == 37) { reach.x += 20; reach.width -= 20; }  // digger on foot; the reach stays so for those after it
-            if (z.state == 20 || (z.type == ZombieKind::Bungee && z.targetColumn == plant->column)) continue;
-            if (z.eating || plant->state == 10) further = 60;
+            if (z.state == ZombieState::DiggerWalksBack) { reach.x += 20; reach.width -= 20; }  // digger on foot; the reach stays so for those after it
+            if (z.state == ZombieState::PogoBounces || (z.type == ZombieKind::Bungee && z.targetColumn == plant->column)) continue;
+            if (z.eating || plant->state == PlantState::ChomperBites) further = 60;
         } else if (type == PlantKind::PotatoMine) {
-            if ((z.type == ZombieKind::Pogo && z.facesRight) || IsOneOf(z.state, 11, 12)) continue;
+            if ((z.type == ZombieKind::Pogo && z.facesRight) || IsOneOf(z.state, ZombieState::PoleRuns, ZombieState::PoleLeaps)) continue;
             if (z.type == ZombieKind::PoleVaulter) { reach.x += 40; reach.width -= 40; }
             if (z.type == ZombieKind::Bungee && z.targetColumn != plant->column) continue;
             if (z.eating) further = 30;
         } else if (type == PlantKind::ExplodingNut) {
-            if (z.state == 12) continue;
+            if (z.state == ZombieState::PoleLeaps) continue;
         } else if (type == PlantKind::TangleKelp) {
             if (!z.inWater) continue;
         }
@@ -82,7 +82,7 @@ Zombie* Plant_FindTarget(Plant* plant, int row, int way) {
         if (type == PlantKind::Cattail) {
             const float x = static_cast<float>(plant->place.x + 40.0), y = static_cast<float>(plant->place.y + 40.0);
             worth = -static_cast<int>(Distance(x, y, Whole(body.x + body.width / 2), Whole(body.y + body.height / 2)));
-            if (IsOneOf(z.state, 73, 74)) worth += 10000;
+            if (IsOneOf(z.state, ZombieState::BalloonFlies, ZombieState::BalloonPops)) worth += 10000;
         }
         if (!best || worth > bestWorth) { best = &z; bestWorth = worth; }
     }

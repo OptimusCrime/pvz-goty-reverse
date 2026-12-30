@@ -5,10 +5,9 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-enum { kDying = 1, kBurnt = 2, kMown = 3 };
 enum { kSoundExplosion = 23, kSoundThud = 28, kSoundGiantThud = 40, kSoundBossBlast = 45, kSoundGroupCoin = 4, kSoundGroupGiantDies = 91 };
 enum { kFire = 58, kSmoke = 59 };  // particles that hang on it
-bool ActsDead(const Zombie* z) { return IsOneOf(z->state, kDying, kBurnt, kMown); }
+bool ActsDead(const Zombie* z) { return IsOneOf(z->state, ZombieState::Dying, ZombieState::Burnt, ZombieState::Mown); }
 void Forget(const App* app, std::uint32_t id) { if (Animation* a = FindAnimation(*app, id)) Reanim_Free(a); }
 void Thaw(Zombie* z) {
     if (z->frozen > 0) Zombie_EndFreeze(z);
@@ -74,10 +73,9 @@ float DeathRate(Zombie* z) {
 }
 
 void Zombie_PlayDeath(Zombie* zombie, int flags) {
-    constexpr int kRidesDolphin = 55, kInDoor = 57, kBeingLowered = 58, kAquarium = 10;
     if (ActsDead(zombie)) return;
     Animation* a = BodyOf(zombie);
-    if (!a || !Reanim_HasTrack(a, "anim_death") || (zombie->type == Z::DolphinRider && zombie->state != kRidesDolphin) || IsOneOf(zombie->state, kBeingLowered, kInDoor)) {
+    if (!a || !Reanim_HasTrack(a, "anim_death") || (zombie->type == Z::DolphinRider && zombie->state != ZombieState::DolphinSwims) || IsOneOf(zombie->state, ZombieState::SnorkelDives, ZombieState::SnorkelWalks)) {
         Zombie_Remove(zombie);
         return;
     }
@@ -88,12 +86,12 @@ void Zombie_PlayDeath(Zombie* zombie, int flags) {
     if (zombie->type == Z::Pogo) zombie->height = 0;
     Attachment_FreeKind115(&zombie->attached);
     Zombie_StopEating(zombie);
-    if (zombie->shield) Zombie_DropShield(zombie, kPastShield);
+    if (zombie->shield != ShieldKind::None) Zombie_DropShield(zombie, kPastShield);
     ForgetUsedSquash(zombie);
     zombie->speed = 0;
-    zombie->state = kDying;
-    if (zombie->heightKind == kAquarium) { Zombie_PlayTrack(zombie, "anim_aquarium_death", 3, 20, 14); return; }
-    if (zombie->heightKind == 6) zombie->heightKind = 7;
+    zombie->state = ZombieState::Dying;
+    if (zombie->heightKind == HeightKind::Swims) { Zombie_PlayTrack(zombie, "anim_aquarium_death", 3, 20, 14); return; }
+    if (zombie->heightKind == HeightKind::OnLadder) zombie->heightKind = HeightKind::Falls;
 
     float rate = DeathRate(zombie);
     const char* track = "anim_death";
@@ -115,7 +113,7 @@ REPLACE_VOID(0x547D70, 4, Zombie_PlayDeath, eax, s0)
 
 // A lawn mower: most are pressed flat, large and special ones burst.
 void Zombie_MowDown(Zombie* zombie) {
-    if (zombie->gone || zombie->state == kMown || zombie->type == Z::Boss) return;
+    if (zombie->gone || zombie->state == ZombieState::Mown || zombie->type == Z::Boss) return;
     if (zombie->type == Z::Catapult) {
         ParticlesNear(zombie, 80, 60, 65);
         PlayVaried(zombie->app, kSoundExplosion);
@@ -128,12 +126,12 @@ void Zombie_MowDown(Zombie* zombie) {
         Zombie_DieWithLoot(zombie);
         return;
     }
-    if (IsOneOf(zombie->state, kDying, 12, 14, 50, 58, kBurnt) || IsOneOf(zombie->type, Z::Giant, Z::RedEyedGiant, Z::Bungee, Z::Digger, Z::Imp, Z::Yeti, Z::DolphinRider)
+    if (IsOneOf(zombie->state, ZombieState::Dying, ZombieState::PoleLeaps, ZombieState::RisesFromGrave, ZombieState::DancerRises, ZombieState::SnorkelDives, ZombieState::Burnt) || IsOneOf(zombie->type, Z::Giant, Z::RedEyedGiant, Z::Bungee, Z::Digger, Z::Imp, Z::Yeti, Z::DolphinRider)
         || Zombie_BobsledPosition(zombie) != -1 || Zombie_IsFlying(zombie) || zombie->inWater) {
         constexpr int kCloud = 67, kPuff = 66;
         Reanim_SetPart(App_AddReanim(zombie->app, static_cast<float>(zombie->x - 73.0), static_cast<float>(zombie->y - 56.0), zombie->drawOrder + 2, kCloud), "anim_puff");
         ParticlesNear(zombie, 110, 0, kPuff);
-        if (zombie->board->rowKinds[zombie->row] != 2) {
+        if (zombie->board->rowKinds[zombie->row] != RowKind::Water) {
             Zombie_DropHead(zombie, 0);
             Zombie_DropArm(zombie, 0);
             Zombie_DropHeadItem(zombie, 0);
@@ -158,7 +156,7 @@ void Zombie_MowDown(Zombie* zombie) {
     a->hanging = false;
     a->loop = 3;
     zombie->mownAnimation = a->id;
-    zombie->state = kMown;
+    zombie->state = ZombieState::Mown;
     Zombie_DropLoot(zombie);
 }
 REPLACE_VOID(0x5472C0, 0, Zombie_MowDown, eax)
@@ -167,7 +165,6 @@ namespace {
 // Its ashes, in its own size and direction.
 void LeaveAshes(Zombie* z) {
     enum { kOrdinary = 36, kImp, kDigger, kIceMachine, kCatapult, kGiant };  // animations
-    constexpr int kWithoutAxe = 38;                                           // state
     float x = static_cast<float>(z->x + 22.0), y = static_cast<float>(z->y - 10.0);
     int kind = kOrdinary;
     const auto move = [&](double dx, double dy) { x = static_cast<float>(x + dx); y = static_cast<float>(y + dy); };
@@ -182,7 +179,7 @@ void LeaveAshes(Zombie* z) {
     }
     Animation* a = App_AddReanim(z->app, x, y, z->drawOrder, kind);
     a->rate = static_cast<float>(double(Random_Between(0.9f, 1.1f)) * a->rate);
-    if (z->state == kWithoutAxe) Reanim_SetPart(a, "anim_crumble_noaxe");
+    if (z->state == ZombieState::DiggerWithoutAxe) Reanim_SetPart(a, "anim_crumble_noaxe");
     else if (z->type == Z::Digger) Reanim_SetPart(a, "anim_crumble");
     else if (IsGiant(z->type) && !z->facesRight) {  // it has thrown the small one
         TrackOf(a, "impblink").picture = PictureOf(Picture::Blank);
@@ -205,7 +202,7 @@ void StandCharred(Zombie* z) {
     z->rate = 0;
     Zombie_SetSpeedOfAnimation(z, 0);
     if (Animation* extra = FindAnimation(*z->app, z->extraAnimation)) extra->rate = 0;
-    z->state = kBurnt;
+    z->state = ZombieState::Burnt;
     z->stateTime = 300;
     z->flash = 0;
     Zombie_DropLoot(z);
@@ -216,13 +213,13 @@ void StandCharred(Zombie* z) {
 // 1800 of damage, and an end of its own for those that do not survive it.
 void Zombie_Burn(Zombie* zombie) {
     constexpr int kDamage = 1800;
-    if (zombie->gone || zombie->state == kBurnt) return;
+    if (zombie->gone || zombie->state == ZombieState::Burnt) return;
     if (zombie->health >= kDamage || zombie->type == Z::Boss) { Zombie_TakeDamage(zombie, kThroughShield | kNothingFlies, kDamage); return; }
     ForgetUsedSquash(zombie);
     Thaw(zombie);
     Attachment_EndParticlesOfKind(&zombie->attached, kSmoke);
     Zombie_DropCarriedPlant(zombie);
-    if (IsOneOf(zombie->state, kDying, kMown, 12, 71, 14, 50, 52, 54, 53, 58, 32, 33, 34, 35) || zombie->inWater) {
+    if (IsOneOf(zombie->state, ZombieState::Dying, ZombieState::Mown, ZombieState::PoleLeaps, ZombieState::ImpFlies, ZombieState::RisesFromGrave, ZombieState::DancerRises, ZombieState::DolphinDives, ZombieState::DolphinLeaps, ZombieState::DolphinRides, ZombieState::SnorkelDives, ZombieState::DiggerTunnels, ZombieState::DiggerComesUp, ZombieState::DiggerPauses, ZombieState::DiggerComesUpLate) || zombie->inWater) {
         Zombie_DieWithLoot(zombie);
     } else if (zombie->type == Z::Bungee || zombie->type == Z::Yeti || HasPlantHead(zombie) || Zombie_BobsledPosition(zombie) != -1 || Zombie_IsFlying(zombie) || !zombie->hasHead) {
         StandCharred(zombie);
@@ -291,7 +288,7 @@ void UpdateBossDeath(Zombie* z, Animation* a) {
 void Zombie_UpdateDying(Zombie* zombie) {
     Animation* a = BodyOf(zombie);
     if (!a) { Zombie_Remove(zombie); return; }
-    if (zombie->heightKind == 7) Zombie_UpdateFallingBodies(zombie);
+    if (zombie->heightKind == HeightKind::Falls) Zombie_UpdateFallingBodies(zombie);
     if (IsGiant(zombie->type)) {
         if (Reanim_PassedTime(a, 0.89f)) ShakeBoard(zombie->board, 0, 3);
         else if (Reanim_PassedTime(a, 0.98f)) ShakeBoard(zombie->board, 0, 1);
@@ -324,38 +321,37 @@ REPLACE_VOID(0x5481E0, 0, Zombie_UpdateDying, eax)
 
 namespace {
 // The kind of thing that the last zombie of a level leaves; 0 for nothing, because the level goes on.
-int PrizeOf(Zombie* z, int x, int y) {
-    enum { kGoldCoin = 4, kTrophy = 8, kShovel = 9, kAlmanac = 10, kCarKeys = 11, kTaco = 13, kWateringCan = 14, kNote = 15, kMoneyBag = 18, kBossTrophy = 21, kLastTrophy = 22 };
+CoinKind PrizeOf(Zombie* z, int x, int y) {
     App& app = *z->app;
     Board* board = z->board;
     if (IsVaseLevel(app) && !VaseBreaker_LastRound(board)) {
         const int atY = Whole(z->y), atX = Whole(z->x + 75.0);
         Challenge_RoundPresent(board->challenge, Board_PixelToColumnMin0(board, atX, atY), z->row);
-        return 0;
+        return CoinKind::None;
     }
     const int level = board->level;
     if (app.mode == Mode::Adventure && level <= 50) {
         const bool again = app.player && app.player->finished > 0;
         switch (level) {
-            case 9: case 19: case 29: case 39: case 49: return kNote;
-            case 50: return again ? kMoneyBag : kBossTrophy;
-            case 4: return again ? kMoneyBag : kShovel;
-            case 14: return again ? kMoneyBag : kAlmanac;
-            case 24: return again ? kMoneyBag : kCarKeys;
-            case 34: return again ? kMoneyBag : kTaco + 1;
-            case 44: return again ? kMoneyBag : kTaco;
-            default: return again ? kMoneyBag : 7;  // a packet
+            case 9: case 19: case 29: case 39: case 49: return CoinKind::PrizeNote;
+            case 50: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeSilverFlower;
+            case 4: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeShovel;
+            case 14: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeAlmanac;
+            case 24: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeKeys;
+            case 34: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeTaco;
+            case 44: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeCan;
+            default: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizePacket;
         }
     }
-    if (Board_SurvivalGoesOn(board)) { Board_LevelWon(board); return 0; }
+    if (Board_SurvivalGoesOn(board)) { Board_LevelWon(board); return CoinKind::None; }
     if (Board_LastStandGoesOn(board)) {
         Board_LevelWon(board);
         App_PlaySoundGroup(&app, kSoundGroupCoin);
-        for (int i = 0; i < 10; ++i) Board_AddCoin(board, x + 5 * i, y, kGoldCoin, 3);
-        return 0;
+        for (int i = 0; i < 10; ++i) Board_AddCoin(board, x + 5 * i, y, CoinKind::Sun, 3);
+        return CoinKind::None;
     }
-    if (app.mode == Mode::Adventure || App_ModeWon(&app, app.mode)) return kMoneyBag;
-    return App_TrophiesMissing(&app) == 1 ? kLastTrophy : kTrophy;
+    if (app.mode == Mode::Adventure || App_ModeWon(&app, app.mode)) return CoinKind::PrizeMoneyBag;
+    return App_TrophiesMissing(&app) == 1 ? CoinKind::PrizeGoldFlower : CoinKind::PrizeTrophy;
 }
 }
 
@@ -378,7 +374,7 @@ bool Zombie_DropFinalReward(Zombie* zombie) {
     Zombie_HitBox(&box, zombie);
     const int x = box.x + box.width / 2, y = box.y + box.height / 2;
     if (!Board_SurvivalGoesOn(board)) Board_RemoveAllOtherZombies(board);
-    if (const int prize = PrizeOf(zombie, x, y)) {
+    if (const CoinKind prize = PrizeOf(zombie, x, y); prize != CoinKind::None) {
         App_PlaySoundGroup(&app, kSoundGroupCoin);
         Board_AddCoin(board, x, y, prize, zombie->type == Z::Boss ? 6 : 3);
     }
@@ -396,14 +392,13 @@ void Zombie_DropLoot(Zombie* zombie) {
     zombie->lootDropped = true;
     const int chance = g_zombieRows[static_cast<int>(zombie->type)].points;
     if (IsSmallZombieLevel(*zombie->app) && RandomBelow(4) != 0) return;
-    if (static_cast<int>(zombie->app->mode) == 23 || IsZombiePuzzle(*zombie->app)) return;
+    if (zombie->app->mode == Mode::Aquarium || IsZombiePuzzle(*zombie->app)) return;
     Rect box;
     Zombie_HitBox(&box, zombie);
     const int x = box.x + box.width / 2, y = box.y + box.height / 4;
     if (zombie->type != Z::Yeti) { Board_DropReward(zombie->board, x, y, chance); return; }
-    constexpr int kDiamond = 3;
     App_PlaySoundGroup(zombie->app, kSoundGroupCoin);
-    for (int i = 0; i < 4; ++i) Board_AddCoin(zombie->board, x - 20 - 10 * i, y, kDiamond, 3);
+    for (int i = 0; i < 4; ++i) Board_AddCoin(zombie->board, x - 20 - 10 * i, y, CoinKind::Diamond, 3);
 }
 REPLACE_VOID(0x544C20, 0, Zombie_DropLoot, eax)
 
@@ -429,7 +424,7 @@ REPLACE_VOID(0x544FB0, 0, Zombie_Remove, ecx)
 
 // With a typed word: flowers where it falls.
 void Zombie_DropFlowers(Zombie* zombie) {
-    if (Zombie_WalksRight(zombie) || zombie->board->rowKinds[zombie->row] == 2) return;
+    if (Zombie_WalksRight(zombie) || zombie->board->rowKinds[zombie->row] == RowKind::Water) return;
     if (IsOneOf(zombie->type, Z::BobsledTeam, Z::IceMachine, Z::Catapult) || Board_HasRoof(zombie->board)) return;
     double x = 20, y = 100;
     if (IsOneOf(zombie->type, Z::Football, Z::Dancer, Z::BackupDancer)) x = 180;
@@ -444,16 +439,16 @@ REPLACE_VOID(0x5480D0, 0, Zombie_DropFlowers, esi)
 void Zombie_ShowShield(Zombie* zombie) {
     Animation* a = SurelyBodyOf(zombie);
     switch (zombie->shield) {
-        case 1:
+        case ShieldKind::Door:
             Zombie_RestoreArm(zombie, true);
             if (Animation* same = BodyOf(zombie)) Reanim_SetGroupByPrefix(same, "Zombie_outerarm_screendoor", 3);
             Reanim_SetTrackGroup(a, "anim_screendoor", 1);
             break;
-        case 2:
+        case ShieldKind::Newspaper:
             Zombie_HideTrack(zombie, "Zombie_paper_hands", 3);
             Reanim_SetTrackGroup(a, "Zombie_paper_paper", 1);
             break;
-        case 3:
+        case ShieldKind::Ladder:
             Zombie_HideTrack(zombie, "Zombie_outerarm", 3);
             Reanim_SetTrackGroup(a, "Zombie_ladder_1", 1);
             break;
