@@ -223,12 +223,14 @@ struct App { union { char all[0xA18];
     AT(0x365, bool, ended);
     AT(0x366, bool, endAsked);
     AT(0x367, bool, windowed);
+    AT(0x374, void*, window);
     AT(0x3A8, void*, musicOutput);
     AT(0x4E4, int, updates);
     AT(0x514, void*, soundOutput);
     AT(0x514, void*, soundManager);
     AT(0x53E, bool, focus);
     AT(0x56D, bool, noLoop);
+    AT(0x57C, int, loadedSoFar);   // what the bar of the title counts
     AT(0x734, void*, resources);   // loads groups of pictures
     AT(0x868, Board*, board);
     AT(0x86C, void*, title);      // the screens, null when not there

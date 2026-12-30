@@ -23,6 +23,10 @@ def prepare(b):
     d.font = m.alloc(0x60); m.put(d.font, 0x6FDF4C, 19, 5); d.fonts = m.alloc(8); m.put(d.fonts, d.font, m.u32(0x72EDE4))   # another font than the one all variables hold
     letters = m.alloc(0x40); m.write(letters, b"FONT\0\0\0\0RED\0\0\0\0\0JOIN\0\0\0\0PLAIN\0\0\0"); d.marks = m.alloc(0x80)  # marks: a font, a colour with other distances, line ends as blanks, everything as it was
     m.put(d.marks, letters, d.fonts, 0, 0, 0, 0, 0, 0, letters + 8, 0, 200, 10, 20, 255, 7, 0, letters + 16, d.fonts + 4, 0, 0, 0, 0, -3, 1, letters + 24, 0, 9, 9, 9, 99, 0, 0)
+    # the pool's pictures, and a graphics card that is only asked what lies beyond the edges of a picture
+    d.water = m.alloc(0x40); device = m.alloc(4); table = m.alloc(0x98); beyond = m.alloc(16); m.put(d.water + 0x20, device); m.put(device, table); m.put(table + 0x94, beyond)
+    m.replace(beyond, lambda x: (b.outside.append(f"beyond the edges {x.arg(0):#x} {x.arg(1)} {x.arg(2)} {x.arg(3)}"), x.ret(7, 16))[1])
+    d.base = [m.alloc(0x40) for _ in range(6)]; [m.put(a + 0x24, 700 + 5 * i, 250 + i, 1, 1, 1) for i, a in enumerate(d.base)]
     d.long = m.alloc(0x800); d.rect = m.alloc(0x40); d.mark = m.alloc(0x40)
     # a font with layers: a ring of nodes, each with its layer; shapes of letters with the distances to the next
     d.layered = m.alloc(0x60); d.data = m.alloc(0x100); d.ring = m.alloc(0x40); d.nodes = [m.alloc(0x40) for _ in range(3)]; d.layers = [m.alloc(0x110) for _ in range(3)]; d.shapes = [m.alloc(0x40) for _ in range(4)]; d.kerns = m.alloc(0x20); d.ends = m.alloc(0x20); d.rects = m.alloc(0x40)
@@ -73,6 +77,10 @@ def begin(b, address):
     put(0x5A9460, lambda x: x.ret(4 + (x.arg(0) & 3) + (x.arg(1) & 1), 8)); put(0x5AA720, lambda x: x.ret(0)); put(0x5A9340, lambda x: x.ret(x.arg(0) & 0xFF ^ 1, 4)); put(0x5A1FE0, lambda x: x.ret(d.shapes[x.arg(0) & 3], 4))
     put(0x521C90, lambda x: (x.put(x.arg(0), x.edi, d.kerns if x.read(x.arg(1), 1)[0] & 4 else d.ends), x.ret(x.arg(0), 8))[1]); put(0x521D20, lambda x: x.ret(d.rects + 16 * (x.read(x.arg(0), 1)[0] % 3), 8))
     if address == 0x470F40: put(0x5ABDC0, lambda x: (b.outside.append(f"construct {x.ecx:#x}"), x.ret(x.ecx))); put(0x69FD92, lambda x: x.ret(d.made)); put(0x68EAD7, lambda x: x.ret(d.made + (0x100 if x.arg(0) == 0x8004 else 0x8200)))
+    if address == 0x4712B0:
+        note = b.outside.append
+        put(0x567F30, lambda x: (note(f"result {x.arg(0)} {x.arg(1):#x}"), x.ret(0))[1]); put(0x471170, lambda x: (note(f"light {x.eax:#x}"), x.ret(0))[1])
+        put(0x59FA30, lambda x: (note(f"triangles {x.arg(0):#x} {x.read(x.arg(1), 60 * x.arg(2)).hex()} {x.read(x.ecx + 8, 0x42).hex()}"), x.ret(0, 12))[1])
     places = {}
     def written(x, at, w, place=0):  # a text made by the original: a long one lies elsewhere
         to = at + 4 if len(w) < 16 else d.long + 0x200 + 0x40 * place; x.write(to, w + b"\0"); x.put(at + 0x14, len(w), 15 if len(w) < 16 else 47)
@@ -206,5 +214,11 @@ def of_board(s):
 def pool(s):
     d = s.d; m = s.m; r = s.rng
     s.give("effect", d.pool); s.set(d.pool, {0xC: r.choice((0, 1, 500, 40000, 70000, 0x7FFF))}); s.set(0x72EEC8, {0: d.pool + 0xA0}); s.pokes[0x731CDC, 4] = s.app; s.give("x", r.getrandbits(32)); s.give("y", r.getrandbits(32))
+@state("PoolEffect_Draw")
+def water(s):
+    d = s.d; m = s.m; r = s.rng
+    s.set(d.page, {0x20: r.choice((0, 0, 100)), 0x24: r.choice((0, 0, 330)), 0x28: r.choice((800, 400)), 0x2C: r.choice((600, 150))})
+    s.set(m.u32(d.page + 4), {0x6C: d.water}); s.set(d.water, {0x30: d.water}); s.give("effect", d.pool); s.give("g", d.page); s.set(d.pool, {8: s.app, 0xC: r.choice((0, 1, 500, 40000, r.randrange(100000)))}); s.set(s.app, {0x3A0: s.d.flags}); s.pokes[s.d.flags + 0x38, 1] = r.random() < .8
+    for at, a in zip((0x72EB54, 0x72F198, 0x72F1CC, 0x72EF68, 0x72F244, 0x72F6D8), d.base): s.set(at, {0: a})
 @state("Board_DrawHeldGardenTool")
 def all_tools(s): s.chance(.5) and (s.mode(43), s.set(s.user, {i: 1005 for i in range(0x220, 0x260, 4)}))

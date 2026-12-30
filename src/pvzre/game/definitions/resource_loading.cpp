@@ -1,0 +1,62 @@
+// Loading a group of the list, one entry after another (re/resources.md, "Groups").
+#include "game/definitions/resource_shared.h"
+
+namespace pvzre {
+namespace definitions {
+ORIGINAL(0x60A750, bool, ResourceManager_IsGroupLoaded, (ResourceManager* manager, const Text* group), STACK(1) REG(ecx, 0))
+ORIGINAL(0x60A9B0, bool, ResourceManager_HadError, (ResourceManager* manager), REG(ecx, 0))
+ORIGINAL(0x5DDDA0, void, SexyAppBase_ResourceError, (App* app, int ends), STACK(1) REG(ecx, 0))
+ORIGINAL(0x521E00, void*, GroupSet_FindOrInsert, (void* result, void* set, const Text* name), STACK(2) STACK(1) REG(ebx, 0))
+
+namespace {
+enum ManagerCall { kManagerLoadNext = 0x30, kManagerBegin = 0x38 };
+constexpr int kNoSound = -1;
+
+// Is it there already? The program's own pictures have no file at all.
+bool IsThere(ResourceRecord* record) {
+    if (record->fromProgram) return true;
+    switch (record->kind) {
+        case ResourceKind::Picture: {
+            PictureRecord* const picture = static_cast<PictureRecord*>(record);
+            picture->purgesBits = false;
+            return SharedImageRef_GetImage(&picture->picture) != nullptr;
+        }
+        case ResourceKind::Sound: return static_cast<SoundRecord*>(record)->sound != kNoSound;
+        case ResourceKind::Font: return static_cast<FontRecord*>(record)->font != nullptr;
+    }
+    return false;
+}
+}  // namespace
+
+// Fetches the next entry of the group that is not there yet. False at its end or after a fault.
+bool Pictures_LoadNext(ResourceManager* manager) {
+    while (manager->next != manager->group->end && IsThere(manager->next->record)) manager->next = manager->next->next;
+    if (manager->next == manager->group->end) return false;
+    ResourceRecord* const record = manager->next->record;
+    if (!CallVirtual<bool>(manager, kManagerLoadNext)) return false;
+    if (record->kind == ResourceKind::Picture) {
+        if (PictureUse* picture = SharedImageRef_GetAsMemoryImage(&static_cast<PictureRecord*>(record)->picture)) picture->flags |= kNamedByDefinition;
+    }
+    return true;
+}
+REPLACE(0x521790, 0, Pictures_LoadNext, esi)
+
+// The whole group, once: then the variables of the program get its pictures, sounds and fonts, and its name is kept. A fault ends the game.
+bool Pictures_LoadGroup(ResourceManager* manager, const Text* group) {
+    using Assign = bool (*)(ResourceManager*, const char*);
+    if (ResourceManager_IsGroupLoaded(manager, group)) return true;
+    CallVirtual<void>(manager, kManagerBegin, group);
+    while (!TheApp().ended && Pictures_LoadNext(manager)) {}
+    if (TheApp().ended) return false;
+    const Assign assign = *reinterpret_cast<const Assign*>(0x731C88);
+    if (ResourceManager_HadError(manager) || (assign && !assign(manager, CharactersOf(*group)))) {
+        SexyAppBase_ResourceError(&TheApp(), true);
+        return false;
+    }
+    char added[12];
+    GroupSet_FindOrInsert(added, &manager->loadedGroups, group);
+    return true;
+}
+REPLACE(0x5215C0, 0, Pictures_LoadGroup, eax, edi)
+}  // namespace definitions
+}  // namespace pvzre
