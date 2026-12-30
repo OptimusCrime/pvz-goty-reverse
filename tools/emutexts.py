@@ -99,7 +99,7 @@ def files(b, pokes, mine, give, rng, exact):
 ERRORS = [int(x, 16) for x in __import__("re").findall(r"\{(0x[0-9A-F]{8}), ", (__import__("pathlib").Path(__file__).parent.parent / "src/pvzre/framework/misc/error_names.cpp").read_text())]
 @hint("DirectX_GetErrorName")
 def errors(b, pokes, mine, give, rng, exact):
-    t = b.texts; give("name", t.typed); give("answer", rng.choice((0x88760208, 0x80004002, rng.choice(ERRORS) + rng.choice((0, 0, 0, 0, 1, -1)), rng.choice((0x88760000, 0x88780000)) + rng.randrange(0x900), rng.choice(list(exact) or [0]), rng.getrandbits(32))) & 0xFFFFFFFF)
+    t = b.texts; give("name", t.typed); give("answer", rng.choice((0x88760208, 0x80004002, rng.choice(ERRORS), rng.choice(ERRORS), rng.choice(ERRORS) + rng.choice((0, 0, 0, 0, 1, -1)), rng.choice((0x88760000, 0x88780000)) + rng.randrange(0x900), rng.choice(list(exact) or [0]), rng.getrandbits(32))) & 0xFFFFFFFF)
 
 @hint("SharedCache_Construct", "SharedCache_FreeAtExit", "SharedCache_IsConnected", "SharedCache_Disconnect", "SharedCache_OpenRead", "SharedCache_CloseRead", "SharedCache_OpenWrite", "SharedCache_CloseWrite", "SharedCache_SendRequest", "SharedCache_Announce", "SharedCache_WriteBytes", "SharedCache_ReadBytes", "SharedCache_WriteString", "SharedCache_ReadString")
 def cache(b, pokes, mine, give, rng, exact):
