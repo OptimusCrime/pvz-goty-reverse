@@ -123,7 +123,7 @@ class Drawing:
             n = x.u32(self.file + 4); x.put(self.file + 4, n + 1); letter = b"aWq\xe4B\0"[n % 6]; x.write(x.arg(2), bytes((letter, 0))); x.put(x.arg(3), 5 + n); x.ret(2)
         self.quiet(0x6A4B6F, scan)
         # the three bytes between a letter and its number hold what the stack held before: the same for both
-        m.u.hook_add(UC_HOOK_CODE, lambda u, at, size, data: m.u.mem_write(m.arg(1) + 1, bytes(3)), None, 0x5BD8E0, 0x5BD8E0)
+        m.u.hook_add(UC_HOOK_CODE, lambda u, at, size, data: getattr(m, "containers_alone", False) or m.u.mem_write(m.arg(1) + 1, bytes(3)), None, 0x5BD8E0, 0x5BD8E0)
     def make_windows(self):
         """What a font of Windows asks it: noted, with the texts and records behind the addresses."""
         m = self.m; note = self.note; words = lambda x, n: [self.shown(x.arg(i)) for i in range(n)]

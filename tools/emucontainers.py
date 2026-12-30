@@ -285,6 +285,7 @@ def test(b, address, spec, cases, seed, excused, registers):
     def step(u, a, size, data):
         if last[0] is not None: seen.add((last[0], a))
         last[0] = a if a in jumps else None
+    m.containers_alone = True  # what other benches change on the way into a container would change the original only
     b.keep_programs(); hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb(); bad = []; done = skipped = ran = 0; why_not = collections.Counter(); start = time.time()
     left = lambda: [w for a, ts in jumps.items() for t in ts if (a, t) not in seen and (w := f"{a:#x}->{t:#x}") not in never]
     while ran < cases or done < cases and time.time() - start < SECONDS or left() and time.time() - start < SECONDS:
@@ -303,7 +304,7 @@ def test(b, address, spec, cases, seed, excused, registers):
             if want["memory"] != got["memory"] and (at := [a for a in sorted(want["memory"].keys() | got["memory"].keys()) if want["memory"].get(a) != got["memory"].get(a) and not own_stack(b, a, want["memory"], got["memory"])]): wrong.append(f"memory at {', '.join(f'{a:#x}' for a in at[:4])}")
         if wrong: bad.append((f"({', '.join(f'{a[1]}={v:#x}' for a, v in zip(args, words))}) memory {[(hex(a), d.hex()) for a, d in c.memory][:8]}", "; ".join(wrong)))
         if len(bad) >= 5: break
-    m.u.hook_del(hook); out = dict(name=name, source=source, cases=done, skipped=skipped, bad=bad, ways=2 * len(jumps), left=[f"{a:#x}->{t:#x}" for a, ts in jumps.items() for t in ts if (a, t) not in seen], seconds=time.time() - start)
+    m.containers_alone = False; m.u.hook_del(hook); out = dict(name=name, source=source, cases=done, skipped=skipped, bad=bad, ways=2 * len(jumps), left=[f"{a:#x}->{t:#x}" for a, ts in jumps.items() for t in ts if (a, t) not in seen], seconds=time.time() - start)
     if not done: out["error"] = f"no case the original can stand: {why_not.most_common(3)}"
     return address, out
 def own_stack(b, a, *runs):
