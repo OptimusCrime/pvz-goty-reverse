@@ -20,7 +20,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers, emucontainers
+import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers, emucontainers, emugraphics
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -159,6 +159,7 @@ class Bench:
             self.words = [m.alloc(0x38) for _ in range(10)]; m.put(m.app + 0x9B0, *self.words)
             for i, w in enumerate(self.words): m.write(w + 4, b"word%d" % i); m.put(w + 0x14, 5, 15); m.put(w + 0x30, 0, 15)
         if sounds: from emusound import Sounds; self.outside = []; self.widgets = Sounds(self)
+        if graphics: self.outside = []; self.widgets = emugraphics.Drawing(self)
         if widgets: from emuwidgets import Widgets; self.outside = []; self.widgets = Widgets(self)  # windows of the framework
         if not (crowd or desk or particles or widgets or dialogs or sounds or area): emumake.numbers(self)
         if dialogs: import emudialogs; emudialogs.prepare(self)  # the game's own dialogs
@@ -264,16 +265,19 @@ class Area:
     outfit(bench) makes what lies around the level; made: the bench's other parts; checks(lines) -> {way: reason} finds ways that can not happen; long: functions that may take
     many instructions; given: the outfit's widgets.case makes up the arguments; hidden: stand-ins hold the others, the function itself is the original's; few: fewer cases for
     slow functions; ends: their end parts are listed on their own in functions.csv; own(bench, address, *runs): is this difference in new memory none?;
-    test: a way of testing of its own."""
-    def __init__(self, prefixes, outfit, checks=None, long=(), given=True, hidden=True, few=None, ends=False, own=None, test=None, **made):
+    test: a way of testing of its own; longest: even more instructions; wide: so many ways that they get four times as long."""
+    def __init__(self, prefixes, outfit, checks=None, long=(), given=True, hidden=True, few=None, ends=False, own=None, test=None, longest=(), wide=(), **made):
         self.prefixes, self.outfit, self.checks, self.long, self.given, self.hidden, self.few, self.ends, self.own, self.test, self.made, self.kept = tuple(prefixes), outfit, checks, long, given, hidden, few or {}, ends, own, test, made, None
+        self.longest, self.wide = longest, wide
     def bench(self): self.kept = self.kept or Bench(area=self, **self.made); return self.kept
 def worn(kind): return lambda bench: setattr(bench, "widgets", kind(bench))
 AREAS = [
     Area([emufill.PREFIX], worn(emufill.Grounds), emufill.constants_checked),  # surfaces and small pictures, for what draws pixel by pixel
     Area([emublit.PREFIX], worn(emublit.Pictures)),  # pictures in memory and on surfaces
+    Area(["game/make_app_start"], lambda b: b.dialogs.makes.beginnings(), long=("GameApp_Init", "GameApp_LoadingThread"), widgets=True, dialogs=True),  # the program's start
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
     Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
+    Area(emugraphics.PREFIXES, worn(emugraphics.Drawing), emugraphics.checks, longest=emugraphics.LONG, wide=emugraphics.WIDE),  # pictures, canvases and fonts made by hand
     Area([emucontainers.PREFIX], lambda b: None, test=emucontainers.test),  # strings, arrays, lists and maps of their own
 ]
 def area_of(source): return next((a for a in AREAS if source.startswith(a.prefixes)), None)
@@ -290,6 +294,10 @@ def sounds():
     """The level with managers of sounds and music."""
     global SOUNDS
     SOUNDS = SOUNDS or Bench(sounds=True); return SOUNDS
+def graphics():
+    """The level with pictures, canvases and fonts made by hand."""
+    global GRAPHICS
+    GRAPHICS = GRAPHICS or Bench(graphics=True); return GRAPHICS
 def widgets():
     """Windows of the framework with their widgets, for its own files."""
     global WIDGETS
@@ -662,8 +670,8 @@ def test(address, spec, cases, seed):
     if area and area.ends: hooks += [m.u.hook_add(UC_HOOK_CODE, step, None, t, t) for t in {t for ts in jumps.values() for t in ts} if not lines[0].address <= t <= lines[-1].address]  # end parts that functions.csv lists on their own
     m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    wanted = [(a, t) for a, ts in jumps.items() for t in ts if f"{a:#x}->{t:#x}" not in never]; way = lambda: sum(x in seen for x in wanted); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG or source.startswith("game/make_") or area and name in area.long; cases = min(cases, area.few.get(name, cases)) if area else cases; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
-    while ran < cases or (ran < 40 * cases and way() < len(wanted) and time.time() - start < SECONDS):
+    wanted = [(a, t) for a, ts in jumps.items() for t in ts if f"{a:#x}->{t:#x}" not in never]; way = lambda: sum(x in seen for x in wanted); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG or source.startswith("game/make_") or area and name in area.long; longest = area and name in area.longest; more_time = 4 if area and name in area.wide else 1; cases = min(cases, area.few.get(name, cases)) if area else cases; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
+    while ran < cases or (ran < 40 * more_time * cases and way() < len(wanted) and time.time() - start < SECONDS * more_time):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
             kind = kind.replace("const ", "")
@@ -765,15 +773,15 @@ def test(address, spec, cases, seed):
             if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
         words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False; visited.clear()
-        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
+        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 40_000_000 if longest else 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
         stuck += want is None and "did not finish" in why; long = long or stuck == 10 and not done  # one that often goes round for ever is mostly given up early, one that never ends in time gets more
         if want is None and "PVZRE_WATCH" in os.environ and skipped < 3: print(name, "left out:", why[:600], flush=True)
         if want is None or last[1]: skipped += 1; continue  # it can not stand this, or it can not happen
         for a in visited:
             if any((a, t) not in seen for t in jumps[a]): cases_ = front.setdefault(a, []); cases_.append((dict(regs), dict(stack), dict(pokes))); len(cases_) > 8 and cases_.pop(RANDOM.randrange(8))
         if way() > before: pokes_kept.append((dict(regs), dict(stack), dict(pokes)))
-        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 9_000_000 if long else 900_000); seen.clear(); seen.update(ways); done += 1
-        mask = {"bool": 0xFF, "void": 0, "float": 0, "double": 0}.get(result, 0xFFFFFFFF); wrong = []
+        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 60_000_000 if longest else 9_000_000 if long else 900_000); seen.clear(); seen.update(ways); done += 1
+        mask = {"bool": 0xFF, "std::uint8_t": 0xFF, "void": 0, "float": 0, "double": 0}.get(result, 0xFFFFFFFF); wrong = []
         if got is None: wrong = [f"ours: {why}"]
         else:
             if (want["eax"] ^ got["eax"]) & mask: wrong.append(f"result {want['eax'] & mask:#x}, ours {got['eax'] & mask:#x}")

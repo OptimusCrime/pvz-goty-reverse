@@ -16,7 +16,7 @@ class Left:
         def system(words, name, value):
             def act(x): b.outside.append(f"{name} {[x.read(x.arg(i), 80).split(bytes(1))[0] if i in (1, 2) else x.arg(i) for i in range(words)]}"); x.ret(value, 4 * words)
             at = m.alloc(16); m.replace(at, act); return at
-        m.put(0x6D53DC, system(0, "active window", 0x4321)); m.put(0x6D52A4, system(4, "message", 1))
+        if not getattr(b, "asks", False): m.put(0x6D53DC, system(0, "active window", 0x4321)); m.put(0x6D52A4, system(4, "message", 1))
         # A numbered piece of music has a gap after its number that nobody fills: the original copies there what an earlier text left on the stack. It is emptied, then the original goes on.
         self.no_gap = m.alloc(0x20); code = bytes.fromhex("8B442408 C7400400000000") + m.read(0x461C50, 6); m.write(self.no_gap, code + b"\xE9" + (0x461C56 - (self.no_gap + len(code) + 5) & 0xFFFFFFFF).to_bytes(4, "little"))
 def begin(b, put, say):

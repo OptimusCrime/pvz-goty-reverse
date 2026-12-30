@@ -23,12 +23,6 @@ bool Letter_Less(const signed char* a, const signed char* b) { return *a < *b; }
 REPLACE(0x522520, 0, Letter_Less, eax, edx)
 void Colour_Swap(char* a, char* b) { std::swap(*a, *b); }
 REPLACE_VOID(0x447A30, 0, Colour_Swap, ecx, eax)
-CharData* CharData_Construct(CharData* room) { room->picture = {}; room->offset = {}; room->kernings.Construct(); room->width = room->order = 0; return room; }
-REPLACE(0x5A1AC0, 0, CharData_Construct, ecx)
-void CharData_Destroy(CharData* data) { std::destroy_at(data); }
-REPLACE_VOID(0x5A2150, 0, CharData_Destroy, ecx)
-void LetterData_Destroy(CharDataMap::Value* pair) { std::destroy_at(pair); }
-REPLACE_VOID(0x5A21D0, 0, LetterData_Destroy, ecx)
 StringPair* StringPair_Make(StringPair* room, const String* first, const String* second) { new (&room->key) String(*first); new (&room->value) String(*second); return room; }
 REPLACE(0x5BEC60, 8, StringPair_Make, ecx, s0, s1)
 bool StringPair_Less(const StringPair* a, const StringPair* b) { return SmallerPair<SmallerText>()(*a, *b); }
