@@ -59,7 +59,7 @@ def begin(b, address):
     m = b.m; d = b.drawing; d.there = {}
     def put(at, action):
         if at == address: return
-        slot = SLOTS + 16 * len(d.there); d.there[at] = bytes(m.u.mem_read(at, 5)), m.stand_ins.get(at); m.stand_ins[at] = slot; m.actions[slot] = action; m.u.mem_write(at, b"\xe9" + struct.pack("<i", slot - at - 5))
+        slot = SLOTS + 16 * len(d.there); d.there[at] = bytes(m.u.mem_read(at, 5)), m.stand_ins.get(at); m.stand_ins[at] = slot; m.of[slot] = at; m.actions[slot] = action; m.u.mem_write(at, b"\xe9" + struct.pack("<i", slot - at - 5))
     def noting(at, registers, words, pop, page, inside, result):
         def noted(x):
             values = [getattr(x, r) & 0xFFFFFFFF for r in registers] + [x.arg(i) for i in range(words)]

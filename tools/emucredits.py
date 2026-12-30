@@ -38,7 +38,7 @@ def begin(b, address, source):
     if not source.startswith((*PREFIXES, *DESKS, "game/animation_attacher")): return
     def put(at, action):
         if at == address: return
-        slot = SLOTS + 16 * len(c.there); c.there[at] = bytes(m.u.mem_read(at, 5)), m.stand_ins.get(at); m.stand_ins[at] = slot; m.actions[slot] = action; m.u.mem_write(at, b"\xe9" + struct.pack("<i", slot - at - 5))
+        slot = SLOTS + 16 * len(c.there); c.there[at] = bytes(m.u.mem_read(at, 5)), m.stand_ins.get(at); m.stand_ins[at] = slot; m.of[slot] = at; m.actions[slot] = action; m.u.mem_write(at, b"\xe9" + struct.pack("<i", slot - at - 5))
     say = lambda *w: b.outside.append(" ".join(map(str, w)))
     if source.startswith("game/animation_attacher"):  # the library's own reading and writing of letters
         letters = lambda x, a: x.read(a, 120).split(b"\0")[0]
@@ -123,7 +123,7 @@ def players(b, put, say):
         t = (b"", b"Ann", b"Somebody", b"A name longer than fifteen")[n & 3]; to = at + 4 if len(t) < 16 else c.floats + 0x20 + 0x20 * (n >> 2); x.write(to, t + b"\0"); x.put(at + 0x14, len(t), 15)
         if len(t) > 15: x.put(at + 4, to, *(0,) * 3); x.put(at + 0x18, 31)
     put(0x463940, lambda x: (say("name dialog", hex(x.arg(1)), x.arg(2) & 1), x.ret(b.desk.dialog, 12))[1]); put(0x463D20, lambda x: (say("name", hex(x.arg(0))), make(x, x.arg(1), answer(x, 2)), x.ret(x.arg(1), 8))[2])
-    put(0x52B650, lambda x: (say("chosen", hex(x.ecx)), make(x, x.esi, answer(x, 3) + 4), x.ret(x.esi, 0))[2]); put(0x473040, lambda x: (say("new player", hex(x.edi), words(x, x.edx)), x.ret(answer(x, 4), 0))[1])
+    put(0x52B650, lambda x: (say("chosen", hex(x.ecx)), make(x, x.esi, answer(x, 3) + 4), x.ret(x.esi, 0))[2]); put(0x473040, lambda x: (say("new player", hex(x.edi), words(x, x.arg(0))), x.ret(answer(x, 4), 4))[1])
     put(0x472E20, lambda x: (say("by name", hex(x.arg(0)), words(x, x.arg(1))), x.ret(answer(x, 5), 8))[1]); put(0x472800, lambda x: (say("list saved", hex(x.arg(0))), x.ret(1, 4))[1]); put(0x470430, lambda x: (say("player saved", hex(x.arg(0))), x.ret(1, 4))[1])
     put(0x472B00, lambda x: (say("deleted", hex(x.ebx), words(x, x.eax)), x.ret(1, 0))[1]); put(0x472B50, lambda x: (say("renamed", hex(x.edx), words(x, x.ecx), words(x, x.arg(0))), x.ret(answer(x, 6), 4))[1])
     put(0x471D30, lambda x: (say("first", hex(x.esi)), x.ret(answer(x, 7), 0))[1]); put(0x52B6B0, lambda x: (say("row gone", hex(x.edi)), x.ret(0, 0))[1]); put(0x44EB90, lambda x: (say("menu", hex(x.ecx), x.arg(0) & 1), x.ret(0, 4))[1])

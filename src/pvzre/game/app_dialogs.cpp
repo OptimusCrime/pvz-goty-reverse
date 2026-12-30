@@ -4,7 +4,7 @@
 namespace pvzre {
 void* NameDialog_Construct(void* place, App* app, bool renames);
 ORIGINAL(0x463D20, void, Text_TrimName, (void* dialog, Text* result), STACK(1) STACK(0))
-ORIGINAL(0x473040, Player*, Player_New, (void* list, const Text* name), REG(edi, 0) REG(edx, 1))
+ORIGINAL(0x473040, Player*, Player_New, (void* list, const Text* name), STACK(1) REG(edi, 0))
 ORIGINAL(0x472800, void, PlayerList_Save, (void* list), STACK(0))
 ORIGINAL(0x472B00, void, PlayerList_Delete, (void* list, const Text* name), REG(ebx, 0) REG(eax, 1))
 ORIGINAL(0x472B50, bool, PlayerList_Rename, (void* list, const Text* from, const Text* to), STACK(2) REG(edx, 0) REG(ecx, 1))

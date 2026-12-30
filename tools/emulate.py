@@ -30,13 +30,22 @@ NEW, DELETE, FREE = 0x68EAD7, 0x69FD0A, 0x6A00DB
 COVER = os.environ.get("PVZ_COVER")  # a folder: which ways the code took is noted there (tools/coverage.py)
 if COVER: from ways import watch
 
+WRONG = []  # the tester makes failures of these
+SEEN = set()  # stand-ins looked at already, with what they take off the stack
+def taken(address):
+    """What the original's function at this address takes off the stack at its end; None if it can not be told."""
+    from check_calls import walk
+    from survey import offset
+    if not 0x401000 <= address < 0x6D0000 or offset(address) is None: return None
+    ends = walk(address)[0]; return ends.pop() if len(ends) == 1 else None
+
 class Machine:
     def __init__(self):
         self.u = u = Uc(UC_ARCH_X86, UC_MODE_32)
         u.mem_map(BASE, 0x400000); u.mem_map(HEAP, HEAP_SIZE); u.mem_map(STACK, STACK_SIZE); u.mem_map(STOP, 0x1000)
         u.mem_map(0, 0x1000)  # thread block for the exception list at fs:[0]; segment base is 0
         for va, raw, size in SECTIONS: u.mem_write(va, IMG[raw:raw + size])
-        self.top, self.stand_ins, self.actions = HEAP + 0x1000, {}, {}; u.mem_map(REPLACED, 0x4000)
+        self.top, self.stand_ins, self.actions, self.of = HEAP + 0x1000, {}, {}, {}; u.mem_map(REPLACED, 0x4000)
         u.hook_add(UC_HOOK_CODE, lambda u, a, s, d: self.actions[a](self), None, REPLACED, REPLACED + 0x3FFF)
         self.replace(NEW, lambda m: m.ret(m.alloc(max(m.arg(0), 1)))); self.replace(DELETE, lambda m: m.ret(0)); self.replace(FREE, lambda m: m.ret(0))
         u.hook_add(UC_HOOK_MEM_INVALID, self._invalid)
@@ -75,13 +84,16 @@ class Machine:
     # stand-ins: a function that replaces the original at this address
     def arg(self, i): return self.u32(self.esp + 4 + 4 * i)
     def ret(self, value=None, pop=0):
-        back = self.u32(self.esp)
+        back = self.u32(self.esp); a = self.of.get(self.eip)
+        if a is not None and (a, pop) not in SEEN:
+            SEEN.add((a, pop)); real = taken(a)
+            if real is not None and real != pop: WRONG.append(f"wrong stand-in for {a:#x}: takes {pop} bytes off the stack, the original {real}")
         if value is not None: self.set(eax=value)
         self.set(esp=self.esp + 4 + pop, eip=back)
     def replace(self, address, action):
         """One hook per address slows everything down, so the address gets a jump into one shared, hooked region."""
         if address not in self.stand_ins:
-            self.stand_ins[address] = at = REPLACED + 16 * len(self.stand_ins)
+            self.stand_ins[address] = at = REPLACED + 16 * len(self.stand_ins); self.of[at] = address
             self.write(address, b"\xe9" + struct.pack("<i", at - address - 5)); self.u.ctl_flush_tb()
         self.actions[self.stand_ins[address]] = action
     def import_(self, slot, action):

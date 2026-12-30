@@ -11,7 +11,7 @@ with every condition seen both ways, or with the open ones listed in re/unreacha
 """
 import collections, csv, os, pathlib, random, re, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor
-import pefile, emuboard, emuparticles, emudraw, emudialogs
+import pefile, emulate, emuboard, emuparticles, emudraw, emudialogs
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_FP0, UC_X86_REG_FPSW
 from brief import MD, IMG, ROWS, offset
@@ -774,7 +774,10 @@ def near(places, mine):
     return RANDOM.choice(own or places)
 RANDOM = random.Random(1)
 def ready(): global BENCH, EXCUSED; EXCUSED = excused(); SPECS.update(functions()); BENCH = Bench()
-def job(x): return test(*x)
+def job(x):
+    address, r = test(*x)
+    if emulate.WRONG: r["error"] = "; ".join(emulate.WRONG); emulate.WRONG.clear()  # a test with a stand-in unlike the original proves nothing
+    return address, r
 
 def main():
     a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed, rounds = value("--cases", 400), value("--seed", 1), value("--rounds", 0); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]
