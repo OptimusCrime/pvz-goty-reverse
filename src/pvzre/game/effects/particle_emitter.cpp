@@ -34,7 +34,7 @@ void Emitter_Start(Emitter* emitter, float x, float y, Particles* system, const 
     for (float& c : e.chances) c = RandomFloatBelow(1.0f);
     Emitter_Update(emitter);
 }
-// not proven yet: REPLACE_VOID(0x5246F0, 16, Emitter_Start, ecx, s0, s1, s2, s3)
+REPLACE_VOID(0x5246F0, 16, Emitter_Start, ecx, s0, s1, s2, s3)
 
 // Launches what is due. While it goes over to another emitter, that one says how many, and each new particle goes over at once.
 void Emitter_SpawnDue(Emitter* emitter) {
@@ -58,7 +58,7 @@ void Emitter_SpawnDue(Emitter* emitter) {
         if (to) Particle_CrossFade(p, emitter, to);
     }
 }
-// not proven yet: REPLACE_VOID(0x5258E0, 0, Emitter_SpawnDue, eax)
+REPLACE_VOID(0x5258E0, 0, Emitter_SpawnDue, eax)
 
 void Emitter_Update(Emitter* emitter) {
     Emitter& e = *emitter;
@@ -85,13 +85,13 @@ void Emitter_Update(Emitter* emitter) {
     }
     e.timeBefore = e.time;
 }
-// not proven yet: REPLACE_VOID(0x525CD0, 0, Emitter_Update, eax)
+REPLACE_VOID(0x525CD0, 0, Emitter_Update, eax)
 
 // At its end all go but those whose place another one is taking.
 void Emitter_DropParticles(Emitter* emitter) {
     EachParticle(emitter, [&](Particle& p) { if (p.fadeTime <= 0) Particle_Remove(&p, emitter); });
 }
-// not proven yet: REPLACE_VOID(0x525A40, 0, Emitter_DropParticles, edi)
+REPLACE_VOID(0x525A40, 0, Emitter_DropParticles, edi)
 
 void Emitter_FreeParticles(Emitter* emitter) {
     EffectList& list = emitter->particles;
@@ -107,7 +107,7 @@ void Emitter_FreeParticles(Emitter* emitter) {
         GiveBack(&pool, &p);
     }
 }
-// not proven yet: REPLACE_VOID(0x525A80, 0, Emitter_FreeParticles, edx)
+REPLACE_VOID(0x525A80, 0, Emitter_FreeParticles, edx)
 
 // Moves it, with its particles unless they shall stay behind.
 void Emitter_SetPosition(Emitter* emitter, float x, float y) {
@@ -122,6 +122,6 @@ void Emitter_SetPosition(Emitter* emitter, float x, float y) {
         p.y = static_cast<float>(static_cast<double>(p.y) + moveY);
     });
 }
-// not proven yet: REPLACE_VOID(0x526C00, 8, Emitter_SetPosition, edx, s0, s1)
+REPLACE_VOID(0x526C00, 8, Emitter_SetPosition, edx, s0, s1)
 }  // namespace effects
 }  // namespace pvzre

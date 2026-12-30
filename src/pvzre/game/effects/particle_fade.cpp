@@ -21,7 +21,7 @@ const EmitterKind* Particle_FindEmitter(Particles* system, const char* name) {
     for (int i = 0; i < data.count; ++i) if (Crt_stricmp(data.emitters[i].name, name) == 0) return &data.emitters[i];
     return nullptr;
 }
-// not proven yet: REPLACE(0x526DF0, 8, Particle_FindEmitter, s0, s1)
+REPLACE(0x526DF0, 8, Particle_FindEmitter, s0, s1)
 
 // Makes a partner in the other emitter; the old one waits until it is done.
 bool Particle_CrossFade(Particle* particle, Emitter* from, Emitter* to) {
@@ -33,7 +33,7 @@ bool Particle_CrossFade(Particle* particle, Emitter* from, Emitter* to) {
     partner->fadesFrom = particle->id;
     return true;
 }
-// not proven yet: REPLACE(0x525B60, 0, Particle_CrossFade, edi, ebx, esi)
+REPLACE(0x525B60, 0, Particle_CrossFade, edi, ebx, esi)
 
 // At its end a particle can go over to an emitter that is started for it alone.
 bool Particle_FadeToNamed(Emitter* emitter, Particle* particle, const char* name) {
@@ -42,7 +42,7 @@ bool Particle_FadeToNamed(Emitter* emitter, Particle* particle, const char* name
     Emitter* to = AddEmitter(emitter->system, emitter->x, emitter->y, kind);
     return Particle_CrossFade(particle, emitter, to);
 }
-// not proven yet: REPLACE(0x5255F0, 8, Particle_FadeToNamed, s0, s1, eax)
+REPLACE(0x5255F0, 8, Particle_FadeToNamed, s0, s1, eax)
 
 void Emitter_CrossFade(Emitter* from, Emitter* to) {
     if (from->fadeLeft > 0 || !IsGiven(KindOf(*to).fadeTime)) return;
@@ -51,7 +51,7 @@ void Emitter_CrossFade(Emitter* from, Emitter* to) {
     if (!IsGiven(KindOf(*to).duration)) to->duration = from->fadeLeft;
     EachParticle(from, [&](Particle& p) { Particle_CrossFade(&p, from, to); });
 }
-// not proven yet: REPLACE_VOID(0x526E40, 0, Emitter_CrossFade, ecx, eax)
+REPLACE_VOID(0x526E40, 0, Emitter_CrossFade, ecx, eax)
 
 // All emitters of a system go over to the one of that name, each to its own copy. Without room for them the system ends at once.
 void Particles_CrossFadeSystem(Particles* system, const char* name) {
@@ -67,6 +67,6 @@ void Particles_CrossFadeSystem(Particles* system, const char* name) {
         Emitter_CrossFade(&e, AddEmitter(system, e.x, e.y, kind));
     });
 }
-// not proven yet: REPLACE_VOID(0x526F00, 4, Particles_CrossFadeSystem, s0, eax)
+REPLACE_VOID(0x526F00, 4, Particles_CrossFadeSystem, s0, eax)
 }  // namespace effects
 }  // namespace pvzre

@@ -97,7 +97,7 @@ Particle* Emitter_SpawnParticle(Emitter* emitter, int number, int count) {
     Particle_Update(&p, emitter);
     return &p;
 }
-// not proven yet: REPLACE(0x5248E0, 8, Emitter_SpawnParticle, ecx, s0, s1)
+REPLACE(0x5248E0, 8, Emitter_SpawnParticle, ecx, s0, s1)
 
 namespace {
 // What happens when its time is over. False: it goes.
@@ -137,7 +137,7 @@ bool Particle_Update(Particle* particle, Emitter* emitter) {
     p.timeBefore = p.time;
     return true;
 }
-// not proven yet: REPLACE(0x525680, 0, Particle_Update, eax, ecx)
+REPLACE(0x525680, 0, Particle_Update, eax, ecx)
 
 // Takes a particle out, and first the one whose place it was taking.
 void Particle_Remove(Particle* particle, Emitter* emitter) {
@@ -155,6 +155,6 @@ void Particle_Remove(Particle* particle, Emitter* emitter) {
     GiveBackLink(list.store, link);
     GiveBack(&pool, particle);
 }
-// not proven yet: REPLACE_VOID(0x525C10, 4, Particle_Remove, s0, ecx)
+REPLACE_VOID(0x525C10, 4, Particle_Remove, s0, ecx)
 }  // namespace effects
 }  // namespace pvzre

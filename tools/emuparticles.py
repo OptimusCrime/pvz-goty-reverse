@@ -47,7 +47,7 @@ def prepare(b):
     p.systems = new; p.emitters = pool(0x1C, EMITTER, 0xAC); p.particles = pool(0x38, PARTICLE, 0x9C)
     p.trails = b.places["Trail*"] = b.places.get("Trail*") or trails(b); p.fields = [m.u32(k + at) + 20 * i for k in p.kinds for at in (0xD4, 0xDC) for i in range(m.u32(k + at + 4))]
     b.places |= {"Particles*": new, "Emitter*": p.emitters, "Particle*": p.particles, "FieldRow*": p.fields, "EmitterKind*": p.kinds, "ParticlePools*": [p.pools], "SystemKind*": [p.data + 8 * i for i in range(4)], "Effects*": [m.effects], "RowPick*": [m.board + 0x66C], "Pool<Particles>*": [p.pools], "Pool<Emitter>*": [p.pools + 0x1C], "Pool<Particle>*": [p.pools + 0x38], "Pool<Animation>*": [m.u32(m.effects + 8)], "EffectList*": [e + 8 for e in p.emitters] + [s + 0xC for s in p.systems]}
-    whole = track(m, [(0, 0, 1, 1, 1)]); p.whole_path = m.u32(whole), 1
+    whole = track(m, [(0, 0, 1, 1, 1)]); p.whole_path = m.u32(whole), 1; p.wide = m.u32(track(m, [(0, -30, 40, 1, 1)])), 1
     p.tracks = [k + at for k in p.kinds for at in TRACKS if m.u32(k + at + 4)]; b.places["FloatTrack*"] = p.tracks
     weights = m.alloc(0x100); [m.put(weights + 8 * i, 7 + i, (3, 0, 10, 5, 1)[i % 5]) for i in range(10)]; grid = m.alloc(0x100); [m.put(grid + 12 * i, i, i % 5, (3, 0, 10, 5, 1)[i % 5]) for i in range(10)]
     colours = m.alloc(0x80); [m.put(colours + 16 * i, *v) for i, v in enumerate(((255, 255, 255, 255), (100, 0, 30, 128), (-5, 300, 20, 255), (1, 2, 3, 4)))]; numbers = m.alloc(0x100); [m.put(numbers + 4 * i, float((1, 0, 5, .5, 2, -3, 0, .2, 1)[i % 9])) for i in range(40)]
@@ -163,6 +163,9 @@ def case(b, pokes, name, places, args, regs, stack, rng):
             elif nodes and chance(.2): pokes[nodes + 4, 4] = pokes[nodes + 8, 4] = 0
         if chance(.7 if name == "Emitter_SpawnParticle" else .3): pokes[k + 0x18, 4] = rng.choice((2, 3, 4, 4)); pokes[k + 0x8C, 4], pokes[k + 0x90, 4] = p.whole_path  # anywhere on the way round
         if chance(.2): pokes[k + 0x10, 4] = rng.randrange(2); pokes[k + 0xC, 4] = rng.choice((1, 4))
+    if name == "Emitter_SpawnParticle" and chance(.3):  # somewhere on the edge of a box
+        pokes[kind + 0x18, 4] = 2; pokes[emitter + 0x74, 4] = f32(rng.random()); [pokes.update({(kind + at, 4): t[0], (kind + at + 4, 4): t[1]}) for at, t in ((0x6C, p.wide), (0x74, p.wide), (0x8C, p.whole_path))]
+    if name == "Emitter_SpawnParticle" and chance(.1): t = rng.choice([t for t in p.tracks if m.u32(t + 4) > 1]); pokes[kind + 0xA4, 4], pokes[kind + 0xA8, 4] = m.u32(t), m.u32(t + 4); pokes[kind + 0x18, 4] = 0  # its direction changes with time
     if "Draw" in name:
         for k in {kind, rng.choice(p.kinds)}:
             if chance(.8): pokes[k, 4] = rng.choice((0, *p.pictures))

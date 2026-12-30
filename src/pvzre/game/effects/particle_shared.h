@@ -105,9 +105,9 @@ ORIGINAL(0x476ED0, Point*, Vector_Normalise, (Point* result, const Point* vector
 ORIGINAL(0x6A20EB, void, Crt_srand, (std::uint32_t seed), STACK(0))
 ORIGINAL(0x6A20FD, int, Crt_rand, (), REG(eax, 0))
 ORIGINAL(0x6A0DB3, int, Crt_stricmp, (const char* a, const char* b), STACK(1) STACK(0))
-ORIGINAL(0x527240, void, List_AddFirst, (EffectList* list, const std::uint32_t* id), STACK(1) REG(ebx, 0))
-ORIGINAL(0x5272C0, void, List_AddLast, (EffectList* list, const std::uint32_t* id), STACK(1) REG(ebx, 0))
 
+void List_AddFirst(EffectList* list, const std::uint32_t* id);
+void List_AddLast(EffectList* list, const std::uint32_t* id);
 Particles* Pool_AddSystem(ParticlePools* pools);
 Emitter* Pool_AddEmitter(Pool<Emitter>* pool);
 Particle* Pool_AddParticle(Pool<Particle>* pool);
