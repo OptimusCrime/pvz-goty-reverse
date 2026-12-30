@@ -37,6 +37,20 @@ class Makes:
         self.d = d; m = self.m = d.m; b = d.b; self.block = m.alloc(0x6000); m.write(self.block, bytes(0x6000)); m.call(0x54FFA0, ecx=self.block); m.put(self.block, d.w.tables["Widget"]); m.put(self.block + 0x20, d.manager, d.parent)
         table = m.alloc(0x40); self.voices = m.alloc(4); m.put(self.voices, table); [m.put(table + 4 * i, d.slot(f"voices {4 * i:#x}", 4)) for i in range(16)]
         self.message = m.alloc(0x400); m.write(self.message, bytes(0x400))
+        # the list of names in the dialog of the players, whose lines are texts of their own, and the players themselves, a tree in which every one stands right of the one before
+        self.names = d.w.new("List", 0x200); lines = m.alloc(0x200); m.write(lines, m.read(m.u32(self.names), 0x200)); m.put(self.names, lines)
+        def line(x): t = d.texts[1 + x.arg(1) % 4]; d.w.note(f"line {x.arg(1)}"); x.write(x.arg(0), x.read(t, 0x1C)); x.ret(x.arg(0), 8)
+        def lines_left(x): d.w.note("lines?"); x.ret(x.u32(d.w.number) % 4, 0)
+        added = d.slot("add line", 8, spec="tb"); m.put(lines + 0x120, d.w.stub(line)); m.put(lines + 0x124, added); m.put(lines + 0x13C, d.slot("remove line", 4)); m.put(lines + 0x14C, d.slot("select", 4)); m.put(lines + 0x12C, d.w.stub(lines_left)); b.fixed.add(self.names)
+        size = 0x64C0; self.players = m.alloc(0x40); self.player_nodes = m.alloc(size * 11); m.write(self.player_nodes, bytes(size * 11)); proxy = m.alloc(4); m.put(proxy, self.players + 4); last = self.player_nodes + size * 10; m.put(self.players + 4, proxy); m.put(self.players + 0x1C, last, 10); m.write(last + 0x64B9, b"\1")
+        for i in range(10): n = self.player_nodes + size * i; m.put(n, last, n - size if i else last, n + size); m.write(n + 0x34, b"Name%d" % i); m.put(n + 0x44, 5, 15)
+        d.noted(0x558E10, "key of the field", 4, ("ecx",), "ii"); d.noted(0x5282D0, "lines of a text", 0, (), "itriibbiiii")
+        # answers that are fractions come on the unit for them: small functions that load a number and return
+        self.fractions = m.alloc(0x40); self.gives = [m.alloc(16) for _ in range(3)]
+        for i, take in enumerate((0, 0, 12)): m.write(self.gives[i], b"\xDD\x05" + (self.fractions + 8 * i).to_bytes(4, "little") + (b"\xDC\x44\x24\x08" if take else b"") + b"\xC2" + take.to_bytes(2, "little"))
+        m.write(0x5DDF20, b"\xE9" + (self.gives[2] - 0x5DDF25 & 0xFFFFFFFF).to_bytes(4, "little"))  # a number out of the settings
+        m.put(d.program + 0xE0, *self.gives[:2]); m.put(d.fonts + 0x40, d.slot("scale of a font", 8))
+        self.licence = m.alloc(0x40); d.noted(0x63E300, "licence", 0, ("ecx",), "i", lambda x: x.u32(self.licence))  # the licence client itself is not run: only its yes or no
         end = m.u32(m.app + 0x6AC); self.roles = m.alloc(0x50 * 9)
         for i in range(9): node = self.roles + 0x50 * i; key = f"CREDITS_ROLES{i + 1}".encode(); m.write(node, bytes(0x50)); m.put(node, end, node - 0x50 if i else end, node + 0x50 if i < 8 else end); m.write(node + 0x10, key); m.put(node + 0x20, len(key), 15)
         b.fixed |= {self.block + at for at in (0, 4, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x78, 0x7C, 0x80)}
@@ -78,6 +92,21 @@ class Makes:
         count = rng.randrange(1, 9); pokes[end + 4, 4] = rng.choice((end, self.roles, self.roles, self.roles)); pokes[self.roles + 0x50 * count + 8, 4] = end; pokes[m.app + 0xD4, 4] = rng.choice((0x3FE00000, 0x3FA00000, 0))
     def CreditScreen_Destruct(self, pokes, rng, give): give("screen", self.block)
     CreditScreen_Delete = CreditScreen_Destruct
+    def user_dialog(self, pokes, rng, give):
+        d, a = self.d, self.block; d.widget(pokes, rng, a, "UserDialog"); pokes.update({(a + 0x194, 4): self.names, (a + 0x198, 4): d.children[3], (a + 0x19C, 4): d.children[4], (a + 0x1A0, 4): rng.choice((0, 3, 7, 8, 8, 9)), (self.names + 0xFC, 4): rng.choice((0xFFFFFFFF, 0, 1, 5, 9))})
+        give("place", a); give("listPart", a + 0x18C); give("editPart", a + 0x190); give("listenerPart", a + 0xA0); give("result", d.texts[0]); give("row", rng.randrange(10)); give("clicks", rng.randrange(1, 3)); give("button", rng.choice((0, 0, 1, 1, 2, 1000)))
+    UserDialog_Resize = UserDialog_Removed = UserDialog_SelectedName = UserDialog_RowDeleted = UserDialog_RowClicked = UserDialog_ButtonReleased = UserDialog_TextEntered = user_dialog
+    def UserDialog_Construct(self, pokes, rng, give):
+        m, d = self.m, self.d; pokes[m.app + 0x948, 4] = self.players; size = 0x64C0; last = self.player_nodes + size * 10; count = rng.randrange(1, 11); pokes[self.player_nodes + size * (count - 1) + 8, 4] = last; pokes[last, 4] = rng.choice((last, self.player_nodes, self.player_nodes))
+        k = rng.randrange(count); pokes.update({(m.user + 4, 4): 0x656D614E, (m.user + 8, 4): 0x30 + k, (m.user + 0x14, 4): 5, (m.user + 0x18, 4): 15}); give("place", self.block)
+        if rng.random() < .2: pokes.update({(m.user + 4, 4): d.long, (m.user + 0x14, 4): 38, (m.user + 0x18, 4): 47})  # a long one; give("app", m.app)
+    def field(self, pokes, rng, give):
+        d = self.d; a = d.w.kinds["Edit*"][0]; give("field", a); pokes.update({(a + 0x14C, 4): d.objects["BaseDialog"], (a + 0x150, 1): rng.random() < .6, (d.objects["BaseDialog"] + 0x158, 4): rng.choice((29, 31, 32))}); give("letter", rng.choice(b"azAZ 5@[`{" )); give("key", rng.choice((0x1B, 0x1B, 0x41, 0xD)))
+        give("dialog", d.objects["BaseDialog"])
+    EditField_KeyDown = EditField_KeyChar = NameField_Construct = field
+    def OptionsDialog_Construct(self, pokes, rng, give):
+        m = self.m; give("place", self.block); give("app", m.app); give("fromMenu", rng.randrange(2)); [self.d.real(self.fractions + 8 * i, rng.choice((0, .3, .65, 1, 1.5, -1))) for i in range(3)]; pokes[m.board + 0x174, 4] = m.u32(m.board + 0x174); pokes[m.app + 0x868, 4] = m.board
+        pokes[m.app + 0x918, 4] = rng.choice((0, 0, 0, 42, 43, 50, 1, 15, 16)); pokes[m.app + 0x91C, 4] = rng.choice((2, 2, 3)); pokes[m.app + 0x998, 4] = rng.choice((0, self.licence, self.licence)); pokes[self.licence, 4] = rng.randrange(2); pokes[m.app + 0x9E0, 4] = rng.randrange(1, 3); pokes[m.app + 0x9E4, 1] = rng.random() < .2; pokes[m.user + 0x58, 4] = rng.choice((0, 0, 1)); pokes[m.user + 0x50, 4] = rng.choice((1, 14, 15, 40))
     def ScreenOverlay_Draw(self, pokes, rng, give): pokes[self.block + 0xA0, 4] = self.d.objects["BaseDialog"]; give("g", self.d.w.paper)
     def AchievementsScreen_Destruct(self, pokes, rng, give): give("place", self.block); give("page", self.block); pokes[self.block + 0xA0, 4] = rng.choice((0, self.message)); [pokes.__setitem__((self.message + 4 * i, 4), rng.randrange(50)) for i in range(0x24)]; pokes[self.message, 4] = self.m.app
     AchievementsScreen_Delete = AchievementsScreen_Destruct

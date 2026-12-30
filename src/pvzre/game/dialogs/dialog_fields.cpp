@@ -31,7 +31,7 @@ Edit* NameField_Construct(BaseDialog* dialog, void* listener) {
     field->dialog = dialog;
     field->startsLarge = dialog->id != kRename;
     CallVirtual<void>(field, 0x120, g_nameFont, nullptr);  // the font, and none that the text must fit in
-    CallVirtual<void>(field, slot::SetColoursRGB, g_fieldColours, kColours);
+    CallVirtual<void>(field, slot::SetColours, g_fieldColours, kColours);
     field->edit.blinkTime = kBlinkTime;
     return &field->edit;
 }

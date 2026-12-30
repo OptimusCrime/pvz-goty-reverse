@@ -13,8 +13,11 @@ class Left:
         for at, code in zip((4, 8, 0xC, 0x10, 0x14), self.codes): m.put(self.table + at, code)
         self.text = m.alloc(0x1C); self.far = m.alloc(0x100); self.dialog = m.alloc(0x200); self.field = m.alloc(0x100); m.put(self.dialog + 0x194, self.field); self.cell = m.alloc(4); m.put(self.cell, self.archive)
         b.places |= {"Named": [self.dialog]}
+        # A numbered piece of music has a gap after its number that nobody fills: the original copies there what an earlier text left on the stack. It is emptied, then the original goes on.
+        self.no_gap = m.alloc(0x20); code = bytes.fromhex("8B442408 C7400400000000") + m.read(0x461C50, 6); m.write(self.no_gap, code + b"\xE9" + (0x461C56 - (self.no_gap + len(code) + 5) & 0xFFFFFFFF).to_bytes(4, "little"))
 def begin(b, put, say):
     m = b.m; c = b.left; answer = lambda x, i: x.u32(c.answer + 4 * i); near = lambda v: "stack" if 0x0F000000 <= v < 0x0F100000 else hex(v); letters = lambda x, a: x.read(a, 60).split(b"\0")[0]
+    put(0x461C50, lambda x: None); m.actions.pop(m.stand_ins[0x461C50]); m.stand_ins[0x461C50] = c.no_gap; m.u.mem_write(0x461C50, b"\xE9" + struct.pack("<i", c.no_gap - 0x461C55))
     put(0x4603A0, lambda x: x.ret(answer(x, 0), 0))
     def noted(name, words, cells):  # the archive's own takes its arguments off the stack, the library's leaves them there
         def act(x, archive): say(name, archive, *[letters(x, x.arg(i)) if i in cells else hex(x.arg(i)) for i in range(words)]); x.ret(answer(x, 1 + ORDER.index(name)), 4 * words if archive else 0)
@@ -22,7 +25,7 @@ def begin(b, put, say):
     ORDER = ("open", "close", "seek", "tell", "read")
     for name, words, cells, code, plain in zip(ORDER, (2, 1, 3, 1, 4), ((0, 1), (), (), (), ()), c.codes, CODES):
         act = noted(name, words, cells); m.actions[code] = lambda x, act=act: act(x, True); put(plain, lambda x, act=act: act(x, False))
-    for i, (name, words) in enumerate((("module", 7), ("module, old", 6), ("stream", 6), ("attribute", 3))):
+    for i, (name, words) in enumerate((("module", 6), ("module, old", 5), ("stream", 5), ("attribute", 3))):
         m.actions[c.codes[5 + i]] = lambda x, name=name, words=words, i=i: (say(name, *[hex(x.arg(k)) for k in range(words)]), x.ret(answer(x, 6 + i), 4 * words))[1]
     def now(x): x.u.reg_write(UC_X86_REG_EDX, 0); x.ret(answer(x, 10), 0)
     put(0x6A209A, now)
@@ -56,7 +59,11 @@ def _(b, pokes, mine, give, rng, exact):
     for i, v in enumerate((pick((0, c.archive)), pick((0, 0x777, 0x777, 0x777)), 0, 0, pick((0, 100, 5000)), 0, pick((0, 0x500, 0x500)), pick((0, 0x501, 0x501)), pick((0, 0x502, 0x502)))): pokes[c.answer + 4 * i, 4] = v
     text(pokes, c.text, c.far, pick((b"plain", b"a.mo3", b"b.OGG", b"c.wav", b"d.mp3", b"sounds\\some.thing.Ogg", b"x.oggs", b"", b".")))
     give("name", c.text); give("music", b.desk.music); give("copy", rng.randrange(1, 6))
-    tree = m.u32(output + 0x1C); node = m.u32(tree + 8); pokes[node + 0x10, 4] = pick((4, 5)); top = m.u32(tree + 4)
+    output = m.u32(m.app + 0x3A8); tree = m.u32(output + 0x1C); node = m.u32(tree + 8); top = m.u32(tree + 4); pokes[b.desk.music, 4] = m.app
+    for at in (tree, top, m.u32(top), m.u32(top + 8), node): pokes.update({(at + i, 4): m.u32(at + i) for i in (0, 4, 8, 0x10, 0x40)})  # the tree stays one
+    for at in (output + 4, output + 0x1C, output + 0x20): pokes[at, 4] = m.u32(at)
+    pokes[node + 0x10, 4] = pick((4, 5))
+    if "load music" in b.desk.answers: pokes[b.desk.answers["load music"], 4] = pick((0, 1, 1))
     for at, black in ((top, 1), (m.u32(top), 1), (m.u32(top + 8), 1), (node, 0)): pokes[at + 0x40, 1] = black  # as the library colours a tree
 @hint("Text_TrimName")
 def _(b, pokes, mine, give, rng, exact):

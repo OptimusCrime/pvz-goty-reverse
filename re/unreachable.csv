@@ -1246,3 +1246,32 @@ Music_LoadFile,0x46096b->0x46096d,only called for three files of the game whose 
 Text_TrimName,0x463d7c->0x463d7e,the place is below the length that the loop goes to
 Text_TrimName,0x463dd0->0x463dd2,the last place is below the length
 Text_TrimName,0x463df3->0x463e01,the text is not empty here
+AvatarTermsDialog_Construct,0x5360fd->0x53610c,the text's name has 21 letters
+AvatarTermsDialog_Construct,0x53611c->0x53611e,the text is empty
+AvatarTermsDialog_Construct,0x536143->0x536145,the text is empty
+AvatarTermsDialog_Construct,0x5361f5->0x536204,the text's name has 18 letters
+AvatarTermsDialog_Draw,0x536835->0x536837,the text's name has 14 letters and lies in the text itself
+UserDialog_Construct,0x52b081->0x52b083,the text's name has 13 letters and lies in the text itself
+UserDialog_Construct,0x52b0a0->0x52b0a2,the text's name has 13 letters and lies in the text itself
+UserDialog_Construct,0x52b0c7->0x52b0c9,the text's name has 13 letters and lies in the text itself
+UserDialog_Construct,0x52b1f8->0x52b1fa,the text's name has 15 letters and lies in the text itself
+UserDialog_Construct,0x52b259->0x52b25b,the text's name has 15 letters and lies in the text itself
+UserDialog_Construct,0x52b2d2->0x52b2d4,the place comes from the same tree
+OptionsDialog_Construct,0x46234f->0x462351,the text's name has 7 letters and lies in the text itself
+OptionsDialog_Construct,0x46236e->0x462370,the text's name has 7 letters and lies in the text itself
+OptionsDialog_Construct,0x462398->0x46239a,the text's name has 7 letters and lies in the text itself
+OptionsDialog_Construct,0x462472->0x462481,the text's name has 21 letters
+OptionsDialog_Construct,0x4624c8->0x4624d7,the text's name has 22 letters
+OptionsDialog_Construct,0x46251e->0x46252d,the text's name has 18 letters
+OptionsDialog_Construct,0x462586->0x462588,the text's name has 14 letters and lies in the text itself
+OptionsDialog_Construct,0x46282e->0x46283d,the text's name has 18 letters
+OptionsDialog_Construct,0x4628a9->0x4628ab,the text's name has 9 letters and lies in the text itself
+OptionsDialog_Construct,0x462a12->0x462a21,the text's name has 27 letters
+OptionsDialog_Construct,0x46293c->0x46293e,the same question was answered the other way a moment before
+Music_LoadAll,0x460c78->0x460c87,the text's name has 20 letters
+Music_LoadAll,0x460cf3->0x460d02,the text's name has 27 letters
+Music_LoadCredits,0x460de3->0x460df2,the text's name has 28 letters
+Music_LoadCredits,0x460d6d->0x460d73,the library's own check of its places: both come from the same tree
+Music_LoadCredits,0x460d71->0x460d73,the library's own check of its places: both come from the same tree
+Music_LoadFile,0x460653->0x460655,the game loads three files; none has an ending of 16 letters
+Music_LoadFile,0x46067b->0x46067d,the game loads three files; none has an ending of 16 letters

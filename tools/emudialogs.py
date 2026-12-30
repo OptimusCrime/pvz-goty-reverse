@@ -108,7 +108,7 @@ class Dialogs:
         self.noted(0x45DCB0, "cover animation", 12, (), "iii"); self.noted(0x534690, "step", 0, ("eax", "esi"), "ii"); self.noted(0x5E0480, "cursor", 4, ("ecx",), "ii"); self.noted(0x451A90, "slide", 0, ("esi",), "i"); self.noted(0x470430, "save", 4, (), "i")
         self.noted(0x41EA90, "typed", 0, ("edx", "ecx"), "ii"); self.noted(0x59EAC0, "mode", 4, ("ecx",), "ii"); self.noted(0x47ADF0, "animation", 0, ("edi", "esi"), "ii")
     def case(self, pokes, rng, name, exact, give, args, source=""):
-        self.making = source.startswith(emumake.PREFIXES) or name.startswith("UserDialog")
+        self.making = source.startswith(emumake.PREFIXES) or name.startswith(("UserDialog", "EditField", "NameField", "OptionsDialog_Construct"))
         m, w = self.m, self.w; names = {a: k.replace("const ", "") for k, a in args}; mine = {}
         for k in [k for k in pokes if k[0] in self.b.fixed]: del pokes[k]
         w.labels.clear(); self.name = name
