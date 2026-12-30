@@ -215,6 +215,7 @@ struct Player { union { char all[0x6500];
 }; };
 struct App { union { char all[0xA18];
     AT(0xC0, int, width);         // of the window
+    AT(0xC4, int, height);
     AT(0xD0, double, soundVolume);
     AT(0xD8, double, masterVolume);
     AT(0x320, Keys*, keys);

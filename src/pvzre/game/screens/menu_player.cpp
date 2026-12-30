@@ -4,11 +4,11 @@
 namespace pvzre {
 bool App_KnowsGarden(App* app);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
+void Zombatar_ShowFirstPage(void* dialog);
 void Reanim_SetGroupByPrefix(Animation* animation, const char* prefix, int group);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
 void ToolTip_SetBody(ToolTip* tip, const Text* text);
 void App_PreloadForPlayer(App* app);
-ORIGINAL(0x535FF0, void, Zombatar_ShowFirstPage, (void* page), REG(eax, 0))
 
 namespace {
 enum { kPictureColour = 5, kLeaves = 82, kLeavesOrder = 400000, kAlmanacLevel = 15, kStoreLevel = 25, kGardenLevel = 45 };
