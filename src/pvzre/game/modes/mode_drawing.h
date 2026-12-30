@@ -14,13 +14,13 @@ ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, i
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawStretched(Graphics* g, int x, int y, float scaleX, float scaleY);
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
-ORIGINAL(0x5209C0, void, Matrix_FromScaleAngle, (float* matrix, float x, float y, float angle, float scaleX, float scaleY), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
+void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
 ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
 ORIGINAL(0x52A600, void, Trail_Draw, (Trail* trail, Graphics* g), STACK(1) REG(edi, 0))
-ORIGINAL(0x5213C0, Colour*, Colour_Flash, (Colour* result, int period, int now), STACK(2) REG(edi, 0) REG(esi, 1))
+Colour* Colour_Flash(Colour* result, int period, int now);
 void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind copied, int look);
 float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int column, int row);
 float Plant_PotHeight(PlantKind type, float size);

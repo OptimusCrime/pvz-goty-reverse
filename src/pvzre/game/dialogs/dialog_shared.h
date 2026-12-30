@@ -36,7 +36,7 @@ struct StoneButton {
     bool turnedRound, hidden, unknown106, isChosen, held;
     double over, fadeOut, fadeIn;    // how much of the picture for the mouse over it shows, and its change each update
     bool ofStone;
-    int textX, textY, unknown134, unknown138;
+    int textX, textY, pictureX, pictureY;
 };
 static_assert(offsetof(StoneButton, colours) == 0x24 && offsetof(StoneButton, label) == 0x88 && offsetof(StoneButton, part) == 0xC4 && offsetof(StoneButton, over) == 0x110 && offsetof(StoneButton, textX) == 0x12C && sizeof(StoneButton) == 0x140);
 // A button with a picture and a text on it, which may have any four corners.
@@ -120,7 +120,7 @@ void Dialog_Resize(Dialog* dialog, int x, int y, int width, int height);
 void Dialog_ButtonDepress(DialogListener* listenerPart, int button);
 void Dialog_MouseDrag(Dialog* dialog, int x, int y);
 DialogButton* DialogButton_ConstructBase(DialogButton* button, Picture* box, int id, void* listener);
-ORIGINAL(0x521BD0, bool, Point_InFourCorners, (const Spot* point, const Spot* corners), REG(esi, 0) REG(edx, 1))
+bool Point_InFourCorners(const Spot* point, const Spot* corners);
 void Dialog_Update(Dialog* dialog);
 bool Reanim_HasTrack(Animation* animation, const char* track);
 void Reanim_DrawAll(Animation* animation, Graphics* g);

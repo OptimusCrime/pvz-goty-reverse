@@ -2,6 +2,7 @@
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
+void ButtonWidget_Destruct(ButtonWidget* button);
 namespace {
 constexpr std::uint32_t kStoneTable = 0x6EE668, kDialogTable = 0x6EE7A8;
 const ColourRGB* const g_buttonColours = reinterpret_cast<const ColourRGB*>(0x7291D0);
@@ -75,7 +76,7 @@ StoneButton* Button_Construct(StoneButton* button, int id) {
     button->turnedRound = button->hidden = button->unknown106 = button->isChosen = button->held = false;
     button->over = button->fadeOut = button->fadeIn = 0;
     button->ofStone = false;
-    button->textX = button->textY = button->unknown134 = button->unknown138 = 0;
+    button->textX = button->textY = button->pictureX = button->pictureY = 0;
     for (int i = 0; i < 6; ++i) button->colours[i] = {g_buttonColours[i].red, g_buttonColours[i].green, g_buttonColours[i].blue, 255};
     return button;
 }
@@ -202,4 +203,37 @@ REPLACE(0x44CB30, 0, DialogButton_Construct, s0, s1, s2)
 
 StoneButton* Button_Delete(StoneButton* object, int how) { return EndAndFree(object, how, Button_Destruct); }
 REPLACE(0x44C280, 4, Button_Delete, ecx, s0)
+
+// Three of the stone button's virtual functions
+void ButtonFont_SetFont(StoneButton* button, void* font) {
+    Delete(button->font);
+    button->font = CallVirtual<void*>(font, font_slot::Copy);
+}
+REPLACE_VOID(0x44C320, 4, ButtonFont_SetFont, ecx, s0)
+
+void ButtonFont_DrawText(StoneButton* button, Graphics* g, Picture* picture, const Rect* part, int x, int y) {
+    x += button->pictureX;
+    y += button->pictureY;
+    if (part->width != 0) Paper_PicturePart(g, button->picture, x, y, part);
+    else Paper_Picture(g, picture, x, y);
+}
+REPLACE_VOID(0x44C350, 20, ButtonFont_DrawText, ecx, s0, s1, s2, s3, s4)
+
+void ButtonFont_SetArea(StoneButton* button, int x, int y, int width, int height) { button->place = {x, y, width, height}; }
+REPLACE_VOID(0x44C9B0, 16, ButtonFont_SetArea, ecx, s0, s1, s2, s3)
+
+// The stone button that is a widget
+void DialogButton_DrawText(DialogButton* button, Graphics* g) {
+    if (button->hidden) return;
+    const bool down = button->pressed && button->mouseOver && !button->disabled;
+    Button_DrawText(g, 0, 0, button->place.width, button->place.height, button->turnedRound != down, button->mouseOver, &button->label);
+}
+REPLACE_VOID(0x44CAD0, 4, DialogButton_DrawText, ecx, s0)
+
+DialogButton* DialogButton_Delete(DialogButton* button, int how) {
+    ButtonWidget_Destruct(button);
+    if (how & 1) FreeBlock(button);
+    return button;
+}
+REPLACE(0x44CC80, 4, DialogButton_Delete, ecx, s0)
 }  // namespace pvzre

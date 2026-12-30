@@ -3,18 +3,19 @@
 
 namespace pvzre {
 void* NameDialog_Construct(void* place, App* app, bool renames);
-ORIGINAL(0x463D20, void, Text_TrimName, (void* dialog, Text* result), STACK(1) STACK(0))
+Text* Text_TrimName(void* dialog, Text* result);
 Player* Player_New(PlayerList* list, const Text* name);
 void PlayerList_Save(PlayerList* list);
 bool PlayerList_Delete(PlayerList* list, const Text* name);
 bool PlayerList_Rename(PlayerList* list, const Text* from, const Text* to);
 Player* PlayerList_First(PlayerList* list);
-ORIGINAL(0x52B6B0, void, UserDialog_RowDeleted, (void* dialog), REG(edi, 0))
+struct UserDialog;
+void UserDialog_RowDeleted(UserDialog* dialog);
 ORIGINAL(0x69FD92, void*, Dialog_NewBlock, (int size), STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
 void GameSelector_SyncPlayer(void* screen, bool changed);
 
-ORIGINAL(0x536040, void*, AvatarTermsDialog_Construct, (void* place, App* app), STACK(1) STACK(0))
+void* AvatarTermsDialog_Construct(void* place, App* app);
 namespace {
 enum Dialog_ { kQuit = 13, kLeaveGame = 22, kUsers = 29, kNewUser = 30, kDeleteUser = 31, kRenameUser = 32, kNewUserWrong = 33, kRenameWrong = 34, kCloudUpload = 56 };
 enum Buttons { kYesNo = 1, kOkCancel = 2, kOkOnly = 4 };
@@ -164,7 +165,7 @@ void App_DeleteUser(App* app, bool accepted) {
     UserDialog_SelectedName(users, &chosen);
     if (String_Compare(&chosen, 0, chosen.size, Letters(&before), before.size) == 0) app->player = nullptr;
     PlayerList_Delete(PlayersOf(app), &chosen);
-    UserDialog_RowDeleted(users);
+    UserDialog_RowDeleted(reinterpret_cast<UserDialog*>(users));
     if (!app->player) {
         MadeText next;
         UserDialog_SelectedName(users, &next);

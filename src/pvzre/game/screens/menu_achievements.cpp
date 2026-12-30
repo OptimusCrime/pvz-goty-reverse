@@ -7,7 +7,7 @@ Text* Achievements_ServiceName(Text* result, int row);
 void Message_Show(Message* message, const Text* text, int style);
 void Music_PlayIfOther(Music* music, int tune);
 int Tune_Handle(Music* music, int copy);
-ORIGINAL(0x4605A0, bool, Music_LoadFile, (const Text* file, Music* music, int copy), STACK(2) STACK(1) REG(ecx, 0))
+bool Music_LoadFile(const Text* file, Music* music, int copy);
 
 // One of the achievements on the award screen: comes up from below between two times.
 struct RisingPart { int which, from, until, stops, starts, now; };

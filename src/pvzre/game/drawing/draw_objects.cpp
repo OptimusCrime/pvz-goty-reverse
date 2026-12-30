@@ -146,4 +146,13 @@ void Zombie_DrawClipped(Zombie* zombie, const BodyPlace* place, Graphics* g, int
     Graphics_SetColorizeImages(g, false);
 }
 REPLACE_VOID(0x540950, 4, Zombie_DrawClipped, ebx, eax, esi, s0)
+
+// Left over: for a zombie without an animation, and every kind has one. Some kinds are left out, and all when the place does not begin at a multiple of 256: the original asks for the wrong thing.
+void Zombie_DrawFlag540860(Zombie* zombie, Graphics* g, const BodyPlace* place) {
+    using K = ZombieKind;
+    if (IsOneOf(zombie->type, K::Ordinary, K::Flag, K::Cone, K::Bucket, K::Newspaper, K::ScreenDoor, K::Football, K::DolphinRider, K::Ladder, K::OwnFace)) return;
+    if (reinterpret_cast<std::uintptr_t>(place) & 0xFF) return;
+    Zombie_DrawClipped(zombie, place, g, zombie->frame);
+}
+REPLACE_VOID(0x540860, 8, Zombie_DrawFlag540860, eax, s0, s1)
 }  // namespace pvzre

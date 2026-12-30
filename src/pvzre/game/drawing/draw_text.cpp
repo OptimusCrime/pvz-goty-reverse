@@ -11,7 +11,7 @@ struct TextMarks { const char* name; void** font; Colour colour; int lineChange,
 void Text_ApplyMark(const char* name, TextMarks* marks);
 ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5212B0, void, Matrix_Multiply, (float* out, const float* left, const float* right), STACK(0) REG(ecx, 1) REG(eax, 2))
+void Matrix_Multiply(float* out, const float* left, const float* right);
 int Text_DrawLine(Graphics* g, const Text* text, int x, int y, TextMarks* marks, int width, int how, bool draws, int start, int count);
 
 namespace {

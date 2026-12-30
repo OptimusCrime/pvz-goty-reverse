@@ -52,7 +52,7 @@ Rect* Zombie_BiteBox(Rect* box, Zombie* zombie);
 bool Zombie_WalksRight(Zombie* zombie);
 void Zombie_StartEating(Zombie* zombie);
 Plant* PlantPool_Allocate(Pool<Plant>* pool);
-ORIGINAL(0x4219D0, Zombie*, ZombiePool_Allocate, (Pool<Zombie>* pool), REG(esi, 0))
+Zombie* ZombiePool_Allocate(Pool<Zombie>* pool);
 GridItem* GridItemPool_Allocate(Pool<GridItem>* pool);
 void GridItem_Remove(GridItem* item);
 bool Board_EnemyWithHeadLeft(Board* board);
@@ -100,7 +100,7 @@ void Zombie_TakeDamage(Zombie* zombie, int flags, int damage);
 void Zombie_StartWalkAnimation(Zombie* zombie);
 float Zombie_PosYForRow(Zombie* zombie, int row);
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
-ORIGINAL(0x422D30, float, Math_Sin, (float angle), STACK(0))
+float Math_Sin(float angle);
 void Reanim_PlayAndStart(Animation* animation, const char* track, int loop, int mixing, float rate);
 int Reanim_TrackNumber(Animation* animation, const char* track);
 void Reanim_SetPictureOfTrack(Animation* animation, const char* track, void* picture);
@@ -118,7 +118,7 @@ void Tutorial_ShowArrow(Board* board, int x, int y);
 void Board_ClearPointer(Board* board);
 void Plant_SetAsleep(Plant* plant, bool asleep);
 void PottedPlant_New(PottedPlant* pot, PlantKind type);
-ORIGINAL(0x42F270, bool, Seed_IsZombiePacket, (PlantKind type), REG(eax, 0))
+bool Seed_IsZombiePacket(PlantKind type);
 bool Board_CanAddGrave(Board* board, int column, int row);
 void Board_PlaceGrave(Challenge* challenge, int column, int row);
 void GridItem_ClosePortal(GridItem* gate);
@@ -144,7 +144,7 @@ void Zombie_DropLoot(Zombie* zombie);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 void Reanim_Update(Animation* animation);
-ORIGINAL(0x414480, Plant*, Hit_AsPlant, (Hit* hit, Board* board), REG(eax, 0) REG(ecx, 1))
+Plant* Hit_AsPlant(Hit* hit, Board* board);
 AttachedPart* Attachment_Create(std::uint32_t* attached, int kind, std::uint32_t id, float x, float y);
 void CrazyDave_Enter(App* app);
 void CrazyDave_Say(App* app, int line);
@@ -175,8 +175,8 @@ struct Trail { union { char all[0xEC];
     AT(0xE8, std::uint32_t, id);
 }; };
 ORIGINAL(0x521950, BlockPool*, Pool_521950, (int size), REG(edi, 0))
-ORIGINAL(0x5212B0, void, Matrix_Multiply, (float* out, const float* left, const float* right), STACK(0) REG(ecx, 1) REG(eax, 2))
-ORIGINAL(0x521180, void, Matrix_Invert, (float* out, const float* matrix), STACK(0) REG(eax, 1))
+void Matrix_Multiply(float* out, const float* left, const float* right);
+void Matrix_Invert(float* out, const float* matrix);
 ORIGINAL(0x447E90, void, Pool_Grow, (BlockPool* pool), REG(esi, 0))
 ORIGINAL(0x6A00DB, void, Crt_Free, (void* block), STACK(0))
 ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))

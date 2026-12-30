@@ -1,0 +1,139 @@
+// The almanac: made and ended (re/almanac.md).
+#include "game/screens/make_shared.h"
+
+namespace pvzre {
+Scrollbar* ScrollbarWidget_Construct(Scrollbar* bar, int id, void* listener);
+void ScrollbarWidget_Destruct(Scrollbar* bar);
+namespace {
+VARIABLE(Picture*, g_almanacClose, 0x72F204)
+VARIABLE(Picture*, g_almanacCloseLit, 0x72F100)
+VARIABLE(Picture*, g_almanacIndex, 0x72EE84)
+VARIABLE(Picture*, g_almanacIndexLit, 0x72EE7C)
+enum AlmanacButton { kClose = 0, kPlants = 1, kZombies = 2, kIndex = 3, kSlider = 4 };
+constexpr int kNumber = 3, kCardRects = 4, kCardTexts = 6;
+constexpr double kPagesOfSlider = 100, kSeenAtOnce = 50, kLineOfWheel = 5;
+
+BaseDialog* AsDialog(AlmanacScreen* almanac) { return reinterpret_cast<BaseDialog*>(almanac); }
+Text (&CardTexts(AlmanacScreen* almanac))[kCardTexts] { return FieldAt<Text[kCardTexts]>(almanac, 0x854); }
+void*& SliderPart(AlmanacScreen* almanac) { return FieldAt<void*>(almanac, 0x18C); }  // hears of the slider
+void SetAlmanacTables(AlmanacScreen* almanac) {
+    SetScreenTables(almanac, table::kAlmanac, table::kAlmanacButtons);
+    SetTable(almanac, table::kAlmanacScroll, 0x18C);
+}
+Button* Finished(AlmanacScreen* almanac, StoneButton* button) {
+    button->parent = AsDialog(almanac);
+    return reinterpret_cast<Button*>(button);
+}
+Button* NewSmall(AlmanacScreen* almanac, int id, const char* name, const ButtonLook& look, int x, int width, int textX) {
+    StoneButton* const button = NewStoneButton(id);
+    SetLabel(button, name);
+    Dress(button, look, g_fontSmall, kSlate, kSlate);
+    Put(button, x, 567, width, 26);
+    button->textX = textX;
+    button->textY = 1;
+    return Finished(almanac, button);
+}
+Button* NewPlantsButton(AlmanacScreen* almanac) {
+    StoneButton* const button = NewStoneButton(kPlants);
+    SetLabel(button, Name(0x6EB334));
+    DressAsStart(button, g_fontStoneYellow, g_plainWhite, g_plainWhite);
+    Put(button, 130, 345, 156, 42);
+    button->textY = -1;
+    return Finished(almanac, button);
+}
+Button* NewZombiesButton(AlmanacScreen* almanac) {
+    StoneButton* const button = NewStoneButton(kZombies);
+    SetLabel(button, Name(0x6EB344));
+    Put(button, 487, 345, 210, 48);
+    button->ofStone = true;
+    return Finished(almanac, button);
+}
+void DropEnd(Scrollbar* slider, ButtonWidget*& end) {
+    if (!end) return;
+    Remove(slider, end);
+    Delete(end);
+    end = nullptr;
+}
+// Without buttons at its ends, and out of sight until a card needs it.
+void MakeSlider(AlmanacScreen* almanac) {
+    constexpr int kHidesUnneeded = 0x118, kSetMost = 0x11C, kPutBar = 0x144;
+    Scrollbar* const slider = ScrollbarWidget_Construct(static_cast<Scrollbar*>(NewBlock(0x110)), kSlider, &SliderPart(almanac));
+    SetScreenTables(slider, table::kAlmanacSlider, table::kAlmanacSliderButtons);
+    almanac->slider = reinterpret_cast<AlmanacSlider*>(slider);
+    CallVirtual<void>(slider, kPutBar, 10, 10, 6, 100);
+    CallVirtual<void>(slider, kHidesUnneeded, false);
+    CallVirtual<void>(slider, kSetMost, kPagesOfSlider);
+    CallVirtual<void>(slider, slot::BarSetPage, kSeenAtOnce);
+    CallVirtual<void>(slider, slot::BarSetValue, 0.0);
+    CallVirtual<void>(slider, slot::BarSetThumbPlace, 0);
+    DropEnd(slider, slider->first);
+    DropEnd(slider, slider->second);
+    SetVisible(slider, false);
+    CallVirtual<void>(slider, slot::BarSetValue, 0.0);
+}
+}  // namespace
+
+AlmanacScreen* AlmanacScreen_Construct(void* place, App* app) {
+    AlmanacScreen* const almanac = static_cast<AlmanacScreen*>(place);
+    {
+        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6EB2EC));
+        BaseDialog_Construct(almanac, app, kNumber, true, &heading, &words, &foot, 0);
+    }
+    SetAlmanacTables(almanac);
+    for (Rect& rect : FieldAt<Rect[kCardRects]>(almanac, 0x80C)) rect = {0, 0, 0, 0};
+    for (Text& text : CardTexts(almanac)) MakeEmpty(text);
+    almanac->app = g_newRecordsApp;
+    almanac->page = 0;
+    almanac->plant = PlantKind::Peashooter;
+    almanac->zombie = ZombieKind::Ordinary;
+    almanac->shownZombie = nullptr;
+    almanac->shownPlant = nullptr;
+    AsDialog(almanac)->draws = false;
+    LoadPictures(Name(0x6EB300));
+    for (Zombie*& zombie : almanac->moreZombies) zombie = nullptr;
+    BaseDialog_Resize(AsDialog(almanac), 0, 0, kScreenWidth, kScreenHeight);
+
+    almanac->close = NewSmall(almanac, kClose, Name(0x6EB314), {g_almanacClose, g_almanacCloseLit, nullptr}, 676, 89, -8);
+    almanac->index = NewSmall(almanac, kIndex, Name(0x6EB324), {g_almanacIndex, g_almanacIndexLit, nullptr}, 32, 164, 8);
+    almanac->plants = NewPlantsButton(almanac);
+    almanac->zombies = NewZombiesButton(almanac);
+    MakeSlider(almanac);
+    almanac->scroll = 0;
+    Almanac_MakePictures(almanac, 0);
+    const App* const program = almanac->app;
+    if (!program->board || !program->board->paused) PlayUnlessOn(program->music, Tune::Choosing);
+    for (Text& text : CardTexts(almanac)) String_AssignLetters(&text, g_textNothing, 0);
+    FieldAt<double>(almanac, 0x908) = kLineOfWheel;
+    almanac->wordsPlaced = false;
+    return almanac;
+}
+REPLACE(0x401B20, 8, AlmanacScreen_Construct, s0, s1)
+
+void AlmanacScreen_Destruct(AlmanacScreen* almanac) {
+    SetAlmanacTables(almanac);
+    for (Button* button : {almanac->close, almanac->index, almanac->plants, almanac->zombies}) Delete(button);
+    Delete(almanac->slider);
+    Almanac_FreePictures(almanac);
+    for (Text& text : CardTexts(almanac)) EndText(text);
+    BaseDialog_Destruct(AsDialog(almanac));
+}
+REPLACE_VOID(0x402510, 0, AlmanacScreen_Destruct, ecx)
+
+AlmanacScreen* AlmanacScreen_Delete(AlmanacScreen* almanac, int how) { return EndAndFree(almanac, how, AlmanacScreen_Destruct); }
+REPLACE(0x4024E0, 4, AlmanacScreen_Delete, ecx, s0)
+
+void* AlmanacSlider_Delete(Scrollbar* slider, int how) {
+    SetScreenTables(slider, table::kAlmanacSlider, table::kAlmanacSliderButtons);
+    return EndAndFree(slider, how, ScrollbarWidget_Destruct);
+}
+REPLACE(0x43D3C0, 4, AlmanacSlider_Delete, ecx, s0)
+
+// The parts of a screen that hear of a slider or of buttons, before the screen puts in its own functions.
+void ScrollListener_Construct(void* part) { SetTable(part, 0x6FC5DC); }
+REPLACE_VOID(0x402500, 0, ScrollListener_Construct, eax)
+void ButtonListener_Construct(void* part) { SetTable(part, 0x6FC210); }
+REPLACE_VOID(0x40BAF0, 0, ButtonListener_Construct, eax)
+// A second click counts like the first.
+void ButtonListener_ButtonPressTwice(void* part, int button, int) { CallVirtual<void>(part, 4, button); }
+REPLACE_VOID(0x401B10, 8, ButtonListener_ButtonPressTwice, ecx, s0, s1)
+}  // namespace pvzre

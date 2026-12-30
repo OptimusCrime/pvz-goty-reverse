@@ -7,6 +7,7 @@
 namespace pvzre {
 Attachment* Attachment_Construct(Attachment* attachment);
 GridItem* GridItem_Construct(GridItem* item);
+Zombie* Zombie_Construct(Zombie* zombie);
 
 namespace {
 // The first free slot, or a new one at the end; free ones hold the number of the next free one in place of their id.
@@ -64,6 +65,25 @@ template <class T> void FreePool(Pool<T>& pool) {
     pool.name = nullptr;
 }
 }  // namespace
+
+Zombie* ZombiePool_Allocate(Pool<Zombie>* pool) { return Zombie_Construct(TakeSlot(*pool)); }
+REPLACE(0x4219D0, 0, ZombiePool_Allocate, esi)
+void ZombiePool_Clear(Pool<Zombie>* pool) { ClearPool(*pool); }
+REPLACE_VOID(0x422110, 0, ZombiePool_Clear, edi)
+void ZombiePool_Free(Pool<Zombie>* pool) { FreePool(*pool); }
+REPLACE_VOID(0x4219A0, 0, ZombiePool_Free, eax)
+
+// A look into two pools: a record by its id, and one after the other.
+Plant* Pool_GetPlant(Pool<Plant>* pool, std::uint32_t id) { return pool->Find(id); }
+REPLACE(0x421B00, 0, Pool_GetPlant, edx, ecx)
+bool Pool_NextAnimation(Pool<Animation>* pool, Animation** at) {
+    Animation* next = *at ? *at + 1 : pool->block;
+    while (next < pool->block + pool->used && !(next->id >> 16)) ++next;
+    const bool found = next < pool->block + pool->used;
+    *at = found ? next : reinterpret_cast<Animation*>(~std::uintptr_t{});
+    return found;
+}
+REPLACE(0x421E40, 0, Pool_NextAnimation, edx, esi)
 
 Mower* LawnMowerPool_Allocate(Pool<Mower>* pool) { return TakeSlot(*pool); }
 REPLACE(0x421D20, 0, LawnMowerPool_Allocate, esi)

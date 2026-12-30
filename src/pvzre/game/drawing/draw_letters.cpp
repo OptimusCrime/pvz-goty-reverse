@@ -6,7 +6,7 @@
 
 namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
-ORIGINAL(0x5212B0, void, Matrix_Multiply, (float* out, const float* left, const float* right), STACK(0) REG(ecx, 1) REG(eax, 2))
+void Matrix_Multiply(float* out, const float* left, const float* right);
 
 // Fonts of the framework: several layers of pictures over each other, each with places and distances of its letters (re/framework_fonts.md).
 struct LetterNode { LetterNode* sides[3]; char letter; int distance; };

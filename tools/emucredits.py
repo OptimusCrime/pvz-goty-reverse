@@ -8,7 +8,8 @@ import struct
 from emulate import REPLACED
 from emuhints import HINTS, f32, hint, of
 SLOTS = REPLACED + 0x3000
-DESKS = ("game/app_dialogs", "game/app_buttons", "game/screen_title", "game/app_frames", "game/screen_credits")
+import emuleft
+DESKS = ("game/app_dialogs", "game/app_buttons", "game/screen_title", "game/app_frames", "game/screen_credits", "game/app_music_files", "game/app_names_days", "game/app_passed_on", "game/board_test_view")
 PREFIXES = ("game/atlas_", "game/filter_", "game/triangles_")
 
 def prepare(b):
@@ -30,6 +31,7 @@ def prepare(b):
     m.replace(code, lambda x: (b.outside.append(f"software {[x.arg(i) for i in (0, 1, 2, 5, 6, 7, 8)]} {x.read(x.arg(3), 16).hex()} {x.read(x.arg(4), 16).hex()} {x.read(0x731C86, 1).hex()} {x.read(x.arg(1), 60).hex()}"), x.ret(0, 36))[1])
     told = m.alloc(16); m.put(0x6D53D4, told); m.replace(told, lambda x: (b.outside.append(f"window told {[x.arg(i) for i in range(4)]}"), x.ret(1, 16))[1])
     copy = m.alloc(16); c.copy = room + 0x1A00; m.put(c.copy, c.copy + 16); m.put(c.copy + 16, copy); m.replace(copy, lambda x: (b.outside.append(f"copy goes {x.ecx:#x} {x.arg(0)}"), x.ret(0, 4))[1])
+    read = m.alloc(16); c.readable = m.alloc(0x80); m.put(c.readable + 0x68, read); m.replace(read, lambda x: (b.outside.append(f"read back {x.ecx:#x}"), x.ret(0, 0))[1])
     b.places |= {"PixelImage*": c.pictures, "AnimationAtlas*": [c.atlas], "AtlasEntry*": [c.order[0] + 20 * i for i in range(8)], "AtlasMiddle*": [c.result], "Corner*": [c.corners + 20 * i for i in range(3)], "Triangles*": [c.batch], "Effects*": [m.effects]}
 
     show = c.show = m.alloc(0x1B80); c.parts = [m.alloc(0x200) for _ in range(2)]; c.service = m.alloc(4); table = m.alloc(0x80); c.bar = m.alloc(0x100); c.ray = m.alloc(0x80); c.fontlike = m.alloc(4); m.put(c.service, table); c.said = m.alloc(0x1C * 4)
@@ -43,6 +45,14 @@ def prepare(b):
     rays = m.alloc(0x80); m.put(c.ray, rays); m.put(rays + 0x38, code(lambda x: (say("rays", hex(x.arg(0)), x.read(x.arg(1), 120).hex(), x.arg(2), x.read(x.arg(3), 16).hex(), x.read(x.arg(4), 16).hex(), *[x.arg(i) & (0xFF if i == 8 else 0xFFFFFFFF) for i in range(5, 9)]), x.ret(0, 36))[1]))
     c.imports = {0x6D5480: code(lambda x: (say("statistics"), x.ret(answer(x, 13), 0))[1]), 0x6D5484: code(lambda x: (say("achievements"), x.ret(answer(x, 14), 0))[1]), 0x6D5488: code(lambda x: (say("calls run"), x.ret(0, 0))[1]), 0x6D548C: code(lambda x: (say("storage"), x.ret(answer(x, 15), 0))[1]), 0x6D508C: code(lambda x: x.ret(4711, 0)),
                  0x6D5088: code(lambda x: (x.put(x.arg(0), 0x89ABCDEF, 0x12), x.ret(1, 4))[1]), 0x6D5084: code(lambda x: (x.put(x.arg(0), 3579545, 0), x.ret(1, 4))[1])}
+    for i, at in enumerate((0x94, 0xA0, 0x11C)): m.put(looks + at, code(lambda x, at=at, n=(1, 4, 1)[i]: (say("start", hex(at), *[x.arg(k) for k in range(n)]), x.ret(0, 4 * n))[1]))
+    c.parts_of_scenery = [b"", b"Background", b"Background2", b"Background3", b"Background4"]; c.scenery = m.alloc(0x2C * 5); m.write(c.scenery, bytes(0x2C * 5)); c.stage_data = m.alloc(0x10); c.stage_tracks = m.alloc(12); m.put(c.stage_tracks, 0, 0, 0); m.put(c.stage_data, c.stage_tracks, 1, 0, 0); c.tracks_of_stage = m.alloc(0x60)
+    c.loads = m.alloc(16 * 0x90); m.write(c.loads, bytes(16 * 0x90)); c.load_frames = m.alloc(0x2C * 126 * 9); m.write(c.load_frames, bytes(0x2C * 126 * 9)); c.load_tracks = m.alloc(12 * 9); [m.put(c.load_tracks + 12 * t, (0x6EDF2C, 0x6EDF34, 0x6EDF3C, c.lists + 0x300, c.lists + 0x310, c.lists + 0x320, 0x6EDF3C, 0x6EDF2C, 0x6EDF3C)[t], c.load_frames + 0x2C * 126 * t, 0) for t in range(9)]
+    for i, t in enumerate((b"Words", b"Words3", b"Wolds")): m.write(c.lists + 0x300 + 16 * i, t + b"\0")
+    for i, kind in enumerate((0x79, 0x7A, 0x8A)): m.put(c.loads + 16 * kind, c.load_tracks + 36 * i)
+    c.shown_pictures = (0x72F3FC, 0x72F874, 0x72EB68, 0x72F0B8, 0x72F2FC, 0x72EB54, 0x72F7D8, 0x72EF58, 0x72EF00, 0x72EBB8, 0x72F4E4, 0x72F544, 0x72F850, 0x72EFC0, 0x72F2F8, 0x72F6A0, 0x72F5E4, 0x72F574, 0x72EFD0)
+    c.even = m.alloc(0x200) + 0xFF & ~0xFF
+    b.left = emuleft.Left(b)
     b.places |= {"CreditScreen*": [show], "CreditEntry*": [0x7292A8]}
 
 def begin(b, address, source):
@@ -53,6 +63,9 @@ def begin(b, address, source):
         if at == address: return
         slot = SLOTS + 16 * len(c.there); c.there[at] = bytes(m.u.mem_read(at, 5)), m.stand_ins.get(at); m.stand_ins[at] = slot; m.of[slot] = at; m.actions[slot] = action; m.u.mem_write(at, b"\xe9" + struct.pack("<i", slot - at - 5))
     say = lambda *w: b.outside.append(" ".join(map(str, w)))
+    if b.testing == "Image_FillEdges":  # the clock, and the pixels read back from the graphics card
+        for at in (0x5FCC90, 0x5FCD20): put(at, lambda x: x.ret(0, 0))
+        put(0x5FCD70, lambda x: None); slot = m.stand_ins[0x5FCD70]; m.actions.pop(slot); m.stand_ins[0x5FCD70] = c.answer + 0x40; m.u.mem_write(0x5FCD70, b"\xe9" + struct.pack("<i", c.answer + 0x40 - 0x5FCD70 - 5))
     if source.startswith("game/animation_attacher"):  # the library's own reading and writing of letters
         letters = lambda x, a: x.read(a, 120).split(b"\0")[0]
         def written(x): t = letters(x, x.arg(1)).replace(b"%s", letters(x, x.arg(2))); to = x.arg(0); far = c.lists + 0x200; x.write(far if len(t) > 15 else to + 4, t + b"\0"); len(t) > 15 and x.put(to + 4, far); x.put(to + 0x14, len(t), max(15, len(t))); x.ret(to, 0)
@@ -61,6 +74,7 @@ def begin(b, address, source):
             except ValueError: x.ret(0, 0)
         def same(x): a, z = letters(x, x.arg(0)).lower(), letters(x, x.arg(1)).lower(); x.ret(((a > z) - (a < z)) & 0xFFFFFFFF, 0)
         put(0x607010, written); put(0x6A0B5D, number); put(0x6A0DB3, same); m.u.ctl_flush_tb(); return
+    if source.startswith(emuleft.SOURCES): emuleft.begin(b, put, say); m.u.ctl_flush_tb(); return
     if source.startswith(DESKS): (frames if b.testing in FRAMES or source.startswith(("game/app_frames", "game/screen_credits")) else players)(b, put, say); m.u.ctl_flush_tb(); return
     def page(x): x.put(x.ecx + 4, x.arg(0)); say("page on", hex(x.arg(0))); x.ret(x.ecx, 4)
     def drawn(x):
@@ -133,6 +147,27 @@ FRAMES = {"App_UpdateFrame": ((0x41F690, "board", 0, "esi"), (0x63BE00, "program
           "CreditScreen_Update": ((0x550990, "widget", 0, "ecx"), (0x5E0480, "pointer", 4, "ecx"), (0x4380D0, "step", 4, ""), (0x438FF0, "scene", 4, "eax", 5), (0x460E10, "music off", 0, "esi"), (0x461020, "music on", 4, "esi eax ecx"), (0x5CD4C0, "no late time", 4, "ecx"), (0x43A9C0, "one step", 4, ""), (0x43BDF0, "next scene", 4, "eax edi")),
           "Credits_DrawNames": ((0x59FAC0, "all of it", 0, "ecx"), (0x59FB10, "within", 16, "ecx")), "Credits_MeasureScroll": (),
           "CreditScreen_DrawFadeIn": ((0x59EA70, "colour", 4, "ecx"), (0x59EB80, "filled", 16, "ecx")), "Credits_DrawFog": ((0x59EB00, "coloured", 4, "ecx"), (0x59EA70, "colour", 4, "ecx"), (0x5A03E0, "cloud", 20, "ecx"))}
+PAGE = ((0x59EB60, "smooth", 4, "ecx"), (0x59EA70, "colour", 4, "ecx"), (0x59EB80, "filled", 16, "ecx"), (0x59F180, "picture", 12, "ecx"), (0x59F900, "picture there", 12, "ecx"), (0x59E8C0, "page gone", 0, "ecx"), (0x59FBE0, "within", 16, "ecx"), (0x59FAC0, "all of it", 0, "ecx"), (0x59EB00, "coloured", 4, "ecx"), (0x47ADF0, "animation", 0, "edi esi"))
+FRAMES |= {"CreditScreen_Draw": (*PAGE, (0x47AEB0, "group of the stage", 8, "ecx"), (0x526AE0, "system", 0, "edi ebx"), (0x4712B0, "water", 12, ""), (0x439470, "fog", 12, ""), (0x4397D0, "names", 4, "edi")),
+           "Credits_LoadStep": ((0x460D20, "song", 0, "esi"), (0x47B660, "loaded", 8, ""), (0x4799E0, "packed", 0, "eax esi"), (0x5210D0, "edges", 0, "edi")), "Credits_WarmUpAnimation": ((0x47B660, "loaded", 8, ""), (0x47ADF0, "animation", 0, "edi esi")),
+           "TitleScreen_Draw": PAGE, "TitleScreen_Update": ((0x550990, "widget", 0, "ecx"), (0x460B20, "music", 0, "ecx"), (0x5DBFE0, "loading begins", 0, "ecx"), (0x449F40, "effects", 0, "edi"), (0x459460, "added", 12, "eax ebx", 5), (0x457ED0, "to a mode", 4, "eax"), (0x454720, "menu closed", 0, "esi"), (0x454970, "games", 4, "esi"), (0x4541D0, "mode", 8, "esi"), (0x454870, "credits", 0, "esi"))}
+def shown(b, put, say):
+    """What the drawing of the credits and of the title asks: pages are really copied, states of the scenery come from the case."""
+    c = b.credits; m = b.m; near = lambda v: "stack" if 0x0F000000 <= v < 0x0F100000 else hex(v); name = b.testing; letters = lambda x, a: x.read(a, 60).split(b"\0")[0]; answer = lambda x, i: x.u32(c.answer + 4 * i)
+    text = lambda x, at: x.read(x.u32(at + 4) if x.u32(at + 0x18) >= 16 else at + 4, x.u32(at + 0x14))
+    def copied(x): x.write(x.ecx, x.read(x.arg(0), 0x7C)); say("page", near(x.ecx), near(x.arg(0))); x.ret(x.ecx, 4)
+    put(0x59E6C0, copied); put(0x5215C0, lambda x: (say("pictures", text(x, x.edi)), x.ret(1, 0))[1]); put(0x5DDE30, lambda x: (say("asked", hex(x.ecx), text(x, x.arg(0)), x.arg(1) & 255), x.ret(0xABCD00 | answer(x, 8), 8))[1])
+    if name == "Credits_WarmUpAnimation":
+        def begun(x): a = x.arg(0); say("begun", near(a), hex(x.eax), x.arg(1), x.arg(2), x.read(a + 4, 4).hex()); x.put(a + 0xC, c.stage_data); answer(x, 8) and x.put(a + 0x58, c.tracks_of_stage); x.ret(0, 12)
+        put(0x479A60, begun)
+    if name == "CreditScreen_Draw":
+        put(0x47AFA0, lambda x: x.ret(c.parts_of_scenery.index(letters(x, x.arg(0))) if letters(x, x.arg(0)) in c.parts_of_scenery else 0, 4))
+        put(0x479EE0, lambda x: (x.write(x.eax, x.read(c.scenery + 0x2C * x.ebx, 0x2C)), x.ret(0, 4))[1])
+        put(0x439850, lambda x: (say("warmed", x.ecx, hex(x.arg(0))), x.ret(0, 0))[1]); put(0x4391B0, lambda x: (say("rays", hex(x.edi), x.read(x.esp + 4, 12).hex()), x.ret(0, 0))[1])
+    if name == "TitleScreen_Draw": put(0x520A40, lambda x: (say("turned", hex(x.eax), hex(x.ecx), x.read(x.ebx, 16).hex(), x.read(x.arg(0), 36).hex(), *[near(x.arg(i)) for i in (1, 2, 3)]), x.ret(0, 0))[1])
+    if name == "TitleScreen_Update":
+        table = m.u32(m.app); put(m.u32(table + 0x1A8), lambda x: (say("title done"), x.ret(0, 0))[1]); put(m.u32(table + 0xD8), lambda x: (say("played", hex(x.arg(0))), x.ret(0, 4))[1])
+        at = m.u32(table + 0x100); put(at, lambda x: None); slot = m.stand_ins[at]; m.actions.pop(slot); m.stand_ins[at] = c.answer + 0x40; m.u.mem_write(at, b"\xe9" + struct.pack("<i", c.answer + 0x40 - at - 5))
 def frames(b, put, say):
     """The program's update and the credits: what they call is noted, with the answers that the case sets."""
     c = b.credits; m = b.m; answer = lambda x, i: x.u32(c.answer + 4 * i); name = b.testing; near = lambda v: "stack" if 0x0F000000 <= v < 0x0F100000 else hex(v)
@@ -144,12 +179,15 @@ def frames(b, put, say):
             if what == "attached": say(letters(x, x.edx))
             if what == "asked": say(*[letters(x, x.arg(i)) for i in range(2, 6)]); values[2:6] = []
             if what == "colour" and take == 4: say(x.read(x.arg(0), 16).hex()); values = []
-            if what in ("music paused", "coloured"): values[0] &= 0xFF
+            if what in ("music paused", "coloured", "smooth"): values[0] &= 0xFF
+            if what == "water": values[2] &= 0xFF; say(x.read(x.arg(1) + 8, 8).hex())
+            if what in ("picture", "picture there", "within"): say(x.read(x.ecx + 8, 8).hex())
             say(what, *map(near, values), *[near(getattr(x, r)) for r in regs.split() if not (what == "attached" and r == "edx")]); x.ret(0 if result is None else answer(x, result), 0 if what == "loaded" else take)  # that one leaves its arguments to the caller
         put(at, act)
     c.slots = {at: m.u32(at) for at in c.imports}; [m.put(at, v) for at, v in c.imports.items()]
     for row in FRAMES.get(name, ()):
         note(*row)
+    if name in SHOWN: shown(b, put, say); return
     if name == "App_StartLevelOrLoad":
         def path(x): t = b"C:/a/long/path/of/a/level" if answer(x, 2) & 1 else b"game1_0.dat"; to = c.floats + 0x40 if len(t) > 15 else x.edx + 4; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.edx + 4, to); x.put(x.edx + 0x14, len(t), max(15, len(t))); say("path", x.ecx, x.arg(0)); x.ret(x.edx, 0)
         def cloud(x): t = b"game%d_%d.dat" % (x.arg(2), x.arg(3)); to = c.floats + 0x80 if len(t) > 15 else x.arg(0) + 4; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.arg(0) + 4, to); x.put(x.arg(0) + 0x14, len(t), max(15, len(t))); say("cloud name", letters(x, x.arg(1))); x.ret(x.arg(0), 0)
@@ -189,6 +227,7 @@ def frame_cases(b, pokes, mine, give, rng, exact):
     if name == "App_FinishJumpDialog":
         d = b.desk.dialog; row = m.u32(d + 0x194); give("dialog", d); a, z = r(-1, 8), r(-1, 11); n = pick((-3, 0, 1, 5, 71, 72, 73, 99)); t = pick(("c%d" % n, "C%d" % n, f"f{a}-{z}", f"F{a}-{z}", f"f{n}", f"F{n}", f"{a}-{z}", str(n), "", "word", "f", "c")).encode().ljust(16, b"\0"); far = c.floats + 0x100; long = r(4) == 0; t = f"c{n} and more letters than fit".encode() if long else t; long and pokes.update({(far + i, 4): int.from_bytes(t.ljust(40, b"\0")[i:i + 4], "little") for i in range(0, 40, 4)})
         pokes.update({(row + 0xA8 + i, 4): int.from_bytes(t[i:i + 4], "little") for i in range(0, 16, 4)}); pokes.update({(row + 0xB8, 4): len(t.rstrip(b"\0")), (row + 0xBC, 4): 31 if long else 15, (d + 0x190, 4): app, (app + 0x94C, 4): user}); long and pokes.__setitem__((row + 0xA8, 4), far)
+    if name in SHOWN: return shown_cases(b, pokes, give, rng)
     if name.startswith("TitleScreen"): give("title", show); pokes[show + 0xA4, 4] = pick((0, c.parts[0])); give("how", r(4))
     if not name.startswith("Credit"): return
     long = "Draw" not in name; stage = pick([a for a in b.places["Animation*"] if m.u32(a + 0xC) and m.u32(a + 0x58) and m.u32(a + 0x9C) and m.i32(m.u32(m.u32(a + 0xC)) + 8) > 2]); give("screen", show); scene = r(4); frames = m.u32(m.u32(m.u32(stage + 0xC)) + 8)
@@ -206,6 +245,38 @@ def frame_cases(b, pokes, mine, give, rng, exact):
     if name in ("Credits_DrawRays", "Credits_DrawFog"): pokes[m.u32(app + 0x3A0) + 0x38, 1] = r(2); pokes[0x731CDC, 4] = app
     if name == "Credits_DrawRays": give("g", c.canvas); pokes[c.canvas + 4, 4] = c.ray; give("angle", f(rng.uniform(-7, 7)))
     if name == "Credits_DrawFog": give("strength", f(rng.random()))
+@hint("Zombie_DrawFlag540860")
+def _(b, pokes, mine, give, rng, exact):
+    if rng.random() < .7: give("place", b.credits.even); pokes.update({(b.credits.even + 4 * i, 4): v & 0xFFFFFFFF for i, v in enumerate((3, 4, 5, 0, 0, 0, rng.choice((0xC3480000, 0x41200000))))})
+SHOWN = ("CreditScreen_Draw", "Credits_LoadStep", "Credits_WarmUpAnimation", "TitleScreen_Draw", "TitleScreen_Update")
+def shown_cases(b, pokes, give, rng):
+    m = b.m; c = b.credits; name = b.testing; pick = rng.choice; f = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]; at = c.show; app = m.app; stage = pick([a for a in b.places["Animation*"] if m.u32(a + 0xC) and m.u32(a + 0x9C)]); give("g", c.canvas); give("screen", at); give("title", at)
+    pokes.update({(at + 0x48, 4): pick((800, 801)), (at + 0x4C, 4): pick((600, 601)), (c.answer + 0x20, 4): rng.randrange(2), (0x731CDC, 4): app, (c.canvas + 8, 4): f(pick((0.0, 12.5))), (c.answer + 0x14, 4): stage})
+    pokes.update({(p + 0x24 + 4 * i, 4): 40 + 7 * i for p in c.pictures for i in range(2)})
+    c.ones = [c.pictures[i] for i in (0, 1, 2)]
+    for i, v in enumerate(c.shown_pictures): pokes[v, 4] = c.pictures[i % 12]
+    for p in b.places["Particles*"]: pokes[p + 0x1C, 1] = rng.random() < .3; pokes[p + 0x1D, 1] = rng.random() < .3
+    if name.startswith("Credit"):
+        pokes.update({(at + 0x108, 1): rng.random() < .9, (at + 0xDC, 4): pick((0, 1, 1, 2, 3)), (at + 0xA8, 4): app, (at + 0xAC, 4): pick((0, 1, 1, 1, 2, 2, 3)), (at + 0xB4, 4): m.u32(stage + 0x9C), (at + 0xCC, 1): rng.randrange(2), (at + 0xD0, 4): f(30.5), (at + 0xD4, 4): f(-7.25)})
+        whole = pick((401, 401, 397, 390, 383, 371)); unit = struct.unpack("<f", struct.pack("<f", 1 / (whole - 1)))[0]; pokes[stage + 0xC, 4] = c.stage_data; pokes[c.stage_tracks + 8, 4] = whole; now = pick((0, 50, 122, 124, 126, 150, 188, 190, 200, 205, 216, 217.5, 219, 230, 248, 250, 267, 269, 300, 306, 330, 338, 340, 395)); pokes[stage + 4, 4] = f(pick((now / (whole - 1),) * 6 + (189 * unit, 249 * unit))); pokes[stage + 8, 4] = f(pick((7.0, 12.0)))
+        for i in range(5):
+            s = c.scenery + 0x2C * i; pokes.update({(s, 4): f(rng.uniform(-300, 700)), (s + 4, 4): f(rng.uniform(-300, 500)), (s + 0x18, 4): f(pick((-1.0, 0.0, 0.0, 1.0))), (s + 0x20, 4): pick(c.pictures)})
+        give("kind", rng.randrange(0x90))
+    if name in ("CreditScreen_Draw", "TitleScreen_Draw") and rng.random() < .15: pool = m.u32(m.u32(app + 0x940) + (8 if name[0] == "T" else 0)); pokes[(m.u32(pool) if name[0] == "C" else pool) + 4, 4] = 0
+    if name == "CreditScreen_Draw": pool = m.u32(m.u32(m.u32(app + 0x940))); size = m.u32(m.u32(m.u32(app + 0x940)) + 4); pokes.update({(pool + 0x2C * i + 0x28, 4): 0 for i in range(size) if rng.random() < .5})
+    if name in ("Credits_LoadStep", "Credits_WarmUpAnimation"):
+        pokes[0x731C78, 4] = c.loads
+        few = rng.sample(range(0x90), 5) if rng.random() < .7 else range(0x90)  # one picture serves all, and its edges are filled once
+        for i in range(0x90): pokes[c.loads + 16 * i + 12, 4] = pick((0, c.atlas, c.atlas)) if i in few else 0; pokes[c.loads + 16 * i + 4, 4] = pick((0, 1, 3, 3)) if i in (0x79, 0x7A, 0x8A) else 0
+        for t in range(9): pokes[c.load_tracks + 12 * t + 8, 4] = pick((0, 3, 126, 126))
+        for t in range(0, 9 * 126, 5): pokes[c.load_frames + 0x2C * t + 0x24, 4] = pick((0, 77))
+        pokes[c.atlas + 0x504, 4] = c.pictures[0]; pokes[c.pictures[0] + 0x44, 4] = pick((0x1000, 0x1003, 3))
+    if name.startswith("Title"):
+        whole = pick((314.0, 314.0, 100.0)); state = pick((0, 1, 1, 2, 2, 3, 3, 3, 3, 3)) if "Draw" in name else pick((0, 1, 2, 3, 3, 3, 3, 3, 3)); length = pick((100, 150, 200)); marks = [whole * k for k in (.11, .32, .54, .72, .906)]; speed = pick((.2, 1.0, 5.0, 40.0)); ready = rng.randrange(2)
+        now = pick((0.0, whole, rng.uniform(0, whole), pick(marks) - speed / 2, whole * .99, whole + 1)); progress = pick((0.0, 1e-7, .5, .92, 1.0, rng.random())); start = c.parts[0]; low, high = struct.unpack("<II", struct.pack("<d", progress)); pokes[c.answer + 0x50, 4] = low; pokes[c.answer + 0x54, 4] = high
+        pokes.update({(at + 0xA4, 4): start, (at + 0xA8, 4): f(now), (at + 0xAC, 4): f(whole), (at + 0xB0, 4): f(speed), (at + 0xB4, 4): f(pick((0.0, .3))), (at + 0xB8, 1): 0, (at + 0xB9, 1): ready, (at + 0xBC, 4): pick((0, 5, 300, 5000)), (at + 0xC0, 4): pick((0, 0, 0, *b"ZMSCUIPRTTTX")),
+                      (at + 0xC6, 1): rng.random() < .9, (at + 0xC7, 1): rng.random() < .25, (at + 0xC8, 4): f(pick((0.0, progress, .6))), (at + 0xCC, 4): state, (at + 0xD0, 4): pick((0, 0, 1, 1, 5, 11, 12, 40, 55, 61, 80, length - 10, length - 45, length)), (at + 0xD4, 4): length, (at + 0xD8, 1): rng.randrange(2), (at + 0xD9, 1): rng.random() < .85, (at + 0xDC, 4): app,
+                      (app + 0x365, 1): rng.random() < .1, (app + 0x56A, 1): rng.randrange(2), (app + 0x915, 1): rng.random() < .3, (app + 0x94C, 4): pick((0, m.user)), (start + 0x40, 4): 240, (start + 0x44, 4): 534, (start + 0x4C, 4): 50, (start + 0xB8, 4): 0, (start + 0xBC, 4): 15, (start + 0xA8, 4): 0})
 def scene_without(pokes, give, app): pokes[app + 0x940, 4] = 0; give("scene", 2)  # only scene 1 asks the effects again
 def players(b, put, say):
     """Dialogs and the list of players: a name is made of real letters, everything else only noted, with the answers that the case sets."""

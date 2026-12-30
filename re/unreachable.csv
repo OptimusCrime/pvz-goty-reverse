@@ -1368,6 +1368,146 @@ Definition_Load,0x448e1b->0x448e1d,the path with its folder and ending is never 
 Definition_LoadImage,0x448337->0x448339,the names of the four folders are short
 Definition_LoadImage,0x4483dc->0x4483de,the name of no other picture is always empty
 Compiled_ReadList,0x448646->0x448665,a list of less than nothing would ask for more memory than there is
+AlmanacScreen_Construct,0x401bdc->0x401beb,the text's name has 16 letters
+AlmanacScreen_Construct,0x401bfb->0x401bfd,the text is empty
+AlmanacScreen_Construct,0x401c1a->0x401c1c,the text is empty
+AlmanacScreen_Construct,0x401d97->0x401da6,the text's name has 17 letters
+AlmanacScreen_Construct,0x401e33->0x401e35,the text's name has 14 letters and lies in the text itself
+AlmanacScreen_Construct,0x401f90->0x401f92,the text's name has 15 letters and lies in the text itself
+SeedChooser_Construct,0x491c8b->0x491c9a,the text's name has 18 letters
+SeedChooser_Construct,0x491ded->0x491def,the text's name has 13 letters and lies in the text itself
+SeedChooser_Construct,0x491e86->0x491e88,the text's name has 12 letters and lies in the text itself
+SeedChooser_Construct,0x491fed->0x491fef,the text's name has 11 letters and lies in the text itself
+SeedChooser_Construct,0x49217e->0x492180,the text's name has 13 letters and lies in the text itself
+SeedChooser_Construct,0x4922c0->0x4922cf,the text's name has 16 letters
+StoreScreen_Construct,0x4989d9->0x4989db,the text's name has 7 letters and lies in the text itself
+StoreScreen_Construct,0x4989f8->0x4989fa,the text is empty
+StoreScreen_Construct,0x498a17->0x498a19,the text is empty
+StoreScreen_Construct,0x498b66->0x498b68,the text's name has 15 letters and lies in the text itself
+AwardScreen_Construct,0x407352->0x407361,the text's name has 25 letters
+AwardScreen_Construct,0x407516->0x407525,the text's name has 21 letters
+AwardScreen_Construct,0x407576->0x407585,the text's name has 21 letters
+AwardScreen_Construct,0x4075c8->0x4075d7,the text's name has 20 letters
+ChallengeScreen_Construct,0x431950->0x43195f,the text's name has 25 letters
+ChallengeScreen_Construct,0x4319ba->0x4319bc,the text's name has 14 letters and lies in the text itself
+ChallengeScreen_Construct,0x431baf->0x431bb1,the text's name has 8 letters and lies in the text itself
+TitleScreen_Construct,0x49c2e4->0x49c2f3,the text's name has 18 letters
+ChallengeScreen_Construct,0x431fab->0x431fe5,asks a second time whether it is the page of puzzles
+AwardScreen_Construct,0x407447->0x4074a5,asks a second time whether there are new achievements
+AwardScreen_Construct,0x4074b3->0x4074bb,the player's achievements were read before
+MainMenu_Construct,0x44d278->0x44d287,the text's name has 18 letters
+MainMenu_Construct,0x44d352->0x44d354,the text is empty
+MainMenu_Construct,0x44d4b1->0x44d4b3,the text is empty
+MainMenu_Construct,0x44d61c->0x44d61e,the text is empty
+MainMenu_Construct,0x44d780->0x44d782,the text is empty
+MainMenu_Construct,0x44d8d9->0x44d8db,the text is empty
+MainMenu_Construct,0x44d98d->0x44d98f,the text is empty
+MainMenu_Construct,0x44da60->0x44da62,the text is empty
+MainMenu_Construct,0x44daf5->0x44daf7,the text is empty
+MainMenu_Construct,0x44dba1->0x44dba3,the text is empty
+MainMenu_Construct,0x44dc50->0x44dc52,the text is empty
+MainMenu_Construct,0x44dd0a->0x44dd0c,the text is empty
+MainMenu_Construct,0x44de00->0x44de02,the text is empty
+MainMenu_Construct,0x44de93->0x44de95,the text is empty
+MainMenu_Construct,0x44df26->0x44df28,the text is empty
+AwardScreen_Construct,0x40761a->0x407b5b,the text's name has 17 letters
+AwardScreen_Construct,0x40767d->0x40768c,the text's name has 21 letters
+AwardScreen_Construct,0x4076cf->0x4076de,the text's name has 20 letters
+AwardScreen_Construct,0x407721->0x407b5b,the text's name has 24 letters
+AwardScreen_Construct,0x40779b->0x4077aa,the text's name has 21 letters
+AwardScreen_Construct,0x4077ec->0x4077fb,the text's name has 20 letters
+Board_Construct,0x40b704->0x40b713,the font's name has 16 letters
+Board_Destruct,0x40bd2f->0x40bd31,the pool was ended and its place cleared before
+Board_Destruct,0x40bd60->0x40bd62,the pool was ended and its place cleared before
+Board_Destruct,0x40bd92->0x40bd94,the pool was ended and its place cleared before
+Board_Destruct,0x40bdc2->0x40bdc4,the pool was ended and its place cleared before
+Board_Destruct,0x40bdf1->0x40bdf3,the pool was ended and its place cleared before
+Board_Destruct,0x40be23->0x40be25,the pool was ended and its place cleared before
+Board_Construct,0x40b6fd->0x40b713,asks a second time whether there was memory for the font
+Board_Construct,0x40b850->0x40b852,the text's name has 13 letters and lies in the text itself
+Board_Construct,0x40b8bd->0x40b8cc,the text's name has 18 letters
+Board_Construct,0x40ba07->0x40ba16,the text's name has 18 letters
+Board_Construct,0x40baa5->0x40bab4,the text's name has 25 letters
+ScreenOverlay_Draw,0x43789d->0x4378a8,the code behind it: the ending of the same widget
+ScreenOverlay_Draw,0x43789d->0x43789f,the code behind it: the ending of the same widget
+CreditScreen_Construct,0x437d88->0x437d98,asks a second time whether the text is one letter long
+CreditScreen_Construct,0x437e84->0x437e94,asks a second time whether the text is one letter long
+CreditScreen_Construct,0x4379e8->0x4379f7,the text's name has 17 letters
+CreditScreen_Construct,0x437a5e->0x437a6d,the text's name has 26 letters
+CreditScreen_Construct,0x437abd->0x437acc,the text's name has 23 letters
+CreditScreen_Construct,0x437dce->0x437ddd,the text's name has 17 letters
+CreditScreen_Construct,0x437ea3->0x437eb2,the text's name has 17 letters
+CreditScreen_Construct,0x437eec->0x437efb,the text's name has 17 letters
+MainMenu_Construct,0x44e17a->0x44e17c,the text's name has 12 letters and lies in the text itself
+MainMenu_Construct,0x44e22a->0x44e22c,the text's name has 12 letters and lies in the text itself
+MainMenu_Construct,0x44e3c2->0x44e3c4,the text's name has 13 letters and lies in the text itself
+MainMenu_Construct,0x44e144->0x44e146,the name of a cloud's layer has 11 letters and lies in the text itself
+MainMenu_Construct,0x44e192->0x44e198,the name of a cloud's layer has 11 letters and lies in the text itself
+MainMenu_Construct,0x44e2e3->0x44e2e9,the name of a flower's layer has 12 letters and lies in the text itself
+MainMenu_Construct,0x44e1ac->0x44e1ae,the cloud's animation is new: its rate is that of the file and above 0
+MainMenu_Construct,0x44e301->0x44e303,the flower's animation is new: its rate is that of the file and above 0
+MainMenu_Construct,0x44e335->0x44e3ad,the menu's animation has layers
+MainMenu_Construct,0x44e348->0x44e37a,the menu's animation has layers
+MainMenu_Construct,0x44e33b->0x44e33d,the first pose of the menu's animation was fixed when the clouds were hung on it
+MainMenu_Construct,0x44e378->0x44e37a,the menu's animation has a layer for each flower
+Credits_LoadStep,0x438153->0x438162,the text's name has 21 letters
+Credits_LoadStep,0x4381a8->0x4381b7,the text's name has 21 letters
+Credits_LoadStep,0x4381fe->0x43820d,the text's name has 21 letters
+Credits_LoadStep,0x438254->0x438263,the text's name has 21 letters
+Credits_LoadStep,0x4382a9->0x4382b8,the text's name has 21 letters
+Credits_LoadStep,0x4382ff->0x43830e,the text's name has 21 letters
+TitleScreen_Draw,0x49c5ce->0x49c5dd,the text's name has 23 letters
+TitleScreen_Draw,0x49c7b9->0x49c7c8,the text's name has 23 letters
+CreditScreen_Draw,0x43a414->0x43a416,both marks of the water are set together
+TitleScreen_Update,0x49d3d3->0x49d3d5,the second and fourth flower are not the last
+Credits_LoadStep,0x438cf8->0x438d0c,the word has five letters: a text can not end after an even number and be the same
+Credits_LoadStep,0x438df8->0x438e0c,the word has five letters: a text can not end after an even number and be the same
+Credits_LoadStep,0x438d3a->0x438d3c,the word has six letters: a text can not end after an odd number and be the same
+Credits_LoadStep,0x438e3a->0x438e3c,the word has six letters: a text can not end after an odd number and be the same
+Music_LoadFile,0x4607c2->0x4607c4,the ending is one of three with three letters
+Music_LoadFile,0x4608e7->0x4608ed,only called for three files of the game whose endings have three letters
+Music_LoadFile,0x46096b->0x46096d,only called for three files of the game whose endings have three letters
+Text_TrimName,0x463d7c->0x463d7e,the place is below the length that the loop goes to
+Text_TrimName,0x463dd0->0x463dd2,the last place is below the length
+Text_TrimName,0x463df3->0x463e01,the text is not empty here
+AvatarTermsDialog_Construct,0x5360fd->0x53610c,the text's name has 21 letters
+AvatarTermsDialog_Construct,0x53611c->0x53611e,the text is empty
+AvatarTermsDialog_Construct,0x536143->0x536145,the text is empty
+AvatarTermsDialog_Construct,0x5361f5->0x536204,the text's name has 18 letters
+AvatarTermsDialog_Draw,0x536835->0x536837,the text's name has 14 letters and lies in the text itself
+UserDialog_Construct,0x52b081->0x52b083,the text's name has 13 letters and lies in the text itself
+UserDialog_Construct,0x52b0a0->0x52b0a2,the text's name has 13 letters and lies in the text itself
+UserDialog_Construct,0x52b0c7->0x52b0c9,the text's name has 13 letters and lies in the text itself
+UserDialog_Construct,0x52b1f8->0x52b1fa,the text's name has 15 letters and lies in the text itself
+UserDialog_Construct,0x52b259->0x52b25b,the text's name has 15 letters and lies in the text itself
+UserDialog_Construct,0x52b2d2->0x52b2d4,the place comes from the same tree
+OptionsDialog_Construct,0x46234f->0x462351,the text's name has 7 letters and lies in the text itself
+OptionsDialog_Construct,0x46236e->0x462370,the text's name has 7 letters and lies in the text itself
+OptionsDialog_Construct,0x462398->0x46239a,the text's name has 7 letters and lies in the text itself
+OptionsDialog_Construct,0x462472->0x462481,the text's name has 21 letters
+OptionsDialog_Construct,0x4624c8->0x4624d7,the text's name has 22 letters
+OptionsDialog_Construct,0x46251e->0x46252d,the text's name has 18 letters
+OptionsDialog_Construct,0x462586->0x462588,the text's name has 14 letters and lies in the text itself
+OptionsDialog_Construct,0x46282e->0x46283d,the text's name has 18 letters
+OptionsDialog_Construct,0x4628a9->0x4628ab,the text's name has 9 letters and lies in the text itself
+OptionsDialog_Construct,0x462a12->0x462a21,the text's name has 27 letters
+OptionsDialog_Construct,0x46293c->0x46293e,the same question was answered the other way a moment before
+Music_LoadAll,0x460c78->0x460c87,the text's name has 20 letters
+Music_LoadAll,0x460cf3->0x460d02,the text's name has 27 letters
+Music_LoadCredits,0x460de3->0x460df2,the text's name has 28 letters
+Music_LoadCredits,0x460d6d->0x460d73,the library's own check of its places: both come from the same tree
+Music_LoadCredits,0x460d71->0x460d73,the library's own check of its places: both come from the same tree
+Music_LoadFile,0x460653->0x460655,the game loads three files; none has an ending of 16 letters
+Music_LoadFile,0x46067b->0x46067d,the game loads three files; none has an ending of 16 letters
+GameApp_Construct,0x4539e7->0x4539f6,the text's name has 18 letters
+GameApp_Destruct,0x453ab6->0x453ac0,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453ae6->0x453af0,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453bc1->0x453bcb,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453beb->0x453bf5,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453c15->0x453c1f,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453c3f->0x453c49,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Shutdown,0x453f57->0x453f62,ending the part leaves the program's pointer to it as it is
+GameApp_Shutdown,0x453f80->0x453f96,ending the part leaves the program's pointer to it as it is
 Zombatar_ButtonReleased,0x5332d0->0x533304,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332d0->0x5332d2,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332e0->0x533312,the jump table behind the code read as instructions
@@ -1601,3 +1741,5 @@ DDImage_BltRotated,0x59260b->0x59260d,the surface's number of bits was compared 
 DDImage_BltRotated,0x59268e->0x592a0a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
 DDImage_BltRotated,0x59268e->0x592694,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
 DDImage_BltRotated,0x592a1b->0x593143,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+GameApp_Destruct,0x453c69->0x453c73,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453cd5->0x453cd7,the text is empty

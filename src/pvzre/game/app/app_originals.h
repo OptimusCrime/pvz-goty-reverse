@@ -181,23 +181,23 @@ void Coin_Initialise(Coin* coin, int x, int y, int way, CoinKind type);
 void Coin_Update(Coin* coin);
 void Coin_Draw(Coin* coin, Graphics* g);
 void Store_PointerOver(StoreScreen* store);
-ORIGINAL(0x45CA20, int, Date_DaysSince2000, (), )
+int Date_DaysSince2000();
 bool ZenGarden_IsFull(Garden* garden, bool withPlantsLyingAbout);
 void ZenGarden_StartLesson(Garden* garden);
 // Screens and dialogs, made in memory of their own
 ORIGINAL(0x69FD92, void*, NewBlock, (int size), STACK(0))
-ORIGINAL(0x498920, StoreScreen*, StoreScreen_Construct, (void* place, App* app), STACK(1) STACK(0))
-ORIGINAL(0x491B50, SeedChooser*, SeedChooser_Construct, (void* place), STACK(0))
-ORIGINAL(0x40B060, Board*, Board_Construct, (void* place, App* app), STACK(0) REG(ecx, 1))
-ORIGINAL(0x4378B0, void*, CreditScreen_Construct, (void* place, App* app), STACK(0) REG(ecx, 1))
-ORIGINAL(0x431870, void*, ChallengeScreen_Construct, (void* place, App* app, int page), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x407290, void*, AwardScreen_Construct, (void* place, App* app, int kind, bool achievements), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x44D1F0, void*, MainMenu_Construct, (void* place, App* app), STACK(1) STACK(0))
+StoreScreen* StoreScreen_Construct(void* place, App* app);
+SeedChooser* SeedChooser_Construct(void* place);
+Board* Board_Construct(void* place, App* app);
+void* CreditScreen_Construct(void* place, App* app);
+void* ChallengeScreen_Construct(void* place, App* app, int page);
+void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements);
+void* MainMenu_Construct(void* place, App* app);
 void* ContinueDialog_Construct(void* place, App* app);
-ORIGINAL(0x52AFC0, void*, UserDialog_Construct, (void* place, App* app), STACK(1) STACK(0))
-ORIGINAL(0x462290, void*, OptionsDialog_Construct, (void* place, App* app, bool fromMenu), STACK(2) STACK(1) STACK(0))
+void* UserDialog_Construct(void* place, App* app);
+void* OptionsDialog_Construct(void* place, App* app, bool fromMenu);
 void* BaseDialog_Construct(void* place, App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
-ORIGINAL(0x401B20, AlmanacScreen*, AlmanacScreen_Construct, (void* place, App* app), STACK(1) STACK(0))
+AlmanacScreen* AlmanacScreen_Construct(void* place, App* app);
 void Almanac_MakePictures(AlmanacScreen* almanac, int page);
 void Almanac_FreePictures(AlmanacScreen* almanac);
 void BaseDialog_Removed(void* place, void* manager);
@@ -232,7 +232,7 @@ void Store_BuyItem(StoreScreen* store, int item);
 ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Message_LayOut(Message* message);
 void Button_SetText(void* button, const Text* text);
-ORIGINAL(0x52B650, void, UserDialog_SelectedName, (void* dialog, Text* result), REG(ecx, 0) REG(esi, 1))
+Text* UserDialog_SelectedName(void* place, Text* result);
 Player* PlayerList_ByName(PlayerList* list, const Text* name);
 void GameSelector_SyncPlayer(void* screen, bool changed);
 // Widgets of the window system

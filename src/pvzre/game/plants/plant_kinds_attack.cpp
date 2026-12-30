@@ -181,7 +181,7 @@ void Plant_UpdateCobCannon(Plant* plant) {
         Animation& body = BodyOf(plant);
         AnimationTrack& cob = TrackOf(body, "CobCannon_cob");
         int room[4];
-        const int* colour = Colour_Flash(room, plant->board->counter, 75);
+        const int* colour = &Colour_Flash(reinterpret_cast<Colour*>(room), 75, plant->board->counter)->red;
         for (int i = 0; i < 4; ++i) cob.colour[i] = colour[i];
     } else if (plant->state == PlantState::CannonFires) {
         if (Reanim_PassedTime(&BodyOf(plant), 0.48f)) App_PlaySoundGroup(plant->app, 76);

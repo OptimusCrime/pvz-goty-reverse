@@ -22,7 +22,7 @@ ORIGINAL(0x69FD92, void*, Picture_New, (int size), STACK(0))
 ORIGINAL(0x68EAD7, void*, Picture_NewPixels, (std::uint32_t size), STACK(0))
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
-ORIGINAL(0x5210D0, void, Image_FillEdges, (void* picture), REG(edi, 0))
+void Image_FillEdges(void* picture);
 ORIGINAL(0x59E760, void, Graphics_Construct, (Graphics* g, void* target), STACK(1) REG(ecx, 0))
 ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
 ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))

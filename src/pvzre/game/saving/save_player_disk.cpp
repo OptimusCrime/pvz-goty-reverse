@@ -100,12 +100,4 @@ void Player_SaveToCloud(Player* player) {
 }
 REPLACE_VOID(0x470CD0, 0, Player_SaveToCloud, ecx)
 
-// A plant for the garden, not yet on a place.
-void PottedPlant_New(PottedPlant* plant, PlantKind type) {
-    std::memset(plant, 0, sizeof(PottedPlant));
-    plant->type = type;
-    plant->facing = RandomBelow(2);
-    plant->wateringsWanted = 3 + RandomBelow(3);
-}
-REPLACE_VOID(0x470EB0, 4, PottedPlant_New, esi, s0)
 }  // namespace pvzre

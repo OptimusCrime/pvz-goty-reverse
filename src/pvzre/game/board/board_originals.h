@@ -93,7 +93,7 @@ bool Zombie_FitsWaterRow(ZombieKind type);
 bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 Plant* PlantPool_Allocate(Pool<Plant>* pool);
 Projectile* ProjectilePool_Allocate(Pool<Projectile>* pool);
-ORIGINAL(0x4219D0, Zombie*, ZombiePool_Allocate, (Pool<Zombie>* pool), REG(esi, 0))
+Zombie* ZombiePool_Allocate(Pool<Zombie>* pool);
 void Plant_Initialise(Plant* plant, int column, int row, PlantKind type, PlantKind copied);
 void Projectile_Initialise(Projectile* shot, int x, int y, int order, int row, ShotKind type);
 void Plant_Remove(Plant* plant);
@@ -219,7 +219,7 @@ bool Button_IsUsable(Button* button);
 bool App_KnowsAlmanac(App* app);
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatWord, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x422110, void, ZombiePool_Clear, (Pool<Zombie>* pool), REG(edi, 0))
+void ZombiePool_Clear(Pool<Zombie>* pool);
 
 // One sound of a group, a little higher or lower each time where the group says so.
 inline void PlayGroup(const App& app, int group) {

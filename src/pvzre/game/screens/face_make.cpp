@@ -174,7 +174,6 @@ void Zombatar_SavePicture(Zombatar* screen) {
 REPLACE_VOID(0x535540, 0, Zombatar_SavePicture, ecx)
 
 // The dialog around the screen: beside it a zombie with the face on a piece of lawn.
-namespace {
 struct ZombatarDialog : BaseDialog {
     App* app;
     Zombie* zombie;
@@ -182,6 +181,7 @@ struct ZombatarDialog : BaseDialog {
     Zombatar* screen;
 };
 static_assert(offsetof(ZombatarDialog, app) == 0x18C && offsetof(ZombatarDialog, screen) == 0x19C);
+namespace {
 void FreeZombie(ZombatarDialog* dialog) {
     if (!dialog->zombie) return;
     Zombie_FreeWithAttachment(dialog->zombie);

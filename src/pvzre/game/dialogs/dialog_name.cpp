@@ -3,6 +3,7 @@
 
 namespace pvzre {
 struct EditListener;
+Edit* NameField_Construct(BaseDialog* dialog, void* listener);
 void EditWidget_AddWidthCheckFont(Edit* edit, void* font, int width);
 namespace {
 struct NameDialog : BaseDialog { void* editListener; App* hears; Edit* edit; };
@@ -11,7 +12,6 @@ constexpr std::uint32_t kTable = 0x6F2510, kListenerTable = 0x6F93D8, kEditTable
 constexpr int kNewPlayer = 30, kRename = 32;
 VARIABLE(Picture*, g_editPicture, 0x72F510)
 VARIABLE(void*, g_nameFont, 0x72EC00)
-ORIGINAL(0x45C830, Edit*, NameField_Construct, (BaseDialog* dialog, void* listener), STACK(1) REG(edi, 0))
 ORIGINAL(0x6A0AC3, int, IsLetterOrDigit, (int letter), STACK(0))
 }  // namespace
 

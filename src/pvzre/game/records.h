@@ -719,6 +719,7 @@ struct Board { union { char all[0x57D8];
     AT(0x164, Button*, startButton);  // last stand
     AT(0x168, bool, startButtonPressed);
     AT(0x16C, ToolTip*, toolTip);
+    AT(0x170, void*, testFont);
     AT(0x174, Intro*, intro);
     AT(0x17C, bool, paused);
     AT_LIST(0x180, SquareKind, squares, [9][6]);  // kind of each square, by column

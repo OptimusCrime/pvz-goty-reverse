@@ -55,7 +55,7 @@ void GameSelector_PlaceButtons(MainMenu* menu) {
     const bool garden = App_KnowsGarden(app) || menu->showsAll;
     Open(menu->almanac, almanac);
     Open(menu->store, store);
-    Open(menu->changePlayer, true);
+    Open(menu->faces, true);
     Animation* const body = AnimationOf(menu, menu->animation);
     Reanim_SetGroupByPrefix(body, g_menuShadow, almanac || store ? 0 : -1);  // of the book, the key, or both
     if (almanac || store) TrackOf(body, g_menuShadow).picture = almanac && store ? nullptr : almanac ? g_menuAlmanacShadow : g_menuKeyShadow;

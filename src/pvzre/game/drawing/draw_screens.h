@@ -23,7 +23,7 @@ ORIGINAL(0x59F2C0, void, Graphics_DrawImagePart, (Graphics* g, void* picture, in
 ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x59F130, void, Graphics_DrawString, (Graphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Button_Draw(Button* record, Graphics* g);
-ORIGINAL(0x5213C0, Colour*, Colour_Flash, (Colour* result, int period, int now), STACK(2) REG(edi, 0) REG(esi, 1))
+Colour* Colour_Flash(Colour* result, int period, int now);
 ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
 ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
