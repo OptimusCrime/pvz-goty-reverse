@@ -89,7 +89,8 @@ REPLACE_VOID(0x46B1E0, 0, Plant_UpdateGlowAndRecoil, eax)
 
 // The nuts of the bowling levels: roll to the right, bounce off what they hit into another row; money for hitting several.
 void Plant_UpdateRolling(Plant* plant) {
-    constexpr int kUp = 28, kDown = 29, kPlayerMoney = 3, kSilver = 1, kGold = 2;
+    constexpr PlantState kUp = PlantState::BowlsUp, kDown = PlantState::BowlsDown;
+    constexpr int kPlayerMoney = 3;
     Rect& place = plant->place;
     Board* board = plant->board;
     App* app = plant->app;
@@ -100,18 +101,18 @@ void Plant_UpdateRolling(Plant* plant) {
         place.x = static_cast<int>(static_cast<double>(place.x) - speed);
         if (place.x > 800) Plant_Remove(plant);
     }
-    if (plant->state == kUp) place.y -= 2;
-    else if (plant->state == kDown) place.y += 2;
+    if (plant->state == PlantState::BowlsUp) place.y -= 2;
+    else if (plant->state == PlantState::BowlsDown) place.y += 2;
     const int apart = Board_ColumnToPixelY(board, 0, plant->row) - place.y;
     if (apart < -2 || apart > 2) return;  // between two rows
 
-    const auto turn = [plant](int way) {
+    const auto turn = [plant](PlantState way) {
         plant->state = way;
         if (way == kUp) --plant->row;
         plant->drawOrder = Plant_DrawOrder(plant);
         if (way == kDown) ++plant->row;
     };
-    int way = plant->state;
+    PlantState way = plant->state;
     if (way == kUp && plant->row == 0) way = kDown;
     else if (way == kDown && plant->row == 4) way = kUp;
     Zombie* z = Plant_FindTarget(plant, plant->row, 0);
@@ -135,11 +136,11 @@ void Plant_UpdateRolling(Plant* plant) {
     board->shakeTime = 12;
     board->shakeX = 1;
     board->shakeY = -2;
-    if (!giant && !(z->shield == 1 && plant->state != 0) && z->shield) {
+    if (!giant && !(z->shield == ShieldKind::Door && plant->state != PlantState::Plain) && z->shield != ShieldKind::None) {
         Zombie_DamageShield(z, 400, 0);
-    } else if (!giant && !z->shield && z->headItem) {
-        if (z->headItem == 2) App_PlaySoundGroup(app, 46);
-        else if (z->headItem == 1) App_PlaySoundGroup(app, 58);
+    } else if (!giant && z->shield == ShieldKind::None && z->headItem != HeadItem::None) {
+        if (z->headItem == HeadItem::Bucket) App_PlaySoundGroup(app, 46);
+        else if (z->headItem == HeadItem::Cone) App_PlaySoundGroup(app, 58);
         Zombie_DamageHeadItem(z, 900, 0);
     } else {
         Zombie_TakeDamage(z, 0, 1800);
@@ -149,24 +150,24 @@ void Plant_UpdateRolling(Plant* plant) {
         const int hits = ++plant->actionTime;
         if (hits >= 2) App_PlaySoundGroup(app, 4);
         if (hits == 2) {
-            Board_AddCoin(board, x, y, kSilver, kPlayerMoney);
+            Board_AddCoin(board, x, y, CoinKind::Silver, kPlayerMoney);
         } else if (hits == 3) {
-            Board_AddCoin(board, x - 5, y, kSilver, kPlayerMoney);
-            Board_AddCoin(board, x + 5, y, kSilver, kPlayerMoney);
+            Board_AddCoin(board, x - 5, y, CoinKind::Silver, kPlayerMoney);
+            Board_AddCoin(board, x + 5, y, CoinKind::Silver, kPlayerMoney);
         } else if (hits == 4) {
-            Board_AddCoin(board, x - 10, y, kSilver, kPlayerMoney);
-            Board_AddCoin(board, x, y, kSilver, kPlayerMoney);
-            Board_AddCoin(board, x + 10, y, kSilver, kPlayerMoney);
+            Board_AddCoin(board, x - 10, y, CoinKind::Silver, kPlayerMoney);
+            Board_AddCoin(board, x, y, CoinKind::Silver, kPlayerMoney);
+            Board_AddCoin(board, x + 10, y, CoinKind::Silver, kPlayerMoney);
         } else if (hits >= 5) {
-            Board_AddCoin(board, x, y, kGold, kPlayerMoney);
+            Board_AddCoin(board, x, y, CoinKind::Gold, kPlayerMoney);
             Board_UnlockAchievement(board, 8);
         }
     }
     if (giant) {
         if (IsOneOf(way, kUp, kDown)) turn(way);
-    } else if (plant->row == 4 || plant->state == kDown) {
+    } else if (plant->row == 4 || plant->state == PlantState::BowlsDown) {
         turn(kUp);
-    } else if (plant->row == 0 || plant->state == kUp) {
+    } else if (plant->row == 0 || plant->state == PlantState::BowlsUp) {
         turn(kDown);
     } else {
         turn(RandomBelow(2) ? kUp : kDown);
@@ -177,7 +178,7 @@ REPLACE_VOID(0x4690C0, 0, Plant_UpdateRolling, edi)
 void Plant_UpdateByType(Plant* plant) {
     App* app = plant->app;
     if (!plant->onBoard || IsOneOf(app->mode, Mode::Garden, Mode::Tree)) return;
-    if ((plant->state == 2 || plant->flat) && --plant->removeTime < 0) { Plant_Remove(plant); return; }
+    if ((plant->state == PlantState::GoesOff || plant->flat) && --plant->removeTime < 0) { Plant_Remove(plant); return; }
     if (plant->wakeTime > 0) {
         --plant->wakeTime;
         if (plant->wakeTime == 60) App_PlaySoundGroup(app, 83);
@@ -188,15 +189,15 @@ void Plant_UpdateByType(Plant* plant) {
     if (plant->stateTime > 0) --plant->stateTime;
     if (App_IsNutLevel(app)) { Plant_UpdateRolling(plant); return; }
 
-    const auto restIfDone = [plant](int from) { if (plant->state == from && plant->stateTime == 0) plant->state = 0; };
+    const auto restIfDone = [plant](PlantState from) { if (plant->state == from && plant->stateTime == 0) plant->state = PlantState::Plain; };
     switch (plant->type) {
         case PlantKind::Squash: Plant_UpdateSquash(plant); break;
         case PlantKind::DoomShroom: Plant_UpdateDoomOrIceCharge(plant); break;
-        case PlantKind::IceShroom: if (!plant->asleep && plant->state != 2) { plant->state = 2; plant->effectTime = 100; } break;
+        case PlantKind::IceShroom: if (!plant->asleep && plant->state != PlantState::GoesOff) { plant->state = PlantState::GoesOff; plant->effectTime = 100; } break;
         case PlantKind::Chomper: Plant_UpdateChomper(plant); break;
         case PlantKind::Blover: Plant_UpdateBlover(plant); break;
-        case PlantKind::FlowerPot: restIfDone(47); break;
-        case PlantKind::LilyPad: restIfDone(48); break;
+        case PlantKind::FlowerPot: restIfDone(PlantState::PotLands); break;
+        case PlantKind::LilyPad: restIfDone(PlantState::LeafLands); break;
         case PlantKind::Imitater: Plant_UpdateImitater(plant); break;
         case PlantKind::CoffeeBean: Plant_RemoveWhenShown(plant); break;
         case PlantKind::UmbrellaLeaf: Plant_UpdateUmbrella(plant); break;
@@ -221,8 +222,8 @@ REPLACE_VOID(0x469550, 0, Plant_UpdateByType, eax)
 // On the lawn only while the level runs; the bowling levels and those that show themselves go on before that.
 void Plant_Update(Plant* plant) {
     App* app = plant->app;
-    const bool early = app->state == 2 && App_IsNutLevel(app);
-    if (plant->onBoard && !early && app->mode != Mode::Garden && app->state != 3) {
+    const bool early = app->state == AppState::Intro && App_IsNutLevel(app);
+    if (plant->onBoard && !early && app->mode != Mode::Garden && app->state != AppState::Playing) {
         const Intro* intro = plant->board->intro;
         if (!(IsOneOf(intro->app->mode, Mode::Advert, Mode::Credits) && !intro->done)) return;
     }

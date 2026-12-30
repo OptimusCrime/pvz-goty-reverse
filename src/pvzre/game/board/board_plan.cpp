@@ -143,7 +143,7 @@ void Board_NextRound(Board* board) {
     Board_ClearWaveList(board, true);
     board->finished = false;
     Board_PrepareWaves(board);
-    board->app->state = 2;
+    board->app->state = AppState::Intro;
     GameApp_ShowSeedChooser(board->app);
     Intro_Start(board->intro);
     SeedBank_Refresh(board->bank);
@@ -212,7 +212,7 @@ void Board_ScatterGraves(Challenge* challenge, int count) {
         WeightedSquare* square = WeightedPick_Grid(squares, found);
         for (Plant& p : Each<Plant>(challenge->board)) if (p.column == square->column && p.row == square->row) Plant_Remove(&p);
         GridItem* grave = GridItemPool_Allocate(&challenge->board->gridItems);
-        grave->type = 1;
+        grave->type = ItemKind::Grave;
         grave->count = -RandomBelow(50);
         grave->drawOrder = square->row * 10000 + 301003;
         grave->column = square->column;

@@ -51,10 +51,10 @@ constexpr int kRepeat = 4, kRamping = 0x200;
 
 ORIGINAL(0x6307E0, void, Pieces_Construct, (PieceTree* pieces, void* order, void* memory), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x619870, void, FmodPieces_Construct, (PieceTree* pieces, void* order, void* memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x62DC90, MusicLibrary*, FMod_Load, (MusicLibrary* fmod, const char* file), STACK(1) REG(ecx, 0))
+MusicLibrary* FMod_LoadLibrary(MusicLibrary* fmod, const char* file);
 ORIGINAL(0x6308E0, void, Pieces_Destruct, (PieceTree* pieces), REG(ecx, 0))
 ORIGINAL(0x630D50, void, FmodPieces_Destruct, (PieceTree* pieces), REG(ecx, 0))
-ORIGINAL(0x62BAB0, MusicLibrary*, Bass_Load, (MusicLibrary* bass, const char* file), STACK(1) REG(ecx, 0))
+MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file);
 ORIGINAL(0x6A1EC4, void, Program_End, (int result), STACK(0))
 
 double DSoundManager_GetMasterVolume(SoundManager*) {
@@ -105,10 +105,10 @@ void Take(void*& library, int users, int size, Load load, int file, int complain
 }
 }  // namespace
 
-void Bass_AddReference() { Take(g_scorePlayer, 0x731D88, 0xD4, Bass_Load, 0x702560, 0x70256C); }
+void Bass_AddReference() { Take(g_scorePlayer, 0x731D88, 0xD4, Bass_LoadLibrary, 0x702560, 0x70256C); }
 REPLACE_VOID(0x62C510, 0, Bass_AddReference, ecx)
 
-void FMod_AddReference() { Take(g_fmod, 0x731D90, 0x80, FMod_Load, 0x702B64, 0x702B70); }
+void FMod_AddReference() { Take(g_fmod, 0x731D90, 0x80, FMod_LoadLibrary, 0x702B64, 0x702B70); }
 REPLACE_VOID(0x62E250, 0, FMod_AddReference, ecx)
 
 FmodPlayer* FModMusicInterface_Construct(FmodPlayer* player, void*) {

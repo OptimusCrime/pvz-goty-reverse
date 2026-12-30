@@ -99,6 +99,8 @@ struct AlmanacScreen { union { char all[0x910];
 }; };
 constexpr ZombieKind kNoZombie = static_cast<ZombieKind>(-1);
 ORIGINAL(0x69FD0A, void, FreeBlock, (void* block), STACK(0))
+ORIGINAL(0x68EAD7, void*, NewArray, (int size), STACK(0))
+ORIGINAL(0x6A00DB, void, FreeArray, (void* block), STACK(0))
 // A text that the original makes in place; it is given back at the end.
 struct MadeText : Text { MadeText() { capacity = 0; } ~MadeText() { if (capacity >= 16) FreeBlock(elsewhere); } };
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
@@ -111,11 +113,12 @@ ORIGINAL(0x606380, Text*, Text_WithThousands, (Text* result, int number), STACK(
 ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x45C050, void, String_Clear, (Text* text), REG(eax, 0))
 ORIGINAL(0x445E30, int, String_IndexOf, (const Text* text, const char* what, int length, int from), STACK(2) STACK(1) STACK(0) REG(eax, 3))
+ORIGINAL(0x607010, Text*, Text_FormatName, (Text* result, const char* pattern, const char* name), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatNumbers, (Text* result, const char* pattern, int first, int second), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x527E40, bool, Text_Exists, (const Text* name), REG(edx, 0))
+bool Text_Exists(const Text* name);
 ORIGINAL(0x607010, Text*, Text_FormatOne, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x527B80, Text*, Text_Find, (Text* result, const Text* name), STACK(0) REG(ecx, 1))  // from the table of texts
+Text* Text_Find(Text* result, const Text* name);  // from the table of texts
 ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
 ORIGINAL(0x522170, void, String_ReplacePart, (Text* text, int at, int length, const Text* by, int from, int most), STACK(4) STACK(3) STACK(2) STACK(0) REG(esi, 1) REG(eax, 5))
 ORIGINAL(0x528970, void, String_ReplaceChars, (Text* text, int at, int count), STACK(2) REG(edi, 0) REG(eax, 1))  // one letter by so many others
@@ -174,7 +177,7 @@ void Reanim_Update(Animation* animation);
 void Attachment_Free(Attachment* attachment);
 // The shop
 Coin* CoinPool_Allocate(Pool<Coin>* pool);
-void Coin_Initialise(Coin* coin, int x, int y, int way, int type);
+void Coin_Initialise(Coin* coin, int x, int y, int way, CoinKind type);
 void Coin_Update(Coin* coin);
 void Coin_Draw(Coin* coin, Graphics* g);
 void Store_PointerOver(StoreScreen* store);

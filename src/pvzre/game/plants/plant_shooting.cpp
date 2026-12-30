@@ -23,7 +23,7 @@ void StartHead(Animation& head, const char* part, float rate, int mixing) {
 // A row the threepeater may shoot into: one that is there and not bare; in the sled level bare ones, too.
 bool CanShootInto(const Board* board, int row) {
     if (row < 0 || row > 5) return false;
-    return (board->app->mode == Mode::Bobsled && row <= 4) || board->rowKinds[row] != 0;
+    return (board->app->mode == Mode::Bobsled && row <= 4) || board->rowKinds[row] != RowKind::Bare;
 }
 constexpr float kStarSpeed = 3.33f;
 }  // namespace
@@ -50,7 +50,7 @@ bool Plant_StartAction(Plant* plant, int row, int way) {
         plant->shotTime = twice ? 26 : gatling ? 100 : 35;
         return true;
     }
-    if (plant->state == 32) {  // a cactus standing high
+    if (plant->state == PlantState::CactusHigh) {  // a cactus standing high
         Plant_PlayTrack(plant, "anim_shootinghigh", kHold, 35, 20);
         plant->shotTime = 23;
     } else if (type == PlantKind::GloomShroom) {
@@ -71,7 +71,7 @@ bool Plant_StartAction(Plant* plant, int row, int way) {
                 if (RandomBelow(4) == 0) {  // butter lies in the basket this time
                     Reanim_SetGroupByPrefix(&BodyOf(plant), "Cornpult_butter", 0);
                     Reanim_SetGroupByPrefix(&BodyOf(plant), "Cornpult_kernal", -1);
-                    plant->state = 39;
+                    plant->state = PlantState::ButterNext;
                 }
                 plant->shotTime = 30;
                 break;
@@ -172,8 +172,8 @@ void Plant_UpdateShooting(Plant* plant) {
                 break;
             }
             case PlantKind::Cactus:
-                if (plant->state == 32) Plant_StartAction(plant, plant->row, 0);
-                else if (plant->state == 30) Plant_StartAction(plant, plant->row, 1);
+                if (plant->state == PlantState::CactusHigh) Plant_StartAction(plant, plant->row, 0);
+                else if (plant->state == PlantState::CactusLow) Plant_StartAction(plant, plant->row, 1);
                 break;
             default: Plant_StartAction(plant, plant->row, 0);
         }

@@ -4,8 +4,6 @@
 
 namespace pvzre {
 namespace {
-VARIABLE(Picture*, g_itemFrame, 0x72F044)
-VARIABLE(Picture*, g_finishPicture, 0x72EEE0)
 Picture*& TabPicture(int tab) {
     static constexpr std::uint32_t kPictures[] = {0x72EC74, 0x72ED0C, 0x72F7AC, 0x72F858, 0x72F064, 0x72F054, 0x72F634, 0x72F338, 0x72F2DC};
     return *reinterpret_cast<Picture**>(kPictures[tab]);
@@ -19,21 +17,20 @@ void ShowColours(Zombatar* screen, int kind, int chosen) {
 
 FacePart* Zombatar_ChosenPart(const int* face, const int* choice) {
     constexpr std::uint32_t kTables[] = {0, 0x7249F0, 0x724540, 0x724BD0, 0x724180, 0x723F00, 0x724770, 0x724E28, 0x725058};
-    constexpr int kRow = 40;
     int part = face[kChoices + *choice];
     if (part == kNothing || *choice < 1 || *choice > 8) return nullptr;
     if (part >= 17) part -= static_cast<unsigned>(part) / 17;  // the empty places of the pages do not count
-    return reinterpret_cast<FacePart*>(kTables[*choice] + part * kRow);
+    return reinterpret_cast<FacePart*>(kTables[*choice] + part * sizeof(FacePart));
 }
 REPLACE(0x533DC0, 0, Zombatar_ChosenPart, ecx, eax)
 
 void Zombatar_SyncColours(Zombatar* screen) {
-    constexpr int kNoItems = 3, kNoColours = 4, kPlain = 47;
+    constexpr int kNoItems = 3;
     const int choice = screen->choice;
     if (!screen->items) return ShowColours(screen, 0, screen->face[choice]);
-    if (screen->face[kChoices + choice] == kNothing) return ShowColours(screen, kNoItems, kPlain);
-    const int kind = FieldAt<int>(Zombatar_ChosenPart(screen->face, &screen->choice), 0x18);
-    if (kind == kNoColours) return ShowColours(screen, kNoColours, kPlain);
+    if (screen->face[kChoices + choice] == kNothing) return ShowColours(screen, kNoItems, kPlainColour);
+    const int kind = Zombatar_ChosenPart(screen->face, &screen->choice)->colourKind;
+    if (kind == kColourless) return ShowColours(screen, kColourless, kPlainColour);
     ShowColours(screen, kind, screen->face[choice]);
 }
 REPLACE_VOID(0x533E90, 0, Zombatar_SyncColours, eax)
@@ -50,7 +47,7 @@ int Zombatar_ItemAt(Zombatar* screen, const int* x, const int* y) {
 REPLACE(0x533CE0, 8, Zombatar_ItemAt, esi, s0, s1)
 
 void Zombatar_NewFace(Zombatar* screen) {
-    constexpr int kBackdrop = 8, kFirstBackdrop = 4, kPlain = 47;
+    constexpr int kFirstBackdrop = 4;
     screen->choice = 0;
     screen->items = 0;
     screen->pointed = screen->chosenItem = kNothing;
@@ -59,7 +56,7 @@ void Zombatar_NewFace(Zombatar* screen) {
     screen->onPage = 0;
     for (int i = 0; i < kChoices; ++i) {
         screen->face[kChoices + i] = i == kBackdrop ? kFirstBackdrop : kNothing;
-        screen->face[i] = i == kBackdrop ? kPlain : i ? kNothing : 0;
+        screen->face[i] = i == kBackdrop ? kPlainColour : i ? kNothing : 0;
     }
     ShowColours(screen, 0, screen->face[0]);
     const int height = Picture_Height(g_finishPicture);

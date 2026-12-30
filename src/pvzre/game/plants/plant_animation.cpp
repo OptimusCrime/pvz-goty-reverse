@@ -74,8 +74,8 @@ REPLACE_VOID(0x46A840, 0, Plant_UpdateBlinking, eax)
 void Plant_BlinkTimer(Plant* plant) {
     plant->blinkTime = RandomBelow(400) + 400;
     if (Plant_IsAbsent(plant) || plant->shotTime) return;
-    if (plant->type == PlantKind::PotatoMine && plant->state != 16) return;
-    if (IsOneOf(plant->state, 31, 32, 33, 26, 27)) return;
+    if (plant->type == PlantKind::PotatoMine && plant->state != PlantState::MineReady) return;
+    if (IsOneOf(plant->state, PlantState::CactusRises, PlantState::CactusHigh, PlantState::CactusComesDown, PlantState::MagnetPulls, PlantState::MagnetRests)) return;
     Plant_StopBlink(plant);
     Animation* body = FindAnimation(plant->app, plant->animations[0]);
     if (!body) return;

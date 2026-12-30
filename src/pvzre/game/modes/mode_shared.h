@@ -13,8 +13,8 @@ int Board_PixelToColumn(Board* board, int x, int y);
 int Board_PixelToRow(Board* board, int x, int y);
 int Board_ColumnToPixelX(Board* board, int column, int row);
 int Board_ColumnToPixelY(Board* board, int column, int row);
-int Board_CountCoins(Board* board, int type);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+int Board_CountCoins(Board* board, CoinKind type);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 int Plant_DrawOrder(Plant* plant);
 
 // The record an id stands for where the original does not ask whether it is still there.

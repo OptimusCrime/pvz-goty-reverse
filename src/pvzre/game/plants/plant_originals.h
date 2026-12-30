@@ -40,7 +40,7 @@ bool App_IsVasePuzzle(App* app);
 bool Board_IsEnding(Board* board);
 bool Board_CannonFitsAt(Board* board, int column, int row);
 void Board_PlantsAt(PlantsOn* found, Board* board, int column, int row);
-Coin* Board_AddCoin(Board* board, int x, int y, int type, int way);
+Coin* Board_AddCoin(Board* board, int x, int y, CoinKind type, int way);
 void Board_DropReward(Board* board, int x, int y, int times);
 float Board_GroundHeight(Board* board, int row, float x);
 void GridItem_Remove(GridItem* item);

@@ -78,7 +78,7 @@ void InLevel(const Board* board) {
     g_wait = !bank || bank->count == 0 ? 15 : Chance(50) ? 20 : 100;
 }
 void Idea(App* app) {
-    constexpr int kPlaying = 3, kYes = 1000;
+    constexpr int kYes = 1000;
     g_between = 3; g_wait = 20; std::vector<Found> buttons; Buttons(reinterpret_cast<const char*>(app->keys), {0, 0}, buttons);
     if (app->dialogCount > 0) {
         if (!(Chance(85) && Press(buttons, kYes)) && !buttons.empty()) g_clicks.push_back(buttons[Below(static_cast<int>(buttons.size()))].middle);
@@ -88,7 +88,7 @@ void Idea(App* app) {
     else if (app->challengeScreen) InList();
     else if (app->seedChooser && app->board) ChoosePlants(app->board);
     else if (app->awardScreen) { g_clicks.push_back({402, 536}); g_wait = 40; }
-    else if (app->board && (app->state == kPlaying || !strcmp(g_kind, "menu"))) InLevel(app->board);
+    else if (app->board && (app->state == pvzre::AppState::Playing || !strcmp(g_kind, "menu"))) InLevel(app->board);
     else if (!app->board && !buttons.empty()) g_clicks.push_back(buttons[Below(static_cast<int>(buttons.size()))].middle);
     else g_wait = 40;
 }

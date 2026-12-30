@@ -121,12 +121,12 @@ void StartMatchThree(Challenge* challenge) {
 }  // namespace
 
 void Challenge_InitLevel(Challenge* challenge) {
-    constexpr int kHammerInHand = 7, kStormBegins = 5, kLessonSlotMachine = 13, kIcePlace = 400, kForEver = 0x7FFFFFFF;
+    constexpr int kStormBegins = 5, kIcePlace = 400, kForEver = 0x7FFFFFFF;
     const App& app = *challenge->app;
     const auto is = [&app](auto... modes) { return IsOneOf(app.mode, modes...); };
     Board* board = challenge->board;
     if (IsHammerLevel(app)) {
-        board->hand->holds = kHammerInHand;
+        board->hand->holds = Holds::Hammer;
         FirstWaveIn(challenge, 200);
     }
     if (IsStormLevel(app)) {
@@ -135,8 +135,7 @@ void Challenge_InitLevel(Challenge* challenge) {
     }
     if (is(Mode::IceAge))
         for (int row = 0; row < 6; ++row) {
-            constexpr int kWater = 2;
-            if (board->rowKinds[row] == kWater) continue;
+            if (board->rowKinds[row] == RowKind::Water) continue;
             board->iceFrom[row] = kIcePlace;
             board->iceTime[row] = kForEver;
         }
@@ -158,7 +157,7 @@ void Challenge_InitLevel(Challenge* challenge) {
     if (is(Mode::Picture2)) ShowGoal(challenge, names::picture2Goal);
     if (is(Mode::Picture3)) ShowGoal(challenge, names::picture3Goal);
     if (is(Mode::Picture)) ShowGoal(challenge, names::pictureGoal);
-    if (app.board && is(Mode::SlotMachine)) Tutorial_SetState(board, kLessonSlotMachine);
+    if (app.board && is(Mode::SlotMachine)) Tutorial_SetState(board, Lesson::SlotsStart);
     if (is(Mode::Beghouled, Mode::BeghouledTwist)) StartMatchThree(challenge);
     if (app.board && is(Mode::Adventure) && IsOneOf(app.player->level, 10, 20, 30)) {
         FirstWaveIn(challenge, 100);

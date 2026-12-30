@@ -27,10 +27,9 @@ int PictureHeight(void* picture) { return static_cast<int*>(picture)[10]; }
 // In the dark or behind fog the buttons are drawn over it.
 bool ButtonsOnTop(const Board& board) { return !(IsStormLevel(*board.app) || board.app->mode == Mode::StormyNight) && board.scene == Scene::Fog; }
 bool HeldPotOf(Glow* glow, PottedPlant** pot) {
-    enum { kGardenPlant = 3, kWheelbarrow = 5, kWheelbarrowTool = 16 };
     const Board& board = *glow->board;
-    if (IsOneOf(board.hand->holds, kWheelbarrowTool, kWheelbarrow)) *pot = ZenGarden_InWheelbarrow(glow->app->garden);
-    else if (board.hand->holds == kGardenPlant) *pot = &glow->app->player->pots[board.plants.block[board.hand->gardenPlant & 0xFFFF].pot];
+    if (IsOneOf(board.hand->holds, Holds::Wheelbarrow, Holds::BarrowPlant)) *pot = ZenGarden_InWheelbarrow(glow->app->garden);
+    else if (board.hand->holds == Holds::GardenPlant) *pot = &glow->app->player->pots[board.plants.block[board.hand->gardenPlant & 0xFFFF].pot];
     else return false;
     return *pot != nullptr;
 }
@@ -70,7 +69,7 @@ REPLACE_VOID(0x41DFF0, 8, Board_DrawFog, s0, s1)
 
 // The menu button and the one for starting; they go out of the picture when the tree's shop opens.
 void Board_DrawModeButton(Board* board, Graphics* g) {
-    constexpr int kLeaving = 8, kLessonMenu = 27, kLessonShop = 25, kUp = -10, kRight = 678;
+    constexpr int kLeaving = 8, kUp = -10, kRight = 678;
     if (board->app->mode == Mode::Garden) {
         const Challenge& c = *board->challenge;
         if (c.state == kLeaving) {
@@ -81,23 +80,23 @@ void Board_DrawModeButton(Board* board, Graphics* g) {
             board->startButton->x = kRight;
         }
     }
-    if (board->lesson == kLessonMenu) DrawFlashing(g, board->counter);
+    if (board->lesson == Lesson::LeaveGarden) DrawFlashing(g, board->counter);
     Button_Draw(board->menuButton, g);
     Graphics_SetColorizeImages(g, false);
     if (!board->startButton || board->app->mode == Mode::LastStand) return;
-    if (board->lesson == kLessonShop) DrawFlashing(g, board->counter);
+    if (board->lesson == Lesson::VisitStore) DrawFlashing(g, board->counter);
     Button_Draw(board->startButton, g);
     Graphics_SetColorizeImages(g, false);
 }
 REPLACE_VOID(0x41D7E0, 4, Board_DrawModeButton, ebx, s0)
 
 void Board_DrawTools(Board* board, Graphics* g) {
-    constexpr int kHoldsShovel = 6, kShovelAsked = 15;
+    constexpr int kShovelAsked = 15;
     if (!GardenOrTree(*board->app) && board->shovelShown) {
         Rect place;
         Board_HasShovel(board, &place);
         Graphics_DrawImage(g, g_pictureShovelBank, place.x, place.y);
-        if (board->hand->holds != kHoldsShovel) {
+        if (board->hand->holds != Holds::Shovel) {
             if (board->challenge->state == kShovelAsked) DrawFlashing(g, board->counter);
             Graphics_DrawImage(g, g_pictureShovel, place.x - 7, place.y - 3);
             Graphics_SetColorizeImages(g, false);
@@ -131,7 +130,7 @@ void Board_DrawFrontLayer(Board* board, Graphics* g) {
         Graphics_DrawImagePartStretched(g, g_pictureGreenhouseLight, &page, &all);
         Graphics_SetDrawMode(g, 0);
     }
-    if (board->app->state != 4) {
+    if (board->app->state != AppState::Lost) {
         if (board->bank->visible) {
             MoveBy(g, board->bank->place.x, board->bank->place.y);
             SeedBank_Draw(board->bank, g);
@@ -148,7 +147,7 @@ REPLACE_VOID(0x41D920, 4, Board_DrawFrontLayer, s0, eax)
 void Board_DrawMoney(Board* board, Graphics* g) {
     constexpr int kWidthSlot = 0x1C, kShownFor = 15;
     const App& app = *board->app;
-    if ((app.state != 3 && app.neighbour == 0) || board->moneyShown <= 0) return;
+    if ((app.state != AppState::Playing && app.neighbour == 0) || board->moneyShown <= 0) return;
     const int y = 599 - PictureHeight(g_pictureMoneyBank);
     const int x = app.mode == Mode::Garden || app.neighbour != 0 ? 450 - board->drawnX : 57;
     Graphics_SetColorizeImages(g, true);
@@ -177,7 +176,7 @@ void Board_DrawTop(Board* board, Graphics* g) {
     App& app = *board->app;
     if (ButtonsOnTop(*board)) Board_DrawModeButton(board, g);
     if (board->frozenFor > 0) Cover(g, {200, 200, 200, 210});
-    if (board->app->state == 3 || board->app->mode == Mode::Tree) {
+    if (board->app->state == AppState::Playing || board->app->mode == Mode::Tree) {
         Board_DrawProgressMeter(board, g);
         Board_DrawLevelName(board, g);
     }
@@ -185,7 +184,7 @@ void Board_DrawTop(Board* board, Graphics* g) {
     if (IsOneOf(app.mode, Mode::Advert, Mode::Credits) && board->intro->done) Cover(g, {0, 0, 0, kFull});
     if (app.mode == Mode::Advert) Intro_DrawGardenButton(board->intro, g);
     if (app.mode == Mode::Credits) Intro_DrawPresents(board->intro, g);
-    if (app.state == 2 || GardenOrTree(app) || Board_ShowsVaseNext(board)) {
+    if (app.state == AppState::Intro || GardenOrTree(app) || Board_ShowsVaseNext(board)) {
         GraphicsCopy still(g);
         still.x = Narrow(static_cast<double>(still.x) - board->drawnX);
         still.y = Narrow(static_cast<double>(still.y) - board->drawnY);

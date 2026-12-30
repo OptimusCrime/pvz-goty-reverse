@@ -53,16 +53,15 @@ void Zombie_CatapultThrow(Zombie* zombie, Plant* target) {
 REPLACE_VOID(0x539F30, 0, Zombie_CatapultThrow, ecx, eax)
 
 void Zombie_UpdateCatapult(Zombie* zombie) {
-    constexpr int kDrives = 0, kThrows = 67, kLoads = 68;
     const auto aim = [&](int mixing) {
-        zombie->state = kThrows;
+        zombie->state = ZombieState::CatapultThrows;
         zombie->stateTime = 300;
         Zombie_PlayTrack(zombie, "anim_shoot", 3, mixing, 24);
     };
-    const auto drive = [&] { Zombie_PlayTrack(zombie, "anim_walk", 0, 20, 6); zombie->state = kDrives; };
-    if (zombie->state == kDrives) {
+    const auto drive = [&] { Zombie_PlayTrack(zombie, "anim_walk", 0, 20, 6); zombie->state = ZombieState::Walks; };
+    if (zombie->state == ZombieState::Walks) {
         if (zombie->x <= 650 && Zombie_CatapultFindTarget(zombie) && zombie->count > 0) aim(0);
-    } else if (zombie->state == kThrows) {
+    } else if (zombie->state == ZombieState::CatapultThrows) {
         const Animation* a = SurelyBodyOf(zombie);
         if (Reanim_PassedTime(SurelyBodyOf(zombie), 0.545f)) Zombie_CatapultThrow(zombie, Zombie_CatapultFindTarget(zombie));
         if (a->loops <= 0) return;
@@ -76,8 +75,8 @@ void Zombie_UpdateCatapult(Zombie* zombie) {
         }
         if (zombie->count == 0) { drive(); return; }
         Zombie_PlayTrack(zombie, "anim_idle", 0, 20, 12);
-        zombie->state = kLoads;
-    } else if (zombie->state == kLoads && zombie->stateTime == 0) {
+        zombie->state = ZombieState::CatapultReloads;
+    } else if (zombie->state == ZombieState::CatapultReloads && zombie->stateTime == 0) {
         if (Zombie_CatapultFindTarget(zombie)) aim(20); else drive();
     }
 }
@@ -96,16 +95,16 @@ void Zombie_UpdateZamboni(Zombie* zombie) {
     const int edge = std::max(Whole(zombie->x + 118.0), IsRoof(board) ? 500 : 25);
     if (edge < board->iceFrom[zombie->row]) board->iceFrom[zombie->row] = edge;
     if (edge >= kLawnWidth) return;
-    board->iceTime[zombie->row] = static_cast<int>(zombie->app->mode) == 28 ? 0x7FFFFFFF : 3000;
+    board->iceTime[zombie->row] = zombie->app->mode == Mode::IceAge ? 0x7FFFFFFF : 3000;
 }
 REPLACE_VOID(0x53F1B0, 0, Zombie_UpdateZamboni, esi)
 
 // Four of them: they push the sled, jump in one after the other and ride as far as the ice goes.
 void Zombie_UpdateBobsled(Zombie* zombie) {
-    constexpr int kPush = 17, kJump = 18, kLeave = 19, kJumpLength = 50;
-    if (zombie->state == kLeave) {
+    constexpr int kJumpLength = 50;
+    if (zombie->state == ZombieState::SledBreaks) {
         if (zombie->stateTime != 0) return;
-        zombie->state = 0;
+        zombie->state = ZombieState::Walks;
         if (Zombie_BobsledPosition(zombie) != 0) return;
         for (int i = 0; i < 3; ++i) {
             Zombie* other = &zombie->board->zombies.block[zombie->followers[i] & 0xFFFF];
@@ -116,9 +115,9 @@ void Zombie_UpdateBobsled(Zombie* zombie) {
         Zombie_StartWalkAnimation(zombie);
         return;
     }
-    if (zombie->state == kPush) {
-        if (zombie->stateTime == 0) { zombie->state = kJump; Zombie_PlayTrack(zombie, "anim_jump", 3, 0, 20); }
-    } else if (zombie->state == kJump) {
+    if (zombie->state == ZombieState::SledPushed) {
+        if (zombie->stateTime == 0) { zombie->state = ZombieState::SledRides; Zombie_PlayTrack(zombie, "anim_jump", 3, 0, 20); }
+    } else if (zombie->state == ZombieState::SledRides) {
         const int now = Whole(SurelyBodyOf(zombie)->at * double(kJumpLength));
         if (IsOneOf(Zombie_BobsledPosition(zombie), 1, 3)) {
             const float way = static_cast<float>(now / double(kJumpLength));

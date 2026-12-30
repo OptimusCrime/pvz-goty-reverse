@@ -17,7 +17,6 @@ void Sound_PauseAll(SoundVoices* sounds, bool pause);
 namespace {
 constexpr int kWindowWidth = 800, kWindowHeight = 600, kMenuWidth = 2400, kMenuHeight = 3000;
 constexpr Mode kThirdVases = static_cast<Mode>(53), kThirdZombiePuzzle = static_cast<Mode>(63);
-enum States { kMenuState = 1, kIntroState = 2, kAwardState = 5, kCreditsState = 6, kGamesState = 7 };
 enum Dialogs { kOptions = 2, kAlmanac = 3, kStore = 4, kUser = 29, kContinue = 37, kRestart = 39 };
 
 void PlaceWidget(void* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, 0xA0, x, y, width, height); }
@@ -45,7 +44,7 @@ void GameApp_ShowMainMenu(App* app) {
         TakeFromWindow(app, app->mainMenu);
         DeleteLater(app, app->mainMenu);
     }
-    app->state = kMenuState;
+    app->state = AppState::Menu;
     app->mainMenu = MainMenu_Construct(NewBlock(0x170), app);
     PlaceWidget(app->mainMenu, 0, 0, kMenuWidth, kMenuHeight);
     AddToWindow(app, app->mainMenu);
@@ -73,7 +72,7 @@ void GameApp_ShowSeedChooser(App* app) {
 REPLACE_VOID(0x454B00, 0, GameApp_ShowSeedChooser, esi)
 
 void GameApp_ShowAwardScreen(App* app, int kind, bool achievements) {
-    app->state = kAwardState;
+    app->state = AppState::Award;
     app->awardScreen = AwardScreen_Construct(NewBlock(0xDC), app, kind, achievements);
     FillWindow(app, app->awardScreen);
     AddToWindow(app, app->awardScreen);
@@ -83,7 +82,7 @@ void GameApp_ShowAwardScreen(App* app, int kind, bool achievements) {
 REPLACE_VOID(0x454760, 8, GameApp_ShowAwardScreen, esi, s0, s1)
 
 void GameApp_ShowCreditScreen(App* app) {
-    app->state = kCreditsState;
+    app->state = AppState::Credits;
     app->credits = CreditScreen_Construct(NewBlock(0x1B60), app);
     FillWindow(app, app->credits);
     AddToWindow(app, app->credits);
@@ -93,7 +92,7 @@ void GameApp_ShowCreditScreen(App* app) {
 REPLACE_VOID(0x454870, 0, GameApp_ShowCreditScreen, esi)
 
 void GameApp_ShowChallengeScreen(App* app, int page) {
-    app->state = kGamesState;
+    app->state = AppState::GameChoice;
     app->challengeScreen = ChallengeScreen_Construct(NewBlock(0x1FC), app, page);
     FillWindow(app, app->challengeScreen);
     AddToWindow(app, app->challengeScreen);
@@ -168,7 +167,7 @@ void GameApp_DialogAdded(App* app) {
     App* const program = board->app;
     board->paused = true;
     if (program->player->money > 0) board->moneyShown = 1000;
-    if (program->state == kIntroState) return;
+    if (program->state == AppState::Intro) return;
     Sound_PauseAll(program->sounds, true);
     Music_Pause(board->app->music, true);
 }

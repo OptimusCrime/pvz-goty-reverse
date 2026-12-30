@@ -4,8 +4,7 @@
 namespace pvzre {
 using P = PlantKind;
 namespace {
-enum { kComes = 4, kComesHeard, kWaits, kGrabs, kGoesUp, kHit, kHangsStill };
-constexpr int kPlantHeld = 1, kPlantInTheAir = 2, kCarriedHeight = 9;
+constexpr int kPlantHeld = 1, kPlantInTheAir = 2;
 bool GivesSun(P type) { return IsOneOf(type, P::Sunflower, P::TwinSunflower, P::SunShroom); }
 }
 
@@ -23,7 +22,7 @@ REPLACE(0x538DE0, 4, Zombie_BungeeSquareTaken, s0)
 
 // By chance, squares with a plant ten thousand times as likely as empty ones; one plant that gives sun is left.
 void Zombie_BungeePickTarget(Zombie* zombie, int onlyColumn) {
-    constexpr int kEmpty = 1, kPlanted = 10000, kGrave = 1;
+    constexpr int kEmpty = 1, kPlanted = 10000;
     Board* board = zombie->board;
     const int taken = Zombie_BungeeSquareTaken(zombie);
     const bool sunToo = taken != Board_CountSunPlants(board) - 1;
@@ -32,7 +31,7 @@ void Zombie_BungeePickTarget(Zombie* zombie, int onlyColumn) {
     for (int column = 0; column < 9; ++column) {
         if (onlyColumn != -1 && onlyColumn != column) continue;
         for (int row = 0; row < 6; ++row) {
-            if (Board_GridItemAt(board, kGrave, column, row) || static_cast<int>(board->squares[column][row]) == 2) continue;
+            if (Board_GridItemAt(board, ItemKind::Grave, column, row) || board->squares[column][row] == SquareKind::Bare) continue;
             int weight = kEmpty;
             if (const Plant* plant = TopOf(PlantsOf(board, column, row))) {
                 if ((!sunToo && GivesSun(plant->type)) || IsOneOf(plant->type, P::GraveBuster, P::CobCannon)) continue;
@@ -63,7 +62,7 @@ void Zombie_BungeeCarry(Zombie* zombie, int column, int row, Zombie* carried) {
     carried->row = row;
     carried->drawOrder = zombie->drawOrder;
     carried->y = Zombie_PosYForRow(zombie, row);
-    carried->heightKind = kCarriedHeight;
+    carried->heightKind = HeightKind::Hangs;
     Zombie_PlayTrack(carried, "anim_idle", 0, 0, 0);
     carried->drawOrder = zombie->drawOrder + 1;
 }
@@ -95,16 +94,16 @@ REPLACE_VOID(0x539570, 0, Zombie_BungeeLiftPlant, eax)
 void Zombie_BungeeLand(Zombie* zombie) {
     constexpr int kSoundComes = 44, kSoundUmbrella = 73, kInFrontOfAll = 400001;
     App* app = zombie->app;
-    if (zombie->state == kComes && zombie->height < 1500 && !IsBossLevel(*app)) {
+    if (zombie->state == ZombieState::BungeeTarget && zombie->height < 1500 && !IsBossLevel(*app)) {
         PlayVaried(app, kSoundComes);
-        zombie->state = kComesHeard;
+        zombie->state = ZombieState::BungeeComes;
     }
     if (zombie->height > 40) return;
     if (Plant* umbrella = Board_UmbrellaAt(zombie->board, zombie->targetColumn, zombie->row)) {
         PlaySample(app, g_soundBoing);
         PlayVaried(app, kSoundUmbrella);
         Plant_DoSpecial(umbrella);
-        zombie->state = kGoesUp;
+        zombie->state = ZombieState::BungeeRises;
         zombie->drawOrder = kInFrontOfAll;
         zombie->bouncedOff = true;
         return;
@@ -112,14 +111,14 @@ void Zombie_BungeeLand(Zombie* zombie) {
     if (zombie->height > 0) return;
     zombie->height = 0;
     if (Zombie* carried = zombie->board->zombies.Find(zombie->leader)) {
-        carried->heightKind = 0;
+        carried->heightKind = HeightKind::Ground;
         Zombie_ChooseWalkAnimation(carried, 0);
         zombie->leader = 0;
-        zombie->state = kGoesUp;
+        zombie->state = ZombieState::BungeeRises;
         Zombie_PlayTrack(zombie, "anim_raise", 3, 0, 36);
         return;
     }
-    zombie->state = kWaits;
+    zombie->state = ZombieState::BungeeWaits;
     zombie->stateTime = 300;
     Zombie_PlayTrack(zombie, "anim_idle", 0, 5, 24);
     SurelyBodyOf(zombie)->at = 0.5f;
@@ -131,21 +130,21 @@ void Zombie_UpdateType20(Zombie* zombie) {
     constexpr float kHeardFrom = 2596;
     if (zombie->gone || IsDying(*zombie) || zombie->frozen > 0 || zombie->held > 0) return;
     switch (zombie->state) {
-        case kComes: case kComesHeard: {
+        case ZombieState::BungeeTarget: case ZombieState::BungeeComes: {
             const float before = zombie->height;
             zombie->height = static_cast<float>(before - 8.0);
             if (zombie->height <= kHeardFrom && before > kHeardFrom && zombie->leader == 0) App_PlaySoundGroup(zombie->app, kSoundGroupScreams);
             Zombie_BungeeLand(zombie);
             break;
         }
-        case kWaits: if (zombie->stateTime <= 0) { Zombie_BungeeGrab(zombie); zombie->state = kGrabs; } break;
-        case kGrabs: if (SurelyBodyOf(zombie)->loops > 0) { Zombie_BungeeLiftPlant(zombie); zombie->state = kGoesUp; } break;
-        case kGoesUp:
+        case ZombieState::BungeeWaits: if (zombie->stateTime <= 0) { Zombie_BungeeGrab(zombie); zombie->state = ZombieState::BungeeGrabs; } break;
+        case ZombieState::BungeeGrabs: if (SurelyBodyOf(zombie)->loops > 0) { Zombie_BungeeLiftPlant(zombie); zombie->state = ZombieState::BungeeRises; } break;
+        case ZombieState::BungeeRises:
             zombie->height = static_cast<float>(zombie->height + 8.0);
             if (zombie->height >= 600) Zombie_Remove(zombie);
             break;
-        case kHit: if (zombie->stateTime <= 0) Zombie_DieWithLoot(zombie); break;
-        case kHangsStill:
+        case ZombieState::BungeeHit: if (zombie->stateTime <= 0) Zombie_DieWithLoot(zombie); break;
+        case ZombieState::BungeeHangs:
             zombie->height = static_cast<float>(Curve_WholeNumber(200, 0, zombie->stateTime, 40, 0, 12));
             if (zombie->stateTime <= 0) zombie->stateTime = 200;
             break;
