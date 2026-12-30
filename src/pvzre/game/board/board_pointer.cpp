@@ -29,7 +29,6 @@ enum Under : int {  // what a hit names
     kNothing = 0, kPlant = 1, kShot = 2, kCoin = 3, kPacket = 4, kShovel = 5, kFirstTool = 6, kTreeFood = 14, kNextGarden = 15, kMenuButton = 16,
     kStartButton = 17, kSlotHandle = 18, kVase = 19, kSnail = 20, kTree = 21
 };
-enum Held : int { kEmptyHand = 0, kHoldsShovel = 6, kHammer = 7, kCannonAim = 8, kWateringCan = 9, kChocolate = 13, kPottedPlant = 16, kFood = 17 };
 enum Cursor : int { kArrow = 0, kPointing = 1, kDragging = 2, kHammering = 11 };
 constexpr int kVaseItem = 7, kGoldenCan = 13, kSnailAsks = 23, kVaseOpening = 9;
 constexpr int kPauseDialog = 17, kOtherDialog = 37;  // numbers of windows
@@ -72,7 +71,7 @@ REPLACE(0x414790, 8, Board_FindPlantNearPointer, edi, s0, s1)
 
 bool Board_PlantAt(Board* board, int x, int y, Hit* hit) {
     const Hand& hand = *board->hand;
-    if (hand.holds == kCannonAim || hand.holds == kHammer) return false;
+    if (hand.holds == Holds::CannonAim || hand.holds == Holds::Hammer) return false;
     Plant* plant = Board_FindPlantNearPointer(board, x, y);
     if (plant) {
         *hit = {plant, kPlant};
@@ -82,7 +81,7 @@ bool Board_PlantAt(Board* board, int x, int y, Hit* hit) {
         plant = TopOf(AtPixel(board, x, y));
         Garden* garden = board->app->garden;
         // The can reaches a little further, to one that needs water.
-        if (hand.holds == kWateringCan && !(plant && ZenGarden_PlantThirsty(garden, plant))) {
+        if (hand.holds == Holds::WateringCan && !(plant && ZenGarden_PlantThirsty(garden, plant))) {
             Plant* other = TopOf(AtPixel(board, x - 30, y - 20));
             if (other && ZenGarden_PlantThirsty(garden, other)) plant = other;
         }
@@ -92,7 +91,7 @@ bool Board_PlantAt(Board* board, int x, int y, Hit* hit) {
         if (plant && IsOneOf(plant->type, PlantKind::LilyPad, PlantKind::FlowerPot) && on.around) return false;
     }
     if (!plant) return false;
-    if (hand.holds == kChocolate && !ZenGarden_WantsChocolate(board->app->garden, plant)) {
+    if (hand.holds == Holds::Chocolate && !ZenGarden_WantsChocolate(board->app->garden, plant)) {
         *hit = {nullptr, kNothing};
         return false;
     }
@@ -119,10 +118,10 @@ bool FindCoin(Board* board, int x, int y, Hit* hit) {
 // The snail can be clicked while it asks for something, and with chocolate while it is hungry.
 bool IsOnSnail(Board* board, int x, int y) {
     Garden* garden = board->app->garden;
-    const int holds = board->hand->holds;
+    const Holds holds = board->hand->holds;
     bool reachable = false;
-    if (holds == kChocolate) reachable = !ZenGarden_SnailHasChocolate(garden);
-    else if (holds == kEmptyHand) {
+    if (holds == Holds::Chocolate) reachable = !ZenGarden_SnailHasChocolate(garden);
+    else if (holds == Holds::Nothing) {
         const GridItem* snail = ZenGarden_FindSnail(garden);
         reachable = snail && snail->look == kSnailAsks;
     }
@@ -146,7 +145,7 @@ int GardenToolAt(Board* board, int x, int y) {
 
 GridItem* VaseAt(Board* board, int x, int y) {
     App& app = *board->app;
-    if (!IsVaseLevel(app) || board->hand->holds != kEmptyHand || board->challenge->state == kVaseOpening || app.state != AppState::Playing) return nullptr;
+    if (!IsVaseLevel(app) || board->hand->holds != Holds::Nothing || board->challenge->state == kVaseOpening || app.state != AppState::Playing) return nullptr;
     if (CallVirtual<int>(&app, 0x124, kPauseDialog) != 0 || CallVirtual<int>(&app, 0x124, kOtherDialog) != 0) return nullptr;
     const int column = Board_PixelToColumn(board, x, y);
     return Board_GridItemAt(board, kVaseItem, column, Board_PixelToRow(board, x, y));
@@ -173,11 +172,11 @@ bool Board_HitTest(Board* board, int x, int y, Hit* hit) {
     if (CanBePressed(board->startButton) && Board_CanInteract(board)) return is(kStartButton);
     Rect shovel;
     Board_HasShovel(board, &shovel);
-    if (SeedPacket_HitTest(board->bank, x, y, hit) && IsOneOf(hand.holds, kEmptyHand, kCannonAim, kHammer)) return true;
+    if (SeedPacket_HitTest(board->bank, x, y, hit) && IsOneOf(hand.holds, Holds::Nothing, Holds::CannonAim, Holds::Hammer)) return true;
     if (board->shovelShown && Contains(shovel, x, y) && Board_CanInteract(board)) return is(kShovel);
-    if (IsOneOf(hand.holds, kEmptyHand, kHammer) && FindCoin(board, x, y, hit)) return true;
+    if (IsOneOf(hand.holds, Holds::Nothing, Holds::Hammer) && FindCoin(board, x, y, hit)) return true;
     if (app.mode == Mode::Garden && IsOnSnail(board, x, y)) return is(kSnail);
-    if (app.mode == Mode::Tree && hand.holds == kFood && TreeOfWisdom_HitTest(board->challenge, x, y, hit)) return true;
+    if (app.mode == Mode::Tree && hand.holds == Holds::TreeFood && TreeOfWisdom_HitTest(board->challenge, x, y, hit)) return true;
     if (app.mode == Mode::Garden || app.mode == Mode::Tree) {
         if (const int tool = GardenToolAt(board, x, y)) return is(tool);
     }
@@ -197,16 +196,16 @@ int CursorHere(Board* board, int x, int y) {
     if (board->paused || board->fadeOut >= 0 || board->frozenFor > 0 || board->app->state == AppState::Lost) return kArrow;
     Hit hit;
     Board_HitTest(board, x, y, &hit);
-    const int holds = board->hand->holds;
+    const Holds holds = board->hand->holds;
     bool points = false, drags = false;
     if (hit.kind == kPacket) points = SeedPacket_CanBeTaken(static_cast<Packet*>(hit.what));
     else if (hit.kind == kPlant) {
         drags = IsMatchThree(board->app->mode) && !Board_IsEnding(board);
-        points = static_cast<Plant*>(hit.what)->state == PlantState::CannonReady && holds == kEmptyHand;  // a cannon
-    } else points = (hit.kind >= kShot && hit.kind <= kTree && hit.kind != kVase) || (hit.kind == kVase && holds == kEmptyHand);
+        points = static_cast<Plant*>(hit.what)->state == PlantState::CannonReady && holds == Holds::Nothing;  // a cannon
+    } else points = (hit.kind >= kShot && hit.kind <= kTree && hit.kind != kVase) || (hit.kind == kVase && holds == Holds::Nothing);
     if (board->challenge->dragging || drags) return kDragging;
     if (points) return kPointing;
-    return holds == kHammer && IsOneOf(hit.kind, kNothing, kVase) ? kHammering : kArrow;
+    return holds == Holds::Hammer && IsOneOf(hit.kind, kNothing, kVase) ? kHammering : kArrow;
 }
 }  // namespace
 
@@ -244,7 +243,7 @@ void HighlightWithPot(Board* board, Plant* plant) {
 // The plant the tool in the hand would be used on; the golden can waters all around the pointer.
 void Board_HighlightPlant(Board* board, int x, int y) {
     const App& app = *board->app;
-    if (board->hand->holds == kWateringCan && app.player->bought[kGoldenCan] != 0) {
+    if (board->hand->holds == Holds::WateringCan && app.player->bought[kGoldenCan] != 0) {
         for (Plant& p : Each<Plant>(board)) if (Board_TopPlantAt(board, &p, x, y)) HighlightWithPot(board, &p);
         return;
     }
@@ -259,8 +258,8 @@ REPLACE_VOID(0x411E30, 8, Board_HighlightPlant, edi, s0, s1)
 
 namespace {
 bool IsForPlants(const Board& board) {
-    const int holds = board.hand->holds;
-    return holds == kHoldsShovel || (holds >= kWateringCan && holds < kPottedPlant) || (holds == kPottedPlant && !ZenGarden_InWheelbarrow(board.app->garden));
+    const Holds holds = board.hand->holds;
+    return holds == Holds::Shovel || (holds >= Holds::WateringCan && holds < Holds::Wheelbarrow) || (holds == Holds::Wheelbarrow && !ZenGarden_InWheelbarrow(board.app->garden));
 }
 // A nut or a cover repairs one of its kind, coffee wakes who sleeps.
 void HighlightRepaired(Board* board, PlantKind seed) {

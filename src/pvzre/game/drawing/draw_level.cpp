@@ -63,13 +63,13 @@ struct DrawList {
 
 // The packets and the sun lie over the lawn while a level is played, under everything while plants are chosen or the level is lost.
 int OrderOfFrontLayer(Board* board) {
-    constexpr int kPacketAdvice = 62, kFirstLesson = 15, kLastLesson = 17, kBehindAll = kSceneryOrder + 1;
+    constexpr int kPacketAdvice = 62, kBehindAll = kSceneryOrder + 1;
     if (board->frozenFor > 0) return kFrontOrder;
     if (IsOneOf(board->app->state, AppState::Playing, AppState::Lost)) return kBehindAll;
     const Intro& intro = *board->intro;
     if (intro.time > g_introSlideStart + intro.extraTime) return kBehindAll;
-    const int lesson = intro.board->lesson;
-    return (lesson >= kFirstLesson && lesson <= kLastLesson) || board->advice == kPacketAdvice ? kBehindAll : kFrontOrder;
+    const Lesson lesson = intro.board->lesson;
+    return (lesson >= Lesson::TakeShovel && lesson <= Lesson::DigOn) || board->advice == kPacketAdvice ? kBehindAll : kFrontOrder;
 }
 
 void Collect(DrawList& list, Board* board) {
@@ -253,35 +253,35 @@ void Hand_Draw(Hand* hand, Graphics* g) {
         ZenGarden_DrawPottedPlant(app->garden, g, ownPlace ? -10.0f : -22.0f, ownPlace ? -10.0f : -38.0f, potted, 1, !ownPlace);
     };
     switch (hand->holds) {
-        case kShovel: return draw(g_pictureShovel, 10, -30);
-        case kWateringCan:
+        case Holds::Shovel: return draw(g_pictureShovel, 10, -30);
+        case Holds::WateringCan:
             if (app->player->bought[kGoldCanBought] == 0) return draw(g_pictureWateringCan, -3, 12);
             draw(g_pictureGoldCanRing, -62, -37);
             return draw(g_pictureGoldCan, -3, 12);
-        case kFertilizer: return draw(g_pictureFertilizer, -15, 0);
-        case kBugSpray: return draw(g_pictureBugSpray, -9, -1);
-        case kPhonograph: return draw(g_picturePhonograph, -17, 10);
-        case kChocolate: return draw(g_pictureChocolate, -2, -8);
-        case kGlove: return draw(g_pictureGlove, -17, 15);
-        case kMoneySign: return draw(g_pictureMoneySign, -17, -10);
-        case kTreeFood: return draw(g_pictureTreeFood, -15, 0);
-        case kWheelbarrow:
+        case Holds::Fertilizer: return draw(g_pictureFertilizer, -15, 0);
+        case Holds::BugSpray: return draw(g_pictureBugSpray, -9, -1);
+        case Holds::Phonograph: return draw(g_picturePhonograph, -17, 10);
+        case Holds::Chocolate: return draw(g_pictureChocolate, -2, -8);
+        case Holds::Glove: return draw(g_pictureGlove, -17, 15);
+        case Holds::MoneySign: return draw(g_pictureMoneySign, -17, -10);
+        case Holds::TreeFood: return draw(g_pictureTreeFood, -15, 0);
+        case Holds::Wheelbarrow:
             if (PottedPlant* potted = ZenGarden_InWheelbarrow(app->garden)) {
                 draw(g_pictureWheelbarrow, -20, -23);
                 DrawInWheelbarrow(app->garden, g, potted, {10, -35}, {15, -25}, {21, -15});
             } else draw(g_pictureWheelbarrow, -20, -30);
             return;
-        case kGardenPlant: return drawPotted(&app->player->pots[board->plants.block[hand->gardenPlant & 0xFFFF].pot]);
-        case kFromWheelbarrow: return drawPotted(ZenGarden_InWheelbarrow(app->garden));
-        case kHammer: return Reanim_DrawAll(&app->effects->animations->block[hand->hammer & 0xFFFF], g);
-        case kCannon: {
+        case Holds::GardenPlant: return drawPotted(&app->player->pots[board->plants.block[hand->gardenPlant & 0xFFFF].pot]);
+        case Holds::BarrowPlant: return drawPotted(ZenGarden_InWheelbarrow(app->garden));
+        case Holds::Hammer: return Reanim_DrawAll(&app->effects->animations->block[hand->hammer & 0xFFFF], g);
+        case Holds::CannonAim: {
             constexpr int kLawnTop = 80;
             Hit hit;
             Board_HitTest(board, board->pointerX, board->pointerY, &hit);
             if (hit.kind == 0 && board->pointerY >= kLawnTop) Graphics_DrawImageCel(g, g_pictureCannonAim, -11, 7, 0);
             return;
         }
-        case kPacket: case kCoinPacket: case kUsablePacket: {
+        case Holds::Packet: case Holds::LyingPacket: case Holds::UsablePacket: {
             float x = -10, y = static_cast<float>(static_cast<double>(Plant_DrawOffset(nullptr, hand->type, board, -1, -1)) - 10.0);
             if (hand->type == PlantKind::CoffeeBean || hand->type == PlantKind::GraveBuster) y = static_cast<float>(y + 30.0);
             y = static_cast<float>(y - 15.0);
@@ -297,7 +297,7 @@ REPLACE_VOID(0x43CB10, 4, Hand_Draw, eax, s0)
 
 // The button of the wheelbarrow with the plant that is in it.
 void Board_DrawHeldGardenTool(Board* board, Graphics* g, int top) {
-    constexpr int kFirstTool = 6, kLastTool = 15, kNotCounted = 14, kWheelbarrow = 13, kNarrower = 30, kToolWidth = 70, kInWheelbarrow = 2, kHoldsThatPlant = 5, kLessonState = 8;
+    constexpr int kFirstTool = 6, kLastTool = 15, kNotCounted = 14, kWheelbarrow = 13, kNarrower = 30, kToolWidth = 70, kInWheelbarrow = 2, kLessonState = 8;
     Rect place;
     Board_HasShovel(board, &place);
     int x = place.x;
@@ -311,7 +311,7 @@ void Board_DrawHeldGardenTool(Board* board, Graphics* g, int top) {
     PottedPlant* potted = nullptr;
     for (int i = 0; i < player.potCount && !potted; ++i) if (player.pots[i].garden == kInWheelbarrow) potted = &player.pots[i];
     const int y = place.y + top;
-    if (!potted || board->hand->holds == kHoldsThatPlant) return Graphics_DrawImage(g, g_pictureWheelbarrow, x - 7, y - 3);
+    if (!potted || board->hand->holds == Holds::BarrowPlant) return Graphics_DrawImage(g, g_pictureWheelbarrow, x - 7, y - 3);
     Graphics_DrawImage(g, g_pictureWheelbarrow, x - 7, board->challenge->state == kLessonState ? y - 3 : y + 4);
     DrawInWheelbarrow(board->app->garden, g, potted, {x + 23, y - 8}, {x + 28, y + 2}, {x + 34, y + 12});
 }

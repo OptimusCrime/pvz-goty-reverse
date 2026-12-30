@@ -136,11 +136,11 @@ void Plant_UpdateRolling(Plant* plant) {
     board->shakeTime = 12;
     board->shakeX = 1;
     board->shakeY = -2;
-    if (!giant && !(z->shield == 1 && plant->state != PlantState::Plain) && z->shield) {
+    if (!giant && !(z->shield == ShieldKind::Door && plant->state != PlantState::Plain) && z->shield != ShieldKind::None) {
         Zombie_DamageShield(z, 400, 0);
-    } else if (!giant && !z->shield && z->headItem) {
-        if (z->headItem == 2) App_PlaySoundGroup(app, 46);
-        else if (z->headItem == 1) App_PlaySoundGroup(app, 58);
+    } else if (!giant && z->shield == ShieldKind::None && z->headItem != HeadItem::None) {
+        if (z->headItem == HeadItem::Bucket) App_PlaySoundGroup(app, 46);
+        else if (z->headItem == HeadItem::Cone) App_PlaySoundGroup(app, 58);
         Zombie_DamageHeadItem(z, 900, 0);
     } else {
         Zombie_TakeDamage(z, 0, 1800);

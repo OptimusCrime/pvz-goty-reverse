@@ -26,8 +26,8 @@ REPLACE(0x542A40, 0, Zombie_DanceTrack, eax)
 std::uint32_t Zombie_SummonBackupDancer(Zombie* zombie, int row, int x) {
     Board* board = zombie->board;
     if (!Board_RowInUse(board, row)) return 0;
-    if (static_cast<int>(board->app->mode) == 38 && board->rowKinds[row] == 0 && board->wavesStarted < 5) return 0;
-    if (board->rowKinds[row] == 2) return 0;
+    if (static_cast<int>(board->app->mode) == 38 && board->rowKinds[row] == RowKind::Bare && board->wavesStarted < 5) return 0;
+    if (board->rowKinds[row] == RowKind::Water) return 0;
     Zombie* dancer = NewZombie(board, Z::BackupDancer, zombie->wave);
     if (!dancer) return 0;
     dancer->x = static_cast<float>(x);

@@ -129,7 +129,6 @@ REPLACE_VOID(0x429210, 4, Challenge_AllowRandomZombies, s0)
 // The hammer comes down: the frontmost zombie under it loses its bucket or cone, or its life.
 void Hammer_HitZombie(Challenge* challenge, int x, int y) {
     constexpr int kSoundSwing = 0x2F, kSoundHit = 0x30, kSoundCone = 0x3A, kSoundBucket = 0x2E, kParticlesHit = 15, kDamage = 900;
-    enum HeadItem { kNothing = 0, kCone = 1, kBucket = 2 };
     AnimationOf(challenge->app, challenge->board->hand->hammer).at = 0.2f;
     PlaySound(challenge->app, kSoundSwing);
     Zombie* hit = nullptr;
@@ -141,9 +140,9 @@ void Hammer_HitZombie(Challenge* challenge, int x, int y) {
         if (Rect_NearCircle(&box, x, y - 20, 45) && (!hit || z.drawOrder >= hit->drawOrder)) hit = &z;
     }
     if (!hit) return;
-    if (hit->headItem != kNothing) {
-        if (hit->headItem == kBucket) PlaySound(challenge->app, kSoundBucket);
-        else if (hit->headItem == kCone) PlaySound(challenge->app, kSoundCone);
+    if (hit->headItem != HeadItem::None) {
+        if (hit->headItem == HeadItem::Bucket) PlaySound(challenge->app, kSoundBucket);
+        else if (hit->headItem == HeadItem::Cone) PlaySound(challenge->app, kSoundCone);
         Zombie_DamageHeadItem(hit, kDamage, 0);
         return;
     }

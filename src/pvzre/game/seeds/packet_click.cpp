@@ -55,10 +55,10 @@ bool MayBeTaken(Packet* packet) {
 void GoOnWithLesson(Board* board, PlantKind type) {
     const bool sunflower = type == PlantKind::Sunflower;
     switch (board->lesson) {
-    case 1: return Tutorial_SetState(board, 2);
-    case 5: return Tutorial_SetState(board, sunflower ? 6 : 7);
-    case 9: return Tutorial_SetState(board, sunflower ? 10 : 11);
-    case 28: case 29: return Tutorial_SetState(board, 30);
+    case Lesson::TakePacket: return Tutorial_SetState(board, Lesson::PlantIt);
+    case Lesson::Flowers: return Tutorial_SetState(board, sunflower ? Lesson::FlowersTaken : Lesson::FlowersMore);
+    case Lesson::MoreFlowers: return Tutorial_SetState(board, sunflower ? Lesson::MoreTaken : Lesson::MorePlanted);
+    case Lesson::PlantGraveBuster: case Lesson::MoreGraves: return Tutorial_SetState(board, Lesson::GravesDone);
     default: return;
     }
 }
@@ -81,7 +81,7 @@ void SeedPacket_Click(Packet* packet) {
     Hand& hand = *board->hand;
     hand.type = packet->type;
     hand.copied = packet->copied;
-    hand.holds = 1;
+    hand.holds = Holds::Packet;
     hand.slot = packet->slot;
     PlaySample(packet->app, g_soundPacketTaken);
     GoOnWithLesson(board, packet->type);

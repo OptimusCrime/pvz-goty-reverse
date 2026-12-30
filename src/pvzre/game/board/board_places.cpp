@@ -77,7 +77,7 @@ int Board_ColumnToPixelY(Board* board, int column, int row) {
     int y = kTop;
     if (HasSlope(*board)) y += kPoolRow * row + Slope(column, 5) - 10;
     else y += row * (IsOneOf(board->scene, Scene::Pool, Scene::Fog) ? kPoolRow : kLawnRow);
-    if (column != kNowhere && board->squares[column][row] == 4) y -= 30;  // raised ground
+    if (column != kNowhere && board->squares[column][row] == SquareKind::High) y -= 30;  // raised ground
     return y;
 }
 REPLACE(0x4202F0, 0, Board_ColumnToPixelY, ebx, ecx, eax)

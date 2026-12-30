@@ -83,8 +83,8 @@ void Zombie_DrawAnimation(Zombie* zombie, Graphics* g, const BodyPlace* place, i
         case Z::Dancer: Zombie_DrawDancerLight(g, zombie); break;
         default: Reanim_Draw(body, g, group); break;
     }
-    if (zombie->shield) DrawShield(zombie, body, g, alpha);
-    if (zombie->shield >= 1 && zombie->shield <= 3) {  // the hand that holds it
+    if (zombie->shield != ShieldKind::None) DrawShield(zombie, body, g, alpha);
+    if (zombie->shield >= ShieldKind::Door && zombie->shield <= ShieldKind::Ladder) {  // the hand that holds it
         SetLook(body, look);
         Reanim_Draw(body, g, kHandGroup);
     }

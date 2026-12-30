@@ -13,7 +13,6 @@ void ZenGarden_AddSnail(Garden* garden);
 
 namespace {
 constexpr int kSoundPlanted = 7, kSoundCoin = 4, kSoundWish = 0x47, kSilver = 1, kGold = 2, kFromPlant = 3;
-constexpr int kLessonWater = 0x17, kLessonKeepWatering = 0x18, kLessonTakeCan = 0x16;
 constexpr int kShopDialog = 4, kOtherDialog = 47;
 constexpr float kFastFrom = 25;
 }  // namespace
@@ -100,13 +99,13 @@ void ZenGarden_WaterPlant(Garden* garden, Plant* plant) {
     ++pot.waterings;
     const std::int64_t now = SecondsNowLong(nullptr);
     int earlier = RandomBelow(9);  // so that not all are dry at the same time
-    if (IsOneOf(garden->board->lesson, kLessonWater, kLessonKeepWatering)) earlier = 9;
+    if (IsOneOf(garden->board->lesson, Lesson::WaterIt, Lesson::KeepWatering)) earlier = 9;
     pot.wateredAt = now - earlier;
     PlaySound(garden->app, kSoundCoin);
     Board_AddCoin(garden->board, plant->place.x + 40, plant->place.y, kSilver, kFromPlant);
     if (pot.age == kFullGrown && pot.wish == 0) pot.wish = RandomBelow(2) + kNeedsSpray;
-    if (garden->board->lesson == kLessonWater) {
-        garden->board->lesson = kLessonKeepWatering;
+    if (garden->board->lesson == Lesson::WaterIt) {
+        garden->board->lesson = Lesson::KeepWatering;
         ShowLongAdvice(garden->board, names::gardenKeepWatering);
     }
 }
@@ -219,7 +218,7 @@ void ZenGarden_LessonPickCan(Garden* garden) {
     }
     Tutorial_ShowArrow(board, x + 10, place.y + 10);
     ShowLongAdvice(garden->board, names::gardenTakeCan);
-    garden->board->lesson = kLessonTakeCan;
+    garden->board->lesson = Lesson::TakeCan;
 }
 REPLACE_VOID(0x530090, 4, ZenGarden_LessonPickCan, s0)
 

@@ -135,7 +135,7 @@ REPLACE_VOID(0x494C90, 12, SeedChooser_MouseUp, ecx, s0, s1, s2)
 // A hand over what can be clicked, else the arrow; left alone while a dialog is open or the shovel is explained.
 void SeedChooser_UpdatePointer(SeedChooser* chooser) {
     App* const app = chooser->app;
-    if (CallVirtual<int>(app, 0x13C) || IsOneOf(chooser->board->intro->board->lesson, 15, 16, 17) || app->mode == Mode::Advert) return;
+    if (CallVirtual<int>(app, 0x13C) || IsOneOf(chooser->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn) || app->mode == Mode::Advert) return;
     PlantKind plant = SeedChooser_SeedAt(chooser, chooser->pointerX, chooser->pointerY);
     if (plant != PlantKind::None) {
         const SeedPacket& packet = chooser->packets[static_cast<int>(plant)];

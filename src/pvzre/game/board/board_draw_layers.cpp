@@ -27,10 +27,9 @@ int PictureHeight(void* picture) { return static_cast<int*>(picture)[10]; }
 // In the dark or behind fog the buttons are drawn over it.
 bool ButtonsOnTop(const Board& board) { return !(IsStormLevel(*board.app) || board.app->mode == Mode::StormyNight) && board.scene == Scene::Fog; }
 bool HeldPotOf(Glow* glow, PottedPlant** pot) {
-    enum { kGardenPlant = 3, kWheelbarrow = 5, kWheelbarrowTool = 16 };
     const Board& board = *glow->board;
-    if (IsOneOf(board.hand->holds, kWheelbarrowTool, kWheelbarrow)) *pot = ZenGarden_InWheelbarrow(glow->app->garden);
-    else if (board.hand->holds == kGardenPlant) *pot = &glow->app->player->pots[board.plants.block[board.hand->gardenPlant & 0xFFFF].pot];
+    if (IsOneOf(board.hand->holds, Holds::Wheelbarrow, Holds::BarrowPlant)) *pot = ZenGarden_InWheelbarrow(glow->app->garden);
+    else if (board.hand->holds == Holds::GardenPlant) *pot = &glow->app->player->pots[board.plants.block[board.hand->gardenPlant & 0xFFFF].pot];
     else return false;
     return *pot != nullptr;
 }
@@ -70,7 +69,7 @@ REPLACE_VOID(0x41DFF0, 8, Board_DrawFog, s0, s1)
 
 // The menu button and the one for starting; they go out of the picture when the tree's shop opens.
 void Board_DrawModeButton(Board* board, Graphics* g) {
-    constexpr int kLeaving = 8, kLessonMenu = 27, kLessonShop = 25, kUp = -10, kRight = 678;
+    constexpr int kLeaving = 8, kUp = -10, kRight = 678;
     if (board->app->mode == Mode::Garden) {
         const Challenge& c = *board->challenge;
         if (c.state == kLeaving) {
@@ -81,23 +80,23 @@ void Board_DrawModeButton(Board* board, Graphics* g) {
             board->startButton->x = kRight;
         }
     }
-    if (board->lesson == kLessonMenu) DrawFlashing(g, board->counter);
+    if (board->lesson == Lesson::LeaveGarden) DrawFlashing(g, board->counter);
     Button_Draw(board->menuButton, g);
     Graphics_SetColorizeImages(g, false);
     if (!board->startButton || board->app->mode == Mode::LastStand) return;
-    if (board->lesson == kLessonShop) DrawFlashing(g, board->counter);
+    if (board->lesson == Lesson::VisitStore) DrawFlashing(g, board->counter);
     Button_Draw(board->startButton, g);
     Graphics_SetColorizeImages(g, false);
 }
 REPLACE_VOID(0x41D7E0, 4, Board_DrawModeButton, ebx, s0)
 
 void Board_DrawTools(Board* board, Graphics* g) {
-    constexpr int kHoldsShovel = 6, kShovelAsked = 15;
+    constexpr int kShovelAsked = 15;
     if (!GardenOrTree(*board->app) && board->shovelShown) {
         Rect place;
         Board_HasShovel(board, &place);
         Graphics_DrawImage(g, g_pictureShovelBank, place.x, place.y);
-        if (board->hand->holds != kHoldsShovel) {
+        if (board->hand->holds != Holds::Shovel) {
             if (board->challenge->state == kShovelAsked) DrawFlashing(g, board->counter);
             Graphics_DrawImage(g, g_pictureShovel, place.x - 7, place.y - 3);
             Graphics_SetColorizeImages(g, false);

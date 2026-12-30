@@ -54,7 +54,7 @@ void Board_DrawScenery(Board* board, Graphics* g) {
     DrawLawn(*board, g);
     if (app.state == AppState::Lost) Board_DrawDoorway(board, g);
     if (board->scene == Scene::Pool || board->scene == Scene::Fog) PoolEffect_Draw(app.poolSurface, g, board->scene == Scene::Fog);
-    if (board->lesson == 2) {  // here the first plant shall go
+    if (board->lesson == Lesson::PlantIt) {  // here the first plant shall go
         GraphicsCopy flashing(g);
         DrawFlashing(&flashing, board->counter);
         Draw(&flashing, g_pictureGrassOneRow, kOneRow);

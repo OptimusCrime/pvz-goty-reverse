@@ -28,9 +28,9 @@ void DrawTurning(const Packet& packet, Graphics* g) {
 bool IsPointedOut(const Packet& packet) {
     const Board& board = *packet.board;
     switch (board.lesson) {
-    case 1: return board.lessonTime == -1 && packet.type == PlantKind::Peashooter;
-    case 5: case 9: return packet.type == PlantKind::Sunflower;
-    case 29: return true;
+    case Lesson::TakePacket: return board.lessonTime == -1 && packet.type == PlantKind::Peashooter;
+    case Lesson::Flowers: case Lesson::MoreFlowers: return packet.type == PlantKind::Sunflower;
+    case Lesson::MoreGraves: return true;
     default: return false;
     }
 }

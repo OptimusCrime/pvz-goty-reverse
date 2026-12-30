@@ -40,9 +40,9 @@ void SeedPacket_FlashIfReady(Packet* packet) {
         const int x = bank.x + packet->place.x, y = bank.y + packet->place.y;
         Effects_AddParticles(packet->app->effects->particles, static_cast<float>(x), static_cast<float>(y), 100002, 52);
     }
-    if (board->lesson == 3) Tutorial_SetState(board, 1);
-    else if (board->lesson == 7 && packet->type == PlantKind::Sunflower) Tutorial_SetState(board, 5);
-    else if (board->lesson == 11 && packet->type == PlantKind::Sunflower) Tutorial_SetState(board, 9);
+    if (board->lesson == Lesson::FirstStands) Tutorial_SetState(board, Lesson::TakePacket);
+    else if (board->lesson == Lesson::FlowersMore && packet->type == PlantKind::Sunflower) Tutorial_SetState(board, Lesson::Flowers);
+    else if (board->lesson == Lesson::MorePlanted && packet->type == PlantKind::Sunflower) Tutorial_SetState(board, Lesson::MoreFlowers);
 }
 REPLACE_VOID(0x4957C0, 0, SeedPacket_FlashIfReady, edi)
 

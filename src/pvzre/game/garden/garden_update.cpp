@@ -14,9 +14,7 @@ void ZenGarden_WakeSnail(Garden* garden);
 
 namespace {
 enum ItemType { kTool = 9, kSnail = 10 };
-enum Held { kEmptyHand = 0, kPlantInHand = 3, kPlantOfWheelbarrow = 5, kGoesToWheelbarrow = 14 };  // Hand::holds
 constexpr int kIsBored = 8, kUntilBored = 3000;  // Challenge::state, when nothing was done for so long
-constexpr int kLessonWait = 0x18, kLessonShop = 0x19;
 constexpr int kLastTool = 13;
 
 void ShowFor(Board* board, const char* name, int style) {
@@ -40,10 +38,10 @@ void ZenGarden_Update(Garden* garden) {
     if (CallVirtual<void*>(garden->app, kFindDialog, kShopDialog)) return;
     CrazyDave_Update(garden->app);
     Challenge& challenge = *garden->board->challenge;
-    if (garden->board->hand->holds != kEmptyHand) {
+    if (garden->board->hand->holds != Holds::Nothing) {
         challenge.state = 0;
         challenge.stateTime = kUntilBored;
-    } else if (garden->app->board->lesson == 0) {
+    } else if (garden->app->board->lesson == Lesson::None) {
         if (challenge.stateTime > 0) --challenge.stateTime;
         if (challenge.state == 0 && challenge.stateTime == 0) {
             challenge.state = kIsBored;
@@ -56,10 +54,10 @@ void ZenGarden_Update(Garden* garden) {
         if (g.type == kTool) ZenGarden_ToolAnimationDone(garden, &g);
         if (g.type == kSnail) ZenGarden_UpdateSnail(garden, &g);
     }
-    if (garden->board->lesson != kLessonWait || ZenGarden_CountWantFood(garden) <= 0) return;
+    if (garden->board->lesson != Lesson::KeepWatering || ZenGarden_CountWantFood(garden) <= 0) return;
     constexpr int kUntilShop = 11;
     ShowFor(garden->board, names::gardenGoToShop, kUntilShop);
-    garden->board->lesson = kLessonShop;
+    garden->board->lesson = Lesson::VisitStore;
     garden->board->startButton->disabled = false;
     garden->board->startButton->hidden = false;
 }
@@ -71,22 +69,22 @@ bool ZenGarden_Click(Garden* garden, int x, int y, int clicks, Hit* hit) {
     if (challenge.state == kIsBored) challenge.state = 0;
     challenge.stateTime = kUntilBored;
     Board* board = garden->board;
-    const int holds = board->hand->holds;
+    const Holds holds = board->hand->holds;
     Rect place;
-    if (hit->kind == kSnailHit && holds == kEmptyHand) {
+    if (hit->kind == kSnailHit && holds == Holds::Nothing) {
         ZenGarden_WakeSnail(garden);
-    } else if (holds == kGoesToWheelbarrow) {
+    } else if (holds == Holds::Glove) {
         if (WheelbarrowPlace(board, &place)) {
             const PottedPlant* pot = ZenGarden_InWheelbarrow(garden);
             if (Contains(place, x, y) && pot) {
                 Board_ClearPointer(board);
                 garden->board->hand->type = pot->type;
                 garden->board->hand->copied = PlantKind::None;
-                garden->board->hand->holds = kPlantOfWheelbarrow;
+                garden->board->hand->holds = Holds::BarrowPlant;
                 return true;
             }
         }
-    } else if (holds == kPlantInHand) {
+    } else if (holds == Holds::GardenPlant) {
         if (WheelbarrowPlace(board, &place)) {
             Plant* plant = garden->board->plants.Find(garden->board->hand->gardenPlant);
             if (plant && Contains(place, x, y) && !ZenGarden_InWheelbarrow(garden)) {
@@ -95,7 +93,7 @@ bool ZenGarden_Click(Garden* garden, int x, int y, int clicks, Hit* hit) {
                 return true;
             }
         }
-    } else if (hit->kind == kNothing && holds == kEmptyHand && garden->shown == kInAquarium && clicks <= -1) {
+    } else if (hit->kind == kNothing && holds == Holds::Nothing && garden->shown == kInAquarium && clicks <= -1) {
         PlaySample(garden->app, g_soundTapGlass);
     }
     if (garden->app->neighbourLine == -1) return false;

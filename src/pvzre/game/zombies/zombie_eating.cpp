@@ -7,7 +7,6 @@ using P = PlantKind;
 namespace {
 enum { kGridLadder = 3 };
 enum { kSoundChomp = 5, kSoundChompSoft = 6, kSoundSplash = 19, kSoundGetIn = 52, kSoundFloop = 68 };
-constexpr int kWater = 3;       // kind of a square
 constexpr int kNeedsOverlap = 20;
 inline int& g_soundMindControlled = *reinterpret_cast<int*>(0x72F7FC);
 inline const char* const g_textPeashooterEaten = reinterpret_cast<const char*>(0x6FBAB0);
@@ -25,7 +24,7 @@ bool Zombie_CanEatPlant(Zombie* zombie, Plant* plant, int why) {
     if (IsAbsent(*plant) || plant->type == P::TangleKelp) return false;
     Board* board = zombie->board;
     const int column = plant->column, row = plant->row;
-    if (!zombie->inWater && column >= 0 && row >= 0 && board->squares[column][row] == kWater) return false;
+    if (!zombie->inWater && column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) return false;
     if (zombie->state == ZombieState::DiggerTunnels) return plant->type == P::PotatoMine && plant->state == PlantState::Plain;  // under the ground
     if (IsSpikes(plant->type)) return IsGiant(zombie->type) || zombie->type == Z::IceMachine || Board_IsWater(board, column, row) || Board_PotAt(board, column, row);
     if (why == kCrushes) {

@@ -23,7 +23,7 @@ void Pool_422410(Pool<GridItem>* pool);
 void LawnMowerPool_Clear(Pool<Mower>* pool);
 
 namespace {
-constexpr int kPlantHit = 1, kShovelTool = 6, kSoundDig = 8, kSoundNo = 9, kSoundTricked = 16, kSoundMoustache = 78, kSoundDance = 100;
+constexpr int kPlantHit = 1, kSoundDig = 8, kSoundNo = 9, kSoundTricked = 16, kSoundMoustache = 78, kSoundDance = 100;
 constexpr int kMoustacheAchievement = 19, kStaysForEver = 95, kLastStandOver = 10;
 bool CanBePressed(const Button* b) { return b && b->pointed && !b->disabled && !b->hidden; }
 }  // namespace
@@ -36,7 +36,7 @@ void Board_FireCannon(Board* board, int x, int y, int button) {
             const float sum = static_cast<float>(static_cast<double>(dx) * dx + static_cast<double>(dy) * dy);
             if (static_cast<float>(std::sqrt(static_cast<double>(sum))) < 100) return;
         }
-        if (board->hand->holds != 4) {
+        if (board->hand->holds != Holds::UsablePacket) {
             if (Plant* cannon = board->plants.Find(board->hand->cannon)) Plant_LaunchCob(cannon, x, y);
         }
     }
@@ -45,7 +45,7 @@ void Board_FireCannon(Board* board, int x, int y, int button) {
 REPLACE_VOID(0x413190, 12, Board_FireCannon, eax, s0, s1, s2)
 
 // A click with the shovel or a tool of the garden in the hand.
-void Board_ClickWithShovel(Board* board, int x, int y, int button, int tool) {
+void Board_ClickWithShovel(Board* board, int x, int y, int button, Holds tool) {
     App& app = *board->app;
     if (button < 0) {
         Board_ClearPointer(board);
@@ -59,7 +59,7 @@ void Board_ClickWithShovel(Board* board, int x, int y, int button, int tool) {
     Plant* plant = static_cast<Plant*>(hit.what);
     if (hit.kind != kPlantHit || plant->type == PlantKind::GraveBuster) {
         PlayGroup(app, kSoundNo);
-    } else if (tool == kShovelTool) {
+    } else if (tool == Holds::Shovel) {
         PlayGroup(app, kSoundDig);
         ++board->plantsDug;
         Plant_Remove(plant);
@@ -68,7 +68,7 @@ void Board_ClickWithShovel(Board* board, int x, int y, int button, int tool) {
             Board_PlantsAt(&on, board, plant->column, plant->row);
             if (on.around) Board_AddPlant(board, plant->column, plant->row, PlantKind::LilyPad, PlantKind::None);
         }
-        if (IsOneOf(board->lesson, 16, 17)) Tutorial_SetState(board, Board_CountPlants(board, PlantKind::Peashooter) == 0 ? 18 : 17);
+        if (IsOneOf(board->lesson, Lesson::ShovelTaken, Lesson::DigOn)) Tutorial_SetState(board, Board_CountPlants(board, PlantKind::Peashooter) == 0 ? Lesson::AllDug : Lesson::DigOn);
     }
     Board_ClearPointer(board);
 }
@@ -82,7 +82,7 @@ void PressMenu(Board* board) {
     board->menuButton->pressed = false;
     Board_UpdatePointer(board);
     Board_ClearPointer(board);
-    if (board->lesson == 27) {
+    if (board->lesson == Lesson::LeaveGarden) {
         app->levelEnded = 1;
         App_RemoveBoard(app);
         App_StartMode(app, Mode::Adventure, false);
@@ -153,15 +153,15 @@ int HeldTool(Board* board, int tool) {
 // The shovel or a tool of the garden is taken into the hand.
 void Board_PickTool(Board* board, int tool) {
     const App& app = *board->app;
-    if (board->paused || (app.state != AppState::Playing && !IsOneOf(board->intro->board->lesson, 15, 16, 17))) return;
+    if (board->paused || (app.state != AppState::Playing && !IsOneOf(board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn))) return;
     Hand& hand = *board->hand;
     if (tool == 5) {
-        if (board->lesson == 15) Tutorial_SetState(board, 16);
-        hand.holds = 6;
+        if (board->lesson == Lesson::TakeShovel) Tutorial_SetState(board, Lesson::ShovelTaken);
+        hand.holds = Holds::Shovel;
         PlayGroup(app, 75);
     } else if (tool == 6) {
-        if (board->lesson == 22) {
-            board->lesson = 23;
+        if (board->lesson == Lesson::TakeCan) {
+            board->lesson = Lesson::WaterIt;
             Text text;
             String_FromC(&text, g_textWaterPlant);
             Message_Show(board->message, &text, 17);
@@ -169,10 +169,10 @@ void Board_PickTool(Board* board, int tool) {
             String_Free(&text);
             Board_StopTutorialArrow(board);
         }
-        hand.holds = 9;
+        hand.holds = Holds::WateringCan;
         PlayGroup(app, kSoundNo);
     } else if (const int holds = HeldTool(board, tool); holds > 0) {
-        hand.holds = holds;
+        hand.holds = static_cast<Holds>(holds);
         PlayGroup(app, kSoundNo);
     } else if (holds < 0) PlaySample(board->app, g_soundBuzzer);
     hand.type = PlantKind::None;
@@ -192,12 +192,12 @@ void SoundOfButton(Board* board, int button) {
 // What a click does while the level runs; the order counts.
 void ClickOn(Board* board, const Hit& hit, int x, int y, int button) {
     App* app = board->app;
-    const int holds = board->hand->holds;
-    if (hit.kind == 0 && holds == 8) Board_FireCannon(board, x, y, button);
+    const Holds holds = board->hand->holds;
+    if (hit.kind == 0 && holds == Holds::CannonAim) Board_FireCannon(board, x, y, button);
     else if (hit.kind == 3 && button >= 0) {
         Coin* coin = static_cast<Coin*>(hit.what);
         if (coin->board) Board_ClickCoins(coin, button);
-    } else if (holds == 6 || (holds >= 9 && holds <= 17)) Board_ClickWithShovel(board, x, y, button, holds);
+    } else if (holds == Holds::Shovel || (holds >= Holds::WateringCan && holds <= Holds::TreeFood)) Board_ClickWithShovel(board, x, y, button, holds);
     else if (Board_HoldsPacket(board)) Board_ClickWithPlant(board, x, y, button);
     else if (hit.kind == 4) {
         Packet* packet = static_cast<Packet*>(hit.what);
@@ -248,7 +248,7 @@ void Board_KeyDown(Board* board, int key) {
         PlaySample(app, g_soundPause);
         PauseDialog_Show(board->app);
     } else if (key == kEscape) {
-        if (board->hand->holds != 0) Board_DropPacketBack(board);
+        if (board->hand->holds != Holds::Nothing) Board_DropPacketBack(board);
         else if (Board_CanInteract(board) && board->app->state != AppState::Lost) GameApp_ShowOptionsDialog(board->app, false);
     }
 }

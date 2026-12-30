@@ -27,7 +27,7 @@ void Zombie_FlyingEnds(Zombie* zombie, int flags) {
         zombie->state = ZombieState::BalloonPops;
         Zombie_PlayTrack(zombie, "anim_pop", 3, 20, 24);
     }
-    if (zombie->board->rowKinds[zombie->row] == 2) {
+    if (zombie->board->rowKinds[zombie->row] == RowKind::Water) {
         Zombie_Remove(zombie);
         Zombie_DropLoot(zombie);
         return;
@@ -345,7 +345,7 @@ void Zombie_UpdateType18(Zombie* zombie) {
         const Plant* plant = Zombie_FindPlantInFront(zombie, kLeaps);
         if (plant && plant->type == P::TallNut) {
             BumpInto(zombie, plant);
-            zombie->shield = 0;
+            zombie->shield = ShieldKind::None;
             Zombie_LosePogo(zombie, 0);
             return;
         }

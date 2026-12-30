@@ -29,7 +29,6 @@ void Board_UpdateWaves(Board* board);
 namespace {
 constexpr int kMeterFull = 150, kIceEdge = 27, kIceEnd = 800, kFlames = 12, kFlameAnimation = 34;
 constexpr int kLongBlow = 2000;  // a fresh wind on the fog
-constexpr int kPottedPlant = 16; // in the hand
 
 // Shows a named part from its beginning.
 void ShowPart(Animation& a, const char* part) {
@@ -44,7 +43,7 @@ int Within(int value, int least, int most) { return value <= least ? least : val
 // The hand's picture follows the pointer.
 void Pointer_Update(Hand* hand) {
     App& app = *hand->app;
-    if ((app.state != AppState::Playing && !IsOneOf(hand->board->intro->board->lesson, 15, 16, 17)) || !app.keys->pointerInside) {
+    if ((app.state != AppState::Playing && !IsOneOf(hand->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn)) || !app.keys->pointerInside) {
         hand->visible = false;
         return;
     }
@@ -67,7 +66,7 @@ void Board_UpdateHeldPacketGlow(Glow* glow) {
     glow->row = Board_RowUnderTool(board, type, x, y);
     if (glow->column < 0 || glow->column >= 9 || glow->row < 0 || glow->row >= 6) return;
     const auto fits = [&] { return Board_CanPlantAt(board, glow->column, glow->row, type) == 0; };
-    const bool shown = (Board_HoldsPacket(board) && fits()) || (board->hand->holds == kPottedPlant && ZenGarden_InWheelbarrow(app.garden) && fits());
+    const bool shown = (Board_HoldsPacket(board) && fits()) || (board->hand->holds == Holds::Wheelbarrow && ZenGarden_InWheelbarrow(app.garden) && fits());
     if (!shown) return;
     glow->place.x = Board_ColumnToPixelX(board, glow->column, glow->row);
     glow->place.y = Board_ColumnToPixelY(board, glow->column, glow->row);
@@ -233,9 +232,9 @@ void MoveFog(Board& board) {
 // The first two levels teach how to play.
 void StartLesson(Board& board) {
     if (!IsFirstAdventure(*board.app)) return;
-    if (board.level == 1) return Tutorial_SetState(&board, 1);
+    if (board.level == 1) return Tutorial_SetState(&board, Lesson::TakePacket);
     if (board.level != 2) return;
-    Tutorial_SetState(&board, 5);
+    Tutorial_SetState(&board, Lesson::Flowers);
     Text text;
     String_FromC(&text, g_textMoreFlowers);
     Message_Show(board.message, &text, 3);

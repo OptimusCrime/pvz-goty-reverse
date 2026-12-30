@@ -10,7 +10,7 @@ constexpr int kOnLadder = 6;
 
 bool Zombie_OnRaisedGround(Zombie* zombie) {
     if (!Zombie_IsOnBoard(zombie)) return false;
-    return zombie->board->squares[Board_PixelToColumnMin0(zombie->board, zombie->place.x + 75, zombie->place.y)][zombie->row] == 4;
+    return zombie->board->squares[Board_PixelToColumnMin0(zombie->board, zombie->place.x + 75, zombie->place.y)][zombie->row] == SquareKind::High;
 }
 REPLACE(0x544440, 4, Zombie_OnRaisedGround, s0)
 

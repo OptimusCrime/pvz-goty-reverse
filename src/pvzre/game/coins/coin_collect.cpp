@@ -128,7 +128,7 @@ void TakePrize(Coin& coin, bool endless) {
 void TakePacket(Coin& coin) {
     Hand& hand = *coin.board->hand;
     hand.type = coin.plant;
-    hand.holds = 2;
+    hand.holds = Holds::LyingPacket;
     hand.coin = coin.id;
     coin.rest = Whole(coin.y);
     coin.fading = 0;

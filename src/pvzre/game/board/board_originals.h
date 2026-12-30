@@ -23,7 +23,7 @@ void Sound_Release(SoundVoices* sounds, int kind);
 void Sound_PauseAll(SoundVoices* sounds, bool pause);
 void Music_Pause(Music* music, bool pause);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
-void Tutorial_SetState(Board* board, int state);
+void Tutorial_SetState(Board* board, Lesson state);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
 // effects and animations
 ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* system), STACK(0))
@@ -145,7 +145,7 @@ void CrazyDave_Update(App* app);
 void Challenge_SetAllowedZombies(Challenge* challenge);
 
 // under the pointer and at a click
-void ZenGarden_UseHeldTool(Garden* garden, int tool, int x, int y);
+void ZenGarden_UseHeldTool(Garden* garden, Holds tool, int x, int y);
 bool ZenGarden_PlantThirsty(Garden* garden, Plant* plant);
 bool ZenGarden_WantsChocolate(Garden* garden, Plant* plant);
 GridItem* ZenGarden_FindSnail(Garden* garden);

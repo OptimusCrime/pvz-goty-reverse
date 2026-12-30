@@ -61,8 +61,8 @@ bool Zombie_DancersMissing(Zombie* zombie) {
         if (i >= 2) return true;
         const int row = i == 0 ? zombie->row - 1 : zombie->row + 1;
         if (!Board_RowInUse(zombie->board, row)) continue;
-        if (board.app->mode == Mode::Bobsled && board.rowKinds[row] == 0 && board.wavesStarted < 5) continue;
-        if (board.rowKinds[row] != 2) return true;  // not into the water
+        if (board.app->mode == Mode::Bobsled && board.rowKinds[row] == RowKind::Bare && board.wavesStarted < 5) continue;
+        if (board.rowKinds[row] != RowKind::Water) return true;  // not into the water
     }
     return false;
 }

@@ -59,7 +59,7 @@ int Plant_TargetFlags(Plant* plant, int way) {
 }
 REPLACE(0x464E20, 4, Plant_TargetFlags, eax, s0)
 
-bool Plant_OnRaisedGround(Plant* plant) { return plant->board && plant->board->squares[plant->column][plant->row] == 4; }
+bool Plant_OnRaisedGround(Plant* plant) { return plant->board && plant->board->squares[plant->column][plant->row] == SquareKind::High; }
 REPLACE(0x464EE0, 0, Plant_OnRaisedGround, ecx)
 
 // Where the next piece of metal goes: the gold magnet has five places (null when all are taken), the ordinary one a single one.

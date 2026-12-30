@@ -45,7 +45,7 @@ void StartPull(Plant* plant) {
 // Has this zombie something of metal, and is it one the magnet can reach at all?
 bool HasMetal(const Zombie& z) {
     if (IsOneOf(z.state, ZombieState::DiggerTunnels, ZombieState::DiggerDizzy, ZombieState::DiggerWalksBack) || z.type == ZombieKind::Pogo) return z.facesRight;
-    return IsOneOf(z.headItem, 2, 3) || IsOneOf(z.shield, 1, 3) || z.state == ZombieState::BoxWinds;
+    return IsOneOf(z.headItem, HeadItem::Bucket, HeadItem::Helmet) || IsOneOf(z.shield, ShieldKind::Door, ShieldKind::Ladder) || z.state == ZombieState::BoxWinds;
 }
 }  // namespace
 
@@ -53,18 +53,20 @@ bool HasMetal(const Zombie& z) {
 void Plant_MagnetPull(Plant* plant, Zombie* z) {
     StartPull(plant);
     HeldMetal& held = *Plant_FreeMagnetPlace(plant);
-    if (z->headItem == 2) {
+    if (z->headItem == HeadItem::Bucket) {
         const int stage = z->headItemHealth < z->headItemFull / 3 ? 2 : z->headItemHealth < 2 * z->headItemFull / 3 ? 1 : 0;
-        z->headItemHealth = z->headItem = 0;
+        z->headItem = HeadItem::None;
+        z->headItemHealth = 0;
         Zombie_TrackPosition(z, "anim_bucket", &held.x, &held.y);
         Zombie_HideTrack(z, "anim_bucket", -1);
         Zombie_HideTrack(z, "anim_hair", 0);
         Centre(held, g_pictureBucket);
         HangAtWide(held, 25, 20);
         held.kind = 1 + stage;
-    } else if (z->headItem == 3) {
+    } else if (z->headItem == HeadItem::Helmet) {
         const int stage = Zombie_HeadItemStage(z);
-        z->headItemHealth = z->headItem = 0;
+        z->headItem = HeadItem::None;
+        z->headItemHealth = 0;
         Zombie_TrackPosition(z, "zombie_football_helmet", &held.x, &held.y);
         Zombie_HideTrack(z, "zombie_football_helmet", -1);
         Zombie_HideTrack(z, "anim_hair", 0);
@@ -72,7 +74,7 @@ void Plant_MagnetPull(Plant* plant, Zombie* z) {
         held.y = static_cast<float>(z->y - 60.0);
         HangAtWide(held, 20, 20);
         held.kind = 4 + stage;
-    } else if (z->shield == 1) {
+    } else if (z->shield == ShieldKind::Door) {
         const int stage = Zombie_ShieldStage(z);
         Zombie_ClearShield(z);
         z->state = ZombieState::Walks;
@@ -81,7 +83,7 @@ void Plant_MagnetPull(Plant* plant, Zombie* z) {
         Centre(held, g_pictureScreenDoor);
         HangAtWide(held, 30, 0);
         held.kind = 7 + stage;
-    } else if (z->shield == 3) {
+    } else if (z->shield == ShieldKind::Ladder) {
         const int stage = Zombie_ShieldStage(z);
         Zombie_ClearShield(z);
         held.x = static_cast<float>(z->x + 31.0);

@@ -147,14 +147,14 @@ REPLACE(0x410DE0, 16, Board_PickPlannedZombie, s0, s1, s2, s3)
 bool Board_RowAllowed(Board* board, int row, ZombieKind type) {
     if (row < 0 || row > 5) return false;
     const Mode mode = board->app->mode;
-    const int kind = board->rowKinds[row];
-    if (kind == 0 && (mode != Mode::Bobsled || row > 4 || board->wavesStarted < 5)) return false;
-    if (kind == 2 && !Zombie_FitsWaterRow(type)) return false;
-    if (kind == 3 && IsOneOf(type, ZombieKind::IceMachine, ZombieKind::BobsledTeam)) return false;
+    const RowKind kind = board->rowKinds[row];
+    if (kind == RowKind::Bare && (mode != Mode::Bobsled || row > 4 || board->wavesStarted < 5)) return false;
+    if (kind == RowKind::Water && !Zombie_FitsWaterRow(type)) return false;
+    if (kind == RowKind::High && IsOneOf(type, ZombieKind::IceMachine, ZombieKind::BobsledTeam)) return false;
     int wave = board->wavesStarted;
     if (mode == Mode::LastStand) wave += board->challenge->rounds * Board_WavesPerFlagRound(board);
     const bool swimmer = IsOneOf(type, ZombieKind::Snorkel, ZombieKind::DolphinRider);
-    if (kind == 2 ? wave < 5 && !swimmer : swimmer) return false;
+    if (kind == RowKind::Water ? wave < 5 && !swimmer : swimmer) return false;
     if (type == ZombieKind::BobsledTeam && board->iceTime[row] == 0) return false;
     if (row == 0 && !IsEndlessSurvival(mode) && IsOneOf(type, ZombieKind::Giant, ZombieKind::RedEyedGiant)) return false;
     if (type != ZombieKind::Dancer || Board_HasPool(board)) return true;
@@ -356,7 +356,7 @@ void Board_UpdateWaves(Board* board) {
     App& app = *board->app;
     if (IsOneOf(app.mode, Mode::Advert, Mode::Credits)) return;
     if (board->lastWaveSign > 0 && --board->lastWaveSign == 0) PlaySample(&app, g_soundLastWave);
-    if (IsOneOf(board->lesson, 1, 2, 3, 13) || Board_IsEnding(board)) return;
+    if (IsOneOf(board->lesson, Lesson::TakePacket, Lesson::PlantIt, Lesson::FirstStands, Lesson::SlotsStart) || Board_IsEnding(board)) return;
     if (board->hiddenIn > 0 && --board->hiddenIn == 0) Board_SpawnHidden(board);
     if (board->bigWaveIn != 0 && !CountToBigWave(*board)) return;
     if (Challenge_HoldsWaves(board->challenge)) return;
@@ -385,7 +385,7 @@ void Board_UpdateFallingSun(Board* board) {
     if (IsOneOf(board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium) || Board_IsEnding(board)) return;
     if (IsOneOf(app.mode, Mode::Rain, Mode::Unfinished, Mode::Advert, Mode::Credits, Mode::Aquarium, Mode::Garden, Mode::Tree, Mode::LastStand)) return;
     if (IsZombiePuzzle(app) || IsVaseLevel(app) || (app.board && app.mode == Mode::HiddenAnimals) || Board_HasBelt(board)) return;
-    if (board->lesson == 13 || (IsOneOf(board->lesson, 1, 2) && board->plants.live == 0)) return;
+    if (board->lesson == Lesson::SlotsStart || (IsOneOf(board->lesson, Lesson::TakePacket, Lesson::PlantIt) && board->plants.live == 0)) return;
     if (--board->sunIn != 0) return;
     const int x = RandomBelow(550) + 100;
     ++board->sunsFallen;

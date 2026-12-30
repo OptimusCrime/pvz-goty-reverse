@@ -123,11 +123,11 @@ void Zombie_TakeDamage(Zombie* zombie, int flags, int damage) {
         left = damage - taken;
         if (zombie->balloonHealth == 0) Zombie_FlyingEnds(zombie, flags);
     }
-    if (left > 0 && zombie->shield && !(flags & kPastShield)) {
+    if (left > 0 && zombie->shield != ShieldKind::None && !(flags & kPastShield)) {
         left = Zombie_DamageShield(zombie, damage, flags);
         if (flags & kThroughShield) left = damage;
     }
-    if (left > 0 && zombie->headItem) left = Zombie_DamageHeadItem(zombie, damage, flags);  // all of it, whatever the shield took
+    if (left > 0 && zombie->headItem != HeadItem::None) left = Zombie_DamageHeadItem(zombie, damage, flags);  // all of it, whatever the shield took
     if (left > 0) Zombie_DamageBody(zombie, left, flags);
 }
 REPLACE_VOID(0x5462A0, 4, Zombie_TakeDamage, ecx, eax, s0)

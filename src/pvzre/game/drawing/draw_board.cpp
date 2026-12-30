@@ -187,7 +187,7 @@ REPLACE_VOID(0x41B3C0, 8, Board_DrawLevelName, s0, s1)
 // The tools the player has bought, with how many times they can still be used. What the hand holds is not at its place.
 void Board_DrawGardenTools(Board* board, Graphics* g) {
     enum { kCan = 6, kFertilizer = 7, kBugSpray = 8, kPhonograph = 9, kChocolate = 10, kGlove = 11, kMoneySign = 12, kWheelbarrow = 13, kTreeFood = 14, kNextGarden = 15 };
-    constexpr int kHoldsTool = 3, kHoldsPlant = 3, kHoldsPlantOfBarrow = 5, kLessonTime = 50, kRises = -72, kEased = 4, kNextX = 566, kFertilizerLesson = 26, kDark = 96, kHalf = 128, kCountFrom = 1000;
+    constexpr int kHoldsTool = 3, kLessonTime = 50, kRises = -72, kEased = 4, kNextX = 566, kDark = 96, kHalf = 128, kCountFrom = 1000;
     enum Bought { kGoldenCan = 13, kFertilizerLeft = 14, kSprayLeft = 15, kChocolateLeft = 26, kTreeFoodLeft = 28 };
     const Challenge& challenge = *board->challenge;
     const int up = challenge.state == kFlagLesson ? Curve_WholeNumber(kLessonTime, 0, challenge.stateTime, 0, kRises, kEased) : 0;
@@ -203,9 +203,10 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
             continue;
         }
         Board_FirstTool(&place, board, tool);
-        const int x = place.x, y = place.y + up, holds = board->hand->holds;
+        const int x = place.x, y = place.y + up;
+        const Holds holds = board->hand->holds;
         draw(g_pictureToolBank, x, y);
-        if (holds == tool + kHoldsTool) continue;
+        if (holds == static_cast<Holds>(tool + kHoldsTool)) continue;
         const auto drawLeft = [&](int left) {
             MadeWords count;
             {
@@ -224,7 +225,7 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
             case kFertilizer: {
                 const int left = player.bought[kFertilizerLeft] - kCountFrom;
                 if (left == 0) tint(kDark);
-                else if (board->lesson == kFertilizerLesson) DrawFlashing(g, board->counter);
+                else if (board->lesson == Lesson::FeedIt) DrawFlashing(g, board->counter);
                 drawCounted(g_pictureFertilizer, -6, -7, left);
                 break;
             }
@@ -241,7 +242,7 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
                 drawCounted(g_pictureChocolateTool, 6, 4, left);
                 break;
             }
-            case kGlove: if (holds != kHoldsPlant && holds != kHoldsPlantOfBarrow) draw(g_pictureGlove, x - 6, y - 4); break;
+            case kGlove: if (holds != Holds::GardenPlant && holds != Holds::BarrowPlant) draw(g_pictureGlove, x - 6, y - 4); break;
             case kMoneySign: draw(g_pictureMoneySign, x - 5, y - 4); break;
             case kWheelbarrow: Board_DrawHeldGardenTool(board, g, up); break;
             case kTreeFood: {

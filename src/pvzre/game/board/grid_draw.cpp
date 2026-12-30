@@ -101,7 +101,7 @@ REPLACE_VOID(0x452280, 4, GridItem_DrawSnail, s0, eax)
 
 // A crater by the ground it is in; in the pool it bobs, near its end it looks shallower and then fades.
 void GridItem_DrawCrater(GridItem* item, Graphics* g) {
-    constexpr int kFadeTime = 25, kShallowBelow = 9000, kWater = 3;
+    constexpr int kFadeTime = 25, kShallowBelow = 9000;
     Board* board = item->board;
     const int column = item->column, row = item->row;
     float x = Narrow(Board_ColumnToPixelX(board, column, row) - 8.0), y = Narrow(Board_ColumnToPixelY(board, column, row) + 40.0);
@@ -113,7 +113,7 @@ void GridItem_DrawCrater(GridItem* item, Graphics* g) {
     const bool shallow = item->count < kShallowBelow;
     void* picture = g_pictureCrater;
     int cell = shallow;
-    if (column >= 0 && row >= 0 && board->squares[column][row] == kWater) {
+    if (column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) {
         picture = Board_IsNight(board) ? g_pictureCraterPoolNight : g_pictureCraterPool;
         const float place = Narrow(row * kPi + column * 0.7853981852531433), time = Narrow(board->counter * 6.2831854820251465 / 200.0);
         const float angle = place + time, wave = Narrow(std::sin(static_cast<double>(angle))), rise = wave + wave;

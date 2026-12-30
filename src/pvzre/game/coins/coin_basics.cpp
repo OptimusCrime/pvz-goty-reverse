@@ -130,7 +130,7 @@ bool Coin_HitTest(Coin* coin, int x, int y, Hit* hit) {
     const App& app = *coin->app;
     const bool hammer = IsHammerLevel(app);
     if (coin->gone || coin->collected) return false;
-    if (coin->type == kLyingPacket && coin->board && coin->board->hand->holds != 0 && !hammer) return false;
+    if (coin->type == kLyingPacket && coin->board && coin->board->hand->holds != Holds::Nothing && !hammer) return false;
     const int higher = IsOneOf(coin->type, kPresent, kPrizePresent) || Coin_UnlocksMode(coin) ? -20 : 0;
     const int wider = hammer || coin->type == kSun ? 15 : 0, lower = hammer ? 30 : 0;
     const Rect& p = coin->place;

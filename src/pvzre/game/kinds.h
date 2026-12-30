@@ -56,6 +56,23 @@ enum class PlantState : int {
     UmbrellaOpens = 40, UmbrellaOpen = 41, ImitaterTurns = 42, GardenStands = 43, GardenWants = 44, GardenHappy = 45, GardenSleeps = 46, PotLands = 47, LeafLands = 48
 };
 
+// What the pointer holds (Hand::holds): a plant to set down from 1 to 5, a tool from 6 on.
+enum class Holds : int {
+    Nothing = 0, Packet = 1, LyingPacket = 2, GardenPlant = 3, UsablePacket = 4, BarrowPlant = 5, Shovel = 6, Hammer = 7, CannonAim = 8,
+    WateringCan = 9, Fertilizer = 10, BugSpray = 11, Phonograph = 12, Chocolate = 13, Glove = 14, MoneySign = 15, Wheelbarrow = 16, TreeFood = 17
+};
+// The step of the lessons on the lawn, in the garden and in the store (Board::lesson, re/tutorial.md).
+enum class Lesson : int {
+    None = 0, TakePacket = 1, PlantIt = 2, FirstStands = 3, SecondStands = 4, Flowers = 5, FlowersTaken = 6, FlowersMore = 7, FlowersDone = 8,
+    MoreFlowers = 9, MoreTaken = 10, MorePlanted = 11, MoreDone = 12, SlotsStart = 13, SlotsPulled = 14, TakeShovel = 15, ShovelTaken = 16, DigOn = 17, AllDug = 18,
+    BuySwimmer = 19, SwimmerBought = 20, BuyTrophy = 21, TakeCan = 22, WaterIt = 23, KeepWatering = 24, VisitStore = 25, FeedIt = 26, LeaveGarden = 27,
+    PlantGraveBuster = 28, MoreGraves = 29, GravesDone = 30
+};
+enum class SquareKind : int { None = 0, Grass = 1, Bare = 2, Water = 3, High = 4 };  // Board::squares
+enum class RowKind : int { Bare = 0, Lawn = 1, Water = 2, High = 3 };                 // Board::rowKinds; nothing walks in a bare one
+enum class HeadItem : int { None = 0, Cone = 1, Bucket = 2, Helmet = 3, MinersHat = 4, Sled = 7, Nut = 8, TallNut = 9 };
+enum class ShieldKind : int { None = 0, Door = 1, Newspaper = 2, Ladder = 3 };
+
 // What the program shows (App::state, re/screens.md).
 enum class AppState : int { Loading = 0, Menu = 1, Intro = 2, Playing = 3, Lost = 4, Award = 5, Credits = 6, GameChoice = 7 };
 

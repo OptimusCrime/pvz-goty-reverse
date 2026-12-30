@@ -40,7 +40,7 @@ float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int
             rocks = IsOneOf(type, PlantKind::LilyPad, PlantKind::TangleKelp, PlantKind::SeaShroom, PlantKind::Cattail);
             if (rocks) time = g_app->counter;
         } else {
-            rocks = (column >= 0 && row >= 0 && board->squares[column][row] == 3) || (plant && board->scene == Scene::Aquarium && column < 5);
+            rocks = (column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) || (plant && board->scene == Scene::Aquarium && column < 5);
             if (rocks) time = board->counter;
         }
         if (rocks) {
@@ -90,7 +90,7 @@ void Plant_UpdateColour(Plant* plant) {
     Board* board = plant->board;
     const PlantKind held = Board_PointerSeed(board);
     const Hand* hand = board->hand;
-    const Plant* moved = hand->holds == 3 ? board->plants.Find(hand->gardenPlant) : nullptr;
+    const Plant* moved = hand->holds == Holds::GardenPlant ? board->plants.Find(hand->gardenPlant) : nullptr;
     const auto fits = [&](int column) { return Board_CanPlantAt(board, column, plant->row, held) == 0; };
     Colour colour{255, 255, 255, 255};
     if (moved && moved->column == plant->column && moved->row == plant->row) {

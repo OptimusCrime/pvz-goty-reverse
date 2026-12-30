@@ -5,15 +5,13 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-enum HeadItem { kCone = 1, kBucket = 2, kHelmet = 3, kMinersHat = 4, kSled = 7, kNut = 8, kTallNut = 9 };
-enum Shield { kDoor = 1, kPaper = 2, kLadder = 3 };
 constexpr int kHidden = -1;
 
 struct Beginning {  // what the types do differently, for the drawing order
     int layerInRow = 4, layer = 303000;
 };
-void Wear(Zombie* z, int item, int health) { z->headItem = item; z->headItemHealth = health; }
-void Hold(Zombie* z, int shield, int health) { z->shield = shield; z->shieldHealth = health; }
+void Wear(Zombie* z, HeadItem item, int health) { z->headItem = item; z->headItemHealth = health; }
+void Hold(Zombie* z, ShieldKind shield, int health) { z->shield = shield; z->shieldHealth = health; }
 void KeepAllParts(Animation* a) { for (int i = 0; i < a->data->trackCount; ++i) a->tracks[i].vanishes = false; }
 Animation* AddLooping(Zombie* z, int kind, const char* part) {
     Animation* a = App_AddReanim(z->app, 0, 0, 0, kind);
@@ -86,7 +84,7 @@ void BeginBobsled(Zombie* z, Zombie* leader, int wave, Beginning* b) {
         z->x = 880;
         height = -10;
         z->boxes[0] = {-50, 0, 275, 115};
-        Wear(z, kSled, 300);
+        Wear(z, HeadItem::Sled, 300);
     } else {
         int place = 0;
         while (place < 3 && leader->followers[place]) ++place;
@@ -151,7 +149,7 @@ void BeginGiant(Zombie* z) {
 }
 void BeginDigger(Zombie* z, Beginning* b) {
     z->boxes[0] = {50, 0, 28, 115};
-    Wear(z, kMinersHat, 100);
+    Wear(z, HeadItem::MinersHat, 100);
     z->otherFace = false;
     z->facesRight = true;
     KeepAllParts(SurelyBodyOf(z));
@@ -215,7 +213,9 @@ void BeginAny(Zombie* z, Z type, bool otherFace) {
     z->flash = z->shieldFlash = z->shieldShake = 0;
     z->slowed = z->frozen = z->held = 0;
     z->hasHead = z->hasArm = true;
-    z->headItem = z->shield = z->garlicTime = z->frameTime = 0;
+    z->headItem = HeadItem::None;
+    z->shield = ShieldKind::None;
+    z->garlicTime = z->frameTime = 0;
     z->soundTime = RandomBelow(101) + 400;
     z->frameLength = z->frameCount = 12;
     z->boxes[0] = {36, 0, 42, 115};
@@ -249,16 +249,16 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::Cone:
             Zombie_SetUpReanim(z);
             if (Animation* a = BodyOf(z)) { Reanim_SetGroupByPrefix(a, "anim_cone", 0); Reanim_SetGroupByPrefix(a, "anim_hair", kHidden); }
-            Wear(z, kCone, 370);
+            Wear(z, HeadItem::Cone, 370);
             break;
         case Z::Bucket:
             Zombie_SetUpReanim(z);
             Zombie_HideTrack(z, "anim_bucket", 0);
             Zombie_HideTrack(z, "anim_hair", kHidden);
-            Wear(z, kBucket, 1100);
+            Wear(z, HeadItem::Bucket, 1100);
             break;
         case Z::ScreenDoor:
-            Hold(z, kDoor, 1100);
+            Hold(z, ShieldKind::Door, 1100);
             Zombie_SetUpReanim(z);
             Zombie_ShowShield(z);
             break;
@@ -270,7 +270,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             break;
         case Z::Ladder:
             z->health = 500;
-            Hold(z, kLadder, 500);
+            Hold(z, ShieldKind::Ladder, 500);
             z->boxes[1] = {10, 0, 50, 115};
             if (Zombie_IsOnBoard(z)) { z->state = ZombieState::LadderCarries; Zombie_ChooseWalkAnimation(z, 0); }
             Zombie_ShowShield(z);
@@ -279,7 +279,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::Football:
             z->boxes[0] = {50, 0, 57, 115};
             Zombie_HideTrack(z, "anim_hair", kHidden);
-            Wear(z, kHelmet, 1400);
+            Wear(z, HeadItem::Helmet, 1400);
             z->frameLength = 6;
             z->otherFace = false;
             break;
@@ -357,7 +357,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::Newspaper:
             z->boxes[1] = kUsualBite;
             z->state = ZombieState::PaperReads;
-            Hold(z, kPaper, 150);
+            Hold(z, ShieldKind::Newspaper, 150);
             z->otherFace = false;
             Zombie_ShowShield(z);
             break;
@@ -398,13 +398,13 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             break;
         case Z::NutHead:
             GivePlant(z, 5, {50, 0, -0.8f, 0.8f});
-            Wear(z, kNut, 1100);
+            Wear(z, HeadItem::Nut, 1100);
             z->otherFace = false;
             break;
         case Z::TallNutHead:
             GivePlant(z, 16, {37, 0, -0.8f, 0.8f});
             z->x = static_cast<float>(z->x + 30.0);
-            Wear(z, kTallNut, 2200);
+            Wear(z, HeadItem::TallNut, 2200);
             z->otherFace = false;
             break;
         case Z::JalapenoHead:

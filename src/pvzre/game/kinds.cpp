@@ -39,7 +39,7 @@ REPLACE(0x4750A0, 0, Projectile_PassesRaised, ecx)
 
 // Shots that also hurt what stands around the one they hit. Fire does not spread from vehicles and shields.
 bool Projectile_IsSplash(Projectile* shot, Zombie* target) {
-    if (shot->type == ShotKind::FirePea && target && (IsOneOf(target->type, ZombieKind::Catapult, ZombieKind::IceMachine) || IsOneOf(target->shield, 1, 3))) return false;
+    if (shot->type == ShotKind::FirePea && target && (IsOneOf(target->type, ZombieKind::Catapult, ZombieKind::IceMachine) || IsOneOf(target->shield, ShieldKind::Door, ShieldKind::Ladder))) return false;
     return IsOneOf(shot->type, ShotKind::Melon, ShotKind::WinterMelon, ShotKind::FirePea);
 }
 REPLACE(0x475200, 0, Projectile_IsSplash, eax, ecx)

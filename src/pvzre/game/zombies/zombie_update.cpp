@@ -244,8 +244,8 @@ void Zombie_UpdateGarlic(Zombie* zombie) {
     }
     if (time != kNewRow) return;
     Zombie_ChooseWalkAnimation(zombie, 20);
-    const bool water = board->rowKinds[zombie->row] == 2;
-    const auto canGo = [&](int row) { return Board_RowInUse(board, row) && (board->rowKinds[row] == 2) == water; };
+    const bool water = board->rowKinds[zombie->row] == RowKind::Water;
+    const auto canGo = [&](int row) { return Board_RowInUse(board, row) && (board->rowKinds[row] == RowKind::Water) == water; };
     const bool up = canGo(zombie->row - 1), down = canGo(zombie->row + 1);
     if (!up && !down) return;
     zombie->row += up && down ? (RandomBelow(2) == 0 ? 1 : -1) : up ? -1 : 1;

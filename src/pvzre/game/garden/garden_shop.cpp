@@ -9,7 +9,6 @@ void ZenGarden_Start(Garden* garden);
 
 namespace {
 enum BackTo { kToGarden = 2, kToTree = 3 };
-constexpr int kLessonShop = 0x19, kLessonFeed = 0x1A;
 
 void LabelBack(StoreScreen* shop) {
     NamedText text(names::shopBack);
@@ -42,7 +41,7 @@ void ZenGarden_OpenStore(Garden* garden) {
     constexpr int kFirstVisitLine = 2600, kFoodInShop = 14, kFiveGiven = 1005, kUntilFed = 17;
     ZenGarden_LeaveGarden(garden);
     StoreScreen* shop = GameApp_ShowStoreScreen(garden->app);
-    if (garden->board->lesson == kLessonShop) {
+    if (garden->board->lesson == Lesson::VisitStore) {
         StoreScreen_StartWithLine(shop, kFirstVisitLine);
         garden->app->player->bought[kFoodInShop] = kFiveGiven;
     }
@@ -54,13 +53,13 @@ void ZenGarden_OpenStore(Garden* garden) {
         return;
     }
     PlayGardenTune(garden->app);
-    if (garden->board->lesson == kLessonShop) {
+    if (garden->board->lesson == Lesson::VisitStore) {
         {
             NamedText text(names::gardenFeedNow);
             Message_Show(garden->board->message, &text, kUntilFed);
             garden->board->advice = -1;
         }
-        garden->board->lesson = kLessonFeed;
+        garden->board->lesson = Lesson::FeedIt;
     }
     ZenGarden_AddSnail(garden);
 }

@@ -4,7 +4,7 @@
 namespace pvzre {
 void TreeOfWisdom_Grow(Challenge* challenge);
 namespace {
-constexpr int kFood = 9, kTreeHit = 21, kHoldsFood = 17;
+constexpr int kFood = 9, kTreeHit = 21;
 enum State { kGrows = 11, kSpeaksOfHeight = 12, kIsSilent = 13, kSpeaks = 14 };
 int HeightOf(const App& app) { return app.player->best[static_cast<int>(app.mode)]; }
 }  // namespace
@@ -114,7 +114,7 @@ REPLACE_VOID(0x4310F0, 0, TreeOfWisdom_Feed, ebx)
 void TreeOfWisdom_Click(Challenge* challenge, int x, int y) {
     Hit hit;
     Board_HitTest(challenge->board, x, y, &hit);
-    if (hit.kind == kTreeHit && challenge->board->hand->holds == kHoldsFood) TreeOfWisdom_Feed(challenge);
+    if (hit.kind == kTreeHit && challenge->board->hand->holds == Holds::TreeFood) TreeOfWisdom_Feed(challenge);
     Board_ClearPointer(challenge->board);
 }
 REPLACE_VOID(0x431730, 0, TreeOfWisdom_Click, eax, edx, ecx)

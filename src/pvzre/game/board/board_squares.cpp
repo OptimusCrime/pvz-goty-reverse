@@ -19,7 +19,6 @@ enum Reason : int {  // why a plant may not be put somewhere
     kMayPlant = 0, kNotHere = 1, kOnlyOnGraves = 2, kOnlyInWater = 3, kOnlyOnGround = 4, kNeedsPot = 5, kNeedsUpgradable = 8, kGraveInTheWay = 9, kCraterInTheWay = 10,
     kNotOnWater = 11, kNeedsPlainGround = 12, kNeedsSleeper = 13
 };
-enum Ground : int { kNoGround = 0, kBareGround = 2, kWater = 3 };
 constexpr int kCarried = 1, kRepairKit = 29;
 
 bool IsSquare(int column, int row) { return column >= 0 && column <= 8 && row >= 0 && row <= 5; }
@@ -181,14 +180,14 @@ int Board_CanPlantAt(Board* board, int column, int row, PlantKind type) {
     const bool onPot = on.under && on.under->type == PlantKind::FlowerPot && on.under->carried != kCarried;
     if (Board_GridItemAt(board, 2, column, row)) return kCraterInTheWay;
     if (Board_GridItemAt(board, 7, column, row) || Board_IceAt(board, column, row)) return kNotHere;
-    const int ground = board->squares[column][row];
-    if (ground == kBareGround || ground == kNoGround) return kNotHere;
+    const SquareKind ground = board->squares[column][row];
+    if (IsOneOf(ground, SquareKind::Bare, SquareKind::None)) return kNotHere;
     if (IsOneOf(type, PlantKind::LilyPad, PlantKind::TangleKelp, PlantKind::SeaShroom)) {
         if (!Board_IsWater(board, column, row)) return kOnlyInWater;
         return on.plant || on.under ? kNotHere : kMayPlant;
     }
-    if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock) && (ground == kWater || Board_HasRoof(board) || on.under)) return kNeedsPlainGround;
-    if (ground == kWater && !onLeaf && type != PlantKind::Cattail) {
+    if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock) && (ground == SquareKind::Water || Board_HasRoof(board) || on.under)) return kNeedsPlainGround;
+    if (ground == SquareKind::Water && !onLeaf && type != PlantKind::Cattail) {
         const bool coversCattail = on.plant && on.plant->type == PlantKind::Cattail && type == PlantKind::Pumpkin;
         if (!coversCattail) return kNotOnWater;
     }

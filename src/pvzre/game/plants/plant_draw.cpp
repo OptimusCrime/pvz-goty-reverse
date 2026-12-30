@@ -179,11 +179,11 @@ Plant* PumpkinBehind(Plant* plant) {
 }
 // Without an animation: one picture, that flashes when the packet at the pointer does not fit here.
 void DrawAsPicture(Plant* plant, Graphics* g, void* picture, float x, float y) {
-    constexpr int kFlashTime = 90, kShovelStep = 16;
+    constexpr int kFlashTime = 90;
     Board* board = plant->board;
     const PlantKind held = board ? Board_PointerSeed(board) : PlantKind::None;
     const auto fits = [&](int column) { return Board_CanPlantAt(board, column, plant->row, held) == 0; };
-    if ((Plant_IsUpgradeSquare(plant, held) && fits(plant->column)) || (held == PlantKind::CobCannon && fits(plant->column - 1)) || (board && board->lesson == kShovelStep)) {
+    if ((Plant_IsUpgradeSquare(plant, held) && fits(plant->column)) || (held == PlantKind::CobCannon && fits(plant->column - 1)) || (board && board->lesson == Lesson::ShovelTaken)) {
         Graphics_SetColorizeImages(g, true);
         int room[4];
         Graphics_SetColor(g, reinterpret_cast<const Colour*>(Colour_Flash(room, board->counter, kFlashTime)));

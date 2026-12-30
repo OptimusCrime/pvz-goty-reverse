@@ -73,7 +73,7 @@ void Challenge_DrawSlotMachine(Challenge* challenge, Graphics* g) {
     if (challenge->app->state == AppState::Lost) return;
     GraphicsCopy page(g);
     Board& board = *challenge->board;
-    if (challenge->pulls < kKnown && board.hand->holds == 0 && challenge->state != kTurning && !Board_IsEnding(&board)) {
+    if (challenge->pulls < kKnown && board.hand->holds == Holds::Nothing && challenge->state != kTurning && !Board_IsEnding(&board)) {
         Colour flash;
         Colour_Flash(&flash, kFlashTime, board.counter);
         Graphics_SetColorizeImages(&page, true);

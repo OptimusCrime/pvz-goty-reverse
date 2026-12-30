@@ -18,7 +18,7 @@ void ZenGarden_SnailWakes(Garden* garden, GridItem* snail);
 
 namespace {
 enum State { kGoesLeft = 0x13, kTurnsLeft = 0x14, kGoesRight = 0x15, kTurnsRight = 0x16, kSleeps = 0x17, kGoesIn = 0x18, kComesOut = 0x19 };
-constexpr int kStays = 3, kAgain = 0, kMixing = 10, kStraight = 1, kHoldsChocolate = 13, kWokenAt = 20;
+constexpr int kStays = 3, kAgain = 0, kMixing = 10, kStraight = 1, kWokenAt = 20;
 constexpr float kPace = 6, kSize = 0.8f;
 constexpr double kCoinMiddle = 30;
 
@@ -33,7 +33,7 @@ Places PlacesOf(const Board& board) {
     if (board.scene == Scene::Aquarium) return {g_aquariumPots, 8};
     return {g_greenhousePots, 32};
 }
-bool IsHeldOut(const Garden& garden) { return garden.board->hand->holds == kHoldsChocolate; }
+bool IsHeldOut(const Garden& garden) { return garden.board->hand->holds == Holds::Chocolate; }
 void TurnRound(Garden* garden, GridItem* snail, State turn) {
     snail->look = turn;
     Reanim_PlayAndStart(&AnimationOf(garden->app, snail->animation), names::partSnailTurns, kStays, kMixing, kPace);

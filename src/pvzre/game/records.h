@@ -340,12 +340,12 @@ struct Zombie { union { char all[0x168];
     AT(0xBE, bool, raised);
     AT(0xBF, bool, garlic);
     AT(0xC0, int, garlicTime);
-    AT(0xC4, int, headItem);
+    AT(0xC4, HeadItem, headItem);
     AT(0xC8, int, health);
     AT(0xCC, int, fullHealth);
     AT(0xD0, int, headItemHealth);
     AT(0xD4, int, headItemFull);
-    AT(0xD8, int, shield);
+    AT(0xD8, ShieldKind, shield);
     AT(0xDC, int, shieldHealth);
     AT(0xE0, int, shieldFull);
     AT(0xE4, int, balloonHealth);
@@ -548,7 +548,7 @@ struct Hand { union { char all[0x4C];
     AT(0x24, int, slot);
     AT(0x28, PlantKind, type);
     AT(0x2C, PlantKind, copied);
-    AT(0x30, int, holds);
+    AT(0x30, Holds, holds);
     AT(0x34, std::uint32_t, coin);
     AT(0x38, std::uint32_t, gardenPlant);
     AT(0x3C, std::uint32_t, unusedId);
@@ -715,7 +715,7 @@ struct Board { union { char all[0x57D8];
     AT(0x16C, ToolTip*, toolTip);
     AT(0x174, Intro*, intro);
     AT(0x17C, bool, paused);
-    AT_LIST(0x180, int, squares, [9][6]);  // kind of each square, by column
+    AT_LIST(0x180, SquareKind, squares, [9][6]);  // kind of each square, by column
     AT(0x178, Challenge*, challenge);
     AT_LIST(0x258, int, graveLook, [9][6]);
     AT_LIST(0x330, Shift, squareShift, [9][6]);  // graves and craters do not stand quite in line
@@ -723,7 +723,7 @@ struct Board { union { char all[0x57D8];
     AT(0x5DC, bool, gravesRise);
     AT(0x5E8, float, fogShift);
     AT(0x5EC, int, fogBlownFor);
-    AT_LIST(0x5F0, int, rowKinds, [6]);
+    AT_LIST(0x5F0, RowKind, rowKinds, [6]);
     AT_LIST(0x608, int, rowLast, [6]);     // wave of the last enemy, by row
     AT(0x620, int, spareMowers);
     AT_LIST(0x624, int, iceFrom, [6]);        // how far the ice reaches, by row
@@ -751,7 +751,7 @@ struct Board { union { char all[0x57D8];
     AT(0x5590, int, sunBlinks);
     AT(0x5594, int, wavesStarted);
     AT(0x5598, int, wavesInRound);
-    AT(0x559C, int, lesson);  // step of the lessons
+    AT(0x559C, Lesson, lesson);  // step of the lessons
     AT(0x55A0, std::uint32_t, lessonArrow);
     AT(0x55A4, int, lessonTime);
     AT(0x55A8, int, waveStartedAt);

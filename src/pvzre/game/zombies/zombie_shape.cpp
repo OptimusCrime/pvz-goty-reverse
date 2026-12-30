@@ -133,7 +133,6 @@ void Zombie_HideParts(Animation* animation, ZombieKind type) {
 REPLACE_VOID(0x5388B0, 0, Zombie_HideParts, eax, esi)
 
 void Zombie_SetUpReanim(Zombie* zombie) {
-    constexpr int kWaterRow = 2;
     zombie->boxes[1] = {20, 0, 50, 115};
     Animation* a = BodyOf(zombie);
     if (!a) return;
@@ -143,7 +142,7 @@ void Zombie_SetUpReanim(Zombie* zombie) {
         Zombie_ShowMustache(zombie, board->moustaches);
         Zombie_ShowGlasses(zombie, board->sunglasses);
     }
-    if (!(board && board->rowKinds[zombie->row] == kWaterRow) && zombie->type != Z::DuckyTube) return;
+    if (!(board && board->rowKinds[zombie->row] == RowKind::Water) && zombie->type != Z::DuckyTube) return;
     Zombie_HideTrack(zombie, "zombie_duckytube", kShown);
     for (const char* part : {"Zombie_duckytube", "Zombie_outerarm_hand", "Zombie_innerarm3"}) Zombie_ShowWater(zombie, part, true);
     Zombie_SetTrackFlags(zombie, "Zombie_whitewater");

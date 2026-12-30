@@ -289,7 +289,7 @@ void Intro_Update(Intro* intro) {
     for (const int part : intro->lasting) end += part;
     if (intro->time < end) { Intro_UpdateLawn(intro); return; }
     Board_RemovePreviewZombies(intro->board);
-    if (intro->board->lesson != 22) intro->board->menuButton->hidden = false;
+    if (intro->board->lesson != Lesson::TakeCan) intro->board->menuButton->hidden = false;
     Intro_GiveShovel(intro);
     App_StartPlaying(intro->app);
 }

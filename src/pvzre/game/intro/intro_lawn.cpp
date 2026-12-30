@@ -21,7 +21,7 @@ void Music_PlayForLevel(Music* music);
 
 namespace {
 constexpr int kNoLine = -1, kHouse = 220, kStreetView = 1180, kChoiceBelow = 516, kSodOrder = 400000, kSodSound = 33, kNameStyle = 14, kStep = 10;
-constexpr int kPanTime = 1500, kLevelFlash = 6, kFlashTime = 310, kMowerTime = 250, kFogLeft = 200, kReadyWords = 9, kSodDust = 19, kSodRoll = 2, kLessonShovel = 22;
+constexpr int kPanTime = 1500, kLevelFlash = 6, kFlashTime = 310, kMowerTime = 250, kFogLeft = 200, kReadyWords = 9, kSodDust = 19, kSodRoll = 2;
 enum Part { kGrass = 0, kGraves = 1, kWords = 2, kFog = 3, kBoss = 4, kNeighbour = 5, kMowers = 6 };
 
 // Between two times: after the first, up to the second.
@@ -228,7 +228,7 @@ void Intro_Finish(Intro* intro) {
         board->fogBlownFor = 0;
         board->fogShift = 0;
     }
-    if (board->lesson != kLessonShovel) board->menuButton->hidden = false;
+    if (board->lesson != Lesson::TakeCan) board->menuButton->hidden = false;
     Sound_Release(app->sounds, kSodSound);
 }
 REPLACE_VOID(0x43F950, 4, Intro_Finish, s0)

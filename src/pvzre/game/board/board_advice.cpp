@@ -10,7 +10,6 @@ bool Board_NextParticleSystem(Board* board, Particles** at);
 bool Board_NextTrailEffect420740(Board* board, Animation** at);
 
 namespace {
-constexpr int kHoldsPacket = 1, kHoldsLyingPacket = 2, kHoldsCannon = 8, kHoldsGardenPlant = 16;
 constexpr int kFirstTool = 6, kLastTool = 15, kTreeFood = 14;
 
 // The next record that is in use and has not ended; -1 behind the last one, as the original leaves it.
@@ -152,12 +151,12 @@ REPLACE(0x40E360, 8, Board_FirstTool, edi, s0, s1)
 // Puts back what is in the hand. A packet of the lawn lies there again, the first time for longer.
 void Board_DropPacketBack(Board* board) {
     const Hand& hand = *board->hand;
-    if (hand.holds == kHoldsLyingPacket) {
+    if (hand.holds == Holds::LyingPacket) {
         Coin& coin = board->coins.block[hand.coin & 0xFFFF];
         coin.collected = false;
         if (coin.timesDropped == 0 && coin.lying > 1200) coin.lying = 1200;
         ++coin.timesDropped;
-    } else if (hand.holds == kHoldsPacket) board->bank->packets[hand.slot].ready = true;
+    } else if (hand.holds == Holds::Packet) board->bank->packets[hand.slot].ready = true;
     Board_ClearPointer(board);
 }
 REPLACE_VOID(0x410200, 0, Board_DropPacketBack, eax)
@@ -165,10 +164,10 @@ REPLACE_VOID(0x410200, 0, Board_DropPacketBack, eax)
 // The plant in the hand, or none.
 PlantKind Board_PointerSeed(Board* board) {
     const Hand& hand = *board->hand;
-    if (hand.holds == kHoldsGardenPlant) {
+    if (hand.holds == Holds::Wheelbarrow) {
         if (const PottedPlant* pot = ZenGarden_InWheelbarrow(board->app->garden)) return pot->type;
     }
-    if (hand.holds < 1 || hand.holds > 5) return PlantKind::None;
+    if (hand.holds < Holds::Packet || hand.holds > Holds::BarrowPlant) return PlantKind::None;
     return hand.type == PlantKind::Imitater ? hand.copied : hand.type;
 }
 REPLACE(0x410190, 0, Board_PointerSeed, eax)
@@ -180,7 +179,7 @@ void Board_AimCannon(Plant* cannon, int x, int y) {
     Board_ClearPointer(board);
     Hand& hand = *board->hand;
     hand.type = PlantKind::None;
-    hand.holds = kHoldsCannon;
+    hand.holds = Holds::CannonAim;
     hand.slot = -1;
     hand.coin = 0;
     hand.cannon = cannon->id;

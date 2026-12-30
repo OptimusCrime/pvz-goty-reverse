@@ -192,11 +192,10 @@ void Zombie_HidePole(Zombie* zombie) {
 REPLACE_VOID(0x53E260, 0, Zombie_HidePole, eax)
 
 void Zombie_ClearShield(Zombie* zombie) {
-    constexpr int kDoor = 1, kPaper = 2, kLadder = 3;
     if (BodyOf(zombie)) {
-        if (zombie->shield == kDoor) Zombie_RestoreArm(zombie, false);
-        else if (zombie->shield == kPaper) Zombie_HideTrack(zombie, "Zombie_paper_hands", kShown);
-        else if (zombie->shield == kLadder) {
+        if (zombie->shield == ShieldKind::Door) Zombie_RestoreArm(zombie, false);
+        else if (zombie->shield == ShieldKind::Newspaper) Zombie_HideTrack(zombie, "Zombie_paper_hands", kShown);
+        else if (zombie->shield == ShieldKind::Ladder) {
             Zombie_HideTrack(zombie, "Zombie_outerarm", kShown);
             zombie->state = ZombieState::Walks;
             if (zombie->eating) Zombie_PlayTrack(zombie, "anim_eat", kLoop, 20, 0);
@@ -204,7 +203,7 @@ void Zombie_ClearShield(Zombie* zombie) {
         }
     }
     zombie->shieldHealth = 0;
-    zombie->shield = 0;
+    zombie->shield = ShieldKind::None;
 }
 REPLACE_VOID(0x547BE0, 0, Zombie_ClearShield, eax)
 
@@ -216,7 +215,7 @@ void Zombie_StartEating(Zombie* zombie) {
     if (zombie->state == ZombieState::LadderCarries) return play("anim_laddereat");
     if (zombie->state == ZombieState::PaperAngry) return play("anim_eat_nopaper");
     if (zombie->type != Z::Snorkel) play("anim_eat");
-    if (zombie->shield == 1) Zombie_RestoreArm(zombie, false);
+    if (zombie->shield == ShieldKind::Door) Zombie_RestoreArm(zombie, false);
 }
 REPLACE_VOID(0x543CC0, 0, Zombie_StartEating, eax)
 
@@ -225,7 +224,7 @@ void Zombie_StopEating(Zombie* zombie) {
     zombie->eating = false;
     if (zombie->state == ZombieState::DiggerTunnels) return;
     if (BodyOf(zombie) && zombie->type != Z::Snorkel) Zombie_ChooseWalkAnimation(zombie, 20);
-    if (zombie->shield == 1) Zombie_RestoreArm(zombie, true);
+    if (zombie->shield == ShieldKind::Door) Zombie_RestoreArm(zombie, true);
     Zombie_SetAnimationSpeed(zombie);
 }
 REPLACE_VOID(0x543EC0, 0, Zombie_StopEating, edi)

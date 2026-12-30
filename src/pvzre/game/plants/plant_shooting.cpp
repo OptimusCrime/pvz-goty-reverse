@@ -23,7 +23,7 @@ void StartHead(Animation& head, const char* part, float rate, int mixing) {
 // A row the threepeater may shoot into: one that is there and not bare; in the sled level bare ones, too.
 bool CanShootInto(const Board* board, int row) {
     if (row < 0 || row > 5) return false;
-    return (board->app->mode == Mode::Bobsled && row <= 4) || board->rowKinds[row] != 0;
+    return (board->app->mode == Mode::Bobsled && row <= 4) || board->rowKinds[row] != RowKind::Bare;
 }
 constexpr float kStarSpeed = 3.33f;
 }  // namespace

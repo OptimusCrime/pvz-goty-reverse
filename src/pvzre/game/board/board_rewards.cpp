@@ -196,16 +196,16 @@ void Board_ClearPointer(Board* board) {
     if (board->message->timeLeft > 0 && ((advice >= 5 && advice <= 11) || IsOneOf(advice, 23, 24, 25, 26, 28))) Board_ClearAdvice(advice, board);
     Hand& hand = *board->hand;
     hand.type = PlantKind::None;
-    hand.holds = 0;
+    hand.holds = Holds::Nothing;
     hand.slot = -1;
     hand.coin = hand.unusedId = hand.cannon = hand.gardenPlant = 0;
     App_SetCursor(board->app, 0);
     Challenge_PointerCleared(board->challenge);
-    const int lesson = board->lesson;
-    if (lesson == 2) Tutorial_SetState(board, 1);
-    else if (lesson == 16) Tutorial_SetState(board, 15);
-    else if (lesson == 6 || lesson == 7) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? 5 : 7);
-    else if (lesson == 10 || lesson == 11) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? 9 : 11);
+    const Lesson lesson = board->lesson;
+    if (lesson == Lesson::PlantIt) Tutorial_SetState(board, Lesson::TakePacket);
+    else if (lesson == Lesson::ShovelTaken) Tutorial_SetState(board, Lesson::TakeShovel);
+    else if (IsOneOf(lesson, Lesson::FlowersTaken, Lesson::FlowersMore)) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? Lesson::Flowers : Lesson::FlowersMore);
+    else if (IsOneOf(lesson, Lesson::MoreTaken, Lesson::MorePlanted)) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? Lesson::MoreFlowers : Lesson::MorePlanted);
 }
 REPLACE_VOID(0x415840, 0, Board_ClearPointer, edi)
 }  // namespace pvzre

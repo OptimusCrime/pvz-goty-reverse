@@ -86,7 +86,7 @@ void Zombie_PlayDeath(Zombie* zombie, int flags) {
     if (zombie->type == Z::Pogo) zombie->height = 0;
     Attachment_FreeKind115(&zombie->attached);
     Zombie_StopEating(zombie);
-    if (zombie->shield) Zombie_DropShield(zombie, kPastShield);
+    if (zombie->shield != ShieldKind::None) Zombie_DropShield(zombie, kPastShield);
     ForgetUsedSquash(zombie);
     zombie->speed = 0;
     zombie->state = ZombieState::Dying;
@@ -131,7 +131,7 @@ void Zombie_MowDown(Zombie* zombie) {
         constexpr int kCloud = 67, kPuff = 66;
         Reanim_SetPart(App_AddReanim(zombie->app, static_cast<float>(zombie->x - 73.0), static_cast<float>(zombie->y - 56.0), zombie->drawOrder + 2, kCloud), "anim_puff");
         ParticlesNear(zombie, 110, 0, kPuff);
-        if (zombie->board->rowKinds[zombie->row] != 2) {
+        if (zombie->board->rowKinds[zombie->row] != RowKind::Water) {
             Zombie_DropHead(zombie, 0);
             Zombie_DropArm(zombie, 0);
             Zombie_DropHeadItem(zombie, 0);
@@ -426,7 +426,7 @@ REPLACE_VOID(0x544FB0, 0, Zombie_Remove, ecx)
 
 // With a typed word: flowers where it falls.
 void Zombie_DropFlowers(Zombie* zombie) {
-    if (Zombie_WalksRight(zombie) || zombie->board->rowKinds[zombie->row] == 2) return;
+    if (Zombie_WalksRight(zombie) || zombie->board->rowKinds[zombie->row] == RowKind::Water) return;
     if (IsOneOf(zombie->type, Z::BobsledTeam, Z::IceMachine, Z::Catapult) || Board_HasRoof(zombie->board)) return;
     double x = 20, y = 100;
     if (IsOneOf(zombie->type, Z::Football, Z::Dancer, Z::BackupDancer)) x = 180;
@@ -441,16 +441,16 @@ REPLACE_VOID(0x5480D0, 0, Zombie_DropFlowers, esi)
 void Zombie_ShowShield(Zombie* zombie) {
     Animation* a = SurelyBodyOf(zombie);
     switch (zombie->shield) {
-        case 1:
+        case ShieldKind::Door:
             Zombie_RestoreArm(zombie, true);
             if (Animation* same = BodyOf(zombie)) Reanim_SetGroupByPrefix(same, "Zombie_outerarm_screendoor", 3);
             Reanim_SetTrackGroup(a, "anim_screendoor", 1);
             break;
-        case 2:
+        case ShieldKind::Newspaper:
             Zombie_HideTrack(zombie, "Zombie_paper_hands", 3);
             Reanim_SetTrackGroup(a, "Zombie_paper_paper", 1);
             break;
-        case 3:
+        case ShieldKind::Ladder:
             Zombie_HideTrack(zombie, "Zombie_outerarm", 3);
             Reanim_SetTrackGroup(a, "Zombie_ladder_1", 1);
             break;

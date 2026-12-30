@@ -54,7 +54,7 @@ void LawnMower_Initialise(Mower* mower, int row) {
     mower->visible = true;
     mower->slowTime = mower->comingTime = mower->flatTime = 0;
     mower->lastPortal = -1;
-    mower->kind = Board_HasRoof(board) ? kRoof : board->rowKinds[row] == 2 && app->player->waterMowers != 0 ? kPool : kLawn;
+    mower->kind = Board_HasRoof(board) ? kRoof : board->rowKinds[row] == RowKind::Water && app->player->waterMowers != 0 ? kPool : kLawn;
 
     Animation* a = App_AddReanim(app, 0, 18, mower->order, kAnimations[mower->kind]);
     a->rate = 0;
@@ -79,7 +79,7 @@ void Board_PlaceLawnMowers(Board* board) {
                       IsZombiePuzzle(app) || (Board_HasRoof(board) && app.player->roofMowers == 0);
     for (int row = 0; row < 6; ++row) {
         const bool always = (app.mode == Mode::Bobsled && row <= 4) || (app.mode == Mode::Adventure && board->level == 35);
-        if (!always && (none || board->rowKinds[row] == 0)) continue;
+        if (!always && (none || board->rowKinds[row] == RowKind::Bare)) continue;
         Mower* mower = LawnMowerPool_Allocate(&board->mowers);
         LawnMower_Initialise(mower, row);
         mower->visible = false;
@@ -213,7 +213,7 @@ void Roll(Mower& m) {
     m.x = speed + m.x;
     m.y = static_cast<float>(Board_GroundHeight(m.board, m.row, static_cast<float>(m.x + 40.0)) + 23.0);
     if (m.kind == kPool) LawnMower_UpdatePool(&m);
-    if (m.kind == kLawn && m.board->rowKinds[m.row] == 2 && m.x > 50) {  // not made for water
+    if (m.kind == kLawn && m.board->rowKinds[m.row] == RowKind::Water && m.x > 50) {  // not made for water
         Splash(m, 50, 67);
         PlaySample(m.app, g_soundMowerSinks);
         Sound_Release(m.app->sounds, 2);
@@ -250,7 +250,7 @@ void Board_PlaceRake(Board* board) {
     } else if (!Board_CanHaveGraves(board) || IsMatchThree(app.mode) || app.mode == Mode::IceAge) return;
     Weighted rows[5];
     int count = 0;
-    for (int row = 0; row < 5; ++row) if (board->rowKinds[row] == 1) rows[count++] = {static_cast<std::uintptr_t>(row), 1};
+    for (int row = 0; row < 5; ++row) if (board->rowKinds[row] == RowKind::Lawn) rows[count++] = {static_cast<std::uintptr_t>(row), 1};
     if (count == 0) return;
     const int row = static_cast<int>(WeightedPick(rows, count)->value);
     --rakes;

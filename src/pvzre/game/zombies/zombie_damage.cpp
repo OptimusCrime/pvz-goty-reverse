@@ -6,8 +6,6 @@ namespace pvzre {
 using Z = ZombieKind;
 namespace {
 enum { kSoundClang = 46, kSoundFlat = 22, kSoundExplosion = 23, kSoundGroup25 = 25, kSoundGroupPaper = 67, kSoundGroupBossHit = 46, kSoundGroupBossHurt = 45 };
-enum { kNoShield, kDoor, kPaper, kLadder };                                         // Zombie::shield
-enum { kNoItem, kCone, kBucket, kHelmet, kHardHat, kSled = 7, kNut = 8, kTallNut = 9 };  // Zombie::headItem
 constexpr int kSmoke = 59;  // particles
 
 void Show(Animation* a, const char* track, Picture picture) { TrackOf(a, track).picture = PictureOf(picture); }
@@ -32,14 +30,14 @@ void Explode(Zombie* z, int kind) {
 void Zombie_DropShield(Zombie* zombie, int flags) {
     float x, y;
     switch (zombie->shield) {
-        case kNoShield: return;
-        case kDoor:
+        case ShieldKind::None: return;
+        case ShieldKind::Door:
             Zombie_ClearShield(zombie);
             if (flags & kNothingFlies) break;
             Zombie_TrackPosition(zombie, "anim_screendoor", &x, &y);
             AddSized(zombie, x, y, 12);
             break;
-        case kPaper: {
+        case ShieldKind::Newspaper: {
             constexpr int kExclamation = 115;
             Zombie_StopEating(zombie);
             if (zombie->garlic) { Zombie_ShowGarlicFace(zombie, false); zombie->garlic = false; zombie->garlicTime = 0; }
@@ -56,13 +54,13 @@ void Zombie_DropShield(Zombie* zombie, int flags) {
             if (paper) Particles_ScaleAll(paper, zombie->size);
             break;
         }
-        case kLadder:
+        case ShieldKind::Ladder:
             Zombie_ClearShield(zombie);
             if (!(flags & kNothingFlies)) AddSized(zombie, static_cast<float>(zombie->x + 31.0), static_cast<float>(zombie->y + 80.0), 54);
             break;
         default: break;
     }
-    zombie->shield = kNoShield;
+    zombie->shield = ShieldKind::None;
 }
 REPLACE_VOID(0x5454E0, 4, Zombie_DropShield, eax, s0)
 
@@ -73,7 +71,7 @@ int Zombie_DamageShield(Zombie* zombie, int damage, int flags) {
         if (zombie->flash < 0) zombie->flash = 0;
         if (!(flags & kThroughShield)) {
             zombie->shieldShake = 12;
-            if (zombie->shield == kDoor || zombie->shield == kLadder) PlayVaried(zombie->app, kSoundClang);
+            if (zombie->shield == ShieldKind::Door || zombie->shield == ShieldKind::Ladder) PlayVaried(zombie->app, kSoundClang);
         }
     }
     const int before = Zombie_ShieldStage(zombie), taken = zombie->shieldHealth < damage ? zombie->shieldHealth : damage;
@@ -83,16 +81,16 @@ int Zombie_DamageShield(Zombie* zombie, int damage, int flags) {
     if (now != before && now) {
         Animation* a = BodyOf(zombie);
         const bool worse = now == 2;
-        if (zombie->shield == kDoor) Show(a, "anim_screendoor", worse ? Picture::Screendoor3 : Picture::Screendoor2);
-        if (zombie->shield == kPaper) Show(a, "Zombie_paper_paper", worse ? Picture::PaperPaper3 : Picture::PaperPaper2);
-        if (zombie->shield == kLadder) Show(a, "Zombie_ladder_1", worse ? Picture::Ladder1Damage2 : Picture::Ladder1Damage1);
+        if (zombie->shield == ShieldKind::Door) Show(a, "anim_screendoor", worse ? Picture::Screendoor3 : Picture::Screendoor2);
+        if (zombie->shield == ShieldKind::Newspaper) Show(a, "Zombie_paper_paper", worse ? Picture::PaperPaper3 : Picture::PaperPaper2);
+        if (zombie->shield == ShieldKind::Ladder) Show(a, "Zombie_ladder_1", worse ? Picture::Ladder1Damage2 : Picture::Ladder1Damage1);
     }
     return damage - taken;
 }
 REPLACE(0x545690, 8, Zombie_DamageShield, eax, s0, s1)
 
 void Zombie_DropHeadItem(Zombie* zombie, int flags) {
-    if (zombie->headItem == kNoItem) return;
+    if (zombie->headItem == HeadItem::None) return;
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
     float x = static_cast<float>(double(zombie->x) + place.x + place.headX + 14.0);
@@ -105,19 +103,19 @@ void Zombie_DropHeadItem(Zombie* zombie, int flags) {
         particles = kind;
     };
     switch (zombie->headItem) {
-        case kCone: lose("anim_cone", 8); break;
-        case kBucket: lose("anim_bucket", 9); break;
-        case kHelmet: lose("zombie_football_helmet", 10); break;
-        case kHardHat:
+        case HeadItem::Cone: lose("anim_cone", 8); break;
+        case HeadItem::Bucket: lose("anim_bucket", 9); break;
+        case HeadItem::Helmet: lose("zombie_football_helmet", 10); break;
+        case HeadItem::MinersHat:
             Zombie_TrackPosition(zombie, "Zombie_digger_hardhat", &x, &y);
             Zombie_SetTrackPicture(zombie, "Zombie_digger_hardhat");
             particles = 14;
             break;
-        case kSled: if (!(flags & kNothingFlies)) Zombie_BobsledCrash(zombie); break;
+        case HeadItem::Sled: if (!(flags & kNothingFlies)) Zombie_BobsledCrash(zombie); break;
         default: break;
     }
     if (!(flags & kNothingFlies) && particles != -1) AddSized(zombie, x, y, particles);
-    zombie->headItem = kNoItem;
+    zombie->headItem = HeadItem::None;
 }
 REPLACE_VOID(0x545900, 4, Zombie_DropHeadItem, eax, s0)
 
@@ -132,12 +130,12 @@ int Zombie_DamageHeadItem(Zombie* zombie, int damage, int flags) {
     Animation* a = BodyOf(zombie);
     const bool worse = now == 2;
     switch (zombie->headItem) {
-        case kCone: if (a) Show(a, "anim_cone", worse ? Picture::Cone3 : Picture::Cone2); break;
-        case kBucket: Show(a, "anim_bucket", worse ? Picture::Bucket3 : Picture::Bucket2); break;
-        case kHelmet: Show(a, "zombie_football_helmet", worse ? Picture::FootballHelmet3 : Picture::FootballHelmet2); break;
-        case kHardHat: Show(a, "Zombie_digger_hardhat", worse ? Picture::DiggerHardhat3 : Picture::DiggerHardhat2); break;
-        case kNut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_face", worse ? Picture::WallnutCracked2 : Picture::WallnutCracked1); break;
-        case kTallNut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_idle", worse ? Picture::TallnutCracked2 : Picture::TallnutCracked1); break;
+        case HeadItem::Cone: if (a) Show(a, "anim_cone", worse ? Picture::Cone3 : Picture::Cone2); break;
+        case HeadItem::Bucket: Show(a, "anim_bucket", worse ? Picture::Bucket3 : Picture::Bucket2); break;
+        case HeadItem::Helmet: Show(a, "zombie_football_helmet", worse ? Picture::FootballHelmet3 : Picture::FootballHelmet2); break;
+        case HeadItem::MinersHat: Show(a, "Zombie_digger_hardhat", worse ? Picture::DiggerHardhat3 : Picture::DiggerHardhat2); break;
+        case HeadItem::Nut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_face", worse ? Picture::WallnutCracked2 : Picture::WallnutCracked1); break;
+        case HeadItem::TallNut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_idle", worse ? Picture::TallnutCracked2 : Picture::TallnutCracked1); break;
         default: break;
     }
     return damage - taken;
@@ -360,7 +358,7 @@ void HideLowerArm(Zombie* z) {
 }
 
 void Zombie_DropArm(Zombie* zombie, int flags) {
-    if (StaysWhole(zombie) || zombie->shield == kDoor || zombie->shield == kPaper) return;
+    if (StaysWhole(zombie) || zombie->shield == ShieldKind::Door || zombie->shield == ShieldKind::Newspaper) return;
     if (IsOneOf(zombie->state, ZombieState::SnorkelDives, ZombieState::DolphinWalks, ZombieState::DolphinDives, ZombieState::DolphinRides, ZombieState::DolphinLeaps, ZombieState::PaperReads) || !zombie->hasArm) return;
     zombie->hasArm = false;
     HideLowerArm(zombie);
@@ -400,7 +398,7 @@ void Zombie_LosePogo(Zombie* zombie, int flags) {
     zombie->boxes[0] = {36, 17, 42, 115};
     zombie->boxes[1] = {20, 17, 50, 115};
     zombie->shieldHealth = 0;
-    zombie->shield = kNoShield;
+    zombie->shield = ShieldKind::None;
     zombie->facesRight = false;
 }
 REPLACE_VOID(0x539B60, 4, Zombie_LosePogo, edi, s0)

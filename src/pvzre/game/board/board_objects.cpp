@@ -41,7 +41,7 @@ REPLACE(0x415D90, 0, Board_CountGraves, edx)
 
 // Lawn or raised ground without a grave, crater or ladder.
 bool Board_CanAddGrave(Board* board, int column, int row) {
-    if (!IsOneOf(board->squares[column][row], 1, 4)) return false;
+    if (!IsOneOf(board->squares[column][row], SquareKind::Grass, SquareKind::High)) return false;
     for (const GridItem& item : Each<GridItem>(board)) if (item.column == column && item.row == row && IsOneOf(item.type, kGrave, kCrater, kLadder)) return false;
     return true;
 }

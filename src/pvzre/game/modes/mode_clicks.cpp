@@ -22,15 +22,15 @@ constexpr int kAnyAdvice = -1;
 // The aquarium's shop: another swimmer, or the trophy.
 void Zombiquarium_ClickPacket(Challenge* challenge, Packet* packet) {
     constexpr PlantKind kSwimmer{58}, kTrophy{59};
-    constexpr int kMostZombies = 100, kLessonBuy = 0x13, kLessonBought = 0x14, kAdviceBuy = 0x33, kSoundIntoWater = 0x13, kParticlesSplash = 0x16;
+    constexpr int kMostZombies = 100, kAdviceBuy = 0x33, kSoundIntoWater = 0x13, kParticlesSplash = 0x16;
     const int cost = Board_PlantCostNow(challenge->board, packet->type, PlantKind::None);
     if (cost > Board_SunOnTheWay(challenge->board) + challenge->board->sun) return;
     if (packet->type == kSwimmer) {
         if (Board_CountZombies(challenge->board) > kMostZombies) return;
-        if (challenge->board->lesson == kLessonBuy) {
+        if (challenge->board->lesson == Lesson::BuySwimmer) {
             Board_ClearAdvice(kAdviceBuy, challenge->board);
             Board_StopTutorialArrow(challenge->board);
-            challenge->board->lesson = kLessonBought;
+            challenge->board->lesson = Lesson::SwimmerBought;
         }
         const Zombie* zombie = Zombiquarium_AddZombie(challenge);
         PlaySound(challenge->app, kSoundIntoWater);
@@ -46,7 +46,7 @@ REPLACE_VOID(0x42B880, 4, Zombiquarium_ClickPacket, s0, eax)
 namespace {
 // The handle of the slot machine: three packets begin to turn, if the sun is enough.
 void PullHandle(Challenge* challenge) {
-    constexpr int kPrice = 25, kTurns = 400, kRolling = 4, kLessonPulled = 14;
+    constexpr int kPrice = 25, kTurns = 400, kRolling = 4;
     if (!Board_SpendSun(challenge->board, kPrice)) return;
     for (int i = 0; i < 3; ++i) {
         Packet& packet = challenge->board->bank->packets[i];
@@ -56,7 +56,7 @@ void PullHandle(Challenge* challenge) {
     }
     Reanim_PlayAndStart(&AnimationOf(challenge->app, challenge->animation), names::partPull, 3, 0, 36);
     challenge->state = kRolling;
-    Tutorial_SetState(challenge->board, kLessonPulled);
+    Tutorial_SetState(challenge->board, Lesson::SlotsPulled);
     Board_ClearAdvice(kAnyAdvice, challenge->board);
     ++challenge->pulls;
     PlaySample(challenge->app, g_soundSlotMachine);
@@ -65,7 +65,6 @@ void PullHandle(Challenge* challenge) {
 
 // A click on the board, before the ordinary rules see it. True: it is used up. A negative number of clicks is the other button.
 bool Challenge_Click(Challenge* challenge, Hit* hit, int x, int y, int clicks) {
-    constexpr int kHoldsHammer = 7;
     App* app = challenge->app;
     const Mode mode = app->mode;
     if (mode == Mode::Garden) return ZenGarden_Click(app->garden, x, y, clicks, hit);
@@ -83,8 +82,8 @@ bool Challenge_Click(Challenge* challenge, Hit* hit, int x, int y, int clicks) {
         return true;
     }
     if (mode == Mode::BeghouledTwist) BeghouledTwist_Click(challenge, x, y);
-    if (app->board && app->mode == Mode::SlotMachine && hit->kind == kSlotHandle && board->hand->holds == 0 && challenge->state == 0) { PullHandle(challenge); return true; }
-    if (IsHammerLevel(*app) && hit->kind == kNothing && board->hand->holds == kHoldsHammer && clicks >= 0) { Hammer_HitZombie(challenge, x, y); return true; }
+    if (app->board && app->mode == Mode::SlotMachine && hit->kind == kSlotHandle && board->hand->holds == Holds::Nothing && challenge->state == 0) { PullHandle(challenge); return true; }
+    if (IsHammerLevel(*app) && hit->kind == kNothing && board->hand->holds == Holds::Hammer && clicks >= 0) { Hammer_HitZombie(challenge, x, y); return true; }
     if (app->mode == Mode::Aquarium) {
         if (clicks <= -1) { PlaySample(app, g_soundTapGlass); return true; }
         if (hit->kind == kNothing) { Zombiquarium_Click(challenge, x, y); return true; }
