@@ -4,7 +4,8 @@ import struct
 BEGINS, COMMAND, CLOSES = 0x110, 0x111, 0x10
 CHOSEN, NUMBER = 0x188, 0x199  # questions to a list: which line, and the number kept with it
 LIST = 0x91  # the part of the window
-SEND, NEW_ROOM = 0x6D53D4, 0x6D5100
+SEND, NEW_ROOM, WINDOW_AREA = 0x6D53D4, 0x6D5100, 0x6D5394
+PARTS, PLACES = 0x7E2D18, 0x7E4F34  # the maps of the measured parts and of the other windows
 
 class TapeDialogs:
     """Part of the bench Misc."""
@@ -40,3 +41,36 @@ class TapeDialogs:
         self.text(pokes, self.card + 0x78, choose((b"", b"", b"bad"))); self.text(pokes, self.warned, choose((b"", b"a warning")))
         for t in self.textures: pokes[t + 0x38, 4] = self.rng.randrange(3000000); pokes[t + 0x44, 4] = choose((1, 2, 4, 8, 16, 1, 2))
         for p in self.known[:4]: pokes[p + 0x40, 4] = choose((0, *self.textures))
+    # other programs' windows, words from another copy, and the measured parts of the program
+    def neighbours(self):
+        m, say, call = self.m, self.note, self.windows_call; self.standing = m.alloc(4); self.sent = m.alloc(12); self.mark = m.alloc(0x18); self.parts_known = []; self.windows_known = []; self.marked = [m.alloc(0x20) for _ in range(4)]
+        for name, at in (("IsIconic", 0), ("IsWindowVisible", 1)): call(name, 1, lambda x, name=name, at=at: (say(f"{name} {x.arg(0):#x}"), x.u32(self.standing) >> at & 1)[-1])
+        others = m.actions[m.stand_ins[m.u32(WINDOW_AREA)]]; m.put(WINDOW_AREA, self.stub(lambda x: x.ret(0, 8) if x.u32(self.standing) & 4 else others(x)))
+        call("GetCurrentDirectoryW", 2, lambda x: (say(f"folder {x.arg(0)}"), x.write(x.arg(1), x.read(self.typed, 0x40)), 3)[-1]); call("LoadLibraryW", 1, lambda x: (say(f"library {self.seen(x, 'w')}"), 0x44)[-1])
+        m.put(m.u32(self.host) + 0x1A4, self.stub(lambda x: (say(f"words {self.told_wide(x, x.arg(0))}"), x.ret(1, 4))))
+        for a, t in zip(self.marked, (b"Draw", b"update", b"zebra", b"none")): m.write(a, t + b"\0")
+        def known(at, t): m.write(at, bytes(0x2C)); self.parts_known.append(at - 4)
+        put = lambda at, v: m.put(at, v)
+        spare = self.tree({a: 0 for a in self.marked[:3]}, known, 0x2C, put_key=put, key=0x10, keyed=0x14); m.write(PARTS, m.read(spare, 0x20)); m.put(PARTS, PARTS)
+        spare = self.tree({w: 0 for w in (0x10031, 0x10033)}, lambda at, v: self.windows_known.append(at), 0x10, put_key=put, keyed=0x10); m.write(PLACES, m.read(spare, 0x20)); m.put(PLACES, PLACES)
+        others_print = m.actions[m.stand_ins[0x6A154C]]
+        def prints(x):
+            pattern = self.letters(x, x.arg(1)); real = lambda i: struct.unpack("<d", x.read(x.esp + 4 + 4 * i, 8))[0]
+            if pattern.startswith(b"Total"): t = b"all %.17g" % real(2)
+            elif b"calls" in pattern: say(f"part {self.letters(x, x.arg(2))} {[x.arg(i) for i in (3, 6, 9, 12)]} {[real(i) for i in (4, 7, 10, 13)]} {pattern}"); t = b"a part"
+            else: return others_print(x)
+            x.write(x.arg(0), t + b"\0"); x.ret(len(t))
+        self.quiet(0x6A154C, prints)
+    def case_SexyAppBase_EnumWindowsForMove(self):
+        rng, pokes = self.rng, self.pokes; self.give("window", rng.choice((0x10031, 0x10033, 0x10040))); self.give("putsBack", rng.randrange(2)); pokes[self.standing, 4] = rng.randrange(8); pokes[0x7E4F54, 4] = rng.choice((0, 1, 1, 1, 1))
+        for at in self.windows_known: self.bytes_at(pokes, at, struct.pack("<4i", *(rng.randrange(-50, 900) for _ in range(4))))
+    def case_SexyApp_HandleCopyData(self):
+        rng, pokes = self.rng, self.pokes; words = "some words of another".encode("utf-16-le"); self.bytes_at(pokes, self.content, words); pokes[self.host + 0x100, 4] = 0xC001
+        self.give("message", rng.choice((0x4A, 0x4A, 0x4A, 5))); self.give("sent", self.sent); self.give("answer", self.clean); pokes[self.sent, 4] = rng.choice((0xC001, 0xC001, 7)); pokes[self.sent + 4, 4] = rng.choice((0, 5, 8, 14, 16, len(words))); pokes[self.sent + 8, 4] = self.content
+    def case_ImageLib_FindJ2KLibrary(self):
+        self.pokes[0x731D9C, 4] = self.rng.choice((0, 0, 0, 0x55)); self.bytes_at(self.pokes, self.typed, (self.rng.choice(("C:\\", "C:\\games", "D:\\a folder\\", "")) + "\0").encode("utf-16-le"))
+    def measured(self):
+        rng, pokes = self.rng, self.pokes; self.give("mark", self.mark); real = lambda at, v: self.bytes_at(pokes, at, struct.pack("<d", v)); now = rng.choice((5000, 1 << 33)); times = (0.0, 0.001, 0.00999, 0.01, 0.5, 700.0, 1e10)
+        self.bytes_at(pokes, self.mark, struct.pack("<IIqII", rng.choice(self.marked), 0, now, rng.randrange(2), 0)); real(0x731D60, rng.choice((100.0, 3.5))); pokes[0x731D4D, 1] = rng.randrange(2)
+        for at in self.parts_known: self.bytes_at(pokes, at + 8, struct.pack("<qqddii", now - rng.choice((0, 100, 4000)), rng.randrange(9000), rng.choice(times), rng.choice(times), rng.randrange(3), rng.randrange(1, 9)))
+    case_Perf_AddRecord = case_Perf_GetResults = case_Perf_IsOn = measured

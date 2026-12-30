@@ -14,10 +14,10 @@ void DDImage_SetSurface(SurfacePicture* picture, void* surface);
 void DDImage_DeleteSurface(SurfacePicture* picture);
 std::uint32_t* DDImage_GetBits(SurfacePicture* picture);
 void ImageLib_DestructImage(FilePicture* picture);
+bool ImageLib_WritePng(const Text* path, const FilePicture* picture, int dotsPerInch);
 namespace {
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A0B5D, int, Library_Scan, (const char* text, const char* pattern, int* number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x636360, bool, ImageLib_WritePng, (const Text* path, const FilePicture* picture, int dotsPerInch), STACK(2) STACK(1) STACK(0))
 constexpr const char* kNumbered = "%d.png";
 
 struct LocalSurfacePicture : SurfacePicture {

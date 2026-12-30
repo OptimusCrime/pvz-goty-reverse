@@ -43,7 +43,7 @@ class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
         for at, act in ((0x69FD92, lambda x: self.new(x)), (0x68EAD7, lambda x: self.new(x)), (0x69FD0A, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0))), (0x6A00DB, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0)))): self.quiet(at, act)
         def speed(x): v = x.u32(self.gives); x.ret(v); x.set(edx=-(v >> 31) if v != 7 else 1)
         self.quiet(0x5FCBC0, speed)
-        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs(); self.libraries(); self.tape_dialogs()
+        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs(); self.libraries(); self.tape_dialogs(); self.neighbours()
         # places for our arguments
         b.places |= {"Text*": self.texts, "WideText*": self.wides}
     # helpers

@@ -1,4 +1,7 @@
 // JPEG 2000 files with a library that is not delivered with the game; its functions are looked up when the first such file is read (re/framework_fonts.md).
+#include <algorithm>
+#include <iterator>
+
 #include "framework/misc/resource_files.h"
 #include "framework/misc/windows_calls.h"
 
@@ -75,6 +78,22 @@ FilePicture* ImageLib_ReadJpeg2000(const Text* path) {
     return picture;
 }
 REPLACE(0x636CD0, 0, ImageLib_ReadJpeg2000, s0)
+// Looked for in the current folder; the game comes without it.
+void ImageLib_FindJ2KLibrary() {
+    constexpr std::uint32_t kCurrentFolder = 0x6D516C, kLoadWide = 0x6D5168;
+    constexpr int kLongest = 260;
+    constexpr char16_t kFile[] = u"j2k-codec.dll";
+    if (g_library) return;
+    char16_t path[2 * kLongest]{};
+    windows::Call<int>(kCurrentFolder, kLongest, path);
+    char16_t* end = path;
+    while (*end) ++end;
+    if (end == path || end[-1] != u'\\') *end++ = u'\\';
+    std::copy(std::begin(kFile), std::end(kFile), end);
+    g_library = windows::Call<void*>(kLoadWide, path);
+}
+REPLACE_VOID(0x636B50, 0, ImageLib_FindJ2KLibrary, ecx)
+
 void ImageLib_J2KCloseCallback(PackFile*) {}  // the reader closes it itself
 REPLACE_VOID(0x636CC0, 4, ImageLib_J2KCloseCallback, s0)
 }  // namespace pvzre

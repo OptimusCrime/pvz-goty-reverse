@@ -6,6 +6,7 @@ using namespace misc;
 using namespace windows;
 Text* AppData_GetFolder(Text* result);
 void File_MakeFolders(const Text* path);
+void Random_CountForbidden(bool leaves);
 namespace {
 struct NumberNode { NumberNode *left, *above, *right; int value; bool black, isEnd; };
 using NumberSet = Tree<NumberNode>;
@@ -139,4 +140,6 @@ HeldFile* DemoCriticalFile_Hold(HeldFile* held, void* file) {
 REPLACE(0x5CDC60, 4, DemoCriticalFile_Hold, ecx, s0)
 void DemoCriticalFile_Close(HeldFile* held) { Disk_CloseFile(held->file); }
 REPLACE_VOID(0x5CDC80, 0, DemoCriticalFile_Close, ecx)
+void SexyAppBase_LeaveNoRandomPart(Program*) { Random_CountForbidden(true); }
+REPLACE_VOID(0x5CAD40, 0, SexyAppBase_LeaveNoRandomPart, ecx)
 }  // namespace pvzre

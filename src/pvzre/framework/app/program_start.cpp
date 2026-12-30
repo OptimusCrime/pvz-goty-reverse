@@ -9,6 +9,9 @@ void SexyAppBase_StartLoadingThread(Program* program);
 void SexyAppBase_ProcessSafeDeleteList(Program* program);
 void SexyAppBase_WaitForLoadingThread(Program* program);
 bool SexyAppBase_Is3D(Program* program);
+void SexyAppBase_ShowDisplayInfo(Program* program);
+bool Perf_IsOn();
+Text* Perf_GetResults(Text* result);
 void SexyAppBase_TakeScreenshot(Program* program);
 namespace {
 ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
@@ -18,11 +21,8 @@ ORIGINAL(0x62FC70, void*, NoMusic_Construct, (void* music), REG(ecx, 0))
 ORIGINAL(0x62E390, void*, FmodMusic_Construct, (void* music, void* window), STACK(1) REG(ecx, 0))
 ORIGINAL(0x62C640, void*, BassMusic_Construct, (void* music, void* window), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FCD20, void, Timer_Start, (void* timer), REG(ecx, 0))
-ORIGINAL(0x5FD120, bool, Measuring_IsOn, (), )
 ORIGINAL(0x5FD130, void, Measuring_Begin, (int unused), STACK(0))
 ORIGINAL(0x5FD190, void, Measuring_End, (), )
-ORIGINAL(0x5FD2A0, Text*, Measuring_Results, (Text* result), REG(ecx, 0))
-ORIGINAL(0x5D8FE0, void, ShowDisplayInfo, (Program* program), REG(ecx, 0))
 ORIGINAL(0x5CEF00, void, DumpProgramInfo, (Program* program), REG(ecx, 0))
 
 namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
@@ -74,14 +74,14 @@ void SwitchCard(Program* program) {
     program->lastDrawn = Call<std::uint32_t>(kTime);
 }
 void SwitchMeasuring(Program* program) {
-    if (!Measuring_IsOn()) {
+    if (!Perf_IsOn()) {
         SexyAppBase_ForgetLateTime(program, false);
         Measuring_Begin(0);
         return;
     }
     Measuring_End();
     {
-        LocalText heading("Perf Results"), results([](Text* t) { Measuring_Results(t); }), text(Letters(results));
+        LocalText heading("Perf Results"), results([](Text* t) { Perf_GetResults(t); }), text(Letters(results));
         CallVirtual<int>(program, place::Message, static_cast<Text*>(&text), static_cast<Text*>(&heading), 0);
     }
     SexyAppBase_ForgetLateTime(program, false);
@@ -136,7 +136,7 @@ bool SexyAppBase_DebugKey(Program* program, int key) {
         case kF3: SwitchNumbers(program, shift); return false;
         case kF8:
             if (shift) SwitchCard(program);
-            else ShowDisplayInfo(program);
+            else SexyAppBase_ShowDisplayInfo(program);
             return true;
         case kF10: return true;
         case kF11:

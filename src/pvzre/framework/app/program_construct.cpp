@@ -9,6 +9,7 @@ Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
 void SexyAppBase_SetString(Program* program, const Text* name, const WideText* value);
 struct Ratio;
 void Ratio_Set(Ratio* ratio, int over, int under);
+void ImageLib_FindJ2KLibrary();
 namespace {
 using Order = const char*;  // an empty record that says how a map is ordered
 ORIGINAL(0x6052A0, void, Section_Construct, (void* section), REG(ecx, 0))
@@ -28,7 +29,6 @@ ORIGINAL(0x55E3F0, void, LateDeletes_Construct, (void* ring), REG(ecx, 0))
 ORIGINAL(0x5E3450, void, Marks_Construct, (void* ring), REG(ecx, 0))
 ORIGINAL(0x54E2C0, WindowManager*, WindowManager_Construct, (void* room, Program* program), STACK(1) REG(ecx, 0))
 ORIGINAL(0x60A2E0, ResourceManager*, ResourceManager_Construct, (void* room, Program* program), STACK(1) REG(ecx, 0))
-ORIGINAL(0x636B50, int, FindJ2KLibrary, (), )
 ORIGINAL(0x5E24F0, WideText*, WideString_FromC, (WideText* text, const char16_t* from), STACK(1) REG(ecx, 0))
 constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kListsAt = 0x714;
 
@@ -63,7 +63,7 @@ void FindLibraries() {
     drawing[0] = Call<void*>(kLoadLibrary, "ddraw.dll");
     drawing[1] = Call<void*>(kLoadLibrary, "dsound.dll");
     drawing[3] = Call<void*>(kFunctionOfLibrary, Call<void*>(kModule, "user32.dll"), "GetLastInputInfo");
-    FindJ2KLibrary();
+    ImageLib_FindJ2KLibrary();
 }
 
 void FindItself(Program* program) {
