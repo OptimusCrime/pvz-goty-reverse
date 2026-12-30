@@ -36,16 +36,16 @@ bool SexyAppBase_GetBoolean(Program* program, const Text* name, bool otherwise) 
     return value ? *value : otherwise;
 }
 REPLACE(0x5DDE30, 8, SexyAppBase_GetBoolean, ecx, s0, s1)
-int SexyAppBase_GetBooleanOr(Program* program, const Text* name, int otherwise) {  // the notes' name; it is a number
+int SexyAppBase_GetInteger(Program* program, const Text* name, int otherwise) {
     const int* const value = Find(program->numbers, *name);
     return value ? *value : otherwise;
 }
-REPLACE(0x5DDEC0, 8, SexyAppBase_GetBooleanOr, ecx, s0, s1)
-double SexyAppBase_GetInteger(Program* program, const Text* name, double otherwise) {  // the notes' name; it is a number with a fraction
+REPLACE(0x5DDEC0, 8, SexyAppBase_GetInteger, ecx, s0, s1)
+double SexyAppBase_GetDouble(Program* program, const Text* name, double otherwise) {
     const double* const value = Find(program->reals, *name);
     return value ? *value : otherwise;
 }
-REPLACE(0x5DDF20, 12, SexyAppBase_GetInteger, ecx, s0, s1, s2)
+REPLACE(0x5DDF20, 12, SexyAppBase_GetDouble, ecx, s0, s1, s2)
 Text* SexyAppBase_GetString(Program* program, Text* result, const Text* name, const Text* otherwise) {
     const WideText* const value = Find(program->texts, *name);
     return value ? String_FromWideUnchecked(result, value) : String_Copy(result, otherwise);

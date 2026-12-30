@@ -179,7 +179,7 @@ constexpr int kErrorBox = 0x10;
 constexpr const char* kErrorHeading = "FATAL ERROR";
 constexpr const char* kErrorKey = "FATAL_ERROR";
 }  // namespace
-void SexyAppBase_PopupWide(Program* program, const Text* words) {  // the notes' name; its text is the narrow one
+void SexyAppBase_Popup(Program* program, const Text* words) {
     if (SexyAppBase_IsScreenSaver(program)) {
         CallVirtual<void>(program, slot::SaverError, words);
         return;
@@ -193,8 +193,8 @@ void SexyAppBase_PopupWide(Program* program, const Text* words) {  // the notes'
     }
     CallVirtual<void>(program, slot::EndBox);
 }
-REPLACE_VOID(0x5D6000, 4, SexyAppBase_PopupWide, ecx, s0)
-void SexyAppBase_Popup(Program* program, const WideText* words) {
+REPLACE_VOID(0x5D6000, 4, SexyAppBase_Popup, ecx, s0)
+void SexyAppBase_PopupWide(Program* program, const WideText* words) {
     if (SexyAppBase_IsScreenSaver(program)) {
         LocalText narrow([words](Text* t) { String_FromWide(t, words, nullptr); });
         CallVirtual<void>(program, slot::SaverError, static_cast<Text*>(&narrow));
@@ -209,5 +209,5 @@ void SexyAppBase_Popup(Program* program, const WideText* words) {
     }
     CallVirtual<void>(program, slot::EndBox);
 }
-REPLACE_VOID(0x5D6170, 4, SexyAppBase_Popup, ecx, s0)
+REPLACE_VOID(0x5D6170, 4, SexyAppBase_PopupWide, ecx, s0)
 }  // namespace pvzre

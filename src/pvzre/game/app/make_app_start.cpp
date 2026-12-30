@@ -21,7 +21,7 @@ void SharedCache_Disconnect(SharedCache* cache);
 
 struct ResourceManager; struct Text; int ResourceManager_CountAll(ResourceManager* manager, const Text* group);
 struct ResourceManager; struct Text; bool ResourceManager_ParseList(ResourceManager* manager, const Text* path);
-struct Program; struct Text; int SexyAppBase_GetBooleanOr(Program* program, const Text* name, int otherwise);
+struct Program; struct Text; int SexyAppBase_GetInteger(Program* program, const Text* name, int otherwise);
 struct Program; struct Text; bool SexyAppBase_LoadProperties(Program* program, const Text* path, bool needed, bool checksSignature);
 struct Program; bool SexyAppBase_ReadProperties(Program* program);
 void Music_LoadAll(Music* music);
@@ -38,7 +38,7 @@ ORIGINAL(0x606290, void, String_SetLocale, (const Text* locale), STACK(0))
 ORIGINAL(0x5215C0, bool, Pictures_LoadWholeGroup, (void* resources, const Text* group), REG(eax, 0) REG(edi, 1))
 inline int ResourceManager_CountAll(void* resources, const Text* group) { return Same<int>(static_cast<int (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_CountAll), resources, group); }
 inline bool ResourceManager_ParseList(void* resources, const Text* path) { return Same<bool>(static_cast<bool (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_ParseList), resources, path); }
-inline int SexyAppBase_GetBooleanOr(App* app, const Text* name, int otherwise) { return Same<int>(static_cast<int (*)(Program*, const Text*, int)>(pvzre::SexyAppBase_GetBooleanOr), app, name, otherwise); }
+inline int SexyAppBase_GetInteger(App* app, const Text* name, int otherwise) { return Same<int>(static_cast<int (*)(Program*, const Text*, int)>(pvzre::SexyAppBase_GetInteger), app, name, otherwise); }
 inline bool SexyAppBase_LoadProperties(App* app, const Text* path, bool needed, bool checksSignature) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, bool, bool)>(pvzre::SexyAppBase_LoadProperties), app, path, needed, checksSignature); }
 inline bool SexyAppBase_ReadProperties(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_ReadProperties), app); }
 THIS_AND(0x63BA60, void, SexyApp_Init, (App* app), )
@@ -94,7 +94,7 @@ bool LoadWholeGroup(std::uintptr_t name) {
 
 int Setting(App* app, std::uintptr_t name, int otherwise) {
     const OwnText text(Name(name));
-    return SexyAppBase_GetBooleanOr(app, &text, otherwise);
+    return SexyAppBase_GetInteger(app, &text, otherwise);
 }
 
 void ShowTitle(App* app) {

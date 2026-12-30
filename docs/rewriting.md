@@ -11,6 +11,8 @@ function does, as somebody would who knows the rules of the game, not a transcri
    - Another rewritten function is called by its name (declare it at the top of the file). One that is not rewritten yet gets an `ORIGINAL(...)` line in a header of your area,
      `game/<area>_originals.h`; `REG(ecx, 0) STACK(1)`: argument 0 in ecx, 1 on the stack. Stack arguments: last one first, before the registers. Virtual functions: `CallVirtual<Result>(object, place in bytes, arguments ...)`.
    - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
+   - Recording and playing back hook some functions of the original (`HOOKED` in `tools/settle.py`). Call those by their address (`ORIGINAL`), ours too: a direct call would pass the hook by, and the playback goes wrong far away from the cause.
+     Where ours takes the place of instructions that recording changes, it asks a seam of `replay/seams.h`, which is empty without a recording.
 3. **What must stay exact:** order and number of random numbers and of calls; widths and signs; rounding. The original calculates on the x87 unit with 53 bits:
    an intermediate that it stores as float (`fstp dword`) is a `static_cast<float>`, everything else stays `double`. `test ah, 1`: less; `test ah, 0x41`: less or equal; `test ah, 5` + `jnp`: less. Conversion to whole numbers cuts off.
 4. **Prove it:** `python tools/build.py pvzre && python tools/emutest.py <name>`. It must be the same in every case and every condition must be seen both ways. Look at a difference before changing anything:
@@ -26,6 +28,13 @@ leaves them out (`--all` takes them in). `python tools/find_wrong.py <recording>
 Helpers that work at the same time: a scratch folder and a `PVZRE_BUILD` each.
 
 `--rounds 3` looks again, with other numbers, at functions that agree but have not shown every way; the ways add up (a whole run does it by itself). Files called `*.cpp.draft` are not built: written, not proven.
+
+## Several areas at once
+- What a new area needs in the tester is one row of `AREAS` in `tools/emutest.py`: its files, its outfit (written before the level is remembered; in a case only through pokes), ways that can not happen, and how long and how often to look.
+- `python tools/emutest.py --names=<file> --note` tests a list and renews only its rows in `re/verified.csv`.
+- After joining: no address twice, then `python tools/settle.py`. It turns `ORIGINAL` lines into direct calls where both sides are written with the same types; `Same<...>` (`replace.h`) stands between two views of one record
+  and refuses arguments of another size or a float for a whole number. Functions in a namespace of their own keep the way through the address.
+- Then `python tools/play_made.py --all some`: a mistake that needs two functions shows only there. `tools/find_wrong.py` halves the list down to the one.
 
 ## Changing the shape of finished code
 Names, enums, folders: build before and after, then `python tools/same_program.py <old dll>`: every function must be the same, instruction by instruction. What differs is looked at and tested again.
