@@ -1362,6 +1362,21 @@ Pictures_LoadNext,0x5218c8->0x5218ce,"the library checks its iterator, which alw
 Pictures_LoadNext,0x5218c8->0x5218ca,"the library checks its iterator, which always belongs to the list and is not at its end"
 Pictures_LoadNext,0x5218d9->0x5218db,"the library checks its iterator, which always belongs to the list and is not at its end"
 Resources_EnterPicture,0x5216e4->0x5216f0,no memory: the program would have ended
+Particle_LoadAll,0x5244dd->0x524507,no memory: the program would have ended
+Particle_LoadAll,0x524516->0x524597,there are always 106 files
+Particle_LoadAll,0x524538->0x52453a,without its file the game has ended before
+Particle_LoadAll,0x52455e->0x52456a,without its file the game has ended before
+Particle_LoadAll,0x52455e->0x524560,without its file the game has ended before
+Particle_LoadAll,0x524568->0x524570,without its file the game has ended before
+Particle_LoadAll,0x524568->0x52456a,without its file the game has ended before
+Trail_LoadAll,0x52a219->0x52a235,no memory: the program would have ended
+Trail_LoadAll,0x52a24d->0x52a2be,there is always one file
+Trail_LoadAll,0x52a2bc->0x52a254,there is always one file
+Trail_LoadAll,0x52a266->0x52a268,without its file the game has ended before
+Trail_LoadAll,0x52a287->0x52a293,without its file the game has ended before
+Trail_LoadAll,0x52a287->0x52a289,without its file the game has ended before
+Trail_LoadAll,0x52a291->0x52a299,without its file the game has ended before
+Trail_LoadAll,0x52a291->0x52a293,without its file the game has ended before
 Reanim_LoadDefinition,0x47955c->0x47955e,without its file the game has ended before
 Definition_Load,0x448df0->0x448dff,the path with its folder and ending is never as short as 15 letters
 Definition_Load,0x448e1b->0x448e1d,the path with its folder and ending is never as short as 15 letters
