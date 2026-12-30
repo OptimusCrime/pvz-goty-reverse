@@ -1,5 +1,6 @@
 // See moves.h.
 #include "replay/moves.h"
+#include "replay/seams.h"
 
 #include <windows.h>
 #include <cstdint>
@@ -28,6 +29,7 @@ bool Moves_Attach() {
     if (!VirtualProtect(call, 5, PAGE_EXECUTE_READWRITE, &old)) return false;
     distance = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&OnlyWrittenMoves) - (kHandsMoveOn + 5)); std::memcpy(call + 1, &distance, 4);
     VirtualProtect(call, 5, old, &old); FlushInstructionCache(GetCurrentProcess(), call, 5);
+    g_moveMouse = [](void* windows, int x, int y) { return OnlyWrittenMoves(windows, 0, x, y); };
     return true;
 }
 }  // namespace pvzre

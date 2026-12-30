@@ -135,7 +135,8 @@ std::uint8_t* Buffer_GetData(Buffer* buffer);
 Buffer* Buffer_Construct(Buffer* buffer);
 void Buffer_Destruct(Buffer* buffer);
 
-bool SexyAppBase_PrepareDemoCommand(Program* program, bool needed);
+// Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
+ORIGINAL(0x5D89A0, bool, DemoCommand_Prepare, (Program* program, bool needed), STACK(1) REG(ecx, 0))
 void SexyAppBase_WriteDemoTiming(Program* program);
 void SexyAppBase_DemoSyncString(Program* program, Text* text);
 void SexyAppBase_DemoSyncRefreshRate(Program* program);
@@ -171,7 +172,7 @@ inline void RecordAnswer(Program* program, Recorded what, bool answer) {
 }
 // The command that is due in a recording; what follows it is read by the caller.
 inline void TakeCommand(Program* program) {
-    SexyAppBase_PrepareDemoCommand(program, true);
+    DemoCommand_Prepare(program, true);
     program->wantsCommand = true;
 }
 inline bool TakeAnswer(Program* program) {

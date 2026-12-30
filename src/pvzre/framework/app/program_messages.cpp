@@ -1,4 +1,5 @@
 // The messages Windows has sent, one after the other: written down in a recording and passed on to the windows of the game (re/framework_input.md).
+#include "replay/seams.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
@@ -118,7 +119,8 @@ void OnMouse(Program* program, const WindowsMessage& message) {
     int x = LowHalf(message.place), y = HighHalf(message.place);
     Mouse_IntoPicture(program->windows, &x, &y);
     program->movedAt = program->timerAt;
-    Mouse_Move(program->windows, x, y);
+    if (g_moveMouse) g_moveMouse(program->windows, x, y);
+    else Mouse_Move(program->windows, x, y);
     if (!program->mouseInside) {
         if (program->records) WriteLong(program, kWrittenInside);
         SetInside(program, true);

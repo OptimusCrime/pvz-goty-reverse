@@ -16,6 +16,7 @@
 #include "replay/draws.h"
 #include "replay/made_player.h"
 #include "replay/play_start.h"
+#include "replay/seams.h"
 #include "replay/moves.h"
 #include "replay/progress.h"
 #include "replay/sounds.h"

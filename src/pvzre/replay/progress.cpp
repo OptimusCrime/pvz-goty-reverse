@@ -1,6 +1,7 @@
 // See progress.h.
 #include "replay/hook.h"
 #include "replay/progress.h"
+#include "replay/seams.h"
 
 #include <windows.h>
 #include <detours.h>
@@ -24,6 +25,7 @@ void LeadTitle(const unsigned char* app) {
     auto* place = reinterpret_cast<std::uint32_t*>(kTitleLooksAt + 2); DWORD old;  // cmp [app + distance], bl
     if (*place != kThreadEnded || !VirtualProtect(place, 4, PAGE_EXECUTE_READWRITE, &old)) return;
     *place = static_cast<std::uint32_t>(&g_copy - app); VirtualProtect(place, 4, old, &old); FlushInstructionCache(GetCurrentProcess(), place, 4); g_led = true;
+    g_loadingEnded = &g_copy;
 }
 
 double __fastcall ProgressInTime(void* app) {

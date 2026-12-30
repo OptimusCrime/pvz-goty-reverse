@@ -1,7 +1,7 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
 #include "game/dialogs/dialog_shared.h"
 #include "game/tables.h"
-#include "replay/play_start.h"
+#include "replay/seams.h"
 
 namespace pvzre {
 struct ResourceManager;

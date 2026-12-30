@@ -27,6 +27,8 @@ def outside(text, known):
     if not 0 < begin < end: return text
     inner = text[begin:end]; moved = [l for l in inner.split("\n") if (m := re.match(r"[A-Za-z][\w:<>*& ]*?[ *&](\w+)\([^{}]*\);$", l)) and m[1] in known]
     return text[:begin] + "".join(l + "\n" for l in moved) + "\n".join(l for l in inner.split("\n") if l not in moved) + text[end:]
+# Recording and playing back step in front of these (src/pvzre/replay/hook.h): our functions too call them by their address, or the hook would be passed by.
+HOOKED = {0x4577A0, 0x5CD540, 0x5D1EA0, 0x5D3390, 0x5D3FC0, 0x5D5660, 0x5D89A0, 0x5D8AA0, 0x6054C0, 0x62ACE0, 0x62B970, 0x62B9D0}
 def main():
     files = sorted(GAME.rglob("*.cpp")) + sorted(GAME.rglob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
     rows = [(int(a, 16), n, re.findall(r"\w+", w)) for t in texts.values() for a, n, w in re.findall(r"^REPLACE\w*\((0x[0-9A-Fa-f]+),\s*\d+,\s*(\w+)([^)]*)\)", t, re.M)]
@@ -36,11 +38,13 @@ def main():
         for m in LINE.finditer(text):
             if m[0].startswith(("ORIGINAL", "THIS_AND")): places.setdefault((m[3], *types(m[4])), {}).setdefault(int(m[1], 16), path.name)
     other += [f"{k[0]} is " + " and ".join(f"{a:#x} in {f}" for a, f in v.items()) + ": the linker keeps only one of them" for k, v in places.items() if len(v) > 1]
+    for name in (ours[a] for a in sorted(HOOKED) if a in ours):
+        other += [f"{path.name}: {name} is called directly, past the hook of recording" for path, t in texts.items() if re.search(rf"^(?!REPLACE)(?:.*[^\w:>*& ] *|\s+){name}\(", t, re.M)]
     for path, text in texts.items():
         def settled(m):
             nonlocal count
             name = ours.get(int(m[1], 16))
-            if not name: return m[0]
+            if not name or int(m[1], 16) in HOOKED: return m[0]
             if name != m[3]: other.append(f"{path.name}: {m[1]} is {m[3]} here and {name} where it is written")
             places = m[5] + (" REG(ecx, 0)" if m[0].startswith("THIS_AND") else "")  # its short form for functions of an object
             mine = types(m[4]); there = taken[int(m[1], 16)]; here_from = called(places) if mine else there

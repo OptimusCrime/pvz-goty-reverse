@@ -9,7 +9,6 @@ using namespace windows;
 bool Buffer_AtEnd(Buffer* buffer);
 void SexyAppBase_CountTime(Program* program);
 void SexyAppBase_ProcessSafeDeleteList(Program* program);
-void SexyAppBase_ProcessDemo(Program* program);
 void SexyAppBase_RehupFocus(Program* program);
 void SexyAppBase_RestoreResolution(Program* program);
 void ImageLib_UnloadJ2KLibrary();
@@ -26,6 +25,8 @@ ORIGINAL(0x54FE20, bool, Key_Letter, (WindowManager* windows, std::uint32_t lett
 ORIGINAL(0x567B40, bool, Device_SetPointer, (DrawDevice* device, void* picture), STACK(1) REG(ecx, 0))
 ORIGINAL(0x567BB0, void, Device_MovePointer, (DrawDevice* device, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5D9E70, bool, Program_ProcessMessage, (Program* program, int single), STACK(1) REG(ecx, 0))
+// Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
+ORIGINAL(0x5D8AA0, void, Demo_Play, (Program* program), REG(ecx, 0))
 constexpr int kReleaseEverything = 0x28, kResumeSounds = 0x3C;  // in the tables of the windows and of the sounds
 struct Point { int x, y; };
 
@@ -40,7 +41,7 @@ template <class Before> void MoreUpdates(Program* program, double step, Before b
     program->part -= 1;
     SexyAppBase_ProcessSafeDeleteList(program);
     while (program->part >= 1) {
-        SexyAppBase_ProcessDemo(program);
+        Demo_Play(program);
         before();
         if (!UpdateOnce(program)) break;
         SexyAppBase_ProcessSafeDeleteList(program);
@@ -179,7 +180,7 @@ bool SexyAppBase_LoopStep(Program* program, bool* updated) {
             Call<int>(kTranslate, message);
             Call<int>(kDispatch, message);
         }
-        SexyAppBase_ProcessDemo(program);
+        Demo_Play(program);
         if (!Program_ProcessMessage(program, 1)) program->step = kUpdates;
     } else if (program->stepMode == kRuns) {
         const int before = program->updates;
@@ -263,7 +264,7 @@ void SexyAppBase_ProcessDemo(Program* program) {
     if (!program->replays) return;
     Buffer* const from = &program->recording;
     while (!program->ended && program->updates == program->recordedUpdates && !Buffer_AtEnd(from)) {
-        if (!SexyAppBase_PrepareDemoCommand(program, false)) continue;
+        if (!DemoCommand_Prepare(program, false)) continue;
         program->wantsCommand = true;
         if (!program->isShort) TakeLong(program);
         else if (program->command == kMouseBy) {

@@ -74,9 +74,12 @@ bool SexyAppBase_WriteBytesToFile(Program* program, const Text* path, const void
     return true;
 }
 REPLACE(0x5D3390, 12, SexyAppBase_WriteBytesToFile, ecx, s0, s1, s2)
+// Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
+ORIGINAL(0x5D3390, bool, File_WriteBytes, (Program* program, const Text* path, const void* data, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+
 bool App_WriteBuffer(Program* program, const Text* path, Buffer* buffer) {
     const int size = Buffer_GetLength(buffer);
-    return SexyAppBase_WriteBytesToFile(program, path, Buffer_GetData(buffer), size);
+    return File_WriteBytes(program, path, Buffer_GetData(buffer), size);
 }
 REPLACE(0x5D3730, 8, App_WriteBuffer, ecx, s0, s1)
 
@@ -146,9 +149,9 @@ void SexyAppBase_ReadRegistry(Program* program) {
         LocalText name([called](Text* t) { String_FromC(t, called); });
         return SexyAppBase_RegistryReadInteger(program, &name, to);
     };
-    constexpr double kWhole = 100;
-    if (read("MusicVolume", &value)) program->musicVolume = value / kWhole;
-    if (read("SfxVolume", &value)) program->soundVolume = value / kWhole;
+    constexpr double kPercent = 100;
+    if (read("MusicVolume", &value)) program->musicVolume = value / kPercent;
+    if (read("SfxVolume", &value)) program->soundVolume = value / kPercent;
     if (read("Muted", &value)) program->muted = value;
     if (read("ScreenMode", &value)) program->windowed = value == 0;
     read("PreferredX", &program->x);

@@ -1,4 +1,5 @@
 // The title as it is drawn, and how it goes on (re/startup.md).
+#include "replay/seams.h"
 #include <cmath>
 
 #include "game/drawing/draw_screens.h"
@@ -242,7 +243,8 @@ void UpdateBar(TitleScreen* title) {
         title->barNow = title->barFull;
     }
     if (title->progress + static_cast<double>(0.01f) < share || title->ready) SetSpeed(title, share);
-    if (!title->ready && FieldAt<bool>(app, 0x56A)) GetReady(title);
+    constexpr int kLoadingEnded = 0x56A;
+    if (!title->ready && (g_loadingEnded ? *g_loadingEnded != 0 : FieldAt<bool>(app, kLoadingEnded))) GetReady(title);
     AddGrowth(title, before);
 }
 }  // namespace
