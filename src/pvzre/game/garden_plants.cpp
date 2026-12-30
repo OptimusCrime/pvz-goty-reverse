@@ -188,7 +188,7 @@ void ZenGarden_UpdateLook(Garden* garden, Plant* plant) {
     if (plant->state == kIsHappy) {
         Plant_SetAsleep(plant, false);
         ZenGarden_AddGlow(garden, plant);
-    } else if (Plant_SleepsByDay(plant->type) && !IsOneOf(garden->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::Greenhouse, Scene::MushroomGarden)) {
+    } else if (Plant_SleepsByDay(plant->type) && !IsOneOf(garden->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium)) {
         Plant_SetAsleep(plant, true);
     }
 }

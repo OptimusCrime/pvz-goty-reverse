@@ -382,7 +382,7 @@ REPLACE_VOID(0x4171F0, 0, Board_UpdateWaves, ecx)
 // By day a sun falls every now and then, more and more seldom.
 void Board_UpdateFallingSun(Board* board) {
     const App& app = *board->app;
-    if (IsOneOf(board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::Greenhouse, Scene::MushroomGarden) || Board_IsEnding(board)) return;
+    if (IsOneOf(board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium) || Board_IsEnding(board)) return;
     if (IsOneOf(app.mode, Mode::Rain, Mode::Unfinished, Mode::Advert, Mode::Credits, Mode::Aquarium, Mode::Garden, Mode::Tree, Mode::LastStand)) return;
     if (IsZombiePuzzle(app) || IsVaseLevel(app) || (app.board && app.mode == Mode::HiddenAnimals) || Board_HasBelt(board)) return;
     if (board->lesson == 13 || (IsOneOf(board->lesson, 1, 2) && board->plants.live == 0)) return;

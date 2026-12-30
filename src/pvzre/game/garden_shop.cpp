@@ -112,7 +112,7 @@ REPLACE_VOID(0x430C50, 4, TreeOfWisdom_Construct, s0)
 namespace {
 constexpr int kBoughtMushrooms = 18, kBoughtWheelbarrow = 19, kBoughtAquarium = 25, kBoughtTree = 27;
 constexpr int kAmongMushrooms = 1, kTree = -2;
-constexpr Scene kSceneMushrooms{6}, kSceneGreenhouse{7}, kSceneAquarium{8};  // by the pictures loaded for them; Scene names them otherwise
+constexpr Scene kSceneMushrooms = Scene::MushroomGarden, kSceneGreenhouse = Scene::Greenhouse, kSceneAquarium = Scene::Aquarium;
 
 void LoadPictures(const char* group) {
     NamedText name(group);

@@ -40,7 +40,7 @@ float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int
             rocks = IsOneOf(type, PlantKind::LilyPad, PlantKind::TangleKelp, PlantKind::SeaShroom, PlantKind::Cattail);
             if (rocks) time = g_app->counter;
         } else {
-            rocks = (column >= 0 && row >= 0 && board->squares[column][row] == 3) || (plant && board->scene == Scene::MushroomGarden && column < 5);
+            rocks = (column >= 0 && row >= 0 && board->squares[column][row] == 3) || (plant && board->scene == Scene::Aquarium && column < 5);
             if (rocks) time = board->counter;
         }
         if (rocks) {

@@ -193,7 +193,7 @@ void Plant_Initialise(Plant* plant, int column, int row, PlantKind type, PlantKi
     Animation* body = row_.animation == -1 ? nullptr : AddBody(plant, row_.animation);
     const bool sleepsByDay = IsOneOf(type, PlantKind::PuffShroom, PlantKind::SeaShroom, PlantKind::SunShroom, PlantKind::FumeShroom, PlantKind::HypnoShroom, PlantKind::DoomShroom,
                                      PlantKind::IceShroom, PlantKind::MagnetShroom, PlantKind::ScaredyShroom, PlantKind::GloomShroom);
-    if (sleepsByDay && plant->board && !IsOneOf(plant->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::Greenhouse, Scene::MushroomGarden)) Plant_SetAsleep(plant, true);
+    if (sleepsByDay && plant->board && !IsOneOf(plant->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium)) Plant_SetAsleep(plant, true);
     if (plant->interval <= 0) plant->actionTime = 0;
     else if (IsOneOf(type, PlantKind::Sunflower, PlantKind::TwinSunflower, PlantKind::SunShroom)) plant->actionTime = RandomBelow(plant->interval / 2 - 299) + 300;
     else plant->actionTime = RandomBelow(plant->interval + 1);

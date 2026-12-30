@@ -20,10 +20,10 @@ inline Effects*& g_effects = *reinterpret_cast<Effects**>(0x731C48);
 inline bool (&g_zombiesMet)[34] = *reinterpret_cast<bool (*)[34]>(0x72EB18);  // kinds that fell since the start: the almanac knows them
 
 struct PotPlace { int x, y, column, row; };
-inline PotPlace (&g_aquariumPots)[32] = *reinterpret_cast<PotPlace (*)[32]>(0x725120);
-inline PotPlace (&g_greenhousePots)[8] = *reinterpret_cast<PotPlace (*)[8]>(0x725320);
+inline PotPlace (&g_greenhousePots)[32] = *reinterpret_cast<PotPlace (*)[32]>(0x725120);
+inline PotPlace (&g_mushroomPots)[8] = *reinterpret_cast<PotPlace (*)[8]>(0x725320);
 inline int& g_soundChocolate = *reinterpret_cast<int*>(0x72F7FC);
-inline PotPlace (&g_mushroomPots)[8] = *reinterpret_cast<PotPlace (*)[8]>(0x7253A0);
+inline PotPlace (&g_aquariumPots)[8] = *reinterpret_cast<PotPlace (*)[8]>(0x7253A0);
 
 // The global random numbers: 624 words and the place of the next.
 inline std::uint32_t (&g_randomState)[625] = *reinterpret_cast<std::uint32_t (*)[625]>(0x7E2E00);

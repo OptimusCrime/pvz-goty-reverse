@@ -20,7 +20,7 @@ constexpr int kAdd = 1, kFinalWords = 16;  // the last wave's words lie under th
 float Narrow(double value) { return static_cast<float>(value); }
 float Sine(double angle) { return Narrow(std::sin(angle)); }
 bool GardenOrTree(const App& app) { return IsOneOf(app.mode, Mode::Garden, Mode::Tree); }
-bool InGreenhouse(const Board& board) { return IsOneOf(static_cast<int>(board.scene), 6, 8); }
+bool InDarkGarden(const Board& board) { return IsOneOf(static_cast<int>(board.scene), 6, 8); }
 int PictureWidth(void* picture) { return static_cast<int*>(picture)[9]; }
 int PictureHeight(void* picture) { return static_cast<int*>(picture)[10]; }
 
@@ -211,7 +211,7 @@ void Board_DrawPlantPreview(Glow* glow, Graphics* g) {
     DrawTinted(g, White(100));
     const auto draw = [&](float x, double y) { PlantImage_Draw(g, glow->board->hand->type, x, Narrow(y), glow->board->hand->copied, 0); };
     PottedPlant* pot = nullptr;
-    if (HeldPotOf(glow, &pot)) ZenGarden_DrawPottedPlant(glow->app->garden, g, 0, 0, pot, 1, !InGreenhouse(*glow->board));
+    if (HeldPotOf(glow, &pot)) ZenGarden_DrawPottedPlant(glow->app->garden, g, 0, 0, pot, 1, !InDarkGarden(*glow->board));
     else if (IsZombiePuzzle(*glow->app)) {
         float down = Plant_DrawOffset(nullptr, type, glow->board, glow->column, glow->row);
         if (static_cast<int>(type) == kImpHead) down = Narrow(down - 30.0);

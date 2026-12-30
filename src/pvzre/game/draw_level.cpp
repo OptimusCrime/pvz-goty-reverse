@@ -251,7 +251,7 @@ void Hand_Draw(Hand* hand, Graphics* g) {
     Board* const board = hand->board;
     const auto draw = [g](void* picture, int x, int y) { Graphics_DrawImage(g, picture, x, y); };
     const auto drawPotted = [&](PottedPlant* potted) {
-        const bool ownPlace = board->scene == Scene::Greenhouse || board->scene == Scene::MushroomGarden;
+        const bool ownPlace = board->scene == Scene::MushroomGarden || board->scene == Scene::Aquarium;
         ZenGarden_DrawPottedPlant(app->garden, g, ownPlace ? -10.0f : -22.0f, ownPlace ? -10.0f : -38.0f, potted, 1, !ownPlace);
     };
     switch (hand->holds) {

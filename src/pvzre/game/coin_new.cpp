@@ -76,7 +76,7 @@ void* PictureOf(Coin& coin) {
 // The plant in a present comes from the plants of the scene; after the endless modes it is any.
 PlantKind PlantInPresent(const Coin& coin) {
     const Mode mode = coin.app->mode;
-    const int scene = static_cast<int>(coin.board && !IsEndlessSurvival(mode) && !IsOneOf(mode, Mode::ZombiePuzzleLast, Mode::VaseLast) ? coin.board->scene : Scene::Greenhouse);
+    const int scene = static_cast<int>(coin.board && !IsEndlessSurvival(mode) && !IsOneOf(mode, Mode::ZombiePuzzleLast, Mode::VaseLast) ? coin.board->scene : Scene::MushroomGarden);
     const PlantKind day[] = {PlantKind::Peashooter, PlantKind::Sunflower, PlantKind::CherryBomb, PlantKind::WallNut, PlantKind::Repeater, PlantKind::PotatoMine, PlantKind::SnowPea, PlantKind::Chomper};
     const PlantKind roof[] = {PlantKind::CabbagePult, PlantKind::KernelPult, PlantKind::CoffeeBean, PlantKind::Garlic, PlantKind::UmbrellaLeaf, PlantKind::MelonPult};
     if (scene == 0) return day[RandomBelow(8)];

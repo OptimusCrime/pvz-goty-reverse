@@ -29,9 +29,9 @@ float Distance(float x, float y, float toX, float toY) {
 }
 struct Places { const PotPlace* first; int count; };
 Places PlacesOf(const Board& board) {
-    if (board.scene == Scene::Greenhouse) return {g_greenhousePots, 8};
     if (board.scene == Scene::MushroomGarden) return {g_mushroomPots, 8};
-    return {g_aquariumPots, 32};
+    if (board.scene == Scene::Aquarium) return {g_aquariumPots, 8};
+    return {g_greenhousePots, 32};
 }
 bool IsHeldOut(const Garden& garden) { return garden.board->hand->holds == kHoldsChocolate; }
 void TurnRound(Garden* garden, GridItem* snail, State turn) {

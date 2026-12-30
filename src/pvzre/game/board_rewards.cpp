@@ -23,7 +23,7 @@ namespace {
 enum Reward : int { kSilver = 1, kGold = 2, kDiamond = 3, kSun = 4, kGardenPlant = 17, kChocolate = 23, kMoreGames = 25, kMorePuzzles = 26 };
 constexpr int kFromEnemy = 3, kSoundReward = 4;  // the way a coin moves; a group of sounds
 
-bool IsDark(Scene scene) { return IsOneOf(scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::Greenhouse, Scene::MushroomGarden); }
+bool IsDark(Scene scene) { return IsOneOf(scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium); }
 bool HasFinished(const App& app) { return app.player && app.player->finished > 0; }
 bool IsMushroom(PlantKind type) {
     return IsOneOf(type, PlantKind::PuffShroom, PlantKind::SeaShroom, PlantKind::SunShroom, PlantKind::FumeShroom, PlantKind::HypnoShroom, PlantKind::DoomShroom,
@@ -175,7 +175,7 @@ REPLACE(0x420810, 0, Board_PlantFitsScene, edx, esi)
 int Board_RowUnderTool(Board* board, PlantKind type, int x, int y) {
     if (IsOneOf(type, PlantKind::CoffeeBean, PlantKind::GraveBuster)) y += 15;
     if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock)) y -= 15;
-    if (board->app->mode == Mode::Garden && board->scene == Scene::Aquarium) y -= 25;
+    if (board->app->mode == Mode::Garden && board->scene == Scene::Greenhouse) y -= 25;
     if (type == PlantKind::CoffeeBean) {
         const int column = Board_PixelToColumn(board, x, y);
         for (int lower : {0, 30, -50}) {

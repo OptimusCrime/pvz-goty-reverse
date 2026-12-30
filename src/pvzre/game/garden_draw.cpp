@@ -65,7 +65,7 @@ void ZenGarden_DrawFreeSpots(Garden* garden, Graphics* g) {
     constexpr int kPacket = 3, kPlantOfGarden = 5, kFromWheelbarrow = 16;  // Hand::holds
     if (garden->shown != kInAquarium || !IsOneOf(garden->board->hand->holds, kPlantOfGarden, kFromWheelbarrow, kPacket)) return;
     const int scene = static_cast<int>(garden->board->scene);
-    const PotPlace* places = scene == 6 ? g_greenhousePots : scene == 8 ? g_mushroomPots : scene == 7 ? g_aquariumPots : nullptr;
+    const PotPlace* places = scene == 6 ? g_mushroomPots : scene == 8 ? g_aquariumPots : scene == 7 ? g_greenhousePots : nullptr;
     const int count = !places ? 0 : scene == 7 ? 32 : 8;
     constexpr float kShadowSize = 1.7f;
     for (int i = 0; i < count; ++i)

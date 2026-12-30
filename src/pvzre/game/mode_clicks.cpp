@@ -106,7 +106,7 @@ void IZombie_ClickWithZombie(Challenge* challenge, int x, int y, int clicks) {
         int under = y;  // some things are held higher or lower than they stand
         if (IsOneOf(type, PlantKind::CoffeeBean, PlantKind::GraveBuster)) under += 15;
         if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock)) under -= 15;
-        if (challenge->board->app->mode == Mode::Garden && challenge->board->scene == Scene::Aquarium) under -= 25;
+        if (challenge->board->app->mode == Mode::Garden && challenge->board->scene == Scene::Greenhouse) under -= 25;
         column = Board_PixelToColumn(challenge->board, x, under);
         row = Board_RowUnderTool(challenge->board, challenge->board->hand->type, x, y);
     }

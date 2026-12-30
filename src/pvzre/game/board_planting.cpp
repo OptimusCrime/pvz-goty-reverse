@@ -9,7 +9,7 @@ int Board_ColumnToPixelX(Board* board, int column, int row);
 int Board_ColumnToPixelY(Board* board, int column, int row);
 
 namespace {
-constexpr int kDrops = 22, kEarth = 21, kSoundPlant = 7, kSoundWater = 52, kSoundAquarium = 92;
+constexpr int kDrops = 22, kEarth = 21, kSoundPlant = 7, kSoundWater = 52, kSoundGreenhouse = 92;
 }
 
 void Board_PlantingEffects(Board* board, int column, int row, Plant* plant) {
@@ -18,8 +18,8 @@ void Board_PlantingEffects(Board* board, int column, int row, Plant* plant) {
     int y = Board_ColumnToPixelY(board, column, row) + 74;
     if (plant && plant->type == PlantKind::LilyPad) y += 15;
     else if (plant && plant->type == PlantKind::FlowerPot) y += 30;
-    if (board->scene == Scene::Aquarium) return PlayGroup(app, kSoundAquarium);
-    if (board->scene == Scene::MushroomGarden) return PlayGroup(app, kSoundWater);
+    if (board->scene == Scene::Greenhouse) return PlayGroup(app, kSoundGreenhouse);
+    if (board->scene == Scene::Aquarium) return PlayGroup(app, kSoundWater);
     if (plant->type == PlantKind::CoffeeBean) return PlayGroup(app, kSoundPlant);
     const bool water = Board_IsWater(board, column, row);
     PlayGroup(app, water ? kSoundWater : kSoundPlant);

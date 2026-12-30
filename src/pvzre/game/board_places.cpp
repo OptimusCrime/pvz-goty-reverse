@@ -5,7 +5,7 @@
 namespace pvzre {
 namespace {
 constexpr int kNowhere = -1, kLeft = 40, kTop = 80, kColumnWidth = 80, kLawnRow = 100, kPoolRow = 85;
-bool IsGarden(const Board& board) { return board.app->mode == Mode::Garden && IsOneOf(board.scene, Scene::Greenhouse, Scene::MushroomGarden, Scene::Aquarium); }
+bool IsGarden(const Board& board) { return board.app->mode == Mode::Garden && IsOneOf(board.scene, Scene::MushroomGarden, Scene::Aquarium, Scene::Greenhouse); }
 bool HasSlope(const Board& board) { return IsOneOf(board.scene, Scene::Roof, Scene::RoofNight); }
 // The roof's left half slopes: 20 lower for each column left of its top.
 int Slope(int column, int top) { return column < 5 ? 20 * (top - column) : 0; }
@@ -13,9 +13,9 @@ int Slope(int column, int top) { return column < 5 ? 20 * (top - column) : 0; }
 struct Pots { const PotPlace* first; int count; };
 Pots PotsOf(const Garden* garden) {
     switch (garden->board->scene) {
-        case Scene::Greenhouse: return {g_greenhousePots, 8};
         case Scene::MushroomGarden: return {g_mushroomPots, 8};
-        default: return {g_aquariumPots, 32};
+        case Scene::Aquarium: return {g_aquariumPots, 8};
+        default: return {g_greenhousePots, 32};
     }
 }
 const PotPlace* PotAtPixel(const Garden* garden, int x, int y) {

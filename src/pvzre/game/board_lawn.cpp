@@ -9,7 +9,7 @@ bool Between(Mode mode, Mode first, Mode last) { return mode >= first && mode <=
 
 bool Board_IsNight(Board* board) {
     switch (board->scene) {
-        case Scene::Night: case Scene::Fog: case Scene::RoofNight: case Scene::Greenhouse: case Scene::MushroomGarden: return true;
+        case Scene::Night: case Scene::Fog: case Scene::RoofNight: case Scene::MushroomGarden: case Scene::Aquarium: return true;
         default: return false;
     }
 }
