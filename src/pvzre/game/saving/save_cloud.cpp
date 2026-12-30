@@ -2,7 +2,8 @@
 #include "game/saving/save_players.h"
 
 namespace pvzre {
-ORIGINAL(0x63C880, void, Buffer_SetData, (SavedFile* file, const void* data, int size), STACK(2) STACK(1) REG(ecx, 0))
+struct Buffer; void Buffer_SetData(Buffer* buffer, const std::uint8_t* from, int count);
+inline void Buffer_SetData(SavedFile* file, const void* data, int size) { return Same<void>(static_cast<void (*)(Buffer*, const std::uint8_t*, int)>(pvzre::Buffer_SetData), file, data, size); }
 bool Windows_IsVistaOrLater();
 Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
 Text* String_CopyForPath(Text* result, const Text* from);

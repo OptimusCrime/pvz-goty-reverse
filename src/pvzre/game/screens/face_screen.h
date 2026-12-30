@@ -43,9 +43,12 @@ VARIABLE(Picture*, g_skinPicture, 0x72ED58)
 VARIABLE(Picture*, g_skinOutline, 0x72F730)
 inline Colour& FaceColour(int number) { return reinterpret_cast<Colour*>(0x7AA898)[number == kNothing ? kPlainColour : number]; }
 THIS_AND(0x59F790, void, Paper_PictureStretched, (Graphics* paper, Picture* picture, int x, int y, int width, int height), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59FB10, void, Paper_SetClip, (Graphics* paper, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59FC60, void, Paper_SetClipRect, (Graphics* paper, const Rect* place), STACK(1))
-THIS_AND(0x59FAC0, void, Paper_ClearClip, (Graphics* paper), )
+struct Graphics; void Graphics_SetClipRect(Graphics* g, int x, int y, int width, int height);
+inline void Paper_SetClip(Graphics* paper, int x, int y, int width, int height) { return Same<void>(static_cast<void (*)(Graphics*, int, int, int, int)>(pvzre::Graphics_SetClipRect), paper, x, y, width, height); }
+struct Graphics; struct Rect; void Graphics_ClipRectOf(Graphics* g, const Rect* rect);
+inline void Paper_SetClipRect(Graphics* paper, const Rect* place) { return Same<void>(static_cast<void (*)(Graphics*, const Rect*)>(pvzre::Graphics_ClipRectOf), paper, place); }
+struct Graphics; void Graphics_ClearClipRect(Graphics* g);
+inline void Paper_ClearClip(Graphics* paper) { return Same<void>(static_cast<void (*)(Graphics*)>(pvzre::Graphics_ClearClipRect), paper); }
 FacePart* Zombatar_ChosenPart(const int* face, const int* choice);
 void Zombatar_SyncColours(Zombatar* screen);
 int Zombatar_ItemAt(Zombatar* screen, const int* x, const int* y);

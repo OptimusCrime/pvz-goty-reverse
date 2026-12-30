@@ -24,7 +24,8 @@ struct MemoryPicture; bool MemoryImage_Palletize(MemoryPicture* picture);
 inline bool Blit_MemoryPalletize(SurfacePicture* picture) { return Same<bool>(MemoryImage_Palletize, picture); }
 ORIGINAL(0x564F20, void, DDInterface_AddImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
 ORIGINAL(0x564FA0, void, DDInterface_RemoveImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E0E00, bool, Surface_IsProgram3D, (void* app), REG(ecx, 0))
+struct Program; bool SexyAppBase_Is3D(Program* program);
+inline bool Surface_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
 ORIGINAL(0x69FD0A, void, Surface_DeleteObject, (void* object), STACK(0))
 
 namespace {

@@ -9,13 +9,14 @@ Text* String_CopyForPath(Text* result, const Text* text);
 bool Buffer_AtEnd(Buffer* buffer);
 void Buffer_SeekFront(Buffer* buffer);
 void Random_GlobalSeed(std::uint32_t seed);
+struct Text; int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes);
 namespace {
 ORIGINAL(0x6A14CA, int, Disk_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x68EAD7, void*, NewRoom, (std::size_t size), STACK(0))
 ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
 ORIGINAL(0x6A0E1B, int, Library_Number, (const char* letters), STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x5DE610, int, Program_RemoveOldDemos, (const Text* start, int kept, int removes), STACK(2) STACK(1) STACK(0))
+inline int Program_RemoveOldDemos(const Text* start, int kept, bool removes) { return Same<int>(static_cast<int (*)(const Text*, int, bool)>(pvzre::SexyAppBase_RemoveOldDemos), start, kept, removes); }
 struct Marker { Text name; int update; };  // a place in the recording with a name
 ORIGINAL(0x5E68E0, void*, Markers_Insert, (Ring<Marker>* markers, void* owner, RingNode<Marker>* before, const Marker* marker), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 constexpr std::uint32_t kMark = 0x42BEEF78;

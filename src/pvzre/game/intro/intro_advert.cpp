@@ -167,7 +167,7 @@ void Upsell_UpdateOpening(Intro* intro) {
         app->mute = true;
     };
     if (intro->time == g_openingWave) {
-        Effects_AddParticles(app->effects->particles, kOpeningParticles, 400, 300, 400000);
+        Effects_AddParticles(app->effects->particles, 400, 300, 400000, kOpeningParticles);
         aloud(g_soundBigWave);
     }
     if (intro->time == g_openingQuiet - 200) aloud(g_soundSiren);

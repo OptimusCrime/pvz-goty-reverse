@@ -20,6 +20,8 @@ void Sound_UpdateVolumes(SoundVoices* sounds);
 void Sound_StopAll(SoundVoices* sounds);
 void Music_Stop(Music* music);
 void App_AskLeaveGame(App* app);
+struct Program; bool SexyAppBase_Is3DAccelerationSupported(Program* program);
+struct Program; bool SexyAppBase_Is3DAccelerationRecommended(Program* program);
 namespace {
 struct OptionsDialog : Dialog {
     void *sliderListener, *boxListener;
@@ -44,8 +46,8 @@ VARIABLE(Picture*, g_backDown, 0x72F4F8)
 VARIABLE(void*, g_backFont, 0x72F3F0)
 VARIABLE(void*, g_backFontLit, 0x72F150)
 const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
-THIS_AND(0x5E0E20, bool, Program_CanUseCard, (App* app), )
-THIS_AND(0x5E0E70, bool, Program_ShouldUseCard, (App* app), )
+inline bool Program_CanUseCard(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3DAccelerationSupported), app); }
+inline bool Program_ShouldUseCard(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3DAccelerationRecommended), app); }
 
 template <class Part> OptionsDialog* From(Part* part, int place) { return reinterpret_cast<OptionsDialog*>(reinterpret_cast<char*>(part) - place); }
 OptionsDialog* From(DialogListener* part) { return From(part, offsetof(Dialog, buttonListener)); }

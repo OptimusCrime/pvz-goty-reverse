@@ -3,9 +3,11 @@
 
 namespace pvzre {
 void EditWidget_EnforceMaxPixels(Edit* edit);
-ORIGINAL(0x605BF0, Text*, Text_ForClipboard, (Text* room, const Text* from), STACK(1) STACK(0))
-THIS_AND(0x5E0240, void, Program_CopyToClipboard, (App* app, const Text* text), STACK(1))
-THIS_AND(0x5E0380, Text*, Program_GetClipboard, (App* app, Text* room), STACK(1))
+Text* String_CopyForPath(Text* result, const Text* text);
+struct Program; struct Text; void SexyAppBase_CopyToClipboard(Program* program, const Text* text);
+inline void Program_CopyToClipboard(App* app, const Text* text) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyAppBase_CopyToClipboard), app, text); }
+struct Program; struct Text; Text* SexyAppBase_GetClipboard(Program* program, Text* result);
+inline Text* Program_GetClipboard(App* app, Text* room) { return Same<Text*>(static_cast<Text* (*)(Program*, Text*)>(pvzre::SexyAppBase_GetClipboard), app, room); }
 
 namespace {
 constexpr int kNothingMarked = -1, kToTheEnd = -1;
@@ -41,7 +43,7 @@ void CopyMarked(Edit* edit, const Text* seen) {
     const int from = std::min(edit->caret, edit->otherEnd), to = std::max(edit->caret, edit->otherEnd);
     const OwnText part(seen, from, to);  // the original's mistake: as many letters as lie before the end of the marked part, so mostly more than are marked
     OwnText letters;
-    Text_ForClipboard(&letters, &part);
+    String_CopyForPath(&letters, &part);
     Program_CopyToClipboard(edit->manager->app, &letters);
 }
 bool Paste(Edit* edit) {  // only the first line, without the letters that are not allowed
@@ -49,7 +51,7 @@ bool Paste(Edit* edit) {  // only the first line, without the letters that are n
     {
         OwnText raw;
         Program_GetClipboard(edit->manager->app, &raw);
-        Text_ForClipboard(&lines, &raw);
+        String_CopyForPath(&lines, &raw);
     }
     if (lines.size == 0) return false;
     OwnText line;

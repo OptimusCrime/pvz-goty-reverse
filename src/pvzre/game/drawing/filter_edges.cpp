@@ -28,11 +28,14 @@ std::uint32_t Image_AverageNeighbours(PixelImage* image, const std::uint32_t* pi
 }
 REPLACE(0x520F20, 0, Image_AverageNeighbours, s0, s1, s2, s3)
 
+struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
+struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
+struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
 namespace {
 struct StopWatch { char all[0x20]; };
-ORIGINAL(0x5FCC90, void, StopWatch_Construct, (StopWatch* watch), REG(ecx, 0))
-ORIGINAL(0x5FCD20, void, StopWatch_Start, (StopWatch* watch), REG(ecx, 0))
-ORIGINAL(0x5FCD70, double, StopWatch_Read, (StopWatch* watch), REG(ecx, 0))
+inline void StopWatch_Construct(StopWatch* watch) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), watch); }
+inline void StopWatch_Start(StopWatch* watch) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), watch); }
+inline double StopWatch_Read(StopWatch* watch) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), watch); }
 constexpr int kReadPixels = 0x68;
 }  // namespace
 

@@ -72,7 +72,7 @@ void GameSelector_PlaceButtons(MainMenu* menu) {
 }
 REPLACE_VOID(0x44E6F0, 0, GameSelector_PlaceButtons, esi)
 
-void GameSelector_AddLeaves(MainMenu* menu) { menu->leaves = Effects_AddParticles(menu->app->effects->particles, kLeaves, 885, 380, kLeavesOrder)->id; }
+void GameSelector_AddLeaves(MainMenu* menu) { menu->leaves = Effects_AddParticles(menu->app->effects->particles, 885, 380, kLeavesOrder, kLeaves)->id; }
 REPLACE_VOID(0x44EB50, 0, GameSelector_AddLeaves, edi)
 
 void GameSelector_SyncTrophies(MainMenu* menu) {

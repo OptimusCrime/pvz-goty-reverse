@@ -8,11 +8,15 @@ namespace pvzre {
 ORIGINAL(0x5A1030, void, Image_Construct, (MemoryPicture* picture), REG(ecx, 0))
 ORIGINAL(0x5A10C0, void, Image_ConstructCopy, (MemoryPicture* picture, const MemoryPicture* other), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A1250, void, Image_Destruct, (MemoryPicture* picture), REG(ecx, 0))
-ORIGINAL(0x5E0C30, void, SexyAppBase_AddMemoryImage, (void* app, MemoryPicture* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E0CC0, void, SexyAppBase_RemoveMemoryImage, (void* app, MemoryPicture* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E0DD0, void, SexyAppBase_Remove3DData, (void* app, MemoryPicture* picture), STACK(1) REG(ecx, 0))
+struct Program; void SexyAppBase_AddMemoryImage(Program* program, void* picture);
+inline void SexyAppBase_AddMemoryImage(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_AddMemoryImage), app, picture); }
+struct Program; void SexyAppBase_RemoveMemoryImage(Program* program, void* picture);
+inline void SexyAppBase_RemoveMemoryImage(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_RemoveMemoryImage), app, picture); }
+struct Program; void SexyAppBase_Remove3DData(Program* program, void* picture);
+inline void SexyAppBase_Remove3DData(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_Remove3DData), app, picture); }
 ORIGINAL(0x69FD0A, void, Blit_DeleteObject, (void* object), STACK(0))
-ORIGINAL(0x5E0E00, bool, Blit_IsProgram3D, (void* app), REG(ecx, 0))
+struct Program; bool SexyAppBase_Is3D(Program* program);
+inline bool Blit_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
 
 namespace {
 void* const kMemoryPictureTable = reinterpret_cast<void*>(0x6FDDDC);

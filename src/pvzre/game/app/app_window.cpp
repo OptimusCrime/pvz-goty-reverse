@@ -3,9 +3,12 @@
 
 namespace pvzre {
 struct ResourceManager;
-ORIGINAL(0x5CE820, void, SexyAppBase_URLOpenFailed, (App* app, const Text* page), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5CE880, bool, SexyAppBase_OpenURL, (App* app, const Text* page, bool ends), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E0240, void, SexyAppBase_CopyToClipboard, (App* app, const Text* text), STACK(1) REG(ecx, 0))
+struct Program; struct Text; void SexyAppBase_URLOpenFailed(Program* program, const Text*);
+inline void SexyAppBase_URLOpenFailed(App* app, const Text* page) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyAppBase_URLOpenFailed), app, page); }
+struct Program; struct Text; bool SexyAppBase_OpenURL(Program* program, const Text* page, bool ends);
+inline bool SexyAppBase_OpenURL(App* app, const Text* page, bool ends) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, bool)>(pvzre::SexyAppBase_OpenURL), app, page, ends); }
+struct Program; struct Text; void SexyAppBase_CopyToClipboard(Program* program, const Text* text);
+inline void SexyAppBase_CopyToClipboard(App* app, const Text* text) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyAppBase_CopyToClipboard), app, text); }
 ORIGINAL(0x521790, bool, Pictures_LoadNext, (ResourceManager* manager), REG(esi, 0))
 bool ResourceManager_HadError(ResourceManager* manager);
 int ResourceManager_CountAll(ResourceManager* manager, const Text* group);

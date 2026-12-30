@@ -20,18 +20,24 @@ bool SexyAppBase_RegistryReadInteger(Program* program, const Text* name, int* va
 bool SexyAppBase_RegistryReadBoolean(Program* program, const Text* name, bool* value);
 bool SexyAppBase_RegistryWriteInteger(Program* program, const Text* name, int value);
 void SexyAppBase_EnableCustomCursors(Program* program, bool on);
+struct SharedCache; struct Text; bool SharedCache_OpenRead(SharedCache* cache, const Text* name, const Text* kind, std::uint8_t** entry, int* size);
+struct SharedCache; void SharedCache_CloseRead(SharedCache* cache, std::uint8_t* entry);
+struct SharedCache; struct Text; std::uint8_t* SharedCache_OpenWrite(SharedCache* cache, const Text* name, const Text* kind, int size);
+struct SharedCache; bool SharedCache_Announce(SharedCache* cache, std::uint8_t* entry);
+struct SharedCache; void SharedCache_CloseWrite(SharedCache* cache, std::uint8_t* entry);
+struct SharedCache; struct Text; void SharedCache_SendRequest(SharedCache* cache, const Text* name, const Text* kind, const Text* words);
 namespace {
 ORIGINAL(0x6A0FA1, void*, Disk_OpenFile, (const char* path, const char* mode), STACK(1) STACK(0))
 ORIGINAL(0x6A102F, int, Disk_CloseFile, (void* file), STACK(0))
 ORIGINAL(0x6A14CA, int, Disk_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x68EAD7, void*, NewRoom, (std::size_t size), STACK(0))
 ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
-ORIGINAL(0x612550, bool, Shared_OpenRead, (void* cache, const Text* path, const Text* kind, std::uint8_t** room, int* size), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x612780, void, Shared_CloseRead, (void* cache, std::uint8_t* room), STACK(1) REG(ecx, 0))
-ORIGINAL(0x612940, std::uint8_t*, Shared_OpenWrite, (void* cache, const Text* path, const Text* kind, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x612BF0, void, Shared_Announce, (void* cache, std::uint8_t* room), STACK(1) REG(ecx, 0))
-ORIGINAL(0x612AC0, void, Shared_CloseWrite, (void* cache, std::uint8_t* room), STACK(1) REG(ecx, 0))
-ORIGINAL(0x6128B0, void, Shared_SendRequest, (void* cache, const Text* path, const Text* kind, const Text* other), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline bool Shared_OpenRead(void* cache, const Text* path, const Text* kind, std::uint8_t** room, int* size) { return Same<bool>(static_cast<bool (*)(SharedCache*, const Text*, const Text*, std::uint8_t**, int*)>(pvzre::SharedCache_OpenRead), cache, path, kind, room, size); }
+inline void Shared_CloseRead(void* cache, std::uint8_t* room) { return Same<void>(static_cast<void (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_CloseRead), cache, room); }
+inline std::uint8_t* Shared_OpenWrite(void* cache, const Text* path, const Text* kind, int size) { return Same<std::uint8_t*>(static_cast<std::uint8_t* (*)(SharedCache*, const Text*, const Text*, int)>(pvzre::SharedCache_OpenWrite), cache, path, kind, size); }
+inline void Shared_Announce(void* cache, std::uint8_t* room) { return Same<void>(static_cast<bool (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_Announce), cache, room); }
+inline void Shared_CloseWrite(void* cache, std::uint8_t* room) { return Same<void>(static_cast<void (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_CloseWrite), cache, room); }
+inline void Shared_SendRequest(void* cache, const Text* path, const Text* kind, const Text* other) { return Same<void>(static_cast<void (*)(SharedCache*, const Text*, const Text*, const Text*)>(pvzre::SharedCache_SendRequest), cache, path, kind, other); }
 void* const kCache = reinterpret_cast<void*>(0x7E37E0);
 constexpr const char* kKind = "Buffer";
 

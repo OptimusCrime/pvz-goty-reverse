@@ -1,15 +1,21 @@
 // Time, updates, the loops around them, focus and the end of the program (re/framework_app.md).
+#include <bit>
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
 using namespace misc;
 using namespace windows;
+struct WidgetManager; bool WidgetManager_UpdateFrame(WidgetManager* manager);
+struct WidgetManager; bool WidgetManager_UpdateFrameF(WidgetManager* manager, float part);
+struct WidgetManager; void WidgetManager_GotFocus(WidgetManager* manager);
+struct WidgetManager; void WidgetManager_LostFocus(WidgetManager* manager);
+struct WidgetManager; void WidgetManager_ReleaseAll(WidgetManager* manager);
 namespace {
-ORIGINAL(0x54F640, bool, WindowManager_Update, (WindowManager* windows), REG(ecx, 0))
-ORIGINAL(0x54F690, void, WindowManager_UpdateSmooth, (WindowManager* windows, std::uint32_t part), STACK(1) REG(ecx, 0))
-ORIGINAL(0x54F090, void, WindowManager_GotFocus, (WindowManager* windows), REG(ecx, 0))
-ORIGINAL(0x54F0E0, void, WindowManager_LostFocus, (WindowManager* windows), REG(ecx, 0))
-ORIGINAL(0x54E730, void, WindowManager_ReleaseAll, (WindowManager* windows), REG(ecx, 0))
+inline bool WindowManager_Update(WindowManager* windows) { return Same<bool>(static_cast<bool (*)(WidgetManager*)>(pvzre::WidgetManager_UpdateFrame), windows); }
+inline void WindowManager_UpdateSmooth(WindowManager* windows, std::uint32_t part) { return Same<void>(static_cast<bool (*)(WidgetManager*, float)>(pvzre::WidgetManager_UpdateFrameF), windows, std::bit_cast<float>(part)); }
+inline void WindowManager_GotFocus(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_GotFocus), windows); }
+inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_LostFocus), windows); }
+inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_ReleaseAll), windows); }
 ORIGINAL(0x6A1EC4, void, Library_Exit, (int code), STACK(0))
 ORIGINAL(0x6A2987, int, Library_ToLower, (int letter), STACK(0))
 ORIGINAL(0x6A154C, int, Library_Print, (char* room, const char* pattern, std::uint32_t number), STACK(2) STACK(1) STACK(0))

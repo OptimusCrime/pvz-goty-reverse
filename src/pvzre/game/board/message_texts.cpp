@@ -179,7 +179,7 @@ REPLACE(0x43D010, 0, HeldPacket_Construct, eax)
 void Tutorial_ShowArrow(Board* board, int x, int y) {
     if (Particles* const before = board->app->effects->particles->systems.Find(board->lessonArrow)) ParticleSystem_End(before);
     board->lessonArrow = 0;
-    board->lessonArrow = Effects_AddParticles(board->app->effects->particles, 56, static_cast<float>(x), static_cast<float>(y), 400000)->id;
+    board->lessonArrow = Effects_AddParticles(board->app->effects->particles, static_cast<float>(x), static_cast<float>(y), 400000, 56)->id;
 }
 REPLACE_VOID(0x4144B0, 8, Tutorial_ShowArrow, edi, s0, s1)
 }  // namespace pvzre

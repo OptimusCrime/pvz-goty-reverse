@@ -2,10 +2,10 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {
-ORIGINAL(0x5DDDA0, void, SexyAppBase_ResourceError, (App* app, const Text* words), STACK(1) REG(ecx, 0))
+struct Program; void SexyAppBase_ResourceError(Program* program, bool ends);
 ORIGINAL(0x63A610, void, SexyApp_URLOpenSucceeded, (App* app, const Text* address), REG(ecx, 0) STACK(1))
 
-void GameApp_ResourceError(App* app, const Text* words) { SexyAppBase_ResourceError(app, words); }
+void GameApp_ResourceError(App* app, bool ends) { SexyAppBase_ResourceError(reinterpret_cast<Program*>(app), ends); }
 REPLACE_VOID(0x456940, 4, GameApp_ResourceError, ecx, s0)
 
 // The browser is there: the dialog that said so goes.

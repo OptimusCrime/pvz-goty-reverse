@@ -11,7 +11,8 @@ bool Almanac_ZombieKnown(AlmanacScreen* almanac, ZombieKind kind);
 void Almanac_DrawPlantCard(AlmanacScreen* almanac, Graphics* g);
 void Almanac_DrawZombieCard(AlmanacScreen* almanac, Graphics* g);
 void Zombie_DrawShadow(Zombie* zombie, Graphics* g);
-ORIGINAL(0x4712B0, void, PoolEffect_Draw, (PoolSurface* pool, Graphics* g, bool night), STACK(2) STACK(1) STACK(0))
+struct Graphics; struct PoolEffect; void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night);
+inline void PoolEffect_Draw(PoolSurface* pool, Graphics* g, bool night) { return Same<void>(static_cast<void (*)(PoolEffect*, Graphics*, bool)>(pvzre::PoolEffect_Draw), pool, g, night); }
 
 namespace {
 enum Page { kIndex = 0, kPlants = 1, kZombies = 2 };

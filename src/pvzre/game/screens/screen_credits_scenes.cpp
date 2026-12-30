@@ -48,7 +48,7 @@ public:
         return false;
     }
     AnimationTrack& Track(Animation* of, const char* name) const { return of->tracks[Reanim_TrackNumber(of, name)]; }
-    Particles* Add(int kind, float x = kMiddleX, float y = kMiddleY) const { return Effects_AddParticles(screen_->app->effects->particles, kind, x, y, kParticleOrder); }
+    Particles* Add(int kind, float x = kMiddleX, float y = kMiddleY) const { return Effects_AddParticles(screen_->app->effects->particles, x, y, kParticleOrder, kind); }
 
 private:
     CreditScreen* screen_;

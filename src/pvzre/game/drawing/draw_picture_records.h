@@ -24,7 +24,7 @@ struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPictu
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
 void Image_FillEdges(void* picture);
 ORIGINAL(0x59E760, void, Graphics_Construct, (Graphics* g, void* target), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
+void Graphics_Destruct(Graphics* g);
 ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 // A picture of this size without anything on it.

@@ -7,9 +7,12 @@
 namespace pvzre {
 struct AtlasTrack { const char* name; AnimationFrame* frames; int frameCount; };
 struct AtlasTimer { char all[0x20]; };
-ORIGINAL(0x5FCC90, void, PerfTimer_Construct, (AtlasTimer* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD20, void, PerfTimer_Start, (AtlasTimer* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD70, double, PerfTimer_GetDuration, (AtlasTimer* timer), REG(ecx, 0))
+struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
+inline void PerfTimer_Construct(AtlasTimer* timer) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), timer); }
+struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
+inline void PerfTimer_Start(AtlasTimer* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
+struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
+inline double PerfTimer_GetDuration(AtlasTimer* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
 ORIGINAL(0x69FD92, void*, Atlas_NewBlock, (int size), STACK(0))
 
 namespace {

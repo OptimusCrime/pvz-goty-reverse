@@ -10,8 +10,9 @@ void Credits_WarmUpAnimation(int kind, Graphics* g);
 void Credits_DrawNames(CreditScreen* screen, Graphics* g);
 void Credits_DrawRays(Graphics* g, float x, float y, float angle);
 void Credits_DrawFog(CreditScreen* screen, Graphics* g, float strength);
-ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
-ORIGINAL(0x4712B0, void, PoolEffect_Draw, (PoolSurface* pool, Graphics* g, bool night), STACK(2) STACK(1) STACK(0))
+void ParticleSystem_Draw(Particles* system, Graphics* g);
+struct Graphics; struct PoolEffect; void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night);
+inline void PoolEffect_Draw(PoolSurface* pool, Graphics* g, bool night) { return Same<void>(static_cast<void (*)(PoolEffect*, Graphics*, bool)>(pvzre::PoolEffect_Draw), pool, g, night); }
 
 namespace {
 VARIABLE(void*, g_lawnByDay, 0x72F3FC)

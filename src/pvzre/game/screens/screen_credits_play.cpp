@@ -21,8 +21,10 @@ void Reanim_AttachTo(Animation* child, Animation* owner, const char* track);
 Animation* Reanim_FindInside(Animation* animation, int kind);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
-ORIGINAL(0x5FCD70, double, CreditTimer_GetDuration, (void* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD20, void, CreditTimer_Start, (void* timer), REG(ecx, 0))
+struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
+inline double CreditTimer_GetDuration(void* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
+struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
+inline void CreditTimer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
 void Credits_LoadStep(CreditScreen* screen);
 void Credits_Update(CreditScreen* screen);
 

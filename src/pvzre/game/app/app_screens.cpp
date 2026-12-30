@@ -165,7 +165,7 @@ Animation* App_AddReanim(App* app, float x, float y, int order, int kind) {
 }
 REPLACE(0x459460, 12, App_AddReanim, eax, s0, s1, s2, ebx)
 
-Particles* App_AddParticles(App* app, float x, float y, int order, int kind) { return Effects_AddParticles(app->effects->particles, kind, x, y, order); }
+Particles* App_AddParticles(App* app, float x, float y, int order, int kind) { return Effects_AddParticles(app->effects->particles, x, y, order, kind); }
 REPLACE(0x4594B0, 8, App_AddParticles, edx, s0, s1, ecx, eax)
 
 Animation* App_GetReanim(App* app, std::uint32_t id) { return app->effects ? app->effects->animations->Find(id) : nullptr; }

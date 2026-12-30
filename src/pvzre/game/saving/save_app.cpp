@@ -6,8 +6,10 @@ namespace pvzre {
 bool App_IsFirstAdventure(App* app);
 Text* Level_FormatName(Text* result, int level);
 Player* Player_New(PlayerList* list, const Text* name);
-ORIGINAL(0x5D2300, bool, App_RegistryWriteText, (App* app, const Text* name, const Text* value), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5D2DB0, bool, App_RegistryReadText, (App* app, const Text* name, Text* value), STACK(2) STACK(1) REG(ecx, 0))
+struct Program; struct Text; bool SexyAppBase_RegistryWriteString(Program* program, const Text* name, const Text* value);
+inline bool App_RegistryWriteText(App* app, const Text* name, const Text* value) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, const Text*)>(pvzre::SexyAppBase_RegistryWriteString), app, name, value); }
+struct Program; struct Text; bool SexyAppBase_RegistryReadString(Program* program, const Text* name, Text* value);
+inline bool App_RegistryReadText(App* app, const Text* name, Text* value) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, Text*)>(pvzre::SexyAppBase_RegistryReadString), app, name, value); }
 ORIGINAL(0x6395C0, void, App_FrameworkWriteRegistry, (App* app), REG(ecx, 0))
 
 namespace {

@@ -12,7 +12,8 @@ struct Hit { void* what; int kind; };  // what is under the pointer (re/playing.
 
 // memory
 ORIGINAL(0x6A00DB, void, FreeMemory, (void* block), STACK(0))
-ORIGINAL(0x5FD860, int, Random_Below, (Random* random, int limit), STACK(1) REG(ecx, 0))
+struct Random; int Random_NextBelowPublic(Random* random, std::uint32_t limit);
+inline int Random_Below(Random* random, int limit) { return Same<int>(static_cast<int (*)(Random*, std::uint32_t)>(pvzre::Random_NextBelowPublic), random, limit); }
 // texts, sounds, music
 ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
@@ -38,7 +39,8 @@ void Effects_FreeAll(Effects* effects);
 ORIGINAL(0x5A12C0, int, Image_GetWidth, (void* picture), REG(ecx, 0))
 ORIGINAL(0x5A1320, int, Image_CellWidth, (void* picture), REG(ecx, 0))
 ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
+struct Program; bool SexyAppBase_Is3D(Program* program);
+inline bool App_Is3D(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 Particles* App_AddParticles(App* app, float x, float y, int order, int kind);
 AttachedPart* Attachment_AddReanim(std::uint32_t* attached, Animation* animation, float x, float y);
@@ -120,7 +122,8 @@ void ZenGarden_PlacePot(Garden* garden, PottedPlant* plant);
 void Board_LevelWon(Board* board);
 void Board_TrySave(Board* board);
 bool App_AfterLevelDone(App* app);
-ORIGINAL(0x5E0480, void, App_SetCursor, (App* app, int kind), STACK(1) REG(ecx, 0))
+struct Program; void SexyAppBase_SetCursor(Program* program, int cursor);
+inline void App_SetCursor(App* app, int kind) { return Same<void>(static_cast<void (*)(Program*, int)>(pvzre::SexyAppBase_SetCursor), app, kind); }
 int App_CountTrophies(App* app, int page);
 void CrazyDave_Enter(App* app);
 void CrazyDave_Say(App* app, int line);

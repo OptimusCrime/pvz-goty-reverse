@@ -1,6 +1,7 @@
 // See sounds.h.
 #include "replay/hook.h"
 #include "replay/sounds.h"
+#include "replay/seams.h"
 
 #include <windows.h>
 #include <detours.h>
@@ -53,11 +54,10 @@ Answer Question(What what) {
 void Note(const Answer& a) {
     const std::uint32_t row[] = {std::get<0>(a), std::get<1>(a), std::get<2>(a)}; fwrite(row, sizeof row, 1, g_noted); fflush(g_noted);
 }
-// Asked by the game's list of sounds: by the original's code, or by ours in this DLL.
+// Asked by the game's list of sounds: by the original's code, or by ours, which says so.
 bool ByTheList(const void* from, unsigned original) {
-    static const void* const own = [] { MEMORY_BASIC_INFORMATION m{}; VirtualQuery(&g_silent, &m, sizeof m); return m.AllocationBase; }();
-    if (reinterpret_cast<std::uintptr_t>(from) == original) return true;
-    MEMORY_BASIC_INFORMATION m{}; VirtualQuery(from, &m, sizeof m); return m.AllocationBase == own;
+    const bool ours = g_soundListAsks; g_soundListAsks = false;
+    return ours || reinterpret_cast<std::uintptr_t>(from) == original;
 }
 bool Silent::Plays(void* channel, bool really) {
     const Answer ended = Question(kEnded);
@@ -70,7 +70,7 @@ bool(__fastcall* g_released)(void*) = reinterpret_cast<bool(__fastcall*)(void*)>
 bool __fastcall ReleasedAsAlways(void* channel) { ++g_ownQuestion; const bool released = g_released(channel); --g_ownQuestion; return released; }
 bool(__fastcall* g_plays)(void*) = reinterpret_cast<bool(__fastcall*)(void*)>(kSoundPlaysAt);
 bool __fastcall PlaysInTime(void* channel) {
-    const bool asked = !g_ownQuestion && ByTheList(_ReturnAddress(), kAskedForEnd), really = g_plays(channel);
+    const bool asked = ByTheList(_ReturnAddress(), kAskedForEnd) && !g_ownQuestion, really = g_plays(channel);
     return asked ? Silent::Plays(channel, really) : really;
 }
 Silent*(__thiscall* g_getChannel)(void*, unsigned) = reinterpret_cast<Silent*(__thiscall*)(void*, unsigned)>(kGetChannelAt);

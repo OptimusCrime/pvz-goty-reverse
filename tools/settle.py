@@ -25,7 +25,7 @@ def outside(text, known):
     """A declaration of a function written elsewhere must not stand in the file's private part: there it would mean another one."""
     begin, end = text.find("\nnamespace {\n") + 1, text.find("\n}  // namespace\n")
     if not 0 < begin < end: return text
-    inner = text[begin:end]; moved = [l for l in inner.split("\n") if (m := re.match(r"[A-Za-z][\w:<>*& ]*?[ *&](\w+)\([^{}]*\);$", l)) and m[1] in known]
+    inner = text[begin:end]; moved = [l for l in inner.split("\n") if (m := re.match(r"(?:struct \w+; )*[A-Za-z][\w:<>*& ]*?[ *&](\w+)\([^{}]*\);$", l)) and m[1] in known]
     return text[:begin] + "".join(l + "\n" for l in moved) + "\n".join(l for l in inner.split("\n") if l not in moved) + text[end:]
 # Recording and playing back step in front of these (src/pvzre/replay/hook.h): our functions too call them by their address, or the hook would be passed by.
 HOOKED = {0x4577A0, 0x5CD540, 0x5D1EA0, 0x5D3390, 0x5D3FC0, 0x5D5660, 0x5D89A0, 0x5D8AA0, 0x6054C0, 0x62ACE0, 0x62B970, 0x62B9D0}
@@ -33,6 +33,7 @@ def main():
     files = sorted(GAME.rglob("*.cpp")) + sorted(GAME.rglob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
     rows = [(int(a, 16), n, re.findall(r"\w+", w)) for t in texts.values() for a, n, w in re.findall(r"^REPLACE\w*\((0x[0-9A-Fa-f]+),\s*\d+,\s*(\w+)([^)]*)\)", t, re.M)]
     ours = {a: n for a, n, w in rows}; known = set(ours.values()); taken = {a: w for a, n, w in rows}; count = 0; other = []; structs = set(re.findall(r"^struct (\w+)", "\n".join(texts.values()), re.M)); whole = "\n".join(texts[p] for p in files if p.suffix == ".cpp")
+    spaced = {n for t in texts.values() for _, space in re.findall(r"^namespace ((?:pvzre::)?(?!pvzre\b)\w+) \{\n(.*?)^\}  // namespace \1$", t, re.M | re.S) for n in re.findall(r"^REPLACE\w*\(0x\w+,\s*\d+,\s*(\w+)", space, re.M)}; later = []  # written in a space of their own, with types only that one knows
     places = {}
     for path, text in texts.items():
         for m in LINE.finditer(text):
@@ -49,17 +50,20 @@ def main():
             places = m[5] + (" REG(ecx, 0)" if m[0].startswith("THIS_AND") else "")  # its short form for functions of an object
             mine = types(m[4]); there = taken[int(m[1], 16)]; here_from = called(places) if mine else there
             if sorted(here_from) != sorted(there[:len(here_from)] if mine else there): other.append(f"{path.name}: {name} gets its arguments from {here_from} here, from {there} where it is written"); return m[0]
-            order = [here_from.index(p) for p in there] if mine else []
+            order = [here_from.index(p) for p in there if p in here_from] if mine else []
+            if len(order) != len(types(m[4])) or name in spaced: later.append(name); return m[0]
             count += 1; written = re.search(rf"^([\w:<>*& ]+?[ *&]){name}(\((?:[^()]|\([^()]*\))*\)) *{{", whole, re.M)
             if not written: other.append(f"{path.name}: the head of {name} was not found"); return m[0]
             head = f"{written[1].rstrip()} {name}{written[2]};"; same = types(written[2]) == mine and order == sorted(order); here = m[2].strip()
+            missing = "".join(f"struct {t}; " for t in sorted(set(re.findall(r"\b[A-Z]\w+", written[1] + " ".join(types(written[2]))))) if t in structs and not re.search(rf"\b{t}\b", text.replace(m[0], ""))); head = missing + head
             if same and name == m[3]: return hand_out(head, m.start())  # with the types it has where it is written
             if same and path.suffix == ".cpp" and not re.search(rf"\b{name}\b", text): renamed[m[3]] = name; return hand_out(head, m.start())
+            if name == m[3] and order != sorted(order): other.append(f"{path.name}: {name} takes its arguments in another order here: two of one name would be mixed up"); return m[0]
             if len(types(written[2])) != len(types(m[4])): other.append(f"{path.name}: {m[3]} has {len(types(m[4]))} arguments, {name} {len(types(written[2]))}"); return m[0]
             kinds = sorted(t for t in set(re.findall(r"\b[A-Z]\w+", written[1] + " ".join(types(written[2])))) if t in structs)
             names = [re.sub(r"\s*\[\]$", "", x).split()[-1].strip("*&") if len(re.findall(r"\w+", x)) > 1 + x.strip().startswith("const") else f"a{i}" for i, x in enumerate(parts(m[4]))]
             heading = ", ".join(f"{t} {n}" for t, n in zip(types(m[4]), names)); begin = "".join(f"struct {t}; " for t in kinds)
-            kind = f"{written[1].strip()} (*)({', '.join(types(written[2]))})"; first = hand_out(begin + head, m.start())
+            kind = f"{written[1].strip()} (*)({', '.join(types(written[2]))})"; first = hand_out(begin + head[len(missing):], m.start())
             return first + "\n" * bool(first) + f"inline {here} {m[3]}({heading}) {{ return Same<{here}>(static_cast<{kind}>(pvzre::{name}){''.join(', ' + names[i] for i in order)}); }}"  # another view of the same records
         renamed = {}; out_of = {}; before = text
         def hand_out(line, at):
@@ -72,5 +76,5 @@ def main():
         for old, name in renamed.items(): text = re.sub(rf"\b{old}\b", name, text)
         new = outside(text, known)
         if new != texts[path] and "--check" not in sys.argv: path.write_text(new, encoding="utf-8", newline="\n")
-    print(f"{count} calls of the original lead to ours" + (" now" if "--check" not in sys.argv else " after settling")); print(*other, sep="\n"); return bool(other)
+    print(f"{count} calls of the original lead to ours" + (" now" if "--check" not in sys.argv else " after settling")); print(f"{len(later)} more lead to functions in a space of their own or with other arguments: they go on through the original's address"); print(*other, sep="\n"); return bool(other)
 if __name__ == "__main__": sys.exit(main())

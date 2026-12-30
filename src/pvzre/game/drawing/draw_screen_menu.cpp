@@ -5,7 +5,7 @@
 
 namespace pvzre {
 
-ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
+void ParticleSystem_Draw(Particles* system, Graphics* g);
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);

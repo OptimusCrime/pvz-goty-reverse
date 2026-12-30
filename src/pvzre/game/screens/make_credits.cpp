@@ -5,8 +5,9 @@
 namespace pvzre {
 int Credits_MeasureScroll(CreditScreen* screen);
 void Effects_FreeAll(Effects* effects);
+struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
 namespace {
-ORIGINAL(0x5FCC90, void, PerfTimer_Construct, (void* timer), REG(ecx, 0))
+inline void PerfTimer_Construct(void* timer) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), timer); }
 VARIABLE(Picture*, g_creditsPlay, 0x72ED80)
 enum CreditsButton { kAgain = 0, kToMenu = 1 };
 constexpr int kFirstBlink = 700;

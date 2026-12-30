@@ -20,5 +20,6 @@ struct TitleScreen : Widget {
     App* app;
 };
 static_assert(offsetof(TitleScreen, updates) == 0xBC && offsetof(TitleScreen, drawn) == 0xC6 && offsetof(TitleScreen, hasPartner) == 0xD8 && offsetof(TitleScreen, app) == 0xDC);
-THIS_AND(0x5DDE30, bool, App_GetBoolean, (App* app, const Text* name, bool otherwise), STACK(2) STACK(1))
+struct Program; struct Text; bool SexyAppBase_GetBoolean(Program* program, const Text* name, bool otherwise);
+inline bool App_GetBoolean(App* app, const Text* name, bool otherwise) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, bool)>(pvzre::SexyAppBase_GetBoolean), app, name, otherwise); }
 }  // namespace pvzre

@@ -11,6 +11,7 @@ bool SexyAppBase_RegistryReadBoolean(Program* program, const Text* name, bool* v
 bool SexyAppBase_RegistryWriteBoolean(Program* program, const Text* name, bool value);
 bool SexyAppBase_Is3DAccelerationRecommended(Program* program);
 bool SexyAppBase_Is3D(Program* program);
+void CriticalSection_Destruct(void* section);
 namespace {
 ORIGINAL(0x5E2760, void, Dialogs_Empty, (void* map), REG(ecx, 0))
 ORIGINAL(0x6250A0, void, DialogRing_Empty, (void* ring), REG(ecx, 0))
@@ -28,7 +29,6 @@ ORIGINAL(0x5BEE80, void, Pictures_Clear, (void* map), REG(ecx, 0))
 ORIGINAL(0x5E6120, void, Messages_Clear, (void* ring), REG(ecx, 0))
 ORIGINAL(0x620610, void, DialogRing_Clear, (void* ring), REG(ecx, 0))
 ORIGINAL(0x61C010, void, Dialogs_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x6052C0, void, Section_Destruct, (void* section), REG(ecx, 0))
 constexpr const char* kRegistryName = "Is3D";
 constexpr std::uint32_t kListsAt = 0x714;
 
@@ -130,7 +130,7 @@ void EndParts(Program* program) {
     End(Messages_Clear, &program->messages);
     End(DialogRing_Clear, &program->dialogRing);
     End(Dialogs_Clear, &program->dialogs);
-    Section_Destruct(&program->section);
+    CriticalSection_Destruct(&program->section);
     for (Text* text : {&program->folder, &program->registryKey, &program->title, &program->product, &program->makerFolder, &program->maker}) String_Free(text);
 }
 }  // namespace

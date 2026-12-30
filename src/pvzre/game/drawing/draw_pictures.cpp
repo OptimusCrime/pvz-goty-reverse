@@ -6,7 +6,8 @@ namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 void Image_FillEdges(void* picture);
 bool Image_IsOnScreen3D(void* image);
-ORIGINAL(0x571DE0, bool, Image_IsScreen3D, (void* target), STACK(0))
+bool Image_IsOnScreen3D(void* image);
+inline bool Image_IsScreen3D(void* target) { return Same<bool>(static_cast<bool (*)(void*)>(pvzre::Image_IsOnScreen3D), target); }
 ORIGINAL(0x56D6D0, void, D3DInterface_BltTransformed, (void* card, void* picture, const Rect* maybeClip, const Colour* colour, int mode, const Rect* part, const float* matrix, int smoothed, float x, float y, int centred),
     STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 inline bool& g_addsInSoftware = *reinterpret_cast<bool*>(0x731C86);  // the triangles drawn without a graphics card are added (re/drawing.md)

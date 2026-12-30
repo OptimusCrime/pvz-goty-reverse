@@ -1,4 +1,5 @@
 // The sounds: eight places for each kind (re/music.md).
+#include "replay/seams.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -8,7 +9,10 @@ namespace {
 enum Flags { kRepeats = 1, kOneAtATime = 2, kHaltsInPause = 4, kFollowsVolume = 8, kNeverTheSame = 16 };
 // What a playing sound does, by its virtual functions.
 void Release(SoundPlace& place) { CallVirtual<void>(place.playing, 4); place.playing = nullptr; }
-bool StillPlays(const SoundPlace& place) { return CallVirtual<bool>(place.playing, 0x24); }
+bool StillPlays(const SoundPlace& place) {
+    g_soundListAsks = true;  // for recording and playing back
+    return CallVirtual<bool>(place.playing, 0x24);
+}
 // The system's own buffer of a sound, which knows the place where it plays; null when there is none.
 void* BufferOf(const SoundPlace& place) { return FieldAt<void*>(place.playing, 0xC); }
 void PlayNow(void* sound, const SoundKind& kind) { CallVirtual<void>(sound, 0x1C, static_cast<int>(static_cast<bool>(kind.flags & kRepeats)), 0); }
@@ -114,6 +118,7 @@ void Sound_Play(SoundVoices* sounds, int kind, float pitch) {
     }
     const int sample = samples[RandomBelow(count)];
     voices.lastSample = sample;
+    g_soundListAsks = true;
     void* const sound = CallVirtual<void*>(g_newRecordsApp->soundOutput, 0x20, *reinterpret_cast<const int*>(how.samples[sample]));
     if (!sound) return;
     free->playing = sound;

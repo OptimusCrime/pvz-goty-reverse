@@ -16,8 +16,8 @@ void CoinPool_Clear(Pool<Coin>* pool);
 void LawnMowerPool_Clear(Pool<Mower>* pool);
 void Pool_422410(Pool<GridItem>* pool);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
+int Random_GlobalNext();
 namespace {
-ORIGINAL(0x6052E0, int, RandomNumber, (), )
 ORIGINAL(0x6A05C2, int, Clock_Seconds, (int* maybe), STACK(0))
 THIS_AND(0x5BAEA0, void*, SystemFont_Make, (void* room, const Text* name, int size, bool bold, bool slanted, bool underlined), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
 VARIABLE(Picture*, g_gardenShop, 0x72F80C)
@@ -172,7 +172,7 @@ Board* Board_Construct(void* place, App* app) {
     app->board = board;
     MakePools(board);
     Effects_FreeAll(app->effects);
-    board->seed = Between(app->mode, Mode::SurvivalFirst, Mode::SurvivalLast) ? RandomNumber() : FieldAt<int>(app, 0x990);
+    board->seed = Between(app->mode, Mode::SurvivalFirst, Mode::SurvivalLast) ? Random_GlobalNext() : FieldAt<int>(app, 0x990);
     board->moneyShown = board->level = 0;
     board->hand = Pointer_Construct(NewOf<Hand>(sizeof(Hand)));
     board->glow = reinterpret_cast<Glow*>(HeldPacket_Construct(NewOf<Hand>(sizeof(Glow))));

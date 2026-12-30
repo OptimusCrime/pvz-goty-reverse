@@ -25,8 +25,10 @@ void ToolTip_SetBody(ToolTip* tip, const Text* text);
 void ToolTip_SetHeading(ToolTip* tip, const Text* text);
 void ToolTip_SetWarning(ToolTip* tip, const Text* text);
 struct Generator { char state[2500]; };  // a generator of random numbers with a start of its own
-ORIGINAL(0x5FD530, void, Random_ConstructSeeded, (Generator* generator, int seed), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5FD860, int, Random_Below, (Generator* generator, int limit), STACK(1) REG(ecx, 0))
+struct Random; Random* Random_ConstructSeeded(Random* random, std::uint32_t seed);
+inline void Random_ConstructSeeded(Generator* generator, int seed) { return Same<void>(static_cast<Random* (*)(Random*, std::uint32_t)>(pvzre::Random_ConstructSeeded), generator, seed); }
+struct Random; int Random_NextBelowPublic(Random* random, std::uint32_t limit);
+inline int Random_Below(Generator* generator, int limit) { return Same<int>(static_cast<int (*)(Random*, std::uint32_t)>(pvzre::Random_NextBelowPublic), generator, limit); }
 void* CopySeedDialog_Construct(void* place);
 void Widget_MouseDownCounted(Widget* widget, int x, int y, int clicks);
 

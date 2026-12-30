@@ -6,12 +6,12 @@
 namespace pvzre {
 using namespace misc;
 using namespace windows;
+bool SexyAppBase_ScreenSaverMessage(void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where, int* answer);
+void SexyAppBase_ToggleMusicMute();
 namespace {
 ORIGINAL(0x5E2AC0, void, Queue_Add, (Ring<WindowsMessage>* queue, const WindowsMessage* message), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5D72C0, bool, SaverMessage, (void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t place, int* answer), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x5D6800, void, ShowMarks, (), )
 ORIGINAL(0x5D6DE0, void, AskForTime, (), )
-ORIGINAL(0x5D71B0, void, ToggleMute, (), )
 ORIGINAL(0x564A00, void, Device_MakeDrawSurface, (DrawDevice* device, int width, int height), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, void* number), STACK(2) STACK(1) STACK(0))
 
@@ -48,7 +48,7 @@ void SteerRecording(Program* program, std::uint32_t letter) {
         case 'M': case 'm': program->skipsOn = true; break;
         case 'L': case 'l': ShowMarks(); break;
         case 'J': case 'j': AskForTime(); break;
-        case 'S': case 's': ToggleMute(); break;
+        case 'S': case 's': SexyAppBase_ToggleMusicMute(); break;
         case '4': toBeforeEnd(120000); break;
         case '5': toBeforeEnd(90000); break;
         case '6': toBeforeEnd(60000); break;
@@ -202,7 +202,7 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
 
 int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where) {
     int answer;
-    if (TheProgram() && SexyAppBase_IsScreenSaver(TheProgram()) && SaverMessage(window, kind, what, where, &answer)) return answer;
+    if (TheProgram() && SexyAppBase_IsScreenSaver(TheProgram()) && SexyAppBase_ScreenSaverMessage(window, kind, what, where, &answer)) return answer;
     Program* const program = Call<Program*>(kWindowValue, window, kOwnerOfWindow);
     if (program) {
         answer = 0;

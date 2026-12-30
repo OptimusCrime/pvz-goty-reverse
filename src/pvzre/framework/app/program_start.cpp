@@ -9,14 +9,18 @@ void SexyAppBase_StartLoadingThread(Program* program);
 void SexyAppBase_ProcessSafeDeleteList(Program* program);
 void SexyAppBase_WaitForLoadingThread(Program* program);
 bool SexyAppBase_Is3D(Program* program);
+struct MusicPlayer; MusicPlayer* MusicInterface_Construct(MusicPlayer* player);
+struct FmodPlayer; FmodPlayer* FModMusicInterface_Construct(FmodPlayer* player, void*);
+struct BassPlayer; BassPlayer* BassMusicInterface_Construct(BassPlayer* player, void* window);
+struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 namespace {
 ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A154C, int, Library_PrintReal, (char* room, const char* pattern, double number), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A154C, int, Library_PrintWord, (char* room, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x62FC70, void*, NoMusic_Construct, (void* music), REG(ecx, 0))
-ORIGINAL(0x62E390, void*, FmodMusic_Construct, (void* music, void* window), STACK(1) REG(ecx, 0))
-ORIGINAL(0x62C640, void*, BassMusic_Construct, (void* music, void* window), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5FCD20, void, Timer_Start, (void* timer), REG(ecx, 0))
+inline void* NoMusic_Construct(void* music) { return Same<void*>(static_cast<MusicPlayer* (*)(MusicPlayer*)>(pvzre::MusicInterface_Construct), music); }
+inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<FmodPlayer* (*)(FmodPlayer*, void*)>(pvzre::FModMusicInterface_Construct), music, window); }
+inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<BassPlayer* (*)(BassPlayer*, void*)>(pvzre::BassMusicInterface_Construct), music, window); }
+inline void Timer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
 ORIGINAL(0x5FD120, bool, Measuring_IsOn, (), )
 ORIGINAL(0x5FD130, void, Measuring_Begin, (int unused), STACK(0))
 ORIGINAL(0x5FD190, void, Measuring_End, (), )

@@ -18,7 +18,7 @@ namespace pvzre {
 struct Replacement { std::uint32_t address; const char* name; void (*entry)(); };
 // Calls a function of ours that is written with another view of the same records: two files that name only the fields they use.
 template <class Result, class Theirs, class... Places, class... Arguments> Result Same(Theirs (*function)(Places...), Arguments... arguments) {
-    static_assert(((sizeof(Places) == sizeof(Arguments)) && ...));
+    static_assert(((sizeof(Places) == sizeof(Arguments) && std::is_floating_point_v<Places> == std::is_floating_point_v<Arguments>) && ...));  // a float passed as a whole number would be converted
     if constexpr (std::is_void_v<Result>) function((Places)(arguments)...);
     else return (Result)(function((Places)(arguments)...));
 }

@@ -2,8 +2,8 @@
 #include "framework/graphics/blit_turn.h"
 
 namespace pvzre {
-ORIGINAL(0x436E20, float, Turn_CosOfFloat, (float angle), STACK(0))
-ORIGINAL(0x422D30, float, Turn_SinOfFloat, (float angle), STACK(0))
+float Math_Cos(float angle);
+float Math_Sin(float angle);
 
 RectDouble* RectDouble_Intersection(const RectDouble* a, RectDouble* shared, const RectDouble* b) {
     const double left = b->x < a->x ? a->x : b->x, right = b->x + b->width > a->x + a->width ? a->x + a->width : b->x + b->width;
@@ -16,7 +16,7 @@ REPLACE(0x5BD0D0, 8, RectDouble_Intersection, ecx, s0, s1)
 
 // Where the turned part lies in the clip; the bounds stay as they were if it does not.
 bool MemoryImage_GetRotatedBounds(MemoryPicture*, const float* x, const float* y, const Rect* part, const Rect* clip, double angle, RectDouble* bounds, float centreX, float centreY) {
-    const float cosine = Turn_CosOfFloat(static_cast<float>(angle)), sine = Turn_SinOfFloat(static_cast<float>(angle));
+    const float cosine = Math_Cos(static_cast<float>(angle)), sine = Math_Sin(static_cast<float>(angle));
     const float width = static_cast<float>(part->width), height = static_cast<float>(part->height);
     const float corners[4][2] = {{0, 0}, {width, 0}, {width, height}, {0, height}};
     constexpr float kFar = 10000000.0f;

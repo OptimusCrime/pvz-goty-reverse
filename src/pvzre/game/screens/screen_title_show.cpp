@@ -17,7 +17,8 @@ Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 void App_CloseMainMenu(App* app);
 void App_LeaveTitleToMode(App* app, Mode mode);
 void GameApp_ShowCreditScreen(App* app);
-THIS_AND(0x5DBFE0, void, App_StartLoadingThread, (App* app), )
+struct Program; void SexyAppBase_StartLoadingThread(Program* program);
+inline void App_StartLoadingThread(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_StartLoadingThread), app); }
 
 namespace {
 VARIABLE(Picture*, g_partnerSign, 0x72F544)

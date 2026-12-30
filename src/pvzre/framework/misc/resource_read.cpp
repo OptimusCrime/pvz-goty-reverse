@@ -13,6 +13,7 @@ Text* File_RemoveTrailingSlash(Text* result, const Text* path);
 FontResource* ResourceManager_ConstructFontRes(FontResource* font);
 void ResourceManager_ReadIntegerList(const Text* text, Row<int>* numbers);
 bool ResourceManager_DoParseResources(ResourceManager* manager);
+struct Program; bool SexyAppBase_Is3D(Program* program);
 namespace {
 constexpr int kOpenFile = 8, kNextElement = 0x24;  // of the XML reader
 constexpr std::uint32_t kOnLine = 0x6FBF90, kInFile = 0x701A20, kNoPath = 0x701A34, kAlreadyDefined = 0x701A54, kInvalidAnimation = 0x701B44, kNoFontSize = 0x701BB4,
@@ -32,7 +33,7 @@ ORIGINAL(0x61BAB0, void, ResourceList_Insert, (ResourceList* list, void* owner, 
 ORIGINAL(0x51F660, void, Resource_Construct, (Resource* resource), STACK(0))
 ORIGINAL(0x51F580, void, PictureResource_Construct, (PictureResource* picture), STACK(0))
 ORIGINAL(0x5A1460, void, Animation_Compute, (void* animation, int cells, int firstDelay, int lastDelay), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E0E00, bool, Program_Is3D, (void* program), REG(ecx, 0))
+inline bool Program_Is3D(void* program) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), program); }
 ORIGINAL(0x55D730, void, Integers_Clear, (Row<int>* row), REG(ecx, 0))
 ORIGINAL(0x55D5C0, void, Integers_Add, (Row<int>* row, const int* number), STACK(1) REG(ecx, 0))
 

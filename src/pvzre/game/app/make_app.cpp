@@ -14,23 +14,26 @@ void Filter_FreeCopies();
 void Reanim_FreeAllDefinitions();
 THIS_AND(0x637CE0, App*, SexyApp_Construct, (App* app), )
 THIS_AND(0x637FE0, void, SexyApp_Destruct, (App* app), )
-THIS_AND(0x5D4520, void, SexyAppBase_ShutDown, (App* app), )
-THIS_AND(0x5DC7F0, void, SexyAppBase_ProcessSafeDeleteList, (App* app), )
+struct Program; void SexyAppBase_ShutDown(Program* program);
+inline void SexyAppBase_ShutDown(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_ShutDown), app); }
+struct Program; void SexyAppBase_ProcessSafeDeleteList(Program* program);
+inline void SexyAppBase_ProcessSafeDeleteList(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_ProcessSafeDeleteList), app); }
 THIS_AND(0x63E130, void, Service_Destruct, (void* service), )
 
+struct PlayerList; PlayerList* PlayerList_Construct(PlayerList* list);
+void RegisterTriangleDrawers();
+ORIGINAL(0x449B50, void, Effects_Destruct, (Effects* effects), STACK(0))
+ORIGINAL(0x5245B0, void, Particle_FreeAllDefinitions, (), )
+ORIGINAL(0x52A2E0, void, Trail_FreeAll, (), )
+ORIGINAL(0x5219E0, void, Pools_FreeAll, (), )
 namespace {
 struct TextList { void* proxy; int unused[4]; void* head; int count; };
 static_assert(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C);
 ORIGINAL(0x45C0F0, TextList*, Texts_Construct, (TextList* list), STACK(0))
 ORIGINAL(0x45C300, void, Texts_Clear, (TextList* list), REG(esi, 0))
 ORIGINAL(0x6A209A, std::int64_t, WholeSecondsNow, (std::int64_t* unused), STACK(0))
-ORIGINAL(0x471BF0, void*, PlayerList_Construct, (void* list), STACK(0))
-ORIGINAL(0x51EE30, void, RegisterTriangleDrawers, (), )
-ORIGINAL(0x449B50, void, Effects_Destruct, (Effects* effects), STACK(0))
+inline void* PlayerList_Construct(void* list) { return Same<void*>(static_cast<PlayerList* (*)(PlayerList*)>(pvzre::PlayerList_Construct), list); }
 ORIGINAL(0x45C5B0, void, SmallPictures_Clear, (void* list), REG(esi, 0))
-ORIGINAL(0x5245B0, void, Particle_FreeAllDefinitions, (), )
-ORIGINAL(0x52A2E0, void, Trail_FreeAll, (), )
-ORIGINAL(0x5219E0, void, Pools_FreeAll, (), )
 
 constexpr std::uint32_t kAppTable = 0x6F19E0, kAppButtonsTable = 0x6F1B90;
 constexpr int kButtonsPart = 4;

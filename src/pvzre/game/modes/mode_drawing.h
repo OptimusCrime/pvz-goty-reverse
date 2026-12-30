@@ -4,11 +4,11 @@
 
 namespace pvzre {
 struct Image { char head[0x24]; int width, height; };
-ORIGINAL(0x59EB00, void, Graphics_SetColorizeImages, (Graphics* g, bool colorize), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA70, void, Graphics_SetColor, (Graphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
+void Graphics_SetColorizeImages(Graphics* g, bool colorize);
+void Graphics_SetColor(Graphics* g, const Colour* colour);
 ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59EB80, void, Graphics_FillRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+void Graphics_Destruct(Graphics* g);
+void Graphics_FillRect(Graphics* g, int x, int y, int width, int height);
 ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
@@ -18,7 +18,7 @@ void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float s
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
-ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
+struct Particles; void ParticleSystem_Draw(Particles* system, Graphics* g);
 ORIGINAL(0x52A600, void, Trail_Draw, (Trail* trail, Graphics* g), STACK(1) REG(edi, 0))
 Colour* Colour_Flash(Colour* result, int period, int now);
 void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind copied, int look);
@@ -27,7 +27,8 @@ float Plant_PotHeight(PlantKind type, float size);
 void ZenGarden_DrawPottedPlant(Garden* garden, Graphics* g, float x, float y, PottedPlant* potted, float scale, bool withPot);
 void TreeOfWisdom_Draw(Challenge* tree, Graphics* g);
 
-ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
+struct Program; bool SexyAppBase_Is3D(Program* program);
+inline bool App_Is3D(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
 bool Board_IsEnding(Board* board);
 void Board_DrawModeButton(Board* board, Graphics* g);
 void Board_DrawFrontLayer(Board* board, Graphics* g);

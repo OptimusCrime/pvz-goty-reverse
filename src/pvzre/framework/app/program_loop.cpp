@@ -13,18 +13,27 @@ void SexyAppBase_RehupFocus(Program* program);
 void SexyAppBase_RestoreResolution(Program* program);
 void ImageLib_UnloadJ2KLibrary();
 bool WidgetManager_MouseMove(WindowManager* windows, int x, int y);
+struct WidgetManager; bool WidgetManager_MouseDown(WidgetManager* manager, int x, int y, int clicks);
+struct WidgetManager; bool WidgetManager_MouseUp(WidgetManager* manager, int x, int y, int clicks);
+struct WidgetManager; bool WidgetManager_MouseMove(WidgetManager* manager, int x, int y);
+struct WidgetManager; bool WidgetManager_PointerLeft(WidgetManager* manager, int, int);
+struct WidgetManager; void WidgetManager_MouseWheel(WidgetManager* manager, int turned);
+struct WidgetManager; bool WidgetManager_KeyDown(WidgetManager* manager, int key);
+struct WidgetManager; bool WidgetManager_KeyUp(WidgetManager* manager, int key);
+struct WidgetManager; bool WidgetManager_KeyChar(WidgetManager* manager, char letter);
+struct Program; bool SexyAppBase_ProcessMessage(Program* program, bool single);
 namespace {
-ORIGINAL(0x54F9D0, bool, Mouse_Down, (WindowManager* windows, int x, int y, int button), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x54F8C0, bool, Mouse_Up, (WindowManager* windows, int x, int y, int button), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x54FB90, bool, Mouse_Move, (WindowManager* windows, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x54FD70, bool, Mouse_Leaves, (WindowManager* windows, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x54FDD0, void, Mouse_Wheel, (WindowManager* windows, int steps), STACK(1) REG(ecx, 0))
-ORIGINAL(0x54FEB0, bool, Key_Down, (WindowManager* windows, int key), STACK(1) REG(ecx, 0))
-ORIGINAL(0x54FF20, bool, Key_Up, (WindowManager* windows, int key), STACK(1) REG(ecx, 0))
-ORIGINAL(0x54FE20, bool, Key_Letter, (WindowManager* windows, std::uint32_t letter), STACK(1) REG(ecx, 0))
+inline bool Mouse_Down(WindowManager* windows, int x, int y, int button) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int, int)>(pvzre::WidgetManager_MouseDown), windows, x, y, button); }
+inline bool Mouse_Up(WindowManager* windows, int x, int y, int button) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int, int)>(pvzre::WidgetManager_MouseUp), windows, x, y, button); }
+inline bool Mouse_Move(WindowManager* windows, int x, int y) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int)>(pvzre::WidgetManager_MouseMove), windows, x, y); }
+inline bool Mouse_Leaves(WindowManager* windows, int x, int y) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int)>(pvzre::WidgetManager_PointerLeft), windows, x, y); }
+inline void Mouse_Wheel(WindowManager* windows, int steps) { return Same<void>(static_cast<void (*)(WidgetManager*, int)>(pvzre::WidgetManager_MouseWheel), windows, steps); }
+inline bool Key_Down(WindowManager* windows, int key) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int)>(pvzre::WidgetManager_KeyDown), windows, key); }
+inline bool Key_Up(WindowManager* windows, int key) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int)>(pvzre::WidgetManager_KeyUp), windows, key); }
+inline bool Key_Letter(WindowManager* windows, char letter) { return Same<bool>(static_cast<bool (*)(WidgetManager*, char)>(pvzre::WidgetManager_KeyChar), windows, letter); }
 ORIGINAL(0x567B40, bool, Device_SetPointer, (DrawDevice* device, void* picture), STACK(1) REG(ecx, 0))
 ORIGINAL(0x567BB0, void, Device_MovePointer, (DrawDevice* device, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5D9E70, bool, Program_ProcessMessage, (Program* program, int single), STACK(1) REG(ecx, 0))
+inline bool Program_ProcessMessage(Program* program, bool single) { return Same<bool>(static_cast<bool (*)(Program*, bool)>(pvzre::SexyAppBase_ProcessMessage), program, single); }
 // Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
 ORIGINAL(0x5D8AA0, void, Demo_Play, (Program* program), REG(ecx, 0))
 constexpr int kReleaseEverything = 0x28, kResumeSounds = 0x3C;  // in the tables of the windows and of the sounds

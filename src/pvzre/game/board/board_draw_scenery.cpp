@@ -6,7 +6,8 @@ namespace pvzre {
 bool Board_IsPlainNight(Board* board);
 void Board_DrawDoorway(Board* board, Graphics* g);
 void Challenge_DrawBackdrop(Challenge* challenge, Graphics* g);
-ORIGINAL(0x4712B0, void, PoolEffect_Draw, (PoolSurface* pool, Graphics* g, bool night), STACK(2) STACK(1) STACK(0))
+struct Graphics; struct PoolEffect; void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night);
+inline void PoolEffect_Draw(PoolSurface* pool, Graphics* g, bool night) { return Same<void>(static_cast<void (*)(PoolEffect*, Graphics*, bool)>(pvzre::PoolEffect_Draw), pool, g, night); }
 
 namespace {
 constexpr int kLeft = -220;  // the pictures are wider than the window

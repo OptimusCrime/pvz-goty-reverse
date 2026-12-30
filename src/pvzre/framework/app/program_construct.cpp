@@ -9,10 +9,13 @@ Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
 void SexyAppBase_SetString(Program* program, const Text* name, const WideText* value);
 struct Ratio;
 void Ratio_Set(Ratio* ratio, int over, int under);
+void* CriticalSection_Construct(void* section);
+struct Ratio; Ratio* Ratio_Construct(Ratio* ratio);
+struct App; struct WidgetManager; WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app);
+struct ResourceManager; ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* program);
 namespace {
 using Order = const char*;  // an empty record that says how a map is ordered
-ORIGINAL(0x6052A0, void, Section_Construct, (void* section), REG(ecx, 0))
-ORIGINAL(0x6122F0, void, Shape_Construct, (Shape* shape), REG(ecx, 0))
+inline void Shape_Construct(Shape* shape) { return Same<void>(static_cast<Ratio* (*)(Ratio*)>(pvzre::Ratio_Construct), shape); }
 ORIGINAL(0x61BF70, void, Dialogs_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5BF3F0, void, Pictures_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5E6170, void, SharedPictures_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
@@ -26,8 +29,8 @@ ORIGINAL(0x61BA00, void, DialogRing_Construct, (void* ring), REG(ecx, 0))
 ORIGINAL(0x5E2950, void, Messages_Construct, (void* ring), REG(ecx, 0))
 ORIGINAL(0x55E3F0, void, LateDeletes_Construct, (void* ring), REG(ecx, 0))
 ORIGINAL(0x5E3450, void, Marks_Construct, (void* ring), REG(ecx, 0))
-ORIGINAL(0x54E2C0, WindowManager*, WindowManager_Construct, (void* room, Program* program), STACK(1) REG(ecx, 0))
-ORIGINAL(0x60A2E0, ResourceManager*, ResourceManager_Construct, (void* room, Program* program), STACK(1) REG(ecx, 0))
+inline WindowManager* WindowManager_Construct(void* room, Program* program) { return Same<WindowManager*>(static_cast<WidgetManager* (*)(WidgetManager*, App*)>(pvzre::WidgetManager_Construct), room, program); }
+inline ResourceManager* ResourceManager_Construct(void* room, Program* program) { return Same<ResourceManager*>(static_cast<ResourceManager* (*)(ResourceManager*, void*)>(pvzre::ResourceManager_Construct), room, program); }
 ORIGINAL(0x636B50, int, FindJ2KLibrary, (), )
 ORIGINAL(0x5E24F0, WideText*, WideString_FromC, (WideText* text, const char16_t* from), STACK(1) REG(ecx, 0))
 constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kListsAt = 0x714;
@@ -35,7 +38,7 @@ constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kListsAt = 0x
 void MakeParts(Program* program) {
     char order, memory;
     for (Text* text : {&program->maker, &program->makerFolder, &program->product, &program->title, &program->registryKey, &program->folder}) String_ConstructEmpty(text);
-    Section_Construct(&program->section);
+    CriticalSection_Construct(&program->section);
     Dialogs_Construct(&program->dialogs, &order, &memory);
     DialogRing_Construct(&program->dialogRing);
     Messages_Construct(&program->messages);

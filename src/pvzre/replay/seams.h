@@ -5,4 +5,5 @@ namespace pvzre {
 inline void (*g_atStart)() = nullptr;                                           // in GameApp_Init, before the properties: whoever plays a recording waits here until it is loaded
 inline bool (*g_moveMouse)(void* windows, int x, int y) = nullptr;               // for the moves that ProcessMessage hands on
 inline const unsigned char* g_loadingEnded = nullptr;                            // the title's own copy of "the loading thread has ended"
+inline bool g_soundListAsks = false;                                             // set by the game's list of sounds just before it asks for a voice or whether one still plays (sounds.h); the hook takes it back
 }  // namespace pvzre

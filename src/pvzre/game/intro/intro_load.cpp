@@ -7,9 +7,12 @@ void Intro_PlaceStreetZombies(Intro* intro);
 void Plant_PreloadReanim(PlantKind plant);
 void Zombie_PreloadReanim(ZombieKind kind);
 struct PerfTimer { char state[0x20]; };
-ORIGINAL(0x5FCC90, void, PerfTimer_Construct, (PerfTimer* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD20, void, PerfTimer_Start, (PerfTimer* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD70, double, PerfTimer_GetDuration, (PerfTimer* timer), REG(ecx, 0))
+struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
+inline void PerfTimer_Construct(PerfTimer* timer) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), timer); }
+struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
+inline void PerfTimer_Start(PerfTimer* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
+struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
+inline double PerfTimer_GetDuration(PerfTimer* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
 ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
 
 namespace {

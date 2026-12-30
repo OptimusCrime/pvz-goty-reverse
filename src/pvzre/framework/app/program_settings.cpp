@@ -12,6 +12,7 @@ WideText* String_ToWideForward(WideText* result, const Text* text);
 Text* String_FromWideUnchecked(Text* result, const WideText* text);
 Text* ResourceManager_GetErrorText(ResourceManager* manager, Text* result);
 bool SexyAppBase_LoadProperties(Program* program, const Text* path, bool needed, bool checksSignature);
+bool App_ReadBuffer(Program* program, const Text* path, Buffer* buffer, bool unrecorded);
 namespace {
 template <class Value> struct Added { void* owner; Node<Value>* node; bool isNew; };
 struct TextPair { Text name; WideText value; };
@@ -23,7 +24,6 @@ ORIGINAL(0x5E3750, void, Switches_Add, (Map<bool>* map, Added<bool>* result, con
 ORIGINAL(0x48E860, void, Numbers_Add, (Map<int>* map, Added<int>* result, const NumberPair* pair), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x5E3A50, void, Reals_Add, (Map<double>* map, Added<double>* result, const RealPair* pair), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x4465A0, void, WideString_Assign, (WideText* text, const WideText* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5D3760, bool, Program_ReadFile, (Program* program, const Text* path, Buffer* buffer, bool withoutArchive), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 template <class Value> Value* Find(const Map<Value>& map, const Text& name) {
     auto* const node = map.Find(name);
@@ -105,7 +105,7 @@ struct LocalParser : PropertiesParser {
 }  // namespace
 bool SexyAppBase_LoadProperties(Program* program, const Text* path, bool needed, bool checksSignature) {
     LocalBuffer buffer;
-    if (!Program_ReadFile(program, path, &buffer, false)) {
+    if (!App_ReadBuffer(program, path, &buffer, false)) {
         if (!needed) return true;
         LocalText english("Unable to open properties file "), key("UNABLE_OPEN_PROPERTIES");
         LocalText shown([path](Text* t) { String_CopyForPath(t, path); });

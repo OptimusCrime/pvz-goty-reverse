@@ -47,16 +47,26 @@ inline void* const g_readerTable = reinterpret_cast<void*>(0x6EE4F4);
 inline void* const g_writerTable = reinterpret_cast<void*>(0x6EE538);
 inline void* const g_playerFileTable = reinterpret_cast<void*>(0x6EE530);
 
-ORIGINAL(0x63C200, void, Buffer_Construct, (SavedFile* file), REG(ecx, 0))
-ORIGINAL(0x63C260, void, Buffer_Destruct, (SavedFile* file), REG(ecx, 0))
-ORIGINAL(0x63CC10, int, Buffer_ReadLong, (SavedFile* file), REG(ecx, 0))
-ORIGINAL(0x63C700, void, Buffer_WriteLong, (SavedFile* file, int number), STACK(1) REG(ecx, 0))
-ORIGINAL(0x63CDF0, void, Buffer_ReadBytes, (SavedFile* file, void* to, int count), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x63C840, void, Buffer_WriteBytes, (SavedFile* file, const void* from, int count), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x63CE80, int, Buffer_GetLength, (SavedFile* file), REG(ecx, 0))
-ORIGINAL(0x63CE30, char*, Buffer_GetData, (SavedFile* file), REG(ecx, 0))
-ORIGINAL(0x5D3730, bool, App_WriteBuffer, (App* app, const Text* name, SavedFile* file), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5D3760, bool, App_ReadBuffer, (App* app, const Text* name, SavedFile* file, bool fromArchive), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+struct Buffer; Buffer* Buffer_Construct(Buffer* buffer);
+inline void Buffer_Construct(SavedFile* file) { return Same<void>(static_cast<Buffer* (*)(Buffer*)>(pvzre::Buffer_Construct), file); }
+struct Buffer; void Buffer_Destruct(Buffer* buffer);
+inline void Buffer_Destruct(SavedFile* file) { return Same<void>(static_cast<void (*)(Buffer*)>(pvzre::Buffer_Destruct), file); }
+struct Buffer; int Buffer_ReadLong(Buffer* buffer);
+inline int Buffer_ReadLong(SavedFile* file) { return Same<int>(static_cast<int (*)(Buffer*)>(pvzre::Buffer_ReadLong), file); }
+struct Buffer; void Buffer_WriteLong(Buffer* buffer, std::uint32_t value);
+inline void Buffer_WriteLong(SavedFile* file, int number) { return Same<void>(static_cast<void (*)(Buffer*, std::uint32_t)>(pvzre::Buffer_WriteLong), file, number); }
+struct Buffer; void Buffer_ReadBytes(Buffer* buffer, std::uint8_t* to, int count);
+inline void Buffer_ReadBytes(SavedFile* file, void* to, int count) { return Same<void>(static_cast<void (*)(Buffer*, std::uint8_t*, int)>(pvzre::Buffer_ReadBytes), file, to, count); }
+struct Buffer; void Buffer_WriteBytes(Buffer* buffer, const std::uint8_t* from, int count);
+inline void Buffer_WriteBytes(SavedFile* file, const void* from, int count) { return Same<void>(static_cast<void (*)(Buffer*, const std::uint8_t*, int)>(pvzre::Buffer_WriteBytes), file, from, count); }
+struct Buffer; int Buffer_GetLength(Buffer* buffer);
+inline int Buffer_GetLength(SavedFile* file) { return Same<int>(static_cast<int (*)(Buffer*)>(pvzre::Buffer_GetLength), file); }
+struct Buffer; std::uint8_t* Buffer_GetData(Buffer* buffer);
+inline char* Buffer_GetData(SavedFile* file) { return Same<char*>(static_cast<std::uint8_t* (*)(Buffer*)>(pvzre::Buffer_GetData), file); }
+struct Buffer; struct Program; struct Text; bool App_WriteBuffer(Program* program, const Text* path, Buffer* buffer);
+inline bool App_WriteBuffer(App* app, const Text* name, SavedFile* file) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, Buffer*)>(pvzre::App_WriteBuffer), app, name, file); }
+struct Buffer; struct Program; struct Text; bool App_ReadBuffer(Program* program, const Text* path, Buffer* buffer, bool unrecorded);
+inline bool App_ReadBuffer(App* app, const Text* name, SavedFile* file, bool fromArchive) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, Buffer*, bool)>(pvzre::App_ReadBuffer), app, name, file, fromArchive); }
 bool Cloud_Write(const Text* name, const int* size, const void* data);
 bool Cloud_Read(const Text* name, void* cloud);  // leaves the file on the disk
 void App_AskCloudUpload(App* app);

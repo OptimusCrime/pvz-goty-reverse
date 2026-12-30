@@ -6,6 +6,7 @@ using namespace misc;
 using namespace windows;
 Text* AppData_GetFolder(Text* result);
 void File_MakeFolders(const Text* path);
+void SexyAppBase_Destruct(Program* program);
 namespace {
 struct NumberNode { NumberNode *left, *above, *right; int value; bool black, isEnd; };
 using NumberSet = Tree<NumberNode>;
@@ -13,7 +14,6 @@ ORIGINAL(0x5E96D0, void, Numbers_Construct, (NumberSet* set, const void* order, 
 ORIGINAL(0x5E52B0, void, Numbers_Add, (NumberSet* set, void* result, const int* number), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5BEE80, void, Numbers_Clear, (NumberSet* set), REG(ecx, 0))
 ORIGINAL(0x40A7A0, void, Numbers_FreeOwner, (NumberSet* set), REG(eax, 0))
-ORIGINAL(0x5CC3F0, void, Program_Destruct, (Program* program), REG(ecx, 0))
 ORIGINAL(0x607010, Text*, Text_WithNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A0B5D, int, Library_Scan, (const char* text, const char* pattern, int* number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A0FA1, void*, Disk_OpenFile, (const char* path, const char* mode), STACK(1) STACK(0))
@@ -125,7 +125,7 @@ REPLACE_VOID(0x5D5C30, 4, SexyAppBase_LogScreenSaverError, ecx, s0)
 
 Program* SexyAppBase_Delete(Program* program, std::uint32_t how) {
     constexpr std::uint32_t kAlsoMemory = 1;
-    Program_Destruct(program);
+    SexyAppBase_Destruct(program);
     if (how & kAlsoMemory) FreeBlock(program);
     return program;
 }

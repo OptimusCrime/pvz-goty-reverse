@@ -25,7 +25,8 @@ ORIGINAL(0x405F00, void, String_FromLetters, (Text* text, const char* letters), 
 // Files of the program
 ORIGINAL(0x5D3390, bool, App_WriteBytes, (App* app, const Text* name, const void* bytes, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void File_MakeFolders(const Text* name);
-ORIGINAL(0x606B20, bool, File_Exists, (const Text* name, int unused), STACK(1) STACK(0))
+struct Text; bool File_Exists(const Text* path, bool* maybeIsFolder);
+inline bool File_Exists(const Text* name, int unused) { return Same<bool>(static_cast<bool (*)(const Text*, bool*)>(pvzre::File_Exists), name, unused); }
 
 void App_ErrorBox(const char* words, const char* heading);
 inline const char* const g_recoveredName = reinterpret_cast<const char*>(0x6F2E74);

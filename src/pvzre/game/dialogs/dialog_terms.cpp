@@ -12,6 +12,7 @@ Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id,
 int Dialog_GetPreferredHeight(Dialog* dialog, int width);
 int Text_DrawLines(Graphics* g, const Text* text, const Rect* frame, void* font, int how, bool draws, bool all, int red, int green, int blue, int alpha);
 void GameSelector_SlideZombatar(MainMenu* menu);
+void Graphics_SetClipRectOf(Graphics* g, const Rect* rect);
 namespace {
 struct AvatarTermsDialog : BaseDialog {
     void *boxListener, *sliderListener;
@@ -36,7 +37,6 @@ VARIABLE(Picture*, g_track, 0x72F6CC)
 VARIABLE(Picture*, g_thumb, 0x72F6B8)
 VARIABLE(void*, g_termsFont, 0x72EF74)
 ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
-THIS_AND(0x59FBB0, void, Paper_CutTo, (Graphics* paper, const Rect* place), STACK(1))
 void Place(StoneButton* button, int x, const Picture* picture) {
     constexpr int kResize = 0xC;
     CallVirtual<void>(button, kResize, x, 344, Picture_Width(const_cast<Picture*>(picture)), Picture_Height(const_cast<Picture*>(picture)));
@@ -111,7 +111,7 @@ void AvatarTermsDialog_Draw(AvatarTermsDialog* dialog, Graphics* g) {
         Paper_Picture(g, g_arrow, 420, 290);
         Paper_SetColoured(g, false);
     }
-    Paper_CutTo(g, &kFrame);
+    Graphics_SetClipRectOf(g, &kFrame);
     constexpr int kEndsAt = 260, kWhite = 255;
     const Rect room{kFrame.x, dialog->scrolled, kFrame.width, 1200};
     TranslatedText terms(Name(0x6FAE74));

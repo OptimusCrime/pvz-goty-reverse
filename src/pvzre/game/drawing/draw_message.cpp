@@ -4,7 +4,7 @@
 
 namespace pvzre {
 struct ImageFont;
-ORIGINAL(0x59EC10, void, Graphics_FillRectOf, (Graphics* g, const Rect* rect), STACK(1) REG(ecx, 0))
+void Graphics_FillRectOf(Graphics* g, const Rect* rect);
 ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
 void* Message_Font(Message* message);
 int Board_WavesPerFlag(Board* board);

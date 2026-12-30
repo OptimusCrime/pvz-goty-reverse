@@ -4,7 +4,8 @@
 namespace pvzre {
 void Widget_Destruct(Widget* widget);
 DialogButton* DialogButton_ConstructBase(DialogButton* button, Picture* box, int id, void* listener);
-THIS_AND(0x5DDFB0, Text*, Program_TextNamed, (App* app, Text* room, const Text* name, const Text* otherwise), STACK(3) STACK(2) STACK(1))
+struct Program; struct Text; Text* SexyAppBase_GetString(Program* program, Text* result, const Text* name, const Text* otherwise);
+inline Text* Program_TextNamed(App* app, Text* room, const Text* name, const Text* otherwise) { return Same<Text*>(static_cast<Text* (*)(Program*, Text*, const Text*, const Text*)>(pvzre::SexyAppBase_GetString), app, room, name, otherwise); }
 
 namespace {
 // Names of the program's texts, and what is written when it has none of that name.

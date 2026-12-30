@@ -126,8 +126,10 @@ void ToolTip_SetWarning(ToolTip* tip, const Text* text);
 void ToolTip_SetBody(ToolTip* tip, const Text* text);
 // waves, the hammer, attachments
 struct Generator { char state[2500]; };  // a generator of random numbers with a start of its own
-ORIGINAL(0x5FD530, void, Random_ConstructSeeded, (Generator* generator, int seed), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5FD860, int, Random_NextBelowPublic, (Generator* generator, int limit), STACK(1) REG(ecx, 0))
+struct Random; Random* Random_ConstructSeeded(Random* random, std::uint32_t seed);
+inline void Random_ConstructSeeded(Generator* generator, int seed) { return Same<void>(static_cast<Random* (*)(Random*, std::uint32_t)>(pvzre::Random_ConstructSeeded), generator, seed); }
+struct Random; int Random_NextBelowPublic(Random* random, std::uint32_t limit);
+inline int Random_NextBelowPublic(Generator* generator, int limit) { return Same<int>(static_cast<int (*)(Random*, std::uint32_t)>(pvzre::Random_NextBelowPublic), generator, limit); }
 bool Board_IsBigWave(Board* board, int wave);
 void Board_SpawnHidden(Board* board);
 int Board_CountGraves(Board* board);
