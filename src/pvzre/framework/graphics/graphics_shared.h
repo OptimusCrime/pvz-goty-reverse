@@ -1,0 +1,146 @@
+#pragma once
+// Drawing in the framework: canvases, pictures, colours, fonts (re/framework_drawing.md, re/framework_fonts.md, re/framework_textures.md).
+// All of it stands in a namespace of its own, because the game's files know the same functions as calls into the original.
+#include <cstddef>
+#include <cstdint>
+
+#include "framework/widgets/widget_shared.h"  // lists, rows, memory of the original
+#include "game/records.h"
+#include "game/tables.h"
+#include "replace.h"
+
+namespace pvzre {
+Rect* Rect_Set(Rect* rect, int x, int y, int width, int height);
+Rect* Rect_Intersection(Rect* shared, const Rect* a, const Rect* b);
+}  // namespace pvzre
+
+namespace pvzre::graphics {
+enum class DrawMode : int { Over = 0, Added = 1 };
+enum class Align : int { Left = -1, Middle = 0, Right = 1 };
+constexpr int kOpaque = 0xFF;
+
+struct PointF { float x, y; };
+struct PointD { double x, y; };
+struct RectDouble { double x, y, width, height; };
+
+// How the cells of a picture follow each other.
+enum class CellOrder : int { None = 0, Once = 1, ForthAndBack = 2, Loop = 3 };
+struct AnimInfo {
+    CellOrder order;
+    int usualDelay;    // of a cell without a time of its own
+    int count;         // cells, forth and back
+    Row<int> delays;
+    Row<int> cells;    // which one is shown when
+    int total;
+};
+static_assert(offsetof(AnimInfo, delays) == 0xC && offsetof(AnimInfo, cells) == 0x24 && sizeof(AnimInfo) == 0x40);
+
+struct Image {
+    void* table;
+    bool drawn;
+    Text name;
+    int width, height;
+    int rows, columns;  // of its cells
+    AnimInfo* animation;
+};
+static_assert(offsetof(Image, name) == 8 && offsetof(Image, width) == 0x24 && sizeof(Image) == 0x38);
+// Its table of functions, places in bytes.
+enum ImageSlot : int {
+    kImageDelete = 0, kImagePolyFill3D = 4, kImageFillRect = 8, kImageDrawRect = 0xC, kImageClearRect = 0x10, kImageDrawLine = 0x14, kImageDrawLineSmooth = 0x18, kImageFillScanLines = 0x1C, kImageBlt = 0x24, kImageBltF = 0x28,
+    kImageBltRotated = 0x2C, kImageStretchBlt = 0x30, kImageBltMatrix = 0x34, kImageBltTriangles = 0x38, kImageBltMirror = 0x3C, kImageStretchBltMirror = 0x40
+};
+
+struct Font {
+    void* table;
+    int ascent, ascentPadding, height, lineSpacingOffset;
+};
+static_assert(sizeof(Font) == 0x14);
+enum FontSlot : int {
+    kFontDelete = 0, kFontAscent = 4, kFontAscentPadding = 8, kFontDescent = 0xC, kFontHeight = 0x10, kFontLineSpacingOffset = 0x14, kFontLineSpacing = 0x18, kFontStringWidth = 0x1C, kFontCharWidth = 0x20, kFontCharWidthKern = 0x24,
+    kFontDrawString = 0x28, kFontDuplicate = 0x2C
+};
+
+// What a canvas remembers and can put back.
+struct GraphicsState {
+    Image* target;
+    float x, y;                // added to every place
+    float scaleX, scaleY;
+    float originX, originY;    // the point that stays where it is when scaled
+    Rect clip;
+    Colour colour;
+    Font* font;
+    DrawMode mode;
+    bool colorizeImages;       // else pictures are drawn in their own colours
+    bool fastStretch;
+    bool readsColourCodes;     // in texts
+    bool linearBlend;
+    bool is3D;
+    char unused[3];
+};
+static_assert(sizeof(GraphicsState) == 0x4C);
+struct Graphics { void* table; GraphicsState now; int unused[3]; Chain<GraphicsState> kept; };
+static_assert(offsetof(Graphics, kept) == 0x5C && sizeof(Graphics) == 0x78);
+
+// Variables of the original.
+inline Colour& g_white = *reinterpret_cast<Colour*>(0x7AACA8);
+inline Image& g_noImage = *reinterpret_cast<Image*>(0x7AAC70);  // what a canvas without a picture draws on
+
+inline const void* const g_imageKind = reinterpret_cast<const void*>(0x72D494);
+
+// Parts of the library and of other areas that stay calls.
+THIS_AND(0x401AE0, void, String_Free, (Text* text), )
+THIS_AND(0x405ED0, void, String_AssignLetters, (Text* text, const char* letters), STACK(1))
+THIS_AND(0x460390, void, String_AddChar, (Text* text, int letter), STACK(1))
+THIS_AND(0x55D530, Row<int>*, Numbers_Construct, (Row<int>* row), )
+THIS_AND(0x5BC970, Row<int>*, Numbers_ConstructCopy, (Row<int>* row, const Row<int>* from), STACK(1))
+THIS_AND(0x5BEF90, void, Numbers_Resize, (Row<int>* row, int count, int value), STACK(2) STACK(1))
+THIS_AND(0x5BCF70, void, States_Construct, (Chain<GraphicsState>* list), )
+THIS_AND(0x55E470, void, States_Destruct, (Chain<GraphicsState>* list), )
+THIS_AND(0x5BCFF0, void, States_AddLast, (Chain<GraphicsState>* list, const GraphicsState* state), STACK(1))
+THIS_AND(0x5BE5E0, GraphicsState*, States_Last, (Chain<GraphicsState>* list), )
+THIS_AND(0x5BD060, void, States_RemoveLast, (Chain<GraphicsState>* list), )
+ORIGINAL(0x51F6D0, void, AnimInfo_Destruct, (AnimInfo* animation), REG(esi, 0))
+
+// The object if it is a picture of the graphics card's side, else nothing.
+inline Image* AsCardImage(const Image* image) { return static_cast<Image*>(Library_AsKind(const_cast<Image*>(image), 0, g_imageKind, g_cardPictureKind, 0)); }
+ORIGINAL(0x571E20, bool, DDImage_CheckImage3D, (Image* image), STACK(0))
+inline const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
+inline void MakeEmpty(Text& text) {
+    text.capacity = sizeof text.inside - 1;
+    text.size = 0;
+    text.inside[0] = 0;
+}
+struct OwnText : Text {  // given back at the end of its block of code
+    OwnText() { MakeEmpty(*this); }
+    ~OwnText() { String_Free(this); }
+    OwnText(const OwnText&) = delete;
+    OwnText& operator=(const OwnText&) = delete;
+};
+
+// The object is destroyed and, if the lowest bit says so, its memory given back: the first function of every table.
+template <class Object> Object* DeleteWith(Object* object, int how, void (*destruct)(Object*)) {
+    destruct(object);
+    if (how & 1) Widget_FreeBlock(object);
+    return object;
+}
+
+int Color_ToInt(const Colour* colour);
+
+Graphics* Graphics_Construct(Graphics* g, Image* target);
+Graphics* Graphics_ConstructCopy(Graphics* g, const Graphics* from);
+void Graphics_Destruct(Graphics* g);
+void Graphics_SetColor(Graphics* g, const Colour* colour);
+void Graphics_ClipRect(Graphics* g, int x, int y, int width, int height);
+void Graphics_DrawImagePart(Graphics* g, Image* image, int x, int y, const Rect* part);
+void Graphics_DrawString(Graphics* g, const Text* text, int x, int y);
+bool Image_IsScreen3D(const Image* image);
+
+// A canvas for one block of code: changes on it leave the first one alone.
+struct OwnGraphics : Graphics {
+    explicit OwnGraphics(const Graphics* from) { Graphics_ConstructCopy(this, from); }
+    explicit OwnGraphics(Image* target) { Graphics_Construct(this, target); }
+    ~OwnGraphics() { Graphics_Destruct(this); }
+    OwnGraphics(const OwnGraphics&) = delete;
+    OwnGraphics& operator=(const OwnGraphics&) = delete;
+};
+}  // namespace pvzre::graphics
