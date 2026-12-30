@@ -15,6 +15,7 @@ bool App_IsSurvival(App* app);
 void Sound_UpdateVolumes(SoundVoices* sounds);
 void Sound_StopAll(SoundVoices* sounds);
 void Music_Stop(Music* music);
+void App_AskLeaveGame(App* app);
 namespace {
 struct OptionsDialog : Dialog {
     void *sliderListener, *boxListener;
@@ -32,7 +33,6 @@ constexpr int kNoWindow = 10, kNoCard = 16, kAskRestart = 23;
 constexpr double kLoudest = 0.65f;   // for sounds
 VARIABLE(Picture*, g_optionsFrame, 0x72ED7C)
 VARIABLE(void*, g_optionsFont, 0x72ED50)
-ORIGINAL(0x454C40, void, App_AskLeaveGame, (App* app), REG(ecx, 0))
 THIS_AND(0x5E0E20, bool, Program_CanUseCard, (App* app), )
 THIS_AND(0x5E0E70, bool, Program_ShouldUseCard, (App* app), )
 

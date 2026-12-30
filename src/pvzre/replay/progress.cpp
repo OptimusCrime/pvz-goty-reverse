@@ -1,4 +1,5 @@
 // See progress.h.
+#include "replay/hook.h"
 #include "replay/progress.h"
 
 #include <windows.h>
@@ -59,5 +60,5 @@ void Progress_BeforeUpdate(void* any) {
     g_copy = 1;
     if (g_noted) { const Answer a{now, kEnd, 1}; fwrite(&a, sizeof a, 1, g_noted); fflush(g_noted); }
 }
-void Progress_Attach() { DetourAttach(reinterpret_cast<void**>(&g_progress), reinterpret_cast<void*>(ProgressInTime)); }
+void Progress_Attach() { Hook(reinterpret_cast<void**>(&g_progress), reinterpret_cast<void*>(ProgressInTime)); }
 }  // namespace pvzre

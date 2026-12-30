@@ -1135,3 +1135,12 @@ DSoundManager_GetSoundInstance,0x62ae2d->0x62ae42,the voice was just made and on
 DSoundManager_ReleaseChannels,0x62afab->0x62afc0,the same place was not 0 right before (0x62af87) and nothing is called between
 Bass_AddReference,0x62c540->0x62c554,"new gives memory or throws, never nothing"
 FMod_AddReference,0x62e280->0x62e294,"new gives memory or throws, never nothing"
+App_FinishJumpDialog,0x433b66->0x433b68,the heading has 11 letters and lies in the text itself
+App_FinishJumpDialog,0x433b8a->0x433b99,the complaint has more than 15 letters
+App_FinishJumpDialog,0x433ba9->0x433bab,the button's word has two letters
+App_FinishJumpDialog,0x433c0e->0x433c16,level and finished were written into the player right before
+Credits_DrawFog,0x439533->0x439535,the number of a cloud is a sum of columns and rows and never negative
+Credits_PlayScene,0x439127->0x439187,called with 1 at the start and with 1 to 3 from Credits_UpdateMusicTime; the animation would be the argument itself
+App_AskLeaveGame,0x454cfe->0x454d0d,the heading's name has 19 letters
+App_AskLeaveGame,0x454d1d->0x454d1f,the name of the text has 12 letters and lies in the text itself
+App_AskLeaveGame,0x454d47->0x454d49,the foot is empty

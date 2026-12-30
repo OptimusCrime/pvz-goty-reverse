@@ -1,4 +1,5 @@
 // See draws.h.
+#include "replay/hook.h"
 #include "replay/draws.h"
 
 #include <windows.h>
@@ -40,7 +41,7 @@ int Draws_Follow(const std::wstring& file) {
     for (std::uint32_t update; fread(&update, sizeof update, 1, f) == 1; ++count) ++g_list[update];
     fclose(f); return count;
 }
-void Draws_Attach() { DetourAttach(reinterpret_cast<void**>(&g_draw), reinterpret_cast<void*>(DrawInTime)); }
+void Draws_Attach() { Hook(reinterpret_cast<void**>(&g_draw), reinterpret_cast<void*>(DrawInTime)); }
 void Draws_BeforeUpdate(void* any) {
     auto* app = static_cast<unsigned char*>(any);
     if (!g_follow || !app[kLoadingDone]) return;

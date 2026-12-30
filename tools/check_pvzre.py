@@ -8,13 +8,14 @@ from emutest import DLL, functions
 from trace import FIELDS, rows
 STAMP = int(re.search(r"kGameTimestamp\s*=\s*(0x[0-9A-Fa-f]+|\d+)", (pathlib.Path(__file__).resolve().parent.parent / "src/game_build.h").read_text())[1], 0)
 SECOND = (1, 0, 1, 0)  # C++ asks for the last argument first: a channel, then the end
+STANDS = ("WidgetManager_MouseMove", "DSoundInstance_IsPlaying", "DSoundManager_GetSoundInstance", "App_UpdateFrame")  # there the stand-in for the game has functions of its own
 def main():
     if "popcapgame1.exe" in subprocess.run(["tasklist"], capture_output=True, text=True, errors="replace").stdout.lower(): print("the game is running: this check starts a stand-in of the same name and would join the game instead"); return 1
     good = True; total = len(functions())
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder); shutil.copy(DLL, folder); exe = bytearray((DLL.parent / "pvzre_host.exe").read_bytes()); struct.pack_into("<I", exe, struct.unpack_from("<I", exe, 0x3C)[0] + 8, STAMP); (folder / "host.exe").write_bytes(exe)
         for words, test in (("trace", lambda n, all_, worth: n == all_ and worth == 100), ("trace count", lambda n, all_, worth: n == all_ and worth == 100), ("original trace", lambda n, all_, worth: n == 0 and worth == -1)):
-            (folder / "pvzre.txt").write_text("\n".join([*words.split(), "WidgetManager_MouseMove"])); (folder / "pvzre.log").unlink(missing_ok=True); (folder / "pvzre.trace").unlink(missing_ok=True)
+            (folder / "pvzre.txt").write_text("\n".join([*words.split(), *STANDS])); (folder / "pvzre.log").unlink(missing_ok=True); (folder / "pvzre.trace").unlink(missing_ok=True)
             p = subprocess.run([str(folder / "host.exe"), str(folder / "pvzre.dll")], capture_output=True, text=True, timeout=60); log = (folder / "pvzre.log").read_text().strip() if (folder / "pvzre.log").exists() else "no log"
             m = re.search(r"(\d+) of (\d+) replaced, worth (-?\d+), register kept 1", p.stdout); t = rows((folder / "pvzre.trace").read_bytes()) if (folder / "pvzre.trace").exists() else []
             ok = p.returncode == 0 and "moves 3,4 5,4\n" in p.stdout and bool(m) and test(*map(int, m.groups())) and [r["update"] for r in t] == list(range(1, 101)) and all(r["mode"] == 7 for r in t); drawn = (folder / "pvzre.drawn").read_bytes() if (folder / "pvzre.drawn").exists() else b""; ok &= struct.unpack(f"<{len(drawn) // 4}I", drawn) == tuple(i for i in range(1, 101) if i % 3); heard = (folder / "pvzre.heard").read_bytes() if (folder / "pvzre.heard").exists() else b""

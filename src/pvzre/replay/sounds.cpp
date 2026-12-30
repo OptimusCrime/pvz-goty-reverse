@@ -1,4 +1,5 @@
 // See sounds.h.
+#include "replay/hook.h"
 #include "replay/sounds.h"
 
 #include <windows.h>
@@ -64,9 +65,12 @@ bool Silent::Plays(void* channel, bool really) {
     if (!g_follow) return really;
     return g_haveList ? !g_list.count(ended) : Now() - g_begun[channel] < kUsualLength;
 }
+int g_ownQuestion = 0;  // the sound asks itself whether it has played out: not a question of the game's list
+bool(__fastcall* g_released)(void*) = reinterpret_cast<bool(__fastcall*)(void*)>(kSoundReleasedAt);
+bool __fastcall ReleasedAsAlways(void* channel) { ++g_ownQuestion; const bool released = g_released(channel); --g_ownQuestion; return released; }
 bool(__fastcall* g_plays)(void*) = reinterpret_cast<bool(__fastcall*)(void*)>(kSoundPlaysAt);
 bool __fastcall PlaysInTime(void* channel) {
-    const bool asked = ByTheList(_ReturnAddress(), kAskedForEnd), really = g_plays(channel);
+    const bool asked = !g_ownQuestion && ByTheList(_ReturnAddress(), kAskedForEnd), really = g_plays(channel);
     return asked ? Silent::Plays(channel, really) : really;
 }
 Silent*(__thiscall* g_getChannel)(void*, unsigned) = reinterpret_cast<Silent*(__thiscall*)(void*, unsigned)>(kGetChannelAt);
@@ -91,7 +95,8 @@ int Sounds_Follow(const std::wstring& file) {
     fclose(f); return static_cast<int>(g_list.size());
 }
 void Sounds_Attach() {
-    DetourAttach(reinterpret_cast<void**>(&g_plays), reinterpret_cast<void*>(PlaysInTime));
-    DetourAttach(reinterpret_cast<void**>(&g_getChannel), reinterpret_cast<void*>(GetChannelInTime));
+    Hook(reinterpret_cast<void**>(&g_released), reinterpret_cast<void*>(ReleasedAsAlways));
+    Hook(reinterpret_cast<void**>(&g_plays), reinterpret_cast<void*>(PlaysInTime));
+    Hook(reinterpret_cast<void**>(&g_getChannel), reinterpret_cast<void*>(GetChannelInTime));
 }
 }  // namespace pvzre

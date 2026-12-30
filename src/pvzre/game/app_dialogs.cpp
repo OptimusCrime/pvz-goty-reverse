@@ -15,7 +15,7 @@ ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern
 void GameSelector_SyncPlayer(void* screen, bool changed);
 
 namespace {
-enum Dialog_ { kQuit = 13, kUsers = 29, kNewUser = 30, kDeleteUser = 31, kRenameUser = 32, kNewUserWrong = 33, kRenameWrong = 34, kCloudUpload = 56 };
+enum Dialog_ { kQuit = 13, kLeaveGame = 22, kUsers = 29, kNewUser = 30, kDeleteUser = 31, kRenameUser = 32, kNewUserWrong = 33, kRenameWrong = 34, kCloudUpload = 56 };
 enum Buttons { kYesNo = 1, kOkCancel = 2, kOkOnly = 4 };
 constexpr int kFirstButton = 0x17C, kSecondButton = 0x180, kButtonWords = 0xA4, kField = 0x194, kPlayers = 0x948;
 constexpr int kNameDialogSize = 0x198, kPageWidth = 800, kPageHeight = 600;
@@ -80,6 +80,17 @@ void App_AskQuit(App* app) {
     PutInMiddle(dialog);
 }
 REPLACE_VOID(0x4583F0, 0, App_AskQuit, ecx)
+
+void App_AskLeaveGame(App* app) {
+    void* dialog;
+    {
+        const OwnText foot(g_textNothing), words("[LEAVE_GAME]"), heading("[LEAVE_GAME_HEADER]");
+        dialog = Ask(app, kLeaveGame, heading, words, foot, kYesNo);
+    }
+    NameButton(dialog, kFirstButton, "[LEAVE_BUTTON]");
+    NameButton(dialog, kSecondButton, "[DIALOG_BUTTON_CANCEL]");
+}
+REPLACE_VOID(0x454C40, 0, App_AskLeaveGame, ecx)
 
 void App_AskDeleteUser(App* app, const Text* name) {
     CloseDialog(app, kDeleteUser);

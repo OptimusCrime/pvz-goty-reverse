@@ -130,8 +130,8 @@ int wmain(int argc, wchar_t** argv) {
     if (argc > 2) return Play(_wtoi(argv[2]));
     HMODULE table = LoadLibraryExW(argv[1], nullptr, DONT_RESOLVE_DLL_REFERENCES);  // only to read the list; its start does not run
     auto** ends = reinterpret_cast<const pvzre::Replacement**>(GetProcAddress(table, "pvzre_table"));
-    static std::uint32_t places[8192]; int count = 0;
-    for (const pvzre::Replacement* r = ends[0] + 1; r < ends[1]; ++r) if (r->address && r->address != kMouseMove) places[count++] = r->address;
+    static std::uint32_t places[8192]; int count = 0;  // without those where the recording hooks itself in, which it does with the original too
+    for (const pvzre::Replacement* r = ends[0] + 1; r < ends[1]; ++r) if (r->address && r->address != kMouseMove && r->address != kUpdateFrame && r->address != pvzre::kSoundPlaysAt && r->address != pvzre::kGetChannelAt && r->address != pvzre::kSoundReleasedAt) places[count++] = r->address;
     FreeLibrary(table);
     const unsigned char answer[] = {0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0xC3, 0x90, 0x90};
     for (int i = 0; i < count; ++i) memcpy(reinterpret_cast<void*>(places[i]), answer, sizeof answer);

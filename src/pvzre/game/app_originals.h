@@ -131,7 +131,7 @@ Text* Text_FormatMoney(Text* result, int tens);
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 
 // The program
-ORIGINAL(0x454400, bool, App_StartLevelOrLoad, (App* app), STACK(0))
+bool App_StartLevelOrLoad(App* app);
 void PauseDialog_Show(App* app);
 ORIGINAL(0x45B570, bool, App_IsTrial, (App* app), REG(esi, 0))
 ORIGINAL(0x5CD4C0, void, App_ForgetLateTime, (App* app, int time), STACK(1) REG(ecx, 0))

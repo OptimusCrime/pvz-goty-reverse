@@ -5,9 +5,11 @@
 #include <detours.h>
 #include <tlhelp32.h>
 #include <cstdio>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
+#include "replay/hook.h"
 #include "game_build.h"
 #include "replace.h"
 #include "replay/clock.h"
@@ -173,6 +175,16 @@ bool IsKnownBuild() {
     auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
     return nt->FileHeader.TimeDateStamp == kGameTimestamp;
 }
+struct Hooked { void* ours; void* hook; };
+std::map<std::uintptr_t, Hooked> g_hooks;  // the functions that are ours, with the hook that stands before one (replay/hook.h)
+}  // namespace
+void pvzre::Hook(void** original, void* hook) {
+    const auto found = g_hooks.find(reinterpret_cast<std::uintptr_t>(*original));
+    if (found == g_hooks.end()) { DetourAttach(original, hook); return; }
+    if (found->second.hook) { Log("two hooks at %p", *original); TerminateProcess(GetCurrentProcess(), 1); }
+    found->second.hook = hook; *original = found->second.ours;
+}
+namespace {
 DWORD WINAPI Install(void*) {
     if (!IsKnownBuild()) { Log("unknown build, nothing replaced"); return 1; }
     std::set<std::string> without;
@@ -180,15 +192,12 @@ DWORD WINAPI Install(void*) {
     static std::vector<void*> originals; std::vector<const Replacement*> rows;
     for (const Replacement* r = &g_first + 1; r < &g_last; ++r) if (r->address && !without.count("original") && !without.count(r->name)) rows.push_back(r);  // the linker may leave empty room between
     originals.resize(rows.size()); DetourTransactionBegin(); unsigned installed = 0;
-    for (size_t i = 0; i < rows.size(); ++i) {
-        originals[i] = reinterpret_cast<void*>(rows[i]->address);
-        if (LONG e = DetourAttach(&originals[i], reinterpret_cast<void*>(rows[i]->entry))) Log("skip %s %ld", rows[i]->name, e); else ++installed;
-    }
+    for (const Replacement* row : rows) g_hooks[row->address] = {reinterpret_cast<void*>(row->entry), nullptr};
     if (without.count("count")) Count(rows);
-    if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) DetourAttach(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
+    if (without.count("trace") && !_wfopen_s(&g_trace, Beside(L"pvzre.trace").c_str(), L"wb") && g_trace) pvzre::Hook(reinterpret_cast<void**>(&g_updateFrame), reinterpret_cast<void*>(TracedUpdateFrame));
     if (without.count("look")) _wfopen_s(&g_look, Beside(L"pvzre.look").c_str(), L"wb");
     const bool play = without.count("play") != 0;
-    if (play || g_trace) DetourAttach(reinterpret_cast<void**>(&g_allocate), reinterpret_cast<void*>(AllocateCleared));
+    if (play || g_trace) pvzre::Hook(reinterpret_cast<void**>(&g_allocate), reinterpret_cast<void*>(AllocateCleared));
     int pictures = 0;
     g_made = !play && without.count("made");
     g_fast = (play || g_made) && without.count("fast");
@@ -218,9 +227,14 @@ DWORD WINAPI Install(void*) {
         pvzre::World_Attach();
     }
     if (play) {
-        DetourAttach(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
-        DetourAttach(reinterpret_cast<void**>(&g_prepare), reinterpret_cast<void*>(PrepareInTurn));
-        DetourAttach(reinterpret_cast<void**>(&g_player), reinterpret_cast<void*>(PlayerInTurn));
+        pvzre::Hook(reinterpret_cast<void**>(&g_readDemo), reinterpret_cast<void*>(ReadDemoOnce));
+        pvzre::Hook(reinterpret_cast<void**>(&g_prepare), reinterpret_cast<void*>(PrepareInTurn));
+        pvzre::Hook(reinterpret_cast<void**>(&g_player), reinterpret_cast<void*>(PlayerInTurn));
+    }
+    for (size_t i = 0; i < rows.size(); ++i) {
+        originals[i] = reinterpret_cast<void*>(rows[i]->address);
+        const Hooked& at = g_hooks[rows[i]->address];
+        if (LONG e = DetourAttach(&originals[i], at.hook ? at.hook : at.ours)) Log("skip %s %ld", rows[i]->name, e); else ++installed;
     }
     std::vector<HANDLE> threads = OtherThreads(); HeapLock(GetProcessHeap());  // held first, so that no thread stands still inside the heap
     for (HANDLE t : threads) DetourUpdateThread(t);

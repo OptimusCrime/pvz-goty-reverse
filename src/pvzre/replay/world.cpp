@@ -1,4 +1,5 @@
 // See world.h.
+#include "replay/hook.h"
 #include "replay/world.h"
 
 #include <windows.h>
@@ -84,8 +85,8 @@ int World_Enter(const std::wstring& cloud, const std::string& data) {
     return World_Lead(kStorageSlot, reinterpret_cast<void*>(GetStorage)) && World_Lead(kStatsSlot, reinterpret_cast<void*>(NoService)) && World_Lead(kOpenSlot, reinterpret_cast<void*>(OpensNothing)) && World_Lead(kActiveWindowSlot, reinterpret_cast<void*>(OwnWindow)) ? g_storage.Count() : -1;
 }
 void World_Attach() {
-    DetourAttach(reinterpret_cast<void**>(&g_setFolder), reinterpret_cast<void*>(SetFolder));
-    DetourAttach(reinterpret_cast<void**>(&g_write), reinterpret_cast<void*>(WriteFileToo));
-    DetourAttach(reinterpret_cast<void**>(&g_erase), reinterpret_cast<void*>(EraseFileToo));
+    Hook(reinterpret_cast<void**>(&g_setFolder), reinterpret_cast<void*>(SetFolder));
+    Hook(reinterpret_cast<void**>(&g_write), reinterpret_cast<void*>(WriteFileToo));
+    Hook(reinterpret_cast<void**>(&g_erase), reinterpret_cast<void*>(EraseFileToo));
 }
 }  // namespace pvzre

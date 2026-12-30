@@ -7,7 +7,7 @@ bool Achievements_Unlock(const int* which, App* app, const bool* show);
 void Reanim_SetGroupByPrefix(Animation* animation, const char* prefix, int group);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
 void ToolTip_SetBody(ToolTip* tip, const Text* text);
-ORIGINAL(0x45AFE0, void, App_PreloadForPlayer, (App* app), REG(ebx, 0))
+void App_PreloadForPlayer(App* app);
 ORIGINAL(0x535FF0, void, Zombatar_ShowFirstPage, (void* page), REG(eax, 0))
 
 namespace {

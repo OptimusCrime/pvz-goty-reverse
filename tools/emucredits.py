@@ -8,7 +8,7 @@ import struct
 from emulate import REPLACED
 from emuhints import HINTS, f32, hint, of
 SLOTS = REPLACED + 0x3000
-DESKS = ("game/app_dialogs", "game/app_buttons", "game/screen_title")
+DESKS = ("game/app_dialogs", "game/app_buttons", "game/screen_title", "game/app_frames", "game/screen_credits")
 PREFIXES = ("game/atlas_", "game/filter_", "game/triangles_")
 
 def prepare(b):
@@ -32,6 +32,19 @@ def prepare(b):
     copy = m.alloc(16); c.copy = room + 0x1A00; m.put(c.copy, c.copy + 16); m.put(c.copy + 16, copy); m.replace(copy, lambda x: (b.outside.append(f"copy goes {x.ecx:#x} {x.arg(0)}"), x.ret(0, 4))[1])
     b.places |= {"PixelImage*": c.pictures, "AnimationAtlas*": [c.atlas], "AtlasEntry*": [c.order[0] + 20 * i for i in range(8)], "AtlasMiddle*": [c.result], "Corner*": [c.corners + 20 * i for i in range(3)], "Triangles*": [c.batch], "Effects*": [m.effects]}
 
+    show = c.show = m.alloc(0x1B80); c.parts = [m.alloc(0x200) for _ in range(2)]; c.service = m.alloc(4); table = m.alloc(0x80); c.bar = m.alloc(0x100); c.ray = m.alloc(0x80); c.fontlike = m.alloc(4); m.put(c.service, table); c.said = m.alloc(0x1C * 4)
+    def code(act): at = m.alloc(16); m.replace(at, act); return at
+    say = lambda *w: b.outside.append(" ".join(map(str, w))); answer = lambda x, i: x.u32(c.answer + 4 * i)
+    for at in range(0, 0x80, 4): m.put(table + at, code(lambda x, at=at: (say("service", hex(at)), x.ret(answer(x, 8 + at // 4 % 5), 0))[1]) if at in (0, 4, 0x10) else 0)
+    looks = m.alloc(0x100); m.put(looks + 0x44, code(lambda x: (say("to be drawn", hex(x.ecx)), x.ret(0, 0))[1])); m.put(looks + 0x7C, code(lambda x: (say("seen", hex(x.ecx), x.arg(0) & 1), x.ret(0, 4))[1])); m.put(looks, code(lambda x: (say("deleted", hex(x.ecx), x.arg(0)), x.ret(0, 4))[1]))
+    for at in (show, *c.parts): m.put(at, looks)
+    font = m.alloc(0x80); m.put(c.fontlike, font); words = lambda x, at: x.read(x.u32(at + 4) if x.u32(at + 0x18) >= 16 else at + 4, x.u32(at + 0x14))
+    m.put(font + 0x1C, code(lambda x: (say("width", words(x, x.arg(0))), x.ret(answer(x, 7), 4))[1])); m.put(font + 0x28, code(lambda x: (say("written", x.arg(1), x.arg(2), words(x, x.arg(3)), x.read(x.arg(4), 16).hex(), x.read(x.arg(5), 16).hex()), x.ret(0, 24))[1]))
+    rays = m.alloc(0x80); m.put(c.ray, rays); m.put(rays + 0x38, code(lambda x: (say("rays", hex(x.arg(0)), x.read(x.arg(1), 120).hex(), x.arg(2), x.read(x.arg(3), 16).hex(), x.read(x.arg(4), 16).hex(), *[x.arg(i) & (0xFF if i == 8 else 0xFFFFFFFF) for i in range(5, 9)]), x.ret(0, 36))[1]))
+    c.imports = {0x6D5480: code(lambda x: (say("statistics"), x.ret(answer(x, 13), 0))[1]), 0x6D5484: code(lambda x: (say("achievements"), x.ret(answer(x, 14), 0))[1]), 0x6D5488: code(lambda x: (say("calls run"), x.ret(0, 0))[1]), 0x6D548C: code(lambda x: (say("storage"), x.ret(answer(x, 15), 0))[1]), 0x6D508C: code(lambda x: x.ret(4711, 0)),
+                 0x6D5088: code(lambda x: (x.put(x.arg(0), 0x89ABCDEF, 0x12), x.ret(1, 4))[1]), 0x6D5084: code(lambda x: (x.put(x.arg(0), 3579545, 0), x.ret(1, 4))[1])}
+    b.places |= {"CreditScreen*": [show], "CreditEntry*": [0x7292A8]}
+
 def begin(b, address, source):
     """The stand-ins for one test; the function under test itself is never one."""
     m = b.m; c = b.credits; c.there = {}
@@ -48,7 +61,7 @@ def begin(b, address, source):
             except ValueError: x.ret(0, 0)
         def same(x): a, z = letters(x, x.arg(0)).lower(), letters(x, x.arg(1)).lower(); x.ret(((a > z) - (a < z)) & 0xFFFFFFFF, 0)
         put(0x607010, written); put(0x6A0B5D, number); put(0x6A0DB3, same); m.u.ctl_flush_tb(); return
-    if source.startswith(DESKS): players(b, put, say); m.u.ctl_flush_tb(); return
+    if source.startswith(DESKS): (frames if b.testing in FRAMES or source.startswith(("game/app_frames", "game/screen_credits")) else players)(b, put, say); m.u.ctl_flush_tb(); return
     def page(x): x.put(x.ecx + 4, x.arg(0)); say("page on", hex(x.arg(0))); x.ret(x.ecx, 4)
     def drawn(x):
         """The picture's pixels onto the page, as far as both have the same size."""
@@ -110,6 +123,90 @@ def screens(b, pokes, mine, give, rng, exact):
 @hint("Credits_UpdateTongue")
 def tongue(b, pokes, mine, give, rng, exact):
     m = b.m; a = rng.choice([x for x in b.places["Animation*"] if m.u32(x + 0xC) and m.u32(x + 0x58)]); give("animation", a); give("time", rng.randrange(-5, 9)); pokes[a, 4] = rng.choice((0x7B, 0x7B, 5)); names = m.u32(m.u32(a + 0xC)); pokes[names + 12 * rng.randrange(max(1, m.u32(m.u32(a + 0xC) + 4))), 4] = 0x6EE014
+FRAMES = {"App_UpdateFrame": ((0x41F690, "board", 0, "esi"), (0x63BE00, "program", 0, "ecx"), (0x461810, "music", 0, "eax"), (0x449D40, "effects", 4, ""), (0x4575C0, "level done", 0, "eax"), (0x470B40, "from service", 4, "")),
+          "App_StartLevelOrLoad": ((0x460E10, "music off", 0, "esi"), (0x454260, "board shown", 0, "ecx"), (0x453FF0, "board gone", 0, "edi"), (0x455040, "continue?", 0, "ebx")),
+          "App_PreloadForPlayer": ((0x47B660, "loaded", 8, ""),), "App_FinishJumpDialog": ((0x470430, "player saved", 4, ""),), "TitleScreen_Destruct": ((0x5500C0, "widget gone", 0, "ecx"),), "TitleScreen_Delete": ((0x5500C0, "widget gone", 0, "ecx"), (0x69FD0A, "freed", 0, "")),
+          "Credits_Pause": ((0x523A20, "sound off", 0, "edi eax"), (0x461AD0, "music paused", 4, "ebx"), (0x455530, "asked", 28, "", 6), (0x454930, "closed", 0, "esi"), (0x454BF0, "menu", 0, "eax"), (0x461020, "music on", 4, "esi eax ecx")),
+          "Credits_PlayScene": ((0x47B470, "freed", 0, "ecx"), (0x47C750, "new", 0, "edi", 5), (0x47B660, "loaded", 8, ""), (0x479A60, "begun", 12, "eax"), (0x47BAD0, "group", 12, ""), (0x459460, "added", 12, "eax ebx", 5)),
+          "Credits_StartBlink": ((0x47C6C0, "singer", 4, "ecx", 6), (0x47B610, "blink", 12, "eax ebx", 5), (0x47B300, "part", 4, "ecx"), (0x47AFF0, "attached", 0, "esi eax edx")),
+          "Credits_UpdateMusicTime": ((0x449CA0, "all freed", 4, ""), (0x438FF0, "scene", 4, "eax", 5), (0x460EE0, "tune", 16, "ebx")),
+          "CreditScreen_Update": ((0x550990, "widget", 0, "ecx"), (0x5E0480, "pointer", 4, "ecx"), (0x4380D0, "step", 4, ""), (0x438FF0, "scene", 4, "eax", 5), (0x460E10, "music off", 0, "esi"), (0x461020, "music on", 4, "esi eax ecx"), (0x5CD4C0, "no late time", 4, "ecx"), (0x43A9C0, "one step", 4, ""), (0x43BDF0, "next scene", 4, "eax edi")),
+          "Credits_DrawNames": ((0x59FAC0, "all of it", 0, "ecx"), (0x59FB10, "within", 16, "ecx")), "Credits_MeasureScroll": (),
+          "CreditScreen_DrawFadeIn": ((0x59EA70, "colour", 4, "ecx"), (0x59EB80, "filled", 16, "ecx")), "Credits_DrawFog": ((0x59EB00, "coloured", 4, "ecx"), (0x59EA70, "colour", 4, "ecx"), (0x5A03E0, "cloud", 20, "ecx"))}
+def frames(b, put, say):
+    """The program's update and the credits: what they call is noted, with the answers that the case sets."""
+    c = b.credits; m = b.m; answer = lambda x, i: x.u32(c.answer + 4 * i); name = b.testing; near = lambda v: "stack" if 0x0F000000 <= v < 0x0F100000 else hex(v)
+    words = lambda x, at: x.read(x.u32(at + 4) if x.u32(at + 0x18) >= 16 else at + 4, x.u32(at + 0x14)); letters = lambda x, a: x.read(a, 60).split(b"\0")[0]
+    def note(at, what, take, regs="", result=None):
+        def act(x):
+            values = [x.arg(i) for i in range(take // 4)]
+            if what in ("group", "part"): values[-1 if what == "part" else 1] = 0; say(letters(x, x.arg(0 if what == "part" else 1)))
+            if what == "attached": say(letters(x, x.edx))
+            if what == "asked": say(*[letters(x, x.arg(i)) for i in range(2, 6)]); values[2:6] = []
+            if what == "colour" and take == 4: say(x.read(x.arg(0), 16).hex()); values = []
+            if what in ("music paused", "coloured"): values[0] &= 0xFF
+            say(what, *map(near, values), *[near(getattr(x, r)) for r in regs.split() if not (what == "attached" and r == "edx")]); x.ret(0 if result is None else answer(x, result), 0 if what == "loaded" else take)  # that one leaves its arguments to the caller
+        put(at, act)
+    c.slots = {at: m.u32(at) for at in c.imports}; [m.put(at, v) for at, v in c.imports.items()]
+    for row in FRAMES.get(name, ()):
+        note(*row)
+    if name == "App_StartLevelOrLoad":
+        def path(x): t = b"C:/a/long/path/of/a/level" if answer(x, 2) & 1 else b"game1_0.dat"; to = c.floats + 0x40 if len(t) > 15 else x.edx + 4; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.edx + 4, to); x.put(x.edx + 0x14, len(t), max(15, len(t))); say("path", x.ecx, x.arg(0)); x.ret(x.edx, 0)
+        def cloud(x): t = b"game%d_%d.dat" % (x.arg(2), x.arg(3)); to = c.floats + 0x80 if len(t) > 15 else x.arg(0) + 4; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.arg(0) + 4, to); x.put(x.arg(0) + 0x14, len(t), max(15, len(t))); say("cloud name", letters(x, x.arg(1))); x.ret(x.arg(0), 0)
+        put(0x45C970, path); put(0x607010, cloud); put(0x498620, lambda x: (say("from cloud", words(x, x.edi), hex(x.arg(0))), x.ret(0, 4))[1]); put(0x40C2C0, lambda x: (say("load", hex(x.ecx), words(x, x.eax)), x.ret(answer(x, 3) & 1, 0))[1])
+        put(0x5D3FC0, lambda x: (say("erased", hex(x.ecx), words(x, x.arg(0))), x.ret(1, 4))[1]); put(0x5D3EC0, lambda x: (say("there?", hex(x.ecx), words(x, x.arg(0))), x.ret(answer(x, 4) & 1, 4))[1]); put(0x69FD0A, lambda x: (say("freed", hex(x.arg(0))), x.ret(0, 0))[1])
+    if name == "App_PreloadForPlayer":
+        def change(x, kind, what):
+            say(what, kind); at = {0: c.bar + 0xC0, 1: m.app + 0x365, 2: m.app + 0x954}.get(answer(x, 2))
+            if at and kind == answer(x, 3): b.pages.add(at >> 12); x.write(at, b"\1")
+            x.ret(0, 0)
+        put(0x45AF40, lambda x: x.ret(answer(x, 4), 0)); put(0x459360, lambda x: (say("has", x.edi), x.ret(answer(x, 5) >> x.edi % 32 & 1, 0))[1]); put(0x459990, lambda x: x.ret(answer(x, 6) & 1, 0)); put(0x46E750, lambda x: change(x, x.esi, "plant")); put(0x54B540, lambda x: change(x, x.eax + 100, "zombie"))
+    if name == "App_FinishJumpDialog":
+        def read(x):
+            import re
+            t, pattern = letters(x, x.arg(0)), letters(x, x.arg(1)); found = re.match(pattern.replace(b"%d", rb"\s*([-+]?\d+)"), t); n = 0
+            if found is None and b"-" in pattern: found = re.match(pattern.split(b"-")[0].replace(b"%d", rb"\s*([-+]?\d+)"), t)  # the first number is written though the rest does not fit
+            for i, v in enumerate(found.groups() if found else ()): x.put(x.arg(2 + i), int(v)); n += 1
+            x.ret(n if n or t else 0xFFFFFFFF, 0)
+        put(0x6A0B5D, read)
+    if name.startswith("Credit"):
+        if 0x5FCD70 not in c.there: put(0x5FCD70, lambda x: None); slot = m.stand_ins[0x5FCD70]; m.actions.pop(slot); m.stand_ins[0x5FCD70] = c.answer + 0x40; m.u.mem_write(0x5FCD70, b"\xe9" + struct.pack("<i", c.answer + 0x40 - 0x5FCD70 - 5))
+    if "Draw" in name or "Measure" in name:
+        def looked(x): t = words(x, x.edx); to = x.edi + 4 if len(t) < 16 else c.floats + 0x40; x.write(to, t + b"\0"); len(t) > 15 and x.put(x.edi + 4, to); x.put(x.edi + 0x14, len(t), max(15, len(t))); x.ret(x.edi, 0)
+        put(0x527CA0, looked); put(0x5282D0, lambda x: (say("lines", near(x.arg(0)), words(x, x.arg(1)), x.read(x.arg(2), 16).hex(), hex(x.arg(3)), x.arg(4), x.arg(5) & 255, x.arg(6) & 255, *[x.arg(i) for i in range(7, 11)]), x.ret(answer(x, 6 + x.arg(4)), 0))[1]); put(0x69FD0A, lambda x: (say("freed", hex(x.arg(0))), x.ret(0, 0))[1])
+@hint(*FRAMES, "Credits_DrawLeftText", "Credits_DrawRightText", "Credits_DrawLinePair", "Credits_DrawRays", "Credits_FindEntry", "Credits_SetClock")
+def frame_cases(b, pokes, mine, give, rng, exact):
+    m = b.m; c = b.credits; name = b.testing; r = rng.randrange; f = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]; user = m.user; app = m.app; show = c.show; pick = rng.choice
+    pokes.clear(); set_ = lambda i, v: pokes.__setitem__((c.answer + 4 * i, 4), v & 0xFFFFFFFF)
+    for i in (13, 14, 15): set_(i, pick((0, c.service, c.service, c.service)))
+    for i in (8, 9): set_(i, r(2))
+    set_(12, pick((0, 1, 5, -1)))
+    if name == "App_UpdateFrame":
+        slow = r(2); give("app", app); pokes.update({(app + 0x53E, 1): r(2), (app + 0x53F, 1): r(2), (app + 0x868, 4): pick((0, m.board, m.board)), (0x731C3A, 1): slow, (0x731C3B, 1): r(2), (0x731C54, 4): r(5), (app + 0x56A, 1): r(2), (app + 0x940, 4): pick((0, m.u32(app + 0x940))), (0x731C85, 1): pick((0, 0, 1)), (app + 0x9E8, 1): pick((0, 0, 1)), (app + 0x94C, 4): pick((0, user, user)), (user + 0x6480, 1): r(2)})
+    if name == "App_StartLevelOrLoad": give("app", app); [set_(i, r(2)) for i in (2, 3, 4)]; pokes.update({(app + 0xA14, 1): r(2), (user + 0x20, 4): pick((1, 7, 1234567890)), (app + 0x918, 4): r(72), (0x731CDC, 4): app})
+    if name == "App_PreloadForPlayer":
+        give("app", app); set_(2, r(6)); set_(3, pick((*range(0, 53, 3), *range(100, 134, 3)))); set_(4, pick((0, 340, 680, 2000, 9000))); set_(5, rng.getrandbits(32)); set_(6, r(2)); pokes.update({(app + 0x86C, 4): pick((0, c.bar, c.bar)), (c.bar + 0xC0, 4): pick((0, 0, 0, 1)), (app + 0x57C, 4): pick((0, 100, 5000)), (app + 0x365, 1): r(20) == 0, (app + 0x954, 1): r(20) == 0, (app + 0x94C, 4): pick((0, user, user, user, user)), (user + 0x50, 4): r(1, 51), (user + 0x1EC, 4): r(2)})
+    if name == "App_FinishJumpDialog":
+        d = b.desk.dialog; row = m.u32(d + 0x194); give("dialog", d); a, z = r(-1, 8), r(-1, 11); n = pick((-3, 0, 1, 5, 71, 72, 73, 99)); t = pick(("c%d" % n, "C%d" % n, f"f{a}-{z}", f"F{a}-{z}", f"f{n}", f"F{n}", f"{a}-{z}", str(n), "", "word", "f", "c")).encode().ljust(16, b"\0"); far = c.floats + 0x100; long = r(4) == 0; t = f"c{n} and more letters than fit".encode() if long else t; long and pokes.update({(far + i, 4): int.from_bytes(t.ljust(40, b"\0")[i:i + 4], "little") for i in range(0, 40, 4)})
+        pokes.update({(row + 0xA8 + i, 4): int.from_bytes(t[i:i + 4], "little") for i in range(0, 16, 4)}); pokes.update({(row + 0xB8, 4): len(t.rstrip(b"\0")), (row + 0xBC, 4): 31 if long else 15, (d + 0x190, 4): app, (app + 0x94C, 4): user}); long and pokes.__setitem__((row + 0xA8, 4), far)
+    if name.startswith("TitleScreen"): give("title", show); pokes[show + 0xA4, 4] = pick((0, c.parts[0])); give("how", r(4))
+    if not name.startswith("Credit"): return
+    long = "Draw" not in name; stage = pick([a for a in b.places["Animation*"] if m.u32(a + 0xC) and m.u32(a + 0x58) and m.u32(a + 0x9C) and m.i32(m.u32(m.u32(a + 0xC)) + 8) > 2]); give("screen", show); scene = r(4); frames = m.u32(m.u32(m.u32(stage + 0xC)) + 8)
+    pokes.update({(show + 0x48, 4): 800, (show + 0x4C, 4): 600, (show + 0xA8, 4): app, (show + 0xAC, 4): scene, (show + 0xB0, 4): pick((0, 50, 51, 75, 99, 100, 200)), (show + 0xB4, 4): m.u32(stage + 0x9C), (show + 0xBC, 4): pick((0, 1, 2, 50)), (show + 0xC0, 4): c.parts[0], (show + 0xC4, 4): c.parts[1], (show + 0xD8, 4): pick((-1, 0, 0, 1, 2, 50)) & 0xFFFFFFFF, (show + 0xDC, 4): pick((0, 1, 1, 1)),
+                  (show + 0xF8, 1): r(4) == 0, (show + 0xF9, 1): r(5) == 0, (show + 0x110, 4): f(rng.uniform(-900, 600)), (show + 0x114, 4): pick((50, 400, 900)), (show + 0x118, 4): r(4), **{(q + 0x69, 1): r(3) == 0 for q in c.parts}, **{(q + 0x44, 4): 560 for q in c.parts}, (0x72EF94, 4): c.fontlike, (m.u32(app + 0x95C) + 8, 4): pick((13, 1, -1)) & 0xFFFFFFFF, (m.u32(app + 0x95C) + 0x40, 1): r(2)})
+    pokes[stage + 4, 4] = f(pick((0.0, rng.random(), rng.random(), 200 / max(1, frames - 1)))); pokes[stage + 8, 4] = f(pick((7.0, 12.0, 15.0))); given = pick((0.0, 1500.25, rng.uniform(0, 170000), {0: 0, 1: 57142, 2: 112000}.get(scene, 0) + rng.uniform(0, 25000))); low, high = struct.unpack("<II", struct.pack("<d", given)); pokes[c.answer + 0x50, 4] = low; pokes[c.answer + 0x54, 4] = high
+    set_(5, stage); set_(6, pick((0, stage)) if name == "Credits_StartBlink" else pick((1000, 1001)) if name == "Credits_Pause" else r(10, 60)); set_(7, r(10, 60)); give("scene", r(5) if name == "Credits_UpdateMusicTime" else scene)
+    if name == "Credits_PlayScene": give("scene", r(1, 4)); r(4) == 0 and pokes.__setitem__((show + 0xB4, 4), 0); r(9) == 0 and scene_without(pokes, give, app); r(4) == 0 and pokes.__setitem__((show + 0xB4, 4), pick((0x5FFFF, m.u32(stage + 0x9C) + 0x10000)))
+    if name == "Credits_UpdateMusicTime": give("frame", f(pick((0.0, float(pick((60, 64, 124, 128, 144, 188, 216, 240, 248, 272, 304, 320, 340, 368, 400))) + pick((-1, 0, 0, 1)), rng.uniform(0, 420)))))
+    if name == "Credits_StartBlink": pokes[m.u32(m.u32(stage + 0xC)) + 8, 4] = pick((800, 1100, frames))
+    if name == "Credits_FindEntry": give("from", c.said); give("to", c.said + 4); give("share", c.said + 8); r(3) == 0 and pokes.__setitem__((stage + 4, 4), f(pick((0.0, 1 / frames, 1.0, 900 / frames, -0.1))))
+    if name == "Credits_SetClock": give("timer", show + 0xE0); give("milliseconds", r(-10, 200000))
+    if name.startswith("Credits_DrawL") or name.startswith("Credits_DrawRight"):
+        for i, what in enumerate(("what", "who", "text")): at = c.said + 0x1C * i; t = pick((b"^Head", b"^A heading of many letters", b"Somebody", b"", b"A name longer than fifteen")); far = c.floats + 0x100 + 0x40 * i; to = far if len(t) > 15 else at + 4; pokes.update({(to + k, 4): int.from_bytes(t.ljust(32, b"\0")[k:k + 4], "little") for k in range(0, 32 if to == far else 16, 4)}); (to == far) and pokes.__setitem__((at + 4, 4), far); pokes[at + 0x14, 4] = len(t); pokes[at + 0x18, 4] = 31 if to == far else 15; give(what, at)
+    if name in ("Credits_DrawRays", "Credits_DrawFog"): pokes[m.u32(app + 0x3A0) + 0x38, 1] = r(2); pokes[0x731CDC, 4] = app
+    if name == "Credits_DrawRays": give("g", c.canvas); pokes[c.canvas + 4, 4] = c.ray; give("angle", f(rng.uniform(-7, 7)))
+    if name == "Credits_DrawFog": give("strength", f(rng.random()))
+def scene_without(pokes, give, app): pokes[app + 0x940, 4] = 0; give("scene", 2)  # only scene 1 asks the effects again
 def players(b, put, say):
     """Dialogs and the list of players: a name is made of real letters, everything else only noted, with the answers that the case sets."""
     c = b.credits; answer = lambda x, i: x.u32(c.answer + 4 * i)
@@ -131,7 +228,7 @@ def players(b, put, say):
         for at, name, take, reg in ((0x454630, "main menu", 0, "ecx"), (0x456700, "options", 0, "esi"), (0x41F4D0, "sun", 0, "eax"), (0x40C110, "save", 4, None), (0x454BF0, "leave", 0, "eax"), (0x4559A0, "select", 4, "edi"), (0x455B30, "new", 4, "ecx"), (0x456010, "delete", 8, None), (0x456330, "rename", 4, "edi"),
                                     (0x456560, "back", 0, "edi"), (0x4565A0, "again", 0, "ecx"), (0x4550E0, "face", 0, "esi"), (0x455120, "read", 0, "esi"), (0x455160, "cloud", 0, "ebx"), (0x433990, "jump", 4, None), (0x460E10, "music", 0, "esi"), (0x4541D0, "start", 8, "esi")):
             put(at, lambda x, name=name, take=take, reg=reg: (say(name, reg and hex(getattr(x, reg)), [x.arg(i) & (0xFFFFFFFF if i == 0 and take == 8 or name in ("save", "jump") else 0xFF) for i in range(take // 4)]), x.ret(answer(x, 6), take))[1])
-@hint("App_FinishUserDialog", "App_DeleteUser", "App_RenameUser", "App_AskDeleteUser", "App_ShowRenameUserDialog", "GameApp_ButtonReleased", "App_AskQuit", "App_ShowCreateUserDialog", "App_AskCloudUpload")
+@hint("App_FinishUserDialog", "App_DeleteUser", "App_RenameUser", "App_AskDeleteUser", "App_ShowRenameUserDialog", "GameApp_ButtonReleased", "App_AskQuit", "App_ShowCreateUserDialog", "App_AskCloudUpload", "App_AskLeaveGame")
 def dialogs(b, pokes, mine, give, rng, exact):
     m = b.m; c = b.credits; d = b.desk; user = m.user; dialog = d.dialog; pokes[d.answers["app dialog?"], 4] = rng.choice((dialog, dialog, dialog, dialog, 0)); pokes[d.which, 4] = rng.choice((0, 0, 0, 29, 32)); give("accepted", rng.choice((0, 1, 1)))
     pokes.update({(c.answer + 4 * i, 4): v for i, v in {2: rng.choice((0, 1, 2, 3)), 3: rng.choice((0, 1, 2, 3)), 4: rng.choice((0, user)), 5: rng.choice((0, user, user)), 6: rng.randrange(2), 7: rng.choice((0, user))}.items()}); pokes[m.app + 0x94C, 4] = rng.choice((user, user, 0)); pokes[m.app + 0x870, 4] = rng.choice((0, d.screens[0]))
@@ -145,6 +242,7 @@ def end(b):
         if before is not None: m.stand_ins[at] = before
         body = b.dll.bodies.get(at)
         if body: from emutest import AT; m.u.mem_write(body, bytes(b.dll.image[body - AT:body - AT + 5]))
+    [m.put(at, v) for at, v in getattr(c, "slots", {}).items()]; c.slots = {}
     c.there = {}; m.u.ctl_flush_tb()
 
 @hint("Rect_Contains", "Rect_NearCircle", "Rect_Intersection", "Rect_Overlap", "Rect_OverlapX", "Rect_Copy")

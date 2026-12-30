@@ -17,7 +17,7 @@ void GameApp_ShowMainMenu(App* app);
 void Board_AddSun(Board* board, int amount);
 void Music_Stop(Music* music);
 void Board_TrySave(Board* board);
-ORIGINAL(0x433990, bool, App_FinishJumpDialog, (void* dialog), STACK(0))
+bool App_FinishJumpDialog(void* dialog);
 ORIGINAL(0x455160, void, App_MoveUsersToCloud, (App* app), REG(ebx, 0))
 
 namespace {

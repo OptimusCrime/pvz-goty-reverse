@@ -4,7 +4,7 @@
 #include <string>
 
 namespace pvzre {
-inline constexpr unsigned kSoundPlaysAt = 0x62B970, kGetChannelAt = 0x62ACE0;             // is it still playing; a channel of the sound card for a sound, or null
+inline constexpr unsigned kSoundPlaysAt = 0x62B970, kGetChannelAt = 0x62ACE0, kSoundReleasedAt = 0x62B9D0;             // is it still playing; a channel of the sound card for a sound, or null
 inline constexpr unsigned kAskedForEnd = 0x523745, kAskedForChannel = 0x52394A;            // where the game's own sound list goes on after asking; others that ask get the plain answer
 bool Sounds_Note(const std::wstring& file);     // recording: every sound that ended and every channel refused
 int Sounds_Follow(const std::wstring& file);    // playing back; gives how many there are. Without the file, -1: a sound then ends after a fixed time, so that two runs are at least alike
