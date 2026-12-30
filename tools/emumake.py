@@ -50,7 +50,12 @@ class Makes:
         for i, take in enumerate((0, 0, 12)): m.write(self.gives[i], b"\xDD\x05" + (self.fractions + 8 * i).to_bytes(4, "little") + (b"\xDC\x44\x24\x08" if take else b"") + b"\xC2" + take.to_bytes(2, "little"))
         m.write(0x5DDF20, b"\xE9" + (self.gives[2] - 0x5DDF25 & 0xFFFFFFFF).to_bytes(4, "little"))  # a number out of the settings
         m.put(d.program + 0xE0, *self.gives[:2]); m.put(d.fonts + 0x40, d.slot("scale of a font", 8))
-        self.licence = m.alloc(0x40); d.noted(0x63E300, "licence", 0, ("ecx",), "i", lambda x: x.u32(self.licence))  # the licence client itself is not run: only its yes or no
+        self.licence = m.alloc(0x40)  # the licence client itself is not run: only its yes or no
+        # the program as a whole: the framework below it and the parts it ends
+        for at, name, regs in ((0x637CE0, "make the framework's", ("ecx",)), (0x637FE0, "end the framework's", ("ecx",)), (0x5D4520, "shut down", ("ecx",)), (0x5DC7F0, "delete what waits", ("ecx",)), (0x63E130, "end service", ("ecx",)), (0x453E30, "delete word", ("esi",)), (0x51EE30, "triangles", ()), (0x5245B0, "free particles", ()), (0x52A2E0, "free trails", ()), (0x5219E0, "free pools", ()), (0x44B600, "free filtered", ()), (0x47B910, "free animations", ()), (0x477E30, "free cards", ("eax",)), (0x45C5B0, "clear cards", ("esi",)), (0x453FF0, "remove board", ("edi",))):
+            d.noted(at, name, 0, regs, "i" * len(regs))
+        d.noted(0x449B50, "end the effects", 4, (), "i"); d.noted(0x40C110, "save board", 4, (), "i"); d.noted(0x470430, "save player", 4, (), "i"); d.noted(0x6A209A, "clock", 0, (), "i")
+        m.put(0x6D5074, d.w.stub(lambda x: (d.w.note(f"module {x.arg(0)}"), x.ret(x.u32(d.w.number), 4))[1])); m.put(0x6D52A0, d.w.stub(lambda x: (d.w.note(f"pointer picture {x.arg(0)}, {x.arg(1)}"), x.ret(x.u32(d.w.number), 8))[1])); self.whole = m.alloc(0x40); self.ring = m.alloc(0x60); self.groups = m.alloc(4); own = m.alloc(0x40); m.put(self.groups, own); m.put(own + 0x18, d.slot("free group", 4, spec="t")); self.own = m.alloc(0x200); m.put(self.own + 0x134, d.slot("end dialog", 4))
         end = m.u32(m.app + 0x6AC); self.roles = m.alloc(0x50 * 9)
         for i in range(9): node = self.roles + 0x50 * i; key = f"CREDITS_ROLES{i + 1}".encode(); m.write(node, bytes(0x50)); m.put(node, end, node - 0x50 if i else end, node + 0x50 if i < 8 else end); m.write(node + 0x10, key); m.put(node + 0x20, len(key), 15)
         b.fixed |= {self.block + at for at in (0, 4, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x78, 0x7C, 0x80)}
@@ -99,11 +104,22 @@ class Makes:
     def UserDialog_Construct(self, pokes, rng, give):
         m, d = self.m, self.d; pokes[m.app + 0x948, 4] = self.players; size = 0x64C0; last = self.player_nodes + size * 10; count = rng.randrange(1, 11); pokes[self.player_nodes + size * (count - 1) + 8, 4] = last; pokes[last, 4] = rng.choice((last, self.player_nodes, self.player_nodes))
         k = rng.randrange(count); pokes.update({(m.user + 4, 4): 0x656D614E, (m.user + 8, 4): 0x30 + k, (m.user + 0x14, 4): 5, (m.user + 0x18, 4): 15}); give("place", self.block)
-        if rng.random() < .2: pokes.update({(m.user + 4, 4): d.long, (m.user + 0x14, 4): 38, (m.user + 0x18, 4): 47})  # a long one; give("app", m.app)
+        if rng.random() < .2: pokes.update({(m.user + 4, 4): d.long, (m.user + 0x14, 4): 38, (m.user + 0x18, 4): 47})  # a long one
+        give("app", m.app)
     def field(self, pokes, rng, give):
         d = self.d; a = d.w.kinds["Edit*"][0]; give("field", a); pokes.update({(a + 0x14C, 4): d.objects["BaseDialog"], (a + 0x150, 1): rng.random() < .6, (d.objects["BaseDialog"] + 0x158, 4): rng.choice((29, 31, 32))}); give("letter", rng.choice(b"azAZ 5@[`{" )); give("key", rng.choice((0x1B, 0x1B, 0x41, 0xD)))
         give("dialog", d.objects["BaseDialog"])
     EditField_KeyDown = EditField_KeyChar = NameField_Construct = field
+    def GameApp_Construct(self, pokes, rng, give): give("app", self.block)
+    def GameApp_Destruct(self, pokes, rng, give):
+        d, m, a = self.d, self.m, self.block; pick = lambda *some: rng.choice((0, *some)); give("app", a); parts = d.children
+        for i, at in enumerate((0x868, 0x86C, 0x870, 0x874, 0x878, 0x87C, 0x880, 0x948, 0x94C)): pokes[a + at, 4] = pick(*parts)
+        for i in range(10): pokes[a + 0x9B0 + 4 * i, 4] = pick(self.whole)
+        for at in (0x884, 0x95C, 0x950, 0x938, 0x93C, 0x940, 0x944, 0x998): pokes[a + at, 4] = pick(self.message)
+        pokes.update({(self.message, 4): self.whole, (self.message + 4, 4): pick(*parts), (a + 0x320, 4): d.manager, (a + 0x56A, 1): rng.random() < .8, (a + 0x365, 1): rng.random() < .2, (a + 0x734, 4): self.groups, (a, 4): self.own})
+        for at in (0x8C0, 0x8DC, 0x8F8, 0x974, 0x9F8): long = rng.random() < .3; pokes.update({(a + at + 4, 4): d.long if long else 0x41424344, (a + at + 0x14, 4): 38 if long else 4, (a + at + 0x18, 4): 47 if long else 15})
+        for at in (0x888, 0x8A4): n = pick(1, 2); pokes[a + at, 4] = self.whole; pokes[a + at + 0x14, 4] = self.ring; pokes[a + at + 0x18, 4] = n; pokes[self.ring, 4] = self.ring + 0x20 if n else self.ring; pokes[self.ring + 0x20, 4] = self.ring + 0x40 if n > 1 else self.ring; pokes[self.ring + 0x40, 4] = self.ring
+    GameApp_Delete = GameApp_Shutdown = GameApp_Destruct
     def OptionsDialog_Construct(self, pokes, rng, give):
         m = self.m; give("place", self.block); give("app", m.app); give("fromMenu", rng.randrange(2)); [self.d.real(self.fractions + 8 * i, rng.choice((0, .3, .65, 1, 1.5, -1))) for i in range(3)]; pokes[m.board + 0x174, 4] = m.u32(m.board + 0x174); pokes[m.app + 0x868, 4] = m.board
         pokes[m.app + 0x918, 4] = rng.choice((0, 0, 0, 42, 43, 50, 1, 15, 16)); pokes[m.app + 0x91C, 4] = rng.choice((2, 2, 3)); pokes[m.app + 0x998, 4] = rng.choice((0, self.licence, self.licence)); pokes[self.licence, 4] = rng.randrange(2); pokes[m.app + 0x9E0, 4] = rng.randrange(1, 3); pokes[m.app + 0x9E4, 1] = rng.random() < .2; pokes[m.user + 0x58, 4] = rng.choice((0, 0, 1)); pokes[m.user + 0x50, 4] = rng.choice((1, 14, 15, 40))

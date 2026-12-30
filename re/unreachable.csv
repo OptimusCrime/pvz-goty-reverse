@@ -1275,3 +1275,12 @@ Music_LoadCredits,0x460d6d->0x460d73,the library's own check of its places: both
 Music_LoadCredits,0x460d71->0x460d73,the library's own check of its places: both come from the same tree
 Music_LoadFile,0x460653->0x460655,the game loads three files; none has an ending of 16 letters
 Music_LoadFile,0x46067b->0x46067d,the game loads three files; none has an ending of 16 letters
+GameApp_Construct,0x4539e7->0x4539f6,the text's name has 18 letters
+GameApp_Destruct,0x453ab6->0x453ac0,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453ae6->0x453af0,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453bc1->0x453bcb,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453beb->0x453bf5,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453c15->0x453c1f,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Destruct,0x453c3f->0x453c49,taking the screen out of the window system leaves the program's pointer to it as it is
+GameApp_Shutdown,0x453f57->0x453f62,ending the part leaves the program's pointer to it as it is
+GameApp_Shutdown,0x453f80->0x453f96,ending the part leaves the program's pointer to it as it is
