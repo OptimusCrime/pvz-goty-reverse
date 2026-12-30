@@ -1144,6 +1144,58 @@ Credits_PlayScene,0x439127->0x439187,called with 1 at the start and with 1 to 3 
 App_AskLeaveGame,0x454cfe->0x454d0d,the heading's name has 19 letters
 App_AskLeaveGame,0x454d1d->0x454d1f,the name of the text has 12 letters and lies in the text itself
 App_AskLeaveGame,0x454d47->0x454d49,the foot is empty
+DDImage_NormalBlt,0x57c072->0x57c074,the same mark was asked for in front of this branch
+DDImage_NormalBlt,0x57ca4f->0x57ca51,the same mark was asked for in front of this branch
+DDImage_AdditiveBlt,0x58670e->0x586710,the second lock only counts since the surface is locked already
+DDImage_AdditiveBlt,0x58750e->0x587510,the second lock only counts since the surface is locked already
+DDImage_AdditiveBltMirror,0x58856b->0x58856d,the second lock only counts since the surface is locked already
+DDImage_AdditiveBltMirror,0x589372->0x589374,the second lock only counts since the surface is locked already
+MemoryImage_NormalDrawLine,0x5ac5d2->0x5ad1c3,the condition is a constant
+MemoryImage_NormalDrawLine,0x5ac817->0x5ac840,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5ac831->0x5ac840,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5aca1d->0x5aca39,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5aca37->0x5aca39,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5acdbb->0x5acded,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5acddb->0x5acded,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5ad0f4->0x5ad116,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_NormalDrawLine,0x5ad114->0x5ad116,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad2f9->0x5ad9ab,the condition is a constant
+MemoryImage_AdditiveDrawLine,0x5ad5a9->0x5ad5d2,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad5c3->0x5ad5d2,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad8b9->0x5ad8d5,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+MemoryImage_AdditiveDrawLine,0x5ad8d3->0x5ad8d5,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573da7->0x573dd0,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573dc1->0x573dd0,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573fc8->0x573fe4,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x573fe2->0x573fe4,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57437d->0x5743af,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57439d->0x5743af,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5746dc->0x5746fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5746fc->0x5746fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574a89->0x574abb,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574aa9->0x574abb,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574d0a->0x574d2c,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x574d2a->0x574d2c,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5750cc->0x5750fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x5750ec->0x5750fe,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57540e->0x575430,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_NormalDrawLine,0x57542e->0x575430,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575a0e->0x575a37,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575a28->0x575a37,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575d8a->0x575da6,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x575da4->0x575da6,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x5761f6->0x576228,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x576216->0x576228,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x576577->0x576599,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_AdditiveDrawLine,0x576597->0x576599,along its long side the line runs from behind the first end to the last one and never leaves the box around it
+DDImage_StretchBlt,0x599c46->0x599c48,the quick way has left the function before
+DDImage_GenerateSurface,0x572476->0x572550,the pixels in the surface's layout were made since the picture has pixels
+DDImage_GenerateSurface,0x57272e->0x572730,the colour is never negative
+DDImage_GenerateSurface,0x57280f->0x572811,the mark that a free colour was found is never set
+DDImage_GenerateSurface,0x57283d->0x572986,the picture's pixels were asked for before
+DDImage_GenerateSurface,0x572bbe->0x572cff,the picture's pixels were asked for before
+DDImage_GenerateSurface,0x572f85->0x573014,no colour is free only with more than eight million pixels of different colours; no picture is that large
+DDImage_GenerateSurface,0x573039->0x5731b4,the picture's pixels were asked for before
 Zombatar_ButtonReleased,0x5332d0->0x533304,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332d0->0x5332d2,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332e0->0x533312,the jump table behind the code read as instructions
@@ -1191,3 +1243,189 @@ GameApp_OpenBrowser,0x458254->0x458263,the word on the button always has 18 lett
 GameApp_ShowOpeningBrowser,0x45835a->0x458369,the words always have 17 letters
 GameApp_ShowOpeningBrowser,0x45837a->0x458389,the words always have 17 letters
 GameApp_ShowOpeningBrowser,0x4583a2->0x4583a4,the text for the button is always empty
+DDImage_BltRotated,0x58ac26->0x58c135,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c139->0x58c69f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c139->0x58c13f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c174->0x58c69f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c174->0x58c17a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c259->0x58c2d5,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c259->0x58c25b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c262->0x58c269,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c262->0x58c264,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c293->0x58c2a1,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c293->0x58c295,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c2c2->0x58c2d0,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c2c2->0x58c2c4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c2d9->0x58c35a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c2d9->0x58c2db,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c2ea->0x58c2f1,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c2ea->0x58c2ec,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c312->0x58c320,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c312->0x58c314,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c34a->0x58c358,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c34a->0x58c34c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c361->0x58c377,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c361->0x58c363,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c375->0x58c37c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c375->0x58c377,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c380->0x58c3f9,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c380->0x58c382,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c389->0x58c390,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c389->0x58c38b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c3ba->0x58c3c8,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c3ba->0x58c3bc,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c3e6->0x58c3f4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c3e6->0x58c3e8,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c3fd->0x58c47e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c3fd->0x58c3ff,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c40e->0x58c415,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c40e->0x58c410,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c436->0x58c444,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c436->0x58c438,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c46e->0x58c47c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c46e->0x58c470,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c485->0x58c49b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c485->0x58c487,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c499->0x58c4a0,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c499->0x58c49b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c516->0x58c69a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58c516->0x58c51c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d617->0x58d61d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d65b->0x58dd33,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d65b->0x58d661,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d743->0x58d7bf,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d743->0x58d745,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d74c->0x58d753,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d74c->0x58d74e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d77d->0x58d78b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d77d->0x58d77f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7ac->0x58d7ba,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7ac->0x58d7ae,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7c3->0x58d844,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7c3->0x58d7c5,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7d4->0x58d7db,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7d4->0x58d7d6,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7fc->0x58d80a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d7fc->0x58d7fe,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d834->0x58d842,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d834->0x58d836,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d84b->0x58d861,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d84b->0x58d84d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d85f->0x58d866,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d85f->0x58d861,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d86a->0x58d8e3,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d86a->0x58d86c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d873->0x58d87a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d873->0x58d875,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8a4->0x58d8b2,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8a4->0x58d8a6,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8d0->0x58d8de,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8d0->0x58d8d2,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8e7->0x58d968,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8e7->0x58d8e9,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8f8->0x58d8ff,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d8f8->0x58d8fa,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d920->0x58d92e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d920->0x58d922,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d958->0x58d966,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d958->0x58d95a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d96f->0x58d985,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d96f->0x58d971,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d983->0x58d98a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58d983->0x58d985,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58da00->0x58dd2e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58da00->0x58da06,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58dd3c->0x58e3f6,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x58f523->0x590bc7,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590bce->0x5911ae,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590bce->0x590bd4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590c12->0x5911ae,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590c12->0x590c18,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d09->0x590d8f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d09->0x590d0f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d16->0x590d1d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d16->0x590d18,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d4a->0x590d58,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d4a->0x590d4c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d7c->0x590d8a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d7c->0x590d7e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d96->0x590e21,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590d96->0x590d9c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590dab->0x590db2,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590dab->0x590dad,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590dd6->0x590de4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590dd6->0x590dd8,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e11->0x590e1f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e11->0x590e13,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e28->0x590e3e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e28->0x590e2a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e3c->0x590e43,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e3c->0x590e3e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e4a->0x590ec9,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e4a->0x590e4c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e53->0x590e5a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e53->0x590e55,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e87->0x590e95,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590e87->0x590e89,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590eb6->0x590ec4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590eb6->0x590eb8,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590ed0->0x590f5b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590ed0->0x590ed6,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590ee5->0x590eec,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590ee5->0x590ee7,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f10->0x590f1e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f10->0x590f12,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f4b->0x590f59,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f4b->0x590f4d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f62->0x590f78,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f62->0x590f64,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f76->0x590f7d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590f76->0x590f78,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590ff9->0x5911a9,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x590ff9->0x590fff,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592263->0x592269,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5922a7->0x592a0f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5922a7->0x5922ad,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59239e->0x592424,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59239e->0x5923a4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5923ab->0x5923b2,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5923ab->0x5923ad,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5923df->0x5923ed,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5923df->0x5923e1,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592411->0x59241f,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592411->0x592413,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59242b->0x5924b6,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59242b->0x592431,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592440->0x592447,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592440->0x592442,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59246b->0x592479,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59246b->0x59246d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924a6->0x5924b4,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924a6->0x5924a8,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924bd->0x5924d3,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924bd->0x5924bf,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924d1->0x5924d8,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924d1->0x5924d3,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924df->0x59255e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924df->0x5924e1,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924e8->0x5924ef,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5924e8->0x5924ea,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59251c->0x59252a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59251c->0x59251e,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59254b->0x592559,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59254b->0x59254d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592565->0x5925f0,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592565->0x59256b,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59257a->0x592581,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59257a->0x59257c,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5925a5->0x5925b3,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5925a5->0x5925a7,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5925e0->0x5925ee,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5925e0->0x5925e2,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5925f7->0x59260d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x5925f7->0x5925f9,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59260b->0x592612,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59260b->0x59260d,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59268e->0x592a0a,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x59268e->0x592694,the surface's number of bits was compared in front of this already: the branch for the other size is never entered
+DDImage_BltRotated,0x592a1b->0x593143,the surface's number of bits was compared in front of this already: the branch for the other size is never entered

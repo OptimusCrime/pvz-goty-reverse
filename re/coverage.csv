@@ -1721,10 +1721,10 @@ address,name,category,doc,run,conditions,both,one,never
 0x0049d490,TitleScreen_ButtonReleased,game,re/screens_detail.md,0,2,0,0,2
 0x0049d4c0,TitleScreen_MouseDown,game,re/screens_detail.md,0,1,0,0,1
 0x0049d500,TitleScreen_KeyDown,game,re/screens_detail.md,1,3,2,1,0
-0x0049d560,DrawTriangle_49d560,game,re/drawing.md,0,35,0,0,35
-0x0049e800,DrawTriangle_49e800,game,re/drawing.md,1,36,8,14,14
-0x0049f770,DrawTriangle_49f770,game,re/drawing.md,0,40,0,0,40
-0x0051ccc0,DrawTriangle_51ccc0,game,re/drawing.md,0,44,0,0,44
+0x0049d560,DrawTriangle_8888Smooth,game,re/drawing.md,0,35,0,0,35
+0x0049e800,DrawTriangle_8888Whole,game,re/drawing.md,1,36,8,14,14
+0x0049f770,DrawTriangle_8888WholeSmooth,game,re/drawing.md,0,40,0,0,40
+0x0051ccc0,DrawTriangle_555AlphaCornersWholeSmooth,game,re/drawing.md,0,44,0,0,44
 0x0051ee30,RegisterTriangleDrawers,game,re/drawing.md,1,0,0,0,0
 0x0051f4c0,ResourceRecord_Destruct,game,re/resources.md,1,3,0,3,0
 0x0051f580,PictureRecord_Construct,game,re/small_functions.md,1,0,0,0,0

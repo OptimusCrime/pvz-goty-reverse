@@ -40,5 +40,6 @@ Folders by subject below `src/pvzre`, files named `<area>_<topic>.cpp` as before
 | `game/effects/`, `game/drawing/` | `animation_`, `atlas_`, `particle_`, `effects_`, `filter_`, `triangles_`; `draw_` |
 | `game/saving/` | `player_`, `save_` |
 | `framework/widgets/`, `framework/sound/` | `widget_`; `sound_` |
+| `framework/triangles/`, `framework/graphics/` | `fill_` (triangles without 3D); `blit_` (pictures and surfaces, pixel by pixel) |
 
 New ones: `framework/graphics/`, `framework/app/`, `framework/misc/` (texts, files, XML, properties), `framework/containers/` (the library's strings, vectors, maps and lists as the original's code lays them out).

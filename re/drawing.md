@@ -83,6 +83,7 @@ Each triangle is cut at the clip (0x63f050), then one of 62 functions is chosen 
 - 1, 3, 5 and 7 are never chosen: smoothing sets alpha as well.
 - Adding is a global switch (0x731c86), not an option. In 888 and 565 it leads to a second function, called by the first. **In 8888 and 555 functions 2 to 15 return at once when it is set: nothing is drawn.** So with a screen of 15 bits and no 3D, flashes and other added light are missing. 8888 is no screen format (0x59cfa0).
 - *Function 0 (and by the code 1) does not look at the switch: an opaque picture in plain white is copied, not added, when there is no 3D.*
+- **Corners with a colour of the whole (6, 7, 14, 15): the colour counts twice**, once written into the corners before filling, once for each pixel. A triangle cut into a fan hands its first corner on, so that one gets darker with each part.
 - *In 888, half-transparent pixels are mixed or added as expected. In 8888 adding leaves the ground unchanged.*
 
 ## Not known
