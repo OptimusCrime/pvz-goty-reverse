@@ -156,6 +156,7 @@ class Pictures:
             for k in range(6):
                 for j, v in enumerate((word(rng.uniform(-3, WIDE + 2)), word(rng.uniform(-3, HIGH + 2)), word(rng.random()), word(rng.random()), some((0, 0, 0xFFFFFFFF, rng.getrandbits(32))))): pokes[self.corners + 20 * k + 4 * j, 4] = v
             give("triangles", self.corners); give("count", some((0, 1, 2, 2)))
+        if name == "DDImage_BltF" and rng.random() < .15: give(*some((("x", word(float(clip[0] + clip[2]))), ("y", word(float(clip[1] + clip[3]))))))  # it only touches the clip
         if "Bounds" in name: pokes[self.numbers, 4], pokes[self.numbers + 4, 4] = word(x), word(y); give("x", self.numbers); give("y", self.numbers + 4)
         if "Helper" in name: a = some(self.memory); give("surface", get(a + 0x38)); give("pitch", 4 * WIDE); give("layout", some((0x8888, 0x888)))
         for p in self.memory: pokes.update({(p + at, 1): some((0, 1)) for at in (0x50, 0x51, 0x52)} if some((0, 1)) else {(p + 0x50, 1): 1, (p + 0x51, 1): 0, (p + 0x52, 1): 0})
