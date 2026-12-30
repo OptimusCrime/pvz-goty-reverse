@@ -40,7 +40,7 @@ def functions():
             d = re.search(rf"^((?:const )?[\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
             if not d: raise SystemExit(f"{path.name}: no declaration of {name} at the start of a line")
             args = [(*re.sub(r"\s*/\*.*?\*/", "", a).strip().rsplit(" ", 1), "unnamed")[:2] for a in d[2].split(",") if a.strip()]
-            args = [(k, n + (" high" if k == "double" else f" {i}") * (i > 0)) for k, n in args for i in range({"Text": 7, "WideText": 7, **emucontainers.WORDS}.get(k.split("::")[-1], 1))]  # a double takes two places on the stack, a whole text seven
+            args = [(k, n + (" high" if k == "double" else f" {i}") * (i > 0)) for k, n in args for i in range(emucontainers.WORDS.get(k) or {"Text": 7, "WideText": 7}.get(k.split("::")[-1], 1))]  # a double takes two places on the stack, a whole text seven
             if not args: places = []  # the bridge wants a place even so
             if len(args) != len(places): raise SystemExit(f"{name}: {len(args)} arguments, {len(places)} places")
             out[address] = name, pops, places, d[1], args, "game/" + path.name; FILES[address] = path.relative_to(SOURCES).as_posix()
