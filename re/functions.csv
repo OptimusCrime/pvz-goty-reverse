@@ -1721,96 +1721,96 @@ address,size,category,group,name,status,doc,notes
 0x0049d490,37,game,Game code,TitleScreen_ButtonReleased,documented,re/screens_detail.md,
 0x0049d4c0,55,game,Game code,TitleScreen_MouseDown,documented,re/screens_detail.md,
 0x0049d500,93,game,Game code,TitleScreen_KeyDown,documented,re/screens_detail.md,
-0x0049d560,4757,game,Game code,DrawTriangle_49d560,documented,re/drawing.md,8888 and 888: smooth
-0x0049e800,3945,game,Game code,DrawTriangle_49e800,documented,re/drawing.md,8888: whole
-0x0049f770,6249,game,Game code,DrawTriangle_49f770,documented,re/drawing.md,8888: whole smooth
-0x004a0fe0,6081,unidentified,Large functions without strings,DrawTriangle_4a0fe0,documented,re/drawing.md,8888: corners
-0x004a27b0,8719,unidentified,Large functions without strings,DrawTriangle_4a27b0,documented,re/drawing.md,8888: corners smooth
-0x004a49c0,6350,unidentified,Large functions without strings,DrawTriangle_4a49c0,documented,re/drawing.md,8888: corners whole
-0x004a6290,8957,unidentified,Large functions without strings,DrawTriangle_4a6290,documented,re/drawing.md,8888: corners whole smooth
-0x004a8590,3666,unidentified,Large functions without strings,DrawTriangle_4a8590,documented,re/drawing.md,8888: alpha
-0x004a93f0,5723,unidentified,Large functions without strings,DrawTriangle_4a93f0,documented,re/drawing.md,8888: alpha smooth
-0x004aaa50,3866,unidentified,Large functions without strings,DrawTriangle_4aaa50,documented,re/drawing.md,8888: alpha whole
-0x004ab970,6168,unidentified,Large functions without strings,DrawTriangle_4ab970,documented,re/drawing.md,8888: alpha whole smooth
-0x004ad190,6157,unidentified,Large functions without strings,DrawTriangle_4ad190,documented,re/drawing.md,8888: alpha corners
-0x004ae9a0,8648,unidentified,Large functions without strings,DrawTriangle_4ae9a0,documented,re/drawing.md,8888: alpha corners smooth
-0x004b0b70,6422,unidentified,Large functions without strings,DrawTriangle_4b0b70,documented,re/drawing.md,8888: alpha corners whole
-0x004b2490,8847,unidentified,Large functions without strings,DrawTriangle_4b2490,documented,re/drawing.md,8888: alpha corners whole smooth
-0x004b4720,2547,unidentified,Large functions without strings,DrawTriangle_4b4720,documented,re/drawing.md,8888 and 888: plain
-0x004b5120,3325,unidentified,Large functions without strings,DrawTriangle_4b5120,documented,re/drawing.md,888: whole
-0x004b5e20,3204,unidentified,Large functions without strings,DrawTriangleAdd_4b5e20,documented,re/drawing.md,888: whole; added; called by 4b5120
-0x004b6ab0,5758,unidentified,Large functions without strings,DrawTriangle_4b6ab0,documented,re/drawing.md,888: whole smooth
-0x004b8130,5680,unidentified,Large functions without strings,DrawTriangleAdd_4b8130,documented,re/drawing.md,888: whole smooth; added; called by 4b6ab0
-0x004b9760,5612,unidentified,Large functions without strings,DrawTriangle_4b9760,documented,re/drawing.md,888: corners
-0x004bad50,5337,unidentified,Large functions without strings,DrawTriangleAdd_4bad50,documented,re/drawing.md,888: corners; added; called by 4b9760
-0x004bc230,8203,unidentified,Large functions without strings,DrawTriangle_4bc230,documented,re/drawing.md,888: corners smooth
-0x004be240,8038,unidentified,Large functions without strings,DrawTriangleAdd_4be240,documented,re/drawing.md,888: corners smooth; added; called by 4bc230
-0x004c01b0,5820,unidentified,Large functions without strings,DrawTriangle_4c01b0,documented,re/drawing.md,888: corners whole
-0x004c1870,5741,unidentified,Large functions without strings,DrawTriangleAdd_4c1870,documented,re/drawing.md,888: corners whole; added; called by 4c01b0
-0x004c2ee0,8412,unidentified,Large functions without strings,DrawTriangle_4c2ee0,documented,re/drawing.md,888: corners whole smooth
-0x004c4fc0,8396,unidentified,Large functions without strings,DrawTriangleAdd_4c4fc0,documented,re/drawing.md,888: corners whole smooth; added; called by 4c2ee0
-0x004c7090,3173,unidentified,Large functions without strings,DrawTriangle_4c7090,documented,re/drawing.md,888: alpha
-0x004c7d00,3021,unidentified,Large functions without strings,DrawTriangleAdd_4c7d00,documented,re/drawing.md,888: alpha; added; called by 4c7090
-0x004c88d0,5275,unidentified,Large functions without strings,DrawTriangle_4c88d0,documented,re/drawing.md,888: alpha smooth
-0x004c9d70,5174,unidentified,Large functions without strings,DrawTriangleAdd_4c9d70,documented,re/drawing.md,888: alpha smooth; added; called by 4c88d0
-0x004cb1b0,3320,unidentified,Large functions without strings,DrawTriangle_4cb1b0,documented,re/drawing.md,888: alpha whole
-0x004cbeb0,3259,unidentified,Large functions without strings,DrawTriangleAdd_4cbeb0,documented,re/drawing.md,888: alpha whole; added; called by 4cb1b0
-0x004ccb70,5765,unidentified,Large functions without strings,DrawTriangle_4ccb70,documented,re/drawing.md,888: alpha whole smooth
-0x004ce200,5649,unidentified,Large functions without strings,DrawTriangleAdd_4ce200,documented,re/drawing.md,888: alpha whole smooth; added; called by 4ccb70
-0x004cf820,5649,unidentified,Large functions without strings,DrawTriangle_4cf820,documented,re/drawing.md,888: alpha corners
-0x004d0e40,5413,unidentified,Large functions without strings,DrawTriangleAdd_4d0e40,documented,re/drawing.md,888: alpha corners; added; called by 4cf820
-0x004d2370,8205,unidentified,Large functions without strings,DrawTriangle_4d2370,documented,re/drawing.md,888: alpha corners smooth
-0x004d4380,7824,unidentified,Large functions without strings,DrawTriangleAdd_4d4380,documented,re/drawing.md,888: alpha corners smooth; added; called by 4d2370
-0x004d6210,5876,unidentified,Large functions without strings,DrawTriangle_4d6210,documented,re/drawing.md,888: alpha corners whole
-0x004d7910,5776,unidentified,Large functions without strings,DrawTriangleAdd_4d7910,documented,re/drawing.md,888: alpha corners whole; added; called by 4d6210
-0x004d8fa0,8521,unidentified,Large functions without strings,DrawTriangle_4d8fa0,documented,re/drawing.md,888: alpha corners whole smooth
-0x004db0f0,8141,unidentified,Large functions without strings,DrawTriangleAdd_4db0f0,documented,re/drawing.md,888: alpha corners whole smooth; added; called by 4d8fa0
-0x004dd0c0,2650,unidentified,Large functions without strings,DrawTriangle_4dd0c0,documented,re/drawing.md,565: plain
-0x004ddb20,4938,unidentified,Large functions without strings,DrawTriangle_4ddb20,documented,re/drawing.md,565: smooth
-0x004dee70,3620,unidentified,Large functions without strings,DrawTriangle_4dee70,documented,re/drawing.md,565: whole
-0x004dfca0,3407,unidentified,Large functions without strings,DrawTriangleAdd_4dfca0,documented,re/drawing.md,565: whole; added; called by 4dee70
-0x004e09f0,6008,unidentified,Large functions without strings,DrawTriangle_4e09f0,documented,re/drawing.md,565: whole smooth
-0x004e2170,5773,unidentified,Large functions without strings,DrawTriangleAdd_4e2170,documented,re/drawing.md,565: whole smooth; added; called by 4e09f0
-0x004e3800,5895,unidentified,Large functions without strings,DrawTriangle_4e3800,documented,re/drawing.md,565: corners
-0x004e4f10,5533,unidentified,Large functions without strings,DrawTriangleAdd_4e4f10,documented,re/drawing.md,565: corners; added; called by 4e3800
-0x004e64b0,8539,unidentified,Large functions without strings,DrawTriangle_4e64b0,documented,re/drawing.md,565: corners smooth
-0x004e8610,8161,unidentified,Large functions without strings,DrawTriangleAdd_4e8610,documented,re/drawing.md,565: corners smooth; added; called by 4e64b0
-0x004ea600,6167,unidentified,Large functions without strings,DrawTriangle_4ea600,documented,re/drawing.md,565: corners whole
-0x004ebe20,5880,unidentified,Large functions without strings,DrawTriangleAdd_4ebe20,documented,re/drawing.md,565: corners whole; added; called by 4ea600
-0x004ed520,8769,unidentified,Large functions without strings,DrawTriangle_4ed520,documented,re/drawing.md,565: corners whole smooth
-0x004ef770,8516,unidentified,Large functions without strings,DrawTriangleAdd_4ef770,documented,re/drawing.md,565: corners whole smooth; added; called by 4ed520
-0x004f18c0,3428,unidentified,Large functions without strings,DrawTriangle_4f18c0,documented,re/drawing.md,565: alpha
-0x004f2630,3218,unidentified,Large functions without strings,DrawTriangleAdd_4f2630,documented,re/drawing.md,565: alpha; added; called by 4f18c0
-0x004f32d0,5558,unidentified,Large functions without strings,DrawTriangle_4f32d0,documented,re/drawing.md,565: alpha smooth
-0x004f4890,5331,unidentified,Large functions without strings,DrawTriangleAdd_4f4890,documented,re/drawing.md,565: alpha smooth; added; called by 4f32d0
-0x004f5d70,3620,unidentified,Large functions without strings,DrawTriangle_4f5d70,documented,re/drawing.md,565: alpha whole
-0x004f6ba0,3475,unidentified,Large functions without strings,DrawTriangleAdd_4f6ba0,documented,re/drawing.md,565: alpha whole; added; called by 4f5d70
-0x004f7940,6026,unidentified,Large functions without strings,DrawTriangle_4f7940,documented,re/drawing.md,565: alpha whole smooth
-0x004f90d0,5814,unidentified,Large functions without strings,DrawTriangleAdd_4f90d0,documented,re/drawing.md,565: alpha whole smooth; added; called by 4f7940
-0x004fa790,5974,unidentified,Large functions without strings,DrawTriangle_4fa790,documented,re/drawing.md,565: alpha corners
-0x004fbef0,5501,unidentified,Large functions without strings,DrawTriangleAdd_4fbef0,documented,re/drawing.md,565: alpha corners; added; called by 4fa790
-0x004fd470,8549,unidentified,Large functions without strings,DrawTriangle_4fd470,documented,re/drawing.md,565: alpha corners smooth
-0x004ff5e0,7983,unidentified,Large functions without strings,DrawTriangleAdd_4ff5e0,documented,re/drawing.md,565: alpha corners smooth; added; called by 4fd470
-0x00501510,6208,unidentified,Large functions without strings,DrawTriangle_501510,documented,re/drawing.md,565: alpha corners whole
-0x00502d50,5985,unidentified,Large functions without strings,DrawTriangleAdd_502d50,documented,re/drawing.md,565: alpha corners whole; added; called by 501510
-0x005044c0,8774,unidentified,Large functions without strings,DrawTriangle_5044c0,documented,re/drawing.md,565: alpha corners whole smooth
-0x00506710,8225,unidentified,Large functions without strings,DrawTriangleAdd_506710,documented,re/drawing.md,565: alpha corners whole smooth; added; called by 5044c0
-0x00508740,2650,unidentified,Large functions without strings,DrawTriangle_508740,documented,re/drawing.md,555: plain
-0x005091a0,4938,unidentified,Large functions without strings,DrawTriangle_5091a0,documented,re/drawing.md,555: smooth
-0x0050a4f0,3489,unidentified,Large functions without strings,DrawTriangle_50a4f0,documented,re/drawing.md,555: whole
-0x0050b2a0,5833,unidentified,Large functions without strings,DrawTriangle_50b2a0,documented,re/drawing.md,555: whole smooth
-0x0050c970,5636,unidentified,Large functions without strings,DrawTriangle_50c970,documented,re/drawing.md,555: corners
-0x0050df80,8389,unidentified,Large functions without strings,DrawTriangle_50df80,documented,re/drawing.md,555: corners smooth
-0x00510050,5860,unidentified,Large functions without strings,DrawTriangle_510050,documented,re/drawing.md,555: corners whole
-0x00511740,8460,unidentified,Large functions without strings,DrawTriangle_511740,documented,re/drawing.md,555: corners whole smooth
-0x00513850,3316,unidentified,Large functions without strings,DrawTriangle_513850,documented,re/drawing.md,555: alpha
-0x00514550,5357,unidentified,Large functions without strings,DrawTriangle_514550,documented,re/drawing.md,555: alpha smooth
-0x00515a40,3481,unidentified,Large functions without strings,DrawTriangle_515a40,documented,re/drawing.md,555: alpha whole
-0x005167e0,5859,unidentified,Large functions without strings,DrawTriangle_5167e0,documented,re/drawing.md,555: alpha whole smooth
-0x00517ed0,5701,unidentified,Large functions without strings,DrawTriangle_517ed0,documented,re/drawing.md,555: alpha corners
-0x00519520,8335,unidentified,Large functions without strings,DrawTriangle_519520,documented,re/drawing.md,555: alpha corners smooth
-0x0051b5b0,5901,unidentified,Large functions without strings,DrawTriangle_51b5b0,documented,re/drawing.md,555: alpha corners whole
-0x0051ccc0,8553,game,Particles trails and definitions,DrawTriangle_51ccc0,documented,re/drawing.md,555: alpha corners whole smooth
+0x0049d560,4757,game,Game code,DrawTriangle_8888Smooth,documented,re/drawing.md,8888 and 888: smooth
+0x0049e800,3945,game,Game code,DrawTriangle_8888Whole,documented,re/drawing.md,8888: whole
+0x0049f770,6249,game,Game code,DrawTriangle_8888WholeSmooth,documented,re/drawing.md,8888: whole smooth
+0x004a0fe0,6081,unidentified,Large functions without strings,DrawTriangle_8888Corners,documented,re/drawing.md,8888: corners
+0x004a27b0,8719,unidentified,Large functions without strings,DrawTriangle_8888CornersSmooth,documented,re/drawing.md,8888: corners smooth
+0x004a49c0,6350,unidentified,Large functions without strings,DrawTriangle_8888CornersWhole,documented,re/drawing.md,8888: corners whole
+0x004a6290,8957,unidentified,Large functions without strings,DrawTriangle_8888CornersWholeSmooth,documented,re/drawing.md,8888: corners whole smooth
+0x004a8590,3666,unidentified,Large functions without strings,DrawTriangle_8888Alpha,documented,re/drawing.md,8888: alpha
+0x004a93f0,5723,unidentified,Large functions without strings,DrawTriangle_8888AlphaSmooth,documented,re/drawing.md,8888: alpha smooth
+0x004aaa50,3866,unidentified,Large functions without strings,DrawTriangle_8888AlphaWhole,documented,re/drawing.md,8888: alpha whole
+0x004ab970,6168,unidentified,Large functions without strings,DrawTriangle_8888AlphaWholeSmooth,documented,re/drawing.md,8888: alpha whole smooth
+0x004ad190,6157,unidentified,Large functions without strings,DrawTriangle_8888AlphaCorners,documented,re/drawing.md,8888: alpha corners
+0x004ae9a0,8648,unidentified,Large functions without strings,DrawTriangle_8888AlphaCornersSmooth,documented,re/drawing.md,8888: alpha corners smooth
+0x004b0b70,6422,unidentified,Large functions without strings,DrawTriangle_8888AlphaCornersWhole,documented,re/drawing.md,8888: alpha corners whole
+0x004b2490,8847,unidentified,Large functions without strings,DrawTriangle_8888AlphaCornersWholeSmooth,documented,re/drawing.md,8888: alpha corners whole smooth
+0x004b4720,2547,unidentified,Large functions without strings,DrawTriangle_8888Plain,documented,re/drawing.md,8888 and 888: plain
+0x004b5120,3325,unidentified,Large functions without strings,DrawTriangle_888Whole,documented,re/drawing.md,888: whole
+0x004b5e20,3204,unidentified,Large functions without strings,DrawTriangleAdd_888Whole,documented,re/drawing.md,888: whole; added; called by 4b5120
+0x004b6ab0,5758,unidentified,Large functions without strings,DrawTriangle_888WholeSmooth,documented,re/drawing.md,888: whole smooth
+0x004b8130,5680,unidentified,Large functions without strings,DrawTriangleAdd_888WholeSmooth,documented,re/drawing.md,888: whole smooth; added; called by 4b6ab0
+0x004b9760,5612,unidentified,Large functions without strings,DrawTriangle_888Corners,documented,re/drawing.md,888: corners
+0x004bad50,5337,unidentified,Large functions without strings,DrawTriangleAdd_888Corners,documented,re/drawing.md,888: corners; added; called by 4b9760
+0x004bc230,8203,unidentified,Large functions without strings,DrawTriangle_888CornersSmooth,documented,re/drawing.md,888: corners smooth
+0x004be240,8038,unidentified,Large functions without strings,DrawTriangleAdd_888CornersSmooth,documented,re/drawing.md,888: corners smooth; added; called by 4bc230
+0x004c01b0,5820,unidentified,Large functions without strings,DrawTriangle_888CornersWhole,documented,re/drawing.md,888: corners whole
+0x004c1870,5741,unidentified,Large functions without strings,DrawTriangleAdd_888CornersWhole,documented,re/drawing.md,888: corners whole; added; called by 4c01b0
+0x004c2ee0,8412,unidentified,Large functions without strings,DrawTriangle_888CornersWholeSmooth,documented,re/drawing.md,888: corners whole smooth
+0x004c4fc0,8396,unidentified,Large functions without strings,DrawTriangleAdd_888CornersWholeSmooth,documented,re/drawing.md,888: corners whole smooth; added; called by 4c2ee0
+0x004c7090,3173,unidentified,Large functions without strings,DrawTriangle_888Alpha,documented,re/drawing.md,888: alpha
+0x004c7d00,3021,unidentified,Large functions without strings,DrawTriangleAdd_888Alpha,documented,re/drawing.md,888: alpha; added; called by 4c7090
+0x004c88d0,5275,unidentified,Large functions without strings,DrawTriangle_888AlphaSmooth,documented,re/drawing.md,888: alpha smooth
+0x004c9d70,5174,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaSmooth,documented,re/drawing.md,888: alpha smooth; added; called by 4c88d0
+0x004cb1b0,3320,unidentified,Large functions without strings,DrawTriangle_888AlphaWhole,documented,re/drawing.md,888: alpha whole
+0x004cbeb0,3259,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaWhole,documented,re/drawing.md,888: alpha whole; added; called by 4cb1b0
+0x004ccb70,5765,unidentified,Large functions without strings,DrawTriangle_888AlphaWholeSmooth,documented,re/drawing.md,888: alpha whole smooth
+0x004ce200,5649,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaWholeSmooth,documented,re/drawing.md,888: alpha whole smooth; added; called by 4ccb70
+0x004cf820,5649,unidentified,Large functions without strings,DrawTriangle_888AlphaCorners,documented,re/drawing.md,888: alpha corners
+0x004d0e40,5413,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaCorners,documented,re/drawing.md,888: alpha corners; added; called by 4cf820
+0x004d2370,8205,unidentified,Large functions without strings,DrawTriangle_888AlphaCornersSmooth,documented,re/drawing.md,888: alpha corners smooth
+0x004d4380,7824,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaCornersSmooth,documented,re/drawing.md,888: alpha corners smooth; added; called by 4d2370
+0x004d6210,5876,unidentified,Large functions without strings,DrawTriangle_888AlphaCornersWhole,documented,re/drawing.md,888: alpha corners whole
+0x004d7910,5776,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaCornersWhole,documented,re/drawing.md,888: alpha corners whole; added; called by 4d6210
+0x004d8fa0,8521,unidentified,Large functions without strings,DrawTriangle_888AlphaCornersWholeSmooth,documented,re/drawing.md,888: alpha corners whole smooth
+0x004db0f0,8141,unidentified,Large functions without strings,DrawTriangleAdd_888AlphaCornersWholeSmooth,documented,re/drawing.md,888: alpha corners whole smooth; added; called by 4d8fa0
+0x004dd0c0,2650,unidentified,Large functions without strings,DrawTriangle_565Plain,documented,re/drawing.md,565: plain
+0x004ddb20,4938,unidentified,Large functions without strings,DrawTriangle_565Smooth,documented,re/drawing.md,565: smooth
+0x004dee70,3620,unidentified,Large functions without strings,DrawTriangle_565Whole,documented,re/drawing.md,565: whole
+0x004dfca0,3407,unidentified,Large functions without strings,DrawTriangleAdd_565Whole,documented,re/drawing.md,565: whole; added; called by 4dee70
+0x004e09f0,6008,unidentified,Large functions without strings,DrawTriangle_565WholeSmooth,documented,re/drawing.md,565: whole smooth
+0x004e2170,5773,unidentified,Large functions without strings,DrawTriangleAdd_565WholeSmooth,documented,re/drawing.md,565: whole smooth; added; called by 4e09f0
+0x004e3800,5895,unidentified,Large functions without strings,DrawTriangle_565Corners,documented,re/drawing.md,565: corners
+0x004e4f10,5533,unidentified,Large functions without strings,DrawTriangleAdd_565Corners,documented,re/drawing.md,565: corners; added; called by 4e3800
+0x004e64b0,8539,unidentified,Large functions without strings,DrawTriangle_565CornersSmooth,documented,re/drawing.md,565: corners smooth
+0x004e8610,8161,unidentified,Large functions without strings,DrawTriangleAdd_565CornersSmooth,documented,re/drawing.md,565: corners smooth; added; called by 4e64b0
+0x004ea600,6167,unidentified,Large functions without strings,DrawTriangle_565CornersWhole,documented,re/drawing.md,565: corners whole
+0x004ebe20,5880,unidentified,Large functions without strings,DrawTriangleAdd_565CornersWhole,documented,re/drawing.md,565: corners whole; added; called by 4ea600
+0x004ed520,8769,unidentified,Large functions without strings,DrawTriangle_565CornersWholeSmooth,documented,re/drawing.md,565: corners whole smooth
+0x004ef770,8516,unidentified,Large functions without strings,DrawTriangleAdd_565CornersWholeSmooth,documented,re/drawing.md,565: corners whole smooth; added; called by 4ed520
+0x004f18c0,3428,unidentified,Large functions without strings,DrawTriangle_565Alpha,documented,re/drawing.md,565: alpha
+0x004f2630,3218,unidentified,Large functions without strings,DrawTriangleAdd_565Alpha,documented,re/drawing.md,565: alpha; added; called by 4f18c0
+0x004f32d0,5558,unidentified,Large functions without strings,DrawTriangle_565AlphaSmooth,documented,re/drawing.md,565: alpha smooth
+0x004f4890,5331,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaSmooth,documented,re/drawing.md,565: alpha smooth; added; called by 4f32d0
+0x004f5d70,3620,unidentified,Large functions without strings,DrawTriangle_565AlphaWhole,documented,re/drawing.md,565: alpha whole
+0x004f6ba0,3475,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaWhole,documented,re/drawing.md,565: alpha whole; added; called by 4f5d70
+0x004f7940,6026,unidentified,Large functions without strings,DrawTriangle_565AlphaWholeSmooth,documented,re/drawing.md,565: alpha whole smooth
+0x004f90d0,5814,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaWholeSmooth,documented,re/drawing.md,565: alpha whole smooth; added; called by 4f7940
+0x004fa790,5974,unidentified,Large functions without strings,DrawTriangle_565AlphaCorners,documented,re/drawing.md,565: alpha corners
+0x004fbef0,5501,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaCorners,documented,re/drawing.md,565: alpha corners; added; called by 4fa790
+0x004fd470,8549,unidentified,Large functions without strings,DrawTriangle_565AlphaCornersSmooth,documented,re/drawing.md,565: alpha corners smooth
+0x004ff5e0,7983,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaCornersSmooth,documented,re/drawing.md,565: alpha corners smooth; added; called by 4fd470
+0x00501510,6208,unidentified,Large functions without strings,DrawTriangle_565AlphaCornersWhole,documented,re/drawing.md,565: alpha corners whole
+0x00502d50,5985,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaCornersWhole,documented,re/drawing.md,565: alpha corners whole; added; called by 501510
+0x005044c0,8774,unidentified,Large functions without strings,DrawTriangle_565AlphaCornersWholeSmooth,documented,re/drawing.md,565: alpha corners whole smooth
+0x00506710,8225,unidentified,Large functions without strings,DrawTriangleAdd_565AlphaCornersWholeSmooth,documented,re/drawing.md,565: alpha corners whole smooth; added; called by 5044c0
+0x00508740,2650,unidentified,Large functions without strings,DrawTriangle_555Plain,documented,re/drawing.md,555: plain
+0x005091a0,4938,unidentified,Large functions without strings,DrawTriangle_555Smooth,documented,re/drawing.md,555: smooth
+0x0050a4f0,3489,unidentified,Large functions without strings,DrawTriangle_555Whole,documented,re/drawing.md,555: whole
+0x0050b2a0,5833,unidentified,Large functions without strings,DrawTriangle_555WholeSmooth,documented,re/drawing.md,555: whole smooth
+0x0050c970,5636,unidentified,Large functions without strings,DrawTriangle_555Corners,documented,re/drawing.md,555: corners
+0x0050df80,8389,unidentified,Large functions without strings,DrawTriangle_555CornersSmooth,documented,re/drawing.md,555: corners smooth
+0x00510050,5860,unidentified,Large functions without strings,DrawTriangle_555CornersWhole,documented,re/drawing.md,555: corners whole
+0x00511740,8460,unidentified,Large functions without strings,DrawTriangle_555CornersWholeSmooth,documented,re/drawing.md,555: corners whole smooth
+0x00513850,3316,unidentified,Large functions without strings,DrawTriangle_555Alpha,documented,re/drawing.md,555: alpha
+0x00514550,5357,unidentified,Large functions without strings,DrawTriangle_555AlphaSmooth,documented,re/drawing.md,555: alpha smooth
+0x00515a40,3481,unidentified,Large functions without strings,DrawTriangle_555AlphaWhole,documented,re/drawing.md,555: alpha whole
+0x005167e0,5859,unidentified,Large functions without strings,DrawTriangle_555AlphaWholeSmooth,documented,re/drawing.md,555: alpha whole smooth
+0x00517ed0,5701,unidentified,Large functions without strings,DrawTriangle_555AlphaCorners,documented,re/drawing.md,555: alpha corners
+0x00519520,8335,unidentified,Large functions without strings,DrawTriangle_555AlphaCornersSmooth,documented,re/drawing.md,555: alpha corners smooth
+0x0051b5b0,5901,unidentified,Large functions without strings,DrawTriangle_555AlphaCornersWhole,documented,re/drawing.md,555: alpha corners whole
+0x0051ccc0,8553,game,Particles trails and definitions,DrawTriangle_555AlphaCornersWholeSmooth,documented,re/drawing.md,555: alpha corners whole smooth
 0x0051ee30,1667,game,Particles trails and definitions,RegisterTriangleDrawers,documented,re/drawing.md,62 functions for 64 places
 0x0051f4c0,186,game,Particles trails and definitions,ResourceRecord_Destruct,documented,re/resources.md,
 0x0051f580,155,game,Particles trails and definitions,PictureRecord_Construct,documented,re/small_functions.md,0x134 bytes; not a copy
