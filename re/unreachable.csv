@@ -1179,3 +1179,9 @@ Text_ReadEntries,0x5278a1->0x52796f,reading a text never fails
 Text_ReadEntries,0x527973->0x527982,reading a text never fails
 Text_ReadEntries,0x527973->0x527975,reading a text never fails
 Text_ReadEntries,0x52795c->0x52795e,the last name is empty and has not grown
+SharedCache_CloseRead,0x6127f6->0x6127f8,the library's own check of a place it has just made
+SharedCache_CloseWrite,0x612b36->0x612b38,the library's own check of a place it has just made
+SharedCache_Announce,0x612c40->0x612c42,the library's own check of a place it has just made
+DirectX_GetErrorName,0x604828->0x604871,not code: a table that is read as instructions
+DirectX_GetErrorName,0x604828->0x60482a,not code: a table that is read as instructions
+Text_LoadListOrStop,0x527b5e->0x527b6d,the words before the name alone are longer than 15 letters

@@ -49,21 +49,21 @@ bool DSoundManager_CacheAsFile(SoundManager* manager, int sound, const Text* pat
 REPLACE(0x62A190, 12, DSoundManager_CacheAsFile, ecx, s0, s1, s2)
 
 // The memory shared with other programs: entries by a kind and a name.
+struct SharedCache;
 namespace {
-struct SharedMemory;
-SharedMemory* const g_shared = reinterpret_cast<SharedMemory*>(0x7E37E0);
+SharedCache* const g_shared = reinterpret_cast<SharedCache*>(0x7E37E0);
 const char* const kSoundKind = Name(0x701C1C);
 constexpr int kRoomForFormat = 0x12;
 }  // namespace
-THIS_AND(0x612510, bool, SharedCache_IsConnected, (SharedMemory* memory), )
-THIS_AND(0x612940, std::uint8_t*, SharedCache_OpenWrite, (SharedMemory* memory, const Text* name, const Text* kind, int size), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x612BF0, void, SharedCache_Announce, (SharedMemory* memory, std::uint8_t* entry), STACK(1))
-THIS_AND(0x612AC0, void, SharedCache_CloseWrite, (SharedMemory* memory, std::uint8_t* entry), STACK(1))
-THIS_AND(0x6128B0, void, SharedCache_SendRequest, (SharedMemory* memory, const Text* name, const Text* kind, const Text* words), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x612550, bool, SharedCache_OpenRead, (SharedMemory* memory, const Text* name, const Text* kind, std::uint8_t** entry, int* size), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x612780, void, SharedCache_CloseRead, (SharedMemory* memory, std::uint8_t* entry), STACK(1))
-ORIGINAL(0x612CC0, void, SharedCache_WriteBytes, (std::uint8_t** at, const void* from, int length), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x612D30, void, SharedCache_ReadBytes, (std::uint8_t** at, void* to, int length), STACK(2) STACK(1) STACK(0))
+bool SharedCache_IsConnected(SharedCache* cache);
+std::uint8_t* SharedCache_OpenWrite(SharedCache* cache, const Text* name, const Text* kind, int size);
+bool SharedCache_Announce(SharedCache* cache, std::uint8_t* entry);
+void SharedCache_CloseWrite(SharedCache* cache, std::uint8_t* entry);
+void SharedCache_SendRequest(SharedCache* cache, const Text* name, const Text* kind, const Text* words);
+bool SharedCache_OpenRead(SharedCache* cache, const Text* name, const Text* kind, std::uint8_t** entry, int* size);
+void SharedCache_CloseRead(SharedCache* cache, std::uint8_t* entry);
+void SharedCache_WriteBytes(std::uint8_t** at, const void* from, int length);
+void SharedCache_ReadBytes(std::uint8_t** at, void* to, int length);
 ORIGINAL(0x6065E0, Text*, File_GetFullPath, (Text* result, const Text* path), STACK(1) STACK(0))
 namespace {
 struct FullPath : MadeText { explicit FullPath(const Text* path) { File_GetFullPath(this, path); } };
