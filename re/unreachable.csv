@@ -1146,3 +1146,26 @@ App_AskLeaveGame,0x454d1d->0x454d1f,the name of the text has 12 letters and lies
 App_AskLeaveGame,0x454d47->0x454d49,the foot is empty
 Graphics_ConstructCopy,0x59e700->0x59e70d,the compiler's change from a canvas to its state: without a canvas the copy reads from address 0
 Graphics_PushState,0x59e928->0x59e93b,the compiler's change from a canvas to its state: without a canvas its list is looked for first
+D3DInterface_RemoveImage,0x56d06e->0x56d099,the picture was seen to have textures just before
+D3DInterface_BltTransformedTexture,0x56bd2c->0x56bd2e,a list of corners gets room of its own past 100: four corners cut by four edges stay far below
+D3DInterface_ClipEdgeLower,0x5c8ea0->0x5c8ef4,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeLower,0x5c8f0c->0x5c8f60,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeLower,0x5c8f78->0x5c8fcc,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeLower,0x5c90df->0x5c9133,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeUpper,0x5c93e0->0x5c9434,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeUpper,0x5c944c->0x5c94a0,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeUpper,0x5c94b8->0x5c950c,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+D3DInterface_ClipEdgeUpper,0x5c961f->0x5c9673,a corner without that coordinate counts as 0 at both ends: such an edge does not cross the limit
+FontData_HandleCommand,0x5a6f04->0x5a6f06,the flag for this message is set to no at the start and nowhere else
+FontData_LoadLegacy,0x5a7434->0x5a7436,the place just written to is never the end of the map
+FontData_DeRef,0x5a268a->0x5a269f,the record was counted just before
+FontData_HandleCommand,0x5a2fd9->0x5a2ff7,the list was made just before
+DDInterface_CleanUp,0x565139->0x56514e,asked for not being nothing just before
+DDInterface_CleanUp,0x565184->0x565199,asked for not being nothing just before
+DDInterface_CleanUp,0x565286->0x56529b,asked for not being nothing just before
+DDInterface_Destruct,0x562303->0x56231b,cleaning up just before uses the card's side without asking
+D3DInterface_BltTrianglesTexture,0x56c2c8->0x56c2ca,three corners cut at four edges are never a hundred
+D3DInterface_BltTrianglesTexture,0x56c2fa->0x56c2fc,three corners cut at four edges are never a hundred
+D3DInterface_BltTrianglesTexture,0x56cb0f->0x56cb11,three corners cut at four edges are never a hundred
+D3DInterface_BltTrianglesTexture,0x56cb48->0x56cb4a,three corners cut at four edges are never a hundred
+D3DInterface_BltTrianglesTexture,0x56cb7a->0x56cb7c,three corners cut at four edges are never a hundred

@@ -21,6 +21,7 @@ constexpr int kOpaque = 0xFF;
 
 struct PointF { float x, y; };
 struct PointD { double x, y; };
+struct Matrix3 { float at[3][3]; };
 struct RectDouble { double x, y, width, height; };
 
 // How the cells of a picture follow each other.
@@ -81,6 +82,9 @@ static_assert(sizeof(GraphicsState) == 0x4C);
 struct Graphics { void* table; GraphicsState now; int unused[3]; Chain<GraphicsState> kept; };
 static_assert(offsetof(Graphics, kept) == 0x5C && sizeof(Graphics) == 0x78);
 
+struct SharedImage { Image* image; int users; };
+struct SharedImageRef { SharedImage* shared; Image* own; bool deletesOwn; };  // its own one comes first
+
 // Variables of the original.
 inline Colour& g_white = *reinterpret_cast<Colour*>(0x7AACA8);
 inline Image& g_noImage = *reinterpret_cast<Image*>(0x7AAC70);  // what a canvas without a picture draws on
@@ -125,6 +129,19 @@ template <class Object> Object* DeleteWith(Object* object, int how, void (*destr
 }
 
 int Color_ToInt(const Colour* colour);
+Colour* Color_ConstructFromInt(Colour* colour, int packed);
+
+SharedImageRef* SharedImageRef_ConstructEmpty(SharedImageRef* ref);
+SharedImageRef* SharedImageRef_ConstructCopy(SharedImageRef* ref, const SharedImageRef* from);
+SharedImageRef* SharedImageRef_Assign(SharedImageRef* ref, const SharedImageRef* from);
+Image* SharedImageRef_GetImage(const SharedImageRef* ref);
+SharedImageRef* SharedImageRef_AssignImage(SharedImageRef* ref, Image* own);
+Image* SharedImageRef_GetAsMemoryImage(const SharedImageRef* ref);
+void SharedImageRef_Destruct(SharedImageRef* ref);
+
+Font* Font_Construct(Font* font);
+Font* Font_ConstructCopy(Font* font, const Font* from);
+void Font_Destruct(Font* font);
 
 Graphics* Graphics_Construct(Graphics* g, Image* target);
 Graphics* Graphics_ConstructCopy(Graphics* g, const Graphics* from);
@@ -132,7 +149,14 @@ void Graphics_Destruct(Graphics* g);
 void Graphics_SetColor(Graphics* g, const Colour* colour);
 void Graphics_ClipRect(Graphics* g, int x, int y, int width, int height);
 void Graphics_DrawImagePart(Graphics* g, Image* image, int x, int y, const Rect* part);
+void Graphics_DrawImagePartStretched(Graphics* g, Image* image, const Rect* place, const Rect* part);
 void Graphics_DrawString(Graphics* g, const Text* text, int x, int y);
+PointF* Matrix3_TransformPoint(const Matrix3* matrix, PointF* result, const PointF* point);
+Matrix3* Matrix3_Multiply(const Matrix3* left, Matrix3* result, const Matrix3* right);
+Matrix3* Matrix3_Construct(Matrix3* matrix);
+void Matrix3_Translate(Matrix3* matrix, float x, float y);
+void Matrix3_Rotate(Matrix3* matrix, float angle);
+void Matrix3_Scale(Matrix3* matrix, float x, float y);
 bool Image_IsScreen3D(const Image* image);
 
 // A canvas for one block of code: changes on it leave the first one alone.

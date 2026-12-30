@@ -639,8 +639,8 @@ def test(address, spec, cases, seed):
     b.keep_programs()
     hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
-    while ran < cases or (ran < 40 * cases and way() < 2 * len(jumps) and time.time() - start < SECONDS):
+    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG + emugraphics.LONG; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
+    while ran < cases or (ran < (160 if name in emugraphics.WIDE else 40) * cases and way() < 2 * len(jumps) and time.time() - start < SECONDS * (4 if name in emugraphics.WIDE else 1)):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
             kind = kind.replace("const ", "")
@@ -741,14 +741,14 @@ def test(address, spec, cases, seed):
             if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
         words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False; visited.clear()
-        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
+        put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 40_000_000 if name in emugraphics.LONG else 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
         stuck += want is None and "did not finish" in why; long = long or stuck == 10 and not done  # one that often goes round for ever is mostly given up early, one that never ends in time gets more
         if want is None or last[1]: skipped += 1; continue  # it can not stand this, or it can not happen
         for a in visited:
             if any((a, t) not in seen for t in jumps[a]): cases_ = front.setdefault(a, []); cases_.append((dict(regs), dict(stack), dict(pokes))); len(cases_) > 8 and cases_.pop(RANDOM.randrange(8))
         if way() > before: pokes_kept.append((dict(regs), dict(stack), dict(pokes)))
-        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 9_000_000 if long else 900_000); seen.clear(); seen.update(ways); done += 1
-        mask = {"bool": 0xFF, "void": 0, "float": 0, "double": 0}.get(result, 0xFFFFFFFF); wrong = []
+        put(); last[0] = None; ways = dict(seen); got, why = b.run(entry, words, regs, pops, 60_000_000 if name in emugraphics.LONG else 9_000_000 if long else 900_000); seen.clear(); seen.update(ways); done += 1
+        mask = {"bool": 0xFF, "std::uint8_t": 0xFF, "void": 0, "float": 0, "double": 0}.get(result, 0xFFFFFFFF); wrong = []
         if got is None: wrong = [f"ours: {why}"]
         else:
             if (want["eax"] ^ got["eax"]) & mask: wrong.append(f"result {want['eax'] & mask:#x}, ours {got['eax'] & mask:#x}")

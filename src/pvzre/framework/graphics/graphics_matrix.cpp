@@ -1,11 +1,12 @@
 // Matrices of three rows with three numbers, and rectangles with fractions (re/framework_small.md, re/framework_blits.md).
+#include <cmath>
+
 #include "framework/graphics/graphics_shared.h"
 
 namespace pvzre::graphics {
 namespace {
 constexpr int kSide = 3;
 }
-struct Matrix3 { float at[kSide][kSide]; };
 struct Vector3 { float x, y, z; };
 
 Matrix3* Matrix3_ConstructEmpty(Matrix3* matrix) { return matrix; }
@@ -46,6 +47,38 @@ Vector3* Matrix3_TransformVector(const Matrix3* matrix, Vector3* result, const V
     return result;
 }
 REPLACE(0x5F6CE0, 8, Matrix3_TransformVector, ecx, s0, s1)
+
+Matrix3* Matrix3_Construct(Matrix3* matrix) {
+    Matrix3_SetIdentity(Matrix3_ConstructEmpty(matrix));
+    return matrix;
+}
+REPLACE(0x5F6D90, 0, Matrix3_Construct, ecx)
+
+Matrix3* Matrix3_Assign(Matrix3* matrix, const Matrix3* from) {
+    *matrix = *from;
+    return matrix;
+}
+REPLACE(0x5F6DB0, 4, Matrix3_Assign, ecx, s0)
+
+// Each of these comes after what the matrix does already.
+void Matrix3_Translate(Matrix3* matrix, float x, float y) {
+    const Matrix3 step = {{{1, 0, x}, {0, 1, y}, {0, 0, 1}}};
+    Matrix3_Multiply(&step, matrix, matrix);
+}
+REPLACE_VOID(0x5F6DE0, 8, Matrix3_Translate, ecx, s0, s1)
+
+void Matrix3_Rotate(Matrix3* matrix, float angle) {
+    const float across = static_cast<float>(-std::sin(static_cast<double>(angle))), along = static_cast<float>(std::cos(static_cast<double>(angle)));
+    const Matrix3 step = {{{along, -across, 0}, {across, along, 0}, {0, 0, 1}}};
+    Matrix3_Multiply(&step, matrix, matrix);
+}
+REPLACE_VOID(0x5F6E30, 4, Matrix3_Rotate, ecx, s0)
+
+void Matrix3_Scale(Matrix3* matrix, float x, float y) {
+    const Matrix3 step = {{{x, 0, 0}, {0, y, 0}, {0, 0, 1}}};
+    Matrix3_Multiply(&step, matrix, matrix);
+}
+REPLACE_VOID(0x5F6EB0, 8, Matrix3_Scale, ecx, s0, s1)
 
 // What two rectangles share; all 0 if they lie apart.
 RectDouble* RectDouble_Intersection(const RectDouble* a, RectDouble* shared, const RectDouble* b) {

@@ -2,9 +2,6 @@
 #include "framework/graphics/graphics_shared.h"
 
 namespace pvzre::graphics {
-struct SharedImage { Image* image; int users; };
-struct SharedImageRef { SharedImage* shared; Image* own; bool deletesOwn; };  // its own one comes first
-
 namespace {
 constexpr int kHasUnusedImages = 0x4AC;  // of the program: it lets go of them later
 
