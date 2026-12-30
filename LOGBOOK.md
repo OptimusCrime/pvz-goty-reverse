@@ -1,19 +1,30 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): in batches by area, each function the same as the original in the emulator (`re/verified.csv`), then all together in the running game
-   (`tools/play_made.py`). 1,451 functions are joined (1,248 of the game itself, of about 2,300; 203 of the framework's windows). Next: prove the drafts (`*.cpp.draft` in `src/pvzre/game`: particles, saving and players; written, never tested, not built),
-   then the remaining drawing (shop, almanac, choice of plants, pool), constructors of the screens, Zombatar, credits, loading, and the rest of the framework (lists, text fields, managers, pictures, fonts, sound).
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): @@FUNCTIONS@@ functions are joined, all of the game's own code but the start that asks Steam, the licence client and a few small pieces; about four fifths of the framework.
+   Next: the functions of `re/verified.csv` with `ok` 0 (ways not seen yet), then what is still the original's (below), then the program without the original's exe.
+   Still the original's in the framework: adverts and network, crash report and debug dialogs, writing and reading PNG and JPEG, tests of the graphics card, the cache of fonts and surfaces, the start of DirectDraw and of the program as far as not listed as ours.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
 ## Open questions
+- One recorded game (level 45) hung once at its start with an empty trace; 16 repeats were fine. Not explained.
 - Does the observer work in the real game? Checked only on our own programs so far (`pvzre.dll` does).
 - A drag that leaves the window to the left or above is recorded wrongly by the original (12 bits without a sign); not cured.
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2026-12-30: the rest of the game and most of the framework
+- From 1,451 to @@FUNCTIONS@@ functions: particles, saving, all screens and their constructors, dialogs, definitions and groups of resources, drawing; of the framework containers, triangles, pictures, fonts, Direct3D, files, XML, resources, sound, the program's loop.
+- **In the running game:** nine recorded games (levels 3, 15, 25, 45, modes 18, 24, 51, 61, menu 109; 9,001 updates each) the same with 4,335 of our functions. In the emulator eight whole levels, with the 1,936 functions of the morning.
+- Two mistakes only the running game showed, both in recording and playing back, not in the game: our functions called hooked functions directly, past the hook; and the framework's `SexyAppBase_PlaySample`, now ours, was taken for the game's list of sounds
+  because the asker lay in our DLL. The list says itself that it asks now (`replay/seams.h`). Found by halving 694 functions in twelve games.
+- Calls between ours are direct now where the types agree (`tools/settle.py`). The check of sizes found four places that passed a number of another width, one of them a float as a whole number; it refuses that now.
+- Source in folders by subject (`re/source_structure.md`): the original's debug path names the project, not its folders, so the layout is ours. Names for places in the tables of virtual functions (`game/object_calls.h`).
+- `re/functions.csv` has the names of our proven source now, one name per function (1,069 differed, mostly placeholders with an address).
+- The tester: areas are rows of a table (`AREAS`), `--names`, `--note`. A bench of one area changed the test of another (three bytes cleared on the original's side only): a false alarm, cured.
+
 ### 2026-12-29, night: all functions in the running game, levels nobody plays
 - 1,157 functions together: whole DLL in the real recording (28,499 updates), every checksum the same. One mistake found by it: `Zombie_Update` read the level of zombies in the main menu, which have none.
 - **Made-up player** (`tools/play_made.py`): levels, modes and menu screens are recorded with nobody at the computer, played back by the original, then by ours. `tools/find_wrong.py` finds the function that differs by halving.

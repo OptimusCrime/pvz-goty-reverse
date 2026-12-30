@@ -160,7 +160,6 @@ class Bench:
             self.words = [m.alloc(0x38) for _ in range(10)]; m.put(m.app + 0x9B0, *self.words)
             for i, w in enumerate(self.words): m.write(w + 4, b"word%d" % i); m.put(w + 0x14, 5, 15); m.put(w + 0x30, 0, 15)
         if sounds: from emusound import Sounds; self.outside = []; self.widgets = Sounds(self)
-        if graphics: self.outside = []; self.widgets = emugraphics.Drawing(self)
         if widgets: from emuwidgets import Widgets; self.outside = []; self.widgets = Widgets(self)  # windows of the framework
         if not (crowd or desk or particles or widgets or dialogs or sounds or area): emumake.numbers(self)
         if dialogs: import emudialogs; emudialogs.prepare(self)  # the game's own dialogs
@@ -296,10 +295,6 @@ def sounds():
     """The level with managers of sounds and music."""
     global SOUNDS
     SOUNDS = SOUNDS or Bench(sounds=True); return SOUNDS
-def graphics():
-    """The level with pictures, canvases and fonts made by hand."""
-    global GRAPHICS
-    GRAPHICS = GRAPHICS or Bench(graphics=True); return GRAPHICS
 def widgets():
     """Windows of the framework with their widgets, for its own files."""
     global WIDGETS
