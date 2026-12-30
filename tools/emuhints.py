@@ -199,8 +199,8 @@ def of_this_kind(b, pokes, mine, give, rng, exact):
 
 @hint("ZenGarden_PlacePottedPlant")
 def from_the_barrow(b, pokes, mine, give, rng, exact):
-    m = b.m; pots = [m.user + 0x388 + 0x58 * i for i in range(m.u32(m.user + 0x37C))]
-    if pots and rng.random() < .3: [pokes.__setitem__((p + 4, 4), 0) for p in pots]; pokes[rng.choice(pots) + 4, 4] = 2; [pokes.__setitem__((p, 4), rng.choice((0x10, 0x13, 0x18, 0x2B, 1))) for p in pots]; pokes[m.u32(m.app + 0x93C) + 8, 4] = 3  # a water plant, in the water garden
+    m = b.m; pots = [m.user + 0x388 + 0x58 * i for i in range(4)]
+    if rng.random() < .3: pokes[m.user + 0x37C, 4] = len(pots); [pokes.__setitem__((p + 4, 4), 0) for p in pots]; pokes[rng.choice(pots) + 4, 4] = 2; [pokes.__setitem__((p, 4), rng.choice((0x10, 0x13, 0x18, 0x2B, 1))) for p in pots]; pokes[m.u32(m.app + 0x93C) + 8, 4] = 3  # a water plant, in the water garden
 @hint("ZenGarden_MovePlant")
 def effect_that_was_never(b, pokes, mine, give, rng, exact):
     p = of(b, "Plant*", mine)

@@ -223,7 +223,7 @@ address,name,source,ok,ways
 0x00411fa0,Board_UpdateMouse,game/board/board_pointer.cpp,1,94
 0x004123f0,Board_UpdateToolTip,game/board/board_tooltip.cpp,1,188
 0x00413190,Board_FireCannon,game/board/board_clicks.cpp,1,12
-0x00413250,Board_ClickWithPlant,game/board/board_plant_click.cpp,0,284
+0x00413250,Board_ClickWithPlant,game/board/board_plant_click.cpp,1,284
 0x00414480,Hit_AsPlant,game/board/board_hits.cpp,1,4
 0x004144b0,Tutorial_ShowArrow,game/board/message_texts.cpp,1,6
 0x00414530,Board_StopTutorialArrow,game/board/board_advice.cpp,1,6
@@ -398,11 +398,11 @@ address,name,source,ok,ways
 0x00422d50,Challenge_Construct,game/modes/mode_update.cpp,1,4
 0x00422ec0,Beghouled_ReadField,game/modes/mode_match_questions.cpp,1,4
 0x00422f20,Challenge_Start,game/modes/mode_update.cpp,1,74
-0x00423280,Challenge_InitLevel,game/modes/mode_level.cpp,0,214
+0x00423280,Challenge_InitLevel,game/modes/mode_level.cpp,1,214
 0x00423ce0,Beghouled_CanTurnFour,game/modes/mode_match_questions.cpp,1,14
 0x00423d20,Beghouled_TurnMakesRun,game/modes/mode_match_questions.cpp,1,16
 0x00423db0,Beghouled_SquareOfFourAt,game/modes/mode_match_questions.cpp,1,8
-0x00423e10,BeghouledTwist_Click,game/modes/mode_match_twist.cpp,0,94
+0x00423e10,BeghouledTwist_Click,game/modes/mode_match_twist.cpp,1,94
 0x004241f0,Beghouled_StartMoving,game/modes/mode_match_play.cpp,1,6
 0x00424260,Beghouled_SwapMakesRun,game/modes/mode_match_questions.cpp,1,14
 0x004242e0,Beghouled_DragPlant,game/modes/mode_match_play.cpp,1,64
@@ -1214,7 +1214,7 @@ address,name,source,ok,ways
 0x004667d0,Plant_UpdateScaredy,game/plants/plant_kinds_ground.cpp,1,40
 0x004669b0,Plant_UpdateTorchwood,game/plants/plant_kinds_ground.cpp,1,22
 0x00466a90,Plant_SquashLand,game/plants/plant_kinds_attack.cpp,1,20
-0x00466b80,Plant_FindSquashTarget,game/plants/plant_kinds_attack.cpp,0,64
+0x00466b80,Plant_FindSquashTarget,game/plants/plant_kinds_attack.cpp,1,64
 0x00466d70,Plant_UpdateSquash,game/plants/plant_kinds_attack.cpp,1,40
 0x00467180,Plant_UpdateDoomOrIceCharge,game/plants/plant_kinds_attack.cpp,1,14
 0x004672b0,Plant_UpdateBlover,game/plants/plant_kinds_attack.cpp,1,8
@@ -2010,7 +2010,7 @@ address,name,source,ok,ways
 0x0052bfc0,ZenGarden_FreePot,game/garden/garden_questions.cpp,1,20
 0x0052c090,ZenGarden_PlacePot,game/garden/garden_plants.cpp,1,8
 0x0052c140,ZenGarden_PlantPrice,game/garden/garden_questions.cpp,1,22
-0x0052c1d0,ZenGarden_SellPlant,game/garden/garden_sell.cpp,0,84
+0x0052c1d0,ZenGarden_SellPlant,game/garden/garden_sell.cpp,1,84
 0x0052c950,ZenGarden_GrowPlant,game/garden/garden_tools.cpp,1,24
 0x0052cb70,ZenGarden_WishMet,game/garden/garden_plants.cpp,1,36
 0x0052ccf0,ZenGarden_AnyThirsty,game/garden/garden_questions.cpp,1,6
@@ -2043,7 +2043,7 @@ address,name,source,ok,ways
 0x0052f590,ZenGarden_Update,game/garden/garden_update.cpp,1,32
 0x0052f750,ZenGarden_FindSnail,game/garden/garden_snail.cpp,1,6
 0x0052f790,ZenGarden_NextGarden,game/garden/garden_shop.cpp,1,42
-0x0052fb40,ZenGarden_PlacePottedPlant,game/garden/garden_move.cpp,0,24
+0x0052fb40,ZenGarden_PlacePottedPlant,game/garden/garden_move.cpp,1,24
 0x0052fcd0,ZenGarden_IntoWheelbarrow,game/garden/garden_plants.cpp,1,4
 0x0052fd60,ZenGarden_InWheelbarrow,game/garden/garden_questions.cpp,1,6
 0x0052fda0,ZenGarden_PixelToColumn,game/board/board_places.cpp,1,18
@@ -2142,7 +2142,7 @@ address,name,source,ok,ways
 0x00539990,Zombie_UpdateType20,game/zombies/zombie_bungee.cpp,1,42
 0x00539b60,Zombie_LosePogo,game/zombies/zombie_damage.cpp,1,6
 0x00539c60,Zombie_IsBouncing,game/zombies/zombie_basics.cpp,1,4
-0x00539c80,Zombie_UpdateType18,game/zombies/zombie_kinds.cpp,0,60
+0x00539c80,Zombie_UpdateType18,game/zombies/zombie_kinds.cpp,1,60
 0x00539f30,Zombie_CatapultThrow,game/zombies/zombie_vehicles.cpp,1,8
 0x0053a090,Zombie_CatapultFindTarget,game/zombies/zombie_vehicles.cpp,1,44
 0x0053a1d0,Zombie_UpdateCatapult,game/zombies/zombie_vehicles.cpp,1,30
@@ -2266,7 +2266,7 @@ address,name,source,ok,ways
 0x00546410,Zombie_FreeWithAttachment,game/zombies/zombie_ends.cpp,1,6
 0x00546460,Zombie_CanBeSlowed,game/zombies/zombie_conditions.cpp,1,34
 0x005464e0,Zombie_CanBeFrozen,game/zombies/zombie_conditions.cpp,1,32
-0x00546550,Zombie_CanBeTarget,game/zombies/zombie_places.cpp,0,98
+0x00546550,Zombie_CanBeTarget,game/zombies/zombie_places.cpp,1,98
 0x00546760,Zombie_RiseFromGrave,game/zombies/zombie_shape.cpp,1,46
 0x00546b30,Zombie_FitsWaterRow,game/zombies/zombie_basics.cpp,1,26
 0x00546b80,Zombie_HitBox,game/zombies/zombie_places.cpp,1,4
@@ -2846,7 +2846,7 @@ address,name,source,ok,ways
 0x005824e0,DDImage_NormalBltMirror,framework/graphics/blit_surface_draw.cpp,1,336
 0x005865c0,DDImage_AdditiveBlt,framework/graphics/blit_surface_draw.cpp,1,108
 0x00588420,DDImage_AdditiveBltMirror,framework/graphics/blit_surface_draw.cpp,1,108
-0x0058a260,DDImage_Blt,framework/graphics/blit_surface_choose.cpp,0,40
+0x0058a260,DDImage_Blt,framework/graphics/blit_surface_choose.cpp,1,40
 0x0058a5e0,DDImage_BltMirror,framework/graphics/blit_surface_choose.cpp,1,6
 0x0058a6b0,DDImage_BltF,framework/graphics/blit_surface_turn.cpp,1,10
 0x0058a850,DDImage_BltRotated,framework/graphics/blit_surface_turn.cpp,0,1144

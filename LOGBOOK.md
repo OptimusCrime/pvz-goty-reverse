@@ -1,9 +1,9 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,379 functions are joined, all of the game's own code but the start that asks Steam, the licence client and a few small pieces; about four fifths of the framework.
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,394 functions are joined, all of the game's own code but the start that asks Steam, the licence client and a few small pieces; about four fifths of the framework.
    Next: the functions of `re/verified.csv` with `ok` 0 (ways not seen yet), then what is still the original's (below), then the program without the original's exe.
-   Still the original's in the framework: adverts and network, crash report and debug dialogs, writing and reading PNG and JPEG, tests of the graphics card, the cache of fonts and surfaces, the start of DirectDraw and of the program as far as not listed as ours.
+   Still the original's in the framework: adverts and network, crash report, the clock of the measurements, the cache of fonts and surfaces, zlib and the C library, the start (`WinMain`).
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -16,13 +16,18 @@
 
 ## Session log
 ### 2026-12-30: the rest of the game and most of the framework
-- From 1,451 to 4,379 functions: particles, saving, all screens and their constructors, dialogs, definitions and groups of resources, drawing; of the framework containers, triangles, pictures, fonts, Direct3D, files, XML, resources, sound, the program's loop.
-- **In the running game:** nine recorded games (levels 3, 15, 25, 45, modes 18, 24, 51, 61, menu 109; 9,001 updates each) the same with 4,335 of our functions. In the emulator eight whole levels, with the 1,936 functions of the morning.
+- From 1,451 to 4,394 functions: particles, saving, all screens and their constructors, dialogs, definitions and groups of resources, drawing; of the framework containers, triangles, pictures, fonts, Direct3D, files, XML, resources, sound, the program's loop.
+- **In the running game:** all 44 recorded levels, modes and menu screens the same with 4,379 of our functions, nine of them again with 4,394 (9,001 updates each). 2,188 functions ran in them and are `observed` now (`re/in_game.csv`; 1,074 before).
+- **One by one:** 4,371 of 4,394 agree in every case and have shown every way; the other 23 agree too, but some of their ways were never taken (`re/verified.csv`, `ok` 0).
+- What the full run found at its end: drawing on solid ground read the ground where the picture is clear (the original goes by runs and leaves it alone); texts of almanac and credits freed in the wrong order; a yes that is neither 0 nor 1 (`Zombie_CanBeTarget`).
+  None of the three changed a recorded game. `ZenGarden_SellPlant`'s false alarm is explained: the test made up a plant of kind 66, whose name lies behind the list.
 - Two mistakes only the running game showed, both in recording and playing back, not in the game: our functions called hooked functions directly, past the hook; and the framework's `SexyAppBase_PlaySample`, now ours, was taken for the game's list of sounds
   because the asker lay in our DLL. The list says itself that it asks now (`replay/seams.h`). Found by halving 694 functions in twelve games.
 - Calls between ours are direct now where the types agree (`tools/settle.py`). The check of sizes found four places that passed a number of another width, one of them a float as a whole number; it refuses that now.
 - Source in folders by subject (`re/source_structure.md`): the original's debug path names the project, not its folders, so the layout is ours. Names for places in the tables of virtual functions (`game/object_calls.h`).
 - `re/functions.csv` has the names of our proven source now, one name per function (1,069 differed, mostly placeholders with an address).
+- The tools that go by the kind of a container's copy read the old names from `re/container_copies.csv`. `check_pvzre.py`'s stand-in program has functions of its own in the game's places: when one of ours comes to stand there, add it to `STANDS`.
+- Checks of the rules in the emulator stop with "did not finish" when too much runs beside them (six at once and a full test): alone they pass.
 - The tester: areas are rows of a table (`AREAS`), `--names`, `--note`. A bench of one area changed the test of another (three bytes cleared on the original's side only): a false alarm, cured.
 
 ### 2026-12-29, night: all functions in the running game, levels nobody plays
@@ -39,7 +44,7 @@
 - The running game crashed after 800 updates with the windows' functions, the emulator had said nothing: a menu that closes itself takes its parent out of the manager during its turn; the original keeps the manager in one loop
   and asks again in the other, ours asked again in both. The bench does such things now and finds the old mistake. **A game that stopped early was called "the same"** by `session.py`: it is a failure now.
 - `noted1` can no longer be played back exactly, not by the original either: recorded before moves that are not written were held back (22:22). `noted2` takes its place.
-- Open: `ZenGarden_SellPlant` shows a false alarm now and then (a text that is an address on the stack).
+- `ZenGarden_SellPlant` shows a false alarm now and then (explained on 2026-12-30).
 - Level 18 showed one more gap in playing back: a file written by an update before it counts itself was taken by the original's player, which knows nothing of it; everything after was read wrongly. Cured (`turns.cpp`).
 - Joined since: drawing (36), introduction, Dave, lessons, shop, menus (55), windows and buttons of the framework (203). Files that wait for their proof are called `.cpp.draft`.
 - The tester is stricter: reading through a null pointer (first 4 KB) is now a difference, or leaves the case out if the original does it. It showed a dozen wrong orders of asking in ours. `--rounds`: ways seen in several rounds add up.
