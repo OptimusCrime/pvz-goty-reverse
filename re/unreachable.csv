@@ -911,7 +911,7 @@ Board_LoadScenePictures,0x40d746->0x40d986,the name of the group has at least 20
 Board_LoadScenePictures,0x40d79e->0x40d986,the name of the group has at least 20 letters: always in memory of its own
 Board_DrawTestFrames,0x41d5aa->0x41d620,Board_NextZombie passes over zombies that are gone
 Board_TrySave,0x40c25c->0x40c26b,the name of a saved level has at least 20 letters (0x45c997)
-AlmanacCard_DrawMower,0x4772f4->0x4774d2,there are four kinds of mowers; for another one the original returns a word it never set
+AlmanacCard_DrawMower,0x4772f4->0x4774d2,only Mower_Draw comes here (through 0x478050): with the kind its start gave (0 1 or 2) or with 3; another kind returns a word never set
 AlmanacCard_AddCached,0x478168->0x47817b,a pool always has a free node after 0x47814a made room: the node was written to before the question
 Almanac_DrawIndex,0x403ea5->0x403eb4,the text made just before has parts written in the program that are longer than 15 letters: it always lies outside the string
 Almanac_DrawPlants,0x40409d->0x4040ac,the text made just before has parts written in the program that are longer than 15 letters: it always lies outside the string
@@ -1057,3 +1057,25 @@ ContinueDialog_ButtonReleased,0x437649->0x43764b,the empty text is always inside
 ContinueDialog_ButtonReleased,0x437732->0x437741,a fixed name of 17 letters
 ContinueDialog_ButtonReleased,0x437756->0x437758,a fixed name of 10 letters
 ContinueDialog_Construct,0x43717c->0x43718b,a fixed name of 17 letters
+AwardScreen_DrawNewPlant,0x4088e3->0x4088e5,the heading at 0x6EB81C is always 11 letters and lies inside its text
+AwardScreen_DrawAchievements,0x408b16->0x408b25,the heading at 0x6EB828 is always 20 letters and never fits inside its text
+AwardScreen_DrawAchievements,0x408b97->0x408b99,the loop has just compared the same place with the same count
+AwardScreen_DrawAchievements,0x408bd9->0x408bdb,the loop has just compared the same place with the same count
+AwardScreen_DrawAchievements,0x408c2b->0x408c2d,the loop has just compared the same place with the same count
+AwardScreen_DrawAchievements,0x408c8f->0x408c91,the loop has just compared the same place with the same count
+AwardScreen_DrawAchievements,0x408d82->0x408d84,the loop has just compared the same place with the same count
+AwardScreen_DrawAchievements,0x408e62->0x408e64,the loop has just compared the same place with the same count
+AwardScreen_DrawAchievements,0x408e99->0x408e9b,the loop has just compared the same place with the same count
+Store_DrawItem,0x4998ea->0x4998f9,the pattern at 0x6F95B0 is always 21 letters and never fits inside its text
+StoreScreen_Draw,0x49a430->0x49a432,the pattern at 0x6F95E8 is always 12 letters and lies inside its text
+SeedChooser_Draw,0x492ef0->0x492fa7,the number of places is 40 or 48 and never 0
+SeedChooser_Draw,0x492f0b->0x492f9c,the loop ends before 48 so the kind is never 48
+TreeOfWisdom_Draw,0x430b40->0x430b4f,the pattern at 0x6ED2CC is always 23 letters and never fits inside its text
+MainMenu_DrawOverlay,0x44f569->0x44f5e6,the version text at 0x6EEA18 is always 46 letters and never fits inside its text
+MainMenu_DrawOverlay,0x44f5c6->0x44f5d5,the version text at 0x6EEA48 is always 29 letters and never fits inside its text
+MainMenu_DrawOverlay,0x44f678->0x44f6da,without a player the function has returned at its start and nothing between takes the player away
+Store_DrawSlot,0x499f12->0x499f18,the words at 0x6F95CC are always 13 letters and lie inside their text
+Store_DrawSlot,0x499fb4->0x499fb6,the words at 0x6F95DC are always 10 letters and lie inside their text
+TreeOfWisdom_Draw,0x430a34->0x430a43,the made name (pattern 0x6ED2AC) is at least 18 letters and never fits inside its text
+TreeOfWisdom_Draw,0x43080c->0x430813,Board_HitTest finds the tree (0x15) only while the hand holds the food (0x11)
+MainMenu_DrawOverlay,0x44f260->0x44f262,every button gets six colours when it is made (0x559A90 and 0x55CB30)

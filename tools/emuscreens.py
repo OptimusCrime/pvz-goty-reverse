@@ -17,7 +17,7 @@ for a in (0x4772D0, 0x477510, 0x477850): ONLY[a] = CARD
 for a in (0x478050, 0x4780C0, 0x477F00): ONLY[a] = CARD
 
 THINGS = REPLACED + 0x3800
-ASKS = (0x45ABB0, 0x44F020)  # functions that ask for an open dialog
+ASKS = (0x492D60, 0x45ABB0, 0x44F020)  # functions that ask for an open dialog
 
 def prepare(b):
     """Room for the screens, made once with the level."""
@@ -30,7 +30,7 @@ def prepare(b):
     for i in range(0, 0x180, 4): m.put(table + i, THINGS + i); m.actions[THINGS + i] = called(i)
     for a in (*d.things, *d.pictures): m.put(a, table)
     for a in d.pictures: m.put(a + 0x24, 200, 160, 1, 1)
-    d.keys = m.alloc(0x200); d.games = m.alloc(0x200); d.buttons = [m.alloc(0x120) for _ in range(76)]; d.colours = m.alloc(0x20); d.tip = m.alloc(0x80); d.menu = m.alloc(0x170); d.imitater = m.alloc(0x194); d.chooser = m.alloc(0xD40)
+    d.keys = m.alloc(0x200); d.games = m.alloc(0x200); d.buttons = [m.alloc(0x120) for _ in range(76)]; d.colours = m.alloc(0x20); d.tip = m.alloc(0x80); d.menu = m.alloc(0x170); d.award = m.alloc(0xDC); d.parts = m.alloc(0x18 * 4); d.store = m.alloc(0x250); d.list = m.alloc(0xD0); d.titles = m.alloc(0x60); d.imitater = m.alloc(0x194); d.chooser = m.alloc(0xD58)
     dialog = m.u32(m.u32(m.app) + 0x124)
     for a in ASKS: ONLY[a] = ONLY.get(a, BLEND) | {dialog: ((), 1, 4, None, {}, lambda x: int(x.arg(0) == x.u32(b.drawing.flags + 0x3C)))}
 
@@ -128,3 +128,62 @@ def imitater(s):
 ONLY[0x4459F0] = BLEND | {0x527CA0: WIDE[0x527CA0]}
 ONLY[0x445780] = ONLY.get(0x445780, BLEND) | SHAPES | BUTTON
 ONLY[0x45ABB0] = ONLY.get(0x45ABB0, BLEND) | {0x6A20FD: ((), 0, 0, None, {}, lambda x: x.u32(x.b.drawing.flags + 0x44))}
+
+# awards, achievements, the shop
+told = lambda x: (words(x, x.edi, x.b.screens.name + str(x.arg(0)).encode()), x.edi)[1]
+AWARDS = BLEND | TEXTS | {0x527CA0: WIDE[0x527CA0], 0x527D50: (("ecx",), 0, 0, None, {0: chars}, named), 0x45BEC0: ((), 1, 4, None, {}, told), 0x45BF60: ((), 1, 4, None, {}, told), 0x45B6F0: ((), 2, 8, None, {0: lambda x, v: 0}, lambda x: (words(x, x.arg(0), x.b.screens.name), x.arg(0))[1]), 0x59F130: (("ecx",), 3, 12, 0, {1: emudraw.some_text}, None), 0x5A08F0: (("ecx",), 8, 32, 0, {1: 16, 2: emudraw.some_text}, 5)}
+for a in (0x401160, 0x4085D0, 0x408790, 0x4089C0): ONLY[a] = AWARDS
+ONLY[0x408790] = AWARDS | {0x63E300: ((), 0, 0, None, {}, lambda x: x.u32(x.b.drawing.flags + 0x44) & 1), 0x59FCC0: (("ecx",), 4, 16, 0, {}, None)}
+ONLY[0x4997A0] = AWARDS | {0x52B8F0: (("edx", "ecx", "eax"), 2, 8, 1, {}, None)}
+ONLY[0x499CE0] = AWARDS | {0x4997A0: (("ecx", "edx", "esi"), 2, 8, 2, {4: flag}, None)}
+ONLY[0x49A030] = AWARDS | {0x499CE0: ((), 4, 16, 1, {}, None), 0x45ABB0: (("ecx",), 1, 4, 1, {}, None)}
+@state("AchievementsScreen_Draw", "AwardScreen_DrawPage", "AwardScreen_DrawNewPlant", "AwardScreen_DrawAchievements")
+def awards(s):
+    d = s.b.screens; r = s.rng; d.name = r.choice((b"short", b"a longer text than sixteen")); s.set(s.d.flags, {0x44: r.choice((2, 101)), 0x48: r.choice((0, 3, 29, 30))}); s.give("screen", d.list if s.name == "AchievementsScreen_Draw" else d.award)
+    s.set(d.award, {0x48: 800, 0x4C: 600, 0xB0: s.app}); n = r.randrange(4); s.set(d.award, {0xCC: d.parts, 0xD0: d.parts + 0x18 * n}); [s.set(d.parts + 0x18 * i, {0: r.randrange(21), 0x14: r.randrange(-50, 600)}) for i in range(4)]
+    s.set(s.user, {0x50: r.randrange(1, 60)}); s.set(s.user, {0x24 + i: r.randrange(2) for i in range(21)}, 1); s.set(s.app, {0x320: d.keys, 0x9E0: r.randrange(2), 0x998: r.choice((0, d.things[0]))}); s.set(s.app, {0x9E4: r.random() < .3}, 1)
+    s.set(d.list, {0x20: d.keys, 0x4C: r.choice((600, 12000)), 0xA8: s.app, 0xBC: r.randrange(2), 0xC0: 700, 0xC4: 450, 0xC8: 80, 0xCC: 90}); s.set(0x72F3A8, {0: r.choice((0, s.m.u32(0x72F15C)))}); at = [s.m.i32(0x72C970 + 4 * i) for i in range(4)] if s.chance(.5) else [700, 450, 80, 90]
+    s.set(d.keys, {0x108: at[0] + r.choice((-1, 0, 5, 5, 5, at[2] - 1, at[2])), 0x10C: at[1] + r.choice((-1, 0, 5, 5, 5, at[3] - 1, at[3]))})
+    for i, n in enumerate(("title", "name", "words")): t = d.titles + 0x20 * i; s.give(n, t); text(s, t, r.choice((b"", b"some words", b"more words than fit inside")))
+@state("Store_DrawItem", "Store_DrawSlot", "StoreScreen_Draw")
+def shop(s):
+    d = s.b.screens; r = s.rng; a = d.store; s.give("store", a); d.name = r.choice((b"short", b"a longer text than sixteen")); item = r.choice((*range(31), 1, 21)); s.give("item", item); s.give("place", r.randrange(8)); s.set(s.d.flags, {0x44: r.choice((2, 101)), 0x48: r.choice((0, 3, 29, 30))})
+    s.set(a, {0x16C: s.app, 0x174: d.buttons[0], 0x180: r.randrange(130), 0x1B0: r.randrange(4), 0x1B4: r.choice((item, 3, -1 & 0xFFFFFFFF)), 0x1B8: r.choice((0, 0, 4)), 0x1C0: r.choice((0, 2)), 0x1C4: r.choice((0, -3))}); s.set(a, {0x1BC: r.random() < .7, 0x1CC: r.randrange(2)}, 1); s.set(d.buttons[0], {0x66: r.random() < .3}, 1)
+    s.set(s.app, {0x320: d.keys, 0x9E0: r.randrange(2), 0x998: 0}); s.set(s.user, {0x50: r.choice((1, 10, 11, 20, 21, 25, 30, 31, 40, 41, 45, 50)), 0x54: r.choice((0, 7, 500, 99999)), 0x58: r.randrange(3)}); s.set(s.user, {0x1EC + 4 * i: r.choice((0, 0, 1, 3)) for i in range(30)}); s.mode(0, 43, 50)
+ONLY[0x408FA0] = AWARDS | BUTTON | {0x59F790: (("ecx",), 5, 20, 0, {}, None), 0x4085D0: (("ecx",), 3, 12, 0, {1: emudraw.some_text, 2: emudraw.some_text, 3: emudraw.some_text}, None), 0x408790: (("ecx",), 1, 4, 1, {}, None), 0x4089C0: ((), 2, 8, 1, {}, None), 0x63E300: ((), 0, 0, None, {}, lambda x: x.u32(x.b.drawing.flags + 0x44) & 1)}
+@state("AwardScreen_Draw")
+def award(s):
+    d = s.b.screens; r = s.rng; d.name = b"short"; s.give("screen", d.award); level = r.choice((1, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 7)); trophies = r.random() < .3
+    s.mode(*r.choice(((0,), (0,), range(1, 16), range(16, 51), range(51, 61), range(61, 71)))); s.set(d.award, {0xA0: d.buttons[0], 0xA4: d.buttons[1], 0xA8: d.buttons[2], 0xB0: s.app, 0xB4: r.randrange(200), 0xB8: r.choice((0, 0, 0, 0, 1, 2))}); s.set(d.award, {0xD8: r.random() < .1}, 1)
+    s.set(s.user, {0x50: level, 0x58: 1 if trophies else r.randrange(2)}); few = r.choice((0, .5, .8, 1)); s.set(s.user, {0x58 + 4 * i: 10 if trophies or r.random() < few else 0 for i in range(1, 100)})
+ONLY[0x492D60] = BLEND | TEXTS | BUTTON | {0x527CA0: WIDE[0x527CA0], 0x63E300: ((), 0, 0, None, {}, lambda x: x.u32(x.b.drawing.flags + 0x44) & 1), 0x529160: (("ebx",), 1, 4, 0, {}, None)}
+@state("SeedChooser_Draw")
+def seeds(s):
+    d = s.b.screens; r = s.rng; a = d.chooser; b = s.board; s.give("chooser", a); s.set(s.d.flags, {0x44: r.randrange(4), 0x48: r.choice((0, 3)), 0x3C: r.choice((0, 0, 0, 0, 0, 0, 3, 4))}); s.mode(0, 0, 31, 31, 43); d.pops = {0x124: 1}; s.set(s.app, {0x91C: r.choice((2, 2, 2, 3))})
+    s.set(a, {0x40: r.choice((0, -30)), 0x44: r.choice((0, 9)), 0xD28: s.app, 0xD2C: b, 0xD40: d.tip} | {0xA0 + 4 * i: d.buttons[i] for i in range(7)}); s.set(s.app, {0x998: r.choice((0, d.things[0])), 0x9E0: r.choice((0, 0, 1))}); s.set(s.app, {0x9E4: r.random() < .1}, 1)
+    s.set(s.user, {0x50: r.choice((3, 12, 35, 50)), 0x58: r.randrange(3)}); s.set(s.user, {0x1EC + 4 * i: r.randrange(2) for i in range(12)}); intro = s.m.u32(b + 0x174); s.set(intro, {0x2C: r.randrange(2), 0x34: r.random() < .8}, 1)
+    for i in range(49): s.set(a + 0xBC + 0x3C * i, {0: r.randrange(400), 4: r.randrange(500), 0x20: i, 0x24: r.choice((0, 1, 2, 3, 3, 3, 4)), 0x28: r.randrange(9), 0x34: -1 & 0xFFFFFFFF})
+def shown(s):
+    """The animations of the level that are there, by id."""
+    m = s.m; pool = m.u32(m.u32(s.app + 0x940) + 8); return [i for i in (m.u32(m.u32(pool) + 0xA0 * k + 0x9C) for k in range(min(m.u32(pool + 4), 64))) if i >> 16]
+TURNED = {0x5201C0: (("edx",), 4, 0, 1, {0: emudraw.some_text, 3: 36, 4: 16}, None)}  # a text through a matrix
+ONLY[0x4307A0] = BLEND | TEXTS | SHAPES | TURNED | {0x527CA0: WIDE[0x527CA0]}
+@state("TreeOfWisdom_Draw")
+def tree(s):
+    r = s.rng; b = s.board; s.mode(50); a = s.m.u32(b + 0x160); s.give("challenge", a); s.give("tree", a); s.set(a, {0: s.app, 4: b, 0x54: r.choice((0, 11, 11, 12, 14)), 0x58: r.choice((0, 19, 20, 21, 30, 31, 40, 54, 55, 60, 90)), 0x74: r.choice(shown(s)), 0xB8: r.randrange(40)} | {0x78 + 4 * i: r.choice(shown(s)) for i in range(6)})
+    s.set(s.user, {0x58 + 4 * 50: r.choice((0, 6, 7, 11, 12, 17, 18, 49, 50, 51, 300))}); s.set(s.d.flags, {0x44: r.choice((20, 100)), 0x48: r.choice((0, 3, 29))}); s.set(s.app, {0x320: s.b.screens.keys}); s.set(s.b.screens.keys, {0x108: r.choice((400, 10)), 0x10C: r.choice((300, 10))}); s.set(s.m.u32(b + 0x150), {0x30: r.choice((17, 17, 0, 6))})
+ONLY[0x44F070] = BLEND | TEXTS | SHAPES | {0x63E300: ((), 0, 0, None, {}, lambda x: x.u32(x.b.drawing.flags + 0x44) & 1), 0x59FC90: (("ecx",), 2, 8, 0, {}, None), 0x529160: (("ebx",), 1, 4, 0, {}, None), 0x526AE0: (("edi", "ebx"), 0, 0, 1, {}, None)}
+@state("MainMenu_DrawOverlay")
+def overlay(s):
+    d = s.b.screens; r = s.rng; a = d.menu; full = r.random() < .5; s.give("menu", a); s.set(s.d.flags, {0x44: r.randrange(4)})
+    s.set(a, {0x40: r.choice((0, -800)), 0xA4: s.app, 0xA8: d.buttons[0], 0xD4: d.buttons[1], 0xF0: r.choice((0, 1 << 16, 5)), 0xF4: r.choice(shown(s)), 0x134: r.choice(shown(s)), 0x138: r.choice((0, *shown(s)[:3], 7, 0x7FFFF)), 0x144: r.choice((1, 3, 9, 10, 13, 20, 24, 25, 33, 35, 40, 43, 50, 51, 65)), 0x14C: d.tip} | {0x128 + 4 * i: r.choice(shown(s)) for i in range(3)})
+    s.set(s.m.u32(s.m.u32(s.app + 0x940)), {0: d.parts, 8: 2}); s.set(d.parts, {0x28: r.choice((1, 1, 2)) << 16})
+    s.set(a, {0xEF: r.random() < .2, 0x150: r.random() < .7}, 1); s.set(d.buttons[0], {0x68: r.randrange(2), 0x69: r.randrange(2)}, 1); s.set(d.buttons[0], {0x78: s.d.long, 0x7C: s.d.long + 0x60}); s.set(d.buttons[1], {0x40: 300, 0x44: 400}); s.set(d.buttons[1], {0x64: r.randrange(2)}, 1)
+    s.set(s.app, {0x11C: r.randrange(2)}, 1); s.set(0x731C39, {0: r.randrange(2)}, 1); s.set(s.app, {0x998: r.choice((0, d.things[0])), 0x9E0: r.randrange(2)}); s.set(s.app, {0x9E4: r.random() < .3}, 1); s.set(s.user, {0x50: r.choice((1, 20))}); s.set(s.user, {0x58 + 4 * i: 10 if full or r.random() < .5 else 0 for i in range(100)}); s.set(s.user, {0x58: r.randrange(3)})
+ONLY[0x451640] = ONLY.get(0x451640, {}) | BLEND | TEXTS | SHAPES | TURNED | {0x59FC90: (("ecx",), 2, 8, 0, {}, None)}
+@state("GameSelector_DrawSign")
+def sign(s):
+    d = s.b.screens; r = s.rng; a = d.menu; s.give("menu", a)
+    s.set(a, {0x40: r.choice((0, -800)), 0x44: r.choice((0, 7)), 0xA4: s.app, 0xB4: d.buttons[0], 0xB8: d.buttons[1], 0xBC: d.buttons[2], 0xF4: r.choice(shown(s)), 0x140: r.choice((0, 0, 1, 2, 3))} | {0xF8 + 4 * i: r.choice(shown(s)) for i in range(6)})
+    for i in range(3): s.set(d.buttons[i], {0x40: r.randrange(-50, 500), 0x44: r.randrange(500), 0xC8: d.pictures[i], 0x15C: r.randrange(-9, 9), 0x160: r.randrange(-9, 9)})
+    text(s, s.user, r.choice((b"", b"Someone", b"Someone with a long name")))

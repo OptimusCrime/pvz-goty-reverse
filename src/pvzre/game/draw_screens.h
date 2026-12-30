@@ -27,6 +27,10 @@ ORIGINAL(0x5213C0, Colour*, Colour_Flash, (Colour* result, int period, int now),
 ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
 ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
+ORIGINAL(0x59F850, void, Graphics_DrawImagePartStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+ORIGINAL(0x59FC90, void, Graphics_Translate, (Graphics* g, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
+ORIGINAL(0x5A08F0, int, Graphics_WriteWordWrapped, (Graphics* g, const Rect* frame, const Text* text, int lineHeight, int align, int* widest, int rest, int* letters, int* lastWidth), STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 constexpr int kFull = 255;
 inline int ToByte(int value) { return value <= 0 ? 0 : value >= kFull ? kFull : value; }
 }  // namespace pvzre

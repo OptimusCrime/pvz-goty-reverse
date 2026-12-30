@@ -25,7 +25,7 @@ void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind co
 float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int column, int row);
 float Plant_PotHeight(PlantKind type, float size);
 void ZenGarden_DrawPottedPlant(Garden* garden, Graphics* g, float x, float y, PottedPlant* potted, float scale, bool withPot);
-ORIGINAL(0x4307A0, void, TreeOfWisdom_Draw, (Challenge* challenge, Graphics* g), STACK(0) REG(ecx, 1))
+void TreeOfWisdom_Draw(Challenge* tree, Graphics* g);
 
 ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
 bool Board_IsEnding(Board* board);
