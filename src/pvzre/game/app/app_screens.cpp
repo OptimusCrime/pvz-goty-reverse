@@ -30,7 +30,7 @@ REPLACE_VOID(0x454BB0, 0, App_CloseSeedChooser, esi)
 void App_StartPlaying(App* app) {
     App_CloseSeedChooser(app);
     Board_BeginPlay(app->board);
-    app->state = 3;
+    app->state = AppState::Playing;
 }
 REPLACE_VOID(0x454320, 0, App_StartPlaying, esi)
 
@@ -46,7 +46,7 @@ void App_NewLevel(App* app) {
     GameApp_ShowBoard(app);
     Board_StartLevel(app->board);
     app->levelEnded = 0;
-    app->state = 2;
+    app->state = AppState::Intro;
     GameApp_ShowSeedChooser(app);
     Intro_Start(app->board->intro);
 }

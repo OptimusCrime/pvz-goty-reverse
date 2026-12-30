@@ -18,7 +18,7 @@ void ZenGarden_SnailWakes(Garden* garden, GridItem* snail);
 
 namespace {
 enum State { kGoesLeft = 0x13, kTurnsLeft = 0x14, kGoesRight = 0x15, kTurnsRight = 0x16, kSleeps = 0x17, kGoesIn = 0x18, kComesOut = 0x19 };
-constexpr int kStays = 3, kAgain = 0, kMixing = 10, kStraight = 1, kHoldsChocolate = 13, kWokenAt = 20;
+constexpr int kStays = 3, kAgain = 0, kMixing = 10, kStraight = 1;
 constexpr float kPace = 6, kSize = 0.8f;
 constexpr double kCoinMiddle = 30;
 
@@ -33,7 +33,7 @@ Places PlacesOf(const Board& board) {
     if (board.scene == Scene::Aquarium) return {g_aquariumPots, 8};
     return {g_greenhousePots, 32};
 }
-bool IsHeldOut(const Garden& garden) { return garden.board->hand->holds == kHoldsChocolate; }
+bool IsHeldOut(const Garden& garden) { return garden.board->hand->holds == Holds::Chocolate; }
 void TurnRound(Garden* garden, GridItem* snail, State turn) {
     snail->look = turn;
     Reanim_PlayAndStart(&AnimationOf(garden->app, snail->animation), names::partSnailTurns, kStays, kMixing, kPace);
@@ -43,7 +43,7 @@ void TurnRound(Garden* garden, GridItem* snail, State turn) {
 
 // The coin that is worth most for the way to it, or a place, rather one with a plant near its height.
 void ZenGarden_SnailThink(Garden* garden, GridItem* snail) {
-    constexpr int kGold = 2, kDiamond = 3, kFirstGoes = 3000, kLastGoes = 6000;
+    constexpr int kFirstGoes = 3000, kLastGoes = 6000;
     const float left = Distance(snail->x, snail->y, snail->goalX, snail->goalY);
     const Coin* best = nullptr;
     float least = 0;
@@ -51,8 +51,8 @@ void ZenGarden_SnailThink(Garden* garden, GridItem* snail) {
         if (c.collected || c.y != c.rest) continue;
         const float x = c.x, y = static_cast<float>(c.y + kCoinMiddle);
         float cost = Distance(snail->x, snail->y, x, y);
-        if (c.type == kGold) cost = static_cast<float>(cost - 40.0);
-        else if (c.type == kDiamond) cost = static_cast<float>(cost - 80.0);
+        if (c.type == CoinKind::Gold) cost = static_cast<float>(cost - 40.0);
+        else if (c.type == CoinKind::Diamond) cost = static_cast<float>(cost - 80.0);
         if (Distance(snail->goalX, snail->goalY, x, y) < 5) {  // it is already on the way there
             cost = static_cast<float>(cost - 20.0);
             cost = static_cast<float>(static_cast<double>(Curve_WholeNumber(kFirstGoes, kLastGoes, c.lying, 0, -40, kStraight)) + cost);
@@ -137,8 +137,8 @@ void CollectNearCoins(Garden* garden, const GridItem* snail) {
 void ZenGarden_UpdateSnail(Garden* garden, GridItem* snail) {
     Animation* body = &AnimationOf(garden->app, snail->animation);
     const int now = SecondsNow(nullptr);
-    if (garden->app->player->snailFedAt > now || garden->app->player->bought[kWokenAt] > now) {  // the clock was set back
-        garden->app->player->bought[kWokenAt] = 2;
+    if (garden->app->player->snailFedAt > now || garden->app->player->bought[wares::kSnail] > now) {  // the clock was set back
+        garden->app->player->bought[wares::kSnail] = 2;
         garden->app->player->snailFedAt = 0;
     }
     const bool chocolate = SecondsNow(nullptr) - garden->app->player->snailFedAt < kHour;

@@ -11,18 +11,17 @@ void Plant_StopBlink(Plant* plant);
 void Plant_DoSpecial(Plant* plant);
 void Plant_RemoveEffects(Plant* plant);
 Plant* Board_PotAt(Board* board, int column, int row);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 Zombie* Board_FindBoss(Board* board);
 float Random_Between(float from, float to);
 
 namespace {
-constexpr int kLadder = 3;
 PlantsOn OnSquareOf(const Plant* plant) {
     PlantsOn on;
     Board_PlantsAt(&on, plant->board, plant->column, plant->row);
     return on;
 }
-void RemoveLadder(const Plant* plant) { if (GridItem* ladder = Board_GridItemAt(plant->board, kLadder, plant->column, plant->row)) GridItem_Remove(ladder); }
+void RemoveLadder(const Plant* plant) { if (GridItem* ladder = Board_GridItemAt(plant->board, ItemKind::Ladder, plant->column, plant->row)) GridItem_Remove(ladder); }
 void Shake(Board* board) { board->shakeTime = 12; board->shakeX = 3; board->shakeY = -4; }
 void Achieve(App* app, int which) { const bool show = true; Achievements_Unlock(&which, app, &show); }
 }  // namespace
@@ -87,11 +86,11 @@ REPLACE_VOID(0x464B70, 4, Plant_SetAsleep, edi, s0)
 // Those that work once go off instead of being flattened; a mine only when it is ready.
 void Plant_Squish(Plant* plant) {
     if (Plant_IsAbsent(plant)) return;
-    if (!plant->asleep && (IsOneOf(plant->type, PlantKind::CherryBomb, PlantKind::Jalapeno, PlantKind::DoomShroom, PlantKind::IceShroom) || (plant->type == PlantKind::PotatoMine && plant->state != 0))) {
+    if (!plant->asleep && (IsOneOf(plant->type, PlantKind::CherryBomb, PlantKind::Jalapeno, PlantKind::DoomShroom, PlantKind::IceShroom) || (plant->type == PlantKind::PotatoMine && plant->state != PlantState::Plain))) {
         Plant_DoSpecial(plant);
         return;
     }
-    if (plant->type == PlantKind::Squash && plant->state != 0) return;
+    if (plant->type == PlantKind::Squash && plant->state != PlantState::Plain) return;
     plant->drawOrder = 10000 * plant->row + 301008;
     plant->flat = true;
     plant->removeTime = 500;
@@ -120,7 +119,7 @@ void Plant_BurnRow(Plant* plant, int row) {
         if (z.slowed > 0) { z.slowed = 0; Zombie_SetAnimationSpeed(&z); }
         Zombie_Burn(&z);
     }
-    for (GridItem& item : GridItems{board}) if (item.row == row && item.type == kLadder) GridItem_Remove(&item);
+    for (GridItem& item : GridItems{board}) if (item.row == row && item.type == ItemKind::Ladder) GridItem_Remove(&item);
     Zombie* boss = Board_FindBoss(board);
     if (boss && boss->ballRow == row) Boss_MeltIceBall(boss);
 }
@@ -128,7 +127,7 @@ REPLACE_VOID(0x46C900, 4, Plant_BurnRow, edi, s0)
 
 // Balloons leave the lawn, fog goes away for a while.
 void Plant_BlowAway(Plant* plant) {
-    for (Zombie& z : Zombies{plant->board}) if (!z.gone && z.state == 73) z.blownAway = true;
+    for (Zombie& z : Zombies{plant->board}) if (!z.gone && z.state == ZombieState::BalloonFlies) z.blownAway = true;
     PlaySample(plant->app, g_soundBlover);
     plant->board->fogBlownFor = 4000;
 }
@@ -145,8 +144,8 @@ void Plant_DoSpecial(Plant* plant) {
     constexpr int kFront = 400000;
     switch (plant->type) {
         case PlantKind::Blover:
-            if (plant->state == 2) return;
-            plant->state = 2;
+            if (plant->state == PlantState::GoesOff) return;
+            plant->state = PlantState::GoesOff;
             Plant_BlowAway(plant);
             return;
         case PlantKind::CherryBomb:
@@ -172,8 +171,8 @@ void Plant_DoSpecial(Plant* plant) {
             Plant_Remove(plant);
             return;
         case PlantKind::UmbrellaLeaf:
-            if (IsOneOf(plant->state, 40, 41)) return;
-            plant->state = 40;
+            if (IsOneOf(plant->state, PlantState::UmbrellaOpens, PlantState::UmbrellaOpen)) return;
+            plant->state = PlantState::UmbrellaOpens;
             plant->stateTime = 5;
             Plant_PlayTrack(plant, "anim_block", kHold, 22, 0);
             return;
@@ -193,7 +192,7 @@ void Plant_DoSpecial(Plant* plant) {
         case PlantKind::CoffeeBean: {
             Plant* sleeper = OnSquareOf(plant).plant;
             if (sleeper && sleeper->asleep) sleeper->wakeTime = 100;
-            plant->state = 2;
+            plant->state = PlantState::GoesOff;
             Plant_PlayTrack(plant, "anim_crumble", kHold, 22, 20);
             App_PlaySoundGroup(app, 69);
             return;
@@ -215,9 +214,9 @@ void Plant_Imitate(Plant* plant) {
 REPLACE_VOID(0x46D010, 0, Plant_Imitate, eax)
 
 void Plant_UpdateImitater(Plant* plant) {
-    if (plant->state != 42) {
+    if (plant->state != PlantState::ImitaterTurns) {
         if (plant->stateTime) return;
-        plant->state = 42;
+        plant->state = PlantState::ImitaterTurns;
         Plant_PlayTrack(plant, "anim_explode", kHold, 26, 0);
         return;
     }

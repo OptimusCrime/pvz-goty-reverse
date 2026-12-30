@@ -61,8 +61,8 @@ void Boss_Defeated(Zombie* boss) {
 REPLACE_VOID(0x54B230, 0, Boss_Defeated, ecx)
 
 void Boss_StartDefeat(Zombie* boss) {
-    constexpr int kHeadLeaves = 90, kExplosion = 80, kSoundDefeat = 91;
-    boss->state = kHeadLeaves;
+    constexpr int kExplosion = 80, kSoundDefeat = 91;
+    boss->state = ZombieState::BossHeadLeaves;
     Zombie_PlayTrack(boss, "anim_head_leave", 3, 0, 24);
     Effects_AddParticles(boss->app->effects->particles, 700, 150, 400000, kExplosion);
     PlaySample(boss->app, g_soundBossExplosion);
@@ -73,9 +73,8 @@ REPLACE_VOID(0x54AB40, 0, Boss_StartDefeat, eax)
 
 void Zombie_UpdateType25(Zombie* zombie) {
     enum { kEnters = 78, kWaits, kSpawns, kStamps, kSendsBungees, kBungeesWork, kBungeesLeave, kThrowsVan, kHeadComes, kHeadDown, kHeadRests, kShoots, kHeadLeaves };
-    constexpr int kChoosing = 2;  // application state
     Animation* a = BodyOf(zombie);
-    if (zombie->app->state == kChoosing) {
+    if (zombie->app->state == AppState::Intro) {
         if (!Reanim_PassedTime(a, 0.24f) && !Reanim_PassedTime(a, 0.79f)) return;
         PlayVaried(zombie->app, kSoundStamp);
         ShakeBoard(zombie->board, 1, 4);
@@ -91,8 +90,8 @@ void Zombie_UpdateType25(Zombie* zombie) {
     }
     const auto waitWhenDone = [&] { if (a->loops > 0) Boss_StartWaiting(zombie); };
     switch (zombie->state) {
-        case kEnters: Boss_StartWaiting(zombie); break;
-        case kWaits: {
+        case ZombieState::BossEnters: Boss_StartWaiting(zombie); break;
+        case ZombieState::BossWaits: {
             if (zombie->health == 1) { Zombie_PlayDeath(zombie, 0); return; }
             if (zombie->stateTime > 0) return;
             const int stage = Zombie_BodyStage(zombie);
@@ -111,40 +110,40 @@ void Zombie_UpdateType25(Zombie* zombie) {
             else zombie->stateTime = RandomBelow(101) + 100;
             break;
         }
-        case kSpawns: if (Reanim_PassedTime(a, 0.6f)) Boss_AddZombieOnRow(zombie); waitWhenDone(); break;
-        case kStamps: if (Reanim_PassedTime(a, zombie->targetRow >= 2 ? 0.55f : 0.5f)) Boss_StompHits(zombie); waitWhenDone(); break;
-        case kSendsBungees: if (Reanim_PassedTime(a, 0.4f)) Boss_AddBungee(zombie); break;
-        case kBungeesWork: if (Boss_BungeesGone(zombie)) Boss_BungeesLeave(zombie); break;
-        case kBungeesLeave: waitWhenDone(); break;
-        case kThrowsVan: if (Reanim_PassedTime(a, 0.65f)) Boss_VanHits(zombie); waitWhenDone(); break;
-        case kHeadComes:
+        case ZombieState::BossSpawns: if (Reanim_PassedTime(a, 0.6f)) Boss_AddZombieOnRow(zombie); waitWhenDone(); break;
+        case ZombieState::BossStamps: if (Reanim_PassedTime(a, zombie->targetRow >= 2 ? 0.55f : 0.5f)) Boss_StompHits(zombie); waitWhenDone(); break;
+        case ZombieState::BossSendsBungees: if (Reanim_PassedTime(a, 0.4f)) Boss_AddBungee(zombie); break;
+        case ZombieState::BossBungeesWork: if (Boss_BungeesGone(zombie)) Boss_BungeesLeave(zombie); break;
+        case ZombieState::BossBungeesLeave: waitWhenDone(); break;
+        case ZombieState::BossThrowsVan: if (Reanim_PassedTime(a, 0.65f)) Boss_VanHits(zombie); waitWhenDone(); break;
+        case ZombieState::BossHeadComes:
             if (Zombie_BodyStage(zombie) == 2 && Reanim_PassedTime(a, 0.37f)) Boss_ShowDamage(zombie, true);
             if (Reanim_PassedTime(a, 0.55f)) App_PlaySoundGroup(zombie->app, kSoundGroupHead);
             if (a->loops <= 0) return;
-            zombie->state = kHeadDown;
+            zombie->state = ZombieState::BossHeadDown;
             Zombie_PlayTrack(zombie, "anim_head_idle", 0, 0, 12);
             zombie->stateTime = 500;
             break;
-        case kHeadDown:
+        case ZombieState::BossHeadDown:
             if (zombie->health == 1) Boss_StartDefeat(zombie);
             else if (zombie->stateTime == 0) Boss_ShootHead(zombie);
             break;
-        case kShoots:
+        case ZombieState::BossShoots:
             if (Reanim_PassedTime(a, 0.37f)) Boss_BreathEffect(zombie);
             if (Reanim_PassedTime(a, 0.42f)) Boss_MakeBall(zombie);
             if (a->loops <= 0) return;
             Reanim_PlayAndStart(FindAnimation(*zombie->app, zombie->extraAnimation), "anim_idle", 0, 20, 18);
-            zombie->state = kHeadRests;
+            zombie->state = ZombieState::BossHeadRests;
             Zombie_PlayTrack(zombie, "anim_head_idle", 0, 0, 12);
             zombie->stateTime = 300;
             break;
-        case kHeadRests:
+        case ZombieState::BossHeadRests:
             if (zombie->health == 1) { Boss_StartDefeat(zombie); return; }
             if (zombie->stateTime != 0) return;
-            zombie->state = kHeadLeaves;
+            zombie->state = ZombieState::BossHeadLeaves;
             Zombie_PlayTrack(zombie, "anim_head_leave", 3, 0, 12);
             break;
-        case kHeadLeaves:
+        case ZombieState::BossHeadLeaves:
             if (Reanim_PassedTime(a, 0.23f)) { zombie->slowed = 0; Zombie_SetAnimationSpeed(zombie); }
             if (Reanim_PassedTime(a, 0.48f) || Reanim_PassedTime(a, 0.8f)) App_PlaySoundGroup(zombie->app, kSoundStamp);
             if (a->loops <= 0) return;

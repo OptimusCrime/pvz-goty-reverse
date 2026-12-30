@@ -1247,3 +1247,38 @@ Player_DeleteFiles,0x470944->0x470953,"its own text is 'userdata/' and the name 
 Player_DeleteFiles,0x470960->0x47096f,"its own text is 'userdata/' and the name of the file, with a folder or without: always 16 letters or more, so never inside the record"
 Player_SaveToCloud,0x470e16->0x470e25,"its own text is 'userdata/game%d_%d.dat', with a folder or without: always 16 letters or more, so never inside the record"
 Player_SaveToCloud,0x470e75->0x470e77,"the writer is made in the function itself, over new memory: it never has a file"
+Zombatar_ButtonReleased,0x5332d0->0x533304,the jump table behind the code read as instructions
+Zombatar_ButtonReleased,0x5332d0->0x5332d2,the jump table behind the code read as instructions
+Zombatar_ButtonReleased,0x5332e0->0x533312,the jump table behind the code read as instructions
+Zombatar_ButtonReleased,0x5332e0->0x5332e2,the jump table behind the code read as instructions
+Zombatar_DrawParts,0x534c55->0x534c5d,clothes have the order 0 (table at 0x7249F0)
+Zombatar_AskSaved,0x5358bf->0x5358c1,the empty text is always inside
+Zombatar_AskSaved,0x5358e9->0x5358eb,the empty text is always inside
+ZombatarDialog_Construct,0x535a24->0x535a26,the empty text is always inside
+ZombatarDialog_Construct,0x535a44->0x535a46,the empty text is always inside
+ZombatarDialog_Construct,0x535a6c->0x535a6e,a fixed name of 8 letters
+ZombatarDialog_Construct,0x535aec->0x535afb,a fixed name of 17 letters
+ZombatarDialog_Construct,0x535b4a->0x535b59,a fixed name of 18 letters
+Zombatar_DrawControls,0x53463f->0x53464e,a fixed name of 21 letters
+Zombatar_SavePicture,0x5356f6->0x535705,the file name alone has more than 15 letters
+Zombatar_Draw,0x532ed4->0x532efe,the jump table behind the code read as instructions
+Zombatar_Draw,0x532ed4->0x532ed6,the jump table behind the code read as instructions
+DSoundManager_CacheAsFile,0x62a1b3->0x62a1be,asks whether a number without a sign is below 0
+DSoundManager_WriteToCache,0x62a658->0x62a663,asks whether a number without a sign is below 0
+DSoundManager_LoadSound,0x629877->0x629882,asks whether a number without a sign is below 0
+PakFileSound_Open,0x627f57->0x627f73,only when there is no memory left
+Pak_FileOpen447f90,0x447fce->0x447fe4,only when there is no memory left
+Pak_FileOpen460410,0x46044e->0x460464,only when there is no memory left
+Pak_FileOpen527580,0x5275be->0x5275d4,only when there is no memory left
+Input_AddKey,0x52ade7->0x52ade9,the name of a key is one letter here
+Input_AddWord,0x52ad50->0x52ad52,the library's own check of a place that the loop keeps inside
+Text_LoadListOrStop,0x527b2b->0x527b2d,the words before the name alone are longer than 15 letters
+Text_LoadListOrStop,0x527b5e->0x527b60,the words before the name alone are longer than 15 letters
+Text_Find,0x527c04->0x527c06,the library's own check of a place it has just made
+Text_Find,0x527c17->0x527c19,the library's own check of a place it has just made
+Text_Find,0x527c27->0x527c29,the library's own check of a place it has just made
+Text_Exists,0x527ed0->0x527ed2,the library's own check of a place it has just made
+Text_ReadEntries,0x5278a1->0x52796f,reading a text never fails
+Text_ReadEntries,0x527973->0x527982,reading a text never fails
+Text_ReadEntries,0x527973->0x527975,reading a text never fails
+Text_ReadEntries,0x52795c->0x52795e,the last name is empty and has not grown

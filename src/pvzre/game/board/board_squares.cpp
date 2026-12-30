@@ -7,7 +7,7 @@ namespace pvzre {
 bool Board_ShovelLesson(Intro* intro);
 bool Board_IsWater(Board* board, int column, int row);
 bool Board_HasRoof(Board* board);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 int Board_PixelToColumn(Board* board, int x, int y);
 int Board_ColumnToPixelY(Board* board, int column, int row);
 int Board_CountPlants(Board* board, PlantKind type);
@@ -19,7 +19,6 @@ enum Reason : int {  // why a plant may not be put somewhere
     kMayPlant = 0, kNotHere = 1, kOnlyOnGraves = 2, kOnlyInWater = 3, kOnlyOnGround = 4, kNeedsPot = 5, kNeedsUpgradable = 8, kGraveInTheWay = 9, kCraterInTheWay = 10,
     kNotOnWater = 11, kNeedsPlainGround = 12, kNeedsSleeper = 13
 };
-enum Ground : int { kNoGround = 0, kBareGround = 2, kWater = 3 };
 constexpr int kCarried = 1, kRepairKit = 29;
 
 bool IsSquare(int column, int row) { return column >= 0 && column <= 8 && row >= 0 && row <= 5; }
@@ -127,7 +126,7 @@ REPLACE(0x421390, 0, SeedPacket_HasPlantToUpgrade, edx, eax)
 int Board_PlantingColumn(Board* board, PlantKind type, int x, int y) {
     if (IsOneOf(type, PlantKind::CoffeeBean, PlantKind::GraveBuster)) y += 15;
     if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock)) y -= 15;
-    if (board->app->mode == Mode::Garden && static_cast<int>(board->scene) == 7) y -= 25;
+    if (board->app->mode == Mode::Garden && board->scene == Scene::Greenhouse) y -= 25;
     return Board_PixelToColumn(board, x, y);
 }
 REPLACE(0x41FE80, 4, Board_PlantingColumn, ecx, eax, s0, edx)
@@ -151,7 +150,7 @@ REPLACE_VOID(0x420270, 4, Board_GroundHeight, eax, ecx, s0)
 namespace {
 // Half eaten nuts and covers can be planted anew by who has bought the kit.
 Reason Repair(const App& app, const Plant& old, PlantKind type) {
-    if (app.player->bought[kRepairKit] == 0 || old.health >= old.fullHealth * 2 / 3 || old.type != type || old.carried == kCarried) return kNotHere;
+    if (app.player->bought[wares::kRepairKit] == 0 || old.health >= old.fullHealth * 2 / 3 || old.type != type || old.carried == kCarried) return kNotHere;
     return kMayPlant;
 }
 Reason OnGardenSquare(const App& app, const PlantsOn& on, PlantKind type) {
@@ -170,7 +169,7 @@ int Board_CanPlantAt(Board* board, int column, int row, PlantKind type) {
     Board_PlantsAt(&on, board, column, row);
     if (app.mode == Mode::Garden) return OnGardenSquare(app, on, type);
 
-    const bool grave = Board_GridItemAt(board, 1, column, row) != nullptr;
+    const bool grave = Board_GridItemAt(board, ItemKind::Grave, column, row) != nullptr;
     if (type == PlantKind::GraveBuster) return on.plant ? kNotHere : grave ? kMayPlant : kOnlyOnGraves;
     if (type == PlantKind::CoffeeBean) {
         if (on.over) return kNotHere;
@@ -179,16 +178,16 @@ int Board_CanPlantAt(Board* board, int column, int row, PlantKind type) {
     if (grave) return kGraveInTheWay;
     const bool onLeaf = on.under && on.under->type == PlantKind::LilyPad && on.under->carried != kCarried;
     const bool onPot = on.under && on.under->type == PlantKind::FlowerPot && on.under->carried != kCarried;
-    if (Board_GridItemAt(board, 2, column, row)) return kCraterInTheWay;
-    if (Board_GridItemAt(board, 7, column, row) || Board_IceAt(board, column, row)) return kNotHere;
-    const int ground = board->squares[column][row];
-    if (ground == kBareGround || ground == kNoGround) return kNotHere;
+    if (Board_GridItemAt(board, ItemKind::Crater, column, row)) return kCraterInTheWay;
+    if (Board_GridItemAt(board, ItemKind::Vase, column, row) || Board_IceAt(board, column, row)) return kNotHere;
+    const SquareKind ground = board->squares[column][row];
+    if (IsOneOf(ground, SquareKind::Bare, SquareKind::None)) return kNotHere;
     if (IsOneOf(type, PlantKind::LilyPad, PlantKind::TangleKelp, PlantKind::SeaShroom)) {
         if (!Board_IsWater(board, column, row)) return kOnlyInWater;
         return on.plant || on.under ? kNotHere : kMayPlant;
     }
-    if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock) && (ground == kWater || Board_HasRoof(board) || on.under)) return kNeedsPlainGround;
-    if (ground == kWater && !onLeaf && type != PlantKind::Cattail) {
+    if (IsOneOf(type, PlantKind::Spikeweed, PlantKind::Spikerock) && (ground == SquareKind::Water || Board_HasRoof(board) || on.under)) return kNeedsPlainGround;
+    if (ground == SquareKind::Water && !onLeaf && type != PlantKind::Cattail) {
         const bool coversCattail = on.plant && on.plant->type == PlantKind::Cattail && type == PlantKind::Pumpkin;
         if (!coversCattail) return kNotOnWater;
     }

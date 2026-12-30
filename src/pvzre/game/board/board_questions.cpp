@@ -3,13 +3,13 @@
 #include "replace.h"
 
 namespace pvzre {
-bool Board_ShovelLesson(Intro* intro) { return intro->board->lesson >= 15 && intro->board->lesson <= 17; }
+bool Board_ShovelLesson(Intro* intro) { return intro->board->lesson >= Lesson::TakeShovel && intro->board->lesson <= Lesson::DigOn; }
 REPLACE(0x440760, 0, Board_ShovelLesson, eax)
 
 bool Board_IsEnding(Board* board) { return board->won || board->nextRoundIn > 0 || board->fadeOut >= 0; }
 REPLACE(0x416F30, 0, Board_IsEnding, eax)
 
-bool Board_HoldsPacket(Board* board) { return board->hand->holds >= 1 && board->hand->holds <= 5; }
+bool Board_HoldsPacket(Board* board) { return board->hand->holds >= Holds::Packet && board->hand->holds <= Holds::BarrowPlant; }
 REPLACE(0x410160, 0, Board_HoldsPacket, eax)
 
 // Ten waves to a flag; all of them where the first adventure's level has fewer.
@@ -101,8 +101,8 @@ REPLACE(0x41A910, 0, Board_MeterSections, edx)
 bool Board_CanInteract(Board* board) {
     App* app = board->app;
     if (board->paused || CallVirtual<int>(app, 0x13C) > 0) return false;
-    const int holds = board->hand->holds;
-    const bool handFree = !(holds >= 1 && holds <= 6) && !(holds >= 9 && holds <= 17);  // the hammer and the cannon's aim do not matter
+    const Holds holds = board->hand->holds;
+    const bool handFree = !(holds >= Holds::Packet && holds <= Holds::Shovel) && !(holds >= Holds::WateringCan && holds <= Holds::TreeFood);  // the hammer and the cannon's aim do not matter
     if (!handFree || board->fadeOut >= 0 || board->challenge->state == 8) return false;
     return app->mode == Mode::Advert || app->neighbour == 0;
 }

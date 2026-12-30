@@ -6,7 +6,7 @@ void Challenge_PuzzleDone(Challenge* challenge, int column, int row);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, int curve);
 
 namespace {
-constexpr int kAnimal = 8, kAnimals = 7;  // kind of thing on the lawn; how many
+constexpr int kAnimals = 7;  // kind of thing on the lawn; how many
 enum Look { kSits = 6, kPeeps = 7, kFromBelow = 8, kFromAbove = 9, kFromRight = 10, kFromLeft = 11, kFound = 12, kZombieHides = 13 };
 constexpr int kLayer = 301001, kParticlesLeaves = 0x23;
 
@@ -28,7 +28,7 @@ void ShowNow(Board* board, Text* text) {
 
 int Squirrel_CountLeft(Challenge* challenge) {
     int count = 0;
-    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == kAnimal && !IsOneOf(g.look, kFound, kZombieHides)) ++count;
+    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == ItemKind::HiddenAnimal && !IsOneOf(g.look, kFound, kZombieHides)) ++count;
     return count;
 }
 REPLACE(0x42F870, 0, Squirrel_CountLeft, ebx)
@@ -42,7 +42,7 @@ void Squirrel_PlaceAll(Challenge* challenge) {
         WeightedSquare* square = WeightedPick_Grid(squares, kSquares);
         square->weight = 0;
         GridItem& animal = *GridItemPool_Allocate(&challenge->board->gridItems);
-        animal.type = kAnimal;
+        animal.type = ItemKind::HiddenAnimal;
         animal.column = square->column;
         animal.row = square->row;
         animal.look = look;
@@ -82,7 +82,7 @@ void Squirrel_Uncovered(Challenge* challenge, GridItem* animal) {
     int count = 0;
     for (const Shift& way : kNeighbours) {
         const int column = animal->column + way.x, row = animal->row + way.y;
-        if (!Board_GridItemAt(board, kAnimal, column, row) && HidingPlace(board, column, row)) free[count++] = {column, row, 1};
+        if (!Board_GridItemAt(board, ItemKind::HiddenAnimal, column, row) && HidingPlace(board, column, row)) free[count++] = {column, row, 1};
     }
     if (count > 0) {
         const WeightedSquare& to = *WeightedPick_Grid(free, count);
@@ -129,7 +129,7 @@ void Squirrel_Update(Challenge* challenge, GridItem* animal) {
 REPLACE_VOID(0x42FF00, 4, Squirrel_Update, s0, eax)
 
 void Squirrel_UpdateAll(Challenge* challenge) {
-    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == kAnimal) Squirrel_Update(challenge, &g);
+    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == ItemKind::HiddenAnimal) Squirrel_Update(challenge, &g);
     challenge->points = kAnimals - Squirrel_CountLeft(challenge);
     challenge->board->meter = Curve_WholeNumber(0, kAnimals, challenge->points, 0, 150, 1);
 }

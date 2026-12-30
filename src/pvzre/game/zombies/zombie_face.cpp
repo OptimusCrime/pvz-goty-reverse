@@ -1,11 +1,10 @@
 // Zombies with a face the player has made: which tracks of the head are shown, in which colours (re/almanac.md).
 #include <cstring>
 
+#include "game/screens/face_part.h"
 #include "game/zombies/zombie_originals.h"
 
 namespace pvzre {
-struct FacePart { int drawing[8]; const char* track; int group; };  // one piece to choose: hair, glasses ...
-static_assert(sizeof(FacePart) == 0x28);
 namespace {
 struct FaceParts { std::uintptr_t first; int count; };
 constexpr FaceParts kHair{0x723F00, 16}, kBeards{0x724180, 24}, kGlassesA{0x724770, 16}, kTrinkets{0x724540, 14}, kExtras{0x724BD0, 15}, kHats{0x724E28, 14};
@@ -51,7 +50,7 @@ void Zombie_ApplyZombatar(Zombie* zombie, App* app, const int* face) {
         if (choice == kSkin || choice == kClothes || choice == kBackdrop) continue;
         const FacePart* part = Zombatar_ChosenPart(face, &choice);
         if (!part) continue;
-        Reanim_SetTrackGroup(head, part->track, part->group);
+        Reanim_SetTrackGroup(head, part->track, part->order);
         const Colour& colour = face[choice] == -1 ? *white : colours[face[choice]];
         int* tint = head->tracks[Reanim_TrackNumber(head, part->track)].colour;
         tint[0] = colour.red;
@@ -59,7 +58,7 @@ void Zombie_ApplyZombatar(Zombie* zombie, App* app, const int* face) {
         tint[2] = colour.blue;
         tint[3] = colour.alpha;
         const OutlineName outline(part->track);
-        if (Reanim_HasTrack(head, outline.Letters())) Reanim_SetTrackGroup(head, outline.Letters(), part->group + 1);
+        if (Reanim_HasTrack(head, outline.Letters())) Reanim_SetTrackGroup(head, outline.Letters(), part->order + 1);
     }
 }
 REPLACE_VOID(0x5353A0, 0, Zombie_ApplyZombatar, ecx, edx, s0)

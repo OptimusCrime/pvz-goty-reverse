@@ -136,7 +136,6 @@ REPLACE_VOID(0x4906E0, 0, Buffer_DestructJump, ecx)
 
 // In the adventure only a file of the player's present level counts.
 bool SavedLevel_Load(Board* board, const Text* name) {
-    constexpr int kPlaying = 3;
     App* const app = board->app;
     SavedFile file;
     ReadyBuffer(&file, true);
@@ -149,7 +148,7 @@ bool SavedLevel_Load(Board* board, const Text* name) {
         SavedLevel_FixPointers(board);
         good = g_app->mode != Mode::Adventure || board->level == g_app->player->level;
     }
-    if (good) app->state = kPlaying;
+    if (good) app->state = AppState::Playing;
     Buffer_Destruct(&file);
     return good;
 }

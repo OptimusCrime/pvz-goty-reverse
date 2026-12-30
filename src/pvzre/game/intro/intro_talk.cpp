@@ -7,7 +7,7 @@ bool App_IsFinalBoss(App* app);
 void App_CloseCredits(App* app);
 void App_LeaveToMenu(App* app);
 bool Board_PlantsAreChosen(Board* board);
-void Tutorial_SetState(Board* board, int state);
+void Tutorial_SetState(Board* board, Lesson state);
 void Challenge_FillWithWallnuts(Challenge* challenge);
 bool CrazyDave_NextLine(App* app);
 void CrazyDave_Leave(App* app);
@@ -21,9 +21,9 @@ void Music_PlayIfOther(Music* music, int tune);
 void SeedBank_Refresh(Bank* bank);
 
 namespace {
-constexpr int kNoLine = -1, kStateIntro = 2, kDaveFade = 50, kMostMoney = 99999, kSlot = 21, kYes = 1000, kNo = 1001;
+constexpr int kNoLine = -1, kDaveFade = 50, kMostMoney = 99999, kSlot = 21, kYes = 1000, kNo = 1001;
 constexpr int kLineShovel = 2406, kLineTreeFood = 3200, kLineNuts = 107, kLineNutsHere = 2407, kLineRedLine = 405, kLineRedLineLater = 2411, kLineGraves = 406;
-constexpr int kLineSeventh = 1503, kLineEighth = 1553, kLessonShovel = 15, kFullTreeFood = 1005, kTuneChoice = 6, kTuneGarden = 8, kAdvertAfter = 3316;
+constexpr int kLineSeventh = 1503, kLineEighth = 1553, kFullTreeFood = 1005, kTuneChoice = 6, kTuneGarden = 8, kAdvertAfter = 3316;
 enum { kEnter = 13, kEscape = 27, kSpace = 32 };
 
 bool NeighbourMayTalk(const Intro* intro) { return intro->extraTime > 0 && intro->time < intro->extraTime + g_introPause; }
@@ -34,7 +34,7 @@ void OfferSlot(Intro* intro) {
     Board* const board = intro->board;
     const int price = PriceOfNextSlot();
     MadeText words, money;
-    const int have = app->player->bought[kSlot] + 6;
+    const int have = app->player->bought[wares::kSlot] + 6;
     {
         const OwnText pattern(g_askSlot);
         Text_ReplaceNumber(&words, &pattern, g_wordSlots, have + 1);
@@ -54,7 +54,7 @@ void OfferSlot(Intro* intro) {
         left -= price;
         if (left > kMostMoney) left = kMostMoney;
         else if (left < 0) left = 0;
-        ++app->player->bought[kSlot];
+        ++app->player->bought[wares::kSlot];
         App_SaveNow(app);
         SeedBank_Refresh(board->bank);
     } else ++app->player->slotRefusals;
@@ -82,7 +82,7 @@ void Intro_Finished(Intro* intro, bool skipping) {
     Board* const board = intro->board;
     if (app->mode == Mode::Advert || app->neighbourLine == kNoLine) return;
     if (app->neighbourLine == kLineShovel && !skipping) {
-        Tutorial_SetState(board, kLessonShovel);
+        Tutorial_SetState(board, Lesson::TakeShovel);
         CrazyDave_Leave(app);
         return;
     }
@@ -110,7 +110,7 @@ void Intro_MouseDown(Intro* intro) {
     App* const app = intro->app;
     if (app->developer && app->mode == Mode::Advert) {
         if (intro->number38 > 1) intro->number38 = 1;
-    } else if (app->state == kStateIntro && NeighbourMayTalk(intro)) Intro_Finished(intro, false);
+    } else if (app->state == AppState::Intro && NeighbourMayTalk(intro)) Intro_Finished(intro, false);
     else if (app->developer) Intro_Finish(intro);
 }
 REPLACE_VOID(0x441370, 4, Intro_MouseDown, s0)

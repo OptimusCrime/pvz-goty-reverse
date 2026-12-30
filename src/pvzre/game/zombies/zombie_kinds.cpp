@@ -6,14 +6,13 @@ namespace pvzre {
 using Z = ZombieKind;
 using P = PlantKind;
 namespace {
-enum { kGridLadder = 3, kGridVase = 7 };
 enum { kSoundExplosion = 23, kSoundJackScreams = 34, kSoundGiantThud = 40, kSoundSwing = 47, kSoundImp = 88, kSoundPaperRarrgh = 66, kSoundDirt = 80, kSoundWakeUp = 83, kSoundPole1 = 74, kSoundPole2 = 78 };
 enum { kSoundGroupPogo = 26, kSoundGroupBonk = 48, kSoundGroupGroan = 70 };
 constexpr int kDust = 31, kBonk = 29;  // particles
 inline int& g_soundBalloonPop = *reinterpret_cast<int*>(0x72F8B8);
 inline int& g_soundLadder = *reinterpret_cast<int*>(0x72EC78);
 
-void Walk(Zombie* z, int state, int mixing) { z->state = state; Zombie_ChooseWalkAnimation(z, mixing); }
+void Walk(Zombie* z, ZombieState state, int mixing) { z->state = state; Zombie_ChooseWalkAnimation(z, mixing); }
 // It has run into a tall nut.
 void BumpInto(Zombie* z, const Plant* nut) {
     App_PlaySoundGroup(z->app, kSoundGroupBonk);
@@ -22,18 +21,17 @@ void BumpInto(Zombie* z, const Plant* nut) {
 }
 
 void Zombie_FlyingEnds(Zombie* zombie, int flags) {
-    constexpr int kFlies = 73, kPops = 74;
-    if (!(flags & kNothingFlies) && zombie->state == kFlies) {
+    if (!(flags & kNothingFlies) && zombie->state == ZombieState::BalloonFlies) {
         PlaySample(zombie->app, g_soundBalloonPop);
-        zombie->state = kPops;
+        zombie->state = ZombieState::BalloonPops;
         Zombie_PlayTrack(zombie, "anim_pop", 3, 20, 24);
     }
-    if (zombie->board->rowKinds[zombie->row] == 2) {
+    if (zombie->board->rowKinds[zombie->row] == RowKind::Water) {
         Zombie_Remove(zombie);
         Zombie_DropLoot(zombie);
         return;
     }
-    zombie->heightKind = 7;
+    zombie->heightKind = HeightKind::Falls;
 }
 REPLACE_VOID(0x53A360, 4, Zombie_FlyingEnds, eax, s0)
 
@@ -44,12 +42,12 @@ void Zombie_RiseStep(Zombie* zombie) {
     zombie->height = wet ? static_cast<float>(double(Curve_WholeNumber(50, 0, time, -150, -40, 1)) * zombie->size) : static_cast<float>(Curve_WholeNumber(50, 0, time, -200, 0, 1));
     if (time != 0) return;
     switch (zombie->type) {
-        case Z::PoleVaulter: zombie->state = 11; break;
-        case Z::Newspaper: zombie->state = 29; break;
-        case Z::Dancer: zombie->state = 40; break;
-        case Z::Pogo: zombie->state = 20; break;
-        case Z::Ladder: zombie->state = 76; break;
-        default: zombie->state = 0; break;
+        case Z::PoleVaulter: zombie->state = ZombieState::PoleRuns; break;
+        case Z::Newspaper: zombie->state = ZombieState::PaperReads; break;
+        case Z::Dancer: zombie->state = ZombieState::DancerComesIn; break;
+        case Z::Pogo: zombie->state = ZombieState::PogoBounces; break;
+        case Z::Ladder: zombie->state = ZombieState::LadderCarries; break;
+        default: zombie->state = ZombieState::Walks; break;
     }
     if (Zombie_OnRaisedGround(zombie)) zombie->height = 30;
     if (wet) for (const char* part : {"Zombie_duckytube", "Zombie_whitewater", "Zombie_outerarm_hand", "Zombie_innerarm3"}) Zombie_ShowWater(zombie, part, true);
@@ -57,10 +55,10 @@ void Zombie_RiseStep(Zombie* zombie) {
 REPLACE_VOID(0x53D6E0, 0, Zombie_RiseStep, esi)
 
 void Zombie_UpdateNewspaper(Zombie* zombie) {
-    if (zombie->state != 30) return;
+    if (zombie->state != ZombieState::PaperLost) return;
     Animation* a = SurelyBodyOf(zombie);
     if (a->loops <= 0) return;
-    zombie->state = 31;
+    zombie->state = ZombieState::PaperAngry;
     if (Board_CountZombies(zombie->board) <= 10 && zombie->hasHead) PlayVaried(zombie->app, kSoundPaperRarrgh);
     Zombie_ChooseWalkAnimation(zombie, 20);
     TrackOf(a, "anim_head1").picture = PictureOf(Picture::PaperMadhead);
@@ -68,19 +66,18 @@ void Zombie_UpdateNewspaper(Zombie* zombie) {
 REPLACE_VOID(0x53A4E0, 4, Zombie_UpdateNewspaper, s0)
 
 void Zombie_UpdateLadder(Zombie* zombie) {
-    constexpr int kCarries = 76, kPlaces = 77;
     if (zombie->turned || !zombie->hasHead || zombie->gone || IsDying(*zombie)) return;
-    if (zombie->state == kCarries && zombie->heightKind == 0) {
+    if (zombie->state == ZombieState::LadderCarries && zombie->heightKind == HeightKind::Ground) {
         if (!Zombie_FindPlantInFront(zombie, kSetsLadder)) return;
         Zombie_StopEating(zombie);
-        zombie->state = kPlaces;
+        zombie->state = ZombieState::LadderPlaces;
         Zombie_PlayTrack(zombie, "anim_placeladder", 3, 10, 24);
-    } else if (zombie->state == kPlaces && BodyOf(zombie)->loops > 0) {
+    } else if (zombie->state == ZombieState::LadderPlaces && BodyOf(zombie)->loops > 0) {
         const Plant* plant = Zombie_FindPlantInFront(zombie, kSetsLadder);
-        if (!plant) { Walk(zombie, kCarries, 0); return; }
+        if (!plant) { Walk(zombie, ZombieState::LadderCarries, 0); return; }
         Board_AddLadder(zombie->board, plant->column, plant->row);
         PlaySample(zombie->app, g_soundLadder);
-        zombie->heightKind = 6;
+        zombie->heightKind = HeightKind::OnLadder;
         zombie->ladderColumn = plant->column;
         Zombie_ClearShield(zombie);
     }
@@ -88,27 +85,25 @@ void Zombie_UpdateLadder(Zombie* zombie) {
 REPLACE_VOID(0x53F330, 0, Zombie_UpdateLadder, ebx)
 
 void Zombie_UpdateBalloon(Zombie* zombie) {
-    constexpr int kFlies = 73, kPops = 74, kWalks = 75;
-    if (static_cast<int>(zombie->app->mode) == 44 && zombie->x < 720) {  // the storm: it sinks
+    if (zombie->app->mode == Mode::HeavyShots && zombie->x < 720) {  // the storm: it sinks
         zombie->height = static_cast<float>(zombie->height - double(0.1f));
         if (zombie->height < -35) Zombie_FlyingEnds(zombie, 0);
     }
-    if (zombie->state == kPops && SurelyBodyOf(zombie)->loops > 0) Walk(zombie, kWalks, 0);
-    if (IsZombiePuzzle(*zombie->app) && zombie->state == kFlies && IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) Zombie_FlyingEnds(zombie, 0);
+    if (zombie->state == ZombieState::BalloonPops && SurelyBodyOf(zombie)->loops > 0) Walk(zombie, ZombieState::BalloonWalks, 0);
+    if (IsZombiePuzzle(*zombie->app) && zombie->state == ZombieState::BalloonFlies && IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) Zombie_FlyingEnds(zombie, 0);
 }
 REPLACE_VOID(0x53A3E0, 0, Zombie_UpdateBalloon, edi)
 
 void Zombie_UpdateJackInTheBox(Zombie* zombie) {
-    constexpr int kRuns = 15, kPops = 16;
     App* app = zombie->app;
-    if (zombie->state == kRuns) {
+    if (zombie->state == ZombieState::BoxWinds) {
         if (zombie->stateTime > 0 || !zombie->hasHead) return;
         zombie->stateTime = 110;
-        zombie->state = kPops;
+        zombie->state = ZombieState::BoxOpens;
         Zombie_Release(zombie);
         PlaySample(app, g_soundBoing);
         Zombie_PlayTrack(zombie, "anim_pop", 3, 20, 28);
-    } else if (zombie->state == kPops) {
+    } else if (zombie->state == ZombieState::BoxOpens) {
         if (zombie->stateTime == 80) PlayVaried(app, kSoundJackScreams);
         if (zombie->stateTime > 0) return;
         PlayVaried(app, kSoundExplosion);
@@ -126,8 +121,7 @@ REPLACE_VOID(0x53B2D0, 4, Zombie_UpdateJackInTheBox, s0)
 
 // Thrown by a giant: its angle is the speed upwards here.
 void Zombie_UpdateThrownImp(Zombie* zombie) {
-    constexpr int kInTheAir = 71, kLands = 72;
-    if (zombie->state == kInTheAir) {
+    if (zombie->state == ZombieState::ImpFlies) {
         zombie->angle = static_cast<float>(zombie->angle - double(0.05f));
         zombie->height = zombie->angle + zombie->height;
         zombie->x = zombie->x - zombie->speed;
@@ -136,10 +130,10 @@ void Zombie_UpdateThrownImp(Zombie* zombie) {
         zombie->height = down + zombie->height;
         if (zombie->height > 0) return;
         zombie->height = 0;
-        zombie->state = kLands;
+        zombie->state = ZombieState::ImpLands;
         Zombie_PlayTrack(zombie, "anim_land", 3, 0, 24);
-    } else if (zombie->state == kLands && SurelyBodyOf(zombie)->loops > 0) {
-        Walk(zombie, 0, 0);
+    } else if (zombie->state == ZombieState::ImpLands && SurelyBodyOf(zombie)->loops > 0) {
+        Walk(zombie, ZombieState::Walks, 0);
     }
 }
 REPLACE_VOID(0x53BAD0, 0, Zombie_UpdateThrownImp, eax)
@@ -147,7 +141,7 @@ REPLACE_VOID(0x53BAD0, 0, Zombie_UpdateThrownImp, eax)
 namespace {
 GridItem* VaseUnder(const Zombie* z) {
     const int y = Whole(z->y), x = Whole(z->x);
-    return Board_GridItemAt(z->board, kGridVase, Board_PixelToColumn(z->board, x, y), z->row);
+    return Board_GridItemAt(z->board, ItemKind::Vase, Board_PixelToColumn(z->board, x, y), z->row);
 }
 void Smash(Zombie* z) {
     Board* board = z->board;
@@ -181,7 +175,7 @@ bool ThrowImp(Zombie* z, float distance) {
     imp->otherFace = false;
     imp->height = 88;
     imp->drawOrder = z->drawOrder + 1;
-    imp->state = 71;
+    imp->state = ZombieState::ImpFlies;
     imp->speed = 3;
     imp->slowed = z->slowed;
     const float time = static_cast<float>(distance / 3.0);
@@ -194,23 +188,22 @@ bool ThrowImp(Zombie* z, float distance) {
 }
 
 void Zombie_UpdateGargantuar(Zombie* zombie) {
-    constexpr int kThrows = 69, kSmashes = 70;
-    if (zombie->state == kSmashes) {
+    if (zombie->state == ZombieState::GiantSmashes) {
         Animation* a = SurelyBodyOf(zombie);
         if (Reanim_PassedTime(a, 0.64f)) Smash(zombie);
-        if (a->loops > 0) Walk(zombie, 0, 20);
+        if (a->loops > 0) Walk(zombie, ZombieState::Walks, 20);
         return;
     }
     const float distance = static_cast<float>(zombie->x - 360.0);
-    if (zombie->state == kThrows) {
+    if (zombie->state == ZombieState::GiantThrowsImp) {
         Animation* a = SurelyBodyOf(zombie);
         if (Reanim_PassedTime(a, 0.74f) && !ThrowImp(zombie, distance)) return;
-        if (a->loops > 0) Walk(zombie, 0, 20);
+        if (a->loops > 0) Walk(zombie, ZombieState::Walks, 20);
         return;
     }
     if (zombie->frozen > 0 || zombie->held > 0 || !zombie->hasHead) return;
     if (zombie->facesRight && zombie->health < zombie->fullHealth / 2 && distance > 40) {
-        zombie->state = kThrows;
+        zombie->state = ZombieState::GiantThrowsImp;
         Zombie_PlayTrack(zombie, "anim_throw", 3, 20, 24);
         return;
     }
@@ -218,7 +211,7 @@ void Zombie_UpdateGargantuar(Zombie* zombie) {
         if (IsVaseLevel(*zombie->app)) { if (!VaseUnder(zombie)) return; }
         else if (!IsZombiePuzzle(*zombie->app) || !IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) return;
     }
-    zombie->state = kSmashes;
+    zombie->state = ZombieState::GiantSmashes;
     App_PlaySoundGroup(zombie->app, kSoundGroupGroan);
     Zombie_PlayTrack(zombie, "anim_smash", 3, 20, 16);
 }
@@ -234,12 +227,11 @@ float LeapHeight(int time) { return static_cast<float>(time > 40 ? Curve_WholeNu
 }
 
 void Zombie_UpdateDigger(Zombie* zombie) {
-    enum { kTunnels = 32, kComesUp, kPauses, kComesUpLate, kDizzy, kWalksBack, kWithoutAxe };
     switch (zombie->state) {
-        case kTunnels:
+        case ZombieState::DiggerTunnels:
             if (zombie->x >= 10) return;
             zombie->height = -120;
-            zombie->state = kComesUp;
+            zombie->state = ZombieState::DiggerComesUp;
             zombie->stateTime = 130;
             Zombie_PlayTrack(zombie, "anim_drill", 0, 0, 20);
             PlayVaried(zombie->app, kSoundDirt);
@@ -248,47 +240,46 @@ void Zombie_UpdateDigger(Zombie* zombie) {
             Zombie_Release(zombie);
             BreakGround(zombie);
             break;
-        case kComesUp:
+        case ZombieState::DiggerComesUp:
             zombie->height = LeapHeight(zombie->stateTime);
             if (zombie->stateTime == 30) Zombie_PlayTrack(zombie, "anim_landing", 3, 0, 12);
             if (zombie->stateTime != 0) return;
             zombie->height = 0;
-            zombie->state = kDizzy;
+            zombie->state = ZombieState::DiggerDizzy;
             Zombie_PlayTrack(zombie, "anim_dizzy", 0, 10, 12);
             break;
-        case kPauses:
+        case ZombieState::DiggerPauses:
             if (zombie->stateTime == 150) Zombie_AttachReanim(zombie, 115, 23, 93);
             if (zombie->stateTime != 0) return;
             zombie->height = -120;
-            zombie->state = kComesUpLate;
+            zombie->state = ZombieState::DiggerComesUpLate;
             zombie->stateTime = 130;
             Zombie_PlayTrack(zombie, "anim_landing", 3, 0, 0);
             PlayVaried(zombie->app, kSoundDirt);
             BreakGround(zombie);
             break;
-        case kComesUpLate:
+        case ZombieState::DiggerComesUpLate:
             zombie->height = LeapHeight(zombie->stateTime);
             if (zombie->stateTime == 30) Zombie_PlayTrack(zombie, "anim_landing", 3, 20, 12);
             if (zombie->stateTime != 0) return;
             zombie->height = 0;
-            Walk(zombie, kWithoutAxe, 20);
+            Walk(zombie, ZombieState::DiggerWithoutAxe, 20);
             break;
-        case kDizzy: if (SurelyBodyOf(zombie)->loops > 1) Walk(zombie, kWalksBack, 20); break;
+        case ZombieState::DiggerDizzy: if (SurelyBodyOf(zombie)->loops > 1) Walk(zombie, ZombieState::DiggerWalksBack, 20); break;
         default: break;
     }
 }
 REPLACE_VOID(0x53CB00, 0, Zombie_UpdateDigger, eax)
 
 void Zombie_UpdatePoleVaulter(Zombie* zombie) {
-    constexpr int kRuns = 11, kLeapsOver = 12, kWalks = 13;
-    if (zombie->state == kRuns && zombie->hasHead && zombie->heightKind == 0) {
+    if (zombie->state == ZombieState::PoleRuns && zombie->hasHead && zombie->heightKind == HeightKind::Ground) {
         if (const Plant* plant = Zombie_FindPlantInFront(zombie, kLeaps)) {
-            if (Board_GridItemAt(zombie->board, kGridLadder, plant->column, plant->row)) {  // takes the ladder that stands there
+            if (Board_GridItemAt(zombie->board, ItemKind::Ladder, plant->column, plant->row)) {  // takes the ladder that stands there
                 const int middle = Board_ColumnToPixelX(zombie->board, plant->column, plant->row) + 40;
-                if (middle > zombie->x && zombie->ladderColumn != plant->column) { zombie->heightKind = 6; zombie->ladderColumn = plant->column; }
+                if (middle > zombie->x && zombie->ladderColumn != plant->column) { zombie->heightKind = HeightKind::OnLadder; zombie->ladderColumn = plant->column; }
                 return;
             }
-            zombie->state = kLeapsOver;
+            zombie->state = ZombieState::PoleLeaps;
             Zombie_PlayTrack(zombie, "anim_jump", 3, 20, 24);
             const Animation* a = SurelyBodyOf(zombie);
             const float time = static_cast<float>(double(a->frameCount) / a->rate * 100.0);
@@ -296,10 +287,10 @@ void Zombie_UpdatePoleVaulter(Zombie* zombie) {
             zombie->facesRight = false;  // has the pole no more
             zombie->speed = static_cast<float>(double(distance) / time);
         }
-        if (IsZombiePuzzle(*zombie->app) && IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) Walk(zombie, kWalks, 0);
+        if (IsZombiePuzzle(*zombie->app) && IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) Walk(zombie, ZombieState::PoleWalks, 0);
         return;
     }
-    if (zombie->state != kLeapsOver) return;
+    if (zombie->state != ZombieState::PoleLeaps) return;
     Animation* a = SurelyBodyOf(zombie);
     bool lands = false;
     if (a->at > 0.6f && a->at <= 0.7f) {
@@ -307,7 +298,7 @@ void Zombie_UpdatePoleVaulter(Zombie* zombie) {
         if (plant && plant->type == P::TallNut) {
             BumpInto(zombie, plant);
             lands = true;
-            zombie->heightKind = 7;
+            zombie->heightKind = HeightKind::Falls;
             zombie->x = static_cast<float>(plant->place.x);
             zombie->y = static_cast<float>(zombie->y - 30.0);
         }
@@ -318,7 +309,7 @@ void Zombie_UpdatePoleVaulter(Zombie* zombie) {
     if (lands) {
         zombie->place.x = Whole(zombie->x);
         zombie->boxes[1] = {50, 0, 20, 115};
-        Walk(zombie, kWalks, 0);
+        Walk(zombie, ZombieState::PoleWalks, 0);
         return;
     }
     const float x = zombie->x;  // the height of the ground is that below the body
@@ -330,13 +321,13 @@ REPLACE_VOID(0x53A5C0, 4, Zombie_UpdatePoleVaulter, s0)
 
 // The one on the pogo stick: states 20 to 28 are its leaps.
 void Zombie_UpdateType18(Zombie* zombie) {
-    constexpr int kBounces = 20, kHighFirst = 21, kHighLast = 26, kLeapsOver = 27, kLeapsFar = 28, kTime = 80;
+    constexpr int kTime = 80;
     if (zombie->gone || IsDying(*zombie) || zombie->frozen > 0 || zombie->held > 0) return;
-    if (zombie->state < kBounces || zombie->state > kLeapsFar || zombie->heightKind == 8) return;
+    if (zombie->state < ZombieState::PogoBounces || zombie->state > ZombieState::PogoLeapsFar || zombie->heightKind == HeightKind::StreetRoof) return;
     float top = 40;
-    if (zombie->state >= kHighFirst && zombie->state <= kHighLast) top = static_cast<float>((zombie->state - kHighFirst) * 20.0 + 50.0);
-    else if (zombie->state == kLeapsOver) top = 90;
-    else if (zombie->state == kLeapsFar) top = 170;
+    if (zombie->state >= ZombieState::PogoHighFirst && zombie->state <= ZombieState::PogoHighLast) top = static_cast<float>((static_cast<int>(zombie->state) - static_cast<int>(ZombieState::PogoHighFirst)) * 20.0 + 50.0);
+    else if (zombie->state == ZombieState::PogoLeapsOver) top = 90;
+    else if (zombie->state == ZombieState::PogoLeapsFar) top = 170;
     zombie->height = Curve_BetweenTimes(kTime, 0, zombie->stateTime, 9, static_cast<float>(top + 9.0), 11);
     const int frame = Whole(3.0 - zombie->height / 3.0);
     zombie->frame = frame <= 0 ? 0 : frame >= 3 ? 3 : frame;
@@ -346,14 +337,14 @@ void Zombie_UpdateType18(Zombie* zombie) {
         a->loop = 3;
     }
     if (!IsOnlyShown(*zombie) && zombie->stateTime == 5) App_PlaySoundGroup(zombie->app, kSoundGroupPogo);
-    if (zombie->heightKind == 4) zombie->heightKind = 0, zombie->height = static_cast<float>(zombie->height + 30.0);
-    else if (zombie->heightKind == 5) zombie->raised = false, zombie->heightKind = 0;
+    if (zombie->heightKind == HeightKind::GoesUp) zombie->heightKind = HeightKind::Ground, zombie->height = static_cast<float>(zombie->height + 30.0);
+    else if (zombie->heightKind == HeightKind::GoesDown) zombie->raised = false, zombie->heightKind = HeightKind::Ground;
     else if (zombie->raised) zombie->height = static_cast<float>(zombie->height + 30.0);
-    if (zombie->state == kLeapsOver && zombie->stateTime == 70) {
+    if (zombie->state == ZombieState::PogoLeapsOver && zombie->stateTime == 70) {
         const Plant* plant = Zombie_FindPlantInFront(zombie, kLeaps);
         if (plant && plant->type == P::TallNut) {
             BumpInto(zombie, plant);
-            zombie->shield = 0;
+            zombie->shield = ShieldKind::None;
             Zombie_LosePogo(zombie, 0);
             return;
         }
@@ -361,13 +352,13 @@ void Zombie_UpdateType18(Zombie* zombie) {
     if (zombie->stateTime != 0) return;
     const Plant* plant = Zombie_IsOnBoard(zombie) ? Zombie_FindPlantInFront(zombie, kLeaps) : nullptr;
     if (!plant) {
-        zombie->state = kBounces;
+        zombie->state = ZombieState::PogoBounces;
         Zombie_StartWalkAnimation(zombie);
-    } else if (zombie->state == kHighFirst) {
-        zombie->state = kLeapsOver;
+    } else if (zombie->state == ZombieState::PogoHighFirst) {
+        zombie->state = ZombieState::PogoLeapsOver;
         zombie->speed = static_cast<float>((zombie->place.x - plant->place.x + 60) / 80.0);
     } else {
-        zombie->state = kHighFirst;
+        zombie->state = ZombieState::PogoHighFirst;
         zombie->speed = 0;
     }
     zombie->stateTime = kTime;

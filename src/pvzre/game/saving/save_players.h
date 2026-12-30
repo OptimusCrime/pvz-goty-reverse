@@ -22,7 +22,6 @@ ORIGINAL(0x6A0E1B, int, Letters_ToNumber, (const char* letters), STACK(0))
 ORIGINAL(0x6A0DB3, int, Letters_CompareAnyCase, (const char* first, const char* second), STACK(1) STACK(0))
 ORIGINAL(0x421E90, Text*, String_JoinLetters, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x405F00, void, String_FromLetters, (Text* text, const char* letters), STACK(1) REG(ecx, 0))
-ORIGINAL(0x607010, Text*, Text_FormatName, (Text* result, const char* pattern, const char* name), STACK(2) STACK(1) STACK(0))
 // Files of the program
 ORIGINAL(0x5D3390, bool, App_WriteBytes, (App* app, const Text* name, const void* bytes, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x606B90, void, File_MakeFolders, (const Text* name), STACK(0))

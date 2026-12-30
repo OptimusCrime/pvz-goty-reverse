@@ -44,11 +44,11 @@ Zombie* Plant_FindSquashTarget(Plant* plant) {
         if (!IsBossOrInRow(z, plant->row) || !z.hasHead || Zombie_IsPulledUnder(&z) || !Zombie_CanBeTarget(&z, flags)) continue;
         Rect body;
         Zombie_HitBox(&body, &z);
-        const bool vaultsBehind = z.state == 11 && body.x < plant->place.x + 20;
-        if (!vaultsBehind && (IsOneOf(z.state, 11, 12, 58, 52, 53, 54) || Zombie_BobsledPosition(&z) != -1)) continue;
+        const bool vaultsBehind = z.state == ZombieState::PoleRuns && body.x < plant->place.x + 20;
+        if (!vaultsBehind && (IsOneOf(z.state, ZombieState::PoleRuns, ZombieState::PoleLeaps, ZombieState::SnorkelDives, ZombieState::DolphinDives, ZombieState::DolphinRides, ZombieState::DolphinLeaps) || Zombie_BobsledPosition(&z) != -1)) continue;
         const int gap = -OverlapAcross(reach, body);
         if (gap > (z.eating ? 110 : 70)) continue;
-        const bool fast = IsOneOf(z.state, 13, 11, 55) || IsOneOf(z.type, ZombieKind::Imp, ZombieKind::Football) || App_IsVasePuzzle(plant->app);
+        const bool fast = IsOneOf(z.state, ZombieState::PoleWalks, ZombieState::PoleRuns, ZombieState::DolphinSwims) || IsOneOf(z.type, ZombieKind::Imp, ZombieKind::Football) || App_IsVasePuzzle(plant->app);
         if (!Zombie_WalksRight(&z) && body.x + body.width < reach.x - (fast ? 60 : 0)) continue;
         if (z.id == plant->target) return &z;
         if (!best || gap < bestGap) { best = &z; bestGap = gap; }
@@ -61,28 +61,28 @@ REPLACE(0x466B80, 4, Plant_FindSquashTarget, s0)
 void Plant_UpdateSquash(Plant* plant) {
     Rect& place = plant->place;
     Board* board = plant->board;
-    if (plant->state == 0) {
+    if (plant->state == PlantState::Plain) {
         Zombie* z = Plant_FindSquashTarget(plant);
         if (!z) return;
         plant->target = z->id;
         plant->targetX = static_cast<int>(Zombie_XAfter(z, 0)) - place.width / 2;
-        plant->state = 3;
+        plant->state = PlantState::SquashLooks;
         plant->stateTime = 80;
         Plant_PlayTrack(plant, plant->targetX < place.x ? "anim_lookleft" : "anim_lookright", kHold, 24, 10);
         App_PlaySoundGroup(plant->app, 41);
         return;
     }
-    if (plant->state == 3) {
+    if (plant->state == PlantState::SquashLooks) {
         if (plant->stateTime) return;
         Plant_PlayTrack(plant, "anim_jumpup", kHold, 24, 20);
-        plant->state = 4;
+        plant->state = PlantState::SquashJumps;
         plant->stateTime = 45;
         return;
     }
-    if (plant->state == 4) {
+    if (plant->state == PlantState::SquashJumps) {
         if (plant->stateTime) return;
         if (Zombie* z = Plant_FindSquashTarget(plant)) plant->targetX = static_cast<int>(Zombie_XAfter(z, 30)) - place.width / 2;
-        plant->state = 5;
+        plant->state = PlantState::SquashFalls;
         plant->stateTime = 50;
         plant->drawOrder = 10000 * plant->row + 305000;
         return;
@@ -91,15 +91,15 @@ void Plant_UpdateSquash(Plant* plant) {
     if (column < 0) column = 0;
     const int ground = Board_ColumnToPixelY(board, column, plant->row) + 8;
     constexpr int kAbove = 120;
-    if (plant->state == 5) {
+    if (plant->state == PlantState::SquashFalls) {
         const int startY = Board_ColumnToPixelY(board, plant->column, plant->startRow), startX = Board_ColumnToPixelX(board, plant->column, plant->startRow);
         place.x = Curve_WholeNumber(50, 20, plant->stateTime, startX, plant->targetX, kSoft);
         place.y = Curve_WholeNumber(50, 20, plant->stateTime, startY, ground - kAbove, kSoft);
         if (plant->stateTime) return;
         Plant_PlayTrack(plant, "anim_jumpdown", kHold, 60, 0);
-        plant->state = 6;
+        plant->state = PlantState::SquashLands;
         plant->stateTime = 10;
-    } else if (plant->state == 6) {
+    } else if (plant->state == PlantState::SquashLands) {
         place.y = Curve_WholeNumber(10, 0, plant->stateTime, ground - kAbove, ground, kStraight);
         if (plant->stateTime == 5) Plant_SquashLand(plant);
         if (plant->stateTime) return;
@@ -110,7 +110,7 @@ void Plant_UpdateSquash(Plant* plant) {
             Plant_Remove(plant);
             return;
         }
-        plant->state = 7;
+        plant->state = PlantState::SquashLies;
         plant->stateTime = 100;
         board->shakeTime = 12;
         board->shakeX = 1;
@@ -118,7 +118,7 @@ void Plant_UpdateSquash(Plant* plant) {
         App_PlaySoundGroup(plant->app, 40);
         const float down = Board_HasRoof(board) ? 69.0f : 80.0f;
         App_AddParticles(plant->app, Whole(place.x + 40), static_cast<float>(static_cast<double>(place.y) + down), plant->drawOrder + 4, 97);
-    } else if (plant->state == 7) {
+    } else if (plant->state == PlantState::SquashLies) {
         if (plant->stateTime == 0) Plant_Remove(plant);
     }
 }
@@ -126,8 +126,8 @@ REPLACE_VOID(0x466D70, 4, Plant_UpdateSquash, s0)
 
 // Trembles, the more the further up, until it goes off.
 void Plant_UpdateDoomOrIceCharge(Plant* plant) {
-    if (plant->asleep || plant->state == 2) return;
-    plant->state = 2;
+    if (plant->asleep || plant->state == PlantState::GoesOff) return;
+    plant->state = PlantState::GoesOff;
     plant->effectTime = 100;
     Animation* body = FindAnimation(plant->app, plant->animations[0]);
     Reanim_SetPart(body, "anim_explode");
@@ -146,22 +146,22 @@ void Plant_UpdateBlover(Plant* plant) {
         Reanim_SetPart(&body, "anim_loop");
         body.loop = kLoop;
     }
-    if (plant->state != 2 && plant->effectTime == 0) Plant_DoSpecial(plant);
+    if (plant->state != PlantState::GoesOff && plant->effectTime == 0) Plant_DoSpecial(plant);
 }
 REPLACE_VOID(0x4672B0, 0, Plant_UpdateBlover, edi)
 
-void Plant_RemoveWhenShown(Plant* plant) { if (plant->state == 2 && BodyOf(plant).loops > 0) Plant_Remove(plant); }
+void Plant_RemoveWhenShown(Plant* plant) { if (plant->state == PlantState::GoesOff && BodyOf(plant).loops > 0) Plant_Remove(plant); }
 REPLACE_VOID(0x467310, 0, Plant_RemoveWhenShown, ecx)
 
 // The umbrella opens (40), is open and drawn over everything in its row (41), folds up again (0).
 void Plant_UpdateUmbrella(Plant* plant) {
-    if (plant->state == 40) {
+    if (plant->state == PlantState::UmbrellaOpens) {
         if (plant->stateTime) return;
-        plant->state = 41;
+        plant->state = PlantState::UmbrellaOpen;
         plant->drawOrder = 10000 * plant->row + 315000;
-    } else if (plant->state == 41 && BodyOf(plant).loops > 0) {
+    } else if (plant->state == PlantState::UmbrellaOpen && BodyOf(plant).loops > 0) {
         Plant_PlayIdle(plant, 0);
-        plant->state = 0;
+        plant->state = PlantState::Plain;
         plant->drawOrder = Plant_DrawOrder(plant);
     }
 }
@@ -169,21 +169,21 @@ REPLACE_VOID(0x467350, 0, Plant_UpdateUmbrella, eax)
 
 // Empty (35), loads (36), ready with its cob blinking (37), fires (38).
 void Plant_UpdateCobCannon(Plant* plant) {
-    if (plant->state == 35) {
+    if (plant->state == PlantState::CannonEmpty) {
         if (plant->stateTime) return;
-        plant->state = 36;
+        plant->state = PlantState::CannonLoads;
         Plant_PlayTrack(plant, "anim_charge", kHold, 12, 20);
-    } else if (plant->state == 36) {
+    } else if (plant->state == PlantState::CannonLoads) {
         Animation& body = BodyOf(plant);
         if (Reanim_PassedTime(&body, 0.5f)) App_PlaySoundGroup(plant->app, 64);
-        if (body.loops > 0) { plant->state = 37; Plant_PlayIdle(plant, 12); }
-    } else if (plant->state == 37) {
+        if (body.loops > 0) { plant->state = PlantState::CannonReady; Plant_PlayIdle(plant, 12); }
+    } else if (plant->state == PlantState::CannonReady) {
         Animation& body = BodyOf(plant);
         AnimationTrack& cob = TrackOf(body, "CobCannon_cob");
         int room[4];
         const int* colour = Colour_Flash(room, plant->board->counter, 75);
         for (int i = 0; i < 4; ++i) cob.colour[i] = colour[i];
-    } else if (plant->state == 38) {
+    } else if (plant->state == PlantState::CannonFires) {
         if (Reanim_PassedTime(&BodyOf(plant), 0.48f)) App_PlaySoundGroup(plant->app, 76);
     }
 }
@@ -193,22 +193,22 @@ REPLACE_VOID(0x4673D0, 0, Plant_UpdateCobCannon, eax)
 void Plant_UpdateCactus(Plant* plant) {
     if (plant->shotTime > 0) return;
     Animation& body = BodyOf(plant);
-    if (plant->state == 31) {
+    if (plant->state == PlantState::CactusRises) {
         if (body.loops <= 0) return;
-        plant->state = 32;
+        plant->state = PlantState::CactusHigh;
         Plant_PlayTrack(plant, "anim_idlehigh", kLoop, 0, 20);
         if (App_IsZombiePuzzle(plant->app)) body.rate = 0;
         plant->actionTime = 1;
-    } else if (plant->state == 32) {
+    } else if (plant->state == PlantState::CactusHigh) {
         if (Plant_FindTarget(plant, plant->row, 0)) return;
-        plant->state = 33;
+        plant->state = PlantState::CactusComesDown;
         Plant_PlayTrack(plant, "anim_lower", kHold, body.data->rate, 20);
-    } else if (plant->state == 33) {
+    } else if (plant->state == PlantState::CactusComesDown) {
         if (body.loops <= 0) return;
-        plant->state = 30;
+        plant->state = PlantState::CactusLow;
         Plant_PlayIdle(plant, 0);
     } else if (Plant_FindTarget(plant, plant->row, 0)) {
-        plant->state = 31;
+        plant->state = PlantState::CactusRises;
         Plant_PlayTrack(plant, "anim_rise", kHold, body.data->rate, 20);
         App_PlaySoundGroup(plant->app, 63);
     }
@@ -226,49 +226,49 @@ void Plant_UpdateChomper(Plant* plant) {
         Reanim_SetPart(body, part);
     };
     switch (plant->state) {
-        case 1:
+        case PlantState::Ready:
             if (!Plant_FindTarget(plant, plant->row, 0)) return;
             start("anim_bite", 24);
-            plant->state = 10;
+            plant->state = PlantState::ChomperBites;
             plant->stateTime = 70;
             break;
-        case 10: {
+        case PlantState::ChomperBites: {
             if (plant->stateTime) return;
             App_PlaySoundGroup(plant->app, 61);
             Zombie* z = Plant_FindTarget(plant, plant->row, 0);
             const bool tooLarge = z && IsOneOf(z->type, ZombieKind::Giant, ZombieKind::RedEyedGiant, ZombieKind::Boss);
-            const bool gotAway = !z || (z->frozen <= 0 && z->held <= 0 && (Zombie_IsBouncing(z) || IsOneOf(z->state, 11, 12)));
+            const bool gotAway = !z || (z->frozen <= 0 && z->held <= 0 && (Zombie_IsBouncing(z) || IsOneOf(z->state, ZombieState::PoleRuns, ZombieState::PoleLeaps)));
             if (tooLarge) {
                 App_PlaySoundGroup(plant->app, 1);
                 Zombie_TakeDamage(z, 0, 40);
-                plant->state = 12;
+                plant->state = PlantState::ChomperMissed;
             } else if (gotAway) {
-                plant->state = 12;
+                plant->state = PlantState::ChomperMissed;
             } else {
                 Zombie_DieWithLoot(z);
-                plant->state = 11;
+                plant->state = PlantState::ChomperCaught;
             }
             break;
         }
-        case 11:
+        case PlantState::ChomperCaught:
             if (body->loops <= 0) return;
             body->rate = 15;
             body->loop = kLoop;
             body->loops = 0;
             Reanim_SetPart(body, "anim_chew");
             if (App_IsZombiePuzzle(plant->app)) body->rate = 0;
-            plant->state = 13;
+            plant->state = PlantState::ChomperChews;
             plant->stateTime = 4000;
             break;
-        case 13:
+        case PlantState::ChomperChews:
             if (plant->stateTime) return;
             start("anim_swallow", 12);
-            plant->state = 14;
+            plant->state = PlantState::ChomperSwallows;
             break;
-        case 12: case 14:
+        case PlantState::ChomperMissed: case PlantState::ChomperSwallows:
             if (body->loops <= 0) return;
             Plant_PlayIdle(plant, body->data->rate);
-            plant->state = 1;
+            plant->state = PlantState::Ready;
             break;
         default: break;
     }

@@ -20,7 +20,7 @@ struct AchievementsPage { union { char all[0xD0];
 namespace {
 enum { kKeyUp = 38, kKeyDown = 40, kButtonSpeed = 22 };
 inline Rect& BackArea() { return *reinterpret_cast<Rect*>(0x72C970); }  // moves with the page
-bool Holds(const Rect& area, int x, int y) { return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height; }
+bool Contains(const Rect& area, int x, int y) { return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height; }
 void Push(AchievementsPage* page, int direction) {
     page->speed = page->fastest;
     page->direction = direction;
@@ -29,15 +29,15 @@ void Push(AchievementsPage* page, int direction) {
 
 void AchievementsScreen_MouseDown(AchievementsPage* page, int x, int y, int clicks) {
     static_cast<void>(clicks);
-    if (Holds(BackArea(), x, y)) PlaySample(page->app, g_soundGraveButton);
-    if (Holds(page->button, x, y)) PlaySample(page->app, g_soundGraveButton);
+    if (Contains(BackArea(), x, y)) PlaySample(page->app, g_soundGraveButton);
+    if (Contains(page->button, x, y)) PlaySample(page->app, g_soundGraveButton);
 }
 REPLACE_VOID(0x401720, 12, AchievementsScreen_MouseDown, ecx, s0, s1, s2)
 
 void AchievementsScreen_MouseUp(AchievementsPage* page, int x, int y, int clicks) {
     static_cast<void>(clicks);
-    if (Holds(BackArea(), page->x + x, page->y + y)) GameSelector_SlideRight(static_cast<MainMenu*>(page->app->mainMenu));
-    if (!Holds(page->button, page->x + x, page->y + y)) return;
+    if (Contains(BackArea(), page->x + x, page->y + y)) GameSelector_SlideRight(static_cast<MainMenu*>(page->app->mainMenu));
+    if (!Contains(page->button, page->x + x, page->y + y)) return;
     page->speed = kButtonSpeed;
     page->direction = page->goesUp ? 1 : -1;
     page->goesUp = !page->goesUp;

@@ -54,9 +54,9 @@ void Throw(Projectile* shot, const Plant* plant, Zombie* target, int x, int y) {
         Zombie_HitBox(&body, target);
         across = static_cast<float>(static_cast<double>(Zombie_XAfter(target, 50)) - x - 30.0);
         down = Whole(body.y - y);
-        if (target->state == 53) across = static_cast<float>(across - 60.0);
+        if (target->state == ZombieState::DolphinRides) across = static_cast<float>(across - 60.0);
         if (target->type == ZombieKind::Pogo && target->facesRight) across = static_cast<float>(across - 60.0);
-        if (target->state == 59) across = static_cast<float>(across - 40.0);
+        if (target->state == ZombieState::SnorkelSwims) across = static_cast<float>(across - 40.0);
         if (target->type == ZombieKind::Boss) down = Whole(Board_ColumnToPixelY(plant->board, 8, plant->row) - y);
     } else {
         across = static_cast<float>(700.0 - x);
@@ -129,7 +129,7 @@ REPLACE_VOID(0x46D2A0, 16, Plant_Fire, s0, s1, s2, s3)
 
 // The player has chosen where the cob goes; it leaves with the animation.
 void Plant_LaunchCob(Plant* plant, int x, int y) {
-    plant->state = 38;
+    plant->state = PlantState::CannonFires;
     plant->shotTime = 206;
     Plant_PlayTrack(plant, "anim_shooting", kHold, 12, 20);
     plant->targetX = static_cast<int>(x - 47.0);

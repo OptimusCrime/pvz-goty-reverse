@@ -137,11 +137,11 @@ void PlaceEndless(Challenge* challenge) {
 }  // namespace
 
 void Challenge_PlacePuzzlePlants(Challenge* challenge) {
-    constexpr int kBrain = 12, kBites = 70, kOrder = 302000;
+    constexpr int kBites = 70, kOrder = 302000;
     challenge->points = 0;
     for (int row = 0; row < kRows; ++row) {
         GridItem* brain = GridItemPool_Allocate(&challenge->board->gridItems);
-        brain->type = kBrain;
+        brain->type = ItemKind::Brain;
         brain->column = 0;
         brain->row = row;
         brain->drawOrder = kOrder + 10000 * row;

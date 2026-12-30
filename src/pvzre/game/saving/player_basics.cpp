@@ -49,7 +49,7 @@ int App_CountPreload(App* app) {
     int units = 10;
     if (!app->player) return units * kStep;
     for (int plant = 0; plant < kPlants; ++plant) {
-        const bool has = plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[0] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant));
+        const bool has = plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant));
         if (has || App_AdventureDone(app)) ++units;
     }
     for (int kind = 0; kind < 34; ++kind) {

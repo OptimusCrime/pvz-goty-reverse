@@ -94,24 +94,22 @@ REPLACE_VOID(0x42AA60, 0, Challenge_PlaceBoss, eax)
 
 // What the pointer holds is dropped; in the hammer level it holds the hammer again.
 void Challenge_PointerCleared(Challenge* challenge) {
-    constexpr int kHoldsHammer = 7;
     if (challenge->app->mode == Mode::Beghouled) challenge->dragging = false;
-    if (IsHammerLevel(*challenge->app) && IsPlaying(*challenge->board)) challenge->board->hand->holds = kHoldsHammer;
+    if (IsHammerLevel(*challenge->app) && IsPlaying(*challenge->board)) challenge->board->hand->holds = Holds::Hammer;
 }
 REPLACE_VOID(0x425DD0, 0, Challenge_PointerCleared, edx)
 
 // Level 15: once there is sun, the player is told what it is for.
 void Challenge_HammerLesson(Challenge* challenge) {
-    enum Step { kNone = 0, kPlantGraveBuster = 28, kMore = 29, kDone = 30 };
-    if (challenge->board->sun > 0 && challenge->board->lesson == kNone) {
-        Tutorial_SetState(challenge->board, kPlantGraveBuster);
+    if (challenge->board->sun > 0 && challenge->board->lesson == Lesson::None) {
+        Tutorial_SetState(challenge->board, Lesson::PlantGraveBuster);
         challenge->board->lessonTime = 1500;
     }
-    if (challenge->board->lesson == kPlantGraveBuster && challenge->board->lessonTime == 0) {
-        Tutorial_SetState(challenge->board, kMore);
+    if (challenge->board->lesson == Lesson::PlantGraveBuster && challenge->board->lessonTime == 0) {
+        Tutorial_SetState(challenge->board, Lesson::MoreGraves);
         challenge->board->lessonTime = 400;
     }
-    if (challenge->board->lesson == kMore && challenge->board->lessonTime == 0) Tutorial_SetState(challenge->board, kDone);
+    if (challenge->board->lesson == Lesson::MoreGraves && challenge->board->lessonTime == 0) Tutorial_SetState(challenge->board, Lesson::GravesDone);
 }
 REPLACE_VOID(0x430720, 0, Challenge_HammerLesson, eax)
 
@@ -153,7 +151,7 @@ bool Challenge_ToolTip(Challenge* challenge, int x, int y) {
     if (!app.board || app.mode != Mode::SlotMachine) return false;
     Hit hit;
     Board_HitTest(challenge->board, x, y, &hit);
-    if (hit.kind != kSlotMachineHandle || challenge->board->hand->holds != 0 || challenge->state != 0) return false;
+    if (hit.kind != kSlotMachineHandle || challenge->board->hand->holds != Holds::Nothing || challenge->state != 0) return false;
     if (Board_SunOnTheWay(challenge->board) + challenge->board->sun < kPull) {
         NamedText text(names::notEnoughSun);
         ToolTip_SetWarning(challenge->board->toolTip, &text);

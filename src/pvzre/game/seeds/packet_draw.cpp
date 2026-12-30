@@ -28,9 +28,9 @@ void DrawTurning(const Packet& packet, Graphics* g) {
 bool IsPointedOut(const Packet& packet) {
     const Board& board = *packet.board;
     switch (board.lesson) {
-    case 1: return board.lessonTime == -1 && packet.type == PlantKind::Peashooter;
-    case 5: case 9: return packet.type == PlantKind::Sunflower;
-    case 29: return true;
+    case Lesson::TakePacket: return board.lessonTime == -1 && packet.type == PlantKind::Peashooter;
+    case Lesson::Flowers: case Lesson::MoreFlowers: return packet.type == PlantKind::Sunflower;
+    case Lesson::MoreGraves: return true;
     default: return false;
     }
 }
@@ -47,7 +47,7 @@ void SeedPacket_DrawInBank(Packet* packet, Graphics* g) {
     const int cost = Board_PlantCostNow(board, packet->type, packet->copied);
     int brightness = kFull;
     if (IsMatchThree(app.mode) && !packet->ready) brightness = kVeryDark;
-    else if (app.state != 3) {
+    else if (app.state != AppState::Playing) {
         brightness = board->bank->brightness;
         notReady = 0;
     } else if (IsPointedOut(*packet)) {
@@ -91,8 +91,8 @@ void DrawSun(const Board& board, Graphics* g) {
 void SeedBank_Draw(Bank* bank, Graphics* g) {
     Board* board = bank->board;
     const Intro* intro = board->intro;
-    if (intro && intro->app->state == 2 && !intro->loaded) return;
-    if (bank->app->state != 3) MoveBy(g, -board->drawnX, -board->drawnY);
+    if (intro && intro->app->state == AppState::Intro && !intro->loaded) return;
+    if (bank->app->state != AppState::Playing) MoveBy(g, -board->drawnX, -board->drawnY);
     DrawBack(*bank, g);
     for (int i = 0; i < bank->count; ++i) {
         Packet& packet = bank->packets[i];
@@ -104,7 +104,7 @@ void SeedBank_Draw(Bank* bank, Graphics* g) {
     Graphics_ClearClipRect(g);
     if (HasSlotMachine(*bank->app) && bank->place.y > -Image_GetHeight(g_pictureBank)) Graphics_DrawImage(g, g_pictureSlotMachine, 189, -2);
     if (!Board_HasBelt(board)) DrawSun(*board, g);
-    if (bank->app->state != 3) MoveBy(g, board->drawnX, board->drawnY);
+    if (bank->app->state != AppState::Playing) MoveBy(g, board->drawnX, board->drawnY);
 }
 REPLACE_VOID(0x497CD0, 4, SeedBank_Draw, s0, esi)
 }  // namespace pvzre

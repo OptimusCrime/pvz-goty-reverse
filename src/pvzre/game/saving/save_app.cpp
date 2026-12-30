@@ -14,7 +14,6 @@ namespace {
 const char* const kLastPlayer = "CurUser";
 // The words for the program's states are the original's own.
 const char* WordsAt(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
-enum class AppState : int { Loading = 0, MainMenu = 1, Award = 5, Credits = 6, Games = 7 };
 }  // namespace
 
 void GameApp_WriteRegistry(App* app) {
@@ -47,11 +46,11 @@ Text* App_DescribeState(Text* result) {
     const auto say = [result](const char* words) { String_FromLetters(result, words); return result; };
     App* const app = g_app;
     if (!app) return say(WordsAt(0x6F1950));
-    switch (static_cast<AppState>(app->state)) {
+    switch (app->state) {
         case AppState::Loading: return say(WordsAt(0x6F195C));
-        case AppState::MainMenu: return say(WordsAt(0x6F196C));
+        case AppState::Menu: return say(WordsAt(0x6F196C));
         case AppState::Award: return say(WordsAt(0x6F197C));
-        case AppState::Games: return say(WordsAt(0x6F198C));
+        case AppState::GameChoice: return say(WordsAt(0x6F198C));
         case AppState::Credits: return say(WordsAt(0x6F19A0));
         default: break;
     }
@@ -66,7 +65,7 @@ REPLACE(0x45B9C0, 0, App_DescribeState, s0)
 
 // For trying things out, with the developer's mark that nothing in the program sets: six players who have come a different way.
 void Player_MakeReadyPlayers(MainMenu* menu) {
-    constexpr int kSlots = 21, kPoolMowers = 22, kRoofMowers = 23;  // of the shop
+    using namespace wares;
     struct Ready { std::uint32_t name; int level, finished, money, games, puzzles, survival, slots, waterMowers, roofMowers; };
     static constexpr Ready kReady[] = {
         {0x6EEC40, 11, 0, 0, 0, 0, 0, 0, 0, 0},   {0x6EEC48, 21, 0, 400, 1, 0, 0, 1, 0, 0},  {0x6EEC50, 31, 0, 400, 1, 0, 1, 2, 1, 0},
@@ -85,21 +84,22 @@ void Player_MakeReadyPlayers(MainMenu* menu) {
         if (ready.games) player->unlockedGames = ready.games;
         if (ready.puzzles) player->unlockedPuzzles = ready.puzzles;
         if (ready.survival) player->unlockedSurvival = ready.survival;
-        if (ready.slots) player->bought[kSlots] = ready.slots;
-        if (ready.waterMowers) player->bought[kPoolMowers] = ready.waterMowers;
-        if (ready.roofMowers) player->bought[kRoofMowers] = ready.roofMowers;
+        if (ready.slots) player->bought[kSlot] = ready.slots;
+        if (ready.waterMowers) player->bought[kPoolCleaner] = ready.waterMowers;
+        if (ready.roofMowers) player->bought[kRoofCleaner] = ready.roofMowers;
         Player_Save(player);
     }
     constexpr std::uint32_t kEverythingName = 0x6EEC6C;
     Player* const player = add(kEverythingName);
     if (!player) return;
-    constexpr int kFiveLeft = 1005, kBugSpray = 14, kPlantFood = 15, kChocolate = 26, kTreeFood = 28, kGift = 50000, kTimesWon = 20;
+    constexpr int kFiveLeft = 1005, kGift = 50000, kTimesWon = 20;
     player->level = 1;
     player->finished = 2;
     player->money += kGift;
-    for (const int ware : {kBugSpray, kPlantFood, kChocolate, kTreeFood}) player->bought[ware] = kFiveLeft;
-    for (const int ware : {0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 17, 18, 19, 22, 23, 25, 27}) player->bought[ware] = 1;
-    player->bought[kSlots] = 3;
+    for (const int ware : {kFertilizer, kBugSpray, kChocolate, kTreeFood}) player->bought[ware] = kFiveLeft;
+    for (int plant = kFirstPlant; plant < kLawnMower; ++plant) player->bought[plant] = 1;
+    for (const int ware : {kPhonograph, kGlove, kMushroomGarden, kWheelbarrow, kPoolCleaner, kRoofCleaner, kAquarium, kTree}) player->bought[ware] = 1;
+    player->bought[kSlot] = 3;
     player->unlockedGames = player->unlockedPuzzles = 1;
     constexpr Mode kSurvivalEndless{13};  // the three endless ones and the tree have counts of their own
     constexpr int kTree = static_cast<int>(Mode::Tree), kModes = 100;
