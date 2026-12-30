@@ -35,7 +35,7 @@ def checks(lines):
 
 class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
     def __init__(self, b):
-        self.b, self.m = b, b.m; m = b.m; b.silent = getattr(b, "silent", set()); b.fixed = getattr(b, "fixed", set())
+        self.b, self.m = b, b.m; m = b.m; b.silent = getattr(b, "silent", set()); b.asks = True; b.fixed = getattr(b, "fixed", set())
         for at in [a for a in m.stand_ins if any(low <= a < high for low, high in OWN)]: m.write(at, IMG[offset(at):offset(at) + 5]); m.stand_ins.pop(at)  # these run themselves here
         m.u.ctl_flush_tb(); self.low = m.alloc(0x10); cell = lambda n=4: m.alloc(n)
         self.answer, self.bits, self.count, self.at, self.length, self.gives = (cell() for _ in range(6)); self.missing = cell(); self.content = cell(0x8000); self.interface = cell(8)
