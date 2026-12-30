@@ -120,6 +120,32 @@ class Makes:
         for at in (0x8C0, 0x8DC, 0x8F8, 0x974, 0x9F8): long = rng.random() < .3; pokes.update({(a + at + 4, 4): d.long if long else 0x41424344, (a + at + 0x14, 4): 38 if long else 4, (a + at + 0x18, 4): 47 if long else 15})
         for at in (0x888, 0x8A4): n = pick(1, 2); pokes[a + at, 4] = self.whole; pokes[a + at + 0x14, 4] = self.ring; pokes[a + at + 0x18, 4] = n; pokes[self.ring, 4] = self.ring + 0x20 if n else self.ring; pokes[self.ring + 0x20, 4] = self.ring + 0x40 if n > 1 else self.ring; pokes[self.ring + 0x40, 4] = self.ring
     GameApp_Delete = GameApp_Shutdown = GameApp_Destruct
+    def GameApp_Init(self, pokes, rng, give):
+        """Every part of the start is only noted; what is asked is answered both ways. The table of the program notes the two places it is asked for."""
+        d, m, a = self.d, self.m, self.block; share = lambda p: int(rng.random() < p); self.beginnings(); give("app", a)
+        pokes.update({(a, 4): self.own, (a + 0x320, 4): d.manager, (a + 0x734, 4): self.groups, (a + 0x374, 4): 0x1234, (a + 0xC0, 4): 800, (a + 0xC4, 4): 600, (a + 0x915, 1): share(.5), (0x731C50, 4): a, (0x731CDC, 4): a})
+        pokes.update({(self.answers + 4 * i, 4): v for i, v in enumerate((share(.4), rng.choice((6, 6, 7)), rng.choice((31, 32, 33, 2)), share(.9), share(.9), share(.5), rng.randrange(100)))})
+        if rng.random() < .3: pokes.update({(a + 0x9FC, 4): d.long, (a + 0xA0C, 4): 38, (a + 0xA10, 4): 47})
+        else: pokes.update({(a + 0x9FC, 4): 0, (a + 0xA0C, 4): 0, (a + 0xA10, 4): 15})
+        pokes[a + 0x86C, 4] = rng.choice((0, d.children[0])); pokes[a + 0x95C, 4] = self.message
+        for at in (0x56D, 0x365, 0x954): pokes[a + at, 1] = share(.06)
+        pokes[self.answers + 0x20, 4] = rng.choice((0, 0, 0, 0, a + 0x56D, a + 0x365, a + 0x954))
+    GameApp_LoadingThread = GameApp_Init
+    def beginnings(self):
+        """The parts the start calls, noted from its first test on: other functions of this bench need some of them as they are."""
+        if hasattr(self, "answers"): return
+        d, m, n = self.d, self.m, self.d.noted; self.answers = m.alloc(0x40); m.write(self.answers, bytes(0x40)); answer = lambda i: lambda x: x.u32(self.answers + 4 * i)
+        def path(x): a = x.arg(0); x.write(a, bytes(0x1C)); x.write(a + 4, b"C:/here/"); x.put(a + 0x14, 8, 15); d.w.note("folder of the player"); x.ret(a, 0)
+        def closing(x):  # closing in the middle of loading
+            at = x.u32(self.answers + 0x20)
+            if at: x.write(at, b"\1")
+        m.put(0x6D52A4, d.w.stub(lambda x: (d.w.note(f"ask {x.arg(0):x} {x.arg(1):x} {x.arg(2):x} {x.arg(3)}"), x.ret(x.u32(self.answers + 4), 16))[1])); m.put(0x6D5070, d.w.stub(lambda x: (d.w.note(f"start {x.arg(0):x} {x.arg(1)}"), x.ret(x.u32(self.answers + 8), 8))[1]))
+        n(0x612510, "cache there?", 0, ("ecx",), "i", answer(0)); n(0x612410, "make cache", 0, ("ecx",), "i"); n(0x612530, "leave cache", 0, ("ecx",), "i"); m.replace(0x605490, path); self.d.b.silent.add(m.stand_ins[0x605490])
+        n(0x5DDD30, "read properties", 0, ("ecx",), "i"); n(0x63BA60, "start framework", 0, ("ecx",), "i"); n(0x60D780, "read list", 4, ("ecx",), "it", answer(3)); n(0x5215C0, "group", 0, ("eax", "edi"), "it", answer(4)); n(0x5DDEC0, "setting", 8, ("ecx",), "iti", answer(6))
+        n(0x49C1F0, "make title", 8, (), "ii", lambda x: d.children[0]); n(0x460540, "make music", 0, ("eax",), "i", lambda x: x.eax); n(0x523670, "make sound", 0, ("ecx",), "i", lambda x: x.ecx); n(0x4499F0, "make effects", 0, ("eax",), "i"); n(0x6A05C2, "seconds", 0, (), "i")
+        n(0x47B7F0, "table of animations", 0); n(0x47B660, "load animation", 0, (), "ii"); n(0x527B00, "texts", 0, ("eax",), "i"); n(0x5DD8A0, "properties", 12, ("ecx",), "itii"); n(0x606290, "locale", 0, (), "t"); n(0x60F380, "count", 4, ("ecx",), "it", answer(6)); n(0x45AF40, "count preload", 0, ("eax",), "i", answer(6))
+        n(0x4578F0, "load", 8, ("edi",), "iii", None, closing); n(0x460BF0, "load music", 0, ("ecx",), "i"); n(0x470F40, "pool", 0, ("esi",), "i"); n(0x477D20, "cards", 0, ("edx",), "i"); n(0x52A190, "trails", 0); n(0x524470, "particles", 0, (), "", None, closing); n(0x45AFE0, "preload", 0, ("ebx",), "i")
+        for at in (0x5FCD70,): m.write(at, bytes.fromhex("DB05") + (self.answers + 20).to_bytes(4, "little") + b"\xC3")  # how long something took: nobody reads it
     def OptionsDialog_Construct(self, pokes, rng, give):
         m = self.m; give("place", self.block); give("app", m.app); give("fromMenu", rng.randrange(2)); [self.d.real(self.fractions + 8 * i, rng.choice((0, .3, .65, 1, 1.5, -1))) for i in range(3)]; pokes[m.board + 0x174, 4] = m.u32(m.board + 0x174); pokes[m.app + 0x868, 4] = m.board
         pokes[m.app + 0x918, 4] = rng.choice((0, 0, 0, 42, 43, 50, 1, 15, 16)); pokes[m.app + 0x91C, 4] = rng.choice((2, 2, 3)); pokes[m.app + 0x998, 4] = rng.choice((0, self.licence, self.licence)); pokes[self.licence, 4] = rng.randrange(2); pokes[m.app + 0x9E0, 4] = rng.randrange(1, 3); pokes[m.app + 0x9E4, 1] = rng.random() < .2; pokes[m.user + 0x58, 4] = rng.choice((0, 0, 1)); pokes[m.user + 0x50, 4] = rng.choice((1, 14, 15, 40))

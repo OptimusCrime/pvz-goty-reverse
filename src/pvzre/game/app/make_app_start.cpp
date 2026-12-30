@@ -1,0 +1,222 @@
+// How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
+#include "game/dialogs/dialog_shared.h"
+#include "game/tables.h"
+
+namespace pvzre {
+struct ResourceManager;
+struct CardPictures;
+struct SharedCache;
+int App_CountPreload(App* app);
+void App_PreloadForPlayer(App* app);
+void App_LoadGroupWithProgress(App* app, const char* group, int step);
+TypedWord* Input_ConstructWord(TypedWord* typed, const Text* word);
+void Input_AddKey(Text* keys, char letter);
+void Text_LoadListOrStop(const char* path);
+void AlmanacCard_Construct477d20(CardPictures* cards);
+void* TitleScreen_Construct(void* place, App* app);
+SharedCache* SharedCache_Construct(SharedCache* cache);
+bool SharedCache_IsConnected(SharedCache* cache);
+void SharedCache_Disconnect(SharedCache* cache);
+
+namespace {
+ORIGINAL(0x421E90, Text*, String_ConcatC, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
+ORIGINAL(0x606290, void, String_SetLocale, (const Text* locale), STACK(0))
+ORIGINAL(0x5215C0, bool, Pictures_LoadWholeGroup, (void* resources, const Text* group), REG(eax, 0) REG(edi, 1))
+ORIGINAL(0x60F380, int, ResourceManager_CountAll, (void* resources, const Text* group), STACK(1) REG(ecx, 0))
+THIS_AND(0x60D780, bool, ResourceManager_ParseList, (void* resources, const Text* path), STACK(1))
+THIS_AND(0x5DDEC0, int, SexyAppBase_GetBooleanOr, (App* app, const Text* name, int otherwise), STACK(2) STACK(1))
+THIS_AND(0x5DD8A0, bool, SexyAppBase_LoadProperties, (App* app, const Text* path, bool needed, bool checksSignature), STACK(3) STACK(2) STACK(1))
+THIS_AND(0x5DDD30, bool, SexyAppBase_ReadProperties, (App* app), )
+THIS_AND(0x63BA60, void, SexyApp_Init, (App* app), )
+THIS_AND(0x460BF0, void, Music_LoadAll, (Music* music), )
+THIS_AND(0x523670, void*, Sound_Construct, (void* sound), )
+ORIGINAL(0x460540, Music*, Music_Construct, (void* place), REG(eax, 0))
+ORIGINAL(0x470F40, void, PoolEffect_Load, (PoolSurface* surface), REG(esi, 0))
+ORIGINAL(0x4499F0, void, Effects_Construct, (Effects* effects), REG(eax, 0))
+ORIGINAL(0x47B7F0, void, Reanim_PrepareTable, (), )
+ORIGINAL(0x52A190, void, Trail_LoadAll, (), )
+ORIGINAL(0x524470, void, Particle_LoadAll, (), )
+ORIGINAL(0x6A05C2, int, TimeOfDay, (int* unused), STACK(0))
+
+SharedCache* const g_sharedCache = reinterpret_cast<SharedCache*>(0x7E37E0);
+SoundKind* const g_firstSoundKind = reinterpret_cast<SoundKind*>(0x727198);
+void* const g_askUser = reinterpret_cast<void*>(0x6D52A4);  // the system's
+void* const g_startProgram = reinterpret_cast<void*>(0x6D5070);
+
+namespace start_slot { constexpr int kPrepareProperties = 0xAC, kResourceError = 0x1AC; }
+namespace screen_slot { constexpr int kResize = 0xA0; }
+namespace screens_slot { constexpr int kAdd = 0xC, kFocus = 0x20; }
+namespace at {
+constexpr int kChecksProperties = 0xFC, kLayoutRead = 0xD9;  // the second one in the title
+constexpr int kWorkToDo = 0x578, kMaxExecutions = 0x928, kMaxPlays = 0x92C, kMaxTime = 0x930;
+constexpr int kSessionStart = 0x99C, kSessionCounts[] = {0x9A0, 0x9A4}, kPlayerFolder = 0x9F8;
+constexpr int kCardLists[] = {0xD4, 0xD8, 0xDC, 0xE0};
+}
+constexpr int kSoundKinds = 104, kSoundVoices = 110, kSoundVoiceSize = 0xA4;
+constexpr int kTitleSize = 0xE0, kMusicSize = 0x4C, kCardPicturesSize = 0x188;
+
+// How far the title's bar moves for one thing of a group, and for what is loaded beside the groups.
+struct LoadGroup { std::uintptr_t name; int step; };
+constexpr LoadGroup kFonts = {0x6F151C, 54}, kImages = {0x6F152C, 9}, kSounds = {0x6F153C, 54};
+constexpr int kStepsOfMusic = 7000, kStepsOfDefinitions = 636;
+
+// A second program could keep the loaded pictures between two starts; only the developers had it.
+void OfferSharedCache() {
+    constexpr int kYesNo = 4, kAgreed = 6, kMinimised = 6;
+    constexpr unsigned kLastError = 31;
+    if (!SharedCache_IsConnected(g_sharedCache) && g_newRecordsApp->developer
+        && CallLibrary<int>(g_askUser, 0, g_newRecordsApp->window, Name(0x6F13F4), Name(0x6F13E8), kYesNo) == kAgreed
+        && CallLibrary<unsigned>(g_startProgram, 0, Name(0x6F140C), kMinimised) > kLastError)
+        SharedCache_Construct(g_sharedCache);
+    if (SharedCache_IsConnected(g_sharedCache) && !g_newRecordsApp->developer) SharedCache_Disconnect(g_sharedCache);
+}
+
+void SetPlayerFolder() {
+    MadeText folder, whole;
+    AppData_GetFolder(&folder);
+    String_ConcatC(&whole, &folder, Name(0x6F141C));
+    SetText(FieldAt<Text>(g_newRecordsApp, at::kPlayerFolder), &whole);
+}
+
+bool LoadWholeGroup(std::uintptr_t name) {
+    const OwnText group(Name(name));
+    return Pictures_LoadWholeGroup(g_newRecordsApp->resources, &group);
+}
+
+int Setting(App* app, std::uintptr_t name, int otherwise) {
+    const OwnText text(Name(name));
+    return SexyAppBase_GetBooleanOr(app, &text, otherwise);
+}
+
+void ShowTitle(App* app) {
+    void* const title = TitleScreen_Construct(NewBlock(kTitleSize), app);
+    app->title = title;
+    CallVirtual<void>(title, screen_slot::kResize, 0, 0, app->width, app->height);
+    CallVirtual<void>(app->keys, screens_slot::kAdd, app->title);
+    CallVirtual<void>(app->keys, screens_slot::kFocus, app->title);
+}
+
+// The first one is no word but the cursor keys and two letters.
+void MakeTypedWords(App* app) {
+    constexpr char kUp = 0x26, kDown = 0x28, kLeft = 0x25, kRight = 0x27;
+    TypedWord* const keys = static_cast<TypedWord*>(NewBlock(sizeof(TypedWord)));
+    for (Text* const text : {&keys->word, &keys->typed}) {
+        text->capacity = sizeof text->inside - 1;
+        text->size = 0;
+        text->inside[0] = 0;
+    }
+    app->typedWords[0] = keys;
+    for (const char key : {kUp, kUp, kDown, kDown, kLeft, kRight, kLeft, kRight}) String_AppendRepeated(&app->typedWords[0]->word, 1, key);
+    for (const char letter : {'b', 'a'}) Input_AddKey(&app->typedWords[0]->word, letter);
+
+    constexpr std::uintptr_t kWords[] = {0x6F1454, 0x6F1460, 0x6F146C, 0x6F1478, 0x6F1484, 0x6F148C, 0x6F1494, 0x6F149C, 0x6F14A4};
+    TypedWord** next = &app->typedWords[1];
+    for (const std::uintptr_t letters : kWords) {
+        TypedWord* const typed = static_cast<TypedWord*>(NewBlock(sizeof(TypedWord)));
+        const OwnText word(Name(letters));
+        *next++ = Input_ConstructWord(typed, &word);
+    }
+}
+
+bool Stops(const App* app) {
+    const volatile App& now = *app;  // the main thread sets them
+    return now.noLoop || now.ended || now.closing;
+}
+}  // namespace
+
+void GameApp_Init(App* app) {
+    CallVirtual<void>(app, start_slot::kPrepareProperties);
+    if (!app->developer) FieldAt<bool>(app, at::kChecksProperties) = true;
+    OfferSharedCache();
+    FieldAt<int>(app, at::kSessionStart) = TimeOfDay(nullptr);
+    for (const int count : at::kSessionCounts) FieldAt<int>(app, count) = 0;
+    app->levelEnded = 0;
+    app->yetiMet = false;
+    SexyAppBase_ReadProperties(app);
+    SexyApp_Init(app);
+    SetPlayerFolder();
+
+    const auto readList = [app] {
+        const OwnText path(Name(0x6F1248));
+        return ResourceManager_ParseList(app->resources, &path);
+    };
+    if (!readList()) {
+        CallVirtual<void>(app, start_slot::kResourceError, 1);
+        return;
+    }
+    constexpr std::uintptr_t kInit = 0x6F1428;
+    if (!LoadWholeGroup(kInit)) return;
+
+    constexpr int kSeconds = 60;
+    FieldAt<int>(app, at::kMaxExecutions) = Setting(app, 0x6F1430, 0);
+    FieldAt<int>(app, at::kMaxPlays) = Setting(app, 0x6F1440, 0);
+    FieldAt<int>(app, at::kMaxTime) = Setting(app, 0x6F144C, kSeconds);
+    ShowTitle(app);
+
+    app->music = Music_Construct(NewBlock(kMusicSize));
+    char* const voices = static_cast<char*>(NewBlock(kSoundVoices * kSoundVoiceSize));
+    for (int i = 0; i < kSoundVoices; ++i) Sound_Construct(voices + i * kSoundVoiceSize);
+    app->sounds = reinterpret_cast<SoundVoices*>(voices);
+    app->effects = static_cast<Effects*>(NewBlock(sizeof(Effects)));
+    *app->effects = {};
+    Effects_Construct(app->effects);
+    MakeTypedWords(app);
+
+    // the two animations that the title itself shows
+    constexpr int kEarly = 1, kLoaderAnimations = 2;
+    Reanim_PrepareTable();
+    for (int kind = 0; kind < kLoaderAnimations; ++kind) Reanim_EnsureLoaded(kind, kEarly);
+}
+REPLACE_VOID(0x456950, 0, GameApp_Init, ecx)
+
+// Runs beside the title. Closing the game ends it between two parts.
+void GameApp_LoadingThread(App* app) {
+    constexpr std::uintptr_t kLoaderBar = 0x6F14B4;
+    if (!LoadWholeGroup(kLoaderBar)) return;
+    Text_LoadListOrStop(Name(0x6F14C0));
+    Text_LoadListOrStop(Name(0x6F14DC));
+    {
+        const OwnText layout(Name(0x6F14F8));
+        SexyAppBase_LoadProperties(app, &layout, true, false);
+    }
+    {
+        MadeText locale;
+        Text_Translate(&locale, "[LOCALE]");
+        String_SetLocale(&locale);
+    }
+    if (app->title) FieldAt<bool>(app->title, at::kLayoutRead) = true;
+
+    int& work = FieldAt<int>(app, at::kWorkToDo);
+    for (const LoadGroup& group : {kFonts, kImages, kSounds}) {
+        const OwnText name(Name(group.name));
+        work += ResourceManager_CountAll(app->resources, &name) * group.step;
+    }
+    work += kStepsOfDefinitions;
+    work += App_CountPreload(app) + kStepsOfMusic;
+
+    const auto load = [app](const LoadGroup& group) { App_LoadGroupWithProgress(app, Name(group.name), group.step); };
+    load(kImages);
+    load(kFonts);
+    if (Stops(app)) return;
+    Music_LoadAll(app->music);
+
+    app->poolSurface = static_cast<PoolSurface*>(NewBlock(sizeof(PoolSurface)));
+    PoolEffect_Load(app->poolSurface);
+    app->garden = static_cast<Garden*>(NewBlock(sizeof(Garden)));
+    *app->garden = {g_newRecordsApp, nullptr, 0};
+    void* const cards = NewBlock(kCardPicturesSize);
+    for (const int list : at::kCardLists) FieldAt<int>(cards, list) = 0;
+    app->smallPictures = cards;
+    AlmanacCard_Construct477d20(static_cast<CardPictures*>(cards));
+
+    g_soundKinds = g_firstSoundKind;
+    g_soundKindCount = kSoundKinds;
+    Trail_LoadAll();
+    Particle_LoadAll();
+    App_PreloadForPlayer(app);
+    if (Stops(app)) return;
+    App_CountPreload(app);  // for a line in a log that is gone
+    load(kSounds);
+}
+REPLACE_VOID(0x457AA0, 0, GameApp_LoadingThread, ecx)
+}  // namespace pvzre
