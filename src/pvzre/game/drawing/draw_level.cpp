@@ -37,7 +37,7 @@ void ZenGarden_DrawNeed(Garden* garden, Plant* plant, Graphics* g);
 void Zombie_Draw(Zombie* zombie, Graphics* g);
 void Zombie_DrawBungeeTarget(Zombie* zombie, Graphics* g);
 void Zombie_DrawShadow(Zombie* zombie, Graphics* g);
-ORIGINAL(0x451C40, void, ZenGarden_DrawSnailSpeech, (GridItem* snail, Graphics* g), REG(ecx, 0) REG(eax, 1))
+void ZenGarden_DrawSnailSpeech(GridItem* snail, Graphics* g);
 void DrawList_AddBoss(DrawRow* rows, Board* board, int* count, Zombie* boss);
 ORIGINAL(0x4225D0, void, DrawList_Part, (DrawRange* middle, DrawRow* first, DrawRow* last, DrawnBefore before), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x422960, void, DrawList_MakeHeap, (DrawRow* first, DrawRow* last, DrawnBefore before), STACK(2) REG(eax, 1) REG(ecx, 0))

@@ -1,10 +1,9 @@
 // The achievements' page beside the menu, and the title screen: made and ended (re/screens_detail.md).
-#include "game/screens/make_shared.h"
+#include "game/screens/title_shared.h"
 
 namespace pvzre {
 void Message_Clear(Message* message);
 Hyperlink* HyperlinkWidget_Construct(Hyperlink* link, int id, void* listener);
-THIS_AND(0x5DDE30, bool, App_GetBoolean, (App* app, const Text* name, bool otherwise), STACK(2) STACK(1))
 namespace {
 VARIABLE(Picture*, g_achievementsTop, 0x72F15C)
 VARIABLE(Picture*, g_achievementsChina, 0x72F33C)
@@ -21,19 +20,6 @@ struct AchievementsPage : Widget {
 };
 static_assert(offsetof(AchievementsPage, goesUp) == 0xBC && sizeof(AchievementsPage) == 0xD0);
 
-struct TitleScreen : Widget {
-    void* buttonListener;
-    Hyperlink* start;
-    float barX, barY, barSpeed, barShown;
-    bool loaded, goesOn;
-    int time, lastKey;
-    bool parts[4];
-    float progress;
-    int partner, partnerTime, partnerCount;
-    bool showsPartner, drawnOnce;
-    App* app;
-};
-static_assert(offsetof(TitleScreen, time) == 0xBC && offsetof(TitleScreen, parts) == 0xC4 && offsetof(TitleScreen, showsPartner) == 0xD8 && offsetof(TitleScreen, app) == 0xDC);
 }  // namespace
 
 void* AchievementsScreen_Construct(void* place, App* app) {
@@ -73,20 +59,21 @@ void* TitleScreen_Construct(void* place, App* app) {
     TitleScreen* const title = static_cast<TitleScreen*>(place);
     Widget_Construct(title);
     SetScreenTables(title, table::kTitle, table::kTitleButtons);
-    title->barX = title->barShown = title->progress = 0;
-    title->barY = 314;
+    title->barNow = title->barFrom = title->progress = 0;
+    title->barFull = 314;
     title->barSpeed = 0.2f;
     title->app = app;
-    title->time = title->lastKey = 0;
-    title->loaded = title->goesOn = false;
-    for (bool& part : title->parts) part = false;
-    title->parts[3] = true;
+    title->updates = title->key = 0;
+    title->chosen = title->ready = false;
+    title->unusedC4 = title->unusedC5 = title->drawn = false;
+    title->needsWords = true;
     {
         OwnText partner(Name(0x6F9968));
-        title->showsPartner = App_GetBoolean(app, &partner, false);
+        title->hasPartner = App_GetBoolean(app, &partner, false);
     }
-    title->partner = title->partnerTime = title->partnerCount = 0;
-    title->drawnOnce = false;
+    title->state = TitleState::Black;
+    title->timeLeft = title->timeWhole = 0;
+    title->picturesLoaded = false;
     Hyperlink* const start = HyperlinkWidget_Construct(static_cast<Hyperlink*>(NewBlock(sizeof(Hyperlink))), 0, &title->buttonListener);
     title->start = start;
     start->colour = Rgb(218, 184, 33);

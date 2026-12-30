@@ -11,8 +11,9 @@ with every condition seen both ways, or with the open ones listed in re/unreacha
 """
 import collections, csv, os, pathlib, random, re, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor
-import pefile, emulate, emuboard, emuparticles, emudraw, emudialogs
-from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
+import pefile, emulate, emuboard, emuparticles, emudraw, emudialogs, emumake
+from unicorn import *
+from unicorn.x86_const import *
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_FP0, UC_X86_REG_FPSW
 from brief import MD, IMG, ROWS, offset
 from survey import ROOT
@@ -215,7 +216,7 @@ class Bench:
         except Exception as e: self.restore(); m.u.context_restore(self.cpu); return None, str(e)  # a jump through a null pointer runs whatever lies there, which may set segment registers: every later case would fail
         if self.null: self.restore(); return None, "goes through a null pointer"
         if any(0x401000 <= p << 12 < 0x6EA000 for p in self.pages): self.restore(); return None, "writes into the program"
-        if any(self.end <= p << 12 < self.low + 0x8000000 for p in self.pages): self.restore(); return None, "writes behind the level"  # a slot that no pool has: nothing would put that back
+        if any(self.end <= p << 12 < self.low + 0x8000000 for p in self.pages): why = f"writes behind the level, at {max(self.pages) << 12:#x} and the end is {self.end:#x}"; self.restore(); return None, why  # a slot that no pool has: nothing would put that back
         top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0 + top) if top else None  # FP0 is the first place of the unit, not the top of its stack
         return {"eax": m.eax & 0xFFFFFFFF, "st0": st0, "regs": {r: getattr(m, r) & 0xFFFFFFFF for r in REGISTERS}, "esp": m.esp, "outside": list(self.outside) + list(m.sounds), "memory": self.restore()}, None
 
@@ -614,10 +615,11 @@ def plant_case(b, pokes, mine, reals, exact, rng, name, stack):
     if name == "Plant_UpdateByType" and rng.random() < .1: pokes[at + 0x24, 4] = 14; pokes[at + 0x143, 1] = 1
     if at and name in ("Plant_StartAction", "Plant_UpdateShooting", "Plant_Fire") and pokes.get((at + 0x24, 4), m.u32(at + 0x24)) not in SHOOTERS + (47,) * (name == "Plant_Fire"): pokes[at + 0x24, 4] = rng.choice(SHOOTERS)
 def test(address, spec, cases, seed):
-    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED; b = dialogs() if source.startswith(emudialogs.PREFIXES) else particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else sounds() if source.startswith("game/sound_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
+    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED or name == "Board_DrawDebugText"; b = dialogs() if source.startswith(emudialogs.PREFIXES) else particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else sounds() if source.startswith("game/sound_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
     if not entry: return address, dict(name=name, source=source, error="not in the DLL: build it")
     selves = [address] if program or name == "Plant_Draw" or source.startswith(("game/draw_", "game/widget_", "game/sound_", *emudialogs.PREFIXES)) else []  # stand-ins for the others, themselves they are the original's
     if source.startswith(("game/animation_draw", "game/mode_draw")): selves += [0x47AEB0, 0x406830]  # ours call their own among themselves
+    selves += emumake.INSIDE.get(name, [])
     selves = {a: bytes(m.u.mem_read(a, 5)) for a in selves if a in m.stand_ins}; [m.u.mem_write(a, IMG[offset(a):offset(a) + 5]) for a in selves]
     if source.startswith("game/draw_"): emudraw.begin(b, address)
     b.testing = name; emucredits.begin(b, address, source)
@@ -635,7 +637,7 @@ def test(address, spec, cases, seed):
     b.keep_programs()
     hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
+    way = lambda: sum((a, t) in seen for a, ts in jumps.items() for t in ts); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG or source.startswith("game/make_"); lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
     while ran < cases or (ran < 40 * cases and way() < 2 * len(jumps) and time.time() - start < SECONDS):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
@@ -739,6 +741,7 @@ def test(address, spec, cases, seed):
         words = [stack.get(i, 0) for i in range(max(stack, default=-1) + 1)]; before = way(); last[:] = None, False; visited.clear()
         put(); reads = m.u.hook_add(UC_HOOK_MEM_READ, b.note) if ran < 40 or ran % 16 == 0 else None; want, why = b.run(address, words, regs, pops, 5_000_000 if long else 30_000 if stuck > 9 and ran % 4 else 300_000); reads is not None and m.u.hook_del(reads)
         stuck += want is None and "did not finish" in why; long = long or stuck == 10 and not done  # one that often goes round for ever is mostly given up early, one that never ends in time gets more
+        if want is None and "PVZRE_WATCH" in os.environ and skipped < 3: print(name, "left out:", why[:600], flush=True)
         if want is None or last[1]: skipped += 1; continue  # it can not stand this, or it can not happen
         for a in visited:
             if any((a, t) not in seen for t in jumps[a]): cases_ = front.setdefault(a, []); cases_.append((dict(regs), dict(stack), dict(pokes))); len(cases_) > 8 and cases_.pop(RANDOM.randrange(8))
@@ -752,7 +755,11 @@ def test(address, spec, cases, seed):
             if want["esp"] != got["esp"]: wrong.append(f"stack {want['esp'] - got['esp']} apart")
             wrong += [f"{r} not kept" for r in REGISTERS[result not in ("void", "float", "double"):] if want["regs"][r] == regs[r] != got["regs"][r]]
             if want["outside"] != got["outside"]: first = next((i for i, (x, y) in enumerate(zip(want["outside"], got["outside"])) if x != y), min(len(want["outside"]), len(got["outside"]))); wrong.append(f"calls outside, number {first}: {want['outside'][first:first + 3]}, ours {got['outside'][first:first + 3]}")
-            if want["memory"] != got["memory"]: at = sorted(a for a in want["memory"].keys() | got["memory"].keys() if want["memory"].get(a) != got["memory"].get(a) and not own_variable(b, a, want["memory"], got["memory"])); at and wrong.append(f"memory at {', '.join(f'{a:#x}' for a in at[:4])}")
+            if want["memory"] != got["memory"]: at = sorted(a for a in want["memory"].keys() | got["memory"].keys() if want["memory"].get(a) != got["memory"].get(a) and not own_variable(b, a, want["memory"], got["memory"])); at and wrong.append(f"memory at {', '.join(f'{a:#x}' + (f' ({want["memory"].get(a)}/{got["memory"].get(a)})' if "PVZRE_VALUES" in os.environ else '') for a in at[:4 if "PVZRE_VALUES" not in os.environ else 40])}")
+        if wrong and "PVZRE_WATCH" in os.environ and not bad:  # who writes there, in the original and in ours
+            spot = int(os.environ["PVZRE_WATCH"], 16)
+            for who, start_at in (("original", address), ("ours", entry)):
+                put(); out = []; h = m.u.hook_add(UC_HOOK_MEM_WRITE, lambda u, _, at, size, v, d: (at <= spot < at + size or spot == 1 and b.end <= at < b.low + 0x8000000) and out.append((hex(u.reg_read(UC_X86_REG_EIP)), hex(at), hex(v & 0xFFFFFFFF), [hex(w) for w in struct.unpack("<24I", m.read(u.reg_read(UC_X86_REG_ESP), 96)) if 0x401000 <= w < 0x6D5000][:7]))); b.run(start_at, words, regs, pops, 5_000_000); m.u.hook_del(h); print(who, *out[-8:], sep="\n   ", flush=True)
         if wrong: bad.append((f"({', '.join(f'{a[1]}={v:#x}' for a, v in zip(args, [stack[int(p[1:])] if p.startswith('s') else regs[p] for p in places]))}) with {{{', '.join(f'{a:#x}: {v:#x}' for (a, _), v in pokes.items())}}}", "; ".join(wrong)))
         if len(bad) >= 5: break
     m.u.hook_del(hook)
@@ -801,7 +808,7 @@ def main():
                 r["ok"] = not r.get("error") and not r["bad"] and not r["left"] and r["cases"] > 0; results[address] = r; again = not r["ok"] and not r.get("error") and not r["bad"] and turn + 1 < rounds
                 if again: continue
                 if show or not r["ok"]:
-                    print(f"{'ok  ' if r['ok'] else 'FAIL'} {address:#x} {r['name']}: " + (r.get("error") or f"{r['cases']} cases, {r['skipped']} left out, {r['ways'] - len(r['left'])} of {r['ways']} ways, {r['seconds']:.0f} s" + (f"; never {', '.join(r['left'][:6])}" if r["left"] else "")), flush=True)
+                    print(f"{'ok  ' if r['ok'] else 'FAIL'} {address:#x} {r['name']}: " + (r.get("error") or f"{r['cases']} cases, {r['skipped']} left out, {r['ways'] - len(r['left'])} of {r['ways']} ways, {r['seconds']:.0f} s" + (f"; never {', '.join(r['left'][:6 if 'PVZRE_ALL' not in os.environ else None])}" if r["left"] else "")), flush=True)
                     for case, why in r.get("bad", ())[:2]: print(f"       {why}\n         {case[:300]}")
             todo = {k: v for k, v in todo.items() if not results[k]["ok"] and not results[k].get("error") and not results[k]["bad"]}
             if turn + 1 < rounds and todo: print(f"round {turn + 1}: {time.time() - start:.0f} s, {len(todo)} agree but have not shown every way: once more", flush=True)

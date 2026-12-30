@@ -64,6 +64,7 @@ class Dialogs:
     def says(self, x, v, how):
         if how == "t" and v: return repr(x.read(x.u32(v + 4) if x.u32(v + 0x18) > 15 else v + 4, min(x.u32(v + 0x14), 200)))
         if how == "b": return str(v & 255)
+        if how == "p" and v: return str(x.u32(v))
         if how == "r" and v: return x.read(v, 16).hex()
         if how == "c" and v: return repr(x.read(v, 40).split(b"\0")[0])
         return self.w.shown(v)
@@ -82,8 +83,17 @@ class Dialogs:
         self.m.replace(at, act); self.b.silent.add(self.m.stand_ins[at])
     def noted_functions(self):
         flag = lambda x: 0xABCD00 | self.w.bit()
+        letters = lambda x, a: x.read(a, 200).split(b"\0")[0]
+        def made(x):  # a pattern with its numbers and words
+            pattern = letters(x, x.arg(1)); values = []
+            for i, kind in enumerate(re.findall(rb"%[-0-9.]*[a-z]", pattern)): v = x.arg(2 + i); values.append(letters(x, v) if kind.endswith(b"s") else v - (v >> 31 << 32))
+            t = pattern % tuple(values); a = x.arg(0); at = a + 4
+            if len(t) > 15: at = x.alloc(len(t) + 1); x.put(a + 4, at)
+            x.write(at, t + b"\0"); x.put(a + 0x14, len(t), 15 if len(t) < 16 else len(t) | 15); x.ret(a, 0)
+        self.m.replace(0x607010, made); self.b.silent.add(self.m.stand_ins[0x607010])
         def found(x):  # a text by its name, short or long
             t = x.read(x.u32(x.ecx + 4) if x.u32(x.ecx + 0x18) > 15 else x.ecx + 4, min(x.u32(x.ecx + 0x14), 200)); self.w.note(f"find {t}"); t = b"<" + t[:10] + b">" + b"." * 20 * x.u32(self.wordy); a = x.arg(0); at = a + 4
+            if x.u32(self.wordy) > 1: t = (b"-", b"", b"x")[x.u32(self.wordy) - 2]
             if len(t) > 15: at = x.alloc(48); x.put(a + 4, at)
             x.write(at, t + b"\0"); x.put(a + 0x14, len(t), 15 if len(t) < 16 else 47); x.ret(a, 0)
         self.wordy = self.m.alloc(4); self.m.replace(0x527B80, found); self.b.silent.add(self.m.stand_ins[0x527B80])

@@ -23,7 +23,7 @@ Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, i
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 ORIGINAL(0x5FCD70, double, CreditTimer_GetDuration, (void* timer), REG(ecx, 0))
 ORIGINAL(0x5FCD20, void, CreditTimer_Start, (void* timer), REG(ecx, 0))
-ORIGINAL(0x4380D0, void, Credits_LoadStep, (CreditScreen* screen), STACK(0))
+void Credits_LoadStep(CreditScreen* screen);
 void Credits_Update(CreditScreen* screen);
 
 namespace {

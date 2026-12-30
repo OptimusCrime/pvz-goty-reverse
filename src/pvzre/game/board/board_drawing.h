@@ -49,7 +49,7 @@ void Board_DrawProgressMeter(Board* board, Graphics* g);
 void Board_DrawLevelName(Board* board, Graphics* g);
 void Board_DrawGardenTools(Board* board, Graphics* g);
 void Hand_Draw(Hand* hand, Graphics* g);
-ORIGINAL(0x41C370, void, Board_DrawDebugText, (Board* board, Graphics* g), STACK(1) REG(ecx, 0))
+void Board_DrawDebugText(Board* board, Graphics* g);
 void Board_DrawTestFrames(Board* board, Graphics* g);
 void Board_DrawSorted(Board* board, Graphics* g);
 void GridItem_DrawVase(GridItem* vase, Graphics* g);

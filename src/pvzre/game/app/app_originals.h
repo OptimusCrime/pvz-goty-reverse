@@ -178,7 +178,7 @@ void Coin_Initialise(Coin* coin, int x, int y, int way, int type);
 void Coin_Update(Coin* coin);
 void Coin_Draw(Coin* coin, Graphics* g);
 void Store_PointerOver(StoreScreen* store);
-ORIGINAL(0x45CA20, int, Date_DaysSince2000, (), )
+int Date_DaysSince2000();
 bool ZenGarden_IsFull(Garden* garden, bool withPlantsLyingAbout);
 void ZenGarden_StartLesson(Garden* garden);
 // Screens and dialogs, made in memory of their own

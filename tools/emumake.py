@@ -4,6 +4,8 @@ A screen is made in empty room, with the framework's and the game's own buttons.
 """
 from emuhints import hint
 SCREENS = ("StoreScreen", "SeedChooser", "ChallengeScreen", "AwardScreen", "AlmanacScreen", "MainMenu", "CreditScreen", "Scrollbar", "ScreenOverlay", "UserDialog")
+INSIDE = {"ChallengeScreen_Construct": [0x460E10]}  # what the original has within itself: there the function of its own is no stand-in either
+WIDE = {"Board_Construct": 0x200000, "MainMenu_Construct": 0x400000}  # so much room for what is made
 PREFIXES = ("game/make_",)
 # what the ending of a screen looks at: buttons, stone buttons, texts
 CHILDREN = {"StoreScreen": (0x1D4, 0x1D8, 0x1DC, 0x1E0), "SeedChooser": (), "ChallengeScreen": (0xA0, *range(0xA4, 0xA4 + 4 * 74, 4)), "MainMenu": (), "CreditScreen": (0xC0, 0xC4, 0xC8), "UserDialog": (0x194, 0x198, 0x19C)}
@@ -33,11 +35,49 @@ def edges(b, pokes, mine, give, rng, exact):
 class Makes:
     def __init__(self, d):
         self.d = d; m = self.m = d.m; b = d.b; self.block = m.alloc(0x6000); m.write(self.block, bytes(0x6000)); m.call(0x54FFA0, ecx=self.block); m.put(self.block, d.w.tables["Widget"]); m.put(self.block + 0x20, d.manager, d.parent)
+        table = m.alloc(0x40); self.voices = m.alloc(4); m.put(self.voices, table); [m.put(table + 4 * i, d.slot(f"voices {4 * i:#x}", 4)) for i in range(16)]
+        self.message = m.alloc(0x400); m.write(self.message, bytes(0x400))
+        end = m.u32(m.app + 0x6AC); self.roles = m.alloc(0x50 * 9)
+        for i in range(9): node = self.roles + 0x50 * i; key = f"CREDITS_ROLES{i + 1}".encode(); m.write(node, bytes(0x50)); m.put(node, end, node - 0x50 if i else end, node + 0x50 if i < 8 else end); m.write(node + 0x10, key); m.put(node + 0x20, len(key), 15)
         b.fixed |= {self.block + at for at in (0, 4, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x78, 0x7C, 0x80)}
         b.places |= {f"{k}*": [self.block] for k in SCREENS}
-        n = d.noted; n(0x449CA0, "end effects", 4, (), "i"); n(0x461020, "song", 4, ("esi", "eax", "ecx"), "iiii"); n(0x5215C0, "pictures", 0, ("eax", "edi"), "it", lambda x: 1); n(0x5239D0, "sound number", 4, ("esi",), "ii"); n(0x45BC00, "unlock", 8, ("ecx",), "iii"); n(0x44EB90, "sync player", 4, ("ecx",), "ib")
+        n = d.noted; n(0x449CA0, "end effects", 4, (), "i"); n(0x461020, "song", 4, ("esi", "eax", "ecx"), "iiii"); n(0x5215C0, "pictures", 0, ("eax", "edi"), "it", lambda x: 1); n(0x5239D0, "sound number", 4, ("esi",), "ii"); n(0x45BC00, "unlock", 8, ("ecx",), "pii"); n(0x403AE0, "pictures of the pages", 0, ("ecx", "eax"), "ii"); n(0x5DDE30, "yes or no", 8, ("ecx",), "itb", lambda x: 0xABCD00 | d.w.bit()); n(0x00535970, "zombie maker", 4, ("ecx",), "i", lambda x: d.children[11]); n(0x63E300, "bought?", 0, ("ecx",), "i", lambda x: 0xABCD00 | d.w.bit()); n(0x44EB90, "sync player", 4, ("ecx",), "ib")
+    def widen(self, size):
+        """More room for what a function makes than the bench has."""
+        b, first = self.d.b, self.d.b.end; b.end = max(first, b.free + size); b.base |= {p: self.m.read(p << 12, 4096) for p in range(first >> 12, b.end + 4095 >> 12) if p not in b.base}
+    def Board_Destruct(self, pokes, rng, give):
+        d, m, board = self.d, self.m, self.m.board; pick = lambda *some: rng.choice((0, *some)); give("board", board)
+        pokes.update({(board + 0x160, 4): pick(*d.stones), (board + 0x164, 4): pick(*d.stones), (board + 0x16C, 4): pick(d.tip), (board + 0x170, 4): pick(*d.children), (board + 0x174, 4): pick(self.message), (self.message, 4): m.app, (self.message + 0x44, 4): pick(*d.children)})
+        [d.text(d.tip + 0x1C * i) for i in range(3)]
+        for at in (0xA8, 0xC4, 0xE0, 0xFC, 0x118, 0x134, 0x158):
+            if rng.random() < .15: pokes[board + at, 4] = 0
+    Board_Delete = Board_Destruct
     def case(self, pokes, rng, name, give, names):
-        d, m, a = self.d, self.m, self.block; kind = name.split("_")[0]; d.level(pokes, rng)
+        name in WIDE and self.widen(WIDE[name])
+        d, m, a = self.d, self.m, self.block; kind = name.split("_")[0]; d.level(pokes, rng); self.program(pokes, rng)
         if name.endswith(("_Destruct", "_Delete")):
             for at in CHILDREN.get(kind, ()): pokes[a + at, 4] = rng.choice((0, *d.children))
         give("how", rng.randrange(4)); special = getattr(self, name, None); special and special(pokes, rng, give)
+    def ButtonListener_ButtonPressTwice(self, pokes, rng, give): give("part", self.d.w.listeners["Button"])
+    def AlmanacScreen_Construct(self, pokes, rng, give):
+        m = self.m; pokes[m.app + 0x868, 4] = rng.choice((0, m.board, m.board)); pokes[m.board + 0x164, 1] = rng.randrange(2)
+    def program(self, pokes, rng):
+        """What the screens ask the program and the player when they are made."""
+        m, user, app, pick = self.m, self.m.user, self.m.app, rng.choice; flags = lambda at, n, share: pokes.update({(at + i, 1): int(rng.random() < share) for i in range(n)})
+        pokes.update({(app + 0x94C, 4): pick((0, *[user] * 7)), (app + 0x868, 4): pick((0, m.board, m.board)), (app + 0x918, 4): pick((0, 0, 0, 0, 22, 31, 43, 50, 71, 71, 15, 60)), (app + 0x91C, 4): pick((2, 2, 3, 1)), (app + 0x9E0, 4): pick((0, 1)), (app + 0x998, 4): pick((0, 0, self.block)), (user + 0x50, 4): pick((rng.randrange(1, 51), 5 * rng.randrange(11), 5 * rng.randrange(11), 41, 42, 1)), (user + 0x58, 4): pick((0, 0, 1)), (user + 0x374, 4): pick((0, 1)), (m.board + 0x164, 1): rng.randrange(2)})
+        flags(app + 0x915, 1, .5); flags(app + 0x9E4, 1, .5); flags(user + 0x24, 21, pick((0, .2, 1))); flags(user + 0x39, 21, pick((0, .3, 1))); pokes.update({(user + at, 4): pick((0, 1)) for at in range(0x354, 0x364, 4)})
+        bank = m.u32(m.board + 0x15C); pokes[bank + 0x24, 4] = pick((0, 1, 6)); music = m.u32(app + 0x95C); pokes.update({(music + 8, 4): pick((6, 7, 8, 1, 2)), (music + 4, 4): pick((0, self.voices, self.voices)), **{(music + at, 4): pick((0xFFFFFFFF, 5)) for at in (0xC, 0x10, 0x14)}})
+    def ChallengeScreen_Construct(self, pokes, rng, give): give("page", rng.randrange(4))
+    def AwardScreen_Construct(self, pokes, rng, give): give("kind", rng.choice((0, 0, 0, 1, 2, 3))); give("achievements", rng.randrange(2))
+    def ChallengeScreen_Destruct(self, pokes, rng, give): pokes[self.block + 0x1DC, 4] = rng.choice((0, self.d.tip, self.d.tip)); [self.d.text(self.d.tip + 0x1C * i) for i in range(3)]
+    def Pointer_Construct(self, pokes, rng, give):
+        if rng.random() < .5: pokes.update({(self.m.app + 0x868, 4): self.m.board, (self.m.app + 0x918, 4): 30})
+    def CreditScreen_Construct(self, pokes, rng, give):
+        """The table of texts holds the names of so many roles; some are a single hyphen."""
+        m, end = self.m, self.m.u32(self.m.app + 0x6AC); pokes[self.d.wordy, 4] = rng.randrange(5)
+        count = rng.randrange(1, 9); pokes[end + 4, 4] = rng.choice((end, self.roles, self.roles, self.roles)); pokes[self.roles + 0x50 * count + 8, 4] = end; pokes[m.app + 0xD4, 4] = rng.choice((0x3FE00000, 0x3FA00000, 0))
+    def CreditScreen_Destruct(self, pokes, rng, give): give("screen", self.block)
+    CreditScreen_Delete = CreditScreen_Destruct
+    def ScreenOverlay_Draw(self, pokes, rng, give): pokes[self.block + 0xA0, 4] = self.d.objects["BaseDialog"]; give("g", self.d.w.paper)
+    def AchievementsScreen_Destruct(self, pokes, rng, give): give("place", self.block); give("page", self.block); pokes[self.block + 0xA0, 4] = rng.choice((0, self.message)); [pokes.__setitem__((self.message + 4 * i, 4), rng.randrange(50)) for i in range(0x24)]; pokes[self.message, 4] = self.m.app
+    AchievementsScreen_Delete = AchievementsScreen_Destruct

@@ -15,7 +15,7 @@ VARIABLE(Picture*, g_creditsPlay, 0x72ED80)
 
 enum AwardKind { kUsual = 0, kCreditsNote = 1, kHelpNote = 2 };
 enum AwardButton { kGoOn = 100, kToMenu = 101 };
-constexpr int kAchievements = 21, kFadeIn = 180, kSoundPaper = 0x56, kAllTrophies = 1;
+constexpr int kAchievements = 21, kFadeIn = 180, kSoundPaper = 0x56, kAdventureWon = 0, kAllTrophies = 1;  // the last two: achievements
 
 StoneButton* Stone(Button* button) { return reinterpret_cast<StoneButton*>(button); }
 RisingParts& PartsOf(AwardScreen* screen) { return FieldAt<RisingParts>(screen, 0xC0); }
@@ -104,7 +104,8 @@ void NameButtons(AwardScreen* screen, int level, bool achievements) {
         return Hide(Stone(screen->menu));
     }
     if (level == 1 && HasFinished(app->player)) {
-        Achievements_Unlock(&screen->kind, app, &achievements);
+        const int which = kAdventureWon;
+        Achievements_Unlock(&which, app, &achievements);
         SetLabel(goOn, Name(kContinue));
         return Hide(Stone(screen->menu));
     }
