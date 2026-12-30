@@ -2081,3 +2081,5 @@ SexyAppBase_Init,0x5df44f->0x5df451,without the library no function is given eit
 SexyApp_OpenHtmlTemplate,0x6397b6->0x639852,Windows gives -1 and never 0 when nothing is found
 SexyApp_OpenHtmlTemplate,0x6399ab->0x6399be,the address of a variable of the function
 Palette_Quantize,0x5bbe73->0x5bbe75,the search before ends in front of the first larger colour
+ImageLib_ReadJpeg2000,0x636f7b->0x636f7d,new room is always given: without any left the library ends the program
+ImageLib_SetJpegQuality,0x633608->0x63360a,a mixture of two bytes is never over 255

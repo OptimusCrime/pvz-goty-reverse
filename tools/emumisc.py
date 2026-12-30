@@ -6,6 +6,7 @@ from emulate import IMPORTS
 from survey import IMG, offset
 from emuresources import Resources
 from emuprogram import ProgramParts
+from emupicturelibs import PictureLibraries
 
 PREFIXES = ("game/text_", "game/file_", "game/pack_", "game/parse_", "game/resource_", "game/program_")
 OWN = ((0x5CAD40, 0x5F7000), (0x5FB3C0, 0x5FD9D0), (0x6052A0, 0x607E40), (0x60A110, 0x613B70), (0x625A70, 0x626480), (0x627E60, 0x628140), (0x631D30, 0x637CE0), (0x63BF50, 0x63CEC0), (0x63F850, 0x641180), (0x645070, 0x646140))
@@ -31,7 +32,7 @@ def checks(lines):
         if y.mnemonic == "jbe" and i + 1 < len(lines) and lines[i + 1].mnemonic == "call" and lines[i + 1].op_str == "0x6a05b2": out[f"{y.address:#x}->{y.address + y.size:#x}"] = "the library's check of a place in a text or row; it ends in the stop of the program"
     return out
 
-class Misc(Resources, ProgramParts):
+class Misc(Resources, ProgramParts, PictureLibraries):
     def __init__(self, b):
         self.b, self.m = b, b.m; m = b.m; b.silent = getattr(b, "silent", set()); b.fixed = getattr(b, "fixed", set())
         for at in [a for a in m.stand_ins if any(low <= a < high for low, high in OWN)]: m.write(at, IMG[offset(at):offset(at) + 5]); m.stand_ins.pop(at)  # these run themselves here
@@ -41,7 +42,7 @@ class Misc(Resources, ProgramParts):
         for at, act in ((0x69FD92, lambda x: self.new(x)), (0x68EAD7, lambda x: self.new(x)), (0x69FD0A, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0))), (0x6A00DB, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0)))): self.quiet(at, act)
         def speed(x): v = x.u32(self.gives); x.ret(v); x.set(edx=-(v >> 31) if v != 7 else 1)
         self.quiet(0x5FCBC0, speed)
-        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs()
+        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs(); self.libraries()
         # places for our arguments
         b.places |= {"Text*": self.texts, "WideText*": self.wides}
     # helpers
@@ -115,7 +116,7 @@ class Misc(Resources, ProgramParts):
                 if name == b"SetEntriesInAclA": say(f"{x.read(words[1], 32)}"); x.put(words[3], 0x6666)
                 say(f"{name} {[self.shown(w) for w in words]}"); good = x.u32(self.gives) >> k & 1; x.ret(1 - good if name == b"SetEntriesInAclA" else good, 4 * n)
             stubs[name] = self.stub(act)
-        call("GetProcAddress", 2, lambda x: say(f"function {self.letters(x, x.arg(1))}") or (stubs.get(self.letters(x, x.arg(1)), 0) if self.letters(x, x.arg(1)) not in rights or list(rights).index(self.letters(x, x.arg(1))) != x.u32(self.missing) else 0))
+        call("GetProcAddress", 2, lambda x: self.find_function(x)); self.find_function = (lambda x: say(f"function {self.letters(x, x.arg(1))}") or (stubs.get(self.letters(x, x.arg(1)), 0) if self.letters(x, x.arg(1)) not in rights or list(rights).index(self.letters(x, x.arg(1))) != x.u32(self.missing) else 0))
         for at, name in ((0x6A6543, "make folder"), (0x6C0512, "remove folder")): self.quiet(at, lambda x, name=name: (say(f"{name} {self.letters(x, x.arg(0))}"), x.ret(-self.bit() & 0xFFFFFFFF)))
         self.quiet(0x6A677B, lambda x: (x.write(x.arg(0), b"C:\\Game\0"), x.ret(x.arg(0))))
     def disk(self):
