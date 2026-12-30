@@ -22,14 +22,19 @@ def runs(r, n, clear, half, longest=9):
 
 class Pictures:
     def __init__(self, b):
-        self.b, self.m = b, b.m; m = b.m; self.rng = r = random.Random(7); b.fixed = getattr(b, "fixed", set()); b.silent = getattr(b, "silent", set()); self.answer = m.alloc(24)
+        self.b, self.m = b, b.m; m = b.m; self.rng = r = random.Random(7); b.fixed = getattr(b, "fixed", set()); b.silent = getattr(b, "silent", set()); self.answer = m.alloc(32)
         app = m.app; m.write(app + 0x11D, bytes(min(i, 255) for i in range(512))); m.put(0x7AACA8, 255, 255, 255, 255)
         for at in (0x69FD92, 0x68EAD7): self.quiet(at, lambda x: (self.note(f"new {x.arg(0):#x}"), x.ret(x.alloc(max(x.arg(0), 1)))))
         for at in (0x69FD0A, 0x6A00DB): self.quiet(at, lambda x: (self.note(f"free {x.arg(0):#x}"), x.ret(0)))
         for at, what in ((0x5E0C30, "known"), (0x5E0CC0, "forgotten"), (0x5E0DD0, "no 3D"), (0x564F20, "surface known"), (0x564FA0, "surface forgotten")): self.quiet(at, lambda x, what=what: (self.note(f"{what} {self.known(x.arg(0))} by {x.ecx:#x}"), x.ret(0, 4)))
         self.quiet(0x56CCF0, lambda x: (self.note(f"recover {x.arg(0):#x} by {x.ecx:#x}"), x.ret(x.u32(self.answer) & 1, 4)))
         for at, pops in ((0x56D360, 28), (0x56D440, 28), (0x56D4E0, 28), (0x56D540, 32), (0x56D630, 44), (0x56D6D0, 40), (0x56DBB0, 12), (0x56DF70, 28), (0x56D940, 40), (0x56E240, 36)): self.quiet(at, lambda x, at=at, pops=pops: (self.note(f"3D {at:#x} by {x.ecx:#x} {[self.shown(x, x.arg(i), i, at) for i in range(pops // 4)]}"), x.ret(0, pops)))
-        self.quiet(0x571FF0, lambda x: (self.note(f"no surface made for {x.ecx:#x}"), x.ret(x.u32(self.answer + 16))))
+        self.coms = {}
+        def created(x):
+            to = x.arg(1); made = x.u32(self.answer + 16) & 1; self.note(f"surface asked by {x.ecx:#x} {x.read(x.arg(0), 0x7C).hex()} {x.arg(2):#x}")
+            if made: x.put(to, self.coms[to - 0x70])
+            x.ret(0 if made else 0x8876017C, 12)
+        self.quiet(0x562600, created); self.contents = self.special()
         self.interfaces = [self.interface(k) for k in LAYOUTS]; m.put(app + INTERFACE, self.interfaces[0])
         self.sources = [self.picture(w, h, clear, half, numbered) for w, h in ((14, 11), (9, 8), (1, 6)) for clear, half in ((0, 0), (1, 0), (1, 1)) for numbered in (0, 1)]
         self.long = [self.picture(300, 2, 1, 1, k, 290) for k in (0, 1)]; self.rich = self.picture(20, 15, 1, 1, 0); m.put(m.u32(self.rich + 0x38), *(r.getrandbits(32) for _ in range(300)))
@@ -63,9 +68,9 @@ class Pictures:
         """A picture on a surface; rows have a few bytes to spare."""
         m = self.m; bits, *masks = LAYOUTS[i]; n = bits // 8; pitch = WIDE * n + 8; dd = self.interfaces[i]; m.put(m.app + INTERFACE, dd); a = m.alloc(0x100); m.call(0x571C80, dd, ecx=a); m.put(m.app + INTERFACE, self.interfaces[0]); m.put(a + 0x24, WIDE, HIGH)
         room = m.alloc(pitch * (HIGH + 4)); at = room + 2 * pitch; m.write(room, b"".join(self.rng.choice((0, (1 << bits) - 1, self.rng.getrandbits(bits), self.rng.getrandbits(bits))).to_bytes(n, "little") for _ in range(pitch * (HIGH + 4) // n)))
-        com, table = m.alloc(8), m.alloc(0x90); m.put(com, table); m.put(a + 0x70, com)
+        com, table = m.alloc(8), m.alloc(0x90); m.put(com, table); m.put(a + 0x70, com); self.coms[a] = com
         self.pitches[a], self.firsts[a] = pitch, at
-        def lock(x): d = x.arg(2); self.note(f"lock {com:#x} {x.arg(3):#x}"); x.put(d + 0x10, x.u32(self.answer + 8) * n or pitch); x.put(d + 0x24, at); x.put(d + 0x54, x.u32(self.answer + 4) or bits, *(k ^ (0x20 if x.u32(self.answer + 12) >> j & 1 else 0) for j, k in enumerate(masks))); x.ret(x.u32(self.answer) >> 1 & 1, 20)
+        def lock(x): d = x.arg(2); self.note(f"lock {com:#x} {x.arg(3):#x}"); x.put(d + 0x10, x.u32(self.answer + 8) * n or pitch); x.put(d + 0x24, 0 if x.u32(self.answer + 24) else at); x.put(d + 0x54, x.u32(self.answer + 4) or bits, *(k ^ (0x20 if x.u32(self.answer + 12) >> j & 1 else 0) for j, k in enumerate(masks))); x.ret(x.u32(self.answer) >> 1 & 1, 20)
         def blt(x): self.note(f"copied {x.read(x.arg(1), 16).hex()} {x.arg(2):#x} {x.read(x.arg(3), 16).hex()} {x.arg(4):#x} {x.read(x.arg(5), 100).hex()}"); x.ret(0, 24)
         def described(x): self.note(f"described {x.read(x.arg(1), 0x6C).hex()}"); x.put(x.arg(1) + 8, HIGH, WIDE); x.ret(0, 8)
         def key(x): self.note(f"key {x.arg(1)} {x.read(x.arg(2), 8).hex()}"); x.ret(0, 12)
@@ -84,6 +89,7 @@ class Pictures:
         for k, v in enumerate((sx, sy, sw, sh)): pokes[self.part + 4 * k, 4] = v
         give("x", x); give("y", y); grey = some(200, 160, rng.randrange(256)); c = some([255] * 4, [255] * 4, [255, 255, 255, rng.randrange(1, 255)], [grey, grey, grey, 255], [grey, grey, grey, some(0, rng.randrange(1, 256))], [rng.randrange(256) for _ in range(4)], [grey, 100, 100, some(255, 90)], [grey, grey, 100, some(255, 90)])
         for k, v in enumerate(c): pokes[self.colour + 4 * k, 4] = v
+        pokes[self.answer + 24, 4] = 0
         if name == "MemoryImage_Clear": give("ground", rng.choice(self.memory + self.surfaces)); pokes.update({(p + 0x75, 1): some(0, 1) for p in self.surfaces})
         if name.endswith(("FillRect", "ClearRect")):
             for k, v in enumerate((rng.randint(0, 12), rng.randint(0, 9), rng.randint(0, 10), rng.randint(0, 8))): pokes[self.part + 4 * k, 4] = v
@@ -101,6 +107,7 @@ class Pictures:
         if "Stretch" in name: self.simple = "FastStretch" in name or "SlowStretch" in name; self.stretched(pokes, rng, give, w, h)
         if any(k in name for k in ("Rotated", "Matrix", "Triangles", "RectDouble", "_BltF")): self.turned(pokes, rng, name, give, real, ground, w, h)
         if any(arg in ("picture", "image") for _, arg in args): self.life(pokes, rng, name, give, rng.choice(self.surfaces if name.endswith("_Palletize") and rng.random() < .1 else [ground] if surface or name.endswith("_Palletize") and rng.random() < .1 else self.sources + self.memory + [*self.long, self.rich]))
+        if name == "DDImage_GenerateSurface": give("picture", ground); self.made(pokes, rng, ground)
     def stretched(self, pokes, rng, give, w, h):
         """A part of the picture, to any size, mostly a bit outside of the clip."""
         size = lambda n: rng.choice((n, rng.randint(1, 20), rng.randint(1, 20))); sx, sy = rng.randrange(w), rng.randrange(h); part = sx, sy, rng.randint(1, w - sx), rng.randint(1, h - sy); where = rng.randint(-3, 8), rng.randint(-3, 7), size(part[2]), size(part[3])
@@ -113,6 +120,20 @@ class Pictures:
         give("where", self.boxes + 16); give("clip", self.boxes + 32); give("seenPart", self.boxes + 0x80); give("seenWhere", self.boxes + 0xA0); give("part", self.boxes)
         if pokes[self.answer, 4]: give("isFast", 1)  # smoothed without anything to draw on, the original goes through a null pointer as soon as a pixel shows
         if self.simple: give("part", self.boxes + 64); give("where", self.boxes + 48)
+    def special(self):
+        """Pixels for the search of a colour that no solid pixel has: 16 or 32 alike but for the blue, with or without a clear one."""
+        out = []
+        for step in (1, 8):
+            for n in (3, 16, 32, 40):
+                for first in ([0], [0x00123456], [0x80000000], [], [0, 0x40000001 * step]): p = self.m.alloc(4 * WIDE * HIGH); own = first + [0xFF000000 | k * step for k in range(n)]; self.m.put(p, *(own + own[-1:] * (WIDE * HIGH - len(own)))); out.append(p)
+        return out
+    def made(self, pokes, rng, a):
+        """A surface to be made, for this or that picture."""
+        some = lambda *v: rng.choice(v); get = self.m.u32
+        if rng.random() < .95: pokes[a + 0x70, 4] = 0
+        pokes[a + 0x48, 4] = pokes[a + 0x4C, 4] = 0; pokes[a + 0x51, 1], pokes[a + 0x52, 1], pokes[a + 0x77, 1] = some(0, 1, 1, 1), int(rng.random() < .08), some(0, 1, 1); pokes[a + 0x38, 4] = some(0, *[get(p + 0x38) for p in self.memory], *rng.sample(self.contents, 8))
+        if rng.random() < .1: pokes[a + 0x48, 4], pokes[a + 0x4C, 4] = [get(self.sources[1] + k) for k in (0x48, 0x4C)]
+        pokes[self.answer + 24, 4] = int(rng.random() < .06)
     def turned(self, pokes, rng, name, give, real, ground, w, h):
         """Turned by this or that angle, through a matrix, as triangles; often over an edge of the clip."""
         some, get = rng.choice, self.m.u32; angle = some((0., .5 * math.pi, math.pi, -.5 * math.pi, .5, 2.2, -1.3, 4., 1e-6, rng.uniform(-4, 4))); sx, sy = rng.randrange(w), rng.randrange(h); part = some(((0, 0, w, h), (sx, sy, rng.randint(1, w - sx), rng.randint(1, h - sy)))); x, y = rng.randint(-20, 60) / 4, rng.randint(-20, 50) / 4
@@ -143,7 +164,7 @@ class Pictures:
         """Marks of the surfaces: mostly such as let the drawing begin."""
         some = lambda *v: rng.choice(v); dd = self.interfaces[i]; pokes[self.answer, 4] = 2 * (rng.random() < (.4 if name in ('DDImage_Blt', 'DDImage_StretchBlt') else .14)); pokes[self.answer + 4, 4] = 24 * (rng.random() < .07); pokes[dd + 0x38, 1] = int(rng.random() < (.6 if name == "DDImage_Blt" else .3)); pokes[dd + 0x68, 4] = some(0, 0, *[self.m.u32(ground + 0x70)] * (4 if name == "DDImage_Blt" else 1)) if surface else 0; pokes[self.m.u32(dd + 0x30) + 0x78, 4] = some(0, 1); pokes[dd + 0xD40, 4], pokes[dd + 0xD44, 4] = some(0, 0, ground), some(0, 0, ground)
         pokes[self.answer + 8, 4] = WIDE * (name.endswith('LineAA') and rng.random() < .6)  # rows without bytes to spare
-        pokes[self.answer + 16, 4] = some(1, 1, 3, 0) if name == 'DDImage_SetColorKey' else 0; pokes[self.answer + 20, 4] = some(0, 0, 24, 8)
+        pokes[self.answer + 16, 4] = some(1, 1, 3, 0) if name == 'DDImage_SetColorKey' else some(1, 1, 1, 0) if name == 'DDImage_GenerateSurface' else some(0, 1); pokes[self.answer + 20, 4] = some(0, 0, 24, 8)
         pokes[self.answer + 12, 4] = some(0, 0, 0, 2, 4) if any(k in name for k in ('Matrix', 'Triangles')) else 0  # a green or blue that no card has
         for p in self.surfaces:
             for at, share in ((0x74, .1), (0x75, .04), (0x76, .4), (0x77, .5), (0x78, .3), (0x79, .1), (0x51, .3), (0x52, .1), (0x53, .1)): pokes[p + at, 1] = int(rng.random() < share)

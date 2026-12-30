@@ -1189,3 +1189,10 @@ DDImage_AdditiveDrawLine,0x576216->0x576228,along its long side the line runs fr
 DDImage_AdditiveDrawLine,0x576577->0x576599,along its long side the line runs from behind the first end to the last one and never leaves the box around it
 DDImage_AdditiveDrawLine,0x576597->0x576599,along its long side the line runs from behind the first end to the last one and never leaves the box around it
 DDImage_StretchBlt,0x599c46->0x599c48,the quick way has left the function before
+DDImage_GenerateSurface,0x572476->0x572550,the pixels in the surface's layout were made since the picture has pixels
+DDImage_GenerateSurface,0x57272e->0x572730,the colour is never negative
+DDImage_GenerateSurface,0x57280f->0x572811,the mark that a free colour was found is never set
+DDImage_GenerateSurface,0x57283d->0x572986,the picture's pixels were asked for before
+DDImage_GenerateSurface,0x572bbe->0x572cff,the picture's pixels were asked for before
+DDImage_GenerateSurface,0x572f85->0x573014,no colour is free only with more than eight million pixels of different colours; no picture is that large
+DDImage_GenerateSurface,0x573039->0x5731b4,the picture's pixels were asked for before

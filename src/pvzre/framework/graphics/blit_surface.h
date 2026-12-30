@@ -34,7 +34,7 @@ enum CardSlot : int { kCardAddRef = 0x4, kCardRelease = 0x8, kCardBlt = 0x14, kC
 
 inline bool& g_isRedOnTop = *reinterpret_cast<bool*>(0x731CCA);
 
-ORIGINAL(0x571FF0, bool, DDImage_GenerateSurface, (SurfacePicture* picture), REG(ecx, 0))
+bool DDImage_GenerateSurface(SurfacePicture* picture);
 void* DDImage_GetSurface(SurfacePicture* picture);
 void DDImage_DeleteAllNonSurfaceData(SurfacePicture* picture);
 bool DDImage_CheckImage3D(SurfacePicture* picture);
