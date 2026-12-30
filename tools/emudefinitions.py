@@ -82,7 +82,7 @@ class Definitions:
     def __init__(self, b):
         self.b, self.m = b, b.m; m = b.m; m.put(0x731CDC, m.app); self.kinds = layouts(); rng = random.Random(3); self.file = None; self.short = False; self.found = 9; self.fonts = self.listed = True
         self.room = m.alloc(0x6000); self.record = m.alloc(0x2000); self.cell = m.alloc(0x40); self.texts = [self.text(w) for w in WORDS]; self.names = [m.text(w.decode()) for w in WORDS]
-        noted_memory(b); self.files(); self.manager_(); self.windows()
+        self.group_names = self.groups(); noted_memory(b); self.files(); self.manager_(); self.windows()
         self.ready = {}; self.nothing = m.alloc(0x20); m.put(self.nothing + 0x10, m.text("")); m.put(self.nothing + 8, 0); one = self.nothing; m.put(one, one + 0x10, 0)  # a table of no names, and a kind of record without fields
         for l in self.kinds:  # records as the original has read them
             self.ready[l] = []
@@ -226,15 +226,21 @@ class Definitions:
                 kind = m.u32(r + 4) if chance(.97) else 3; word(r + 4, kind); pokes[r + 0x7C, 1] = chance(.1); on = chance(there); word(r + 0x80, -1 if kind == 1 and not on else 0 if not on else self.counted if kind == 0 else 7, 0, 0); pokes[r + 0xE1, 1] = 1
         elif name.startswith("Resources_Load"):
             give("manager", self.manager); give("unnamed", self.manager); pokes[0x731C84, 1] = 0
-            if name == "Resources_LoadGroupByName": give("group", rng.choice(self.groups()))
+            if name == "Resources_LoadGroupByName": give("group", rng.choice(self.group_names))
     def groups(self):
-        """The names the original compares with, one that is only their beginning, and others."""
-        if not hasattr(self, "known"): from emutest import code; self.known = [int(y.op_str.split(", ")[1], 16) for y in code(0x47C7D0) if y.mnemonic == "mov" and y.op_str.startswith("ecx, 0x6")]; self.few = self.names[:3]
-        return self.known + self.few
+        """The names the original compares with, some that differ from each at one place or another, and others."""
+        from emutest import code
+        known = [int(y.op_str.split(", ")[1], 16) for y in code(0x47C7D0) if y.mnemonic == "mov" and y.op_str.startswith("ecx, 0x6")]
+        words = [letters(p).decode() for p in known]
+        return known + self.names[:3] + [self.m.text(w[:n] + "?") for w in words for n in (1, len(w) // 2 | 1, len(w))]
 
 def checks(functions, code):
     """The generated functions of the groups free each name if it is a long one, and every name is always the same."""
-    out = {}
+    out = {}; name = b""
+    for y in code(0x47C7D0):  # letters are compared two by two: whether a name ends with the first or the second of them is given by its length
+        if y.mnemonic == "mov" and y.op_str.startswith("ecx, 0x6"): name = letters(int(y.op_str.split(", ")[1], 16))
+        if y.mnemonic == "je" and len(name) % 2: out["Resources_LoadGroupByName", f"{y.address:#x}->{int(y.op_str, 16):#x}"] = "the name has an odd number of letters"
+        if y.mnemonic == "jne" and int(y.op_str, 16) < y.address and len(name) % 2 == 0: out["Resources_LoadGroupByName", f"{y.address:#x}->{y.address + y.size:#x}"] = "the name has an even number of letters"
     for a, spec in functions.items():
         if not spec[0].startswith("Resources_Load_"): continue
         name = b""
