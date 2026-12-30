@@ -1186,3 +1186,8 @@ DirectX_GetErrorName,0x604828->0x604871,not code: a table that is read as instru
 DirectX_GetErrorName,0x604828->0x60482a,not code: a table that is read as instructions
 Text_LoadListOrStop,0x527b5e->0x527b6d,the words before the name alone are longer than 15 letters
 GameApp_ShowAvatarTermsDialog,0x454fa2->0x454fad,only when there is no memory left
+GameApp_OpenBrowser,0x458235->0x458237,the heading always has 14 letters
+GameApp_OpenBrowser,0x458254->0x458263,the word on the button always has 18 letters
+GameApp_ShowOpeningBrowser,0x45835a->0x458369,the words always have 17 letters
+GameApp_ShowOpeningBrowser,0x45837a->0x458389,the words always have 17 letters
+GameApp_ShowOpeningBrowser,0x4583a2->0x4583a4,the text for the button is always empty
