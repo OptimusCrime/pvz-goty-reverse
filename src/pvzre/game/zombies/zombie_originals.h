@@ -264,7 +264,7 @@ void Zombie_ShowBite(Zombie* zombie);
 // zombie_kinds.cpp: what each type does in an update
 void Zombie_FlyingEnds(Zombie* zombie, int flags);
 void Zombie_RiseStep(Zombie* zombie);
-int Zombie_DanceTrack(Zombie* zombie);
+ZombieState Zombie_DanceTrack(Zombie* zombie);
 void Zombie_UpdateNewspaper(Zombie* zombie);
 void Zombie_UpdateLadder(Zombie* zombie);
 void Zombie_UpdateBalloon(Zombie* zombie);
@@ -400,7 +400,7 @@ inline Zombie* NewZombieIn(Board* board, int row, ZombieKind type, int wave) {
 inline Zombie* NewZombie(Board* board, ZombieKind type, int wave) { return NewZombieIn(board, Board_PickRow(board, type), type, wave); }
 inline bool IsRoof(const Board* board) { return board->scene == Scene::Roof || board->scene == Scene::RoofNight; }
 // It can still be taken or shot at: a squash that leaps, a flat plant and one in the air can not.
-inline bool StandsThere(const Plant& p) { return !(p.type == PlantKind::Squash && p.state >= 5 && p.state <= 7) && !p.flat && p.carried != 2 && !p.gone; }
+inline bool StandsThere(const Plant& p) { return !(p.type == PlantKind::Squash && p.state >= PlantState::SquashFalls && p.state <= PlantState::SquashLies) && !p.flat && p.carried != 2 && !p.gone; }
 // The plants of a square; none outside the lawn and in the bowling levels.
 inline PlantsOn PlantsOf(Board* board, int column, int row) {
     PlantsOn on{};

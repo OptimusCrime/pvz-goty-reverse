@@ -104,8 +104,7 @@ void Challenge_Update(Challenge* challenge) {
         return;
     }
     if (app.mode == Mode::Rain || IsStormLevel(app)) Challenge_UpdateRain(challenge);
-    constexpr int kInPlay = 3;
-    if (app.state != kInPlay && app.mode != Mode::Tree) return;
+    if (app.state != AppState::Playing && app.mode != Mode::Tree) return;
     if (Board_HasBelt(challenge->board)) Challenge_UpdateConveyor(challenge);
     if (IsMatchThree(app.mode)) Beghouled_Update(challenge);
     if (IsVaseLevel(app)) VaseBreaker_UpdateHammer(challenge);

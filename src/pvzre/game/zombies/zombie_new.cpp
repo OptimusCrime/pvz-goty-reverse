@@ -97,7 +97,7 @@ void BeginBobsled(Zombie* z, Zombie* leader, int wave, Beginning* b) {
         b->layerInRow = place == 0 ? 1 : place == 1 ? 2 : 0;
     }
     z->height = height;
-    z->state = 17;
+    z->state = ZombieState::SledPushed;
     z->speed = 0.6f;
     z->stateTime = 500;
     z->otherFace = false;
@@ -114,7 +114,7 @@ void BeginBalloon(Zombie* z) {
     KeepAllParts(body);
     if (Zombie_IsOnBoard(z)) {
         z->height = 25;
-        z->state = 73;
+        z->state = ZombieState::BalloonFlies;
         Zombie_PlayTrack(z, "anim_idle", 0, 0, body->rate);
     } else {
         Zombie_SetReanimSpeed(z, Random_Between(8, 10));
@@ -155,8 +155,8 @@ void BeginDigger(Zombie* z, Beginning* b) {
     z->otherFace = false;
     z->facesRight = true;
     KeepAllParts(SurelyBodyOf(z));
-    if (!Zombie_IsOnBoard(z)) { z->state = 39; return; }
-    z->state = 32;
+    if (!Zombie_IsOnBoard(z)) { z->state = ZombieState::NotThereYet; return; }
+    z->state = ZombieState::DiggerTunnels;
     Zombie_AttachParticles(z, 60, 100, 32);
     b->layerInRow = 7;
     Zombie_PlayTrack(z, "anim_dig", 1, 0, 12);
@@ -172,9 +172,9 @@ bool BeginBungee(Zombie* z, Beginning* b) {
     if (Zombie_IsOnBoard(z)) {
         Zombie_BungeePickTarget(z, -1);
         if (z->gone) return false;
-        z->state = 4;
+        z->state = ZombieState::BungeeTarget;
     } else {
-        z->state = 10;
+        z->state = ZombieState::BungeeHangs;
         z->stateTime = RandomBelow(201);
     }
     Zombie_PlayTrack(z, "anim_drop", 0, 0, 24);
@@ -197,7 +197,7 @@ void BeginBoss(Zombie* z, Beginning* b) {
         Zombie_PlayTrack(z, "anim_enter", 3, 0, 12);
         z->count = 500;
         z->headDownIn = 5000;
-        z->state = 78;
+        z->state = ZombieState::BossEnters;
     } else {
         Zombie_PlayTrack(z, "anim_head_idle", 0, 0, 12);
     }
@@ -220,7 +220,9 @@ void BeginAny(Zombie* z, Z type, bool otherFace) {
     z->frameLength = z->frameCount = 12;
     z->boxes[0] = {36, 0, 42, 115};
     z->boxes[1] = {50, 0, 20, 115};
-    z->age = z->state = z->heightKind = z->stateTime = 0;
+    z->age = z->stateTime = 0;
+    z->state = ZombieState::Walks;
+    z->heightKind = HeightKind::Ground;
     z->targetColumn = z->fade = z->ladderColumn = -1;
     z->bouncedOff = z->lootDropped = z->loopSound = z->broken = false;
     z->leader = 0;
@@ -270,7 +272,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             z->health = 500;
             Hold(z, kLadder, 500);
             z->boxes[1] = {10, 0, 50, 115};
-            if (Zombie_IsOnBoard(z)) { z->state = 76; Zombie_ChooseWalkAnimation(z, 0); }
+            if (Zombie_IsOnBoard(z)) { z->state = ZombieState::LadderCarries; Zombie_ChooseWalkAnimation(z, 0); }
             Zombie_ShowShield(z);
             break;
         case Z::Bungee: return BeginBungee(z, b);
@@ -285,7 +287,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::PoleVaulter:
             z->health = 500;
             z->frameLength = 6;
-            z->state = 11;
+            z->state = ZombieState::PoleRuns;
             z->facesRight = true;
             z->otherFace = false;
             z->x = static_cast<float>(RandomBelow(10) + 870);
@@ -295,7 +297,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::DolphinRider:
             z->health = 500;
             z->frameLength = 6;
-            z->state = 51;
+            z->state = ZombieState::DolphinWalks;
             z->otherFace = false;
             if (Zombie_IsOnBoard(z)) walkWith("anim_walkdolphin");
             Zombie_SetTrackFlags(z, "Zombie_dolphinrider_whitewater");
@@ -328,7 +330,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             Zombie_SetTrackFlags(z, "Zombie_snorkle_whitewater");
             Zombie_SetTrackFlags(z, "Zombie_snorkle_whitewater2");
             z->otherFace = false;
-            z->state = 57;
+            z->state = ZombieState::SnorkelWalks;
             break;
         case Z::JackInTheBox: {
             z->health = 500;
@@ -338,13 +340,13 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             z->stateTime = Whole(way / double(z->speed)) * 2;
             z->boxes[1] = kUsualBite;
             if (IsVaseLevel(*z->app)) z->stateTime = 10;
-            if (Zombie_IsOnBoard(z)) z->state = 15;
+            if (Zombie_IsOnBoard(z)) z->state = ZombieState::BoxWinds;
             break;
         }
         case Z::BobsledTeam: BeginBobsled(z, parent, wave, b); break;
         case Z::Pogo:
             z->otherFace = false;
-            z->state = 20;
+            z->state = ZombieState::PogoBounces;
             z->stateTime = RandomBelow(80) + 1;
             z->boxes[1] = {10, 0, 30, 115};
             z->facesRight = true;
@@ -354,7 +356,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             break;
         case Z::Newspaper:
             z->boxes[1] = kUsualBite;
-            z->state = 29;
+            z->state = ZombieState::PaperReads;
             Hold(z, kPaper, 150);
             z->otherFace = false;
             Zombie_ShowShield(z);
@@ -363,7 +365,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::Dancer:
             z->size = 0.8f;
             if (Zombie_IsOnBoard(z)) {
-                z->state = 40;
+                z->state = ZombieState::DancerComesIn;
                 z->stateTime = RandomBelow(12) + 300;
                 z->speed = 0.5f;
                 play("anim_moonwalk", 24);
@@ -375,7 +377,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
         case Z::BackupDancer:
             z->size = 0.8f;
             if (!Zombie_IsOnBoard(z)) play("anim_armraise", 12);
-            z->state = 44;
+            z->state = ZombieState::DancerWalks;
             z->otherFace = false;
             b->layerInRow = 8;
             break;
@@ -391,7 +393,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             break;
         case Z::SquashHead:
             GivePlantHead(z, 11, "anim_idle", {55, -15, -0.75f, 0.75f});
-            z->state = 92;
+            z->state = ZombieState::SquashSits;
             z->otherFace = false;
             break;
         case Z::NutHead:
@@ -418,7 +420,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
 }
 
 void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace, Zombie* parent, int wave) {
-    constexpr int kInTheTank = 10, kFishTank = 23;  // height kind; the mode of the fish tank
+    constexpr int kFishTank = 23;  // height kind; the mode of the fish tank
     App* app = zombie->app;
     Board* board = zombie->board;
     zombie->madeByPlayer = false;
@@ -442,8 +444,8 @@ void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace,
     if (!BeginType(zombie, parent, wave, &b)) return;
     if (!IsOnlyShown(*zombie) && static_cast<int>(app->mode) == kFishTank) {
         Zombie_PlayTrack(zombie, "anim_aquarium_swim", 0, 0, static_cast<float>(RandomFloatBelow(2) + 8.0));
-        zombie->heightKind = kInTheTank;
-        zombie->state = 64;
+        zombie->heightKind = HeightKind::Swims;
+        zombie->state = ZombieState::TankTurns;
         zombie->stateTime = zombie->health = 200;
         zombie->count = RandomBelow(201) + 200;
     }
@@ -464,7 +466,7 @@ void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace,
     zombie->place.x = Whole(zombie->x);
     zombie->place.y = Whole(zombie->y);
     zombie->drawOrder = RowOrder(zombie->row, b.layerInRow + b.layer);
-    if (zombie->heightKind == kInTheTank) zombie->fullHealth = 300;
+    if (zombie->heightKind == HeightKind::Swims) zombie->fullHealth = 300;
     if (!IsOnlyShown(*zombie)) { Zombie_AppearSound(zombie); Zombie_StartLoop(zombie); }
     Zombie_UpdateAnimation(zombie);
 }

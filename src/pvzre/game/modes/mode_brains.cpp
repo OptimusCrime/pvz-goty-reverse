@@ -10,7 +10,6 @@ int Curve_WholeNumber(int start, int end, int now, int from, int to, int curve);
 namespace {
 constexpr int kBrain = 12, kFlattened = 29, kBrains = 5;
 constexpr int kAdviceGoal = 0x38, kSoundSquashed = 0x15, kFallingSun = 4;
-constexpr int kArmed = 16;
 constexpr int kExplosion = 0x30;  // the particles of a potato mine
 
 int SunIn(const Coin& c) { return c.type == 4 ? 25 : c.type == 5 ? 15 : c.type == 6 ? 50 : 0; }
@@ -29,7 +28,7 @@ void IZombie_StopPlant(Challenge* challenge, Plant* plant) {
     for (std::uint32_t id : plant->animations) if (Animation* a = FindAnimation(*challenge->app, id)) a->rate = 0;
     if (plant->type == PlantKind::PotatoMine) {
         Plant_PlayTrack(plant, names::partArmed, 0, 0, 0);
-        plant->state = kArmed;
+        plant->state = PlantState::MineReady;
     }
     plant->blinkTime = 0;
     Plant_UpdateAnimation(plant);
@@ -97,8 +96,7 @@ GridItem* IZombie_ZombieAtBrain(Challenge* challenge, Zombie* zombie) {
     if (zombie->type == ZombieKind::Bungee || Zombie_WalksRight(zombie)) return nullptr;
     Rect bite;
     Zombie_BiteBox(&bite, zombie);
-    constexpr int kWithPole = 11;
-    int reach = zombie->state == kWithPole ? zombie->place.x + 50 : bite.x;
+    int reach = zombie->state == ZombieState::PoleRuns ? zombie->place.x + 50 : bite.x;
     if (zombie->type == ZombieKind::Balloon) reach += 15;
     if (reach > 20) return nullptr;
     GridItem* brain = Board_GridItemAt(challenge->board, kBrain, 0, zombie->row);
@@ -152,9 +150,9 @@ void IZombie_Update(Challenge* challenge) {
     int sun = challenge->board->sun;
     for (Coin& c : Each<Coin>(challenge->board)) sun += SunIn(c);
     for (Zombie& z : Each<Zombie>(challenge->board))
-        if (!z.gone && !IsDying(z) && z.state != 12 && !z.eating && z.flash < -500) Zombie_StartWalkAnimation(&z);
+        if (!z.gone && !IsDying(z) && z.state != ZombieState::PoleLeaps && !z.eating && z.flash < -500) Zombie_StartWalkAnimation(&z);
     bool underWay = false;
-    for (Plant& p : Each<Plant>(challenge->board)) if (IsOneOf(p.state, 6, 7, 10, 11)) { underWay = true; break; }  // a squash jumps, a chomper bites
+    for (Plant& p : Each<Plant>(challenge->board)) if (IsOneOf(p.state, PlantState::SquashLands, PlantState::SquashLies, PlantState::ChomperBites, PlantState::ChomperCaught)) { underWay = true; break; }  // a squash jumps, a chomper bites
     Board* board = challenge->board;
     Particles* particles = nullptr;
     while (Board_NextParticleSystem(board, &particles)) if (particles->kind == kExplosion) { underWay = true; break; }

@@ -132,7 +132,7 @@ bool Beghouled_FillGaps(Challenge* challenge, Plant* plant) {
     if (goalX == plant->place.x && goalY == plant->place.y) return false;
     plant->place.x += stepX;
     plant->place.y += stepY;
-    if (plant->state == 26 || plant->state == 27) {  // the piece of metal on its way comes along
+    if (plant->state == PlantState::MagnetPulls || plant->state == PlantState::MagnetRests) {  // the piece of metal on its way comes along
         plant->metal[0].x += static_cast<float>(stepX);
         plant->metal[0].y += static_cast<float>(stepY);
     }

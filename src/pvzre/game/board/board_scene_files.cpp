@@ -55,11 +55,10 @@ REPLACE_VOID(0x40D5A0, 0, Board_LoadScenePictures, esi)
 
 // On leaving a level. One that is already fading out is not kept: what lies around is collected instead.
 void Board_TrySave(Board* board) {
-    constexpr int kInPlay = 3;
     MadeText name;
     App_SavedLevelName(&name, board->app->player->number, board->app->mode);
     const App& app = *board->app;
-    if (IsOneOf(app.mode, Mode::Unfinished, Mode::Advert, Mode::Credits, Mode::Garden, Mode::Tree) || app.state != kInPlay) return;
+    if (IsOneOf(app.mode, Mode::Unfinished, Mode::Advert, Mode::Credits, Mode::Garden, Mode::Tree) || app.state != AppState::Playing) return;
     if (board->fadeOut >= 0) {
         Board_CollectAndCount(board);
         return;

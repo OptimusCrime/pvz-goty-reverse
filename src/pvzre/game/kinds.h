@@ -1,5 +1,6 @@
 #pragma once
 // Kinds of plants, zombies and shots by the original's own numbers (re/plants.md, re/zombies.md, re/projectiles.md). The names are ours.
+#include <type_traits>
 
 namespace pvzre {
 enum class PlantKind : int {
@@ -23,8 +24,43 @@ enum class ShotKind : int {  // re/projectiles.md
     Butter = 12, ZombiePea = 13
 };
 
+// What a zombie is doing (Zombie::state, re/zombies.md). 14 and up belong to single kinds.
+enum class ZombieState : int {
+    Walks = 0, Dying = 1, Burnt = 2, Mown = 3,
+    BungeeTarget = 4, BungeeComes = 5, BungeeWaits = 6, BungeeGrabs = 7, BungeeRises = 8, BungeeHit = 9, BungeeHangs = 10,
+    PoleRuns = 11, PoleLeaps = 12, PoleWalks = 13, RisesFromGrave = 14, BoxWinds = 15, BoxOpens = 16, SledPushed = 17, SledRides = 18, SledBreaks = 19,
+    PogoBounces = 20, PogoHighFirst = 21, PogoHighLast = 26, PogoLeapsOver = 27, PogoLeapsFar = 28,
+    PaperReads = 29, PaperLost = 30, PaperAngry = 31,
+    DiggerTunnels = 32, DiggerComesUp = 33, DiggerPauses = 34, DiggerComesUpLate = 35, DiggerDizzy = 36, DiggerWalksBack = 37, DiggerWithoutAxe = 38, NotThereYet = 39,
+    DancerComesIn = 40, DancerPointsFirst = 41, DancerPoints = 42, DancerWaits = 43, DancerWalks = 44, DancerArms1 = 45, DancerArms2 = 46, DancerArms3 = 47, DancerArms4 = 48, DancerArms5 = 49, DancerRises = 50,
+    DolphinWalks = 51, DolphinDives = 52, DolphinRides = 53, DolphinLeaps = 54, DolphinSwims = 55, DolphinLeft = 56,
+    SnorkelWalks = 57, SnorkelDives = 58, SnorkelSwims = 59, SnorkelComesUp = 60, SnorkelEats = 61, SnorkelGoesDown = 62,
+    TankSwims = 63, TankTurns = 64, TankAlong = 65, TankSnaps = 66,
+    CatapultThrows = 67, CatapultReloads = 68, GiantThrowsImp = 69, GiantSmashes = 70, ImpFlies = 71, ImpLands = 72,
+    BalloonFlies = 73, BalloonPops = 74, BalloonWalks = 75, LadderCarries = 76, LadderPlaces = 77,
+    BossEnters = 78, BossWaits = 79, BossSpawns = 80, BossStamps = 81, BossSendsBungees = 82, BossBungeesWork = 83, BossBungeesLeave = 84, BossThrowsVan = 85,
+    BossHeadComes = 86, BossHeadDown = 87, BossHeadRests = 88, BossShoots = 89, BossHeadLeaves = 90,
+    YetiLeaves = 91, SquashSits = 92, SquashRises = 93, SquashFalls = 94, SquashLies = 95
+};
+// How a zombie comes to be higher or lower than the ground (re/zombie_life.md).
+enum class HeightKind : int { Ground = 0, Sinks = 1, LeavesWater = 2, PulledUnder = 3, GoesUp = 4, GoesDown = 5, OnLadder = 6, Falls = 7, StreetRoof = 8, Hangs = 9, Swims = 10 };
+
+// What a plant is doing (Plant::state, re/plants.md).
+enum class PlantState : int {
+    Plain = 0, Ready = 1, GoesOff = 2, SquashLooks = 3, SquashJumps = 4, SquashFalls = 5, SquashLands = 6, SquashLies = 7,
+    BusterArrives = 8, BusterEats = 9, ChomperBites = 10, ChomperCaught = 11, ChomperMissed = 12, ChomperChews = 13, ChomperSwallows = 14,
+    MineRises = 15, MineReady = 16, SpikesSting = 18, ScaredyDucks = 20, ScaredyHides = 21, ScaredyRises = 22,
+    SunSmall = 23, SunGrows = 24, SunLarge = 25, MagnetPulls = 26, MagnetRests = 27, BowlsUp = 28, BowlsDown = 29,
+    CactusLow = 30, CactusRises = 31, CactusHigh = 32, CactusComesDown = 33, KelpPulls = 34,
+    CannonEmpty = 35, CannonLoads = 36, CannonReady = 37, CannonFires = 38, ButterNext = 39,
+    UmbrellaOpens = 40, UmbrellaOpen = 41, ImitaterTurns = 42, GardenStands = 43, GardenWants = 44, GardenHappy = 45, GardenSleeps = 46, PotLands = 47, LeafLands = 48
+};
+
+// What the program shows (App::state, re/screens.md).
+enum class AppState : int { Loading = 0, Menu = 1, Intro = 2, Playing = 3, Lost = 4, Award = 5, Credits = 6, GameChoice = 7 };
+
 using CurveKind = int;  // the course of a number between two values, 0 to 13 (re/particles.md, animation_curves.cpp)
 
-// Is it one of these?
-template <class T, class... More> constexpr bool IsOneOf(T value, More... of) { return ((value == of) || ...); }
+// Is it one of these? An enum class only among its own kind.
+template <class T, class... More> requires((std::is_convertible_v<More, T> || std::is_convertible_v<T, More>) && ...) constexpr bool IsOneOf(T value, More... of) { return ((value == of) || ...); }
 }  // namespace pvzre

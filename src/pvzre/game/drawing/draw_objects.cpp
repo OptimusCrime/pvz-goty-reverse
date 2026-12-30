@@ -86,16 +86,16 @@ REPLACE_VOID(0x4526D0, 8, GridItem_DrawVase, s0, s1)
 
 // A cell of a picture, cut off at the ground. The picture itself was lost when the zombies became animations: it is none.
 void Zombie_DrawClipped(Zombie* zombie, const BodyPlace* place, Graphics* g, int frame) {
-    constexpr int kFarAway = 12, kLower = 32, kBurnt = 2, kDancing = 40, kDancingInGroup = 44, kFadeTime = 10, kFlashStrength = 10;
+    constexpr int kFadeTime = 10, kFlashStrength = 10;
     constexpr double kNoClip = -100;
     void* const picture = nullptr;
     const int width = Image_CellWidth(picture), height = Image_CellHeight(picture);
     float x = place->x, y = Sum(place->y, place->bodyY);
-    if (zombie->state == kFarAway) {
+    if (zombie->state == ZombieState::PoleLeaps) {
         x = Sum(x, -120);
         y = Sum(y, -120);
     }
-    if (zombie->state == kLower) y = Sum(y, 50);
+    if (zombie->state == ZombieState::DiggerTunnels) y = Sum(y, 50);
     if (zombie->type == ZombieKind::IceMachine) y = Sum(y, -19);
     const float whole = static_cast<float>(height);
     float seen = whole;
@@ -110,7 +110,7 @@ void Zombie_DrawClipped(Zombie* zombie, const BodyPlace* place, Graphics* g, int
         DrawTinted(g, White(alpha));
     }
     bool mirrored = false;
-    if (zombie->state == kDancing || zombie->state == kDancingInGroup) {
+    if (zombie->state == ZombieState::DancerComesIn || zombie->state == ZombieState::DancerWalks) {
         const int dance = Zombie_DanceFrame(zombie);
         if (!zombie->eating && ((dance >= 12 && dance <= 14) || (dance >= 18 && dance <= 20))) {
             mirrored = true;
@@ -127,7 +127,7 @@ void Zombie_DrawClipped(Zombie* zombie, const BodyPlace* place, Graphics* g, int
         Graphics_SetDrawMode(g, kLaidOver);
     };
     if (zombie->turned) mirrored = true;
-    if (zombie->state == kBurnt) {
+    if (zombie->state == ZombieState::Burnt) {
         DrawTinted(g, g_black);
         draw();
     } else if (zombie->turned) {

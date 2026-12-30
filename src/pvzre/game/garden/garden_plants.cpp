@@ -12,7 +12,6 @@ void ZenGarden_FreePot(Garden* garden, int* column, int* row);
 void ZenGarden_AddSnail(Garden* garden);
 
 namespace {
-enum State { kPlain = 0, kStands = 43, kWants = 44, kIsHappy = 45 };  // Plant::state in the garden
 constexpr int kSoundPlanted = 7, kSoundCoin = 4, kSoundWish = 0x47, kSilver = 1, kGold = 2, kFromPlant = 3;
 constexpr int kLessonWater = 0x17, kLessonKeepWatering = 0x18, kLessonTakeCan = 0x16;
 constexpr int kShopDialog = 4, kOtherDialog = 47;
@@ -170,22 +169,22 @@ REPLACE_VOID(0x530800, 0, ZenGarden_UpdatePlantNeeds, edi, esi)
 // How the plant and its pot look, by what it wants.
 void ZenGarden_UpdateLook(Garden* garden, Plant* plant) {
     PottedPlant& pot = PotOf(garden, plant);
-    const int was = plant->state;
+    const PlantState was = plant->state;
     const int need = ZenGarden_PlantNeed(&pot);
-    if (need == kNeedsWater) plant->state = kPlain;
-    else if (need != kNeedsNothing) plant->state = kWants;
-    else if (ZenGarden_WishMetToday(&pot)) plant->state = kIsHappy;
-    else plant->state = plant->asleep ? kPlain : kStands;
+    if (need == kNeedsWater) plant->state = PlantState::Plain;
+    else if (need != kNeedsNothing) plant->state = PlantState::GardenWants;
+    else if (ZenGarden_WishMetToday(&pot)) plant->state = PlantState::GardenHappy;
+    else plant->state = plant->asleep ? PlantState::Plain : PlantState::GardenStands;
     if (was == plant->state) return;
 
     const Plant* under = PotUnder(garden->board, plant->column, plant->row);
     if (under && !GrowsInWater(plant->type)) {
         Animation& potAnimation = AnimationOf(garden->app, under->animations[0]);
-        void* const picture = IsOneOf(plant->state, kStands, kWants, kIsHappy) ? g_pictureWateredPot : nullptr;
+        void* const picture = IsOneOf(plant->state, PlantState::GardenStands, PlantState::GardenWants, PlantState::GardenHappy) ? g_pictureWateredPot : nullptr;
         Reanim_SetPictureOfTrack(&potAnimation, names::partPot, picture);
     }
-    if (was == kIsHappy) ZenGarden_RemoveGlow(garden, plant);
-    if (plant->state == kIsHappy) {
+    if (was == PlantState::GardenHappy) ZenGarden_RemoveGlow(garden, plant);
+    if (plant->state == PlantState::GardenHappy) {
         Plant_SetAsleep(plant, false);
         ZenGarden_AddGlow(garden, plant);
     } else if (Plant_SleepsByDay(plant->type) && !IsOneOf(garden->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium)) {

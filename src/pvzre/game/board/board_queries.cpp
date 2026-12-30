@@ -44,7 +44,7 @@ REPLACE(0x420680, 0, Board_NextGridItem, edx, esi)
 int Board_CountZombies(Board* board) {
     int count = 0;
     for (Zombie& z : Live{board->app->board->zombies}) {
-        const bool dying = z.state >= 1 && z.state <= 3, onlyShown = z.wave == -2 || z.wave == -3;
+        const bool dying = z.state >= ZombieState::Dying && z.state <= ZombieState::Mown, onlyShown = z.wave == -2 || z.wave == -3;
         if (z.hasHead && !dying && !z.turned && !onlyShown) ++count;
     }
     return count;

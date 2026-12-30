@@ -5,7 +5,6 @@ namespace pvzre {
 using Z = ZombieKind;
 namespace {
 constexpr float kSlowedPart = 0.4f;
-constexpr int kOnLadder = 6, kFalls = 7, kStreetRoof = 8, kSwims = 10;
 float OwnSpeed(Zombie* zombie) { return Zombie_IsSlowed(zombie) ? static_cast<float>(static_cast<double>(zombie->speed) * kSlowedPart) : zombie->speed; }
 // Dust behind its feet at two moments of a round.
 void Dust(Zombie* zombie, Animation* a, float first, float second) {
@@ -19,10 +18,10 @@ void Dust(Zombie* zombie, Animation* a, float first, float second) {
 
 void Zombie_Walk(Zombie* zombie) {
     if (Zombie_SpeedNow(zombie)) return;
-    const int state = zombie->state; const Z type = zombie->type;
+    const ZombieState state = zombie->state; const Z type = zombie->type;
     Animation* a = BodyOf(zombie);
     if (!a) {  // by its own speed, or only with some of the old pictures
-        const bool glides = IsOneOf(state, 12, 32) || IsOneOf(type, Z::Dancer, Z::BackupDancer, Z::BobsledTeam, Z::Pogo, Z::DolphinRider, Z::Balloon) || (type == Z::Snorkel && zombie->inWater);
+        const bool glides = IsOneOf(state, ZombieState::PoleLeaps, ZombieState::DiggerTunnels) || IsOneOf(type, Z::Dancer, Z::BackupDancer, Z::BobsledTeam, Z::Pogo, Z::DolphinRider, Z::Balloon) || (type == Z::Snorkel && zombie->inWater);
         const int frame = zombie->frame;
         if (!glides && !(frame >= 0 && frame <= 2) && !(frame >= 6 && frame <= 8)) return;
         const float speed = OwnSpeed(zombie);
@@ -30,26 +29,26 @@ void Zombie_Walk(Zombie* zombie) {
         return;
     }
     float speed;
-    if (Zombie_IsBouncing(zombie) || IsOneOf(state, 73, 53, 59) || type == Z::Catapult) speed = OwnSpeed(zombie);
-    else if (type == Z::IceMachine || IsOneOf(state, 32, 54, 12, 58) || Zombie_BobsledPosition(zombie) != -1) speed = zombie->speed;
+    if (Zombie_IsBouncing(zombie) || IsOneOf(state, ZombieState::BalloonFlies, ZombieState::DolphinRides, ZombieState::SnorkelSwims) || type == Z::Catapult) speed = OwnSpeed(zombie);
+    else if (type == Z::IceMachine || IsOneOf(state, ZombieState::DiggerTunnels, ZombieState::DolphinLeaps, ZombieState::PoleLeaps, ZombieState::SnorkelDives) || Zombie_BobsledPosition(zombie) != -1) speed = zombie->speed;
     else if (Reanim_HasTrack(a, "_ground")) speed = static_cast<float>(static_cast<double>(Reanim_GroundSpeed(a)) * zombie->size);
     else speed = OwnSpeed(zombie);
-    const bool right = Zombie_WalksRight(zombie) || state == 40;
+    const bool right = Zombie_WalksRight(zombie) || state == ZombieState::DancerComesIn;
     zombie->x = static_cast<float>(right ? static_cast<double>(zombie->x) + speed : static_cast<double>(zombie->x) - speed);
     if (type == Z::Football && zombie->wave != -4) Dust(zombie, a, 0.03f, 0.61f);
-    if (state == 11) Dust(zombie, a, 0.16f, 0.67f);
+    if (state == ZombieState::PoleRuns) Dust(zombie, a, 0.16f, 0.67f);
 }
 REPLACE_VOID(0x53F440, 0, Zombie_Walk, esi)
 
 void Zombie_UpdateWalk(Zombie* zombie) {
-    if (IsOneOf(zombie->type, Z::Bungee, Z::Boss) || zombie->state == 14 || zombie->heightKind == kSwims) return;
+    if (IsOneOf(zombie->type, Z::Bungee, Z::Boss) || zombie->state == ZombieState::RisesFromGrave || zombie->heightKind == HeightKind::Swims) return;
     Zombie_Walk(zombie);
     if (IsOneOf(zombie->type, Z::IceMachine, Z::Catapult) && !zombie->broken) Zombie_CrushPlantAhead(zombie);
     if (zombie->blownAway) {
         zombie->x = static_cast<float>(zombie->x + 10.0);
         if (zombie->place.x > 850) return Zombie_DieWithLoot(zombie);
     }
-    if (zombie->heightKind != 0) return;
+    if (zombie->heightKind != HeightKind::Ground) return;
     // up or down to its row by at most 1
     const float target = Zombie_PosYForRow(zombie, zombie->row);
     const double way = static_cast<double>(target) - zombie->y;
@@ -59,22 +58,21 @@ void Zombie_UpdateWalk(Zombie* zombie) {
 REPLACE_VOID(0x53F730, 0, Zombie_UpdateWalk, eax)
 
 void Zombie_Update(Zombie* zombie) {
-    constexpr int kChoosing = 2, kPlaying = 3, kLost = 4;  // application state
     ++zombie->age;
     App* app = zombie->app;
     const bool shown = !Zombie_IsOnBoard(zombie);  // in the almanac or the main menu, where there may be no level
     const Intro* intro = zombie->board ? zombie->board->intro : nullptr;
     const auto inFilm = [&] { return !shown && IsOneOf(intro->app->mode, Mode::Advert, Mode::Credits) && !intro->done; };
-    if (!(app->state == kChoosing && zombie->type == Z::Boss) && !inFilm() && app->state != kPlaying && !shown && zombie->wave != -4) return;
-    if (zombie->state == 2) {
+    if (!(app->state == AppState::Intro && zombie->type == Z::Boss) && !inFilm() && app->state != AppState::Playing && !shown && zombie->wave != -4) return;
+    if (zombie->state == ZombieState::Burnt) {
         if (--zombie->stateTime == 0) Zombie_DieWithLoot(zombie);
-    } else if (zombie->state == 3) Zombie_UpdateState3(zombie);
-    else if (zombie->state == 1) {
+    } else if (zombie->state == ZombieState::Mown) Zombie_UpdateState3(zombie);
+    else if (zombie->state == ZombieState::Dying) {
         Zombie_UpdateDying(zombie);
         Zombie_Walk(zombie);
     } else {
         if (zombie->stateTime > 0 && !Zombie_IsHeld(zombie)) --zombie->stateTime;
-        if (app->state == kLost) {
+        if (app->state == AppState::Lost) {
             if (intro->time > 1500) { Zombie_IntroRoofOffset(zombie); Zombie_Walk(zombie); }
         } else if (Zombie_IsOnBoard(zombie)) Zombie_UpdateAlive(zombie);
         if (zombie->type == Z::Bungee) Zombie_UpdateType20(zombie);
@@ -93,12 +91,12 @@ void Zombie_Update(Zombie* zombie) {
 REPLACE_VOID(0x53F850, 0, Zombie_Update, eax)
 
 void Zombie_UpdateByType(Zombie* zombie) {
-    if (zombie->heightKind == kOnLadder) Zombie_ClimbLadder(zombie);
-    if (zombie->heightKind == kSwims) Zombie_UpdateAquarium(zombie);
-    if (IsOneOf(zombie->heightKind, 1, 2) || zombie->inWater) Zombie_UpdateFalling(zombie);
-    if (IsOneOf(zombie->heightKind, 4, 5)) Zombie_UpdateClimb(zombie);
-    if (zombie->heightKind == kFalls) Zombie_UpdateFallingBodies(zombie);
-    if (zombie->heightKind == kStreetRoof) Zombie_IntroRoofOffset(zombie);
+    if (zombie->heightKind == HeightKind::OnLadder) Zombie_ClimbLadder(zombie);
+    if (zombie->heightKind == HeightKind::Swims) Zombie_UpdateAquarium(zombie);
+    if (IsOneOf(zombie->heightKind, HeightKind::Sinks, HeightKind::LeavesWater) || zombie->inWater) Zombie_UpdateFalling(zombie);
+    if (IsOneOf(zombie->heightKind, HeightKind::GoesUp, HeightKind::GoesDown)) Zombie_UpdateClimb(zombie);
+    if (zombie->heightKind == HeightKind::Falls) Zombie_UpdateFallingBodies(zombie);
+    if (zombie->heightKind == HeightKind::StreetRoof) Zombie_IntroRoofOffset(zombie);
     switch (zombie->type) {
         case Z::PoleVaulter: Zombie_UpdatePoleVaulter(zombie); break;
         case Z::Catapult: Zombie_UpdateCatapult(zombie); break;
@@ -127,8 +125,8 @@ REPLACE_VOID(0x53FAF0, 0, Zombie_UpdateByType, eax)
 
 // The yeti turns back when its time is up.
 void Zombie_TurnBackType19(Zombie* zombie) {
-    if (zombie->turned || !zombie->hasHead || zombie->gone || zombie->state != 0 || zombie->stateTime != 0) return;
-    zombie->state = 91;
+    if (zombie->turned || !zombie->hasHead || zombie->gone || zombie->state != ZombieState::Walks || zombie->stateTime != 0) return;
+    zombie->state = ZombieState::YetiLeaves;
     zombie->facesRight = false;
     Zombie_StartWalkAnimation(zombie);
 }
@@ -173,7 +171,7 @@ void Zombie_UpdateAlive(Zombie* zombie) {
     if (zombie->frozen > 0 && --zombie->frozen == 0) { Zombie_EndFreeze(zombie); Zombie_AttachParticles(zombie, 75, 106, kIceBreaks); }
     if (zombie->slowed > 0 && --zombie->slowed == 0) Zombie_SetAnimationSpeed(zombie);
     if (zombie->held > 0 && --zombie->held == 0) Zombie_EndHold(zombie);
-    if (zombie->state == 14) return Zombie_RiseStep(zombie);
+    if (zombie->state == ZombieState::RisesFromGrave) return Zombie_RiseStep(zombie);
     if (!Zombie_IsHeld(zombie)) {
         Zombie_UpdateByType(zombie);
         Zombie_UpdateWalk(zombie);
@@ -190,7 +188,7 @@ REPLACE_VOID(0x53FD20, 0, Zombie_UpdateAlive, edi)
 // Counts its frames; while it eats, two moments of each round are bites.
 void Zombie_UpdateFrame(Zombie* zombie) {
     zombie->lastFrame = zombie->frame;
-    if (IsOneOf(zombie->state, 16, 30, 33, 34, 35, 36) || Zombie_IsHeld(zombie)) return;
+    if (IsOneOf(zombie->state, ZombieState::BoxOpens, ZombieState::PaperLost, ZombieState::DiggerComesUp, ZombieState::DiggerPauses, ZombieState::DiggerComesUpLate, ZombieState::DiggerDizzy) || Zombie_IsHeld(zombie)) return;
     ++zombie->frameTime;
     if (zombie->garlic) Zombie_UpdateGarlic(zombie);
     if (!zombie->eating || !zombie->hasHead) {

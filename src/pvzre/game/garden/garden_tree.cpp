@@ -140,7 +140,7 @@ void TreeOfWisdom_Grow(Challenge* challenge) {
 REPLACE_VOID(0x430F60, 0, TreeOfWisdom_Grow, esi)
 
 void TreeOfWisdom_Update(Challenge* challenge) {
-    constexpr int kInPlay = 3, kLineAsksForFood = 500;
+    constexpr int kLineAsksForFood = 500;
     for (GridItem& g : Each<GridItem>(challenge->board)) {
         if (g.type != kFood) continue;
         const Animation* food = FindAnimation(*challenge->app, g.animation);
@@ -148,7 +148,7 @@ void TreeOfWisdom_Update(Challenge* challenge) {
         TreeOfWisdom_Grow(challenge);
         GridItem_Remove(&g);
     }
-    if (challenge->app->state == kInPlay && challenge->stateTime > 0) --challenge->stateTime;
+    if (challenge->app->state == AppState::Playing && challenge->stateTime > 0) --challenge->stateTime;
     if (challenge->stateTime == 0) {
         if (challenge->state == kGrows) TreeOfWisdom_SayAfterGrowing(challenge);
         else if (challenge->state == kIsSilent) TreeOfWisdom_PickMessage(challenge);

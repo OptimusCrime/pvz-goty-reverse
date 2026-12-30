@@ -6,7 +6,6 @@ int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind c
 void Challenge_PlaceGraveInWave(Challenge* challenge);
 
 namespace {
-constexpr int kInPlay = 3, kIsLost = 4;  // App::state
 bool IsOneTimeZombie(ZombieKind kind) { return IsOneOf(kind, ZombieKind::Flag, ZombieKind::OwnFace); }
 
 // How many kinds of plants a player of this level can have.
@@ -59,12 +58,12 @@ void Challenge_UpdateStorm(Challenge* challenge) {
     if ((left == kEarlyAt && IsOneOf(flash, kTwice, kEarly)) || (left == kLateAt && IsOneOf(flash, kTwice, kLate))) PlaySound(challenge->app, kSoundThunder);
     if (left > 0) return;
     App& app = *challenge->app;
-    if (app.state == kIsLost) {
+    if (app.state == AppState::Lost) {
         challenge->stateTime = RandomBelow(101) + 100;
         challenge->state = kLate;
         return;
     }
-    if (app.state != kInPlay) { challenge->stateTime = challenge->state = 0; return; }
+    if (app.state != AppState::Playing) { challenge->stateTime = challenge->state = 0; return; }
     for (Zombie& z : Each<Zombie>(app.board)) {
         if (z.type != ZombieKind::Yeti) continue;  // it is not to pass unseen
         challenge->stateTime = RandomBelow(101) + 350;
@@ -158,10 +157,10 @@ REPLACE_VOID(0x425650, 12, Hammer_HitZombie, s0, s1, s2)
 
 // A flash of rain: two drops on the ground and one ring in the water, each at another place, size and strength.
 void Challenge_UpdateRain(Challenge* challenge) {
-    constexpr int kAnimationRing = 0x71, kAnimationDrop = 0x72, kOrder = 200000, kChoosesSeeds = 2;
+    constexpr int kAnimationRing = 0x71, kAnimationDrop = 0x72, kOrder = 200000;
     if (--challenge->untilDrops >= 0) return;
     const Intro& intro = *challenge->board->intro;
-    if (intro.app->state == kChoosesSeeds && !intro.loaded) return;
+    if (intro.app->state == AppState::Intro && !intro.loaded) return;
     static constexpr struct { int kind; float down; double top; int faintest; float more; } kDrops[] = {
         {kAnimationDrop, 150, 90, 100, 0.5000000596046448f}, {kAnimationRing, 120, 290, 50, 0.4000000357627869f}, {kAnimationDrop, 130, 450, 100, 0.5000000596046448f}};
     for (const auto& d : kDrops) {

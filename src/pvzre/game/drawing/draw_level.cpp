@@ -63,10 +63,9 @@ struct DrawList {
 
 // The packets and the sun lie over the lawn while a level is played, under everything while plants are chosen or the level is lost.
 int OrderOfFrontLayer(Board* board) {
-    constexpr int kPlaying = 3, kLost = 4, kPacketAdvice = 62, kFirstLesson = 15, kLastLesson = 17, kBehindAll = kSceneryOrder + 1;
+    constexpr int kPacketAdvice = 62, kFirstLesson = 15, kLastLesson = 17, kBehindAll = kSceneryOrder + 1;
     if (board->frozenFor > 0) return kFrontOrder;
-    const int state = board->app->state;
-    if (state == kPlaying || state == kLost) return kBehindAll;
+    if (IsOneOf(board->app->state, AppState::Playing, AppState::Lost)) return kBehindAll;
     const Intro& intro = *board->intro;
     if (intro.time > g_introSlideStart + intro.extraTime) return kBehindAll;
     const int lesson = intro.board->lesson;
@@ -107,8 +106,7 @@ void Collect(DrawList& list, Board* board) {
     list.Add(kMoney, kMoneyOrder);
     list.Add(kTop, kTopOrder);
     list.Add(kFadeOut, kFadeOrder);
-    constexpr int kLost = 4;
-    if (app.state == kLost) list.Add(kHouseDoor, board->scene == Scene::Roof || board->scene == Scene::RoofNight ? kDoorRoofOrder : kDoorOrder);
+    if (app.state == AppState::Lost) list.Add(kHouseDoor, board->scene == Scene::Roof || board->scene == Scene::RoofNight ? kDoorRoofOrder : kDoorOrder);
     const bool storm = IsStormLevel(app);
     if (!storm && app.mode != Mode::StormyNight && board->scene == Scene::Fog) list.Add(kFog, kFogOrder);
     if (storm || app.mode == Mode::Rain) list.Add(kWeather, kWeatherOrder);

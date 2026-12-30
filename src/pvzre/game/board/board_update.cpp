@@ -44,7 +44,7 @@ int Within(int value, int least, int most) { return value <= least ? least : val
 // The hand's picture follows the pointer.
 void Pointer_Update(Hand* hand) {
     App& app = *hand->app;
-    if ((app.state != 3 && !IsOneOf(hand->board->intro->board->lesson, 15, 16, 17)) || !app.keys->pointerInside) {
+    if ((app.state != AppState::Playing && !IsOneOf(hand->board->intro->board->lesson, 15, 16, 17)) || !app.keys->pointerInside) {
         hand->visible = false;
         return;
     }
@@ -59,7 +59,7 @@ REPLACE_VOID(0x43CA70, 0, Pointer_Update, esi)
 void Board_UpdateHeldPacketGlow(Glow* glow) {
     App& app = *glow->app;
     glow->visible = false;
-    if (app.state != 3 || !app.keys->pointerInside) return;
+    if (app.state != AppState::Playing || !app.keys->pointerInside) return;
     Board* board = glow->board;
     const PlantKind type = Board_PointerSeed(board);
     const int x = app.keys->pointerX, y = app.keys->pointerY;
@@ -163,7 +163,7 @@ void Board_UpdateFogAll(Board* board) {
         for (int& fog : board->fog[column]) fog = fog + step < (column == first ? 200 : 255) ? fog + step : column == first ? 200 : 255;
     }
     for (Plant& p : Each<Plant>(board)) {
-        const bool jumps = p.type == PlantKind::Squash && p.state >= 5 && p.state <= 7;
+        const bool jumps = p.type == PlantKind::Squash && p.state >= PlantState::SquashFalls && p.state <= PlantState::SquashLies;
         if (jumps || p.flat || p.carried == 2 || p.gone) continue;
         if (p.type == PlantKind::Plantern) Board_ClearFogAround(board, &p, 4);
         else if (p.type == PlantKind::Torchwood) Board_ClearFogAround(board, &p, 1);
@@ -215,7 +215,7 @@ void MoveFog(Board& board) {
     const App& app = *board.app;
     if (IsStormLevel(app) || app.mode == Mode::StormyNight || board.scene != Scene::Fog || board.fogBlownFor <= 0) return;
     const float away = static_cast<float>(1065.0 - Board_FogColumns(&board) * 80.0);
-    if (app.state == 2) {
+    if (app.state == AppState::Intro) {
         const float part = static_cast<float>((board.fogBlownFor - 200) / -200.0);
         if (part <= 0) board.fogShift = away;
         else if (part >= 1) board.fogShift = 0;
@@ -249,7 +249,7 @@ void StartLesson(Board& board) {
 void Board_UpdateLevel(Board* board) {
     Board_UpdateObjects(board);
     MoveFog(*board);
-    if (board->app->state != 3) {
+    if (board->app->state != AppState::Playing) {
         const Intro& intro = *board->intro;
         if (!IsOneOf(intro.app->mode, Mode::Advert, Mode::Credits) || intro.done) return;
     }
@@ -292,7 +292,7 @@ void Shake(Board& board) {
 
 void UpdatePool(Board& board) {
     App& app = *board.app;
-    if (IsOneOf(board.scene, Scene::Pool, Scene::Fog) && board.poolFrozen == 0 && app.state != 4 && !Intro_IsNextRound(board.intro)) ++app.poolSurface->counter;
+    if (IsOneOf(board.scene, Scene::Pool, Scene::Fog) && board.poolFrozen == 0 && app.state != AppState::Lost && !Intro_IsNextRound(board.intro)) ++app.poolSurface->counter;
     if (board.scene == Scene::Pool && board.poolSparkle == 0 && board.drawCount > 0) board.poolSparkle = App_AddParticles(&app, 450, 295, 220000, kPoolSparkle)->id;
 }
 }  // namespace

@@ -31,7 +31,7 @@ enum Under : int {  // what a hit names
 };
 enum Held : int { kEmptyHand = 0, kHoldsShovel = 6, kHammer = 7, kCannonAim = 8, kWateringCan = 9, kChocolate = 13, kPottedPlant = 16, kFood = 17 };
 enum Cursor : int { kArrow = 0, kPointing = 1, kDragging = 2, kHammering = 11 };
-constexpr int kVaseItem = 7, kGoldenCan = 13, kSnailAsks = 23, kVaseOpening = 9, kReady = 0x25;
+constexpr int kVaseItem = 7, kGoldenCan = 13, kSnailAsks = 23, kVaseOpening = 9;
 constexpr int kPauseDialog = 17, kOtherDialog = 37;  // numbers of windows
 
 bool Contains(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height; }
@@ -146,7 +146,7 @@ int GardenToolAt(Board* board, int x, int y) {
 
 GridItem* VaseAt(Board* board, int x, int y) {
     App& app = *board->app;
-    if (!IsVaseLevel(app) || board->hand->holds != kEmptyHand || board->challenge->state == kVaseOpening || app.state != 3) return nullptr;
+    if (!IsVaseLevel(app) || board->hand->holds != kEmptyHand || board->challenge->state == kVaseOpening || app.state != AppState::Playing) return nullptr;
     if (CallVirtual<int>(&app, 0x124, kPauseDialog) != 0 || CallVirtual<int>(&app, 0x124, kOtherDialog) != 0) return nullptr;
     const int column = Board_PixelToColumn(board, x, y);
     return Board_GridItemAt(board, kVaseItem, column, Board_PixelToRow(board, x, y));
@@ -194,7 +194,7 @@ REPLACE(0x414C40, 16, Board_HitTest, s0, s1, s2, s3)
 
 namespace {
 int CursorHere(Board* board, int x, int y) {
-    if (board->paused || board->fadeOut >= 0 || board->frozenFor > 0 || board->app->state == 4) return kArrow;
+    if (board->paused || board->fadeOut >= 0 || board->frozenFor > 0 || board->app->state == AppState::Lost) return kArrow;
     Hit hit;
     Board_HitTest(board, x, y, &hit);
     const int holds = board->hand->holds;
@@ -202,7 +202,7 @@ int CursorHere(Board* board, int x, int y) {
     if (hit.kind == kPacket) points = SeedPacket_CanBeTaken(static_cast<Packet*>(hit.what));
     else if (hit.kind == kPlant) {
         drags = IsMatchThree(board->app->mode) && !Board_IsEnding(board);
-        points = static_cast<Plant*>(hit.what)->state == kReady && holds == kEmptyHand;  // a cannon
+        points = static_cast<Plant*>(hit.what)->state == PlantState::CannonReady && holds == kEmptyHand;  // a cannon
     } else points = (hit.kind >= kShot && hit.kind <= kTree && hit.kind != kVase) || (hit.kind == kVase && holds == kEmptyHand);
     if (board->challenge->dragging || drags) return kDragging;
     if (points) return kPointing;
@@ -225,7 +225,7 @@ Zombie* Board_ZombieUnderMouse(Board* board, int x, int y) {
     Zombie* best = nullptr;
     for (Zombie& z : Each<Zombie>(board)) {
         if (z.gone || IsDying(z)) continue;
-        if (board->app->state == 2 && z.type >= ZombieKind::PeaHead && z.type <= ZombieKind::TallNutHead) continue;
+        if (board->app->state == AppState::Intro && z.type >= ZombieKind::PeaHead && z.type <= ZombieKind::TallNutHead) continue;
         Rect body;
         Zombie_HitBox(&body, &z);
         if (Contains(body, x, y) && (!best || z.place.y > best->place.y)) best = &z;

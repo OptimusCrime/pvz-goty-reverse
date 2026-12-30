@@ -20,7 +20,7 @@ bool Plant_StandsStill(Plant* plant) { return plant->asleepFlag && plant->app->m
 REPLACE(0x469D10, 0, Plant_StandsStill, eax)
 // Nothing can touch it: a squash in its jump, flattened, carried off, or removed.
 bool Plant_IsAbsent(Plant* plant) {
-    const bool inTheAir = plant->type == PlantKind::Squash && IsOneOf(plant->state, 5, 6, 7);
+    const bool inTheAir = plant->type == PlantKind::Squash && IsOneOf(plant->state, PlantState::SquashFalls, PlantState::SquashLands, PlantState::SquashLies);
     return inTheAir || plant->flat || plant->carried == 2 || plant->gone;
 }
 REPLACE(0x46A310, 0, Plant_IsAbsent, eax)

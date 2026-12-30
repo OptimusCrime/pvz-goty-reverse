@@ -145,7 +145,7 @@ Zombie* Projectile_FindZombie(Projectile* shot) {
     int bestX = 0;
     for (Zombie& z : Zombies{shot->board}) {
         if (!IsBossOrInRow(z, shot->row) || !Zombie_CanBeTarget(&z, shot->targets)) continue;
-        if (z.state == 59 && !(shot->height > 45)) continue;
+        if (z.state == ZombieState::SnorkelSwims && !(shot->height > 45)) continue;
         if (shot->type == ShotKind::Star && shot->age < 25 && !(shot->speedX < 0) && z.type == ZombieKind::Digger) continue;
         Rect body;
         Zombie_HitBox(&body, &z);
@@ -284,11 +284,11 @@ void Projectile_MoveThrown(Projectile* shot) {
             HurtPlant(plant, shot);
             App_PlaySoundGroup(app, 1);
             Projectile_Remove(shot);
-        } else if (umbrella->state == 41) {
+        } else if (umbrella->state == PlantState::UmbrellaOpen) {
             App_PlaySoundGroup(app, 1);
             App_AddParticles(app, static_cast<float>(shot->x + 20.0), static_cast<float>(shot->y + 20.0), kFront + 1, 55);
             Projectile_Remove(shot);
-        } else if (umbrella->state != 40) {
+        } else if (umbrella->state != PlantState::UmbrellaOpens) {
             App_PlaySoundGroup(app, 73);
             Plant_DoSpecial(umbrella);
         }
@@ -460,7 +460,7 @@ void Projectile_Hit(Projectile* shot, Zombie* target) {
     }
     if (splat >= 0 && target) {
         float dx = static_cast<float>(x + 52.0 - target->place.x), dy = static_cast<float>(static_cast<double>(y) - target->place.y);
-        if (IsOneOf(target->state, 59, 55)) dy = static_cast<float>(dy + 60.0);
+        if (IsOneOf(target->state, ZombieState::SnorkelSwims, ZombieState::DolphinSwims)) dy = static_cast<float>(dy + 60.0);
         if (shot->way == 6) dx = static_cast<float>(dx - 80.0);
         else if (shot->x > target->place.x + 40 && shot->way != kThrown) dx = static_cast<float>(dx - 60.0);
         dy = dy <= 20 ? 20 : dy < 100 ? dy : 100;
@@ -474,7 +474,7 @@ REPLACE_VOID(0x476030, 0, Projectile_Hit, ecx, eax)
 
 void Projectile_Update(Projectile* shot) {
     ++shot->age;
-    if (shot->app->state != 3) {
+    if (shot->app->state != AppState::Playing) {
         const Intro* intro = shot->board->intro;
         if (!IsOneOf(intro->app->mode, Mode::Advert, Mode::Credits) || intro->done) return;
     }

@@ -10,15 +10,15 @@ void FlyingStops(Zombie* zombie, bool goOn) { if (zombie->type == Z::Balloon) Zo
 
 bool Zombie_CanBeSlowed(Zombie* zombie) {
     if (zombie->type == Z::IceMachine || Zombie_BobsledPosition(zombie) != -1 || Zombie_IsDying(zombie)) return false;
-    if (IsOneOf(zombie->state, 32, 33, 34, 35, 14, 50) || zombie->turned) return false;
-    return zombie->type != Z::Boss || IsOneOf(zombie->state, 87, 88, 89);
+    if (IsOneOf(zombie->state, ZombieState::DiggerTunnels, ZombieState::DiggerComesUp, ZombieState::DiggerPauses, ZombieState::DiggerComesUpLate, ZombieState::RisesFromGrave, ZombieState::DancerRises) || zombie->turned) return false;
+    return zombie->type != Z::Boss || IsOneOf(zombie->state, ZombieState::BossHeadDown, ZombieState::BossHeadRests, ZombieState::BossShoots);
 }
 REPLACE(0x546460, 0, Zombie_CanBeSlowed, esi)
 
 bool Zombie_CanBeFrozen(Zombie* zombie) {
     if (!Zombie_CanBeSlowed(zombie)) return false;
-    if (IsOneOf(zombie->state, 12, 52, 54, 58, 71, 72, 19, 16, 93, 94, 95) || Zombie_IsFlying(zombie) || Zombie_IsBouncing(zombie)) return false;
-    return zombie->type != Z::Bungee || zombie->state == 6;
+    if (IsOneOf(zombie->state, ZombieState::PoleLeaps, ZombieState::DolphinDives, ZombieState::DolphinLeaps, ZombieState::SnorkelDives, ZombieState::ImpFlies, ZombieState::ImpLands, ZombieState::SledBreaks, ZombieState::BoxOpens, ZombieState::SquashRises, ZombieState::SquashFalls, ZombieState::SquashLies) || Zombie_IsFlying(zombie) || Zombie_IsBouncing(zombie)) return false;
+    return zombie->type != Z::Bungee || zombie->state == ZombieState::BungeeWaits;
 }
 REPLACE(0x5464E0, 0, Zombie_CanBeFrozen, eax)
 
@@ -46,7 +46,7 @@ void Zombie_Freeze(Zombie* zombie) {
     zombie->frozen = zombie->inWater ? 300 : wasCold ? 300 + RandomBelow(101) : 400 + RandomBelow(201);
     Zombie_Release(zombie);
     FlyingStops(zombie, false);
-    if (zombie->state == 89) Board_StopEffects(zombie->board, kBossSmoke);
+    if (zombie->state == ZombieState::BossShoots) Board_StopEffects(zombie->board, kBossSmoke);
     Zombie_TakeDamage(zombie, 1, 20);
     Zombie_SetAnimationSpeed(zombie);
 }
@@ -92,8 +92,8 @@ REPLACE_VOID(0x547040, 0, Zombie_EndHold, eax)
 
 void Zombie_StartLoop(Zombie* zombie) {
     if (zombie->loopSound) return;
-    if (zombie->state == 15 && zombie->hasHead) PlayVaried(zombie->app, kSoundJack);
-    else if (zombie->state == 32) PlayVaried(zombie->app, kSoundDigging);
+    if (zombie->state == ZombieState::BoxWinds && zombie->hasHead) PlayVaried(zombie->app, kSoundJack);
+    else if (zombie->state == ZombieState::DiggerTunnels) PlayVaried(zombie->app, kSoundDigging);
     else return;
     zombie->loopSound = true;
 }
@@ -114,7 +114,7 @@ REPLACE_VOID(0x545330, 4, Zombie_Release, s0)
 // The balloon first, then shield, head item and body; what one of them can not take goes on to the next.
 void Zombie_TakeDamage(Zombie* zombie, int flags, int damage) {
     enum { kPastShield = 1, kThroughShield = 2, kNoFlash = 8 };
-    if (zombie->state == 16 || Zombie_IsDying(zombie)) return;
+    if (zombie->state == ZombieState::BoxOpens || Zombie_IsDying(zombie)) return;
     int left = damage;
     if (Zombie_IsFlying(zombie)) {
         if (!(flags & kNoFlash)) zombie->flash = 25;

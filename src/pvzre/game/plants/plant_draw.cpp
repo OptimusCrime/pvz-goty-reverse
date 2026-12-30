@@ -21,8 +21,8 @@ Shadow ShadowOf(const Plant* plant) {
         }
         case PlantKind::PuffShroom: return {kUsualX, 42, 0.5f};
         case PlantKind::SunShroom:
-            if (plant->state == 23) return {kUsualX, 42, 0.5f};
-            if (plant->state == 24) return {kUsualX, 42, static_cast<float>(BodyOf(plant).at * 0.5 + 0.5)};  // grows
+            if (plant->state == PlantState::SunSmall) return {kUsualX, 42, 0.5f};
+            if (plant->state == PlantState::SunGrows) return {kUsualX, 42, static_cast<float>(BodyOf(plant).at * 0.5 + 0.5)};  // grows
             return {kUsualX, 42, 1};
         case PlantKind::UmbrellaLeaf: return {-7, 52, 0.5f};
         case PlantKind::FumeShroom: case PlantKind::GloomShroom: return {kUsualX, 47, 1.3f};

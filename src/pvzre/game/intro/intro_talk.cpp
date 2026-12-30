@@ -21,7 +21,7 @@ void Music_PlayIfOther(Music* music, int tune);
 void SeedBank_Refresh(Bank* bank);
 
 namespace {
-constexpr int kNoLine = -1, kStateIntro = 2, kDaveFade = 50, kMostMoney = 99999, kSlot = 21, kYes = 1000, kNo = 1001;
+constexpr int kNoLine = -1, kDaveFade = 50, kMostMoney = 99999, kSlot = 21, kYes = 1000, kNo = 1001;
 constexpr int kLineShovel = 2406, kLineTreeFood = 3200, kLineNuts = 107, kLineNutsHere = 2407, kLineRedLine = 405, kLineRedLineLater = 2411, kLineGraves = 406;
 constexpr int kLineSeventh = 1503, kLineEighth = 1553, kLessonShovel = 15, kFullTreeFood = 1005, kTuneChoice = 6, kTuneGarden = 8, kAdvertAfter = 3316;
 enum { kEnter = 13, kEscape = 27, kSpace = 32 };
@@ -110,7 +110,7 @@ void Intro_MouseDown(Intro* intro) {
     App* const app = intro->app;
     if (app->developer && app->mode == Mode::Advert) {
         if (intro->number38 > 1) intro->number38 = 1;
-    } else if (app->state == kStateIntro && NeighbourMayTalk(intro)) Intro_Finished(intro, false);
+    } else if (app->state == AppState::Intro && NeighbourMayTalk(intro)) Intro_Finished(intro, false);
     else if (app->developer) Intro_Finish(intro);
 }
 REPLACE_VOID(0x441370, 4, Intro_MouseDown, s0)

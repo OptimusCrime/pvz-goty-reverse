@@ -117,7 +117,7 @@ REPLACE(0x42A0D0, 0, Challenge_HoldsWaves, esi)
 
 // Last stand: the button that starts a round comes back when the player may build, and the clock of the fight.
 void LastStand_UpdateButton(Challenge* challenge) {
-    constexpr int kFighting = 10, kInPlay = 3;
+    constexpr int kFighting = 10;
     if (challenge->board->nextRoundIn == 0 && challenge->state == 0 && challenge->board->startButton->hidden) {
         Button* button = challenge->board->startButton;
         button->hidden = false;
@@ -131,18 +131,18 @@ void LastStand_UpdateButton(Challenge* challenge) {
         if (first) CallVirtual<void>(button, 0xC, 300, 559, 210, 46);
         else CallVirtual<void>(button, 0xC, 270, 559, 257, 46);
     }
-    if (challenge->state == kFighting && challenge->app->state == kInPlay) ++challenge->stateTime;
+    if (challenge->state == kFighting && challenge->app->state == AppState::Playing) ++challenge->stateTime;
 }
 REPLACE_VOID(0x430320, 0, LastStand_UpdateButton, esi)
 
 // On to the next round of an endless level: packets are ready, things that take long come soon.
 void Survival_NextRound(Challenge* challenge) {
-    constexpr int kIsBuried = 13, kSoon = 200, kUntilChosen = 13;
+    constexpr int kSoon = 200, kUntilChosen = 13;
     PlaySample(challenge->app, g_soundBigWave);
     challenge->state = 0;
     SeedBank_RefreshAll(challenge->board->bank);
     for (Plant& p : Each<Plant>(challenge->board))
-        if (IsOneOf(static_cast<int>(p.state), kIsBuried, 35, 26, 27) && p.stateTime > kSoon) p.stateTime = kSoon;
+        if (IsOneOf(p.state, PlantState::ChomperChews, PlantState::CannonEmpty, PlantState::MagnetPulls, PlantState::MagnetRests) && p.stateTime > kSoon) p.stateTime = kSoon;
     Text count, whole;
     Text_FormatCount(&count, Board_FlagsDone(challenge->board), names::flagsOne, names::flagsSeveral);
     {

@@ -153,7 +153,7 @@ int HeldTool(Board* board, int tool) {
 // The shovel or a tool of the garden is taken into the hand.
 void Board_PickTool(Board* board, int tool) {
     const App& app = *board->app;
-    if (board->paused || (app.state != 3 && !IsOneOf(board->intro->board->lesson, 15, 16, 17))) return;
+    if (board->paused || (app.state != AppState::Playing && !IsOneOf(board->intro->board->lesson, 15, 16, 17))) return;
     Hand& hand = *board->hand;
     if (tool == 5) {
         if (board->lesson == 15) Tutorial_SetState(board, 16);
@@ -220,9 +220,9 @@ void Board_MouseDown(Board* board, int x, int y, int button) {
     Board_HitTest(board, x, y, &hit);
     if (Challenge_Click(board->challenge, &hit, x, y, button)) return;
     SoundOfButton(board, button);
-    if (board->app->state == 2 && board->app->seedChooser) SeedChooser_EndLawnView(board->app->seedChooser);
-    if (board->app->state == 4) return Intro_AfterLost(board->intro);
-    if (board->app->state == 2) Intro_MouseDown(board->intro);
+    if (board->app->state == AppState::Intro && board->app->seedChooser) SeedChooser_EndLawnView(board->app->seedChooser);
+    if (board->app->state == AppState::Lost) return Intro_AfterLost(board->intro);
+    if (board->app->state == AppState::Intro) Intro_MouseDown(board->intro);
     const App& app = *board->app;
     if (app.developer && !IsVaseLevel(app) && board->nextRoundIn > 0) {
         board->nextRoundIn = 2;
@@ -238,7 +238,7 @@ void Board_KeyDown(Board* board, int key) {
     Board_TypedCheat(board, key);
     App* app = board->app;
     const bool garden = IsOneOf(app->mode, Mode::Garden, Mode::Tree);
-    if (app->state == 2 && !garden) return Intro_KeyDown(board->intro, key);
+    if (app->state == AppState::Intro && !garden) return Intro_KeyDown(board->intro, key);
     if (key == kSpace || key == kEnter) {
         if (IsVaseLevel(*app) && board->nextRoundIn > 0 && app->neighbour != 0 && app->neighbourLine != -1) return VaseBreaker_TalkBetweenRounds(board->challenge);
         if (garden) return ZenGarden_ClickDave(app->garden);
@@ -249,7 +249,7 @@ void Board_KeyDown(Board* board, int key) {
         PauseDialog_Show(board->app);
     } else if (key == kEscape) {
         if (board->hand->holds != 0) Board_DropPacketBack(board);
-        else if (Board_CanInteract(board) && board->app->state != 4) GameApp_ShowOptionsDialog(board->app, false);
+        else if (Board_CanInteract(board) && board->app->state != AppState::Lost) GameApp_ShowOptionsDialog(board->app, false);
     }
 }
 REPLACE_VOID(0x41F0C0, 4, Board_KeyDown, ecx, s0)

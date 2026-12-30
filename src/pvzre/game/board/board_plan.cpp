@@ -143,7 +143,7 @@ void Board_NextRound(Board* board) {
     Board_ClearWaveList(board, true);
     board->finished = false;
     Board_PrepareWaves(board);
-    board->app->state = 2;
+    board->app->state = AppState::Intro;
     GameApp_ShowSeedChooser(board->app);
     Intro_Start(board->intro);
     SeedBank_Refresh(board->bank);

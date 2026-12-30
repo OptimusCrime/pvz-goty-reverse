@@ -240,7 +240,7 @@ struct App { union { char all[0xA18];
     AT(0x884, SoundVoices*, sounds);
     AT(0x915, bool, developer);  // nothing sets it
     AT(0x918, Mode, mode);
-    AT(0x91C, int, state);
+    AT(0x91C, AppState, state);
     AT(0x921, bool, fromSavedLevel);
     AT(0x934, bool, freePlanting);
     AT(0x938, struct PoolSurface*, poolSurface);
@@ -301,7 +301,7 @@ struct Zombie { union { char all[0x168];
     AT(0x1C, int, row);
     AT(0x20, int, drawOrder);
     AT(0x24, ZombieKind, type);
-    AT(0x28, int, state);      // re/zombies.md
+    AT(0x28, ZombieState, state);
     AT(0x2C, float, x);            // exact place
     AT(0x30, float, y);
     AT(0x34, float, speed);
@@ -317,7 +317,7 @@ struct Zombie { union { char all[0x168];
     AT(0x58, int, shieldFlash);
     AT(0x5C, int, shieldShake);
     AT(0x60, int, age);
-    AT(0x64, int, heightKind);
+    AT(0x64, HeightKind, heightKind);
     AT(0x68, int, stateTime);
     AT(0x6C, int, wave);       // -2 and -3: shown in the street, not in play
     AT(0x70, bool, lootDropped);
@@ -388,7 +388,7 @@ struct Plant { union { char all[0x14C];
     AT(0x30, int, frame);
     AT(0x34, int, frameLength);
     AT(0x38, int, frameCount);
-    AT(0x3C, int, state);
+    AT(0x3C, PlantState, state);
     AT(0x40, int, health);
     AT(0x44, int, fullHealth);
     AT(0x48, int, shoots);         // 1: has the timer between actions

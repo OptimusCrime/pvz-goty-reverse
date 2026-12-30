@@ -195,7 +195,7 @@ void ComeIn(Mower& m) {
 void LookForEnemies(Mower& m) {
     const int left = Whole(m.x), right = left + 50;
     for (Zombie& z : Each<Zombie>(m.board)) {
-        if (z.type == ZombieKind::Boss || z.row != m.row || static_cast<int>(z.state) == 3 || Zombie_IsPulledUnder(&z) || !Zombie_CanBeTarget(&z, 0x7F)) continue;
+        if (z.type == ZombieKind::Boss || z.row != m.row || z.state == ZombieState::Mown || Zombie_IsPulledUnder(&z) || !Zombie_CanBeTarget(&z, 0x7F)) continue;
         Rect box;
         Zombie_HitBox(&box, &z);
         if (Overlap(left, right, box.x, box.x + box.width) <= (z.type == ZombieKind::Balloon ? 20 : 0)) continue;
@@ -230,7 +230,7 @@ void LawnMower_Update(Mower* mower) {
         return;
     }
     if (mower->state == kComing) return ComeIn(*mower);
-    if (mower->app->state != 3) {
+    if (mower->app->state != AppState::Playing) {
         const Intro& intro = *mower->board->intro;
         if (!IsOneOf(intro.app->mode, Mode::Advert, Mode::Credits) || intro.done) return;
     }

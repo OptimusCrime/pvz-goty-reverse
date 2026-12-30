@@ -188,7 +188,7 @@ REPLACE(0x40FF90, 16, Board_AddCoin, ecx, s0, s1, s2, s3)
 
 // The left button on a coin.
 void Board_ClickCoins(Coin* coin, int button) {
-    if (coin->board->paused || coin->app->state != 3 || coin->gone || button < 0 || coin->collected) return;
+    if (coin->board->paused || coin->app->state != AppState::Playing || coin->gone || button < 0 || coin->collected) return;
     Coin_PlayPickUpSound(coin);
     Coin_Collect(coin);
     ExplainSun(*coin->app, *coin->board, 1, g_textSunAdds);

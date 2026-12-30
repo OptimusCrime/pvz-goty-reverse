@@ -113,7 +113,7 @@ int MoveBank(Intro* intro) {
 // The lowest row first.
 void MoveMowers(Intro* intro) {
     App* const app = intro->app;
-    if (IsSurvival(app->mode) && intro->board->challenge->rounds > 0 && app->state == 2) return;
+    if (IsSurvival(app->mode) && intro->board->challenge->rounds > 0 && app->state == AppState::Intro) return;
     for (int row = 0; row < 6; ++row) {
         const int start = g_introMowers[row] + intro->lasting[kGraves] + intro->lasting[kGrass] + intro->extraTime;
         if (intro->time <= start) continue;

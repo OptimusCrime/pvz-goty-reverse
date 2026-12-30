@@ -5,13 +5,13 @@
 namespace pvzre {
 using P = PlantKind;
 namespace {
-constexpr int kEntersFrom = 720, kEntersTo = 700, kInWater = 2;  // height kind
+constexpr int kEntersFrom = 720, kEntersTo = 700;  // height kind
 constexpr int kSoundSplash = 53, kSoundGroupBonk = 48, kBonk = 29;
 constexpr float kDeep = -90, kBelowEdge = -40;
 bool AtTheEdge(const Zombie* z) { return z->place.x > kEntersTo && z->place.x <= kEntersFrom; }
-void ClimbsOut(Zombie* z, float height, int state) {
+void ClimbsOut(Zombie* z, float height, ZombieState state) {
     z->height = height;
-    z->heightKind = kInWater;
+    z->heightKind = HeightKind::LeavesWater;
     z->state = state;
     Zombie_Splash(z, false);
 }
@@ -25,16 +25,16 @@ void Zombie_UpdateDolphinRider(Zombie* zombie) {
         zombie->height = height;
         zombie->boxes[1] = {30, 0, 30, 115};
         zombie->boxes[0] = {20, 0, 42, 115};
-        zombie->state = kSwims;
+        zombie->state = ZombieState::DolphinSwims;
         Zombie_ChooseWalkAnimation(zombie, 0);
     };
     switch (zombie->state) {
-        case kWalks:
+        case ZombieState::DolphinWalks:
             if (right || !AtTheEdge(zombie)) return;
-            zombie->state = kDives;
+            zombie->state = ZombieState::DolphinDives;
             Zombie_PlayTrack(zombie, "anim_jumpinpool", 3, 20, 16);
             break;
-        case kDives: {
+        case ZombieState::DolphinDives: {
             Animation* a = SurelyBodyOf(zombie);
             if (Reanim_PassedTime(a, 0.56f)) {
                 SplashAt(zombie, -83, -46);
@@ -43,14 +43,14 @@ void Zombie_UpdateDolphinRider(Zombie* zombie) {
             if (a->loops <= 0) return;
             zombie->x = static_cast<float>(zombie->x - 70.0);
             zombie->boxes[1] = {-29, 0, 70, 115};
-            zombie->state = kRides;
+            zombie->state = ZombieState::DolphinRides;
             zombie->inWater = true;
             Zombie_PlayTrack(zombie, "anim_ride", 1, 0, 12);
             break;
         }
-        case kRides:
+        case ZombieState::DolphinRides:
             if (zombie->place.x <= 10) {
-                ClimbsOut(zombie, kBelowEdge, kWalks);
+                ClimbsOut(zombie, kBelowEdge, ZombieState::DolphinWalks);
                 Zombie_PlayTrack(zombie, "anim_walkdolphin", 0, 0, 0);
                 Zombie_StartWalkAnimation(zombie);
                 return;
@@ -59,11 +59,11 @@ void Zombie_UpdateDolphinRider(Zombie* zombie) {
             App_PlaySoundGroup(zombie->app, 50);
             App_PlaySoundGroup(zombie->app, 52);
             zombie->speed = 0.5f;
-            zombie->state = kLeapsOver;
+            zombie->state = ZombieState::DolphinLeaps;
             zombie->stateTime = 120;
             Zombie_PlayTrack(zombie, "anim_dolphinjump", 3, 0, 10);
             break;
-        case kLeapsOver: {
+        case ZombieState::DolphinLeaps: {
             Animation* a = SurelyBodyOf(zombie);
             zombie->height = Curve_BetweenTimes(120, 0, zombie->stateTime, 0, 10, 1);
             if (Reanim_PassedTime(a, 0.3f)) {
@@ -71,7 +71,7 @@ void Zombie_UpdateDolphinRider(Zombie* zombie) {
                 if (!plant || plant->type != P::TallNut) return;
                 App_PlaySoundGroup(zombie->app, kSoundGroupBonk);
                 App_AddParticles(zombie->app, static_cast<float>(plant->place.x + 60), static_cast<float>(plant->place.y - 20), zombie->drawOrder + 1, kBonk);
-                zombie->heightKind = 7;
+                zombie->heightKind = HeightKind::Falls;
                 zombie->x = static_cast<float>(plant->place.x + 25.0);
                 swimAlone(30);
             } else if (Reanim_PassedTime(a, 0.49f)) {
@@ -84,9 +84,9 @@ void Zombie_UpdateDolphinRider(Zombie* zombie) {
             }
             break;
         }
-        case kSwims:
+        case ZombieState::DolphinSwims:
             if (right ? zombie->place.x <= 680 : zombie->place.x > 10) return;
-            ClimbsOut(zombie, kBelowEdge, kLeft);
+            ClimbsOut(zombie, kBelowEdge, ZombieState::DolphinLeft);
             Zombie_PlayTrack(zombie, "anim_walk", 0, 0, 0);
             Zombie_StartWalkAnimation(zombie);
             break;
@@ -98,15 +98,15 @@ REPLACE_VOID(0x53A9E0, 0, Zombie_UpdateDolphinRider, eax)
 void Zombie_UpdateSnorkel(Zombie* zombie) {
     enum { kWalks = 57, kDives, kSwims, kComesUp, kEats, kGoesDown };
     const bool right = Zombie_WalksRight(zombie);
-    const auto goDown = [&] { zombie->state = kGoesDown; Zombie_PlayTrack(zombie, "anim_uptoeat", 3, 0, -24); };
+    const auto goDown = [&] { zombie->state = ZombieState::SnorkelGoesDown; Zombie_PlayTrack(zombie, "anim_uptoeat", 3, 0, -24); };
     switch (zombie->state) {
-        case kWalks:
+        case ZombieState::SnorkelWalks:
             if (right || !AtTheEdge(zombie)) return;
             zombie->speed = 0.2f;
-            zombie->state = kDives;
+            zombie->state = ZombieState::SnorkelDives;
             Zombie_PlayTrack(zombie, "anim_jumpinpool", 3, 20, 16);
             break;
-        case kDives: {
+        case ZombieState::SnorkelDives: {
             Animation* a = SurelyBodyOf(zombie);
             const float way = static_cast<float>(Whole(a->at * 1000.0) / 1000.0);
             zombie->height = way <= 0 ? 0.0f : way >= 1 ? 10.0f : static_cast<float>(way * 10.0);
@@ -115,32 +115,32 @@ void Zombie_UpdateSnorkel(Zombie* zombie) {
                 PlayVaried(zombie->app, kSoundSplash);
             }
             if (a->loops <= 0) return;
-            zombie->state = kSwims;
+            zombie->state = ZombieState::SnorkelSwims;
             zombie->inWater = true;
             Zombie_PlayTrack(zombie, "anim_swim", 1, 0, 12);
             break;
         }
-        case kSwims:
+        case ZombieState::SnorkelSwims:
             if (!zombie->hasHead) { Zombie_TakeDamage(zombie, kPastShield | kNoFlash, 1800); return; }
             if (right ? zombie->place.x > 640 : zombie->place.x <= 25) {
                 zombie->x = static_cast<float>(zombie->x + (right ? 15.0 : -15.0));
-                ClimbsOut(zombie, kDeep, kWalks);
+                ClimbsOut(zombie, kDeep, ZombieState::SnorkelWalks);
                 Zombie_ChooseWalkAnimation(zombie, 0);
             } else if (zombie->eating) {
-                zombie->state = kComesUp;
+                zombie->state = ZombieState::SnorkelComesUp;
                 Zombie_PlayTrack(zombie, "anim_uptoeat", 3, 0, 24);
             }
             break;
-        case kComesUp:
+        case ZombieState::SnorkelComesUp:
             if (!zombie->eating) { goDown(); return; }
             if (SurelyBodyOf(zombie)->loops <= 0) return;
-            zombie->state = kEats;
+            zombie->state = ZombieState::SnorkelEats;
             Zombie_PlayTrack(zombie, "anim_eat", 0, 0, 0);
             break;
-        case kEats: if (!zombie->eating) goDown(); break;
-        case kGoesDown:
+        case ZombieState::SnorkelEats: if (!zombie->eating) goDown(); break;
+        case ZombieState::SnorkelGoesDown:
             if (SurelyBodyOf(zombie)->loops <= 0) return;
-            zombie->state = kSwims;
+            zombie->state = ZombieState::SnorkelSwims;
             Zombie_PlayTrack(zombie, "anim_swim", 1, 0, 0);
             Zombie_StartWalkAnimation(zombie);
             break;
@@ -150,7 +150,6 @@ void Zombie_UpdateSnorkel(Zombie* zombie) {
 REPLACE_VOID(0x53AF10, 0, Zombie_UpdateSnorkel, eax)
 
 namespace {
-enum { kSwimsOn = 63, kTurnsSlowly = 64, kAlongTheTank = 65, kSnaps = 66 };
 constexpr double kFullCircle = 6.2831854820251465;
 bool TankOver(const Board* b) { return b->won || b->nextRoundIn > 0 || b->fadeOut >= 0; }
 }
@@ -175,14 +174,14 @@ bool Zombie_AquariumFindFood(Zombie* zombie) {
         PlayVaried(zombie->app, kSoundEats);
         zombie->health = zombie->health + 200 > zombie->fullHealth ? zombie->fullHealth : zombie->health + 200;
         Zombie_PlayTrack(zombie, "anim_aquarium_bite", 3, 10, 24);
-        zombie->state = kSnaps;
+        zombie->state = ZombieState::TankSnaps;
         zombie->stateTime = 200;
         return false;
     }
     const float dx = static_cast<float>((nearest->x + 15.0) - (zombie->x + 50.0)), dy = static_cast<float>((nearest->y + 15.0) - (zombie->y + 40.0));
     zombie->angle = Math_Atan2(dy, dx);
     if (zombie->angle < 0) zombie->angle = static_cast<float>(zombie->angle + kFullCircle);
-    zombie->state = kSwimsOn;
+    zombie->state = ZombieState::TankSwims;
     return true;
 }
 REPLACE(0x53D810, 0, Zombie_AquariumFindFood, eax)
@@ -191,16 +190,16 @@ void Zombie_UpdateAquarium(Zombie* zombie) {
     constexpr float kPi = 3.14159274f;
     if (zombie->gone || IsDying(*zombie)) return;
     Animation* a = SurelyBodyOf(zombie);
-    if (zombie->state == kSnaps) {
+    if (zombie->state == ZombieState::TankSnaps) {
         if (a->loops > 0) {
             const float rate = static_cast<float>(RandomFloatBelow(2) + 8.0);
             Zombie_PlayTrack(zombie, "anim_aquarium_swim", 0, 20, rate);
-            zombie->state = kTurnsSlowly;
+            zombie->state = ZombieState::TankTurns;
             zombie->stateTime = 100;
         }
     } else if (!Zombie_AquariumFindFood(zombie) && zombie->stateTime == 0) {
         const int choice = RandomBelow(7);
-        zombie->state = choice <= 4 ? kSwimsOn : kAlongTheTank;
+        zombie->state = choice <= 4 ? ZombieState::TankSwims : ZombieState::TankAlong;
         zombie->angle = choice <= 4 ? Random_Between(0, static_cast<float>(kFullCircle)) : choice == 5 ? 0 : kPi;
         zombie->stateTime = 300 + RandomBelow(701);
         a->rate = Random_Between(15, 20);
@@ -211,11 +210,11 @@ void Zombie_UpdateAquarium(Zombie* zombie) {
     if (atGlass) {
         most = static_cast<float>(zombie->speed * double(0.3f));
         if (zombie->stateTime > 100) zombie->stateTime = 100;
-    } else if (zombie->state == kAlongTheTank) {
+    } else if (zombie->state == ZombieState::TankAlong) {
         if (zombie->x < 200 && right < 0) zombie->angle = 0;
         if (zombie->x > 550 && right > 0) zombie->angle = kPi;
         most = 0.3f;
-    } else if (zombie->state == kTurnsSlowly || zombie->state == kSnaps) {
+    } else if (zombie->state == ZombieState::TankTurns || zombie->state == ZombieState::TankSnaps) {
         most = 0.05f;
     }
     const double faster = zombie->speed + double(0.01f);

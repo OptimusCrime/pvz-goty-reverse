@@ -49,7 +49,7 @@ REPLACE_VOID(0x4957C0, 0, SeedPacket_FlashIfReady, edi)
 bool SeedPacket_CanBeTaken(Packet* packet) {
     Board* board = packet->board;
     const App& app = *packet->app;
-    if (board->paused || app.state != 3 || packet->type == PlantKind::None || IsSlotMachine(app)) return false;
+    if (board->paused || app.state != AppState::Playing || packet->type == PlantKind::None || IsSlotMachine(app)) return false;
     if (app.freePlanting) return true;
     if (!packet->ready) return false;
     if (!Board_CanPay(board, Board_PlantCostNow(board, packet->type, packet->copied)) && !Board_HasBelt(board)) return false;
@@ -272,7 +272,7 @@ void Turn(Packet& p) {
 }  // namespace
 
 void SeedPacket_Update(Packet* packet) {
-    if (packet->app->state != 3 || packet->type == PlantKind::None) return;
+    if (packet->app->state != AppState::Playing || packet->type == PlantKind::None) return;
     if (packet->board->counter == 0) SeedPacket_FlashIfReady(packet);
     if (!packet->ready && packet->waiting && ++packet->waited > packet->wait) {
         MakeReady(*packet);

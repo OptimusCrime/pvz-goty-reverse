@@ -12,7 +12,6 @@ bool Board_NextTrailEffect420740(Board* board, Animation** at);
 namespace {
 constexpr int kHoldsPacket = 1, kHoldsLyingPacket = 2, kHoldsCannon = 8, kHoldsGardenPlant = 16;
 constexpr int kFirstTool = 6, kLastTool = 15, kTreeFood = 14;
-constexpr int kCannonLoaded = 37;
 
 // The next record that is in use and has not ended; -1 behind the last one, as the original leaves it.
 template <class T> bool NextInPool(Pool<T>& pool, T** at) {
@@ -176,7 +175,7 @@ REPLACE(0x410190, 0, Board_PointerSeed, eax)
 
 // A loaded cannon is clicked: the pointer aims, for 30 updates without effect.
 void Board_AimCannon(Plant* cannon, int x, int y) {
-    if (cannon->state != kCannonLoaded) return;
+    if (cannon->state != PlantState::CannonReady) return;
     Board* board = cannon->board;
     Board_ClearPointer(board);
     Hand& hand = *board->hand;
@@ -197,7 +196,7 @@ void Board_PauseSet(Board* board, bool paused) {
     board->paused = paused;
     if (paused) {
         if (app->player->money > 0) board->moneyShown = 1000;
-        if (app->state == 2) return;  // the plants are being chosen
+        if (app->state == AppState::Intro) return;  // the plants are being chosen
         Sound_PauseAll(app->sounds, true);
         Music_Pause(app->music, true);
         return;

@@ -131,7 +131,7 @@ void Board_DrawFrontLayer(Board* board, Graphics* g) {
         Graphics_DrawImagePartStretched(g, g_pictureGreenhouseLight, &page, &all);
         Graphics_SetDrawMode(g, 0);
     }
-    if (board->app->state != 4) {
+    if (board->app->state != AppState::Lost) {
         if (board->bank->visible) {
             MoveBy(g, board->bank->place.x, board->bank->place.y);
             SeedBank_Draw(board->bank, g);
@@ -148,7 +148,7 @@ REPLACE_VOID(0x41D920, 4, Board_DrawFrontLayer, s0, eax)
 void Board_DrawMoney(Board* board, Graphics* g) {
     constexpr int kWidthSlot = 0x1C, kShownFor = 15;
     const App& app = *board->app;
-    if ((app.state != 3 && app.neighbour == 0) || board->moneyShown <= 0) return;
+    if ((app.state != AppState::Playing && app.neighbour == 0) || board->moneyShown <= 0) return;
     const int y = 599 - PictureHeight(g_pictureMoneyBank);
     const int x = app.mode == Mode::Garden || app.neighbour != 0 ? 450 - board->drawnX : 57;
     Graphics_SetColorizeImages(g, true);
@@ -177,7 +177,7 @@ void Board_DrawTop(Board* board, Graphics* g) {
     App& app = *board->app;
     if (ButtonsOnTop(*board)) Board_DrawModeButton(board, g);
     if (board->frozenFor > 0) Cover(g, {200, 200, 200, 210});
-    if (board->app->state == 3 || board->app->mode == Mode::Tree) {
+    if (board->app->state == AppState::Playing || board->app->mode == Mode::Tree) {
         Board_DrawProgressMeter(board, g);
         Board_DrawLevelName(board, g);
     }
@@ -185,7 +185,7 @@ void Board_DrawTop(Board* board, Graphics* g) {
     if (IsOneOf(app.mode, Mode::Advert, Mode::Credits) && board->intro->done) Cover(g, {0, 0, 0, kFull});
     if (app.mode == Mode::Advert) Intro_DrawGardenButton(board->intro, g);
     if (app.mode == Mode::Credits) Intro_DrawPresents(board->intro, g);
-    if (app.state == 2 || GardenOrTree(app) || Board_ShowsVaseNext(board)) {
+    if (app.state == AppState::Intro || GardenOrTree(app) || Board_ShowsVaseNext(board)) {
         GraphicsCopy still(g);
         still.x = Narrow(static_cast<double>(still.x) - board->drawnX);
         still.y = Narrow(static_cast<double>(still.y) - board->drawnY);

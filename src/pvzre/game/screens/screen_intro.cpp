@@ -16,7 +16,7 @@ void CrazyDave_Update(App* app);
 void Music_Stop(Music* music);
 
 namespace {
-constexpr int kStreet = 5, kZombieKinds = 34, kStateIntro = 2, kStateLost = 4, kGrave = 1, kStep = 10;
+constexpr int kStreet = 5, kZombieKinds = 34, kGrave = 1, kStep = 10;
 using Taken = bool[kStreet][kStreet];  // column and row of the street
 bool IsBig(ZombieKind kind) { return IsOneOf(kind, ZombieKind::Giant, ZombieKind::RedEyedGiant); }
 bool GoesOnInSurvival(const Intro* intro) { return IsSurvival(intro->app->mode) && intro->board->challenge->rounds > 0; }
@@ -41,7 +41,7 @@ void Intro_Construct(Intro* intro) {
 REPLACE_VOID(0x43D630, 0, Intro_Construct, eax)
 
 // A later round of survival: the same lawn again.
-bool Intro_IsNextRound(Intro* intro) { return GoesOnInSurvival(intro) && intro->app->state == kStateIntro; }
+bool Intro_IsNextRound(Intro* intro) { return GoesOnInSurvival(intro) && intro->app->state == AppState::Intro; }
 REPLACE(0x43ECC0, 0, Intro_IsNextRound, edx)
 
 bool Intro_SkipsStreet(Intro* intro) {
@@ -61,7 +61,7 @@ bool Intro_OffersEighthSlot(Intro* intro) { return OffersSlot(intro->app, 1); }
 REPLACE(0x43EE30, 0, Intro_OffersEighthSlot, ecx)
 
 // The introduction runs, and not everything is loaded yet.
-bool Intro_ChoosingSeeds(Intro* intro) { return intro->app->state == kStateIntro && !intro->loaded; }
+bool Intro_ChoosingSeeds(Intro* intro) { return intro->app->state == AppState::Intro && !intro->loaded; }
 REPLACE(0x43F930, 0, Intro_ChoosingSeeds, eax)
 
 void Intro_GraveEffects(Intro* intro) {
@@ -256,14 +256,14 @@ void Intro_Update(Intro* intro) {
     if (intro->stopped) return;
     App* const app = intro->app;
     Board* const board = intro->board;
-    if (app->state == kStateIntro && intro->extraTime > 0 && intro->time < intro->extraTime + g_introPause && (!board->paused || app->mode != Mode::Advert)) CrazyDave_Update(app);
+    if (app->state == AppState::Intro && intro->extraTime > 0 && intro->time < intro->extraTime + g_introPause && (!board->paused || app->mode != Mode::Advert)) CrazyDave_Update(app);
     if (board->paused) return;
-    if (app->state == kStateLost) {
+    if (app->state == AppState::Lost) {
         intro->time += kStep;
         Intro_UpdateZombiesWon(intro);
         return;
     }
-    if (app->state != kStateIntro || board->drawCount == 0) return;
+    if (app->state != AppState::Intro || board->drawCount == 0) return;
     if (!intro->loaded) Intro_LoadStep(intro);
     if (!intro->streetFilled) Intro_PlaceStreetZombies(intro);
     if (Intro_SkipsStreet(intro) || !Board_PlantsAreChosen(intro->board)) Intro_AddLevelThings(intro);

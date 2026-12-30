@@ -16,12 +16,12 @@ float Narrow(double value) { return static_cast<float>(value); }
 
 // The earth over a grave gives way while the plant that eats it goes down.
 int SunkByPlant(const GridItem& grave) {
-    constexpr int kGoingDown = 9, kFrom = 400;
+    constexpr int kFrom = 400;
     Board* board = grave.board;
     if (grave.column > 8 || grave.row > 5 || (IsNutLevel(*board->app) && !Board_ShovelLesson(board->intro))) return 0;
     PlantsOn on;
     Board_PlantsAt(&on, board, grave.column, grave.row);
-    if (!on.plant || on.plant->state != kGoingDown) return 0;
+    if (!on.plant || on.plant->state != PlantState::BusterEats) return 0;
     const float done = Narrow((on.plant->stateTime - kFrom) / -400.0);
     const float sunk = done <= 0 ? 10.0f : done >= 1 ? 40.0f : Narrow(done * 30.0 + 10.0);
     return static_cast<int>(sunk);

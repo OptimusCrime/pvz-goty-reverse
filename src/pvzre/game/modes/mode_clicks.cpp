@@ -65,11 +65,11 @@ void PullHandle(Challenge* challenge) {
 
 // A click on the board, before the ordinary rules see it. True: it is used up. A negative number of clicks is the other button.
 bool Challenge_Click(Challenge* challenge, Hit* hit, int x, int y, int clicks) {
-    constexpr int kInPlay = 3, kHoldsHammer = 7;
+    constexpr int kHoldsHammer = 7;
     App* app = challenge->app;
     const Mode mode = app->mode;
     if (mode == Mode::Garden) return ZenGarden_Click(app->garden, x, y, clicks, hit);
-    if (app->state != kInPlay) return false;
+    if (app->state != AppState::Playing) return false;
     Board* board = challenge->board;
     if (Board_ShowsVaseNext(board) && app->neighbourLine != -1) { VaseBreaker_TalkBetweenRounds(challenge); return true; }
     if (hit->kind == kCoin && clicks >= 0) return false;

@@ -4,21 +4,21 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-enum { kComesIn = 40, kPointsFirst, kPoints, kWaits, kWalks, kArmsUp, kArms2, kArms3, kArms4, kArms5, kRises };
 constexpr int kSoundRises = 79, kSoundGroupDancer = 100;
 
-void TakeStep(Zombie* z, int step) {
+void TakeStep(Zombie* z, ZombieState step) {
     if (step == z->state) return;
     z->state = step;
-    if (step == kWalks) { Zombie_PlayTrack(z, "anim_walk", 0, 10, 0); return; }
+    if (step == ZombieState::DancerWalks) { Zombie_PlayTrack(z, "anim_walk", 0, 10, 0); return; }
     Zombie_PlayTrack(z, "anim_armraise", 0, 10, 18);
-    if (step == kArmsUp) SurelyBodyOf(z)->at = 0.6f;
+    if (step == ZombieState::DancerArms1) SurelyBodyOf(z)->at = 0.6f;
 }
 }
 
-int Zombie_DanceTrack(Zombie* zombie) {
+ZombieState Zombie_DanceTrack(Zombie* zombie) {
     const int step = Zombie_DanceFrame(zombie);
-    return step <= 11 ? kWalks : step == 12 ? kArmsUp : step <= 18 ? kArms2 : kArms4;
+    using enum ZombieState;
+    return step <= 11 ? DancerWalks : step == 12 ? DancerArms1 : step <= 18 ? DancerArms2 : DancerArms4;
 }
 REPLACE(0x542A40, 0, Zombie_DanceTrack, eax)
 
@@ -37,7 +37,7 @@ std::uint32_t Zombie_SummonBackupDancer(Zombie* zombie, int row, int x) {
     dancer->place.x = Whole(dancer->x);
     dancer->place.y = Whole(dancer->y);
     dancer->height = -200;
-    dancer->state = kRises;
+    dancer->state = ZombieState::DancerRises;
     dancer->stateTime = 150;
     dancer->rate = 0;
     dancer->leader = zombie->id;
@@ -61,28 +61,28 @@ REPLACE_VOID(0x53D160, 0, Zombie_SummonBackupDancers, esi)
 
 void Zombie_UpdateDancer(Zombie* zombie) {
     if (zombie->eating) return;
-    const auto point = [&](int state) { zombie->state = state; Zombie_PlayTrack(zombie, "anim_point", 3, 20, 24); };
+    const auto point = [&](ZombieState state) { zombie->state = state; Zombie_PlayTrack(zombie, "anim_point", 3, 20, 24); };
     if (zombie->count > 0 && --zombie->count == 0) {  // calls for new ones, but only at the right step
-        if (Zombie_DanceFrame(zombie) == 12 && zombie->hasHead && zombie->x < 700) point(kPoints);
+        if (Zombie_DanceFrame(zombie) == 12 && zombie->hasHead && zombie->x < 700) point(ZombieState::DancerPoints);
         else zombie->count = 1;
     }
-    if (zombie->state == kComesIn) {
+    if (zombie->state == ZombieState::DancerComesIn) {
         if (!zombie->hasHead || zombie->stateTime != 0) return;
-        point(kPointsFirst);
+        point(ZombieState::DancerPointsFirst);
         Zombie_StartWalkAnimation(zombie);
         return;
     }
-    if (zombie->state == kPointsFirst || zombie->state == kPoints) {
+    if (zombie->state == ZombieState::DancerPointsFirst || zombie->state == ZombieState::DancerPoints) {
         if (SurelyBodyOf(zombie)->loops <= 0) return;
-        if (zombie->state == kPointsFirst && Board_CountZombies(zombie->board) <= 15) App_PlaySoundGroup(zombie->app, kSoundGroupDancer);
+        if (zombie->state == ZombieState::DancerPointsFirst && Board_CountZombies(zombie->board) <= 15) App_PlaySoundGroup(zombie->app, kSoundGroupDancer);
         Zombie_SummonBackupDancers(zombie);
-        zombie->state = kWaits;
+        zombie->state = ZombieState::DancerWaits;
         zombie->stateTime = 200;
         return;
     }
-    if (zombie->state == kWaits) {
+    if (zombie->state == ZombieState::DancerWaits) {
         if (zombie->stateTime != 0) return;
-        zombie->state = kWalks;
+        zombie->state = ZombieState::DancerWalks;
         Zombie_PlayTrack(zombie, "anim_walk", 0, 20, 0);
     }
     TakeStep(zombie, Zombie_DanceTrack(zombie));
@@ -92,7 +92,7 @@ REPLACE_VOID(0x53D4C0, 0, Zombie_UpdateDancer, eax)
 
 void Zombie_BackupDancerRises(Zombie* zombie) {
     if (zombie->eating) return;
-    if (zombie->state == kRises) {
+    if (zombie->state == ZombieState::DancerRises) {
         zombie->height = static_cast<float>(Curve_WholeNumber(150, 0, zombie->stateTime, -200, 0, 1));
         if (zombie->stateTime != 0) return;
         if (Zombie_OnRaisedGround(zombie)) zombie->height = 30;

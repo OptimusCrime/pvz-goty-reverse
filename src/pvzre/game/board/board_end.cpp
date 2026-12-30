@@ -87,7 +87,7 @@ void EndSurvivalRound(Board& board) {
 
 void Board_LevelWon(Board* board) {
     App* app = board->app;
-    if (app->state != 3) {
+    if (app->state != AppState::Playing) {
         Board_DropPacketBack(board);
         *board->app->mowersLeft = 0;
         board->finished = true;

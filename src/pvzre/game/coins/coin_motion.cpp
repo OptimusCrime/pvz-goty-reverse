@@ -195,7 +195,7 @@ const int* Parts(const Colour& colour) { return reinterpret_cast<const int*>(&co
 
 void Coin_Update(Coin* coin) {
     ++coin->age;
-    if (!IsOneOf(coin->app->state, 3, 5) && coin->board) {
+    if (!IsOneOf(coin->app->state, AppState::Playing, AppState::Award) && coin->board) {
         const Intro& intro = *coin->board->intro;
         if (!IsOneOf(intro.app->mode, Mode::Advert, Mode::Credits) || intro.done) return;
     }

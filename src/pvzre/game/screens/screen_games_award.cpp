@@ -38,7 +38,7 @@ void HideButton(Button* button, bool hidden) { button->hidden = hidden; button->
 int ChallengeScreen_LockReason(ChallengeScreen* screen, int row) {
     App* const app = screen->app;
     const ModeRow& game = g_modeRows[row];
-    if (app->mode == Mode::Advert && app->state == 2) return game.mode == kOffered;
+    if (app->mode == Mode::Advert && app->state == AppState::Intro) return game.mode == kOffered;
     if (App_IsTrial(app)) {
         if (game.page == kPuzzles && game.mode >= kFourthVases) return Lock(true, game.mode == kFourthVases);
         if (game.page == kGames && static_cast<int>(game.mode) >= 19) return Lock(true, static_cast<int>(game.mode) == 19);

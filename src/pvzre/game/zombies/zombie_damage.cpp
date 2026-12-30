@@ -15,7 +15,7 @@ void ShowBoth(Animation* a, const char* one, Picture first, const char* two, Pic
 
 // Zombies that never lose an arm or their head on the way.
 bool StaysWhole(Zombie* z) {
-    if (IsOneOf(z->type, Z::IceMachine, Z::Bungee, Z::Catapult, Z::Giant, Z::RedEyedGiant, Z::Boss) || z->heightKind == 10) return true;
+    if (IsOneOf(z->type, Z::IceMachine, Z::Bungee, Z::Catapult, Z::Giant, Z::RedEyedGiant, Z::Boss) || z->heightKind == HeightKind::Swims) return true;
     return Zombie_IsFlying(z) || Zombie_BobsledPosition(z) != -1;
 }
 void AddSized(Zombie* z, float x, float y, int kind) {
@@ -40,10 +40,10 @@ void Zombie_DropShield(Zombie* zombie, int flags) {
             AddSized(zombie, x, y, 12);
             break;
         case kPaper: {
-            constexpr int kGasps = 30, kExclamation = 115;
+            constexpr int kExclamation = 115;
             Zombie_StopEating(zombie);
             if (zombie->garlic) { Zombie_ShowGarlicFace(zombie, false); zombie->garlic = false; zombie->garlicTime = 0; }
-            zombie->state = kGasps;
+            zombie->state = ZombieState::PaperLost;
             Zombie_PlayTrack(zombie, "anim_gasp", 3, 10, 8);
             Zombie_ClearShield(zombie);
             if (flags & kNothingFlies) break;
@@ -220,7 +220,6 @@ REPLACE_VOID(0x545DC0, 8, Zombie_DamageBody, edi, s0, s1)
 
 // An arm goes below two thirds of its health, the head below one third.
 void Zombie_DieFromDamage(Zombie* zombie, int flags) {
-    constexpr int kUnderWater = 59;
     if (StaysWhole(zombie)) return;
     if (zombie->hasArm && zombie->health < 2 * zombie->fullHealth / 3 && zombie->health > 0) Zombie_DropArm(zombie, flags);
     if (!zombie->hasHead || zombie->health >= zombie->fullHealth / 3) return;
@@ -228,7 +227,7 @@ void Zombie_DieFromDamage(Zombie* zombie, int flags) {
     Zombie_DropLoot(zombie);
     Zombie_Release(zombie);
     if (Board_IsEnding(zombie->board)) Zombie_PlayDeath(zombie, flags);
-    if (zombie->state == kUnderWater) Zombie_Remove(zombie);
+    if (zombie->state == ZombieState::SnorkelSwims) Zombie_Remove(zombie);
 }
 REPLACE_VOID(0x53EE70, 0, Zombie_DieFromDamage, eax, ebx)
 
@@ -267,7 +266,6 @@ Particles* Throw(Zombie* z, float x, float y, int order, int kind) {
 }
 
 void Zombie_DropHead(Zombie* zombie, int flags) {
-    constexpr int kMown = 3;
     if (StaysWhole(zombie) || !zombie->hasHead) return;
     if (zombie->held > 0) { zombie->held = 0; Zombie_SetAnimationSpeed(zombie); }
     zombie->hasHead = false;
@@ -285,7 +283,7 @@ void Zombie_DropHead(Zombie* zombie, int flags) {
     float y = static_cast<float>(double(zombie->y) + place.y + place.headY + place.bodyY + 21.0);
     if (zombie->animation) Zombie_TrackPosition(zombie, "anim_head1", &x, &y);
     const int order = zombie->drawOrder + (zombie->type == Z::Dancer ? -1 : 1);
-    int kind = zombie->state == kMown ? 72 : zombie->inWater ? 74 : 6;
+    int kind = zombie->state == ZombieState::Mown ? 72 : zombie->inWater ? 74 : 6;
     switch (zombie->type) {
         case Z::Newspaper: kind = 17; break;
         case Z::Pogo: Zombie_LosePogo(zombie, flags); kind = 61; break;
@@ -316,7 +314,7 @@ void Zombie_DropHead(Zombie* zombie, int flags) {
                 break;
             }
     }
-    if (zombie->board->sweets && zombie->state != kMown) Zombie_ScaleParticles(zombie, App_AddParticles(zombie->app, x, y, order, 96));
+    if (zombie->board->sweets && zombie->state != ZombieState::Mown) Zombie_ScaleParticles(zombie, App_AddParticles(zombie->app, x, y, order, 96));
     App_PlaySoundGroup(zombie->app, kSoundGroup25);
 }
 REPLACE_VOID(0x53E330, 4, Zombie_DropHead, eax, s0)
@@ -363,7 +361,7 @@ void HideLowerArm(Zombie* z) {
 
 void Zombie_DropArm(Zombie* zombie, int flags) {
     if (StaysWhole(zombie) || zombie->shield == kDoor || zombie->shield == kPaper) return;
-    if (IsOneOf(zombie->state, 58, 51, 52, 53, 54, 29) || !zombie->hasArm) return;
+    if (IsOneOf(zombie->state, ZombieState::SnorkelDives, ZombieState::DolphinWalks, ZombieState::DolphinDives, ZombieState::DolphinRides, ZombieState::DolphinLeaps, ZombieState::PaperReads) || !zombie->hasArm) return;
     zombie->hasArm = false;
     HideLowerArm(zombie);
     BodyPlace place;
@@ -382,7 +380,7 @@ void Zombie_DropArm(Zombie* zombie, int flags) {
             if (Animation* flag = FindAnimation(*zombie->app, zombie->extraAnimation)) Show(flag, "Zombie_flag", Picture::Flag3);
     }
     if (!zombie->inWater && !(flags & kNothingFlies))
-        if (Particles* arm = Throw(zombie, x, y, zombie->drawOrder + 1, zombie->state == 3 ? 73 : 7)) TakePictureOf(arm, kArms, zombie->type);
+        if (Particles* arm = Throw(zombie, x, y, zombie->drawOrder + 1, zombie->state == ZombieState::Mown ? 73 : 7)) TakePictureOf(arm, kArms, zombie->type);
     App_PlaySoundGroup(zombie->app, kSoundGroup25);
 }
 REPLACE_VOID(0x53E830, 4, Zombie_DropArm, edi, s0)
@@ -396,8 +394,8 @@ void Zombie_LosePogo(Zombie* zombie, int flags) {
         Zombie_TrackPosition(zombie, "Zombie_pogo_stick", &x, &y);
         if (Particles* stick = App_AddParticles(zombie->app, x, static_cast<float>(y + 30.0), order, 16)) Particles_ScaleAll(stick, zombie->size);
     }
-    zombie->heightKind = 7;
-    zombie->state = 0;
+    zombie->heightKind = HeightKind::Falls;
+    zombie->state = ZombieState::Walks;
     Zombie_ChooseWalkAnimation(zombie, 0);
     zombie->boxes[0] = {36, 17, 42, 115};
     zombie->boxes[1] = {20, 17, 50, 115};
@@ -409,16 +407,16 @@ REPLACE_VOID(0x539B60, 4, Zombie_LosePogo, edi, s0)
 
 // The sled is gone: all four go on by foot after a while.
 void Zombie_BobsledCrash(Zombie* zombie) {
-    constexpr int kCrashed = 19, kTime = 150;
+    constexpr int kTime = 150;
     zombie->height = 0;
     zombie->boxes[0] = {36, 0, 42, 115};
-    zombie->state = kCrashed;
+    zombie->state = ZombieState::SledBreaks;
     zombie->stateTime = kTime;
     Zombie_ChooseWalkAnimation(zombie, 0);
     const Animation* first = SurelyBodyOf(zombie);
     for (int i = 0; i < 3; ++i) {
         Zombie& other = zombie->board->zombies.block[zombie->followers[i] & 0xFFFF];
-        other.state = kCrashed;
+        other.state = ZombieState::SledBreaks;
         other.stateTime = kTime;
         other.y = Zombie_PosYForRow(zombie, zombie->row);
         other.height = 0;
@@ -432,11 +430,11 @@ void Zombie_BobsledCrash(Zombie* zombie) {
 REPLACE_VOID(0x53C710, 0, Zombie_BobsledCrash, ebx)
 
 void Zombie_DestroyZamboni(Zombie* zombie, int flags) {
-    constexpr int kDying = 1, kTime = 280;
+    constexpr int kTime = 280;
     if (!(flags & kPunctures)) { Explode(zombie, 63); return; }
     zombie->broken = true;
     PlayVaried(zombie->app, kSoundFlat);
-    zombie->state = kDying;
+    zombie->state = ZombieState::Dying;
     ParticlesNear(zombie, 29, 114, 62);
     zombie->speed = 0;
     if (RandomBelow(4) == 0 && zombie->x < 600) {
@@ -452,10 +450,10 @@ void Zombie_DestroyZamboni(Zombie* zombie, int flags) {
 REPLACE_VOID(0x543410, 4, Zombie_DestroyZamboni, eax, s0)
 
 void Zombie_DestroyCatapult(Zombie* zombie, int flags) {
-    constexpr int kDying = 1, kTime = 280;
+    constexpr int kTime = 280;
     if (!(flags & kPunctures)) { Explode(zombie, 65); return; }
     PlayVaried(zombie->app, kSoundFlat);
-    zombie->state = kDying;
+    zombie->state = ZombieState::Dying;
     ParticlesNear(zombie, 29, 114, 62);
     zombie->speed = 0;
     Zombie_AttachParticles(zombie, 47, 77, kSmoke);

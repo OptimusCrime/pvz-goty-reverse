@@ -79,7 +79,7 @@ REPLACE_VOID(0x415DD0, 0, Board_PickGrave, edx)
 void Board_UpdateGridItems(Board* board) {
     for (GridItem& item : Each<GridItem>(board)) {
         if (board->gravesRise && item.type == kGrave && item.count < 100) ++item.count;
-        if (item.type == kCrater && board->app->state == 3) {
+        if (item.type == kCrater && board->app->state == AppState::Playing) {
             if (item.count > 0) --item.count;
             if (item.count == 0) GridItem_Remove(&item);
         }

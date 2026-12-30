@@ -18,7 +18,6 @@ void Plant_PlayTrack(Plant* plant, const char* part, int loop, float rate, int m
 void Plant_PlayIdle(Plant* plant, float rate);
 
 namespace {
-constexpr int kPulls = 26, kRests = 27;
 constexpr int kSilverHeld = 18;  // what it holds, in the order of the coins: silver, gold, diamond
 double Length(double x, double y) { return static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(x * x + y * y)))); }
 int HalfWidth(const void* picture) { return *reinterpret_cast<const int*>(static_cast<const char*>(picture) + 0x24) / 2; }
@@ -38,15 +37,15 @@ void HangAtWide(HeldMetal& held, double x, double y) {
     held.toY = static_cast<float>(static_cast<float>(RandomFloatBelow(20) - 10.0) + y);
 }
 void StartPull(Plant* plant) {
-    plant->state = kPulls;
+    plant->state = PlantState::MagnetPulls;
     plant->stateTime = 1500;
     Plant_PlayTrack(plant, "anim_shooting", kHold, 12, 20);
     App_PlaySoundGroup(plant->app, 42);
 }
 // Has this zombie something of metal, and is it one the magnet can reach at all?
 bool HasMetal(const Zombie& z) {
-    if (IsOneOf(z.state, 32, 36, 37) || z.type == ZombieKind::Pogo) return z.facesRight;
-    return IsOneOf(z.headItem, 2, 3) || IsOneOf(z.shield, 1, 3) || z.state == 15;
+    if (IsOneOf(z.state, ZombieState::DiggerTunnels, ZombieState::DiggerDizzy, ZombieState::DiggerWalksBack) || z.type == ZombieKind::Pogo) return z.facesRight;
+    return IsOneOf(z.headItem, 2, 3) || IsOneOf(z.shield, 1, 3) || z.state == ZombieState::BoxWinds;
 }
 }  // namespace
 
@@ -76,7 +75,7 @@ void Plant_MagnetPull(Plant* plant, Zombie* z) {
     } else if (z->shield == 1) {
         const int stage = Zombie_ShieldStage(z);
         Zombie_ClearShield(z);
-        z->state = 0;
+        z->state = ZombieState::Walks;
         if (!z->eating) Zombie_ChooseWalkAnimation(z, 0);
         Zombie_TrackPosition(z, "anim_screendoor", &held.x, &held.y);
         Centre(held, g_pictureScreenDoor);
@@ -97,10 +96,10 @@ void Plant_MagnetPull(Plant* plant, Zombie* z) {
         Centre(held, g_picturePogoStick, 40, 84);
         HangAt(held, 44, 10);
         held.kind = z->hasArm ? 10 : 12;
-    } else if (z->state == 15) {
+    } else if (z->state == ZombieState::BoxWinds) {
         Zombie_Release(z);
         Zombie_StartWalkAnimation(z);
-        z->state = 0;
+        z->state = ZombieState::Walks;
         Zombie_SetTrackPicture(z, "Zombie_jackbox_box");
         Zombie_SetTrackPicture(z, "Zombie_jackbox_handle");
         Zombie_TrackPosition(z, "Zombie_jackbox_box", &held.x, &held.y);
@@ -129,19 +128,19 @@ void Plant_UpdateMagnet(Plant* plant) {
         held.y = static_cast<float>(static_cast<double>(0.05f) * dy + held.y);
     }
     const auto standStillInPuzzle = [plant] { if (App_IsZombiePuzzle(plant->app)) FindAnimation(plant->app, plant->animations[0])->rate = 0; };
-    if (plant->state == kRests) {
+    if (plant->state == PlantState::MagnetRests) {
         if (plant->stateTime) return;
-        plant->state = 1;
+        plant->state = PlantState::Ready;
         Plant_PlayTrack(plant, "anim_idle", kLoop, RandomRate(5, 10), 30);
         standStillInPuzzle();
         plant->metal[0].kind = 0;
         return;
     }
-    if (plant->state == kPulls) {
+    if (plant->state == PlantState::MagnetPulls) {
         if (FindAnimation(plant->app, plant->animations[0])->loops <= 0) return;
         Plant_PlayTrack(plant, "anim_nonactive_idle2", kLoop, 2, 20);
         standStillInPuzzle();
-        plant->state = kRests;
+        plant->state = PlantState::MagnetRests;
         return;
     }
 
@@ -151,7 +150,7 @@ void Plant_UpdateMagnet(Plant* plant) {
         Rect body;
         Zombie_HitBox(&body, &z);
         const int rowsApart = z.row - plant->row;
-        if (z.turned || !z.hasHead || z.heightKind != 0 || z.state == 14 || z.gone || IsOneOf(z.state, 1, 2, 3) || body.x > 800 || rowsApart < -2 || rowsApart > 2 || !HasMetal(z)) continue;
+        if (z.turned || !z.hasHead || z.heightKind != HeightKind::Ground || z.state == ZombieState::RisesFromGrave || z.gone || IsOneOf(z.state, ZombieState::Dying, ZombieState::Burnt, ZombieState::Mown) || body.x > 800 || rowsApart < -2 || rowsApart > 2 || !HasMetal(z)) continue;
         if (!Rect_NearCircle(&body, place.x, place.y + 20, z.eating ? 320 : 270)) continue;
         const double away = Length(static_cast<double>(Whole(body.x)) - Whole(place.x), static_cast<double>(Whole(body.y)) - Whole(place.y));
         const float worth = static_cast<float>((rowsApart < 0 ? -rowsApart : rowsApart) * 80.0 + away);
@@ -181,7 +180,7 @@ REPLACE_VOID(0x468150, 4, Plant_UpdateMagnet, s0)
 // While another one is in the first half of its pull this one waits.
 bool Plant_OtherCoinMagnetStarts(Plant* plant) {
     for (Plant& other : Plants{plant->board})
-        if (!Plant_IsAbsent(&other) && other.type == PlantKind::GoldMagnet && other.state == kPulls && BodyOf(&other).at < 0.5) return true;
+        if (!Plant_IsAbsent(&other) && other.type == PlantKind::GoldMagnet && other.state == PlantState::MagnetPulls && BodyOf(&other).at < 0.5) return true;
     return false;
 }
 REPLACE(0x468990, 0, Plant_OtherCoinMagnetStarts, edi)
@@ -247,21 +246,21 @@ void Plant_UpdateGoldMagnet(Plant* plant) {
         held.y = static_cast<float>(static_cast<double>(part) * dy + held.y);
         onTheWay = true;
     }
-    if (plant->state == kRests) {
-        if (plant->stateTime == 0) plant->state = 1;
-    } else if (plant->state == kPulls) {
+    if (plant->state == PlantState::MagnetRests) {
+        if (plant->stateTime == 0) plant->state = PlantState::Ready;
+    } else if (plant->state == PlantState::MagnetPulls) {
         if (Reanim_PassedTime(&body, 0.4f)) {
             App_PlaySoundGroup(plant->app, 42);
             Plant_PullCoin(plant);
         }
         if (body.loops > 0 && !onTheWay) {
             Plant_PlayIdle(plant, 14);
-            plant->state = kRests;
+            plant->state = PlantState::MagnetRests;
             plant->stateTime = RandomBelow(101) + 200;
         }
     } else if (!Plant_OtherCoinMagnetStarts(plant) && RandomBelow(50) == 0 && Plant_FindCoinToPull(plant)) {
         plant->board->moneyShown = 1000;
-        plant->state = kPulls;
+        plant->state = PlantState::MagnetPulls;
         Plant_PlayTrack(plant, "anim_attract", kHold, 12, 20);
     }
 }

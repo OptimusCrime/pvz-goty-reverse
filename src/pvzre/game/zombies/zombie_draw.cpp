@@ -4,7 +4,6 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-constexpr int kBurnt = 2;
 constexpr Colour kCharmed{128, 64, 192, kFull}, kCold{75, 75, kFull, kFull}, kPoisoned{100, 150, 25, kFull};
 
 struct Look { Colour tint{kFull, kFull, kFull, kFull}, added = kNothingAdded; bool hasAdded = false; };
@@ -22,9 +21,9 @@ Look LookFor(Zombie* z, int alpha) {
     Look look;
     look.tint.alpha = alpha;
     const auto stain = [&](const Colour& colour) { look = {With(colour, alpha), With(colour, alpha), true}; };
-    if (z->state == kBurnt) {
+    if (z->state == ZombieState::Burnt) {
         look.tint = {0, 0, 0, alpha};
-    } else if (z->type == Z::Boss && z->state != 1 && z->health < z->fullHealth / 10) {  // nearly beaten: it throbs
+    } else if (z->type == Z::Boss && z->state != ZombieState::Dying && z->health < z->fullHealth / 10) {  // nearly beaten: it throbs
         constexpr int kPeriod = 40, kSwing = 9;
         const int now = z->board->counter % kPeriod, light = Curve_WholeNumber(0, kPeriod - 1, now, 155, 255, kSwing);
         look.tint = {light, light, light, alpha};
@@ -33,7 +32,7 @@ Look LookFor(Zombie* z, int alpha) {
         stain(kCharmed);
     } else if (IsCold(z)) {
         stain(kCold);
-    } else if (z->heightKind == 10 && z->health < 100) {
+    } else if (z->heightKind == HeightKind::Swims && z->health < 100) {
         stain(kPoisoned);
     }
     if (z->flash > 0 && Zombie_BobsledPosition(z) == -1) {
@@ -49,7 +48,7 @@ void DrawShield(const Zombie* z, Animation* body, Graphics* g, int alpha) {
     constexpr double kReach = 3;
     Look look;
     look.tint.alpha = alpha;
-    if (z->state == kBurnt) look.tint = {0, 0, 0, alpha};
+    if (z->state == ZombieState::Burnt) look.tint = {0, 0, 0, alpha};
     else if (z->shieldFlash > 0) { look.added = Glow(z->shieldFlash); look.hasAdded = true; }
     SetLook(body, look);
     float aside = 0;
@@ -118,10 +117,9 @@ REPLACE_VOID(0x542A80, 4, Zombie_DrawIceBlock, eax, edx, ecx, s0)
 
 // The butter on its head.
 void Zombie_HeadPosition(Zombie* zombie, const BodyPlace* place, Graphics* g) {
-    constexpr int kLooksUp = 30;
     float x = static_cast<float>(double(place->x) + zombie->x + place->headX + 11.0);
     float y = static_cast<float>(double(place->y) + zombie->y + place->headY + place->bodyY + 21.0), scale = 1;
-    if (zombie->state == kLooksUp) Zombie_TrackPosition(zombie, "anim_head_look", &x, &y);
+    if (zombie->state == ZombieState::PaperLost) Zombie_TrackPosition(zombie, "anim_head_look", &x, &y);
     else if (zombie->type == Z::Catapult) Zombie_TrackPosition(zombie, "Zombie_catapult_driver_head", &x, &y);
     else if (zombie->animation) Zombie_TrackPosition(zombie, "anim_head1", &x, &y);
     x = static_cast<float>(x - (zombie->x + 29.0));
@@ -156,12 +154,12 @@ void DrawAttached(const Zombie* z, const BodyPlace& p, Graphics* g) {
 }
 
 void Zombie_Draw(Zombie* zombie, Graphics* g) {
-    constexpr int kUnseen = 9, kSelectsPlants = 4, kBeingLookedAt = -3;
+    constexpr int kBeingLookedAt = -3;
     constexpr auto kInvisible = static_cast<Mode>(21);
-    if (zombie->heightKind == kUnseen) return;
+    if (zombie->heightKind == HeightKind::Hangs) return;
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    if (zombie->app->state == kSelectsPlants && !Zombie_ClipAtDoor(zombie, g)) return;
+    if (zombie->app->state == AppState::Lost && !Zombie_ClipAtDoor(zombie, g)) return;
     if (zombie->frozen > 0) Zombie_DrawIceBlock(zombie, g, &place, false);
     if (zombie->app->mode != kInvisible || zombie->wave == kBeingLookedAt) {
         if (zombie->animation) Zombie_DrawAnimation(zombie, g, &place, 0);
@@ -201,10 +199,9 @@ float BungeeShadow(float height) {
 }
 
 void Zombie_DrawShadow(Zombie* zombie, Graphics* g) {
-    constexpr int kSelectsPlants = 4;
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    if (zombie->app->state == kSelectsPlants && !Zombie_ClipAtDoor(zombie, g)) return;
+    if (zombie->app->state == AppState::Lost && !Zombie_ClipAtDoor(zombie, g)) return;
     const Z type = zombie->type;
     float y = static_cast<float>(double(place.bodyY) + place.y), scale = zombie->size, x = static_cast<float>(double(zombie->size) * 20.0 - 20.0 + place.x);
     const auto lower = [&](double by) { y = static_cast<float>(y + by); };
@@ -221,8 +218,8 @@ void Zombie_DrawShadow(Zombie* zombie, Graphics* g) {
         x = static_cast<float>(x - 12.0);
         scale = BungeeShadow(zombie->height);
     }
-    const bool falls = zombie->heightKind == 6 || zombie->heightKind == 7 || zombie->state == 71 || type == Z::Bungee;
-    if (falls || (zombie->state >= 20 && zombie->state <= 28) || Zombie_IsFlying(zombie)) {  // the shadow stays on the ground
+    const bool falls = zombie->heightKind == HeightKind::OnLadder || zombie->heightKind == HeightKind::Falls || zombie->state == ZombieState::ImpFlies || type == Z::Bungee;
+    if (falls || (zombie->state >= ZombieState::PogoBounces && zombie->state <= ZombieState::PogoLeapsFar) || Zombie_IsFlying(zombie)) {  // the shadow stays on the ground
         y = zombie->height + y;
         if (zombie->raised) lower(-30);
     }

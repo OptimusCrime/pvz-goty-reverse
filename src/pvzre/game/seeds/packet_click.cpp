@@ -67,7 +67,7 @@ void GoOnWithLesson(Board* board, PlantKind type) {
 void SeedPacket_Click(Packet* packet) {
     const App& app = *packet->app;
     Board* board = packet->board;
-    if (app.state != 3 || packet->type == PlantKind::None) return;
+    if (app.state != AppState::Playing || packet->type == PlantKind::None) return;
     if (app.board && app.mode == Mode::SlotMachine) {  // these are only looked at: the lever is meant
         if (board->message->timeLeft == 0) Say(board, 9, 0x6EC750);
         int& pulls = board->challenge->pulls;

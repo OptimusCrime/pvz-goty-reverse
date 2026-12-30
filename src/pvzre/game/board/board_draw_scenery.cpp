@@ -52,7 +52,7 @@ void DrawLawn(const Board& board, Graphics* g) {
 void Board_DrawScenery(Board* board, Graphics* g) {
     const App& app = *board->app;
     DrawLawn(*board, g);
-    if (app.state == 4) Board_DrawDoorway(board, g);
+    if (app.state == AppState::Lost) Board_DrawDoorway(board, g);
     if (board->scene == Scene::Pool || board->scene == Scene::Fog) PoolEffect_Draw(app.poolSurface, g, board->scene == Scene::Fog);
     if (board->lesson == 2) {  // here the first plant shall go
         GraphicsCopy flashing(g);
@@ -61,7 +61,7 @@ void Board_DrawScenery(Board* board, Graphics* g) {
         Graphics_SetColorizeImages(&flashing, false);
     }
     Challenge_DrawBackdrop(board->challenge, g);
-    if (app.state == 2 && Board_IsPlainNight(board)) Draw(g, g_pictureNightGrave, {1092, 40});
+    if (app.state == AppState::Intro && Board_IsPlainNight(board)) Draw(g, g_pictureNightGrave, {1092, 40});
 }
 REPLACE_VOID(0x419720, 4, Board_DrawScenery, ebx, s0)
 }  // namespace pvzre
