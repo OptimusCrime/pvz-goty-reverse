@@ -825,9 +825,9 @@ def job(x):
     return address, r
 
 def main():
-    a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed, rounds = value("--cases", 400), value("--seed", 1), value("--rounds", 0); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]
-    all_ = functions(); chosen = {k: v for k, v in all_.items() if not parts or any(p.lower() in v[0].lower() or p in v[5] or p in FILES[k] for p in parts)}; excuses = excused()
-    results = {}; start = time.time(); rounds = rounds or (1 if parts else 3); todo = chosen
+    a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed, rounds = value("--cases", 400), value("--seed", 1), value("--rounds", 0); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]; listed = {n for x in a if x.startswith("--names=") for n in pathlib.Path(x[8:]).read_text().split()}
+    all_ = functions(); chosen = {k: v for k, v in all_.items() if v[0] in listed or not parts and not listed or any(p.lower() in v[0].lower() or p in v[5] or p in FILES[k] for p in parts)}; excuses = excused()
+    results = {}; start = time.time(); rounds = rounds or (1 if parts or listed else 3); todo = chosen
     with ProcessPoolExecutor(min(int(os.environ.get("PVZRE_JOBS", 10)), max(1, (len(chosen) + 1) // 2)), initializer=ready) as pool:
         for turn in range(rounds):  # a function that agrees but has not shown every way is looked at again with other numbers; the ways seen add up, a difference stays one
             for address, r in pool.map(job, [(k, v, cases, seed + 100 * turn) for k, v in todo.items()]):
@@ -842,7 +842,7 @@ def main():
             if turn + 1 < rounds and todo: print(f"round {turn + 1}: {time.time() - start:.0f} s, {len(todo)} agree but have not shown every way: once more", flush=True)
             if not todo: break
     good = sum(r["ok"] for r in results.values()); print(f"{len(results)} functions, {good} the same as the original, {len(results) - good} not; {sum(r.get('cases', 0) for r in results.values()):,} cases, {time.time() - start:.0f} s")
-    if not parts:
+    if not parts and not listed:
         with (ROOT / "re/verified.csv").open("w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, lineterminator="\n"); w.writerow(("address", "name", "source", "ok", "ways")); w.writerows((f"{k:#010x}", r["name"], FILES[k], int(r["ok"]), r.get("ways", 0)) for k, r in sorted(results.items()))
     return good != len(results)
