@@ -232,7 +232,7 @@ void CrazyDave_UpdateTalk(App* app, Text* words);
 // the shop and its music
 StoreScreen* GameApp_ShowStoreScreen(App* app);
 void StoreScreen_StartWithLine(StoreScreen* store, int line);
-ORIGINAL(0x44CA60, void, Button_SetText, (void* button, const Text* text), STACK(0) REG(edx, 1))
+void Button_SetText(void* button, const Text* text);
 void Music_Stop(Music* music);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
 void App_StartMode(App* app, Mode mode, bool looksForSaved);

@@ -27,7 +27,7 @@ void ToolTip_SetWarning(ToolTip* tip, const Text* text);
 struct Generator { char state[2500]; };  // a generator of random numbers with a start of its own
 ORIGINAL(0x5FD530, void, Random_ConstructSeeded, (Generator* generator, int seed), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FD860, int, Random_Below, (Generator* generator, int limit), STACK(1) REG(ecx, 0))
-ORIGINAL(0x4912D0, void*, CopySeedDialog_Construct, (void* place), STACK(0))
+void* CopySeedDialog_Construct(void* place);
 void Widget_MouseDownCounted(Widget* widget, int x, int y, int clicks);
 
 namespace {

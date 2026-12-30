@@ -1008,3 +1008,52 @@ Effects_FreeFinished,0x449daa->0x449d95,ParticleSystem_End just before has empti
 Effects_FreeFinished,0x449daa->0x449dac,ParticleSystem_End just before has emptied the list (0x5248c2)
 Attacher_Update,0x47c589->0x47c5cd,the other animation was found here or hung here just before
 Attacher_Update,0x47c5aa->0x47c5cd,the other animation was found here or hung here just before
+BaseDialog_Construct,0x45cb91->0x45cb93,the empty text is always inside
+BaseDialog_Construct,0x45cd8e->0x45cd90,a fixed name of fewer than 16 letters
+BaseDialog_Construct,0x45cde4->0x45cdea,a fixed name of fewer than 16 letters
+BaseDialog_Construct,0x45ce52->0x45ce54,a fixed name of fewer than 16 letters
+BaseDialog_Construct,0x45cea8->0x45ceae,a fixed name of fewer than 16 letters
+BaseDialog_Construct,0x45cf04->0x45cf06,a fixed name of fewer than 16 letters
+BaseDialog_Resize,0x45d746->0x45d7e6,the same button was there at 0x45d687
+BaseDialog_Resize,0x45d78f->0x45d7e6,the same button was there at 0x45d687
+Button_UpdateMouse,0x44c981->0x44c99e,the same comparison was passed at 0x44c960
+CopySeedDialog_Draw,0x4916bf->0x4916c1,the loop ends before plant 40
+CopySeedDialog_Draw,0x491741->0x491784,the loop ends before plant 40
+OptionsDialog_ButtonReleased,0x4636c9->0x4636ea,the level was there at 0x4636ba
+PauseDialog_Show,0x455442->0x455444,a fixed name of 13 letters
+PauseDialog_Show,0x455462->0x455471,a fixed name of 17 letters
+PauseDialog_Show,0x45548a->0x45548c,a fixed name of 13 letters
+OptionsDialog_Draw,0x462f78->0x462f87,a fixed name of 21 letters
+OptionsDialog_Draw,0x46305d->0x46306c,a fixed name of 17 letters
+OptionsDialog_Draw,0x463142->0x463151,a fixed name of 25 letters
+OptionsDialog_Draw,0x463218->0x463227,a fixed name of 21 letters
+ZombatarColours_ColourAt,0x5315f1->0x531691,kinds 0 to 2 have 12 or 18 colours
+ZombatarColours_Draw,0x531216->0x531320,kinds 0 to 2 have 12 or 18 colours
+ZombatarColours_Draw,0x5313ba->0x531451,a fixed name of 31 letters
+ZombatarColours_Draw,0x531442->0x531451,a fixed name of 32 letters
+Zombatar_ItemAt,0x533cec->0x533db1,it is the place of the list inside the screen
+BaseDialog_Construct,0x45cf48->0x45cf4a,a fixed name of fewer than 16 letters
+BaseDialog_Construct,0x45cf8c->0x45cf8e,a fixed name of fewer than 16 letters
+Button_Draw,0x44c4e5->0x44c4f0,new gives memory or throws and never nothing
+CopySeedDialog_Construct,0x49137d->0x49138c,a fixed name of 21 letters
+CopySeedDialog_Construct,0x49139d->0x49139f,the empty text is always inside
+CopySeedDialog_Construct,0x4913c2->0x4913d1,a fixed name of 18 letters
+GameOverDialog_Construct,0x45de81->0x45de83,a fixed name of 11 letters
+GameOverDialog_Construct,0x45dea5->0x45dea7,the empty text is always inside
+GameOverDialog_Construct,0x45df10->0x45df12,a fixed name of 11 letters
+GameOverDialog_Construct,0x45e005->0x45e014,a fixed name of 18 letters
+NameDialog_Construct,0x463a18->0x463a1a,both fixed names have fewer than 16 letters
+NameDialog_Construct,0x463a3b->0x463a4a,a fixed name of 19 letters
+NameDialog_Construct,0x463a63->0x463a65,the empty text is always inside
+ContinueDialog_Construct,0x436ef6->0x436f05,a fixed name of 22 letters
+ContinueDialog_Construct,0x436f16->0x436f18,the empty text is always inside
+ContinueDialog_Construct,0x436f3e->0x436f4d,a fixed name of 22 letters
+ContinueDialog_Construct,0x437012->0x437021,a fixed name of 17 letters
+ContinueDialog_Construct,0x437074->0x43718b,a fixed name of 22 letters
+ContinueDialog_Construct,0x43711a->0x437129,a fixed name of 17 letters
+ContinueDialog_ButtonReleased,0x4375fb->0x43760a,a fixed name of 22 letters
+ContinueDialog_ButtonReleased,0x43761f->0x437621,a fixed name of 15 letters
+ContinueDialog_ButtonReleased,0x437649->0x43764b,the empty text is always inside
+ContinueDialog_ButtonReleased,0x437732->0x437741,a fixed name of 17 letters
+ContinueDialog_ButtonReleased,0x437756->0x437758,a fixed name of 10 letters
+ContinueDialog_Construct,0x43717c->0x43718b,a fixed name of 17 letters

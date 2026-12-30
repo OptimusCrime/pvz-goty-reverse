@@ -2,7 +2,7 @@
 #include "game/app_originals.h"
 
 namespace pvzre {
-ORIGINAL(0x463940, void*, NameDialog_Construct, (void* place, App* app, bool renames), STACK(2) STACK(1) STACK(0))
+void* NameDialog_Construct(void* place, App* app, bool renames);
 ORIGINAL(0x463D20, void, Text_TrimName, (void* dialog, Text* result), STACK(1) STACK(0))
 ORIGINAL(0x473040, Player*, Player_New, (void* list, const Text* name), REG(edi, 0) REG(edx, 1))
 ORIGINAL(0x472800, void, PlayerList_Save, (void* list), STACK(0))

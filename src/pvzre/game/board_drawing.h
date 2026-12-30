@@ -31,7 +31,7 @@ ORIGINAL(0x59FAC0, void, Graphics_ClearClipRect, (Graphics* g), REG(ecx, 0))
 ORIGINAL(0x59EA50, void, Graphics_SetFont, (Graphics* g, void* font), STACK(1) REG(ecx, 0))
 ORIGINAL(0x59EB60, void, Graphics_SetLinearBlend, (Graphics* g, bool blend), STACK(1) REG(ecx, 0))
 ORIGINAL(0x59F130, void, Graphics_DrawString, (Graphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x44C3B0, void, Button_Draw, (Button* button, Graphics* g), REG(esi, 0) REG(ecx, 1))
+void Button_Draw(Button* button, Graphics* g);
 void Message_Draw(Message* message, Graphics* g);
 void ToolTip_Draw(ToolTip* tip, Graphics* g);
 void CrazyDave_DrawTalk(App* app, Graphics* g);

@@ -70,7 +70,7 @@ Text* App_SavedLevelName(Text* result, int player, Mode mode);
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, const Text* name), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FD530, Random*, Random_ConstructSeeded, (Random* random, unsigned seed), STACK(1) REG(ecx, 0))
 void Widget_Update(void* widget);
-ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
+void Button_UpdateMouse(Button* button);
 void Effects_Update(Effects* effects);
 void Message_Update(Message* message);
 void Board_LoadScenePictures(Board* board);
@@ -185,7 +185,7 @@ void TreeOfWisdom_Leave(Challenge* challenge);
 void VaseBreaker_TalkBetweenRounds(Challenge* challenge);
 void ZenGarden_ClickDave(Garden* garden);
 bool App_CanPause(App* app);
-ORIGINAL(0x455330, void, PauseDialog_Show, (App* app), STACK(0))
+void PauseDialog_Show(App* app);
 void Board_TypedCheat(Board* board, int key);
 PlantKind Challenge_ArtPlant(Challenge* challenge, int row, int column);
 void IZombie_ClickWithZombie(Challenge* challenge, int x, int y, int clicks);
@@ -207,7 +207,7 @@ void Intro_StartLosing(Intro* intro);
 ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
 ORIGINAL(0x69FD92, void*, Memory_New, (unsigned size), STACK(0))
-ORIGINAL(0x45DDF0, void*, GameOverDialog_Construct, (void* dialog, Text* text, int hasButton), STACK(2) STACK(1) STACK(0))
+void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode);
 ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
 int Reanim_TrackNumber(Animation* animation, const char* track);
 void ToolTip_SetBody(ToolTip* tip, const Text* text);

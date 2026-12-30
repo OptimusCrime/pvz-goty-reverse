@@ -132,7 +132,7 @@ Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 
 // The program
 ORIGINAL(0x454400, bool, App_StartLevelOrLoad, (App* app), STACK(0))
-ORIGINAL(0x455330, void, PauseDialog_Show, (App* app), STACK(0))
+void PauseDialog_Show(App* app);
 ORIGINAL(0x45B570, bool, App_IsTrial, (App* app), REG(esi, 0))
 ORIGINAL(0x5CD4C0, void, App_ForgetLateTime, (App* app, int time), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, void* name), STACK(1) REG(ecx, 0))
@@ -144,10 +144,10 @@ ORIGINAL(0x5D9A80, bool, App_FrameworkDebugKey, (App* app, int key), STACK(1) RE
 ORIGINAL(0x5DC200, void, App_SwitchScreenMode, (App* app, bool window, bool in3D, bool force), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x63AB80, void, App_FrameworkArgument, (App* app, void* name, void* value), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x45C300, void, TextList_Clear, (void* list), REG(esi, 0))
-ORIGINAL(0x535760, void, Zombatar_DeleteShown, (void* faces), REG(edi, 0))
+void Zombatar_DeleteShown(void* faces);
 ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
 int App_AskDialog(App* app, int number, const char* heading, const char* words, const char* yes, const char* no, int buttons);
-ORIGINAL(0x44C830, void, Button_UpdateMouse, (Button* button), REG(esi, 0))
+void Button_UpdateMouse(Button* button);
 void Widget_Update(void* widget);
 void SeedChooser_UpdateToolTip(SeedChooser* chooser);
 void SeedChooser_UpdateViewLawn(SeedChooser* chooser);
@@ -190,14 +190,14 @@ ORIGINAL(0x4378B0, void*, CreditScreen_Construct, (void* place, App* app), STACK
 ORIGINAL(0x431870, void*, ChallengeScreen_Construct, (void* place, App* app, int page), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x407290, void*, AwardScreen_Construct, (void* place, App* app, int kind, bool achievements), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x44D1F0, void*, MainMenu_Construct, (void* place, App* app), STACK(1) STACK(0))
-ORIGINAL(0x436E40, void*, ContinueDialog_Construct, (void* place, App* app), STACK(0) REG(ecx, 1))
+void* ContinueDialog_Construct(void* place, App* app);
 ORIGINAL(0x52AFC0, void*, UserDialog_Construct, (void* place, App* app), STACK(1) STACK(0))
 ORIGINAL(0x462290, void*, OptionsDialog_Construct, (void* place, App* app, bool fromMenu), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x45CB20, void*, BaseDialog_Construct, (void* place, App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons), STACK(7) STACK(6) STACK(5) STACK(3) STACK(2) STACK(1) STACK(0) REG(ecx, 4))
+void* BaseDialog_Construct(void* place, App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
 ORIGINAL(0x401B20, AlmanacScreen*, AlmanacScreen_Construct, (void* place, App* app), STACK(1) STACK(0))
 void Almanac_MakePictures(AlmanacScreen* almanac, int page);
 void Almanac_FreePictures(AlmanacScreen* almanac);
-ORIGINAL(0x45D360, void, BaseDialog_Removed, (void* dialog, void* manager), STACK(1) REG(ecx, 0))
+void BaseDialog_Removed(void* place, void* manager);
 void Widget_Resize(Widget* widget, int x, int y, int width, int height);
 void ChallengeScreen_LayOutButtons(ChallengeScreen* screen);
 ORIGINAL(0x60E550, void, Resources_DeletePicture, (void* resources, const Text* name), STACK(1) REG(ecx, 0))
@@ -228,7 +228,7 @@ void ChallengeScreen_UpdateToolTip(ChallengeScreen* screen);
 void Store_BuyItem(StoreScreen* store, int item);
 ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Message_LayOut(Message* message);
-ORIGINAL(0x44CA60, void, Button_SetText, (void* button, const Text* text), STACK(0) REG(edx, 1))
+void Button_SetText(void* button, const Text* text);
 ORIGINAL(0x52B650, void, UserDialog_SelectedName, (void* dialog, Text* result), REG(ecx, 0) REG(esi, 1))
 ORIGINAL(0x472E20, Player*, PlayerList_ByName, (void* list, const Text* name), STACK(1) STACK(0))
 void GameSelector_SyncPlayer(void* screen, bool changed);

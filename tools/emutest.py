@@ -11,7 +11,7 @@ with every condition seen both ways, or with the open ones listed in re/unreacha
 """
 import collections, csv, os, pathlib, random, re, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor
-import pefile, emuboard, emuparticles, emudraw
+import pefile, emuboard, emuparticles, emudraw, emudialogs
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_FP0, UC_X86_REG_FPSW
 from brief import MD, IMG, ROWS, offset
@@ -100,7 +100,7 @@ JUMPS = lambda y: y.mnemonic.startswith("j") and y.mnemonic != "jmp"
 
 class Bench:
     """A level to work on, put back after every run."""
-    def __init__(self, level=33, crowd=False, desk=False, particles=False, widgets=False):
+    def __init__(self, level=33, crowd=False, desk=False, particles=False, widgets=False, dialogs=False):
         from world import World
         self.m = m = World(level=level); m.begin(); self.dll = Dll(); self.dll.load(m)
         for c, r, k in ((0, 0, 0), (1, 0, 1), (2, 1, 5), (3, 2, 16), (3, 2, 7), (4, 3, 19), (0, 4, 9), (1, 5, 41), (5, 1, 17), (6, 0, 3), (2, 4, 30)): m.add_plant(c, r, k)
@@ -156,6 +156,7 @@ class Bench:
             self.words = [m.alloc(0x38) for _ in range(10)]; m.put(m.app + 0x9B0, *self.words)
             for i, w in enumerate(self.words): m.write(w + 4, b"word%d" % i); m.put(w + 0x14, 5, 15); m.put(w + 0x30, 0, 15)
         if widgets: from emuwidgets import Widgets; self.outside = []; self.widgets = Widgets(self)  # windows of the framework
+        if dialogs: import emudialogs; emudialogs.prepare(self)  # the game's own dialogs
         self.loaded = set(m.loaded)  # animations; what a run loads is forgotten with its memory
         self.fixed = getattr(self, "fixed", set()) | {m.u32(effects + 4 * i) + at + 0xC for i in (0, 2, 3) for at in ((0, 0x1C, 0x38) if i == 0 else (0,))}  # next free slot of the effects: a new one must not land on one that is there
         if desk: self.fixed |= {w + at for w in self.words for at in range(0, 0x38, 4)}  # texts stay whole
@@ -250,7 +251,11 @@ DESKED = ("Plant_Name", "Plant_ToolTipText", "Board_BeginPlay", "Board_UpdateFin
     "TreeOfWisdom_Grow", "TreeOfWisdom_Update", "Challenge_UpdateSlotMachine", "Challenge_InitLevel", "Challenge_PuzzleDone", "Challenge_Click", "Challenge_Update", "Challenge_ToolTip", "VaseBreaker_ShowShovelAdvice", "VaseBreaker_TalkBetweenRounds",
     "VaseBreaker_OpenVase", "Beghouled_MatchFound", "Beghouled_Update", "Beghouled_ClickUpgrade", "LastStand_UpdateButton", "IZombie_Update", "Squirrel_Uncovered", "Squirrel_Update", "ZenGarden_StartLesson", "TreeOfWisdom_Construct", "Beghouled_NoMovesMessage", "Zombiquarium_Update", "Survival_NextRound", "Challenge_RoundPresent",
     "Coin_Collect", "Coin_UpdateCollected", "Board_AddCoin", "Board_ClickCoins", "SeedPacket_Click", "Board_TrySave", "Board_TryLoad", "Board_LoadScenePictures")  # of the board and the garden, but they open windows
-CROWD = DESK = WIDGETS = None
+CROWD = DESK = WIDGETS = DIALOGS = None
+def dialogs():
+    """The game's own dialogs, for its files about them."""
+    global DIALOGS
+    DIALOGS = DIALOGS or Bench(widgets=True, dialogs=True); return DIALOGS
 def desk():
     """The level with stand-ins for what lies outside of it, for the files about the program, its screens, players and texts."""
     global DESK
@@ -601,9 +606,9 @@ def plant_case(b, pokes, mine, reals, exact, rng, name, stack):
     if name == "Plant_UpdateByType" and rng.random() < .1: pokes[at + 0x24, 4] = 14; pokes[at + 0x143, 1] = 1
     if at and name in ("Plant_StartAction", "Plant_UpdateShooting", "Plant_Fire") and pokes.get((at + 0x24, 4), m.u32(at + 0x24)) not in SHOOTERS + (47,) * (name == "Plant_Fire"): pokes[at + 0x24, 4] = rng.choice(SHOOTERS)
 def test(address, spec, cases, seed):
-    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED; b = particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
+    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED; b = dialogs() if source.startswith(emudialogs.PREFIXES) else particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
     if not entry: return address, dict(name=name, source=source, error="not in the DLL: build it")
-    selves = [address] if program or name == "Plant_Draw" or source.startswith(("game/draw_", "game/widget_")) else []  # stand-ins for the others, themselves they are the original's
+    selves = [address] if program or name == "Plant_Draw" or source.startswith(("game/draw_", "game/widget_", *emudialogs.PREFIXES)) else []  # stand-ins for the others, themselves they are the original's
     if source.startswith(("game/animation_draw", "game/mode_draw")): selves += [0x47AEB0, 0x406830]  # ours call their own among themselves
     selves = {a: bytes(m.u.mem_read(a, 5)) for a in selves if a in m.stand_ins}; [m.u.mem_write(a, IMG[offset(a):offset(a) + 5]) for a in selves]
     if source.startswith("game/draw_"): emudraw.begin(b, address)
@@ -685,11 +690,12 @@ def test(address, spec, cases, seed):
         if source.startswith(("game/garden_", "game/mode_")) and not lawn: mode_case(b, pokes, mine, exact, rng)
         if source.startswith(("game/board_", "game/mower_", "game/packet_", "game/coin_", "game/grid_")): board_case(b, pokes, exact, rng)
         if source.startswith(("game/board_", "game/mower_", "game/packet_", "game/coin_", "game/grid_")) and rng.random() < .8: thing_case(b, pokes, mine, reals, exact, rng)
-        if program or source.startswith("game/widget_"):
+        if program or source.startswith(("game/widget_", *emudialogs.PREFIXES)):
             def give(argument, v):
                 for place, (kind, arg) in zip(places, args):
                     if arg == argument and not (kind.endswith("*") and 0 < v < 0x10000): (stack.__setitem__(int(place[1:]), v & 0xFFFFFFFF) if place.startswith("s") else regs.__setitem__(place, v & 0xFFFFFFFF))
-            if not program: b.widgets.case(pokes, rng, name, exact, give, args)
+            if source.startswith(emudialogs.PREFIXES): b.dialogs.case(pokes, rng, name, exact, give, args)
+            elif not program: b.widgets.case(pokes, rng, name, exact, give, args)
             else: b.desk.case(pokes, rng, name, exact, give)
             if source.startswith(("game/mode_", "game/garden_")) and rng.random() < .5: pokes[b.desk.long, 4] = rng.randrange(2)  # short and long texts
             if name in ("Plant_Name", "Plant_ToolTipText"): give("type", rng.choice((48, 48, rng.randrange(53)))); give("copied", rng.randrange(-1, 53)); pokes[b.desk.long, 4] = rng.randrange(2)  # only the 53 kinds have a name; behind their table lies something else
@@ -758,7 +764,7 @@ def excused():
         for y in code(a):
             if first <= y.address <= last and JUMPS(y): out.update({(r["function"], f"{y.address:#x}->{t:#x}"): r["reason"] for t in (int(y.op_str, 16), y.address + y.size)})
     from emuwidgets import checks, PROPOSED
-    out.update(PROPOSED)
+    out.update(PROPOSED); out.update(emudialogs.checks(functions(), code))
     for a, spec in functions().items():  # the library's checks in the framework, compiled without optimisation
         if spec[5].startswith("game/widget_"): out.update({(spec[0], w): r for w, r in checks(code(a)).items()})
     return out

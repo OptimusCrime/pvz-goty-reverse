@@ -6,7 +6,7 @@ Two areas written side by side each reach the other's functions through ORIGINAL
 """
 import pathlib, re, sys
 GAME = pathlib.Path(__file__).resolve().parent.parent / "src/pvzre/game"
-LINE = re.compile(r"^ORIGINAL(?:_\w+)?\((0x[0-9A-Fa-f]+),\s*([^,]+?),\s*(\w+),\s*(\((?:[^()]|\([^()]*\))*\)),?(.*)$", re.M)
+LINE = re.compile(r"^(?:ORIGINAL(?:_\w+)?|THIS_AND)\((0x[0-9A-Fa-f]+),\s*([^,]+?),\s*(\w+),\s*(\((?:[^()]|\([^()]*\))*\)),?(.*)$", re.M)
 def called(places):
     """Where an ORIGINAL line puts each argument, written as in a REPLACE line. The stack is filled from the last one on."""
     out = {int(n): r for r, n in re.findall(r"REG\((\w+), (\d+)\)", places)}; stack = re.findall(r"STACK\((\d+)\)", places)
@@ -21,7 +21,8 @@ def main():
             name = ours.get(int(m[1], 16))
             if not name: return m[0]
             if name != m[3]: other.append(f"{path.name}: {m[1]} is {m[3]} here and {name} where it is written")
-            if called(m[5]) != taken[int(m[1], 16)]: other.append(f"{path.name}: {name} gets its arguments from {called(m[5])} here, from {taken[int(m[1], 16)]} where it is written: another order"); return m[0]
+            places = m[5] + (" REG(ecx, 0)" if m[0].startswith("THIS_AND") else "")  # its short form for functions of an object
+            if called(places) != taken[int(m[1], 16)]: other.append(f"{path.name}: {name} gets its arguments from {called(places)} here, from {taken[int(m[1], 16)]} where it is written: another order"); return m[0]
             count += 1; written = re.search(rf"^([\w:<>*& ]+?[ *&]){name}(\((?:[^()]|\([^()]*\))*\)) *{{", whole, re.M)
             if not written: other.append(f"{path.name}: the head of {name} was not found"); return m[0]
             return f"{written[1].rstrip()} {name}{written[2]};"  # with the types it has where it is written

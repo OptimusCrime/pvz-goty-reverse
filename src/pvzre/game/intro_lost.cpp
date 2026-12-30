@@ -7,7 +7,7 @@ namespace pvzre {
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 int Board_FlagsDone(Board* board);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
-ORIGINAL(0x45DDF0, void*, GameOverDialog_Construct, (void* dialog, const Text* text, int hasButton), STACK(2) STACK(1) STACK(0))
+void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode);
 
 namespace {
 constexpr int kViewStarts = 1500, kHouse = 220, kLettersKind = 70, kGroupBite = 5, kGroupScream = 85, kDialogSize = 0x190, kDialog = 17;
