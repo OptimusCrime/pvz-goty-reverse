@@ -8,12 +8,11 @@ void Challenge_RoundPresent(Challenge* challenge, int column, int row);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, int curve);
 
 namespace {
-constexpr int kBrain = 12, kFlattened = 29, kBrains = 5;
-constexpr int kAdviceGoal = 0x38, kSoundSquashed = 0x15, kFallingSun = 4;
-constexpr int kArmed = 16;
+constexpr int kFlattened = 29, kBrains = 5;
+constexpr int kAdviceGoal = 0x38, kSoundSquashed = 0x15;
 constexpr int kExplosion = 0x30;  // the particles of a potato mine
 
-int SunIn(const Coin& c) { return c.type == 4 ? 25 : c.type == 5 ? 15 : c.type == 6 ? 50 : 0; }
+int SunIn(const Coin& c) { return c.type == CoinKind::Sun ? 25 : c.type == CoinKind::SmallSun ? 15 : c.type == CoinKind::LargeSun ? 50 : 0; }
 }  // namespace
 
 // Which zombie a packet of these puzzles stands for; other kinds are given back as they are.
@@ -29,7 +28,7 @@ void IZombie_StopPlant(Challenge* challenge, Plant* plant) {
     for (std::uint32_t id : plant->animations) if (Animation* a = FindAnimation(*challenge->app, id)) a->rate = 0;
     if (plant->type == PlantKind::PotatoMine) {
         Plant_PlayTrack(plant, names::partArmed, 0, 0, 0);
-        plant->state = kArmed;
+        plant->state = PlantState::MineReady;
     }
     plant->blinkTime = 0;
     Plant_UpdateAnimation(plant);
@@ -75,7 +74,7 @@ REPLACE_VOID(0x42E300, 12, Challenge_PlacePlantAtRandom, s0, s1, s2, eax)
 void IZombie_SunForPlant(Challenge* challenge, Plant* plant) {
     if (plant->type != PlantKind::Sunflower) return;
     const int suns = plant->health / 40 + 1;
-    for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, plant->place.x + 5 * i, plant->place.y, kFallingSun, 2);
+    for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, plant->place.x + 5 * i, plant->place.y, CoinKind::Sun, 2);
 }
 REPLACE_VOID(0x42F780, 4, IZombie_SunForPlant, s0, esi)
 
@@ -97,11 +96,10 @@ GridItem* IZombie_ZombieAtBrain(Challenge* challenge, Zombie* zombie) {
     if (zombie->type == ZombieKind::Bungee || Zombie_WalksRight(zombie)) return nullptr;
     Rect bite;
     Zombie_BiteBox(&bite, zombie);
-    constexpr int kWithPole = 11;
-    int reach = zombie->state == kWithPole ? zombie->place.x + 50 : bite.x;
+    int reach = zombie->state == ZombieState::PoleRuns ? zombie->place.x + 50 : bite.x;
     if (zombie->type == ZombieKind::Balloon) reach += 15;
     if (reach > 20) return nullptr;
-    GridItem* brain = Board_GridItemAt(challenge->board, kBrain, 0, zombie->row);
+    GridItem* brain = Board_GridItemAt(challenge->board, ItemKind::Brain, 0, zombie->row);
     return brain && brain->look != kFlattened ? brain : nullptr;
 }
 REPLACE(0x42F5C0, 4, IZombie_ZombieAtBrain, s0, eax)
@@ -152,14 +150,14 @@ void IZombie_Update(Challenge* challenge) {
     int sun = challenge->board->sun;
     for (Coin& c : Each<Coin>(challenge->board)) sun += SunIn(c);
     for (Zombie& z : Each<Zombie>(challenge->board))
-        if (!z.gone && !IsDying(z) && z.state != 12 && !z.eating && z.flash < -500) Zombie_StartWalkAnimation(&z);
+        if (!z.gone && !IsDying(z) && z.state != ZombieState::PoleLeaps && !z.eating && z.flash < -500) Zombie_StartWalkAnimation(&z);
     bool underWay = false;
-    for (Plant& p : Each<Plant>(challenge->board)) if (IsOneOf(p.state, 6, 7, 10, 11)) { underWay = true; break; }  // a squash jumps, a chomper bites
+    for (Plant& p : Each<Plant>(challenge->board)) if (IsOneOf(p.state, PlantState::SquashLands, PlantState::SquashLies, PlantState::ChomperBites, PlantState::ChomperCaught)) { underWay = true; break; }  // a squash jumps, a chomper bites
     Board* board = challenge->board;
     Particles* particles = nullptr;
     while (Board_NextParticleSystem(board, &particles)) if (particles->kind == kExplosion) { underWay = true; break; }
     if (challenge->app->board->zombies.live != 0 || sun >= 50 || !IsPlaying(*board) || underWay) return;
-    for (Coin& c : Each<Coin>(board)) if (IsOneOf(c.type, 1, 2, 3)) Coin_Remove(&c);
+    for (Coin& c : Each<Coin>(board)) if (IsOneOf(c.type, CoinKind::Silver, CoinKind::Gold, CoinKind::Diamond)) Coin_Remove(&c);
     Board_ZombieGotThrough(challenge->board, nullptr);
 }
 REPLACE_VOID(0x42F080, 4, IZombie_Update, s0)

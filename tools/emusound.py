@@ -2,6 +2,7 @@
 DirectSound, the mixer of Windows, BASS and FMOD are only stand-ins that note what they are asked and give made-up answers; nothing is heard."""
 import struct
 from emuwidgets import checks as asserts
+from emusoundfiles import Files
 
 PREFIX = "game/sound_"
 MAP_CALLS = {"bass": {0x10: 4, 0x14: 5, 0x18: 0, 0x1C: 0, 0x20: 0, 0x24: 3, 0x34: 2, 0x3C: 1, 0x40: 2, 0x44: 1, 0x48: 4, 0x50: 3, 0x58: 2, 0x5C: 1, 0x90: 1, 0x98: 1, 0xA8: 3, 0xB0: 1},
@@ -73,6 +74,7 @@ class Sounds:
         b.fixed |= {g + at for at in (0, 0x2004, 0x3094, 0x3088, 0x308C, *range(4, 0x2004, 4), *range(0x2408, 0x2C08, 4), *range(0x3008, 0x3088, 4))} | {v + at for v in self.voices for at in (0, 4, 8, 0xC, 0x18, 0x1C, 0x28, 0x2C)} | set(self.buffers) | {self.device, self.archive, inner, 0x731D80, 0x731D84, 0x731D8C}
         tables = {m.u32(a) for a in (*self.buffers, self.device, self.voices[0], g, self.players[0], inner, *self.libraries.values())}
         b.fixed |= {t + at for t in tables for at in range(0, 0x60, 4)}  # the lists of functions stay whole
+        self.files = Files(self)
     # stand-ins
     def note(self, text): self.b.outside.append(text)
     def quiet(self, at, act): self.m.replace(at, act); self.b.silent.add(self.m.stand_ins[at])
@@ -132,3 +134,4 @@ class Sounds:
             pokes[at, 4] = self.libraries[word] if rng.random() < .5 or "Reference" not in name else 0
         give("bass", self.libraries["bass"]); give("fmod", self.libraries["fmod"]); give("how", rng.randrange(4)); give("source", rng.choice((0, *self.buffers[:4]))); argument("volume", share()); argument("step", share()); argument("highest", share()); argument("amplify", share()); argument("halfTones", rng.choice((0.0, 12.0, -12.0, 1.0, .5, 40.0, -120.0, rng.uniform(-30, 30))))
         if "Voice*" in names.values() and "Construct" not in name: give("voice", rng.choice(self.voices[:32]))
+        self.files.case(pokes, rng, name, give)

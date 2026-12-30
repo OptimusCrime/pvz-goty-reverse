@@ -63,7 +63,7 @@ double Pause(Bank* bank) {
 }
 // Less of what there is enough of on the lawn and on the belt.
 int WeightNow(Challenge* challenge, const Share& share, int kinds) {
-    constexpr int kStraight = 1, kBossHeadDown = 0x55;
+    constexpr int kStraight = 1;
     const Bank& bank = *challenge->board->bank;
     const K type = share.type;
     int onBelt = 0, weight = share.weight;
@@ -83,7 +83,7 @@ int WeightNow(Challenge* challenge, const Share& share, int kinds) {
             if (pots <= 2) weight /= 5;
             else if (pots <= 5) weight /= 3;
         }
-        if (type == K::FlowerPot && Board_FindBoss(challenge->board)->state == kBossHeadDown) weight = 500;
+        if (type == K::FlowerPot && Board_FindBoss(challenge->board)->state == ZombieState::BossThrowsVan) weight = 500;
     }
     if (kinds <= 2) return weight;
     if (onBelt >= 4) return 1;

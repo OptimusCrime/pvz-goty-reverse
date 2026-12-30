@@ -12,7 +12,7 @@ bool HasPool(const Board* board) { return board->scene == Scene::Pool || board->
 void ShowCatapultArm(const Zombie* z, Animation* body) {
     const bool empty = z->count == 0;
     Picture picture;
-    if (Zombie_BodyStage(const_cast<Zombie*>(z)) == 2 || z->state == 1)
+    if (Zombie_BodyStage(const_cast<Zombie*>(z)) == 2 || z->state == ZombieState::Dying)
         picture = Zombie_CatapultPole(body) == PictureOf(Picture::CatapultPoleWithball) && !empty ? Picture::CatapultPoleDamageWithball : Picture::CatapultPoleDamage;
     else if (empty) picture = Picture::CatapultPole;
     else return;
@@ -21,8 +21,8 @@ void ShowCatapultArm(const Zombie* z, Animation* body) {
 // Vehicles tremble when they are nearly broken, and more and more while they break.
 void Tremble(const Zombie* z, float at, float* x, float* y) {
     float reach;
-    if (z->state == 1) reach = Curve_BetweenF(3, 0.7f, 1, at, 0, 1);
-    else if (z->state != 2 && z->health < 200) reach = 1;
+    if (z->state == ZombieState::Dying) reach = Curve_BetweenF(3, 0.7f, 1, at, 0, 1);
+    else if (z->state != ZombieState::Burnt && z->health < 200) reach = 1;
     else return;
     *x = Random_Between(-reach, reach) + *x;
     *y = Random_Between(-reach, reach) + *y;
@@ -30,7 +30,7 @@ void Tremble(const Zombie* z, float at, float* x, float* y) {
 // The way it looks: dancers turn around for the first step only.
 bool IsMirrored(Zombie* z) {
     if (z->type != Z::Dancer && z->type != Z::BackupDancer) return Zombie_WalksRight(z);
-    const bool backwards = z->state == 40 && !z->eating;
+    const bool backwards = z->state == ZombieState::DancerComesIn && !z->eating;
     return z->turned ? !backwards : backwards;
 }
 // What the mower pressed flat follows the animation of that.
@@ -82,19 +82,19 @@ REPLACE_VOID(0x540D00, 0, Zombie_UpdateAnimation, eax)
 
 // The level is lost: it goes on through the door of the house.
 void Zombie_WalkIntoHouse(Zombie* zombie) {
-    constexpr int kInTheHouse = -4, kWithPole = 11, kWalks = 13, kSmoke = 59, kRoofOrder = 301002, kDoorOrder = 323100;
+    constexpr int kInTheHouse = -4, kSmoke = 59, kRoofOrder = 301002, kDoorOrder = 323100;
     Attachment_EndParticlesOfKind(&zombie->attached, kSmoke);
     zombie->wave = kInTheHouse;
     Zombie_HideWater538b50(zombie);
-    if (zombie->state == kWithPole) {
-        zombie->state = kWalks;
+    if (zombie->state == ZombieState::PoleRuns) {
+        zombie->state = ZombieState::PoleWalks;
         Zombie_ChooseWalkAnimation(zombie, 0);
     }
     const Z type = zombie->type;
     if (IsRoof(zombie->board)) {  // lowered from the roof
         zombie->x = type == Z::Football ? -194.0f : type == Z::IceMachine ? -208.0f : -180.0f;
         zombie->y = IsGiant(type) ? 255.0f : 250.0f;
-        zombie->heightKind = 8;
+        zombie->heightKind = HeightKind::StreetRoof;
         zombie->drawOrder = kRoofOrder;
         Animation* a = BodyOf(zombie);
         if (a && Reanim_HasTrack(a, "anim_idle") && type != Z::PoleVaulter) Zombie_PlayTrack(zombie, "anim_idle", 0, 0, 15);
@@ -133,7 +133,6 @@ void Zombie_HideParts(Animation* animation, ZombieKind type) {
 REPLACE_VOID(0x5388B0, 0, Zombie_HideParts, eax, esi)
 
 void Zombie_SetUpReanim(Zombie* zombie) {
-    constexpr int kWaterRow = 2;
     zombie->boxes[1] = {20, 0, 50, 115};
     Animation* a = BodyOf(zombie);
     if (!a) return;
@@ -143,7 +142,7 @@ void Zombie_SetUpReanim(Zombie* zombie) {
         Zombie_ShowMustache(zombie, board->moustaches);
         Zombie_ShowGlasses(zombie, board->sunglasses);
     }
-    if (!(board && board->rowKinds[zombie->row] == kWaterRow) && zombie->type != Z::DuckyTube) return;
+    if (!(board && board->rowKinds[zombie->row] == RowKind::Water) && zombie->type != Z::DuckyTube) return;
     Zombie_HideTrack(zombie, "zombie_duckytube", kShown);
     for (const char* part : {"Zombie_duckytube", "Zombie_outerarm_hand", "Zombie_innerarm3"}) Zombie_ShowWater(zombie, part, true);
     Zombie_SetTrackFlags(zombie, "Zombie_whitewater");
@@ -188,7 +187,7 @@ REPLACE_VOID(0x54B540, 0, Zombie_PreloadReanim, eax)
 
 // Comes up on a square of the lawn, or out of the pool with water running down.
 void Zombie_RiseFromGrave(Zombie* zombie, int column, int row) {
-    constexpr int kRises = 14, kDrops = 93, kEarthLayer = 307000, kEarth = 23, kEarthHammer = 53, kSoundRises = 79, kSoundHammer = 80;
+    constexpr int kDrops = 93, kEarthLayer = 307000, kEarth = 23, kEarthHammer = 53, kSoundRises = 79, kSoundHammer = 80;
     Board* board = zombie->board;
     zombie->x = static_cast<float>(Board_ColumnToPixelX(board, column, zombie->row) - 25);
     zombie->y = Zombie_PosYForRow(zombie, row);
@@ -197,13 +196,13 @@ void Zombie_RiseFromGrave(Zombie* zombie, int column, int row) {
     zombie->place.x = Whole(zombie->x);
     zombie->place.y = Whole(zombie->y);
     zombie->height = -200;
-    zombie->state = kRises;
+    zombie->state = ZombieState::RisesFromGrave;
     zombie->stateTime = 150;
     if (HasPool(board)) {
         zombie->height = -150;
         zombie->inWater = true;
         zombie->stateTime = 50;
-        zombie->heightKind = 0;
+        zombie->heightKind = HeightKind::Ground;
         Zombie_ChooseWalkAnimation(zombie, 0);
         for (const char* part : {"Zombie_duckytube", "Zombie_whitewater", "Zombie_outerarm_hand", "Zombie_innerarm3"}) Zombie_ShowWater(zombie, part, false);
         Animation* body = SurelyBodyOf(zombie);

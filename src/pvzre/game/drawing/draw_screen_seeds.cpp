@@ -15,7 +15,7 @@ constexpr int kKinds = 49, kDim = 55, kNotNow = 115;
 constexpr std::uintptr_t kEmptyPlace = 0x72ED04;
 bool Owns(SeedChooser* chooser, int kind) {
     App* const app = chooser->app;
-    return kind == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[0] > 0 : App_HasSeed(app, static_cast<PlantKind>(kind));
+    return kind == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(kind));
 }
 bool IsAt(const SeedPacket& packet, PacketPlace place) { return packet.state == static_cast<int>(place); }
 bool Flies(const SeedPacket& packet) { return IsAt(packet, PacketPlace::FliesBack) || IsAt(packet, PacketPlace::FliesUp); }

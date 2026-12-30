@@ -39,7 +39,7 @@ inline int Overlap(int a, int aEnd, int b, int bEnd) {
     return firstEnd <= start || firstEnd <= lastEnd ? firstEnd - start : lastEnd - start;
 }
 
-inline bool IsDying(const Zombie& z) { return z.state >= 1 && z.state <= 3; }
+inline bool IsDying(const Zombie& z) { return z.state >= ZombieState::Dying && z.state <= ZombieState::Mown; }
 inline bool IsOnlyShown(const Zombie& z) { return z.wave == -2 || z.wave == -3; }
 inline bool IsMode(Mode mode, Mode first, Mode last) { return mode >= first && mode <= last; }
 inline bool IsSurvival(Mode mode) { return IsMode(mode, Mode::SurvivalFirst, Mode::SurvivalLast); }
@@ -63,7 +63,7 @@ inline bool WavesGoOn(const App& app) {
     return app.board && (IsOneOf(app.mode, Mode::Picture, Mode::Picture2, Mode::Picture3, Mode::SlotMachine) || IsBossLevel(app));
 }
 // Flat, carried off, removed, or a squash in the air.
-inline bool IsAbsent(const Plant& p) { return (p.type == PlantKind::Squash && p.state >= 5 && p.state <= 7) || p.flat || p.carried == 2 || p.gone; }
+inline bool IsAbsent(const Plant& p) { return (p.type == PlantKind::Squash && p.state >= PlantState::SquashFalls && p.state <= PlantState::SquashLies) || p.flat || p.carried == 2 || p.gone; }
 inline bool IsUpgrade(PlantKind type) { return type >= PlantKind::GatlingPea && type <= PlantKind::CobCannon; }
 inline Animation* FindAnimation(const App& app, std::uint32_t id) { return app.effects ? app.effects->animations->Find(id) : nullptr; }
 }  // namespace pvzre

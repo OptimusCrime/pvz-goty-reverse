@@ -10,9 +10,9 @@ bool Board_HasFog(Board* board);
 bool Board_IsPlainNight(Board* board);
 bool Board_ShovelLesson(Intro* intro);
 bool SeedPacket_CanBeTaken(Packet* packet);
-int Board_CountCoins(Board* board, int type);
+int Board_CountCoins(Board* board, CoinKind type);
 int Board_CoinValueLying41f5b0(Board* board);
-int Coin_MoneyWorth(int type);
+int Coin_MoneyWorth(CoinKind type);
 int Board_PixelToColumn(Board* board, int x, int y);
 int Board_PixelToRow(Board* board, int x, int y);
 void Board_PlantsAt(PlantsOn* found, Board* board, int column, int row);
@@ -20,7 +20,6 @@ void Board_ClearAdvice(int which, Board* board);
 void GridItem_Remove(GridItem* item);
 
 namespace {
-enum Reward : int { kSilver = 1, kGold = 2, kDiamond = 3, kSun = 4, kGardenPlant = 17, kChocolate = 23, kMoreGames = 25, kMorePuzzles = 26 };
 constexpr int kFromEnemy = 3, kSoundReward = 4;  // the way a coin moves; a group of sounds
 
 bool IsDark(Scene scene) { return IsOneOf(scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium); }
@@ -62,10 +61,10 @@ REPLACE(0x41F200, 4, Board_CheckAchievements, s0)
 
 namespace {
 // A present that opens a part of the main menu, once, in the later half of its level.
-bool DropPresent(Board& board, int x, int y, int level, int type) {
+bool DropPresent(Board& board, int x, int y, int level, CoinKind type) {
     if (!IsFirstAdventure(*board.app) || board.level != level || board.wavesStarted <= 5) return false;
     const Player& player = *board.app->player;  // only read now: there may be none
-    if ((type == kMoreGames ? player.unlockedGames : player.unlockedPuzzles) != 0 || Board_CountCoins(&board, type) != 0) return false;
+    if ((type == CoinKind::MoreGames ? player.unlockedGames : player.unlockedPuzzles) != 0 || Board_CountCoins(&board, type) != 0) return false;
     App_PlaySoundGroup(board.app, kSoundReward);
     Board_AddCoin(&board, x - 40, y, type, kFromEnemy);
     return true;
@@ -77,7 +76,7 @@ bool DropSuns(Board& board, int x, int y, int times, int roll) {
     const int limit = board.sun > 500 ? 2800 : board.sun > 350 ? 3100 : board.sun > 200 ? 3700 : 5000;
     if (roll < 2500 * times || roll >= limit * times) return false;
     PlayGroup(*board.app, kSoundReward);
-    for (int away : {20, 40, 60}) Board_AddCoin(&board, x - away, y, kSun, kFromEnemy);
+    for (int away : {20, 40, 60}) Board_AddCoin(&board, x - away, y, CoinKind::Sun, kFromEnemy);
     return true;
 }
 
@@ -92,22 +91,22 @@ int GardenPlantChance(const Board& board) {
 int ChocolateChance(const Board& board) {
     const App& app = *board.app;
     const Player& player = *app.garden->app->player;
-    if (player.bought[20] == 0 || player.chocolate - 1000 >= 10) return 0;
+    if (player.bought[wares::kSnail] == 0 || player.chocolate - 1000 >= 10) return 0;
     if (app.mode == Mode::Adventure && HasFinished(app)) return 72;
     return IsEndlessSurvival(app.mode) ? 9 : 36;
 }
-int PickReward(const Board& board, int times, int roll) {
+CoinKind PickReward(const Board& board, int times, int roll) {
     const int plant = GardenPlantChance(board), chocolate = plant + ChocolateChance(board);
-    if (roll < plant * times) return kGardenPlant;
-    if (roll < chocolate * times) return kChocolate;
-    if (roll < (chocolate + 14) * times) return board.app->player->bought[21] >= 1 ? kDiamond : kGold;
-    if (roll < (chocolate + 250) * times) return kGold;
-    return roll < (chocolate + 2500) * times ? kSilver : 0;
+    if (roll < plant * times) return CoinKind::Present;
+    if (roll < chocolate * times) return CoinKind::Chocolate;
+    if (roll < (chocolate + 14) * times) return board.app->player->bought[wares::kSlot] >= 1 ? CoinKind::Diamond : CoinKind::Gold;
+    if (roll < (chocolate + 250) * times) return CoinKind::Gold;
+    return roll < (chocolate + 2500) * times ? CoinKind::Silver : CoinKind::None;
 }
 
 // The level before the shop opens: no more money than the first things cost.
-bool HasEnough(Board& board, int type) {
-    const int next = g_newRecordsApp->player->bought[21] + 1, price = next == 1 ? 75 : next == 2 ? 500 : next == 3 ? 2000 : 8000;
+bool HasEnough(Board& board, CoinKind type) {
+    const int next = g_newRecordsApp->player->bought[wares::kSlot] + 1, price = next == 1 ? 75 : next == 2 ? 500 : next == 3 ? 2000 : 8000;
     return Board_CoinValueLying41f5b0(&board) + Coin_MoneyWorth(type) + board.app->player->money + static_cast<int>(board.mowers.live) * 5 >= price;
 }
 }  // namespace
@@ -115,16 +114,16 @@ bool HasEnough(Board& board, int type) {
 // An enemy is gone. Big ones have a chance several times as high.
 void Board_DropReward(Board* board, int x, int y, int times) {
     App& app = *board->app;
-    if (DropPresent(*board, x, y, 22, kMoreGames)) return;
-    if (DropPresent(*board, x, y, 36, kMorePuzzles)) return;
+    if (DropPresent(*board, x, y, 22, CoinKind::MoreGames)) return;
+    if (DropPresent(*board, x, y, 36, CoinKind::MorePuzzles)) return;
     int roll = RandomBelow(30000);
     const bool firstMoney = IsFirstAdventure(app) && board->level == 11;
     if (firstMoney && !board->moneyDropped && board->wavesStarted > 5) roll = 1000;
     if (app.mode == Mode::Columns) roll *= 5;
     if (DropSuns(*board, x, y, times, roll)) return;
     if (board->wavesInRound > 70) return;
-    const int type = PickReward(*board, times, roll);
-    if (type == 0 || (IsNutLevel(app) && type <= kDiamond) || (firstMoney && HasEnough(*board, type))) return;
+    const CoinKind type = PickReward(*board, times, roll);
+    if (type == CoinKind::None || (IsNutLevel(app) && type <= CoinKind::Diamond) || (firstMoney && HasEnough(*board, type))) return;
     PlayGroup(app, kSoundReward);
     Board_AddCoin(board, x - 40, y, type, kFromEnemy);
     board->moneyDropped = true;
@@ -148,7 +147,7 @@ int Board_KillInRadius(Board* board, int row, int x, int y, int radius, int rows
     const int column = notBelow(Board_PixelToColumn(board, x, y), 0), middle = notBelow(Board_PixelToRow(board, notBelow(x, 40), y), 0);
     for (GridItem& item : Each<GridItem>(board)) {
         const int across = item.column - column, down = item.row - middle;
-        if (item.type == 3 && across <= rows && across >= -rows && down <= rows && down >= -rows) GridItem_Remove(&item);
+        if (item.type == ItemKind::Ladder && across <= rows && across >= -rows && down <= rows && down >= -rows) GridItem_Remove(&item);
     }
     return killed;
 }
@@ -196,16 +195,16 @@ void Board_ClearPointer(Board* board) {
     if (board->message->timeLeft > 0 && ((advice >= 5 && advice <= 11) || IsOneOf(advice, 23, 24, 25, 26, 28))) Board_ClearAdvice(advice, board);
     Hand& hand = *board->hand;
     hand.type = PlantKind::None;
-    hand.holds = 0;
+    hand.holds = Holds::Nothing;
     hand.slot = -1;
     hand.coin = hand.unusedId = hand.cannon = hand.gardenPlant = 0;
     App_SetCursor(board->app, 0);
     Challenge_PointerCleared(board->challenge);
-    const int lesson = board->lesson;
-    if (lesson == 2) Tutorial_SetState(board, 1);
-    else if (lesson == 16) Tutorial_SetState(board, 15);
-    else if (lesson == 6 || lesson == 7) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? 5 : 7);
-    else if (lesson == 10 || lesson == 11) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? 9 : 11);
+    const Lesson lesson = board->lesson;
+    if (lesson == Lesson::PlantIt) Tutorial_SetState(board, Lesson::TakePacket);
+    else if (lesson == Lesson::ShovelTaken) Tutorial_SetState(board, Lesson::TakeShovel);
+    else if (IsOneOf(lesson, Lesson::FlowersTaken, Lesson::FlowersMore)) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? Lesson::Flowers : Lesson::FlowersMore);
+    else if (IsOneOf(lesson, Lesson::MoreTaken, Lesson::MorePlanted)) Tutorial_SetState(board, SeedPacket_CanBeTaken(&board->bank->packets[1]) ? Lesson::MoreFlowers : Lesson::MorePlanted);
 }
 REPLACE_VOID(0x415840, 0, Board_ClearPointer, edi)
 }  // namespace pvzre

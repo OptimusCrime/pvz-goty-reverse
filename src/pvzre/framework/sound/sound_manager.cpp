@@ -130,7 +130,7 @@ int DSoundManager_LoadSoundByName(SoundManager* manager, Text* name) {
 REPLACE(0x629F00, 4, DSoundManager_LoadSoundByName, ecx, s0)
 
 // When a file was last written; false: it can not be opened.
-bool DSoundManager_GetFileTime(SoundManager*, Text* file, std::uint32_t* written) {
+bool DSoundManager_GetFileTime(SoundManager*, const Text* file, std::uint32_t* written) {
     void* const open = reinterpret_cast<void*>(0x6D50D0);
     void* const times = reinterpret_cast<void*>(0x6D50E8);
     void* const close = reinterpret_cast<void*>(0x6D50EC);

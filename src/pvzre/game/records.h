@@ -20,7 +20,7 @@ enum class Mode : int {  // re/screens.md; the numbers are the program's own (ap
     Pogos = 34, Boss = 35, Picture2 = 36, BigSun = 37, BigPlants = 39, Picture3 = 40, Unfinished = 42, HeavyShots = 44, Graves = 45, NutsOnly = 46, Bungees = 48,
     HiddenAnimals = 49, VaseFirst = 51, VaseLast = 60, ZombiePuzzleFirst = 61, ZombiePuzzleLast = 70, Advert = 71, Credits = 72
 };
-enum class Scene : int { Day = 0, Night = 1, Pool = 2, Fog = 3, Roof = 4, RoofNight = 5, MushroomGarden = 6, Greenhouse = 7, Aquarium = 8 };
+enum class Scene : int { Day = 0, Night = 1, Pool = 2, Fog = 3, Roof = 4, RoofNight = 5, MushroomGarden = 6, Greenhouse = 7, Aquarium = 8, Tree = 9 };
 
 struct Plant; struct Board; struct Garden; struct Challenge; struct App; struct Music; struct SeedChooser; struct StoreScreen; struct SoundVoices; struct TypedWord;
 
@@ -215,6 +215,7 @@ struct Player { union { char all[0x6500];
 }; };
 struct App { union { char all[0xA18];
     AT(0xC0, int, width);         // of the window
+    AT(0xC4, int, height);
     AT(0xD0, double, soundVolume);
     AT(0xD8, double, masterVolume);
     AT(0x320, Keys*, keys);
@@ -240,7 +241,7 @@ struct App { union { char all[0xA18];
     AT(0x884, SoundVoices*, sounds);
     AT(0x915, bool, developer);  // nothing sets it
     AT(0x918, Mode, mode);
-    AT(0x91C, int, state);
+    AT(0x91C, AppState, state);
     AT(0x921, bool, fromSavedLevel);
     AT(0x934, bool, freePlanting);
     AT(0x938, struct PoolSurface*, poolSurface);
@@ -301,7 +302,7 @@ struct Zombie { union { char all[0x168];
     AT(0x1C, int, row);
     AT(0x20, int, drawOrder);
     AT(0x24, ZombieKind, type);
-    AT(0x28, int, state);      // re/zombies.md
+    AT(0x28, ZombieState, state);
     AT(0x2C, float, x);            // exact place
     AT(0x30, float, y);
     AT(0x34, float, speed);
@@ -317,7 +318,7 @@ struct Zombie { union { char all[0x168];
     AT(0x58, int, shieldFlash);
     AT(0x5C, int, shieldShake);
     AT(0x60, int, age);
-    AT(0x64, int, heightKind);
+    AT(0x64, HeightKind, heightKind);
     AT(0x68, int, stateTime);
     AT(0x6C, int, wave);       // -2 and -3: shown in the street, not in play
     AT(0x70, bool, lootDropped);
@@ -340,12 +341,12 @@ struct Zombie { union { char all[0x168];
     AT(0xBE, bool, raised);
     AT(0xBF, bool, garlic);
     AT(0xC0, int, garlicTime);
-    AT(0xC4, int, headItem);
+    AT(0xC4, HeadItem, headItem);
     AT(0xC8, int, health);
     AT(0xCC, int, fullHealth);
     AT(0xD0, int, headItemHealth);
     AT(0xD4, int, headItemFull);
-    AT(0xD8, int, shield);
+    AT(0xD8, ShieldKind, shield);
     AT(0xDC, int, shieldHealth);
     AT(0xE0, int, shieldFull);
     AT(0xE4, int, balloonHealth);
@@ -388,7 +389,7 @@ struct Plant { union { char all[0x14C];
     AT(0x30, int, frame);
     AT(0x34, int, frameLength);
     AT(0x38, int, frameCount);
-    AT(0x3C, int, state);
+    AT(0x3C, PlantState, state);
     AT(0x40, int, health);
     AT(0x44, int, fullHealth);
     AT(0x48, int, shoots);         // 1: has the timer between actions
@@ -479,7 +480,7 @@ struct Coin { union { char all[0xD8];
     AT(0x4C, int, age);
     AT(0x50, bool, collected);
     AT(0x54, int, lying);
-    AT(0x58, int, type);
+    AT(0x58, CoinKind, type);
     AT(0x5C, int, way);
     AT(0x60, std::uint32_t, attachment);
     AT(0x64, float, distance);   // to its counter
@@ -515,7 +516,7 @@ struct Mower { union { char all[0x48];
 struct TrailPoint { float x, y, at; };
 struct GridItem { union { char all[0xEC];
     struct { App* app; Board* board; };
-    AT(0x8, int, type);
+    AT(0x8, ItemKind, type);
     AT(0xC, int, look);
     AT(0x10, int, column);
     AT(0x14, int, row);
@@ -548,7 +549,7 @@ struct Hand { union { char all[0x4C];
     AT(0x24, int, slot);
     AT(0x28, PlantKind, type);
     AT(0x2C, PlantKind, copied);
-    AT(0x30, int, holds);
+    AT(0x30, Holds, holds);
     AT(0x34, std::uint32_t, coin);
     AT(0x38, std::uint32_t, gardenPlant);
     AT(0x3C, std::uint32_t, unusedId);
@@ -715,7 +716,7 @@ struct Board { union { char all[0x57D8];
     AT(0x16C, ToolTip*, toolTip);
     AT(0x174, Intro*, intro);
     AT(0x17C, bool, paused);
-    AT_LIST(0x180, int, squares, [9][6]);  // kind of each square, by column
+    AT_LIST(0x180, SquareKind, squares, [9][6]);  // kind of each square, by column
     AT(0x178, Challenge*, challenge);
     AT_LIST(0x258, int, graveLook, [9][6]);
     AT_LIST(0x330, Shift, squareShift, [9][6]);  // graves and craters do not stand quite in line
@@ -723,7 +724,7 @@ struct Board { union { char all[0x57D8];
     AT(0x5DC, bool, gravesRise);
     AT(0x5E8, float, fogShift);
     AT(0x5EC, int, fogBlownFor);
-    AT_LIST(0x5F0, int, rowKinds, [6]);
+    AT_LIST(0x5F0, RowKind, rowKinds, [6]);
     AT_LIST(0x608, int, rowLast, [6]);     // wave of the last enemy, by row
     AT(0x620, int, spareMowers);
     AT_LIST(0x624, int, iceFrom, [6]);        // how far the ice reaches, by row
@@ -751,7 +752,7 @@ struct Board { union { char all[0x57D8];
     AT(0x5590, int, sunBlinks);
     AT(0x5594, int, wavesStarted);
     AT(0x5598, int, wavesInRound);
-    AT(0x559C, int, lesson);  // step of the lessons
+    AT(0x559C, Lesson, lesson);  // step of the lessons
     AT(0x55A0, std::uint32_t, lessonArrow);
     AT(0x55A4, int, lessonTime);
     AT(0x55A8, int, waveStartedAt);

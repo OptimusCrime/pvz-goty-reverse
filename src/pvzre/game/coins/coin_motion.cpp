@@ -22,17 +22,17 @@ Colour* Coin_Colour(Colour* colour, Coin* coin);
 
 namespace {
 constexpr int kAdviceMoreModes = 64;
-float SizeOf(const Coin& coin) { return coin.type == kSmallSun ? 0.5f : coin.type == kLargeSun ? 2.0f : 1.0f; }
+float SizeOf(const Coin& coin) { return coin.type == CoinKind::SmallSun ? 0.5f : coin.type == CoinKind::LargeSun ? 2.0f : 1.0f; }
 
 // The glow or arrow that hangs on what the player should notice, once it has landed.
 void HangMarker(Coin& coin) {
     float x = static_cast<float>(coin.place.width / 2), y = static_cast<float>(coin.place.height / 2 - 60);
-    if (coin.type == kPrizeTrophy) x = static_cast<float>(x + 2.0);
-    else if (IsOneOf(coin.type, kPrizeMoneyBag, kPrizeDiamond)) { x = static_cast<float>(x + 2.0); y = static_cast<float>(y - 2.0); }
-    else if (coin.type == kPrizePresent || Coin_UnlocksMode(&coin)) y = static_cast<float>(y - 20.0);
-    else if (IsOneOf(coin.type, kPrizeSilverFlower, kPrizeGoldFlower)) { x = static_cast<float>(x - 6.0); y = static_cast<float>(y - 40.0); }
+    if (coin.type == CoinKind::PrizeTrophy) x = static_cast<float>(x + 2.0);
+    else if (IsOneOf(coin.type, CoinKind::PrizeMoneyBag, CoinKind::PrizeDiamond)) { x = static_cast<float>(x + 2.0); y = static_cast<float>(y - 2.0); }
+    else if (coin.type == CoinKind::PrizePresent || Coin_UnlocksMode(&coin)) y = static_cast<float>(y - 20.0);
+    else if (IsOneOf(coin.type, CoinKind::PrizeSilverFlower, CoinKind::PrizeGoldFlower)) { x = static_cast<float>(x - 6.0); y = static_cast<float>(y - 40.0); }
     else if (Coin_IsMoney(&coin)) { x = static_cast<float>(x + 12.0); y = static_cast<float>(y + 21.0); }
-    const int kind = coin.type == kPrizePacket ? 28 : Coin_IsMoney(&coin) ? 69 : 92;
+    const int kind = coin.type == CoinKind::PrizePacket ? 28 : Coin_IsMoney(&coin) ? 69 : 92;
     Particles* marker = App_AddParticles(coin.app, coin.x + x, coin.y + y, 0, kind);
     Attachment_AddParticles(&coin.attachment, marker, x, y);
     coin.marked = true;
@@ -137,7 +137,7 @@ void ShowOnce(Board& board, const char* key, int style, int advice) {
 void ArriveWithNews(Coin& coin) {
     if (coin.distance >= 15.0) return;
     Board& board = *coin.board;
-    if (!board.adviceShown[kAdviceMoreModes]) ShowOnce(board, coin.type == kMoreGames ? g_textMoreGames : coin.type == kMorePuzzles ? g_textMorePuzzles : g_textMoreSurvival, 10, kAdviceMoreModes);
+    if (!board.adviceShown[kAdviceMoreModes]) ShowOnce(board, coin.type == CoinKind::MoreGames ? g_textMoreGames : coin.type == CoinKind::MorePuzzles ? g_textMorePuzzles : g_textMoreSurvival, 10, kAdviceMoreModes);
     else if (board.advice != kAdviceMoreModes || board.message->timeLeft == 0) Coin_Remove(&coin);
 }
 
@@ -162,14 +162,14 @@ void Coin_UpdateCollected(Coin* coin) {
     if (Coin_IsSun(coin)) goal = {15, 0};
     else if (Coin_IsMoney(coin)) goal = MoneyCounter(coin->app);
     else if (Coin_UnlocksMode(coin)) goal = {35, 487};
-    else if (IsOneOf(coin->type, kPresent, kPrizePresent)) {
+    else if (IsOneOf(coin->type, CoinKind::Present, CoinKind::PrizePresent)) {
         if (++coin->lying >= 200) coin->fading = 15;
         return;
     } else if (Coin_IsShownInMiddle(coin)) {
         ++coin->lying;
         return GrowInTheMiddle(*coin, {400 - coin->place.width / 2, 200 - coin->place.height / 2});
     } else {
-        if (coin->type == kLyingPacket) ++coin->lying;
+        if (coin->type == CoinKind::LyingPacket) ++coin->lying;
         return;
     }
     FlyToCounter(*coin, goal);
@@ -195,7 +195,7 @@ const int* Parts(const Colour& colour) { return reinterpret_cast<const int*>(&co
 
 void Coin_Update(Coin* coin) {
     ++coin->age;
-    if (!IsOneOf(coin->app->state, 3, 5) && coin->board) {
+    if (!IsOneOf(coin->app->state, AppState::Playing, AppState::Award) && coin->board) {
         const Intro& intro = *coin->board->intro;
         if (!IsOneOf(intro.app->mode, Mode::Advert, Mode::Credits) || intro.done) return;
     }
@@ -205,7 +205,7 @@ void Coin_Update(Coin* coin) {
     if (!coin->attachment) return;
     // The glow and the shine go with it.
     float x = 0, y = 0;
-    if (coin->type == kDiamond) {
+    if (coin->type == CoinKind::Diamond) {
         x = static_cast<float>(18.0 - coin->scale * 18.0);
         y = static_cast<float>(13.0 - coin->scale * 13.0);
     }
@@ -215,14 +215,14 @@ void Coin_Update(Coin* coin) {
     if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetColour(a, Parts(colour));
     if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetScale(a, coin->scale);
     if (coin->landed && !coin->collected) return;
-    if (!IsOneOf(coin->type, kSilver, kGold)) return;
+    if (!IsOneOf(coin->type, CoinKind::Silver, CoinKind::Gold)) return;
     const Colour unseen{};  // no shine while it moves
     if (Attachment* a = g_effects->attachments->Find(coin->attachment)) Attachment_SetColour(a, Parts(unseen));
 }
 REPLACE_VOID(0x435290, 0, Coin_Update, eax)
 
 // It breaks up into others, which fly apart in a half circle and are taken by themselves.
-void Coin_FanOut(Coin* coin, int type, int amount) {
+void Coin_FanOut(Coin* coin, CoinKind type, int amount) {
     for (int i = 0; i < amount; ++i) {
         const float parts = static_cast<float>(amount + 1);
         const float angle = static_cast<float>((i + 1) * static_cast<double>(3.14159274f) / parts + static_cast<double>(1.57079637f));

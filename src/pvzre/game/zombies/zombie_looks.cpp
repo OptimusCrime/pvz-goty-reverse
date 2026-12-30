@@ -33,10 +33,10 @@ REPLACE_VOID(0x54B8F0, 4, Zombie_ShowGlasses, esi, s0)
 
 // A magnet took the tool of the digger: it has to come up where it is.
 void Zombie_LosePickaxe(Zombie* zombie) {
-    constexpr int kTunnels = 32, kPauses = 34, kDust = 32;
-    if (zombie->state == kTunnels) {
+    constexpr int kDust = 32;
+    if (zombie->state == ZombieState::DiggerTunnels) {
         zombie->rate = 0;
-        zombie->state = kPauses;
+        zombie->state = ZombieState::DiggerPauses;
         zombie->stateTime = 200;
         Zombie_SetSpeedOfAnimation(zombie, 0);
         Zombie_SetAnimationSpeed(zombie);
@@ -59,9 +59,9 @@ void Zombie_AppearSound(Zombie* zombie) {
 REPLACE_VOID(0x545120, 0, Zombie_AppearSound, ecx)
 
 bool Zombie_HasShadow(Zombie* zombie) {
-    if (IsOneOf(zombie->state, 1, 12, 14, 18, 32, 33, 34, 35, 50, 52, 58) || IsOneOf(zombie->type, Z::IceMachine, Z::Catapult, Z::Boss)) return false;
+    if (IsOneOf(zombie->state, ZombieState::Dying, ZombieState::PoleLeaps, ZombieState::RisesFromGrave, ZombieState::SledRides, ZombieState::DiggerTunnels, ZombieState::DiggerComesUp, ZombieState::DiggerPauses, ZombieState::DiggerComesUpLate, ZombieState::DancerRises, ZombieState::DolphinDives, ZombieState::SnorkelDives) || IsOneOf(zombie->type, Z::IceMachine, Z::Catapult, Z::Boss)) return false;
     if (zombie->type == Z::Bungee && (!Zombie_IsOnBoard(zombie) || zombie->bouncedOff)) return false;
-    if (IsOneOf(zombie->heightKind, 3, 8, 9) || zombie->inWater) return false;
+    if (IsOneOf(zombie->heightKind, HeightKind::PulledUnder, HeightKind::StreetRoof, HeightKind::Hangs) || zombie->inWater) return false;
     const int mode = static_cast<int>(zombie->app->mode);
     if (Zombie_IsOnBoard(zombie) && mode == 23) return false;
     return mode != 21 || zombie->wave == kStreet;

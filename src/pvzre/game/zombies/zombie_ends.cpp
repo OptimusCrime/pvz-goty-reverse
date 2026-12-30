@@ -26,7 +26,7 @@ REPLACE_VOID(0x544E50, 0, Zombie_BurnBobsledTeam, edi)
 
 // A bungee stopped on its way: the plant it only holds stays, the one already in the air is lost.
 void Zombie_DropCarriedPlant(Zombie* zombie) {
-    if (zombie->state != 7) return;
+    if (zombie->state != ZombieState::BungeeGrabs) return;
     Plant* plant = zombie->board->plants.Find(zombie->targetPlant);
     if (!plant) return;
     if (plant->carried == 1) plant->carried = 0;
