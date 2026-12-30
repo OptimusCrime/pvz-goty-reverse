@@ -120,7 +120,7 @@ ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int star
 ORIGINAL(0x522170, void, String_ReplacePart, (Text* text, int at, int length, const Text* by, int from, int most), STACK(4) STACK(3) STACK(2) STACK(0) REG(esi, 1) REG(eax, 5))
 ORIGINAL(0x528970, void, String_ReplaceChars, (Text* text, int at, int count), STACK(2) REG(edi, 0) REG(eax, 1))  // one letter by so many others
 ORIGINAL(0x421F40, void, String_Join, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x605490, Text*, AppData_GetFolder, (Text* result), STACK(0))
+Text* AppData_GetFolder(Text* result);
 ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void ToolTip_CalculateSize(ToolTip* tip);
 Text* Text_Lookup(Text* result, const Text* text);

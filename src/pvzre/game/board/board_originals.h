@@ -68,7 +68,7 @@ void GameApp_ShowSeedChooser(App* app);
 void Intro_Start(Intro* intro);
 Text* App_SavedLevelName(Text* result, int player, Mode mode);
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, const Text* name), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5FD530, Random*, Random_ConstructSeeded, (Random* random, unsigned seed), STACK(1) REG(ecx, 0))
+Random* Random_ConstructSeeded(Random* random, std::uint32_t seed);
 void Widget_Update(void* widget);
 void Button_UpdateMouse(Button* button);
 void Effects_Update(Effects* effects);

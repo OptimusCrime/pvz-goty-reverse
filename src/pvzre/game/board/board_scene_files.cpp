@@ -3,6 +3,7 @@
 #include "game/board/board_walk.h"
 
 namespace pvzre {
+void File_MakeFolders(const Text* path);
 void Board_CollectAndCount(Board* board);
 void Board_ApplyCheatLooks(Board* board);
 void Survival_SaveRecord(Board* board);
@@ -12,7 +13,7 @@ ORIGINAL(0x4906F0, bool, SavedLevel_Save, (Board* board, const Text* name), STAC
 ORIGINAL(0x4905D0, bool, SavedLevel_Load, (Board* board, const Text* name), STACK(1) STACK(0))
 ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
 ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x606B90, void, File_MakeFolders, (const Text* path), STACK(0))
+
 
 namespace {
 // The groups of pictures in the game's list of files, by the scene's number.
