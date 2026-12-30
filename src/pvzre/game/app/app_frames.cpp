@@ -18,7 +18,7 @@ bool App_HasSeed(App* app, PlantKind plant);
 bool App_AdventureDone(App* app);
 void Plant_PreloadReanim(PlantKind type);
 void Zombie_PreloadReanim(ZombieKind type);
-ORIGINAL(0x498620, void, Cloud_Read, (const Text* name, void* cloud), STACK(1) REG(edi, 0))
+bool Cloud_Read(const Text* name, void* cloud);
 ORIGINAL(0x63BE00, void, Program_UpdateFrames, (App* app), REG(ecx, 0))
 ORIGINAL(0x6A0B5D, int, Crt_ReadOne, (const char* letters, const char* pattern, int* number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A0B5D, int, Crt_ReadTwo, (const char* letters, const char* pattern, int* first, int* second), STACK(3) STACK(2) STACK(1) STACK(0))

@@ -114,7 +114,7 @@ bool Challenge_HoldsWaves(Challenge* challenge);
 int Challenge_MayPlant(Challenge* challenge, int column, int row, PlantKind type);
 int App_SeedsKnown(App* app);
 int Level_AwardPlant(int level);
-ORIGINAL(0x470EB0, void, PottedPlant_New, (PottedPlant* pot, PlantKind type), STACK(1) REG(esi, 0))
+void PottedPlant_New(PottedPlant* pot, PlantKind type);
 PlantKind ZenGarden_RandomPlant();
 void ZenGarden_PlacePot(Garden* garden, PottedPlant* plant);
 void Board_LevelWon(Board* board);
@@ -204,7 +204,7 @@ bool App_Tree500(App* app);
 bool App_Tree100(App* app);
 void Zombie_WalkIntoHouse(Zombie* zombie);
 void Intro_StartLosing(Intro* intro);
-ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
+void Player_Save(Player* player);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
 ORIGINAL(0x69FD92, void*, Memory_New, (unsigned size), STACK(0))
 void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode);

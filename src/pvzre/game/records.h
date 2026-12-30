@@ -175,6 +175,7 @@ struct Keys { union { char all[0x130];  // the window system: which keys are dow
     AT(0x12C, bool, control);
 }; };
 struct Player { union { char all[0x6500];
+    AT(0x1C, int, lastUse);      // higher is later
     AT(0x20, int, number);
     AT_LIST(0x24, bool, achievements, [20]);
     AT_LIST(0x39, bool, achievementsNew, [21]);  // not yet shown on their page
@@ -213,6 +214,7 @@ struct Player { union { char all[0x6500];
     AT_LIST(0x646C, bool, gamesWon, [20]);   // the small games, for an achievement
     AT(0x6480, bool, achievementsTaken);  // from the service, once
 }; };
+struct PlayerList;
 struct App { union { char all[0xA18];
     AT(0xC0, int, width);         // of the window
     AT(0xD0, double, soundVolume);
@@ -247,6 +249,7 @@ struct App { union { char all[0xA18];
     AT(0x93C, Garden*, garden);
     AT(0x940, Effects*, effects);
     AT(0x944, void*, smallPictures);   // plants, enemies and mowers drawn once and kept
+    AT(0x948, PlayerList*, players);
     AT(0x94C, Player*, player);
     AT(0x950, int*, mowersLeft);
     AT(0x954, bool, closing);

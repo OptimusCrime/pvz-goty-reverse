@@ -1,5 +1,6 @@
 // A saved level: the board with its lists and parts, copied as they lie in memory, one function for both directions (re/saved_level.md).
 #include "game/effects/animation_shared.h"
+#include "game/effects/particle_shared.h"
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
@@ -128,6 +129,10 @@ bool HeaderIsOurs(SavedFile* file) {
     return header.mark == kLevelMark && header.version == kLevelVersion && header.build == g_buildNumber;
 }
 }  // namespace
+
+// Where the original goes when an error passes through it while a file is open.
+void Buffer_DestructJump(SavedFile* file) { Buffer_Destruct(file); }
+REPLACE_VOID(0x4906E0, 0, Buffer_DestructJump, ecx)
 
 // In the adventure only a file of the player's present level counts.
 bool SavedLevel_Load(Board* board, const Text* name) {

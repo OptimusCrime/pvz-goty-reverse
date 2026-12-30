@@ -6,19 +6,57 @@ A thrown error is caught where the tables of the function that catches it say, t
 import struct, zlib
 from emuhints import hint, SETTER
 from emulate import STOP, STACK, STACK_SIZE, IMPORTS
+from brief import IMG, offset
+PREFIXES = ("game/save_",)  # files of ours that need all this
+FEW = {"SyncPicture_NumberOf": 100, "SavedLevel_Sync": 60, "SavedLevel_Load": 60, "SavedLevel_Save": 60, "SavedLevel_Upload": 60, "PlayerList_Load": 150, "Player_DeleteFiles": 150, "Player_SaveToCloud": 60, "GameApp_ReadRegistry": 120, "App_KeepCloudUsers": 60, "Player_MakeReadyPlayers": 150}  # cases of functions that go through a whole level, all pictures or all players
+LONG = tuple(FEW)
+AREA = ((0x445EF0, 0x447F20), (0x46E8B0, 0x474710), (0x48E100, 0x4912D0), (0x498440, 0x498920))
 END = STACK + STACK_SIZE - 0x1000 + 4  # where a function without arguments leaves the stack
 digest = lambda data: f"{len(data)} bytes {zlib.crc32(data):08x} {data[:12].hex()}"
 
+CHECK = 0x6A05B2  # the library's answer to wrong use of a list; the program ends there
+def checks(lines):
+    """Ways into the library's checks of its own places in maps, and what lies only behind them: {way: reason}."""
+    at = {y.address: i for i, y in enumerate(lines)}; is_check = lambda y: y.mnemonic in ("call", "jmp") and y.op_str == hex(CHECK); jump = lambda y: y.mnemonic.startswith("j"); out = {}
+    def leads(a):
+        """Does this way go straight into the check?"""
+        i = at.get(a)
+        while i is not None and i < len(lines) and not is_check(lines[i]):
+            if lines[i].mnemonic in ("call", "ret") or jump(lines[i]): return False
+            i += 1
+        return i is not None and i < len(lines)
+    if not any(map(is_check, lines)): return out
+    ways = {y.address: (int(y.op_str, 16), y.address + y.size) for y in lines if jump(y) and y.mnemonic != "jmp" and y.op_str.startswith("0x")}
+    seen, todo = set(), [lines[0].address]
+    while todo:  # everything that is reached without going through a check
+        a = todo.pop()
+        while a in at and a not in seen:
+            seen.add(a); y = lines[at[a]]
+            if is_check(y) or y.mnemonic == "ret": break
+            if y.mnemonic == "jmp":
+                if not y.op_str.startswith("0x"): break
+                a = int(y.op_str, 16); continue
+            if a in ways: todo += [t for t in ways[a] if not leads(t)]; break
+            a += y.size
+    for a, targets in ways.items():
+        for t in targets:
+            if leads(t): out[f"{a:#x}->{t:#x}"] = "the library's check of a place in its own map (one of another map, or behind the end); it ends in the stop of the program"
+            elif a not in seen: out[f"{a:#x}->{t:#x}"] = "only behind the library's check, which ends in the stop of the program"
+    return out
+
 def outfit(b):
-    m, d = b.m, b.desk; note = b.outside.append; d.written = {}; d.save_cells = cells = {}
+    b.null = False
+    m, d = b.m, b.desk; d.written = {}; d.save_cells = cells = {}
     note = lambda *w: b.outside.append(" ".join(map(str, w)))
+    for at in [a for a in m.stand_ins if any(low <= a < high for low, high in AREA)]: m.write(at, IMG[offset(at):offset(at) + 5]); m.stand_ins[-at] = m.stand_ins.pop(at)  # what is under test here is the original's own again
+    m.u.ctl_flush_tb()
     def cell(name, value=0): cells[name] = a = m.alloc(4); m.put(a, value); return a
     def text(at): n = m.u32(at + 0x14); return m.read(m.u32(at + 4) if m.u32(at + 0x18) >= 16 else at + 4, min(n, 400))
     def make(at, t): room = 15 if len(t) < 16 else len(t) | 15; a = at + 4 if room == 15 else m.alloc(room + 1); room > 15 and m.put(at + 4, a); m.write(a, t + b"\0"); m.put(at + 0x14, len(t), room)
     d.make_text = make
     # a buffer: whole bytes only, as the game uses it
     def store(x, data):
-        f = x.ecx; bits = x.u32(f + 0x1C); old = d.written.get(f, b"") if bits else b""; d.written[f] = old + data; x.put(f + 0x1C, bits + 8 * len(data))
+        f = x.ecx; bits = x.u32(f + 0x1C); old = d.written.get(f, b"") if bits else b""; d.written[f] = old + data; note("puts into the buffer", digest(data)); x.put(f + 0x1C, bits + 8 * len(data))
     def fetch(x, n):
         f = x.ecx; bits = x.u32(f + 0x20); x.put(f + 0x20, bits + 8 * n); return x.read(x.u32(f + 0x10) + bits // 8, n)
     def length(x): return (x.u32(x.ecx + 0x1C) + 7) // 8
@@ -26,14 +64,14 @@ def outfit(b):
     def data(x):
         if x.u32(x.ecx + 0x10): return x.ret(x.u32(x.ecx + 0x10))
         w = written(x, x.ecx); a = x.alloc(len(w) + 1); x.write(a, w); x.ret(a)
-    quiet = {0x63C700: lambda x: (store(x, x.read(x.arg(0), 0) + struct.pack("<I", x.arg(0))), x.ret(None, 4)), 0x63C840: lambda x: (store(x, x.read(x.arg(0), x.arg(1))), x.ret(None, 8)),
+    quiet = {0x63C700: lambda x: (store(x, x.read(x.arg(0), 0) + struct.pack("<I", x.arg(0))), x.ret(None, 4)), 0x63C840: lambda x: (store(x, x.read(x.arg(0), x.arg(1))), setattr(b, "null", b.null or x.arg(0) < 0x1000 and x.arg(1) > 0), x.ret(None, 8)),
              0x63CC10: lambda x: x.ret(struct.unpack("<I", fetch(x, 4))[0]), 0x63CDF0: lambda x: (x.write(x.arg(0), fetch(x, x.arg(1))), x.ret(None, 8)), 0x63CE80: lambda x: x.ret(length(x)), 0x63CE30: data}
     # the disk
-    d.disk = m.alloc(0x60000); size = cell("size"); there = cell("there", 1); good = cell("written", 1); wrong = cell("wrong", 0xFFFFFFFF); tall = cell("longer")
+    d.disk = m.alloc(0x60000); size = cell("size"); there = cell("there", 1); good = cell("written", 1); wrong = cell("wrong", 0xFFFFFFFF); tall = cell("longer"); level = cell("level")  # is it the level that is read?
     d.last = b""
     def read_file(x):
         note("reads", text(x.arg(0)), x.arg(2))
-        if x.u32(there): f = x.arg(1); n = x.u32(size); x.put(f + 0x10, d.disk, d.disk + n, d.disk + n); x.put(f + 0x1C, 8 * n, 0)
+        if x.u32(there): f = x.arg(1); n = x.u32(size); at = d.level_at if x.u32(level) else d.disk; x.put(f + 0x10, at, at + n, at + n); x.put(f + 0x1C, 8 * n, 0)
         x.ret(x.u32(there), 12)
     def write_bytes(x): d.last = x.read(x.arg(1), x.arg(2)); note("writes", text(x.arg(0)), digest(d.last)); x.ret(1, 12)
     def back(x):
@@ -59,7 +97,7 @@ def outfit(b):
     def end(x): x.write(0, first); [x.set(**{r: 0}) for r in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")]; x.set(esp=END, eip=STOP)
     acts[0x6A1EC4] = lambda x: (note("the end", x.arg(0)), end(x))
     # a thrown error: fs:[0] leads from frame to frame, each names its tables (states, tries, who catches)
-    after = m.alloc(16); m.replace(after, lambda x: (x.put(x.ebp - 4, x.u32(d.state)), x.set(esp=x.u32(x.ebp - 0x10), eip=x.eax))); b.silent.add(m.stand_ins[after]); d.state = m.alloc(4)
+    after = m.alloc(16); m.replace(after, lambda x: (x.put(x.ebp - 4, d.state), x.set(esp=x.u32(x.ebp - 0x10), eip=x.eax))); b.silent.add(m.stand_ins[after]); d.state = 0
     def thrown(x):
         note("throws"); at = x.u32(0)
         while at not in (0, 0xFFFFFFFF):
@@ -70,13 +108,18 @@ def outfit(b):
                 tries = x.u32(info + 12); table = x.u32(info + 16)
                 for low, high, top, count, catches in (struct.unpack("<5i", x.read(table + 20 * n, 20)) for n in range(tries)):
                     if low <= state <= high:
-                        x.put(0, at); x.put(d.state, low - 1 if low else 0xFFFFFFFF); x.set(ebp=ebp, esp=x.u32(ebp - 0x10) - 0x40); x.put(x.esp, after); x.set(eip=x.u32(catches + 12)); return
+                        x.put(0, at); setattr(d, "state", low - 1 if low else 0xFFFFFFFF); x.set(ebp=ebp, esp=x.u32(ebp - 0x10) - 0x40); x.put(x.esp, after); x.set(eip=x.u32(catches + 12)); return
             at = x.u32(at)
         note("not caught"); end(x)
     acts[0x6A7576] = thrown
     for at, act in quiet.items(): m.replace(at, act); b.silent.add(m.stand_ins[at])
     for at, act in acts.items(): m.replace(at, act)
     for at in (0x6A134B, 0x470120): b.silent.discard(m.stand_ins.get(at))
+    # pictures: each one another, and the map from picture to number made once
+    for i in range(0x36F):
+        at = m.u32(0x725990 + 4 * i)
+        if m.u32(at) == 0: m.put(at, at)
+    m.write(0x731C84, b"\1"); m.call(0x48E100, 0, limit=60_000_000)
     # files: one written by the original itself, of this level
     d.files = [m.alloc(0x40) for _ in range(2)]; d.name = m.alloc(0x1C); make(d.name, b"level"); d.short = m.alloc(0x1C); make(d.short, b""); kept = b.silent
     grab = []; act = m.actions[m.stand_ins[0x5D3730]]; m.replace(0x5D3730, lambda x: (grab.append(written(x, x.arg(1))), x.ret(1, 8)))
@@ -125,7 +168,7 @@ def id_list(b, pokes, mine, give, rng, exact):
 def system_of(b, pokes, rng):
     """A particle system of a made-up kind with two emitters and some particles."""
     m = b.m; pools = m.u32(m.u32(m.app + 0x940)); s = b.places["Particles*"][0]; at = b.scratch; kinds = m.u32(0x731C9C); emitters = m.u32(pools + 0x1C); n = rng.randrange(3)
-    pokes.update({(kinds + 8 * 24, 4): 2, (kinds + 8 * 24 + 4, 4): b.desk.disk + 0x10000, (kinds, 4): 2, (kinds + 4, 4): b.desk.disk + 0x10000, (s + 4, 4): kinds + 8 * 24, (s + 8, 4): pools, (s + 0xC, 4): at + 0x20 if n else 0, (s + 0x14, 4): n, (s + 0x18, 4): pools + 0x68})
+    pokes.update({(kinds + 8 * 24 + 4, 4): 2, (kinds + 8 * 24, 4): b.desk.disk + 0x10000, (kinds + 4, 4): 2, (kinds, 4): b.desk.disk + 0x10000, (s + 4, 4): kinds + 8 * 24, (s + 8, 4): pools, (s + 0xC, 4): at + 0x20 if n else 0, (s + 0x14, 4): n, (s + 0x18, 4): pools + 0x68})
     for i in range(2): e = emitters + 0xB0 * i; pokes.update({(at + 0x20 + 12 * i, 4): 0x50000 | i, (at + 0x24 + 12 * i, 4): at + 0x2C if i + 1 < n else 0, (e, 4): b.desk.disk + 0x10000 + 0x164 * i, (e + 4, 4): s, (e + 8, 4): at + 0x60 if i else 0, (e + 0x10, 4): i, (e + 0x54, 4): rng.choice((0, m.u32(m.u32(0x725990 + 4 * 7)))), (at + 0x60, 4): 0x60003, (at + 0x64, 4): 0})
     return s, emitters, pools
 def emitter_file(rng): n = rng.randrange(3); return word(rng.randrange(2), rng.choice((0x36F, 3)), n) + b"".join(word(4, 0x60000 + i) for i in range(n))
@@ -142,6 +185,7 @@ def animation(b, pokes, mine, give, rng, exact):
 @hint("SyncZombiePool", "SyncPlantPool", "SyncProjectilePool", "SyncCoinPool", "SyncLawnMowerPool", "SavedLevel_SyncSystems", "SavedLevel_SyncEmitters", "SavedLevel_SyncPool_a0", "SyncPool_ec", "SavedLevel_SyncAttachments")
 def pool(b, pokes, mine, give, rng, exact):
     sizes = {0x490950: 0x168}; m = b.m; effects = m.u32(m.app + 0x940); size, at = rng.choice(((0, m.board + 0xA8),)); which = rng.choice((0xA8, 0xC4, 0xE0, 0xFC, 0x118, 0x134)); give("pool", m.board + which); one_buffer(b, pokes, rng, give, word(7, rng.randrange(3), 2) + word(0x2C) + bytes(range(256)) * 4, .5)
+    if rng.random() < .3: f = b.desk.files[0]; n = rng.choice((0, 3, 4, 7, 8, 11, 12, 15, 16)); pokes[f + 0x1C, 4] = 8 * n
 def level_file(b, pokes, rng, f=None):
     """The level saved by the original, whole or damaged in one place."""
     d = b.desk; data = d.level_file; n = len(data); r = rng.random()
@@ -156,6 +200,10 @@ def whole_level(b, pokes, mine, give, rng, exact):
     lists(b, pokes, rng)
 def lists(b, pokes, rng):
     m = b.m; e = m.u32(m.app + 0x940); s = m.u32(e)
+    for head, size, at in ((s, 0x2C, 0x28), (m.u32(e + 8), 0xA0, 0x9C), (m.u32(e + 4), 0xEC, 0xE8)):  # some or all of them gone
+        n = m.u32(head + 4); gone = rng.choice((0, 0, 1, 2, n))
+        for i in range(n):
+            if n - i <= gone or gone and rng.random() < .2: pokes[m.u32(head) + size * i + at, 4] = i
     for head in (s, m.u32(e + 4), m.board + 0xC4, m.board + 0xE0, m.board + 0xFC, m.board + 0x118, m.board + 0x134):
         if rng.random() < .15: pokes[head + 4, 4] = 0
 @hint("SavedLevel_FixPointers")
@@ -165,13 +213,14 @@ def cloudy(b, pokes, rng):
 @hint("SavedLevel_Load", "SavedLevel_Save", "SavedLevel_Upload")
 def through_disk(b, pokes, mine, give, rng, exact):
     d = b.desk; m = b.m; c = d.save_cells; give("name", d.name); give("inCloud", d.name); cloudy(b, pokes, rng); pokes[c["there"], 4] = int(rng.random() < .9); pokes[c["written"], 4] = rng.randrange(2); n = level_file(b, pokes, rng)
-    d_at = d.level_at; pokes[c["size"], 4] = n; pokes[0x731C50, 4] = m.app; pokes[0x731CDC, 4] = m.app
-    pokes[d.level, 4] = 1; pokes[m.app + 0x918, 4] = rng.choice((0, 0, 1)); pokes[m.user + 0x50, 4] = rng.choice((m.u32(m.board + 0x5568),) * 3 + (3,)); pokes[m.app + 0x94C, 4] = m.user
+    pokes[c["level"], 4] = 1; pokes[m.user + 0x20, 4] = rng.choice((4, 123456789)); pokes[c["size"], 4] = n; pokes[0x731C50, 4] = m.app; pokes[0x731CDC, 4] = m.app
+    pokes[m.app + 0x918, 4] = rng.choice((0, 0, 1)); pokes[m.user + 0x50, 4] = rng.choice((m.u32(m.board + 0x5568),) * 3 + (3,)); pokes[m.app + 0x94C, 4] = m.user
 @hint("SyncPicture_NumberOf")
 def numbers(b, pokes, mine, give, rng, exact):
     m = b.m; give("picture", rng.choice((m.u32(m.u32(0x725990 + 4 * rng.randrange(0x36F))), 12345, 0)))
-    if rng.random() < .5: pokes[0x731C84, 1] = 1
-    if rng.random() < .2: pokes[0x7E4F58, 1] = 0; pokes[0x731C84, 1] = 1
+    pokes[0x731C84, 1] = 0; many = rng.random()  # made anew: 879 pictures, about a second in the emulator
+    if many < .1: pokes[0x731C84, 1] = 1
+    if many < .03: pokes[0x7E4F58, 1] = 0; pokes[0x731C84, 1] = 1
 @hint("SyncPictureMap_LowerBound")
 def bound(b, pokes, mine, give, rng, exact): m = b.m; at = b.scratch + 0x40; give("picture", at); pokes[at, 4] = rng.choice((m.u32(m.u32(0x725990 + 4 * rng.randrange(0x36F))) + rng.choice((0, 1)), 0, 0x7FFFFFFF)); pokes.update({(m.u32(0x7E3F0C) + 4, 4): m.u32(0x7E3F0C)} if rng.random() < .1 else {})
 @hint("SyncPictureTree_RotateLeft", "SyncPictureTree_RotateRight")

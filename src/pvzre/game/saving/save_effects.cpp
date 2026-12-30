@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "game/effects/animation_shared.h"
+#include "game/effects/particle_shared.h"
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
@@ -85,7 +86,7 @@ void SyncIdList(EffectList* list, SavedFile* file, BlockPool* links) {
 }
 REPLACE_VOID(0x48FCD0, 0, SyncIdList, s0, ecx, eax)
 
-struct ParticleKind { int emitterCount; char* emitters; };
+struct ParticleKind { char* emitters; int emitterCount; };
 
 void SyncEmitter(Emitter* emitter, SavedFile* file, Particles* system) {
     const char* const kinds = static_cast<ParticleKind*>(system->data)->emitters;

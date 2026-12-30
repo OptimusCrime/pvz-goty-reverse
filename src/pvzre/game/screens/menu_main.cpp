@@ -30,7 +30,7 @@ void ZenGarden_StartLesson(Garden* garden);
 ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
 void WidgetManager_RefreshMouse(WidgetManager* manager);
 void App_ShowCreateUserDialog(App* app);
-ORIGINAL(0x4511A0, void, Player_MakeReadyPlayers, (MainMenu* menu), REG(ecx, 0))
+void Player_MakeReadyPlayers(MainMenu* menu);
 void App_AskQuit(App* app);
 ORIGINAL(0x454F70, void, GameApp_ShowAvatarTermsDialog, (App* app), REG(esi, 0))
 

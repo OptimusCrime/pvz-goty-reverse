@@ -64,7 +64,7 @@ bool Board_HitTest(Board* board, int x, int y, Hit* hit);
 void Board_DropReward(Board* board, int x, int y, int times);
 void Board_PlantingEffects(Board* board, int column, int row, Plant* plant);
 void Tutorial_SetState(Board* board, int state);
-ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
+void Player_Save(Player* player);
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
 ORIGINAL(0x51F840, Weighted*, WeightedPick, (Weighted* list, int count), REG(edi, 1) STACK(0))
 ORIGINAL(0x51F8B0, WeightedSquare*, WeightedPick_Grid, (WeightedSquare* list, int count), REG(edi, 1) STACK(0))
@@ -117,7 +117,7 @@ bool Board_ToolUnlocked(Board* board, int tool);
 void Tutorial_ShowArrow(Board* board, int x, int y);
 void Board_ClearPointer(Board* board);
 void Plant_SetAsleep(Plant* plant, bool asleep);
-ORIGINAL(0x470EB0, void, PottedPlant_New, (PottedPlant* pot, PlantKind type), STACK(1) REG(esi, 0))
+void PottedPlant_New(PottedPlant* pot, PlantKind type);
 ORIGINAL(0x42F270, bool, Seed_IsZombiePacket, (PlantKind type), REG(eax, 0))
 bool Board_CanAddGrave(Board* board, int column, int row);
 void Board_PlaceGrave(Challenge* challenge, int column, int row);

@@ -145,7 +145,7 @@ ORIGINAL(0x5DC200, void, App_SwitchScreenMode, (App* app, bool window, bool in3D
 ORIGINAL(0x63AB80, void, App_FrameworkArgument, (App* app, void* name, void* value), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x45C300, void, TextList_Clear, (void* list), REG(esi, 0))
 void Zombatar_DeleteShown(void* faces);
-ORIGINAL(0x470430, void, Player_Save, (Player* player), STACK(0))
+void Player_Save(Player* player);
 int App_AskDialog(App* app, int number, const char* heading, const char* words, const char* yes, const char* no, int buttons);
 void Button_UpdateMouse(Button* button);
 void Widget_Update(void* widget);
@@ -230,7 +230,7 @@ ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Message_LayOut(Message* message);
 void Button_SetText(void* button, const Text* text);
 ORIGINAL(0x52B650, void, UserDialog_SelectedName, (void* dialog, Text* result), REG(ecx, 0) REG(esi, 1))
-ORIGINAL(0x472E20, Player*, PlayerList_ByName, (void* list, const Text* name), STACK(1) STACK(0))
+Player* PlayerList_ByName(PlayerList* list, const Text* name);
 void GameSelector_SyncPlayer(void* screen, bool changed);
 // Widgets of the window system
 void WidgetContainer_AddedToManager(Widget* widget, WidgetManager* manager);

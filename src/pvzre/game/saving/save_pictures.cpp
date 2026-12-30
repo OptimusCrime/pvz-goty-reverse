@@ -85,11 +85,11 @@ REPLACE_VOID(0x48E490, 0, SyncPictureMap_FreeProxy, eax)
 
 namespace {
 // The child takes the node's place under its parent.
-void TakePlace(PictureNode* node, PictureNode* child) {
+void TakePlace(PictureNode* node, PictureNode* child, PictureNode* PictureNode::*here, PictureNode* PictureNode::*there) {
     child->parent = node->parent;
     if (g_pictureNumbers.head->parent == node) g_pictureNumbers.head->parent = child;
-    else if (node->parent->left == node) node->parent->left = child;
-    else node->parent->right = child;
+    else if (node->parent->*here == node) node->parent->*here = child;
+    else node->parent->*there = child;
 }
 }  // namespace
 
@@ -97,7 +97,7 @@ void SyncPictureTree_RotateLeft(PictureNode* node) {
     PictureNode* const child = node->right;
     node->right = child->left;
     if (!child->left->end) child->left->parent = node;
-    TakePlace(node, child);
+    TakePlace(node, child, &PictureNode::left, &PictureNode::right);
     child->left = node;
     node->parent = child;
 }
@@ -107,7 +107,7 @@ void SyncPictureTree_RotateRight(PictureNode* node) {
     PictureNode* const child = node->left;
     node->left = child->right;
     if (!child->right->end) child->right->parent = node;
-    TakePlace(node, child);
+    TakePlace(node, child, &PictureNode::right, &PictureNode::left);
     child->right = node;
     node->parent = child;
 }

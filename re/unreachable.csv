@@ -1144,3 +1144,106 @@ Credits_PlayScene,0x439127->0x439187,called with 1 at the start and with 1 to 3 
 App_AskLeaveGame,0x454cfe->0x454d0d,the heading's name has 19 letters
 App_AskLeaveGame,0x454d1d->0x454d1f,the name of the text has 12 letters and lies in the text itself
 App_AskLeaveGame,0x454d47->0x454d49,the foot is empty
+SyncPicture,0x48fc97->0x48fc99,the same mark was looked at just before: it is still being read or written
+SyncPicture,0x48fcae..0x48fcb8,the same mark was looked at just before: it is still being read or written
+SyncTrailType,0x48fc0b->0x48fc00,there is one kind of trail: the loop runs once
+SyncIdList,0x48fcea->0x48fcf8,the list is a member of a record: its address is never 0
+SyncIdList,0x48fcfb->0x48fd2a,the same mark was looked at just before: it is still being read or written
+SyncAnimation,0x48ff7c->0x48ffc0,no tracks at all was the end already; there are never fewer than none
+Player_Load,0x4701bc->0x4701cd,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+Player_Load,0x47035a->0x47035c,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+Player_Load,0x47036b->0x47036d,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+Player_Load,0x4703c4->0x4703c6,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+Player_Load,0x4703d5->0x4703d7,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+Player_Save,0x470627->0x470636,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+Player_Save,0x47066d->0x47066f,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+Player_Save,0x4707cc->0x4707de,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+Player_Save,0x470823->0x470825,"the writer is made in the function itself, over new memory: it never has a file"
+Player_Save,0x470691->0x47069d,the program's object was used just before (0x470656): it is there
+Player_Save,0x4706eb->0x4706f7,the program's object was used just before (0x470656): it is there
+Player_Save,0x47077f->0x47078b,the program's object was used just before (0x470656): it is there
+Player_Save,0x47073d->0x470754,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470756->0x470758,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x47075c->0x470778,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x47075c->0x47075e,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470761->0x4707aa,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470761->0x470763,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470769->0x470778,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470769->0x47076b,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x47076e->0x4707aa,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x47076e->0x470770,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470776->0x4707aa,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+Player_Save,0x470776->0x470778,a player's file is always a multiple of 4 bytes long and never shorter than 820: nothing is left over after the comparison by fours
+PlayerTree_NewHead,0x47454c->0x474554,the library's operator new never answers null; it throws
+PlayerTree_NewHead,0x474559->0x474561,the library's operator new never answers null; it throws
+PlayerTree_NewHead,0x474566->0x47456e,the library's operator new never answers null; it throws
+PlayerList_Load,0x472365->0x472387,two questions to the service one right after the other: it does not go away or lose its files between them
+PlayerList_Load,0x4723ca->0x4724f6,two questions to the service one right after the other: it does not go away or lose its files between them
+PlayerList_Load,0x472370->0x472375,its own text is always the same short one: it never lies outside the record
+PlayerList_Load,0x472524->0x472526,its own text is always the same short one: it never lies outside the record
+PlayerList_Load,0x472560->0x47256e,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+PlayerList_Load,0x47239a->0x4723a9,the library's operator new never answers null; it throws
+PlayerList_Load,0x4724fe->0x47250a,the library's operator new never answers null; it throws
+PlayerList_Load,0x4725a9->0x4725ab,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+PlayerList_Load,0x4725ba->0x4725bc,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+PlayerList_Load,0x472613->0x472615,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+PlayerList_Load,0x472624->0x472626,"the reader is made in the function itself, over a buffer in memory: it never has a file or memory of its own"
+PlayerList_SaveToCloud,0x47278a->0x47278c,its own text is always the same short one: it never lies outside the record
+PlayerList_SaveToCloud,0x4727c7->0x4727c9,"the writer is made in the function itself, over new memory: it never has a file"
+PlayerList_Save,0x472a14->0x472a23,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+PlayerList_Save,0x472a27->0x472a29,its own text is always the same short one: it never lies outside the record
+PlayerList_Save,0x472a67->0x472a69,"the writer is made in the function itself, over new memory: it never has a file"
+Player_New,0x4730cd->0x4730cf,the blank player made here has no name: it never lies outside the record
+Player_New,0x47313b->0x47313d,the blank player made here has no name: it never lies outside the record
+PlayerList_FindOrAdd,0x4733d3->0x4733d5,the blank player made here has no name: it never lies outside the record
+PlayerList_FindOrAdd,0x473436->0x473438,the blank player made here has no name: it never lies outside the record
+PlayerList_First,0x471dbc->0x471dbe,the text handed over is empty: it never lies outside the record
+PlayerList_ByName,0x472ec9->0x472ecb,the text handed over is empty: it never lies outside the record
+PlayerList_Nth,0x472ff1->0x472ff3,the text handed over is empty: it never lies outside the record
+PlayerList_EraseNode,0x47368a->0x47368c,"both children are there, so the next node is the first one of the right branch: never the node itself"
+PlayerList_EraseNode,0x473762->0x47376c,the library's exchange of two marks: the marks of two different nodes
+Cloud_Write,0x4985aa->0x4985b9,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+Cloud_Write,0x4985f3->0x498602,"its own text is 'userdata/user%d.dat', 'userdata/users.dat' or 'userdata_backup/%s', with a folder or without: always 16 letters or more, so never inside the record"
+Player_Sync,0x46eb48->0x46eb40,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46ebfe->0x46ebf6,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46eca8->0x46eca0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46ed58->0x46ed50,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46ee08->0x46ee00,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46eeb8->0x46eeb0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46ef68->0x46ef60,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f018->0x46f010,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f0c8->0x46f0c0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f178->0x46f170,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f228->0x46f220,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f2d8->0x46f2d0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f388->0x46f380,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f438->0x46f430,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f4e8->0x46f4e0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f598->0x46f590,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f648->0x46f640,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f6f8->0x46f6f0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f7a8->0x46f7a0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f858->0x46f850,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f908->0x46f900,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46f9b8->0x46f9b0,"room for 4 more bytes at least was made by the first number written, and it only grows: doubled once it is enough"
+Player_Sync,0x46fa68->0x46fa60,"88 more bytes for a plant, and more than 800 are written before it: room for as many again is made by doubling once"
+App_MoveUsersToCloud,0x455235->0x455244,"its own text is 'userdata/users.dat', with a folder or without: always 16 letters or more, so never inside the record"
+App_KeepCloudUsers,0x45530d->0x45531c,"its own text is 'userdata/users.dat', with a folder or without: always 16 letters or more, so never inside the record"
+App_AskCloudConflict,0x458cf9->0x458cfb,"the text handed over is empty: it never lies outside the record"
+GameApp_WriteRegistry,0x45415a->0x45415c,"its own text is always the same short one: it never lies outside the record"
+GameApp_ReadRegistry,0x45809a->0x45809c,"its own text is always the same short one: it never lies outside the record"
+App_DescribeState,0x45bace->0x45bad0,"two numbers with a line between them: 13 letters at most, never outside the record"
+Player_MakeReadyPlayers,0x45120a->0x45120c,"its own names are always the same short ones: they never lie outside the record"
+Player_MakeReadyPlayers,0x451280->0x451282,"its own names are always the same short ones: they never lie outside the record"
+Player_MakeReadyPlayers,0x451310->0x451312,"its own names are always the same short ones: they never lie outside the record"
+Player_MakeReadyPlayers,0x4513b0->0x4513b2,"its own names are always the same short ones: they never lie outside the record"
+Player_MakeReadyPlayers,0x451456->0x451458,"its own names are always the same short ones: they never lie outside the record"
+Player_MakeReadyPlayers,0x451501->0x451503,"its own names are always the same short ones: they never lie outside the record"
+Player_MakeReadyPlayers,0x451541->0x451543,"a new player has no money, so the gift is all there is: neither too much nor less than nothing"
+Player_MakeReadyPlayers,0x45154e->0x451550,"a new player has no money, so the gift is all there is: neither too much nor less than nothing"
+Player_Load,0x4702ec->0x4702fa,"its own text is 'userdata/user%d.dat', with a folder or without: always 16 letters or more, so never inside the record"
+Player_DeleteFiles,0x4708ee->0x4708fd,"its own text is 'userdata/' and the name of the file, with a folder or without: always 16 letters or more, so never inside the record"
+Player_DeleteFiles,0x470944->0x470953,"its own text is 'userdata/' and the name of the file, with a folder or without: always 16 letters or more, so never inside the record"
+Player_DeleteFiles,0x470960->0x47096f,"its own text is 'userdata/' and the name of the file, with a folder or without: always 16 letters or more, so never inside the record"
+Player_SaveToCloud,0x470e16->0x470e25,"its own text is 'userdata/game%d_%d.dat', with a folder or without: always 16 letters or more, so never inside the record"
+Player_SaveToCloud,0x470e75->0x470e77,"the writer is made in the function itself, over new memory: it never has a file"

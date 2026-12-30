@@ -18,7 +18,7 @@ void Board_AddSun(Board* board, int amount);
 void Music_Stop(Music* music);
 void Board_TrySave(Board* board);
 bool App_FinishJumpDialog(void* dialog);
-ORIGINAL(0x455160, void, App_MoveUsersToCloud, (App* app), REG(ebx, 0))
+void App_MoveUsersToCloud(App* app);
 
 namespace {
 enum Dialog_ {
