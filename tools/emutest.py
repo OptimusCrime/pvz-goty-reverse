@@ -20,7 +20,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers
+import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers, emucontainers
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -40,7 +40,7 @@ def functions():
             d = re.search(rf"^((?:const )?[\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
             if not d: raise SystemExit(f"{path.name}: no declaration of {name} at the start of a line")
             args = [(*re.sub(r"\s*/\*.*?\*/", "", a).strip().rsplit(" ", 1), "unnamed")[:2] for a in d[2].split(",") if a.strip()]
-            args = [x for k, n in args for x in {"double": (("double", n), ("double", n + " high")), "Text": tuple(("Text", f"{n} {i}") for i in range(7))}.get(k, ((k, n),))]  # two places on the stack, seven for a text by value
+            args = [(k, n + (" high" if k == "double" else f" {i}") * (i > 0)) for k, n in args for i in range({"Text": 7, "WideText": 7, **emucontainers.WORDS}.get(k.split("::")[-1], 1))]  # a double takes two places on the stack, a whole text seven
             if not args: places = []  # the bridge wants a place even so
             if len(args) != len(places): raise SystemExit(f"{name}: {len(args)} arguments, {len(places)} places")
             out[address] = name, pops, places, d[1], args, "game/" + path.name; FILES[address] = path.relative_to(SOURCES).as_posix()
@@ -263,9 +263,10 @@ class Area:
 
     outfit(bench) makes what lies around the level; made: the bench's other parts; checks(lines) -> {way: reason} finds ways that can not happen; long: functions that may take
     many instructions; given: the outfit's widgets.case makes up the arguments; hidden: stand-ins hold the others, the function itself is the original's; few: fewer cases for
-    slow functions; ends: their end parts are listed on their own in functions.csv; own(bench, address, *runs): is this difference in new memory none?"""
-    def __init__(self, prefixes, outfit, checks=None, long=(), given=True, hidden=True, few=None, ends=False, own=None, **made):
-        self.prefixes, self.outfit, self.checks, self.long, self.given, self.hidden, self.few, self.ends, self.own, self.made, self.kept = tuple(prefixes), outfit, checks, long, given, hidden, few or {}, ends, own, made, None
+    slow functions; ends: their end parts are listed on their own in functions.csv; own(bench, address, *runs): is this difference in new memory none?;
+    test: a way of testing of its own."""
+    def __init__(self, prefixes, outfit, checks=None, long=(), given=True, hidden=True, few=None, ends=False, own=None, test=None, **made):
+        self.prefixes, self.outfit, self.checks, self.long, self.given, self.hidden, self.few, self.ends, self.own, self.test, self.made, self.kept = tuple(prefixes), outfit, checks, long, given, hidden, few or {}, ends, own, test, made, None
     def bench(self): self.kept = self.kept or Bench(area=self, **self.made); return self.kept
 def worn(kind): return lambda bench: setattr(bench, "widgets", kind(bench))
 AREAS = [
@@ -273,6 +274,7 @@ AREAS = [
     Area([emublit.PREFIX], worn(emublit.Pictures)),  # pictures in memory and on surfaces
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
     Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
+    Area([emucontainers.PREFIX], lambda b: None, test=emucontainers.test),  # strings, arrays, lists and maps of their own
 ]
 def area_of(source): return next((a for a in AREAS if source.startswith(a.prefixes)), None)
 CROWD = DESK = WIDGETS = DIALOGS = SOUNDS = None
@@ -634,7 +636,9 @@ def plant_case(b, pokes, mine, reals, exact, rng, name, stack):
     if name == "Plant_UpdateByType" and rng.random() < .1: pokes[at + 0x24, 4] = 14; pokes[at + 0x143, 1] = 1
     if at and name in ("Plant_StartAction", "Plant_UpdateShooting", "Plant_Fire") and pokes.get((at + 0x24, 4), m.u32(at + 0x24)) not in SHOOTERS + (47,) * (name == "Plant_Fire"): pokes[at + 0x24, 4] = rng.choice(SHOOTERS)
 def test(address, spec, cases, seed):
-    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED or name == "Board_DrawDebugText"; area = area_of(source); b = area.bench() if area else dialogs() if source.startswith(emudialogs.PREFIXES) else particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else sounds() if source.startswith("game/sound_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
+    area = area_of(spec[5])
+    if area and area.test: return area.test(area.bench(), address, spec, cases, seed, EXCUSED, REGISTERS)
+    name, pops, places, result, args, source = spec; zoo = source.startswith(("game/zombie_", "game/boss_")) and "basics" not in source; program = (source.startswith(("game/app_", "game/player_", "game/screen_", "game/message_", *emuintro.PREFIXES))) or name in DESKED or name == "Board_DrawDebugText"; b = area.bench() if area else dialogs() if source.startswith(emudialogs.PREFIXES) else particles() if source.startswith(emuparticles.PREFIXES) else widgets() if source.startswith("game/widget_") else sounds() if source.startswith("game/sound_") else crowd() if zoo or source.startswith(("game/plant_draw", "game/shot_draw", "game/board_draw", "game/grid_draw", "game/mower_draw", "game/coin_draw", "game/packet_draw", "game/mode_draw", "game/garden_draw", "game/animation_draw", "game/draw_")) or name in ("Plant_DoSpecial", "Projectile_MoveThrown", "Projectile_Splash", "Plant_FindSquashTarget") else desk() if program else BENCH; m = b.m; rng = random.Random(f"{seed} {name}"); RANDOM.seed(f"{seed} {name}"); entry = b.dll.entries.get(address)
     if not entry: return address, dict(name=name, source=source, error="not in the DLL: build it")
     selves = [address] if program or name == "Plant_Draw" or area and area.hidden or source.startswith(("game/draw_", "game/widget_", "game/sound_", *emudialogs.PREFIXES)) else []  # stand-ins for the others, themselves they are the original's
     if source.startswith(("game/animation_draw", "game/mode_draw")): selves += [0x47AEB0, 0x406830]  # ours call their own among themselves
@@ -802,7 +806,7 @@ def excused():
             if first <= y.address <= last and JUMPS(y): out.update({(r["function"], f"{y.address:#x}->{t:#x}"): r["reason"] for t in (int(y.op_str, 16), y.address + y.size)})
     from emuwidgets import checks
     import emusound
-    out.update(emudialogs.checks(functions(), code)); out.update(emudefinitions.checks(functions(), code))
+    out.update(emudialogs.checks(functions(), code)); out.update(emudefinitions.checks(functions(), code)); out.update(emucontainers.checks(functions()))
     for a, spec in functions().items():  # the library's checks in the framework, compiled without optimisation
         if spec[5].startswith("game/widget_"): out.update({(spec[0], w): r for w, r in checks(code(a)).items()})
         if spec[5].startswith("game/sound_"): out.update({(spec[0], w): r for w, r in emusound.checks(code(a)).items()})
