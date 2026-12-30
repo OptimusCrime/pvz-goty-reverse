@@ -2077,3 +2077,6 @@ GameApp_LoadingThread,0x457c8a->0x457c8c,the text is short enough to stay inside
 GameApp_Init,0x456b3d->0x456b4c,the name of the file has 24 letters
 GameApp_LoadingThread,0x457b90->0x457b9f,the name of the file has 21 letters
 SexyAppBase_GetDesktopFolder,0x5e19dd->0x5e19df,a function was found so its library is there
+SexyAppBase_Init,0x5df44f->0x5df451,without the library no function is given either (0x5cb000)
+SexyApp_OpenHtmlTemplate,0x6397b6->0x639852,Windows gives -1 and never 0 when nothing is found
+SexyApp_OpenHtmlTemplate,0x6399ab->0x6399be,the address of a variable of the function

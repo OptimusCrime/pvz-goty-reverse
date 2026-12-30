@@ -106,6 +106,13 @@ struct Program { union { char all[0x868];
     AT(0x66C, int, unknown66C);  AT(0x670, int, unknown670);  AT(0x674, bool, keepsShape);  AT(0x688, bool, unknown688);  AT(0x675, bool, centred);  AT(0x68C, Shape, shape);  AT_LIST(0x678, int, area, [4]);  // of the picture in the window
     AT(0x694, misc::Map<misc::WideText>, texts);  AT(0x6B4, misc::Map<bool>, switches);  AT(0x6D4, misc::Map<int>, numbers);  AT(0x6F4, misc::Map<double>, reals);
     AT(0x734, ResourceManager*, resources);  AT(0x738, int, unknown738);
+    // what the maker's own kind of program adds (SexyApp)
+    AT(0x740, void*, internet);  AT(0x744, void*, testLogin);
+    AT(0x748, Text, testSite);  AT(0x764, Text, unknown764);  AT(0x780, Text, unknown780);  AT(0x79C, Text, unknown79C);  AT(0x7B8, int, unknown7B8);  AT(0x7BC, Text, cameFrom);
+    AT(0x7D8, int, askedForVersionAt);  AT(0x7DC, bool, noAdvert);  AT(0x7DD, bool, unknown7DD);
+    AT(0x7E0, int, buildNumber);  AT(0x7E4, Text, buildDate);
+    AT(0x800, Text, userName);  AT(0x81C, Text, nameInCode);  AT(0x838, Text, code);  // of the licence; only handed on here
+    AT(0x854, bool, noLicence);  AT(0x855, bool, unknown855);  AT(0x858, int, timesPlayed);  AT(0x85C, int, timesStarted);  AT(0x860, bool, unknown860);
 }; };
 static_assert(sizeof(misc::Map<int>) == 0x20 && offsetof(misc::Node<double>, value) == 0x30 && sizeof(Ring<int>) == 0x1C);
 

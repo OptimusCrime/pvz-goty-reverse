@@ -2,7 +2,8 @@
 import struct
 
 SLOTS = {0x20: "", 0x50: "", 0x5C: "", 0x16C: "", 0x28: "n", 0x1C: "n", 0x154: "n", 0x2C: "", 0x30: "", 0x34: "", 0x38: "", 0x40: "", 0x58: "", 0x64: "nbtttn", 0x6C: "", 0x70: "", 0x80: "t", 0x84: "t", 0x88: "n", 0x8C: "t", 0x90: "t", 0xA8: "", 0xB0: "t", 0xB4: "tt", 0xC8: "", 0xCC: "", 0xF0: "nn", 0xF4: "nn", 0xF8: "b", 0xFC: "b", 0x110: "bbb", 0x114: "b",
-         0x12C: "nn", 0x134: "n", 0x138: "nbb", 0x140: "", 0x144: "", 0x148: "", 0x14C: "", 0x168: "nt", 0xB8: "nn", 0x150: "n", 0x158: "nbb", 0x15C: "", 0x184: "", 0x78: "ttn", 0x178: "", 0x54: ""}  # arguments: n number, b yes or no, t text
+         0x12C: "nn", 0x134: "n", 0x138: "nbb", 0x140: "", 0x144: "", 0x148: "", 0x14C: "", 0x168: "nt", 0xB8: "nn", 0x150: "n", 0x158: "nbb", 0x15C: "", 0x184: "", 0x78: "ttn", 0x178: "", 0x54: "",
+         0x48: "n", 0x4C: "", 0x60: "", 0x68: "", 0x174: "", 0xAC: "", 0xBC: "", 0xD0: "c", 0x94: "tb"}  # arguments: n number, b yes or no, t text
 WINDOWS = {"EnterCriticalSection": "n", "LeaveCriticalSection": "n", "Sleep": "n", "EnumWindows": "nn", "ChangeDisplaySettingsA": "nn", "ShellExecuteA": "nccnnn", "RegCloseKey": "n", "RegDeleteValueA": "nc", "GetCurrentThread": "", "SetThreadPriority": "nn", "MessageBoxA": "nccn", "MessageBoxW": "nwwn",
            "ReleaseCapture": "", "IsWindowEnabled": "n", "ShowWindow": "nn", "SetForegroundWindow": "n", "SetActiveWindow": "n", "SetCapture": "n", "SetWindowLongA": "nnn", "DestroyWindow": "n", "OutputDebugStringA": "c", "InvalidateRect": "nnn", "SetFocus": "n", "DestroyCursor": "n", "CloseHandle": "n", "timeBeginPeriod": "n", "timeEndPeriod": "n", "DefWindowProcA": "nnnn", "DefWindowProcW": "nnnn", "BeginPaint": "nn", "EndPaint": "nn", "MoveWindow": "nnnnnn", "SetTimer": "nnnn", "PlaySoundA": "cnn", "PostMessageA": "nnnn", "OpenClipboard": "n", "EmptyClipboard": "", "GlobalUnlock": "n", "SetClipboardData": "nn", "CloseClipboard": ""}
 COMMANDS = {"FileExists": 0xE, "RegistryWrite": 0xC, "RegistryRead": 0xB, "DemoSync": 0x12, "GetClipboard": 0x12, "WriteB": 0x10, "ReadBuffer": 0xF}
@@ -51,7 +52,10 @@ class ProgramParts:
         tree(0x324, {n: self.dialogs[i] for i, n in enumerate((3, 7, 20))}, put_number, 4, put_key=put_number, keyed=0x10)
         names = (b"NAME", b"other", b"a name longer than fifteen", b"Zz")
         wide = lambda at, v: (m.put(at, 0, 0, 0, 0, 0, len(v), 7), m.write(at + 4, v.decode().encode("utf-16-le") + b"\0\0"))
-        tree(0x694, {n: v for n, v in zip(names, (b"one", b"", b"seven l", b"q"))}, wide, 0x1C); tree(0x6B4, {n: i & 1 for i, n in enumerate(names)}, lambda at, v: m.write(at, bytes([v, 0])), 4, marks=0x2C); tree(0x6D4, {n: 5 * i for i, n in enumerate(names)}, put_number, 4)
+        self.seller = []  # what the seller's file may say
+        def switch(at, v): m.write(at, bytes([v & 1, 0])); v == 2 and self.seller.append(at)
+        def said(at, v): wide(at, v); v == b"A title" and self.seller.append(at)
+        tree(0x694, {n: v for n, v in zip((*names, b"Title"), (b"one", b"", b"seven l", b"q", b"A title"))}, said, 0x1C); tree(0x6B4, {**{n: i & 1 for i, n in enumerate(names)}, b"NoReg": 2}, switch, 4, marks=0x2C); tree(0x6D4, {n: 5 * i for i, n in enumerate(names)}, put_number, 4)
         tree(0x6F4, {n: 1.5 * i for i, n in enumerate(names)}, lambda at, v: m.write(at, struct.pack("<d", v)), 8, key=0x10)
         self.known = [self.fake_known() for _ in range(6)]
         tree(0x46C, {p: 0 for p in self.known[:4]}, lambda at, v: None, 0, put_key=put_number, keyed=0x10)
@@ -84,7 +88,7 @@ class ProgramParts:
         q(0x5BAF20, lambda x: (say(f"font {self.shown(x.ecx)} {self.seen(x, 'ntnnnnn')}"), x.put(x.ecx, 0x55), x.ret(x.ecx, 28))); q(0x6A2083, lambda x: (say(f"at the end {x.arg(0):#x}"), x.ret(0)))
         for at, name, count in ((0x59EA50, "font used", 1), (0x59EA70, "colour", 1), (0x59EB80, "fills", 4), (0x59F130, "writes", 3)): q(at, lambda x, name=name, count=count: (say(f"{name} {[x.u32(x.arg(0) + i) for i in (0, 4, 8, 12)] if name == 'colour' else self.seen(x, 'tnn') if count == 3 else self.seen(x, 'n' * count)}"), x.ret(0, 4 * count)))
         q(0x5CC3F0, lambda x: (say(f"all ends {x.ecx:#x}"), x.ret())); q(0x6A60A1, lambda x: (x.write(x.arg(0), b"10:20:30\0"), x.ret(x.arg(0)))); q(0x6A2696, lambda x: (say(f"line {self.seen(x, 'ncccn')}"), x.ret(1)))
-        method(0, music, "music", "n"); method(0, sounds, "sounds", "n"); self.gone = m.alloc(4); ending = m.alloc(0x40); m.put(self.gone, ending); method(0, ending, "device", "n"); method(0x2C, ending, "resources", "n"); m.put(device, ending)
+        method(0, music, "music", "n"); method(0, sounds, "sounds", "n"); self.gone = m.alloc(4); ending = m.alloc(0x40); m.put(self.gone, ending); method(0, ending, "device", "n"); method(0x2C, ending, "resources", "n"); method(4, ending, "adverts", "n"); m.put(device, ending)
         for at, name in ((0x54E2C0, "windows made"), (0x60A2E0, "resources made")): q(at, lambda x, name=name: (say(f"{name} {x.ecx:#x} {x.arg(0):#x}"), x.ret(x.ecx, 4)))
         q(0x636B50, lambda x: (say("reader of JPEG 2000"), x.ret(0))); spare = m.alloc(8); m.call(0x5E7A50, spare, spare + 4, ecx=host + 0x714); m.call(0x4465C0, esi=host + 0x608)
         q(0x5DE610, lambda x: (say(f"old recordings {self.seen(x, 'tnb')}"), x.ret(x.u32(self.gives) & 7)))
@@ -121,12 +125,33 @@ class ProgramParts:
         call("GetClipboardData", 1, lambda x: (say(f"from clipboard {x.arg(0)}"), (0, 0x66, self.content, self.content)[x.u32(self.gives) >> 7 & 3])[-1])
         def widen(x): n = x.arg(3); t = x.read(x.arg(2), n); say(f"wide {t} {x.arg(5)}"); x.arg(4) and x.write(x.arg(4), b"".join(struct.pack("<H", c) for c in t)); return n
         call("MultiByteToWideChar", 6, widen)
+        self.begins(call); self.owns()
         self.tape = m.alloc(0x400); m.call(0x63C200, ecx=host + 0x5BC); m.put(host + 0x5BC + 0x10, self.tape, self.tape, self.tape + 0x400)
         for at in [host + i for i in (0xC, 0x28, 0x7C, 0x424, 0x60, 0x98, 0x584, 0x5A0, 0x3CC)] + [n + 8 for n in self.marks]: m.put(at + 0x18, 15); self.rooms[at] = m.alloc(0x400)
         for at in (device + 0xD48, self.card + 0x78): m.put(at + 0x18, 15); self.rooms[at] = m.alloc(0x400)
         self.listener = m.alloc(0x40); listening = m.alloc(0x40); m.put(self.listener, listening, listening); method(4, listening, "listener", "n"); method(8, listening, "listener", "n"); self.area = m.alloc(0x10); m.put(self.area, 3, 4, 20, 10); self.clean = m.alloc(0x40)
         b.places |= {"Program*": [host], "FrameworkDialog*": self.dialogs, "PictureName*": [self.pair(b"a", b"a name of many letters")], "TextPair*": [self.pair(b"a", b"")], "Area*": [self.area], "bool*": [self.clean]}; b.places.setdefault("void*", [self.clean]); b.fixed |= {host + i for i in (0x320, 0x3A0, 0x514)} | {t + i for t in (table, windows, dialog, surfaces, self.window, device, listening) for i in range(0, 0x20, 4)}
         b.outside.clear()
+    def begins(self, call):
+        """What the program asks for at its start: names for messages, locks and windows, the size of the screen."""
+        say, q = self.note, self.quiet; self.screen = self.m.alloc(12)
+        call("RegisterWindowMessageA", 1, lambda x: (say(f"message named {self.seen(x, 'c')}"), 0xC001)[-1]); call("CreateMutexA", 3, lambda x: (say(f"lock {self.seen(x, 'nnc')}"), 0x70)[-1]); call("GetLastError", 0, lambda x: (0, 0xB7)[self.bit()])
+        call("LoadIconA", 2, lambda x: (say(f"icon {self.seen(x, 'nc')}"), 0x71)[-1]); call("CreateCursor", 7, lambda x: (say(f"new cursor {self.seen(x, 'nnnnnnn')}"), 0x72 + x.arg(1))[-1])
+        call("RegisterClassA", 1, lambda x: (say(f"windows {struct.unpack('<9I', x.read(x.arg(0), 36))} {self.letters(x, x.u32(x.arg(0) + 36))}"), self.bit())[-1])
+        call("EnumDisplaySettingsA", 3, lambda x: (say(f"screen? {self.seen(x, 'nn')}"), x.write(x.arg(2) + 0x68, x.read(self.screen, 12)), 1)[-1]); call("ChangeDisplaySettingsA", 2, lambda x: (say(f"screen {x.u32(x.arg(0) + 0x28):#x} {struct.unpack('<3I', x.read(x.arg(0) + 0x68, 12))} {x.arg(1)}"), self.bit())[-1])
+        for at, name, kinds, pops in ((0x63FA40, "archive", "t", 4), (0x628140, "sound", "nb", 8), (0x606290, "language", "t", 0), (0x6A20EB, "random from", "n", 0), (0x6C03DA, "into folder", "c", 0), (0x6066A0, "for everyone", "t", 0)): q(at, lambda x, name=name, kinds=kinds, pops=pops: (say(f"{name} {self.shown(x.ecx) if pops else ''} {self.seen(x, kinds)}"), x.ret(x.ecx, pops)))
+        q(0x5CD540, lambda x: (say("reads the recording"), self.put_text(x.arg(0), b"what is wrong"), x.ret(self.bit(), 4)))
+    def owns(self):
+        """What the maker's own kind of program adds: adverts and licence only note that they were asked; the library's streams of files give lines by a count."""
+        say, q, m = self.note, self.quiet, self.m; parts = m.alloc(8); m.put(parts, 0, 0x5C)
+        for at, name, pops in ((0x5FDA20, "adverts made", 0), (0x5FDC20, "adverts read", 0), (0x5FF3E0, "adverts updated", 0), (0x607E40, "test login made", 4)): q(at, lambda x, name=name, pops=pops: (say(f"{name} {self.shown(x.ecx)}"), x.ret(x.ecx, pops)))
+        q(0x638460, lambda x: (say(f"licence kept {self.told(x, x.esp + 4)} {self.told(x, x.esp + 32)} {x.arg(14)} {x.arg(15)}"), x.ret(1, 64)))
+        q(0x5E3F50, lambda x: (say(f"stream {self.seen(x, 'cnnn')}"), x.put(x.ecx, parts), x.put(x.ecx + 0x58, 5 * bool(self.bit() or self.bit())), x.put(x.ecx + 0x64, 0), x.ret(x.ecx, 16)))
+        def line(x): n = x.u32(self.loops); x.put(self.loops, max(0, n - 1)); say(f"line {x.arg(1)} {x.arg(2) & 255}"); x.write(x.arg(0), (b"", b"a line with %NAME% in it", b"%other%", b"%", b"plain")[n % 5] + b"\0"); x.put(x.ecx + 0x64, int(n < 2)); x.ret(x.ecx, 12)
+        q(0x5DF250, lambda x: (say(f"start {x.ecx:#x}"), x.ret())); q(0x6171C0, line); q(0x5E40F0, lambda x: (say("stream ends"), x.ret(0))); q(0x68EC43, lambda x: (say("its common part ends"), x.ret(0))); q(0x5F2270, lambda x: x.ret(x.arg(0), 4)); q(0x6A20FD, lambda x: x.ret(x.u32(self.gives) >> 3 & 0x7FFF))
+        q(0x5F2A60, lambda x: (say(f"written {self.letters(x, x.arg(1))}"), x.ret(x.arg(0)))); q(0x5E1DA0, lambda x: (say(f"letter {x.arg(0) & 255}"), x.ret(x.ecx, 4))); q(0x5E1FA0, lambda x: (say("written out"), x.ret(x.ecx)))
+        self.own_texts = [self.host + i for i in (0x748, 0x764, 0x780, 0x79C, 0x7BC, 0x7E4, 0x800, 0x81C, 0x838)] + [0x7E37C4, 0x7E39DC]
+        for at in self.own_texts: m.put(at + 0x18, 15); self.rooms[at] = m.alloc(0x400)
     def pair(self, one, two): a = self.m.alloc(0x40); self.put_text(a, one); self.put_text(a + 0x1C, two); return a
     def fake_known(self):
         """A picture of the program with a table that notes."""
@@ -141,7 +166,7 @@ class ProgramParts:
         for at in (0x367, 0x368, 0x369, 0x37C, 0x39C, 0x3A4, 0x420, 0x421, 0x469, 0x4AC, 0x53E, 0x53F, 0x541, 0x542, 0x569, 0x56A, 0x56B, 0x56C, 0x56E, 0x570, 0x574, 0x604, 0x64A, 0x64B, 0x654, 0x664, 0x666, 0x675, 0xF2): byte(at)
         word(0xB4, 0, 0, 50, 1000); word(0xB8, 5, 77); word(0xBC, -3, 9); word(0xC0, 800, 641); word(0xC4, 600, 7)
         for at in (0xD0, 0xD8, 0xE0, 0xE8): real(host + at, 0.0, 0.85, 0.333, 1.0)
-        word(0x460, 0, 0, 1, 2); word(0x464, 0, 1); real(host + 0x4C8, 0.0, 30.0, 190.0, 200.0); word(0x4D0, 0, 4400, 4990); word(0x4EC, 0, 1, 2); word(0x578, 0, 10); word(0x57C, 0, 5, 10, 12); word(0x514, 0, self.sounds, self.sounds, self.sounds) if short in ("PlaySample", "PlaySamplePanned", "SetSfxVolume", "SwitchScreenMode") else None; word(0x3A8, self.music) if short == "Update" else word(0x3A8, 0, self.music)
+        word(0x460, 0, 0, 1, 2); word(0x464, 0, 1); real(host + 0x4C8, 0.0, 30.0, 190.0, 200.0); word(0x4D0, 0, 4400, 4990); word(0x4EC, 0, 1, 2); word(0x578, 0, 10); word(0x57C, 0, 5, 10, 12); word(0x514, 0, self.sounds, self.sounds, self.sounds) if short in ("PlaySample", "PlaySamplePanned", "SetSfxVolume", "SwitchScreenMode") else None; word(0x3A8, self.music) if short in ("Update", "UpdateFrames") else word(0x3A8, 0, self.music)
         if short == "ReleaseAllKeys": word(0x320, self.window, self.window, 0)
         if short in ("Remove3DData", "BeginPopup"): word(0x3A0, 0, self.device, self.device)
         pokes[self.device + 0x34, 4] = choose((0, self.card)); pokes[self.is3d, 1] = bit(); pokes[self.device + 0x58, 4] = choose((0, self.surface, self.surface)); pokes[self.device + 0x7C, 4] = choose((800, 1024)); pokes[self.device + 0x80, 4] = choose((600, 768)); pokes[self.device + 0xC4, 4] = choose((60, 100)); text(self.device + 0xD48, b"", b"what the card says"); text(self.card + 0x78, b"", b"bad"); pokes[self.window + 0x110, 4] = choose((0, 1))
@@ -232,6 +257,19 @@ class ProgramParts:
         if short == "LoopStep": give("updated", choose((0, self.clean)))
         line = choose((b'"C:\\a b\\game.exe" -x -y=3', b"game.exe one two", b"game.exe", b'"unfinished', b'"C:\\game.exe"', b"", b"some words"))
         if short in ("ReadCommandLine", "GetClipboard"): self.bytes_at(pokes, self.content, line + b"\0\0")
+        if short == "Init":
+            byte(0x365, .05); pokes[0x731CE0, 4] = choose((1, 1, 1, 0)); pokes[0x731CE4, 4] = choose((1, 1, 1, 0)); pokes[0x72DA98, 1] = pokes[0x72DA99, 1] = 0; pokes[0x7E3EC8, 1] = bit(); pokes[0x7E3EC9, 1] = bit(.8); pokes[0x731320, 4] = choose((0, 0x400000)); pokes[self.missing, 4] = 99; pokes[self.answer, 4] = choose((15, 15, 15, 0)); byte(0x37C, .3); byte(0x581); word(0x514, 0, self.sounds); byte(0xF0); byte(0xF1); word(0x374, 0, 0x33)
+            text(host + 0x28, b"Maker"); text(host + 0x44, b"A product"); text(host + 0x98, b"C:\\a folder"); text(host + 0x5A0, b"demo", b"d", b"C:\\demo.dmo", b"\\\\there\\x", b"a:b", b"ab\\c"); wide_, high = choose((800, 640)), choose((600, 480, 900)); word(0xC0, wide_); word(0xC4, high)
+            for i, v in enumerate((choose((16, 32, 24)), choose((wide_, wide_, wide_, 1024)), choose((high, high, high, 768)))): pokes[self.screen + 4 * i, 4] = v
+        if self.name.startswith("SexyApp_"):
+            for at in self.own_texts[:9]: text(at, b"", b"some words", b"a longer text with twenty letters")
+            for at in (0x7E2DAC, 0x7E386C, 0x7E2D90): pokes[at + 0x14, 4] = 0; pokes[at + 0x18, 4] = 7
+            build = self.content + 0x4000; self.bytes_at(pokes, build, choose((b"00000000no day", b"00001073a day of the year")) + b"\0"); pokes[0x7230D0, 4] = build; word(0x740, self.gone); word(0x744, 0, self.gone); word(0x858, 3); word(0x85C, 4); byte(0x854, 0); byte(0x855, 0); word(0x7D8, 77); word(0x7E0, 1073)
+            if short == "Destruct": word(0x740, 0, self.gone)
+            if short == "InitProperties": pokes[self.seller[0] + 0x14, 4] = choose((0, 7)); pokes[self.seller[1], 1] = bit()
+            if short == "Delete": give("flags", rng.randrange(4))
+            if short == "CommandLineArgument": text(words, b"-version", b"-betasite", b"-play", b"-else"); give("value", self.texts[2])
+            if short == "OpenHtmlTemplate": give("path", self.texts[2]); pokes[self.count, 4] = rng.randrange(1, 4)
         if short == "DebugKey": give("key", choose((0x71, 0x72, 0x72, 0x72, 0x77, 0x77, 0x79, 0x7A, 0x7A, 0x52, 0x52, 5))); word(0x320, self.window); pokes[self.window + 0x12C, 1] = bit(); pokes[self.window + 0x12E, 1] = bit(); pokes[0x731D4D, 1] = bit(); word(0x560, 0, 1); byte(0x55C); word(0x3A0, self.device)
         if short == "Start": byte(0x365, .1); byte(0x568); word(0x544, 0, 40, 900); word(0x564, 0, 0, 30); word(0x4DC, 4, 1000); word(0x4E0, 9, 700)
         if short == "CreateMusicInterface": byte(0xF0, .3); byte(0xF1); word(0x378, 0x34)
@@ -246,7 +284,7 @@ class ProgramParts:
         if short == "Destruct": word(0x734, 0, self.gone); word(0x514, 0, self.sounds); word(0x320, self.window); word(0x3A0, *(self.device,) * 5, 0); end = m.u32(host + 0x33C); first = m.u32(end); pokes[first + 0x10, 4] = choose((0, m.u32(first + 0x10))); alone = bit(.2); alone and (pokes.__setitem__((end, 4), end), word(0x320, 0)); word(0xF8, 0, 0x70); word(0x378, 0, 0x34); pokes[0x731CF0, 4] = choose((0, self.known[4])); byte(0x37C, .2); byte(0x666, .7); byte(0x580, .2); pokes[0x731CC8, 1] = bit(.7); text(host + 0xC, b"Maker", b"a maker of many letters")
         if short == "ResourceError": word(0x734, self.b.places["ResourceManager*"][0])
         if short == "SplitCommandLine": text(self.texts[2], b"-a=1 -b", b'-name="two words" x', b"", b"a b  c", b'"q" r=', b"x=y=z", b"-one")
-        if short == "CommandLineArgument": text(words, b"-play", b"-recnum", b"-recnum", b"-playnum", b"-playnum", b"-record", b"-demofile", b"-demofile", b"-screensaver", b"-changedir", b"-else", b"-a longer argument"); give("value", self.texts[2]); text(self.texts[2], b"3", b"0", b"-1", b"9", b"", b"C:\\a", b"x", b"a/\\", b"some path of letters")
+        if short == "CommandLineArgument" and not self.name.startswith("SexyApp_"): text(words, b"-play", b"-recnum", b"-recnum", b"-playnum", b"-playnum", b"-record", b"-demofile", b"-demofile", b"-screensaver", b"-changedir", b"-else", b"-a longer argument"); give("value", self.texts[2]); text(self.texts[2], b"3", b"0", b"-1", b"9", b"", b"C:\\a", b"x", b"a/\\", b"some path of letters")
         if short in ("WindowProc", "ScreenSaverMessage"):
             special = short == "ScreenSaverMessage"; kinds = (1, 1, 1, 1, 1, 1, 1, 0x112, 0x112, 0x200, 0x200, 6, 0x1C, 0x86, 0x100, 0x104, 0x201, 0x204, 0x207, 0x10, 0x10, 0x55, 0x111, 0x2000, 7, 0x205) if special else (2, 5, 5, 0xA, 0xF, 0x10, 0x13, 0x14, 0x15, 0x16, 0x1C, 0x20, 0x7E, 0xA1, 0x100, 0x100, 0x101, 0x102, 0x102, 0x102, 0x104, 0x104, 0x105, 0x106, 0x112, 0x112, 0x113, 0x200, 0x208, 0x20A, 0x214, 0x214, 0x214, 0x218, 0x218, 0xC001, 3, 1, 0x40, 0x114, 0x103, 0x209, 0x300)
             kind = choose(kinds); what = {0x112: lambda: choose((0xF170, 0xF170, 0xF170, 0xF140, 0xF140, 0xF140, 0xF040, 0xF050, 0xF063, 0xF013, 0xF100, 0xF200)), 0x102: lambda: choose(b"+-=PNMLJSpnmljs4567890xA~"), 0x104: lambda: choose((0x73, 0x12, 0x11, 5)), 0x100: lambda: choose((0x11, 0x12, 5)), 0x101: lambda: choose((0x11, 0x12, 5))}.get(kind, lambda: rng.randrange(3))()

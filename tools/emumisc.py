@@ -271,7 +271,7 @@ class Misc(Resources, ProgramParts):
         if name.startswith(("XMLParser", "PropertiesParser", "DescParser", "ListData", "SingleData", "DataElement")): self.parser_case(names)
         if name.startswith("ResourceManager"): self.resource_case(names)
         if name.startswith("ImageLib"): self.picture_case(names)
-        if name.startswith(("SexyAppBase", "App_", "Shell")): self.program_case(names)
+        if name.startswith(("SexyApp", "App_", "Shell")): self.program_case(names)
         hint = getattr(self, "case_" + name, None); hint and hint()
     def by_value(self, arg, wide):
         fake = {}; a = self.wides[3] if wide else self.texts[5]; letters = self.words(); self.text(fake, a, letters, wide); [self.pokes.__setitem__(k, v) for k, v in fake.items()]
