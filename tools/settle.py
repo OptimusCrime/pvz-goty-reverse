@@ -11,6 +11,16 @@ def called(places):
     """Where an ORIGINAL line puts each argument, written as in a REPLACE line. The stack is filled from the last one on."""
     out = {int(n): r for r, n in re.findall(r"REG\((\w+), (\d+)\)", places)}; stack = re.findall(r"STACK\((\d+)\)", places)
     out.update({int(n): f"s{i}" for i, n in enumerate(reversed(stack))}); return [out.get(i, "?") for i in range(max(out, default=-1) + 1)]
+def parts(heads):
+    """The parameters of a head, each with its name."""
+    return [x.strip() for x in heads.strip()[1:-1].split(",") if x.strip()]
+def types(heads):
+    """Their types alone, without what does not matter for the call."""
+    out = []
+    for x in parts(heads):
+        words = re.findall(r"[\w:]+|[*&]", x); named = len([w for w in words if w not in ("const", "*", "&", "unsigned", "struct")]) > 1; kept = words[:-1] if named and words[-1] not in "*&" else words
+        out.append(re.sub(r" (?=[*&])", "", " ".join(kept)))
+    return out
 def outside(text, known):
     """A declaration of a function written elsewhere must not stand in the file's private part: there it would mean another one."""
     begin, end = text.find("\nnamespace {\n") + 1, text.find("\n}  // namespace\n")
@@ -20,7 +30,7 @@ def outside(text, known):
 def main():
     files = sorted(GAME.rglob("*.cpp")) + sorted(GAME.rglob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
     rows = [(int(a, 16), n, re.findall(r"\w+", w)) for t in texts.values() for a, n, w in re.findall(r"^REPLACE\w*\((0x[0-9A-Fa-f]+),\s*\d+,\s*(\w+)([^)]*)\)", t, re.M)]
-    ours = {a: n for a, n, w in rows}; known = set(ours.values()); taken = {a: w for a, n, w in rows}; count = 0; other = []; whole = "\n".join(texts[p] for p in files if p.suffix == ".cpp")
+    ours = {a: n for a, n, w in rows}; known = set(ours.values()); taken = {a: w for a, n, w in rows}; count = 0; other = []; structs = set(re.findall(r"^struct (\w+)", "\n".join(texts.values()), re.M)); whole = "\n".join(texts[p] for p in files if p.suffix == ".cpp")
     for path, text in texts.items():
         def settled(m):
             nonlocal count
@@ -31,8 +41,17 @@ def main():
             if called(places) != taken[int(m[1], 16)]: other.append(f"{path.name}: {name} gets its arguments from {called(places)} here, from {taken[int(m[1], 16)]} where it is written: another order"); return m[0]
             count += 1; written = re.search(rf"^([\w:<>*& ]+?[ *&]){name}(\((?:[^()]|\([^()]*\))*\)) *{{", whole, re.M)
             if not written: other.append(f"{path.name}: the head of {name} was not found"); return m[0]
-            return f"{written[1].rstrip()} {name}{written[2]};"  # with the types it has where it is written
-        new = outside(LINE.sub(settled, text), known)
-        if new != text and "--check" not in sys.argv: path.write_text(new, encoding="utf-8", newline="\n")
+            head = f"{written[1].rstrip()} {name}{written[2]};"; same = types(written[2]) == types(m[4]); here = m[2].strip()
+            if same and name == m[3]: return head  # with the types it has where it is written
+            if same and path.suffix == ".cpp" and not re.search(rf"\b{name}\b", text): renamed[m[3]] = name; return head
+            if len(types(written[2])) != len(types(m[4])): other.append(f"{path.name}: {m[3]} has {len(types(m[4]))} arguments, {name} {len(types(written[2]))}"); return m[0]
+            kinds = sorted(t for t in set(re.findall(r"\b[A-Z]\w+", written[1] + " ".join(types(written[2])))) if t in structs)
+            names = [re.sub(r"\s*\[\]$", "", x).split()[-1].strip("*&") if len(re.findall(r"\w+", x)) > 1 + x.strip().startswith("const") else f"a{i}" for i, x in enumerate(parts(m[4]))]
+            heading = ", ".join(f"{t} {n}" for t, n in zip(types(m[4]), names)); begin = "".join(f"struct {t}; " for t in kinds)
+            return f"{begin}{head}\ninline {here} {m[3]}({heading}) {{ return Same<{here}>({name}{''.join(', ' + n for n in names)}); }}"  # another view of the same records
+        renamed = {}; text = LINE.sub(settled, text)
+        for old, name in renamed.items(): text = re.sub(rf"\b{old}\b", name, text)
+        new = outside(text, known)
+        if new != texts[path] and "--check" not in sys.argv: path.write_text(new, encoding="utf-8", newline="\n")
     print(f"{count} calls of the original lead to ours" + (" now" if "--check" not in sys.argv else " after settling")); print(*other, sep="\n"); return bool(other)
 if __name__ == "__main__": sys.exit(main())

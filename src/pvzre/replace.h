@@ -12,9 +12,16 @@
 // The table is plain data, so that tools/emutest.py can read it without starting the DLL. tools/emutest.py also reads these lines and
 // the function's declaration above them to make up arguments.
 #include <cstdint>
+#include <type_traits>
 
 namespace pvzre {
 struct Replacement { std::uint32_t address; const char* name; void (*entry)(); };
+// Calls a function of ours that is written with another view of the same records: two files that name only the fields they use.
+template <class Result, class Theirs, class... Places, class... Arguments> Result Same(Theirs (*function)(Places...), Arguments... arguments) {
+    static_assert(((sizeof(Places) == sizeof(Arguments)) && ...));
+    if constexpr (std::is_void_v<Result>) function((Places)(arguments)...);
+    else return (Result)(function((Places)(arguments)...));
+}
 }
 #ifndef _M_IX86  // the standalone program on other systems: the functions alone, no bridges
 #define REPLACE(...)

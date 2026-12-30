@@ -5,7 +5,7 @@
 namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 ORIGINAL(0x5210D0, void, Image_FillEdges, (void* picture), REG(edi, 0))
-ORIGINAL(0x571DE0, bool, Image_IsScreen3D, (void* target), STACK(0))
+bool Image_IsOnScreen3D(void* image);
 ORIGINAL(0x56D6D0, void, D3DInterface_BltTransformed, (void* card, void* picture, const Rect* maybeClip, const Colour* colour, int mode, const Rect* part, const float* matrix, int smoothed, float x, float y, int centred),
     STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 inline bool& g_addsInSoftware = *reinterpret_cast<bool*>(0x731C86);  // the triangles drawn without a graphics card are added (re/drawing.md)
@@ -53,7 +53,7 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
     const int smoothed = static_cast<unsigned char>(reinterpret_cast<const char*>(g)[0x4B]);
     const auto draw = [&](const int* within) { CallVirtual<void>(g->target, kDrawMatrix, picture, shift, shift, matrix, within, colour, mode, part, smoothed); };
     if (clip[0] == 0 && clip[1] == 0 && clip[2] == kScreenWidth && clip[3] == kScreenHeight) {
-        if (Image_IsScreen3D(g->target)) {
+        if (Image_IsOnScreen3D(g->target)) {
             cells.drawnOnce = true;
             void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
             void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);

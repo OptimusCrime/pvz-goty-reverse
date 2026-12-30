@@ -4,11 +4,11 @@
 namespace pvzre {
 void* NameDialog_Construct(void* place, App* app, bool renames);
 ORIGINAL(0x463D20, void, Text_TrimName, (void* dialog, Text* result), STACK(1) STACK(0))
-ORIGINAL(0x473040, Player*, Player_New, (void* list, const Text* name), STACK(1) REG(edi, 0))
-ORIGINAL(0x472800, void, PlayerList_Save, (void* list), STACK(0))
-ORIGINAL(0x472B00, void, PlayerList_Delete, (void* list, const Text* name), REG(ebx, 0) REG(eax, 1))
-ORIGINAL(0x472B50, bool, PlayerList_Rename, (void* list, const Text* from, const Text* to), STACK(2) REG(edx, 0) REG(ecx, 1))
-ORIGINAL(0x471D30, Player*, PlayerList_First, (void* list), REG(esi, 0))
+Player* Player_New(PlayerList* list, const Text* name);
+void PlayerList_Save(PlayerList* list);
+bool PlayerList_Delete(PlayerList* list, const Text* name);
+bool PlayerList_Rename(PlayerList* list, const Text* from, const Text* to);
+Player* PlayerList_First(PlayerList* list);
 ORIGINAL(0x52B6B0, void, UserDialog_RowDeleted, (void* dialog), REG(edi, 0))
 ORIGINAL(0x69FD92, void*, Dialog_NewBlock, (int size), STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
@@ -18,7 +18,7 @@ ORIGINAL(0x536040, void*, AvatarTermsDialog_Construct, (void* place, App* app), 
 namespace {
 enum Dialog_ { kQuit = 13, kLeaveGame = 22, kUsers = 29, kNewUser = 30, kDeleteUser = 31, kRenameUser = 32, kNewUserWrong = 33, kRenameWrong = 34, kCloudUpload = 56 };
 enum Buttons { kYesNo = 1, kOkCancel = 2, kOkOnly = 4 };
-constexpr int kFirstButton = 0x17C, kSecondButton = 0x180, kButtonWords = 0xA4, kField = 0x194, kPlayers = 0x948;
+constexpr int kFirstButton = 0x17C, kSecondButton = 0x180, kButtonWords = 0xA4, kField = 0x194;
 constexpr int kNameDialogSize = 0x198, kPageWidth = 800, kPageHeight = 600;
 const char* const kOk = "[DIALOG_BUTTON_OK]";
 
@@ -42,7 +42,7 @@ void* NewNameDialog(App* app, bool renames) {
     PutInMiddle(dialog);
     return dialog;
 }
-void* PlayersOf(App* app) { return FieldAt<void*>(app, kPlayers); }
+PlayerList* PlayersOf(App* app) { return app->players; }
 void Focus(App* app, void* widget) { CallVirtual<void>(app->keys, 0x20, widget); }
 void PlayerChanged(App* app) {
     CallVirtual<void>(app->keys, 0x28);

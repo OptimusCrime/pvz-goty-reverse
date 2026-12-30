@@ -6,8 +6,10 @@ ORIGINAL(0x56D360, void, D3DInterface_Blt, (void* card, Picture* source, float x
 ORIGINAL(0x56D440, void, D3DInterface_BltMirror, (void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x56DBB0, void, D3DInterface_FillRect, (void* card, const Rect* where, const Colour* colour, BlitMode mode), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x56DF70, void, D3DInterface_FillPoly, (void* card, const Shift* corners, int count, const Rect* clip, const Colour* colour, BlitMode mode, int x, int y), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5B07A0, void, Choose_FillInMemory, (SurfacePicture* ground, const Rect* where, const Colour* colour, BlitMode mode), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5B2E70, void, Choose_BltInMemory, (SurfacePicture* ground, Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode), STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+struct Colour; struct MemoryPicture; struct Rect; void MemoryImage_FillRect(MemoryPicture* ground, const Rect* where, const Colour* colour, BlitMode);
+inline void Choose_FillInMemory(SurfacePicture* ground, const Rect* where, const Colour* colour, BlitMode mode) { return Same<void>(MemoryImage_FillRect, ground, where, colour, mode); }
+struct Colour; struct MemoryPicture; struct Picture; struct Rect; void MemoryImage_Blt(MemoryPicture* ground, Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode);
+inline void Choose_BltInMemory(SurfacePicture* ground, Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode) { return Same<void>(MemoryImage_Blt, ground, source, x, y, part, colour, mode); }
 void Card_CopySurface(SurfacePicture* ground, SurfacePicture* source, int x, int y, const Rect& part);
 
 namespace {

@@ -16,7 +16,8 @@ struct PixelImage { union { char all[0x6C];
 struct PoolEffect { std::uint8_t* noise; PixelImage* light; App* app; int counter; };
 ORIGINAL(0x69FD92, void*, Crt_New, (int size), STACK(0))
 ORIGINAL(0x68EAD7, void*, Crt_NewArray, (int size), STACK(0))
-ORIGINAL(0x5ABDC0, PixelImage*, MemoryImage_Construct, (PixelImage* image), REG(ecx, 0))
+struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
+inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
 inline PixelImage*& g_pictureNoise = *reinterpret_cast<PixelImage**>(0x72EEC8);
 
 namespace {

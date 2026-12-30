@@ -2,16 +2,26 @@
 #include "framework/graphics/blit_surface.h"
 
 namespace pvzre {
-ORIGINAL(0x5ABE60, void, Blit_ConstructMemoryPicture, (SurfacePicture* picture, void* app), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5AC2B0, void, Blit_DestructMemoryPicture, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5AC450, void, Blit_MemoryBitsChanged, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5AF4F0, void, Blit_MemoryCommitBits, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5B0100, void, Blit_MemoryPurgeBits, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5B0280, void, Blit_MemoryDeleteExtraBuffers, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5B02B0, void, Blit_MemoryReInit, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5B02F0, void, Blit_MemoryDeleteNativeData, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5B04F0, std::uint32_t*, Blit_MemoryGetBits, (SurfacePicture* picture), REG(ecx, 0))
-ORIGINAL(0x5BAD50, bool, Blit_MemoryPalletize, (SurfacePicture* picture), REG(ecx, 0))
+struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForApp(MemoryPicture* picture, void* app);
+inline void Blit_ConstructMemoryPicture(SurfacePicture* picture, void* app) { return Same<void>(MemoryImage_ConstructForApp, picture, app); }
+struct MemoryPicture; void MemoryImage_Destruct(MemoryPicture* picture);
+inline void Blit_DestructMemoryPicture(SurfacePicture* picture) { return Same<void>(MemoryImage_Destruct, picture); }
+struct MemoryPicture; void MemoryImage_BitsChanged(MemoryPicture* picture);
+inline void Blit_MemoryBitsChanged(SurfacePicture* picture) { return Same<void>(MemoryImage_BitsChanged, picture); }
+struct MemoryPicture; void MemoryImage_CommitBits(MemoryPicture* picture);
+inline void Blit_MemoryCommitBits(SurfacePicture* picture) { return Same<void>(MemoryImage_CommitBits, picture); }
+struct MemoryPicture; void MemoryImage_PurgeBits(MemoryPicture* picture);
+inline void Blit_MemoryPurgeBits(SurfacePicture* picture) { return Same<void>(MemoryImage_PurgeBits, picture); }
+struct MemoryPicture; void MemoryImage_DeleteExtraBuffers(MemoryPicture* picture);
+inline void Blit_MemoryDeleteExtraBuffers(SurfacePicture* picture) { return Same<void>(MemoryImage_DeleteExtraBuffers, picture); }
+struct MemoryPicture; void MemoryImage_ReInit(MemoryPicture* picture);
+inline void Blit_MemoryReInit(SurfacePicture* picture) { return Same<void>(MemoryImage_ReInit, picture); }
+struct MemoryPicture; void MemoryImage_DeleteNativeData(MemoryPicture* picture);
+inline void Blit_MemoryDeleteNativeData(SurfacePicture* picture) { return Same<void>(MemoryImage_DeleteNativeData, picture); }
+struct MemoryPicture; std::uint32_t* MemoryImage_GetBits(MemoryPicture* picture);
+inline std::uint32_t* Blit_MemoryGetBits(SurfacePicture* picture) { return Same<std::uint32_t*>(MemoryImage_GetBits, picture); }
+struct MemoryPicture; bool MemoryImage_Palletize(MemoryPicture* picture);
+inline bool Blit_MemoryPalletize(SurfacePicture* picture) { return Same<bool>(MemoryImage_Palletize, picture); }
 ORIGINAL(0x564F20, void, DDInterface_AddImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
 ORIGINAL(0x564FA0, void, DDInterface_RemoveImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5E0E00, bool, Surface_IsProgram3D, (void* app), REG(ecx, 0))

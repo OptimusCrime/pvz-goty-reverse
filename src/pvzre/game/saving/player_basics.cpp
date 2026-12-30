@@ -70,7 +70,7 @@ void App_SelectUser(App* app, bool chosen) {
         {
             MadeText name;
             UserDialog_SelectedName(dialog, &name);
-            player = PlayerList_ByName(FieldAt<void*>(app, 0x948), &name);
+            player = PlayerList_ByName(app->players, &name);
         }
         if (player) {
             app->player = player;

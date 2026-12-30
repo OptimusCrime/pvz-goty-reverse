@@ -12,7 +12,7 @@ struct PagePicture { union { char all[0x48];
 struct CanvasPlace { float x, y; };
 ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
 ORIGINAL(0x5210D0, void, Image_FillEdges, (void* picture), REG(edi, 0))
-ORIGINAL(0x571DE0, bool, Image_IsScreen3D, (void* target), STACK(0))
+bool Image_IsOnScreen3D(void* image);
 ORIGINAL(0x567E40, std::uint32_t, Color_ToInt, (const Colour* colour), REG(ecx, 0))
 ORIGINAL(0x5F6C70, const CanvasPlace*, Matrix3_TransformPoint, (const float* matrix, CanvasPlace* result, const CanvasPlace* place), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x56E240, void, D3DInterface_BltTriangles, (void* card, const Corner* corners, int count, const Colour* colour, int mode, void* picture, float x, float y, int smooth, int repeats),
@@ -34,7 +34,7 @@ void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
         picture->flags &= ~kEdgesToFill;
     }
     const int smooth = reinterpret_cast<const unsigned char*>(g)[0x4B];
-    if (Image_IsScreen3D(g->target)) {
+    if (Image_IsOnScreen3D(g->target)) {
         static_cast<PagePicture*>(triangles->picture)->drawnOnce = true;
         void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
         void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);

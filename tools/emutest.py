@@ -19,7 +19,7 @@ from survey import ROOT
 from emugarden import LONG, hint
 from emuhints import HINTS
 from emunudges import NUDGES, ALWAYS
-import emuintro, emuscreens, emucredits, emutexts, emufill, emublit
+import emuintro, emuscreens, emucredits, emutexts, emufill, emublit, emusave, emuplayers
 from emucases import more
 DLL, SOURCES = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release/pvzre.dll", pathlib.Path(os.environ.get("PVZRE_SOURCES", ROOT / "src/pvzre"))  # a copy, while others work on the sources
 AT = 0x40000000  # where our DLL lies in the emulator
@@ -160,6 +160,7 @@ class Bench:
         if sounds: from emusound import Sounds; self.outside = []; self.widgets = Sounds(self)
         if widgets: from emuwidgets import Widgets; self.outside = []; self.widgets = Widgets(self)  # windows of the framework
         if dialogs: import emudialogs; emudialogs.prepare(self)  # the game's own dialogs
+        self.area = area
         if area: self.outside = []; area.outfit(self)
         self.loaded = set(m.loaded)  # animations; what a run loads is forgotten with its memory
         self.fixed = getattr(self, "fixed", set()) | {m.u32(effects + 4 * i) + at + 0xC for i in (0, 2, 3) for at in ((0, 0x1C, 0x38) if i == 0 else (0,))}  # next free slot of the effects: a new one must not land on one that is there
@@ -259,13 +260,16 @@ class Area:
     """A part of the sources with a bench of its own, made when its first function is tested. A new one is a row in AREAS, nothing else here.
 
     outfit(bench) makes what lies around the level; made: the bench's other parts; checks(lines) -> {way: reason} finds ways that can not happen; long: functions that may take
-    many instructions; given: the outfit's widgets.case makes up the arguments; hidden: stand-ins hold the others, the function itself is the original's."""
-    def __init__(self, prefixes, outfit, checks=None, long=(), given=True, hidden=True, **made): self.prefixes, self.outfit, self.checks, self.long, self.given, self.hidden, self.made, self.kept = tuple(prefixes), outfit, checks, long, given, hidden, made, None
+    many instructions; given: the outfit's widgets.case makes up the arguments; hidden: stand-ins hold the others, the function itself is the original's; few: fewer cases for
+    slow functions; ends: their end parts are listed on their own in functions.csv; own(bench, address, *runs): is this difference in new memory none?"""
+    def __init__(self, prefixes, outfit, checks=None, long=(), given=True, hidden=True, few=None, ends=False, own=None, **made):
+        self.prefixes, self.outfit, self.checks, self.long, self.given, self.hidden, self.few, self.ends, self.own, self.made, self.kept = tuple(prefixes), outfit, checks, long, given, hidden, few or {}, ends, own, made, None
     def bench(self): self.kept = self.kept or Bench(area=self, **self.made); return self.kept
 def worn(kind): return lambda bench: setattr(bench, "widgets", kind(bench))
 AREAS = [
     Area([emufill.PREFIX], worn(emufill.Grounds), emufill.constants_checked),  # surfaces and small pictures, for what draws pixel by pixel
     Area([emublit.PREFIX], worn(emublit.Pictures)),  # pictures in memory and on surfaces
+    Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
 ]
 def area_of(source): return next((a for a in AREAS if source.startswith(a.prefixes)), None)
 CROWD = DESK = WIDGETS = DIALOGS = SOUNDS = None
@@ -646,9 +650,11 @@ def test(address, spec, cases, seed):
     parts = sorted({int(n, 16) for y in lines if y.mnemonic in ("mov", "push") for n in re.findall(r"(?<!\[)0x6[ef][0-9a-f]{4}$", y.op_str) if m.read(int(n, 16), 5) == b"anim_"}) if zoo else []; b.parts = {}
     visited = set(); front = {}  # conditions met in this run; cases that led to a condition not seen both ways yet
     b.keep_programs()
-    hook = m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address); m.u.ctl_flush_tb()
+    hooks = [m.u.hook_add(UC_HOOK_CODE, step, None, lines[0].address, lines[-1].address)]
+    if area and area.ends: hooks += [m.u.hook_add(UC_HOOK_CODE, step, None, t, t) for t in {t for ts in jumps.values() for t in ts} if not lines[0].address <= t <= lines[-1].address]  # end parts that functions.csv lists on their own
+    m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    wanted = [(a, t) for a, ts in jumps.items() for t in ts if f"{a:#x}->{t:#x}" not in never]; way = lambda: sum(x in seen for x in wanted); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG or area and name in area.long; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
+    wanted = [(a, t) for a, ts in jumps.items() for t in ts if f"{a:#x}->{t:#x}" not in never]; way = lambda: sum(x in seen for x in wanted); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG or area and name in area.long; cases = min(cases, area.few.get(name, cases)) if area else cases; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
     while ran < cases or (ran < 40 * cases and way() < len(wanted) and time.time() - start < SECONDS):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
@@ -765,17 +771,17 @@ def test(address, spec, cases, seed):
             if want["esp"] != got["esp"]: wrong.append(f"stack {want['esp'] - got['esp']} apart")
             wrong += [f"{r} not kept" for r in REGISTERS[result not in ("void", "float", "double"):] if want["regs"][r] == regs[r] != got["regs"][r]]
             if want["outside"] != got["outside"]: first = next((i for i, (x, y) in enumerate(zip(want["outside"], got["outside"])) if x != y), min(len(want["outside"]), len(got["outside"]))); wrong.append(f"calls outside, number {first}: {want['outside'][first:first + 3]}, ours {got['outside'][first:first + 3]}")
-            if want["memory"] != got["memory"]: at = sorted(a for a in want["memory"].keys() | got["memory"].keys() if want["memory"].get(a) != got["memory"].get(a) and not own_variable(b, a, want["memory"], got["memory"])); at and wrong.append(f"memory at {', '.join(f'{a:#x}' for a in at[:4])}")
+            if want["memory"] != got["memory"]: at = sorted(a for a in want["memory"].keys() | got["memory"].keys() if want["memory"].get(a) != got["memory"].get(a) and not own_variable(b, a, want["memory"], got["memory"])); at and wrong.append(f"memory at {', '.join(f'{a:#x} ({want['memory'].get(a)}, ours {got['memory'].get(a)})' for a in at[:4])}")
         if wrong: bad.append((f"({', '.join(f'{a[1]}={v:#x}' for a, v in zip(args, [stack[int(p[1:])] if p.startswith('s') else regs[p] for p in places]))}) with {{{', '.join(f'{a:#x}: {v:#x}' for (a, _), v in pokes.items())}}}", "; ".join(wrong)))
         if len(bad) >= 5: break
-    m.u.hook_del(hook)
+    for hook in hooks: m.u.hook_del(hook)
     [m.u.mem_write(a, x) for a, x in selves.items()]; selves and m.u.ctl_flush_tb(); source.startswith("game/draw_") and emudraw.end(b); emutexts.end(b); emucredits.end(b)
     left = [f"{a:#x}->{t:#x}" for a, ts in jumps.items() for t in ts if (a, t) not in seen]
     return address, dict(name=name, source=source, cases=done, skipped=skipped, bad=bad, ways=2 * len(jumps), left=left, seconds=time.time() - start)
 def own_variable(b, a, *runs):
     """New memory where both runs hold an address on the stack: a container among the function's own variables is known there to its helper record, and ours lie elsewhere."""
     word = lambda run: int.from_bytes(bytes(run.get(i, b.base[i >> 12][i & 4095]) for i in range(a & ~3, (a & ~3) + 4)), "little")
-    return a >= b.free and all(0x0F000000 <= word(run) < 0x0F100000 for run in runs)
+    return a >= b.free and (all(0x0F000000 <= word(run) < 0x0F100000 for run in runs) or b.area and b.area.own and b.area.own(b, a, *runs))
 def excused():
     path = ROOT / "re/unreachable.csv"
     out = {}
