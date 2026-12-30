@@ -99,18 +99,19 @@ static_assert(sizeof(ParticleLook) == 0x2C);
 
 float Vector_Length(const Point* vector);
 Point* Vector_Normalise(Point* result, const Point* vector);
+
 namespace effects {
 ORIGINAL(0x436E20, float, Math_Cos, (float angle), STACK(0))
 ORIGINAL(0x422D30, float, Math_Sin, (float angle), STACK(0))
 ORIGINAL(0x6A20EB, void, Crt_srand, (std::uint32_t seed), STACK(0))
 ORIGINAL(0x6A20FD, int, Crt_rand, (), REG(eax, 0))
 ORIGINAL(0x6A0DB3, int, Crt_stricmp, (const char* a, const char* b), STACK(1) STACK(0))
-ORIGINAL(0x527340, Particles*, Pool_AddSystem, (ParticlePools* pools), REG(edx, 0))
-ORIGINAL(0x5273D0, Emitter*, Pool_AddEmitter, (Pool<Emitter>* pool), REG(edi, 0))
-ORIGINAL(0x527460, Particle*, Pool_AddParticle, (Pool<Particle>* pool), REG(esi, 0))
-ORIGINAL(0x527240, void, List_AddFirst, (EffectList* list, const std::uint32_t* id), STACK(1) REG(ebx, 0))
-ORIGINAL(0x5272C0, void, List_AddLast, (EffectList* list, const std::uint32_t* id), STACK(1) REG(ebx, 0))
 
+void List_AddFirst(EffectList* list, const std::uint32_t* id);
+void List_AddLast(EffectList* list, const std::uint32_t* id);
+Particles* Pool_AddSystem(ParticlePools* pools);
+Emitter* Pool_AddEmitter(Pool<Emitter>* pool);
+Particle* Pool_AddParticle(Pool<Particle>* pool);
 Particle* Emitter_SpawnParticle(Emitter* emitter, int number, int count);
 void Emitter_ApplyField(const FieldRow* field, Emitter* emitter, int number, float time);
 void Emitter_CrossFade(Emitter* from, Emitter* to);

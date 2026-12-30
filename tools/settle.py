@@ -38,18 +38,28 @@ def main():
             if not name: return m[0]
             if name != m[3]: other.append(f"{path.name}: {m[1]} is {m[3]} here and {name} where it is written")
             places = m[5] + (" REG(ecx, 0)" if m[0].startswith("THIS_AND") else "")  # its short form for functions of an object
-            if called(places) != taken[int(m[1], 16)]: other.append(f"{path.name}: {name} gets its arguments from {called(places)} here, from {taken[int(m[1], 16)]} where it is written: another order"); return m[0]
+            mine = types(m[4]); there = taken[int(m[1], 16)]; here_from = called(places) if mine else there
+            if sorted(here_from) != sorted(there[:len(here_from)] if mine else there): other.append(f"{path.name}: {name} gets its arguments from {here_from} here, from {there} where it is written"); return m[0]
+            order = [here_from.index(p) for p in there] if mine else []
             count += 1; written = re.search(rf"^([\w:<>*& ]+?[ *&]){name}(\((?:[^()]|\([^()]*\))*\)) *{{", whole, re.M)
             if not written: other.append(f"{path.name}: the head of {name} was not found"); return m[0]
-            head = f"{written[1].rstrip()} {name}{written[2]};"; same = types(written[2]) == types(m[4]); here = m[2].strip()
-            if same and name == m[3]: return head  # with the types it has where it is written
-            if same and path.suffix == ".cpp" and not re.search(rf"\b{name}\b", text): renamed[m[3]] = name; return head
+            head = f"{written[1].rstrip()} {name}{written[2]};"; same = types(written[2]) == mine and order == sorted(order); here = m[2].strip()
+            if same and name == m[3]: return hand_out(head, m.start())  # with the types it has where it is written
+            if same and path.suffix == ".cpp" and not re.search(rf"\b{name}\b", text): renamed[m[3]] = name; return hand_out(head, m.start())
             if len(types(written[2])) != len(types(m[4])): other.append(f"{path.name}: {m[3]} has {len(types(m[4]))} arguments, {name} {len(types(written[2]))}"); return m[0]
             kinds = sorted(t for t in set(re.findall(r"\b[A-Z]\w+", written[1] + " ".join(types(written[2])))) if t in structs)
             names = [re.sub(r"\s*\[\]$", "", x).split()[-1].strip("*&") if len(re.findall(r"\w+", x)) > 1 + x.strip().startswith("const") else f"a{i}" for i, x in enumerate(parts(m[4]))]
             heading = ", ".join(f"{t} {n}" for t, n in zip(types(m[4]), names)); begin = "".join(f"struct {t}; " for t in kinds)
-            return f"{begin}{head}\ninline {here} {m[3]}({heading}) {{ return Same<{here}>({name}{''.join(', ' + n for n in names)}); }}"  # another view of the same records
-        renamed = {}; text = LINE.sub(settled, text)
+            kind = f"{written[1].strip()} (*)({', '.join(types(written[2]))})"; first = hand_out(begin + head, m.start())
+            return first + "\n" * bool(first) + f"inline {here} {m[3]}({heading}) {{ return Same<{here}>(static_cast<{kind}>(pvzre::{name}){''.join(', ' + names[i] for i in order)}); }}"  # another view of the same records
+        renamed = {}; out_of = {}; before = text
+        def hand_out(line, at):
+            """A declaration belongs into the space where the function is written: out of a named space inside it."""
+            inner = [n for n in re.finditer(r"^namespace (\w+) \{\n(?:.*\n)*?\}  // namespace \1\n", before, re.M) if n[1] != "pvzre" and n.start() < at < n.end()]
+            if not inner: return line
+            out_of.setdefault(inner[-1][1], []).append(line); return ""
+        text = LINE.sub(settled, text)
+        for space, lines in out_of.items(): text = text.replace(f"\nnamespace {space} {{\n", "\n" + "\n".join(lines) + f"\nnamespace {space} {{\n", 1)
         for old, name in renamed.items(): text = re.sub(rf"\b{old}\b", name, text)
         new = outside(text, known)
         if new != texts[path] and "--check" not in sys.argv: path.write_text(new, encoding="utf-8", newline="\n")

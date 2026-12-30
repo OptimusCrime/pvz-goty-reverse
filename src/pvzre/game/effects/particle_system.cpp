@@ -26,7 +26,7 @@ void ParticleSystem_Construct(Particles* system, float x, float y, SystemKind* d
         List_AddLast(&system->emitters, &e->id);
     }
 }
-// not proven yet: REPLACE_VOID(0x524610, 16, ParticleSystem_Construct, s0, s1, s2, s3, ecx, edx)
+REPLACE_VOID(0x524610, 16, ParticleSystem_Construct, s0, s1, s2, s3, ecx, edx)
 
 // Nothing when the system or its emitters would not fit in.
 Particles* Effects_AddParticles(ParticlePools* pools, float x, float y, int drawOrder, int kind) {
@@ -37,7 +37,7 @@ Particles* Effects_AddParticles(ParticlePools* pools, float x, float y, int draw
     ParticleSystem_Construct(system, x, y, data, drawOrder, kind);
     return system;
 }
-// not proven yet: REPLACE(0x5271E0, 16, Effects_AddParticles, esi, s0, s1, s2, s3)
+REPLACE(0x5271E0, 16, Effects_AddParticles, esi, s0, s1, s2, s3)
 
 void ParticleSystem_End(Particles* system) {
     EachEmitter(system, [&](Emitter& e) {
@@ -48,7 +48,7 @@ void ParticleSystem_End(Particles* system) {
     ClearList(system->emitters);
     system->gone = true;
 }
-// not proven yet: REPLACE_VOID(0x524840, 4, ParticleSystem_End, s0)
+REPLACE_VOID(0x524840, 4, ParticleSystem_End, s0)
 
 // It is over when no emitter is at work any more; one that something goes over to counts as long as it has particles.
 void Particles_UpdateSystem(Particles* system) {
@@ -60,10 +60,10 @@ void Particles_UpdateSystem(Particles* system) {
     });
     if (!works) system->gone = true;
 }
-// not proven yet: REPLACE_VOID(0x525AF0, 4, Particles_UpdateSystem, s0)
+REPLACE_VOID(0x525AF0, 4, Particles_UpdateSystem, s0)
 
 void ParticleSystem_SetPosition(Particles* system, float x, float y) { EachEmitter(system, [&](Emitter& e) { Emitter_SetPosition(&e, x, y); }); }
-// not proven yet: REPLACE_VOID(0x526BC0, 8, ParticleSystem_SetPosition, edi, s0, s1)
+REPLACE_VOID(0x526BC0, 8, ParticleSystem_SetPosition, edi, s0, s1)
 
 // All its emitters, or those of one name.
 void ParticleSystem_SetColour(Particles* system, const int* colour, const char* maybe) {
@@ -72,13 +72,13 @@ void ParticleSystem_SetColour(Particles* system, const int* colour, const char* 
         for (int i = 0; i < 4; ++i) e.colour[i] = colour[i];
     });
 }
-// not proven yet: REPLACE_VOID(0x526CE0, 8, ParticleSystem_SetColour, s0, s1, ebx)
+REPLACE_VOID(0x526CE0, 8, ParticleSystem_SetColour, s0, s1, ebx)
 
 void Particles_SetExtraDraw(Particles* system, bool on) { EachEmitter(system, [&](Emitter& e) { e.extraLight = on; }); }
-// not proven yet: REPLACE_VOID(0x526D50, 0, Particles_SetExtraDraw, esi, edx)
+REPLACE_VOID(0x526D50, 0, Particles_SetExtraDraw, esi, edx)
 void Particles_SetImage(Particles* system, void* picture) { EachEmitter(system, [&](Emitter& e) { e.picture = picture; }); }
-// not proven yet: REPLACE_VOID(0x526D80, 0, Particles_SetImage, edx, esi)
+REPLACE_VOID(0x526D80, 0, Particles_SetImage, edx, esi)
 void Particles_ScaleAll(Particles* system, float scale) { EachEmitter(system, [&](Emitter& e) { e.scale = scale; }); }
-// not proven yet: REPLACE_VOID(0x526DB0, 4, Particles_ScaleAll, edx, s0)
+REPLACE_VOID(0x526DB0, 4, Particles_ScaleAll, edx, s0)
 }  // namespace effects
 }  // namespace pvzre

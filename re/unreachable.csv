@@ -1299,6 +1299,75 @@ Player_DeleteFiles,0x470944->0x470953,"its own text is 'userdata/' and the name 
 Player_DeleteFiles,0x470960->0x47096f,"its own text is 'userdata/' and the name of the file, with a folder or without: always 16 letters or more, so never inside the record"
 Player_SaveToCloud,0x470e16->0x470e25,"its own text is 'userdata/game%d_%d.dat', with a folder or without: always 16 letters or more, so never inside the record"
 Player_SaveToCloud,0x470e75->0x470e77,"the writer is made in the function itself, over new memory: it never has a file"
+Effects_Construct,0x449a0e->0x449a50,"new gives memory or throws, never nothing"
+Effects_Construct,0x449a60->0x449a78,"new gives memory or throws, never nothing"
+Effects_Construct,0x449a89->0x449aa1,"new gives memory or throws, never nothing"
+Effects_Construct,0x449ab2->0x449aca,"new gives memory or throws, never nothing"
+Effects_Destruct,0x449b6a->0x449b7c,the same pointer was not nothing just before
+Effects_Destruct,0x449bb2->0x449bb9,the same pointer was not nothing just before
+Effects_Destruct,0x449bee->0x449bff,the same pointer was not nothing just before
+Effects_Destruct,0x449c3a->0x449c4b,the same pointer was not nothing just before
+Particle_Draw,0x52699e->0x526ad5,what a particle looks like is always known: 0x525e10 never says no
+Particle_ValuesNow,0x526309->0x52657a,the function itself never says no
+ParticleSystems_Empty,0x44b004->0x44b006,ending a system has emptied its list of emitters
+ParticleSystems_Empty,0x44b019->0x44b006,ending a system has emptied its list of emitters
+ParticleSystems_Empty,0x44b019->0x44b01b,ending a system has emptied its list of emitters
+ParticleSystem_End,0x52487a->0x52487c,freeing the particles has emptied the list
+ParticleSystem_End,0x524895->0x524880,freeing the particles has emptied the list
+ParticleSystem_End,0x524895->0x524897,freeing the particles has emptied the list
+Particles_FreePools,0x526ff1->0x526ff3,0x527110 has freed all three pools just before
+Particles_FreePools,0x52701c->0x52701e,0x527110 has freed all three pools just before
+Particles_FreePools,0x527041->0x527043,0x527110 has freed all three pools just before
+Emitter_SpawnParticle,0x524b1b->0x524b4b,the table of names knows five shapes (0 to 4)
+Emitter_SpawnParticle,0x524bf0->0x524dd6,the table of names knows five shapes (0 to 4)
+Particle_Update,0x5258a7->0x5258a9,below 0 the original adds 0 until it is not: it would never come back
+Particle_Update,0x5258c1->0x5258ad,below 0 the original adds 0 until it is not: it would never come back
+Particle_Update,0x5258c1->0x5258c3,below 0 the original adds 0 until it is not: it would never come back
+Particle_Remove,0x525c69->0x525c6b,a particle is always in the list of its emitter
+Particle_Remove,0x525c5b->0x525c6b,a particle is always in the list of its emitter
+WeightedPick,0x51f8a1->0x51f8a3,the number drawn is below the sum of the weights
+WeightedPick_Grid,0x51f91c->0x51f91e,the number drawn is below the sum of the weights
+WeightedPick,0x51f88c->0x51f8aa,with nothing to choose from the random number divides by 0 before
+WeightedPick_Grid,0x51f905->0x51f928,with nothing to choose from the random number divides by 0 before
+Colour_Flash,0x5213e7->0x5213e9,the grey is at least 55
+Trail_Draw,0x52a67a->0x52aca1,two places at least were asked for before
+BlockPool_OfSize,0x5219be->0x5219cf,a new store always has sixteen pieces in a block
+Particle_LoadDefinition,0x523e8b->0x523e8d,without its file the game has ended before
+Particle_LoadDefinition,0x523eaa->0x523eb6,without its file the game has ended before
+Particle_LoadDefinition,0x523eaa->0x523eac,without its file the game has ended before
+Particle_LoadDefinition,0x523eb4->0x523ebc,without its file the game has ended before
+Particle_LoadDefinition,0x523eb4->0x523eb6,without its file the game has ended before
+Trail_Load,0x52a105->0x52a107,without its file the game has ended before
+Reanim_PrepareTable,0x47b85e->0x47b883,no memory: the program would have ended
+Reanim_PrepareTable,0x47b892->0x47b8f2,there are always 144 animations
+Reanim_EnsureLoaded,0x47b774->0x47b776,without its file the game has ended before
+Reanim_EnsureLoaded,0x47b796->0x47b7a2,without its file the game has ended before
+Reanim_EnsureLoaded,0x47b796->0x47b798,without its file the game has ended before
+Reanim_EnsureLoaded,0x47b7a0->0x47b7a8,without its file the game has ended before
+Reanim_EnsureLoaded,0x47b7a0->0x47b7a2,without its file the game has ended before
+Pictures_LoadNext,0x5217b3->0x5217b9,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217b7->0x5217b9,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217d2->0x5217d4,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217e1->0x5217e7,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217e1->0x5217e3,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5217f2->0x5217f4,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x521810->0x521812,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52181f->0x521825,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52181f->0x521821,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x521830->0x521832,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52189a->0x5218a0,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x52189e->0x5218a0,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218b9->0x5218bb,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218c8->0x5218ce,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218c8->0x5218ca,"the library checks its iterator, which always belongs to the list and is not at its end"
+Pictures_LoadNext,0x5218d9->0x5218db,"the library checks its iterator, which always belongs to the list and is not at its end"
+Resources_EnterPicture,0x5216e4->0x5216f0,no memory: the program would have ended
+Reanim_LoadDefinition,0x47955c->0x47955e,without its file the game has ended before
+Definition_Load,0x448df0->0x448dff,the path with its folder and ending is never as short as 15 letters
+Definition_Load,0x448e1b->0x448e1d,the path with its folder and ending is never as short as 15 letters
+Definition_LoadImage,0x448337->0x448339,the names of the four folders are short
+Definition_LoadImage,0x4483dc->0x4483de,the name of no other picture is always empty
+Compiled_ReadList,0x448646->0x448665,a list of less than nothing would ask for more memory than there is
 Zombatar_ButtonReleased,0x5332d0->0x533304,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332d0->0x5332d2,the jump table behind the code read as instructions
 Zombatar_ButtonReleased,0x5332e0->0x533312,the jump table behind the code read as instructions

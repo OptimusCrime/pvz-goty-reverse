@@ -93,7 +93,7 @@ void Particle_ApplyField(const FieldRow* field, int number, Emitter* emitter, fl
         default: break;  // the one for emitters has nothing to do here
     }
 }
-// not proven yet: REPLACE_VOID(0x524FA0, 8, Particle_ApplyField, ecx, eax, s0, s1, esi)
+REPLACE_VOID(0x524FA0, 8, Particle_ApplyField, ecx, eax, s0, s1, esi)
 
 // An emitter is only moved along a curve; everything else in its list is for particles.
 void Emitter_ApplyField(const FieldRow* field, Emitter* emitter, int number, float time) {
@@ -104,6 +104,6 @@ void Emitter_ApplyField(const FieldRow* field, Emitter* emitter, int number, flo
     emitter->x = static_cast<float>(static_cast<double>(x) - beforeX + emitter->x);
     emitter->y = static_cast<float>(static_cast<double>(y) - beforeY + emitter->y);
 }
-// not proven yet: REPLACE_VOID(0x5254F0, 4, Emitter_ApplyField, esi, edi, eax, s0)
+REPLACE_VOID(0x5254F0, 4, Emitter_ApplyField, esi, edi, eax, s0)
 }  // namespace effects
 }  // namespace pvzre

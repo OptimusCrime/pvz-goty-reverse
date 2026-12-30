@@ -9,7 +9,7 @@ float ValueOf(const FloatTrack& track, float time, float chance) { return FloatT
 
 // Before the first update there is no value yet: 0.
 float Particle_TrackValue(const FloatTrack* track, float time, float chance) { return time < 0 ? 0.0f : ValueOf(*track, time, chance); }
-// not proven yet: REPLACE_VOID(0x524F70, 0, Particle_TrackValue, s0, s1, s2)
+REPLACE_VOID(0x524F70, 0, Particle_TrackValue, s0, s1, s2)
 
 namespace {
 // On the way from one look to another. A value that only one of them has is taken from that one.
@@ -60,6 +60,6 @@ bool Particle_ValuesNow(Particle* particle, ParticleLook* look) {
     look->hasPlace |= was.hasPlace;
     return true;
 }
-// not proven yet: REPLACE(0x525E10, 0, Particle_ValuesNow, s0, s1)
+REPLACE(0x525E10, 0, Particle_ValuesNow, s0, s1)
 }  // namespace effects
 }  // namespace pvzre

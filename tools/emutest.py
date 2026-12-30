@@ -11,7 +11,7 @@ with every condition seen both ways, or with the open ones listed in re/unreacha
 """
 import collections, csv, os, pathlib, random, re, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor
-import pefile, emulate, emuboard, emuparticles, emudraw, emudialogs
+import pefile, emulate, emuboard, emudefinitions, emuparticles, emudraw, emudialogs
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_FP0, UC_X86_REG_FPSW
 from brief import MD, IMG, ROWS, offset
@@ -36,10 +36,10 @@ def functions():
         s = path.read_text(encoding="utf-8")
         for m in LINE.finditer(s):
             address, pops, name, places = int(m[1], 16), int(m[2]), m[3], m[4].replace(" ", "").split(",")
-            d = re.search(rf"^([\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
+            d = re.search(rf"^((?:const )?[\w:]+\*?) {name}\(([^)]*)\)", s, re.M)
             if not d: raise SystemExit(f"{path.name}: no declaration of {name} at the start of a line")
             args = [(*re.sub(r"\s*/\*.*?\*/", "", a).strip().rsplit(" ", 1), "unnamed")[:2] for a in d[2].split(",") if a.strip()]
-            args = [x for k, n in args for x in (((k, n),) if k != "double" else (("double", n), ("double", n + " high")))]  # two places on the stack
+            args = [x for k, n in args for x in {"double": (("double", n), ("double", n + " high")), "Text": tuple(("Text", f"{n} {i}") for i in range(7))}.get(k, ((k, n),))]  # two places on the stack, seven for a text by value
             if not args: places = []  # the bridge wants a place even so
             if len(args) != len(places): raise SystemExit(f"{name}: {len(args)} arguments, {len(places)} places")
             out[address] = name, pops, places, d[1], args, "game/" + path.name; FILES[address] = path.relative_to(SOURCES).as_posix()
@@ -270,6 +270,7 @@ AREAS = [
     Area([emufill.PREFIX], worn(emufill.Grounds), emufill.constants_checked),  # surfaces and small pictures, for what draws pixel by pixel
     Area([emublit.PREFIX], worn(emublit.Pictures)),  # pictures in memory and on surfaces
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
+    Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
 ]
 def area_of(source): return next((a for a in AREAS if source.startswith(a.prefixes)), None)
 CROWD = DESK = WIDGETS = DIALOGS = SOUNDS = None
@@ -752,6 +753,7 @@ def test(address, spec, cases, seed):
         if name in NUDGES and rng.random() < (.9 if name in ALWAYS else .3):
             def give(argument, v): [stack.__setitem__(int(p[1:]), v & 0xFFFFFFFF) if p.startswith("s") else regs.__setitem__(p, v & 0xFFFFFFFF) for p, (_, arg) in zip(places, args) if arg == argument]
             NUDGES[name](b, pokes, {arg: stack[int(p[1:])] if p.startswith("s") else regs[p] for p, (_, arg) in zip(places, args)}, give, rng)
+        if source.startswith(emudefinitions.PREFIXES): b.definitions.case(pokes, name, places, args, regs, stack, pops, rng)
         for at, size in pokes:  # the waves hold only the 33 kinds there are (-1: the end): others count beyond the list of the kinds, onto the way back
             if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
         def put(): [b.poke(at, v.to_bytes(size, "little")) for (at, size), v in pokes.items()]
@@ -792,7 +794,7 @@ def excused():
             if first <= y.address <= last and JUMPS(y): out.update({(r["function"], f"{y.address:#x}->{t:#x}"): r["reason"] for t in (int(y.op_str, 16), y.address + y.size)})
     from emuwidgets import checks
     import emusound
-    out.update(emudialogs.checks(functions(), code))
+    out.update(emudialogs.checks(functions(), code)); out.update(emudefinitions.checks(functions(), code))
     for a, spec in functions().items():  # the library's checks in the framework, compiled without optimisation
         if spec[5].startswith("game/widget_"): out.update({(spec[0], w): r for w, r in checks(code(a)).items()})
         if spec[5].startswith("game/sound_"): out.update({(spec[0], w): r for w, r in emusound.checks(code(a)).items()})
