@@ -87,7 +87,7 @@ def argument(c, kind, arg):
         if arg == "map" and re.search("Construct|MakeHead$", c.name): return [c.junk(0x20)]
         if arg == "other" and tree and "Assign" in c.name and c.yes(.15): return [tree.at]
         tree = Tree(c, name); trees.append(tree)
-        if arg == "map" and c.yes(.05) and (not c.name.startswith("Game") or re.search("(StringMap|StringBoolMap)_Find$", c.name)) and re.search("Add|Find|Bounds|EraseRange|Insert|Erase$|FreeAll|FindOrAdd", c.name):  # no map at all: the original reads from the beginning of memory before it looks
+        if arg == "map" and c.yes(.05) and (not c.name.startswith("Game") or re.search("(StringMap|StringBoolMap|PlayerMap)_Find$", c.name)) and re.search("Add|Find|Bounds|EraseRange|Insert|Erase$|FreeAll|FindOrAdd", c.name):  # no map at all: the original reads from the beginning of memory before it looks
             c.put(0x18, tree.head, tree.count); tree.used = 0; tree.at = 0; return [0]
         return [tree.at]
     if tree is None: tree = Tree(c, name); trees.append(tree)
