@@ -15,27 +15,6 @@ REAL = {0x10}  # noted, then done by the original: removing goes on until nothin
 CONTENT = {(0x5C, 0): 9, (0x64, 0): 9, (0x6C, 0): 9, (0x88, 1): 16, (0x8C, 2): 16, (0x100, 1): 16}  # these point to something on the stack: what is there counts
 ASSERT = 0x6A05B2  # the library's own check of an iterator failed: the program stops
 
-PROPOSED = {  # ways that can not happen, for re/unreachable.csv
-    ("WidgetManager_SetFocus", "0x54f059->0x54f077"): "the focus was set to the new widget right before, and that one is not 0 (0x54f028)",
-    ("WidgetContainer_RemoveAll", "0x54bca7->0x54bcbc"): "a child in the list is never 0: the only way into it, 0x54bd50, writes into the child",
-}
-PROPOSED["Widgets_FindAt", "0x54c325->0x54c327"] = "it answers 0 only behind its loop (0x54c3f2), where it also sets found to 0, so nothing with found set is not seen by the one that called it"
-MEMORY = "new gives memory or throws, never nothing"
-PROPOSED |= {(n, w): MEMORY for n, ws in (("ButtonWidget_Draw", ("0x559ea1->0x559ede", "0x559f04->0x559f12")), ("DialogButton_Draw", ("0x55ccd6->0x55cd1f", "0x55cd51->0x55cd62")), ("HyperlinkWidget_Draw", ("0x555cc7->0x555d04", "0x555d2a->0x555d38")),
-    ("Dialog_EnsureFonts", ("0x55b9b0->0x55b9ec", "0x55ba1b->0x55ba29", "0x55ba54->0x55ba91", "0x55bac0->0x55bace")), ("Widget_WriteNumberFromStrip", ("0x550f8a->0x550f9f",))) for w in ws}
-PROPOSED["Dialog_Resize", "0x55c586->0x55c6e7"] = "with the first two buttons and without the third the way before (0x55c44b) was taken"
-PROPOSED |= {("Widget_Layout", w): "the value is one bit, from 1 to 0x200000 (0x55110c, 0x551113, 0x55138b), so no value lies between those asked for" for w in ("0x55116f->0x55138b", "0x5511b0->0x5511b6", "0x5511c2->0x5511c8", "0x55120d->0x551213", "0x55121f->0x551225", "0x551254->0x55125a", "0x551266->0x55126c")}
-PROPOSED |= {("Widget_Layout", w): "not code: the addresses the jump at 0x55117f goes to, behind the function's ret" for w in ("0x5513c0->0x5513d4", "0x5513c0->0x5513c2")}
-PROPOSED["EditWidget_IsPartOfWord", "0x5570e4->0x5570f8"] = "a letter is -128 to 127, so as a number without sign it is below 0x80 or above 0xffffff7f, never 0xc0 to 0xff"
-PROPOSED["EditWidget_HiliteWord", "0x55954e->0x559565"] = "the caret was before the end (0x559475) and the loop before only moves it while it is before the last letter (0x5594f4)"
-PROPOSED |= {("ScrollbarWidget_Construct", w): MEMORY for w in ("0x552464->0x552495", "0x5524e8->0x55251a")} | {("ListWidget_Sort", w): MEMORY for w in ("0x55432a->0x55436d", "0x554660->0x554677")}
-PROPOSED |= {("ScrollbarWidget_Construct", w): "the bar's own address, which the new button is told, is never 0: its fields were written right before" for w in ("0x55246a->0x552479", "0x5524ee->0x5524fe")}
-PROPOSED |= {("ScrollbarWidget_Destruct", w): "the same button was not 0 right before, and taking it out (0x54c000) writes nothing into these fields of the bar" for w in ("0x5526e9->0x5526fe", "0x552739->0x55274e")}
-PROPOSED["EditWidget_Draw", "0x556b25->0x556b43"] = "the second drawing was drawn on before, so it is there"
-PROPOSED["EditWidget_Draw", "0x556515->0x55655e"] = MEMORY; PROPOSED["EditWidget_Draw", "0x556590->0x5565a1"] = "the flag was set with the name of the font (0x55652a), which only a missing block of memory would leave out"
-PROPOSED |= {("Dialog_Construct", w): MEMORY for w in ("0x55ae43->0x55ae8c", "0x55aeca->0x55af13", "0x55b17a->0x55b1c6", "0x55b2be->0x55b309")}
-PROPOSED |= {("Dialog_Construct", w): "the dialog's own address, which the new button is told, is never 0: its fields were written before" for w in ("0x55ae4c->0x55ae62", "0x55aed3->0x55aee9", "0x55b183->0x55b199", "0x55b2c7->0x55b2dc")}
-PROPOSED["EditWidget_FocusCursor", "0x5590b1->0x5590b3"] = "the caret lies before the first letter seen, which is at most 0 here: a caret below 0 can not be, and the loop would never end with it"
 def follow(a):
     while IMG[offset(a)] == 0xE9: a = a + 5 + struct.unpack("<i", IMG[offset(a) + 1:offset(a) + 5])[0]
     return a

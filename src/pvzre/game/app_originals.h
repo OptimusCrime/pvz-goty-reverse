@@ -263,7 +263,9 @@ void Intro_Start(Intro* intro);
 ORIGINAL(0x5E0890, void, App_FrameworkPlaySample, (App* app, int sound), STACK(1) REG(ecx, 0))
 ORIGINAL(0x6052F0, int, RandomBelow, (int limit), STACK(0))
 ORIGINAL(0x605310, float, RandomFloatBelow, (float limit), STACK(0))
-ORIGINAL(0x62DB90, std::uint32_t, MusicOutput_Order, (void* output, int copy), STACK(1) REG(ecx, 0))
+struct BassPlayer;
+int BassMusicInterface_GetMusicOrder(BassPlayer* player, int number);
+inline std::uint32_t MusicOutput_Order(void* player, int copy) { return static_cast<std::uint32_t>(BassMusicInterface_GetMusicOrder(static_cast<BassPlayer*>(player), copy)); }  // the row above, the place in the order below
 float Curve_BetweenTimes(int start, int end, int now, float from, float to, CurveKind curve);
 // Effects
 ORIGINAL(0x47C750, Animation*, Effects_AddReanim, (Pool<Animation>* animations), REG(edi, 0))
