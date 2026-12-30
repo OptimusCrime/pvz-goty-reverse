@@ -3,6 +3,7 @@
 
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
+#include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
 
 namespace pvzre {
@@ -41,8 +42,8 @@ int Credits_DrawLinePair(const Text* what, int y, Graphics* g, const Text* who) 
         void* const font = g_fontMessageBig;
         MadeWords heading;
         Text_Lookup(&heading, &name);
-        const int width = CallVirtual<int>(font, 0x1C, static_cast<const Text*>(&heading));
-        CallVirtual<void>(font, 0x28, g, kMiddle - width / 2, y + kHeadingBase, static_cast<const Text*>(&heading), &colour, &g->look[kClipAt]);
+        const int width = CallVirtual<int>(font, kFontWidth, static_cast<const Text*>(&heading));
+        CallVirtual<void>(font, kFontDraw, g, kMiddle - width / 2, y + kHeadingBase, static_cast<const Text*>(&heading), &colour, &g->look[kClipAt]);
         return y + kHeadingHigh;
     }
     const int left = Credits_DrawLeftText(what, g, y), right = Credits_DrawRightText(who, g, y);
@@ -97,7 +98,7 @@ void Credits_DrawRays(Graphics* g, float x, float y, float angle) {
     const auto corner = [&](int i, float u, float v) { return Corner{atX[i], atY[i], u, v, colour}; };
     const Corner corners[6] = {corner(0, 0, 0), corner(1, 1, 0), corner(3, 0, 1), corner(3, 0, 1), corner(1, 1, 0), corner(2, 1, 1)};
     const Rect page{0, 0, 800, 600};
-    CallVirtual<void>(g->target, 0x38, picture, corners, 2, &page, &g_white, kAdded, 0.0f, 0.0f, static_cast<int>(IsSmoothed(*g)));
+    CallVirtual<void>(g->target, kTargetTriangles, picture, corners, 2, &page, &g_white, kAdded, 0.0f, 0.0f, static_cast<int>(IsSmoothed(*g)));
 }
 REPLACE_VOID(0x4391B0, 0, Credits_DrawRays, edi, s0, s1, s2)
 

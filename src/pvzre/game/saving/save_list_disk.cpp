@@ -1,4 +1,5 @@
 // The list of players on the disk and in the cloud (re/user_file.md, re/app_life.md).
+#include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
@@ -33,7 +34,7 @@ void RebuildInCloud(App* app) {
         PlayerList_Insert(list, &name, &player, &number);
     }
     PlayerList_SaveToCloud(list);
-    if (list) CallVirtual<void*>(list, 0, 1);
+    if (list) CallVirtual<void*>(list, kDelete, 1);
 }
 // Fetches the list into the folder of the disk. True if it is there only for a moment.
 bool FetchFromCloud(App* app, const Text* path) {

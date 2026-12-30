@@ -1,5 +1,6 @@
 // Buttons, links and check boxes (re/framework_input.md).
 #include "framework/widgets/widget_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void Widget_MouseMove(void*, int, int) {}
@@ -227,7 +228,7 @@ REPLACE_VOID(0x555E90, 0, HyperlinkWidget_MouseLeave, ecx)
 
 void Checkbox_SetChecked(Checkbox* box, bool checked, bool tell) {
     box->checked = checked;
-    if (tell && box->listener) CallVirtual<void>(box->listener, 0, box->id, static_cast<int>(checked));
+    if (tell && box->listener) CallVirtual<void>(box->listener, kListenerFirst, box->id, static_cast<int>(checked));
     Tell(box, slot::Mark);
 }
 REPLACE_VOID(0x5597A0, 8, Checkbox_SetChecked, ecx, s0, s1)

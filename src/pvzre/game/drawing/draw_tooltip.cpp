@@ -1,6 +1,7 @@
 // The little window beside the pointer: a heading, a warning and a text in lines (re/dialogs.md).
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct TextList { void* proxy; int unused[2]; Text* first; Text* last; Text* end; };  // the original's list of texts
@@ -20,9 +21,9 @@ inline void*& g_fontHeading = *reinterpret_cast<void**>(0x72ECF0);
 inline void*& g_fontText = *reinterpret_cast<void**>(0x72EF74);
 inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
 TipTexts& TextsOf(ToolTip* tip) { return *reinterpret_cast<TipTexts*>(tip); }
-int Ascent(void* font) { return CallVirtual<int>(font, 0x4); }
-int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, 0x1C, text); }
-int WidthOf(void* font, char letter) { return CallVirtual<int>(font, 0x20, static_cast<int>(static_cast<unsigned char>(letter))); }
+int Ascent(void* font) { return CallVirtual<int>(font, kFontAscent); }
+int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }
+int WidthOf(void* font, char letter) { return CallVirtual<int>(font, kFontLetterWidth, static_cast<int>(static_cast<unsigned char>(letter))); }
 
 struct Lines : TextList {
     Lines() { Vector_Construct40a6b0(this); }

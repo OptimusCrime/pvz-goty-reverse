@@ -5,6 +5,7 @@
 #include "framework/misc/text_maps.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct ResourceManager;
@@ -156,7 +157,7 @@ struct LocalBuffer : Buffer {
     LocalBuffer(const LocalBuffer&) = delete; LocalBuffer& operator=(const LocalBuffer&) = delete;
     ~LocalBuffer() { Buffer_Destruct(this); }
 };
-template <class T> void Delete(T* object) { if (object) CallVirtual<void*>(object, 0, 1); }
+template <class T> void Delete(T* object) { if (object) CallVirtual<void*>(object, kDelete, 1); }
 inline Program* TheProgram() { return *reinterpret_cast<Program**>(0x731CDC); }
 
 // The start of a long command in the recording: how much time went by, that it is long, which one.

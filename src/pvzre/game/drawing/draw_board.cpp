@@ -1,6 +1,7 @@
 // Under and over the lawn: how far the level is, its name, and the tools of the garden (re/board_life.md).
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_HasMeter(Board* board);
@@ -46,8 +47,8 @@ inline void*& g_pictureMoneySign = *reinterpret_cast<void**>(0x72F8C8);
 inline void*& g_pictureTreeFood = *reinterpret_cast<void**>(0x72EDD8);
 const char* TextAt(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
 
-int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, 0x1C, text); }
-void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour& colour) { CallVirtual<void>(font, 0x28, g, x, y, text, &colour, &g->look[kClipAt]); }
+int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }
+void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour& colour) { CallVirtual<void>(font, kFontDraw, g, x, y, text, &colour, &g->look[kClipAt]); }
 
 struct Translated : MadeWords {
     explicit Translated(const char* name) { Text_Translate(this, name); }

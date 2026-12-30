@@ -12,7 +12,7 @@ inline Text* Program_GetClipboard(App* app, Text* room) { return Same<Text*>(sta
 namespace {
 constexpr int kNothingMarked = -1, kToTheEnd = -1;
 constexpr char kCopy = 3, kPaste = 0x16, kCut = 0x18, kStepBack = 0x1A;  // with the control key
-enum Key : int { kBackspace = 8, kEnter = 0xD, kEnd = 0x23, kHome = 0x24, kLeft = 0x25, kRight = 0x27, kDelete = 0x2E };
+enum Key : int { kBackspace = 8, kEnter = 0xD, kEnd = 0x23, kHome = 0x24, kLeft = 0x25, kRight = 0x27, kDeleteKey = 0x2E };
 namespace asks { constexpr int Entered = 0, AllowsLetter = 8, AllowsText = 0xC; }
 constexpr int kLetterWidth = 0x20;       // of the font
 constexpr int kAllLetters = 0xF5;        // a switch of the program: letters above 0x7F, too
@@ -150,7 +150,7 @@ void EditWidget_ProcessKey(Edit* field, int key, char letter) {
     else if (key == kLeft) MoveLeft(edit, control, shift);
     else if (key == kRight) MoveRight(edit, control, shift);
     else if (key == kBackspace) newStep = DeleteBefore(edit);
-    else if (key == kDelete) newStep = DeleteBehind(edit);
+    else if (key == kDeleteKey) newStep = DeleteBehind(edit);
     else if (key == kHome) edit->caret = 0;
     else if (key == kEnd) edit->caret = LengthOf(edit->text);
     else if (key == kEnter) CallVirtual<void>(edit->listener, asks::Entered, edit->id, &edit->text);

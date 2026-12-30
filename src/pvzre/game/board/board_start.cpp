@@ -3,6 +3,7 @@
 
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_HasBelt(Board* board);
@@ -179,7 +180,7 @@ void Board_StartLevel(Board* board) {
         packet.type = PlantKind::None;
     }
     GivePackets(*board);
-    CallVirtual<void>(board->widgets, 0x28);
+    CallVirtual<void>(board->widgets, kWindowMarkAll);
     board->paused = false;
     board->sunBlinks = 0;
     if (!IsStormLevel(app) && app.mode != Mode::StormyNight && board->scene == Scene::Fog) {

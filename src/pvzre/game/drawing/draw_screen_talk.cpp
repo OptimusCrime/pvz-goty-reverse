@@ -1,6 +1,7 @@
 // What the neighbour says, and what is drawn over the lawn before the credits and in the advert (re/drawing_details.md, re/minigames.md).
-#include "game/drawing/draw_screens.h"
 #include "game/board/board_walk.h"
+#include "game/drawing/draw_screens.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 ORIGINAL(0x6A20FD, int, Crt_rand, (), REG(eax, 0))
@@ -76,7 +77,7 @@ void Intro_DrawGardenButton(Intro* intro, Graphics* g) {
         Button_Draw(intro->board->menuButton, g);
     }
     if (intro->upsell) {
-        CallVirtual<void>(intro->upsell, 0x68, g);
+        CallVirtual<void>(intro->upsell, kWidgetDraw, g);
         Button_Draw(intro->board->menuButton, g);
     }
 }

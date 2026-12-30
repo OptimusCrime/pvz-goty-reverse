@@ -1,5 +1,6 @@
 // The program's own questions: quitting, a new, renamed or deleted player, and what a button of a dialog does (re/dialogs.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void* NameDialog_Construct(void* place, App* app, bool renames);
@@ -23,7 +24,7 @@ constexpr int kFirstButton = 0x17C, kSecondButton = 0x180, kButtonWords = 0xA4, 
 constexpr int kNameDialogSize = 0x198, kPageWidth = 800, kPageHeight = 600;
 const char* const kOk = "[DIALOG_BUTTON_OK]";
 
-void* Ask(App* app, int number, const Text& heading, const Text& words, const Text& foot, int buttons) { return CallVirtual<void*>(app, 0x120, number, 1, &heading, &words, &foot, buttons); }
+void* Ask(App* app, int number, const Text& heading, const Text& words, const Text& foot, int buttons) { return CallVirtual<void*>(app, kAppAsk, number, 1, &heading, &words, &foot, buttons); }
 void NameButton(void* dialog, int button, const char* name) {
     MadeText words;
     Text_Translate(&words, name);
@@ -31,7 +32,7 @@ void NameButton(void* dialog, int button, const char* name) {
 }
 void PutInMiddle(void* dialog) {
     const int width = FieldAt<int>(dialog, 0x48), height = FieldAt<int>(dialog, 0x4C);
-    CallVirtual<void>(dialog, 0xA0, (kPageWidth - width) / 2, (kPageHeight - height) / 2, width, height);
+    CallVirtual<void>(dialog, kWidgetPlace, (kPageWidth - width) / 2, (kPageHeight - height) / 2, width, height);
 }
 void Complain(App* app, int number, const char* headingName, const char* wordsName) {
     const OwnText foot(kOk), words(wordsName), heading(headingName);
@@ -44,9 +45,9 @@ void* NewNameDialog(App* app, bool renames) {
     return dialog;
 }
 PlayerList* PlayersOf(App* app) { return app->players; }
-void Focus(App* app, void* widget) { CallVirtual<void>(app->keys, 0x20, widget); }
+void Focus(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowFocus, widget); }
 void PlayerChanged(App* app) {
-    CallVirtual<void>(app->keys, 0x28);
+    CallVirtual<void>(app->keys, kWindowMarkAll);
     if (app->mainMenu) GameSelector_SyncPlayer(app->mainMenu, true);
 }
 }  // namespace
@@ -54,7 +55,7 @@ void PlayerChanged(App* app) {
 void App_ShowCreateUserDialog(App* app) {
     CloseDialog(app, kNewUser);
     void* const dialog = NewNameDialog(app, false);
-    CallVirtual<void>(app, 0x12C, kNewUser, dialog);
+    CallVirtual<void>(app, kAppAddDialog, kNewUser, dialog);
 }
 REPLACE_VOID(0x455A80, 0, App_ShowCreateUserDialog, edi)
 
@@ -64,8 +65,8 @@ void GameApp_ShowAvatarTermsDialog(App* app) {
     void* const room = Dialog_NewBlock(kTermsDialogSize);
     void* const dialog = room ? AvatarTermsDialog_Construct(room, app) : nullptr;
     const int width = FieldAt<int>(app, 0xC0), height = FieldAt<int>(app, 0xC4);
-    CallVirtual<void>(dialog, 0xA0, width / 8, height / 8, width - width / 4, height - height / 4);
-    CallVirtual<void>(app, 0x12C, kTerms, dialog);
+    CallVirtual<void>(dialog, kWidgetPlace, width / 8, height / 8, width - width / 4, height - height / 4);
+    CallVirtual<void>(app, kAppAddDialog, kTerms, dialog);
     Focus(app, dialog);
 }
 REPLACE_VOID(0x454F70, 0, GameApp_ShowAvatarTermsDialog, esi)
@@ -74,10 +75,10 @@ REPLACE_VOID(0x454F70, 0, GameApp_ShowAvatarTermsDialog, esi)
 void App_ShowRenameUserDialog(App* app, const Text* name) {
     CloseDialog(app, kRenameUser);
     void* const dialog = NewNameDialog(app, true);
-    CallVirtual<void>(FieldAt<void*>(dialog, kField), 0x124, name, 1);
+    CallVirtual<void>(FieldAt<void*>(dialog, kField), kDialogHeight, name, 1);
     FieldAt<int>(FieldAt<void*>(dialog, kField), 0x104) = name->size;
     FieldAt<int>(FieldAt<void*>(dialog, kField), 0x108) = 0;
-    CallVirtual<void>(app, 0x12C, kRenameUser, dialog);
+    CallVirtual<void>(app, kAppAddDialog, kRenameUser, dialog);
 }
 REPLACE_VOID(0x456250, 4, App_ShowRenameUserDialog, edi, s0)
 
@@ -197,8 +198,8 @@ void App_RenameUser(App* app, bool accepted) {
     if (plays) app->player = PlayerList_ByName(PlayersOf(app), &name);
     void* const rows = FieldAt<void*>(users, kField);
     const int row = FieldAt<int>(rows, 0xFC);
-    if (row < FieldAt<int>(users, 0x1A0)) CallVirtual<void>(rows, 0x128, row, static_cast<const Text*>(&name));
-    CallVirtual<void>(app->keys, 0x28);
+    if (row < FieldAt<int>(users, 0x1A0)) CallVirtual<void>(rows, kListSetLine, row, static_cast<const Text*>(&name));
+    CallVirtual<void>(app->keys, kWindowMarkAll);
     CloseDialog(app, kRenameUser);
     Focus(app, users);
 }

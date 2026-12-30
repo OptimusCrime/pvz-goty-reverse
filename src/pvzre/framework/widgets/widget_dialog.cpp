@@ -1,5 +1,6 @@
 // The framework's dialog: a box to pull about, with header, lines, footer and up to three buttons (re/framework_input.md).
 #include "framework/widgets/widget_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct DialogListener;  // the part of a dialog its buttons tell what happens
@@ -198,7 +199,7 @@ int Dialog_WaitForResult(Dialog* dialog, bool removes) {
 REPLACE(0x55CA10, 4, Dialog_WaitForResult, ecx, s0)
 
 void Dialog_ButtonPress(DialogListener* listenerPart, int button) {
-    if (button == kYes || button == kNo) CallVirtual<void>(OfPart(listenerPart).listener, 0, OfPart(listenerPart).id, button);
+    if (button == kYes || button == kNo) CallVirtual<void>(OfPart(listenerPart).listener, kListenerFirst, OfPart(listenerPart).id, button);
 }
 REPLACE_VOID(0x55CA90, 4, Dialog_ButtonPress, ecx, s0)
 
@@ -206,7 +207,7 @@ void Dialog_ButtonDepress(DialogListener* listenerPart, int button) {
     if (button != kYes && button != kNo) return;
     Dialog& dialog = OfPart(listenerPart);
     dialog.result = button;
-    CallVirtual<void>(dialog.listener, 4, dialog.id, button);
+    CallVirtual<void>(dialog.listener, kListenerSecond, dialog.id, button);
 }
 REPLACE_VOID(0x55CAE0, 4, Dialog_ButtonDepress, ecx, s0)
 }  // namespace pvzre

@@ -3,6 +3,7 @@
 
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 Zombie* Board_FindBoss(Board* board);
@@ -298,10 +299,10 @@ void UpdatePool(Board& board) {
 
 // Against its name: puts the open dialogs before everything else, one after the other.
 void Board_ApplyCheatLooks(Board* board) {
-    if (board->widgets) CallVirtual<void>(board->widgets, 0x28);
+    if (board->widgets) CallVirtual<void>(board->widgets, kWindowMarkAll);
     for (DialogNode* node = board->app->dialogs->next; node != board->app->dialogs; node = node->next) {
-        CallVirtual<void>(board->widgets, 0x2C, node->dialog);
-        CallVirtual<void>(node->dialog, 0x44);
+        CallVirtual<void>(board->widgets, kWindowToFront, node->dialog);
+        CallVirtual<void>(node->dialog, kWidgetMark);
     }
 }
 REPLACE_VOID(0x4194D0, 0, Board_ApplyCheatLooks, ebx)
@@ -310,7 +311,7 @@ REPLACE_VOID(0x4194D0, 0, Board_ApplyCheatLooks, ebx)
 void Board_Update(Board* board) {
     App& app = *board->app;
     Widget_Update(board);
-    CallVirtual<void>(board, 0x44);
+    CallVirtual<void>(board, kWidgetMark);
     Intro_Update(board->intro);
     Board_UpdateMouse(board);
     if (app.mode == Mode::Garden) ZenGarden_Update(app.garden);
@@ -328,7 +329,7 @@ void Board_Update(Board* board) {
     if (board->cannonAimTime > 0) --board->cannonAimTime;
     if (board->sunBlinks > 0) --board->sunBlinks;
     Shake(*board);
-    if (board->moneyShown > 0 && CallVirtual<int>(&app, 0x124, 50) == kNothing) --board->moneyShown;
+    if (board->moneyShown > 0 && CallVirtual<int>(&app, kAppFindDialog, 50) == kNothing) --board->moneyShown;
     Board_ApplyCheatLooks(board);
     if (board->frozenFor > 0) return;
     ++board->animationCounter;

@@ -3,6 +3,7 @@
 #include <new>
 
 #include "framework/misc/resource_files.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 using namespace misc;
@@ -102,7 +103,7 @@ FilePicture* Join(FilePicture* picture, FilePicture* alpha) {
         const int count = picture->width * picture->height;
         for (int i = 0; i < count; ++i) picture->bits[i] = (picture->bits[i] & kColors) | alpha->bits[i] << 24;
     }
-    CallVirtual<void*>(alpha, 0, 1);
+    CallVirtual<void*>(alpha, kDelete, 1);
     return picture;
 }
 }  // namespace

@@ -3,6 +3,7 @@
 
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_SurvivalGoalReached(Board* board);
@@ -173,10 +174,10 @@ void PayMower(Board& board) {
     if (!mower) return;
     const int y = Whole(mower->y + 40.0), x = Whole(mower->x + 40.0);
     Board_AddCoin(&board, x, y, CoinKind::Gold, 4);
-    if (void* sound = CallVirtual<void*>(board.app->soundManager, 0x20, g_soundMowerPays)) {
-        CallVirtual<void>(sound, 0x1C, 0, 1);
+    if (void* sound = CallVirtual<void*>(board.app->soundManager, kSoundOutputVoice, g_soundMowerPays)) {
+        CallVirtual<void>(sound, kPlayingStart, 0, 1);
         const float paid = static_cast<float>(6.0 - Board_CountMowers(&board));
-        CallVirtual<void>(sound, 0x10, static_cast<double>(paid <= 0 ? 0.0f : paid >= 6 ? 6.0f : paid));  // half tones
+        CallVirtual<void>(sound, kPlayingPitch, static_cast<double>(paid <= 0 ? 0.0f : paid >= 6 ? 6.0f : paid));  // half tones
     }
     LawnMower_Remove(mower);
 }

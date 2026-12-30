@@ -1,4 +1,5 @@
 // The files that the service keeps, and the move of all players there or back (re/user_file.md, re/screens.md).
+#include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
@@ -120,7 +121,7 @@ void App_AskCloudConflict(App* app) {
         MadeText words, heading;
         Text_Translate(&words, "[STEAM_CLOUD_CONFLICT_MESSAGE]");
         Text_Translate(&heading, "[STEAM_CLOUD_UPLOAD_HEADER]");
-        dialog = CallVirtual<void*>(app, 0x120, kCloudConflict, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kThreeButtons);
+        dialog = CallVirtual<void*>(app, kAppAsk, kCloudConflict, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kThreeButtons);
     }
     int button = kFirstButton;
     for (const char* name : {"[STEAM_CLOUD_CONFLICT_LOCAL_BUTTON]", "[STEAM_CLOUD_CONFLICT_CLOUD_BUTTON]", "[STEAM_CLOUD_CONFLICT_CANCEL_BUTTON]"}) {
@@ -129,7 +130,7 @@ void App_AskCloudConflict(App* app) {
         String_AssignPart(&FieldAt<Text>(FieldAt<void*>(dialog, button), kButtonWords), &words, 0, -1);
         button += sizeof(std::uint32_t);
     }
-    const int answer = CallVirtual<int>(dialog, 0x12C, 1);
+    const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
     if (answer == kKeepDisk) {
         PlayerList_Load(app->players, true);
         App_MoveUsersToCloud(app);

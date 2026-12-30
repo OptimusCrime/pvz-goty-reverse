@@ -1,5 +1,6 @@
 // The shop: what lies under the pointer, and buying it (re/shop.md, re/garden.md).
 #include "game/intro/intro_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -26,11 +27,11 @@ constexpr int kYes = 1000, kNone = 1000, kMostMoney = 99999, kShakes = 120, kThi
 // A window with a question, not yet shown.
 void* Ask(App* app, int number, const char* heading, const Text* words, const char* foot, int buttons) {
     const OwnText last(foot), first(heading);
-    return CallVirtual<void*>(app, 0x120, number, 1, static_cast<const Text*>(&first), words, static_cast<const Text*>(&last), buttons);
+    return CallVirtual<void*>(app, kAppAsk, number, 1, static_cast<const Text*>(&first), words, static_cast<const Text*>(&last), buttons);
 }
 void* Ask(App* app, int number, const char* heading, const char* words, const char* foot, int buttons) {
     const OwnText last(foot), middle(words), first(heading);
-    return CallVirtual<void*>(app, 0x120, number, 1, static_cast<const Text*>(&first), static_cast<const Text*>(&middle), static_cast<const Text*>(&last), buttons);
+    return CallVirtual<void*>(app, kAppAsk, number, 1, static_cast<const Text*>(&first), static_cast<const Text*>(&middle), static_cast<const Text*>(&last), buttons);
 }
 void NameButtons(void* dialog) {
     const auto name = [&](int button, const char* words) {
@@ -43,7 +44,7 @@ void NameButtons(void* dialog) {
 // The shop stands still until it is answered.
 int Answer(StoreScreen* store, void* dialog) {
     store->halted = true;
-    const int answer = CallVirtual<int>(dialog, 0x12C, 1);
+    const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
     store->halted = false;
     return answer;
 }

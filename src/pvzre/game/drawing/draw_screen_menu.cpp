@@ -1,6 +1,7 @@
 // The main menu (re/screens_detail.md).
 #include <cmath>
 #include "game/drawing/draw_screens.h"
+#include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 
 namespace pvzre {
@@ -138,7 +139,7 @@ void DrawName(MainMenu* menu, Animation* animation, Graphics* g) {
     const int track = Reanim_TrackNumber(animation, Key(0x6EEC7C));
     float sign[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     Reanim_AttachMatrix(animation, sign, track);
-    const float width = static_cast<float>(CallVirtual<int>(PictureAt(kFont), 0x1C, static_cast<const Text*>(&name)));
+    const float width = static_cast<float>(CallVirtual<int>(PictureAt(kFont), kFontWidth, static_cast<const Text*>(&name)));
     const float y = static_cast<float>(menu->y + 102.5), x = static_cast<float>(170.5 - static_cast<int>(width * 0.5) + 800.0 + menu->x);
     const float move[9] = {1, 0, x, 0, 1, y, 0, 0, 1};
     const Colour colour{kFull, 245, 200, kFull};

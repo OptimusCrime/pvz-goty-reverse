@@ -1,5 +1,6 @@
 // A list of texts, or one column of a table of them (re/framework_input.md). Adding, removing and sorting lines: widget_lines.cpp.
 #include "framework/widgets/widget_rows.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct ListListener;  // the part of the list its bar tells what happens
@@ -117,7 +118,7 @@ REPLACE_VOID(0x555230, 4, ListWidget_Draw, ecx, s0)
 // All columns go along. The double comes in two halves on the stack.
 void ListWidget_ScrollPosition(ListListener* listPart, int id, int lowWord, int highWord) {
     List* list = reinterpret_cast<List*>(reinterpret_cast<char*>(listPart) - offsetof(List, scrollListener));
-    if (list->next) CallVirtual<void>(&list->next->scrollListener, 0, id, lowWord, highWord);
+    if (list->next) CallVirtual<void>(&list->next->scrollListener, kListenerFirst, id, lowWord, highWord);
     const int words[] = {lowWord, highWord};
     std::memcpy(&list->top, words, sizeof words);
     Tell(list, slot::Mark);

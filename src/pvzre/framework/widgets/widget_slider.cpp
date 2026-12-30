@@ -1,5 +1,6 @@
 // The slider: a value from 0 to 1, a thumb on a track that lies or stands (re/framework_input.md).
 #include "framework/widgets/widget_shared.h"
+#include "game/object_calls.h"
 #include <cstring>
 
 namespace pvzre {
@@ -12,7 +13,7 @@ void KeepInside(double& value) {
     if (value < 0) value = 0;
     else if (value > 1) value = 1;
 }
-void TellValue(Slider* slider) { CallVirtual<void>(slider->listener, 0, slider->id, slider->value); }
+void TellValue(Slider* slider) { CallVirtual<void>(slider->listener, kListenerFirst, slider->id, slider->value); }
 }  // namespace
 
 void Slider_SetValue(Slider* slider, int lowWord, int highWord) {  // the two halves of a double on the stack

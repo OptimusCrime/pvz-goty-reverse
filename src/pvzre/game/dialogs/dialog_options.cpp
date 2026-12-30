@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "game/dialogs/dialog_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct SliderListener; struct BoxListener;
@@ -275,7 +276,7 @@ void RestartLevel(OptionsDialog* dialog) {
     { OwnText foot(Name(0x6EB2E8)); asked = AskWith(dialog->app, kAskRestart, head, lines, foot, 1); }
     Rename(asked->left, Name(0x6F236C));
     Rename(asked->right, Name(0x6EDC94));
-    if (CallVirtual<int>(asked, 0x12C, 1) != kYes) return;
+    if (CallVirtual<int>(asked, kDialogWait, 1) != kYes) return;
     Music_Stop(dialog->app->music);
     Sound_StopAll(dialog->app->sounds);
     App_ApplyOptions(dialog->app);
@@ -290,7 +291,7 @@ void RestartLevel(OptionsDialog* dialog) {
 void OptionsDialog_ButtonReleased(DialogListener* listenerPart, int button) {
     OptionsDialog* const dialog = From(listenerPart);
     Dialog_ButtonDepress(listenerPart, button);
-    if (button == kAlmanac) CallVirtual<int>(GameApp_ShowAlmanacScreen(dialog->app, kNoZombie), 0x12C, 1);
+    if (button == kAlmanac) CallVirtual<int>(GameApp_ShowAlmanacScreen(dialog->app, kNoZombie), kDialogWait, 1);
     else if (button == kMenu) LeaveLevel(dialog);
     else if (button == kRestart) RestartLevel(dialog);
 }

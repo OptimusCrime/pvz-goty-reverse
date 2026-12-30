@@ -4,6 +4,7 @@
 
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
@@ -20,13 +21,13 @@ constexpr int kLineEndsAreBlanks = 1;
 const char* const g_nothing = reinterpret_cast<const char*>(0x6EB2E8);
 
 // The functions of a font of the framework's.
-int Ascent(void* font) { return CallVirtual<int>(font, 0x4); }
-int AscentPadding(void* font) { return CallVirtual<int>(font, 0x8); }
-int Descent(void* font) { return CallVirtual<int>(font, 0xC); }
-int LineSpacing(void* font) { return CallVirtual<int>(font, 0x18); }
-int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, 0x1C, text); }
-int WidthOf(void* font, char letter, char before) { return CallVirtual<int>(font, 0x24, static_cast<int>(letter), static_cast<int>(before)); }
-void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) { CallVirtual<void>(font, 0x28, g, x, y, text, colour, &g->look[kClipAt]); }
+int Ascent(void* font) { return CallVirtual<int>(font, kFontAscent); }
+int AscentPadding(void* font) { return CallVirtual<int>(font, kFontAscentPadding); }
+int Descent(void* font) { return CallVirtual<int>(font, kFontDescent); }
+int LineSpacing(void* font) { return CallVirtual<int>(font, kFontLineSpacing); }
+int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }
+int WidthOf(void* font, char letter, char before) { return CallVirtual<int>(font, kFontLetterWidthAfter, static_cast<int>(letter), static_cast<int>(before)); }
+void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) { CallVirtual<void>(font, kFontDraw, g, x, y, text, colour, &g->look[kClipAt]); }
 int TopOf(void* font) {
     const int padding = AscentPadding(font);
     return Ascent(font) - padding;

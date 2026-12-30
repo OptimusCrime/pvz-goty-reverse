@@ -1,5 +1,6 @@
 // What a font's description says: counted by the fonts that use it (re/framework_fonts.md).
 #include "framework/graphics/font_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -51,7 +52,7 @@ void FontData_Destruct(FontData* data) {
     for (DefineMap::Node& define : *reinterpret_cast<DefineMap*>(&data->defines)) {
         Text name;  // the original copies the entry
         String_Copy(&name, &define.key);
-        if (define.value) CallVirtual<void*>(define.value, 0, 1);
+        if (define.value) CallVirtual<void*>(define.value, kDelete, 1);
         String_Free(&name);
     }
     String_Free(&data->errorHeading);
@@ -73,7 +74,7 @@ FontData* FontData_Ref(FontData* data) {
 REPLACE(0x5A2630, 0, FontData_Ref, ecx)
 
 void FontData_DeRef(FontData* data) {
-    if (--data->users == 0) CallVirtual<void*>(data, 0, 1);
+    if (--data->users == 0) CallVirtual<void*>(data, kDelete, 1);
 }
 REPLACE_VOID(0x5A2650, 0, FontData_DeRef, ecx)
 

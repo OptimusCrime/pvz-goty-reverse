@@ -1,5 +1,6 @@
 // Music: which tune, starting, halting and stopping it (re/music.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_IsNutLevel(App* app);
@@ -41,7 +42,7 @@ ScoreFile& FileOf(Music* music, int number) {
 void StartCopy(Music* music, int copy, int order, double volume) {
     ScoreFile& file = FileOf(music, copy);
     if (file.nil) return;
-    if (file.stream) { CallVirtual<void>(music->app->musicOutput, 8, copy, order, static_cast<int>(copy == 4)); return; }
+    if (file.stream) { CallVirtual<void>(music->app->musicOutput, kMusicPlay, copy, order, static_cast<int>(copy == 4)); return; }
     CallLibrary<int>(g_scorePlayer, 0x3C, file.score);  // stop
     Tune_BeginOrder(music, copy, music->tune);
     file.stopping = false;
@@ -53,7 +54,7 @@ void StartCopy(Music* music, int copy, int order, double volume) {
     CallLibrary<int>(g_scorePlayer, 0x50, file.score, order | kFromScore, 0);
     CallLibrary<int>(g_scorePlayer, 0x40, file.score, 0);  // play
 }
-void Silence(Music* music, int copy) { CallVirtual<void>(music->output, 0xC, copy); }
+void Silence(Music* music, int copy) { CallVirtual<void>(music->output, kMusicStop, copy); }
 }  // namespace
 
 int Tune_Handle(Music* music, int copy) { return FileOf(music, copy).score; }

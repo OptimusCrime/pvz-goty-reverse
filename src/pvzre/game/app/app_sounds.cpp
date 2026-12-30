@@ -1,6 +1,7 @@
 // The sounds: eight places for each kind (re/music.md).
-#include "replay/seams.h"
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
+#include "replay/seams.h"
 
 namespace pvzre {
 void Sound_FreeFinished(SoundVoices* sounds);
@@ -8,18 +9,18 @@ void Sound_FreeFinished(SoundVoices* sounds);
 namespace {
 enum Flags { kRepeats = 1, kOneAtATime = 2, kHaltsInPause = 4, kFollowsVolume = 8, kNeverTheSame = 16 };
 // What a playing sound does, by its virtual functions.
-void Release(SoundPlace& place) { CallVirtual<void>(place.playing, 4); place.playing = nullptr; }
+void Release(SoundPlace& place) { CallVirtual<void>(place.playing, kPlayingRelease); place.playing = nullptr; }
 bool StillPlays(const SoundPlace& place) {
     g_soundListAsks = true;  // for recording and playing back
-    return CallVirtual<bool>(place.playing, 0x24);
+    return CallVirtual<bool>(place.playing, kPlayingPlays);
 }
 // The system's own buffer of a sound, which knows the place where it plays; null when there is none.
 void* BufferOf(const SoundPlace& place) { return FieldAt<void*>(place.playing, 0xC); }
-void PlayNow(void* sound, const SoundKind& kind) { CallVirtual<void>(sound, 0x1C, static_cast<int>(static_cast<bool>(kind.flags & kRepeats)), 0); }
+void PlayNow(void* sound, const SoundKind& kind) { CallVirtual<void>(sound, kPlayingStart, static_cast<int>(static_cast<bool>(kind.flags & kRepeats)), 0); }
 // As loud as the player's setting; the setting is relative to the loudest the program can be.
 void SetVolume(void* sound) {
     const App* const app = g_newRecordsApp;
-    CallVirtual<void>(sound, 0x14, app->masterVolume < static_cast<double>(1e-6f) ? 0.0 : app->soundVolume / app->masterVolume);
+    CallVirtual<void>(sound, kPlayingVolume, app->masterVolume < static_cast<double>(1e-6f) ? 0.0 : app->soundVolume / app->masterVolume);
 }
 }  // namespace
 
@@ -87,7 +88,7 @@ void Sound_PauseAll(SoundVoices* sounds, bool pause) {
                 int at = 0;
                 if (buffer) CallLibrary<int>(*static_cast<void**>(buffer), 0x10, buffer, &at, 0);
                 place.haltedAt = at;
-                CallVirtual<void>(place.playing, 0x20);
+                CallVirtual<void>(place.playing, kPlayingStop);
             } else if (place.halted) {
                 place.halted = false;
                 PlayNow(place.playing, g_soundKinds[kind]);
@@ -119,12 +120,12 @@ void Sound_Play(SoundVoices* sounds, int kind, float pitch) {
     const int sample = samples[RandomBelow(count)];
     voices.lastSample = sample;
     g_soundListAsks = true;
-    void* const sound = CallVirtual<void*>(g_newRecordsApp->soundOutput, 0x20, *reinterpret_cast<const int*>(how.samples[sample]));
+    void* const sound = CallVirtual<void*>(g_newRecordsApp->soundOutput, kSoundOutputVoice, *reinterpret_cast<const int*>(how.samples[sample]));
     if (!sound) return;
     free->playing = sound;
     free->uses = 1;
     free->startedAt = g_newRecordsApp->updates;
-    if (pitch != 0) CallVirtual<void>(sound, 0x10, static_cast<double>(pitch));
+    if (pitch != 0) CallVirtual<void>(sound, kPlayingPitch, static_cast<double>(pitch));
     if (how.flags & kFollowsVolume) SetVolume(sound);
     PlayNow(sound, how);
 }

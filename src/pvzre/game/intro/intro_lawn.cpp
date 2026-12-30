@@ -1,5 +1,6 @@
 // The course of the introduction once it runs: the view to the street and back, the bank, new grass, mowers, fog and the starting words (re/intro.md).
 #include "game/intro/intro_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_IsVasePuzzle(App* app);
@@ -178,7 +179,7 @@ void Intro_UpdateLawn(Intro* intro) {
             if (!IsBossLevel(*app)) FadeMusic(app, 150);
         }
     } else if (lasting[kWords] == 0 && intro->time == words - 2000 && !IsBossLevel(*app)) FadeMusic(app, 200);
-    CallVirtual<void>(FieldAt<void*>(app->seedChooser, 0x24), 0x2C, app->seedChooser);  // the choice stays in front of everything
+    CallVirtual<void>(FieldAt<void*>(app->seedChooser, 0x24), kWindowToFront, app->seedChooser);  // the choice stays in front of everything
 }
 REPLACE_VOID(0x43FD50, 4, Intro_UpdateLawn, s0)
 

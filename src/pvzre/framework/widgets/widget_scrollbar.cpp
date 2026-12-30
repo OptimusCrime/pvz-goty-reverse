@@ -1,5 +1,6 @@
 // The bar to scroll with: two buttons, a track, and a thumb as long as the part of the whole that is seen (re/framework_input.md).
 #include "framework/widgets/widget_shared.h"
+#include "game/object_calls.h"
 #include <cstring>
 
 namespace pvzre {
@@ -18,7 +19,7 @@ void SetDouble(double& to, int lowWord, int highWord) {
 }
 int Ask(Scrollbar& bar, int place) { return CallVirtual<int>(&bar, place); }
 void SetValue(Scrollbar& bar, double value) { CallVirtual<void>(&bar, slot::BarSetValue, value); }
-void TellValue(Scrollbar& bar) { CallVirtual<void>(bar.listener, 0, bar.id, bar.value); }
+void TellValue(Scrollbar& bar) { CallVirtual<void>(bar.listener, kListenerFirst, bar.id, bar.value); }
 int Length(const Scrollbar& bar) { return bar.lying ? bar.place.width : bar.place.height; }
 int TrackStart(Scrollbar& bar) {
     const int track = Ask(bar, slot::BarTrack);  // asked before the length is read

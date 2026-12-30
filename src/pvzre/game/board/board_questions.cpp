@@ -1,5 +1,6 @@
 // Questions about the level as a whole: its end, its lessons, belt, meter, flags, graves (re/levels.md, re/level_end.md, re/board_life.md).
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 #include "replace.h"
 
 namespace pvzre {
@@ -100,7 +101,7 @@ REPLACE(0x41A910, 0, Board_MeterSections, edx)
 // May the pointer pick something up? Not while paused, behind a window, with most things in hand, or when the picture fades.
 bool Board_CanInteract(Board* board) {
     App* app = board->app;
-    if (board->paused || CallVirtual<int>(app, 0x13C) > 0) return false;
+    if (board->paused || CallVirtual<int>(app, kAppDialogCount) > 0) return false;
     const Holds holds = board->hand->holds;
     const bool handFree = !(holds >= Holds::Packet && holds <= Holds::Shovel) && !(holds >= Holds::WateringCan && holds <= Holds::TreeFood);  // the hammer and the cannon's aim do not matter
     if (!handFree || board->fadeOut >= 0 || board->challenge->state == 8) return false;

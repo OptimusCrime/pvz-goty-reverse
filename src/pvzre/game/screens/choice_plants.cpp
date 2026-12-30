@@ -1,5 +1,6 @@
 // The choice of plants before a level: what the neighbour chooses, the look at the lawn, clicks and the words at the pointer (re/seed_choice.md, re/intro.md).
 #include "game/intro/intro_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -56,9 +57,9 @@ void OpenCopying(SeedChooser* chooser) {
     Tap(chooser);
     void* const place = NewBlock(0x194);
     void* const dialog = place ? CopySeedDialog_Construct(place) : nullptr;
-    CallVirtual<void>(app, 0x12C, FieldAt<int>(dialog, 0x158), dialog);
+    CallVirtual<void>(app, kAppAddDialog, FieldAt<int>(dialog, 0x158), dialog);
     const int width = FieldAt<int>(dialog, 0x48), height = FieldAt<int>(dialog, 0x4C);
-    CallVirtual<void>(dialog, 0xA0, (kScreenWidth - width) / 2, (kScreenHeight - height) / 2, width, height);
+    CallVirtual<void>(dialog, kWidgetPlace, (kScreenWidth - width) / 2, (kScreenHeight - height) / 2, width, height);
     GiveFocus(app, dialog);
 }
 
@@ -195,7 +196,7 @@ void SeedChooser_MouseDown(SeedChooser* chooser, int x, int y, int clicks) {
     for (const int number : {kRandomButton, kLawnButton}) {  // these two act at once
         if (!over(number == kRandomButton ? chooser->random : chooser->showLawn)) continue;
         Tap(chooser);
-        CallVirtual<void>(chooser, 0x11C, number);
+        CallVirtual<void>(chooser, kSeedChoicePress, number);
         return;
     }
     if (over(chooser->menu)) PlaySample(chooser->app, g_soundGraveButton);
@@ -211,7 +212,7 @@ REPLACE_VOID(0x494DC0, 12, SeedChooser_MouseDown, ecx, s0, s1, s2)
 void SeedChooser_UpdateToolTip(SeedChooser* chooser) {
     App* const app = chooser->app;
     ToolTip* const tip = chooser->toolTip;
-    if (!app->keys->pointerInside || !app->focus || CallVirtual<int>(app, 0x13C) > 0 || chooser->state == kLooksAtLawn) return HideTip(chooser);
+    if (!app->keys->pointerInside || !app->focus || CallVirtual<int>(app, kAppDialogCount) > 0 || chooser->state == kLooksAtLawn) return HideTip(chooser);
     if (chooser->inFlight > 0) return;
     if (Button_IsUsable(chooser->copying) && chooser->works) {
         { MadeText words; ToolTip_SetBody(tip, Plant_ToolTipText(&words, PlantKind::Imitater)); }

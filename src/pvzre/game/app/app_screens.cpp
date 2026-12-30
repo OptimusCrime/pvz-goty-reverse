@@ -1,5 +1,6 @@
 // The program's screens: closing them, leaving a level, starting the next (re/app_life.md, re/screens.md, re/dialogs.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void Music_Stop(Music* music);
@@ -62,8 +63,8 @@ REPLACE(0x4541B0, 0, App_SaveNow, eax)
 bool App_ApplyOptions(App* app) {
     void* const options = OpenDialog(app, kOptions);
     if (!options) return false;
-    const bool wholeScreen = CallVirtual<bool>(FieldAt<void*>(options, 0x180), 0x11C), in3D = CallVirtual<bool>(FieldAt<void*>(options, 0x184), 0x11C);
-    CallVirtual<void>(app, 0x110, static_cast<int>(!wholeScreen), static_cast<int>(in3D), 0);
+    const bool wholeScreen = CallVirtual<bool>(FieldAt<void*>(options, 0x180), kCheckboxIsOn), in3D = CallVirtual<bool>(FieldAt<void*>(options, 0x184), kCheckboxIsOn);
+    CallVirtual<void>(app, kAppSwitchMode, static_cast<int>(!wholeScreen), static_cast<int>(in3D), 0);
     CloseDialog(app, kOptions);
     App_ForgetLateTime(app, 0);
     return true;
@@ -114,7 +115,7 @@ REPLACE_VOID(0x456560, 0, App_BackToNameField, esi, edi)
 bool App_CanPause(App* app) {
     const bool choosing = app->seedChooser && app->seedChooser->works;
     if (!app->board || choosing || app->board->fadeOut >= 0 || app->neighbour || IsOneOf(app->mode, Mode::Garden, Mode::Tree)) return false;
-    return CallVirtual<int>(app, 0x13C) <= 0;  // dialogs open
+    return CallVirtual<int>(app, kAppDialogCount) <= 0;  // dialogs open
 }
 REPLACE(0x454080, 0, App_CanPause, ecx)
 
@@ -124,7 +125,7 @@ REPLACE_VOID(0x4540D0, 0, GameApp_PauseOnFocusLoss, ecx)
 // One turn of the program's loop; false when it is over.
 bool GameApp_LoopStep(App* app) {
     if (!app->closing) return App_UpdateOnce(app);
-    CallVirtual<void>(app, 0xA8);  // shut down
+    CallVirtual<void>(app, kAppShutDown);  // shut down
     return false;
 }
 REPLACE(0x4592A0, 0, GameApp_LoopStep, ecx)
@@ -148,7 +149,7 @@ REPLACE(0x457370, 4, GameApp_Slot52, ecx, s0)
 // Between window and whole screen; the box of the options follows if they are open.
 void GameApp_SwitchWindowMode(App* app, bool window, bool in3D, bool force) {
     App_SwitchScreenMode(app, window, in3D, force);
-    if (void* const options = OpenDialog(app, kOptions)) CallVirtual<void>(FieldAt<void*>(options, 0x180), 0x118, static_cast<int>(!app->windowed), 1);
+    if (void* const options = OpenDialog(app, kOptions)) CallVirtual<void>(FieldAt<void*>(options, 0x180), kCheckboxSet, static_cast<int>(!app->windowed), 1);
 }
 REPLACE_VOID(0x45BBB0, 12, GameApp_SwitchWindowMode, ecx, s0, s1, s2)
 

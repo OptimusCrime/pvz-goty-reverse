@@ -1,5 +1,6 @@
 // Music while a level runs: fading out, and drums that follow the fight (re/music.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void Music_Stop(Music* music);
@@ -12,7 +13,7 @@ namespace {
 constexpr int kNight = 2, kMain = 0, kDrums = 1, kCymbals = 2, kLinear = 1;
 enum Burst { kQuiet = 0, kRising = 1, kLoud = 2, kFalling = 3 };
 enum DrumState { kSilent = 0, kWaitForBar = 1, kPlaying = 2, kWaitToEnd = 3, kFading = 4 };
-void SetVolume(Music* music, int copy, float volume) { CallVirtual<void>(music->output, 0x38, music->copies[copy], static_cast<double>(volume)); }
+void SetVolume(Music* music, int copy, float volume) { CallVirtual<void>(music->output, kMusicVolume, music->copies[copy], static_cast<double>(volume)); }
 float Slide(int length, int left, float from, float to) { return Curve_BetweenTimes(length, 0, left, from, to, kLinear); }
 // The number of the bar, a value that differs from bar to bar. The night's score has its patterns, whose last rows count for the next.
 int BarOf(std::uint32_t order, bool night) {

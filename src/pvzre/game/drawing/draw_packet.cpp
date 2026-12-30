@@ -1,6 +1,7 @@
 // The packet of a plant or, in the zombie puzzles, of a zombie: in the bank, at the choice, in vases and in the hand (re/drawing_details.md, re/board_small_parts.md).
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct ImageFont;
@@ -92,7 +93,7 @@ int ColumnOfSmallPlant(int kind) {
 void DrawPrice(const Text& price, Graphics* g, float x, float y) {
     constexpr int kRight = 32, kBottom = 54, kDraw = 0x28;
     constexpr float kLarge = 1.8f;
-    const int width = CallVirtual<int>(g_fontPrice, 0x1C, &price), left = kRight - width, top = CallVirtual<int>(g_fontPrice, 0x4) + kBottom;
+    const int width = CallVirtual<int>(g_fontPrice, kFontWidth, &price), left = kRight - width, top = CallVirtual<int>(g_fontPrice, kFontAscent) + kBottom;
     const float scaleX = ScaleX(*g), scaleY = ScaleY(*g);
     if (scaleX == 1 && scaleY == 1) {
         const Colour colour = g_black;

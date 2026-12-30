@@ -4,6 +4,7 @@
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
 #include "game/coins/coin_kinds.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Coin_IsMoney(Coin* coin);
@@ -91,7 +92,7 @@ struct Goal { int x, y; };
 
 // The counter of money lies elsewhere in the shop, in the garden and beside the neighbour.
 Goal MoneyCounter(App* app) {
-    if (CallVirtual<void*>(app, 0x124, 4)) return {662, 546};
+    if (CallVirtual<void*>(app, kAppFindDialog, 4)) return {662, 546};
     return {app->mode == Mode::Garden || app->neighbour != 0 ? 442 : 39, 558};
 }
 

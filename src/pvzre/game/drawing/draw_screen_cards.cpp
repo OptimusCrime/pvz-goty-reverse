@@ -1,5 +1,6 @@
 // The pictures of plants, zombies and mowers on cards and packets: each drawn once and kept (re/almanac.md).
 #include "game/drawing/draw_screens.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct PixelImage;
@@ -28,7 +29,7 @@ struct Canvas {
     ~Canvas() { Graphics_Destruct(&page); }
     void Scale(float size) { ScaleX(page) = ScaleY(page) = size; }
 };
-void Delete(void* picture) { if (picture) CallVirtual<void>(picture, 0x0, 1); }
+void Delete(void* picture) { if (picture) CallVirtual<void>(picture, kDelete, 1); }
 bool IsWidePlant(int type) { return IsOneOf(static_cast<PlantKind>(type), PlantKind::MelonPult, PlantKind::WinterMelon); }
 }  // namespace
 

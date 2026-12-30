@@ -1,5 +1,6 @@
 // The shop out of the neighbour's car (re/shop.md, re/drawing_details.md).
 #include "game/drawing/draw_screens.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 int Store_ItemOnPage(StoreScreen* store, int place);
@@ -132,7 +133,7 @@ void StoreScreen_Draw(StoreScreen* store, Graphics* g) {
     Graphics_SetFont(g, PictureAt(0x72EDE4));
     MadeText money;
     Text_FormatMoney(&money, store->app->player->money);
-    const int width = CallVirtual<int>(PictureAt(0x72EDE4), 0x1C, static_cast<const Text*>(&money));
+    const int width = CallVirtual<int>(PictureAt(0x72EDE4), kFontWidth, static_cast<const Text*>(&money));
     Graphics_DrawString(g, &money, 766 - width, 583);
     if (FieldAt<bool>(store->pageBefore, 0x66)) return;
     int pages = 0;

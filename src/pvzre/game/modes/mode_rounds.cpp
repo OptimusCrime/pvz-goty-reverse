@@ -1,5 +1,6 @@
 // Ends and rounds of the puzzles and special modes (re/puzzle_rules.md, re/minigames.md, re/level_end.md).
 #include "game/modes/mode_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool VaseBreaker_LastRound(Board* board);
@@ -124,11 +125,11 @@ void LastStand_UpdateButton(Challenge* challenge) {
         const bool first = challenge->rounds == 0;
         {
             NamedText label(first ? names::standStart : names::standGoOn);
-            CallVirtual<void>(button, 0x10, &label);
+            CallVirtual<void>(button, kStoneLabel, &label);
         }
         button = challenge->board->startButton;
-        if (first) CallVirtual<void>(button, 0xC, 300, 559, 210, 46);
-        else CallVirtual<void>(button, 0xC, 270, 559, 257, 46);
+        if (first) CallVirtual<void>(button, kStonePlace, 300, 559, 210, 46);
+        else CallVirtual<void>(button, kStonePlace, 270, 559, 257, 46);
     }
     if (challenge->state == kFighting && challenge->app->state == AppState::Playing) ++challenge->stateTime;
 }

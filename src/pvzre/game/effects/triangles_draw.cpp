@@ -1,6 +1,7 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
 #include "game/board/board_walk.h"
 #include "game/effects/triangles_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 struct PagePicture { union { char all[0x48];
@@ -44,7 +45,7 @@ void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
         D3DInterface_BltTriangles(card, triangles->corners, triangles->count, &g_white, triangles->mode, triangles->picture, 0, 0, smooth, 0);
     } else {
         const Rect page{0, 0, kPageWidth, kPageHeight};
-        CallVirtual<void>(g->target, 0x38, triangles->picture, triangles->corners, triangles->count, &page, &g_white, triangles->mode, 0.0f, 0.0f, smooth);
+        CallVirtual<void>(g->target, kTargetTriangles, triangles->picture, triangles->corners, triangles->count, &page, &g_white, triangles->mode, 0.0f, 0.0f, smooth);
     }
     triangles->count = 0;
     g_addingWithoutCard = false;

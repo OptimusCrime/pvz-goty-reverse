@@ -1,5 +1,6 @@
 // What the title screen and the credits hear of buttons and keys (re/screens_detail.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
 
 namespace pvzre {
@@ -35,7 +36,7 @@ void Forget(App* app) {
     void*& credits = FieldAt<void*>(app, 0x87C);
     if (!credits) return;
     CallVirtual<void>(app->keys, kRemove, credits);
-    CallVirtual<void>(app, 0x88, credits);  // deleted later
+    CallVirtual<void>(app, kAppDeleteLater, credits);  // deleted later
     credits = nullptr;
 }
 }  // namespace
@@ -55,7 +56,7 @@ REPLACE_VOID(0x49D440, 4, TitleScreen_Removed, ecx, s0)
 void TitleScreen_Destruct(TitleScreen* title) {
     *reinterpret_cast<const void**>(title) = reinterpret_cast<const void*>(0x6F99A8);  // its own functions, and those that hear of its button
     FieldAt<const void*>(title, 0xA0) = reinterpret_cast<const void*>(0x6F9AC0);
-    if (title->start) CallVirtual<void>(title->start, 0, 1);
+    if (title->start) CallVirtual<void>(title->start, kDelete, 1);
     Widget_Destruct(AsWidget(title));
 }
 REPLACE_VOID(0x49C400, 0, TitleScreen_Destruct, ecx)

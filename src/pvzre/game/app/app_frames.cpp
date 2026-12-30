@@ -1,5 +1,6 @@
 // One update of the program, a level begun or loaded, what is loaded for a player, the makers' jump to a level (re/app_life.md, re/board.md, re/screens.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void Board_FreeFinished(Board* board);
@@ -28,7 +29,7 @@ inline bool& g_playsSlowly = *reinterpret_cast<bool*>(0x731C3A);  // the makers'
 inline bool& g_playsFast = *reinterpret_cast<bool*>(0x731C3B);
 inline int& g_slowCount = *reinterpret_cast<int*>(0x731C54);
 inline void* const g_clock = reinterpret_cast<void*>(0x6D508C);
-inline void* (*&g_statisticsService)() = *reinterpret_cast<void* (**)()>(0x6D5480);
+inline void* (*&g_userService)() = *reinterpret_cast<void* (**)()>(0x6D5480);
 inline void* (*&g_storageService)() = *reinterpret_cast<void* (**)()>(0x6D548C);
 inline void (*&g_runServiceCalls)() = *reinterpret_cast<void (**)()>(0x6D5488);
 inline const char* const g_jumpWrong = reinterpret_cast<const char*>(0x6EDB58);
@@ -56,11 +57,11 @@ int RoundsNow() {
 void AskService(App* app) {
     bool& asked = FieldAt<bool>(app, kServiceAsked);
     if (!asked) {
-        void* const statistics = g_statisticsService();
+        void* const user = g_userService();
         void* const achievements = g_achievementService();
-        if (!statistics || !achievements) { asked = true; return; }
-        if (!CallVirtual<bool>(statistics, 4)) return;
-        asked = CallVirtual<bool>(achievements, 0);
+        if (!user || !achievements) { asked = true; return; }
+        if (!CallVirtual<bool>(user, kUserIsLoggedOn)) return;
+        asked = CallVirtual<bool>(achievements, kStatisticsAskFor);
     }
     g_runServiceCalls();
 }
@@ -102,7 +103,7 @@ bool App_StartLevelOrLoad(App* app) {
     Text_FormatNumbers(&name, "game%d_%d.dat", FieldAt<int>(app->player, 0x20), static_cast<int>(app->mode));
     App* const program = g_newRecordsApp;
     bool loaded;
-    if (g_storageService() && CallVirtual<int>(g_storageService(), 0x10) > 0 && !FieldAt<bool>(program, 0xA14)) {
+    if (g_storageService() && CallVirtual<int>(g_storageService(), kStorageFiles) > 0 && !FieldAt<bool>(program, 0xA14)) {
         Cloud_Read(&name, &FieldAt<char>(app, kServiceAsked));
         GameApp_ShowBoard(app);
         loaded = Board_TryLoad(app->board, &path);
@@ -174,7 +175,7 @@ bool App_FinishJumpDialog(void* dialog) {
     else Crt_ReadOne(letters, "%d", &level);
     if (level <= 0) {
         const OwnText foot(g_jumpOk), words(g_jumpWrong), heading(g_jumpHeading);
-        CallVirtual<void*>(app, 0x120, kJumpWrong, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kOkOnly);
+        CallVirtual<void*>(app, kAppAsk, kJumpWrong, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kOkOnly);
         return false;
     }
     app->mode = static_cast<Mode>(0);

@@ -1,6 +1,7 @@
 // The small sign at the pointer (re/board_life.md, re/playing.md). Keys are addresses of the names of texts in the original.
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_CanInteract(Board* board);
@@ -169,7 +170,7 @@ void ShowInPlay(Board* board, int x, int y) {
 void Board_UpdateToolTip(Board* board) {
     App& app = *board->app;
     const Keys& keys = *app.keys;
-    if (keys.pointerInside && app.focus && board->frozenFor <= 0 && CallVirtual<int>(&app, 0x13C) <= 0 && app.state != AppState::Lost) {
+    if (keys.pointerInside && app.focus && board->frozenFor <= 0 && CallVirtual<int>(&app, kAppDialogCount) <= 0 && app.state != AppState::Lost) {
         const int x = keys.pointerX - board->drawnX, y = keys.pointerY - board->drawnY;
         if (app.state == AppState::Intro) return ShowZombie(board, x, y);
         if (Board_CanInteract(board)) return ShowInPlay(board, x, y);

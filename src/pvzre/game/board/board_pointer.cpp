@@ -4,6 +4,7 @@
 
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_CanInteract(Board* board);
@@ -146,7 +147,7 @@ int GardenToolAt(Board* board, int x, int y) {
 GridItem* VaseAt(Board* board, int x, int y) {
     App& app = *board->app;
     if (!IsVaseLevel(app) || board->hand->holds != Holds::Nothing || board->challenge->state == kVaseOpening || app.state != AppState::Playing) return nullptr;
-    if (CallVirtual<int>(&app, 0x124, kPauseDialog) != 0 || CallVirtual<int>(&app, 0x124, kOtherDialog) != 0) return nullptr;
+    if (CallVirtual<int>(&app, kAppFindDialog, kPauseDialog) != 0 || CallVirtual<int>(&app, kAppFindDialog, kOtherDialog) != 0) return nullptr;
     const int column = Board_PixelToColumn(board, x, y);
     return Board_GridItemAt(board, ItemKind::Vase, column, Board_PixelToRow(board, x, y));
 }
@@ -213,8 +214,8 @@ int CursorHere(Board* board, int x, int y) {
 void Board_UpdatePointer(Board* board) {
     App& app = *board->app;
     const int x = app.keys->pointerX - board->drawnX, y = app.keys->pointerY - board->drawnY;
-    if (app.seedChooser && CallVirtual<bool>(app.seedChooser, 0x110, board->drawnX + x, board->drawnY + y)) return;
-    if (CallVirtual<int>(&app, 0x13C) > 0) return;
+    if (app.seedChooser && CallVirtual<bool>(app.seedChooser, kWidgetContains, board->drawnX + x, board->drawnY + y)) return;
+    if (CallVirtual<int>(&app, kAppDialogCount) > 0) return;
     App_SetCursor(&app, CursorHere(board, x, y));
 }
 REPLACE_VOID(0x411A30, 0, Board_UpdatePointer, edi)

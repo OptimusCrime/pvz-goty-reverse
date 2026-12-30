@@ -1,5 +1,6 @@
 // What happens to the plants of the garden: put down, carried, watered, happy (re/garden.md, re/garden_life.md).
 #include "game/garden/garden_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 int Curve_WholeNumber(int start, int end, int now, int from, int to, int curve);
@@ -53,7 +54,7 @@ void ZenGarden_PlacePot(Garden* garden, PottedPlant* plant) {
     ++garden->app->player->potCount;
     if (garden->app->mode != Mode::Garden || !garden->board || pot.garden != garden->shown) return;
     Plant* shown = ZenGarden_CreatePlant(garden, number);
-    if (!CallVirtual<void*>(garden->app, 0x124, kShopDialog)) Board_PlantingEffects(garden->board, pot.column, pot.row, shown);
+    if (!CallVirtual<void*>(garden->app, kAppFindDialog, kShopDialog)) Board_PlantingEffects(garden->board, pot.column, pot.row, shown);
 }
 REPLACE_VOID(0x52C090, 4, ZenGarden_PlacePot, s0, edx)
 
@@ -224,7 +225,7 @@ REPLACE_VOID(0x530090, 4, ZenGarden_LessonPickCan, s0)
 
 void ZenGarden_ClickDave(Garden* garden) {
     if (garden->app->neighbourLine == -1) return;
-    if (CallVirtual<void*>(garden->app, 0x124, kShopDialog) || CallVirtual<void*>(garden->app, 0x124, kOtherDialog)) return;
+    if (CallVirtual<void*>(garden->app, kAppFindDialog, kShopDialog) || CallVirtual<void*>(garden->app, kAppFindDialog, kOtherDialog)) return;
     constexpr int kLineGiftOfPlants = 2102, kLineCan = 2104;
     if (garden->app->neighbourLine == kLineCan) ZenGarden_LessonPickCan(garden);
     if (!CrazyDave_NextLine(garden->app)) { CrazyDave_Leave(garden->app); return; }

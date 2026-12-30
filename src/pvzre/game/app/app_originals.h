@@ -1,6 +1,7 @@
 #pragma once
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
 #include <initializer_list>
+#include "game/object_calls.h"
 #include "game/tables.h"
 #include "replace.h"
 
@@ -292,13 +293,13 @@ void Reanim_Free(Animation* animation);
 ORIGINAL(0x5271E0, Particles*, Effects_AddParticles, (ParticlePools* pools, float x, float y, int drawOrder, int kind), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 
 // The program's own virtual functions
-inline void* OpenDialog(App* app, int number) { return CallVirtual<void*>(app, 0x124, number); }
-inline bool CloseDialog(App* app, int number) { return CallVirtual<bool>(app, 0x134, number); }
-inline void DeleteLater(App* app, void* widget) { CallVirtual<void>(app, 0x88, widget); }
+inline void* OpenDialog(App* app, int number) { return CallVirtual<void*>(app, kAppFindDialog, number); }
+inline bool CloseDialog(App* app, int number) { return CallVirtual<bool>(app, kAppEndDialog, number); }
+inline void DeleteLater(App* app, void* widget) { CallVirtual<void>(app, kAppDeleteLater, widget); }
 // The window system
-inline void AddToWindow(App* app, void* widget) { CallVirtual<void>(app->keys, 0xC, widget); }
-inline void TakeFromWindow(App* app, void* widget) { CallVirtual<void>(app->keys, 0x10, widget); }
-inline void GiveFocus(App* app, void* widget) { CallVirtual<void>(app->keys, 0x20, widget); }
+inline void AddToWindow(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowAdd, widget); }
+inline void TakeFromWindow(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowRemove, widget); }
+inline void GiveFocus(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowFocus, widget); }
 template <class T> T& FieldAt(void* object, int place) { return *reinterpret_cast<T*>(static_cast<char*>(object) + place); }
 
 // The price of the next slot for packets, in tens: by how many are bought (four at most).
@@ -311,7 +312,7 @@ inline int PriceOfNextSlot() {
     }
 }
 inline void Show(void* widget, bool shown) { FieldAt<bool>(widget, 0x65) = shown; }
-inline void ShowDialog(void* dialog) { CallVirtual<int>(dialog, 0x12C, 1); }  // until it is answered
+inline void ShowDialog(void* dialog) { CallVirtual<int>(dialog, kDialogWait, 1); }  // until it is answered
 inline Text& NeighbourWords(App* app) { return FieldAt<Text>(app, 0x974); }
 inline bool HasFinished(const Player* player) { return player && player->finished > 0; }  // the adventure at least once
 inline bool Between(Mode mode, Mode first, Mode last) { return mode >= first && mode <= last; }

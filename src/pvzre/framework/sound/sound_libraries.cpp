@@ -3,6 +3,7 @@
 
 #include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 namespace {
@@ -16,7 +17,7 @@ constexpr int kModulePlace = 0x80000000;  // the place is a row and a position o
 
 void LetGo(void*& library, int* users) {
     if (!library || CallLibrary<int>(g_countDown, 0, users) > 0) return;
-    if (void* gone = library) CallVirtual<void>(gone, 0, 1);
+    if (void* gone = library) CallVirtual<void>(gone, kDelete, 1);
     library = nullptr;
 }
 void Unload(MusicLibrary* library, void* table) {

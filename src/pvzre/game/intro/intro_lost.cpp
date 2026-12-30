@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "game/intro/intro_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
@@ -29,7 +30,7 @@ void ShowWindow(Intro* intro) {
             Text_ReplaceName(&words, &pattern, g_wordFlags, &flags);
         }
         window = NewWindow(&words, 1);
-        CallVirtual<void>(app, 0x12C, kDialog, window);
+        CallVirtual<void>(app, kAppAddDialog, kDialog, window);
         return;
     }
     void* const place = NewBlock(kDialogSize);
@@ -37,7 +38,7 @@ void ShowWindow(Intro* intro) {
         const OwnText nothing(g_textNothing);
         window = GameOverDialog_Construct(place, &nothing, 0);
     } else window = nullptr;
-    CallVirtual<void>(app, 0x12C, kDialog, window);
+    CallVirtual<void>(app, kAppAddDialog, kDialog, window);
 }
 }  // namespace
 

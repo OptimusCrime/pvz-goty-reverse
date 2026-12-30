@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "framework/widgets/widget_shared.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 THIS_AND(0x405880, void, Label_Assign, (Text* text, const Text* from), STACK(1))
@@ -105,5 +106,5 @@ template <class T> T* Gone(T* object, int how) {  // with its memory, if asked f
     if (how & 1) Widget_FreeBlock(object);
     return object;
 }
-inline void DeleteObject(void* object) { if (object) CallVirtual<void>(object, 0, 1); }  // with its memory
+inline void DeleteObject(void* object) { if (object) CallVirtual<void>(object, kDelete, 1); }  // with its memory
 }  // namespace pvzre

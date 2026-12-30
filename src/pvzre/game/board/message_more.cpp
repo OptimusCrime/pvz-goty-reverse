@@ -1,11 +1,12 @@
 // The letters of a flying message, amounts of money, questions to the player, typed words (re/text.md, re/dialogs.md, re/app_life.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 void* Message_Font(Message* message);
 
 namespace {
-constexpr int kFontWidth = 0x1C, kFontLetterWidth = 0x20, kFontLineHeight = 0x18, kNewLine = '\n';
+constexpr int kFontLineHeight = kFontLineSpacing, kNewLine = '\n';
 int LetterWidth(void* font, char letter) { return CallVirtual<int>(font, kFontLetterWidth, static_cast<int>(static_cast<unsigned char>(letter))); }
 }  // namespace
 
@@ -81,7 +82,7 @@ int App_AskDialog(App* app, int number, const char* heading, const char* words, 
     void* dialog;
     {
         const OwnText first(yes), body(words), head(heading);
-        dialog = CallVirtual<void*>(app, 0x120, number, 1, &head, &body, &first, buttons);
+        dialog = CallVirtual<void*>(app, kAppAsk, number, 1, &head, &body, &first, buttons);
     }
     const auto name = [&](int place, const char* with) {
         void* const button = FieldAt<void*>(dialog, place);
@@ -92,7 +93,7 @@ int App_AskDialog(App* app, int number, const char* heading, const char* words, 
     name(kFirstButton, yes);
     name(kSecondButton, no);
     GiveFocus(app, dialog);
-    const int answer = CallVirtual<int>(dialog, 0x12C, 1);
+    const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
     GiveFocus(app, focus);
     return answer;
 }

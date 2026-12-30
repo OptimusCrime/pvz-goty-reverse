@@ -1,5 +1,6 @@
 // The neighbour's shop: what is offered where, for how much, and how he talks (re/shop.md).
 #include "game/app/app_originals.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_AdventureDone(App* app);
@@ -21,7 +22,7 @@ bool Reached(const App* app, int level) { return HasFinished(app->player) || app
 bool SellsAll(const StoreScreen* store) { return store->everything || (!App_IsTrial(store->app) && Reached(store->app, 42)); }
 void Enable(void* button, bool on) {
     Show(button, on);
-    CallVirtual<void>(button, 0x94, !on);
+    CallVirtual<void>(button, kWidgetDisable, !on);
 }
 void EnableArrows(StoreScreen* store, bool on) {
     Enable(store->pageAfter, on);
@@ -244,7 +245,7 @@ void StoreScreen_Update(StoreScreen* store) {
         return;
     }
     Widget_Update(store);
-    CallVirtual<void>(store, 0x44);  // to be drawn
+    CallVirtual<void>(store, kWidgetMark);  // to be drawn
 }
 REPLACE_VOID(0x49AAD0, 0, StoreScreen_Update, ecx)
 
@@ -290,13 +291,13 @@ REPLACE_VOID(0x49B170, 4, StoreScreen_KeyChar, ecx, s0)
 
 void StoreScreen_Added(StoreScreen* store, void* manager) {
     WidgetContainer_AddedToManager(AsWidget(store), AsManager(manager));
-    for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, 0xC, button);
+    for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, kWidgetAdd, button);
 }
 REPLACE_VOID(0x49AEE0, 4, StoreScreen_Added, ecx, s0)
 
 void StoreScreen_Removed(StoreScreen* store, void* manager) {
     WidgetContainer_RemovedFromManager(AsWidget(store), AsManager(manager));
-    for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, 0x10, button);
+    for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, kWidgetRemove, button);
     CrazyDave_Free(store->app);
 }
 REPLACE_VOID(0x49AF40, 4, StoreScreen_Removed, ecx, s0)

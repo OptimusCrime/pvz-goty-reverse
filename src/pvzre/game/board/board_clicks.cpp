@@ -3,6 +3,7 @@
 
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_CanInteract(Board* board);
@@ -77,7 +78,7 @@ REPLACE_VOID(0x414570, 8, Board_ClickWithShovel, eax, edx, ecx, s0, s1)
 namespace {
 void PressMenu(Board* board) {
     App* app = board->app;
-    if (CallVirtual<int>(app, 0x124, 17) != 0 || CallVirtual<int>(app, 0x124, 18) != 0) return;
+    if (CallVirtual<int>(app, kAppFindDialog, 17) != 0 || CallVirtual<int>(app, kAppFindDialog, 18) != 0) return;
     board->menuButton->pointed = false;
     board->menuButton->pressed = false;
     Board_UpdatePointer(board);
@@ -311,7 +312,7 @@ void Board_ClearObjects(Intro* intro) {
     for (Particles* p = nullptr; Board_NextParticleSystem(board, &p);) ParticleSystem_End(p);
     for (Animation* a = nullptr; Board_NextTrailEffect420740(board, &a);) if (a->kind != kStaysForEver) Reanim_Free(a);
     board->poolSparkle = 0;
-    if (intro->upsell) CallVirtual<void>(intro->upsell, 0, 1);
+    if (intro->upsell) CallVirtual<void>(intro->upsell, kDelete, 1);
     intro->upsell = nullptr;
 }
 REPLACE_VOID(0x441FB0, 0, Board_ClearObjects, ebx)

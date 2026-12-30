@@ -1,4 +1,5 @@
 // The main menu for the present player: what is open, the trophy, and the achievements that follow from the record (re/screens_detail.md).
+#include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 
 namespace pvzre {
@@ -21,10 +22,10 @@ void Open(MenuButton* button, bool open) {
 }
 void ShowStone(MenuButton* button, void* lit, bool locked) {
     button->pictureOver = button->pictureDown = lit;
-    CallVirtual<void>(button, 0x88, kPictureColour, locked ? &kDark : &g_white);
+    CallVirtual<void>(button, kWidgetSetColour, kPictureColour, locked ? &kDark : &g_white);
 }
 void ColourTrack(AnimationTrack& track, MenuButton* button) {
-    const int* const colour = CallVirtual<const int*>(button, 0x90, kPictureColour);
+    const int* const colour = CallVirtual<const int*>(button, kWidgetColour, kPictureColour);
     for (int part = 0; part < 4; ++part) track.colour[part] = colour[part];
 }
 void Slide(MainMenu* menu, int x, int y) {
@@ -34,7 +35,7 @@ void Slide(MainMenu* menu, int x, int y) {
     menu->slideToX = x;
     menu->slideToY = y;
 }
-void ToFront(MainMenu* menu, void* page) { CallVirtual<void>(menu->manager, 0x20, page); }
+void ToFront(MainMenu* menu, void* page) { CallVirtual<void>(menu->manager, kWindowFocus, page); }
 void Achieve(App* app, int which) {
     const bool show = true;
     Achievements_Unlock(&which, app, &show);
@@ -94,11 +95,11 @@ void GameSelector_SyncPlayer(void* screen, bool changed) {
         menu->loading = true;
         {
             const OwnText foot(g_textNothing), words(g_textNothing), heading(g_textLoading);
-            CallVirtual<void*>(app, 0x120, kMenuLoading, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), 0);
+            CallVirtual<void*>(app, kAppAsk, kMenuLoading, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), 0);
         }
-        CallVirtual<void>(app, 0x16C);
+        CallVirtual<void>(app, kAppDrawMarked);
         App_PreloadForPlayer(app);
-        CallVirtual<void>(app, 0x134, kMenuLoading);
+        CallVirtual<void>(app, kAppEndDialog, kMenuLoading);
         menu->loading = false;
     }
     if (Particles* const leaves = app->effects->particles->systems.Find(menu->leaves)) {
@@ -125,7 +126,7 @@ REPLACE_VOID(0x44EB90, 4, GameSelector_SyncPlayer, ecx, s0)
 
 void GameSelector_ShowTrophyToolTip(MainMenu* menu) {
     App* const app = menu->app;
-    if (!app->player || app->player->finished <= 0 || CallVirtual<void*>(app, 0x124, kMenuLoading)) return;
+    if (!app->player || app->player->finished <= 0 || CallVirtual<void*>(app, kAppFindDialog, kMenuLoading)) return;
     const auto show = [&](const Text& words, int x, int y) {
         ToolTip* const tip = menu->toolTip;
         ToolTip_SetBody(tip, &words);
