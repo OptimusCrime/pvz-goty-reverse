@@ -1160,3 +1160,7 @@ Zombatar_DrawControls,0x53463f->0x53464e,a fixed name of 21 letters
 Zombatar_SavePicture,0x5356f6->0x535705,the file name alone has more than 15 letters
 Zombatar_Draw,0x532ed4->0x532efe,the jump table behind the code read as instructions
 Zombatar_Draw,0x532ed4->0x532ed6,the jump table behind the code read as instructions
+DSoundManager_CacheAsFile,0x62a1b3->0x62a1be,asks whether a number without a sign is below 0
+DSoundManager_WriteToCache,0x62a658->0x62a663,asks whether a number without a sign is below 0
+DSoundManager_LoadSound,0x629877->0x629882,asks whether a number without a sign is below 0
+PakFileSound_Open,0x627f57->0x627f73,only when there is no memory left
