@@ -22,7 +22,7 @@ REPLACE(0x538DE0, 4, Zombie_BungeeSquareTaken, s0)
 
 // By chance, squares with a plant ten thousand times as likely as empty ones; one plant that gives sun is left.
 void Zombie_BungeePickTarget(Zombie* zombie, int onlyColumn) {
-    constexpr int kEmpty = 1, kPlanted = 10000, kGrave = 1;
+    constexpr int kEmpty = 1, kPlanted = 10000;
     Board* board = zombie->board;
     const int taken = Zombie_BungeeSquareTaken(zombie);
     const bool sunToo = taken != Board_CountSunPlants(board) - 1;
@@ -31,7 +31,7 @@ void Zombie_BungeePickTarget(Zombie* zombie, int onlyColumn) {
     for (int column = 0; column < 9; ++column) {
         if (onlyColumn != -1 && onlyColumn != column) continue;
         for (int row = 0; row < 6; ++row) {
-            if (Board_GridItemAt(board, kGrave, column, row) || static_cast<int>(board->squares[column][row]) == 2) continue;
+            if (Board_GridItemAt(board, ItemKind::Grave, column, row) || board->squares[column][row] == SquareKind::Bare) continue;
             int weight = kEmpty;
             if (const Plant* plant = TopOf(PlantsOf(board, column, row))) {
                 if ((!sunToo && GivesSun(plant->type)) || IsOneOf(plant->type, P::GraveBuster, P::CobCannon)) continue;

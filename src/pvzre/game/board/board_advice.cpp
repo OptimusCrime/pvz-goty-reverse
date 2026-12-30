@@ -122,13 +122,13 @@ bool Board_ToolUnlocked(Board* board, int tool) {
     const int* bought = app.player->bought;
     switch (tool) {
     case 6: return true;                 // the can
-    case 7: return bought[14] > 0;
-    case 8: return bought[15] > 0;
-    case 9: return bought[16] > 0;
-    case 10: return bought[26] > 0;
-    case 11: return bought[17] > 0;
-    case 13: return bought[19] > 0;
-    case 15: return bought[18] != 0 || bought[25] != 0 || bought[27] != 0;  // another garden to go to
+    case 7: return bought[wares::kFertilizer] > 0;
+    case 8: return bought[wares::kBugSpray] > 0;
+    case 9: return bought[wares::kPhonograph] > 0;
+    case 10: return bought[wares::kChocolate] > 0;
+    case 11: return bought[wares::kGlove] > 0;
+    case 13: return bought[wares::kWheelbarrow] > 0;
+    case 15: return bought[wares::kMushroomGarden] != 0 || bought[wares::kAquarium] != 0 || bought[wares::kTree] != 0;  // another garden to go to
     default: return false;
     }
 }

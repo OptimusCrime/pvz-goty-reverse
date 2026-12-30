@@ -95,9 +95,8 @@ void Collect(DrawList& list, Board* board) {
     for (Particles* p = nullptr; Board_NextParticleSystem(board, &p);) if (!p->hanging) list.Add(kParticles, *reinterpret_cast<const int*>(p->all + 0x20), p);
     for (Animation* a = nullptr; Board_NextTrailEffect420740(board, &a);) if (!a->hanging) list.Add(kAnimation, a->drawOrder, a);
     for (GridItem& i : Each<GridItem>(board)) {
-        constexpr int kSnail = 10;
         list.Add(kGridItem, i.drawOrder, &i);
-        if (app.mode == Mode::Garden && i.type == kSnail) list.Add(kSnailSpeech, Whole(i.y - 30.0) + kGardenOrder, &i);
+        if (app.mode == Mode::Garden && i.type == ItemKind::Snail) list.Add(kSnailSpeech, Whole(i.y - 30.0) + kGardenOrder, &i);
     }
     for (int row = 0; row < 6; ++row) if (board->iceTime[row] != 0) list.Add(kIce, kPerRow * row + kIceOrder, row);
     const int frontOrder = OrderOfFrontLayer(board);
@@ -244,7 +243,6 @@ void DrawInWheelbarrow(Garden* garden, Graphics* g, PottedPlant* potted, const S
 void Hand_Draw(Hand* hand, Graphics* g) {
     enum { kPacket = 1, kCoinPacket = 2, kGardenPlant = 3, kUsablePacket = 4, kFromWheelbarrow = 5, kShovel = 6, kHammer = 7, kCannon = 8, kWateringCan = 9, kFertilizer = 10, kBugSpray = 11,
         kPhonograph = 12, kChocolate = 13, kGlove = 14, kMoneySign = 15, kWheelbarrow = 16, kTreeFood = 17 };
-    constexpr int kGoldCanBought = 13;
     App* const app = hand->app;
     Board* const board = hand->board;
     const auto draw = [g](void* picture, int x, int y) { Graphics_DrawImage(g, picture, x, y); };
@@ -255,7 +253,7 @@ void Hand_Draw(Hand* hand, Graphics* g) {
     switch (hand->holds) {
         case Holds::Shovel: return draw(g_pictureShovel, 10, -30);
         case Holds::WateringCan:
-            if (app->player->bought[kGoldCanBought] == 0) return draw(g_pictureWateringCan, -3, 12);
+            if (app->player->bought[wares::kGoldenCan] == 0) return draw(g_pictureWateringCan, -3, 12);
             draw(g_pictureGoldCanRing, -62, -37);
             return draw(g_pictureGoldCan, -3, 12);
         case Holds::Fertilizer: return draw(g_pictureFertilizer, -15, 0);

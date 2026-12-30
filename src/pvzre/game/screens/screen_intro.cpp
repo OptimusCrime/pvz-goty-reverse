@@ -16,11 +16,11 @@ void CrazyDave_Update(App* app);
 void Music_Stop(Music* music);
 
 namespace {
-constexpr int kStreet = 5, kZombieKinds = 34, kGrave = 1, kStep = 10;
+constexpr int kStreet = 5, kZombieKinds = 34, kStep = 10;
 using Taken = bool[kStreet][kStreet];  // column and row of the street
 bool IsBig(ZombieKind kind) { return IsOneOf(kind, ZombieKind::Giant, ZombieKind::RedEyedGiant); }
 bool GoesOnInSurvival(const Intro* intro) { return IsSurvival(intro->app->mode) && intro->board->challenge->rounds > 0; }
-bool OffersSlot(const App* app, int have) { return app->player->bought[21] == have && app->player->money >= PriceOfNextSlot() && app->player->slotRefusals < 2; }
+bool OffersSlot(const App* app, int have) { return app->player->bought[wares::kSlot] == have && app->player->money >= PriceOfNextSlot() && app->player->slotRefusals < 2; }
 }  // namespace
 
 void Intro_Construct(Intro* intro) {
@@ -65,7 +65,7 @@ bool Intro_ChoosingSeeds(Intro* intro) { return intro->app->state == AppState::I
 REPLACE(0x43F930, 0, Intro_ChoosingSeeds, eax)
 
 void Intro_GraveEffects(Intro* intro) {
-    for (GridItem& item : Each<GridItem>(intro->board)) if (item.type == kGrave) GridItem_GraveEffects(&item);
+    for (GridItem& item : Each<GridItem>(intro->board)) if (item.type == ItemKind::Grave) GridItem_GraveEffects(&item);
 }
 REPLACE_VOID(0x43FC30, 0, Intro_GraveEffects, ebx)
 

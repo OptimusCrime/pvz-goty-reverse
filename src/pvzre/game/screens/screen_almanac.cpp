@@ -20,7 +20,7 @@ Place ZombieCard(int kind) {
     if (kind == static_cast<int>(ZombieKind::Boss)) return {192, 486, 76, 76};
     return {kind % 5 * 85 + 22, kind / 5 * 80 + 86, 76, 76};
 }
-bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[0] > 0 : App_HasSeed(app, static_cast<PlantKind>(kind)); }
+bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(kind)); }
 bool Clicked(const Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 void Resize(void* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, 0xA0, x, y, width, height); }
 void SlideTo(AlmanacSlider* slider, double value) { CallVirtual<void>(slider, 0x124, value); }

@@ -8,7 +8,6 @@ bool ZenGarden_IsFull(Garden* garden, bool withPlantsLyingAbout);
 
 namespace {
 constexpr int kHalfSquare = 40, kCoinFromPrize = 3, kParticlesWholeField = 0x51, kSoundCoin = 4;
-enum CoinKind { kFirstPlant = 7, kTrophy = 8, kPresentMoney = 18, kPresentPlant = 19, kBagOfMoney = 20, kGoldTrophy = 22, kChocolate = 24 };
 enum Won { kLevelWon = 1 };
 
 void WholeFieldEffect(App* app) { AddParticles(app, 400, 300, 400000, kParticlesWholeField); }
@@ -33,12 +32,12 @@ REPLACE(0x42D520, 0, Challenge_PresentIsDue, edx)
 void Challenge_RoundPresent(Challenge* challenge, int column, int row) {
     if (!Challenge_PresentIsDue(challenge)) { Board_LevelWon(challenge->board); return; }
     const int drawn = RandomBelow(100);
-    int kind = kBagOfMoney;
+    CoinKind kind = CoinKind::PrizeDiamond;
     if (drawn < 15) {
         Garden* garden = challenge->app->garden;
         const Player* player = garden->app->player;
-        kind = player && player->finished > 0 && !ZenGarden_IsFull(garden->app->garden, true) ? kPresentPlant : kPresentMoney;
-    } else if (drawn < 30) kind = ZenGarden_CanDropChocolate(challenge->app->garden) ? kChocolate : kPresentMoney;
+        kind = player && player->finished > 0 && !ZenGarden_IsFull(garden->app->garden, true) ? CoinKind::PrizePresent : CoinKind::PrizeMoneyBag;
+    } else if (drawn < 30) kind = ZenGarden_CanDropChocolate(challenge->app->garden) ? CoinKind::PrizeChocolate : CoinKind::PrizeMoneyBag;
     Board* board = challenge->board;
     const int x = Board_ColumnToPixelX(board, column, row), y = Board_ColumnToPixelY(board, column, row);
     Board_AddCoin(board, x + kHalfSquare, y + kHalfSquare, kind, kCoinFromPrize);
@@ -51,12 +50,12 @@ void Challenge_PuzzleDone(Challenge* challenge, int column, int row) {
     if (!IsPlaying(*board)) return;
     App* app = challenge->app;
     const int x = Board_ColumnToPixelX(board, column, row) + kHalfSquare, y = Board_ColumnToPixelY(board, column, row) + kHalfSquare;
-    int prize = kPresentMoney;
-    if (IsFirstAdventure(*app)) prize = kFirstPlant;
+    CoinKind prize = CoinKind::PrizeMoneyBag;
+    if (IsFirstAdventure(*app)) prize = CoinKind::PrizePacket;
     else if (app->mode != Mode::Adventure && !App_ModeWon(app, app->mode)) {
         constexpr int kTrophies = 48;
         const int missing = kTrophies - App_CountTrophies(app, 0) - App_CountTrophies(app, 1) - App_CountTrophies(app, 3);
-        prize = missing == 1 ? kGoldTrophy : kTrophy;
+        prize = missing == 1 ? CoinKind::PrizeGoldFlower : CoinKind::PrizeTrophy;
     }
     board->won = true;
     challenge->app->levelEnded = kLevelWon;
@@ -78,10 +77,10 @@ void Challenge_ClearForNextRound(Challenge* challenge) {
     for (Plant& p : Each<Plant>(challenge->board)) if (p.onBoard) Plant_Remove(&p);
     Board_DropPacketBack(challenge->board);
     for (Coin& c : Each<Coin>(challenge->board)) {
-        constexpr int kPacket = 16, kToTheMiddle = 5;
-        if (c.type == kPacket) { Coin_Remove(&c); continue; }
-        const bool money = IsOneOf(c.type, 1, 2, 3) && c.way != kToTheMiddle;
-        if (!money && !IsOneOf(c.type, 4, 5, 6, 0x11, 0x17, 0x19, 0x1A, 0x1B)) continue;
+        constexpr int kToTheMiddle = 5;
+        if (c.type == CoinKind::LyingPacket) { Coin_Remove(&c); continue; }
+        const bool money = IsOneOf(c.type, CoinKind::Silver, CoinKind::Gold, CoinKind::Diamond) && c.way != kToTheMiddle;
+        if (!money && !IsOneOf(c.type, CoinKind::Sun, CoinKind::SmallSun, CoinKind::LargeSun, CoinKind::Present, CoinKind::Chocolate, CoinKind::MoreGames, CoinKind::MorePuzzles, CoinKind::MoreSurvival)) continue;
         Coin_PlayPickUpSound(&c);
         Coin_Collect(&c);
     }

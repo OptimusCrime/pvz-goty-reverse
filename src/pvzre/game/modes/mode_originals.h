@@ -57,7 +57,7 @@ GridItem* GridItemPool_Allocate(Pool<GridItem>* pool);
 void GridItem_Remove(GridItem* item);
 bool Board_EnemyWithHeadLeft(Board* board);
 int Board_CanPlantAt(Board* board, int column, int row, PlantKind type);
-Coin* Board_AddCoin(Board* board, int x, int y, int type, int way);
+Coin* Board_AddCoin(Board* board, int x, int y, CoinKind type, int way);
 bool Board_SpendSun(Board* board, int cost);
 int Board_FlagsDone(Board* board);
 bool Board_HitTest(Board* board, int x, int y, Hit* hit);

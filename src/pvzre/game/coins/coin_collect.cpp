@@ -15,7 +15,7 @@ bool Coin_IsMoney(Coin* coin);
 bool Coin_IsSun(Coin* coin);
 bool Coin_IsShownInMiddle(Coin* coin);
 int Coin_SunWorth(Coin* coin);
-void Coin_FanOut(Coin* coin, int type, int amount);
+void Coin_FanOut(Coin* coin, CoinKind type, int amount);
 
 namespace {
 constexpr int kGlow = 92, kPacketGlow = 28, kMoneyArrow = 69;  // the marks it had while it lay there
@@ -45,7 +45,7 @@ void UnlockMode(Coin& coin) {
     coin.fading = 0;
     Attachment_EndParticlesOfKind(&coin.attachment, kGlow);
     Player& player = *coin.app->player;
-    (coin.type == kMoreGames ? player.unlockedGames : coin.type == kMorePuzzles ? player.unlockedPuzzles : player.unlockedSurvival) = 1;
+    (coin.type == CoinKind::MoreGames ? player.unlockedGames : coin.type == CoinKind::MorePuzzles ? player.unlockedPuzzles : player.unlockedSurvival) = 1;
 }
 
 void TakeGardenPlant(Coin& coin) {
@@ -77,30 +77,30 @@ void TakeChocolate(Coin& coin) {
 
 void SpillMoneyBag(Coin& coin, int amount) {
     App_PlaySoundGroup(coin.app, 31);
-    Coin_FanOut(&coin, kGold, amount);
+    Coin_FanOut(&coin, CoinKind::Gold, amount);
 }
 void SpillDiamond(Coin& coin) {
     PlaySample(coin.app, g_soundDiamond);
-    Coin_FanOut(&coin, kDiamond, 1);
+    Coin_FanOut(&coin, CoinKind::Diamond, 1);
 }
 
 // The sound of a prize, and the money that comes out of it.
 void OpenPrize(Coin& coin, bool endless) {
     App& app = *coin.app;
     if (endless) {
-        if (coin.type == kPrizeDiamond) SpillDiamond(coin);
-        else if (coin.type == kPrizeMoneyBag) SpillMoneyBag(coin, 5);
+        if (coin.type == CoinKind::PrizeDiamond) SpillDiamond(coin);
+        else if (coin.type == CoinKind::PrizeMoneyBag) SpillMoneyBag(coin, 5);
         else return;
         coin.fading = 15;
     } else if (IsVaseLevel(app)) {
-        if (coin.type == kPrizeTrophy) SpillMoneyBag(coin, 5);
-        else if (coin.type == kPrizeMoneyBag) SpillMoneyBag(coin, 2);
-    } else if (app.mode == Mode::Adventure && coin.board->level == 50) Coin_FanOut(&coin, kDiamond, 3);
-    else if (coin.type == kPrizeGoldFlower) Coin_FanOut(&coin, kDiamond, 5);
+        if (coin.type == CoinKind::PrizeTrophy) SpillMoneyBag(coin, 5);
+        else if (coin.type == CoinKind::PrizeMoneyBag) SpillMoneyBag(coin, 2);
+    } else if (app.mode == Mode::Adventure && coin.board->level == 50) Coin_FanOut(&coin, CoinKind::Diamond, 3);
+    else if (coin.type == CoinKind::PrizeGoldFlower) Coin_FanOut(&coin, CoinKind::Diamond, 5);
     else if (IsFirstAdventure(app) && coin.board->level == 4) PlaySample(&app, g_soundShovel);
     else if (IsFirstAdventure(app) && IsOneOf(coin.board->level, 24, 34, 44)) PlaySample(&app, g_soundTap2);
-    else if (coin.type == kPrizeTrophy) SpillDiamond(coin);
-    else if (coin.type == kPrizeMoneyBag) SpillMoneyBag(coin, 5);
+    else if (coin.type == CoinKind::PrizeTrophy) SpillDiamond(coin);
+    else if (coin.type == CoinKind::PrizeMoneyBag) SpillMoneyBag(coin, 5);
     else {
         PlaySample(&app, g_soundPacketTaken);
         PlaySample(&app, g_soundTap2);
@@ -113,7 +113,7 @@ void TakePrize(Coin& coin, bool endless) {
     Burst(coin, kPrizeBurst);
     Board_LevelWon(coin.board);
     for (int mark : {kPacketGlow, kGlow, kMoneyArrow}) Attachment_EndParticlesOfKind(&coin.attachment, mark);
-    if (coin.type == kPrizeNote) {
+    if (coin.type == CoinKind::PrizeNote) {
         Burst(coin, kStars);
         coin.fading = 15;
     } else if (!endless && App_Is3D(coin.app)) {
@@ -153,9 +153,9 @@ void Coin_Collect(Coin* coin) {
     coin->collected = true;
     // Prizes of the endless puzzles are shown for a moment only.
     const bool endless = IsOneOf(coin->app->mode, Mode::VaseLast, Mode::ZombiePuzzleLast) && Coin_IsShownInMiddle(coin);
-    if (IsOneOf(coin->type, kMoreGames, kMorePuzzles, kMoreSurvival)) return UnlockMode(*coin);
-    const bool gardenPlant = IsOneOf(coin->type, kPresent, kPrizePresent);
-    if (gardenPlant || IsOneOf(coin->type, kChocolate, kPrizeChocolate)) {
+    if (IsOneOf(coin->type, CoinKind::MoreGames, CoinKind::MorePuzzles, CoinKind::MoreSurvival)) return UnlockMode(*coin);
+    const bool gardenPlant = IsOneOf(coin->type, CoinKind::Present, CoinKind::PrizePresent);
+    if (gardenPlant || IsOneOf(coin->type, CoinKind::Chocolate, CoinKind::PrizeChocolate)) {
         gardenPlant ? TakeGardenPlant(*coin) : TakeChocolate(*coin);
         if (endless) {
             Attachment_EndParticlesOfKind(&coin->attachment, kGlow);
@@ -164,13 +164,13 @@ void Coin_Collect(Coin* coin) {
         return;
     }
     if (Coin_IsShownInMiddle(coin)) return TakePrize(*coin, endless);
-    if (coin->type == kLyingPacket) return TakePacket(*coin);
+    if (coin->type == CoinKind::LyingPacket) return TakePacket(*coin);
     Board* board = coin->board;
     if (Coin_IsMoney(coin) && board) board->moneyShown = 1000;
     coin->fading = 0;
     if (Coin_IsSun(coin) && board && !Board_HasBelt(board)) FlashNewlyPaid(*coin);
     Attachment_EndParticlesOfKind(&coin->attachment, kMoneyArrow);
-    if (!IsFirstAdventure(*coin->app) || !board || board->level != 11 || !IsOneOf(coin->type, kSilver, kGold)) return;
+    if (!IsFirstAdventure(*coin->app) || !board || board->level != 11 || !IsOneOf(coin->type, CoinKind::Silver, CoinKind::Gold)) return;
     Tell(*board, g_textFirstMoney, 7, kAdviceFirstMoney, true);
 }
 REPLACE_VOID(0x435DC0, 0, Coin_Collect, ecx)

@@ -264,7 +264,7 @@ void Board_SpawnHidden(Board* board) {
     if (Board_HasRoof(board)) Board_SpawnFromAir(board);
     else if (Board_HasPool(board)) return Board_SpawnFromWater(board);
     for (GridItem& grave : Each<GridItem>(board)) {
-        if (grave.type != 1 || grave.count < 100) continue;
+        if (grave.type != ItemKind::Grave || grave.count < 100) continue;
         if (board->app->mode == Mode::Graves && RandomBelow(board->waves) > board->wavesStarted) continue;
         Zombie* zombie = AddInAnyRow(board, Board_PickGraveZombie(board));
         if (!zombie) return;
@@ -391,7 +391,7 @@ void Board_UpdateFallingSun(Board* board) {
     ++board->sunsFallen;
     const int wait = board->sunsFallen * 10 + 425;
     board->sunIn = RandomBelow(275) + (wait > 950 ? 950 : wait);
-    Board_AddCoin(board, x, 60, app.mode == Mode::BigSun ? 6 : 4, 0);
+    Board_AddCoin(board, x, 60, app.mode == Mode::BigSun ? CoinKind::LargeSun : CoinKind::Sun, 0);
 }
 REPLACE_VOID(0x416F60, 0, Board_UpdateFallingSun, esi)
 }  // namespace pvzre

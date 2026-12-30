@@ -10,8 +10,8 @@ bool Board_CanAddGrave(Board* board, int column, int row);
 GridItem* GridItemPool_Allocate(Pool<GridItem>* pool);
 
 namespace {
-constexpr int kGrave = 1, kCrater = 2, kLadder = 3, kRowOrder = 10000;
-GridItem* AddItem(Board* board, int type, int column, int row, int order) {
+constexpr int kRowOrder = 10000;
+GridItem* AddItem(Board* board, ItemKind type, int column, int row, int order) {
     GridItem* item = GridItemPool_Allocate(&board->gridItems);
     item->type = type;
     item->drawOrder = order + kRowOrder * row;
@@ -21,20 +21,20 @@ GridItem* AddItem(Board* board, int type, int column, int row, int order) {
 }
 // It rises from a little below the ground, each one from another depth.
 GridItem* AddGrave(Board* board, int column, int row) {
-    GridItem* grave = AddItem(board, kGrave, column, row, 301003);
+    GridItem* grave = AddItem(board, ItemKind::Grave, column, row, 301003);
     grave->count = -RandomBelow(50);
     return grave;
 }
 }  // namespace
 
-GridItem* Board_AddLadder(Board* board, int column, int row) { return AddItem(board, kLadder, column, row, 302800); }
+GridItem* Board_AddLadder(Board* board, int column, int row) { return AddItem(board, ItemKind::Ladder, column, row, 302800); }
 REPLACE(0x40C420, 4, Board_AddLadder, eax, s0, edi)
-GridItem* Board_AddCrater(Board* board, int column, int row) { return AddItem(board, kCrater, column, row, 200001); }
+GridItem* Board_AddCrater(Board* board, int column, int row) { return AddItem(board, ItemKind::Crater, column, row, 200001); }
 REPLACE(0x40C460, 4, Board_AddCrater, eax, s0, edi)
 
 int Board_CountGraves(Board* board) {
     int count = 0;
-    for (const GridItem& item : Each<GridItem>(board)) if (item.type == kGrave) ++count;
+    for (const GridItem& item : Each<GridItem>(board)) if (item.type == ItemKind::Grave) ++count;
     return count;
 }
 REPLACE(0x415D90, 0, Board_CountGraves, edx)
@@ -42,7 +42,7 @@ REPLACE(0x415D90, 0, Board_CountGraves, edx)
 // Lawn or raised ground without a grave, crater or ladder.
 bool Board_CanAddGrave(Board* board, int column, int row) {
     if (!IsOneOf(board->squares[column][row], SquareKind::Grass, SquareKind::High)) return false;
-    for (const GridItem& item : Each<GridItem>(board)) if (item.column == column && item.row == row && IsOneOf(item.type, kGrave, kCrater, kLadder)) return false;
+    for (const GridItem& item : Each<GridItem>(board)) if (item.column == column && item.row == row && IsOneOf(item.type, ItemKind::Grave, ItemKind::Crater, ItemKind::Ladder)) return false;
     return true;
 }
 REPLACE(0x40C3B0, 0, Board_CanAddGrave, edx, edi, ebx)
@@ -70,7 +70,7 @@ REPLACE_VOID(0x42A170, 4, Board_PlaceGrave, s0, ebx, edi)
 void Board_PickGrave(Board* board) {
     GridItem* graves[128];
     int count = 0;
-    for (GridItem& item : Each<GridItem>(board)) if (item.type == kGrave) graves[count++] = &item;
+    for (GridItem& item : Each<GridItem>(board)) if (item.type == ItemKind::Grave) graves[count++] = &item;
     if (count) graves[RandomBelow(count)]->look = 1;
 }
 REPLACE_VOID(0x415DD0, 0, Board_PickGrave, edx)
@@ -78,8 +78,8 @@ REPLACE_VOID(0x415DD0, 0, Board_PickGrave, edx)
 // Graves come up, craters fill while the level plays, and each item does its own.
 void Board_UpdateGridItems(Board* board) {
     for (GridItem& item : Each<GridItem>(board)) {
-        if (board->gravesRise && item.type == kGrave && item.count < 100) ++item.count;
-        if (item.type == kCrater && board->app->state == AppState::Playing) {
+        if (board->gravesRise && item.type == ItemKind::Grave && item.count < 100) ++item.count;
+        if (item.type == ItemKind::Crater && board->app->state == AppState::Playing) {
             if (item.count > 0) --item.count;
             if (item.count == 0) GridItem_Remove(&item);
         }

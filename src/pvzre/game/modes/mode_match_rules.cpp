@@ -118,7 +118,7 @@ void Beghouled_MatchFound(Challenge* challenge, int column, int row, int length,
     } else {
         int suns = challenge->chain + length - 2 + (length >= 5 ? 2 : 0);
         suns = suns <= 1 ? 1 : suns >= 5 ? 5 : suns;
-        for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, static_cast<int>(x - 10.0 + i * 20.0), static_cast<int>(y), 4, 3);
+        for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, static_cast<int>(x - 10.0 + i * 20.0), static_cast<int>(y), CoinKind::Sun, 3);
     }
     ++challenge->chain;
 }

@@ -95,7 +95,7 @@ void Zombie_UpdateZamboni(Zombie* zombie) {
     const int edge = std::max(Whole(zombie->x + 118.0), IsRoof(board) ? 500 : 25);
     if (edge < board->iceFrom[zombie->row]) board->iceFrom[zombie->row] = edge;
     if (edge >= kLawnWidth) return;
-    board->iceTime[zombie->row] = static_cast<int>(zombie->app->mode) == 28 ? 0x7FFFFFFF : 3000;
+    board->iceTime[zombie->row] = zombie->app->mode == Mode::IceAge ? 0x7FFFFFFF : 3000;
 }
 REPLACE_VOID(0x53F1B0, 0, Zombie_UpdateZamboni, esi)
 

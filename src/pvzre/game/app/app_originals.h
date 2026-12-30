@@ -174,7 +174,7 @@ void Reanim_Update(Animation* animation);
 void Attachment_Free(Attachment* attachment);
 // The shop
 Coin* CoinPool_Allocate(Pool<Coin>* pool);
-void Coin_Initialise(Coin* coin, int x, int y, int way, int type);
+void Coin_Initialise(Coin* coin, int x, int y, int way, CoinKind type);
 void Coin_Update(Coin* coin);
 void Coin_Draw(Coin* coin, Graphics* g);
 void Store_PointerOver(StoreScreen* store);

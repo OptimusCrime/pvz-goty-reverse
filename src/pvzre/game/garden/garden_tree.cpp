@@ -4,21 +4,21 @@
 namespace pvzre {
 void TreeOfWisdom_Grow(Challenge* challenge);
 namespace {
-constexpr int kFood = 9, kTreeHit = 21;
+constexpr int kTreeHit = 21;
 enum State { kGrows = 11, kSpeaksOfHeight = 12, kIsSilent = 13, kSpeaks = 14 };
 int HeightOf(const App& app) { return app.player->best[static_cast<int>(app.mode)]; }
 }  // namespace
 
 bool TreeOfWisdom_CanFeed(Challenge* challenge) {
     if (challenge->state == kGrows) return false;
-    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == kFood) return false;
+    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == ItemKind::GardenTool) return false;
     return true;
 }
 REPLACE(0x431820, 0, TreeOfWisdom_CanFeed, edi)
 
 void TreeOfWisdom_TakeFood(Challenge* challenge) {
     for (GridItem& g : Each<GridItem>(challenge->board)) {
-        if (g.type != kFood) continue;
+        if (g.type != ItemKind::GardenTool) continue;
         TreeOfWisdom_Grow(challenge);
         GridItem_Remove(&g);
     }
@@ -97,7 +97,7 @@ void TreeOfWisdom_Feed(Challenge* challenge) {
     GridItem* food = GridItemPool_Allocate(&challenge->board->gridItems);
     food->x = kX;
     food->y = kY;
-    food->type = kFood;
+    food->type = ItemKind::GardenTool;
     food->column = food->row = 0;
     food->drawOrder = 800000;
     Animation* animation = App_AddReanim(challenge->app, kX, kY, 0, kAnimationFood);
@@ -142,7 +142,7 @@ REPLACE_VOID(0x430F60, 0, TreeOfWisdom_Grow, esi)
 void TreeOfWisdom_Update(Challenge* challenge) {
     constexpr int kLineAsksForFood = 500;
     for (GridItem& g : Each<GridItem>(challenge->board)) {
-        if (g.type != kFood) continue;
+        if (g.type != ItemKind::GardenTool) continue;
         const Animation* food = FindAnimation(*challenge->app, g.animation);
         if (!food || food->loops <= 0) continue;
         TreeOfWisdom_Grow(challenge);

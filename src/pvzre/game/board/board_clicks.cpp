@@ -137,14 +137,14 @@ bool HasMany(const App& app, int ware) { return app.player->bought[ware] > 1000;
 int HeldTool(Board* board, int tool) {
     const App& app = *board->app;
     switch (tool) {
-    case 7: return HasMany(app, 14) ? 10 : -1;  // fertilizer
-    case 8: return HasMany(app, 15) ? 11 : -1;  // against the insects
+    case 7: return HasMany(app, wares::kFertilizer) ? 10 : -1;  // fertilizer
+    case 8: return HasMany(app, wares::kBugSpray) ? 11 : -1;  // against the insects
     case 9: return 12;                          // gramophone
-    case 10: return HasMany(app, 26) ? 13 : -1; // chocolate
+    case 10: return HasMany(app, wares::kChocolate) ? 13 : -1; // chocolate
     case 11: return 14;                         // glove
     case 12: return 15;                         // selling
     case 13: return 16;                         // wheelbarrow
-    case 14: return !TreeOfWisdom_CanFeed(board->challenge) ? 0 : HasMany(app, 28) ? 17 : -1;
+    case 14: return !TreeOfWisdom_CanFeed(board->challenge) ? 0 : HasMany(app, wares::kTreeFood) ? 17 : -1;
     default: return 0;
     }
 }

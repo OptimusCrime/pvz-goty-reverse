@@ -7,7 +7,7 @@
 namespace pvzre {
 bool Plant_IsAbsent(Plant* plant);
 bool Coin_IsMoney(Coin* coin);
-int Coin_MoneyWorth(int type);
+int Coin_MoneyWorth(CoinKind type);
 float Random_Between(float from, float to);
 int Zombie_HeadItemStage(Zombie* zombie);
 int Zombie_ShieldStage(Zombie* zombie);
@@ -162,7 +162,7 @@ void Plant_UpdateMagnet(Plant* plant) {
 
     GridItem* ladder = nullptr;
     for (GridItem& item : GridItems{board}) {
-        if (item.type != 3) continue;
+        if (item.type != ItemKind::Ladder) continue;
         const int rows = std::abs(item.row - plant->row), columns = std::abs(item.column - plant->column), most = columns > rows ? columns : rows;
         if (most > 2) continue;
         const float worth = static_cast<float>(rows * static_cast<double>(0.05f) + most);
@@ -211,7 +211,7 @@ void Plant_PullCoin(Plant* plant) {
         place->y = static_cast<float>(coin->y + 15.0);
         place->toX = Random_Between(20, 40);
         place->toY = static_cast<float>(Random_Between(-20, 0) + 20.0);
-        if (coin->type >= 1 && coin->type <= 3) place->kind = kSilverHeld + coin->type - 1;
+        if (coin->type >= CoinKind::Silver && coin->type <= CoinKind::Diamond) place->kind = kSilverHeld + static_cast<int>(coin->type) - 1;
         coin->gone = true;
         if (coin->attachment) {
             Attachment* attached = g_effects->attachments->Find(coin->attachment);
@@ -225,13 +225,13 @@ REPLACE_VOID(0x468870, 0, Plant_PullCoin, eax)
 void Plant_UpdateGoldMagnet(Plant* plant) {
     Animation& body = BodyOf(plant);
     bool onTheWay = false;
-    int coin = 0;  // kind of the last coin that arrived; anything else would count as another one like it, but it never holds anything else
+    CoinKind coin = CoinKind::None;  // kind of the last coin that arrived; anything else would count as another one like it, but it never holds anything else
     for (HeldMetal& held : plant->metal) {
         if (!held.kind) continue;
         const float dx = static_cast<float>(static_cast<double>(plant->place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<double>(plant->place.y) + held.toY - held.y);
         const double away = Length(dx, dy);
         if (away < 20) {
-            if (held.kind >= kSilverHeld && held.kind < kSilverHeld + 3) coin = held.kind - kSilverHeld + 1;
+            if (held.kind >= kSilverHeld && held.kind < kSilverHeld + 3) coin = static_cast<CoinKind>(held.kind - kSilverHeld + 1);
             const int worth = Coin_MoneyWorth(coin);
             int& money = plant->app->player->money;
             constexpr int kMost = 99999;

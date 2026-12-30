@@ -5,7 +5,7 @@ namespace pvzre {
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
 
 namespace {
-constexpr int kFood = 6, kAdviceFeed = 0x32, kMostFood = 3, kFoodCost = 5;
+constexpr int kAdviceFeed = 0x32, kMostFood = 3, kFoodCost = 5;
 }
 
 Zombie* Zombiquarium_AddZombie(Challenge* challenge) {
@@ -19,7 +19,7 @@ REPLACE(0x42B7F0, 0, Zombiquarium_AddZombie, eax)
 void Zombiquarium_DropFood(Challenge* challenge, int x, int y) {
     EndAdvice(challenge->board, kAdviceFeed);
     GridItem* food = GridItemPool_Allocate(&challenge->board->gridItems);
-    food->type = kFood;
+    food->type = ItemKind::AquariumFood;
     food->drawOrder = 400000;
     food->column = food->row = food->count = 0;
     food->x = static_cast<float>(x - 15.0);
@@ -31,7 +31,7 @@ REPLACE_VOID(0x42BA10, 8, Zombiquarium_DropFood, edi, s0, s1)
 void Zombiquarium_Click(Challenge* challenge, int x, int y) {
     if (x < 80 || x > 720 || y < 90 || y > 430) return;
     int food = 0;
-    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == kFood) ++food;
+    for (GridItem& g : Each<GridItem>(challenge->board)) if (g.type == ItemKind::AquariumFood) ++food;
     if (food < kMostFood && Board_SpendSun(challenge->board, kFoodCost)) Zombiquarium_DropFood(challenge, x, y);
 }
 REPLACE_VOID(0x42BAC0, 12, Zombiquarium_Click, s0, s1, s2)
@@ -85,7 +85,7 @@ void Zombiquarium_Update(Challenge* challenge) {
     } else if (challenge->board->lesson == Lesson::BuyTrophy) EndLesson(challenge->board, kAdviceBuyTrophy, Lesson::SwimmerBought);
 
     for (GridItem& g : Each<GridItem>(challenge->board)) {
-        if (g.type != kFood) continue;
+        if (g.type != ItemKind::AquariumFood) continue;
         constexpr double kSinks = 0.15000000596046448, kGround = 500;
         ++g.count;
         g.y = static_cast<float>(g.y + kSinks);

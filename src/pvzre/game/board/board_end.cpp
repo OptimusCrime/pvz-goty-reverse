@@ -15,13 +15,13 @@ void Board_ClearAdvice(int which, Board* board);
 void Board_DropPacketBack(Board* board);
 void Board_RemoveWalkedOut(Board* board);
 void LawnMower_Remove(Mower* mower);
-int Coin_MoneyWorth(int type);
+int Coin_MoneyWorth(CoinKind type);
 void Coin_AddWorth(Coin* coin);
 void Coin_Remove(Coin* coin);
 void Coin_CollectAtLevelEnd(Coin* coin);
 
 namespace {
-constexpr int kPause = 500, kMostMoney = 99999, kGold = 2, kTrophies = 48;
+constexpr int kPause = 500, kMostMoney = 99999, kTrophies = 48;
 constexpr int kSoundWon = 59, kSoundWonAll = 101;
 
 // The last level before a new part of the house.
@@ -124,7 +124,7 @@ void Board_CollectAndCount(Board* board) {
     if (Board_MowersPay(board)) {
         for (Mower& m : Each<Mower>(board)) {
             if (IsOneOf(m.state, 2, 3)) continue;
-            const int worth = Coin_MoneyWorth(kGold);
+            const int worth = Coin_MoneyWorth(CoinKind::Gold);
             AddMoney(*board->app->player, worth);
             board->coinsCollected += worth;
         }
@@ -172,7 +172,7 @@ void PayMower(Board& board) {
     Mower* mower = Board_BottomLawnMower(&board);
     if (!mower) return;
     const int y = Whole(mower->y + 40.0), x = Whole(mower->x + 40.0);
-    Board_AddCoin(&board, x, y, kGold, 4);
+    Board_AddCoin(&board, x, y, CoinKind::Gold, 4);
     if (void* sound = CallVirtual<void*>(board.app->soundManager, 0x20, g_soundMowerPays)) {
         CallVirtual<void>(sound, 0x1C, 0, 1);
         const float paid = static_cast<float>(6.0 - Board_CountMowers(&board));

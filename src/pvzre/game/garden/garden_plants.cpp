@@ -12,7 +12,7 @@ void ZenGarden_FreePot(Garden* garden, int* column, int* row);
 void ZenGarden_AddSnail(Garden* garden);
 
 namespace {
-constexpr int kSoundPlanted = 7, kSoundCoin = 4, kSoundWish = 0x47, kSilver = 1, kGold = 2, kFromPlant = 3;
+constexpr int kSoundPlanted = 7, kSoundCoin = 4, kSoundWish = 0x47, kFromPlant = 3;
 constexpr int kShopDialog = 4, kOtherDialog = 47;
 constexpr float kFastFrom = 25;
 }  // namespace
@@ -102,7 +102,7 @@ void ZenGarden_WaterPlant(Garden* garden, Plant* plant) {
     if (IsOneOf(garden->board->lesson, Lesson::WaterIt, Lesson::KeepWatering)) earlier = 9;
     pot.wateredAt = now - earlier;
     PlaySound(garden->app, kSoundCoin);
-    Board_AddCoin(garden->board, plant->place.x + 40, plant->place.y, kSilver, kFromPlant);
+    Board_AddCoin(garden->board, plant->place.x + 40, plant->place.y, CoinKind::Silver, kFromPlant);
     if (pot.age == kFullGrown && pot.wish == 0) pot.wish = RandomBelow(2) + kNeedsSpray;
     if (garden->board->lesson == Lesson::WaterIt) {
         garden->board->lesson = Lesson::KeepWatering;
@@ -119,10 +119,10 @@ void ZenGarden_WishMet(Garden* garden, Plant* plant) {
     PlaySound(garden->app, kSoundWish);
     PlaySound(garden->app, kSoundCoin);
     const Rect& at = plant->place;
-    Board_AddCoin(garden->board, at.x + 40, at.y, kGold, kFromPlant);
+    Board_AddCoin(garden->board, at.x + 40, at.y, CoinKind::Gold, kFromPlant);
     if (!GrowsAtNight(plant->type) && !GrowsInWater(plant->type)) return;
-    Board_AddCoin(garden->board, at.x + 10, at.y, kGold, kFromPlant);
-    Board_AddCoin(garden->board, at.x + 70, at.y, kGold, kFromPlant);
+    Board_AddCoin(garden->board, at.x + 10, at.y, CoinKind::Gold, kFromPlant);
+    Board_AddCoin(garden->board, at.x + 70, at.y, CoinKind::Gold, kFromPlant);
 }
 REPLACE_VOID(0x52CB70, 4, ZenGarden_WishMet, s0, esi)
 
@@ -161,7 +161,7 @@ void ZenGarden_UpdatePlantNeeds(Garden* garden, Plant* plant) {
     PlaySound(garden->app, kSoundCoin);
     const int drawn = RandomBelow(1000);
     const bool gold = Curve_WholeNumber(kFreshMinutes, kTiredMinutes, ZenGarden_PlantIsHappy(garden, plant), 0, 80, kStraight) + drawn < 100;
-    Board_AddCoin(garden->board, plant->place.x, plant->place.y, gold ? kGold : kSilver, kFromPlant);
+    Board_AddCoin(garden->board, plant->place.x, plant->place.y, gold ? CoinKind::Gold : CoinKind::Silver, kFromPlant);
 }
 REPLACE_VOID(0x530800, 0, ZenGarden_UpdatePlantNeeds, edi, esi)
 

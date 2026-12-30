@@ -8,7 +8,6 @@ int Board_ColumnToPixelY(Board* board, int column, int row);
 int Zombie_BobsledPosition(Zombie* zombie);
 
 namespace {
-constexpr int kRoundGate = 4, kSquareGate = 5, kVase = 7, kRake = 11, kBrain = 12;
 constexpr int kGateCloses = 2, kRakeWaits = 26, kRakeLies = 27, kRakeSwings = 28, kBrainEaten = 29;
 
 Particles* FindParticles(const App& app, std::uint32_t id) { return app.effects->particles->systems.Find(id); }
@@ -33,7 +32,8 @@ void EndParticles(GridItem& item) {
 GridItem* GridItem_Construct(GridItem* item) {
     item->app = g_newRecordsApp;
     item->board = item->app->board;
-    item->type = item->column = item->row = item->count = item->drawOrder = 0;
+    item->type = ItemKind::None;
+    item->column = item->row = item->count = item->drawOrder = 0;
     item->gone = false;
     item->x = item->y = item->goalX = item->goalY = 0;
     item->animation = item->particles = 0;
@@ -72,7 +72,7 @@ void GridItem_UpdatePortal(GridItem* gate) {
     }
     if (a.loop != 3 || a.loops <= 0) return;
     Play(a, "anim_pulse", 0, 12);
-    const bool square = gate->type == kSquareGate;
+    const bool square = gate->type == ItemKind::SquareGate;
     float x = static_cast<float>(gate->column * 80.0 + 13.0), y = static_cast<float>(Board_ColumnToPixelY(gate->board, 0, gate->row) - 39.0);
     if (square) {
         x = static_cast<float>(x - 8.0);
@@ -132,10 +132,10 @@ REPLACE_VOID(0x453120, 0, GridItem_UpdateVaseLight, edi)
 void GridItem_Update(GridItem* item) {
     if (Animation* a = FindAnimation(*item->app, item->animation)) Reanim_Update(a);
     if (Particles* system = FindParticles(*item->app, item->particles)) Particles_UpdateSystem(system);
-    if (IsOneOf(item->type, kRoundGate, kSquareGate)) GridItem_UpdatePortal(item);
-    if (item->type == kVase) GridItem_UpdateVaseLight(item);
-    if (item->type == kRake) GridItem_UpdateRake(item);
-    if (item->type != kBrain) return;
+    if (IsOneOf(item->type, ItemKind::RoundGate, ItemKind::SquareGate)) GridItem_UpdatePortal(item);
+    if (item->type == ItemKind::Vase) GridItem_UpdateVaseLight(item);
+    if (item->type == ItemKind::Rake) GridItem_UpdateRake(item);
+    if (item->type != ItemKind::Brain) return;
     if (item->look == kBrainEaten && --item->count <= 0) GridItem_Remove(item);
     if (item->light > 0) --item->light;  // it flashes when bitten
 }

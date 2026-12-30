@@ -6,7 +6,7 @@ int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind c
 
 namespace {
 constexpr PlantKind kEatsGraves = PlantKind::GraveBuster;
-constexpr int kGrave = 1, kLasts = 2000;
+constexpr int kLasts = 2000;
 
 // Of a hundred, for each sixth of the level.
 constexpr int kThreeAtOnce[] = {0, 0, 0, 0, 10, 13}, kTwoAtOnce[] = {0, 30, 10, 10, 15, 18};
@@ -52,7 +52,7 @@ void Challenge_UpdateHammerZombies(Challenge* challenge) {
     Weighted choice[60];
     int found = 0;
     for (GridItem& g : Each<GridItem>(board)) {
-        if (g.type != kGrave || IsBeingEaten(board, g)) continue;
+        if (g.type != ItemKind::Grave || IsBeingEaten(board, g)) continue;
         graves[found] = &g;
         choice[found] = {static_cast<std::uintptr_t>(found), 1};
         ++found;

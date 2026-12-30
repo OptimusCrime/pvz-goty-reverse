@@ -12,7 +12,7 @@ void Plant_AddParticle(Plant* plant, int x, int y, int order, int kind);
 void Plant_Remove(Plant* plant);
 void Plant_DoSpecial(Plant* plant);
 bool Plant_OnRaisedGround(Plant* plant);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 Rect* Projectile_HitBox(Rect* box, Projectile* shot);
 void Projectile_TurnToFire(Projectile* shot, int column);
 void Projectile_LeaveFire(Projectile* shot, int column);
@@ -38,21 +38,21 @@ void Plant_UpdateProducer(Plant* plant) {
     if (plant->actionTime > 0) return;
     plant->actionTime = RandomBelow(151) + (plant->interval - 150);
     App_PlaySoundGroup(app, 4);
-    constexpr int kSilver = 1, kGold = 2, kSun = 4, kSmallSun = 5, kFromPlant = 2, kMoneyFromPlant = 3;
+    constexpr int kFromPlant = 2, kMoneyFromPlant = 3;
     const int x = plant->place.x, y = plant->place.y;
     switch (plant->type) {
-        case PlantKind::SunShroom: Board_AddCoin(board, x, y, plant->state == PlantState::SunSmall ? kSmallSun : kSun, kFromPlant); break;
-        case PlantKind::Sunflower: Board_AddCoin(board, x, y, kSun, kFromPlant); break;
+        case PlantKind::SunShroom: Board_AddCoin(board, x, y, plant->state == PlantState::SunSmall ? CoinKind::SmallSun : CoinKind::Sun, kFromPlant); break;
+        case PlantKind::Sunflower: Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant); break;
         case PlantKind::TwinSunflower:
-            Board_AddCoin(board, x, y, kSun, kFromPlant);
-            Board_AddCoin(board, x, y, kSun, kFromPlant);
+            Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant);
+            Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant);
             break;
-        case PlantKind::Marigold: Board_AddCoin(board, x, y, RandomBelow(100) < 10 ? kGold : kSilver, kMoneyFromPlant); break;
+        case PlantKind::Marigold: Board_AddCoin(board, x, y, RandomBelow(100) < 10 ? CoinKind::Gold : CoinKind::Silver, kMoneyFromPlant); break;
         default: break;
     }
     if (app->mode == Mode::BigPlants) {
-        if (plant->type == PlantKind::Sunflower) Board_AddCoin(board, x, y, kSun, kFromPlant);
-        else if (plant->type == PlantKind::Marigold) Board_AddCoin(board, x, y, kSilver, kMoneyFromPlant);
+        if (plant->type == PlantKind::Sunflower) Board_AddCoin(board, x, y, CoinKind::Sun, kFromPlant);
+        else if (plant->type == PlantKind::Marigold) Board_AddCoin(board, x, y, CoinKind::Silver, kMoneyFromPlant);
     }
 }
 REPLACE_VOID(0x465D50, 0, Plant_UpdateProducer, edi)
@@ -84,7 +84,7 @@ void Plant_UpdateGraveBuster(Plant* plant) {
         plant->state = PlantState::BusterEats;
         Plant_AddParticle(plant, x + 40, y + 40, plant->drawOrder + 4, 24);
     } else if (plant->state == PlantState::BusterEats && plant->stateTime == 0) {
-        if (GridItem* grave = Board_GridItemAt(plant->board, 1, plant->column, plant->row)) {
+        if (GridItem* grave = Board_GridItemAt(plant->board, ItemKind::Grave, plant->column, plant->row)) {
             GridItem_Remove(grave);
             ++plant->board->gravesCleared;
         }

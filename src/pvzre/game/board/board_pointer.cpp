@@ -18,7 +18,7 @@ int Board_RowUnderTool(Board* board, PlantKind type, int x, int y);
 PlantKind Board_PointerSeed(Board* board);
 Rect* Board_HasShovel(Board* board, Rect* place);
 Rect* Board_FirstTool(Rect* place, Board* board, int tool);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 void Board_PlantsAt(PlantsOn* found, Board* board, int column, int row);
 bool SeedPacket_CanBeTaken(Packet* packet);
 bool SeedPacket_HitTest(Bank* bank, int x, int y, Hit* hit);
@@ -30,7 +30,7 @@ enum Under : int {  // what a hit names
     kStartButton = 17, kSlotHandle = 18, kVase = 19, kSnail = 20, kTree = 21
 };
 enum Cursor : int { kArrow = 0, kPointing = 1, kDragging = 2, kHammering = 11 };
-constexpr int kVaseItem = 7, kGoldenCan = 13, kSnailAsks = 23, kVaseOpening = 9;
+constexpr int kGoldenCan = 13, kSnailAsks = 23, kVaseOpening = 9;
 constexpr int kPauseDialog = 17, kOtherDialog = 37;  // numbers of windows
 
 bool Contains(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height; }
@@ -148,7 +148,7 @@ GridItem* VaseAt(Board* board, int x, int y) {
     if (!IsVaseLevel(app) || board->hand->holds != Holds::Nothing || board->challenge->state == kVaseOpening || app.state != AppState::Playing) return nullptr;
     if (CallVirtual<int>(&app, 0x124, kPauseDialog) != 0 || CallVirtual<int>(&app, 0x124, kOtherDialog) != 0) return nullptr;
     const int column = Board_PixelToColumn(board, x, y);
-    return Board_GridItemAt(board, kVaseItem, column, Board_PixelToRow(board, x, y));
+    return Board_GridItemAt(board, ItemKind::Vase, column, Board_PixelToRow(board, x, y));
 }
 
 bool IsOnSlotHandle(Board* board, int x, int y) {
@@ -243,7 +243,7 @@ void HighlightWithPot(Board* board, Plant* plant) {
 // The plant the tool in the hand would be used on; the golden can waters all around the pointer.
 void Board_HighlightPlant(Board* board, int x, int y) {
     const App& app = *board->app;
-    if (board->hand->holds == Holds::WateringCan && app.player->bought[kGoldenCan] != 0) {
+    if (board->hand->holds == Holds::WateringCan && app.player->bought[wares::kGoldenCan] != 0) {
         for (Plant& p : Each<Plant>(board)) if (Board_TopPlantAt(board, &p, x, y)) HighlightWithPot(board, &p);
         return;
     }
@@ -282,7 +282,7 @@ void Board_UpdateMouse(Board* board) {
     const int x = app.keys->pointerX - board->drawnX, y = app.keys->pointerY - board->drawnY;
     Hit hit;
     if (IsVaseLevel(app)) {
-        for (GridItem& item : Each<GridItem>(board)) if (item.type == kVaseItem) item.lit = false;
+        for (GridItem& item : Each<GridItem>(board)) if (item.type == ItemKind::Vase) item.lit = false;
         Board_HitTest(board, x, y, &hit);
         if (hit.kind == kVase) {
             static_cast<GridItem*>(hit.what)->lit = true;

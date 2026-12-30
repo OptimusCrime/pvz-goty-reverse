@@ -321,38 +321,37 @@ REPLACE_VOID(0x5481E0, 0, Zombie_UpdateDying, eax)
 
 namespace {
 // The kind of thing that the last zombie of a level leaves; 0 for nothing, because the level goes on.
-int PrizeOf(Zombie* z, int x, int y) {
-    enum { kGoldCoin = 4, kTrophy = 8, kShovel = 9, kAlmanac = 10, kCarKeys = 11, kTaco = 13, kWateringCan = 14, kNote = 15, kMoneyBag = 18, kBossTrophy = 21, kLastTrophy = 22 };
+CoinKind PrizeOf(Zombie* z, int x, int y) {
     App& app = *z->app;
     Board* board = z->board;
     if (IsVaseLevel(app) && !VaseBreaker_LastRound(board)) {
         const int atY = Whole(z->y), atX = Whole(z->x + 75.0);
         Challenge_RoundPresent(board->challenge, Board_PixelToColumnMin0(board, atX, atY), z->row);
-        return 0;
+        return CoinKind::None;
     }
     const int level = board->level;
     if (app.mode == Mode::Adventure && level <= 50) {
         const bool again = app.player && app.player->finished > 0;
         switch (level) {
-            case 9: case 19: case 29: case 39: case 49: return kNote;
-            case 50: return again ? kMoneyBag : kBossTrophy;
-            case 4: return again ? kMoneyBag : kShovel;
-            case 14: return again ? kMoneyBag : kAlmanac;
-            case 24: return again ? kMoneyBag : kCarKeys;
-            case 34: return again ? kMoneyBag : kTaco + 1;
-            case 44: return again ? kMoneyBag : kTaco;
-            default: return again ? kMoneyBag : 7;  // a packet
+            case 9: case 19: case 29: case 39: case 49: return CoinKind::PrizeNote;
+            case 50: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeSilverFlower;
+            case 4: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeShovel;
+            case 14: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeAlmanac;
+            case 24: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeKeys;
+            case 34: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeTaco;
+            case 44: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizeCan;
+            default: return again ? CoinKind::PrizeMoneyBag : CoinKind::PrizePacket;
         }
     }
-    if (Board_SurvivalGoesOn(board)) { Board_LevelWon(board); return 0; }
+    if (Board_SurvivalGoesOn(board)) { Board_LevelWon(board); return CoinKind::None; }
     if (Board_LastStandGoesOn(board)) {
         Board_LevelWon(board);
         App_PlaySoundGroup(&app, kSoundGroupCoin);
-        for (int i = 0; i < 10; ++i) Board_AddCoin(board, x + 5 * i, y, kGoldCoin, 3);
-        return 0;
+        for (int i = 0; i < 10; ++i) Board_AddCoin(board, x + 5 * i, y, CoinKind::Sun, 3);
+        return CoinKind::None;
     }
-    if (app.mode == Mode::Adventure || App_ModeWon(&app, app.mode)) return kMoneyBag;
-    return App_TrophiesMissing(&app) == 1 ? kLastTrophy : kTrophy;
+    if (app.mode == Mode::Adventure || App_ModeWon(&app, app.mode)) return CoinKind::PrizeMoneyBag;
+    return App_TrophiesMissing(&app) == 1 ? CoinKind::PrizeGoldFlower : CoinKind::PrizeTrophy;
 }
 }
 
@@ -375,7 +374,7 @@ bool Zombie_DropFinalReward(Zombie* zombie) {
     Zombie_HitBox(&box, zombie);
     const int x = box.x + box.width / 2, y = box.y + box.height / 2;
     if (!Board_SurvivalGoesOn(board)) Board_RemoveAllOtherZombies(board);
-    if (const int prize = PrizeOf(zombie, x, y)) {
+    if (const CoinKind prize = PrizeOf(zombie, x, y); prize != CoinKind::None) {
         App_PlaySoundGroup(&app, kSoundGroupCoin);
         Board_AddCoin(board, x, y, prize, zombie->type == Z::Boss ? 6 : 3);
     }
@@ -393,14 +392,13 @@ void Zombie_DropLoot(Zombie* zombie) {
     zombie->lootDropped = true;
     const int chance = g_zombieRows[static_cast<int>(zombie->type)].points;
     if (IsSmallZombieLevel(*zombie->app) && RandomBelow(4) != 0) return;
-    if (static_cast<int>(zombie->app->mode) == 23 || IsZombiePuzzle(*zombie->app)) return;
+    if (zombie->app->mode == Mode::Aquarium || IsZombiePuzzle(*zombie->app)) return;
     Rect box;
     Zombie_HitBox(&box, zombie);
     const int x = box.x + box.width / 2, y = box.y + box.height / 4;
     if (zombie->type != Z::Yeti) { Board_DropReward(zombie->board, x, y, chance); return; }
-    constexpr int kDiamond = 3;
     App_PlaySoundGroup(zombie->app, kSoundGroupCoin);
-    for (int i = 0; i < 4; ++i) Board_AddCoin(zombie->board, x - 20 - 10 * i, y, kDiamond, 3);
+    for (int i = 0; i < 4; ++i) Board_AddCoin(zombie->board, x - 20 - 10 * i, y, CoinKind::Diamond, 3);
 }
 REPLACE_VOID(0x544C20, 0, Zombie_DropLoot, eax)
 

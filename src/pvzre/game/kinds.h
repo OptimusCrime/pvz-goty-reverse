@@ -78,6 +78,23 @@ enum class AppState : int { Loading = 0, Menu = 1, Intro = 2, Playing = 3, Lost 
 
 using CurveKind = int;  // the course of a number between two values, 0 to 13 (re/particles.md, animation_curves.cpp)
 
+enum class ItemKind : int {  // GridItem::type, re/objects_life.md
+    None = 0, Grave = 1, Crater = 2, Ladder = 3, RoundGate = 4, SquareGate = 5, AquariumFood = 6, Vase = 7, HiddenAnimal = 8, GardenTool = 9, Snail = 10, Rake = 11, Brain = 12
+};
+enum class CoinKind : int {  // Coin::type, re/pickups.md
+    None = 0, Silver = 1, Gold = 2, Diamond = 3, Sun = 4, SmallSun = 5, LargeSun = 6, PrizePacket = 7, PrizeTrophy = 8, PrizeShovel = 9, PrizeAlmanac = 10, PrizeKeys = 11, PrizeVase = 12,
+    PrizeCan = 13, PrizeTaco = 14, PrizeNote = 15, LyingPacket = 16, Present = 17, PrizeMoneyBag = 18, PrizePresent = 19, PrizeDiamond = 20, PrizeSilverFlower = 21,
+    PrizeGoldFlower = 22, Chocolate = 23, PrizeChocolate = 24, MoreGames = 25, MorePuzzles = 26, MoreSurvival = 27
+};
+
+// What the shop sells (Player::bought, re/shop.md). The plants of the shop, 40 to 48, come first; counted wares hold 1,000 and the number left.
+namespace wares {
+enum : int {
+    kFirstPlant = 0, kLawnMower = 9, kFirstMarigold = 10, kLastMarigold = 12, kGoldenCan = 13, kFertilizer = 14, kBugSpray = 15, kPhonograph = 16, kGlove = 17, kMushroomGarden = 18,
+    kWheelbarrow = 19, kSnail = 20, kSlot = 21, kPoolCleaner = 22, kRoofCleaner = 23, kRake = 24, kAquarium = 25, kChocolate = 26, kTree = 27, kTreeFood = 28, kRepairKit = 29
+};
+}
+
 // Is it one of these? An enum class only among its own kind.
 template <class T, class... More> requires((std::is_convertible_v<More, T> || std::is_convertible_v<T, More>) && ...) constexpr bool IsOneOf(T value, More... of) { return ((value == of) || ...); }
 }  // namespace pvzre

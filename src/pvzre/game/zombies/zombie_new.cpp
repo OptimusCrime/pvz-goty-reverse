@@ -420,7 +420,6 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
 }
 
 void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace, Zombie* parent, int wave) {
-    constexpr int kFishTank = 23;  // height kind; the mode of the fish tank
     App* app = zombie->app;
     Board* board = zombie->board;
     zombie->madeByPlayer = false;
@@ -442,7 +441,7 @@ void Zombie_Initialise(Zombie* zombie, int row, ZombieKind type, bool otherFace,
     if (animation != -1) Zombie_LoadReanim(zombie, animation);
     Beginning b;
     if (!BeginType(zombie, parent, wave, &b)) return;
-    if (!IsOnlyShown(*zombie) && static_cast<int>(app->mode) == kFishTank) {
+    if (!IsOnlyShown(*zombie) && app->mode == Mode::Aquarium) {
         Zombie_PlayTrack(zombie, "anim_aquarium_swim", 0, 0, static_cast<float>(RandomFloatBelow(2) + 8.0));
         zombie->heightKind = HeightKind::Swims;
         zombie->state = ZombieState::TankTurns;

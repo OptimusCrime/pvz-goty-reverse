@@ -66,7 +66,6 @@ REPLACE_VOID(0x451F90, 8, GridItem_DrawGrave, s0, s1)
 
 // The garden's snail with every second place it has just been at, paler the longer ago.
 void GridItem_DrawSnail(GridItem* item, Graphics* g) {
-    constexpr int kSnail = 10;
     Animation& snail = item->app->effects->animations->block[item->animation & 0xFFFF];
     const float now = snail.at;
     for (int i = item->trailLength - 1; i >= 0; --i) {
@@ -86,7 +85,7 @@ void GridItem_DrawSnail(GridItem* item, Graphics* g) {
         g->y -= below;
     }
     snail.at = now;
-    if (item->type == kSnail && item->lit) {
+    if (item->type == ItemKind::Snail && item->lit) {
         snail.hasAdded = true;
         const Colour light = White(196);
         snail.added[0] = light.red;
@@ -138,15 +137,14 @@ void GridItem_DrawLadder(GridItem* item, Graphics* g) {
 REPLACE_VOID(0x452BC0, 8, GridItem_DrawLadder, s0, s1)
 
 void GridItem_Draw(GridItem* item, Graphics* g) {
-    enum { kGrave = 1, kCrater = 2, kLadder = 3, kStillBrain = 6, kVase = 7, kSnail = 10, kBrain = 12 };
     switch (item->type) {
-    case kGrave: GridItem_DrawGrave(item, g); break;
-    case kCrater: GridItem_DrawCrater(item, g); break;
-    case kLadder: GridItem_DrawLadder(item, g); break;
-    case kStillBrain: Graphics_DrawImageF(g, g_pictureBrain, item->x, item->y); break;
-    case kVase: GridItem_DrawVase(item, g); break;
-    case kSnail: return GridItem_DrawSnail(item, g);
-    case kBrain: GridItem_DrawBrain(item, g); break;
+    case ItemKind::Grave: GridItem_DrawGrave(item, g); break;
+    case ItemKind::Crater: GridItem_DrawCrater(item, g); break;
+    case ItemKind::Ladder: GridItem_DrawLadder(item, g); break;
+    case ItemKind::AquariumFood: Graphics_DrawImageF(g, g_pictureBrain, item->x, item->y); break;
+    case ItemKind::Vase: GridItem_DrawVase(item, g); break;
+    case ItemKind::Snail: return GridItem_DrawSnail(item, g);
+    case ItemKind::Brain: GridItem_DrawBrain(item, g); break;
     default: break;
     }
     if (item->app->effects)

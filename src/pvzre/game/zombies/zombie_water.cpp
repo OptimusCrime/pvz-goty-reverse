@@ -156,12 +156,12 @@ bool TankOver(const Board* b) { return b->won || b->nextRoundIn > 0 || b->fadeOu
 
 // In the fish tank: eats the nearest brain, or turns towards it. Tells whether it has turned.
 bool Zombie_AquariumFindFood(Zombie* zombie) {
-    constexpr int kBrain = 6, kSinksFirst = 15, kSoundEats = 24, kHungry = 150;
+    constexpr int kSinksFirst = 15, kSoundEats = 24, kHungry = 150;
     if (TankOver(zombie->board) || zombie->health > kHungry) return false;
     GridItem* nearest = nullptr;
     float least = 0;
     for (GridItem& item : Each<GridItem>(zombie->board)) {
-        if (item.type != kBrain || item.count < kSinksFirst) continue;
+        if (item.type != ItemKind::AquariumFood || item.count < kSinksFirst) continue;
         const float x = static_cast<float>(item.x + 15.0), y = static_cast<float>(item.y + 15.0);
         const float mouthX = static_cast<float>(zombie->x + 50.0), mouthY = static_cast<float>(zombie->y + 40.0);
         const double dx = mouthX - double(x), dy = mouthY - double(y);
@@ -224,7 +224,7 @@ void Zombie_UpdateAquarium(Zombie* zombie) {
     if (TankOver(zombie->board)) return;
     if (zombie->count > 0 && --zombie->count == 0) {  // a sun
         PlayVaried(zombie->app, 4);
-        Board_AddCoin(zombie->board, zombie->place.x + 50, zombie->place.y + 40, 4, 2);
+        Board_AddCoin(zombie->board, zombie->place.x + 50, zombie->place.y + 40, CoinKind::Sun, 2);
         zombie->count = RandomBelow(501) + 1000;
     }
     if (zombie->age % 100 != 0) return;

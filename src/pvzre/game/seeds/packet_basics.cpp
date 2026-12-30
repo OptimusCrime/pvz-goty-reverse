@@ -201,7 +201,7 @@ int Board_SeedSlots(Board* board) {
     if (mode == 69) return 8;
     if (mode == 70) return 9;
     if (IsSlotMachine(app)) return 3;
-    const int bought = app.player->bought[21] + 6, known = App_SeedsKnown(&app);
+    const int bought = app.player->bought[wares::kSlot] + 6, known = App_SeedsKnown(&app);
     return known < bought ? known : bought;
 }
 REPLACE(0x41FA90, 0, Board_SeedSlots, edi)

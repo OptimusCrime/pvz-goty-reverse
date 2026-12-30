@@ -242,11 +242,11 @@ REPLACE_VOID(0x45E8F0, 4, LawnMower_Update, s0)
 // The rake from the shop: one use per level, on the lawn or in front of the vases.
 void Board_PlaceRake(Board* board) {
     App& app = *board->app;
-    int& rakes = app.player->bought[24];
+    int& rakes = app.player->bought[wares::kRake];
     if (rakes == 0) return;
     int column = 7;
     if (IsVaseLevel(app)) {
-        for (GridItem& vase : Each<GridItem>(board)) if (vase.type == 7 && vase.column <= column && vase.column > 0) column = vase.column - 1;
+        for (GridItem& vase : Each<GridItem>(board)) if (vase.type == ItemKind::Vase && vase.column <= column && vase.column > 0) column = vase.column - 1;
     } else if (!Board_CanHaveGraves(board) || IsMatchThree(app.mode) || app.mode == Mode::IceAge) return;
     Weighted rows[5];
     int count = 0;
@@ -255,7 +255,7 @@ void Board_PlaceRake(Board* board) {
     const int row = static_cast<int>(WeightedPick(rows, count)->value);
     --rakes;
     GridItem* rake = GridItemPool_Allocate(&board->gridItems);
-    rake->type = 11;
+    rake->type = ItemKind::Rake;
     rake->column = column;
     rake->row = row;
     rake->x = static_cast<float>(Board_ColumnToPixelX(board, column, row));

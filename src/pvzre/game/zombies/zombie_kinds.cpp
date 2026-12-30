@@ -6,7 +6,6 @@ namespace pvzre {
 using Z = ZombieKind;
 using P = PlantKind;
 namespace {
-enum { kGridLadder = 3, kGridVase = 7 };
 enum { kSoundExplosion = 23, kSoundJackScreams = 34, kSoundGiantThud = 40, kSoundSwing = 47, kSoundImp = 88, kSoundPaperRarrgh = 66, kSoundDirt = 80, kSoundWakeUp = 83, kSoundPole1 = 74, kSoundPole2 = 78 };
 enum { kSoundGroupPogo = 26, kSoundGroupBonk = 48, kSoundGroupGroan = 70 };
 constexpr int kDust = 31, kBonk = 29;  // particles
@@ -86,7 +85,7 @@ void Zombie_UpdateLadder(Zombie* zombie) {
 REPLACE_VOID(0x53F330, 0, Zombie_UpdateLadder, ebx)
 
 void Zombie_UpdateBalloon(Zombie* zombie) {
-    if (static_cast<int>(zombie->app->mode) == 44 && zombie->x < 720) {  // the storm: it sinks
+    if (zombie->app->mode == Mode::HeavyShots && zombie->x < 720) {  // the storm: it sinks
         zombie->height = static_cast<float>(zombie->height - double(0.1f));
         if (zombie->height < -35) Zombie_FlyingEnds(zombie, 0);
     }
@@ -142,7 +141,7 @@ REPLACE_VOID(0x53BAD0, 0, Zombie_UpdateThrownImp, eax)
 namespace {
 GridItem* VaseUnder(const Zombie* z) {
     const int y = Whole(z->y), x = Whole(z->x);
-    return Board_GridItemAt(z->board, kGridVase, Board_PixelToColumn(z->board, x, y), z->row);
+    return Board_GridItemAt(z->board, ItemKind::Vase, Board_PixelToColumn(z->board, x, y), z->row);
 }
 void Smash(Zombie* z) {
     Board* board = z->board;
@@ -275,7 +274,7 @@ REPLACE_VOID(0x53CB00, 0, Zombie_UpdateDigger, eax)
 void Zombie_UpdatePoleVaulter(Zombie* zombie) {
     if (zombie->state == ZombieState::PoleRuns && zombie->hasHead && zombie->heightKind == HeightKind::Ground) {
         if (const Plant* plant = Zombie_FindPlantInFront(zombie, kLeaps)) {
-            if (Board_GridItemAt(zombie->board, kGridLadder, plant->column, plant->row)) {  // takes the ladder that stands there
+            if (Board_GridItemAt(zombie->board, ItemKind::Ladder, plant->column, plant->row)) {  // takes the ladder that stands there
                 const int middle = Board_ColumnToPixelX(zombie->board, plant->column, plant->row) + 40;
                 if (middle > zombie->x && zombie->ladderColumn != plant->column) { zombie->heightKind = HeightKind::OnLadder; zombie->ladderColumn = plant->column; }
                 return;

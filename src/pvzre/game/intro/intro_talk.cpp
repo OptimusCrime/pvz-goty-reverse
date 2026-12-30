@@ -34,7 +34,7 @@ void OfferSlot(Intro* intro) {
     Board* const board = intro->board;
     const int price = PriceOfNextSlot();
     MadeText words, money;
-    const int have = app->player->bought[kSlot] + 6;
+    const int have = app->player->bought[wares::kSlot] + 6;
     {
         const OwnText pattern(g_askSlot);
         Text_ReplaceNumber(&words, &pattern, g_wordSlots, have + 1);
@@ -54,7 +54,7 @@ void OfferSlot(Intro* intro) {
         left -= price;
         if (left > kMostMoney) left = kMostMoney;
         else if (left < 0) left = 0;
-        ++app->player->bought[kSlot];
+        ++app->player->bought[wares::kSlot];
         App_SaveNow(app);
         SeedBank_Refresh(board->bank);
     } else ++app->player->slotRefusals;

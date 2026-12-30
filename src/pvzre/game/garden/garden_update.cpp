@@ -13,7 +13,6 @@ void ZenGarden_UpdatePlant(Garden* garden, Plant* plant);
 void ZenGarden_WakeSnail(Garden* garden);
 
 namespace {
-enum ItemType { kTool = 9, kSnail = 10 };
 constexpr int kIsBored = 8, kUntilBored = 3000;  // Challenge::state, when nothing was done for so long
 constexpr int kLastTool = 13;
 
@@ -24,8 +23,7 @@ void ShowFor(Board* board, const char* name, int style) {
 }
 // The wheelbarrow's place among the tools; false if the player has none.
 bool WheelbarrowPlace(Board* board, Rect* place) {
-    constexpr int kWheelbarrowBought = 19;
-    if (board->app->mode != Mode::Garden || board->app->player->bought[kWheelbarrowBought] <= 0) return false;
+    if (board->app->mode != Mode::Garden || board->app->player->bought[wares::kWheelbarrow] <= 0) return false;
     Board_HasShovel(board, place);
     Board_FirstTool(place, board, kLastTool);
     return true;
@@ -51,8 +49,8 @@ void ZenGarden_Update(Garden* garden) {
     ZenGarden_NewDay(garden);
     for (Plant& p : Each<Plant>(garden->board)) if (p.pot != -1) ZenGarden_UpdatePlant(garden, &p);
     for (GridItem& g : Each<GridItem>(garden->board)) {
-        if (g.type == kTool) ZenGarden_ToolAnimationDone(garden, &g);
-        if (g.type == kSnail) ZenGarden_UpdateSnail(garden, &g);
+        if (g.type == ItemKind::GardenTool) ZenGarden_ToolAnimationDone(garden, &g);
+        if (g.type == ItemKind::Snail) ZenGarden_UpdateSnail(garden, &g);
     }
     if (garden->board->lesson != Lesson::KeepWatering || ZenGarden_CountWantFood(garden) <= 0) return;
     constexpr int kUntilShop = 11;
@@ -105,12 +103,12 @@ REPLACE(0x5302A0, 16, ZenGarden_Click, s0, s1, s2, s3, ecx)
 // Tools on their way do their work at once, the snail's place is kept, coins are counted or lost.
 void ZenGarden_LeaveGarden(Garden* garden) {
     for (GridItem& g : Each<GridItem>(garden->board)) {
-        if (g.type == kTool) {
+        if (g.type == ItemKind::GardenTool) {
             const int y = Whole(g.y), x = Whole(g.x);
             ZenGarden_ToolLands(garden, x, y, g.look);
             GridItem_Remove(&g);
         }
-        if (g.type == kSnail) {
+        if (g.type == ItemKind::Snail) {
             garden->app->player->snailX = Whole(g.x);
             garden->app->player->snailY = Whole(g.y);
             GridItem_Remove(&g);

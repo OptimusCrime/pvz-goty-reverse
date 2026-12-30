@@ -79,15 +79,15 @@ REPLACE_VOID(0x4271D0, 0, Challenge_UpdateStorm, edi)
 void Challenge_UpdateRainingSeeds(Challenge* challenge) {
     if (!IsPlaying(*challenge->board) || --challenge->stateTime != 0) return;
     challenge->stateTime = RandomBelow(500) + 500;
-    constexpr int kPacket = 16, kFromSky = 1;
-    Coin* packet = Board_AddCoin(challenge->board, RandomBelow(550) + 100, 60, kPacket, kFromSky);
+    constexpr int kFromSky = 1;
+    Coin* packet = Board_AddCoin(challenge->board, RandomBelow(550) + 100, 60, CoinKind::LyingPacket, kFromSky);
     bool useful = false;
     while (!useful) {
         const PlantKind drawn{RandomBelow(PlantsUpToLevel(*challenge->app))};
         packet->plant = drawn;
         if (Board_PlantFitsScene(challenge->board, drawn) != 0) continue;
         App* app = challenge->app;
-        if (!(drawn == PlantKind::GatlingPea ? app->player->bought[0] > 0 : App_HasSeed(app, drawn))) continue;
+        if (!(drawn == PlantKind::GatlingPea ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, drawn))) continue;
         useful = !IsUpgrade(drawn) && !IsOneOf(drawn, PlantKind::Sunflower, PlantKind::SunShroom, PlantKind::CoffeeBean, PlantKind::UmbrellaLeaf, PlantKind::Imitater);
     }
     int pads = 0;

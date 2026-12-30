@@ -15,9 +15,9 @@ bool IsLaterDay(std::int64_t now, std::int64_t moment) {
 
 // Chocolate falls once there is a snail and while there are less than ten pieces.
 bool ZenGarden_CanDropChocolate(Garden* garden) {
-    constexpr int kSnail = 20, kCountFrom = 1000;
+    constexpr int kCountFrom = 1000;
     const Player& player = *garden->app->player;
-    return player.bought[kSnail] != 0 && player.chocolate - kCountFrom < 10;
+    return player.bought[wares::kSnail] != 0 && player.chocolate - kCountFrom < 10;
 }
 REPLACE(0x52BF30, 0, ZenGarden_CanDropChocolate, eax)
 
@@ -63,11 +63,11 @@ REPLACE(0x52CD80, 4, ZenGarden_CountWantFood, s0)
 
 // Are the 32 places of the greenhouse taken? The plants still lying about can be counted in.
 bool ZenGarden_IsFull(Garden* garden, bool withPlantsLyingAbout) {
-    constexpr int kPlaces = 32, kPresentPlant = 19, kFoundPlant = 17;
+    constexpr int kPlaces = 32;
     int count = 0;
     if (garden->board && withPlantsLyingAbout) {
-        count = Board_CountCoins(garden->board, kPresentPlant);
-        count += Board_CountCoins(garden->board, kFoundPlant);
+        count = Board_CountCoins(garden->board, CoinKind::PrizePresent);
+        count += Board_CountCoins(garden->board, CoinKind::Present);
     }
     const Player& player = *garden->app->player;
     for (int i = 0; i < player.potCount; ++i) if (player.pots[i].garden == kInGreenhouse) ++count;

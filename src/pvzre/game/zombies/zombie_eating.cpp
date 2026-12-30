@@ -5,7 +5,6 @@ namespace pvzre {
 using Z = ZombieKind;
 using P = PlantKind;
 namespace {
-enum { kGridLadder = 3 };
 enum { kSoundChomp = 5, kSoundChompSoft = 6, kSoundSplash = 19, kSoundGetIn = 52, kSoundFloop = 68 };
 constexpr int kNeedsOverlap = 20;
 inline int& g_soundMindControlled = *reinterpret_cast<int*>(0x72F7FC);
@@ -32,7 +31,7 @@ bool Zombie_CanEatPlant(Zombie* zombie, Plant* plant, int why) {
         if (IsOneOf(plant->type, P::DoomShroom, P::IceShroom)) return plant->asleep;
     }
     if (zombie->state == ZombieState::LadderCarries || zombie->state == ZombieState::LadderPlaces) {  // with a ladder
-        const bool forLadder = IsHardShell(plant->type) && !Board_GridItemAt(board, kGridLadder, column, row);
+        const bool forLadder = IsHardShell(plant->type) && !Board_GridItemAt(board, ItemKind::Ladder, column, row);
         if (why == kEats && forLadder) return false;
         if (why == kSetsLadder) return forLadder;
     }
@@ -177,11 +176,11 @@ void Zombie_TurnToOurSide(Zombie* zombie) {
 REPLACE_VOID(0x5444E0, 0, Zombie_TurnToOurSide, esi)
 
 void Zombie_EatPlant(Plant* plant, Zombie* zombie) {
-    constexpr int kDamage = 4, kAdvice = 57, kSilverCoin = 4;
+    constexpr int kDamage = 4, kAdvice = 57;
     if (zombie->state == ZombieState::DancerComesIn) { zombie->stateTime = 1; return; }  // a dancer that comes in stops here
     if (zombie->garlic) return;
     Board* board = zombie->board;
-    if (Board_GridItemAt(board, kGridLadder, plant->column, plant->row) && zombie->type != Z::Digger) {
+    if (Board_GridItemAt(board, ItemKind::Ladder, plant->column, plant->row) && zombie->type != Z::Digger) {
         Zombie_StopEating(zombie);
         if (zombie->heightKind == HeightKind::Ground && zombie->ladderColumn != plant->column) { zombie->heightKind = HeightKind::OnLadder; zombie->ladderColumn = plant->column; }
         return;
@@ -194,7 +193,7 @@ void Zombie_EatPlant(Plant* plant, Zombie* zombie) {
     if (zombie->slowed > 0 && zombie->age % 2 == 1) return;
     App& app = *zombie->app;
     if (IsZombiePuzzle(app) && plant->type == P::Sunflower && ((plant->health - kDamage) / 40 < plant->health / 40 || plant->health - kDamage <= 0))
-        Board_AddCoin(board, plant->place.x, plant->place.y, kSilverCoin, 2);
+        Board_AddCoin(board, plant->place.x, plant->place.y, CoinKind::Sun, 2);
     plant->health -= kDamage;
     plant->bittenTime = 50;
     if (IsZombiePuzzle(app) && zombie->flash < -500 && IsHardShell(plant->type)) plant->health -= kDamage;

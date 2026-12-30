@@ -57,12 +57,12 @@ void ZenGarden_GrowPlant(Garden* garden, Plant* plant) {
         PlaySound(garden->app, kSoundGrows);
     }
     PlaySound(garden->app, kSoundCoin);
-    const auto pay = [&](int fromLeft, int kind) { Board_AddCoin(garden->board, plant->place.x + fromLeft, plant->place.y, kind, kFromPlant); };
-    if (pot.age == 1) pay(40, kGold);
-    else if (pot.age == 2) { pay(30, kGold); pay(50, kGold); }
+    const auto pay = [&](int fromLeft, CoinKind kind) { Board_AddCoin(garden->board, plant->place.x + fromLeft, plant->place.y, kind, kFromPlant); };
+    if (pot.age == 1) pay(40, CoinKind::Gold);
+    else if (pot.age == 2) { pay(30, CoinKind::Gold); pay(50, CoinKind::Gold); }
     else if (pot.age == kFullGrown) {
-        if (pot.type == PlantKind::Marigold) pay(40, kDiamond);
-        else { pay(10, kDiamond); pay(70, kDiamond); }
+        if (pot.type == PlantKind::Marigold) pay(40, CoinKind::Diamond);
+        else { pay(10, CoinKind::Diamond); pay(70, CoinKind::Diamond); }
     }
 }
 REPLACE_VOID(0x52C950, 0, ZenGarden_GrowPlant, esi, edi)
@@ -81,15 +81,15 @@ void ZenGarden_ToolLands(Garden* garden, int x, int y, int tool) {
     else if (need == kNeedsFood && tool == kFood) ZenGarden_GrowPlant(garden, plant);
     else if ((need == kNeedsSpray && tool == kSpray) || (need == kNeedsMusic && tool == kMusic)) ZenGarden_WishMet(garden, plant);
 
-    constexpr int kFoodInShop = 14, kNoFood = 1000, kGift = 5;
+    constexpr int kNoFood = 1000, kGift = 5;
     if (garden->board->lesson != Lesson::FeedIt || tool != kFood) return;
     if (ZenGarden_AllSprouted(garden)) {
         garden->app->board->lesson = Lesson::LeaveGarden;
         ShowUntilClicked(garden->app, names::gardenLessonOver);
         garden->board->menuButton->disabled = false;
         garden->board->menuButton->hidden = false;
-    } else if (garden->app->player->bought[kFoodInShop] == kNoFood) {
-        garden->app->player->bought[kFoodInShop] = kNoFood + kGift;
+    } else if (garden->app->player->bought[wares::kFertilizer] == kNoFood) {
+        garden->app->player->bought[wares::kFertilizer] = kNoFood + kGift;
         ShowUntilClicked(garden->app, names::gardenBuyFood);
     }
 }
@@ -128,14 +128,14 @@ void GiveChocolate(Garden* garden, Plant* plant) {
 void ZenGarden_UseTool(Garden* garden, int x, int y, Holds tool) {
     enum Animations { kAnimationCan = 0x69, kAnimationFood = 0x6A, kAnimationSpray = 0x6B, kAnimationMusic = 0x6C };
     enum Sounds { kSoundCan = 0x4D, kSoundFood = 0x51, kSoundSpray = 0x54, kSoundMusic = 0x63 };
-    constexpr int kToolOnItsWay = 9, kGoldenCanBought = 13, kFoodBought = 14, kSprayBought = 15, kStays = 3;
+    constexpr int kStays = 3;
     Plant* plant = nullptr;
     for (Plant& p : Each<Plant>(garden->board)) if (p.highlighted && p.pot != -1) { plant = &p; break; }
     if (tool == Holds::Chocolate) GiveChocolate(garden, plant);
     if (plant) {
         GridItem* item = GridItemPool_Allocate(&garden->board->gridItems);
         const Rect& at = plant->place;
-        item->type = kToolOnItsWay;
+        item->type = ItemKind::GardenTool;
         item->column = plant->column;
         item->row = plant->row;
         item->x = static_cast<float>(at.x + 40);
@@ -143,7 +143,7 @@ void ZenGarden_UseTool(Garden* garden, int x, int y, Holds tool) {
         item->drawOrder = 800000;
         const float left = static_cast<float>(at.x), top = static_cast<float>(at.y);
         if (tool == Holds::WateringCan) {
-            if (garden->app->player->bought[kGoldenCanBought] != 0) {  // works where the mouse is
+            if (garden->app->player->bought[wares::kGoldenCan] != 0) {  // works where the mouse is
                 item->x = static_cast<float>(x);
                 item->y = static_cast<float>(y);
                 Reanim_PlayAndStart(ToolPicture(garden, item, kAnimationCan, item->x, item->y, kGoldenCan), names::partGoldenCan, kStays, 0, 8);
@@ -154,11 +154,11 @@ void ZenGarden_UseTool(Garden* garden, int x, int y, Holds tool) {
         } else if (tool == Holds::Fertilizer) {
             ToolPicture(garden, item, kAnimationFood, left, top, kFood)->loop = kStays;
             PlaySound(garden->app, kSoundFood);
-            --garden->app->player->bought[kFoodBought];
+            --garden->app->player->bought[wares::kFertilizer];
         } else if (tool == Holds::BugSpray) {
             ToolPicture(garden, item, kAnimationSpray, static_cast<float>(at.x + 54), top, kSpray)->loop = kStays;
             PlaySound(garden->app, kSoundSpray);
-            --garden->app->player->bought[kSprayBought];
+            --garden->app->player->bought[wares::kBugSpray];
         } else if (tool == Holds::Phonograph) {
             Animation* picture = ToolPicture(garden, item, kAnimationMusic, static_cast<float>(at.x + 20), static_cast<float>(at.y + 34), kMusic);
             picture->rate = 20;

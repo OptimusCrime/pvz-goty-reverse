@@ -221,23 +221,23 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
             drawLeft(left);
         };
         switch (tool) {
-            case kCan: draw(player.bought[kGoldenCan] != 0 ? g_pictureGoldCan : g_pictureCan, x - 2, y - 6); break;
+            case kCan: draw(player.bought[wares::kGoldenCan] != 0 ? g_pictureGoldCan : g_pictureCan, x - 2, y - 6); break;
             case kFertilizer: {
-                const int left = player.bought[kFertilizerLeft] - kCountFrom;
+                const int left = player.bought[wares::kFertilizer] - kCountFrom;
                 if (left == 0) tint(kDark);
                 else if (board->lesson == Lesson::FeedIt) DrawFlashing(g, board->counter);
                 drawCounted(g_pictureFertilizer, -6, -7, left);
                 break;
             }
             case kBugSpray: {
-                const int left = player.bought[kSprayLeft] - kCountFrom;
+                const int left = player.bought[wares::kBugSpray] - kCountFrom;
                 if (left == 0) tint(kHalf);
                 drawCounted(g_pictureBugSpray, 0, -1, left);
                 break;
             }
             case kPhonograph: draw(g_picturePhonograph, x + 2, y + 2); break;
             case kChocolate: {
-                const int left = player.bought[kChocolateLeft] - kCountFrom;
+                const int left = player.bought[wares::kChocolate] - kCountFrom;
                 if (left == 0) tint(kHalf);
                 drawCounted(g_pictureChocolateTool, 6, 4, left);
                 break;
@@ -246,7 +246,7 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
             case kMoneySign: draw(g_pictureMoneySign, x - 5, y - 4); break;
             case kWheelbarrow: Board_DrawHeldGardenTool(board, g, up); break;
             case kTreeFood: {
-                int left = player.bought[kTreeFoodLeft] - kCountFrom;
+                int left = player.bought[wares::kTreeFood] - kCountFrom;
                 if (left <= 0) {
                     tint(kDark);
                     left = 0;

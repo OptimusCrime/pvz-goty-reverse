@@ -24,8 +24,8 @@ constexpr int kColumns = 9, kRows = 6;
 // The scenes of the garden, the aquarium and the tree are the plain numbers of the program.
 Scene SceneOfMode(Mode mode) {
     constexpr Scene D = Scene::Day, N = Scene::Night, P = Scene::Pool, F = Scene::Fog, R = Scene::Roof;
-    constexpr Scene scenes[] = {D, D, N, P, F, R, D, N, P, F, R, D, N, P, F, R, D, D, D, F, N, F, D, Scene(8), N, P, N, R, P, P, N, P, P, D, R, Scene::RoofNight,
-                                D, D, D, D, D, F, D, Scene(7), R, N, D, F, R, D, Scene(9)};
+    constexpr Scene scenes[] = {D, D, N, P, F, R, D, N, P, F, R, D, N, P, F, R, D, D, D, F, N, F, D, Scene::Aquarium, N, P, N, R, P, P, N, P, P, D, R, Scene::RoofNight,
+                                D, D, D, D, D, F, D, Scene::Greenhouse, R, N, D, F, R, D, Scene::Tree};
     const int index = static_cast<int>(mode);
     if (index <= static_cast<int>(Mode::Tree)) return scenes[index];
     return mode <= Mode::ZombiePuzzleLast ? N : P;
@@ -46,9 +46,9 @@ void SetRows(Board& board) {
     RowKind(&rows)[kRows] = board.rowKinds;
     const int scene = static_cast<int>(board.scene);
     if (scene < 0 || scene == 6 || scene > 9) return;
-    const bool water = IsOneOf(board.scene, Scene::Pool, Scene::Fog, Scene(8));
+    const bool water = IsOneOf(board.scene, Scene::Pool, Scene::Fog, Scene::Aquarium);
     for (int row = 0; row < kRows; ++row) rows[row] = water ? (row == 2 || row == 3 ? RowKind::Water : RowKind::Lawn) : row < 5 ? RowKind::Lawn : RowKind::Bare;
-    if (!IsOneOf(board.scene, Scene::Day, Scene(7), Scene(9))) return;
+    if (!IsOneOf(board.scene, Scene::Day, Scene::Greenhouse, Scene::Tree)) return;
     const bool first = IsFirstAdventure(app);
     if (first && board.level == 1) rows[1] = rows[3] = RowKind::Bare;
     if (first ? board.level >= 1 && board.level <= 3 : app.mode == Mode::Bobsled) rows[0] = rows[4] = RowKind::Bare;
@@ -166,7 +166,7 @@ void Board_StartLevel(Board* board) {
         board->iceParticles[row] = 0;
     }
     board->sunsFallen = 0;
-    if (!IsOneOf(board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene(6), Scene(8))) board->sunIn = RandomBelow(276) + 425;
+    if (!IsOneOf(board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, Scene::MushroomGarden, Scene::Aquarium)) board->sunIn = RandomBelow(276) + 425;
     for (int i = 0; i < 66; ++i) board->adviceShown[i] = false;
 
     board->bank->count = Board_SeedSlots(board);

@@ -30,7 +30,7 @@ REPLACE(0x492D20, 0, SeedChooser_LockedInTrial, eax, edi)
 // A row for the upgrades: after the adventure, or once one is bought. The spikerock is not asked for.
 bool SeedChooser_ShowsUpgradeRow(SeedChooser* chooser) {
     App* const app = chooser->app;
-    if (HasFinished(app->player) || app->player->bought[0] > 0) return true;
+    if (HasFinished(app->player) || app->player->bought[wares::kFirstPlant] > 0) return true;
     for (const PlantKind plant : {PlantKind::TwinSunflower, PlantKind::GloomShroom, PlantKind::Cattail, PlantKind::WinterMelon, PlantKind::GoldMagnet, PlantKind::CobCannon}) if (App_HasSeed(app, plant)) return true;
     return false;
 }

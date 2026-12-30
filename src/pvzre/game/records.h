@@ -20,7 +20,7 @@ enum class Mode : int {  // re/screens.md; the numbers are the program's own (ap
     Pogos = 34, Boss = 35, Picture2 = 36, BigSun = 37, BigPlants = 39, Picture3 = 40, Unfinished = 42, HeavyShots = 44, Graves = 45, NutsOnly = 46, Bungees = 48,
     HiddenAnimals = 49, VaseFirst = 51, VaseLast = 60, ZombiePuzzleFirst = 61, ZombiePuzzleLast = 70, Advert = 71, Credits = 72
 };
-enum class Scene : int { Day = 0, Night = 1, Pool = 2, Fog = 3, Roof = 4, RoofNight = 5, MushroomGarden = 6, Greenhouse = 7, Aquarium = 8 };
+enum class Scene : int { Day = 0, Night = 1, Pool = 2, Fog = 3, Roof = 4, RoofNight = 5, MushroomGarden = 6, Greenhouse = 7, Aquarium = 8, Tree = 9 };
 
 struct Plant; struct Board; struct Garden; struct Challenge; struct App; struct Music; struct SeedChooser; struct StoreScreen; struct SoundVoices; struct TypedWord;
 
@@ -479,7 +479,7 @@ struct Coin { union { char all[0xD8];
     AT(0x4C, int, age);
     AT(0x50, bool, collected);
     AT(0x54, int, lying);
-    AT(0x58, int, type);
+    AT(0x58, CoinKind, type);
     AT(0x5C, int, way);
     AT(0x60, std::uint32_t, attachment);
     AT(0x64, float, distance);   // to its counter
@@ -515,7 +515,7 @@ struct Mower { union { char all[0x48];
 struct TrailPoint { float x, y, at; };
 struct GridItem { union { char all[0xEC];
     struct { App* app; Board* board; };
-    AT(0x8, int, type);
+    AT(0x8, ItemKind, type);
     AT(0xC, int, look);
     AT(0x10, int, column);
     AT(0x14, int, row);

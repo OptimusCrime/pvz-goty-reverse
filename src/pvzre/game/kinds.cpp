@@ -3,15 +3,15 @@
 #include "replace.h"
 
 namespace pvzre {
-bool Coin_IsMoney(Coin* coin) { return IsOneOf(coin->type, 1, 2, 3); }
+bool Coin_IsMoney(Coin* coin) { return IsOneOf(coin->type, CoinKind::Silver, CoinKind::Gold, CoinKind::Diamond); }
 REPLACE(0x434690, 0, Coin_IsMoney, eax)
-bool Coin_IsSun(Coin* coin) { return IsOneOf(coin->type, 4, 5, 6); }
+bool Coin_IsSun(Coin* coin) { return IsOneOf(coin->type, CoinKind::Sun, CoinKind::SmallSun, CoinKind::LargeSun); }
 REPLACE(0x4346B0, 0, Coin_IsSun, eax)
-bool Coin_UnlocksMode(Coin* coin) { return IsOneOf(coin->type, 25, 26, 27); }
+bool Coin_UnlocksMode(Coin* coin) { return IsOneOf(coin->type, CoinKind::MoreGames, CoinKind::MorePuzzles, CoinKind::MoreSurvival); }
 REPLACE(0x4346D0, 0, Coin_UnlocksMode, eax)
-int Coin_SunWorth(Coin* coin) { return coin->type == 4 ? 25 : coin->type == 5 ? 15 : coin->type == 6 ? 50 : 0; }
+int Coin_SunWorth(Coin* coin) { return coin->type == CoinKind::Sun ? 25 : coin->type == CoinKind::SmallSun ? 15 : coin->type == CoinKind::LargeSun ? 50 : 0; }
 REPLACE(0x436700, 0, Coin_SunWorth, eax)
-int Coin_MoneyWorth(int type) { return type == 1 ? 1 : type == 2 ? 5 : type == 3 ? 100 : 0; }  // in tens
+int Coin_MoneyWorth(CoinKind type) { return type == CoinKind::Silver ? 1 : type == CoinKind::Gold ? 5 : type == CoinKind::Diamond ? 100 : 0; }  // in tens
 REPLACE(0x436730, 0, Coin_MoneyWorth, eax)
 
 bool Plant_IsProducer(Plant* plant) { return IsOneOf(plant->type, PlantKind::Sunflower, PlantKind::SunShroom, PlantKind::TwinSunflower); }

@@ -90,7 +90,7 @@ REPLACE_VOID(0x46B1E0, 0, Plant_UpdateGlowAndRecoil, eax)
 // The nuts of the bowling levels: roll to the right, bounce off what they hit into another row; money for hitting several.
 void Plant_UpdateRolling(Plant* plant) {
     constexpr PlantState kUp = PlantState::BowlsUp, kDown = PlantState::BowlsDown;
-    constexpr int kPlayerMoney = 3, kSilver = 1, kGold = 2;
+    constexpr int kPlayerMoney = 3;
     Rect& place = plant->place;
     Board* board = plant->board;
     App* app = plant->app;
@@ -150,16 +150,16 @@ void Plant_UpdateRolling(Plant* plant) {
         const int hits = ++plant->actionTime;
         if (hits >= 2) App_PlaySoundGroup(app, 4);
         if (hits == 2) {
-            Board_AddCoin(board, x, y, kSilver, kPlayerMoney);
+            Board_AddCoin(board, x, y, CoinKind::Silver, kPlayerMoney);
         } else if (hits == 3) {
-            Board_AddCoin(board, x - 5, y, kSilver, kPlayerMoney);
-            Board_AddCoin(board, x + 5, y, kSilver, kPlayerMoney);
+            Board_AddCoin(board, x - 5, y, CoinKind::Silver, kPlayerMoney);
+            Board_AddCoin(board, x + 5, y, CoinKind::Silver, kPlayerMoney);
         } else if (hits == 4) {
-            Board_AddCoin(board, x - 10, y, kSilver, kPlayerMoney);
-            Board_AddCoin(board, x, y, kSilver, kPlayerMoney);
-            Board_AddCoin(board, x + 10, y, kSilver, kPlayerMoney);
+            Board_AddCoin(board, x - 10, y, CoinKind::Silver, kPlayerMoney);
+            Board_AddCoin(board, x, y, CoinKind::Silver, kPlayerMoney);
+            Board_AddCoin(board, x + 10, y, CoinKind::Silver, kPlayerMoney);
         } else if (hits >= 5) {
-            Board_AddCoin(board, x, y, kGold, kPlayerMoney);
+            Board_AddCoin(board, x, y, CoinKind::Gold, kPlayerMoney);
             Board_UnlockAchievement(board, 8);
         }
     }

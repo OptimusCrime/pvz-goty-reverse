@@ -42,7 +42,7 @@ void Achieve(App* app, int which) {
 bool HasAllUpgrades(App* app) {
     bool all = true;
     for (int plant = static_cast<int>(PlantKind::GatlingPea); plant <= static_cast<int>(PlantKind::Imitater); ++plant)
-        if (!(plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[0] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant)))) all = false;
+        if (!(plant == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(plant)))) all = false;
     return all;
 }
 }  // namespace

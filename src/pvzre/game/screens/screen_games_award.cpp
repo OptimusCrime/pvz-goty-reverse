@@ -41,7 +41,7 @@ int ChallengeScreen_LockReason(ChallengeScreen* screen, int row) {
     if (app->mode == Mode::Advert && app->state == AppState::Intro) return game.mode == kOffered;
     if (App_IsTrial(app)) {
         if (game.page == kPuzzles && game.mode >= kFourthVases) return Lock(true, game.mode == kFourthVases);
-        if (game.page == kGames && static_cast<int>(game.mode) >= 19) return Lock(true, static_cast<int>(game.mode) == 19);
+        if (game.page == kGames && game.mode >= Mode::Rain) return Lock(true, game.mode == Mode::Rain);
         if (game.page == kSurvival && static_cast<int>(game.mode) >= 4) return Lock(true, static_cast<int>(game.mode) == 4);
     }
     if (game.page == kPuzzles && IsVase(game.mode)) return PuzzleLock(app, game.mode, Mode::VaseFirst, IsVase);

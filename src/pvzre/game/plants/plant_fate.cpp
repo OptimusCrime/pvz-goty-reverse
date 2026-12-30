@@ -11,18 +11,17 @@ void Plant_StopBlink(Plant* plant);
 void Plant_DoSpecial(Plant* plant);
 void Plant_RemoveEffects(Plant* plant);
 Plant* Board_PotAt(Board* board, int column, int row);
-GridItem* Board_GridItemAt(Board* board, int type, int column, int row);
+GridItem* Board_GridItemAt(Board* board, ItemKind type, int column, int row);
 Zombie* Board_FindBoss(Board* board);
 float Random_Between(float from, float to);
 
 namespace {
-constexpr int kLadder = 3;
 PlantsOn OnSquareOf(const Plant* plant) {
     PlantsOn on;
     Board_PlantsAt(&on, plant->board, plant->column, plant->row);
     return on;
 }
-void RemoveLadder(const Plant* plant) { if (GridItem* ladder = Board_GridItemAt(plant->board, kLadder, plant->column, plant->row)) GridItem_Remove(ladder); }
+void RemoveLadder(const Plant* plant) { if (GridItem* ladder = Board_GridItemAt(plant->board, ItemKind::Ladder, plant->column, plant->row)) GridItem_Remove(ladder); }
 void Shake(Board* board) { board->shakeTime = 12; board->shakeX = 3; board->shakeY = -4; }
 void Achieve(App* app, int which) { const bool show = true; Achievements_Unlock(&which, app, &show); }
 }  // namespace
@@ -120,7 +119,7 @@ void Plant_BurnRow(Plant* plant, int row) {
         if (z.slowed > 0) { z.slowed = 0; Zombie_SetAnimationSpeed(&z); }
         Zombie_Burn(&z);
     }
-    for (GridItem& item : GridItems{board}) if (item.row == row && item.type == kLadder) GridItem_Remove(&item);
+    for (GridItem& item : GridItems{board}) if (item.row == row && item.type == ItemKind::Ladder) GridItem_Remove(&item);
     Zombie* boss = Board_FindBoss(board);
     if (boss && boss->ballRow == row) Boss_MeltIceBall(boss);
 }

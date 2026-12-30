@@ -61,10 +61,9 @@ REPLACE_VOID(0x53E020, 0, Zombie_UpdateFallingBodies, esi)
 
 // Up as long as there is a ladder on its square, then it falls on the other side.
 void Zombie_ClimbLadder(Zombie* zombie) {
-    constexpr int kLadder = 3;
     const float climbed = zombie->raised ? static_cast<float>(zombie->height - 30.0) : zombie->height;
     const int column = Board_PixelToColumnMin0(zombie->board, static_cast<int>(zombie->place.x + 5 + climbed * 0.5), zombie->place.y);
-    if (!Board_GridItemAt(zombie->board, kLadder, column, zombie->row)) { zombie->heightKind = HeightKind::Falls; return; }
+    if (!Board_GridItemAt(zombie->board, ItemKind::Ladder, column, zombie->row)) { zombie->heightKind = HeightKind::Falls; return; }
     zombie->height = static_cast<float>(zombie->height + 0.800000011920929);
     if (zombie->speed < 0.5) zombie->x = static_cast<float>(zombie->x - 0.5);
     if (zombie->height >= (zombie->raised ? 120 : 90)) zombie->heightKind = HeightKind::Falls;
