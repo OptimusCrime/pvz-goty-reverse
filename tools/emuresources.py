@@ -20,6 +20,7 @@ class Resources:
                 n = max((i for i in range(len(t) + 1) if self.is_real(t[:i])), default=0)
                 if n: x.write(x.arg(2), struct.pack("<d", float(t[:n])))
                 return x.ret(int(n > 0))
+            start = pattern.split(b"%")[0]; t = t[len(start):] if t.startswith(start) else b""  # the letters before the number must be there
             n = number(t, 16 if pattern == b"%x" else 10)
             if n is not None: x.put(x.arg(2), int(n, 16 if pattern == b"%x" else 10))
             x.ret(int(n is not None))

@@ -9,6 +9,7 @@ void SexyAppBase_StartLoadingThread(Program* program);
 void SexyAppBase_ProcessSafeDeleteList(Program* program);
 void SexyAppBase_WaitForLoadingThread(Program* program);
 bool SexyAppBase_Is3D(Program* program);
+void SexyAppBase_TakeScreenshot(Program* program);
 namespace {
 ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A154C, int, Library_PrintReal, (char* room, const char* pattern, double number), STACK(3) STACK(2) STACK(1) STACK(0))
@@ -23,7 +24,7 @@ ORIGINAL(0x5FD190, void, Measuring_End, (), )
 ORIGINAL(0x5FD2A0, Text*, Measuring_Results, (Text* result), REG(ecx, 0))
 ORIGINAL(0x5D8FE0, void, ShowDisplayInfo, (Program* program), REG(ecx, 0))
 ORIGINAL(0x5CEF00, void, DumpProgramInfo, (Program* program), REG(ecx, 0))
-ORIGINAL(0x5CEAF0, void, TakeScreenshot, (Program* program), REG(ecx, 0))
+
 namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
 constexpr int kMillisecondsInSecond = 1000;
 
@@ -140,7 +141,7 @@ bool SexyAppBase_DebugKey(Program* program, int key) {
         case kF10: return true;
         case kF11:
             if (shift) DumpProgramInfo(program);
-            else TakeScreenshot(program);
+            else SexyAppBase_TakeScreenshot(program);
             return true;
         case kF2: SwitchMeasuring(program); return false;
         default: return false;

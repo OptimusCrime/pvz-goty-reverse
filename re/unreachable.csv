@@ -2080,3 +2080,4 @@ SexyAppBase_GetDesktopFolder,0x5e19dd->0x5e19df,a function was found so its libr
 SexyAppBase_Init,0x5df44f->0x5df451,without the library no function is given either (0x5cb000)
 SexyApp_OpenHtmlTemplate,0x6397b6->0x639852,Windows gives -1 and never 0 when nothing is found
 SexyApp_OpenHtmlTemplate,0x6399ab->0x6399be,the address of a variable of the function
+Palette_Quantize,0x5bbe73->0x5bbe75,the search before ends in front of the first larger colour

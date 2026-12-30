@@ -140,6 +140,10 @@ class ProgramParts:
         call("RegisterClassA", 1, lambda x: (say(f"windows {struct.unpack('<9I', x.read(x.arg(0), 36))} {self.letters(x, x.u32(x.arg(0) + 36))}"), self.bit())[-1])
         call("EnumDisplaySettingsA", 3, lambda x: (say(f"screen? {self.seen(x, 'nn')}"), x.write(x.arg(2) + 0x68, x.read(self.screen, 12)), 1)[-1]); call("ChangeDisplaySettingsA", 2, lambda x: (say(f"screen {x.u32(x.arg(0) + 0x28):#x} {struct.unpack('<3I', x.read(x.arg(0) + 0x68, 12))} {x.arg(1)}"), self.bit())[-1])
         for at, name, kinds, pops in ((0x63FA40, "archive", "t", 4), (0x628140, "sound", "nb", 8), (0x606290, "language", "t", 0), (0x6A20EB, "random from", "n", 0), (0x6C03DA, "into folder", "c", 0), (0x6066A0, "for everyone", "t", 0)): q(at, lambda x, name=name, kinds=kinds, pops=pops: (say(f"{name} {self.shown(x.ecx) if pops else ''} {self.seen(x, kinds)}"), x.ret(x.ecx, pops)))
+        # the picture of the screen as a file
+        for at, name, pops in ((0x571F60, "takes surface", 4), (0x5733B0, "lets surface go", 0), (0x571D00, "picture ends", 0)): q(at, lambda x, name=name, pops=pops: (say(f"{name} {self.seen(x, 'n' * (pops // 4))}"), x.ret(0, pops)))
+        def pixels(x): say(f"pixels {x.u32(self.device + 0x68)}"); x.put(x.ecx + 0x24, 640, 480); x.put(x.ecx + 0x38, self.bit() * self.content); x.ret(x.u32(x.ecx + 0x38))
+        q(0x57B190, pixels); q(0x636360, lambda x: (say(f"png {self.told(x, x.arg(0))} {struct.unpack('<3I', x.read(x.arg(1) + 4, 12))} {x.arg(2)}"), x.ret(1)))
         q(0x5CD540, lambda x: (say("reads the recording"), self.put_text(x.arg(0), b"what is wrong"), x.ret(self.bit(), 4)))
     def owns(self):
         """What the maker's own kind of program adds: adverts and licence only note that they were asked; the library's streams of files give lines by a count."""
@@ -270,6 +274,7 @@ class ProgramParts:
             if short == "Delete": give("flags", rng.randrange(4))
             if short == "CommandLineArgument": text(words, b"-version", b"-betasite", b"-play", b"-else"); give("value", self.texts[2])
             if short == "OpenHtmlTemplate": give("path", self.texts[2]); pokes[self.count, 4] = rng.randrange(1, 4)
+        if short == "TakeScreenshot": word(0x3A0, *(self.device,) * 5, 0); pokes[self.device + 0x68, 4] = choose((0, 0x5150, 0x5150, 0x5150)); pokes[self.count, 4] = rng.randrange(6)
         if short == "DebugKey": give("key", choose((0x71, 0x72, 0x72, 0x72, 0x77, 0x77, 0x79, 0x7A, 0x7A, 0x52, 0x52, 5))); word(0x320, self.window); pokes[self.window + 0x12C, 1] = bit(); pokes[self.window + 0x12E, 1] = bit(); pokes[0x731D4D, 1] = bit(); word(0x560, 0, 1); byte(0x55C); word(0x3A0, self.device)
         if short == "Start": byte(0x365, .1); byte(0x568); word(0x544, 0, 40, 900); word(0x564, 0, 0, 30); word(0x4DC, 4, 1000); word(0x4E0, 9, 700)
         if short == "CreateMusicInterface": byte(0xF0, .3); byte(0xF1); word(0x378, 0x34)

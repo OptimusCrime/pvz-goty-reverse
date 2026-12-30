@@ -81,7 +81,7 @@ class Misc(Resources, ProgramParts):
         out = {b"GetFileVersionInfoSizeA": self.stub(size), b"GetFileVersionInfoA": self.stub(read), b"VerQueryValueA": self.stub(find)}; self.versions = self.m.alloc(12); self.m.put(self.versions, *out.values()); return out
     def windows(self):
         m = self.m; say = self.note; call = self.windows_call
-        def found(x, a): n = x.u32(self.count); x.put(self.count, n - 1); kind = x.u32(self.gives) >> n % 8 * 4 & 15; name = (b".", b"..", b"inner", b"a.txt", b"a long name of a file.txt")[kind % 5] if "OldDemos" not in self.name else (b"12.dmo", b"3.dmo", b"other", b"7.dmo", b"104.dmo")[kind % 5]; x.write(a, struct.pack("<11I", 0x10 if kind % 5 < 3 or kind > 12 else 0x20, *range(11, 21))); x.write(a + 0x2C, name + b"\0")
+        def found(x, a): n = x.u32(self.count); x.put(self.count, n - 1); kind = x.u32(self.gives) >> n % 8 * 4 & 15; name = (b".", b"..", b"inner", b"a.txt", b"a long name of a file.txt")[kind % 5] if "OldDemos" not in self.name and "Screenshot" not in self.name else (b"image12.png", b"image3.png", b"other.png", b"image7.png", b"image104.png")[kind % 5] if "OldDemos" not in self.name else (b"12.dmo", b"3.dmo", b"other", b"7.dmo", b"104.dmo")[kind % 5]; x.write(a, struct.pack("<11I", 0x10 if kind % 5 < 3 or kind > 12 else 0x20, *range(11, 21))); x.write(a + 0x2C, name + b"\0")
         def first(x):
             say(f"find {self.letters(x, x.arg(0))}")
             if not x.u32(self.count): return -1
