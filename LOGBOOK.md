@@ -1,8 +1,8 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,407 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
-   Still the original's: the start (`WinMain`), the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,408 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
+   Still the original's: the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
    Next: **the program of its own** (`docs/own_program.md`; `python tools/ties.py functions` lists the 137 functions still needed). Its question about Steam and the licence is the user's to answer.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
@@ -24,6 +24,12 @@
 - Ways that had stayed open for days have states of their own now (`tools/emunudges.py`), or a reason (`re/unreachable.csv`). Three were open only because functions that used to have a stand-in are ours now and really run.
   One was the tester's own mistake: the card's test took the place of "open a file" for everybody, so the old font files were never read.
 - `framework/library.h`: the C library in one place, 209 declarations under a dozen names each before. Proven by `tools/same_program.py`, which had to learn that a jump to before a function's start leads to another function.
+- **First parts of the program of its own** (`docs/own_program.md`), compared with the original's in the emulator; the DLL stayed the same to the instruction through the moves:
+  the C library (`library_own.cpp`, `check_library.py`), png, jpeg, zlib and Ogg (`file_libraries_own.cpp`, `check_unpacking.py`), the global objects (`start_globals.cpp`, `check_globals.py`), and `WinMain` (`Game_Main`).
+  Today's `iswspace` takes 0x85 for a blank, the original's does not: it would have cut texts of the XML files at "...".
+  The program of its own is still not made: what it asks of Steam is the user's to decide.
+- `check_all.py` took "0 not run" for a failure; naming a tool runs only that one now.
+- `settle.py` puts declarations into the wrong space in headers with a space of their own (84 calls); tried and taken back.
 - New tools: `ties.py` (what our code still needs of the original), `left_running.py` (which of the original's functions still run in a level: none in levels 1 and 10 and mode 26, 60 updates each), `play_both.py --only=7,15,mode26`. `play_both.py --help` had started a run over all levels; it prints its help now.
 - `PVZRE_JOBS` limits the workers of `emutest.py` and `play_both.py`: other work runs on this computer too, six are enough.
 

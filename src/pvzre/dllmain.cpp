@@ -17,6 +17,7 @@
 #include "replay/made_player.h"
 #include "replay/play_start.h"
 #include "replay/seams.h"
+#include "framework/app/start_globals.h"
 #include "replay/moves.h"
 #include "replay/progress.h"
 #include "replay/sounds.h"
@@ -29,6 +30,7 @@ __declspec(allocate(".repl$a")) extern const Replacement g_first{0, nullptr, nul
 __declspec(allocate(".repl$z")) extern const Replacement g_last{0, nullptr, nullptr};
 extern "C" __declspec(dllexport) const Replacement* const pvzre_table[2] = {&g_first, &g_last};
 
+extern "C" __declspec(dllexport) void pvzre_build_globals() { pvzre::BuildGlobals(); }  // for tools/check_globals.py
 extern "C" __declspec(dllexport) void pvzre_trace(const pvzre::App* app, pvzre::TraceRow* row) { *row = pvzre::TraceNow(app); }  // for tools/trace.py
 // for tools/check_playing.py: the main thread's side
 extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt), reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest), nullptr); }

@@ -275,7 +275,7 @@ def worn(kind): return lambda bench: setattr(bench, "widgets", kind(bench))
 AREAS = [
     Area([emufill.PREFIX], worn(emufill.Grounds), emufill.constants_checked),  # surfaces and small pictures, for what draws pixel by pixel
     Area([emublit.PREFIX], worn(emublit.Pictures), wide=emublit.MANY_WAYS),  # pictures in memory and on surfaces
-    Area(["game/make_app_start"], lambda b: b.dialogs.makes.beginnings(), long=("GameApp_Init", "GameApp_LoadingThread"), widgets=True, dialogs=True),  # the program's start
+    Area(["game/make_app_start", "game/make_app_main"], lambda b: b.dialogs.makes.beginnings(), long=("GameApp_Init", "GameApp_LoadingThread"), widgets=True, dialogs=True),  # the program's start
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
     Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
     Area(emugraphics.PREFIXES, worn(emugraphics.Drawing), emugraphics.checks, longest=emugraphics.LONG, wide=emugraphics.WIDE, few=emugraphics.FEW),  # pictures, canvases and fonts made by hand

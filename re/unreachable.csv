@@ -1,4 +1,7 @@
 function,way,reason
+Game_Main,0x453610->0x45361f,the path is always 27 letters long and lies outside its record
+Game_Main,0x45362f->0x453652,the first path has been made on every way
+Game_Main,0x453636->0x453645,the path is always 24 letters long and lies outside its record
 Portal_WayLength,0x42b3db->0x42b404,there is at least the gate just found
 Beghouled_DropPlants,0x4248e8->0x4248f4,the loop goes over columns 0 to 7
 Beghouled_DropPlants,0x4248ed->0x4248f4,the loop goes over rows 4 to 0

@@ -136,9 +136,21 @@ class Makes:
         for at in (0x56D, 0x365, 0x954): pokes[a + at, 1] = share(.06)
         late = rng.choice((0, 0, 0, a + 0x56D, a + 0x365, a + 0x954)); early = rng.random() < .3; pokes.update({(self.answers + 0x20, 4): late * early, (self.answers + 0x24, 4): late * (not early)})
     GameApp_LoadingThread = GameApp_Init
+    def Game_Main(self, pokes, rng, give):
+        """Steam is there or not, the list of resources here, above, in both places or in none."""
+        a = self.block; pokes.update({(a, 4): self.own, (a + 0xAC, 4): 0, (a + 0xB0, 4): 15, (0x731C85, 1): 0, (0x731C50, 4): 0}); pokes.update({(self.answers + 4 * i, 4): rng.randrange(2) for i in range(7)})
+    def main_program(self):
+        """What the program's first function calls: Steam, the making of the app, the question for a file."""
+        d, m, n = self.d, self.m, self.d.noted; answer = lambda x, i: x.u32(self.answers + 4 * i); client = m.alloc(4); table = m.alloc(0x60); m.put(client, table); m.put(table + 0x54, d.slot("Steam's warnings go to", 4, spec="i"))
+        def ends(x):  # the third step; the app may be gone behind it
+            d.w.note("step 3"); x.put(0x731C50, x.ecx * answer(x, 3)); x.ret(0, 0)
+        for at, code in ((0xC4, d.slot("step 1", 0)), (0xC0, d.slot("step 2", 0)), (0xA8, d.w.stub(ends)), (0x44, d.slot("delete the app", 4, spec="i"))): m.put(self.own + at, code)
+        m.put(0x6D547C, d.w.stub(lambda x: (d.w.note("Steam?"), x.ret(answer(x, 0), 0))[1])); m.put(0x6D5490, d.w.stub(lambda x: (d.w.note("Steam's client"), x.ret(client, 0))[1]))
+        n(0x4536D0, "make the app", 4, (), "", lambda x: self.block); n(0x606B20, "is there", 0, (), "ti", lambda x: answer(x, 1 + (x.read(self.letters_at(x, x.arg(0)), 2) == b"..")))
+    def letters_at(self, x, text): return x.u32(text + 4) if x.u32(text + 0x18) > 15 else text + 4
     def beginnings(self):
         """The parts the start calls, only noted: other functions need some of them as they are, so the start has a bench of its own."""
-        d, m, n = self.d, self.m, self.d.noted; self.answers = m.alloc(0x40); m.write(self.answers, bytes(0x40)); answer = lambda i: lambda x: x.u32(self.answers + 4 * i)
+        d, m, n = self.d, self.m, self.d.noted; self.answers = m.alloc(0x40); m.write(self.answers, bytes(0x40)); answer = lambda i: lambda x: x.u32(self.answers + 4 * i); self.main_program()
         def path(x): a = x.arg(0); t = (b"C:/here/", b"C:/")[x.u32(self.answers + 24) & 1]; x.write(a, bytes(0x1C)); x.write(a + 4, t); x.put(a + 0x14, len(t), 15); d.w.note("folder of the player"); x.ret(a, 0)
         def closing(x, place=0x20):  # closing in the middle of loading
             at = x.u32(self.answers + place)

@@ -39,6 +39,7 @@
 | `python tools/play_game.py [some] [actions] [seed]` | a made-up player at the mouse, from the main menu on, twice: original and ours |
 | `python tools/ties.py [functions]`, `tools/left_running.py <level> <updates>` | what our code still needs of the original (`docs/own_program.md`); which of its functions still run in a level |
 | `python tools/check_library.py [questions] [seed]`, `files` | the C library of the program of its own against the original's; `files`: every number in the text files of `main.pak` |
+| `python tools/check_globals.py` | our global objects against those of the original's start list |
 | `python tools/build.py unpack_check`, `tools/unpack_original.py`, `tools/check_unpacking.py` | pictures, sounds and packed definitions of `main.pak` with today's png, jpeg, zlib and Tremor against the original's |
 | `python tools/guard.py` | is anything of the game in the repository? |
 | `python tools/check_observer.py` | check the hooks on our own program |

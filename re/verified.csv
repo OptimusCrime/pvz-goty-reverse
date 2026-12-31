@@ -905,6 +905,7 @@ address,name,source,ok,ways
 0x00453380,GridItem_UpdateRake,game/board/grid_items.cpp,1,18
 0x004534a0,App_WantsToClose,game/app/app_knows.cpp,1,2
 0x004534c0,App_RakeTestSwitch,game/app/app_knows.cpp,1,4
+0x004534f0,Game_Main,game/app/make_app_main.cpp,1,20
 0x004536d0,GameApp_Construct,game/app/make_app.cpp,1,6
 0x00453a10,GameApp_Delete,game/app/make_app.cpp,1,2
 0x00453a30,GameApp_Destruct,game/app/make_app.cpp,1,66

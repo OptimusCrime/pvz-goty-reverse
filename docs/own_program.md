@@ -1,6 +1,6 @@
 # A program of its own: the plan
 
-Libraries written and compared (5 and 6), the rest not started; measured on 2026-12-31. Goal: the game runs without one instruction of the original program. The user's own copy is read as data only, at runtime; nothing of it comes into the repository.
+Libraries (5 and 6) and start (4) written and compared, the rest not started; measured on 2026-12-31. Goal: the game runs without one instruction of the original program. The user's own copy is read as data only, at runtime; nothing of it comes into the repository.
 `pvzre.dll` stays beside it: comparing and playing back recordings need the original.
 
 ## What our code still needs of the original (`python tools/ties.py functions`)
@@ -26,7 +26,7 @@ The report about the computer and the crash report only run when something fails
 1. **Our own exe holds the place 0x400000 to 0x81E000 free.** `src/pvzre_host` does so already for the checks (base 0x300000, a section of its own).
 2. **Read the user's `PlantsVsZombies.exe`**, find the inner program (offset 0x1A71A2, checked by its time stamp), copy only constants, variables and resources. The range of the code is filled with `int 3`.
 3. **A jump to ours** at the address of every function of ours, so tables of virtual functions work as they are. Whatever is missing stops at its address and so names itself.
-4. **Our own start:** the 39 global objects, then the program's start (`WinMain`) written by us.
+4. **Our own start:** the 39 global objects: 33 are built by `BuildGlobals` (`framework/app/start_globals.cpp`), every byte as by the original's list (`python tools/check_globals.py`). Left out are the HTTP transfer, the crash report, the list of lost memory, the library's record of the player's language (2 entries) and the numbers of the licence client, which nobody looked at. Then the program's start (`WinMain`), which is ours already (`Game_Main`, `game/app/make_app_main.cpp`) and asks Steam as the original does.
 5. **The C library's functions** by those of today's compiler: **written**, `src/pvzre/framework/library_own.cpp` behind `library.h`, switched on by `PVZRE_OWN_PROGRAM`. Memory taken by one library must not be given back to the other: all of them change together.
    `python tools/check_library.py` asks it and the original's (in the emulator) the same: letters, comparing without case, `rand`, `atoi`, `log10`, `pow`, printing and reading whole numbers are the same. `sin` and `cos` are for every angle asked up to 1e9, `atan2` as float, which is what all three places keep.
    One trap found: today's `iswspace` takes 0x85 for a blank, the original's does not, and the XML files are read with it. Ours follows the original.

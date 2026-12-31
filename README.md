@@ -79,7 +79,7 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Automatic comparison | done | Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`). |
 | Board, plants, zombies, projectiles | done | Rewritten in batches, each compared with the original. |
 | Modes, garden, screens, players | done | All modes, the garden, every screen and dialog, reading and writing players and saved levels. |
-| Animation, drawing, sound, framework | **in progress** | Written and proven; the original keeps the start, the crash report and the adverts, which the game never reaches. |
+| Animation, drawing, sound, framework | **in progress** | Written and proven; the original keeps the crash report and the adverts, which the game never reaches. |
 
 **Recording and replaying a game**
 

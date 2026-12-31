@@ -918,7 +918,7 @@ address,size,category,group,name,status,doc,notes
 0x00453380,283,game,Game code,GridItem_UpdateRake,documented,re/objects_life.md,"states 26 to 28; 1800 damage once, gone after 200"
 0x004534a0,19,game,Game code,App_WantsToClose,observed,re/small_functions.md,app 0x954; asked through 0x725974
 0x004534c0,36,game,Game code,App_RakeTestSwitch,observed,re/small_functions.md,player 0x334; answer dropped in 0x47b660
-0x004534f0,470,game,Game code,WinMain,documented,re/startup.md,"Steam start, application object, resources, run, delete"
+0x004534f0,470,game,Game code,Game_Main,documented,re/startup.md,"WinMain: Steam start, application object, resources, run, delete"
 0x004536d0,828,game,Game code,GameApp_Construct,observed,re/startup.md,"application object, 0xa18 bytes, vtables 0x6f19e0 and 0x6f1b90"
 0x00453a10,30,game,Game code,GameApp_Delete,documented,re/small_functions.md,vtable slot 17
 0x00453a30,1011,game,Game code,GameApp_Destruct,documented,re/app_life.md,saves board and player; frees all parts
