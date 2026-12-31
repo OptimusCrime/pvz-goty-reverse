@@ -15,9 +15,12 @@ function does, as somebody would who knows the rules of the game, not a transcri
      Where ours takes the place of instructions that recording changes, it asks a seam of `replay/seams.h`, which is empty without a recording.
 3. **What must stay exact:** order and number of random numbers and of calls; widths and signs; rounding. The original calculates on the x87 unit with 53 bits:
    an intermediate that it stores as float (`fstp dword`) is a `static_cast<float>`, everything else stays `double`. `test ah, 1`: less; `test ah, 0x41`: less or equal; `test ah, 5` + `jnp`: less. Conversion to whole numbers cuts off.
+   A sum that the original keeps on the unit has its first term as `double`: `static_cast<double>(place.x) + 800 - 71.0`. `int + float` turns the whole number into a float first (wrong from 16 million on, found in `MainMenu_Update`),
+   and `float - float` is exact only because this compiler calculates on the x87 unit: with SSE, on 64 bits or macOS, it rounds.
 4. **Prove it:** `python tools/build.py pvzre && python tools/emutest.py <name>`. It must be the same in every case and every condition must be seen both ways. Look at a difference before changing anything:
    usually a field, a sign or an argument's place. A way that really can not happen goes into `re/unreachable.csv` with the reason (`0xfrom->0xto`, or `0xfirst..0xlast` for all jumps between);
-   "the tester does not get there" is no reason: then the tester needs better arguments.
+   "the tester does not get there" is no reason: then the tester needs better arguments. A state of one function goes into `tools/emunudges.py`;
+   random numbers there with `new_numbers` (the whole generator). A way that is open with every seed has a cause: look at what the original compares there before adding time.
 5. **After a batch:** `python tools/play_both.py some 2000`: whole levels with everything in place, all memory equal.
 
 Types of arguments the tester knows: records (`Plant*`, `Zombie*`, `Board*` ...), `Record**` (a cursor), `Rect*` (room for a result), kinds and numbers, `float`, `bool`. A pointer called `target` or `maybe` is sometimes null.

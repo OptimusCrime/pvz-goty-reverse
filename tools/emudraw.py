@@ -11,6 +11,7 @@ from emulate import REPLACED
 f32 = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
 SLOTS = REPLACED + 0x3000  # of the emulator's region for stand-ins the end, which nobody else reaches
 STATES = {}  # name of a function -> what makes its states
+LONG = ("Text_DrawWithTransform",)  # a text of more letters than it has places for
 def state(*names): return lambda f: (STATES.update({n: f for n in names}), f)[1]
 
 def prepare(b):
@@ -140,12 +141,14 @@ def wrapped(s):
     r = s.rng; marks(s); text(s, s.arg("text")); s.give("frame", s.d.rect); s.set(s.d.rect, {0: r.choice((0, 40)), 4: r.choice((0, 100, 590, -30)), 8: r.choice((40, 90, 300, 3, 60, -5)), 0xC: r.choice((50, 200))}); s.give("font", s.now(s.d.fonts + 4 * r.randrange(2))); s.give("how", r.randrange(7))
     if s.chance(.5): s.set(s.d.page, {0x24: 0, 0x2C: 600})
 @state("Text_DrawLines")
-def lines(s): wrapped(s); s.give("alpha", 255); s.give("red", 30)
+def lines(s):
+    wrapped(s); s.give("alpha", 255); s.give("red", 30)
+    if s.chance(.1): text(s, s.arg("text"), b"some words" + b" " * 60)  # the line ends among the blanks at the end
 @state("Text_DrawWrapped")
 def framed(s): wrapped(s); s.give("colour", s.d.page + 0x30)
 @state("Text_DrawWithTransform")
 def by_letters(s):
-    d = s.d; r = s.rng; text(s, s.arg("text"), r.choice((b"abc", b"x", b"", b"two words of it", b"dg", b"a longer text than that"))); s.give("font", d.layered); s.pokes[d.data + 0x88, 1] = r.random() < .9; s.give("matrix", d.matrix); s.set(d.matrix, {4 * i: r.uniform(-2, 2) for i in range(9)}); s.give("colour", d.page + 0x30)
+    d = s.d; r = s.rng; text(s, s.arg("text"), b"abcx" * 400 if s.chance(.02) else r.choice((b"abc", b"x", b"", b"two words of it", b"dg", b"a longer text than that"))); s.give("font", d.layered); s.pokes[d.data + 0x88, 1] = r.random() < .9; s.give("matrix", d.matrix); s.set(d.matrix, {4 * i: r.uniform(-2, 2) for i in range(9)}); s.give("colour", d.page + 0x30)
     scale = struct.unpack("<2I", struct.pack("<d", r.choice((1.0, 1.0, .5, 1.3)))); s.set(d.layered, {0x18: r.choice((10, 10, 14)), 0x58: scale[0], 0x5C: scale[1]})
     for i, a in enumerate(d.layers):
         s.set(a, {0x90 + 4 * k: r.choice((255, 255, 100, 0, 400)) for k in range(4)} | {0xA0 + 4 * k: r.choice((0, 0, 40)) for k in range(4)} | {0xD8: r.choice((-1, -1, 0, 1)), 0xDC: i, 0xE0: r.choice((0, 3)), 0xE4: r.choice((0, 1)), 0xF0: r.choice((0, 10, 10)), 0xF4: 17, 0x108: r.choice((0, 0, 1, -3, 300, -300)), 0x10C: r.randrange(2)})

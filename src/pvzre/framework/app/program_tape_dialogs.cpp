@@ -189,8 +189,8 @@ private:
         to[0] = box.x; to[1] = box.y; to[2] = box.width; to[3] = box.height;
     }
     void Words(const char* words) {
-        constexpr int kWhole = -1, kMost = 50;
-        at_ += Call<int>(kToWide, 0, 0, words, kWhole, at_, kMost);
+        constexpr int kUntilItsEnd = -1, kMost = 50;
+        at_ += Call<int>(kToWide, 0, 0, words, kUntilItsEnd, at_, kMost);
     }
     std::uint16_t* at_;
 };

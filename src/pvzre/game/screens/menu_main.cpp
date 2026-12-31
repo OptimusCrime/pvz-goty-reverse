@@ -107,7 +107,7 @@ void MoveGrass(MainMenu* menu, Animation* body) {
     Animation* const grass = AnimationOf(menu, menu->grass);
     Reanim_Update(grass);
     const AnimationFrame ground = PlaceOf(body, g_menuRight);
-    grass->moveX = static_cast<float>(menu->x + 800 + ground.x - 71.0);
+    grass->moveX = static_cast<float>(menu->x + 800 + static_cast<double>(ground.x) - 71.0);
     grass->moveY = static_cast<float>(ground.y - 41.0);
     if (--menu->grassPause != 0) return;
     const float rate = RandomFloatBelow(9) + 3.0f;

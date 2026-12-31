@@ -29,6 +29,7 @@ REGISTERS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
 REGISTER_NUMBERS = {"eax": 0, "ecx": 1, "edx": 2, "ebx": 3, "esi": 6, "edi": 7}
 SPECS = {}  # the functions of the sources, once a process has started
 FILES = {}  # address -> the file it is in; what a function needs of the tester goes by the beginning of the file's name, whatever folder it is in
+KNOW_KIND_33 = ("Challenge_WaveStarted", "Intro_PlaceStreetZombies")  # they ask a wave for the zombie with the player's face; it stands behind the 33 kinds others count
 LINE = re.compile(r"^REPLACE(?:_VOID)?\((0x[0-9A-Fa-f]+), (\d+), (\w+), ([\w, ]+)\)", re.M)
 
 def functions():
@@ -174,7 +175,7 @@ class Bench:
         if crowd: pictures_drawn(self); emuscreens.prepare(self)
         m.u32(m.app + 0x3A0) or m.put(m.app + 0x3A0, m.alloc(0x100))  # the graphics card
         emucredits.prepare(self); emutexts.prepare(self)
-        self.scratch = m.alloc(0x100); m.u32(0x731C9C) or m.put(0x731C9C, m.alloc(0x800)); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x40000;  # what a function allocates lies between free and end
+        self.scratch = m.alloc(0x100); m.u32(0x731C9C) or m.put(0x731C9C, m.alloc(0x800)); self.low, self.free, self.end = self.heap(), m.top, m.top + 0x60000;  # what a function allocates lies between free and end
         self.pages = set(); self.read = {}
         self.base = {p: m.read(p << 12, 4096) for a, n in ((0, 0x1000), (0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
         def wrote(u, kind, address, size, value, data): self.pages.add(address >> 12); self.pages.add(address + size - 1 >> 12)
@@ -273,7 +274,7 @@ class Area:
 def worn(kind): return lambda bench: setattr(bench, "widgets", kind(bench))
 AREAS = [
     Area([emufill.PREFIX], worn(emufill.Grounds), emufill.constants_checked),  # surfaces and small pictures, for what draws pixel by pixel
-    Area([emublit.PREFIX], worn(emublit.Pictures)),  # pictures in memory and on surfaces
+    Area([emublit.PREFIX], worn(emublit.Pictures), wide=emublit.MANY_WAYS),  # pictures in memory and on surfaces
     Area(["game/make_app_start"], lambda b: b.dialogs.makes.beginnings(), long=("GameApp_Init", "GameApp_LoadingThread"), widgets=True, dialogs=True),  # the program's start
     Area(emusave.PREFIXES, lambda b: (emusave.outfit(b), emuplayers.prepare(b)), emusave.checks, emusave.LONG, given=False, few=emusave.FEW, ends=True, own=emuplayers.unfilled, desk=True),  # files, the cloud, the list of players
     Area(emudefinitions.PREFIXES, emudefinitions.prepare, long=emudefinitions.LONG, given=False),  # files, tables of fields and the resource manager
@@ -667,7 +668,7 @@ def test(address, spec, cases, seed):
     if area and area.ends: hooks += [m.u.hook_add(UC_HOOK_CODE, step, None, t, t) for t in {t for ts in jumps.values() for t in ts} if not lines[0].address <= t <= lines[-1].address]  # end parts that functions.csv lists on their own
     m.u.ctl_flush_tb()
     exact = constants(address); numbers = sorted({v + d for v in exact for d in (-1, 0, 1)} | set(range(-1, 4))) + 4 * sorted(exact); reals = fractions(address); never = {w for n, w in EXCUSED if n == name}; b.read = {}; bad = []; done = skipped = 0; start = time.time()
-    wanted = [(a, t) for a, ts in jumps.items() for t in ts if f"{a:#x}->{t:#x}" not in never]; way = lambda: sum(x in seen for x in wanted); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG or source.startswith("game/make_") or area and name in area.long; longest = area and name in area.longest; more_time = 4 if area and name in area.wide else 1; cases = min(cases, area.few.get(name, cases)) if area else cases; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
+    wanted = [(a, t) for a, ts in jumps.items() for t in ts if f"{a:#x}->{t:#x}" not in never]; way = lambda: sum(x in seen for x in wanted); pokes_kept = []; ran = stuck = 0; long = name in ("Zombie_Initialise", "Zombie_ApplyZombatar") or name in emuboard.LONG + LONG + emuintro.LONG + emudraw.LONG or source.startswith("game/make_") or area and name in area.long; longest = area and name in area.longest; more_time = 4 if area and name in area.wide else 1; cases = min(cases, area.few.get(name, cases)) if area else cases; lawn = m.u32(m.board + 0xC4) if "mode_match" in source else 0; index = {y.address: i for i, y in enumerate(lines)}
     while ran < cases or (ran < 40 * more_time * cases and way() < len(wanted) and time.time() - start < SECONDS * more_time):
         ran += 1; regs = {r: rng.getrandbits(32) for r in REGISTERS}; stack = {}; pokes = {}
         for place, (kind, arg) in zip(places, args):
@@ -767,7 +768,7 @@ def test(address, spec, cases, seed):
             NUDGES[name](b, pokes, {arg: stack[int(p[1:])] if p.startswith("s") else regs[p] for p, (_, arg) in zip(places, args)}, give, rng)
         if source.startswith(emudefinitions.PREFIXES): b.definitions.case(pokes, name, places, args, regs, stack, pops, rng)
         for at, size in pokes:  # the waves hold only the 33 kinds there are (-1: the end): others count beyond the list of the kinds, onto the way back
-            if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
+            if m.board + 0x6CC <= at < m.board + 0x6CC + 4 * 50 * 100 and size == 4 and 33 + (name in KNOW_KIND_33) <= pokes[at, size] < 0xFFFFFFFF: pokes[at, size] %= 33
         if name == "ZenGarden_SellPlant":  # there are 53 kinds of plants; the name of another one is whatever lies behind the list
             kind = next((stack[int(p[1:])] for p, (_, arg) in zip(places, args) if arg == "plant"), 0) + 0x24
             if (now := pokes.get((kind, 4), 0)) >= 53: pokes[kind, 4] = now % 53

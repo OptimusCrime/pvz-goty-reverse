@@ -2086,3 +2086,28 @@ ImageLib_SetJpegQuality,0x633608->0x63360a,a mixture of two bytes is never over 
 DDInterface_Init,0x563763->0x563769,with the same proportion in lowest terms the height is larger only where the width is too; that was asked before
 DDInterface_Init,0x563ff6->0x563ff8,less than 60 was made 60 just before
 DDInterface_Init,0x564318->0x564900,making the other surfaces has asked the primary one for its pixels: without one it is over long before
+GameSelector_StartAdventure,0x450e5f->0x450ea1,the animation has parts
+GridItem_DrawVase,0x452a7d->0x452aa4,the animation has just been made
+Intro_UpdateZombiesWon,0x440b2e->0x440b30,its speed has just been set to 12
+Intro_UpdateZombiesWon,0x440e39->0x440e64,only when there is no memory left
+Intro_Start,0x43f2f1->0x43f31e,the board was asked for at 0x43f2b8 already
+MainMenu_Update,0x44ff82->0x44ff89,the speed is a random number from 3 to 12 and never 0
+MainMenu_Update,0x44ff9b->0x44ff9d,the speed is a random number from 3 to 12 and never below 0
+MainMenu_Update,0x45002f->0x450055,the effects have just been used for the six animations before this one
+Store_BuyItem,0x49b642->0x49b644,the money was compared with the price at 0x49b321: it is never less than nothing
+Store_BuyItem,0x49b735->0x49b737,the text is made from a fixed one of 12 letters which lie inside it
+Store_BuyItem,0x49b75d->0x49b76c,the text is made from a fixed one of 18 letters which always lie outside it
+Store_BuyItem,0x49bb92->0x49bb9a,the player's money was taken before: there is a player
+Text_DrawLines,0x5285c8->0x5286ef,a line wider than its frame: no frame is narrower than nothing
+Text_DrawLines,0x528657->0x528659,the line ends at the latest where the text ends
+Text_DrawLines,0x528661->0x5286ef,the line ends at the latest where the text ends (0x528657)
+Text_DrawLines,0x528661->0x528667,the line ends at the latest where the text ends (0x528657)
+Text_DrawLines,0x5286a1->0x5286ef,the width of a line is never below 0
+Text_DrawLines,0x528713->0x528715,the last line ends where the text ends
+Text_DrawLines,0x52871d->0x52876e,the last line ends where the text ends (0x528713)
+Text_DrawLines,0x52871d->0x52871f,the last line ends where the text ends (0x528713)
+Text_DrawLines,0x528753->0x52876e,the width of a line is never below 0
+Text_DrawLines,0x528788->0x52878a,the function's own text stays empty: its letters lie inside it
+Intro_KeyDown,0x441b04->0x441b06,line 2407 follows only on 2406 which has left at 0x441947 already
+Intro_MouseDown,0x441573->0x441575,line 2407 follows only on 2406 which has left at 0x44140d already
+DDImage_ReadFromCache,0x59da4e->0x59da5d,new ends the program when there is no memory left; it never gives nothing

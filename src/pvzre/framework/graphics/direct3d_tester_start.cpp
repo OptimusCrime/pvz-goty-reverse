@@ -25,7 +25,6 @@ ORIGINAL(0x607010, Text*, Text_FormatOne, (Text* result, const char* pattern, co
 ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x4498A0, Text*, String_ConcatCText, (Text* result, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
-ORIGINAL(0x5BC350, bool, DirectX8_IsInstalled, (int* card, Text* driver, Text* cardName), STACK(2) STACK(1) STACK(0))
 
 void OpenSettings(Tester* tester) {
     constexpr std::uintptr_t kMakeKey = 0x6D5004;
@@ -57,8 +56,7 @@ bool TakeDirectDraw(Tester* tester, void* directDraw) {
 
 void Identify(Tester* tester) {
     if (DirectX8_IsInstalled(tester->card, &tester->driver, &tester->cardName)) return;
-    struct { char driver[512], card[512]; int driverVersion[2], maker[4], number[4], isCertified; } facts;
-    static_assert(sizeof facts == 0x42C);
+    CardFacts facts;
     MustWork(CallDirectX(tester->directDraw, kIdentifyCard, &facts, 0), 0x6FD55C);
     std::copy(std::begin(facts.number), std::end(facts.number), tester->card);
     String_AssignLetters(&tester->driver, facts.driver);

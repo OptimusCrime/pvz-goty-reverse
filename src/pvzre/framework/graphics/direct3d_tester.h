@@ -12,6 +12,12 @@ THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), ST
 THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
 ORIGINAL(0x421FE0, void, String_AppendLetters, (Text* text, const char* letters), STACK(0) REG(edx, 1))
 
+// What DirectX tells of a card, the older and the newer one alike.
+struct CardFacts { char driver[0x200], card[0x200]; int driverVersion[2], maker[4], number[4], isCertified; };
+static_assert(sizeof(CardFacts) == 0x42C);
+// With the card's number (four parts) and the names; no if DirectX 8 is not there.
+bool DirectX8_IsInstalled(int* number, Text* driver, Text* card);
+
 // A call into DirectX went wrong in the middle of a test: thrown, and caught by the test itself.
 struct TestFailure {
     Text what;

@@ -26,7 +26,9 @@ endif()
 add_library(pvzre SHARED ${PVZRE_SOURCES})
 target_include_directories(pvzre PRIVATE src src/pvzre)
 target_link_libraries(pvzre PRIVATE detours)
-target_compile_options(pvzre PRIVATE /MP /W4 /wd4201 /arch:IA32 /fp:precise /GS- /permissive-)
+target_compile_definitions(pvzre PRIVATE _CRT_SECURE_NO_WARNINGS)  # strcpy_s exists only in Microsoft's library
+# C4201: records with unnamed parts. C4324: records are as wide as the original's, gaps included; static_assert checks them.
+target_compile_options(pvzre PRIVATE /MP /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /GS- /permissive-)
 target_link_options(pvzre PRIVATE /OPT:NOREF /OPT:NOICF)
 
 # Stands in for the game when tools/check_pvzre.py tries the DLL.

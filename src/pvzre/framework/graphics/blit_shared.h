@@ -12,6 +12,9 @@ struct MemoryPicture { union { char all[0x6C];
     void* table;
     AT(0x24, int, width);
     AT(0x28, int, height);
+    AT(0x2C, int, rows);                         // of its cells
+    AT(0x30, int, columns);
+    AT(0x34, const void*, animation);            // when which cell is shown, if they move
     AT(0x38, std::uint32_t*, bits);              // alpha, red, green, blue
     AT(0x3C, int, changes);
     AT(0x40, void*, texture);

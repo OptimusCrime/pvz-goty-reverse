@@ -2,7 +2,7 @@
 """Whole levels twice in the emulator, once as the original and once with all our functions (src/pvzre) in place of its own, as Detours does it in the game.
 After every few updates all memory of both must be the same, byte by byte.
 
-  python tools/play_both.py [some] [updates]    levels 1 to 50 and modes 1 to 72; some = eight of them; 4000 updates each if not said otherwise
+  python tools/play_both.py [some] [updates] [--only=7,15,mode26]    levels 1 to 50 and modes 1 to 72; some = eight of them, --only = these; 4000 updates each if not said otherwise
 """
 import collections, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -46,6 +46,7 @@ def played(what, updates):
         done += STEP
 def main():
     updates = next((int(a) for a in sys.argv[1:] if a.isdigit()), 4000); todo = [1, 7, 15, 24, 35, 45, 50, ("mode", 26)] if "some" in sys.argv else [*range(1, 51), *(("mode", i) for i in range(1, 73))]
+    only = next((a[7:].split(",") for a in sys.argv[1:] if a.startswith("--only=")), None); todo = [("mode", int(x[4:])) if x.startswith("mode") else int(x) for x in only] if only else todo
     good = 0; calls = collections.Counter(); total = 0
     with ProcessPoolExecutor(14) as pool:
         for f in as_completed([pool.submit(play, w, updates) for w in todo]):

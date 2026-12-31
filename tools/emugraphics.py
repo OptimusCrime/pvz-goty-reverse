@@ -6,7 +6,7 @@ from unicorn import UC_HOOK_CODE
 from survey import IMG
 from brief import offset
 from emuwidgets import checks as asserts
-import emusurfaces, emutester
+import emushared, emusurfaces, emutester
 
 PREFIXES = ("game/graphics_", "game/font_", "game/direct3d_", "game/directdraw_")
 AREA = (0x561EA0, 0x5BD100), (0x5C8330, 0x5C9800), (0x5F6B40, 0x5F6D90)
@@ -97,7 +97,7 @@ class Drawing:
             self.fonts2.append(f); self.datas.append(data)
         self.many = m.alloc(1500); m.write(self.many, b"aWit" * 375); self.tags = [name(t) for t in ("one", "ONE", "Word", "WORD", "none")]; self.rooms2 = [m.alloc(0x130) for _ in range(4)]; self.places = [m.alloc(0x1C) for _ in range(2)]; self.elements = [m.alloc(0x28) for _ in range(3)]
         for a in self.places: m.call(0x55E3F0, ecx=a)
-        self.make_descriptions(); self.make_windows()
+        self.make_descriptions(); self.make_windows(); self.cache = emushared.Shared(self); self.cache.fonts(self.fonts2)
         self.kept = [(begin, m.top)]; places = b.places; m.write(self.rooms2[0], bytes(0x130))
         places |= {"ImageFont*": self.fonts2, "FontData*": self.datas, "FontLayer*": self.layers, "CharData*": self.shapes, "NamedChar*": [a - 4 for a in self.shapes], "ActiveFontLayer*": self.actives, "RectList*": self.places, "Element*": self.elements, "FontLayer**": self.numbers,
                    "CharMap*": [a + 0x70 for a in self.layers], "PlaceMap*": [a + 0x10 for a in self.actives], "LetterMap*": [a + 0x98 for a in self.datas], "LayerMap*": [a + 0xD4 for a in self.datas]}
@@ -177,7 +177,7 @@ class Drawing:
         b.places |= {"D3DInterface*": self.cards, "PixelImage*": self.pixels, "TextureData*": self.textures, "ImageSet*": [c + 0x40 for c in self.cards], "VertexList*": self.lists, "Vertex*": corners, "Triangle*": [self.triangles], "DDInterface*": [self.side], "SurfacePixels*": self.formats, "Point*": self.numbers, "Byte*": [self.locked]}
         self.quiet(0x566500, lambda x: (self.note(f"put back {x.arg(0):#x} {x.arg(1) & 255}"), x.ret(0, 8))[1]); emusurfaces.prepare(self)
         self.rooms3 = m.alloc(0xD64); self.tries = [m.alloc(0x10) for _ in range(2)]; self.tried = m.alloc(4 * 24 * 14); [m.put(a, 0x6FDEC0, self.tried, w, 14) for a, w in zip(self.tries, (24, 11))]; self.testers = [m.alloc(0xC0) for _ in range(2)]; [m.call(0x56F040, ecx=t) for t in self.testers]; self.described = m.alloc(0x7C); m.put(0x6D5008, self.stub(lambda x: (self.note(f"closes {x.arg(0):#x}"), x.ret(0, 4))[1]))
-        b.places |= {"TestImage*": self.tries, "Tester*": self.testers, "SurfaceDescription*": [self.described]}; emutester.prepare(self); self.kept[-1] = (begin, m.top)
+        b.places |= {"TestImage*": self.tries, "Tester*": self.testers, "SurfaceDescription*": [self.described]}; emutester.prepare(self); emutester.newer_ready(self); self.kept[-1] = (begin, m.top)
     def test_case(self, name, give, put, rng):
         """Small pictures of the card's test: nearly the colour that is expected, stripes, or anything; what the card gave back in several orders of colours."""
         m = self.m; full = lambda: rng.getrandbits(32); plain = rng.choice((0xFF804020, 0xFFFFFFFF, 0xFF000000)); kind = rng.randrange(4)
@@ -302,6 +302,7 @@ class Drawing:
         put(self.file, rng.choice((0, 0x1234, 0x1234, 0x1234)), 0, rng.choice((0, 2, 5, 9)))
         if name == "FontData_HandleCommand": self.turn += 1; give("list", self.commands[self.turn % len(self.commands)]); put(self.program + 4, rng.randrange(3), rng.randrange(2))
         if name.startswith("FontData_Load"): [pokes.update({(d + 0x88, 1): int(rng.random() < .1)}) for d in self.datas]; give("file", rng.choice(self.texts)); give("picture", rng.choice(self.images))
+        if name in emushared.FONT: self.cache.case(pokes, rng, give); put(0x731CDC, self.cache.program)
         if name == "FontData_Error":
             for d in self.datas: n = rng.choice((0, 2, 5)); put(d + 0x48, rng.randrange(90)); put(d + 0x50, *struct.unpack("<4I", "a line!".encode("utf-16le").ljust(16, b"\0")), n, 7)
         if name == "FontData_GetColorFromElement" and rng.random() < .7: give("element", rng.choice(self.values))
@@ -363,6 +364,7 @@ class Drawing:
         for a in self.animations: put(a, rng.randrange(4), rng.choice((0, 1, 7, -2)), rng.randrange(-1, 9)); put(a + 0x3C, rng.randrange(50))
         if name.startswith(FONTS): self.first = args[0][1]; self.font_case(pokes, rng, name, give, put, near)
         for word in ("x", "y"): give(word, f32(part()) if {n: k for k, n in args}.get(word) == "float" else near())
+        if name.startswith("DirectX8_"): return emutester.newer(self, give, put, rng)
         if name.startswith(FONTS): return
         if name.startswith(CARD): self.first = args[0][1]; return self.card_case(pokes, rng, name, give, put, near)
         for word in ("width", "height"): give(word, side())

@@ -1,6 +1,8 @@
 """Bench for the framework's texts, files, lists of resources and program (framework/misc, framework/app): texts, an archive packed here, files, buffers and parsers made by hand.
 Windows and the library's files are stand-ins that note what they are asked and give made-up answers; no file of this computer is touched, no text of the game is in here."""
 import random, re, struct
+from capstone import CS_ARCH_X86, CS_MODE_32, Cs
+from unicorn import UC_HOOK_CODE
 from emuwidgets import checks as asserts
 from emulate import IMPORTS
 from survey import IMG, offset
@@ -43,7 +45,7 @@ class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
         for at, act in ((0x69FD92, lambda x: self.new(x)), (0x68EAD7, lambda x: self.new(x)), (0x69FD0A, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0))), (0x6A00DB, lambda x: (self.note(f"free {self.shown(x.arg(0))}"), x.ret(0)))): self.quiet(at, act)
         def speed(x): v = x.u32(self.gives); x.ret(v); x.set(edx=-(v >> 31) if v != 7 else 1)
         self.quiet(0x5FCBC0, speed)
-        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs(); self.libraries(); self.tape_dialogs(); self.neighbours()
+        self.library(); self.windows(); self.disk(); self.shared(); self.archive(); self.maps(); self.buffers(); self.parsers(); self.resources(); self.programs(); self.libraries(); self.tape_dialogs(); self.neighbours(); self.processor_clock()
         # places for our arguments
         b.places |= {"Text*": self.texts, "WideText*": self.wides}
     # helpers
@@ -53,6 +55,24 @@ class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
     def stub(self, act): code = self.m.alloc(16); self.quiet(code, act); return code
     def shown(self, v): return "stack" if 0x0F000000 <= v < 0x0F100000 else f"{v:#x}"
     def new(self, x): self.note(f"new {x.arg(0):#x}"); x.ret(x.alloc(max(x.arg(0), 1)))
+    def processor_clock(self):
+        """The processor's own clock and Windows' finer one go on by the same steps for the original and for ours, whenever one is read."""
+        m = self.m; self.steps = m.alloc(16); clocks = 0x5FCBC0, 0x5FD060, 0x5FD130, 0x5FD190
+        def ticks(u, at, size, data): now = m.u32(self.steps) + 0x1234567 & 0xFFFFFFFF; m.put(self.steps, now); m.set(eax=now, edx=now >> 28)
+        def behind(at, letters): return [i.address + i.size for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(letters, at) if i.mnemonic == "rdtsc"]
+        all_places = set()
+        for at in clocks:
+            places = behind(at, IMG[offset(at):offset(at) + 0x110]); body = self.b.dll.bodies.get(at); places += behind(body, m.read(body, self.length_of(body))) if body else []
+            all_places.update(places)
+        for p in all_places: m.u.hook_add(UC_HOOK_CODE, ticks, None, p, p)
+        self.windows_call("GetCurrentThread", 0, lambda x: 0xFFFFFFFE); self.windows_call("GetThreadPriority", 1, lambda x: self.note(f"priority of {x.arg(0):#x}") or x.u32(self.gives) % 5); self.windows_call("SetThreadPriority", 2, lambda x: self.note(f"priority {x.arg(0):#x} {x.arg(1)}") or 1)
+        def moment(x): low = x.u32(self.steps + 4) + 5000; x.put(self.steps + 4, low & 0xFFFFFFFF, x.u32(self.steps + 8) + (low >> 32)); v = x.u32(self.steps + 8) << 32 | x.u32(self.steps + 4); x.put(x.arg(0), v & 0xFFFFFFFF, v >> 32); return 1
+        self.windows_call("QueryPerformanceCounter", 1, moment)
+        def rate(x): lacks = self.b.testing == "PerfTimer_MeasureCPUSpeed" and x.u32(self.gives) & 1; x.put(x.arg(0), 3_579_545, 0); return 1 - lacks
+        self.windows_call("QueryPerformanceFrequency", 1, rate)
+    def length_of(self, body):
+        """Up to the filling behind one of our functions."""
+        letters = self.m.read(body, 0x800); end = letters.find(b"\xcc\xcc"); return end if end > 0 else len(letters)
     def letters(self, x, a, most=300): return x.read(a, most).split(b"\0")[0] if a else None
     def windows_call(self, name, count, act, cdecl=False): self.m.put(SLOT[name], self.stub(lambda x: x.ret(act(x) & 0xFFFFFFFF, 0 if cdecl else 4 * count)))
     def bit(self): return self.m.u32(self.bits) >> len(self.b.outside) % 31 & 1

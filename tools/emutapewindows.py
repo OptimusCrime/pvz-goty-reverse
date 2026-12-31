@@ -73,4 +73,13 @@ class TapeDialogs:
         rng, pokes = self.rng, self.pokes; self.give("mark", self.mark); real = lambda at, v: self.bytes_at(pokes, at, struct.pack("<d", v)); now = rng.choice((5000, 1 << 33)); times = (0.0, 0.001, 0.00999, 0.01, 0.5, 700.0, 1e10)
         self.bytes_at(pokes, self.mark, struct.pack("<IIqII", rng.choice(self.marked), 0, now, rng.randrange(2), 0)); real(0x731D60, rng.choice((100.0, 3.5))); pokes[0x731D4D, 1] = rng.randrange(2)
         for at in self.parts_known: self.bytes_at(pokes, at + 8, struct.pack("<qqddii", now - rng.choice((0, 100, 4000)), rng.randrange(9000), rng.choice(times), rng.choice(times), rng.randrange(3), rng.randrange(1, 9)))
+    def collected(self):
+        """Marks that wait to be looked at; what measuring took so far, and since when."""
+        self.measured(); rng, pokes = self.rng, self.pokes; self.waiting = getattr(self, "waiting", None) or self.m.alloc(0x18 * 6); some = rng.randrange(6); pokes[0x7E2D0C, 4] = self.waiting; pokes[0x7E2D10, 4] = self.waiting + 0x18 * 6; pokes[0x731D6C, 4] = some; pokes[0x731D68, 4] = rng.randrange(3)
+        for i in range(6): self.bytes_at(pokes, self.waiting + 0x18 * i, struct.pack("<IIqII", rng.choice(self.marked), 0, 6000 + 500 * i, rng.randrange(2), 0))
+        self.bytes_at(pokes, 0x731328, struct.pack("<qq", rng.randrange(1 << 20), rng.choice((0, rng.randrange(5000))))); pokes[self.steps, 4] = rng.randrange(1 << 21, 1 << 30); pokes[0x731D58, 4] = rng.choice((3_000_000, 2_800_000_000 & 0x7FFFFFFF)); pokes[0x731D5C, 4] = rng.choice((0, 0, 1)); self.give("startsLater", rng.randrange(2))
     case_Perf_AddRecord = case_Perf_GetResults = case_Perf_IsOn = measured
+    def case_PerfTimer_MeasureCPUSpeed(self):
+        """Also with the finer clock about to pass 32 bits."""
+        rng, pokes = self.rng, self.pokes; pokes[self.gives, 4] = rng.randrange(1 << 20); pokes[self.steps, 4] = rng.randrange(1 << 21, 1 << 31); pokes[self.steps + 4, 4] = rng.choice((5000, (1 << 32) - rng.randrange(80_000), (1 << 32) - rng.randrange(35_795, 45_000))); pokes[self.steps + 8, 4] = rng.randrange(3)
+    case_Perf_CollateRecords = case_Perf_Begin = case_Perf_End = collected

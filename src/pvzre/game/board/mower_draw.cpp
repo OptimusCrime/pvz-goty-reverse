@@ -13,7 +13,7 @@ void Move(Graphics& g, double x, double y) {
     g.y = static_cast<float>(g.y + y);
 }
 void DrawShadow(const Mower& mower, Graphics* g) {
-    float x = static_cast<float>(mower.x - 7.0), y = static_cast<float>(mower.y - mower.height + 47.0), stretched = 1;
+    float x = static_cast<float>(mower.x - 7.0), y = static_cast<float>(static_cast<double>(mower.y) - mower.height + 47.0), stretched = 1;
     if (mower.kind == kPoolCleaner) {
         x = static_cast<float>(x - 17.0);
         y = static_cast<float>(y - 8.0);

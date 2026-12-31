@@ -43,6 +43,18 @@ def prepare(d):
     d.list_file = m.alloc(16); d.canvas = m.alloc(100 * 100 * 4); d.shade = m.alloc(24); d.card_names = [m.alloc(0x20) for _ in CARDS]; [m.write(a, c + b"\0") for a, c in zip(d.card_names, CARDS)]
     thrown(d)
 
+def newer_ready(d):
+    """DirectX 8: its library, the function that starts it, its object and what that tells of the card; each of them can be missing."""
+    m = d.m; d.lacks = m.alloc(4); say = d.note; letters = lambda x, a: x.read(a, 40).split(b"\0")[0]; table = m.alloc(0x40); thing = m.alloc(8); m.put(thing, table)
+    def identify(x): say(f"card {x.arg(1)} {x.arg(2)}"); bad = x.u32(d.lacks) == 4; bad or (x.write(x.arg(3), b"driver.dll\0"), x.write(x.arg(3) + 512, b"a card with a long name\0"), x.put(x.arg(3) + 0x418, 11, 12, 13, 14)); x.ret(0x8876086A if bad else 0, 16)
+    m.put(table + 0x14, d.stub(identify)); m.put(table + 8, d.stub(lambda x: (say("object gone"), x.ret(0, 4))[1])); start = d.stub(lambda x: (say(f"starts {x.arg(0)}"), x.ret(0 if x.u32(d.lacks) == 3 else thing, 4))[1])
+    newer = {0x6D50CC: (lambda x: (say(f"library {letters(x, x.arg(0))}"), x.ret(0 if x.u32(d.lacks) == 1 else 0x4400, 4))[1]), 0x6D50C8: (lambda x: (say(f"function {x.arg(0):#x} {letters(x, x.arg(1))}"), x.ret(0 if x.u32(d.lacks) == 2 else start, 8))[1]), 0x6D50C0: (lambda x: (say(f"library gone {x.arg(0):#x}"), x.ret(1, 4))[1])}
+    for slot, act in newer.items():
+        at = m.u32(slot); usual = m.actions[m.stand_ins[at]] if at in m.stand_ins else lambda x, at=at: x._import(x.u, at, 8, None); m.put(slot, d.stub(lambda x, act=act, usual=usual: (act if d.b.testing.startswith("DirectX8_") else usual)(x)))
+
+def newer(d, give, put, rng):
+    put(d.lacks, rng.randrange(6)); give("number", d.numbers[0]); give("driver", d.texts[0]); give("card", d.texts[1]); put(0x731CCC, rng.choice((0, 0x99))); put(0x731CD0, 0)
+
 def thrown(d):
     """fs:[0] leads from frame to frame, each names its tables (states, tries, who catches)."""
     m = d.m; after = m.alloc(16); kept = {}; first = m.read(0, 4)

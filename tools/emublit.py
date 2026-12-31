@@ -2,12 +2,14 @@
 
 The pictures are small and lie in runs of alike pixels, so that a case is quick and still meets clear, solid and black ones."""
 import math, random, struct
+import emushared
 
 PREFIX = "game/blit_"
 INTERFACE = 0x3A0  # of the program
 RED_ON_TOP = 0x731CCA
 LAYOUTS = ((32, 0xFF0000, 0xFF00, 0xFF), (16, 0xF800, 0x7E0, 0x1F), (16, 0x7C00, 0x3E0, 0x1F), (16, 0xF00, 0xF0, 0xF), (16, 0x1F, 0x7E0, 0xF800), (32, 0xFF, 0xFF00, 0xFF0000))
 WIDE, HIGH = 22, 17  # of the grounds
+MANY_WAYS = ("DDImage_BltRotated",)  # a copy for every kind of surface: it gets four times as long
 low = lambda k: (k & -k).bit_length() - 1
 wide = lambda k: bin(k).count("1")
 word = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
@@ -41,6 +43,7 @@ class Pictures:
         self.memory = [self.picture(WIDE, HIGH, clear, half, 0, r.choice((3, 9))) for clear, half in ((0, 0), (0, 0), (1, 0), (1, 1), (1, 1))]
         self.pitches, self.firsts = {}, {}; self.surfaces = [self.surface(i) for i in range(len(LAYOUTS))]
         self.part, self.clip, self.colour, self.numbers, self.pixels, self.rows = (m.alloc(n) for n in (0x20, 0x20, 0x20, 0x200, 0x1000, 0x100)); m.write(self.pixels, r.randbytes(0x1000)); m.write(self.numbers, r.randbytes(0x200)); self.boxes = m.alloc(0x100); self.matrix, self.corners = m.alloc(0x40), m.alloc(0x100); self.empty = m.alloc(0x100); m.call(0x5A1030, ecx=self.empty)  # a picture of the plain kind, without pixels
+        self.shared = emushared.Shared(self); self.shared.pictures()
         self.many = m.alloc(0xE00); self.kept = [m.alloc(0x500) for _ in range(5)]; [m.write(a, r.randbytes(0x500)) for a in self.kept]
         b.places |= {"MemoryPicture*": self.memory + self.sources, "SurfacePicture*": self.surfaces, "Picture*": self.sources, "RectDouble*": [self.boxes + 64], "Matrix3*": [self.matrix], "CornerTriangle*": [self.corners], "Rect*": [self.part], "Colour*": [self.colour], "ScreenInterface*": self.interfaces, "void*": [app], "CoveredRow*": [self.rows], "std::uint8_t*": [self.numbers], "std::uint32_t*": [self.pixels]}
     def shown(self, x, v, i, at):
@@ -107,6 +110,7 @@ class Pictures:
         if "Stretch" in name: self.simple = "FastStretch" in name or "SlowStretch" in name; self.stretched(pokes, rng, give, w, h)
         if any(k in name for k in ("Rotated", "Matrix", "Triangles", "RectDouble", "_BltF")): self.turned(pokes, rng, name, give, real, ground, w, h)
         if any(arg in ("picture", "image") for _, arg in args): self.life(pokes, rng, name, give, rng.choice(self.surfaces if name.endswith("_Palletize") and rng.random() < .1 else [ground] if surface or name.endswith("_Palletize") and rng.random() < .1 else self.sources + self.memory + [*self.long, self.rich]))
+        if name in emushared.PICTURE: self.shared.case(pokes, rng, give); pokes[ground + 0x34, 4] = some(0, self.boxes); give("picture", ground)
         if name == "Palette_Quantize":
             w, h = some((0, 5), (1, 1), (9, 9), (20, 15), (1, 300)); give("bits", self.many); give("width", w); give("height", h); give("numbers", self.many + 0x800); give("colours", self.many + 0xA00); few = some(3, 40, 1 << 30)
             for k in range(300): pokes[self.many + 4 * k, 4] = rng.randrange(few) * 0x01010103 & 0xFFFFFFFF

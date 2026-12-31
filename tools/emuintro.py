@@ -13,11 +13,20 @@ LINES = (106, 107, 2406, 2407, 3200, 404, 405, 406, 2410, 2411, 1502, 1503, 1552
 TIMES = [0x6D2890 + 16 * i for i in range(17)] + [0x6D29A0, 0x6D29F0] + [0x6D2A00 + 16 * i for i in range(17)]  # the program's own start sets the times of the introduction with these
 def prepare(b):
     """Once, before the level is remembered: the times of the introduction, the service that keeps achievements, the list of the award screen."""
-    m, d = b.m, b.desk
+    m, d = b.m, b.desk; d.took = m.alloc(4); m.put(d.took, 0); code = m.alloc(16); m.write(code, b"\xDB\x05" + struct.pack("<I", d.took) + b"\xC3")  # how long something took
+    m.stand_ins[0x5FCD70] = code; m.u.mem_write(0x5FCD70, b"\xE9" + struct.pack("<i", code - 0x5FCD70 - 5))
     for f in TIMES: m.call(f)
     image, font = m.alloc(0x60), m.alloc(0x60); m.put(image + 0x24, 60, 87, 1, 1); m.put(font, 0x6FDF4C)  # pictures and letters that the level by itself does not load: only their sizes are asked for
     for r in csv.DictReader(open(ROOT / "analysis/variables.csv", encoding="utf-8")):
         at = int(r["variable"], 16); m.u32(at) or m.put(at, image) if r["name"].startswith("IMAGE") else m.u32(at) or m.put(at, font) if r["name"].startswith("FONT") else None
+    # a second question in one call gets an answer of its own: a second dialog with the first one's parts
+    second = d.thing("second dialog", 0x6F1D38, 0x300); m.write(second + 4, m.read(d.dialog + 4, 0x2FC)); d.slot(m.u32(second) + 0x12C, "second dialog waits", 4, "second dialog"); m.put(d.answers["second dialog"], 1000)
+    asks = m.actions[m.stand_ins[m.u32(d.asking)]]; cell = d.answers["ask with words"]; count = m.alloc(4); m.put(count, 0)
+    def asked(x):
+        before = x.u32(count); x.put(count, before + 1)
+        if not before: return asks(x)
+        x.put(cell, second); asks(x); x.put(cell, d.dialog)
+    m.replace(m.u32(d.asking), asked)
     service = m.alloc(8); table = m.alloc(0x80); m.put(service, table); d.slot(table + 0x1C, "service: reached", 4, "any"); d.slot(table + 0x28, "service: store", 0, "any"); give = d.gives = m.alloc(4); code = m.alloc(16)
     def reached(x): t = m.read(x.arg(0), 40); b.outside.append(f"service: is it reached {t[:t.index(0)]}"); x.write(x.arg(1), bytes([x.u32(give) >> (len(t[:t.index(0)]) % 8) & 1])); x.ret(1, 8)
     m.put(table + 0x18, code); m.replace(code, reached); d.service = service; code = m.alloc(16); m.put(0x6D5484, code); m.replace(code, lambda x: x.ret(x.u32(d.has_service), 0)); d.has_service = m.alloc(4)
@@ -32,7 +41,7 @@ def prepare_menu(b):
     for at, q in buttons.items(): m.put(q, table); m.put(menu + at, q)
     half = f32(.5); moves = [m.call(0x459460, half, half, 0, eax=m.app, ebx=0x65) for _ in range(12)]; d.menu_moves = moves; ids = [m.u32(a + 0x9C) for a in moves]
     m.put(menu + 0xF4, ids[0]); m.put(menu + 0xF8, *ids[1:7]); m.put(menu + 0x128, *ids[7:10]); m.put(menu + 0x134, ids[10]); m.put(menu + 0x14C, b.places["ToolTip*"][0] if "ToolTip*" in b.places else m.alloc(0x100)); m.put(menu + 0x168, *d.screens[2:4]); m.put(menu + 0x20, d.screens[0])
-    for at, name, take, reg in ((0x45AFE0, "load for player", 0, "ebx"), (0x4511A0, "ready players", 0, "ecx"), (0x455A80, "ask name", 0, "edi"), (0x4583F0, "ask to end", 0, "ecx"), (0x454F70, "terms of faces", 0, "esi"), (0x54F810, "look for pointer", 0, "ecx"), (0x535FF0, "first page of faces", 0, "eax")): d.replace(at, name, take, reg)
+    for at, name, take, reg in ((0x45AFE0, "load for player", 0, "ebx"), (0x4511A0, "ready players", 0, "ecx"), (0x455A80, "ask name", 0, "edi"), (0x4583F0, "ask to end", 0, "ecx"), (0x454F70, "terms of faces", 0, "esi"), (0x54F810, "look for pointer", 0, "ecx"), (0x5D3EC0, "is the file there", 4, "ecx"), (0x535FF0, "first page of faces", 0, "eax")): d.replace(at, name, take, reg)
     d.loads = m.alloc(12); d.slot(d.loads, "program: 0x16c", 0, "loads"); d.slot(d.loads + 4, "program: closes dialog", 4, "loads")
     dave, *worn = [m.call(0x459460, 0, 0, 0, eax=m.app, ebx=k) for k in (0x5F, 26, 71)]; d.dave = m.u32(dave + 0x9C); tracks = m.u32(dave + 0x58)
     for i, a in enumerate(worn): m.call(0x4070E0, 0, 0, ebx=tracks + 0x60 * i + 0x40, esi=a)
@@ -219,6 +228,7 @@ def advert(b, pokes, mine, give, rng, exact):
 def loads(b, pokes, mine, give, rng, exact):
     m = b.m; intro = ready(b, pokes, rng); give("intro", intro); pokes[m.board + 0xA4, 4] = m.app; pokes[intro, 4] = m.app; pokes[m.board + 0x174, 4] = intro; pokes[m.app + 0x94C, 4] = m.user; level(b, pokes, rng, (0, 0, 0, 0, 5, 19, 26, 30, 43, 47, 50, 51, 60, 71, 72, 71, 72)); pokes[m.board + 0x5564, 4] = rng.randrange(6); pokes[intro + 0xC, 4] = rng.choice((0, 2000)); pokes[intro + 0x28, 4] = rng.choice((0xFFFFFFFF, 201)); pokes[intro + 0x34, 1] = int(rng.random() < .1); pokes[intro + 0x40, 1] = rng.randrange(2)
     pokes[m.board + 0x557C, 4] = rng.choice((0, 1, 3, 10)); pokes[m.user + 0x1EC, 4] = rng.randrange(2); pokes[m.user + 0x24C, 4] = rng.randrange(2); pokes[m.board + 0x5568, 4] = rng.choice((pokes[m.board + 0x5568, 4],) * 3 + (51,))
+    pokes[b.desk.took, 4] = rng.choice((0, 250))  # loading takes some time
     pokes[intro + 0x35, 1] = 1; pokes[b.desk.only_notes, 4] = 1  # the street is full already
     pokes.update({(a, 4): MINUS(-1) for a in (0x723B18 + 28 * k + 4 for k in range(34)) if rng.random() < .1}); pokes.update({(0x726980 + 36 * k, 4): MINUS(-1) for k in range(53) if rng.random() < .1})
     if rng.random() < .5: pokes.update({(m.board + 0x6CC + 200 * w + 4 * i, 4): rng.randrange(26) if w else (0xFFFFFFFF if i == 3 else 2) for w in range(3) for i in range(50)})

@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "framework/misc/shared_cache.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/app/app_originals.h"
 

@@ -15,6 +15,8 @@ struct BassPlayer; BassPlayer* BassMusicInterface_Construct(BassPlayer* player, 
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 void SexyAppBase_ShowDisplayInfo(Program* program);
 bool Perf_IsOn();
+void Perf_Begin(bool startsLater);
+void Perf_End();
 Text* Perf_GetResults(Text* result);
 void SexyAppBase_TakeScreenshot(Program* program);
 namespace {
@@ -25,8 +27,6 @@ inline void* NoMusic_Construct(void* music) { return Same<void*>(static_cast<Mus
 inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<FmodPlayer* (*)(FmodPlayer*, void*)>(pvzre::FModMusicInterface_Construct), music, window); }
 inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<BassPlayer* (*)(BassPlayer*, void*)>(pvzre::BassMusicInterface_Construct), music, window); }
 inline void Timer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
-ORIGINAL(0x5FD130, void, Measuring_Begin, (int unused), STACK(0))
-ORIGINAL(0x5FD190, void, Measuring_End, (), )
 ORIGINAL(0x5CEF00, void, DumpProgramInfo, (Program* program), REG(ecx, 0))
 
 namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
@@ -80,10 +80,10 @@ void SwitchCard(Program* program) {
 void SwitchMeasuring(Program* program) {
     if (!Perf_IsOn()) {
         SexyAppBase_ForgetLateTime(program, false);
-        Measuring_Begin(0);
+        Perf_Begin(false);
         return;
     }
-    Measuring_End();
+    Perf_End();
     {
         LocalText heading("Perf Results"), results([](Text* t) { Perf_GetResults(t); }), text(Letters(results));
         CallVirtual<int>(program, place::Message, static_cast<Text*>(&text), static_cast<Text*>(&heading), 0);

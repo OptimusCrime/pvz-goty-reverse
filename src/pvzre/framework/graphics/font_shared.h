@@ -110,6 +110,7 @@ FontLayer* FontLayer_ConstructCopy(FontLayer* layer, const FontLayer* from);
 FontLayer* FontLayer_Construct(FontLayer* layer, FontData* data);
 void FontLayer_Destruct(FontLayer* layer);
 
+ImageFont* ImageFont_Construct(ImageFont* font);
 FontData* FontData_Construct(FontData* data);
 bool FontData_DataToLayer(FontData* data, const Element* element, FontLayer** layer);
 bool FontData_GetColorFromElement(FontData* data, const Element* element, Colour* colour);

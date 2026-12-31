@@ -1,4 +1,6 @@
 // Random numbers, checksums, proportions, names of keys, measuring time (re/framework_small.md, re/framework.md).
+#include <intrin.h>
+
 #include "framework/misc/file_shared.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
@@ -112,10 +114,26 @@ int Key_GetCodeFromName(const Text* name) {
 }
 REPLACE(0x5FD8E0, 0, Key_GetCodeFromName, s0)
 
+// Steps of the processor's clock in a second: counted for a hundredth of one, with nothing else in the way.
+std::int64_t PerfTimer_MeasureCPUSpeed() {
+    constexpr int kAboveOthers = 2, kPartOfSecond = 100;
+    const int usual = windows::Call<int>(windows::kThreadPriority, windows::Call<void*>(windows::kCurrentThread));
+    windows::Call<int>(windows::kSetThreadPriority, windows::Call<void*>(windows::kCurrentThread), kAboveOthers);
+    std::int64_t perSecond, end, now;
+    if (!windows::Call<int>(windows::kCounterRate, &perSecond)) return 0;  // the thread stays above the others, as the original leaves it
+    windows::Call<int>(windows::kCounter, &end);
+    end += perSecond / kPartOfSecond;
+    const std::uint64_t begun = __rdtsc();
+    do windows::Call<int>(windows::kCounter, &now); while (now < end);
+    const std::uint64_t steps = __rdtsc() - begun;
+    windows::Call<int>(windows::kSetThreadPriority, windows::Call<void*>(windows::kCurrentThread), usual);
+    return static_cast<std::int64_t>(steps * kPartOfSecond);
+}
+REPLACE(0x5FCBC0, 0, PerfTimer_MeasureCPUSpeed, eax)
+
 // Time between two moments in milliseconds.
 struct Stopwatch { std::int64_t started; double duration; bool runs; };
 namespace {
-ORIGINAL(0x5FCBC0, std::int64_t, PerfTimer_MeasureCPUSpeed, (), )
 std::int64_t& g_processorSpeed = *reinterpret_cast<std::int64_t*>(0x731D58);
 }  // namespace
 Stopwatch* PerfTimer_Construct(Stopwatch* watch) {
