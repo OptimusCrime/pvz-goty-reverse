@@ -1,6 +1,7 @@
 // Small pictures with numbers for those who made the game: pictures a second, the place of the pointer, the time left of a recording (re/framework_app.md).
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -10,9 +11,11 @@ struct Colour { int red, green, blue, alpha; };
 struct NumberPicture { union { char all[0xEC];
     AT(0x3C, int, changes);  AT(0x54, bool, hasTransparent);  AT(0x78, bool, keepsBits);
 }; };
-struct SystemFont { char all[0x20]; };
+struct SystemFont { union { char all[0x20];
+    AT(0xC, int, height);
+}; };
 ORIGINAL(0x5BAF20, void, SystemFont_Construct, (SystemFont* font, Program* program, const Text* face, int points, int script, bool bold, bool italic, bool underlined), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x632090, int, Font_GetHeight, (SystemFont* font), REG(ecx, 0))
+ORIGINAL(0x5BB120, void, SystemFont_Destruct, (SystemFont* font), REG(ecx, 0))
 ORIGINAL(0x567E20, int, Font_GetAscent, (SystemFont* font), REG(ecx, 0))
 ORIGINAL(0x571BD0, NumberPicture*, DrawnPicture_Construct, (void* room, DrawDevice* device), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A12C0, int, Image_GetWidth, (NumberPicture* picture), REG(ecx, 0))
@@ -24,12 +27,12 @@ ORIGINAL(0x59EA70, void, Graphics_SetColor, (LocalGraphics* g, const Colour* col
 ORIGINAL(0x59EB80, void, Graphics_FillRect, (LocalGraphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x59F130, void, Graphics_DrawString, (LocalGraphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x567CD0, void, Colour_FromNumber, (Colour* colour, int number), STACK(1) REG(ecx, 0))
-ORIGINAL(0x607010, void, Text_Numbers, (Text* result, const char* pattern, int one, int two, int three), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x5FCD20, void, Timer_Start, (void* timer), REG(ecx, 0))
 ORIGINAL(0x5FCD40, void, Timer_Stop, (void* timer), REG(ecx, 0))
 ORIGINAL(0x5FCD70, double, Timer_Duration, (void* timer), REG(ecx, 0))
 constexpr int kBlack = 0, kWhite = 0xFFFFFF, kGreen = 0x00FF00, kRed = 0xFF0000;
 
+template <std::uintptr_t Font> void EndSmallFont() { SystemFont_Destruct(reinterpret_cast<SystemFont*>(Font)); }
 // Each of the three functions has a font of its own, made when it is first called.
 template <std::uintptr_t Font, std::uintptr_t Made, std::uintptr_t AtEnd> SystemFont* SmallFont() {
     constexpr int kPoints = 8, kDefaultScript = 0;
@@ -41,7 +44,7 @@ template <std::uintptr_t Font, std::uintptr_t Made, std::uintptr_t AtEnd> System
             LocalText face("Tahoma");
             SystemFont_Construct(font, TheProgram(), &face, kPoints, kDefaultScript, false, false, false);
         }
-        Library_AtEnd(AtEnd);
+        Library_AtEnd(PLACE_OF(AtEnd, EndSmallFont<Font>));
     }
     return font;
 }
@@ -52,7 +55,7 @@ NumberPicture* PictureFor(NumberPicture*& kept, SystemFont* font) {
     if (kept) return kept;
     void* const room = Library_New(sizeof(NumberPicture));
     kept = room ? DrawnPicture_Construct(room, TheProgram()->device) : nullptr;
-    CallVirtual<void>(kept, kCreate, kWidth, Font_GetHeight(font) + kRoomAround);
+    CallVirtual<void>(kept, kCreate, kWidth, font->height + kRoomAround);
     CallVirtual<void>(kept, kSetKind, 0, 0);
     CallVirtual<void>(kept, kKeepInMemory, 1);
     kept->hasTransparent = false;
@@ -77,7 +80,7 @@ void WriteNumbers(NumberPicture* picture, SystemFont* font, const char* pattern,
     constexpr int kLeft = 2;
     Drawing g(picture);
     Graphics_SetFont(&g, font);
-    LocalText words([&](Text* t) { Text_Numbers(t, pattern, one, two, three); });
+    LocalText words([&](Text* t) { Text_Format(t, pattern, one, two, three); });
     g.Use(kBlack);
     Graphics_FillRect(&g, 0, 0, Image_GetWidth(picture), Image_GetHeight(picture));
     g.Use(kWhite);

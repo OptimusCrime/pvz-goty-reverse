@@ -1,4 +1,5 @@
 // The choice of mini-games, puzzles and survival levels (re/screens_detail.md).
+#include "framework/misc/text_print.h"
 #include "game/drawing/draw_screens.h"
 #include "game/screens/menu_shared.h"
 #include <cstring>
@@ -149,7 +150,7 @@ void ChallengeScreen_Draw(ChallengeScreen* screen, Graphics* g) {
         {
             MadeText pattern;
             Text_Translate(&pattern, GameText(0x6ED928));
-            Text_FormatNumbers(&trophies, Letters(&pattern), won, most);
+            Text_Format(&trophies, Letters(&pattern), won, most);
         }
         DrawAbout(g, &trophies, PictureAt(0x72ED08), 739, 73, {kFull, 240, 0, kFull});
     }

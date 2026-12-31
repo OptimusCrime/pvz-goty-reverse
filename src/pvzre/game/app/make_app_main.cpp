@@ -34,12 +34,13 @@ void HandOverTables() {
 bool IsThere(const LocalText& path) { return File_Exists(&path, nullptr); }
 }  // namespace
 
+void __cdecl IgnoreWarning(int, const char*) {}  // what is left of a log
+
 // Without Steam it only says so and goes on. Slips of the original: the app is used before it is known to be there, and the program's answer to Windows is whatever the last call left.
 int Game_Main(void*, void*, char*, int) {
-    constexpr std::uint32_t kTellsWarnings = 0x523660;
     if (windows::Call<bool>(kServiceStart)) {
         g_serviceRuns = true;
-        CallVirtual<void>(windows::Call<void*>(kServiceClient), kSetWarnings, kTellsWarnings);
+        CallVirtual<void>(windows::Call<void*>(kServiceClient), kSetWarnings, PLACE_OF(0x523660, IgnoreWarning));
     } else windows::Call<int>(windows::kMessageBox, kNoWindow, kNoServiceWords.Letters(), kNoServiceHeading.Letters(), kPlainBox);
     HandOverTables();
     g_app = GameApp_Construct(static_cast<App*>(Library_New(kAppSize)));

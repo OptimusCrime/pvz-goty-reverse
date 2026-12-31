@@ -3,6 +3,7 @@
 #include "framework/graphics/blit_surface.h"
 #include "framework/library.h"
 #include "framework/misc/resource_files.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -17,7 +18,6 @@ std::uint32_t* DDImage_GetBits(SurfacePicture* picture);
 void ImageLib_DestructImage(FilePicture* picture);
 bool ImageLib_WritePng(const Text* path, const FilePicture* picture, int dotsPerInch);
 namespace {
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 constexpr const char* kNumbered = "%d.png";
 
 struct LocalSurfacePicture : SurfacePicture {
@@ -61,7 +61,7 @@ void SexyAppBase_TakeScreenshot(Program* program) {
     LocalText start("image");
     const int number = LargestNumber(folder, start) + 1;
     LocalText path([&](Text* t) {
-        LocalText ending([number](Text* e) { Text_FormatNumber(e, kNumbered, number); }), withStart([&](Text* w) { String_ConcatText(w, &folder, &start); });
+        LocalText ending([number](Text* e) { Text_Format(e, kNumbered, number); }), withStart([&](Text* w) { String_ConcatText(w, &folder, &start); });
         String_ConcatText(t, &withStart, &ending);
     });
     void* const shown = program->device->shown;

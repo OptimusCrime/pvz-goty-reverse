@@ -2,6 +2,7 @@
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -12,7 +13,6 @@ void Buffer_SeekFront(Buffer* buffer);
 void Random_GlobalSeed(std::uint32_t seed);
 struct Text; int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes);
 namespace {
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 inline int Program_RemoveOldDemos(const Text* start, int kept, bool removes) { return Same<int>(static_cast<int (*)(const Text*, int, bool)>(pvzre::SexyAppBase_RemoveOldDemos), start, kept, removes); }
 struct Marker { Text name; int update; };  // a place in the recording with a name
 ORIGINAL(0x5E68E0, void*, Markers_Insert, (Ring<Marker>* markers, void* owner, RingNode<Marker>* before, const Marker* marker), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
@@ -139,7 +139,7 @@ namespace {
 void NameRecording(Program* program, int number) {
     LocalText pattern([program](Text* t) { String_Concat(t, &program->recordingStart, "%d.dmo"); });
     LocalText narrow([&](Text* t) { String_CopyForPath(t, &pattern); });
-    LocalText named([&](Text* t) { Text_FormatNumber(t, Letters(static_cast<const Text&>(narrow)), number); });
+    LocalText named([&](Text* t) { Text_Format(t, Letters(static_cast<const Text&>(narrow)), number); });
     LocalText path([&](Text* t) { String_CopyForPath(t, &named); });
     String_AssignString(&program->recordingPath, &path);
 }

@@ -26,12 +26,18 @@ void SyncPictureMap_Clear() {
 }
 REPLACE_VOID(0x48E3A0, 0, SyncPictureMap_Clear, eax)
 
+void EndPictureNumbers() {
+    SyncPictureMap_Clear();
+    Library_Delete(g_pictureNumbers.head);
+    g_pictureNumbers.head = nullptr;
+    Library_Delete(g_pictureNumbers.own);
+}
+
 int SyncPicture_NumberOf(void* picture) {
-    constexpr std::uint32_t kFreeAtEnd = 0x6D49B0;
     if (!(g_pictureNumbersMade & 1)) {
         g_pictureNumbersMade |= 1;
         PictureMap_Construct();
-        Library_AtEnd(kFreeAtEnd);
+        Library_AtEnd(PLACE_OF(0x6D49B0, EndPictureNumbers));
     }
     if (g_picturesChanged) {
         g_picturesChanged = false;

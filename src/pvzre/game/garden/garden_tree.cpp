@@ -1,4 +1,5 @@
 // The tree that talks (mode 50): food, height, words (re/garden.md, re/garden_life.md).
+#include "framework/misc/text_print.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -123,7 +124,7 @@ void TreeOfWisdom_Grow(Challenge* challenge) {
     constexpr int kSoundGrows = 0x3F, kAchievementTree = 18, kLooksUpTo = 51;
     const int height = ++challenge->app->player->best[static_cast<int>(challenge->app->mode)];
     Text part;
-    Text_FormatNumber(&part, names::partTreeAtHeight, height <= 1 ? 1 : height >= kLooksUpTo ? kLooksUpTo : height);
+    Text_Format(&part, names::partTreeAtHeight, height <= 1 ? 1 : height >= kLooksUpTo ? kLooksUpTo : height);
     Reanim_PlayAndStart(&AnimationOf(challenge->app, challenge->animation), CharactersOf(part), 3, 0, 8);
     PlaySound(challenge->app, kSoundGrows);
     if (height > 1) {

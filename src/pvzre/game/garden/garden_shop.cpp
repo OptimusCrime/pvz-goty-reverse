@@ -1,4 +1,5 @@
 // To the shop from the garden and from the tree, and back (re/garden_life.md, re/shop.md).
+#include "framework/misc/text_print.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -78,7 +79,7 @@ void TreeOfWisdom_Construct(Challenge* challenge) {
     challenge->animation = tree->id;
     const int grown = challenge->app->player->best[static_cast<int>(challenge->app->mode)], height = grown <= 1 ? 1 : grown >= kLooksUpTo ? kLooksUpTo : grown;
     Text part;
-    Text_FormatNumber(&part, names::partTreeAtHeight, height);
+    Text_Format(&part, names::partTreeAtHeight, height);
     Reanim_PlayAndStart(tree, CharactersOf(part), kStays, 0, 18);
     if (height == 1 && challenge->app->player->treeFood < kNoFood) {  // never fed: it comes out of the ground first
         tree->frameCount += tree->firstFrame;
@@ -88,7 +89,7 @@ void TreeOfWisdom_Construct(Challenge* challenge) {
     for (int i = 0; i < 6; ++i) {
         Animation* cloud = Reanim_AddToPool(challenge->app->effects->animations, kAnimationClouds, 0, 0, 0);
         Text name;
-        Text_FormatNumber(&name, names::partCloud, i + 1);
+        Text_Format(&name, names::partCloud, i + 1);
         cloud->loop = kStays;
         cloud->loops = 0;
         Reanim_SetPart(cloud, CharactersOf(name));

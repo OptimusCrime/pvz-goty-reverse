@@ -3,6 +3,7 @@
 
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -13,7 +14,6 @@ struct LetterNumber { char letter; int number; };
 
 // The text is given up: the function frees it.
 ORIGINAL(0x605D30, bool, String_ToInteger, (Text text, int* number), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
 ORIGINAL(0x606CA0, Text*, File_GetFolder, (Text* folder, const Text* file, bool withStroke), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x605BF0, Text*, String_CopyForPath, (Text* path, const Text* from), STACK(1) STACK(0))
@@ -136,7 +136,7 @@ bool DefineValue(Line& line) {
 
 void AddNumber(Element* list, int number) {
     OwnText text;
-    Text_FormatNumber(&text, GameText(0x6EDB50), number);
+    Text_Format(&text, GameText(0x6EDB50), number);
     Element* element = TextElement_Construct(Library_New(kWordSize), &text);
     Elements_AddLast(&list->list, &element);
 }

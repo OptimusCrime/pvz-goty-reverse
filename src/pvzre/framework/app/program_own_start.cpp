@@ -1,6 +1,7 @@
 // What the maker's own kind of program adds to the start and to the settings; what belongs to the licence is only handed on (re/framework_base.md).
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -16,9 +17,6 @@ void SexyAppBase_CommandLineArgument(Program* program, const Text* name, const T
 void SexyAppBase_URLOpenSucceeded(Program* program, const Text* page);
 void SexyAppBase_Update(Program* program);
 namespace {
-ORIGINAL(0x605240, void, Debug_Words, (const char* pattern, const char* words), STACK(1) STACK(0))
-ORIGINAL(0x605240, void, Debug_Number, (const char* pattern, int number), STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x4465A0, void, WideString_Assign, (WideText* text, const WideText* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5FDC20, void, Internet_LoadAdverts, (void* internet), REG(ecx, 0))
 ORIGINAL(0x5FF3E0, void, Internet_UpdateAdverts, (void* internet), REG(ecx, 0))
@@ -38,9 +36,9 @@ void SexyApp_Init(Program* program) {
         WideString_Assign(reinterpret_cast<WideText*>(sentence.place), &wide);
     }
     String_AssignC(reinterpret_cast<Text*>(kSite), "www.popcap.com");
-    Debug_Words("Product: %s\r\n", Letters(program->product));
-    Debug_Number("BuildNum: %d\r\n", program->buildNumber);
-    Debug_Words("BuildDate: %s\r\n", Letters(program->buildDate));
+    Debug_Print("Product: %s\r\n", Letters(program->product));
+    Debug_Print("BuildNum: %d\r\n", program->buildNumber);
+    Debug_Print("BuildDate: %s\r\n", Letters(program->buildDate));
     {
         LocalText text(GameText(kPictureLibraryText));
         ImageLib_SetJ2KText(&text);
@@ -106,7 +104,7 @@ void ShowVersion(Program* program) {
     constexpr int kInformation = 0x40;
     constexpr const char* kNewLine = "\r\n";
     const LocalText words([&](Text* result) {
-        LocalText number([&](Text* t) { Text_FormatNumber(t, "%d", program->buildNumber); }), build([&](Text* t) { String_CopyForPath(t, &number); });
+        LocalText number([&](Text* t) { Text_Format(t, "%d", program->buildNumber); }), build([&](Text* t) { String_CopyForPath(t, &number); });
         LocalText product([&](Text* t) { String_ConcatCText(t, "Product: ", &program->product); }), line1([&](Text* t) { String_Concat(t, &product, kNewLine); });
         LocalText toVersion([&](Text* t) { String_Concat(t, &line1, "Version: "); }), version([&](Text* t) { String_ConcatText(t, &toVersion, &program->version); }), line2([&](Text* t) { String_Concat(t, &version, kNewLine); });
         LocalText toBuild([&](Text* t) { String_Concat(t, &line2, "Build Num: "); }), withBuild([&](Text* t) { String_ConcatText(t, &toBuild, &build); }), line3([&](Text* t) { String_Concat(t, &withBuild, kNewLine); });

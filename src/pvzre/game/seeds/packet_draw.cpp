@@ -1,4 +1,5 @@
 // Drawing of the bank with its packets (re/drawing_details.md).
+#include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
 #include "game/board/board_walk.h"
 
@@ -78,7 +79,7 @@ void DrawBack(Bank& bank, Graphics* g) {
 void DrawSun(const Board& board, Graphics* g) {
     constexpr int kWidthSlot = 0x1C, kDrawSlot = 0x28;
     Text number, shown;
-    Text_FormatNumber(&number, GameText(0x6EDB50), board.sun > 0 ? board.sun : 0);
+    Text_Format(&number, GameText(0x6EDB50), board.sun > 0 ? board.sun : 0);
     const Colour colour{board.sunBlinks > 0 && board.sunBlinks % 20 < 10 ? kFull : 0, 0, 0, kFull};
     Text_Lookup(&shown, &number);
     const int width = CallVirtual<int>(g_fontMoney, kWidthSlot, &shown);

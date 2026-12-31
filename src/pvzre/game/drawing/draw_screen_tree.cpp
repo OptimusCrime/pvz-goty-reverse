@@ -1,4 +1,5 @@
 // The tree that talks (re/board_small_parts.md).
+#include "framework/misc/text_print.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
 
@@ -33,7 +34,7 @@ void DrawWords(Challenge* tree, Graphics* g, int height) {
     const Shift at = height < 7 ? Shift{400, 152} : height < 12 ? Shift{395, 60} : Shift{390, 52};
     Graphics_DrawImage(g, PictureAt(0x72F6F0), at.x, at.y);
     MadeText words;
-    Text_FormatNumber(&words, GameText(0x6ED2AC), tree->line);
+    Text_Format(&words, GameText(0x6ED2AC), tree->line);
     const Rect frame{at.x + 25, at.y + 6, 233, 144};
     Text_DrawWrapped(&words, &frame, &g_black, g, PictureAt(0x72EC00), kMiddle, false);
 }

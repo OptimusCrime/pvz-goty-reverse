@@ -1,13 +1,13 @@
 // Two small windows while a recording is played: the list of its marks (key L) and the question for a time (key J), made of Windows' own parts (re/framework_app.md).
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
 using namespace windows;
 Text* File_RemoveTrailingSlash(Text* result, const Text* path);
 namespace {
-ORIGINAL(0x607010, Text*, Text_FormatTime, (Text* result, const char* pattern, const char* name, int hours, int minutes, int seconds), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 constexpr std::uint32_t kPartOfWindow = 0x6D5334, kGetCanvas = 0x6D52D0, kSend = 0x6D53D4, kSelect = 0x6D5040, kLetterMeasures = 0x6D5028, kTextSize = 0x6D5048, kLetCanvasGo = 0x6D52C8, kEndDialog = 0x6D5330, kSetWords = 0x6D5300, kGetWords = 0x6D5354, kFreeRoom = 0x6D511C, kRunDialog = 0x6D52F4;
 constexpr std::uint32_t kMarksAnswers = 0x5D6380, kTimeAnswers = 0x5D6A20;  // the two functions for the messages below
 enum WindowMessage : std::uint32_t { Closes = 0x10, Begins = 0x110, Command = 0x111, SelectLetters = 0xB1, GetFont = 0x31, AddLine = 0x180, GetChosen = 0x188, SetWidest = 0x194, GetNumber = 0x199, SetNumber = 0x19A };
@@ -43,7 +43,7 @@ void FillMarks(void* window) {
         const Mark& mark = node->value;
         if (mark.update <= program->updates) continue;
         const int seconds = (program->recordedLength - mark.update) * program->stepTime / kSecond;
-        LocalText line([&](Text* t) { Text_FormatTime(t, "%s (%02d:%02d:%02d)", Letters(mark.name), seconds / kHour, seconds / kMinute % kMinute, seconds % kMinute); });
+        LocalText line([&](Text* t) { Text_Format(t, "%s (%02d:%02d:%02d)", Letters(mark.name), seconds / kHour, seconds / kMinute % kMinute, seconds % kMinute); });
         TextSize size;
         Call<int>(kTextSize, canvas, Letters(line), Length(line), &size);
         if (size.width + letters.average > widest) widest = size.width + letters.average;

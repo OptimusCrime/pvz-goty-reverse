@@ -1,6 +1,7 @@
 // What F8 shows: whether the card draws, how many pictures and sounds there are, and what they take of its memory (re/framework_widgets.md).
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -10,10 +11,6 @@ bool SexyAppBase_Is3D(Program* program);
 bool SexyAppBase_Is3DAccelerationRecommended(Program* program);
 bool SexyAppBase_Is3DAccelerationSupported(Program* program);
 namespace {
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatWord, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatWords, (Text* result, const char* pattern, const char* first, const char* second), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatCount, (Text* result, const char* pattern, int number, const char* word), STACK(3) STACK(2) STACK(1) STACK(0))
 constexpr int kInKilobytes = 1024;
 
 struct Texture { union { char all[0x48];
@@ -62,17 +59,17 @@ template <class Make> void AddLine(Text* words, Make make) {
 void AddLayout(Text* words, Textures* textures, int layout, const char* pattern) {
     const LayoutSum sum = textures->Sum(layout);
     LocalText kilobytes([&](Text* t) { String_WithThousands(t, sum.bytes / kInKilobytes); }), copy([&](Text* t) { String_CopyForPath(t, &kilobytes); });
-    AddLine(words, [&](Text* t) { Text_FormatCount(t, pattern, sum.count, Letters(copy)); });
+    AddLine(words, [&](Text* t) { Text_Format(t, pattern, sum.count, Letters(copy)); });
 }
 void AddCard(Text* words, Program* program) {
     const char* const card = SexyAppBase_Is3DAccelerationRecommended(program) ? "Recommended" : SexyAppBase_Is3DAccelerationSupported(program) ? "Supported" : "Unsupported";
     const char* const isOn = SexyAppBase_Is3D(program) ? "On" : "Off";
-    AddLine(words, [&](Text* t) { Text_FormatWords(t, "3D-Mode is %s (3D is %s on this system)\r\n\r\n", isOn, card); });
+    AddLine(words, [&](Text* t) { Text_Format(t, "3D-Mode is %s (3D is %s on this system)\r\n\r\n", isOn, card); });
 }
 void AddMemory(Text* words, const CardMemory& memory) {
     LocalText all([&](Text* t) { String_WithThousands(t, memory.all / kInKilobytes); }), allCopy([&](Text* t) { String_CopyForPath(t, &all); });
     LocalText used([&](Text* t) { String_WithThousands(t, (memory.all - memory.free) / kInKilobytes); }), usedCopy([&](Text* t) { String_CopyForPath(t, &used); });
-    AddLine(words, [&](Text* t) { Text_FormatWords(t, "Video Memory: %s/%s KB\r\n", Letters(usedCopy), Letters(allCopy)); });
+    AddLine(words, [&](Text* t) { Text_Format(t, "Video Memory: %s/%s KB\r\n", Letters(usedCopy), Letters(allCopy)); });
 }
 }  // namespace
 
@@ -87,13 +84,13 @@ void SexyAppBase_ShowDisplayInfo(Program* program) {
         if (const Texture* const texture = reinterpret_cast<const KnownPicture*>(*place.Get())->texture) textures.Add(*texture);
     LocalText words;
     AddCard(&words, program);
-    AddLine(&words, [&](Text* t) { Text_FormatNumber(t, "Num Images: %d\r\n", program->pictures.count); });
+    AddLine(&words, [&](Text* t) { Text_Format(t, "Num Images: %d\r\n", program->pictures.count); });
     const int sounds = CallVirtual<int>(program->sounds, kCountSounds);
-    AddLine(&words, [&](Text* t) { Text_FormatNumber(t, "Num Sounds: %d\r\n", sounds); });
+    AddLine(&words, [&](Text* t) { Text_Format(t, "Num Sounds: %d\r\n", sounds); });
     AddMemory(&words, memory);
     {
         LocalText kilobytes([&](Text* t) { String_WithThousands(t, textures.Bytes() / kInKilobytes); });
-        AddLine(&words, [&](Text* t) { Text_FormatWord(t, "Texture Memory: %s KB\r\n", Letters(kilobytes)); });
+        AddLine(&words, [&](Text* t) { Text_Format(t, "Texture Memory: %s KB\r\n", Letters(kilobytes)); });
     }
     AddLayout(&words, &textures, Alpha8, "A8R8G8B8: %d - %s KB\r\n");
     AddLayout(&words, &textures, Alpha4, "A4R4G4B4: %d - %s KB\r\n");

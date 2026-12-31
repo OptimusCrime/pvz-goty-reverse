@@ -3,6 +3,7 @@
 #include <initializer_list>
 
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -21,7 +22,6 @@ Animation* Attachment_FirstReanim(std::uint32_t* attached);
 AttachedPart* Attachment_Create(std::uint32_t* attached, int kind, std::uint32_t id, float x, float y);
 void Attachment_SetColours(Attachment* attachment, const int* colour, bool hasAdded, const int* added, bool hasOverlay, const int* overlay);
 ORIGINAL(0x47BCE0, void, Animation_ParseAttacher, (const AnimationFrame* frame, AttacherWish* wish), STACK(1) REG(ecx, 0))
-ORIGINAL(0x607010, Text*, Text_FormatFile, (Text* result, const char* pattern, const char* name), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 Colour* Colour_Multiply(Colour* result, const Colour* a, const Colour* b);
 
@@ -42,7 +42,7 @@ struct OwnWish : AttacherWish {
 int KindNamed(const Text& name) {
     if (name.size == 0) return kNoKind;
     OwnLetters file;
-    Text_FormatFile(&file, "reanim\\%s.reanim", CharactersOf(name));
+    Text_Format(&file, "reanim\\%s.reanim", CharactersOf(name));
     for (int i = 0; i < g_animationFileCount; ++i) {
         const AnimationFile& known = static_cast<const AnimationFile*>(g_animationFiles)[i];
         if (Library_CompareNoCase(CharactersOf(file), known.name) == 0) return known.kind;

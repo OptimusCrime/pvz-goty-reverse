@@ -1,4 +1,5 @@
 // Under and over the lawn: how far the level is, its name, and the tools of the garden (re/board_life.md).
+#include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 #include "game/object_calls.h"
@@ -22,8 +23,6 @@ ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters,
 Text* Level_FormatName(Text* result, int level);
 ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x607010, Text*, Text_FormatThree, (Text* result, const char* pattern, int first, int second, const char* word), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatWords, (Text* result, const char* pattern, const char* first, const char* second), STACK(3) STACK(2) STACK(1) STACK(0))
 
 namespace {
 constexpr int kLinear = 1, kFlagLesson = 8;  // state of a mode while the first flag of the tutorial moves
@@ -58,7 +57,7 @@ struct Translated : MadeWords {
 struct CountOf : MadeWords {
     CountOf(const char* what, int now, int goal) {
         const Translated word(what), pattern(GameText(0x6EC834));
-        Text_FormatThree(this, pattern.Letters(), now, goal, word.Letters());
+        Text_Format(this, pattern.Letters(), now, goal, word.Letters());
     }
 };
 void DrawCount(Graphics* g, int width, const char* what, int now, int goal) {
@@ -129,7 +128,7 @@ void Assign(Text* text, const char* letters) {
 void AssignNameWith(Text* name, const char* mode, const Text& count) {
     const Translated words(mode), pattern(GameText(0x6EC88C));
     MadeWords both;
-    String_AssignPart(name, Text_FormatWords(&both, pattern.Letters(), words.Letters(), LettersOf(count)), 0, -1);
+    String_AssignPart(name, Text_Format(&both, pattern.Letters(), words.Letters(), LettersOf(count)), 0, -1);
 }
 
 void NameOf(Text* name, Board* board) {
@@ -211,7 +210,7 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
             MadeWords count;
             {
                 const Translated pattern(GameText(0x6EC8B4));
-                Text_FormatNumber(&count, pattern.Letters(), left);
+                Text_Format(&count, pattern.Letters(), left);
             }
             Text_DrawCentred(&count, g_fontName, x + 64, g, y + 65, 1, g_white.red, g_white.green, g_white.blue, g_white.alpha);
         };

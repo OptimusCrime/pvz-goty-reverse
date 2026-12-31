@@ -1,5 +1,6 @@
 // The program's own questions: quitting, a new, renamed or deleted player, and what a button of a dialog does (re/dialogs.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -13,7 +14,6 @@ bool PlayerList_Rename(PlayerList* list, const Text* from, const Text* to);
 Player* PlayerList_First(PlayerList* list);
 struct UserDialog;
 void UserDialog_RowDeleted(UserDialog* dialog);
-ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
 void GameSelector_SyncPlayer(void* screen, bool changed);
 
 void* AvatarTermsDialog_Construct(void* place, App* app);
@@ -112,7 +112,7 @@ void App_AskDeleteUser(App* app, const Text* name) {
     const OwnText foot(g_textNothing), heading("[ARE_YOU_SURE]");
     MadeText pattern, words;
     Text_Translate(&pattern, "[DELETE_USER_WARNING]");
-    Text_FormatLetters(&words, Letters(&pattern), Letters(name));
+    Text_Format(&words, Letters(&pattern), Letters(name));
     Ask(app, kDeleteUser, heading, words, foot, kYesNo);
 }
 REPLACE_VOID(0x455E90, 4, App_AskDeleteUser, ecx, s0)

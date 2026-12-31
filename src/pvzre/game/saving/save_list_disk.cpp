@@ -1,5 +1,6 @@
 // The list of players on the disk and in the cloud (re/user_file.md, re/app_life.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
@@ -31,7 +32,7 @@ void RebuildInCloud(App* app) {
         NewPlayer player;
         Player_Load(&player, &file);
         MadeText name;
-        Text_FormatNumber(&name, g_recoveredName, number);
+        Text_Format(&name, g_recoveredName, number);
         PlayerList_Insert(list, &name, &player, &number);
     }
     PlayerList_SaveToCloud(list);

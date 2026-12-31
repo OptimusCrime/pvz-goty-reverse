@@ -1,4 +1,5 @@
 // The neighbour: how he comes, talks and goes (re/intro.md). What he says is chosen elsewhere.
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -103,7 +104,7 @@ REPLACE_VOID(0x45A780, 4, CrazyDave_StopTalking, s0)
 
 // The words of a line with the player's name, money and the price of the next slot in them.
 Text* CrazyDave_StartLine(App* app, Text* words, int line) {
-    Text_FormatNumber(words, g_lineName, line);
+    Text_Format(words, g_lineName, line);
     const auto put = [&](const char* name, const Text* by) {
         MadeText whole;
         String_AssignPart(words, Text_ReplaceName(&whole, words, name, by), 0, -1);
@@ -133,7 +134,7 @@ REPLACE_VOID(0x459C70, 4, CrazyDave_Say, esi, s0)
 bool CrazyDave_NextLine(App* app) {
     const int next = app->neighbourLine + 1;
     MadeText name;
-    Text_FormatNumber(&name, g_lineName, next);
+    Text_Format(&name, g_lineName, next);
     if (!Text_Exists(&name)) return false;
     CrazyDave_Say(app, next);
     return true;

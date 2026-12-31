@@ -1,11 +1,11 @@
 // What a plant is called: looked up in the game's own texts by the name of its kind.
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/plants/plant_parts.h"
 
 namespace pvzre {
 ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x607010, Text*, Text_FormatWord, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
 Text* Text_Lookup(Text* result, const Text* text);
 Text* Text_Translate(Text* result, const char* name);
 Text* Text_ReplaceName(Text* result, const Text* in, const char* name, const Text* by);
@@ -22,7 +22,7 @@ constexpr GameTextAt kImitatedText{0x6F2D30};
 constexpr GameTextAt kPlantMark{0x6F2D28};
 
 void LookUp(Text* result, Text* key, const char* pattern, PlantKind type) {
-    Text_FormatWord(key, pattern, g_plantRows[static_cast<int>(type)].name);
+    Text_Format(key, pattern, g_plantRows[static_cast<int>(type)].name);
     Text_Lookup(result, key);
 }
 }  // namespace

@@ -1,4 +1,5 @@
 // The packet of a plant or, in the zombie puzzles, of a zombie: in the bank, at the choice, in vases and in the hand (re/drawing_details.md, re/board_small_parts.md).
+#include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 #include "game/object_calls.h"
@@ -168,9 +169,9 @@ void SeedPacket_Draw(Graphics* g, float x, float y, PlantKind type, PlantKind co
             MadeWords made;
             Board* const board = g_app->board;
             if (board && Seed_IsUpgradeInEndless(kind, board)) {
-                if (dimmed) Text_FormatNumber(&made, g_patternPrice, Board_PlantCostNow(board, type, copied));
-                else Text_FormatNumber(&made, g_patternRisingPrice, Plant_Cost(type, copied));
-            } else Text_FormatNumber(&made, g_patternPrice, Plant_Cost(type, copied));
+                if (dimmed) Text_Format(&made, g_patternPrice, Board_PlantCostNow(board, type, copied));
+                else Text_Format(&made, g_patternRisingPrice, Plant_Cost(type, copied));
+            } else Text_Format(&made, g_patternPrice, Plant_Cost(type, copied));
             String_AssignPart(&price, &made, 0, -1);
         }
         DrawPrice(price, g, x, y);

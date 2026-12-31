@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <initializer_list>
 
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/drawing/draw_screens.h"
 #include "game/screens/make_shared.h"
@@ -14,7 +15,6 @@ int Tune_Handle(Music* music, int copy);
 namespace {
 ORIGINAL(0x4218A0, void, String_AppendPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A0E10, int, Graphics_DrawStringWordWrapped, (Graphics* g, const Text* text, int x, int y, int width, int lineHeight, int align, int* widest), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x607010, Text*, Text_FormatPlain, (Text* result, const char* pattern), STACK(1) STACK(0))
 
 enum class TestView { None, Waves, Music, Memory, Frames };
 enum Copy { kMain = 0, kDrums = 1, kCymbals = 2 };
@@ -37,7 +37,7 @@ public:
     template <class... Values>
     void Add(std::uintptr_t pattern, Values... values) {
         MadeText line;
-        reinterpret_cast<Text*(__cdecl*)(Text*, const char*, ...)>(Text_FormatPlain_at_0x607010)(&line, GameText(pattern), values...);
+        Text_Format(&line, GameText(pattern), values...);
         String_AppendPart(&text_, &line, 0, -1);
     }
     // White with a black edge.
@@ -57,7 +57,7 @@ private:
     OwnText text_;
 };
 float ShareOf(int part, int whole) { return static_cast<float>(static_cast<double>(part) / whole); }
-double PerCent(float share) { return share * 100.0; }
+Fraction PerCent(float share) { return {share * 100.0}; }
 
 void WriteWaves(Page& page, Board* board) {
     constexpr int kSoonest = 400;  // no wave comes earlier

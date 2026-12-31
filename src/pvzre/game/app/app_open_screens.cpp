@@ -1,5 +1,6 @@
 // Opening the program's screens and dialogs, and what follows a level (re/app_life.md, re/screens.md, re/dialogs.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -188,7 +189,7 @@ REPLACE(0x4568D0, 4, GameApp_CloseDialog, ecx, s0)
 
 Text* App_SavedLevelName(Text* result, int player, Mode mode) {
     MadeText file, folder;
-    Text_FormatNumbers(&file, g_nameOfLevelFile, player, static_cast<int>(mode));
+    Text_Format(&file, g_nameOfLevelFile, player, static_cast<int>(mode));
     AppData_GetFolder(&folder);
     String_Join(result, &folder, &file);
     return result;

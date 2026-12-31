@@ -1,5 +1,6 @@
 // A saved level: the board with its lists and parts, copied as they lie in memory, one function for both directions (re/saved_level.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/effects/animation_shared.h"
 #include "game/effects/particle_shared.h"
 #include "game/saving/save_shared.h"
@@ -10,7 +11,6 @@ void SyncTrailType(void** data, SavedFile* file);
 void SyncParticleSystem(Board* board, Particles* system, SavedFile* file);
 void SyncAnimation(Board* board, Animation* animation, SavedFile* file);
 void Zombie_StartLoop(Zombie* zombie);
-ORIGINAL(0x607010, Text*, Text_FormatNumbers, (Text* result, const char* pattern, int first, int second), STACK(3) STACK(2) STACK(1) STACK(0))
 
 namespace {
 static_assert(sizeof(Emitter) == 0xB0 && sizeof(Animation) == 0xA0 && sizeof(Trail) == 0xEC);
@@ -165,7 +165,7 @@ bool SavedLevel_Save(Board* board, const Text* name) {
     bool good = true;
     {
         FileName inCloud;
-        Text_FormatNumbers(&inCloud, g_levelFilePattern, app->player->number, static_cast<int>(app->mode));
+        Text_Format(&inCloud, g_levelFilePattern, app->player->number, static_cast<int>(app->mode));
         if (UsesCloud(app)) {
             const int size = Buffer_GetLength(&file);
             Cloud_Write(&inCloud, &size, Buffer_GetData(&file));

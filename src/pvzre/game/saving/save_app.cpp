@@ -1,4 +1,5 @@
 // What the program keeps between two runs, and its state in words for a crash report (re/app_life.md).
+#include "framework/misc/text_print.h"
 #include "game/saving/save_players.h"
 #include "game/screens/menu_shared.h"
 
@@ -60,7 +61,7 @@ Text* App_DescribeState(Text* result) {
     if (app->mode != Mode::Adventure) return say(g_modeRows[static_cast<int>(app->mode) - 1].name);
     MadeText level;
     Level_FormatName(&level, app->board->level);
-    return Text_FormatName(result, "F%s", Letters(&level));
+    return Text_Format(result, "F%s", Letters(&level));
 }
 REPLACE(0x45B9C0, 0, App_DescribeState, s0)
 

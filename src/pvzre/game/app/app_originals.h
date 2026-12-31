@@ -113,11 +113,7 @@ inline Text* Text_WithThousands(Text* result, int number) { return Same<Text*>(s
 ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x45C050, void, String_Clear, (Text* text), REG(eax, 0))
 ORIGINAL(0x445E30, int, String_IndexOf, (const Text* text, const char* what, int length, int from), STACK(2) STACK(1) STACK(0) REG(eax, 3))
-ORIGINAL(0x607010, Text*, Text_FormatName, (Text* result, const char* pattern, const char* name), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatNumbers, (Text* result, const char* pattern, int first, int second), STACK(3) STACK(2) STACK(1) STACK(0))
 bool Text_Exists(const Text* name);
-ORIGINAL(0x607010, Text*, Text_FormatOne, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 Text* Text_Find(Text* result, const Text* name);  // from the table of texts
 ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
 ORIGINAL(0x522170, void, String_ReplacePart, (Text* text, int at, int length, const Text* by, int from, int most), STACK(4) STACK(3) STACK(2) STACK(0) REG(esi, 1) REG(eax, 5))

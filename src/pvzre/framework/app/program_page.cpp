@@ -1,6 +1,7 @@
 // A page for the browser out of a file with gaps: written into a new file of the folder temp and opened (re/framework_base.md).
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -17,7 +18,6 @@ ORIGINAL(0x6171C0, void*, Stream_ReadLine, (Stream* stream, char* room, int size
 ORIGINAL(0x5F2A60, void*, Output_Write, (void* output, const char* letters), STACK(1) STACK(0))
 ORIGINAL(0x5E1DA0, void*, Output_WriteLetter, (void* output, char letter), STACK(1) REG(ecx, 0))
 ORIGINAL(0x5E1FA0, void*, Output_Flush, (void* output), REG(ecx, 0))
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 
 // The library's stream for reading and writing a file.
 enum class Opened : int { Reading = 1, Writing = 2 };
@@ -65,7 +65,7 @@ bool SexyApp_OpenHtmlTemplate(Program* program, const Text* path, const TextMap*
     if (!from.file) return false;
     DeleteOldPages();
     Library_MakeFolder("temp");
-    LocalText page([](Text* t) { Text_FormatNumber(t, "temp\\tpl%04d.html", Library_Random() % kNumbers); });
+    LocalText page([](Text* t) { Text_Format(t, "temp\\tpl%04d.html", Library_Random() % kNumbers); });
     Stream to(Letters(page), Opened::Writing);
     if (!to.file) return false;
     while (!from.AtEnd()) {

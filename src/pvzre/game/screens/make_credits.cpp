@@ -1,4 +1,5 @@
 // The credits: made with all names in them, and ended (re/screens_detail.md).
+#include "framework/misc/text_print.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/make_shared.h"
 
@@ -36,8 +37,8 @@ void TakeLine(Text& line, const Text* name) {
 }
 // The table of texts has them under running numbers.
 void TakeNames(CreditScreen* screen) {
-    struct RolesName : MadeText { explicit RolesName(int number) { Text_FormatNumber(this, GameText(0x6EDF00), number); } };
-    struct NamesName : MadeText { explicit NamesName(int number) { Text_FormatNumber(this, GameText(0x6EDF18), number); } };
+    struct RolesName : MadeText { explicit RolesName(int number) { Text_Format(this, GameText(0x6EDF00), number); } };
+    struct NamesName : MadeText { explicit NamesName(int number) { Text_Format(this, GameText(0x6EDF18), number); } };
     for (screen->names = 0;; ++screen->names) {
         RolesName key(screen->names + 1);
         if (!Text_Exists(&key)) return;

@@ -1,5 +1,6 @@
 // Texts: looked up by name, names in them replaced (re/text.md); messages, tool tips and other small things that show them.
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -61,7 +62,7 @@ Text* Text_ReplaceNumber(Text* result, const Text* in, const char* name, int num
     const int at = String_IndexOf(result, name, LengthOf(name), 0);
     if (at == -1) return result;
     MadeText digits;
-    Text_FormatOne(&digits, g_patternNumber, number);
+    Text_Format(&digits, g_patternNumber, number);
     String_ReplacePart(result, at, LengthOf(name), &digits, 0, -1);
     return result;
 }
@@ -112,7 +113,7 @@ Text* Level_FormatName(Text* result, int level) {
     int area = (level - 1) / 10 + 1;
     if (area <= 1) area = 1;
     else if (area >= 6) area = 6;
-    return Text_FormatNumbers(result, g_patternLevel, area, level - area * 10 + 10);
+    return Text_Format(result, g_patternLevel, area, level - area * 10 + 10);
 }
 REPLACE(0x458EC0, 0, Level_FormatName, esi, ecx)
 

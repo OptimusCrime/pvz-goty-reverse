@@ -1,4 +1,5 @@
 // The small sign at the pointer (re/board_life.md, re/playing.md). Keys are addresses of the names of texts in the original.
+#include "framework/misc/text_print.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
 #include "game/object_calls.h"
@@ -47,7 +48,7 @@ void ShowZombie(Board* board, int x, int y) {
         return;
     }
     Text name;
-    Text_FormatWord(&name, GameText(kInBrackets), g_zombieRows[static_cast<int>(zombie->type)].name);
+    Text_Format(&name, GameText(kInBrackets), g_zombieRows[static_cast<int>(zombie->type)].name);
     ToolTip_SetHeading(tip, &name);
     Set(ToolTip_SetBody, board, App_KnowsAlmanac(app) && zombie->type != ZombieKind::RedEyedGiant ? 0x6EBE18 : kEmpty);
     Set(ToolTip_SetWarning, board, kEmpty);

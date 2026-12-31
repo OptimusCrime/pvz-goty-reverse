@@ -1,5 +1,6 @@
 // The main menu: its stones, signs and pots as buttons, its animations and the two pages beside it (re/screens.md, re/screens_detail.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/screens/make_shared.h"
 #include "game/screens/menu_shared.h"
 
@@ -114,7 +115,7 @@ void MakeButtons(MainMenu* menu) {
 
 // The same animation again and again, each time another part of it.
 Animation* NewPart(MainMenu* menu) { return Reanim_AddToPool(menu->app->effects->animations, kSelectorScreen, 0.5f, 0.5f, 0); }
-struct NumberedName : MadeText { NumberedName(const char* pattern, int number) { Text_FormatNumber(this, pattern, number); } };
+struct NumberedName : MadeText { NumberedName(const char* pattern, int number) { Text_Format(this, pattern, number); } };
 Animation* MakeGround(MainMenu* menu) {
     Animation* const body = NewPart(menu);
     Reanim_PlayAndStart(body, GameText(0x6EE8E0), kHold, 0, 30);

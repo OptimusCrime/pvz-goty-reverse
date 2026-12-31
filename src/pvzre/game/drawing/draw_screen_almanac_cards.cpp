@@ -1,10 +1,10 @@
 // The cards of the almanac: their words are looked up and laid out when a plant or zombie is chosen (re/almanac.md).
+#include "framework/misc/text_print.h"
 #include "game/drawing/draw_screen_almanac.h"
 #include "game/object_calls.h"
 
 namespace pvzre {
 bool Almanac_ZombieReadable(AlmanacScreen* almanac, ZombieKind kind);
-ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
 
 namespace {
 constexpr GameTextAt g_patternHeading{0x6EB354}, g_patternDescription{0x6EB36C}, g_patternCost{0x6EB380}, g_patternName{0x6EB498};
@@ -94,8 +94,8 @@ void Almanac_DrawZombieCard(AlmanacScreen* almanac, Graphics* g) {
     Clear(card);
     if (Almanac_ZombieReadable(almanac, almanac->zombie)) {
         MadeText heading;
-        Text_FormatLetters(&heading, g_patternHeading, row.name);
-        Become(card.describedAs, [&](Text* made) { return Text_FormatLetters(made, g_patternDescription, row.name); });
+        Text_Format(&heading, g_patternHeading, row.name);
+        Become(card.describedAs, [&](Text* made) { return Text_Format(made, g_patternDescription, row.name); });
         Become(card.heading, [&](Text* made) { return Text_Translate(made, Letters(&heading)); });
         Become(card.description, [&](Text* made) { return Text_Translate(made, Letters(&card.describedAs)); });
         card.how = 0;
@@ -105,7 +105,7 @@ void Almanac_DrawZombieCard(AlmanacScreen* almanac, Graphics* g) {
         card.how = kMiddle;
     }
     if (almanac->zombie == ZombieKind::Yeti && IsYetiSecret(almanac->app->player)) String_AssignLetters(&card.name, GameText(0x6EB480), 21);
-    else Become(card.name, [&](Text* made) { return Text_FormatLetters(made, g_patternName, row.name); });
+    else Become(card.name, [&](Text* made) { return Text_Format(made, g_patternName, row.name); });
     TakeHeading(g, card, card.words);
     GraphicsCopy page(g);
     Graphics_ClipRectOf(&page, &card.words);
@@ -124,16 +124,16 @@ void Almanac_DrawPlantCard(AlmanacScreen* almanac, Graphics* g) {
     card.rechargePlace = {600, 520, 139, 50};
     Clear(card);
     Become(card.name, [&](Text* made) { return Plant_Name(made, almanac->plant, PlantKind::None); });
-    Become(card.heading, [&](Text* made) { return Text_FormatLetters(made, g_patternHeading, row.name); });
+    Become(card.heading, [&](Text* made) { return Text_Format(made, g_patternHeading, row.name); });
     Become(card.heading, [&](Text* made) { return Text_Translate(made, Letters(&card.heading)); });
-    Become(card.describedAs, [&](Text* made) { return Text_FormatLetters(made, g_patternDescription, row.name); });
+    Become(card.describedAs, [&](Text* made) { return Text_Format(made, g_patternDescription, row.name); });
     Become(card.describedAs, [&](Text* made) { return Text_Translate(made, Letters(&card.describedAs)); });
     Become(card.description, [&](Text* made) { return Text_Translate(made, Letters(&card.describedAs)); });
     const int heading = DrawInk(g, card.heading, card.headingPlace, 0, false);
     card.words.y += heading;
     card.words.height -= heading;
     if (almanac->plant != PlantKind::Imitater) {
-        Become(card.cost, [&](Text* made) { return Text_FormatNumber(made, g_patternCost, row.cost); });
+        Become(card.cost, [&](Text* made) { return Text_Format(made, g_patternCost, row.cost); });
         Replace(card.cost, GameText(0x6EB3A4), GameText(0x6EB39C));
         SetRecharge(card, row.recharge);
         PlaceCostAndRecharge(card);

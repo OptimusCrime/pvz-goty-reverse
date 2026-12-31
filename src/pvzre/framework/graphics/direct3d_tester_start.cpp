@@ -6,6 +6,7 @@
 
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/graphics/directdraw_shared.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre::graphics {
 void D3DTestImage_Create(TestImage* image, int width, int height);
@@ -20,7 +21,6 @@ template <class Result = int, class... Arguments> Result AskWindows(std::uintptr
 
 ORIGINAL(0x606CD0, Text*, File_RemoveTrailingSlash, (Text* result, const Text* path), STACK(1) STACK(0))
 ORIGINAL(0x606D60, Text*, File_AddTrailingSlash, (Text* result, const Text* path, bool backwards), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatOne, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x4498A0, Text*, String_ConcatCText, (Text* result, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
@@ -76,7 +76,7 @@ bool HasMemory(Tester* tester) {
     if (answer < 0) {
         OwnText name, notice;
         DirectX_GetErrorName(&name, answer);
-        Text_FormatOne(&notice, GameText(kNotFound), LettersOf(name));
+        Text_Format(&notice, GameText(kNotFound), LettersOf(name));
         return D3DTester_SetNotice(tester, &notice);
     }
     total = (total + static_cast<std::uint32_t>(bits / 8 * width * height)) >> kMegabyteShift;
@@ -157,7 +157,7 @@ bool Prepare(Tester* tester, void* window, void* directDraw) {
     ReadDriverYear(tester, driver);
     if (!D3DTester_CheckCardLists(tester, LettersOf(tester->cardName))) {
         OwnText notice;
-        Text_FormatOne(&notice, GameText(0x6FD5C4), LettersOf(tester->cardName));
+        Text_Format(&notice, GameText(0x6FD5C4), LettersOf(tester->cardName));
         D3DTester_SetNotice(tester, &notice);
     }
     MakeDevice(tester, window);

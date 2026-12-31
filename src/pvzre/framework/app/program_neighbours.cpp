@@ -16,12 +16,13 @@ struct Edges { int left, top, right, bottom; };
 containers::WindowMap& g_windows = *reinterpret_cast<containers::WindowMap*>(0x7E4F34);  // where each one stood
 std::uint32_t& g_windowsMade = *reinterpret_cast<std::uint32_t*>(0x7E4F54);
 
+void EndWindows() { g_windows.Destruct(); }
 void MakeWindowsOnce() {
-    constexpr std::uint32_t kMade = 1, kEndsThem = 0x6D4AC0;
+    constexpr std::uint32_t kMade = 1;
     if (g_windowsMade & kMade) return;
     g_windowsMade |= kMade;
     g_windows.Construct();
-    Library_AtEnd(kEndsThem);
+    Library_AtEnd(PLACE_OF(0x6D4AC0, EndWindows));
 }
 }  // namespace
 

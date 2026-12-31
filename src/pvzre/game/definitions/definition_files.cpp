@@ -1,6 +1,7 @@
 // Compiled files: found, read whole, unpacked and checked. A number over all tables of fields tells whether file and program are of the same version (re/file_formats.md, "Compiled files").
 #include "framework/library.h"
 #include "framework/misc/file_libraries.h"
+#include "framework/misc/text_print.h"
 #include "game/definitions/definition_shared.h"
 #include "game/effects/particle_shared.h"
 
@@ -10,7 +11,6 @@ ORIGINAL(0x447F20, void*, Pak_Interface, (), REG(eax, 0))
 ORIGINAL(0x447F90, struct PackedFile*, Pak_FileOpen, (const char* path), REG(eax, 0))
 ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x4498A0, Text*, String_ConcatBehind, (Text* result, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
-ORIGINAL(0x607010, Text*, Text_FormatWord, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
 
 struct PackedFile { void* archive; int place; void* own; };  // own: a file beside the archive
 namespace {
@@ -146,7 +146,7 @@ bool Definition_Load(const Text* name, const RecordLayout* layout, void* record)
     if (Compiled_ReadFile(&path, layout, static_cast<char*>(record))) return true;
     {
         OwnText words;
-        Text_FormatWord(&words, GameText(0x6EE650), CharactersOf(path));
+        Text_Format(&words, GameText(0x6EE650), CharactersOf(path));
         App_ErrorBox(CharactersOf(words), GameText(0x6EE648));
     }
     Library_Exit(0);

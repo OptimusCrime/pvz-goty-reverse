@@ -1,5 +1,6 @@
 // One update of the program, a level begun or loaded, what is loaded for a player, the makers' jump to a level (re/app_life.md, re/board.md, re/screens.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -99,7 +100,7 @@ bool App_StartLevelOrLoad(App* app) {
     App_SavedLevelName(&path, player, app->mode);
     Music_Stop(app->music);
     MadeText name;
-    Text_FormatNumbers(&name, "game%d_%d.dat", FieldAt<int>(app->player, 0x20), static_cast<int>(app->mode));
+    Text_Format(&name, "game%d_%d.dat", FieldAt<int>(app->player, 0x20), static_cast<int>(app->mode));
     App* const program = g_newRecordsApp;
     bool loaded;
     if (g_storageService() && CallVirtual<int>(g_storageService(), kStorageFiles) > 0 && !FieldAt<bool>(program, 0xA14)) {

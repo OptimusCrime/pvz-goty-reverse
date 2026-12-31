@@ -1,4 +1,5 @@
 // The program and Windows: its pointer, pages in the browser, and loading a group of resources while the title moves on (re/data_details.md, re/resources.md).
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -14,7 +15,6 @@ bool ResourceManager_HadError(ResourceManager* manager);
 int ResourceManager_CountAll(ResourceManager* manager, const Text* group);
 ORIGINAL(0x47C7D0, bool, Resources_LoadGroupByName, (ResourceManager* manager, const char* group), STACK(1) STACK(0))
 // The page's address goes over as the whole text object, not its letters.
-ORIGINAL(0x607010, Text*, Text_FormatWholeText, (Text* result, const char* pattern, int, int, int, int, int, int, int), STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 
 namespace {
 constexpr int kBrowserNotice = 11, kAlways = 1, kNoButton = 0, kOneButton = 4;
@@ -71,7 +71,7 @@ void GameApp_OpenBrowser(App* app, const Text* page) {
         MadeText pattern;
         Text_Translate(&pattern, "[OPEN_URL]");
         const int* const whole = reinterpret_cast<const int*>(page);
-        Text_FormatWholeText(&words, Letters(&pattern), whole[0], whole[1], whole[2], whole[3], whole[4], whole[5], whole[6]);
+        Text_Format(&words, Letters(&pattern), whole[0], whole[1], whole[2], whole[3], whole[4], whole[5], whole[6]);
     }
     Notice(app, "[OPEN_BROWSER]", words, "[DIALOG_BUTTON_OK]", kOneButton);
 }

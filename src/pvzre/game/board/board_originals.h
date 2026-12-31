@@ -218,8 +218,6 @@ void ToolTip_CalculateSize(ToolTip* tip);
 bool Challenge_ToolTip(Challenge* challenge, int x, int y);
 bool Button_IsUsable(Button* button);
 bool App_KnowsAlmanac(App* app);
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatWord, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
 void ZombiePool_Clear(Pool<Zombie>* pool);
 
 // One sound of a group, a little higher or lower each time where the group says so.

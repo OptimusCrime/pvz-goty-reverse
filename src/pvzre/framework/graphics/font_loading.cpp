@@ -1,6 +1,7 @@
 // Reading a font's description, and what is said about its mistakes (re/framework_fonts.md).
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -14,7 +15,6 @@ constexpr int kParserLoad = 0x30;
 struct WideText { int unused; char16_t inside[8]; std::uint32_t size, capacity; };  // letters of two bytes
 THIS_AND(0x5C1E10, void, Wide_AssignLetters, (WideText* text, const char16_t* letters, int count), STACK(2) STACK(1))
 ORIGINAL(0x605A80, Text*, String_FromWide, (Text* text, const WideText* wide, bool* lost), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x421F40, Text*, String_Joined, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x4498A0, Text*, String_LettersAndText, (Text* result, const char* letters, const Text* text), STACK(2) REG(edi, 1) REG(esi, 0))
 ORIGINAL(0x421E90, Text*, String_TextAndLetters, (Text* result, const Text* text, const char* letters), STACK(1) REG(edi, 2) REG(esi, 0))
@@ -46,7 +46,7 @@ bool FontData_Error(FontData* data, const Text* message) {
     if (line.size > 0) {
         OwnText letters, number, numbered, place;
         String_FromWide(&letters, &line, nullptr);
-        Text_FormatNumber(&number, kNumber, data->lineNumber);
+        Text_Format(&number, kNumber, data->lineNumber);
         String_LettersAndText(&numbered, kOnLine, &number);
         String_Joined(&place, &numbered, &letters);
         String_AppendString(&whole, &place);

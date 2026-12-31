@@ -4,6 +4,7 @@
 
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre::graphics {
 struct NativeDisplay;
@@ -28,7 +29,6 @@ THIS_AND(0x6052A0, void, CriticalSection_Construct, (CriticalSection* section), 
 THIS_AND(0x6052C0, void, CriticalSection_Destruct, (CriticalSection* section), )
 THIS_AND(0x405F00, Text*, String_FromLetters, (Text* text, const char* letters), STACK(1))
 THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
-ORIGINAL(0x607010, Text*, Text_FormatTwo, (Text* result, const char* pattern, const char* first, const char* second), STACK(3) STACK(2) STACK(1) STACK(0))
 THIS_AND(0x571AD0, bool, D3DTester_TestOrReadResults, (Tester* tester, void* window, void* directDraw), STACK(2) STACK(1))
 THIS_AND(0x5E2B30, void, Images_Find, (ImageSet* images, TreePlace<ImageSet::Node>* place, PixelImage* const* image), STACK(2) STACK(1))
 THIS_AND(0x5BC3D0, void, Images_Erase, (ImageSet* images, TreePlace<ImageSet::Node>* next, TreePlace<ImageSet::Node> place), STACK(3) STACK(2) STACK(1))
@@ -129,7 +129,7 @@ bool DDInterface_SetErrorText(DDInterface* drawing, int answer, const char* what
     const char* const kPattern = GameText(0x6FCFD4);
     Text name, error;
     DirectX_GetErrorName(&name, answer);
-    Text_FormatTwo(&error, kPattern, what, LettersOf(name));
+    Text_Format(&error, kPattern, what, LettersOf(name));
     String_AssignString(&drawing->error, &error);
     String_Free(&error);
     String_Free(&name);

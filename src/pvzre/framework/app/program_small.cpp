@@ -1,6 +1,7 @@
 // The version of a program file, old recordings, what a screen saver says about its errors, and the end of the program's own memory (re/framework_app.md).
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 using namespace misc;
@@ -16,7 +17,6 @@ ORIGINAL(0x5E96D0, void, Numbers_Construct, (NumberSet* set, const void* order, 
 ORIGINAL(0x5E52B0, void, Numbers_Add, (NumberSet* set, void* result, const int* number), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5BEE80, void, Numbers_Clear, (NumberSet* set), REG(ecx, 0))
 ORIGINAL(0x40A7A0, void, Numbers_FreeOwner, (NumberSet* set), REG(eax, 0))
-ORIGINAL(0x607010, Text*, Text_WithNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 
 struct LocalNumbers : NumberSet {
     LocalNumbers() { char order, memory; Numbers_Construct(this, &order, &memory); }
@@ -89,7 +89,7 @@ int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes) {
     Call<int>(kFindClose, search);
     if (static_cast<int>(numbers.count) > kept - 1 && removes) {
         LocalText pattern([start](Text* t) { String_Concat(t, start, kPattern); });
-        LocalText path([&](Text* t) { Text_WithNumber(t, Letters(pattern), numbers.Smallest()); });
+        LocalText path([&](Text* t) { Text_Format(t, Letters(pattern), numbers.Smallest()); });
         Call<int>(kDeleteFile, Letters(path));
     }
     return numbers.count == 0 ? 0 : numbers.Largest();

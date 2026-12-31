@@ -1,5 +1,6 @@
 // The files that the service keeps, and the move of all players there or back (re/user_file.md, re/screens.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
@@ -34,7 +35,7 @@ bool Cloud_Write(const Text* name, const int* size, const void* data) {
     MadeText path;
     {
         MadeText copy;
-        Text_FormatName(&copy, g_copyPattern, Letters(name));
+        Text_Format(&copy, g_copyPattern, Letters(name));
         MadeText folder;
         AppData_GetFolder(&folder);
         String_Join(&path, &folder, &copy);

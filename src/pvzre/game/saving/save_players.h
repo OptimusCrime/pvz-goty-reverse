@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/saving/save_shared.h"
 
@@ -93,7 +94,7 @@ struct DataPath : MadeText {
     }
     DataPath(const char* pattern, int number) {
         MadeText name;
-        Text_FormatNumber(&name, pattern, number);
+        Text_Format(&name, pattern, number);
         MadeText folder;
         AppData_GetFolder(&folder);
         String_Join(this, &folder, &name);

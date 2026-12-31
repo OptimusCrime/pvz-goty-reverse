@@ -1,5 +1,6 @@
 // The screen for faces: made and ended, its dialog, and the picture on the player's desktop (re/almanac.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/drawing/draw_picture_records.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
@@ -145,7 +146,6 @@ THIS_AND(0x631FD0, void, ImageLib_ConstructImage, (FileImage* image), )
 THIS_AND(0x632040, void, ImageLib_DestructImage, (FileImage* image), )
 ORIGINAL(0x633640, bool, ImageLib_WriteJpeg, (const Text* path, const FileImage* image, int quality), STACK(2) STACK(1) STACK(0))
 THIS_AND(0x5E1970, Text*, Program_DesktopFolder, (App* app, Text* result), STACK(1))
-ORIGINAL(0x607010, Text*, Text_FormatPath, (Text* result, const char* pattern, const char* folder, int number), STACK(3) STACK(2) STACK(1) STACK(0))
 struct WrittenImage : FileImage {
     WrittenImage() { ImageLib_ConstructImage(this); }
     WrittenImage(const WrittenImage&) = delete;
@@ -167,7 +167,7 @@ void Zombatar_SavePicture(Zombatar* screen) {
     file.pixels = CallVirtual<std::uint32_t*>(picture, kGetPixels);
     MadeText folder, path;
     Program_DesktopFolder(g_program, &folder);
-    Text_FormatPath(&path, GameText(0x6FAB98), Letters(&folder), screen->app->player->madeFaces);
+    Text_Format(&path, GameText(0x6FAB98), Letters(&folder), screen->app->player->madeFaces);
     ImageLib_WriteJpeg(&path, &file, kQuality);
     file.pixels = nullptr;  // they are the picture's
     Delete(picture);

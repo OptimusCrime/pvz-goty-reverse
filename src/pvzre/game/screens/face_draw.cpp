@@ -1,4 +1,5 @@
 // The screen for faces: drawing (re/almanac.md).
+#include "framework/misc/text_print.h"
 #include "game/drawing/draw_picture_records.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
@@ -97,7 +98,7 @@ void DrawPageNumber(Zombatar* screen, Graphics* g) {
     MadeText words;
     {
         TranslatedText pattern(GameText(0x6FAB68));
-        Text_FormatNumbers(&words, Letters(&pattern), screen->page, screen->pages);
+        Text_Format(&words, Letters(&pattern), screen->page, screen->pages);
     }
     Paper_Write(g, &words, MiddleOfArrows(screen) - 15, HeightOfArrows(screen) + 50);
 }
@@ -162,7 +163,7 @@ void DrawFaceNumber(Zombatar* screen, Graphics* g) {
     Paper_SetColour(g, &g_white);
     if (!screen->app->player) return;
     MadeText number;
-    Text_FormatNumbers(&number, GameText(0x6FAAF4), screen->shown + 1, screen->app->player->madeFaces);
+    Text_Format(&number, GameText(0x6FAAF4), screen->shown + 1, screen->app->player->madeFaces);
     const int x = MiddleOfArrows(screen) - 115, y = HeightOfArrows(screen) - 230;
     Paper_Write(g, &number, x, y);
     Paper_SetFont(g, g_nameFont);

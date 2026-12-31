@@ -143,7 +143,6 @@ bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 int Zombie_DamageHeadItem(Zombie* zombie, int damage, int flags);
 void Zombie_DropLoot(Zombie* zombie);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
-ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 void Reanim_Update(Animation* animation);
 Plant* Hit_AsPlant(Hit* hit, Board* board);
 AttachedPart* Attachment_Create(std::uint32_t* attached, int kind, std::uint32_t id, float x, float y);

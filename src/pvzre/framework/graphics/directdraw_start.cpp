@@ -6,6 +6,7 @@
 
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre::graphics {
 void DDInterface_CleanUp(DDInterface* drawing);
@@ -27,8 +28,7 @@ const char* Letters(Words words) { return GameText(static_cast<std::uint32_t>(wo
 
 THIS_AND(0x612320, void, Ratio_Set, (Proportion* proportion, int across, int down), STACK(2) STACK(1))
 THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
-ORIGINAL(0x605240, void, Debug_OutputFormat, (const char* pattern, int first, int second, int third, int fourth), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-void Tell(Words words, int width, int height, const Proportion& proportion) { Debug_OutputFormat(Letters(words), width, height, proportion.across, proportion.down); }
+void Tell(Words words, int width, int height, const Proportion& proportion) { Debug_Print(Letters(words), width, height, proportion.across, proportion.down); }
 
 bool Fails(DDInterface* drawing, int answer, Words what) { return DDInterface_SetErrorText(drawing, answer, Letters(what)); }
 

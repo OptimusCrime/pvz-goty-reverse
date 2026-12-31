@@ -1,5 +1,6 @@
 // A player's file on the disk or in the service's cloud (re/user_file.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
@@ -35,7 +36,7 @@ void Player_Load(Player* player, const Text* inCloud) {
         String_AssignPart(&cloudName, inCloud, 0, -1);
     } else {
         MadeText made;
-        String_AssignPart(&cloudName, Text_FormatNumber(&made, g_playerCloudPattern, player->number), 0, -1);
+        String_AssignPart(&cloudName, Text_Format(&made, g_playerCloudPattern, player->number), 0, -1);
     }
     App* const app = g_newRecordsApp;
     const bool fromCloud = UsesCloud(app);
@@ -59,7 +60,7 @@ void Player_Save(Player* player) {
     OwnPlayerFile file(&writer);
     Player_Sync(player, &file);
     MadeText cloudName;
-    Text_FormatNumber(&cloudName, g_playerCloudPattern, player->number);
+    Text_Format(&cloudName, g_playerCloudPattern, player->number);
     App* const app = g_newRecordsApp;
     if (UsesCloud(app)) return WriteToCloud(&cloudName, &writer);
     MakePlayersFolder();
@@ -88,13 +89,13 @@ void Player_SaveToCloud(Player* player) {
     OwnPlayerFile file(&writer);
     Player_Sync(player, &file);
     MadeText name;
-    Text_FormatNumber(&name, g_playerCloudPattern, player->number);
+    Text_Format(&name, g_playerCloudPattern, player->number);
     WriteToCloud(&name, &writer);
     for (int mode = 0; mode < kSavedModes; ++mode) {
         MadeText level;
         App_SavedLevelName(&level, player->number, static_cast<Mode>(mode));
         MadeText levelInCloud;
-        Text_FormatNumbers(&levelInCloud, g_levelFilePattern, player->number, mode);
+        Text_Format(&levelInCloud, g_levelFilePattern, player->number, mode);
         SavedLevel_Upload(&level, &levelInCloud);
     }
     Player_DeleteFiles(player);

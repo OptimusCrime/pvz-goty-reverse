@@ -1,5 +1,6 @@
 // The shop: what lies under the pointer, and buying it (re/shop.md, re/garden.md).
 #include "framework/library.h"
+#include "framework/misc/text_print.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
 
@@ -66,7 +67,7 @@ void BuySlot(StoreScreen* store) {
     {
         MadeText pattern;
         Text_Translate(&pattern, g_textSlotsNow);
-        Text_FormatNumber(&words, Letters(&pattern), app->player->bought[wares::kSlot] + 6);
+        Text_Format(&words, Letters(&pattern), app->player->bought[wares::kSlot] + 6);
     }
     Answer(store, Ask(app, 26, g_headingSlotsNow, &words, g_askOk, kOkOnly));
     if (app->board) SeedBank_Refresh(app->board->bank);
