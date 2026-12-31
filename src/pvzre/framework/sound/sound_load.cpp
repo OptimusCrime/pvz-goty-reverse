@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "framework/library.h"
+#include "framework/misc/file_libraries.h"
 #include "framework/sound/sound_files.h"
 
 namespace pvzre {
@@ -143,18 +144,12 @@ REPLACE(0x629280, 8, DSoundManager_LoadAu, ecx, s0, s1)
 
 // The library that decodes ogg, with files out of the archive.
 namespace {
-struct OggFile { char all[0x12C]; };
-struct OggInfo { int version, channels; std::uint32_t rate; };
 constexpr int kWholeFile = -1;
 }  // namespace
-ORIGINAL(0x647840, int, Ogg_OpenWith, (SoundFile* file, OggFile* ogg, const char* start, int startLength, std::uintptr_t read, std::uintptr_t seek, std::uintptr_t close, std::uintptr_t tell), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x647E10, const OggInfo*, Ogg_Info, (OggFile* ogg, int part), STACK(1) STACK(0))
-ORIGINAL(0x6478A0, std::int64_t, Ogg_Length, (OggFile* ogg, int part), STACK(1) STACK(0))
-ORIGINAL(0x647E80, int, Ogg_Read, (OggFile* ogg, void* room, int length, int* part), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6476E0, int, Ogg_Close, (OggFile* ogg), STACK(0))
 
 int DSoundManager_OpenVorbis(SoundFile* file, OggFile* ogg, const char* start, int startLength) {
-    return Ogg_OpenWith(file, ogg, start, startLength, 0x6280A0, 0x628F20, 0x627FB0, 0x628060);  // PakFileSound_Read, _SeekCallback, _Close and _Tell
+    return Ogg_OpenWith(file, ogg, start, startLength, PLACE_OF(0x6280A0, PakFileSound_Read), PLACE_OF(0x628F20, PakFileSound_SeekCallback),
+                        PLACE_OF(0x627FB0, PakFileSound_Close), PLACE_OF(0x628060, PakFileSound_Tell));
 }
 REPLACE(0x628F50, 0, DSoundManager_OpenVorbis, s0, s1, s2, s3)
 

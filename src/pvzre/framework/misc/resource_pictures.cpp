@@ -135,66 +135,6 @@ FilePicture* ImageLib_FindImage(const Text* path, bool withAlpha) {
 }
 REPLACE(0x6370E0, 0, ImageLib_FindImage, s0, s1)
 
-// What the JPEG library asks for bytes.
-struct JpegBase;
-struct JpegErrors { void (*stop)(JpegBase*); void (*warn)(JpegBase*, int level); void* others[3]; int message; };
-struct JpegRoom { void* (*small)(JpegBase*, int pool, std::size_t size); };
-struct JpegSource {
-    const std::uint8_t* next; std::uint32_t left; void* functions[5];
-    PackFile* file; std::uint8_t* room; bool atStart;
-};
-struct JpegBase { JpegErrors* errors; JpegRoom* rooms; int unused[4]; JpegSource* source; };
-static_assert(offsetof(JpegErrors, message) == 0x14 && offsetof(JpegBase, source) == 0x18 && offsetof(JpegSource, file) == 0x1C && sizeof(JpegSource) == 0x28);
-constexpr int kJpegRoom = 0x1000;
-
-void ImageLib_JpegInitSource(JpegBase* jpeg) { jpeg->source->atStart = true; }
-REPLACE_VOID(0x636580, 0, ImageLib_JpegInitSource, s0)
-bool ImageLib_JpegFillBuffer(JpegBase* jpeg) {
-    enum Message : int { kEmptyFile = 42, kFileEnds = 120 };
-    JpegSource* const source = jpeg->source;
-    std::uint32_t count = PakFileImage_Read(source->room, 1, kJpegRoom, source->file);
-    if (count == 0) {
-        if (source->atStart) {
-            jpeg->errors->message = kEmptyFile;
-            jpeg->errors->stop(jpeg);
-        }
-        jpeg->errors->message = kFileEnds;
-        jpeg->errors->warn(jpeg, -1);
-        source->room[0] = 0xFF;  // the mark for the end of a picture
-        source->room[1] = 0xD9;
-        count = 2;
-    }
-    source->next = source->room;
-    source->left = count;
-    source->atStart = false;
-    return true;
-}
-REPLACE(0x6365A0, 0, ImageLib_JpegFillBuffer, s0)
-void ImageLib_JpegSkipInput(JpegBase* jpeg, int count) {
-    JpegSource* const source = jpeg->source;
-    if (count <= 0) return;
-    while (count > static_cast<int>(source->left)) {
-        count -= source->left;
-        ImageLib_JpegFillBuffer(jpeg);
-    }
-    source->next += count;
-    source->left -= count;
-}
-REPLACE_VOID(0x636660, 0, ImageLib_JpegSkipInput, s0, s1)
-void ImageLib_JpegSetSource(JpegBase* jpeg, PackFile* file) {
-    constexpr std::uint32_t kFunctions[] = {0x636580, 0x6365A0, 0x636660, 0x656570, 0x677070};
-    if (!jpeg->source) {
-        jpeg->source = static_cast<JpegSource*>(jpeg->rooms->small(jpeg, 0, sizeof(JpegSource)));
-        jpeg->source->room = static_cast<std::uint8_t*>(jpeg->rooms->small(jpeg, 0, kJpegRoom));
-    }
-    JpegSource* const source = jpeg->source;
-    for (int i = 0; i < 5; ++i) source->functions[i] = reinterpret_cast<void*>(kFunctions[i]);
-    source->file = file;
-    source->left = 0;
-    source->next = nullptr;
-}
-REPLACE_VOID(0x6366C0, 0, ImageLib_JpegSetSource, s0, s1)
-
 // The library for JPEG 2000 is not delivered.
 void ImageLib_UnloadJ2KLibrary() {
     void*& library = *reinterpret_cast<void**>(0x731D9C);

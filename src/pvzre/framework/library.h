@@ -1,11 +1,18 @@
 #pragma once
-// The C and C++ library of the original, each function once under one name. The program of its own (docs/own_program.md) puts today's library here and nowhere else.
+// The C and C++ library of the original, each function once under one name.
+// With PVZRE_OWN_PROGRAM, for the program of its own (docs/own_program.md), they are plain functions that call today's library: library_own.cpp.
 //
 // Memory, files and random numbers belong together: what the original's library gave out goes back to it, because the parts that are not ours use the same.
 #include <csetjmp>
 #include <cstddef>
 #include <cstdint>
 #include "replace.h"
+
+#ifdef PVZRE_OWN_PROGRAM
+#pragma push_macro("ORIGINAL")
+#undef ORIGINAL
+#define ORIGINAL(address, result, name, parameters, places) result name parameters;
+#endif
 
 namespace pvzre {
 struct LibraryDate { int second, minute, hour, day, month, year, weekday, dayOfYear, summerTime; };  // month from 0, year from 1900
@@ -73,6 +80,8 @@ ORIGINAL(0x6A20EB, void, Library_SeedRandom, (std::uint32_t seed), STACK(0))
 ORIGINAL(0x6A20FD, int, Library_Random, (), )
 ORIGINAL(0x6A2BA0, double, Library_Cos, (double angle), STACK(1) STACK(0))
 ORIGINAL(0x6A45D0, double, Library_Sin, (double angle), STACK(1) STACK(0))
+ORIGINAL(0x6A6C70, double, Library_Logarithm10, (double number), STACK(1) STACK(0))
+ORIGINAL(0x6A69E0, double, Library_Power, (double base, double exponent), STACK(3) STACK(2) STACK(1) STACK(0))
 
 // The program and its errors
 ORIGINAL(0x6A1EC4, void, Library_Exit, (int code), STACK(0))
@@ -89,3 +98,7 @@ ORIGINAL(0x69FED5, void, Library_ErrorDestruct, (void* error), REG(ecx, 0))
 ORIGINAL(0x6A7576, void, Library_Throw, (void* error, const void* kind), STACK(1) STACK(0))
 ORIGINAL(0x6C0C00, void*, Library_CastTo, (void* object, int offset, const void* from, const void* to, int throws), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 }  // namespace pvzre
+
+#ifdef PVZRE_OWN_PROGRAM
+#pragma pop_macro("ORIGINAL")
+#endif

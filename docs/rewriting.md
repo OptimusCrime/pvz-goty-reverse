@@ -11,6 +11,8 @@ function does, as somebody would who knows the rules of the game, not a transcri
    - Another rewritten function is called by its name (declare it at the top of the file). One that is not rewritten yet gets an `ORIGINAL(...)` line in a header of your area,
      `game/<area>_originals.h`; `REG(ecx, 0) STACK(1)`: argument 0 in ecx, 1 on the stack. Stack arguments: last one first, before the registers. Virtual functions: `CallVirtual<Result>(object, place in bytes, arguments ...)`.
    - The C library (memory, files, `sprintf`, time) only through `framework/library.h`: one name for each function, and the one place where the program of its own will put today's library.
+- **png, jpeg, zlib and Ogg** the same way through `framework/misc/file_libraries.h`.
+- **The address of a function of ours** that others call back: `PLACE_OF(0x633450, ImageLib_ErrorExit)`, not the bare address. The DLL hands over the original's place, the program of its own the function itself.
    - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
    - Recording and playing back hook some functions of the original (`HOOKED` in `tools/settle.py`). Call those by their address (`ORIGINAL`), ours too: a direct call would pass the hook by, and the playback goes wrong far away from the cause.
      Where ours takes the place of instructions that recording changes, it asks a seam of `replay/seams.h`, which is empty without a recording.

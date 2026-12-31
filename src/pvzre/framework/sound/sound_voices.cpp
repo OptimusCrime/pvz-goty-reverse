@@ -13,7 +13,6 @@ constexpr double kLowestRate = 100, kHighestRate = 100000;
 constexpr std::uint32_t kUsualRate = 44100;
 void* const kVoiceTable = reinterpret_cast<void*>(0x702C10);
 void* const kVoiceBaseTable = reinterpret_cast<void*>(0x702B8C);
-double (*const g_power)(double, double) = reinterpret_cast<double (*)(double, double)>(0x6A69E0);
 
 // What DirectSound answers when it can not copy, and the original's words for it.
 struct Refusal { std::uint32_t answer; const char* words; };
@@ -132,7 +131,7 @@ REPLACE_VOID(0x62B860, 0, DSoundInstance_Stop, ecx)
 // Higher or lower by so many half tones than the file.
 void DSoundInstance_AdjustPitch(Voice* voice, double halfTones) {
     if (!voice->buffer) return;
-    double rate = voice->rate * g_power(kHalfTone, halfTones);
+    double rate = voice->rate * Library_Power(kHalfTone, halfTones);
     if (kLowestRate > rate) rate = kLowestRate;
     if (kHighestRate < rate) rate = kHighestRate;
     CallSound<int>(voice->buffer, kBufferSetRate, static_cast<std::uint32_t>(static_cast<std::int64_t>(rate)));

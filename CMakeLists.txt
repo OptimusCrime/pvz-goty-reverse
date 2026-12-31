@@ -36,7 +36,20 @@ add_executable(pvzre_host src/pvzre_host/host.cpp)
 target_include_directories(pvzre_host PRIVATE src src/pvzre)
 target_link_options(pvzre_host PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO /SECTION:.game,ERW)
 
-# Answers tools/check_library.py with today's C library, calculated the same way as our functions do.
-add_executable(library_check src/library_check/library_check.cpp)
-target_compile_definitions(library_check PRIVATE _CRT_SECURE_NO_WARNINGS)
-target_compile_options(library_check PRIVATE /W4 /arch:IA32 /fp:precise /permissive-)
+# Answers tools/check_library.py with the C library of the program of its own, calculated the same way as our functions do.
+add_executable(library_check src/library_check/library_check.cpp src/pvzre/framework/library_own.cpp)
+target_include_directories(library_check PRIVATE src src/pvzre)
+target_compile_definitions(library_check PRIVATE PVZRE_OWN_PROGRAM _CRT_SECURE_NO_WARNINGS)
+target_compile_options(library_check PRIVATE /W4 /wd4611 /arch:IA32 /fp:precise /permissive-)
+
+# Unpacks pictures and sounds with today's libraries for tools/check_unpacking.py. Fetches them, so only when asked for.
+option(PVZRE_LIBRARIES "build with png, jpeg, zlib and Tremor" OFF)
+if(PVZRE_LIBRARIES)
+    include(cmake/Libraries.cmake)
+    add_executable(unpack_check src/library_check/unpack_check.cpp src/pvzre/framework/library_own.cpp src/pvzre/framework/misc/file_libraries_own.cpp
+        src/pvzre/framework/misc/resource_png.cpp src/pvzre/framework/misc/resource_jpeg.cpp)
+    target_include_directories(unpack_check PRIVATE src src/pvzre)
+    target_compile_definitions(unpack_check PRIVATE PVZRE_OWN_PROGRAM _CRT_SECURE_NO_WARNINGS)
+    target_compile_options(unpack_check PRIVATE /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /permissive-)
+    target_link_libraries(unpack_check PRIVATE png_part jpeg_part tremor_part)
+endif()

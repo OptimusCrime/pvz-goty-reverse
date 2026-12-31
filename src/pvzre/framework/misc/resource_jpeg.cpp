@@ -2,37 +2,14 @@
 #include <csetjmp>
 
 #include "framework/library.h"
+#include "framework/misc/file_libraries.h"
 #include "framework/misc/resource_files.h"
 
 #pragma warning(disable : 4611)  // coming back passes by destructors: the function that begins has none
 
 namespace pvzre {
 using namespace misc;
-struct JpegBase;
-void ImageLib_JpegSetSource(JpegBase* jpeg, PackFile* file);
 namespace {
-struct JpegErrorsWithWay { union { char all[0xC4];
-    std::uint32_t stop;
-    AT(0x8, void*, tell);
-    AT(0x84, std::jmp_buf, back);
-}; };
-struct JpegMemory { void* small; void* large; std::uint8_t** (*rows)(void* jpeg, int pool, int width, int count); };
-struct JpegReader { union { char all[0x1B0];
-    JpegErrorsWithWay* errors;
-    AT(0x4, JpegMemory*, memory);
-    AT(0x5C, std::uint32_t, width);  AT(0x60, std::uint32_t, height);
-    AT(0x68, int, parts);  // of a pixel: grey or red, green, blue
-    AT(0x78, std::uint32_t, row);
-}; };
-static_assert(sizeof(JpegReader) == 0x1B0 && sizeof(std::jmp_buf) == 0x40);
-ORIGINAL(0x6586C0, JpegErrorsWithWay*, Jpeg_UsualErrors, (JpegErrorsWithWay* errors), STACK(0))
-ORIGINAL(0x653A40, void, Jpeg_Delete, (JpegReader* jpeg), STACK(0))
-ORIGINAL(0x652D80, void, Jpeg_MakeReader, (JpegReader* jpeg, int version, std::size_t size), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6531E0, int, Jpeg_ReadHeader, (JpegReader* jpeg, int needsPicture), STACK(1) STACK(0))
-ORIGINAL(0x650A40, int, Jpeg_Start, (JpegReader* jpeg), STACK(0))
-ORIGINAL(0x650CE0, int, Jpeg_ReadRows, (JpegReader* jpeg, std::uint8_t** rows, int count), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6533C0, int, Jpeg_Finish, (JpegReader* jpeg), STACK(0))
-
 std::uint32_t Opaque(std::uint32_t red, std::uint32_t green, std::uint32_t blue) { return 0xFF000000 | red << 16 | green << 8 | blue; }
 // Reads the picture row by row into the room for one of them.
 void ReadPixels(JpegReader* jpeg, std::uint8_t** room, std::uint32_t* to) {
@@ -45,6 +22,58 @@ void ReadPixels(JpegReader* jpeg, std::uint8_t** room, std::uint32_t* to) {
 }
 }  // namespace
 
+// What the JPEG library asks for bytes.
+constexpr int kJpegRoom = 0x1000;
+
+void ImageLib_JpegInitSource(JpegBase* jpeg) { jpeg->source->atStart = true; }
+REPLACE_VOID(0x636580, 0, ImageLib_JpegInitSource, s0)
+bool ImageLib_JpegFillBuffer(JpegBase* jpeg) {
+    enum Message : int { kEmptyFile = 42, kFileEnds = 120 };
+    JpegSource* const source = jpeg->source;
+    std::uint32_t count = PakFileImage_Read(source->room, 1, kJpegRoom, source->file);
+    if (count == 0) {
+        if (source->atStart) {
+            jpeg->errors->message = kEmptyFile;
+            jpeg->errors->stop(jpeg);
+        }
+        jpeg->errors->message = kFileEnds;
+        jpeg->errors->warn(jpeg, -1);
+        source->room[0] = 0xFF;  // the mark for the end of a picture
+        source->room[1] = 0xD9;
+        count = 2;
+    }
+    source->next = source->room;
+    source->left = count;
+    source->atStart = false;
+    return true;
+}
+REPLACE(0x6365A0, 0, ImageLib_JpegFillBuffer, s0)
+void ImageLib_JpegSkipInput(JpegBase* jpeg, int count) {
+    JpegSource* const source = jpeg->source;
+    if (count <= 0) return;
+    while (count > static_cast<int>(source->left)) {
+        count -= source->left;
+        ImageLib_JpegFillBuffer(jpeg);
+    }
+    source->next += count;
+    source->left -= count;
+}
+REPLACE_VOID(0x636660, 0, ImageLib_JpegSkipInput, s0, s1)
+void ImageLib_JpegSetSource(JpegBase* jpeg, PackFile* file) {
+    const std::uint32_t functions[] = {PLACE_OF(0x636580, ImageLib_JpegInitSource), PLACE_OF(0x6365A0, ImageLib_JpegFillBuffer), PLACE_OF(0x636660, ImageLib_JpegSkipInput),
+                                       PLACE_OF(0x656570, Jpeg_ResyncToRestart), PLACE_OF(0x677070, Jpeg_NothingToDo)};
+    if (!jpeg->source) {
+        jpeg->source = static_cast<JpegSource*>(jpeg->rooms->small(jpeg, 0, sizeof(JpegSource)));
+        jpeg->source->room = static_cast<std::uint8_t*>(jpeg->rooms->small(jpeg, 0, kJpegRoom));
+    }
+    JpegSource* const source = jpeg->source;
+    for (int i = 0; i < 5; ++i) source->functions[i] = reinterpret_cast<void*>(functions[i]);
+    source->file = file;
+    source->left = 0;
+    source->next = nullptr;
+}
+REPLACE_VOID(0x6366C0, 0, ImageLib_JpegSetSource, s0, s1)
+
 void ImageLib_ErrorExit(JpegReader* jpeg) {
     JpegErrorsWithWay* const errors = jpeg->errors;
     reinterpret_cast<void (*)(JpegReader*)>(errors->tell)(jpeg);
@@ -54,14 +83,13 @@ REPLACE_VOID(0x633450, 0, ImageLib_ErrorExit, s0)
 
 // Slip of the original: the pixels are not freed when the file breaks off.
 FilePicture* ImageLib_ReadJpeg(const Text* path) {
-    constexpr std::uint32_t kStop = 0x633450;  // ImageLib_ErrorExit
     constexpr int kVersion = 62, kForThisPicture = 1;
     PackFile* const file = PakFileImage_Open(Letters(*path), "rb");
     if (!file) return nullptr;
     JpegErrorsWithWay errors;
     JpegReader jpeg;
     jpeg.errors = Jpeg_UsualErrors(&errors);
-    errors.stop = kStop;
+    errors.stop = PLACE_OF(0x633450, ImageLib_ErrorExit);
     if (setjmp(errors.back)) {
         Jpeg_Delete(&jpeg);
         PakFileImage_Close(file);

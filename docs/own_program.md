@@ -1,6 +1,6 @@
 # A program of its own: the plan
 
-Not started; measured on 2026-12-31. Goal: the game runs without one instruction of the original program. The user's own copy is read as data only, at runtime; nothing of it comes into the repository.
+Libraries written and compared (5 and 6), the rest not started; measured on 2026-12-31. Goal: the game runs without one instruction of the original program. The user's own copy is read as data only, at runtime; nothing of it comes into the repository.
 `pvzre.dll` stays beside it: comparing and playing back recordings need the original.
 
 ## What our code still needs of the original (`python tools/ties.py functions`)
@@ -27,10 +27,13 @@ The report about the computer and the crash report only run when something fails
 2. **Read the user's `PlantsVsZombies.exe`**, find the inner program (offset 0x1A71A2, checked by its time stamp), copy only constants, variables and resources. The range of the code is filled with `int 3`.
 3. **A jump to ours** at the address of every function of ours, so tables of virtual functions work as they are. Whatever is missing stops at its address and so names itself.
 4. **Our own start:** the 39 global objects, then the program's start (`WinMain`) written by us.
-5. **The C library's functions** by those of today's compiler. All calls go through `src/pvzre/framework/library.h` already. Memory taken by one library must not be given back to the other: all of them change together.
-   Compared already (`python tools/check_library.py`, the original's in the emulator, today's on this computer): letters, comparing without case, `rand`, `atoi`, `log10`, `pow`, printing and reading whole numbers give the same. `sin` and `cos` do for every angle asked up to 1e9, `atan2` as float, which is what all three places keep.
-   Printing real numbers differs in halves, in exponents (`e-010`) and beyond 17 digits, which only the log shows. Reading them differs for `nan`, `inf`, `0x10` and `1e+`; all 15,824 different numbers in the text files of `main.pak` are read the same (`check_library.py files`).
-6. **png, jpeg, zlib, Ogg:** the libraries themselves, from their authors, in a fitting version. Every picture and sound of `main.pak` is unpacked both ways and compared byte by byte.
+5. **The C library's functions** by those of today's compiler: **written**, `src/pvzre/framework/library_own.cpp` behind `library.h`, switched on by `PVZRE_OWN_PROGRAM`. Memory taken by one library must not be given back to the other: all of them change together.
+   `python tools/check_library.py` asks it and the original's (in the emulator) the same: letters, comparing without case, `rand`, `atoi`, `log10`, `pow`, printing and reading whole numbers are the same. `sin` and `cos` are for every angle asked up to 1e9, `atan2` as float, which is what all three places keep.
+   One trap found: today's `iswspace` takes 0x85 for a blank, the original's does not, and the XML files are read with it. Ours follows the original.
+   Left: printing real numbers differs in halves, in exponents (`e-010`) and beyond 17 digits, which only the log shows. Reading them differs for `nan`, `inf`, `0x10` and `1e+`; all 15,824 different numbers in the text files of `main.pak` are read the same (`check_library.py files`).
+   An error thrown keeps only its kind as words; everything that catches one takes any kind and does not look into it.
+6. **png, jpeg, zlib, Ogg** by the libraries themselves, from their authors: **written**, `framework/misc/file_libraries_own.cpp` behind `file_libraries.h`, fetched by `cmake/Libraries.cmake` only when asked for. jpeg is the original's version, 6b, because the colours depend on how it calculates.
+   `python tools/check_unpacking.py` compares pictures, sounds and packed definitions of `main.pak` with what the original makes of them in the emulator (`tools/unpack_original.py`), by checksums.
 7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need.
 
 Proof: the recordings of `tools/play_made.py`, played by the program of its own, every checksum the same.

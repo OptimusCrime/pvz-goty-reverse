@@ -12,7 +12,6 @@ void* const g_textFree = reinterpret_cast<void*>(0x401AE0);
 void* const kManagerTable = reinterpret_cast<void*>(0x702C44);
 void* const kManagerBaseTable = reinterpret_cast<void*>(0x702BC4);
 constexpr int kFmodClose = 0x14, kSharedPriority = 1;
-double (*const g_logarithm)(double) = reinterpret_cast<double (*)(double)>(0x6A6C70);  // to the base 10
 
 void Remove(Voice*& place) {
     if (Voice* voice = place) CallVirtual<void>(voice, kVoiceDelete, 1);
@@ -46,7 +45,7 @@ bool DSoundManager_IsInitialized(SoundManager* manager) { return manager->device
 REPLACE(0x628660, 0, DSoundManager_IsInitialized, ecx)
 
 int DSoundManager_VolumeToDecibel(SoundManager*, double volume) {
-    const int loudness = static_cast<int>((g_logarithm(volume * 9 + 1) - 1) * 2333);
+    const int loudness = static_cast<int>((Library_Logarithm10(volume * 9 + 1) - 1) * 2333);
     return loudness < kInaudible ? kSilent : loudness;
 }
 REPLACE(0x628680, 8, DSoundManager_VolumeToDecibel, ecx, s0, s1)

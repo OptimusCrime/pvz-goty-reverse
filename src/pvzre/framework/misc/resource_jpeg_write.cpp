@@ -3,6 +3,7 @@
 #include <csetjmp>
 
 #include "framework/library.h"
+#include "framework/misc/file_libraries.h"
 #include "framework/misc/resource_files.h"
 #include "framework/misc/resource_jpeg_steps.h"
 
@@ -10,40 +11,9 @@
 
 namespace pvzre {
 using namespace misc;
-struct JpegWriter;
+void ImageLib_ErrorExit(JpegReader* jpeg);
 namespace {
 enum Message : int { WrongState = 20, NoSuchTable = 31 };
-struct WriterErrors { union { char all[0xC4];
-    void (*stop)(JpegWriter* jpeg);
-    AT(0x14, int, message);  AT(0x18, int, number);
-    AT(0x84, std::jmp_buf, back);
-}; };
-struct StepTable { std::uint16_t steps[64]; bool isWritten; };
-struct ColourPart { int number, index, across, down; };  // how many samples a block has
-static_assert(sizeof(std::jmp_buf) == 0x40 && offsetof(StepTable, isWritten) == 0x80);
-}  // namespace
-struct JpegWriter { union { char all[0x168];
-    WriterErrors* errors;
-    AT(0x14, int, state);
-    AT(0x1C, std::uint32_t, width);  AT(0x20, std::uint32_t, height);
-    AT(0x24, int, parts);  AT(0x28, int, colours);
-    AT(0x44, ColourPart*, colourParts);
-    AT_LIST(0x48, StepTable*, tables, [4]);
-    AT(0xB2, bool, fitsCodes);  // to the picture, in two passes
-}; };
-static_assert(sizeof(JpegWriter) == 0x168);
-namespace {
-ORIGINAL(0x6586C0, WriterErrors*, Jpeg_UsualErrorsToWrite, (WriterErrors* errors), STACK(0))
-ORIGINAL(0x653A40, void, Jpeg_DeleteWriter, (JpegWriter* jpeg), STACK(0))
-ORIGINAL(0x658240, StepTable*, Jpeg_NewTable, (JpegWriter* jpeg), STACK(0))
-ORIGINAL(0x6538D0, void, Jpeg_MakeWriter, (JpegWriter* jpeg, int version, std::size_t size), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x657460, void, Jpeg_SetUsual, (JpegWriter* jpeg), STACK(0))
-ORIGINAL(0x6576C0, void, Jpeg_SetColours, (JpegWriter* jpeg, int colours), STACK(1) STACK(0))
-ORIGINAL(0x658400, void, Jpeg_SetFile, (JpegWriter* jpeg, void* file), STACK(1) STACK(0))
-ORIGINAL(0x657CD0, void, Jpeg_StartWriting, (JpegWriter* jpeg, int writesTables), STACK(1) STACK(0))
-ORIGINAL(0x657D90, int, Jpeg_WriteRows, (JpegWriter* jpeg, std::uint8_t** rows, int count), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x653B00, void, Jpeg_FinishWriting, (JpegWriter* jpeg), STACK(0))
-
 void Complain(JpegWriter* jpeg, Message message, int number) {
     jpeg->errors->message = message;
     jpeg->errors->number = number;
@@ -73,14 +43,13 @@ REPLACE_VOID(0x633490, 0, ImageLib_SetJpegQuality, s0, s1, s2, s3)
 // Slip of the original: the room for a row is not freed when writing breaks off.
 bool ImageLib_WriteJpeg(const Text* path, const FilePicture* picture, int quality) {
     enum Colours : int { RedGreenBlue = 2, BrightnessAndColours = 3 };
-    constexpr std::uint32_t kStop = 0x633450;  // ImageLib_ErrorExit
     constexpr int kVersion = 62, kParts = 3, kHalf = 50;
     void* const file = Library_OpenFile(Letters(*path), "wb");
     if (!file) return false;
     WriterErrors errors;
     JpegWriter jpeg;
     jpeg.errors = Jpeg_UsualErrorsToWrite(&errors);
-    errors.stop = reinterpret_cast<void (*)(JpegWriter*)>(kStop);
+    errors.stop = reinterpret_cast<void (*)(JpegWriter*)>(PLACE_OF(0x633450, ImageLib_ErrorExit));
     if (setjmp(errors.back)) {
         Jpeg_DeleteWriter(&jpeg);
         Library_CloseFile(file);

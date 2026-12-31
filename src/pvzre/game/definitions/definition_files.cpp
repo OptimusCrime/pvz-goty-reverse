@@ -1,12 +1,11 @@
 // Compiled files: found, read whole, unpacked and checked. A number over all tables of fields tells whether file and program are of the same version (re/file_formats.md, "Compiled files").
 #include "framework/library.h"
+#include "framework/misc/file_libraries.h"
 #include "game/definitions/definition_shared.h"
 #include "game/effects/particle_shared.h"
 
 namespace pvzre {
 namespace definitions {
-ORIGINAL(0x637A60, std::uint32_t, Zlib_Crc32, (std::uint32_t before, const void* bytes, std::uint32_t size), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x637C10, int, Zlib_Uncompress, (void* to, int* size, const void* from, int packedSize), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x447F20, void*, Pak_Interface, (), REG(eax, 0))
 ORIGINAL(0x447F90, struct PackedFile*, Pak_FileOpen, (const char* path), REG(eax, 0))
 ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))

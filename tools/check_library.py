@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does today's C library give what the original's own one gives? The original's in the emulator, today's on this computer (src/library_check), the same questions for both.
+"""Does the C library of the program of its own (src/pvzre/framework/library_own.cpp) give what the original's gives? The original's in the emulator, ours on this computer (src/library_check), the same questions for both.
 
   python tools/check_library.py [number of questions of each kind] [seed]     for the program of its own (docs/own_program.md); `python tools/build.py library_check` first
   python tools/check_library.py files     every number in the text files of the user's main.pak, read by both; prints only how many
@@ -18,7 +18,7 @@ FIRST_LOCALE, FIRST_LETTERS = 0x7205D8, 0x7203F8  # pointers to the settings a t
 # On the x87 stack like the compiler hands them over: the game mostly calls these ways in.
 CURVES = {"sin": 0x6A4610, "cos": 0x6A2BE0, "log10": 0x6A6CB0}
 TWO = {"pow": 0x6A6A20, "atan2": 0x6A2B8A}
-LETTERS = {"isalpha": 0x6A07BB, "isdigit": 0x6A093A, "isalnum": 0x6A0AC3, "isspace": 0x6A0A3F, "toupper": 0x6A2514, "tolower": 0x6A2987}
+LETTERS = {"isalpha": 0x6A07BB, "isdigit": 0x6A093A, "isalnum": 0x6A0AC3, "isspace": 0x6A0A3F, "iswspace": 0x6A65F8, "toupper": 0x6A2514, "tolower": 0x6A2987}
 PRINT, SCAN, NUMBER, SEED, NEXT, COMPARE, COMPARE_START = 0x6A154C, 0x6A0B5D, 0x6A0E1B, 0x6A20EB, 0x6A20FD, 0x6A0DB3, 0x6A1BC6
 getcontext().prec = 1100  # every double can be written out
 
@@ -115,6 +115,7 @@ def main():
     write = lambda v: f"{bits(v):x}" if isinstance(v, float) else codes(v) if isinstance(v, str) else str(v)
     lines = [" ".join((q[0], *((f"{q[1] & 0xFFFFFFFF:x}",) if q[0] == "rand" else (write(q[1]), f"{q[2] & 0xFFFFFFFF:x}") if q[0] == "printwhole" else map(write, q[1:])))) for q in asked]
     out = ask(lines)
+    rest = ask(["rest"])[0]; print("errors, going back, memory, date: " + rest)
     original = Original(); count, wrong, reasons, shown = collections.Counter(), collections.Counter(), collections.defaultdict(collections.Counter), collections.defaultdict(list)
     for q, theirs in zip(asked, out):
         ours = original.answer(*q); name = q[0]; count[name] += 1
@@ -125,5 +126,5 @@ def main():
     for name in count:
         print(f"{'differ' if wrong[name] else 'same  '} {name}: {count[name] - wrong[name] - sum(reasons[name].values()):,} of {count[name]:,}" + "".join(f"; {n} known: {why}" for why, n in reasons[name].items()))
         for s in shown[name][:6]: print("         " + s[:200])
-    return bool(wrong)
+    return bool(wrong) or rest != "good"
 if __name__ == "__main__": sys.exit(main())
