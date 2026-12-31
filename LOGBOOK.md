@@ -31,7 +31,7 @@
 - **The game's texts go through one function** (`src/pvzre/game_text.h`), over 20 helpers for the same thing are gone. 76 functions whose instructions changed were tested again, all the same as the original.
   With the usual seed and a loaded computer `ZenGarden_SellPlant` and `Survival_NextRound` miss one rare way each in their 40 seconds (before the change too); seeds 2 and 3 see everything.
 - **All pictures, sounds and packed definitions of `main.pak`** (2,902) come out of today's libraries exactly as out of the original's.
-- **Whole levels, 4,000 updates each, all memory compared** (the DLL of 18:02, before the changes to texts): 24, 45 and 50 the same; 7, 15 and 35 were still running without a difference reported after 3 hours, result open.
+- **Whole levels, 4,000 updates each, all memory compared** (the DLL of 18:02, before the changes to texts): 7, 15, 24, 35, 45 and 50 all the same as the original; 24,000 updates, 36,606,506 calls of 362 of our functions. The DLL with the changes to texts has not played these levels.
 - **Texts from patterns** had 34 declarations under 15 names; now one checked header (`text_print.h`). 57 functions tested again, all the same.
 - `check_all.py` took "0 not run" for a failure; naming a tool runs only that one now.
 - `settle.py` puts declarations into the wrong space in headers with a space of their own (84 calls); tried and taken back.
