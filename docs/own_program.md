@@ -27,7 +27,9 @@ The report about the computer and the crash report only run when something fails
 2. **Read the user's `PlantsVsZombies.exe`**, find the inner program (offset 0x1A71A2, checked by its time stamp), copy only constants, variables and resources. The range of the code is filled with `int 3`.
 3. **A jump to ours** at the address of every function of ours, so tables of virtual functions work as they are. Whatever is missing stops at its address and so names itself.
 4. **Our own start:** the 39 global objects, then the program's start (`WinMain`) written by us.
-5. **The C library's functions** by those of today's compiler. All calls go through `src/pvzre/framework/library.h` already. Memory taken by one library must not be given back to the other: all of them change together. Numbers from text and `rand` are compared with the original one by one.
+5. **The C library's functions** by those of today's compiler. All calls go through `src/pvzre/framework/library.h` already. Memory taken by one library must not be given back to the other: all of them change together.
+   Compared already (`python tools/check_library.py`, the original's in the emulator, today's on this computer): letters, comparing without case, `rand`, `atoi`, `log10`, `pow`, printing and reading whole numbers give the same. `sin` and `cos` do for every angle asked up to 1e9, `atan2` as float, which is what all three places keep.
+   Printing real numbers differs in halves, in exponents (`e-010`) and beyond 17 digits, which only the log shows. Reading them differs for `nan`, `inf`, `0x10` and `1e+`; all 15,824 different numbers in the text files of `main.pak` are read the same (`check_library.py files`).
 6. **png, jpeg, zlib, Ogg:** the libraries themselves, from their authors, in a fitting version. Every picture and sound of `main.pak` is unpacked both ways and compared byte by byte.
 7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need.
 

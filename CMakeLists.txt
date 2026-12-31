@@ -35,3 +35,8 @@ target_link_options(pvzre PRIVATE /OPT:NOREF /OPT:NOICF)
 add_executable(pvzre_host src/pvzre_host/host.cpp)
 target_include_directories(pvzre_host PRIVATE src src/pvzre)
 target_link_options(pvzre_host PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO /SECTION:.game,ERW)
+
+# Answers tools/check_library.py with today's C library, calculated the same way as our functions do.
+add_executable(library_check src/library_check/library_check.cpp)
+target_compile_definitions(library_check PRIVATE _CRT_SECURE_NO_WARNINGS)
+target_compile_options(library_check PRIVATE /W4 /arch:IA32 /fp:precise /permissive-)
