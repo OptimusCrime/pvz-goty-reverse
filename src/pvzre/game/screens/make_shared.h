@@ -1,5 +1,6 @@
 #pragma once
 // For what makes the screens and ends them: their tables of virtual functions, their buttons with places and pictures.
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -56,7 +57,7 @@ inline void PlayUnlessOn(Music* music, Tune tune) {
 
 // Buttons of stone, which are no widgets
 namespace stone_slot { constexpr int SetFont = 8, Resize = 0xC, SetLabel = 0x10; }
-inline StoneButton* NewStoneButton(int id) { return Button_Construct(static_cast<StoneButton*>(NewBlock(sizeof(StoneButton))), id); }
+inline StoneButton* NewStoneButton(int id) { return Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id); }
 inline void SetLabel(StoneButton* button, const char* name) {
     OwnText label(name);
     CallVirtual<void>(button, stone_slot::SetLabel, &label);
@@ -98,7 +99,7 @@ inline void SetVisible(Widget* widget, bool visible) { CallVirtual<void>(widget,
 // An empty widget over a screen; it lets its owner draw what lies on top of everything.
 struct ScreenOverlay : Widget { void* owner; };
 inline ScreenOverlay* NewOverlay(void* owner) {
-    ScreenOverlay* const overlay = static_cast<ScreenOverlay*>(Widget_Construct(static_cast<Widget*>(NewBlock(sizeof(ScreenOverlay)))));
+    ScreenOverlay* const overlay = static_cast<ScreenOverlay*>(Widget_Construct(static_cast<Widget*>(Library_New(sizeof(ScreenOverlay)))));
     SetTable(overlay, table::kOverlay);
     overlay->owner = owner;
     overlay->takesMouse = false;
@@ -112,12 +113,12 @@ inline void MakeEmpty(Text& text) {
     text.inside[0] = 0;
 }
 inline void EndText(Text& text) {
-    if (text.capacity >= sizeof text.inside) FreeBlock(text.elsewhere);
+    if (text.capacity >= sizeof text.inside) Library_Delete(text.elsewhere);
     MakeEmpty(text);
 }
 constexpr int kToolTipTexts = 3;
 inline ToolTip* NewToolTip() {
-    ToolTip* const tip = static_cast<ToolTip*>(NewBlock(sizeof(ToolTip)));
+    ToolTip* const tip = static_cast<ToolTip*>(Library_New(sizeof(ToolTip)));
     for (int i = 0; i < kToolTipTexts; ++i) MakeEmpty(FieldAt<Text>(tip, i * static_cast<int>(sizeof(Text))));
     tip->x = tip->y = tip->width = tip->height = 0;
     tip->shown = true;
@@ -130,11 +131,11 @@ inline ToolTip* NewToolTip() {
 inline void DeleteToolTip(ToolTip* tip) {
     if (!tip) return;
     ToolTip_FreeTexts(tip);
-    FreeBlock(tip);
+    Library_Delete(tip);
 }
 
 template <class T> void StartPool(Pool<T>& pool, int capacity, std::uint32_t firstId, const char* name) {
-    pool.block = static_cast<T*>(NewArray(sizeof(T) * capacity));
+    pool.block = static_cast<T*>(Library_NewArray(sizeof(T) * capacity));
     pool.capacity = capacity;
     pool.nextId = firstId;
     pool.name = name;
@@ -148,7 +149,7 @@ template <class T> void MakeEmpty(Pool<T>& pool) {
 template <class T> void EndPool(Pool<T>& pool, void (*clear)(Pool<T>*)) {
     if (!pool.block) return;
     clear(&pool);
-    FreeArray(pool.block);
+    Library_DeleteArray(pool.block);
     pool.block = nullptr;
     pool.used = pool.capacity = pool.firstFree = pool.live = 0;
     pool.name = nullptr;

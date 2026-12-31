@@ -1,5 +1,6 @@
 // The advert of the trial and the opening of the last film: the neighbour's lines wait and last as they say themselves, and at some of them
 // something is shown (re/minigames.md, re/drawing_details.md).
+#include "framework/library.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
 
@@ -124,7 +125,7 @@ void SayLine(Intro* intro, int line) {
 
 void Upsell_ShowModeScreen(Intro* intro) {
     Board_ClearObjects(intro);
-    void* const place = NewBlock(0x1FC);
+    void* const place = Library_New(0x1FC);
     intro->upsell = place ? ChallengeScreen_Construct(place, intro->app, 1) : nullptr;
 }
 REPLACE_VOID(0x4441E0, 0, Upsell_ShowModeScreen, ecx)

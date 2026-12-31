@@ -1,6 +1,7 @@
 // Making animations and giving them back: records, tracks and definitions (re/data_details.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -128,7 +129,7 @@ void Reanim_FreeDefinition(AnimationData* data) {
         if (atlas->texture) CallVirtual<void>(atlas->texture, kDestroy, 1);
         atlas->texture = nullptr;
         atlas->count = 0;
-        Crt_Delete(atlas);
+        Library_Delete(atlas);
         data->atlas = nullptr;
     }
     for (int i = 0; i < data->trackCount; ++i) {  // frames after one another share their text: only the first gives it back
@@ -146,7 +147,7 @@ REPLACE_VOID(0x479720, 0, Reanim_FreeDefinition, ebx)
 
 void Reanim_FreeAllDefinitions() {
     for (int i = 0; i < g_animationCount; ++i) Reanim_FreeDefinition(&g_animationData[i]);
-    Crt_Free(g_animationData);
+    Library_DeleteArray(g_animationData);
     g_animationData = nullptr;
     g_animationFiles = nullptr;
     g_animationCount = g_animationFileCount = 0;

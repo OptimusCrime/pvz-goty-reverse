@@ -24,7 +24,7 @@ The start-up list of the original (`_initterm`) has 39 entries that build global
 2. **Read the user's `PlantsVsZombies.exe`**, find the inner program (offset 0x1A71A2, checked by its time stamp), copy only constants, variables and resources. The range of the code is filled with `int 3`.
 3. **A jump to ours** at the address of every function of ours, so tables of virtual functions work as they are. Whatever is missing stops at its address and so names itself.
 4. **Our own start:** the 39 global objects, then the program's start (`WinMain`) written by us.
-5. **The C library's functions** by those of today's compiler. Memory taken by one library must not be given back to the other: all of them change together. Numbers from text and `rand` are compared with the original one by one.
+5. **The C library's functions** by those of today's compiler. All calls go through `src/pvzre/framework/library.h` already. Memory taken by one library must not be given back to the other: all of them change together. Numbers from text and `rand` are compared with the original one by one.
 6. **png, jpeg, zlib, Ogg:** the libraries themselves, from their authors, in a fitting version. Every picture and sound of `main.pak` is unpacked both ways and compared byte by byte.
 7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need.
 

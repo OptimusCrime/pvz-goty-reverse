@@ -1,4 +1,5 @@
 // The dialog with the list of players (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -24,7 +25,6 @@ constexpr std::uint32_t kCreateNew = 0x6FA0FC;
 namespace list_slot { constexpr int SetSelected = 0x14C, Line = 0x120, AddLine = 0x124, CountLines = 0x12C, RemoveLine = 0x13C; }
 const ColourRGB* const g_listColours = reinterpret_cast<const ColourRGB*>(0x72693C);
 VARIABLE(void*, g_nameFont, 0x72EC00)
-ORIGINAL(0x6A093A, int, IsDigit, (int letter), STACK(0))
 
 // The program's players, a search tree by their names.
 struct PlayerNode { PlayerNode *left, *parent, *right; char before[0x24]; Text name; };
@@ -57,7 +57,7 @@ void* UserDialog_Construct(void* place, App* app) {
     }
     SetUserTables(dialog);
     dialog->centred = false;
-    dialog->names = ListWidget_Construct(static_cast<List*>(NewBlock(sizeof(List))), 0, g_nameFont, &dialog->listListener);
+    dialog->names = ListWidget_Construct(static_cast<List*>(Library_New(sizeof(List))), 0, g_nameFont, &dialog->listListener);
     CallVirtual<void>(dialog->names, slot::SetColoursRGB, g_listColours, kColours);
     dialog->names->framed = true;
     dialog->names->align = 1;
@@ -176,6 +176,6 @@ void UserDialog_TextEntered(EditListener* editPart, int, const Text*) {
 }
 REPLACE_VOID(0x52B870, 8, UserDialog_TextEntered, ecx, s0, s1)
 
-bool UserDialog_AllowsCharacter(EditListener*, int, char letter) { return IsDigit(letter) != 0; }
+bool UserDialog_AllowsCharacter(EditListener*, int, char letter) { return Library_IsDigit(letter) != 0; }
 REPLACE(0x52B890, 8, UserDialog_AllowsCharacter, ecx, s0, s1)
 }  // namespace pvzre

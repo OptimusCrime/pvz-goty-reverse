@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <new>
 
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 #include "game/object_calls.h"
 
@@ -14,8 +15,6 @@ FilePicture* ImageLib_ReadGif(const Text* path);
 FilePicture* ImageLib_ReadTga(const Text* path);
 FilePicture* ImageLib_FindImage(const Text* path, bool withAlpha);
 namespace {
-ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
-ORIGINAL(0x6A0DB3, int, Library_CompareNoCase, (const char* a, const char* b), STACK(1) STACK(0))
 Text& g_pathRead = *reinterpret_cast<Text*>(0x7E39F8);       // the file read last
 Text& g_alphaPathRead = *reinterpret_cast<Text*>(0x7E39C0);  // and the one with its transparency
 }  // namespace
@@ -29,12 +28,12 @@ FilePicture* ImageLib_ConstructImage(FilePicture* picture) {
 REPLACE(0x631FD0, 0, ImageLib_ConstructImage, ecx)
 void ImageLib_DestructImage(FilePicture* picture) {
     picture->table = reinterpret_cast<void*>(0x702F30);
-    FreeRow(picture->bits);
+    Library_DeleteArray(picture->bits);
 }
 REPLACE_VOID(0x632040, 0, ImageLib_DestructImage, ecx)
 FilePicture* ImageLib_DeleteImage(FilePicture* picture, int flags) {
     ImageLib_DestructImage(picture);
-    if (flags & 1) FreeBlock(picture);
+    if (flags & 1) Library_Delete(picture);
     return picture;
 }
 REPLACE(0x632010, 4, ImageLib_DeleteImage, ecx, s0)
@@ -56,7 +55,7 @@ FilePicture* ImageLib_ReadTga(const Text* path) {
         PakFileImage_Close(file);
         return nullptr;
     }
-    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(NewBlock(sizeof(FilePicture))));
+    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(Library_New(sizeof(FilePicture))));
     picture->width = width;
     picture->height = height;
     picture->bits = NewRow<std::uint32_t>(width * height);

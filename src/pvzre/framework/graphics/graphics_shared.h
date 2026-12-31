@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "framework/library.h"
 #include "framework/widgets/widget_shared.h"  // lists, rows, memory of the original
 #include "game/records.h"
 #include "game/tables.h"
@@ -107,7 +108,7 @@ THIS_AND(0x5BD060, void, States_RemoveLast, (Chain<GraphicsState>* list), )
 ORIGINAL(0x51F6D0, void, AnimInfo_Destruct, (AnimInfo* animation), REG(esi, 0))
 
 // The object if it is a picture of the graphics card's side, else nothing.
-inline Image* AsCardImage(const Image* image) { return static_cast<Image*>(Library_AsKind(const_cast<Image*>(image), 0, g_imageKind, g_cardPictureKind, 0)); }
+inline Image* AsCardImage(const Image* image) { return static_cast<Image*>(Library_CastTo(const_cast<Image*>(image), 0, g_imageKind, g_cardPictureKind, 0)); }
 ORIGINAL(0x571E20, bool, DDImage_CheckImage3D, (Image* image), STACK(0))
 inline const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
 inline void MakeEmpty(Text& text) {
@@ -125,7 +126,7 @@ struct OwnText : Text {  // given back at the end of its block of code
 // The object is destroyed and, if the lowest bit says so, its memory given back: the first function of every table.
 template <class Object> Object* DeleteWith(Object* object, int how, void (*destruct)(Object*)) {
     destruct(object);
-    if (how & 1) Widget_FreeBlock(object);
+    if (how & 1) Library_Delete(object);
     return object;
 }
 

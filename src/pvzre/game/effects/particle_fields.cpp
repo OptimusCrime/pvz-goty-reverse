@@ -1,4 +1,5 @@
 // What acts on particles in every update: wind, brakes, ground, trembling (re/effects.md, "Fields").
+#include "framework/library.h"
 #include "game/effects/particle_shared.h"
 
 namespace pvzre {
@@ -13,11 +14,11 @@ float Limited(float value, float limit) {
 // A random part of an amount, up or down, from the C library's own numbers.
 double Trembling(float amount) {
     constexpr double kOfLargest = 1.0f / 32767;
-    const double part = Crt_rand() * kOfLargest;
+    const double part = Library_Random() * kOfLargest;
     return (part + part - 1.0) * amount;
 }
 // The numbers come from the particle's age and its place in memory, so that the same offset can be taken back in the next update.
-void StartTrembling(const Particle& p, int age) { Crt_srand(static_cast<std::uint32_t>(age) * static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&p))); }
+void StartTrembling(const Particle& p, int age) { Library_SeedRandom(static_cast<std::uint32_t>(age) * static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&p))); }
 
 void HitGround(Particle& p, const Emitter& e, double ground, float time) {
     if (!(p.y > ground)) return;

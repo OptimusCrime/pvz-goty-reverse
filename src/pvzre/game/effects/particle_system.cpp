@@ -1,4 +1,5 @@
 // A particle system: made of its kind, updated, moved, coloured and ended with all its emitters (re/particles.md).
+#include "framework/library.h"
 #include "game/effects/particle_shared.h"
 
 namespace pvzre {
@@ -68,7 +69,7 @@ REPLACE_VOID(0x526BC0, 8, ParticleSystem_SetPosition, edi, s0, s1)
 // All its emitters, or those of one name.
 void ParticleSystem_SetColour(Particles* system, const int* colour, const char* maybe) {
     EachEmitter(system, [&](Emitter& e) {
-        if (maybe && Crt_stricmp(KindOf(e).name, maybe) != 0) return;
+        if (maybe && Library_CompareNoCase(KindOf(e).name, maybe) != 0) return;
         for (int i = 0; i < 4; ++i) e.colour[i] = colour[i];
     });
 }

@@ -1,4 +1,5 @@
 // The level itself: made and ended (re/board.md).
+#include "framework/library.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -18,7 +19,6 @@ void Pool_422410(Pool<GridItem>* pool);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 int Random_GlobalNext();
 namespace {
-ORIGINAL(0x6A05C2, int, Clock_Seconds, (int* maybe), STACK(0))
 THIS_AND(0x5BAEA0, void*, SystemFont_Make, (void* room, const Text* name, int size, bool bold, bool slanted, bool underlined), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
 VARIABLE(Picture*, g_gardenShop, 0x72F80C)
 VARIABLE(Picture*, g_gardenShopLit, 0x72F780)
@@ -28,7 +28,7 @@ constexpr int kMostThings = 1024, kMostMowers = 32, kMostGridItems = 128;
 constexpr std::size_t kMessageSize = 0x31C, kIntroSize = 0x4C, kChallengeSize = 0xBC, kBankSize = 0x350, kFontSize = 0x20;
 
 void*& FontOf(Board* board) { return FieldAt<void*>(board, 0x170); }
-template <class T> T* NewOf(std::size_t size) { return static_cast<T*>(NewBlock(static_cast<int>(size))); }
+template <class T> T* NewOf(std::size_t size) { return static_cast<T*>(Library_New(static_cast<int>(size))); }
 
 void MakePools(Board* board) {
     StartPool(board->zombies, kMostThings, 0xDF6D, Name(0x6EBC38));
@@ -96,7 +96,7 @@ void SetStart(Board* board) {
 void SetCounts(Board* board) {
     for (int at = 0x5794; at <= 0x57AC; at += 4) FieldAt<int>(board, at) = 0;
     FieldAt<int>(board, 0x57B4) = 0;
-    FieldAt<int>(board, 0x57B8) = Clock_Seconds(nullptr);
+    FieldAt<int>(board, 0x57B8) = Library_Seconds(nullptr);
     board->slowestRate = 1000;
     board->gravesCleared = board->plantsCrushed = board->plantsDug = board->coinsCollected = 0;
     board->diamondsEarned = board->gardenPlantsFound = board->chocolateFound = 0;
@@ -154,7 +154,7 @@ void FreeIntro(Intro* intro) {
     Delete(intro->upsell);
     intro->upsell = nullptr;
     intro->app->mute = false;
-    FreeBlock(intro);
+    Library_Delete(intro);
 }
 }  // namespace
 
@@ -185,7 +185,7 @@ Board* Board_Construct(void* place, App* app) {
     TakeOverTypedWords(board, app);
     board->toolTip = NewToolTip();
     {
-        void* const font = NewBlock(kFontSize);
+        void* const font = Library_New(kFontSize);
         OwnText name(g_fallbackFont);
         FontOf(board) = SystemFont_Make(font, &name, 10, true, false, false);
     }
@@ -207,18 +207,18 @@ void Board_Destruct(Board* board) {
     SetScreenTables(board, table::kBoard, table::kBoardButtons);
     if (board->message) {
         Message_Clear(board->message);
-        FreeBlock(board->message);
+        Library_Delete(board->message);
     }
-    FreeBlock(board->hand);
-    FreeBlock(board->glow);
-    FreeBlock(board->bank);
+    Library_Delete(board->hand);
+    Library_Delete(board->glow);
+    Library_Delete(board->bank);
     Delete(board->menuButton);
     Delete(board->startButton);
     EndPools(board);
     DeleteToolTip(board->toolTip);
     Delete(FontOf(board));
     FreeIntro(board->intro);
-    FreeBlock(board->challenge);
+    Library_Delete(board->challenge);
     WidgetContainer_RemoveAll(AsWidget(board), false, false);
     Widget_Destruct(AsWidget(board));
 }

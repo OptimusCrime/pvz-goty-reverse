@@ -1,4 +1,5 @@
 // A saved level: the board with its lists and parts, copied as they lie in memory, one function for both directions (re/saved_level.md).
+#include "framework/library.h"
 #include "game/effects/animation_shared.h"
 #include "game/effects/particle_shared.h"
 #include "game/saving/save_shared.h"
@@ -13,7 +14,7 @@ ORIGINAL(0x607010, Text*, Text_FormatNumbers, (Text* result, const char* pattern
 
 namespace {
 static_assert(sizeof(Emitter) == 0xB0 && sizeof(Animation) == 0xA0 && sizeof(Trail) == 0xEC);
-struct FileName : Text { FileName() { capacity = 0; } ~FileName() { if (capacity >= 16) Crt_Delete(elsewhere); } };
+struct FileName : Text { FileName() { capacity = 0; } ~FileName() { if (capacity >= 16) Library_Delete(elsewhere); } };
 
 void SyncNumber(std::uint32_t* number, SavedFile* file) {
     if (!file->reading) return Buffer_WriteLong(file, *number);

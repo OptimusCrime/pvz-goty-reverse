@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "framework/graphics/font_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -21,7 +22,7 @@ void Begin(ImageFont* font) {
     Texts_Construct(&font->tags);
     Active_Construct(&font->active);
     font->scale = 1;
-    font->data = FontData_Ref(FontData_Construct(static_cast<FontData*>(Widget_NewBlock(sizeof(FontData)))));
+    font->data = FontData_Ref(FontData_Construct(static_cast<FontData*>(Library_New(sizeof(FontData)))));
 }
 void Finish(ImageFont* font) {
     font->pointSize = font->data->defaultPointSize;
@@ -90,7 +91,7 @@ REPLACE_VOID(0x5A7E70, 0, ImageFont_Destruct, ecx)
 ImageFont* ImageFont_Delete(ImageFont* font, int how) { return DeleteWith(font, how, ImageFont_Destruct); }
 REPLACE(0x5A7A70, 4, ImageFont_Delete, ecx, s0)
 
-ImageFont* ImageFont_Duplicate(const ImageFont* font) { return ImageFont_ConstructCopy(static_cast<ImageFont*>(Widget_NewBlock(sizeof(ImageFont))), font); }
+ImageFont* ImageFont_Duplicate(const ImageFont* font) { return ImageFont_ConstructCopy(static_cast<ImageFont*>(Library_New(sizeof(ImageFont))), font); }
 REPLACE(0x5AA280, 0, ImageFont_Duplicate, ecx)
 
 std::uint8_t ImageFont_GetMappedChar(const ImageFont* font, char letter) {

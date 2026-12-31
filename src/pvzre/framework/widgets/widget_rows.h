@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/object_calls.h"
 
@@ -14,8 +15,6 @@ ORIGINAL(0x433900, Text*, Label_Part, (Text* room, const Text* from, int start, 
 ORIGINAL(0x421F40, Text*, Label_Join, (Text* room, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 ORIGINAL(0x4498A0, Text*, Label_JoinLetters, (Text* room, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
 THIS_AND(0x460390, void, Label_AddLetter, (Text* text, int letter), STACK(1))
-ORIGINAL(0x68EAD7, void*, Widget_NewArray, (int size), STACK(0))
-ORIGINAL(0x6A00DB, void, Widget_FreeArray, (void* block), STACK(0))
 
 inline const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
 inline int LengthOf(const Text& text) { return static_cast<int>(text.size); }
@@ -34,7 +33,7 @@ struct OwnText : Text {  // one that goes with its block of code
 
 // Every list has a word on the heap that leads back to it: its places know their list by that.
 template <class List> void GiveOwner(List& list) {
-    auto* back = static_cast<List**>(Widget_NewBlock(sizeof(List*)));
+    auto* back = static_cast<List**>(Library_New(sizeof(List*)));
     *back = &list;
     list.owner = back;
 }
@@ -53,11 +52,11 @@ template <class T> void Row_Insert(Row<T>& row, int at, const T& value) {  // fo
         return;
     }
     const int more = std::max(room + room / 2, count + 1);
-    T* fresh = static_cast<T*>(Widget_NewBlock(more * sizeof(T)));
+    T* fresh = static_cast<T*>(Library_New(more * sizeof(T)));
     std::copy(row.first, row.first + at, fresh);
     fresh[at] = value;
     std::copy(row.first + at, row.behind, fresh + at + 1);
-    if (row.first) Widget_FreeBlock(row.first);
+    if (row.first) Library_Delete(row.first);
     row.first = fresh;
     row.behind = fresh + count + 1;
     row.room = fresh + more;
@@ -67,14 +66,14 @@ template <class T> void Row_Erase(Row<T>& row, int at) {
     --row.behind;
 }
 template <class T> void Row_Destruct(Row<T>& row) {
-    if (row.first) Widget_FreeBlock(row.first);
+    if (row.first) Library_Delete(row.first);
     row.first = row.behind = row.room = nullptr;
-    Widget_FreeBlock(row.owner);
+    Library_Delete(row.owner);
 }
 
 template <class T> void Chain_Construct(Chain<T>& chain) {
     GiveOwner(chain);
-    auto* end = static_cast<ChainNode<T>*>(Widget_NewBlock(sizeof(ChainNode<T>)));
+    auto* end = static_cast<ChainNode<T>*>(Library_New(sizeof(ChainNode<T>)));
     end->next = end->before = end;
     chain.end = end;
     chain.count = 0;
@@ -85,15 +84,15 @@ template <class T> void Chain_Clear(Chain<T>& chain) {  // the ring is closed fi
     chain.count = 0;
     while (node != chain.end) {
         ChainNode<T>* next = node->next;
-        Widget_FreeBlock(node);
+        Library_Delete(node);
         node = next;
     }
 }
 template <class T> void Chain_Destruct(Chain<T>& chain) {
     Chain_Clear(chain);
-    Widget_FreeBlock(chain.end);
+    Library_Delete(chain.end);
     chain.end = nullptr;
-    Widget_FreeBlock(chain.owner);
+    Library_Delete(chain.owner);
 }
 struct EditWhole : Edit {
     Text textBefore; int caretBefore, otherEndBefore;  // for one step back
@@ -103,7 +102,7 @@ static_assert(offsetof(EditWhole, textBefore) == 0x124 && offsetof(EditWhole, la
 Text* EditWidget_GetDisplayString(Edit* edit);
 inline void SetTable(void* object, std::uint32_t table) { *static_cast<void**>(object) = reinterpret_cast<void*>(table); }  // the original's functions of this kind
 template <class T> T* Gone(T* object, int how) {  // with its memory, if asked for
-    if (how & 1) Widget_FreeBlock(object);
+    if (how & 1) Library_Delete(object);
     return object;
 }
 inline void DeleteObject(void* object) { if (object) CallVirtual<void>(object, kDelete, 1); }  // with its memory

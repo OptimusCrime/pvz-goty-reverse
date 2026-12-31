@@ -11,7 +11,6 @@ struct Weighted { std::uintptr_t value; int weight; };
 struct Hit { void* what; int kind; };  // what is under the pointer (re/playing.md)
 
 // memory
-ORIGINAL(0x6A00DB, void, FreeMemory, (void* block), STACK(0))
 struct Random; int Random_NextBelowPublic(Random* random, std::uint32_t limit);
 inline int Random_Below(Random* random, int limit) { return Same<int>(static_cast<int (*)(Random*, std::uint32_t)>(pvzre::Random_NextBelowPublic), random, limit); }
 // texts, sounds, music
@@ -209,7 +208,6 @@ void Zombie_WalkIntoHouse(Zombie* zombie);
 void Intro_StartLosing(Intro* intro);
 void Player_Save(Player* player);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
-ORIGINAL(0x69FD92, void*, Memory_New, (unsigned size), STACK(0))
 void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode);
 ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
 int Reanim_TrackNumber(Animation* animation, const char* track);

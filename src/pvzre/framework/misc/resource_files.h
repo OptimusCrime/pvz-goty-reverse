@@ -1,5 +1,6 @@
 #pragma once
 // Pictures as they come from files.
+#include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
 
@@ -15,7 +16,6 @@ int PakFileImage_Read(void* to, int size, int count, PackFile* file);
 FilePicture* ImageLib_ConstructImage(FilePicture* picture);
 
 namespace misc {
-ORIGINAL(0x68EAD7, void*, NewRowOfBytes, (std::size_t size), STACK(0))
-template <class T> T* NewRow(std::uint32_t count) { return static_cast<T*>(NewRowOfBytes(static_cast<std::uint64_t>(count) * sizeof(T) > 0xFFFFFFFF ? 0xFFFFFFFF : count * sizeof(T))); }
+template <class T> T* NewRow(std::uint32_t count) { return static_cast<T*>(Library_NewArray(static_cast<std::uint64_t>(count) * sizeof(T) > 0xFFFFFFFF ? 0xFFFFFFFF : count * sizeof(T))); }
 }  // namespace misc
 }  // namespace pvzre

@@ -1,4 +1,5 @@
 // The lines of a list: added, changed, taken out, sorted. Lists beside each other are the columns of one table and always change together (re/framework_input.md).
+#include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
@@ -117,19 +118,19 @@ void* ListWidget_SortCleanUp(Text* text, int how) {
     if (how & kArray) {
         int* block = reinterpret_cast<int*>(text) - 1;
         for (int i = *block; i-- > 0;) Label_Free(&text[i]);
-        if (how & kWithMemory) Widget_FreeArray(block);
+        if (how & kWithMemory) Library_DeleteArray(block);
         return block;
     }
     Label_Free(text);
-    if (how & kWithMemory) Widget_FreeBlock(text);
+    if (how & kWithMemory) Library_Delete(text);
     return text;
 }
 REPLACE(0x5546A0, 4, ListWidget_SortCleanUp, ecx, s0)
 
 void ListWidget_Sort(List* list, bool ascending) {
     const int count = list->lines.Count();
-    int* order = static_cast<int*>(Widget_NewArray(count * sizeof(int)));
-    int* block = static_cast<int*>(Widget_NewArray(sizeof(int) + count * sizeof(Text)));
+    int* order = static_cast<int*>(Library_NewArray(count * sizeof(int)));
+    int* block = static_cast<int*>(Library_NewArray(sizeof(int) + count * sizeof(Text)));
     *block = count;
     Text* keys = reinterpret_cast<Text*>(block + 1);
     for (int i = 0; i < count; ++i) MakeEmpty(keys[i]);
@@ -163,7 +164,7 @@ void ListWidget_Sort(List* list, bool ascending) {
         Row_Destruct(colours);
         Lines_Destruct(&lines);
     });
-    Widget_FreeArray(order);
+    Library_DeleteArray(order);
     ListWidget_SortCleanUp(keys, 3);
 }
 REPLACE_VOID(0x554270, 4, ListWidget_Sort, ecx, s0)

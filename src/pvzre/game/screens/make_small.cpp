@@ -1,4 +1,5 @@
 // The achievements' page beside the menu, and the title screen: made and ended (re/screens_detail.md).
+#include "framework/library.h"
 #include "game/screens/title_shared.h"
 
 namespace pvzre {
@@ -46,7 +47,7 @@ void AchievementsScreen_Destruct(void* place) {
     SetTable(page, table::kAchievements);
     if (page->message) {
         Message_Clear(page->message);
-        FreeBlock(page->message);
+        Library_Delete(page->message);
     }
     Widget_Destruct(page);
 }
@@ -74,7 +75,7 @@ void* TitleScreen_Construct(void* place, App* app) {
     title->state = TitleState::Black;
     title->timeLeft = title->timeWhole = 0;
     title->picturesLoaded = false;
-    Hyperlink* const start = HyperlinkWidget_Construct(static_cast<Hyperlink*>(NewBlock(sizeof(Hyperlink))), 0, &title->buttonListener);
+    Hyperlink* const start = HyperlinkWidget_Construct(static_cast<Hyperlink*>(Library_New(sizeof(Hyperlink))), 0, &title->buttonListener);
     title->start = start;
     start->colour = Rgb(218, 184, 33);
     start->colourOver = Rgb(250, 90, 15);

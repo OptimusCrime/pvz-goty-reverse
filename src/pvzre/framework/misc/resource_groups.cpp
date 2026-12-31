@@ -1,4 +1,5 @@
 // The manager of pictures, sounds and fonts: making, emptying, counting, looking up (re/resources.md).
+#include "framework/library.h"
 #include "framework/misc/resource_shared.h"
 
 namespace pvzre {
@@ -39,7 +40,7 @@ FontResource* ResourceManager_ConstructFontRes(FontResource* font) {
 REPLACE(0x60A110, 0, ResourceManager_ConstructFontRes, ecx)
 SoundResource* ResourceManager_DeleteSoundRes(SoundResource* sound, int flags) {
     Resource_Destruct(sound);
-    if (flags & 1) FreeBlock(sound);
+    if (flags & 1) Library_Delete(sound);
     return sound;
 }
 REPLACE(0x60A160, 4, ResourceManager_DeleteSoundRes, ecx, s0)
@@ -47,7 +48,7 @@ FontResource* ResourceManager_DeleteFontRes(FontResource* font, int flags) {
     String_Free(&font->tags);
     String_Free(&font->picturePath);
     Resource_Destruct(font);
-    if (flags & 1) FreeBlock(font);
+    if (flags & 1) Library_Delete(font);
     return font;
 }
 REPLACE(0x60A190, 4, ResourceManager_DeleteFontRes, ecx, s0)
@@ -89,18 +90,18 @@ ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* progr
 REPLACE(0x60A2E0, 4, ResourceManager_Construct, ecx, s0)
 ResourceManager* ResourceManager_Delete(ResourceManager* manager, int flags) {
     ResourceManager_Destruct(manager);
-    if (flags & 1) FreeBlock(manager);
+    if (flags & 1) Library_Delete(manager);
     return manager;
 }
 REPLACE(0x60A470, 4, ResourceManager_Delete, ecx, s0)
 void ResourceManager_FreeSet60a4a0(ResourceMap* map) {
     Resources_Destruct(map);
-    FreeBlock(map->owner);
+    Library_Delete(map->owner);
 }
 REPLACE_VOID(0x60A4A0, 0, ResourceManager_FreeSet60a4a0, ecx)
 void ResourceManager_FreeMap60a500(char* groups) {
     Groups_Destruct(groups);
-    FreeBlock(OwnerOf(groups));
+    Library_Delete(OwnerOf(groups));
 }
 REPLACE_VOID(0x60A500, 0, ResourceManager_FreeMap60a500, ecx)
 void ResourceManager_Destruct(ResourceManager* manager) {
@@ -110,7 +111,7 @@ void ResourceManager_Destruct(ResourceManager* manager) {
     for (Text* text : {&manager->prefix, &manager->folder, &manager->group, &manager->error}) String_Free(text);
     for (ResourceMap* map : {&manager->fonts, &manager->sounds, &manager->pictures}) ResourceManager_FreeSet60a4a0(map);
     LoadedGroups_Destruct(manager->loadedGroups);
-    FreeBlock(OwnerOf(manager->loadedGroups));
+    Library_Delete(OwnerOf(manager->loadedGroups));
 }
 REPLACE_VOID(0x60A570, 0, ResourceManager_Destruct, ecx)
 

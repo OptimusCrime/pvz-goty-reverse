@@ -1,4 +1,5 @@
 // The shop: what lies under the pointer, and buying it (re/shop.md, re/garden.md).
+#include "framework/library.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
 
@@ -17,7 +18,6 @@ bool Store_ItemSoldOut(StoreScreen* store, int item);
 void ZenGarden_PlacePot(Garden* garden, PottedPlant* plant);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
 void PottedPlant_New(PottedPlant* pot, PlantKind type);
-ORIGINAL(0x6A05C2, int, SecondsNow, (int* unused), STACK(0))
 
 namespace {
 enum Item { kNothing = -1, kLastUpgrade = 8 };
@@ -129,7 +129,7 @@ void Store_BuyItem(StoreScreen* store, int item) {
         case wares::kSlot: BuySlot(store); break;
         case wares::kLawnMower: ++bought[wares::kLawnMower]; break;
         case wares::kRake: bought[wares::kRake] = 3; break;  // for so many levels
-        case wares::kSnail: bought[wares::kSnail] = SecondsNow(nullptr); break;
+        case wares::kSnail: bought[wares::kSnail] = Library_Seconds(nullptr); break;
         case wares::kTreeFood: AddCounted(bought[wares::kTreeFood], 1); break;
         case wares::kTree: BuyTree(store); break;
         case wares::kFertilizer:

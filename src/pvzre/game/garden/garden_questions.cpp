@@ -1,4 +1,5 @@
 // Questions about the garden and its plants (re/garden.md, re/garden_life.md).
+#include "framework/library.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -6,10 +7,10 @@ int ZenGarden_PlantNeed(PottedPlant* pot);
 
 namespace {
 bool IsLaterDay(std::int64_t now, std::int64_t moment) {
-    CalendarTime today, that;
-    LocalDate(&today, &now);
-    LocalDate(&that, &moment);
-    return today.year > that.year || today.yearDay > that.yearDay;
+    LibraryDate today, that;
+    Library_LocalDate(&today, &now);
+    Library_LocalDate(&that, &moment);
+    return today.year > that.year || today.dayOfYear > that.dayOfYear;
 }
 }  // namespace
 
@@ -77,13 +78,13 @@ REPLACE(0x52BF60, 4, ZenGarden_IsFull, esi, s0)
 
 // A wish counts as met for an hour and for the rest of the day.
 bool ZenGarden_WishMetToday(PottedPlant* pot) {
-    const std::int64_t now = SecondsNowLong(nullptr);
+    const std::int64_t now = Library_LongSeconds(nullptr);
     return now - pot->wishMetAt < kHour || !IsLaterDay(now, pot->wishMetAt);
 }
 REPLACE(0x52D300, 4, ZenGarden_WishMetToday, s0)
 
 bool ZenGarden_NewDaySinceWater(PottedPlant* pot) {
-    const std::int64_t now = SecondsNowLong(nullptr);
+    const std::int64_t now = Library_LongSeconds(nullptr);
     return now - pot->wateredAt >= kHour && IsLaterDay(now, pot->wateredAt);
 }
 REPLACE(0x52D380, 4, ZenGarden_NewDaySinceWater, s0)

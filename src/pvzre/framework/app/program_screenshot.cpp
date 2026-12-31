@@ -1,6 +1,7 @@
 // What is on the screen as a file, numbered on from those already there (re/framework_app.md).
 #include "framework/app/program_shared.h"
 #include "framework/graphics/blit_surface.h"
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 
 namespace pvzre {
@@ -17,7 +18,6 @@ void ImageLib_DestructImage(FilePicture* picture);
 bool ImageLib_WritePng(const Text* path, const FilePicture* picture, int dotsPerInch);
 namespace {
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0B5D, int, Library_Scan, (const char* text, const char* pattern, int* number), STACK(2) STACK(1) STACK(0))
 constexpr const char* kNumbered = "%d.png";
 
 struct LocalSurfacePicture : SurfacePicture {
@@ -43,7 +43,7 @@ int LargestNumber(const Text& folder, const Text& start) {
     do {
         int number = 0;
         LocalText pattern([&start](Text* t) { String_Concat(t, &start, kNumbered); });
-        if (Library_Scan(found.name, Letters(pattern), &number) == 1 && number > largest) largest = number;
+        if (Library_ScanOne(found.name, Letters(pattern), &number) == 1 && number > largest) largest = number;
     } while (Call<int>(kFindNext, search, &found));
     Call<int>(kFindClose, search);
     return largest;

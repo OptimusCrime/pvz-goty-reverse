@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "framework/graphics/direct3d_tester.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 void D3DTester_CleanUp(Tester* tester);
@@ -42,10 +43,6 @@ void Write(const Tester* tester, const char* name, Kind kind, const void* value,
 void WriteNumber(const Tester* tester, const char* name, int value) { Write(tester, name, Kind::Number, &value, sizeof value); }
 void WriteText(const Tester* tester, const char* name, const Text& text) { Write(tester, name, Kind::Letters, LettersOf(text), static_cast<std::uint32_t>(text.size) + 1); }
 
-ORIGINAL(0x6A0FA1, void*, File_Open, (const char* name, const char* how), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, File_Close, (void* file), STACK(0))
-ORIGINAL(0x6A4B8F, int, File_IsAtEnd, (void* file), STACK(0))
-ORIGINAL(0x6A5047, char*, File_ReadLine, (char* line, int room, void* file), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x605C80, Text*, String_Trim, (Text* result, const Text* text), STACK(1) STACK(0))
 ORIGINAL(0x607D80, int, String_FindNoCase, (const char* letters, const char* wanted), STACK(1) STACK(0))
 THIS_AND(0x5CE040, void, SexyAppBase_DemoSyncString, (void* app, Text* text), STACK(1))
@@ -79,7 +76,7 @@ REPLACE_VOID(0x56F500, 0, D3DTester_WriteResults, ecx)
 bool D3DTester_IsCardListed(Tester* tester, void* file, const char* card) {
     static_cast<void>(tester);
     char letters[4000];
-    while (!File_IsAtEnd(file) && File_ReadLine(letters, sizeof letters, file)) {
+    while (!Library_FileAtEnd(file) && Library_ReadLine(letters, sizeof letters, file)) {
         OwnText line, trimmed;
         String_AssignLetters(&line, letters);
         String_Trim(&trimmed, &line);
@@ -98,10 +95,10 @@ bool D3DTester_CheckCardLists(Tester* tester, const char* card) {
     constexpr int kNewDriver = 2002;  // the year
     enum class Listed { NoList, No, Yes };
     const auto look = [&](const char* name) {
-        void* const file = File_Open(name, kToRead);
+        void* const file = Library_OpenFile(name, kToRead);
         if (!file) return Listed::NoList;
         const bool found = D3DTester_IsCardListed(tester, file, card);
-        File_Close(file);
+        Library_CloseFile(file);
         return found ? Listed::Yes : Listed::No;
     };
     if (look(kBadCards) == Listed::Yes) return false;

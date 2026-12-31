@@ -38,7 +38,6 @@ ORIGINAL(0x59FBE0, void, Graphics_ClipRect, (Graphics* g, int x, int y, int widt
 ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x422000, void, String_AppendLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))
 ORIGINAL(0x51F8B0, WeightedSpot*, WeightedPick_Grid, (WeightedSpot* list, int count), REG(edi, 1) STACK(0))
 }  // namespace zombies
 void Reanim_TrackPictureMatrix(Animation* animation, int number, float* out);

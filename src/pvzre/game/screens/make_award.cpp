@@ -1,4 +1,5 @@
 // The screen after a level, with what was won or a note from the zombies: made and ended (re/screens.md).
+#include "framework/library.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -163,9 +164,9 @@ void AwardScreen_Destruct(AwardScreen* screen) {
     SetTable(screen, table::kAward);
     for (Button* button : {screen->start, screen->menu, screen->next}) Delete(button);
     RisingParts& parts = PartsOf(screen);
-    if (parts.first) FreeBlock(parts.first);
+    if (parts.first) Library_Delete(parts.first);
     parts.first = parts.end = parts.room = nullptr;
-    FreeBlock(parts.proxy);
+    Library_Delete(parts.proxy);
     Widget_Destruct(AsWidget(screen));
 }
 REPLACE_VOID(0x4084B0, 0, AwardScreen_Destruct, ecx)

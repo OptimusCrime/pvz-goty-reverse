@@ -3,10 +3,9 @@
 #include <algorithm>
 
 #include "framework/graphics/blit_stretch.h"
+#include "framework/library.h"
 
 namespace pvzre {
-ORIGINAL(0x6A2BA0, double, Turn_Cos, (double angle), STACK(1) STACK(0))
-ORIGINAL(0x6A45D0, double, Turn_Sin, (double angle), STACK(1) STACK(0))
 
 RectDouble* RectDouble_Intersection(const RectDouble* a, RectDouble* shared, const RectDouble* b);
 bool MemoryImage_GetRotatedBounds(MemoryPicture* ground, const float* x, const float* y, const Rect* part, const Rect* clip, double angle, RectDouble* bounds, float centreX, float centreY);
@@ -59,7 +58,7 @@ constexpr int kNoAlpha = -1;
 
 // `draw(pixel, mixed)` for every pixel that shows something of the source.
 template <class Word, class Pixels, class Draw> void EachTurned(const SurfaceGround<Word>& ground, Pixels from, int fromWidth, const Turn& t, int alpha, const Draw& draw) {
-    const double cosine = Turn_Cos(t.angle), sine = Turn_Sin(t.angle);
+    const double cosine = Library_Cos(t.angle), sine = Library_Sin(t.angle);
     const int stepX = static_cast<int>(cosine * kTurnOne), stepY = static_cast<int>(sine * kTurnOne);
     const int left = static_cast<int>(t.bounds.x), top = static_cast<int>(t.bounds.y);
     Word* row = ground.At(left, top);

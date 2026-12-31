@@ -1,6 +1,7 @@
 // The file of properties: named texts, numbers and switches for the program (re/framework_app.md).
 #include <bit>
 
+#include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
 
@@ -79,7 +80,7 @@ void PropertiesParser_Destruct(PropertiesParser* parser) {
 REPLACE_VOID(0x5FB5E0, 0, PropertiesParser_Destruct, ecx)
 PropertiesParser* PropertiesParser_Delete(PropertiesParser* parser, int flags) {
     PropertiesParser_Destruct(parser);
-    if (flags & 1) FreeBlock(parser);
+    if (flags & 1) Library_Delete(parser);
     return parser;
 }
 REPLACE(0x5FB400, 4, PropertiesParser_Delete, ecx, s0)

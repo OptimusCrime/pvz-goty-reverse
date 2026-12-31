@@ -1,5 +1,6 @@
 // Reading a font's description, and what is said about its mistakes (re/framework_fonts.md).
 #include "framework/graphics/font_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -12,7 +13,6 @@ constexpr int kParserLoad = 0x30;
 
 struct WideText { int unused; char16_t inside[8]; std::uint32_t size, capacity; };  // letters of two bytes
 THIS_AND(0x5C1E10, void, Wide_AssignLetters, (WideText* text, const char16_t* letters, int count), STACK(2) STACK(1))
-ORIGINAL(0x6A502D, int, Wide_Length, (const char16_t* letters), STACK(0))
 ORIGINAL(0x605A80, Text*, String_FromWide, (Text* text, const WideText* wide, bool* lost), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x421F40, Text*, String_Joined, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
@@ -21,11 +21,6 @@ ORIGINAL(0x421E90, Text*, String_TextAndLetters, (Text* result, const Text* text
 THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
 THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
 
-ORIGINAL(0x6A0FA1, void*, File_Open, (const char* name, const char* way), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, File_Close, (void* file), STACK(0))
-ORIGINAL(0x6A4B8F, int, File_AtEnd, (void* file), STACK(0))
-ORIGINAL(0x6A4B6F, int, File_ReadNumbers, (void* file, const char* pattern, int* first, int* second), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A4B6F, int, File_ReadLetter, (void* file, const char* pattern, char* letter, int* number), STACK(3) STACK(2) STACK(1) STACK(0))
 struct LetterPair { char from, to; };
 THIS_AND(0x5BE1D0, void, Mapped_Add, (FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair), STACK(2) STACK(1))
 
@@ -66,7 +61,7 @@ bool FontData_Load(FontData* data, void* program, const Text* file) {
     const char16_t* const kNothing = reinterpret_cast<const char16_t*>(0x6FBF84);
     if (data->loaded) return false;
     data->program = program;
-    Wide_AssignLetters(reinterpret_cast<WideText*>(&data->lineText), kNothing, Wide_Length(kNothing));
+    Wide_AssignLetters(reinterpret_cast<WideText*>(&data->lineText), kNothing, Library_WideLength(kNothing));
     {
         OwnText named, heading;
         String_LettersAndText(&named, kDescriptor, file);
@@ -96,15 +91,15 @@ bool FontData_LoadLegacy(FontData* data, Image* picture, const Text* file) {
     SharedImageRef_AssignImage(&layer->picture, picture);
     layer->defaultHeight = SharedImageRef_GetAsMemoryImage(&layer->picture)->height;
     layer->ascent = SharedImageRef_GetAsMemoryImage(&layer->picture)->height;
-    void* const widths = File_Open(LettersOf(*file), kRead);
+    void* const widths = Library_OpenFile(LettersOf(*file), kRead);
     if (!widths) return false;
     String_AssignString(&data->file, file);
-    File_ReadNumbers(widths, kTwoNumbers, &FontLayer_GetCharData(layer, ' ')->width, &layer->ascent);
+    Library_ReadTwoNumbers(widths, kTwoNumbers, &FontLayer_GetCharData(layer, ' ')->width, &layer->ascent);
     int x = 0;
-    while (!File_AtEnd(widths)) {
+    while (!Library_FileAtEnd(widths)) {
         char letter[2] = {};
         int width = 0;
-        File_ReadLetter(widths, kLetterAndNumber, letter, &width);
+        Library_ReadLetterAndNumber(widths, kLetterAndNumber, letter, &width);
         if (!letter[0]) break;
         CharData* shape = FontLayer_GetCharData(layer, letter[0]);
         shape->image = {x, 0, width, SharedImageRef_GetAsMemoryImage(&layer->picture)->height};
@@ -114,7 +109,7 @@ bool FontData_LoadLegacy(FontData* data, Image* picture, const Text* file) {
     MapMissing(data, layer, 'A', 'Z', kToSmall);
     MapMissing(data, layer, 'a', 'z', -kToSmall);
     data->loaded = true;
-    File_Close(widths);
+    Library_CloseFile(widths);
     return true;
 }
 REPLACE(0x5A7250, 8, FontData_LoadLegacy, ecx, s0, s1)

@@ -1,6 +1,7 @@
 // The program itself: how it is made, how it is closed and how it ends (re/data_details.md).
 #include <iterator>
 #include <string_view>
+#include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 #include "game/screens/make_shared.h"
 
@@ -31,7 +32,6 @@ struct TextList { void* proxy; int unused[4]; void* head; int count; };
 static_assert(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C);
 ORIGINAL(0x45C0F0, TextList*, Texts_Construct, (TextList* list), STACK(0))
 ORIGINAL(0x45C300, void, Texts_Clear, (TextList* list), REG(esi, 0))
-ORIGINAL(0x6A209A, std::int64_t, WholeSecondsNow, (std::int64_t* unused), STACK(0))
 inline void* PlayerList_Construct(void* list) { return Same<void*>(static_cast<PlayerList* (*)(PlayerList*)>(pvzre::PlayerList_Construct), list); }
 ORIGINAL(0x45C5B0, void, SmallPictures_Clear, (void* list), REG(esi, 0))
 
@@ -54,9 +54,9 @@ void* const g_loadPointer = reinterpret_cast<void*>(0x6D52A0);
 
 void EndTextList(TextList& list) {
     Texts_Clear(&list);
-    FreeBlock(list.head);
+    Library_Delete(list.head);
     list.head = nullptr;
-    FreeBlock(list.proxy);
+    Library_Delete(list.proxy);
 }
 template <class Screen> void EndScreen(App* app, Screen*& screen) {
     constexpr int kRemove = 0x10;
@@ -70,7 +70,7 @@ void SaveLevel(App* app) {
     Board_TrySave(app->board);
 }
 template <class Part> void FreePart(Part*& part) {
-    if (part) FreeBlock(part);
+    if (part) Library_Delete(part);
     part = nullptr;
 }
 }  // namespace
@@ -99,7 +99,7 @@ App* GameApp_Construct(App* app) {
     app->height = kScreenHeight;
     FieldAt<int>(app, at::kColourDepth) = kColours;
     app->counter = 0;
-    FieldAt<int>(app, at::kStarted) = static_cast<int>(WholeSecondsNow(nullptr));
+    FieldAt<int>(app, at::kStarted) = static_cast<int>(Library_LongSeconds(nullptr));
     app->soundVolume = 0.85;
     app->masterVolume = 0.5524999797344208;
     app->mute = false;
@@ -113,7 +113,7 @@ App* GameApp_Construct(App* app) {
     SetText(FieldAt<Text>(app, at::kTitle), &title);
 
     app->player = nullptr;
-    app->mowersLeft = static_cast<int*>(NewBlock(sizeof(int)));
+    app->mowersLeft = static_cast<int*>(Library_New(sizeof(int)));
     *app->mowersLeft = 0;
     app->fromSavedLevel = true;
     app->mode = {};
@@ -121,7 +121,7 @@ App* GameApp_Construct(App* app) {
     RegisterTriangleDrawers();
     FieldAt<int>(app, at::kWorkDone) = 0;
     constexpr int kPlayerListSize = 0x2C, kNobody = -1, kPointerPicture = 104;
-    FieldAt<void*>(app, at::kPlayers) = PlayerList_Construct(NewBlock(kPlayerListSize));
+    FieldAt<void*>(app, at::kPlayers) = PlayerList_Construct(Library_New(kPlayerListSize));
     app->neighbourAnimation = 0;
     app->neighbour = 0;
     app->neighbourLine = kNobody;
@@ -142,8 +142,8 @@ void GameApp_Destruct(App* app) {
         app->board = nullptr;
     }
     EndScreen(app, app->title);
-    FreeBlock(app->sounds);
-    FreeBlock(app->music);
+    Library_Delete(app->sounds);
+    Library_Delete(app->music);
     for (TypedWord* const word : app->typedWords)
         if (word) Input_DeleteWord(word);
     EndScreen(app, app->mainMenu);
@@ -152,7 +152,7 @@ void GameApp_Destruct(App* app) {
     EndScreen(app, app->awardScreen);
     EndScreen(app, app->credits);
     Delete(FieldAt<void*>(app, at::kPlayers));
-    FreeBlock(app->mowersLeft);
+    Library_Delete(app->mowersLeft);
     {
         constexpr int kFreeGroup = 0x18;
         OwnText everything(g_textNothing);
@@ -184,7 +184,7 @@ void GameApp_Shutdown(App* app) {
     SexyAppBase_ProcessSafeDeleteList(app);
     if (app->poolSurface) {
         Delete(app->poolSurface->unused[1]);
-        FreeArray(app->poolSurface->unused[0]);
+        Library_DeleteArray(app->poolSurface->unused[0]);
         FreePart(app->poolSurface);
     }
     FreePart(app->garden);

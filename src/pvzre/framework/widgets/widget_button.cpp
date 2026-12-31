@@ -1,4 +1,5 @@
 // Buttons, links and check boxes (re/framework_input.md).
+#include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/object_calls.h"
 
@@ -23,7 +24,7 @@ void ReplaceFont(void*& own, void* font) {
 // A font of the system, for what was given none.
 void* FallbackFont(App* app, int size, bool bold) {
     constexpr int kSystemFont = 0x20;
-    void* room = Widget_NewBlock(kSystemFont);
+    void* room = Library_New(kSystemFont);
     if (!room) return nullptr;
     Text name;
     Label_FromLetters(&name, g_fallbackFont);

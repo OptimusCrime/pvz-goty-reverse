@@ -2,9 +2,6 @@
 #include "game_string.h"
 
 namespace pvzre::containers {
-ORIGINAL(0x6A2514, int, Crt_ToUpper, (int letter), STACK(0))
-ORIGINAL(0x6A2987, int, Crt_ToLower, (int letter), STACK(0))
-ORIGINAL(0x6A0A3F, int, Crt_IsSpace, (int letter), STACK(0))
 
 template <class Change> String* Changed(String* result, const String* text, Change change) {
     String changed;

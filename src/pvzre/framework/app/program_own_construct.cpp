@@ -1,5 +1,6 @@
 // The kind of program that the maker's games have in common, above the framework's: making it and taking it apart (re/framework_base.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -7,8 +8,6 @@ Program* SexyAppBase_Construct(Program* program);
 void SexyAppBase_Destruct(Program* program);
 namespace {
 ORIGINAL(0x5FDA20, void*, Internet_Construct, (void* internet), REG(ecx, 0))
-ORIGINAL(0x6A19B0, char*, Library_CopyLetters, (char* to, const char* from, std::size_t most), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0E1B, int, Library_Number, (const char* letters), STACK(0))
 constexpr int kProgramTable = 0x70346C, kListenerTable = 0x703618;
 Program*& g_ownProgram = *reinterpret_cast<Program**>(0x731DA0);
 const char* const& g_build = *reinterpret_cast<const char* const*>(0x7230D0);  // the number of the build in 8 letters, then its date
@@ -21,7 +20,7 @@ void ReadBuild(Program* program) {
     constexpr int kNumberLetters = 8;
     char number[kNumberLetters + 1]{};
     Library_CopyLetters(number, g_build, kNumberLetters);
-    program->buildNumber = Library_Number(number);
+    program->buildNumber = Library_ToNumber(number);
     if (program->buildNumber != 0) String_AssignC(&program->buildDate, g_build + kNumberLetters);
 }
 }  // namespace
@@ -46,7 +45,7 @@ Program* SexyApp_Construct(Program* program) {
     }
     String_AssignC(&program->maker, "PopCap");
     String_AssignC(&program->makerFolder, "PopCap Games");
-    void* const room = NewBlock(kInternetSize);
+    void* const room = Library_New(kInternetSize);
     program->internet = room ? Internet_Construct(room) : nullptr;
     program->testLogin = nullptr;
     program->all[kHasInternet] = 0;
@@ -68,7 +67,7 @@ REPLACE_VOID(0x637FE0, 0, SexyApp_Destruct, ecx)
 Program* SexyApp_Delete(Program* program, int flags) {
     constexpr int kAlsoFree = 1;
     SexyApp_Destruct(program);
-    if (flags & kAlsoFree) FreeBlock(program);
+    if (flags & kAlsoFree) Library_Delete(program);
     return program;
 }
 REPLACE(0x637FB0, 4, SexyApp_Delete, ecx, s0)

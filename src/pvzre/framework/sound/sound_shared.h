@@ -108,5 +108,4 @@ void DSoundManager_ReleaseChannels(SoundManager* manager);
 void DSoundManager_ReleaseSounds(SoundManager* manager);
 Voice* DSoundInstance_Construct(Voice* voice, SoundManager* manager, void* source);
 void FMod_ReleaseReference();
-ORIGINAL(0x6A0C42, void, Sound_DestroyAll, (void* first, int size, int count, void* destroy), STACK(3) STACK(2) STACK(1) STACK(0))
 }  // namespace pvzre

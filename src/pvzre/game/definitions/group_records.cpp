@@ -1,4 +1,5 @@
 // What the list keeps of each picture, sound and font: made empty, freed, entered (re/resources.md, re/data_details.md).
+#include "framework/library.h"
 #include "game/definitions/group_shared.h"
 
 namespace pvzre {
@@ -38,7 +39,7 @@ REPLACE(0x51F660, 4, ResourceRecord_Construct, s0)
 void ResourceRecord_Destruct(ResourceRecord* record) {
     record->table = g_recordTable;
     AttributeMap_Free(&record->attributes);
-    Crt_Delete(record->attributes);
+    Library_Delete(record->attributes);
     FreeText(record->path);
     FreeText(record->group);
     FreeText(record->id);
@@ -47,7 +48,7 @@ REPLACE_VOID(0x51F4C0, 0, ResourceRecord_Destruct, ecx)
 
 ResourceRecord* ResourceRecord_Delete(ResourceRecord* record, int how) {
     ResourceRecord_Destruct(record);
-    if (how & 1) Crt_Delete(record);
+    if (how & 1) Library_Delete(record);
     return record;
 }
 REPLACE(0x51F620, 4, ResourceRecord_Delete, ecx, s0)
@@ -70,7 +71,7 @@ void Picture_FreeAnimData(CellMovement* cells) {
     for (int i = 3; i >= 0; --i) {
         NumberList& list = cells->lists[i];
         const bool grows = i % 2 != 0;  // the other two have a fixed size and are left as they are
-        if (list.items || !grows) Crt_Delete(list.items);
+        if (list.items || !grows) Library_Delete(list.items);
         if (grows) list.items = list.end = list.roomEnd = nullptr;
     }
 }
@@ -88,14 +89,14 @@ REPLACE_VOID(0x51F720, 4, PictureRecord_Destruct, s0)
 
 PictureRecord* PictureRecord_Delete(PictureRecord* record, int how) {
     PictureRecord_Destruct(record);
-    if (how & 1) Crt_Delete(record);
+    if (how & 1) Library_Delete(record);
     return record;
 }
 REPLACE(0x51F640, 4, PictureRecord_Delete, ecx, s0)
 
 // A picture that the program itself has loaded: later requests find it by its name.
 void Resources_EnterPicture(ResourceManager* manager, const Text* name, const SharedPicture* picture) {
-    PictureRecord* const record = PictureRecord_Construct(static_cast<PictureRecord*>(NewRecord(sizeof(PictureRecord))));
+    PictureRecord* const record = PictureRecord_Construct(static_cast<PictureRecord*>(Library_New(sizeof(PictureRecord))));
     SharedImageRef_Assign(&record->picture, picture);
     definitions::String_AssignPart(&record->path, name, 0, kToTheEnd);
     struct Entry { OwnText name; ResourceRecord* record; } entry;

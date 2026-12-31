@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
 namespace pvzre {
@@ -27,11 +28,6 @@ struct SharedCache; bool SharedCache_Announce(SharedCache* cache, std::uint8_t* 
 struct SharedCache; void SharedCache_CloseWrite(SharedCache* cache, std::uint8_t* entry);
 struct SharedCache; struct Text; void SharedCache_SendRequest(SharedCache* cache, const Text* name, const Text* kind, const Text* words);
 namespace {
-ORIGINAL(0x6A0FA1, void*, Disk_OpenFile, (const char* path, const char* mode), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, Disk_CloseFile, (void* file), STACK(0))
-ORIGINAL(0x6A14CA, int, Disk_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x68EAD7, void*, NewRoom, (std::size_t size), STACK(0))
-ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
 inline bool Shared_OpenRead(void* cache, const Text* path, const Text* kind, std::uint8_t** room, int* size) { return Same<bool>(static_cast<bool (*)(SharedCache*, const Text*, const Text*, std::uint8_t**, int*)>(pvzre::SharedCache_OpenRead), cache, path, kind, room, size); }
 inline void Shared_CloseRead(void* cache, std::uint8_t* room) { return Same<void>(static_cast<void (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_CloseRead), cache, room); }
 inline std::uint8_t* Shared_OpenWrite(void* cache, const Text* path, const Text* kind, int size) { return Same<std::uint8_t*>(static_cast<std::uint8_t* (*)(SharedCache*, const Text*, const Text*, int)>(pvzre::SharedCache_OpenWrite), cache, path, kind, size); }
@@ -68,13 +64,13 @@ bool SexyAppBase_WriteBytesToFile(Program* program, const Text* path, const void
         LocalText folder([path](Text* t) { File_GetFolder(t, path, false); });
         File_MakeFolders(&folder);
     }
-    void* const file = Disk_OpenFile(Letters(*path), "w+b");
+    void* const file = Library_OpenFile(Letters(*path), "w+b");
     if (!file) {
         RecordAnswer(program, Recorded::FileWritten, false);
         return false;
     }
-    Disk_Write(data, 1, size, file);
-    Disk_CloseFile(file);
+    Library_WriteFile(data, 1, size, file);
+    Library_CloseFile(file);
     RecordAnswer(program, Recorded::FileWritten, true);
     Share(program, path, data, size, true);
     return true;
@@ -124,7 +120,7 @@ bool App_ReadBuffer(Program* program, const Text* path, Buffer* buffer, bool unr
     PakFile_Seek(file, 0, kEnd);
     const int size = PakFile_Tell(file);
     PakFile_Seek(file, 0, kStart);
-    auto* const data = static_cast<std::uint8_t*>(NewRoom(size));
+    auto* const data = static_cast<std::uint8_t*>(Library_NewArray(size));
     PakFile_Read(data, 1, size, file);
     PakFile_Close(file);
     Buffer_Clear(buffer);
@@ -135,7 +131,7 @@ bool App_ReadBuffer(Program* program, const Text* path, Buffer* buffer, bool unr
         Buffer_WriteLong(&program->recording, size);
         Buffer_WriteBytes(&program->recording, data, size);
     }
-    FreeRow(data);
+    Library_DeleteArray(data);
     return true;
 }
 REPLACE(0x5D3760, 12, App_ReadBuffer, ecx, s0, s1, s2)

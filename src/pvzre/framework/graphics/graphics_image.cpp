@@ -1,5 +1,6 @@
 // Pictures: what all kinds share, and the times and order of their cells (re/framework_drawing.md, re/framework_textures.md).
 #include "framework/graphics/graphics_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -10,7 +11,7 @@ void Fill(Image* image, const Rect& place, const Colour* colour, DrawMode mode) 
 void DropAnimation(Image* image) {
     if (!image->animation) return;
     AnimInfo_Destruct(image->animation);
-    Widget_FreeBlock(image->animation);
+    Library_Delete(image->animation);
 }
 }  // namespace
 
@@ -105,7 +106,7 @@ Image* Image_ConstructCopy(Image* image, const Image* from) {
     image->rows = from->rows;
     image->columns = from->columns;
     image->drawn = false;
-    image->animation = from->animation ? AnimInfo_Copy(static_cast<AnimInfo*>(Widget_NewBlock(sizeof(AnimInfo))), from->animation) : nullptr;
+    image->animation = from->animation ? AnimInfo_Copy(static_cast<AnimInfo*>(Library_New(sizeof(AnimInfo))), from->animation) : nullptr;
     return image;
 }
 REPLACE(0x5A10C0, 4, Image_ConstructCopy, ecx, s0)
@@ -125,7 +126,7 @@ void Image_CopyAttributes(Image* image, const Image* from) {
     image->rows = from->rows;
     DropAnimation(image);
     image->animation = nullptr;
-    if (from->animation) image->animation = AnimInfo_Copy(static_cast<AnimInfo*>(Widget_NewBlock(sizeof(AnimInfo))), from->animation);
+    if (from->animation) image->animation = AnimInfo_Copy(static_cast<AnimInfo*>(Library_New(sizeof(AnimInfo))), from->animation);
 }
 REPLACE_VOID(0x5A1800, 4, Image_CopyAttributes, ecx, s0)
 

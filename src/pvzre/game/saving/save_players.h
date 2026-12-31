@@ -2,24 +2,13 @@
 // The files of single players and the list of them (re/user_file.md, re/data_details.md): readers, writers and the sorted tree of records.
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
 // The program's library
-ORIGINAL(0x68EAD7, void*, Memory_NewArray, (std::uint32_t size), STACK(0))
-ORIGINAL(0x6A00DB, void, Memory_Free, (void* block), STACK(0))
-ORIGINAL(0x6A7576, void, Error_Throw, (void* error, std::uint32_t kind), STACK(1) STACK(0))
 struct LibraryError { void* table; int rest[2]; };
-ORIGINAL(0x6A134B, std::uint32_t, File_Read, (void* to, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A14CA, std::uint32_t, File_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0FA1, void*, File_Open, (const char* name, const char* way), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, File_Close, (void* file), STACK(0))
-ORIGINAL(0x6A1671, int, File_Seek, (void* file, int to, int from), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A1893, std::uint32_t, File_Place, (void* file), STACK(0))
-ORIGINAL(0x6A1EC4, void, Program_End, (int code), STACK(0))
-ORIGINAL(0x6A0E1B, int, Letters_ToNumber, (const char* letters), STACK(0))
-ORIGINAL(0x6A0DB3, int, Letters_CompareAnyCase, (const char* first, const char* second), STACK(1) STACK(0))
 ORIGINAL(0x421E90, Text*, String_JoinLetters, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x405F00, void, String_FromLetters, (Text* text, const char* letters), STACK(1) REG(ecx, 0))
 // Files of the program
@@ -48,7 +37,7 @@ inline void Fail(const char* words, const char* heading) {
     void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kMainWindow) : nullptr;
     if (!window) window = (*reinterpret_cast<void*(__stdcall**)()>(0x6D53DC))();
     (*reinterpret_cast<int(__stdcall**)(void*, const char*, const char*, int)>(0x6D52A4))(window, words, heading, kWarningSign);
-    Program_End(0);
+    Library_Exit(0);
 }
 
 void DataReader_Read(DataReader* reader, void* to, int count);
@@ -84,8 +73,8 @@ struct BufferReader : DataReader {
 struct MemoryWriter : DataWriter {
     static constexpr int kFirstRoom = 32;
     MemoryWriter() : DataWriter{g_writerTable, nullptr, nullptr, 0, 0} {
-        Memory_Free(nullptr);
-        memory = static_cast<char*>(Memory_NewArray(kFirstRoom));
+        Library_DeleteArray(nullptr);
+        memory = static_cast<char*>(Library_NewArray(kFirstRoom));
         room = kFirstRoom;
     }
     ~MemoryWriter() { FileWriter_Destruct(this); }
@@ -147,7 +136,7 @@ struct PlayerPair { union { char all[0x64A8];
 struct PlayerList { void* table; PlayerMap map; int nextNumber, nextUse; };
 struct NewPlayer : Player {  // without a name
     NewPlayer() { Name()->capacity = 15; Name()->size = 0; Name()->inside[0] = 0; Player_Reset(this); }
-    ~NewPlayer() { if (Name()->capacity >= 16) FreeBlock(Name()->elsewhere); }
+    ~NewPlayer() { if (Name()->capacity >= 16) Library_Delete(Name()->elsewhere); }
     Text* Name() { return reinterpret_cast<Text*>(this); }
 };
 static_assert(sizeof(PlayerMap) == 0x20 && sizeof(PlayerList) == 0x2C);

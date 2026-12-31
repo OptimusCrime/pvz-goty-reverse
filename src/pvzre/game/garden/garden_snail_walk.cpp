@@ -1,6 +1,7 @@
 // The garden's snail on its way: where it goes, how it crawls, turns and picks up coins (re/garden.md).
 #include <cmath>
 
+#include "framework/library.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -136,12 +137,12 @@ void CollectNearCoins(Garden* garden, const GridItem* snail) {
 
 void ZenGarden_UpdateSnail(Garden* garden, GridItem* snail) {
     Animation* body = &AnimationOf(garden->app, snail->animation);
-    const int now = SecondsNow(nullptr);
+    const int now = Library_Seconds(nullptr);
     if (garden->app->player->snailFedAt > now || garden->app->player->bought[wares::kSnail] > now) {  // the clock was set back
         garden->app->player->bought[wares::kSnail] = 2;
         garden->app->player->snailFedAt = 0;
     }
-    const bool chocolate = SecondsNow(nullptr) - garden->app->player->snailFedAt < kHour;
+    const bool chocolate = Library_Seconds(nullptr) - garden->app->player->snailFedAt < kHour;
     ZenGarden_SnailTrail(garden, snail, chocolate);
     if (snail->look == kGoesIn) {
         if (body->loops > 0) ZenGarden_SnailSleep(garden, snail, 20);

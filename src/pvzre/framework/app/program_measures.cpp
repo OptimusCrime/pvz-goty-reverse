@@ -4,14 +4,12 @@
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
 #include "framework/containers/game_memory.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
 std::int64_t PerfTimer_GetCPUSpeed();
 namespace {
-ORIGINAL(0x6A154C, int, Library_PrintReal, (char* room, const char* pattern, double number), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A154C, int, Library_PrintPart, (char* room, const char* pattern, const char* name, int calls, double percent, int digits, double time, int meanDigits, double mean, int longestDigits, double longest),
-         STACK(14) STACK(13) STACK(12) STACK(11) STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 struct TimeMark { const char* name; int unused; std::int64_t at; bool begins; };  // in steps of the processor's clock
 struct MarkList { void* owner; TimeMark* first; TimeMark* behind; TimeMark* room; int Count() const { return static_cast<int>(behind - first); } };
 struct PartTimes { const char* name; int unused; std::int64_t begun, steps; double time, longest; int depth, calls; };
@@ -59,7 +57,7 @@ REPLACE_VOID(0x5FCE00, 0, Perf_AddRecord, s0)
 void Perf_CollateRecords() {
     const std::uint64_t begun = __rdtsc();
     for (int i = 0; i < g_markCount; ++i) {
-        if (i >= g_marks.Count()) containers::PlaceInvalid();
+        if (i >= g_marks.Count()) Library_PlaceInvalid();
         Perf_AddRecord(&g_marks.first[i]);
     }
     g_markCount = 0;

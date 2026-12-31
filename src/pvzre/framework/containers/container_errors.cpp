@@ -1,17 +1,18 @@
 // The records of the errors that the library throws.
+#include "framework/library.h"
 #include "game_vector.h"
 
 namespace pvzre::containers {
-ExceptionRecord* NoMemory_Construct(ExceptionRecord* error, const char* text) { Exception_Construct(error, &text); error->table = kBadAllocTable; return error; }
+ExceptionRecord* NoMemory_Construct(ExceptionRecord* error, const char* text) { Library_ErrorConstructWithWords(error, &text); error->table = kBadAllocTable; return error; }
 REPLACE(0x405AF0, 4, NoMemory_Construct, ecx, s0)
-ExceptionRecord* NoMemory_Copy(ExceptionRecord* error, const ExceptionRecord* other) { Exception_Copy(error, other); error->table = kBadAllocTable; return error; }
+ExceptionRecord* NoMemory_Copy(ExceptionRecord* error, const ExceptionRecord* other) { Library_ErrorCopy(error, other); error->table = kBadAllocTable; return error; }
 REPLACE(0x405B50, 4, NoMemory_Copy, ecx, s0)
-void NoMemory_Destruct(ExceptionRecord* error) { error->table = kBadAllocTable; Exception_Destruct(error); }
+void NoMemory_Destruct(ExceptionRecord* error) { error->table = kBadAllocTable; Library_ErrorDestruct(error); }
 REPLACE_VOID(0x405B10, 0, NoMemory_Destruct, ecx)
 ExceptionRecord* NoMemory_Delete(ExceptionRecord* error, int flags) {
     error->table = kBadAllocTable;
-    Exception_Destruct(error);
-    if (flags & kFreeBlock) DeleteBytes(error);
+    Library_ErrorDestruct(error);
+    if (flags & kFreeBlock) Library_Delete(error);
     return error;
 }
 REPLACE(0x405B20, 4, NoMemory_Delete, ecx, s0)
@@ -23,7 +24,7 @@ void LogicError_Destruct(LogicError* error) { DestructError(error); }
 REPLACE_VOID(0x40AE30, 0, LogicError_Destruct, ecx)
 LogicError* LogicError_Delete(LogicError* error, int flags) {
     DestructError(error);
-    if (flags & kFreeBlock) DeleteBytes(error);
+    if (flags & kFreeBlock) Library_Delete(error);
     return error;
 }
 REPLACE(0x40AF70, 4, LogicError_Delete, ecx, s0)

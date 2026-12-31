@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "framework/graphics/directdraw_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 struct NativeDisplay;
@@ -25,7 +26,6 @@ constexpr int kUsualFrequency = 60, kMillisecondsPerSecond = 1000, kUsualCursorS
 
 THIS_AND(0x6052A0, void, CriticalSection_Construct, (CriticalSection* section), )
 THIS_AND(0x6052C0, void, CriticalSection_Destruct, (CriticalSection* section), )
-ORIGINAL(0x6A00DB, void, Array_Free, (void* block), STACK(0))
 THIS_AND(0x405F00, Text*, String_FromLetters, (Text* text, const char* letters), STACK(1))
 THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
 ORIGINAL(0x607010, Text*, Text_FormatTwo, (Text* result, const char* pattern, const char* first, const char* second), STACK(3) STACK(2) STACK(1) STACK(0))
@@ -65,7 +65,7 @@ DDInterface* DDInterface_Construct(DDInterface* drawing, char* app) {
     drawing->frequency = kUsualFrequency;
     drawing->millisecondsPerFrame = kMillisecondsPerSecond / kUsualFrequency;
     std::fill(std::begin(drawing->stretching), std::end(drawing->stretching), nullptr);
-    drawing->card = D3DInterface_Construct(static_cast<D3DInterface*>(Widget_NewBlock(sizeof(D3DInterface))));
+    drawing->card = D3DInterface_Construct(static_cast<D3DInterface*>(Library_New(sizeof(D3DInterface))));
     drawing->tester = nullptr;
 
     // the two ways to start DirectDraw, from its library
@@ -100,7 +100,7 @@ REPLACE_VOID(0x5621E0, 0, DDInterface_FreeImageSet, ecx)
 
 void DDInterface_Destruct(DDInterface* drawing) {
     drawing->table = kDrawingTable;
-    for (int* table : drawing->limits) Array_Free(table);
+    for (int* table : drawing->limits) Library_DeleteArray(table);
     DDInterface_CleanUp(drawing);
     // both stay set: nothing looks at them any more
     if (drawing->card) CallVirtual<void*>(drawing->card, kDestroy, 1);
@@ -191,7 +191,7 @@ bool DDInterface_TestDirect3D(DDInterface* drawing, void* window) {
     const auto wish = [&](int at) { return *reinterpret_cast<const bool*>(drawing->app + at); };
     const auto number = [&](int at) { return *reinterpret_cast<const int*>(drawing->app + at); };
     if (drawing->tester || (!wish(kTestCard) && !wish(kUseCard))) return false;
-    Tester* const tester = drawing->tester = D3DTester_Construct(static_cast<Tester*>(Widget_NewBlock(sizeof(Tester))));
+    Tester* const tester = drawing->tester = D3DTester_Construct(static_cast<Tester*>(Library_New(sizeof(Tester))));
     D3DTester_SetMemoryLimits(tester, number(kLeastMemory), number(kWantedMemory));
     D3DTester_TestOrReadResults(tester, window, drawing->directDraw);
     if (wish(kUseCard) && D3DTester_HasNoErrorText(tester)) drawing->usesCard = true;

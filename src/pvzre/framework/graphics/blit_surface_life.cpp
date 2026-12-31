@@ -1,5 +1,6 @@
 // Pictures on a surface from beginning to end, and their pixels read back (re/framework_drawing.md).
 #include "framework/graphics/blit_surface.h"
+#include "framework/library.h"
 
 namespace pvzre {
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForApp(MemoryPicture* picture, void* app);
@@ -26,7 +27,6 @@ ORIGINAL(0x564F20, void, DDInterface_AddImage, (ScreenInterface* screen, Surface
 ORIGINAL(0x564FA0, void, DDInterface_RemoveImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
 struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool Surface_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
-ORIGINAL(0x69FD0A, void, Surface_DeleteObject, (void* object), STACK(0))
 
 namespace {
 void* const kSurfacePictureTable = reinterpret_cast<void*>(0x6FDCC4);
@@ -75,7 +75,7 @@ REPLACE_VOID(0x571D00, 0, DDImage_Destruct, ecx)
 
 SurfacePicture* DDImage_Delete(SurfacePicture* picture, unsigned how) {
     DDImage_Destruct(picture);
-    if (how & 1) Surface_DeleteObject(picture);
+    if (how & 1) Library_Delete(picture);
     return picture;
 }
 REPLACE(0x571C50, 4, DDImage_Delete, ecx, s0)
@@ -204,7 +204,7 @@ void DDImage_CommitBits(SurfacePicture* picture) {
 REPLACE_VOID(0x57B0E0, 0, DDImage_CommitBits, ecx)
 
 void DDImage_Create(SurfacePicture* picture, int width, int height) {
-    Blit_FreeBlock(picture->bits);
+    Library_DeleteArray(picture->bits);
     picture->width = width;
     picture->height = height;
     picture->bits = nullptr;

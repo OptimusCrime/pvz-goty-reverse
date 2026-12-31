@@ -1,5 +1,6 @@
 // The program's record: what is in it before anything has been read (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -221,9 +222,9 @@ Program* SexyAppBase_Construct(Program* program) {
     SetLetters(program);
     SetUsualTexts(program);
     SetRecording(program);
-    void* const windows = NewBlock(kWindowsSize);
+    void* const windows = Library_New(kWindowsSize);
     program->windows = windows ? WindowManager_Construct(windows, program) : nullptr;
-    void* const resources = NewBlock(kResourcesSize);
+    void* const resources = Library_New(kResourcesSize);
     program->resources = resources ? ResourceManager_Construct(resources, program) : nullptr;
     program->thread = 0;
     program->onTablet = Call<int>(kMeasure, kTabletMeasure) != 0;

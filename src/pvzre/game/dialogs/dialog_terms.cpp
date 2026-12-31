@@ -1,4 +1,5 @@
 // What the player agrees to before making faces (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -42,7 +43,7 @@ void Place(StoneButton* button, int x, const Picture* picture) {
     CallVirtual<void>(button, kResize, x, 344, Picture_Width(const_cast<Picture*>(picture)), Picture_Height(const_cast<Picture*>(picture)));
 }
 StoneButton* NewStone(AvatarTermsDialog* dialog, int id, Picture* picture, Picture* lit) {
-    StoneButton* const button = Button_Construct(static_cast<StoneButton*>(NewBlock(sizeof(StoneButton))), id);
+    StoneButton* const button = Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id);
     button->picture = picture;
     button->pictureOver = lit;
     button->pictureDown = nullptr;
@@ -81,7 +82,7 @@ void* AvatarTermsDialog_Construct(void* place, App* app) {
     CallVirtual<void>(dialog->agreed, slot::SetValue, false, false);
     dialog->accept = NewStone(dialog, kAccept, g_accept, g_acceptLit);
     dialog->refuse = NewStone(dialog, kRefuse, g_refuse, g_refuseLit);
-    dialog->slider = Slider_Construct(static_cast<Slider*>(NewBlock(sizeof(Slider))), g_track, g_thumb, kSlider, &dialog->sliderListener);
+    dialog->slider = Slider_Construct(static_cast<Slider*>(Library_New(sizeof(Slider))), g_track, g_thumb, kSlider, &dialog->sliderListener);
     CallVirtual<void>(dialog->slider, slot::SetValue, 0.0);
     dialog->slider->lying = false;
     Put(dialog->slider, 500, 140, Picture_Width(g_thumb), Picture_Height(g_track));

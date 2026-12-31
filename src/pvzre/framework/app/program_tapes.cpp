@@ -1,5 +1,6 @@
 // The file of a recording, and what the command line says about recordings (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
 namespace pvzre {
@@ -11,10 +12,6 @@ void Buffer_SeekFront(Buffer* buffer);
 void Random_GlobalSeed(std::uint32_t seed);
 struct Text; int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes);
 namespace {
-ORIGINAL(0x6A14CA, int, Disk_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x68EAD7, void*, NewRoom, (std::size_t size), STACK(0))
-ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
-ORIGINAL(0x6A0E1B, int, Library_Number, (const char* letters), STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
 inline int Program_RemoveOldDemos(const Text* start, int kept, bool removes) { return Same<int>(static_cast<int (*)(const Text*, int, bool)>(pvzre::SexyAppBase_RemoveOldDemos), start, kept, removes); }
 struct Marker { Text name; int update; };  // a place in the recording with a name
@@ -26,23 +23,23 @@ constexpr const char* kInvalid = "Invalid demo file.";
 struct DiskFile {
     void* file;
     ~DiskFile() { Close(); }
-    void Close() { if (file) Disk_Close(file); file = nullptr; }
-    template <class T> void Write(const T& value) const { Disk_Write(&value, sizeof value, 1, file); }
-    template <class T> void Read(T& value) const { Disk_Read(&value, sizeof value, 1, file); }
+    void Close() { if (file) Library_CloseFile(file); file = nullptr; }
+    template <class T> void Write(const T& value) const { Library_WriteFile(&value, sizeof value, 1, file); }
+    template <class T> void Read(T& value) const { Library_ReadFile(&value, sizeof value, 1, file); }
 };
 Ring<Marker>& MarkersOf(Program* program) { return *reinterpret_cast<Ring<Marker>*>(program->all + 0x62C); }
 }  // namespace
 
 void SexyAppBase_WriteDemoBuffer(Program* program) {
     if (!program->records) return;
-    DiskFile to{Disk_Open(Letters(program->recordingPath), "w+b")};
+    DiskFile to{Library_OpenFile(Letters(program->recordingPath), "w+b")};
     if (!to.file) return;
     to.Write(kMark);
     to.Write(kVersion);
     to.Write(program->seed);
     const auto length = static_cast<std::uint16_t>(Length(program->version));
     to.Write(length);
-    Disk_Write(Letters(program->version), 1, Length(program->version), to.file);
+    Library_WriteFile(Letters(program->version), 1, Length(program->version), to.file);
     LocalBuffer markers;
     const Ring<Marker>& ring = MarkersOf(program);
     Buffer_WriteLong(&markers, ring.count);
@@ -52,17 +49,17 @@ void SexyAppBase_WriteDemoBuffer(Program* program) {
     }
     const int size = Buffer_GetLength(&markers);
     to.Write(size);
-    Disk_Write(Buffer_GetData(&markers), size, 1, to.file);
+    Library_WriteFile(Buffer_GetData(&markers), size, 1, to.file);
     const int updates = program->updates;
     to.Write(updates);
     const int recorded = Buffer_GetLength(&program->recording);
-    Disk_Write(Buffer_GetData(&program->recording), 1, recorded, to.file);
+    Library_WriteFile(Buffer_GetData(&program->recording), 1, recorded, to.file);
     to.Close();
 }
 REPLACE_VOID(0x5CDCA0, 0, SexyAppBase_WriteDemoBuffer, ecx)
 
 bool SexyAppBase_ReadDemoBuffer(Program* program, Text* error) {
-    const DiskFile from{Disk_Open(Letters(program->recordingPath), "rb")};
+    const DiskFile from{Library_OpenFile(Letters(program->recordingPath), "rb")};
     if (!from.file) {
         LocalText said([program](Text* t) { String_ConcatCText(t, "Demo file not found: ", &program->recordingPath); });
         String_AssignString(error, &said);
@@ -83,7 +80,7 @@ bool SexyAppBase_ReadDemoBuffer(Program* program, Text* error) {
     from.Read(length);
     if (length > kLongest) length = kLongest;
     char name[kLongest + 1];
-    Disk_Read(name, 1, length, from.file);
+    Library_ReadFile(name, 1, length, from.file);
     name[length] = 0;
     if (!Equal(program->version, name)) {
         LocalText other(static_cast<const char*>(name));
@@ -92,18 +89,18 @@ bool SexyAppBase_ReadDemoBuffer(Program* program, Text* error) {
         String_AssignString(error, &whole);
         return false;
     }
-    const int place = Disk_Tell(from.file);
-    Disk_Seek(from.file, 0, kFromEnd);
-    int left = Disk_Tell(from.file) - place;
-    Disk_Seek(from.file, place, kFromStart);
+    const int place = Library_TellFile(from.file);
+    Library_SeekFile(from.file, 0, kFromEnd);
+    int left = Library_TellFile(from.file) - place;
+    Library_SeekFile(from.file, place, kFromStart);
     if (version >= kWithMarkers) {
         int size;
         from.Read(size);
         left -= sizeof size;
         if (size >= left) return invalid();
         LocalBuffer markers;
-        auto* const data = static_cast<std::uint8_t*>(NewRoom(size));
-        Disk_Read(data, 1, size, from.file);
+        auto* const data = static_cast<std::uint8_t*>(Library_NewArray(size));
+        Library_ReadFile(data, 1, size, from.file);
         Buffer_WriteBytes(&markers, data, size);
         Buffer_SeekFront(&markers);
         const int count = Buffer_ReadLong(&markers);
@@ -123,16 +120,16 @@ bool SexyAppBase_ReadDemoBuffer(Program* program, Text* error) {
         }
         if (read != count) return invalid();  // slip of the original: the room is not given back
         left -= size;
-        FreeRow(data);
+        Library_DeleteArray(data);
     }
     from.Read(program->recordedLength);
     left -= sizeof program->recordedLength;
     if (left <= 0) return invalid();
-    auto* const data = static_cast<std::uint8_t*>(NewRoom(left));
-    Disk_Read(data, 1, left, from.file);
+    auto* const data = static_cast<std::uint8_t*>(Library_NewArray(left));
+    Library_ReadFile(data, 1, left, from.file);
     Buffer_WriteBytes(&program->recording, data, left);
     Buffer_SeekFront(&program->recording);
-    FreeRow(data);
+    Library_DeleteArray(data);
     return true;
 }
 REPLACE(0x5CD540, 4, SexyAppBase_ReadDemoBuffer, ecx, s0)
@@ -163,13 +160,13 @@ void SexyAppBase_CommandLineArgument(Program* program, const Text* name, const T
     constexpr int kKeptWithoutNumber = 5;
     if (Equal(*name, "-play")) Choose(program, false);
     else if (Equal(*name, "-recnum")) {
-        int kept = Library_Number(Letters(*value));
+        int kept = Library_ToNumber(Letters(*value));
         if (kept <= 0) kept = kKeptWithoutNumber;
         NameRecording(program, Program_RemoveOldDemos(&program->recordingStart, kept, 1) + 1);
         PutIntoFolder(program);
         Choose(program, true);
     } else if (Equal(*name, "-playnum")) {
-        int back = Library_Number(Letters(*value)) - 1;
+        int back = Library_ToNumber(Letters(*value)) - 1;
         if (back < 0) back = 0;
         NameRecording(program, Program_RemoveOldDemos(&program->recordingStart, back, 0) - back);
         Choose(program, false);

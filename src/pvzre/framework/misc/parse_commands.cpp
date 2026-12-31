@@ -1,4 +1,5 @@
 // The reader of descriptions made of commands, such as those of the fonts: Name first, second=(a, b); (re/framework_input.md).
+#include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 
 namespace pvzre {
@@ -38,7 +39,7 @@ REPLACE(0x6101C0, 0, DescParser_Construct, ecx)
 void DescParser_Destruct(CommandParser* parser) {
     parser->table = reinterpret_cast<void*>(0x702058);
     Names_Destruct(&parser->names);
-    FreeBlock(parser->names.owner);
+    Library_Delete(parser->names.owner);
     WideString_Free(&parser->command);
     String_Free(&parser->error);
     EncodingParser_Destruct(parser);
@@ -46,7 +47,7 @@ void DescParser_Destruct(CommandParser* parser) {
 REPLACE_VOID(0x6102A0, 0, DescParser_Destruct, ecx)
 CommandParser* DescParser_Delete(CommandParser* parser, int flags) {
     DescParser_Destruct(parser);
-    if (flags & 1) FreeBlock(parser);
+    if (flags & 1) Library_Delete(parser);
     return parser;
 }
 REPLACE(0x610270, 4, DescParser_Delete, ecx, s0)

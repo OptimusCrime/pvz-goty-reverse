@@ -1,4 +1,5 @@
 // The choice of plants before a level: what the neighbour chooses, the look at the lawn, clicks and the words at the pointer (re/seed_choice.md, re/intro.md).
+#include "framework/library.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
 
@@ -55,7 +56,7 @@ void OpenCopying(SeedChooser* chooser) {
     App* const app = chooser->app;
     if (chooser->chosen == chooser->board->bank->count) return;
     Tap(chooser);
-    void* const place = NewBlock(0x194);
+    void* const place = Library_New(0x194);
     void* const dialog = place ? CopySeedDialog_Construct(place) : nullptr;
     CallVirtual<void>(app, kAppAddDialog, FieldAt<int>(dialog, 0x158), dialog);
     const int width = FieldAt<int>(dialog, 0x48), height = FieldAt<int>(dialog, 0x4C);

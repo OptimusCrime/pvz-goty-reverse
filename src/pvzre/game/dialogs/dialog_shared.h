@@ -1,5 +1,6 @@
 #pragma once
 // The game's own dialogs and buttons (re/dialogs.md, re/zombatar.md).
+#include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/app/app_originals.h"
 
@@ -91,7 +92,7 @@ inline void Delete(void* object) { if (object) CallVirtual<void*>(object, slot::
 template <class Kind> Kind* EndAndFree(Kind* object, int how, void (*end)(Kind*)) {
     constexpr int kFree = 1;
     end(object);
-    if (how & kFree) Widget_FreeBlock(object);
+    if (how & kFree) Library_Delete(object);
     return object;
 }
 inline void Put(Widget* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, slot::Resize, x, y, width, height); }

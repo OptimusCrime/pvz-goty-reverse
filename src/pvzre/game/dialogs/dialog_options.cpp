@@ -1,6 +1,7 @@
 // The dialog with the volumes and the screen, and the ways out of a level (re/dialogs.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/object_calls.h"
 
@@ -73,7 +74,7 @@ void SetOptionsTables(OptionsDialog* dialog) {
     SetTable(dialog, kBoxTable, offsetof(OptionsDialog, boxListener));
 }
 Slider* NewSlider(OptionsDialog* dialog, int id) {
-    return Slider_Construct(static_cast<Slider*>(NewBlock(sizeof(Slider))), g_sliderSlot, g_sliderKnob, id, &dialog->sliderListener);
+    return Slider_Construct(static_cast<Slider*>(Library_New(sizeof(Slider))), g_sliderSlot, g_sliderKnob, id, &dialog->sliderListener);
 }
 // The large one at the foot, back to the game.
 PictureButton* NewBack(OptionsDialog* dialog) {

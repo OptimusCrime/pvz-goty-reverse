@@ -3,6 +3,7 @@
 #include <cstring>
 #include <string_view>
 
+#include "framework/library.h"
 #include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
 
@@ -48,11 +49,11 @@ bool BassMusicInterface_LoadMusic(BassPlayer* player, int number, const Text* na
         PakFileSound_Seek(file, 0, kFromEnd);
         const int length = PakFileSound_Tell(file);
         PakFileSound_Seek(file, 0, kFromStart);
-        void* const score = NewArray(length);
+        void* const score = Library_NewArray(length);
         PakFileSound_Read(score, length, 1, file);
         PakFileSound_Close(file);
         module = HasNewBass() ? CallBass(kModuleNew, 1, score, 0, 0, player->moduleFlags, 0) : CallBass(kModuleOld, 1, score, 0, 0, player->moduleFlags);
-        FreeArray(score);
+        Library_DeleteArray(score);
     }
     if (!module && !stream) return false;
     NumberedPiece piece{number};
@@ -95,13 +96,13 @@ int FModMusicInterface_LoadStream(FmodPlayer*, const Text* givenName) {
     const int bytes = CallFmod(kFmodSampleLength, sample) * format.bytesASample;
     FmodRoom room(sample);
     if (!room.Lock(bytes)) return sample;
-    if (void* const file = Disk_Open(Letters(&path), kToWrite)) {
+    if (void* const file = Library_OpenFile(Letters(&path), kToWrite)) {
         BeginWav(file, bytes);
         WriteFormat(file, format);
         WriteTag(file, kDataTag);
         WriteNumber(file, bytes);
-        Disk_Write(room.first, bytes, 1, file);
-        Disk_Close(file);
+        Library_WriteFile(room.first, bytes, 1, file);
+        Library_CloseFile(file);
     }
     room.Unlock();
     return sample;

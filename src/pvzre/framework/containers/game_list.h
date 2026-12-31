@@ -1,5 +1,6 @@
 #pragma once
 // The original's lists (std::list of its library): records linked in a ring around a head node, which stands for "behind the last" and holds no value.
+#include "framework/library.h"
 #include "game_errors.h"
 #include "game_vector.h"
 
@@ -93,7 +94,7 @@ public:
             node = next;
         }
     }
-    void FreeAll() { Clear(); DeleteBytes(head); head = nullptr; }
+    void FreeAll() { Clear(); Library_Delete(head); head = nullptr; }
     void Destruct() { FreeAll(); this->FreeProxy(); }
     void Assign(const List& other) {
         if (this == &other) return;
@@ -103,6 +104,6 @@ public:
     }
 
 private:
-    static void FreeNode(Node* node) { node->value.~Value(); DeleteBytes(node); }
+    static void FreeNode(Node* node) { node->value.~Value(); Library_Delete(node); }
 };
 }  // namespace pvzre::containers

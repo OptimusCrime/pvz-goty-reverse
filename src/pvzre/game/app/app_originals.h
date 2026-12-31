@@ -1,6 +1,7 @@
 #pragma once
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
 #include <initializer_list>
+#include "framework/library.h"
 #include "game/object_calls.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -99,11 +100,8 @@ struct AlmanacScreen { union { char all[0x910];
     AT(0x904, bool, wordsPlaced);
 }; };
 constexpr ZombieKind kNoZombie = static_cast<ZombieKind>(-1);
-ORIGINAL(0x69FD0A, void, FreeBlock, (void* block), STACK(0))
-ORIGINAL(0x68EAD7, void*, NewArray, (int size), STACK(0))
-ORIGINAL(0x6A00DB, void, FreeArray, (void* block), STACK(0))
 // A text that the original makes in place; it is given back at the end.
-struct MadeText : Text { MadeText() { capacity = 0; } ~MadeText() { if (capacity >= 16) FreeBlock(elsewhere); } };
+struct MadeText : Text { MadeText() { capacity = 0; } ~MadeText() { if (capacity >= 16) Library_Delete(elsewhere); } };
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 inline const char* Letters(const Text* text) { return text->capacity >= 16 ? text->elsewhere : text->inside; }
 struct OwnText : MadeText {
@@ -194,7 +192,6 @@ int Date_DaysSince2000();
 bool ZenGarden_IsFull(Garden* garden, bool withPlantsLyingAbout);
 void ZenGarden_StartLesson(Garden* garden);
 // Screens and dialogs, made in memory of their own
-ORIGINAL(0x69FD92, void*, NewBlock, (int size), STACK(0))
 StoreScreen* StoreScreen_Construct(void* place, App* app);
 SeedChooser* SeedChooser_Construct(void* place);
 Board* Board_Construct(void* place, App* app);

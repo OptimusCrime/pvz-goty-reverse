@@ -1,4 +1,5 @@
 // What happens to the plants of the garden: put down, carried, watered, happy (re/garden.md, re/garden_life.md).
+#include "framework/library.h"
 #include "game/garden/garden_shared.h"
 #include "game/object_calls.h"
 
@@ -65,7 +66,7 @@ void ZenGarden_NewDay(Garden* garden) {
         PottedPlant& pot = garden->app->player->pots[i];
         if (pot.age != kFullGrown || !ZenGarden_NewDaySinceWater(&pot)) continue;
         if (GrowsInWater(pot.type)) {
-            pot.wateredAt = SecondsNowLong(nullptr);
+            pot.wateredAt = Library_LongSeconds(nullptr);
             pot.wish = RandomBelow(2) + kNeedsSpray;
         } else pot.waterings = pot.wish = 0;
     }
@@ -89,7 +90,7 @@ REPLACE_VOID(0x52D250, 4, ZenGarden_RemoveGlow, s0, edi)
 
 void ZenGarden_FeedChocolate(Garden* garden, Plant* plant) {
     constexpr int kParticlesEaten = 0x46;
-    PotOf(garden, plant).chocolateAt = SecondsNowLong(nullptr);
+    PotOf(garden, plant).chocolateAt = Library_LongSeconds(nullptr);
     plant->actionTime = 200;
     AddParticles(garden->app, static_cast<float>(plant->place.x + 40.0), static_cast<float>(plant->place.y + 40.0), plant->drawOrder + 1, kParticlesEaten);
 }
@@ -98,7 +99,7 @@ REPLACE_VOID(0x52DC90, 0, ZenGarden_FeedChocolate, ebx, eax)
 void ZenGarden_WaterPlant(Garden* garden, Plant* plant) {
     PottedPlant& pot = PotOf(garden, plant);
     ++pot.waterings;
-    const std::int64_t now = SecondsNowLong(nullptr);
+    const std::int64_t now = Library_LongSeconds(nullptr);
     int earlier = RandomBelow(9);  // so that not all are dry at the same time
     if (IsOneOf(garden->board->lesson, Lesson::WaterIt, Lesson::KeepWatering)) earlier = 9;
     pot.wateredAt = now - earlier;
@@ -115,7 +116,7 @@ REPLACE_VOID(0x52CE30, 4, ZenGarden_WaterPlant, ecx, s0)
 // Spray or music: gold, more of it for the plants that need another garden.
 void ZenGarden_WishMet(Garden* garden, Plant* plant) {
     PottedPlant& pot = PotOf(garden, plant);
-    pot.wishMetAt = SecondsNowLong(nullptr);
+    pot.wishMetAt = Library_LongSeconds(nullptr);
     pot.wish = pot.waterings = 0;
     PlaySound(garden->app, kSoundWish);
     PlaySound(garden->app, kSoundCoin);
@@ -195,7 +196,7 @@ REPLACE_VOID(0x52CFC0, 4, ZenGarden_UpdateLook, s0, eax)
 
 void ZenGarden_UpdatePlant(Garden* garden, Plant* plant) {
     PottedPlant& pot = PotOf(garden, plant);
-    const std::int64_t now = SecondsNowLong(nullptr);
+    const std::int64_t now = Library_LongSeconds(nullptr);
     if (pot.wateredAt > now || pot.wishMetAt > now || pot.grownAt > now || pot.chocolateAt > now)  // the clock was put back
         pot.wateredAt = pot.wishMetAt = pot.grownAt = pot.chocolateAt = 0;
     if (plant->asleep) return;

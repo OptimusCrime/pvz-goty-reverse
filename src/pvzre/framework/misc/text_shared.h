@@ -43,8 +43,6 @@ ORIGINAL(0x6175C0, void, WideString_AppendRepeated, (WideText* text, int count, 
 ORIGINAL(0x613E10, WideText*, WideString_Part, (const WideText* text, WideText* result, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x626510, WideText*, WideString_ConcatCText, (WideText* result, const char16_t* first, const WideText* second), STACK(2) STACK(1) STACK(0))
 
-ORIGINAL(0x69FD92, void*, NewBlock, (std::size_t size), STACK(0))
-ORIGINAL(0x69FD0A, void, FreeBlock, (void* block), STACK(0))
 
 inline const char* Letters(const Text& text) { return text.capacity >= 16 ? text.elsewhere : text.inside; }
 inline char* Letters(Text& text) { return text.capacity >= 16 ? text.elsewhere : text.inside; }

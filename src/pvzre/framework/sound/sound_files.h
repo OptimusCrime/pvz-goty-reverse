@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 #include "game/app/app_originals.h"
 
@@ -20,9 +21,6 @@ enum SeekFrom : int { kFromStart = 0, kFromEnd = 2 };
 inline const char* const kToRead = Name(0x6EE4F0);
 
 // Files the game writes itself.
-ORIGINAL(0x6A0FA1, void*, Disk_Open, (const char* name, const char* how), STACK(1) STACK(0))
-ORIGINAL(0x6A14CA, int, Disk_Write, (const void* from, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, Disk_Close, (void* file), STACK(0))
 void File_MakeFolders(const Text* path);
 Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
 Text* File_GetFileName(Text* result, const Text* path, bool withoutEnding);
@@ -89,18 +87,18 @@ struct SoundRoom {
 inline SoundFormat FormatOf(void* buffer) {
     std::uint32_t size;
     CallSound<int>(buffer, kBufferFormat, static_cast<void*>(nullptr), 0, &size);
-    void* const room = NewArray(static_cast<int>(size));
+    void* const room = Library_NewArray(static_cast<int>(size));
     std::memset(room, 0, kFormatRoom);
     CallSound<int>(buffer, kBufferFormat, room, size, static_cast<void*>(nullptr));
     const SoundFormat& read = *static_cast<const SoundFormat*>(room);
     const SoundFormat format(read.channels, read.rate, read.bits);
-    FreeBlock(room);
+    Library_Delete(room);
     return format;
 }
 
 // The start of a wav; 0x24: what stands before the samples.
-template <class Number> void WriteNumber(void* file, const Number& number) { Disk_Write(&number, sizeof number, 1, file); }
-inline void WriteTag(void* file, const char* tag) { Disk_Write(tag, 1, kTagLength, file); }
+template <class Number> void WriteNumber(void* file, const Number& number) { Library_WriteFile(&number, sizeof number, 1, file); }
+inline void WriteTag(void* file, const char* tag) { Library_WriteFile(tag, 1, kTagLength, file); }
 inline void BeginWav(void* file, std::uint32_t bytes) {
     constexpr int kBefore = 0x24;
     WriteTag(file, kRiffTag);

@@ -2,6 +2,7 @@
 #include <initializer_list>
 #include <string_view>
 
+#include "framework/library.h"
 #include "game/definitions/definition_shared.h"
 #include "game/effects/particle_shared.h"
 #include "game/effects/trail_shared.h"
@@ -40,7 +41,7 @@ struct CountedTrails { int count; TrailKind kinds[1]; };
 void Particle_LoadAll() {
     g_particles.count = g_particles.fileCount = kParticleFiles;
     g_particles.files = g_particleFileNames;
-    SystemKind* const kinds = static_cast<SystemKind*>(NewArray(kParticleFiles * sizeof(SystemKind)));
+    SystemKind* const kinds = static_cast<SystemKind*>(Library_NewArray(kParticleFiles * sizeof(SystemKind)));
     for (int i = 0; i < kParticleFiles; ++i) kinds[i] = {nullptr, 0};
     g_particles.kinds = kinds;
     for (int i = 0; i < g_particles.fileCount; ++i) {
@@ -52,7 +53,7 @@ REPLACE_VOID(0x524470, 0, Particle_LoadAll, eax)
 
 void Particle_FreeAllDefinitions() {
     for (int i = 0; i < g_particles.count; ++i) Definition_Free(&g_particleLayout, &g_particles.kinds[i]);
-    Crt_Free(g_particles.kinds);
+    Library_DeleteArray(g_particles.kinds);
     g_particles.Forget();
 }
 REPLACE_VOID(0x5245B0, 0, Particle_FreeAllDefinitions, eax)
@@ -60,7 +61,7 @@ REPLACE_VOID(0x5245B0, 0, Particle_FreeAllDefinitions, eax)
 void Trail_LoadAll() {
     g_trails.count = g_trails.fileCount = kTrailFiles;
     g_trails.files = g_trailFileNames;
-    CountedTrails* const made = static_cast<CountedTrails*>(NewArray(sizeof(CountedTrails)));
+    CountedTrails* const made = static_cast<CountedTrails*>(Library_NewArray(sizeof(CountedTrails)));
     made->count = kTrailFiles;
     for (TrailKind& kind : made->kinds) Trail_ConstructDefinition(&kind);
     g_trails.kinds = made->kinds;
@@ -70,7 +71,7 @@ REPLACE_VOID(0x52A190, 0, Trail_LoadAll, eax)
 
 void Trail_FreeAll() {
     for (int i = 0; i < g_trails.count; ++i) Definition_Free(&g_trailLayout, &g_trails.kinds[i]);
-    if (g_trails.kinds) Crt_Free(reinterpret_cast<int*>(g_trails.kinds) - 1);
+    if (g_trails.kinds) Library_DeleteArray(reinterpret_cast<int*>(g_trails.kinds) - 1);
     g_trails.Forget();
 }
 REPLACE_VOID(0x52A2E0, 0, Trail_FreeAll, eax)
@@ -80,7 +81,7 @@ void Reanim_PrepareTable() {
     constexpr float kPicturesPerSecond = 12;
     g_animationFileCount = g_animationCount = kAnimationFiles;
     g_animationFiles = const_cast<AnimationFile*>(g_animationFileNames);
-    g_animationData = static_cast<AnimationData*>(NewArray(kAnimationFiles * sizeof(AnimationData)));
+    g_animationData = static_cast<AnimationData*>(Library_NewArray(kAnimationFiles * sizeof(AnimationData)));
     for (int i = 0; i < kAnimationFiles; ++i) g_animationData[i] = {nullptr, 0, kPicturesPerSecond, nullptr};
     for (int i = 0; i < g_animationFileCount; ++i) const OwnText name(g_animationFileNames[i].name);  // the original makes each name and does nothing with it
 }
@@ -115,7 +116,6 @@ REPLACE(0x51F830, 0, State_DefaultNo, eax)
 
 // "attacher__FILE__TRACK[rate][hold]": what shall hang on a part, which of its movements, how fast and whether it goes on for ever.
 constexpr float kHidden = -1;
-ORIGINAL(0x6A0B5D, int, Crt_sscanf, (const char* text, const char* pattern, float* value), STACK(2) STACK(1) STACK(0))
 struct AttacherWish { Text file, track; float rate; int loop; };
 void AttacherWish_Destruct(AttacherWish* wish) {
     for (Text* text : {&wish->track, &wish->file}) {
@@ -158,7 +158,7 @@ void Animation_ParseAttacher(const AnimationFrame* frame, AttacherWish* wish) {
         if (!end) return;
         OwnText word;
         assign(&word, inside, end);
-        if (Crt_sscanf(CharactersOf(word), "%f", &wish->rate) != 1) {
+        if (Library_ScanOne(CharactersOf(word), "%f", &wish->rate) != 1) {
             const std::string_view said(CharactersOf(word), word.size);
             if (said == "hold") wish->loop = kHold;
             else if (said == "once") wish->loop = kOnce;

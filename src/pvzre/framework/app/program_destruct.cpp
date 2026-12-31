@@ -1,5 +1,6 @@
 // The end of the program's record: asks whether the graphics card worked, then deletes all it holds (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -110,7 +111,7 @@ void DeletePictures(Program* program) {
 // A container of the library: first what it holds, then the block that knows its owner.
 void End(void (*clear)(void*), void* container) {
     clear(container);
-    FreeBlock(*static_cast<void**>(container));
+    Library_Delete(*static_cast<void**>(container));
 }
 void EndParts(Program* program) {
     End(Lists_Clear, program->all + kListsAt);

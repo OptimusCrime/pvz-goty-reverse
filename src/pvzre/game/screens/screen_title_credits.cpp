@@ -1,4 +1,5 @@
 // What the title screen and the credits hear of buttons and keys (re/screens_detail.md).
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
@@ -16,7 +17,6 @@ void Widget_Destruct(Widget* widget);
 void App_LeaveToMenu(App* app);
 void GameApp_ShowCreditScreen(App* app);
 Animation* Attachment_FirstReanim(std::uint32_t* attached);
-ORIGINAL(0x6A0DB3, int, Crt_CompareAnyCase, (const char* a, const char* b), STACK(1) STACK(0))
 
 namespace {
 inline const char* const g_partTongue = reinterpret_cast<const char*>(0x6EE014);
@@ -63,7 +63,7 @@ REPLACE_VOID(0x49C400, 0, TitleScreen_Destruct, ecx)
 
 void* TitleScreen_Delete(TitleScreen* title, int how) {
     TitleScreen_Destruct(title);
-    if (how & 1) FreeBlock(title);
+    if (how & 1) Library_Delete(title);
     return title;
 }
 REPLACE(0x49C3E0, 4, TitleScreen_Delete, ecx, s0)
@@ -120,7 +120,7 @@ REPLACE_VOID(0x43C390, 4, CreditScreen_ButtonReleased, ecx, s0)
 void Credits_UpdateTongue(CreditScreen* screen, Animation* animation, int time) {
     for (int i = 0; i < animation->data->trackCount; ++i) {
         AnimationTrack& track = animation->tracks[i];
-        if (animation->kind == kSingerZombie && time % kTongueEvery != 1 && Crt_CompareAnyCase(TrackName(animation, i), g_partTongue) == 0) track.group = kNotDrawn;
+        if (animation->kind == kSingerZombie && time % kTongueEvery != 1 && Library_CompareNoCase(TrackName(animation, i), g_partTongue) == 0) track.group = kNotDrawn;
         if (Animation* const hanging = Attachment_FirstReanim(&track.attached)) Credits_UpdateTongue(screen, hanging, i);  // the original gives the number of the track as the time
     }
 }

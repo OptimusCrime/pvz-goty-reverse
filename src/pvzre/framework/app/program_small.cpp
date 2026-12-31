@@ -1,5 +1,6 @@
 // The version of a program file, old recordings, what a screen saver says about its errors, and the end of the program's own memory (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -16,12 +17,6 @@ ORIGINAL(0x5E52B0, void, Numbers_Add, (NumberSet* set, void* result, const int* 
 ORIGINAL(0x5BEE80, void, Numbers_Clear, (NumberSet* set), REG(ecx, 0))
 ORIGINAL(0x40A7A0, void, Numbers_FreeOwner, (NumberSet* set), REG(eax, 0))
 ORIGINAL(0x607010, Text*, Text_WithNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0B5D, int, Library_Scan, (const char* text, const char* pattern, int* number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0FA1, void*, Disk_OpenFile, (const char* path, const char* mode), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, Disk_CloseFile, (void* file), STACK(0))
-ORIGINAL(0x6A60A1, char*, Library_TimeOfDay, (char* room), STACK(0))
-ORIGINAL(0x6A2696, int, Library_PrintLine, (void* file, const char* pattern, const char* words, const char* time, std::uint32_t moment), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x68EAD7, void*, NewRoom, (std::size_t size), STACK(0))
 
 struct LocalNumbers : NumberSet {
     LocalNumbers() { char order, memory; Numbers_Construct(this, &order, &memory); }
@@ -56,7 +51,7 @@ Text* SexyAppBase_GetProductVersion(Program* program, Text* result, const Text* 
     LocalText version;
     std::uint32_t size = library.sizeOf(Letters(*path), nullptr);
     if (size > 0) {
-        void* const room = NewRoom(size);
+        void* const room = Library_NewArray(size);
         library.read(Letters(*path), 0, size, room);
         for (const char* const place : kPlaces) {
             const char* value;
@@ -64,7 +59,7 @@ Text* SexyAppBase_GetProductVersion(Program* program, Text* result, const Text* 
             String_AssignC(&version, value);
             break;
         }
-        FreeBlock(room);
+        Library_Delete(room);
     }
     return String_Copy(result, &version);
 }
@@ -86,7 +81,7 @@ int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes) {
         bool isOne;
         {
             LocalText pattern([start](Text* t) { String_Concat(t, start, kPattern); });
-            isOne = Library_Scan(found.name, Letters(pattern), &number) == 1;
+            isOne = Library_ScanOne(found.name, Letters(pattern), &number) == 1;
         }
         struct { void* owner; void* node; bool isNew; } added;
         if (isOne) Numbers_Add(&numbers, &added, &number);
@@ -115,19 +110,19 @@ void SexyAppBase_LogScreenSaverError(Program* program, const Text* error) {
         LocalText folder([](Text* f) { AppData_GetFolder(f); });
         File_MakeFolders(&folder);
     }
-    void* const file = Disk_OpenFile(Letters(path), mode);
+    void* const file = Library_OpenFile(Letters(path), mode);
     if (!file) return;
     char time[0x200];
     const std::uint32_t moment = Call<std::uint32_t>(kTickCount);
-    Library_PrintLine(file, "%s %s %u\n", Letters(*error), Library_TimeOfDay(time), moment);
-    Disk_CloseFile(file);
+    Library_WriteLogLine(file, "%s %s %u\n", Letters(*error), Library_TimeOfDay(time), moment);
+    Library_CloseFile(file);
 }
 REPLACE_VOID(0x5D5C30, 4, SexyAppBase_LogScreenSaverError, ecx, s0)
 
 Program* SexyAppBase_Delete(Program* program, std::uint32_t how) {
     constexpr std::uint32_t kAlsoMemory = 1;
     SexyAppBase_Destruct(program);
-    if (how & kAlsoMemory) FreeBlock(program);
+    if (how & kAlsoMemory) Library_Delete(program);
     return program;
 }
 REPLACE(0x5CC190, 4, SexyAppBase_Delete, ecx, s0)
@@ -138,7 +133,7 @@ HeldFile* DemoCriticalFile_Hold(HeldFile* held, void* file) {
     return held;
 }
 REPLACE(0x5CDC60, 4, DemoCriticalFile_Hold, ecx, s0)
-void DemoCriticalFile_Close(HeldFile* held) { Disk_CloseFile(held->file); }
+void DemoCriticalFile_Close(HeldFile* held) { Library_CloseFile(held->file); }
 REPLACE_VOID(0x5CDC80, 0, DemoCriticalFile_Close, ecx)
 void SexyAppBase_LeaveNoRandomPart(Program*) { Random_CountForbidden(true); }
 REPLACE_VOID(0x5CAD40, 0, SexyAppBase_LeaveNoRandomPart, ecx)

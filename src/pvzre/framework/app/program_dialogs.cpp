@@ -1,5 +1,6 @@
 // Dialogs by number, windows deleted later, message boxes, the clipboard (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -33,7 +34,7 @@ constexpr int kNoResult = -1;
 }  // namespace
 
 FrameworkDialog* SexyAppBase_NewDialog(Program*, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
-    return Dialog_Make(NewBlock(sizeof(FrameworkDialog)), nullptr, nullptr, number, modal, heading, words, foot, buttons);
+    return Dialog_Make(Library_New(sizeof(FrameworkDialog)), nullptr, nullptr, number, modal, heading, words, foot, buttons);
 }
 REPLACE(0x5CE160, 24, SexyAppBase_NewDialog, ecx, s0, s1, s2, s3, s4, s5)
 FrameworkDialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {

@@ -1,4 +1,5 @@
 // What all widgets have in common when they are made, and how each kind goes: its own things first, then those of the kind below it.
+#include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
@@ -142,7 +143,7 @@ Scrollbar* ScrollbarWidget_Construct(Scrollbar* bar, int id, void* listener) {
     bar->id = id;
     bar->listener = listener;
     Widget_SetDisabled(bar, true);
-    const auto button = [=](int which) { return ScrollbuttonWidget_Construct(static_cast<Scrollbutton*>(Widget_NewBlock(sizeof(Scrollbutton))), which, &bar->buttonListener, kUsualArrow); };
+    const auto button = [=](int which) { return ScrollbuttonWidget_Construct(static_cast<Scrollbutton*>(Library_New(sizeof(Scrollbutton))), which, &bar->buttonListener, kUsualArrow); };
     bar->first = button(kFirst);
     CallVirtual<void>(bar->first, slot::SetDisabled, 1);
     bar->second = button(kSecond);

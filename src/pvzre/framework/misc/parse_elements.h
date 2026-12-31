@@ -1,5 +1,6 @@
 #pragma once
 // Words and lists as the reader of commands makes them, and the reader itself (re/framework_input.md).
+#include "framework/library.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/text_maps.h"
 #include "game/tables.h"
@@ -46,7 +47,7 @@ struct LocalList : ListElement {
     LocalList(const LocalList&) = delete; LocalList& operator=(const LocalList&) = delete;
     ~LocalList() { ListDataElement_Destruct(this); }
 };
-template <class T> T* NewElement() { return static_cast<T*>(NewBlock(sizeof(T))); }
+template <class T> T* NewElement() { return static_cast<T*>(Library_New(sizeof(T))); }
 // Texts of the program itself, by their place.
 inline const char* Words(std::uint32_t at) { return reinterpret_cast<const char*>(at); }
 }  // namespace misc

@@ -1,6 +1,7 @@
 // PNG files with the library libpng, which comes back to where it began when something is wrong (re/framework_fonts.md).
 #include <csetjmp>
 
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 
 #pragma warning(disable : 4611)  // coming back passes by destructors: the functions that begin have none
@@ -28,8 +29,6 @@ ORIGINAL(0x656810, void, Png_BlueFirst, (Png* png), STACK(0))
 ORIGINAL(0x651B80, void, Png_ReadRows, (Png* png, std::uint32_t** rows, std::uint32_t** shownRows, int count), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x651C90, void, Png_ReadEnd, (Png* png, PngInfo* info), STACK(1) STACK(0))
 
-ORIGINAL(0x6A0FA1, void*, Disk_OpenFile, (const char* path, const char* mode), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, Disk_CloseFile, (void* file), STACK(0))
 ORIGINAL(0x648740, Png*, Png_NewWriter, (const char* version, void* errors, void* onError, void* onWarning), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x648D20, void, Png_DeleteWriter, (Png** png, PngInfo** info), STACK(1) STACK(0))
 ORIGINAL(0x6537D0, void, Png_SetFile, (Png* png, void* file), STACK(1) STACK(0))
@@ -86,7 +85,7 @@ FilePicture* ImageLib_ReadPng(const Text* path) {
     Png_ReadEnd(png, info);
     Png_DeleteReader(&png, &info, nullptr);
     PakFileImage_Close(file);
-    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(NewBlock(sizeof(FilePicture))));
+    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(Library_New(sizeof(FilePicture))));
     picture->width = width;
     picture->height = height;
     picture->bits = pixels;
@@ -97,22 +96,22 @@ REPLACE(0x6320F0, 0, ImageLib_ReadPng, s0)
 bool ImageLib_WritePng(const Text* path, const FilePicture* picture, int dotsPerInch) {
     constexpr int kBits = 8, kPerMetre = 1;
     constexpr float kInchesInMetre = 39.370079f;
-    void* const file = Disk_OpenFile(Letters(*path), "wb");
+    void* const file = Library_OpenFile(Letters(*path), "wb");
     if (!file) return false;
     Png* png = Png_NewWriter(kLibraryVersion, nullptr, nullptr, nullptr);
     if (!png) {
-        Disk_CloseFile(file);
+        Library_CloseFile(file);
         return false;
     }
     PngInfo* info = Png_NewInfo(png);
     if (!info) {
-        Disk_CloseFile(file);
+        Library_CloseFile(file);
         Png_DeleteWriter(&png, nullptr);
         return false;
     }
     if (setjmp(png->back)) {
         Png_DeleteWriter(&png, &info);
-        Disk_CloseFile(file);
+        Library_CloseFile(file);
         return false;
     }
     Png_SetFile(png, file);
@@ -133,7 +132,7 @@ bool ImageLib_WritePng(const Text* path, const FilePicture* picture, int dotsPer
     }
     Png_WriteEnd(png, info);
     Png_DeleteWriter(&png, &info);
-    Disk_CloseFile(file);
+    Library_CloseFile(file);
     return true;
 }
 REPLACE(0x636360, 0, ImageLib_WritePng, s0, s1, s2)

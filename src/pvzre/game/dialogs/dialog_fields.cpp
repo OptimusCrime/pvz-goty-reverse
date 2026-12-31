@@ -1,4 +1,5 @@
 // Fields for names and boxes to tick, as the game makes them for its dialogs (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -20,12 +21,10 @@ const ColourRGB* const g_fieldColours = reinterpret_cast<const ColourRGB*>(0x727
 VARIABLE(void*, g_nameFont, 0x72EC00)
 VARIABLE(Picture*, g_boxFree, 0x72F8CC)
 VARIABLE(Picture*, g_boxTicked, 0x72EB58)
-ORIGINAL(0x6A07BB, int, IsLetter, (int letter), STACK(0))
-ORIGINAL(0x6A2514, int, AsCapital, (int letter), STACK(0))
 }  // namespace
 
 Edit* NameField_Construct(BaseDialog* dialog, void* listener) {
-    NameField* const field = static_cast<NameField*>(NewBlock(sizeof(NameField)));
+    NameField* const field = static_cast<NameField*>(Library_New(sizeof(NameField)));
     EditWidget_Construct(&field->edit, 0, listener);
     SetTable(field, kTable);
     field->dialog = dialog;
@@ -47,8 +46,8 @@ void EditField_KeyDown(NameField* field, int key) {
 REPLACE_VOID(0x45C7A0, 4, EditField_KeyDown, ecx, s0)
 
 void EditField_KeyChar(NameField* field, char letter) {
-    if (field->startsLarge && IsLetter(letter)) {
-        letter = static_cast<char>(AsCapital(letter));
+    if (field->startsLarge && Library_IsLetter(letter)) {
+        letter = static_cast<char>(Library_ToUpper(letter));
         field->startsLarge = false;
     }
     EditWidget_KeyChar(&field->edit, letter);
@@ -61,7 +60,7 @@ bool EditListener_AllowDefault(EditListener*, int, int) { return true; }
 REPLACE(0x433980, 8, EditListener_AllowDefault, ecx, s0, s1)
 
 Checkbox* Checkbox_Make(int id, void* listener, bool checked) {
-    Checkbox* const box = Checkbox_Construct(static_cast<Checkbox*>(NewBlock(sizeof(Checkbox))), g_boxFree, g_boxTicked, id, listener);
+    Checkbox* const box = Checkbox_Construct(static_cast<Checkbox*>(Library_New(sizeof(Checkbox))), g_boxFree, g_boxTicked, id, listener);
     box->checked = checked;
     box->seeThrough = box->partlySeeThrough = true;
     return box;

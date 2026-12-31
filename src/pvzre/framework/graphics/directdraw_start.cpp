@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "framework/graphics/directdraw_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 void DDInterface_CleanUp(DDInterface* drawing);
@@ -26,8 +27,6 @@ const char* Letters(Words words) { return reinterpret_cast<const char*>(words); 
 
 THIS_AND(0x612320, void, Ratio_Set, (Proportion* proportion, int across, int down), STACK(2) STACK(1))
 THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
-ORIGINAL(0x6A00DB, void, Array_Free, (void* block), STACK(0))
-ORIGINAL(0x68EAD7, void*, Array_New, (std::uint32_t bytes), STACK(0))
 ORIGINAL(0x605240, void, Debug_OutputFormat, (const char* pattern, int first, int second, int third, int fourth), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 void Tell(Words words, int width, int height, const Proportion& proportion) { Debug_OutputFormat(Letters(words), width, height, proportion.across, proportion.down); }
 
@@ -221,11 +220,11 @@ bool ReadColours(DDInterface* drawing) {
         drawing->colourShifts[i] = std::countr_zero(mask);
         drawing->colourBits[i] = std::bit_width(mask) - drawing->colourShifts[i];
     }
-    for (int* limit : drawing->limits) Array_Free(limit);
+    for (int* limit : drawing->limits) Library_DeleteArray(limit);
     int most[3];
     for (int i = 0; i < 3; ++i) {
         most[i] = (1 << (drawing->colourBits[i] & 31)) - 1;
-        drawing->limits[i] = static_cast<int*>(Array_New((2 * most[i] + 1) * sizeof(int)));
+        drawing->limits[i] = static_cast<int*>(Library_NewArray((2 * most[i] + 1) * sizeof(int)));
     }
     for (int i = 0; i < 3; ++i)
         for (int sum = 0; sum <= 2 * most[i]; ++sum) drawing->limits[i][sum] = std::min(sum, most[i]);

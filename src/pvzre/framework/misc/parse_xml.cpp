@@ -1,4 +1,5 @@
 // The XML reader: one element after the other (re/framework_app.md).
+#include "framework/library.h"
 #include "framework/misc/parse_shared.h"
 #include "framework/misc/windows_calls.h"
 #include "game/tables.h"
@@ -20,7 +21,6 @@ ORIGINAL(0x6140E0, Text*, Attributes_Named, (TextMap* map, const Text* key), STA
 ORIGINAL(0x614400, void, Order_Add, (void* list, const Place* place), STACK(1) REG(ecx, 0))
 ORIGINAL(0x449620, void, Attributes_Clear, (TextMap* map), REG(eax, 0))
 ORIGINAL(0x45C300, void, Order_Clear, (void* list), REG(esi, 0))
-ORIGINAL(0x6A65F8, int, Library_IsBlankWide, (int letter), STACK(0))
 ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16_t* from, int length), STACK(2) STACK(1) REG(ecx, 0))
 void* const g_xmlTable = reinterpret_cast<void*>(0x701F48);
 constexpr int kGetLetter = 0x18, kPutLetter = 0x1C, kPutText = 0x20;  // places in it
@@ -51,7 +51,7 @@ XmlParser* XMLParser_Construct(XmlParser* parser) {
 REPLACE(0x5F4C00, 0, XMLParser_Construct, ecx)
 XmlParser* XMLParser_Delete(XmlParser* parser, int flags) {
     XMLParser_Destruct(parser);
-    if (flags & 1) FreeBlock(parser);
+    if (flags & 1) Library_Delete(parser);
     return parser;
 }
 REPLACE(0x5F4C60, 4, XMLParser_Delete, ecx, s0)

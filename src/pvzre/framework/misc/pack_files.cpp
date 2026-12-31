@@ -1,4 +1,5 @@
 // Files for the rest of the framework: from the archive if there is one, else from the disk. The original has these functions once per part that reads files.
+#include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
 namespace pvzre {
@@ -19,25 +20,25 @@ template <Part part> PackFile* Open(const char* path, const char* mode) {
 }
 template <Part part> int Close(PackFile* file) {
     if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Close, file);
-    const int result = Disk_Close(file->disk);
-    FreeBlock(file);
+    const int result = Library_CloseFile(file->disk);
+    Library_Delete(file);
     return result;
 }
 template <Part part> int Seek(PackFile* file, int distance, int origin) {
     if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Seek, file, distance, origin);
-    return Disk_Seek(file->disk, distance, origin);
+    return Library_SeekFile(file->disk, distance, origin);
 }
 template <Part part> int Tell(PackFile* file) {
     if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Tell, file);
-    return Disk_Tell(file->disk);
+    return Library_TellFile(file->disk);
 }
 template <Part part> int Read(void* room, int size, int count, PackFile* file) {
     if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Read, room, size, count, file);
-    return Disk_Read(room, size, count, file->disk);
+    return Library_ReadFile(room, size, count, file->disk);
 }
 template <Part part> int AtEnd(PackFile* file) {
     if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::AtEnd, file);
-    return Disk_AtEnd(file->disk);
+    return Library_FileAtEnd(file->disk);
 }
 }  // namespace
 
@@ -68,12 +69,12 @@ int PakFileXml_Read(void* room, int size, int count, PackFile* file) { return Re
 REPLACE(0x5F4AD0, 0, PakFileXml_Read, s0, s1, s2, s3)
 int PakFileXml_ReadChar(PackFile* file) {
     if (PackInterface* archives = Shared<Part::Xml>::Get()) return CallVirtual<int>(archives, pack_slot::ReadChar, file);
-    return Disk_ReadChar(file->disk);
+    return Library_ReadLetter(file->disk);
 }
 REPLACE(0x5F4B30, 0, PakFileXml_ReadChar, s0)
 int PakFileXml_UnreadChar(int letter, PackFile* file) {
     if (PackInterface* archives = Shared<Part::Xml>::Get()) return CallVirtual<int>(archives, pack_slot::UnreadChar, letter, file);
-    return Disk_UnreadChar(letter, file->disk);
+    return Library_UnreadLetter(letter, file->disk);
 }
 REPLACE(0x5F4B70, 0, PakFileXml_UnreadChar, s0, s1)
 int PakFileXml_AtEnd(PackFile* file) { return AtEnd<Part::Xml>(file); }

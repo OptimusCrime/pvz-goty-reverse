@@ -4,17 +4,13 @@
 #include <cstdint>
 #include <cstdio>
 
+#include "framework/library.h"
 #include "game/tables.h"
 #include "framework/widgets/widget_shared.h"
 #include "replace.h"
 
 namespace pvzre {
 struct ArchiveFile { void* unused[2]; void* onDisk; };
-ORIGINAL(0x6A0FA1, void*, Crt_OpenFile, (const char* name, const char* how), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, Crt_CloseFile, (void* file), STACK(0))
-ORIGINAL(0x6A1671, int, Crt_SeekFile, (void* file, int offset, int from), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A1893, int, Crt_TellFile, (void* file), STACK(0))
-ORIGINAL(0x6A134B, int, Crt_ReadFile, (void* room, int size, int count, void* file), STACK(3) STACK(2) STACK(1) STACK(0))
 
 // Reached through a piece of shared memory with the number of this process in its name; the two variables lie one after the other.
 template <std::uintptr_t Variables> struct Archive {
@@ -36,29 +32,29 @@ template <std::uintptr_t Variables> struct Archive {
     }
     static ArchiveFile* Open(const char* name, const char* toRead = reinterpret_cast<const char*>(0x6EE4F0)) {
         if (void* const archive = Find()) return CallVirtual<ArchiveFile*>(archive, kOpen, name, toRead);
-        void* const onDisk = Crt_OpenFile(name, toRead);
+        void* const onDisk = Library_OpenFile(name, toRead);
         if (!onDisk) return nullptr;
-        auto* const file = static_cast<ArchiveFile*>(Widget_NewBlock(sizeof(ArchiveFile)));
+        auto* const file = static_cast<ArchiveFile*>(Library_New(sizeof(ArchiveFile)));
         *file = {{nullptr, nullptr}, onDisk};
         return file;
     }
     static int Close(ArchiveFile* file) {
         if (void* const archive = Find()) return CallVirtual<int>(archive, kClose, file);
-        const int result = Crt_CloseFile(file->onDisk);
-        Widget_FreeBlock(file);
+        const int result = Library_CloseFile(file->onDisk);
+        Library_Delete(file);
         return result;
     }
     static int Seek(ArchiveFile* file, int offset, int from) {
         if (void* const archive = Find()) return CallVirtual<int>(archive, kSeek, file, offset, from);
-        return Crt_SeekFile(file->onDisk, offset, from);
+        return Library_SeekFile(file->onDisk, offset, from);
     }
     static int Tell(ArchiveFile* file) {
         if (void* const archive = Find()) return CallVirtual<int>(archive, kTell, file);
-        return Crt_TellFile(file->onDisk);
+        return Library_TellFile(file->onDisk);
     }
     static int Read(void* room, int count, ArchiveFile* file) {
         if (void* const archive = Find()) return CallVirtual<int>(archive, kRead, room, 1, count, file);
-        return Crt_ReadFile(room, 1, count, file->onDisk);
+        return Library_ReadFile(room, 1, count, file->onDisk);
     }
 };
 }  // namespace pvzre

@@ -1,4 +1,5 @@
 // The first picture of a GIF file (re/resources.md).
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 
 namespace pvzre {
@@ -11,7 +12,6 @@ int ImageLib_ReadGifBlock(PackFile* file, std::uint8_t* to) {
 }
 REPLACE(0x632550, 0, ImageLib_ReadGifBlock, s0, s1)
 namespace {
-ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
 constexpr int kNone = -1;
 constexpr std::uint8_t kOwnColors = 0x80, kInterlaced = 0x40;
 template <class T> void Read(PackFile* file, T& value) { PakFileImage_Read(&value, sizeof value, 1, file); }
@@ -43,7 +43,7 @@ void SkipExtension(PackFile* file, int& clearColor) {
             while (*end) ++end;
             for (int i = 0; (end[i] = static_cast<char>(block[i])) != 0;) ++i;
         }
-        if (remark) FreeBlock(remark);
+        if (remark) Library_Delete(remark);
     } else if (kind == kProgram) {
         ImageLib_ReadGifBlock(file, block);
         while (ImageLib_ReadGifBlock(file, block) > 0) {}
@@ -141,10 +141,10 @@ public:
     }
     Unpacker(const Unpacker&) = delete; Unpacker& operator=(const Unpacker&) = delete;
     ~Unpacker() {
-        FreeBlock(waiting);
-        FreeBlock(last);
-        FreeBlock(before);
-        FreeBlock(block);
+        Library_Delete(waiting);
+        Library_Delete(last);
+        Library_Delete(before);
+        Library_Delete(block);
     }
     // The next colour, or none.
     int Next() { return Unpack() ? *--top : kNone; }
@@ -179,10 +179,10 @@ FilePicture* ReadPicture(PackFile* file, Colors& shared, int clearColor) {
         PakFileImage_Tell(file);
         PakFileImage_Read(bytes, 1, count * 3, file);
         Spread(bytes, colors, count);
-        FreeBlock(bytes);
+        Library_Delete(bytes);
     } else Spread(shared.bytes, colors, count);
     if (shared.bytes) {
-        FreeRow(shared.bytes);
+        Library_DeleteArray(shared.bytes);
         shared.bytes = nullptr;
     }
     std::uint32_t* bits;
@@ -201,8 +201,8 @@ FilePicture* ReadPicture(PackFile* file, Colors& shared, int clearColor) {
             if (x < width) break;
         }
     }
-    FreeBlock(colors);
-    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(NewBlock(sizeof(FilePicture))));
+    Library_Delete(colors);
+    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(Library_New(sizeof(FilePicture))));
     picture->width = width;
     picture->height = height;
     picture->bits = bits;

@@ -1,4 +1,5 @@
 // What records are before a file is read, and what is put in afterwards where the file says nothing (re/particles.md, re/animation.md, re/data_details.md).
+#include "framework/library.h"
 #include "game/definitions/definition_shared.h"
 #include "game/effects/particle_shared.h"
 #include "game/effects/trail_shared.h"
@@ -20,7 +21,7 @@ bool LoadNamed(const char* name, const RecordLayout& layout, void* record) {
 }
 FloatNode* NewSingleValue(float value) {
     constexpr CurveKind kNotGiven{0}, kStraight{1};
-    FloatNode* const node = static_cast<FloatNode*>(NewArray(sizeof(FloatNode)));
+    FloatNode* const node = static_cast<FloatNode*>(Library_NewArray(sizeof(FloatNode)));
     *node = {0, value, value, kNotGiven, kStraight};
     return node;
 }

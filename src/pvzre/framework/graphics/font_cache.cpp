@@ -1,5 +1,6 @@
 // Fonts in the memory shared with other games (re/framework_fonts.md). The game switches that off at its start.
 #include "framework/graphics/font_shared.h"
+#include "framework/library.h"
 #include "framework/misc/shared_cache.h"
 
 namespace pvzre {
@@ -147,7 +148,7 @@ ImageFont* ImageFont_ReadFromCache(const Text* path, const Text* name) {
         const LocalText kind([=](Text* t) { misc::String_ConcatCText(t, kKind, name); });
         if (!SharedCache_OpenRead(g_sharedCache, path, &kind, &entry, &size)) return nullptr;
     }
-    ImageFont* const font = ImageFont_Construct(static_cast<ImageFont*>(misc::NewBlock(sizeof(ImageFont))));
+    ImageFont* const font = ImageFont_Construct(static_cast<ImageFont*>(Library_New(sizeof(ImageFont))));
     FontData* const data = font->data;
     EntryReader from(entry);
     from.Read(font->ascent, font->ascentPadding, font->height, font->lineSpacingOffset);

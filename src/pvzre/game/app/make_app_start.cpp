@@ -1,4 +1,5 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/tables.h"
 #include "replay/seams.h"
@@ -45,7 +46,6 @@ THIS_AND(0x63BA60, void, SexyApp_Init, (App* app), )
 inline void* Sound_Construct(void* sound) { return Same<void*>(static_cast<SoundVoices* (*)(SoundVoices*)>(pvzre::Sound_Construct), sound); }
 inline Music* Music_Construct(void* place) { return Same<Music*>(static_cast<Music* (*)(Music*)>(pvzre::Music_Construct), place); }
 inline void PoolEffect_Load(PoolSurface* surface) { return Same<void>(static_cast<void (*)(PoolEffect*)>(pvzre::PoolEffect_Load), surface); }
-ORIGINAL(0x6A05C2, int, TimeOfDay, (int* unused), STACK(0))
 
 SharedCache* const g_sharedCache = reinterpret_cast<SharedCache*>(0x7E37E0);
 SoundKind* const g_firstSoundKind = reinterpret_cast<SoundKind*>(0x727198);
@@ -98,7 +98,7 @@ int Setting(App* app, std::uintptr_t name, int otherwise) {
 }
 
 void ShowTitle(App* app) {
-    void* const title = TitleScreen_Construct(NewBlock(kTitleSize), app);
+    void* const title = TitleScreen_Construct(Library_New(kTitleSize), app);
     app->title = title;
     CallVirtual<void>(title, screen_slot::kResize, 0, 0, app->width, app->height);
     CallVirtual<void>(app->keys, screens_slot::kAdd, app->title);
@@ -108,7 +108,7 @@ void ShowTitle(App* app) {
 // The first one is no word but the cursor keys and two letters.
 void MakeTypedWords(App* app) {
     constexpr char kUp = 0x26, kDown = 0x28, kLeft = 0x25, kRight = 0x27;
-    TypedWord* const keys = static_cast<TypedWord*>(NewBlock(sizeof(TypedWord)));
+    TypedWord* const keys = static_cast<TypedWord*>(Library_New(sizeof(TypedWord)));
     for (Text* const text : {&keys->word, &keys->typed}) {
         text->capacity = sizeof text->inside - 1;
         text->size = 0;
@@ -121,7 +121,7 @@ void MakeTypedWords(App* app) {
     constexpr std::uintptr_t kWords[] = {0x6F1454, 0x6F1460, 0x6F146C, 0x6F1478, 0x6F1484, 0x6F148C, 0x6F1494, 0x6F149C, 0x6F14A4};
     TypedWord** next = &app->typedWords[1];
     for (const std::uintptr_t letters : kWords) {
-        TypedWord* const typed = static_cast<TypedWord*>(NewBlock(sizeof(TypedWord)));
+        TypedWord* const typed = static_cast<TypedWord*>(Library_New(sizeof(TypedWord)));
         const OwnText word(Name(letters));
         *next++ = Input_ConstructWord(typed, &word);
     }
@@ -138,7 +138,7 @@ void GameApp_Init(App* app) {
     if (g_atStart) g_atStart();
     if (!app->developer) FieldAt<bool>(app, at::kChecksProperties) = true;
     OfferSharedCache();
-    FieldAt<int>(app, at::kSessionStart) = TimeOfDay(nullptr);
+    FieldAt<int>(app, at::kSessionStart) = Library_Seconds(nullptr);
     for (const int count : at::kSessionCounts) FieldAt<int>(app, count) = 0;
     app->levelEnded = 0;
     app->yetiMet = false;
@@ -163,11 +163,11 @@ void GameApp_Init(App* app) {
     FieldAt<int>(app, at::kMaxTime) = Setting(app, 0x6F144C, kSeconds);
     ShowTitle(app);
 
-    app->music = Music_Construct(NewBlock(kMusicSize));
-    char* const voices = static_cast<char*>(NewBlock(kSoundVoices * kSoundVoiceSize));
+    app->music = Music_Construct(Library_New(kMusicSize));
+    char* const voices = static_cast<char*>(Library_New(kSoundVoices * kSoundVoiceSize));
     for (int i = 0; i < kSoundVoices; ++i) Sound_Construct(voices + i * kSoundVoiceSize);
     app->sounds = reinterpret_cast<SoundVoices*>(voices);
-    app->effects = static_cast<Effects*>(NewBlock(sizeof(Effects)));
+    app->effects = static_cast<Effects*>(Library_New(sizeof(Effects)));
     *app->effects = {};
     Effects_Construct(app->effects);
     MakeTypedWords(app);
@@ -210,11 +210,11 @@ void GameApp_LoadingThread(App* app) {
     if (Stops(app)) return;
     Music_LoadAll(app->music);
 
-    app->poolSurface = static_cast<PoolSurface*>(NewBlock(sizeof(PoolSurface)));
+    app->poolSurface = static_cast<PoolSurface*>(Library_New(sizeof(PoolSurface)));
     PoolEffect_Load(app->poolSurface);
-    app->garden = static_cast<Garden*>(NewBlock(sizeof(Garden)));
+    app->garden = static_cast<Garden*>(Library_New(sizeof(Garden)));
     *app->garden = {g_newRecordsApp, nullptr, 0};
-    void* const cards = NewBlock(kCardPicturesSize);
+    void* const cards = Library_New(kCardPicturesSize);
     for (const int list : at::kCardLists) FieldAt<int>(cards, list) = 0;
     app->smallPictures = cards;
     AlmanacCard_Construct477d20(static_cast<CardPictures*>(cards));

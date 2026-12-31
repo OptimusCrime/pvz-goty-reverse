@@ -3,6 +3,7 @@
 // What is written and in which order is the original's, also in the bytes behind the end of the text.
 #include <utility>
 
+#include "framework/library.h"
 #include "game_memory.h"
 #include "game/records.h"
 
@@ -50,13 +51,13 @@ public:
         if (isBuilt && !IsInside()) {
             Letter* block = elsewhere;
             if (kept > 0) CopyLetters(inside, block, kept);
-            DeleteBytes(block);
+            Library_Delete(block);
         }
         Restart(kept);
     }
     // Makes room for so many letters and says whether there are any. mayShrink: a text that fits inside goes back there.
     bool MakeRoom(Size wanted, bool mayShrink = false) {
-        if (wanted > kMost) TextTooLong();
+        if (wanted > kMost) Library_TextTooLong();
         if (capacity < wanted) Grow(wanted, size);
         else if (mayShrink && wanted < kInside) Tidy(true, wanted < size ? wanted : size);
         else if (wanted == 0) SetLength(0);
@@ -69,7 +70,7 @@ public:
         else if (room / 3 < capacity / 2 && capacity <= kMost - capacity / 2) room = capacity + capacity / 2;
         Letter* block = Allocate<Letter>(room + 1);
         if (kept > 0) CopyLetters(block, Letters(), kept);
-        if (!IsInside()) DeleteBytes(elsewhere);
+        if (!IsInside()) Library_Delete(elsewhere);
         inside[0] = 0;
         elsewhere = block; capacity = room; size = kept;
         Letters()[kept] = 0;
@@ -82,14 +83,14 @@ public:
     }
 
     BasicString& Erase(Size at, Size count) {
-        if (size < at) TextPlaceWrong();
+        if (size < at) Library_TextPlaceWrong();
         count = Least(count, size - at);
         if (count > 0) { Letter* from = Letters() + at; MoveLetters(from, from + count, size - at - count); SetLength(size - count); }
         return *this;
     }
 
     BasicString& Assign(const BasicString& other, Size at = 0, Size count = kEnd) {
-        if (other.size < at) TextPlaceWrong();
+        if (other.size < at) Library_TextPlaceWrong();
         count = Least(count, other.size - at);
         if (this == &other) { Erase(at + count, kEnd); return Erase(0, at); }
         if (MakeRoom(count)) { CopyLetters(Letters(), other.Letters() + at, count); SetLength(count); }
@@ -102,13 +103,13 @@ public:
     }
     BasicString& Assign(const Letter* letters) { return Assign(letters, Length(letters)); }
     BasicString& Assign(Size count, Letter letter) {  // the letter so many times
-        if (count == kEnd) TextTooLong();
+        if (count == kEnd) Library_TextTooLong();
         if (MakeRoom(count)) { Fill(0, count, letter); SetLength(count); }
         return *this;
     }
 
     BasicString& Append(const BasicString& other, Size at = 0, Size count = kEnd) {
-        if (other.size < at) TextPlaceWrong();
+        if (other.size < at) Library_TextPlaceWrong();
         count = Least(count, other.size - at);
         CheckLonger(count);
         if (const Size length = size + count; count > 0 && MakeRoom(length)) { CopyLetters(Letters() + size, other.Letters() + at, count); SetLength(length); }
@@ -122,7 +123,7 @@ public:
     }
     BasicString& Append(const Letter* letters) { return Append(letters, Length(letters)); }
     BasicString& Append(Size count, Letter letter) {
-        if (kEnd - size <= count) TextTooLong();
+        if (kEnd - size <= count) Library_TextTooLong();
         if (const Size length = size + count; count > 0 && MakeRoom(length)) { Fill(size, count, letter); SetLength(length); }
         return *this;
     }
@@ -133,7 +134,7 @@ public:
         return *this;
     }
     BasicString& Insert(Size at, const BasicString& other, Size from, Size count) {
-        if (size < at || other.size < from) TextPlaceWrong();
+        if (size < at || other.size < from) Library_TextPlaceWrong();
         count = Least(count, other.size - from);
         if (OpenGap(at, count)) {
             const Size length = size + count;
@@ -151,9 +152,9 @@ public:
 
     // Puts a part of another text, or of itself, in place of a part of this one.
     BasicString& Replace(Size at, Size count, const BasicString& other, Size from, Size put) {
-        if (size < at || other.size < from) TextPlaceWrong();
+        if (size < at || other.size < from) Library_TextPlaceWrong();
         count = Least(count, size - at); put = Least(put, other.size - from);
-        if (kEnd - put <= size - count) TextTooLong();
+        if (kEnd - put <= size - count) Library_TextTooLong();
         const Size behind = size - at - count, length = size - count + put;
         if (size < length) MakeRoom(length);
         Letter* text = Letters();
@@ -169,9 +170,9 @@ public:
 
     // The same with letters that are not its own.
     BasicString& Replace(Size at, Size count, const Letter* letters, Size put) {
-        if (size < at) TextPlaceWrong();
+        if (size < at) Library_TextPlaceWrong();
         count = Least(count, size - at);
-        if (kEnd - put <= size - count) TextTooLong();
+        if (kEnd - put <= size - count) Library_TextTooLong();
         const Size behind = size - at - count, length = size - count + put;
         if (put < count) MoveLetters(Letters() + at + put, Letters() + at + count, behind);
         if ((put > 0 || count > 0) && MakeRoom(length)) {
@@ -187,7 +188,7 @@ public:
     }
     // Below, the same or above: -1, 0, 1. Of this text only the part from at on, at most count letters.
     int Compare(Size at, Size count, const Letter* letters, Size length) const {
-        if (size < at) TextPlaceWrong();
+        if (size < at) Library_TextPlaceWrong();
         count = Least(count, size - at);
         if (const int order = CompareLetters(Letters() + at, letters, Least(count, length))) return order;
         return count < length ? -1 : count != length;
@@ -230,11 +231,11 @@ private:
     static unsigned Rank(Letter letter) { return static_cast<unsigned>(letter) & (sizeof(Letter) == 1 ? 0xFF : 0xFFFF); }
     void Restart(Size length) { size = length; capacity = kInside - 1; inside[length] = 0; }
     void CheckLonger(Size count) const {
-        if (kEnd - size <= count) TextTooLong();
+        if (kEnd - size <= count) Library_TextTooLong();
     }
     // Moves what is behind a place on by so many letters. The length is not changed yet.
     bool OpenGap(Size at, Size count) {
-        if (size < at) TextPlaceWrong();
+        if (size < at) Library_TextPlaceWrong();
         CheckLonger(count);
         if (count == 0 || !MakeRoom(size + count)) return false;
         MoveLetters(Letters() + at + count, Letters() + at, size - at);

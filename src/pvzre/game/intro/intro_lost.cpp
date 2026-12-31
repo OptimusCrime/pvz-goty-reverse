@@ -1,6 +1,7 @@
 // A level is lost: the view goes to the house, the large letters come, then the window (re/intro.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
 
@@ -16,7 +17,7 @@ constexpr int kViewStarts = 1500, kHouse = 220, kLettersKind = 70, kGroupBite = 
 AnimationTrack& Letters(Animation& animation, const char* track) { return animation.tracks[Reanim_TrackNumber(&animation, track)]; }
 
 void* NewWindow(const Text* text, int hasButton) {
-    void* const place = NewBlock(kDialogSize);
+    void* const place = Library_New(kDialogSize);
     return place ? GameOverDialog_Construct(place, text, hasButton) : nullptr;
 }
 void ShowWindow(Intro* intro) {
@@ -33,7 +34,7 @@ void ShowWindow(Intro* intro) {
         CallVirtual<void>(app, kAppAddDialog, kDialog, window);
         return;
     }
-    void* const place = NewBlock(kDialogSize);
+    void* const place = Library_New(kDialogSize);
     if (place) {
         const OwnText nothing(g_textNothing);
         window = GameOverDialog_Construct(place, &nothing, 0);

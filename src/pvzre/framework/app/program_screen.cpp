@@ -2,6 +2,7 @@
 #include <cstdlib>
 
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -150,7 +151,7 @@ void MakeOnDesktop(Program* program) {
     program->inWindow = true;
 }
 void MakeDevice(Program* program) {
-    void* const room = NewBlock(sizeof(DrawDevice));
+    void* const room = Library_New(sizeof(DrawDevice));
     program->device = Device_Construct(room, program);
     bool is3d = false, known;
     {

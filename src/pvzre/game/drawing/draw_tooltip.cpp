@@ -1,4 +1,5 @@
 // The little window beside the pointer: a heading, a warning and a text in lines (re/dialogs.md).
+#include "framework/library.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 #include "game/object_calls.h"
@@ -9,7 +10,6 @@ ORIGINAL(0x40A6B0, void, Vector_Construct40a6b0, (TextList* list), STACK(0))
 ORIGINAL(0x529630, void, Strings_PushBack, (TextList* list, const Text* text), STACK(1) REG(ebx, 0))
 ORIGINAL(0x529E10, void, Strings_Free529e10, (Text* first, Text* last, int unused), STACK(2) REG(eax, 0) REG(edi, 1))
 ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
-ORIGINAL(0x69FD0A, void, FreeBlock, (void* block), STACK(0))
 ORIGINAL(0x59EC40, void, Graphics_DrawRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 // Its texts, its place, whether it is shown and whether its place is its middle, the limits for it, the width of a line.
@@ -31,9 +31,9 @@ struct Lines : TextList {
     ~Lines() {
         if (first) {
             Strings_Free529e10(first, last, 0);
-            FreeBlock(first);
+            Library_Delete(first);
         }
-        FreeBlock(proxy);
+        Library_Delete(proxy);
     }
     int Count() const { return static_cast<int>(last - first); }
 };

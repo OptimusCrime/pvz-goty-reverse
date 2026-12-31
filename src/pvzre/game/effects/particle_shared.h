@@ -103,9 +103,6 @@ Point* Vector_Normalise(Point* result, const Point* vector);
 float Math_Cos(float angle);
 float Math_Sin(float angle);
 namespace effects {
-ORIGINAL(0x6A20EB, void, Crt_srand, (std::uint32_t seed), STACK(0))
-ORIGINAL(0x6A20FD, int, Crt_rand, (), REG(eax, 0))
-ORIGINAL(0x6A0DB3, int, Crt_stricmp, (const char* a, const char* b), STACK(1) STACK(0))
 
 void List_AddFirst(EffectList* list, const std::uint32_t* id);
 void List_AddLast(EffectList* list, const std::uint32_t* id);

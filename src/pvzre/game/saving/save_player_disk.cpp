@@ -1,4 +1,5 @@
 // A player's file on the disk or in the service's cloud (re/user_file.md).
+#include "framework/library.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
@@ -11,17 +12,17 @@ enum class SeekFrom : int { Start = 0, End = 2 };
 // The file is read again and compared: anything else than what was written ends the program.
 void CheckWritten(const Text* path, const DataWriter* writer) {
     static constexpr char kReadBytes[] = "rb";
-    void* const file = File_Open(Letters(path), kReadBytes);
+    void* const file = Library_OpenFile(Letters(path), kReadBytes);
     if (!file) Fail(g_notOpened, g_writeHeading);
-    File_Seek(file, 0, static_cast<int>(SeekFrom::End));
-    const std::uint32_t size = File_Place(file);
-    File_Seek(file, 0, static_cast<int>(SeekFrom::Start));
+    Library_SeekFile(file, 0, static_cast<int>(SeekFrom::End));
+    const std::uint32_t size = Library_TellFile(file);
+    Library_SeekFile(file, 0, static_cast<int>(SeekFrom::Start));
     if (size != writer->size) Fail(g_wrongSize, g_writeHeading);
-    void* const read = Memory_NewArray(size);
-    File_Read(read, 1, size, file);
-    File_Close(file);
+    void* const read = Library_NewArray(size);
+    Library_ReadFile(read, 1, size, file);
+    Library_CloseFile(file);
     if (std::memcmp(read, writer->memory, size) != 0) Fail(g_notTheSame, g_writeHeading);
-    Memory_Free(read);
+    Library_DeleteArray(read);
 }
 }  // namespace
 
@@ -47,7 +48,7 @@ void Player_Load(Player* player, const Text* inCloud) {
     } catch (...) {
         App_ErrorBox(g_readFailed, g_readHeading);
         if (fromCloud) EraseFile(app, &path);
-        Program_End(0);
+        Library_Exit(0);
     }
     if (fromCloud) EraseFile(app, &path);  // it was only there for a moment
 }

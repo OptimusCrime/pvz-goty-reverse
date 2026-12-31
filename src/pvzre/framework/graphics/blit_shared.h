@@ -2,6 +2,7 @@
 // Pictures of the framework and what drawing pixel by pixel needs of them (re/framework_drawing.md, "A picture in memory"; re/framework_pixels.md).
 #include <cstdint>
 
+#include "framework/library.h"
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -49,19 +50,16 @@ constexpr std::uint32_t kPictureEnd = 0x4BEEFADE;  // a mark behind the last pix
 constexpr int kPaletteSize = 256;
 constexpr std::uint32_t kRedBlue = 0xFF00FF, kGreen = 0xFF00, kSolid = 0xFF000000;
 
-ORIGINAL(0x68EAD7, void*, Blit_NewBlock, (std::uint32_t size), STACK(0))
-ORIGINAL(0x6A00DB, void, Blit_FreeBlock, (void* block), STACK(0))
-ORIGINAL(0x6C0C00, MemoryPicture*, Blit_CastPicture, (void* picture, int offset, const void* from, const void* to, int throws), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 
-template <class T> T* NewBlock(std::uint32_t count) { return static_cast<T*>(Blit_NewBlock(count * sizeof(T))); }
+template <class T> T* NewBlock(std::uint32_t count) { return static_cast<T*>(Library_NewArray(count * sizeof(T))); }
 template <class T> void FreeBlock(T*& block) {
-    Blit_FreeBlock(const_cast<void*>(static_cast<const void*>(block)));
+    Library_DeleteArray(const_cast<void*>(static_cast<const void*>(block)));
     block = nullptr;
 }
 // The picture as one in memory; nothing if it is of another kind.
 inline MemoryPicture* AsMemoryPicture(void* picture) {
     const auto pictureKind = reinterpret_cast<const void*>(0x72D494), memoryKind = reinterpret_cast<const void*>(0x72D2B4);
-    return Blit_CastPicture(picture, 0, pictureKind, memoryKind, 0);
+    return static_cast<MemoryPicture*>(Library_CastTo(picture, 0, pictureKind, memoryKind, 0));
 }
 inline void* CardOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x30); }  // what draws with 3D
 inline ScreenInterface* InterfaceOf(void* app) { return *reinterpret_cast<ScreenInterface**>(static_cast<char*>(app) + 0x3A0); }

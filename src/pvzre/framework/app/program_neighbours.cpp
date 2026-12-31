@@ -3,13 +3,13 @@
 
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
 using namespace windows;
 namespace {
 ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16_t* letters, std::uint32_t count), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x6A2083, int, Library_AtEnd, (std::uint32_t function), STACK(0))
 constexpr std::uint32_t kIsSmall = 0x6D538C, kIsVisible = 0x6D5304;
 struct Edges { int left, top, right, bottom; };
 

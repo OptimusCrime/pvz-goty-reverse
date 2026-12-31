@@ -1,4 +1,5 @@
 // The list of players on the disk and in the cloud (re/user_file.md, re/app_life.md).
+#include "framework/library.h"
 #include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
@@ -10,14 +11,14 @@ namespace {
 constexpr int kListNameLength = 9;
 struct ListName : Text {  // the list's file in the cloud
     ListName() { capacity = 15; size = 0; inside[0] = 0; String_AssignLetters(this, g_listCloudFile, kListNameLength); }
-    ~ListName() { if (capacity >= 16) FreeBlock(elsewhere); }
+    ~ListName() { if (capacity >= 16) Library_Delete(elsewhere); }
 };
 
 // Players' files but no list: every file whose name begins like a player's becomes a player with a made-up name.
 void RebuildInCloud(App* app) {
     static constexpr char kPlayerFile[] = "user";
     constexpr int kPlayerFileLength = sizeof(kPlayerFile) - 1;
-    void* const room = NewBlock(sizeof(PlayerList));
+    void* const room = Library_New(sizeof(PlayerList));
     PlayerList* const list = room ? PlayerList_Construct(static_cast<PlayerList*>(room)) : nullptr;
     const int files = PlayerList_CloudRoom(static_cast<CloudRoom*>(CloudOf(app)));
     for (int i = 0; i < files; ++i) {
@@ -26,7 +27,7 @@ void RebuildInCloud(App* app) {
         if (String_IndexOf(&file, kPlayerFile, kPlayerFileLength, 0) == -1 || String_Compare(&file, 0, file.size, g_listCloudFile, kListNameLength) == 0) continue;
         MadeText digits;
         String_Part(&digits, &file, kPlayerFileLength, String_IndexOf(&file, ".", 1, 0) - kPlayerFileLength);
-        const int number = Letters_ToNumber(Letters(&digits));
+        const int number = Library_ToNumber(Letters(&digits));
         NewPlayer player;
         Player_Load(&player, &file);
         MadeText name;

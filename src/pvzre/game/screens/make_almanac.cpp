@@ -1,4 +1,5 @@
 // The almanac: made and ended (re/almanac.md).
+#include "framework/library.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -57,7 +58,7 @@ void DropEnd(Scrollbar* slider, ButtonWidget*& end) {
 // Without buttons at its ends, and out of sight until a card needs it.
 void MakeSlider(AlmanacScreen* almanac) {
     constexpr int kHidesUnneeded = 0x118, kSetMost = 0x11C, kPutBar = 0x144;
-    Scrollbar* const slider = ScrollbarWidget_Construct(static_cast<Scrollbar*>(NewBlock(0x110)), kSlider, &SliderPart(almanac));
+    Scrollbar* const slider = ScrollbarWidget_Construct(static_cast<Scrollbar*>(Library_New(0x110)), kSlider, &SliderPart(almanac));
     SetScreenTables(slider, table::kAlmanacSlider, table::kAlmanacSliderButtons);
     almanac->slider = reinterpret_cast<AlmanacSlider*>(slider);
     CallVirtual<void>(slider, kPutBar, 10, 10, 6, 100);

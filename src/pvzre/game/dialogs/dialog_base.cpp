@@ -1,4 +1,5 @@
 // What all of the game's dialogs have in common: the frame, two or three buttons, a cover (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -36,7 +37,7 @@ void* BaseDialog_Construct(void* place, App* app, int number, bool modal, const 
     SetTable(dialog, kListenerTable, offsetof(Dialog, buttonListener));
     dialog->app = app;
     dialog->enabledAt = -1;
-    dialog->cover = DialogCover_Construct(static_cast<DialogCover*>(NewBlock(sizeof(DialogCover))));
+    dialog->cover = DialogCover_Construct(static_cast<DialogCover*>(Library_New(sizeof(DialogCover))));
     dialog->cover->owner = dialog;
     dialog->draws = true;
     dialog->tall = false;

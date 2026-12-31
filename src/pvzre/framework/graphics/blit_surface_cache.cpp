@@ -1,5 +1,6 @@
 // Pictures in the memory shared with other games (re/framework_drawing.md). The game switches that off at its start.
 #include "framework/graphics/blit_surface.h"
+#include "framework/library.h"
 #include "framework/misc/shared_cache.h"
 
 namespace pvzre {
@@ -44,7 +45,7 @@ SurfacePicture* DDImage_ReadFromCache(const Text* path, const Text* name) {
         const LocalText kind([=](Text* t) { String_ConcatCText(t, kKind, name); });
         if (!SharedCache_OpenRead(g_sharedCache, path, &kind, &entry, &size)) return nullptr;
     }
-    auto* const picture = DDImage_ConstructForInterface(static_cast<SurfacePicture*>(misc::NewBlock(sizeof(SurfacePicture))));
+    auto* const picture = DDImage_ConstructForInterface(static_cast<SurfacePicture*>(Library_New(sizeof(SurfacePicture))));
     EntryReader from(entry);
     from.Read(picture->width, picture->height);
     const int layout = from.Number();

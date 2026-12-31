@@ -1,4 +1,5 @@
 // A row of bytes that is written and read bit by bit: saved levels, players, recordings, lists (re/framework_base.md).
+#include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/file_shared.h"
 
@@ -31,7 +32,7 @@ REPLACE(0x63C200, 0, Buffer_Construct, ecx)
 void Buffer_Destruct(Buffer* buffer) {
     buffer->table = g_bufferTable;
     Bytes_Free(&buffer->bytes);
-    FreeBlock(buffer->bytes.owner);
+    Library_Delete(buffer->bytes.owner);
 }
 REPLACE_VOID(0x63C260, 0, Buffer_Destruct, ecx)
 

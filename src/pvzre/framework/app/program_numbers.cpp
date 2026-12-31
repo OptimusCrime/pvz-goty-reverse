@@ -1,5 +1,6 @@
 // Small pictures with numbers for those who made the game: pictures a second, the place of the pointer, the time left of a recording (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -24,7 +25,6 @@ ORIGINAL(0x59EB80, void, Graphics_FillRect, (LocalGraphics* g, int x, int y, int
 ORIGINAL(0x59F130, void, Graphics_DrawString, (LocalGraphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x567CD0, void, Colour_FromNumber, (Colour* colour, int number), STACK(1) REG(ecx, 0))
 ORIGINAL(0x607010, void, Text_Numbers, (Text* result, const char* pattern, int one, int two, int three), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A2083, int, Library_AtEnd, (void* function), STACK(0))
 ORIGINAL(0x5FCD20, void, Timer_Start, (void* timer), REG(ecx, 0))
 ORIGINAL(0x5FCD40, void, Timer_Stop, (void* timer), REG(ecx, 0))
 ORIGINAL(0x5FCD70, double, Timer_Duration, (void* timer), REG(ecx, 0))
@@ -41,7 +41,7 @@ template <std::uintptr_t Font, std::uintptr_t Made, std::uintptr_t AtEnd> System
             LocalText face("Tahoma");
             SystemFont_Construct(font, TheProgram(), &face, kPoints, kDefaultScript, false, false, false);
         }
-        Library_AtEnd(reinterpret_cast<void*>(AtEnd));
+        Library_AtEnd(AtEnd);
     }
     return font;
 }
@@ -50,7 +50,7 @@ NumberPicture* PictureFor(NumberPicture*& kept, SystemFont* font) {
     enum Function : int { kBits = 0x50, kCreate = 0x78, kSetKind = 0x80, kKeepInMemory = 0x84 };
     constexpr int kWidth = 50, kRoomAround = 4;
     if (kept) return kept;
-    void* const room = NewBlock(sizeof(NumberPicture));
+    void* const room = Library_New(sizeof(NumberPicture));
     kept = room ? DrawnPicture_Construct(room, TheProgram()->device) : nullptr;
     CallVirtual<void>(kept, kCreate, kWidth, Font_GetHeight(font) + kRoomAround);
     CallVirtual<void>(kept, kSetKind, 0, 0);

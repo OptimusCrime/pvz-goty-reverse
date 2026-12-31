@@ -1,4 +1,5 @@
 // The archive: adding one, reading files out of it (re/framework_base.md).
+#include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
 namespace pvzre {
@@ -11,10 +12,6 @@ constexpr std::uint8_t kLastEntry = 0x80;
 constexpr int kLongestPath = 256;
 struct EntryPlace { misc::Map<PackEntry>* map; Node<PackEntry>* node; bool added; };
 struct ArchivePlace { void* list; ArchiveNode* node; };
-ORIGINAL(0x6A0DB3, int, Library_CompareNoCase, (const char* a, const char* b), STACK(1) STACK(0))
-ORIGINAL(0x6A1BC6, int, Library_CompareStartNoCase, (const char* a, const char* b, int letters), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A677B, char*, Library_CurrentFolder, (char* room, int letters), STACK(1) STACK(0))
-ORIGINAL(0x6A2514, int, Library_ToUpper, (int letter), STACK(0))
 ORIGINAL(0x641180, void, Archives_Construct, (void* list), REG(ecx, 0))
 ORIGINAL(0x55E470, void, Archives_Destruct, (void* list), REG(ecx, 0))
 ORIGINAL(0x641560, void, Archives_Insert, (void* list, void* owner, ArchiveNode* before, const Archive* archive), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
@@ -94,7 +91,7 @@ REPLACE(0x63F900, 0, PakInterface_Construct, ecx)
 void PakInterface_Destruct(PackInterface* archives) {
     archives->table = reinterpret_cast<void*>(0x703744);
     Entries_Destruct(&archives->files);
-    FreeBlock(archives->files.owner);
+    Library_Delete(archives->files.owner);
     Archives_Destruct(&archives->archivesOwner);
 }
 REPLACE_VOID(0x63F9A0, 0, PakInterface_Destruct, ecx)
@@ -189,21 +186,21 @@ PackFile* PakInterface_Open(PackInterface* archives, const char* path, const cha
             LocalText key(name);
             found = archives->files.Find(key);
         }
-        if (found) return new (NewBlock(sizeof(PackFile))) PackFile{const_cast<PackEntry*>(&found->value), 0, nullptr};
+        if (found) return new (Library_New(sizeof(PackFile))) PackFile{const_cast<PackEntry*>(&found->value), 0, nullptr};
     }
     return NewDiskFile(path, mode);
 }
 REPLACE(0x6404E0, 8, PakInterface_Open, ecx, s0, s1)
 int PakInterface_Close(PackInterface*, PackFile* file) {
-    if (!file->entry) Disk_Close(file->disk);
-    FreeBlock(file);
+    if (!file->entry) Library_CloseFile(file->disk);
+    Library_Delete(file);
     return 0;
 }
 REPLACE(0x6406E0, 4, PakInterface_Close, ecx, s0)
 
 // Kept inside the file. From the end the distance counts backwards, unlike the library's function.
 int PakInterface_Seek(PackInterface*, PackFile* file, int distance, int origin) {
-    if (!file->entry) return Disk_Seek(file->disk, distance, origin);
+    if (!file->entry) return Library_SeekFile(file->disk, distance, origin);
     const int size = file->entry->size;
     if (origin == kFromStart) file->place = distance;
     else if (origin == kFromEnd) file->place = size - distance;
@@ -213,12 +210,12 @@ int PakInterface_Seek(PackInterface*, PackFile* file, int distance, int origin) 
     return 0;
 }
 REPLACE(0x640720, 12, PakInterface_Seek, ecx, s0, s1, s2)
-int PakInterface_Tell(PackInterface*, PackFile* file) { return file->entry ? file->place : Disk_Tell(file->disk); }
+int PakInterface_Tell(PackInterface*, PackFile* file) { return file->entry ? file->place : Library_TellFile(file->disk); }
 REPLACE(0x640810, 4, PakInterface_Tell, ecx, s0)
 
 // The number of whole elements read; the place moves by all bytes.
 int PakInterface_Read(PackInterface*, void* room, int size, int count, PackFile* file) {
-    if (!file->entry) return Disk_Read(room, size, count, file->disk);
+    if (!file->entry) return Library_ReadFile(room, size, count, file->disk);
     const int left = file->entry->size - file->place, bytes = size * count < left ? size * count : left;
     const std::uint8_t* from = BytesOf(*file);
     auto* to = static_cast<std::uint8_t*>(room);
@@ -229,7 +226,7 @@ int PakInterface_Read(PackInterface*, void* room, int size, int count, PackFile*
 REPLACE(0x640840, 16, PakInterface_Read, ecx, s0, s1, s2, s3)
 
 int PakInterface_ReadChar(PackInterface*, PackFile* file) {
-    if (!file->entry) return Disk_ReadChar(file->disk);
+    if (!file->entry) return Library_ReadLetter(file->disk);
     while (file->place < file->entry->size) {
         const auto letter = static_cast<signed char>(*BytesOf(*file) ^ kSecret);
         ++file->place;
@@ -239,7 +236,7 @@ int PakInterface_ReadChar(PackInterface*, PackFile* file) {
 }
 REPLACE(0x640930, 4, PakInterface_ReadChar, ecx, s0)
 int PakInterface_UnreadChar(PackInterface*, int letter, PackFile* file) {
-    if (!file->entry) return Disk_UnreadChar(letter, file->disk);
+    if (!file->entry) return Library_UnreadLetter(letter, file->disk);
     file->place = file->place > 1 ? file->place - 1 : 0;
     return letter;
 }
@@ -247,7 +244,7 @@ REPLACE(0x6409B0, 8, PakInterface_UnreadChar, ecx, s0, s1)
 
 // Up to and with the end of the line. Slip of the original: with the closing 0 it writes one byte more than there is room for.
 char* PakInterface_ReadLine(PackInterface*, char* room, int letters, PackFile* file) {
-    if (!file->entry) return Disk_ReadLine(room, letters, file->disk);
+    if (!file->entry) return Library_ReadLine(room, letters, file->disk);
     int read = 0;
     while (read < letters) {
         if (file->place >= file->entry->size) {
@@ -263,7 +260,7 @@ char* PakInterface_ReadLine(PackInterface*, char* room, int letters, PackFile* f
     return room;
 }
 REPLACE(0x640A10, 12, PakInterface_ReadLine, ecx, s0, s1, s2)
-int PakInterface_AtEnd(PackInterface*, PackFile* file) { return file->entry ? file->place >= file->entry->size : Disk_AtEnd(file->disk); }
+int PakInterface_AtEnd(PackInterface*, PackFile* file) { return file->entry ? file->place >= file->entry->size : Library_FileAtEnd(file->disk); }
 REPLACE(0x640AF0, 4, PakInterface_AtEnd, ecx, s0)
 
 // What a reader without archives answers.

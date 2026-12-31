@@ -1,8 +1,8 @@
 // What a plant is called: looked up in the game's own texts by the name of its kind.
+#include "framework/library.h"
 #include "game/plants/plant_parts.h"
 
 namespace pvzre {
-ORIGINAL(0x69FD0A, void, FreeBlock, (void* block), STACK(0))
 ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x607010, Text*, Text_FormatWord, (Text* result, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
@@ -12,7 +12,7 @@ Text* Text_ReplaceName(Text* result, const Text* in, const char* name, const Tex
 
 namespace {
 // A text that the original makes in place; it is given back at the end.
-struct OwnedText : Text { OwnedText() { capacity = 0; } ~OwnedText() { if (capacity >= 16) FreeBlock(elsewhere); } };
+struct OwnedText : Text { OwnedText() { capacity = 0; } ~OwnedText() { if (capacity >= 16) Library_Delete(elsewhere); } };
 void MakeEmpty(Text* text) { text->capacity = 15; text->size = 0; text->inside[0] = 0; }
 const char* LettersOf(const Text& text) { return text.capacity >= 16 ? text.elsewhere : text.inside; }
 // Patterns and names in the original's data.

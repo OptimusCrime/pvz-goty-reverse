@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cmath>
 
+#include "framework/library.h"
 #include "game/modes/mode_shared.h"
 
 namespace pvzre {
@@ -47,7 +48,7 @@ inline Point Transformed(const float* m, float x, float y) {
 template <class T> void DissolvePool(Pool<T>* pool, void (*freeAll)(Pool<T>*)) {
     if (!pool->block) return;
     freeAll(pool);
-    Crt_Free(pool->block);
+    Library_DeleteArray(pool->block);
     pool->block = nullptr;
     pool->used = pool->capacity = pool->firstFree = pool->live = 0;
     pool->name = nullptr;

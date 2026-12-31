@@ -1,12 +1,10 @@
 // Capitals and small letters, blanks at the ends, codes in addresses and XML (re/framework_app.md, re/framework_widgets.md).
+#include "framework/library.h"
 #include "framework/misc/text_shared.h"
 
 namespace pvzre {
 using namespace misc;
 namespace {
-ORIGINAL(0x6A2514, int, Library_ToUpper, (int letter), STACK(0))
-ORIGINAL(0x6A2987, int, Library_ToLower, (int letter), STACK(0))
-ORIGINAL(0x6A0A3F, int, Library_IsBlank, (int letter), STACK(0))
 
 template <class Change> Text* EachLetter(Text* result, const Text* text, Change change) {
     LocalText made;

@@ -1,5 +1,6 @@
 // A canvas: made, copied, its state kept and put back, its clip, shift and scale (re/framework_fonts.md, re/framework_textures.md).
 #include "framework/graphics/graphics_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -69,7 +70,7 @@ REPLACE_VOID(0x59E8C0, 0, Graphics_Destruct, ecx)
 Graphics* Graphics_Delete(Graphics* g, int how) { return DeleteWith(g, how, Graphics_Destruct); }
 REPLACE(0x59E730, 4, Graphics_Delete, ecx, s0)
 
-Graphics* Graphics_Create(const Graphics* g) { return Graphics_ConstructCopy(static_cast<Graphics*>(Widget_NewBlock(sizeof(Graphics))), g); }
+Graphics* Graphics_Create(const Graphics* g) { return Graphics_ConstructCopy(static_cast<Graphics*>(Library_New(sizeof(Graphics))), g); }
 REPLACE(0x59E9B0, 0, Graphics_Create, ecx)
 
 void Graphics_PushState(Graphics* g) {

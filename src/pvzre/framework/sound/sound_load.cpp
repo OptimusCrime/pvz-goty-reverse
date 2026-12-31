@@ -1,6 +1,7 @@
 // Reading files with sounds: wav, au and ogg, and what FMOD reads (re/framework_sound.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "framework/sound/sound_files.h"
 
 namespace pvzre {
@@ -126,7 +127,7 @@ bool DSoundManager_LoadAu(SoundManager* manager, int sound, const Text* name) {
     SoundRoom room(manager->sounds[sound]);
     if (!room.Lock(bytes)) return GiveUp(file);
 
-    auto* const stored = static_cast<std::uint8_t*>(NewArray(static_cast<int>(length)));
+    auto* const stored = static_cast<std::uint8_t*>(Library_NewArray(static_cast<int>(length)));
     const std::uint32_t read = PakFileSound_Read(stored, 1, static_cast<int>(length), file);
     PakFileSound_Close(file);
     if (kind == kTelephone) {
@@ -135,7 +136,7 @@ bool DSoundManager_LoadAu(SoundManager* manager, int sound, const Text* name) {
     } else {
         std::memcpy(room.bytes, stored, length);
     }
-    FreeArray(stored);
+    Library_DeleteArray(stored);
     return room.Unlock() && read == length;
 }
 REPLACE(0x629280, 8, DSoundManager_LoadAu, ecx, s0, s1)

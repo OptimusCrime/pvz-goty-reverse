@@ -1,9 +1,9 @@
 // The game's own lists: small links out of common stores, which grow by a block at a time and never give memory back.
+#include "framework/library.h"
 #include "game/records.h"
 #include "game_memory.h"
 
 namespace pvzre::containers {
-ORIGINAL(0x68EAD7, void*, NewArray, (Size bytes), STACK(0))
 
 namespace {
 constexpr int kPiecesPerBlock = 16;
@@ -13,7 +13,7 @@ struct FreePiece { FreePiece* next; };
 struct StoreBlock { StoreBlock* older; };  // the pieces follow
 
 void Grow(BlockPool* store) {
-    auto* block = static_cast<StoreBlock*>(NewArray(store->perBlock * store->size + static_cast<Size>(sizeof(StoreBlock))));
+    auto* block = static_cast<StoreBlock*>(Library_NewArray(store->perBlock * store->size + static_cast<Size>(sizeof(StoreBlock))));
     block->older = static_cast<StoreBlock*>(store->blocks);
     store->blocks = block;
     char* piece = reinterpret_cast<char*>(block + 1);

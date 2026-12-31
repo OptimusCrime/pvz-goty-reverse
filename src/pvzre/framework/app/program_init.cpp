@@ -1,5 +1,6 @@
 // The program before its first picture: folders, archive, the lock of a second start, windows, screen, recording, sound and language (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -25,8 +26,6 @@ namespace {
 ORIGINAL(0x6054C0, void, DataFolder_Set, (const Text* folder), STACK(0))
 ORIGINAL(0x5CD540, bool, Recording_Read, (Program* program, Text* error), STACK(1) REG(ecx, 0))
 ORIGINAL(0x606290, void, Language_Set, (const Text* name), STACK(0))
-ORIGINAL(0x6A20EB, void, Library_SeedRandom, (std::uint32_t seed), STACK(0))
-ORIGINAL(0x6C03DA, int, Library_ChangeFolder, (const char* folder), STACK(0))
 namespace place { constexpr int MakeMusic = 0x48, Initialized = 0x4C, BeforeReading = 0x60, ReadSettings = 0x174, MakeCursors = 0x68, ReadCommandLine = 0xAC, SecondStart = 0xBC, ChangeFolder = 0xD0; }
 constexpr std::uint32_t kLastError = 0x6D5118, kMakeLock = 0x6D5128, kNameMessage = 0x6D5368, kLoadIcon = 0x6D537C, kNameWindows = 0x6D52E8, kMakeCursor = 0x6D5380, kReadScreen = 0x6D5378;
 constexpr const char* kHiddenWindow = "InvisWindow";
@@ -178,7 +177,7 @@ void ChangeDesktop(Program* program) {
 void MakeSound(Program* program) {
     constexpr std::size_t kSoundsSize = 0x30A0;
     if (!program->sounds) {
-        void* const room = NewBlock(kSoundsSize);
+        void* const room = Library_New(kSoundsSize);
         program->sounds = room ? DSoundManager_Construct(static_cast<SoundManager*>(room), program->noMusic ? nullptr : program->window, program->otherMusic) : nullptr;
     }
     CallVirtual<void>(program, slot::SetSoundVolume, program->soundVolume);

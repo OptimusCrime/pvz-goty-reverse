@@ -1,4 +1,5 @@
 // Texts: looked up by name, names in them replaced (re/text.md); messages, tool tips and other small things that show them.
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -153,7 +154,7 @@ REPLACE_VOID(0x5290E0, 0, ToolTip_SetWarning, esi, edx)
 void ToolTip_FreeTexts(ToolTip* tip) {
     for (const int place : {0x38, 0x1C, 0}) {
         Text& text = FieldAt<Text>(tip, place);
-        if (text.capacity >= 16) FreeBlock(text.elsewhere);
+        if (text.capacity >= 16) Library_Delete(text.elsewhere);
         Empty(&text);
     }
 }

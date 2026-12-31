@@ -1,4 +1,5 @@
 // The screen for faces: made and ended, its dialog, and the picture on the player's desktop (re/almanac.md).
+#include "framework/library.h"
 #include "game/drawing/draw_picture_records.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
@@ -37,7 +38,7 @@ constexpr TabPictures kTabPictures[kChoices] = {{0x72F83C, 0x72F83C, 0x72EC74}, 
 Picture*& PictureAt(std::uint32_t address) { return *reinterpret_cast<Picture**>(address); }
 
 StoneButton* NewButton(int id, Picture* usual, Picture* over, Picture* down) {
-    StoneButton* const button = Button_Construct(static_cast<StoneButton*>(NewBlock(sizeof(StoneButton))), id);
+    StoneButton* const button = Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id);
     button->picture = usual;
     button->pictureOver = over;
     button->pictureDown = down;
@@ -110,7 +111,7 @@ Zombatar* Zombatar_Construct(Zombatar* screen, App* app) {
     screen->faceBefore = NewArrow(kFaceBefore, g_before, g_beforeOver);
     PutAt(screen, screen->faceBefore, 95, Above(screen, g_after, kAboveFaceArrows), g_after);
 
-    screen->colours = ZombatarColours_Construct(static_cast<ZombatarColours*>(NewBlock(sizeof(ZombatarColours))), app);
+    screen->colours = ZombatarColours_Construct(static_cast<ZombatarColours*>(Library_New(sizeof(ZombatarColours))), app);
     screen->inset = 9;
     Zombatar_NewFace(screen);
     screen->stepTime = screen->shown = 0;
@@ -185,7 +186,7 @@ namespace {
 void FreeZombie(ZombatarDialog* dialog) {
     if (!dialog->zombie) return;
     Zombie_FreeWithAttachment(dialog->zombie);
-    FreeBlock(dialog->zombie);
+    Library_Delete(dialog->zombie);
     dialog->zombie = nullptr;
 }
 void LoadGroup(const char* name) {
@@ -207,7 +208,7 @@ ZombatarDialog* ZombatarDialog_Construct(ZombatarDialog* dialog, App* app) {
     dialog->zombieX = 80;
     dialog->zombieY = 350;
     dialog->zombie = nullptr;
-    dialog->screen = Zombatar_Construct(static_cast<Zombatar*>(NewBlock(sizeof(Zombatar))), app);
+    dialog->screen = Zombatar_Construct(static_cast<Zombatar*>(Library_New(sizeof(Zombatar))), app);
     WidgetContainer_AddWidget(dialog, dialog->screen);
     return dialog;
 }
@@ -228,7 +229,7 @@ REPLACE(0x535BE0, 4, ZombatarDialog_Delete, ecx, s0)
 void Zombatar_MakeZombie(ZombatarDialog* dialog) {
     constexpr int kOnlyShown = -3;                             // its wave
     constexpr int kLoose = sizeof(Zombie) - sizeof(int);       // without the number it has in the board's list
-    dialog->zombie = Zombie_Construct(static_cast<Zombie*>(NewBlock(kLoose)));
+    dialog->zombie = Zombie_Construct(static_cast<Zombie*>(Library_New(kLoose)));
     dialog->zombie->board = nullptr;
     Zombie_Initialise(dialog->zombie, 0, ZombieKind::OwnFace, false, nullptr, kOnlyShown);
     dialog->zombie->x = static_cast<float>(dialog->screen->place.width + dialog->zombieX);

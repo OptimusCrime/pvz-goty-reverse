@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "framework/graphics/direct3d_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 void D3DInterface_EndDraw(D3DInterface* card);
@@ -103,7 +104,7 @@ REPLACE_VOID(0x5BB120, 0, SysFont_Destruct, ecx)
 SysFont* SysFont_Delete(SysFont* font, int how) { return DeleteWith(font, how, SysFont_Destruct); }
 REPLACE(0x5BAEF0, 4, SysFont_Delete, ecx, s0)
 
-SysFont* SysFont_Duplicate(const SysFont* font) { return SysFont_ConstructCopy(static_cast<SysFont*>(Widget_NewBlock(sizeof(SysFont))), font); }
+SysFont* SysFont_Duplicate(const SysFont* font) { return SysFont_ConstructCopy(static_cast<SysFont*>(Library_New(sizeof(SysFont))), font); }
 REPLACE(0x5BBC90, 0, SysFont_Duplicate, ecx)
 
 int SysFont_StringWidth(const SysFont* font, const Text* text) {

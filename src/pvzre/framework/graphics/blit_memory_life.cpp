@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "framework/graphics/blit_memory.h"
+#include "framework/library.h"
 
 namespace pvzre {
 ORIGINAL(0x5A1030, void, Image_Construct, (MemoryPicture* picture), REG(ecx, 0))
@@ -14,7 +15,6 @@ struct Program; void SexyAppBase_RemoveMemoryImage(Program* program, void* pictu
 inline void SexyAppBase_RemoveMemoryImage(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_RemoveMemoryImage), app, picture); }
 struct Program; void SexyAppBase_Remove3DData(Program* program, void* picture);
 inline void SexyAppBase_Remove3DData(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_Remove3DData), app, picture); }
-ORIGINAL(0x69FD0A, void, Blit_DeleteObject, (void* object), STACK(0))
 struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool Blit_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
 
@@ -90,14 +90,14 @@ REPLACE(0x5ABED0, 4, MemoryImage_ConstructCopy, ecx, s0)
 void MemoryImage_Destruct(MemoryPicture* picture) {
     picture->table = kMemoryPictureTable;
     SexyAppBase_RemoveMemoryImage(picture->app, picture);
-    for (void* const block : {static_cast<void*>(picture->bits), picture->native, static_cast<void*>(picture->runs), static_cast<void*>(picture->addedRuns), static_cast<void*>(picture->numbers), static_cast<void*>(picture->colours)}) Blit_FreeBlock(block);
+    for (void* const block : {static_cast<void*>(picture->bits), picture->native, static_cast<void*>(picture->runs), static_cast<void*>(picture->addedRuns), static_cast<void*>(picture->numbers), static_cast<void*>(picture->colours)}) Library_DeleteArray(block);
     Image_Destruct(picture);
 }
 REPLACE_VOID(0x5AC2B0, 0, MemoryImage_Destruct, ecx)
 
 MemoryPicture* MemoryImage_Delete(MemoryPicture* picture, unsigned how) {
     MemoryImage_Destruct(picture);
-    if (how & 1) Blit_DeleteObject(picture);
+    if (how & 1) Library_Delete(picture);
     return picture;
 }
 REPLACE(0x5ABE30, 4, MemoryImage_Delete, ecx, s0)

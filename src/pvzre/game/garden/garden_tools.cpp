@@ -1,4 +1,5 @@
 // The tools of the garden at work, and what grows from them (re/garden.md).
+#include "framework/library.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -37,7 +38,7 @@ Plant* PlantForTool(Board* board, int column, int row) {
 void ZenGarden_GrowPlant(Garden* garden, Plant* plant) {
     constexpr int kSoundGrows = 0x3F, kSoundCoin = 4;
     PottedPlant& pot = PotOf(garden, plant);
-    const std::int64_t now = SecondsNowLong(nullptr);
+    const std::int64_t now = Library_LongSeconds(nullptr);
     ++pot.age;
     pot.grownAt = now;
     pot.wish = pot.waterings = 0;
@@ -110,7 +111,7 @@ void GiveChocolate(Garden* garden, Plant* plant) {
     if (snail && snail->lit) {
         ZenGarden_WakeSnail(garden);
         AddParticles(garden->app, static_cast<float>(snail->x + 40.0), static_cast<float>(snail->y + 40.0), snail->drawOrder + 1, kCrumbs);
-        const int now = SecondsNow(nullptr);
+        const int now = Library_Seconds(nullptr);
         garden->app->player->snailFedAt = now;
         --garden->app->player->chocolate;
         PlaySound(garden->app, kSoundEats);

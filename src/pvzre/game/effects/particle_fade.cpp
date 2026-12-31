@@ -1,4 +1,5 @@
 // Particles and emitters that go over into others: the new one takes the old one's place little by little (re/particles.md, "Going over to another emitter").
+#include "framework/library.h"
 #include "game/originals.h"
 #include "game/effects/particle_shared.h"
 
@@ -18,7 +19,7 @@ int FadeTimeOf(const Emitter& to, float time) { return AtLeast(WholeValueOf(Kind
 // By name, in any case of letters.
 const EmitterKind* Particle_FindEmitter(Particles* system, const char* name) {
     const SystemKind& data = *static_cast<const SystemKind*>(system->data);
-    for (int i = 0; i < data.count; ++i) if (Crt_stricmp(data.emitters[i].name, name) == 0) return &data.emitters[i];
+    for (int i = 0; i < data.count; ++i) if (Library_CompareNoCase(data.emitters[i].name, name) == 0) return &data.emitters[i];
     return nullptr;
 }
 REPLACE(0x526DF0, 8, Particle_FindEmitter, s0, s1)

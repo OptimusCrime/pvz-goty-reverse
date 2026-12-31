@@ -1,5 +1,6 @@
 // What the maker's own kind of program adds to the start and to the settings; what belongs to the licence is only handed on (re/framework_base.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -82,7 +83,7 @@ void SexyApp_InitProperties(Program* program) {
         String_AssignString(&program->title, &whole);
     }
     Internet_LoadAdverts(program->internet);
-    void* const room = NewBlock(kTestLoginSize);
+    void* const room = Library_New(kTestLoginSize);
     program->testLogin = room ? TestLogin_Construct(room, program) : nullptr;
 }
 REPLACE_VOID(0x63B640, 0, SexyApp_InitProperties, ecx)

@@ -1,4 +1,5 @@
 // The dialog that asks which plant the copying one shall be (re/seed_choice.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -35,7 +36,7 @@ void MakeEmpty(Text& text) {
     text.inside[0] = 0;
 }
 ToolTip* NewToolTip() {
-    ToolTip* const tip = static_cast<ToolTip*>(NewBlock(sizeof(ToolTip)));
+    ToolTip* const tip = static_cast<ToolTip*>(Library_New(sizeof(ToolTip)));
     for (int i = 0; i < 3; ++i) MakeEmpty(FieldAt<Text>(tip, i * static_cast<int>(sizeof(Text))));
     tip->x = tip->y = tip->width = tip->height = 0;
     tip->shown = true;
@@ -69,10 +70,10 @@ CopySeedDialog* CopySeedDialog_Destruct(CopySeedDialog* dialog, int flags) {
     SetTables(dialog, kTable, kListenerTable);
     if (tip) {
         ToolTip_FreeTexts(tip);
-        FreeBlock(tip);
+        Library_Delete(tip);
     }
     BaseDialog_Destruct(dialog);
-    if (flags & 1) FreeBlock(dialog);
+    if (flags & 1) Library_Delete(dialog);
     return dialog;
 }
 REPLACE(0x4914B0, 4, CopySeedDialog_Destruct, ecx, s0)

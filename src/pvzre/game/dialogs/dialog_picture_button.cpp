@@ -1,4 +1,5 @@
 // Buttons with a picture and a text on it, as in the menu, the shop and the garden (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -33,7 +34,7 @@ REPLACE(0x44CBD0, 8, PictureButton_Construct, s0, ecx, s1)
 
 PictureButton* PictureButton_Make(int id, void* listener, const Text* text, void* font, Picture* over, Picture* picture, Picture* down) {
     static_assert(sizeof(PictureButton) == 0x190);
-    PictureButton* const button = PictureButton_Construct(static_cast<PictureButton*>(NewBlock(sizeof(PictureButton))), id, listener);
+    PictureButton* const button = PictureButton_Construct(static_cast<PictureButton*>(Library_New(sizeof(PictureButton))), id, listener);
     CallVirtual<void>(button, slot::SetFont, font ? font : g_pictureButtonFont);
     Button_SetText(button, text);
     button->place.width = WidthOf(picture);

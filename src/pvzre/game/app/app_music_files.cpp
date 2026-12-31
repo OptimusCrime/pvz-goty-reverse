@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <string_view>
 
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "framework/misc/archive.h"
 #include "framework/sound/sound_shared.h"
@@ -49,7 +50,7 @@ bool Music_LoadFile(const Text* name, Music* music, int copy) {
     Pak_Seek(file, kFromEnd);
     const int size = Pak_Tell(file);
     Pak_Seek(file, kFromStart);
-    char* const data = static_cast<char*>(NewArray(size));
+    char* const data = static_cast<char*>(Library_NewArray(size));
     Pak_Read(data, size, file);
     Pak_CloseFile(file);
 
@@ -59,10 +60,10 @@ bool Music_LoadFile(const Text* name, Music* music, int copy) {
     if (recording) {
         loaded.piece.stream = CallBass(kLoadStream, kFromMemory, data, 0, size, 0);
         if (loaded.piece.stream) g_streamsInMemory[copy] = data;
-        else FreeArray(data);
+        else Library_DeleteArray(data);
     } else {
         loaded.piece.module = LoadModule(player, data);
-        FreeArray(data);
+        Library_DeleteArray(data);
     }
     if (!loaded.piece.Handle()) return false;
     Inserted place;

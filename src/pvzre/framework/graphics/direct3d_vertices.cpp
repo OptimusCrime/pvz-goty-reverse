@@ -5,10 +5,10 @@
 #include <utility>
 
 #include "framework/graphics/direct3d_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
-ORIGINAL(0x68EAD7, Vertex*, Vertices_New, (std::size_t size), STACK(0))
 constexpr int kLeastCorners = 3;
 
 // By what a corner is cut.
@@ -35,14 +35,14 @@ int Between(std::uint32_t from, std::uint32_t to, float share) {
 }  // namespace
 
 void VertexList_Free(VertexList* list) {
-    if (list->first != list->inside) Widget_FreeBlock(list->first);
+    if (list->first != list->inside) Library_Delete(list->first);
 }
 REPLACE_VOID(0x56AC60, 0, VertexList_Free, ecx)
 
 void VertexList_Reserve(VertexList* list, int room) {
     if (list->room >= room) return;
     list->room = room;
-    Vertex* first = Vertices_New(room * sizeof(Vertex));
+    auto* first = static_cast<Vertex*>(Library_NewArray(room * sizeof(Vertex)));
     std::memcpy(first, list->first, list->count * sizeof(Vertex));
     VertexList_Free(list);
     list->first = first;

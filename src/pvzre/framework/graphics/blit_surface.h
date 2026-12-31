@@ -1,6 +1,7 @@
 #pragma once
 // Pictures on a surface of the card, and reaching their pixels (re/framework_drawing.md; re/framework_pixels.md, "On a surface").
 #include "framework/graphics/blit_memory.h"
+#include "framework/library.h"
 
 namespace pvzre {
 // What DirectDraw tells of a surface; only the parts that are asked for.
@@ -41,7 +42,7 @@ bool DDImage_CheckImage3D(SurfacePicture* picture);
 
 inline SurfacePicture* AsSurfacePicture(void* picture) {
     const auto pictureKind = reinterpret_cast<const void*>(0x72D494), surfaceKind = reinterpret_cast<const void*>(0x72D2D4);
-    return static_cast<SurfacePicture*>(Blit_CastPicture(picture, 0, pictureKind, surfaceKind, 0));
+    return static_cast<SurfacePicture*>(Library_CastTo(picture, 0, pictureKind, surfaceKind, 0));
 }
 // Held as long as the pixels are used.
 class SurfaceLock {

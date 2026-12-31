@@ -1,4 +1,5 @@
 // Letters read one by one from files of different encodings, with letters put back in front (re/framework_app.md).
+#include "framework/library.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/pack_shared.h"
 
@@ -49,12 +50,12 @@ void EncodingParser_Destruct(EncodingParser* parser) {
     parser->table = reinterpret_cast<void*>(0x701F20);
     if (parser->file) PakFileXml_Close(parser->file);
     Letters_Free(&parser->ahead);
-    FreeBlock(parser->ahead.owner);
+    Library_Delete(parser->ahead.owner);
 }
 REPLACE_VOID(0x612E50, 0, EncodingParser_Destruct, ecx)
 EncodingParser* EncodingParser_Delete(EncodingParser* parser, int flags) {
     EncodingParser_Destruct(parser);
-    if (flags & 1) FreeBlock(parser);
+    if (flags & 1) Library_Delete(parser);
     return parser;
 }
 REPLACE(0x612E20, 4, EncodingParser_Delete, ecx, s0)

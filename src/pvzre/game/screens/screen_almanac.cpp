@@ -1,4 +1,5 @@
 // The almanac: which cards are there, what the pointer is over, the plant and zombie shown (re/almanac.md).
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -29,11 +30,11 @@ constexpr int kLoosePlant = 0x148, kLooseZombie = 0x164;  // without the number 
 void FreeZombie(Zombie*& zombie) {
     Zombie_Remove(zombie);
     Zombie_FreeWithAttachment(zombie);
-    FreeBlock(zombie);
+    Library_Delete(zombie);
     zombie = nullptr;
 }
 void NewPlant(AlmanacScreen* almanac, PlantKind kind, int x, int y) {
-    Plant* const plant = almanac->shownPlant = Plant_ConstructEmpty(static_cast<Plant*>(NewBlock(kLoosePlant)));
+    Plant* const plant = almanac->shownPlant = Plant_ConstructEmpty(static_cast<Plant*>(Library_New(kLoosePlant)));
     plant->board = nullptr;
     plant->onBoard = false;
     Plant_Initialise(plant, 0, 0, kind, PlantKind::None);
@@ -41,7 +42,7 @@ void NewPlant(AlmanacScreen* almanac, PlantKind kind, int x, int y) {
     plant->place.y = y;
 }
 void NewZombie(AlmanacScreen* almanac, ZombieKind kind, float x, float y) {
-    Zombie* const zombie = almanac->shownZombie = Zombie_Construct(static_cast<Zombie*>(NewBlock(kLooseZombie)));
+    Zombie* const zombie = almanac->shownZombie = Zombie_Construct(static_cast<Zombie*>(Library_New(kLooseZombie)));
     zombie->board = nullptr;
     Zombie_Initialise(zombie, 0, kind, false, nullptr, kShownWave);
     zombie->x = x;
@@ -92,7 +93,7 @@ REPLACE(0x405540, 4, Almanac_ZombieAt, s0, ebx, esi)
 void Almanac_FreePictures(AlmanacScreen* almanac) {
     if (almanac->shownPlant) {
         Plant_Remove(almanac->shownPlant);
-        FreeBlock(almanac->shownPlant);
+        Library_Delete(almanac->shownPlant);
         almanac->shownPlant = nullptr;
     }
     if (almanac->shownZombie) FreeZombie(almanac->shownZombie);

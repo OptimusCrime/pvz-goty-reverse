@@ -1,4 +1,5 @@
 // Saved levels: a picture's number in the program's list, by a search tree that is made when it is first needed (re/saved_level.md).
+#include "framework/library.h"
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
@@ -12,12 +13,10 @@ inline bool& g_picturesChanged = *reinterpret_cast<bool*>(0x731C84);  // other p
 constexpr int kPictures = 0x36F;                                      // also the number of no picture
 
 ORIGINAL(0x48E5B0, void, PictureMap_Construct, (), )
-ORIGINAL(0x6A2083, int, Crt_AtExit, (std::uint32_t function), STACK(0))
 ORIGINAL(0x44BC70, void, PictureTree_EraseSubtree, (PictureTree* tree, PictureNode* node), STACK(1) REG(ecx, 0))
 ORIGINAL(0x48E310, int*, PictureMap_ValueOf, (void** picture), REG(eax, 0))  // made if it is not there
 ORIGINAL(0x48E3E0, void, PictureMap_Find, (PicturePlace* result, void** picture), REG(ebx, 0) REG(edi, 1))
 ORIGINAL(0x48EE30, void, PictureMap_EraseRange, (PicturePlace* result, void* tree, PictureNode* from, void* sameTree, PictureNode* to), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x69FD0A, void, Block_Free, (void* block), STACK(0))
 
 void SyncPictureMap_Clear() {
     PictureNode* const head = g_pictureNumbers.head;
@@ -32,7 +31,7 @@ int SyncPicture_NumberOf(void* picture) {
     if (!(g_pictureNumbersMade & 1)) {
         g_pictureNumbersMade |= 1;
         PictureMap_Construct();
-        Crt_AtExit(kFreeAtEnd);
+        Library_AtEnd(kFreeAtEnd);
     }
     if (g_picturesChanged) {
         g_picturesChanged = false;
@@ -74,13 +73,13 @@ void SyncPictureMap_Free() {
     PicturePlace after;
     PictureNode* const head = g_pictureNumbers.head;
     PictureMap_EraseRange(&after, g_pictureNumbers.own, head->left, g_pictureNumbers.own, head);
-    Block_Free(g_pictureNumbers.head);
+    Library_Delete(g_pictureNumbers.head);
     g_pictureNumbers.head = nullptr;
     g_pictureNumbers.size = 0;
 }
 REPLACE_VOID(0x48E810, 0, SyncPictureMap_Free, eax)
 
-void SyncPictureMap_FreeProxy() { Block_Free(g_pictureNumbers.own); }
+void SyncPictureMap_FreeProxy() { Library_Delete(g_pictureNumbers.own); }
 REPLACE_VOID(0x48E490, 0, SyncPictureMap_FreeProxy, eax)
 
 namespace {

@@ -1,4 +1,5 @@
 // The loudness of the computer through the mixer of Windows, and making and deleting the players of music (re/framework_app.md).
+#include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
 
 namespace pvzre {
@@ -55,7 +56,6 @@ MusicLibrary* FMod_LoadLibrary(MusicLibrary* fmod, const char* file);
 ORIGINAL(0x6308E0, void, Pieces_Destruct, (PieceTree* pieces), REG(ecx, 0))
 ORIGINAL(0x630D50, void, FmodPieces_Destruct, (PieceTree* pieces), REG(ecx, 0))
 MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file);
-ORIGINAL(0x6A1EC4, void, Program_End, (int result), STACK(0))
 
 double DSoundManager_GetMasterVolume(SoundManager*) {
     Mixer mixer;
@@ -84,7 +84,7 @@ REPLACE_VOID(0x62FCC0, 0, MusicInterface_Destruct, ecx)
 
 MusicPlayer* MusicInterface_Delete(MusicPlayer* player, int how) {
     MusicInterface_Destruct(player);
-    if (how & 1) Widget_FreeBlock(player);
+    if (how & 1) Library_Delete(player);
     return player;
 }
 REPLACE(0x62FC90, 4, MusicInterface_Delete, ecx, s0)
@@ -97,11 +97,11 @@ void Take(void*& library, int users, int size, Load load, int file, int complain
     constexpr int kStopSign = 0x10;
     CallLibrary<int>(countUp, 0, reinterpret_cast<int*>(users));
     if (library) return;
-    void* block = Widget_NewBlock(size);
+    void* block = Library_New(size);
     library = block ? load(static_cast<MusicLibrary*>(block), reinterpret_cast<const char*>(file)) : nullptr;
     if (static_cast<MusicLibrary*>(library)->library) return;
     ShowError(reinterpret_cast<const char*>(complaint), reinterpret_cast<const char*>(0x6EE648), kStopSign);
-    Program_End(0);
+    Library_Exit(0);
 }
 }  // namespace
 
@@ -149,7 +149,7 @@ REPLACE(0x62C640, 4, BassMusicInterface_Construct, ecx, s0)
 
 void BassMusicInterface_FreeMap(PieceTree* pieces) {
     Pieces_Destruct(pieces);
-    Widget_FreeBlock(pieces->owner);
+    Library_Delete(pieces->owner);
 }
 REPLACE_VOID(0x62C8B0, 0, BassMusicInterface_FreeMap, ecx)
 
@@ -165,14 +165,14 @@ REPLACE_VOID(0x62C910, 0, BassMusicInterface_Destruct, ecx)
 
 BassPlayer* BassMusicInterface_Delete(BassPlayer* player, int how) {
     BassMusicInterface_Destruct(player);
-    if (how & 1) Widget_FreeBlock(player);
+    if (how & 1) Library_Delete(player);
     return player;
 }
 REPLACE(0x62C880, 4, BassMusicInterface_Delete, ecx, s0)
 
 void FModMusicInterface_FreeMap(PieceTree* pieces) {
     FmodPieces_Destruct(pieces);
-    Widget_FreeBlock(pieces->owner);
+    Library_Delete(pieces->owner);
 }
 REPLACE_VOID(0x62E460, 0, FModMusicInterface_FreeMap, ecx)
 
@@ -186,7 +186,7 @@ REPLACE_VOID(0x62E4D0, 0, FModMusicInterface_Destruct, ecx)
 
 FmodPlayer* FModMusicInterface_Delete(FmodPlayer* player, int how) {
     FModMusicInterface_Destruct(player);
-    if (how & 1) Widget_FreeBlock(player);
+    if (how & 1) Library_Delete(player);
     return player;
 }
 REPLACE(0x62E430, 4, FModMusicInterface_Delete, ecx, s0)

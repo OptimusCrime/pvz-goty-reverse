@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "framework/graphics/font_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -45,7 +46,7 @@ void AddPlace(ActiveFontLayer& active, char letter, const Rect& place) {
     PlaceAdded added;
     Places_Add(&active.places, &named, &added);
 }
-Image* NewPicture(const ImageFont& font) { return MemoryImage_ConstructForApp(Widget_NewBlock(kPictureSize), font.data->program); }
+Image* NewPicture(const ImageFont& font) { return MemoryImage_ConstructForApp(Library_New(kPictureSize), font.data->program); }
 
 // If the letters do not all fill the same lines, they get a new picture where they do, with a gap between them.
 void MakeEven(FontLayer& layer, const ImageFont& font) {

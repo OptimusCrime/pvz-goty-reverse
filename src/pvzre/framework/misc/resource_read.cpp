@@ -1,4 +1,5 @@
 // Reading the list of resources: its groups and their pictures, sounds and fonts (re/resources.md).
+#include "framework/library.h"
 #include "framework/misc/resource_shared.h"
 
 namespace pvzre {
@@ -20,10 +21,6 @@ constexpr std::uint32_t kOnLine = 0x6FBF90, kInFile = 0x701A20, kNoPath = 0x701A
                         kUnexpectedElement = 0x701C00, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70, kNoGroupName = 0x701C38, kFileNotFound = 0x701C4C, kNoManifest = 0x701C7C;
 struct NewResource { Text id; Resource* resource; };
 struct AddedPlace { void* map; void* node; bool added; };
-ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0B5D, int, Library_Scan, (const char* text, const char* pattern, void* value), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0E1B, int, Library_ToInteger, (const char* text), STACK(0))
-ORIGINAL(0x6A0DB3, int, Library_CompareNoCase, (const char* a, const char* b), STACK(1) STACK(0))
 ORIGINAL(0x447FF0, void, XmlElement_Construct, (XmlElement* element), STACK(0))
 ORIGINAL(0x448090, void, XmlElement_Destruct, (XmlElement* element), STACK(0))
 ORIGINAL(0x614240, void, Attributes_Assign, (TextMap* map, const TextMap* from), STACK(1) REG(ecx, 0))
@@ -52,7 +49,7 @@ const Text* Attribute(const XmlElement& element, const char* name) {
 bool Has(const XmlElement& element, const char* name) { return Attribute(element, name) != nullptr; }
 int NumberOf(const XmlElement& element, const char* name, int otherwise) {
     const Text* const value = Attribute(element, name);
-    return value ? Library_ToInteger(Letters(*value)) : otherwise;
+    return value ? Library_ToNumber(Letters(*value)) : otherwise;
 }
 void AssignIn(const ResourceManager* manager, Text* text, const Text* path) {  // in the folder set for the group
     LocalText whole([&](Text* t) { String_ConcatText(t, &manager->folder, path); });
@@ -148,7 +145,7 @@ bool ResourceManager_ParseCommonResource(ResourceManager* manager, XmlElement* e
 REPLACE(0x60AC60, 12, ResourceManager_ParseCommonResource, ecx, s0, s1, s2)
 
 bool ResourceManager_ParseSound(ResourceManager* manager, XmlElement* element) {
-    auto* const made = static_cast<SoundResource*>(NewBlock(sizeof(SoundResource)));
+    auto* const made = static_cast<SoundResource*>(Library_New(sizeof(SoundResource)));
     Resource_Construct(made);
     made->table = reinterpret_cast<void*>(0x702010);
     made->kind = ResourceKind::Sound;
@@ -157,8 +154,8 @@ bool ResourceManager_ParseSound(ResourceManager* manager, XmlElement* element) {
     made->pan = 0;
     SoundResource* const sound = ReadCommon(manager, element, made, manager->sounds);
     if (!sound) return false;
-    if (const Text* const volume = Attribute(*element, "volume")) Library_Scan(Letters(*volume), "%lf", &sound->volume);
-    if (const Text* const pan = Attribute(*element, "pan")) Library_Scan(Letters(*pan), "%d", &sound->pan);
+    if (const Text* const volume = Attribute(*element, "volume")) Library_ScanOne(Letters(*volume), "%lf", &sound->volume);
+    if (const Text* const pan = Attribute(*element, "pan")) Library_ScanOne(Letters(*pan), "%d", &sound->pan);
     return true;
 }
 REPLACE(0x60B0B0, 4, ResourceManager_ParseSound, ecx, s0)
@@ -166,7 +163,7 @@ REPLACE(0x60B0B0, 4, ResourceManager_ParseSound, ecx, s0)
 void ResourceManager_ReadIntegerList(const Text* text, Row<int>* numbers) {
     Integers_Clear(numbers);
     for (int at = 0;;) {
-        const int number = Library_ToInteger(Letters(*text) + at);
+        const int number = Library_ToNumber(Letters(*text) + at);
         Integers_Add(numbers, &number);
         at = IndexOf(*text, ',', at);
         if (at == kNotFound) return;
@@ -204,7 +201,7 @@ bool ReadAnimation(ResourceManager* manager, const XmlElement& element, PictureR
 }
 }  // namespace
 bool ResourceManager_ParseImage(ResourceManager* manager, XmlElement* element) {
-    auto* const made = static_cast<PictureResource*>(NewBlock(sizeof(PictureResource)));
+    auto* const made = static_cast<PictureResource*>(Library_New(sizeof(PictureResource)));
     PictureResource_Construct(made);
     PictureResource* const picture = ReadCommon(manager, element, made, manager->pictures);
     if (!picture) return false;
@@ -218,7 +215,7 @@ bool ResourceManager_ParseImage(ResourceManager* manager, XmlElement* element) {
     if (const Text* const path = Attribute(*element, "alphaimage")) AssignIn(manager, &picture->alphaPath, path);
     constexpr std::uint32_t kWhite = 0xFFFFFF;
     picture->alphaColor = kWhite;
-    if (const Text* const color = Attribute(*element, "alphacolor")) Library_Scan(Letters(*color), "%x", &picture->alphaColor);
+    if (const Text* const color = Attribute(*element, "alphacolor")) Library_ScanOne(Letters(*color), "%x", &picture->alphaColor);
     if (const Text* const variant = Attribute(*element, "variant")) String_AssignString(&picture->variant, variant);
     if (const Text* const path = Attribute(*element, "alphagrid")) AssignIn(manager, &picture->alphaGridPath, path);
     picture->rows = NumberOf(*element, "rows", 1);
@@ -228,7 +225,7 @@ bool ResourceManager_ParseImage(ResourceManager* manager, XmlElement* element) {
 REPLACE(0x60B480, 4, ResourceManager_ParseImage, ecx, s0)
 
 bool ResourceManager_ParseFont(ResourceManager* manager, XmlElement* element) {
-    FontResource* const made = ResourceManager_ConstructFontRes(static_cast<FontResource*>(NewBlock(sizeof(FontResource))));
+    FontResource* const made = ResourceManager_ConstructFontRes(static_cast<FontResource*>(Library_New(sizeof(FontResource))));
     made->font = made->picture = nullptr;
     FontResource* const font = ReadCommon(manager, element, made, manager->fonts);
     if (!font) return false;
@@ -244,7 +241,7 @@ bool ResourceManager_ParseFont(ResourceManager* manager, XmlElement* element) {
     }
     const Text* const size = Attribute(*element, "size");
     if (!size) return Fail(manager, kNoFontSize);
-    font->size = Library_ToInteger(Letters(*size));
+    font->size = Library_ToNumber(Letters(*size));
     if (font->size <= 0) return Fail(manager, kNoFontSize);
     font->bold = Has(*element, "bold");
     font->italic = Has(*element, "italic");
@@ -328,7 +325,7 @@ bool ResourceManager_DoParseResources(ResourceManager* manager) {
 REPLACE(0x60D330, 0, ResourceManager_DoParseResources, ecx)
 // Another top element is a fault, yet everything is read.
 bool ResourceManager_ParseList(ResourceManager* manager, const Text* path) {
-    manager->xml = XMLParser_Construct(static_cast<XmlParser*>(NewBlock(sizeof(XmlParser))));
+    manager->xml = XMLParser_Construct(static_cast<XmlParser*>(Library_New(sizeof(XmlParser))));
     if (!CallVirtual<bool>(manager->xml, kOpenFile, path)) {
         LocalText error([&](Text* t) { String_ConcatCText(t, Words(kFileNotFound), path); });
         ResourceManager_Fail(manager, &error);

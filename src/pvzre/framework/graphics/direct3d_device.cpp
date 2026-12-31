@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "framework/graphics/direct3d_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -32,7 +33,7 @@ struct HeldImages : Held {
 void DeleteTextures(PixelImage* image) {
     if (image->texture) {
         TextureData_Destruct(image->texture);
-        Widget_FreeBlock(image->texture);
+        Library_Delete(image->texture);
     }
     image->texture = nullptr;
 }
@@ -279,7 +280,7 @@ REPLACE(0x568B80, 0, D3DInterface_CreateTextureSurface, s0, s1, s2, s3, s4)
 bool D3DInterface_CreateImageTexture(D3DInterface* card, PixelImage* image) {
     bool dropsPixels = false;
     if (!image->texture) {
-        image->texture = TextureData_Construct(static_cast<TextureData*>(Widget_NewBlock(sizeof(TextureData))));
+        image->texture = TextureData_Construct(static_cast<TextureData*>(Library_New(sizeof(TextureData))));
         dropsPixels = image->dropsPixels;
         const HeldImages held;
         TreeAdded<ImageSet::Node> added;

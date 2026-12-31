@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <csetjmp>
 
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 #include "framework/misc/resource_jpeg_steps.h"
 
@@ -32,9 +33,6 @@ struct JpegWriter { union { char all[0x168];
 }; };
 static_assert(sizeof(JpegWriter) == 0x168);
 namespace {
-ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
-ORIGINAL(0x6A0FA1, void*, Disk_OpenFile, (const char* path, const char* mode), STACK(1) STACK(0))
-ORIGINAL(0x6A102F, int, Disk_CloseFile, (void* file), STACK(0))
 ORIGINAL(0x6586C0, WriterErrors*, Jpeg_UsualErrorsToWrite, (WriterErrors* errors), STACK(0))
 ORIGINAL(0x653A40, void, Jpeg_DeleteWriter, (JpegWriter* jpeg), STACK(0))
 ORIGINAL(0x658240, StepTable*, Jpeg_NewTable, (JpegWriter* jpeg), STACK(0))
@@ -77,7 +75,7 @@ bool ImageLib_WriteJpeg(const Text* path, const FilePicture* picture, int qualit
     enum Colours : int { RedGreenBlue = 2, BrightnessAndColours = 3 };
     constexpr std::uint32_t kStop = 0x633450;  // ImageLib_ErrorExit
     constexpr int kVersion = 62, kParts = 3, kHalf = 50;
-    void* const file = Disk_OpenFile(Letters(*path), "wb");
+    void* const file = Library_OpenFile(Letters(*path), "wb");
     if (!file) return false;
     WriterErrors errors;
     JpegWriter jpeg;
@@ -85,7 +83,7 @@ bool ImageLib_WriteJpeg(const Text* path, const FilePicture* picture, int qualit
     errors.stop = reinterpret_cast<void (*)(JpegWriter*)>(kStop);
     if (setjmp(errors.back)) {
         Jpeg_DeleteWriter(&jpeg);
-        Disk_CloseFile(file);
+        Library_CloseFile(file);
         return false;
     }
     Jpeg_MakeWriter(&jpeg, kVersion, sizeof jpeg);
@@ -101,7 +99,7 @@ bool ImageLib_WriteJpeg(const Text* path, const FilePicture* picture, int qualit
     if (quality > kHalf) jpeg.colourParts[0].across = jpeg.colourParts[0].down = 1;  // colours as fine as the brightness
     Jpeg_SetFile(&jpeg, file);
     Jpeg_StartWriting(&jpeg, 1);
-    std::uint8_t* row = static_cast<std::uint8_t*>(NewRowOfBytes(picture->width * kParts));
+    std::uint8_t* row = static_cast<std::uint8_t*>(Library_NewArray(picture->width * kParts));
     const std::uint32_t* from = picture->bits;
     for (int y = 0; y < picture->height; ++y) {
         std::uint8_t* to = row;
@@ -111,10 +109,10 @@ bool ImageLib_WriteJpeg(const Text* path, const FilePicture* picture, int qualit
         }
         Jpeg_WriteRows(&jpeg, &row, 1);
     }
-    FreeRow(row);
+    Library_DeleteArray(row);
     Jpeg_FinishWriting(&jpeg);
     Jpeg_DeleteWriter(&jpeg);
-    Disk_CloseFile(file);
+    Library_CloseFile(file);
     return true;
 }
 REPLACE(0x633640, 0, ImageLib_WriteJpeg, s0, s1, s2)

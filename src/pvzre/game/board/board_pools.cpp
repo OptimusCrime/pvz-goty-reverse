@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/board/board_originals.h"
 
 namespace pvzre {
@@ -59,7 +60,7 @@ template <class T> void ClearPool(Pool<T>& pool) {
 template <class T> void FreePool(Pool<T>& pool) {
     if (!pool.block) return;
     ClearPool(pool);
-    FreeMemory(pool.block);
+    Library_DeleteArray(pool.block);
     pool.block = nullptr;
     pool.used = pool.capacity = pool.firstFree = pool.live = 0;
     pool.name = nullptr;

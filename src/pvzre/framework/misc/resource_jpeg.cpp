@@ -1,6 +1,7 @@
 // JPEG files with the library libjpeg, which comes back to where it began when something is wrong (re/framework_fonts.md).
 #include <csetjmp>
 
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 
 #pragma warning(disable : 4611)  // coming back passes by destructors: the function that begins has none
@@ -24,7 +25,6 @@ struct JpegReader { union { char all[0x1B0];
     AT(0x78, std::uint32_t, row);
 }; };
 static_assert(sizeof(JpegReader) == 0x1B0 && sizeof(std::jmp_buf) == 0x40);
-ORIGINAL(0x6A6DC0, void, Library_GoBack, (std::jmp_buf* back, int answer), STACK(1) STACK(0))
 ORIGINAL(0x6586C0, JpegErrorsWithWay*, Jpeg_UsualErrors, (JpegErrorsWithWay* errors), STACK(0))
 ORIGINAL(0x653A40, void, Jpeg_Delete, (JpegReader* jpeg), STACK(0))
 ORIGINAL(0x652D80, void, Jpeg_MakeReader, (JpegReader* jpeg, int version, std::size_t size), STACK(2) STACK(1) STACK(0))
@@ -74,7 +74,7 @@ FilePicture* ImageLib_ReadJpeg(const Text* path) {
     std::uint8_t** const room = jpeg.memory->rows(&jpeg, kForThisPicture, jpeg.width * jpeg.parts, 1);
     std::uint32_t* const pixels = NewRow<std::uint32_t>(jpeg.width * jpeg.height);
     ReadPixels(&jpeg, room, pixels);
-    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(NewBlock(sizeof(FilePicture))));
+    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(Library_New(sizeof(FilePicture))));
     picture->width = jpeg.width;
     picture->height = jpeg.height;
     picture->bits = pixels;

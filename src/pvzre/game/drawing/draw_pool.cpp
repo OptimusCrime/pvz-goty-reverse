@@ -1,6 +1,7 @@
 // The light on the water of the pool: patches of light made from noise that drifts two ways (re/drawing.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/tables.h"
 #include "replace.h"
 
@@ -14,8 +15,6 @@ struct PixelImage { union { char all[0x6C];
     AT(0x52, bool, hasTransparency);
 }; };
 struct PoolEffect { std::uint8_t* noise; PixelImage* light; App* app; int counter; };
-ORIGINAL(0x69FD92, void*, Crt_New, (int size), STACK(0))
-ORIGINAL(0x68EAD7, void*, Crt_NewArray, (int size), STACK(0))
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
 inline PixelImage*& g_pictureNoise = *reinterpret_cast<PixelImage**>(0x72EEC8);
@@ -29,16 +28,16 @@ void PoolEffect_Load(PoolEffect* effect) {
     constexpr int kPixels = kWidth * kHeight;
     effect->app = g_newRecordsApp;
     effect->counter = 0;
-    void* const room = Crt_New(sizeof(PixelImage));
+    void* const room = Library_New(sizeof(PixelImage));
     PixelImage* const light = room ? MemoryImage_Construct(static_cast<PixelImage*>(room)) : nullptr;
     effect->light = light;
     light->width = kWidth;
     light->height = kHeight;
-    light->pixels = static_cast<std::uint32_t*>(Crt_NewArray((kPixels + 1) * 4));
+    light->pixels = static_cast<std::uint32_t*>(Library_NewArray((kPixels + 1) * 4));
     light->hasAlpha = light->hasTransparency = true;
     std::memset(light->pixels, 0xFF, kPixels * 4);
     light->pixels[kPixels] = kEndMark;
-    effect->noise = static_cast<std::uint8_t*>(Crt_NewArray(kNoiseSize * kNoiseSize));
+    effect->noise = static_cast<std::uint8_t*>(Library_NewArray(kNoiseSize * kNoiseSize));
     for (int i = 0; i < kNoiseSize * kNoiseSize; ++i) effect->noise[i] = static_cast<std::uint8_t>(g_pictureNoise->pixels[i]);
 }
 REPLACE_VOID(0x470F40, 0, PoolEffect_Load, esi)

@@ -2,6 +2,7 @@
 #include <cmath>
 #include <initializer_list>
 
+#include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -21,7 +22,6 @@ AttachedPart* Attachment_Create(std::uint32_t* attached, int kind, std::uint32_t
 void Attachment_SetColours(Attachment* attachment, const int* colour, bool hasAdded, const int* added, bool hasOverlay, const int* overlay);
 ORIGINAL(0x47BCE0, void, Animation_ParseAttacher, (const AnimationFrame* frame, AttacherWish* wish), STACK(1) REG(ecx, 0))
 ORIGINAL(0x607010, Text*, Text_FormatFile, (Text* result, const char* pattern, const char* name), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0DB3, int, Crt_stricmp, (const char* a, const char* b), STACK(1) STACK(0))
 ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 Colour* Colour_Multiply(Colour* result, const Colour* a, const Colour* b);
 
@@ -31,12 +31,12 @@ constexpr int kNoKind = -1, kMixing = 20;
 struct AnimationFile { int kind; const char* name; int flags; };
 struct OwnLetters : Text {
     OwnLetters() { capacity = 15; size = 0; inside[0] = 0; }
-    ~OwnLetters() { if (capacity >= 16) Crt_Delete(elsewhere); }
+    ~OwnLetters() { if (capacity >= 16) Library_Delete(elsewhere); }
     OwnLetters(const OwnLetters&) = delete;
 };
 struct OwnWish : AttacherWish {
     OwnWish() { for (Text* t : {&file, &track}) { t->capacity = 15; t->size = 0; t->inside[0] = 0; } }
-    ~OwnWish() { for (Text* t : {&track, &file}) if (t->capacity >= 16) Crt_Delete(t->elsewhere); }
+    ~OwnWish() { for (Text* t : {&track, &file}) if (t->capacity >= 16) Library_Delete(t->elsewhere); }
     OwnWish(const OwnWish&) = delete;
 };
 int KindNamed(const Text& name) {
@@ -45,7 +45,7 @@ int KindNamed(const Text& name) {
     Text_FormatFile(&file, "reanim\\%s.reanim", CharactersOf(name));
     for (int i = 0; i < g_animationFileCount; ++i) {
         const AnimationFile& known = static_cast<const AnimationFile*>(g_animationFiles)[i];
-        if (Crt_stricmp(CharactersOf(file), known.name) == 0) return known.kind;
+        if (Library_CompareNoCase(CharactersOf(file), known.name) == 0) return known.kind;
     }
     return kNoKind;
 }

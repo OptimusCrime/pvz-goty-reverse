@@ -1,4 +1,5 @@
 // Files and folders on the disk, the folder for the player's data, versions of Windows (re/framework_app.md).
+#include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
 
@@ -8,10 +9,6 @@ using windows::FoundFile, windows::Handle;
 bool Windows_IsVistaOrLater();
 namespace {
 constexpr int kLongestPath = 256;
-ORIGINAL(0x6A677B, char*, Library_CurrentFolder, (char* room, int letters), STACK(1) STACK(0))
-ORIGINAL(0x6A6543, int, Library_MakeFolder, (const char* path), STACK(0))
-ORIGINAL(0x6C0512, int, Library_RemoveFolder, (const char* path), STACK(0))
-ORIGINAL(0x68EAD7, void*, Library_NewBlock, (std::size_t size), STACK(0))
 Text* const g_dataFolder = reinterpret_cast<Text*>(0x7E3988);  // where this player's files go; empty: beside the game
 
 // The version of Windows, asked for once.
@@ -132,7 +129,7 @@ bool File_AllowAllAccess(const Text* path) {
             entry.type = 5; entry.who = everyone;
             void* list = nullptr;
             if (call(MakeList, 1, &entry, 0, &list) == 0) {
-                void* const descriptor = Library_NewBlock(kDescriptorSize);
+                void* const descriptor = Library_NewArray(kDescriptorSize);
                 good = call(InitDescriptor, descriptor, kDescriptorVersion) && call(SetList, descriptor, 1, list, 0) && call(SetSecurity, Letters(*path), kAccessPart, descriptor);
             }
         }

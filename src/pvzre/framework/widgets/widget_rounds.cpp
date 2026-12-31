@@ -1,4 +1,5 @@
 // The rounds through all widgets: updating and drawing (re/framework_widgets.md).
+#include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 
 namespace pvzre {
@@ -156,7 +157,7 @@ bool WidgetManager_Draw(WidgetManager* manager) {
     manager->overlays.behind = manager->overlays.first;
     PaperCopy screen(manager->picture);
     manager->drawingOn = &screen;
-    void* picture = Library_AsKind(manager->picture, 0, g_pictureKind, g_cardPictureKind, 0);
+    void* picture = Library_CastTo(manager->picture, 0, g_pictureKind, g_cardPictureKind, 0);
     const bool locked = picture && CallVirtual<bool>(picture, kLock);
     if (marked > 0) {
         PaperCopy moved(static_cast<const Graphics*>(&screen));

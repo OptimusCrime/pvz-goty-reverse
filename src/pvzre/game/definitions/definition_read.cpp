@@ -1,4 +1,5 @@
 // An unpacked file becomes a record: first the record as it lies in memory, then what hangs on its fields, one after another (re/file_formats.md).
+#include "framework/library.h"
 #include "game/definitions/definition_shared.h"
 
 namespace pvzre {
@@ -17,7 +18,7 @@ int TakeNumber(Stream* stream) {
     return number;
 }
 char* NewEmpty(int size) {
-    char* const block = static_cast<char*>(NewArray(size));
+    char* const block = static_cast<char*>(Library_NewArray(size));
     std::memset(block, 0, size);
     return block;
 }

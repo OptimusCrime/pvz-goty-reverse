@@ -1,4 +1,5 @@
 // What every widget can do: place, colours, visibility, focus, clicks (re/framework_input.md).
+#include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 
 namespace pvzre {
@@ -9,9 +10,9 @@ void MakeLonger(Row<Colour>& colours, int count) {
     const int before = colours.Count(), room = colours.first ? static_cast<int>(colours.room - colours.first) : 0;
     if (room < count) {
         const int bigger = room + room / 2 < count ? count : room + room / 2;
-        auto* block = static_cast<Colour*>(Widget_NewBlock(bigger * sizeof(Colour)));
+        auto* block = static_cast<Colour*>(Library_New(bigger * sizeof(Colour)));
         for (int i = 0; i < before; ++i) block[i] = colours.first[i];
-        if (colours.first) Widget_FreeBlock(colours.first);
+        if (colours.first) Library_Delete(colours.first);
         colours.first = block;
         colours.room = block + bigger;
     }

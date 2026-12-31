@@ -1,4 +1,5 @@
 // The manager of the sounds: 256 places for files, 32 voices at once (re/framework_sound.md).
+#include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 
 namespace pvzre {
@@ -101,11 +102,11 @@ Voice* DSoundManager_GetSoundInstance(SoundManager* manager, unsigned sound) {
     if (place < 0) return nullptr;
     Voice*& voice = manager->voices[place];
     if (!manager->device) {
-        void* block = Widget_NewBlock(sizeof(Voice));
+        void* block = Library_New(sizeof(Voice));
         voice = block ? DSoundInstance_Construct(static_cast<Voice*>(block), manager, nullptr) : nullptr;
     } else {
         if (!manager->sounds[sound]) return nullptr;
-        void* block = Widget_NewBlock(sizeof(Voice));
+        void* block = Library_New(sizeof(Voice));
         voice = block ? DSoundInstance_Construct(static_cast<Voice*>(block), manager, manager->sounds[sound]) : nullptr;
         if (!voice->buffer) {
             Remove(voice);
@@ -192,14 +193,14 @@ void DSoundManager_Destruct(SoundManager* manager) {
         CallSound<int>(manager->device, kBufferRelease);
         if (manager->hasFmod) FMod_ReleaseReference();
     }
-    Sound_DestroyAll(manager->names, sizeof(Text), kSounds, g_textFree);
+    Library_DestroyEach(manager->names, sizeof(Text), kSounds, g_textFree);
     manager->table = kManagerBaseTable;
 }
 REPLACE_VOID(0x628470, 0, DSoundManager_Destruct, ecx)
 
 SoundManager* DSoundManager_Delete(SoundManager* manager, int how) {
     DSoundManager_Destruct(manager);
-    if (how & 1) Widget_FreeBlock(manager);
+    if (how & 1) Library_Delete(manager);
     return manager;
 }
 REPLACE(0x628440, 4, DSoundManager_Delete, ecx, s0)

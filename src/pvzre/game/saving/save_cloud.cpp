@@ -1,4 +1,5 @@
 // The files that the service keeps, and the move of all players there or back (re/user_file.md, re/screens.md).
+#include "framework/library.h"
 #include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
@@ -12,7 +13,7 @@ Text* String_CopyForPath(Text* result, const Text* from);
 namespace {
 struct LettersCopy : Text {
     explicit LettersCopy(const char* letters) { String_FromLetters(this, letters); }
-    ~LettersCopy() { if (capacity >= 16) FreeBlock(elsewhere); }
+    ~LettersCopy() { if (capacity >= 16) Library_Delete(elsewhere); }
 };
 void EraseList(App* app) {
     const DataPath path(g_listFile);
@@ -47,7 +48,7 @@ REPLACE(0x498440, 12, Cloud_Write, s0, s1, s2)
 bool Cloud_Read(const Text* name, void* cloud) {
     if (!Storage() || !CallVirtual<bool>(Storage(), kStorageHas, Letters(name))) return false;
     const int size = CallVirtual<int>(Storage(), kStorageSize, Letters(name));
-    void* const data = Memory_NewArray(size);
+    void* const data = Library_NewArray(size);
     const bool read = CallVirtual<int>(Storage(), kStorageRead, Letters(name), data, size) != 0;
     if (read) {
         OwnBuffer buffer;
@@ -61,7 +62,7 @@ bool Cloud_Read(const Text* name, void* cloud) {
         const LettersCopy copy(Letters(&path));
         App_WriteBuffer(g_newRecordsApp, &copy, &buffer);
     }
-    Memory_Free(data);
+    Library_DeleteArray(data);
     return read;
 }
 REPLACE(0x498620, 4, Cloud_Read, edi, s0)

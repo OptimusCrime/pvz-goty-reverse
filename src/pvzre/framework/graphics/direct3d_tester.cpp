@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "framework/graphics/direct3d_tester.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -13,12 +14,10 @@ constexpr int kStillAlike = 0x300;  // the sum of the squares of the differences
 void* const kTestImageTable = reinterpret_cast<void*>(0x6FDEC0);
 void* const kTesterTable = reinterpret_cast<void*>(0x6FDE74);
 
-ORIGINAL(0x6A00DB, void, Array_Free, (void* block), STACK(0))
-ORIGINAL(0x68EAD7, void*, Array_New, (std::uint32_t bytes), STACK(0))
 }  // namespace
 
 void D3DTestImage_Free(TestImage* image) {
-    Array_Free(image->pixels);
+    Library_DeleteArray(image->pixels);
     image->width = image->height = 0;
 }
 REPLACE_VOID(0x56E4B0, 0, D3DTestImage_Free, ecx)
@@ -26,7 +25,7 @@ REPLACE_VOID(0x56E4B0, 0, D3DTestImage_Free, ecx)
 void D3DTestImage_Create(TestImage* image, int width, int height) {
     D3DTestImage_Free(image);
     if (width <= 0 || height <= 0) return;
-    image->pixels = static_cast<std::uint32_t*>(Array_New(width * height * sizeof(std::uint32_t)));
+    image->pixels = static_cast<std::uint32_t*>(Library_NewArray(width * height * sizeof(std::uint32_t)));
     image->width = width;
     image->height = height;
 }

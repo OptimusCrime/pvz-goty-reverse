@@ -1,6 +1,7 @@
 // Time, updates, the loops around them, focus and the end of the program (re/framework_app.md).
 #include <bit>
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -16,10 +17,6 @@ inline void WindowManager_UpdateSmooth(WindowManager* windows, std::uint32_t par
 inline void WindowManager_GotFocus(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_GotFocus), windows); }
 inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_LostFocus), windows); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_ReleaseAll), windows); }
-ORIGINAL(0x6A1EC4, void, Library_Exit, (int code), STACK(0))
-ORIGINAL(0x6A2987, int, Library_ToLower, (int letter), STACK(0))
-ORIGINAL(0x6A154C, int, Library_Print, (char* room, const char* pattern, std::uint32_t number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A5B27, int, Library_StartThread, (void* function, int stack, void* argument), STACK(2) STACK(1) STACK(0))
 constexpr int kUpdateMusic = 0x4C;     // in the table of the music
 const bool& g_halted = *reinterpret_cast<const bool*>(0x731CCB);  // while a recording is played: P
 constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0, kLoadingThread = 0x5DBF70, kCursorThread = 0x5DC190;
@@ -171,7 +168,7 @@ REPLACE(0x5DB280, 4, SexyAppBase_GetCrashText, ecx, s0)
 void SexyAppBase_LoadingThreadStart(Program* program) {
     CallVirtual<void>(program, slot::Load);
     char words[0x100];
-    Library_Print(words, reinterpret_cast<const char*>(0x6FEC58), Call<std::uint32_t>(kTickCount) - program->startedAt);
+    Library_PrintNumber(words, reinterpret_cast<const char*>(0x6FEC58), Call<std::uint32_t>(kTickCount) - program->startedAt);
     Call<void>(kDebugText, words);
     program->loadingEnded = true;
 }

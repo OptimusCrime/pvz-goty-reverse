@@ -1,4 +1,5 @@
 // Pictures in other colours, made once and kept: washed out, less colourful, white (re/drawing.md, "Colours and filters").
+#include "framework/library.h"
 #include "game/board/board_walk.h"
 #include "game/drawing/draw_picture_records.h"
 #include "game/object_calls.h"
@@ -13,7 +14,6 @@ static_assert(sizeof(FilterMap) == 0x20);
 inline FilterMap* const g_filterCopies = reinterpret_cast<FilterMap*>(0x732640);  // one for each kind
 ORIGINAL(0x44BAE0, void*, FilterMap_Insert, (FilterMap* map, void* result, const FilterPair* pair), STACK(2) STACK(1) REG(ebx, 0))
 ORIGINAL(0x44BC70, void, FilterMap_EraseBranch, (FilterMap* map, FilterNode* node), STACK(1) REG(ecx, 0))
-ORIGINAL(0x69FD0A, void, Filter_FreeNode, (void* block), STACK(0))
 
 namespace {
 enum Filters { kWashedOut = 0, kLessColourful = 1, kWhite = 2, kFilters = 3 };
@@ -142,7 +142,7 @@ void Filter_FreeCopies() {
         for (FilterNode* node = map->head->parent; !node->isHead;) {
             FilterMap_EraseBranch(map, node->right);
             FilterNode* const left = node->left;
-            Filter_FreeNode(node);
+            Library_Delete(node);
             node = left;
         }
         FilterNode* const head = map->head;

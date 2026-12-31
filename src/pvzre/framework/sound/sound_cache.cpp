@@ -1,6 +1,7 @@
 // Sounds once decoded are kept: as a wav of the player's, or in the memory shared with other programs, which this game leaves off (re/framework_sound.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "framework/sound/sound_files.h"
 
 namespace pvzre {
@@ -17,7 +18,7 @@ bool DSoundManager_CacheAsFile(SoundManager* manager, int sound, const Text* pat
     const std::uint32_t bytes = manager->fileTimes[sound];
     SoundRoom room(manager->sounds[sound]);
     if (!room.Lock(bytes)) return false;
-    void* const file = Disk_Open(Letters(path), kToWrite);
+    void* const file = Library_OpenFile(Letters(path), kToWrite);
     if (!file) {
         room.Unlock();
         return false;
@@ -31,7 +32,7 @@ bool DSoundManager_CacheAsFile(SoundManager* manager, int sound, const Text* pat
     WriteTag(file, kDependsTag);
     WriteNumber(file, static_cast<std::uint32_t>(length + sizeof length + sizeof written));
     WriteNumber(file, length);
-    Disk_Write(Letters(from), length, 1, file);
+    Library_WriteFile(Letters(from), length, 1, file);
     WriteNumber(file, written);
 
     WriteTag(file, kXorTag);
@@ -41,8 +42,8 @@ bool DSoundManager_CacheAsFile(SoundManager* manager, int sound, const Text* pat
     turn();
     WriteTag(file, kDataTag);
     WriteNumber(file, bytes);
-    Disk_Write(room.bytes, static_cast<int>(bytes), 1, file);
-    Disk_Close(file);
+    Library_WriteFile(room.bytes, static_cast<int>(bytes), 1, file);
+    Library_CloseFile(file);
     turn();
     return room.Unlock();
 }

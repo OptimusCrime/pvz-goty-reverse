@@ -1,4 +1,5 @@
 // The effects of the program: particles, trails, animations and what hangs on something, each with its room (re/data_details.md).
+#include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -12,20 +13,18 @@ namespace effects {
 void ParticlePools_Construct(ParticlePools* pools);
 void Particles_FreeAllSystems(ParticlePools* pools);
 void Particles_FreePools(ParticlePools* pools);
-ORIGINAL(0x68EAD7, void*, NewArray, (int size), STACK(0))
-ORIGINAL(0x69FD92, void*, NewRecord, (int size), STACK(0))
 
 namespace {
 constexpr int kMostOfEach = 1024;
 
 template <class T> Pool<T>* NewPool() {
-    Pool<T>* const pool = static_cast<Pool<T>*>(NewRecord(sizeof(Pool<T>)));
+    Pool<T>* const pool = static_cast<Pool<T>*>(Library_New(sizeof(Pool<T>)));
     *pool = {};
     pool->nextId = 1;
     return pool;
 }
 template <class T> void GiveRoom(Pool<T>* pool, std::uint32_t firstId, std::uint32_t name) {
-    pool->block = static_cast<T*>(NewArray(kMostOfEach * sizeof(T)));
+    pool->block = static_cast<T*>(Library_NewArray(kMostOfEach * sizeof(T)));
     pool->capacity = kMostOfEach;
     pool->nextId = firstId;
     pool->name = reinterpret_cast<const char*>(name);
@@ -35,13 +34,13 @@ void ForgetTrails(Pool<Trail>* pool) { Pool_422410(reinterpret_cast<Pool<GridIte
 
 void TrailPool_Delete(Pool<Trail>* pool) {
     DissolvePool(pool, ForgetTrails);
-    Crt_Delete(pool);
+    Library_Delete(pool);
 }
 REPLACE_VOID(0x449C60, 0, TrailPool_Delete, esi)
 
 void Effects_Construct(Effects* effects) {
     g_effects = effects;
-    ParticlePools* const particles = static_cast<ParticlePools*>(NewRecord(sizeof(ParticlePools)));
+    ParticlePools* const particles = static_cast<ParticlePools*>(Library_New(sizeof(ParticlePools)));
     particles->systems = {};
     particles->emitters = {};
     particles->particles = {};
@@ -63,7 +62,7 @@ void Effects_Destruct(Effects* effects) {
     if (effects->particles) {
         Particles_FreeAllSystems(effects->particles);
         Particles_FreePools(effects->particles);
-        Crt_Delete(effects->particles);
+        Library_Delete(effects->particles);
         effects->particles = nullptr;
     }
     if (Pool<Trail>* const trails = static_cast<Pool<Trail>*>(effects->trails)) {
@@ -72,12 +71,12 @@ void Effects_Destruct(Effects* effects) {
     }
     if (effects->animations) {
         Reanims_FreePool(effects->animations);
-        Crt_Delete(effects->animations);
+        Library_Delete(effects->animations);
         effects->animations = nullptr;
     }
     if (effects->attachments) {
         Attachments_FreePool(effects->attachments);
-        Crt_Delete(effects->attachments);
+        Library_Delete(effects->attachments);
         effects->attachments = nullptr;
     }
     g_effects = nullptr;

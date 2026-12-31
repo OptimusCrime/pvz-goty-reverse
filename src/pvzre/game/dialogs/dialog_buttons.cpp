@@ -1,4 +1,5 @@
 // The game's buttons: of stone, or with pictures (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/object_calls.h"
 
@@ -87,7 +88,7 @@ void Button_Destruct(StoneButton* button) {
     SetTable(button, kStoneTable);
     Delete(button->font);
     Text& label = button->label;
-    if (label.capacity >= sizeof label.inside) FreeBlock(label.elsewhere);
+    if (label.capacity >= sizeof label.inside) Library_Delete(label.elsewhere);
     label.capacity = sizeof label.inside - 1;
     label.size = 0;
     label.inside[0] = 0;
@@ -191,7 +192,7 @@ REPLACE_VOID(0x44C3B0, 0, Button_Draw, esi, ecx)
 // Of a dialog: 33 high.
 DialogButton* DialogButton_Construct(int id, void* listener, const Text* text) {
     static_assert(sizeof(DialogButton) == 0x150);
-    DialogButton* const button = static_cast<DialogButton*>(NewBlock(sizeof(DialogButton)));
+    DialogButton* const button = static_cast<DialogButton*>(Library_New(sizeof(DialogButton)));
     DialogButton_ConstructBase(button, nullptr, id, listener);
     SetTable(button, kDialogTable);
     Button_SetText(button, text);
@@ -233,7 +234,7 @@ REPLACE_VOID(0x44CAD0, 4, DialogButton_DrawText, ecx, s0)
 
 DialogButton* DialogButton_Delete(DialogButton* button, int how) {
     ButtonWidget_Destruct(button);
-    if (how & 1) FreeBlock(button);
+    if (how & 1) Library_Delete(button);
     return button;
 }
 REPLACE(0x44CC80, 4, DialogButton_Delete, ecx, s0)

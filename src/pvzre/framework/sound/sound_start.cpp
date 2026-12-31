@@ -1,4 +1,5 @@
 // Beginning with DirectSound, and what a manager and a voice of any kind have in common (re/framework_sound.md).
+#include "framework/library.h"
 #include "framework/sound/sound_files.h"
 
 namespace pvzre {
@@ -14,7 +15,7 @@ constexpr int kFmodSettingRoom = 8, kFmodSetWindow = 0xC, kFmodStart = 0x10;
 
 template <class Bare> Bare* DeleteBare(Bare* bare, void* table, int how) {
     bare->table = table;
-    if (how & 1) FreeBlock(bare);
+    if (how & 1) Library_Delete(bare);
     return bare;
 }
 void StartFmod(void* window) {

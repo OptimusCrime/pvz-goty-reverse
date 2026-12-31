@@ -1,4 +1,5 @@
 // One update of the program, a level begun or loaded, what is loaded for a player, the makers' jump to a level (re/app_life.md, re/board.md, re/screens.md).
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -21,8 +22,6 @@ void Plant_PreloadReanim(PlantKind type);
 void Zombie_PreloadReanim(ZombieKind type);
 bool Cloud_Read(const Text* name, void* cloud);
 ORIGINAL(0x63BE00, void, Program_UpdateFrames, (App* app), REG(ecx, 0))
-ORIGINAL(0x6A0B5D, int, Crt_ReadOne, (const char* letters, const char* pattern, int* number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A0B5D, int, Crt_ReadTwo, (const char* letters, const char* pattern, int* first, int* second), STACK(3) STACK(2) STACK(1) STACK(0))
 
 namespace {
 inline bool& g_playsSlowly = *reinterpret_cast<bool*>(0x731C3A);  // the makers' keys: every fourth update, or twenty at once
@@ -162,17 +161,17 @@ bool App_FinishJumpDialog(void* dialog) {
     App*& app = FieldAt<App*>(dialog, 0x190);
     const char* const letters = Letters(&FieldAt<Text>(FieldAt<void*>(dialog, 0x194), 0xA4));
     int second;
-    if (Crt_ReadOne(letters, "c%d", &second) == 1 || Crt_ReadOne(letters, "C%d", &second) == 1) {
+    if (Library_ScanOne(letters, "c%d", &second) == 1 || Library_ScanOne(letters, "C%d", &second) == 1) {
         app->mode = static_cast<Mode>(second <= 0 ? 0 : second < kLastMode ? second : kLastMode);
         return true;
     }
     int area, level = -1;
     int finished = 0;
     const auto inArea = [&] { return level = area * kLevelsPerArea + second - kLevelsPerArea; };
-    if (Crt_ReadTwo(letters, "f%d-%d", &area, &second) == 2 || Crt_ReadTwo(letters, "F%d-%d", &area, &second) == 2) { inArea(); finished = 1; }
-    else if (Crt_ReadOne(letters, "f%d", &level) == 1 || Crt_ReadOne(letters, "F%d", &level) == 1) finished = 1;
-    else if (Crt_ReadTwo(letters, "%d-%d", &area, &second) == 2) inArea();
-    else Crt_ReadOne(letters, "%d", &level);
+    if (Library_ScanTwo(letters, "f%d-%d", &area, &second) == 2 || Library_ScanTwo(letters, "F%d-%d", &area, &second) == 2) { inArea(); finished = 1; }
+    else if (Library_ScanOne(letters, "f%d", &level) == 1 || Library_ScanOne(letters, "F%d", &level) == 1) finished = 1;
+    else if (Library_ScanTwo(letters, "%d-%d", &area, &second) == 2) inArea();
+    else Library_ScanOne(letters, "%d", &level);
     if (level <= 0) {
         const OwnText foot(g_jumpOk), words(g_jumpWrong), heading(g_jumpHeading);
         CallVirtual<void*>(app, kAppAsk, kJumpWrong, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kOkOnly);

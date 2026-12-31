@@ -2,6 +2,7 @@
 // The widgets of the framework: their fields, their table of functions, the lists they hang in (re/framework.md, re/framework_widgets.md).
 #include <cstddef>
 
+#include "framework/library.h"
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -105,8 +106,6 @@ struct Picture;
 enum class Pointer : int { Arrow = 0, Hand = 1, Pulling = 2, Text = 3 };
 // The framework's drawing and the program's pointer, not rewritten yet.
 #define THIS_AND(address, result, name, parameters, places) ORIGINAL(address, result, name, parameters, places REG(ecx, 0))
-ORIGINAL(0x69FD92, void*, Widget_NewBlock, (std::size_t size), STACK(0))
-ORIGINAL(0x69FD0A, void, Widget_FreeBlock, (void* block), STACK(0))
 THIS_AND(0x59E6C0, Graphics*, Paper_Copy, (Graphics* copy, const Graphics* from), STACK(1))
 THIS_AND(0x59E8C0, void, Paper_Destruct, (Graphics* paper), )
 THIS_AND(0x59E8F0, void, Paper_Push, (Graphics* paper), )
@@ -135,7 +134,6 @@ THIS_AND(0x59F080, void, Paper_Line, (Graphics* paper, int x, int y, int toX, in
 THIS_AND(0x59FD00, void, Paper_Box, (Graphics* paper, const Rect* place, Picture* picture), STACK(2) STACK(1))
 THIS_AND(0x59FD40, void, Paper_BoxPart, (Graphics* paper, const Rect* part, const Rect* place, Picture* picture), STACK(3) STACK(2) STACK(1))
 THIS_AND(0x59E760, Graphics*, Paper_Construct, (Graphics* paper, Picture* picture), STACK(1))
-ORIGINAL(0x6C0C00, void*, Library_AsKind, (void* object, int offset, const void* from, const void* to, int throws), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 inline const void *const g_pictureKind = reinterpret_cast<const void*>(0x72D2B4), *const g_cardPictureKind = reinterpret_cast<const void*>(0x72D2D4);
 THIS_AND(0x5E0E00, bool, Program_DrawsByCard, (App* app), )
 Widget* Widget_Construct(Widget* widget);
@@ -161,7 +159,7 @@ Rect CommonPart(const Rect& a, const Rect& b);
 
 // Lists
 template <class T> void Chain_InsertBefore(Chain<T>& chain, ChainNode<T>* behind, const T& value) {
-    auto* node = static_cast<ChainNode<T>*>(Widget_NewBlock(sizeof(ChainNode<T>)));
+    auto* node = static_cast<ChainNode<T>*>(Library_New(sizeof(ChainNode<T>)));
     node->next = behind;
     node->before = behind->before;
     node->value = value;
@@ -173,7 +171,7 @@ template <class T> void Chain_Take(Chain<T>& chain, ChainNode<T>* node) {
     if (node == chain.end) return;
     node->before->next = node->next;
     node->next->before = node->before;
-    Widget_FreeBlock(node);
+    Library_Delete(node);
     --chain.count;
 }
 

@@ -1,6 +1,7 @@
 // An enemy reaches the house (re/level_end.md), and the words typed for fun (re/board_life.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/board/board_advise.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
@@ -72,7 +73,7 @@ bool TextOfLoss(Board* board, Text* text) {
 }
 void ShowLoss(Board* board, Text* text) {
     App* app = board->app;
-    void* memory = Memory_New(kDialogSize);
+    void* memory = Library_New(kDialogSize);
     void* dialog = memory ? GameOverDialog_Construct(memory, text, 1) : nullptr;
     CallVirtual<void>(app, kDialogSlot, kLostDialog, dialog);
     Music_Stop(board->app->music);

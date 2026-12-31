@@ -8,7 +8,6 @@ namespace pvzre {
 struct Weighted { std::uintptr_t value; int weight; };
 struct WeightedSquare { int column, row, weight; };
 struct Hit { void* what; int kind; };
-struct CalendarTime { int second, minute, hour, day, month, year, weekDay, yearDay, summer; };
 
 // The original's own names of texts and of parts of animations.
 namespace names {
@@ -180,8 +179,6 @@ ORIGINAL(0x521950, BlockPool*, Pool_521950, (int size), REG(edi, 0))
 void Matrix_Multiply(float* out, const float* left, const float* right);
 void Matrix_Invert(float* out, const float* matrix);
 ORIGINAL(0x447E90, void, Pool_Grow, (BlockPool* pool), REG(esi, 0))
-ORIGINAL(0x6A00DB, void, Crt_Free, (void* block), STACK(0))
-ORIGINAL(0x69FD0A, void, Crt_Delete, (void* block), STACK(0))
 ORIGINAL(0x448FF0, void, Definition_Free, (const void* layout, void* definition), STACK(1) STACK(0))
 ORIGINAL(0x47C750, Animation*, Effects_AddReanim, (Pool<Animation>* animations), REG(edi, 0))
 Attachment* Pool_AddAttachment(Pool<Attachment>* pool);
@@ -239,9 +236,6 @@ void Music_Stop(Music* music);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
 void App_StartMode(App* app, Mode mode, bool looksForSaved);
 // The clock of the C library: seconds since 1970, and as a date of the place.
-ORIGINAL(0x6A05C2, int, SecondsNow, (int* unused), STACK(0))
-ORIGINAL(0x6A209A, std::int64_t, SecondsNowLong, (std::int64_t* unused), STACK(0))
-ORIGINAL(0x6A211F, int, LocalDate, (CalendarTime* date, const std::int64_t* seconds), STACK(1) STACK(0))
 // Of this area, not rewritten yet.
 void Challenge_PlaceVases(Challenge* challenge);
 void Challenge_UpdateHammerZombies(Challenge* challenge);

@@ -1,4 +1,5 @@
 // The dialog that asks for a player's name (re/dialogs.md).
+#include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -12,7 +13,6 @@ constexpr std::uint32_t kTable = 0x6F2510, kListenerTable = 0x6F93D8, kEditTable
 constexpr int kNewPlayer = 30, kRename = 32;
 VARIABLE(Picture*, g_editPicture, 0x72F510)
 VARIABLE(void*, g_nameFont, 0x72EC00)
-ORIGINAL(0x6A0AC3, int, IsLetterOrDigit, (int letter), STACK(0))
 }  // namespace
 
 void* NameDialog_Construct(void* place, App* app, bool renames) {
@@ -78,7 +78,7 @@ void NameDialog_TextEntered(EditListener* editPart, int, const Text*) {
 }
 REPLACE_VOID(0x463CD0, 8, NameDialog_TextEntered, ecx, s0, s1)
 
-bool NameDialog_AllowsCharacter(EditListener*, int, char letter) { return IsLetterOrDigit(letter) || letter == ' '; }
+bool NameDialog_AllowsCharacter(EditListener*, int, char letter) { return Library_IsLetterOrDigit(letter) || letter == ' '; }
 REPLACE(0x463CF0, 8, NameDialog_AllowsCharacter, ecx, s0, s1)
 
 NameDialog* NameDialog_Delete(NameDialog* object, int how) { return EndAndFree(object, how, NameDialog_Destruct); }

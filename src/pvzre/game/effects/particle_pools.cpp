@@ -1,13 +1,13 @@
 // The room for particle systems, their emitters and particles: made at the start, records taken and given back (re/particles.md, re/data_details.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/effects/particle_shared.h"
 
 namespace pvzre {
 Animation* Reanim_SetDefaults(Animation* animation);
 
 namespace effects {
-ORIGINAL(0x68EAD7, void*, NewArray, (int size), STACK(0))
 Particle* Pool_GetParticle(std::uint32_t id, Pool<Particle>* pool);
 BlockPool* BlockPool_OfSize(int size);
 
@@ -27,7 +27,7 @@ template <class T> T* TakeRecord(Pool<T>* pool) {
     return record;
 }
 template <class T> void MakePool(Pool<T>& pool, std::uint32_t firstId, const char* name) {
-    pool.block = static_cast<T*>(NewArray(kMostOfEach * sizeof(T)));
+    pool.block = static_cast<T*>(Library_NewArray(kMostOfEach * sizeof(T)));
     pool.capacity = kMostOfEach;
     pool.nextId = firstId;
     pool.name = name;
@@ -39,7 +39,7 @@ void MakeStore(BlockPool& store) {
 void DissolveStore(BlockPool& store) {
     for (void* block = store.blocks; block;) {
         void* const next = *static_cast<void**>(block);
-        Crt_Free(block);
+        Library_DeleteArray(block);
         block = next;
     }
     store.blocks = store.free = nullptr;

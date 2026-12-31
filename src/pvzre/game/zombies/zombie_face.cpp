@@ -1,6 +1,7 @@
 // Zombies with a face the player has made: which tracks of the head are shown, in which colours (re/almanac.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/screens/face_part.h"
 #include "game/zombies/zombie_originals.h"
 
@@ -20,7 +21,7 @@ struct OutlineName {
         String_AssignLetters(&text, track, static_cast<int>(std::strlen(track)));
         String_AppendLetters(&text, "_line", 5);
     }
-    ~OutlineName() { if (text.capacity >= kOwnLetters) Crt_Delete(Far()); }
+    ~OutlineName() { if (text.capacity >= kOwnLetters) Library_Delete(Far()); }
     OutlineName(const OutlineName&) = delete;
     char* Far() const { char* far_; std::memcpy(&far_, text.inside, sizeof far_); return far_; }
     const char* Letters() const { return text.capacity >= kOwnLetters ? Far() : text.inside; }

@@ -1,5 +1,6 @@
 #pragma once
 // What the files of the garden share (re/garden.md, re/garden_life.md).
+#include "framework/library.h"
 #include "game/modes/mode_shared.h"
 
 namespace pvzre {
@@ -9,7 +10,7 @@ constexpr int kHour = 3600, kChocolateLasts = 300;                     // second
 enum Need { kNeedsNothing = 0, kNeedsWater = 1, kNeedsFood = 2, kNeedsSpray = 3, kNeedsMusic = 4 };
 
 inline PottedPlant& PotOf(Garden* garden, const Plant* plant) { return garden->app->player->pots[plant->pot]; }
-inline std::int64_t SecondsSince(std::int64_t moment) { return SecondsNowLong(nullptr) - moment; }
+inline std::int64_t SecondsSince(std::int64_t moment) { return Library_LongSeconds(nullptr) - moment; }
 inline bool HasChocolate(const PottedPlant& pot) { return SecondsSince(pot.chocolateAt) < kChocolateLasts; }
 
 inline bool GrowsAtNight(PlantKind t) {

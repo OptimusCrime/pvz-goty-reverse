@@ -1,8 +1,8 @@
 // Strings: comparing them, finding something in them, parts and sums of them.
+#include "framework/library.h"
 #include "game_string.h"
 
 namespace pvzre::containers {
-ORIGINAL(0x6A0DB3, int, Crt_CompareNoCase, (const char* a, const char* b), STACK(1) STACK(0))
 
 int String_Compare(const String* text, Size at, Size count, const char* letters, Size length) { return text->Compare(at, count, letters, length); }
 REPLACE(0x43C890, 16, String_Compare, ecx, s0, s1, s2, s3)
@@ -20,7 +20,7 @@ int String_NotEqualLetters(const String* text, const char* letters) { return tex
 REPLACE(0x470F10, 0, String_NotEqualLetters, ecx, esi)
 bool String_LessThan(const String* text, const String* other) { return text->Compare(*other) < 0; }
 REPLACE(0x48E4A0, 0, String_LessThan, ecx, eax)
-bool String_LessNoCase(const String* text, const String* other) { return Crt_CompareNoCase(text->Letters(), other->Letters()) < 0; }
+bool String_LessNoCase(const String* text, const String* other) { return Library_CompareNoCase(text->Letters(), other->Letters()) < 0; }
 REPLACE(0x4746C0, 0, String_LessNoCase, ecx, eax)
 
 int Bytes_Compare(const char* bytes, const char* others, Size count) { return String::CompareLetters(bytes, others, count); }

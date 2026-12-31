@@ -1,4 +1,5 @@
 // The shop: made and ended (re/shop.md).
+#include "framework/library.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -21,7 +22,7 @@ constexpr PlantKind kMarigold = PlantKind::Marigold;
 Dialog* AsDialog(StoreScreen* store) { return reinterpret_cast<Dialog*>(store); }
 Text& Line(StoreScreen* store) { return FieldAt<Text>(store, 0x184); }  // what the neighbour says
 PictureButton* NewButton(StoreScreen* store, int id) {
-    PictureButton* const button = PictureButton_Construct(static_cast<PictureButton*>(NewBlock(sizeof(PictureButton))), id, ListenerOf(AsDialog(store)));
+    PictureButton* const button = PictureButton_Construct(static_cast<PictureButton*>(Library_New(sizeof(PictureButton))), id, ListenerOf(AsDialog(store)));
     button->hand = true;
     return button;
 }

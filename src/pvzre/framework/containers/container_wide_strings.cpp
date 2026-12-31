@@ -1,4 +1,5 @@
 // Strings of wide letters, as Windows wants them.
+#include "framework/library.h"
 #include "game_string.h"
 
 namespace pvzre::containers {
@@ -35,7 +36,7 @@ char16_t* Allocator_AllocateWide(Size count) { return Allocate<char16_t>(count);
 REPLACE(0x447A00, 4, Allocator_AllocateWide, s0)
 Size Allocator_MaxWide() { return kEnd / sizeof(char16_t); }
 REPLACE(0x447A20, 0, Allocator_MaxWide, ecx)
-void Allocator_FreeWide(char16_t* block) { DeleteBytes(block); }
+void Allocator_FreeWide(char16_t* block) { Library_Delete(block); }
 REPLACE_VOID(0x447110, 8, Allocator_FreeWide, s0)
 void WideChar_Assign(char16_t* to, const char16_t* from) { *to = *from; }
 REPLACE_VOID(0x447BD0, 0, WideChar_Assign, s0, s1)

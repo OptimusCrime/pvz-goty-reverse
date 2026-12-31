@@ -4,6 +4,7 @@
 #include <cstring>
 #include <initializer_list>
 
+#include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -25,8 +26,6 @@ enum PictureUseFlag { kDrawnRepeated = 0x1, kNamedByDefinition = 0x1000 };
 struct DefinitionFile { int kind; const char* name; };
 using Stream = const char*;  // how far an unpacked file has been read
 
-ORIGINAL(0x68EAD7, void*, NewArray, (int size), STACK(0))
-ORIGINAL(0x69FD92, void*, NewRecord, (int size), STACK(0))
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 
 inline const RecordLayout& g_particleLayout = *reinterpret_cast<const RecordLayout*>(0x725964);
@@ -34,7 +33,7 @@ inline const RecordLayout& g_trailLayout = *reinterpret_cast<const RecordLayout*
 inline App& TheApp() { return *g_newRecordsApp; }
 
 constexpr std::uint32_t kLettersInside = 15;  // longer texts lie elsewhere
-inline void FreeLetters(const Text& text) { if (text.capacity > kLettersInside) Crt_Delete(text.elsewhere); }
+inline void FreeLetters(const Text& text) { if (text.capacity > kLettersInside) Library_Delete(text.elsewhere); }
 struct OwnText : Text {
     OwnText() { capacity = kLettersInside; size = 0; inside[0] = 0; }
     explicit OwnText(const char* letters) : OwnText() { Assign(letters, static_cast<int>(std::strlen(letters))); }

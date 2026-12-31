@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -13,7 +14,6 @@ int SexyAppBase_ShowJumpToTime();
 namespace {
 ORIGINAL(0x5E2AC0, void, Queue_Add, (Ring<WindowsMessage>* queue, const WindowsMessage* message), STACK(1) REG(ecx, 0))
 ORIGINAL(0x564A00, void, Device_MakeDrawSurface, (DrawDevice* device, int width, int height), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, void* number), STACK(2) STACK(1) STACK(0))
 
 enum Kind : std::uint32_t { kDestroyed = 2, kSized = 5, kEnabled = 0xA, kPaint = 0xF, kClose = 0x10, kOpens = 0x13, kEraseBack = 0x14, kColors = 0x15, kWindowsEnds = 0x16, kActivated = 0x1C, kSetsCursor = 0x20, kScreenChanged = 0x7E, kFramePressed = 0xA1,
     kKeyDown = 0x100, kKeyUp = 0x101, kLetter = 0x102, kKeyDownWithAlt = 0x104, kKeyUpWithAlt = 0x105, kLetterWithAlt = 0x106, kCommand = 0x112, kTimer = 0x113, kMouseFirst = 0x200, kMouseLast = 0x208, kWheel = 0x20A, kSizing = 0x214, kPower = 0x218 };
@@ -158,7 +158,7 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
     switch (kind) {
         case kDestroyed: {
             char words[0x100];
-            Library_PrintNumber(words, reinterpret_cast<const char*>(0x6FEA34), window);
+            Library_PrintAddress(words, reinterpret_cast<const char*>(0x6FEA34), window);
             Call<void>(kDebugText, words);
             return kGoOn;
         }

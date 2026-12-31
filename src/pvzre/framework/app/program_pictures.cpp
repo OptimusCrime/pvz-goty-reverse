@@ -1,5 +1,6 @@
 // Pictures the program keeps: all of them, the shared ones by name, and the switches of 3D and full screen (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -47,7 +48,7 @@ namespace picture { constexpr int ForgetData = 0x5C, MakeAgain = 0x60, ForgetSur
 void ForEachPicture(const Program* program, int function) {
     for (PictureNode* at = program->pictures.end->left; at != program->pictures.end; at = NodeBehind(at)) CallVirtual<void>(at->picture, function);
 }
-void* NewDrawnPicture(Program* program) { return DrawnPicture_Construct(NewBlock(kDrawnPictureSize), program->device); }
+void* NewDrawnPicture(Program* program) { return DrawnPicture_Construct(Library_New(kDrawnPictureSize), program->device); }
 void ShowNewScreen(Program* program) {
     program->windows->picture = Device_ScreenPicture(program->device);
     CallVirtual<void>(program->windows, kMarkAllDirty);

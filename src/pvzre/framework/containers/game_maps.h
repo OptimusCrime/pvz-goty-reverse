@@ -1,10 +1,10 @@
 #pragma once
 // The kinds of sets and maps the original has, by what lies in their nodes.
+#include "framework/library.h"
 #include "game_elements.h"
 #include "game_tree.h"
 
 namespace pvzre::containers {
-ORIGINAL(0x6A0DB3, int, Crt_CompareNoCase, (const char* a, const char* b), STACK(1) STACK(0))
 
 ORIGINAL(0x473A80, void, Player_CopyFrom, (void* player, const void* other), STACK(1) REG(ebx, 0))
 
@@ -13,8 +13,8 @@ struct Smaller { template <class T> bool operator()(const T& a, const T& b) cons
 struct Larger { template <class T> bool operator()(const T& a, const T& b) const { return a > b; } };
 struct SmallerText { bool operator()(const String& a, const String& b) const { return a.Compare(b) < 0; } };
 struct SmallerNoCase {
-    bool operator()(const String& a, const String& b) const { return Crt_CompareNoCase(a.Letters(), b.Letters()) < 0; }
-    bool operator()(const char* a, const char* b) const { return Crt_CompareNoCase(a, b) < 0; }
+    bool operator()(const String& a, const String& b) const { return Library_CompareNoCase(a.Letters(), b.Letters()) < 0; }
+    bool operator()(const char* a, const char* b) const { return Library_CompareNoCase(a, b) < 0; }
 };
 // Pairs: by the first half, then by the second.
 template <class LessPart> struct SmallerPair {

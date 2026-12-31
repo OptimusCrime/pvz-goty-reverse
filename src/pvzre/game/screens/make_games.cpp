@@ -1,4 +1,5 @@
 // The choice of small games, puzzles and survival: made and ended (re/screens.md).
+#include "framework/library.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -12,7 +13,7 @@ constexpr int kBack = 100, kFirstGame = 200, kFirstPage = 300, kGames = 72;
 void* ButtonPart(ChallengeScreen* screen) { return &FieldAt<char>(screen, table::kButtonPart); }
 ToolTip*& TipOf(ChallengeScreen* screen) { return FieldAt<ToolTip*>(screen, 0x1DC); }
 ButtonWidget* NewButton(ChallengeScreen* screen, int id) {
-    ButtonWidget* const button = ButtonWidget_Construct(static_cast<ButtonWidget*>(NewBlock(sizeof(ButtonWidget))), id, ButtonPart(screen));
+    ButtonWidget* const button = ButtonWidget_Construct(static_cast<ButtonWidget*>(Library_New(sizeof(ButtonWidget))), id, ButtonPart(screen));
     button->hand = true;
     return button;
 }

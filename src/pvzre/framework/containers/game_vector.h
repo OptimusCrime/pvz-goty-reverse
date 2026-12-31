@@ -2,6 +2,7 @@
 // The original's arrays (std::vector of its library, with the checks it was compiled with): a block that grows by half, and places that know their array.
 #include <algorithm>
 
+#include "framework/library.h"
 #include "game_errors.h"
 #include "game_ranges.h"
 
@@ -10,7 +11,7 @@ namespace pvzre::containers {
 template <class Container> struct Proxied {
     Container** proxy;
     void MakeProxy() { proxy = Allocate<Container*>(1); *proxy = static_cast<Container*>(this); }
-    void FreeProxy() { DeleteBytes(proxy); }
+    void FreeProxy() { Library_Delete(proxy); }
 };
 
 inline constexpr const char* kVectorTooLong = "vector<T> too long";
@@ -71,7 +72,7 @@ public:
     void FreeBlock() {
         if (!first) return;
         DestroyRange(first, behind);
-        DeleteBytes(first);
+        Library_Delete(first);
     }
     void Free() { FreeBlock(); first = behind = room = nullptr; }
     void Destruct() { Free(); this->FreeProxy(); }

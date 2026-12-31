@@ -1,6 +1,7 @@
 // One playing copy of a sound: loudness, position, pitch, playing, giving up (re/framework_sound.md).
 #include <cmath>
 
+#include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 
 namespace pvzre {
@@ -56,7 +57,7 @@ REPLACE_VOID(0x62B5B0, 0, DSoundInstance_Destruct, ecx)
 
 Voice* DSoundInstance_Delete(Voice* voice, int how) {
     DSoundInstance_Destruct(voice);
-    if (how & 1) Widget_FreeBlock(voice);
+    if (how & 1) Library_Delete(voice);
     return voice;
 }
 REPLACE(0x62B580, 4, DSoundInstance_Delete, ecx, s0)

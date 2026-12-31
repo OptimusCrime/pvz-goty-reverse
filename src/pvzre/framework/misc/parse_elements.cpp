@@ -1,4 +1,5 @@
 // Words and lists as the reader of commands makes them (re/framework_input.md).
+#include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 
 namespace pvzre {
@@ -13,7 +14,7 @@ void DeleteElement(DataElement* element) { if (element) CallVirtual<void*>(eleme
 DataElement* Duplicate(DataElement* element) { return CallVirtual<DataElement*>(element, kDuplicate); }
 template <class T, class Destruct> T* DeleteWith(T* element, int flags, Destruct destruct) {
     destruct(element);
-    if (flags & 1) FreeBlock(element);
+    if (flags & 1) Library_Delete(element);
     return element;
 }
 void AddCopies(ListElement* list, const ListElement* from) {
@@ -83,7 +84,7 @@ void ListDataElement_Destruct(ListElement* list) {
     list->table = g_listTable;
     for (int i = 0; i < list->items.Count(); ++i) DeleteElement(list->items.first[i]);
     Elements_Free(&list->items);
-    FreeBlock(list->items.owner);
+    Library_Delete(list->items.owner);
     DataElement_Destruct(list);
 }
 REPLACE_VOID(0x60FDC0, 0, ListDataElement_Destruct, ecx)

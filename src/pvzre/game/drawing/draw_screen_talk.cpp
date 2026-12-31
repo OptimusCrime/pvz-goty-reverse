@@ -1,10 +1,10 @@
 // What the neighbour says, and what is drawn over the lawn before the credits and in the advert (re/drawing_details.md, re/minigames.md).
+#include "framework/library.h"
 #include "game/board/board_walk.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
 
 namespace pvzre {
-ORIGINAL(0x6A20FD, int, Crt_rand, (), REG(eax, 0))
 
 namespace {
 inline const char* const g_wordNoClick = reinterpret_cast<const char*>(0x6F18BC);
@@ -52,8 +52,8 @@ void CrazyDave_DrawTalk(App* app, Graphics* g) {
         String_AssignPart(&line, &NeighbourWords(app), 0, -1);
         Rect frame{x + 25, y + 6, 233, 144};
         if (TakeOut(line, g_wordShake, 7)) {
-            frame.x += Crt_rand() % 2;
-            frame.y += Crt_rand() % 2;
+            frame.x += Library_Random() % 2;
+            frame.y += Library_Random() % 2;
         }
         const bool saysClick = app->mode != Mode::Advert && !TakeOut(line, g_wordNoClick, 10);
         Text_DrawWrapped(&line, &frame, &g_black, g, PictureAt(0x72EC00), kLeftMiddle, false);

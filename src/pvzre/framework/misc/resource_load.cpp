@@ -1,4 +1,5 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "framework/library.h"
 #include "framework/misc/resource_shared.h"
 
 namespace pvzre {
@@ -28,7 +29,6 @@ ORIGINAL(0x5A11B0, void*, Animation_ConstructCopy, (void* animation, const void*
 ORIGINAL(0x5BAEA0, void*, WindowsFont_Construct, (void* font, const Text* name, int size, bool bold, bool italic, bool underlined), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A7AA0, void*, PictureFont_Construct, (void* font, void* program, const Text* path), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x5A7D20, void*, PictureFont_ConstructOld, (void* font, void* picture, const Text* path), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x6C0C00, void*, Library_CastTo, (void* object, int offset, const void* from, const void* to, bool throws), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x521E00, void, LoadedGroups_Add, (void* set, void* result, const Text* name), STACK(2) STACK(0) REG(ebx, 1))
 
 template <class T> T& At(void* object, int offset) { return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(object) + offset); }
@@ -97,7 +97,7 @@ void Apply(const PictureResource& resource, MemoryPicture* picture) {
     if (resource.divides) picture->options |= kDivides;
     if (resource.animation[0] != 0) {
         constexpr int kAnimationSize = 0x40;
-        picture->animation = Animation_ConstructCopy(NewBlock(kAnimationSize), resource.animation);
+        picture->animation = Animation_ConstructCopy(Library_New(kAnimationSize), resource.animation);
     }
     picture->rows = resource.rows;
     picture->columns = resource.columns;
@@ -169,7 +169,7 @@ void* MakeWindowsFont(const FontResource& resource) {
         twice = bold;
         bold = false;
     }
-    void* const made = WindowsFont_Construct(NewBlock(kWindowsFontSize), &resource.path, resource.size, bold, resource.italic, resource.underlined);
+    void* const made = WindowsFont_Construct(Library_New(kWindowsFontSize), &resource.path, resource.size, bold, resource.italic, resource.underlined);
     constexpr int kShadow = 0x1C, kTwice = 0x1D;
     At<bool>(made, kShadow) = resource.shadow;
     At<bool>(made, kTwice) = twice;
@@ -202,7 +202,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         void* const picture = CallVirtual<void*>(manager->program, program::ReadPicture, &resource->picturePath, 1);
         if (!picture) return FailWith(manager, kPictureFailed, Letters(resource->picturePath));
         resource->picture = picture;
-        made = PictureFont_ConstructOld(NewBlock(kPictureFontSize), picture, &resource->path);
+        made = PictureFont_ConstructOld(Library_New(kPictureFontSize), picture, &resource->path);
     } else if (StartsWith(resource->path, "!ref:")) {  // another font of the list with other tags
         constexpr int kLetters = 5;
         LocalText name([&](Text* t) { String_Part(t, &resource->path, kLetters, kWhole); });
@@ -223,7 +223,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
             CallVirtual<void>(manager, manage::Loaded, resource);
             return true;
         }
-        made = PictureFont_Construct(NewBlock(kPictureFontSize), manager->program, &resource->path);
+        made = PictureFont_Construct(Library_New(kPictureFontSize), manager->program, &resource->path);
         LocalText name(Words(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         CallVirtual<void>(made, font::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));

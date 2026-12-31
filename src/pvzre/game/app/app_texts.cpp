@@ -1,6 +1,7 @@
 // The game's texts: reading the list, finding one by its name, and what a mark inside of one sets (re/text.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "framework/misc/archive.h"
 #include "game/app/app_originals.h"
 
@@ -20,7 +21,7 @@ const char* const kAsText = reinterpret_cast<const char*>(0x6F9FC0);
 constexpr char kNameStart = '[', kNameEnd = ']';
 struct MadeWideText : WideText {
     explicit MadeWideText(const Text* text) { String_ToWide(this, text); }
-    ~MadeWideText() { if (capacity >= sizeof inside / sizeof(wchar_t)) FreeBlock(elsewhere); }
+    ~MadeWideText() { if (capacity >= sizeof inside / sizeof(wchar_t)) Library_Delete(elsewhere); }
 };
 void AssignTrimmed(Text* text, const char* letters, int length) {
     String_AssignLetters(text, letters, length);
@@ -99,7 +100,7 @@ bool Text_LoadFile(const char* name) {
     TextArchive::Seek(file, 0, TextArchive::kFromEnd);
     const int length = TextArchive::Tell(file);
     TextArchive::Seek(file, 0, TextArchive::kFromStart);
-    auto* const letters = static_cast<char*>(NewArray(length + 1));
+    auto* const letters = static_cast<char*>(Library_NewArray(length + 1));
     bool fine = true;
     if (length > 0) {
         const int read = TextArchive::Read(letters, length, file);
@@ -107,7 +108,7 @@ bool Text_LoadFile(const char* name) {
         fine = read > 0 && Text_ReadEntries(letters);
     }
     TextArchive::Close(file);
-    FreeArray(letters);
+    Library_DeleteArray(letters);
     return fine;
 }
 REPLACE(0x5279C0, 0, Text_LoadFile, eax)

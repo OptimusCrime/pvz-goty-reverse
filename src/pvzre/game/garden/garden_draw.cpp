@@ -1,4 +1,5 @@
 // Pots with their plants, what a plant asks for, and the places that are free (re/garden_life.md, re/drawing_details.md).
+#include "framework/library.h"
 #include "game/garden/garden_shared.h"
 #include "game/modes/mode_drawing.h"
 
@@ -75,7 +76,7 @@ REPLACE_VOID(0x52FF60, 8, ZenGarden_DrawFreeSpots, s0, s1)
 // While chocolate is held, the snail asks for it if it had none for an hour.
 void ZenGarden_DrawSnailSpeech(GridItem* snail, Graphics* g) {
     if (snail->type != ItemKind::Snail || snail->board->hand->holds != Holds::Chocolate) return;
-    if (SecondsNow(nullptr) - snail->app->garden->app->player->snailFedAt < kHour) return;
+    if (Library_Seconds(nullptr) - snail->app->garden->app->player->snailFedAt < kHour) return;
     constexpr float kSmall = 0.44f;
     Graphics_DrawImage(g, g_picturePlantSpeech, static_cast<int>(snail->x + 50.0), static_cast<int>(snail->y - 36.0));
     Image_DrawScaled(g_pictureChocolate, g, static_cast<float>(snail->x + 63.0), static_cast<float>(snail->y - 28.0), kSmall, kSmall);

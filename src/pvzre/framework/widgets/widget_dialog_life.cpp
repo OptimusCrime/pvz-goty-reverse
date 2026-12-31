@@ -1,4 +1,5 @@
 // How a dialog with its buttons is made, and how it goes.
+#include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
@@ -40,7 +41,7 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
     Label_Assign(&dialog->footer, footer);
     dialog->kind = kind;
 
-    const auto button = [=](int number) { return DialogButton_ConstructBase(static_cast<DialogButton*>(Widget_NewBlock(sizeof(DialogButton))), maybeButtons, number, &dialog->buttonListener); };
+    const auto button = [=](int number) { return DialogButton_ConstructBase(static_cast<DialogButton*>(Library_New(sizeof(DialogButton))), maybeButtons, number, &dialog->buttonListener); };
     const auto name = [](ButtonWidget* named, const char* key, const Text& otherwise) {
         OwnText label;
         Label_FromLetters(&label, key);

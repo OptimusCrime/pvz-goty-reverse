@@ -1,6 +1,7 @@
 #pragma once
 // What the files about the window's surfaces share: calls into DirectDraw and Windows, descriptions of surfaces, copying (re/framework_pixels.md).
 #include "framework/graphics/direct3d_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 enum DrawingCall : int { kMakeClipper = 0x10, kShowOrdinarySurface = 0x28, kAskFrequency = 0x3C, kAskRayLine = 0x40, kSetCooperation = 0x50, kSetScreenMode = 0x54, kWaitForScreen = 0x58 };
@@ -60,6 +61,6 @@ inline int DrawingAbilities(const DDInterface* drawing) { return drawing->usesCa
 THIS_AND(0x571BD0, Image*, DDImage_Construct, (void* image, DDInterface* drawing), STACK(1))
 inline Image* NewSurfaceImage(DDInterface* drawing) {
     constexpr int kSize = 0xEC;
-    return DDImage_Construct(Widget_NewBlock(kSize), drawing);
+    return DDImage_Construct(Library_New(kSize), drawing);
 }
 }  // namespace pvzre::graphics

@@ -1,5 +1,6 @@
 // The program from its first picture to its last, the choice of the music library, and the keys for those who made it (re/framework_app.md).
 #include "framework/app/program_shared.h"
+#include "framework/library.h"
 
 namespace pvzre {
 using namespace misc;
@@ -20,9 +21,6 @@ void Perf_End();
 Text* Perf_GetResults(Text* result);
 void SexyAppBase_TakeScreenshot(Program* program);
 namespace {
-ORIGINAL(0x6A154C, int, Library_PrintNumber, (char* room, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A154C, int, Library_PrintReal, (char* room, const char* pattern, double number), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6A154C, int, Library_PrintWord, (char* room, const char* pattern, const char* word), STACK(2) STACK(1) STACK(0))
 inline void* NoMusic_Construct(void* music) { return Same<void*>(static_cast<MusicPlayer* (*)(MusicPlayer*)>(pvzre::MusicInterface_Construct), music); }
 inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<FmodPlayer* (*)(FmodPlayer*, void*)>(pvzre::FModMusicInterface_Construct), music, window); }
 inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<BassPlayer* (*)(BassPlayer*, void*)>(pvzre::BassMusicInterface_Construct), music, window); }
@@ -120,14 +118,14 @@ void* SexyAppBase_CreateMusicInterface(Program* program, void* window) {
     constexpr std::uint32_t kNoMusicSize = 4, kFmodSize = 0x38, kBassSize = 0x2C;
     static_cast<void>(window);  // the program's hidden window is taken instead
     if (program->noMusic) {
-        void* const music = NewBlock(kNoMusicSize);
+        void* const music = Library_New(kNoMusicSize);
         return music ? NoMusic_Construct(music) : nullptr;
     }
     if (program->otherMusic) {
-        void* const music = NewBlock(kFmodSize);
+        void* const music = Library_New(kFmodSize);
         return music ? FmodMusic_Construct(music, program->otherWindow) : nullptr;
     }
-    void* const music = NewBlock(kBassSize);
+    void* const music = Library_New(kBassSize);
     return music ? BassMusic_Construct(music, program->otherWindow) : nullptr;
 }
 REPLACE(0x5DF120, 4, SexyAppBase_CreateMusicInterface, ecx, s0)

@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "framework/library.h"
 #include "framework/misc/shared_cache.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/app/app_originals.h"
@@ -105,7 +106,7 @@ REPLACE(0x612410, 0, SharedCache_Construct, ecx)
 
 void SharedCache_FreeAtExit(SharedCache* cache) {
     Map_Destruct_61c010(&cache->open);
-    FreeBlock(*reinterpret_cast<void**>(&cache->open));
+    Library_Delete(*reinterpret_cast<void**>(&cache->open));
     CriticalSection_Destruct(cache);
 }
 REPLACE_VOID(0x612380, 0, SharedCache_FreeAtExit, ecx)

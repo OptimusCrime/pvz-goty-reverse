@@ -1,4 +1,5 @@
 // All effects of the level: particle systems, trails, animations and what hangs on something (re/board.md, re/data_details.md).
+#include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -21,7 +22,7 @@ constexpr int kStartsAgain = 1;
 void FreeBlocks(BlockPool& pool) {
     for (void* block = pool.blocks; block;) {
         void* const next = *static_cast<void**>(block);
-        Crt_Free(block);
+        Library_DeleteArray(block);
         block = next;
     }
     pool.blocks = pool.free = nullptr;

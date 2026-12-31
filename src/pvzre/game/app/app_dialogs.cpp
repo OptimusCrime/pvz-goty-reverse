@@ -1,4 +1,5 @@
 // The program's own questions: quitting, a new, renamed or deleted player, and what a button of a dialog does (re/dialogs.md).
+#include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -12,7 +13,6 @@ bool PlayerList_Rename(PlayerList* list, const Text* from, const Text* to);
 Player* PlayerList_First(PlayerList* list);
 struct UserDialog;
 void UserDialog_RowDeleted(UserDialog* dialog);
-ORIGINAL(0x69FD92, void*, Dialog_NewBlock, (int size), STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
 void GameSelector_SyncPlayer(void* screen, bool changed);
 
@@ -39,7 +39,7 @@ void Complain(App* app, int number, const char* headingName, const char* wordsNa
     Ask(app, number, heading, words, foot, kOkOnly);
 }
 void* NewNameDialog(App* app, bool renames) {
-    void* const room = Dialog_NewBlock(kNameDialogSize);
+    void* const room = Library_New(kNameDialogSize);
     void* const dialog = room ? NameDialog_Construct(room, app, renames) : nullptr;
     PutInMiddle(dialog);
     return dialog;
@@ -62,7 +62,7 @@ REPLACE_VOID(0x455A80, 0, App_ShowCreateUserDialog, edi)
 // The terms for the maker of faces: three quarters of the window, in its middle.
 void GameApp_ShowAvatarTermsDialog(App* app) {
     constexpr int kTerms = 0x34, kTermsDialogSize = 0x1BC;
-    void* const room = Dialog_NewBlock(kTermsDialogSize);
+    void* const room = Library_New(kTermsDialogSize);
     void* const dialog = room ? AvatarTermsDialog_Construct(room, app) : nullptr;
     const int width = FieldAt<int>(app, 0xC0), height = FieldAt<int>(app, 0xC4);
     CallVirtual<void>(dialog, kWidgetPlace, width / 8, height / 8, width - width / 4, height - height / 4);

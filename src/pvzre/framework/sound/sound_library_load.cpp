@@ -2,10 +2,10 @@
 #include <cstdio>
 #include <initializer_list>
 
+#include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
 
 namespace pvzre {
-ORIGINAL(0x6A1EC4, void, Program_Quit, (int result), STACK(0))
 
 namespace {
 void* const kBassTable = reinterpret_cast<void*>(0x702C98);
@@ -17,7 +17,7 @@ constexpr int kStopSign = 0x10;
 
 void EndWith(const char* words) {
     ShowError(words, kErrorHeading, kStopSign);
-    Program_Quit(0);
+    Library_Exit(0);
 }
 void EndIfMissing(void* function, const char* name, const char* pattern) {
     if (function) return;

@@ -1,4 +1,5 @@
 // The smallest pieces, which the compiler left as functions of their own.
+#include "framework/library.h"
 #include "game_lists.h"
 
 namespace pvzre::containers {
@@ -63,9 +64,9 @@ void IntVector_FreeProxy(IntVector* vector) { vector->FreeProxy(); }
 REPLACE_VOID(0x5E6AA0, 0, IntVector_FreeProxy, ecx)
 
 // Memory, and what is only handed on.
-void Block_Free(void* block) { DeleteBytes(block); }
+void Block_Free(void* block) { Library_Delete(block); }
 REPLACE_VOID(0x40A8A0, 0, Block_Free, eax)
-void Block_FreePointed(Address* slot) { DeleteBytes(*slot); }
+void Block_FreePointed(Address* slot) { Library_Delete(*slot); }
 REPLACE_VOID(0x40A7A0, 0, Block_FreePointed, eax)
 int Allocator_Itself(int allocator) { return allocator; }
 REPLACE(0x4058F0, 0, Allocator_Itself, ecx)

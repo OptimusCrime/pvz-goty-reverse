@@ -1,6 +1,7 @@
 #pragma once
 // The original's sets and maps (std::set and std::map of its library): red and black trees whose head node stands for "behind the last". The head knows
 // the root, the first and the last record; every leaf points back to it.
+#include "framework/library.h"
 #include "game_errors.h"
 #include "game_vector.h"
 #include <memory>
@@ -107,7 +108,7 @@ public:
         node->isBlack = isBlack; node->isHead = false;
         return node;
     }
-    static void FreeNode(Node* node) { node->value.~Value(); DeleteBytes(node); }
+    static void FreeNode(Node* node) { node->value.~Value(); Library_Delete(node); }
     static void FreeBelow(Node* node) {
         while (!node->isHead) {
             Node* left = node->left;
@@ -123,7 +124,7 @@ public:
     }
     void FreeAll() {
         Place start; EraseRange(&start, Begin(), End());
-        DeleteBytes(head);
+        Library_Delete(head);
         head = nullptr; count = 0;
     }
     void Destruct() { FreeAll(); this->FreeProxy(); }

@@ -25,7 +25,7 @@ def body(dll, start):
         to = int(text, 16) if re.fullmatch(r"0x[0-9a-f]+", text) else 0
         if name == "call" and to: calls.append(to); text = "ours"
         elif name[0] == "j" and to:
-            if name != "jmp" or abs(to - address) < 5000: far = max(far, to); text = hex(to - start)
+            if name != "jmp" or start <= to < address + 5000: far = max(far, to); text = hex(to - start)  # a jump to before its start leads to another function
             else: calls.append(to); text = "ours"
         out.append((name, re.sub(r"0x40[0-9a-f]{6}", "moved", text)))
         if name in ("ret", "jmp") and address >= far or name == "int3": break

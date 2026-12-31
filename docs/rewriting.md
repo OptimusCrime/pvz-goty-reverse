@@ -10,6 +10,7 @@ function does, as somebody would who knows the rules of the game, not a transcri
    - A number with a meaning gets a name. What several files need is an `enum class` in `game/kinds.h` (`ZombieState`, `PlantState`, `AppState`, `HeightKind`, `Holds`, `Lesson`, `SquareKind`, `RowKind`, `HeadItem`, `ShieldKind`, `ItemKind`, `CoinKind`, `wares`) and the type of the record's field, so that the compiler finds a wrong one. Several functions that do the same share a helper.
    - Another rewritten function is called by its name (declare it at the top of the file). One that is not rewritten yet gets an `ORIGINAL(...)` line in a header of your area,
      `game/<area>_originals.h`; `REG(ecx, 0) STACK(1)`: argument 0 in ecx, 1 on the stack. Stack arguments: last one first, before the registers. Virtual functions: `CallVirtual<Result>(object, place in bytes, arguments ...)`.
+   - The C library (memory, files, `sprintf`, time) only through `framework/library.h`: one name for each function, and the one place where the program of its own will put today's library.
    - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
    - Recording and playing back hook some functions of the original (`HOOKED` in `tools/settle.py`). Call those by their address (`ORIGINAL`), ours too: a direct call would pass the hook by, and the playback goes wrong far away from the cause.
      Where ours takes the place of instructions that recording changes, it asks a seam of `replay/seams.h`, which is empty without a recording.

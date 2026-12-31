@@ -1,6 +1,7 @@
 // Gathers the pictures of an animation in one, so that it is drawn at once (re/drawing.md, "Atlas").
 #include <cmath>
 
+#include "framework/library.h"
 #include "game/effects/atlas_shared.h"
 #include "game/board/board_walk.h"
 
@@ -13,7 +14,6 @@ struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 inline void PerfTimer_Start(AtlasTimer* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
 struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
 inline double PerfTimer_GetDuration(AtlasTimer* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
-ORIGINAL(0x69FD92, void*, Atlas_NewBlock, (int size), STACK(0))
 
 namespace {
 constexpr int kGap = 2, kWidest = 2048, kLargestTaken = 254, kNumbersBelow = 1000;  // a frame's picture below this is a number already
@@ -136,7 +136,7 @@ void Animation_EnsureAtlas(int kind, AnimationData* data) {
     AtlasTimer timer;
     PerfTimer_Construct(&timer);
     PerfTimer_Start(&timer);
-    void* const room = Atlas_NewBlock(sizeof(AnimationAtlas));
+    void* const room = Library_New(sizeof(AnimationAtlas));
     AnimationAtlas* const atlas = room ? Atlas_Clear(static_cast<AnimationAtlas*>(room)) : nullptr;
     data->atlas = atlas;
     AnimationAtlas_Build(atlas, data);

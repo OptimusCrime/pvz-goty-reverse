@@ -1,4 +1,5 @@
 // Searching for files by a pattern: first in the archive, then on the disk (re/framework_base.md).
+#include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
 namespace pvzre {
@@ -11,7 +12,7 @@ void CopyLetters(char* to, const char* from) { while ((*to++ = *from++)) {} }
 void FreeSearch(PackSearch* search) {
     String_Free(&search->pattern);
     String_Free(&search->last);
-    FreeBlock(search);
+    Library_Delete(search);
 }
 void Fill(FoundFile* found, const PackEntry& entry) {
     found->kind = 0;
@@ -51,7 +52,7 @@ bool PakInterface_FindRecord(PackInterface* archives, PackSearch* search, FoundF
 REPLACE(0x640B30, 8, PakInterface_FindRecord, ecx, s0, s1)
 
 PackSearch* PakInterface_FindFirstFile(PackInterface* archives, const char* pattern, FoundFile* found) {
-    auto* search = static_cast<PackSearch*>(NewBlock(sizeof(PackSearch)));
+    auto* search = static_cast<PackSearch*>(Library_New(sizeof(PackSearch)));
     String_ConstructEmpty(&search->last);
     String_ConstructEmpty(&search->pattern);
     char path[260];

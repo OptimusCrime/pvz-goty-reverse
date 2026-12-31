@@ -70,7 +70,6 @@ void Attachment_FadeOutParticles(Attachment* attachment);
 float Reanim_GroundSpeed(Animation* animation);
 ORIGINAL(0x5A12C0, int, Image_GetWidth, (void* picture), REG(ecx, 0))
 ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
-ORIGINAL(0x6A00DB, void, FreeMemory, (void* block), STACK(0))
 void Reanim_Update(Animation* animation);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 void Reanim_PlayAndStart(Animation* animation, const char* track, int loop, int mixing, float rate);

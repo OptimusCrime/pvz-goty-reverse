@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <iterator>
 
+#include "framework/library.h"
 #include "framework/misc/resource_files.h"
 #include "framework/misc/windows_calls.h"
 
@@ -10,7 +11,6 @@ using namespace misc;
 using namespace windows;
 void ImageLib_UnloadJ2KLibrary();
 namespace {
-ORIGINAL(0x6A00DB, void, FreeRow, (void* block), STACK(0))
 void*& g_library = *reinterpret_cast<void**>(0x731D9C);
 bool& g_isFirst = *reinterpret_cast<bool*>(0x722446);
 const bool& g_drawsOpaque = *reinterpret_cast<const bool*>(0x722B65);
@@ -64,11 +64,11 @@ FilePicture* ImageLib_ReadJpeg2000(const Text* path) {
     int size = width * height * 4, rowBytes = width * 4;
     if (Ask<int>(Decode, opened, &pixels, &size, &how[0], &rowBytes) != 0) {
         Ask<int>(Close, opened);
-        FreeRow(pixels);
+        Library_DeleteArray(pixels);
         return nullptr;
     }
     Ask<int>(Close, opened);
-    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(NewBlock(sizeof(FilePicture))));
+    auto* const picture = ImageLib_ConstructImage(static_cast<FilePicture*>(Library_New(sizeof(FilePicture))));
     picture->bits = pixels;
     picture->width = width;
     picture->height = height;

@@ -2,6 +2,7 @@
 #include <iterator>
 
 #include "framework/graphics/font_shared.h"
+#include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
@@ -11,7 +12,6 @@ struct NamedText { Text name, value; };
 struct LetterPair { char from, to; };
 struct LetterNumber { char letter; int number; };
 
-ORIGINAL(0x6A0DB3, int, Letters_CompareAnyCase, (const char* a, const char* b), STACK(1) STACK(0))
 // The text is given up: the function frees it.
 ORIGINAL(0x605D30, bool, String_ToInteger, (Text text, int* number), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x607010, Text*, Text_FormatNumber, (Text* result, const char* pattern, int number), STACK(2) STACK(1) STACK(0))
@@ -73,7 +73,7 @@ enum ElementSlot : int { kElementDelete = 0, kElementDuplicate = 4 };
 void DeleteElement(Element* element) {
     if (element) CallVirtual<void*>(element, kElementDelete, 1);
 }
-Element* NewList() { return ListElement_Construct(Widget_NewBlock(kListSize)); }
+Element* NewList() { return ListElement_Construct(Library_New(kListSize)); }
 
 bool Say(FontData* data, std::uintptr_t message) {
     OwnText text;
@@ -138,7 +138,7 @@ bool DefineValue(Line& line) {
 void AddNumber(Element* list, int number) {
     OwnText text;
     Text_FormatNumber(&text, At(0x6EDB50), number);
-    Element* element = TextElement_Construct(Widget_NewBlock(kWordSize), &text);
+    Element* element = TextElement_Construct(Library_New(kWordSize), &text);
     Elements_AddLast(&list->list, &element);
 }
 // From a first rectangle and the widths a row of rectangles side by side.
@@ -440,7 +440,7 @@ bool FontData_HandleCommand(FontData* data, const Element* list) {
     OwnText name;
     String_Copy(&name, &line.Part(0)->text);
     for (const Command& command : kCommands) {
-        if (Letters_CompareAnyCase(LettersOf(name), At(command.name)) != 0) continue;
+        if (Library_CompareNoCase(LettersOf(name), At(command.name)) != 0) continue;
         if (line.parts.Count() != command.parts) line.wrongCount = true;
         else if (!command.run(line)) return false;
         std::uintptr_t message = 0;

@@ -1,6 +1,7 @@
 // The snail and the tools on their way (re/garden.md, re/garden_life.md).
 #include <cstring>
 
+#include "framework/library.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -9,7 +10,7 @@ constexpr int kSnail = 10;  // kind of thing on the lawn; the shop's number whos
 constexpr int kStaysAwake = 180, kAdviceWakeSnail = 0x3A;
 enum State { kGoesOn = 0x13, kGoesTo = 0x14, kGoesBack = 0x15, kGoesSlow = 0x16, kSleeps = 0x17, kGoesIn = 0x18, kComesOut = 0x19 };
 constexpr float kSlow = 6, kFast = 12;
-int SinceFed(const Garden& garden) { return SecondsNow(nullptr) - garden.app->player->snailFedAt; }
+int SinceFed(const Garden& garden) { return Library_Seconds(nullptr) - garden.app->player->snailFedAt; }
 }  // namespace
 
 GridItem* ZenGarden_FindSnail(Garden* garden) {
@@ -21,11 +22,11 @@ REPLACE(0x52F750, 0, ZenGarden_FindSnail, ebx)
 bool ZenGarden_SnailHasChocolate(Garden* garden) { return SinceFed(*garden) < kHour; }
 REPLACE(0x530B70, 4, ZenGarden_SnailHasChocolate, s0)
 
-bool ZenGarden_SnailAwake(Garden* garden) { return SinceFed(*garden) < kHour || SecondsNow(nullptr) - garden->app->player->bought[wares::kSnail] <= kStaysAwake; }
+bool ZenGarden_SnailAwake(Garden* garden) { return SinceFed(*garden) < kHour || Library_Seconds(nullptr) - garden->app->player->bought[wares::kSnail] <= kStaysAwake; }
 REPLACE(0x530BA0, 0, ZenGarden_SnailAwake, esi)
 
 void ZenGarden_WakeSnail(Garden* garden) {
-    const int now = SecondsNow(nullptr);
+    const int now = Library_Seconds(nullptr);
     garden->app->player->bought[wares::kSnail] = now;
     PlaySample(garden->app, g_soundTap);
     EndAdvice(garden->board, kAdviceWakeSnail);
@@ -102,7 +103,7 @@ void ZenGarden_AddSnail(Garden* garden) {
     if (player.bought[wares::kSnail] == 0 || garden->shown != kInGreenhouse) return;
     if (!player.snailGiven) {
         garden->app->player->snailGiven = true;
-        const int now = SecondsNow(nullptr);
+        const int now = Library_Seconds(nullptr);
         garden->app->player->bought[wares::kSnail] = now;
     }
     GridItem* snail = GridItemPool_Allocate(&garden->board->gridItems);

@@ -1,16 +1,16 @@
 // The players in memory: a red and black tree sorted by name, as the original's library builds it (re/containers.md).
 #include <utility>
 
+#include "framework/library.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
 ORIGINAL(0x40AF10, void, LogicError_Construct, (void* error, const Text* words), STACK(1) REG(ecx, 0))
-ORIGINAL(0x69FE08, void, Error_ConstructWithWords, (void* error, const char* const* words), STACK(1) REG(ecx, 0))
 
 namespace {
 constexpr int kInsideRoom = 15;
 void ClearText(Text* text) {
-    if (text->capacity > kInsideRoom) FreeBlock(text->elsewhere);
+    if (text->capacity > kInsideRoom) Library_Delete(text->elsewhere);
     text->capacity = kInsideRoom;
     text->size = 0;
     text->inside[0] = 0;
@@ -81,7 +81,7 @@ void PlayerTree_EraseSubtree(PlayerMap* map, PlayerNode* node) {
         PlayerTree_EraseSubtree(map, node->right);
         PlayerNode* const next = node->left;
         PlayerEntry_Free(PairOf(node));
-        FreeBlock(node);
+        Library_Delete(node);
         node = next;
     }
 }
@@ -101,14 +101,14 @@ REPLACE_VOID(0x4741B0, 4, PlayerTree_RotateLeft, ecx, s0)
 // More than can be counted: thrown as if there were no memory left.
 void* PlayerTree_Allocate(std::uint32_t count) {
     if (0xFFFFFFFF / count < sizeof(PlayerNode)) {
-        constexpr std::uint32_t kKind = 0x70C444;
+        const auto kKind = reinterpret_cast<const void*>(0x70C444);
         const char* const noWords = nullptr;
         LibraryError error;
-        Error_ConstructWithWords(&error, &noWords);
+        Library_ErrorConstructWithWords(&error, &noWords);
         error.table = reinterpret_cast<void*>(0x6D6770);
-        Error_Throw(&error, kKind);
+        Library_Throw(&error, kKind);
     }
-    return NewBlock(count * sizeof(PlayerNode));
+    return Library_New(count * sizeof(PlayerNode));
 }
 REPLACE(0x474670, 0, PlayerTree_Allocate, ecx)
 
@@ -124,7 +124,7 @@ REPLACE(0x474540, 0, PlayerTree_NewHead, eax)
 void PlayerMap_Free(PlayerMap* map) {
     PlayerPlace after;
     PlayerMap_EraseRange(map, &after, map->own, map->head->left, map->own, map->head);
-    FreeBlock(map->head);
+    Library_Delete(map->head);
     map->head = nullptr;
     map->size = 0;
 }
@@ -132,7 +132,7 @@ REPLACE_VOID(0x4742A0, 0, PlayerMap_Free, esi)
 
 void PlayerMap_Delete(PlayerMap* map) {
     PlayerMap_Free(map);
-    FreeBlock(map->own);
+    Library_Delete(map->own);
 }
 REPLACE_VOID(0x471C90, 4, PlayerMap_Delete, s0)
 
@@ -147,7 +147,7 @@ REPLACE(0x473970, 8, PlayerList_Find, esi, s0, s1)
 namespace {
 // The library's own complaint about a place behind the end; no caller gives one.
 void ThrowWrongPlace() {
-    constexpr std::uint32_t kKind = 0x70C510;
+    const auto kKind = reinterpret_cast<const void*>(0x70C510);
     constexpr int kWordsLength = 27;
     MadeText words;
     words.capacity = kInsideRoom;
@@ -157,7 +157,7 @@ void ThrowWrongPlace() {
     struct { void* table; int rest[2]; Text words; } error;
     LogicError_Construct(&error, &words);
     error.table = reinterpret_cast<void*>(0x6D6794);
-    Error_Throw(&error, kKind);
+    Library_Throw(&error, kKind);
 }
 }  // namespace
 
@@ -195,7 +195,7 @@ PlayerPlace* PlayerList_EraseNode(PlayerMap* map, PlayerPlace* after, void* own,
     }
     if (IsBlack(node)) Rebalance(map, moves, itsParent);
     PlayerEntry_Free(PairOf(node));
-    FreeBlock(node);
+    Library_Delete(node);
     if (map->size > 0) --map->size;
     *after = {map->own, next.node};
     return after;

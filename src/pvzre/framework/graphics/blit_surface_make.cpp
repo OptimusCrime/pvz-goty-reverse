@@ -2,11 +2,11 @@
 #include <cstring>
 
 #include "framework/graphics/blit_surface_sums.h"
+#include "framework/library.h"
 #include "game/tables.h"
 
 namespace pvzre {
 ORIGINAL(0x562600, int, DDInterface_CreateSurface, (ScreenInterface* screen, void* description, void** surface, void* outer), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x69FD0A, void, Surface_FreeWords, (void* block), STACK(0))
 
 namespace {
 // What DirectDraw is asked for, in its larger form.
@@ -49,7 +49,7 @@ constexpr int kSolidAlpha = 255, kWordBits = 32;
 class UsedColours {
 public:
     explicit UsedColours(int words) : words(words), used(NewWords(words)) {}
-    ~UsedColours() { Surface_FreeWords(used); }
+    ~UsedColours() { Library_Delete(used); }
     UsedColours(const UsedColours&) = delete;
     UsedColours& operator=(const UsedColours&) = delete;
     void Add(std::uint32_t colour) { used[colour / kWordBits] |= 1u << colour % kWordBits; }
@@ -118,7 +118,7 @@ void Fill16(SurfacePicture* picture, const Layout& layout) {
         if (picture->hasClearPixels) key = native[0];
         Fill<std::uint16_t>(picture, [&](int i) { return native[i]; });
     }
-    Surface_FreeWords(native);
+    Library_Delete(native);
     if (picture->hasClearPixels) SetKey(picture, key);
 }
 
