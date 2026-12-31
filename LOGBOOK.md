@@ -1,9 +1,9 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,394 functions are joined, all of the game's own code but the start that asks Steam, the licence client and a few small pieces; about four fifths of the framework.
-   Next: the functions of `re/verified.csv` with `ok` 0 (ways not seen yet), then what is still the original's (below), then the program without the original's exe.
-   Still the original's in the framework: adverts and network, crash report, the clock of the measurements, the cache of fonts and surfaces, zlib and the C library, the start (`WinMain`).
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,407 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
+   Still the original's: the start (`WinMain`), the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
+   Next: **the program of its own** (`docs/own_program.md`; `python tools/ties.py functions` lists the 137 functions still needed). Its question about Steam and the licence is the user's to answer.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -16,6 +16,17 @@
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2026-12-31: every function proven, and what a program of its own needs
+- Emulator only; the screen was not free, so nothing new is `observed`.
+- **A whole run over all functions** (14 workers, 83 minutes): 4,394 functions, 2.8 million cases, one difference. The smooth stretching of a picture read the pixel below before it knew whether there is anything to draw; the original asks first (a target without memory would have ended the game). Repaired.
+- `MainMenu_Update`: `int + float` had turned the whole number into a float first; `docs/rewriting.md` has the rule. No other place had it.
+- 13 new functions: the caches of fonts and surfaces (`tools/emushared.py`), the clock and the measurements, the question for DirectX 8, the XML element.
+- Ways that had stayed open for days have states of their own now (`tools/emunudges.py`), or a reason (`re/unreachable.csv`). Three were open only because functions that used to have a stand-in are ours now and really run.
+  One was the tester's own mistake: the card's test took the place of "open a file" for everybody, so the old font files were never read.
+- `framework/library.h`: the C library in one place, 209 declarations under a dozen names each before. Proven by `tools/same_program.py`, which had to learn that a jump to before a function's start leads to another function.
+- New tools: `ties.py` (what our code still needs of the original), `left_running.py` (which of the original's functions still run in a level: none in levels 1 and 10 and mode 26, 60 updates each), `play_both.py --only=7,15,mode26`. `play_both.py --help` had started a run over all levels; it prints its help now.
+- `PVZRE_JOBS` limits the workers of `emutest.py` and `play_both.py`: other work runs on this computer too, six are enough.
+
 ### 2026-12-30: the rest of the game and most of the framework
 - From 1,451 to 4,394 functions: particles, saving, all screens and their constructors, dialogs, definitions and groups of resources, drawing; of the framework containers, triangles, pictures, fonts, Direct3D, files, XML, resources, sound, the program's loop.
 - **In the running game:** all 44 recorded levels, modes and menu screens the same with 4,379 of our functions, nine of them again with 4,394 (9,001 updates each). 2,188 functions ran in them and are `observed` now (`re/in_game.csv`; 1,074 before).

@@ -21,8 +21,6 @@ constexpr std::uint32_t kOnLine = 0x6FBF90, kInFile = 0x701A20, kNoPath = 0x701A
                         kUnexpectedElement = 0x701C00, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70, kNoGroupName = 0x701C38, kFileNotFound = 0x701C4C, kNoManifest = 0x701C7C;
 struct NewResource { Text id; Resource* resource; };
 struct AddedPlace { void* map; void* node; bool added; };
-ORIGINAL(0x447FF0, void, XmlElement_Construct, (XmlElement* element), STACK(0))
-ORIGINAL(0x448090, void, XmlElement_Destruct, (XmlElement* element), STACK(0))
 ORIGINAL(0x614240, void, Attributes_Assign, (TextMap* map, const TextMap* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x615CF0, Resource**, Resources_Named, (ResourceMap* map, const Text* id), STACK(1) REG(ecx, 0))
 ORIGINAL(0x521F30, void, Resources_Add, (ResourceMap* map, AddedPlace* result, const NewResource* pair), STACK(2) STACK(1) STACK(0))

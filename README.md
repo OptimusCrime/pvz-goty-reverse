@@ -12,7 +12,7 @@ exactly the same in automatic tests. **It can not be played on its own yet, and 
 - **Not a crack.** The licence check stays as it is and its code is not studied. The tools read the copy of the game you own and change nothing in it.
 - **Not the original's source, and not decompiler output.** We study what the program does, write that down in our own words, and write our own code for it. Nothing comes from leaked or published PopCap sources or from other projects.
 - **Not affiliated with or endorsed by** PopCap Games or Electronic Arts. *Plants vs. Zombies* is a trademark of Electronic Arts.
-- **Not finished.** The notes are checked in an emulator. No function counts as checked in the running game yet.
+- **Not finished.** Our functions are compared with the original in an emulator; 2,188 of them have also run in the game itself with the same results.
 
 ## The program in short
 
@@ -79,7 +79,7 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Automatic comparison | done | Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`). |
 | Board, plants, zombies, projectiles | done | Rewritten in batches, each compared with the original. |
 | Modes, garden, screens, players | done | All modes, the garden, every screen and dialog, reading and writing players and saved levels. |
-| Animation, drawing, sound, framework | **in progress** | Animation, particles, drawing, windows, sound, pictures, fonts and files are written; adverts, crash reports and parts of the start are still the original's. |
+| Animation, drawing, sound, framework | **in progress** | Written and proven; the original keeps the start, the crash report and the adverts, which the game never reaches. |
 
 **Recording and replaying a game**
 
@@ -92,7 +92,7 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 
 | Milestone | State | |
 |---|---|---|
-| Standalone program | planned | Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs. |
+| Standalone program | next | Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs. |
 | macOS and 64 bits | planned | Without the parts that only work on 32-bit Windows. |
 
 **Something new**

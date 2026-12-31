@@ -4,7 +4,7 @@ After every few updates all memory of both must be the same, byte by byte.
 
   python tools/play_both.py [some] [updates] [--only=7,15,mode26]    levels 1 to 50 and modes 1 to 72; some = eight of them, --only = these; 4000 updates each if not said otherwise
 """
-import collections, struct, sys, time
+import collections, os, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from unicorn import UC_HOOK_CODE
 import emulate, emutest
@@ -45,10 +45,11 @@ def played(what, updates):
         if any(why): return name, False, done, f"only one stops: {why}", b.calls
         done += STEP
 def main():
+    if any(x.startswith("-") and not x.startswith("--only=") for x in sys.argv[1:]): print(__doc__); return 2  # not a whole run of hours by mistake
     updates = next((int(a) for a in sys.argv[1:] if a.isdigit()), 4000); todo = [1, 7, 15, 24, 35, 45, 50, ("mode", 26)] if "some" in sys.argv else [*range(1, 51), *(("mode", i) for i in range(1, 73))]
     only = next((a[7:].split(",") for a in sys.argv[1:] if a.startswith("--only=")), None); todo = [("mode", int(x[4:])) if x.startswith("mode") else int(x) for x in only] if only else todo
     good = 0; calls = collections.Counter(); total = 0
-    with ProcessPoolExecutor(14) as pool:
+    with ProcessPoolExecutor(int(os.environ.get("PVZRE_JOBS", 14))) as pool:
         for f in as_completed([pool.submit(play, w, updates) for w in todo]):
             name, ok, done, why, c = f.result(); good += ok; calls += c; total += done
             print(f"{'ok  ' if ok else 'FAIL'} {name}, {done} updates: {why}", flush=True)

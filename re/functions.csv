@@ -765,7 +765,7 @@ address,size,category,group,name,status,doc,notes
 0x00447f20,112,game,Game code,Pak_Interface,observed,re/resources.md,"archive interface from shared memory, 0 if the process has none; copies 0x4603a0, 0x527510"
 0x00447f90,96,game,Game code,Pak_FileOpen447f90,observed,re/resources.md,copy of 0x460410
 0x00447ff0,158,game,Game code,XmlElement_Construct,documented,re/small_functions.md,framework; inferred
-0x00448090,298,game,Game code,XMLElement_Destruct,documented,re/data_details.md,two text lists and attributes (inferred)
+0x00448090,298,game,Game code,XmlElement_Destruct,documented,re/data_details.md,two text lists and attributes (inferred)
 0x004481c0,906,game,Game code,Definition_LoadImage,observed,re/resources.md,list first; then folder by start of the name
 0x00448550,133,game,Game code,Definition_LoadFont,observed,re/data_details.md,Font by name
 0x004485e0,145,game,Game code,Compiled_ReadList,observed,re/data_details.md,Type 6

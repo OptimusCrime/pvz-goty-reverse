@@ -14,6 +14,8 @@ struct XmlElement {
     std::uint8_t order[0x38];        // two lists with the attributes in the order they came
 };
 static_assert(offsetof(XmlElement, attributes) == 0x74 && offsetof(XmlElement, order) == 0xB4 && sizeof(XmlElement) == 0xEC);
+XmlElement* XmlElement_Construct(XmlElement* element);
+void XmlElement_Destruct(XmlElement* element);
 struct XmlParser : EncodingParser {
     alignas(4) Text fileName;
     Text error;

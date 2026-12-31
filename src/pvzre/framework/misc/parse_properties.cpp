@@ -33,8 +33,6 @@ constexpr int kStringLists = 0x714;                                 // in the pr
 constexpr std::uint32_t kOnLine = 0x6FFD20, kInFile = 0x6FFD2C, kUnexpectedSection = 0x6FFD3C, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70,
                         kInvalidBoolean = 0x6FFDB4, kInvalidInteger = 0x6FFDD8, kInvalidDouble = 0x6FFDFC;
 struct StringsPair { Text name; Strings texts; };
-ORIGINAL(0x447FF0, void, XmlElement_Construct, (XmlElement* element), STACK(0))
-ORIGINAL(0x448090, void, XmlElement_Destruct, (XmlElement* element), STACK(0))
 ORIGINAL(0x6140E0, Text*, Attributes_Named, (TextMap* map, const Text* key), STACK(1) REG(ecx, 0))
 ORIGINAL(0x55DF20, void, Strings_ConstructCopy, (Strings* row, const Strings* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x614470, void, StringLists_Add, (void* map, void* result, const StringsPair* pair), STACK(2) STACK(1) REG(ecx, 0))

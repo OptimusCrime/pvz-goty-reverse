@@ -34,7 +34,7 @@ address,name,source,ok,ways
 0x00403c50,AlmanacScreen_Update,game/screens/screen_almanac.cpp,1,36
 0x00403da0,Almanac_DrawIndex,game/drawing/draw_screen_almanac.cpp,1,8
 0x00403f90,Almanac_DrawPlants,game/drawing/draw_screen_almanac.cpp,1,52
-0x004046d0,Almanac_DrawZombies,game/drawing/draw_screen_almanac.cpp,0,140
+0x004046d0,Almanac_DrawZombies,game/drawing/draw_screen_almanac.cpp,1,140
 0x004051a0,AlmanacScreen_Draw,game/drawing/draw_screen_almanac.cpp,1,14
 0x004052f0,Almanac_PlantAt,game/screens/screen_almanac.cpp,1,24
 0x004053c0,Almanac_ZombieKnown,game/screens/screen_almanac.cpp,1,52
@@ -432,7 +432,7 @@ address,name,source,ok,ways
 0x00425dd0,Challenge_PointerCleared,game/modes/mode_questions.cpp,1,16
 0x00425e30,Beghouled_FillGaps,game/modes/mode_match_rules.cpp,1,32
 0x00425fc0,Beghouled_FlashHint,game/modes/mode_match_play.cpp,1,20
-0x00426050,Beghouled_HintTurn,game/modes/mode_match_rules.cpp,0,66
+0x00426050,Beghouled_HintTurn,game/modes/mode_match_rules.cpp,1,66
 0x004262b0,Beghouled_HintSwap,game/modes/mode_match_rules.cpp,1,12
 0x00426420,Beghouled_StopPlants,game/modes/mode_match_play.cpp,1,6
 0x00426470,Beghouled_CheckBoard,game/modes/mode_match_rules.cpp,1,22
@@ -460,7 +460,7 @@ address,name,source,ok,ways
 0x0042a0d0,Challenge_HoldsWaves,game/modes/mode_rounds.cpp,1,34
 0x0042a170,Board_PlaceGrave,game/board/board_objects.cpp,1,8
 0x0042a210,Challenge_PlaceGraveInWave,game/modes/mode_questions.cpp,1,36
-0x0042a350,Challenge_WaveStarted,game/modes/mode_waves.cpp,0,44
+0x0042a350,Challenge_WaveStarted,game/modes/mode_waves.cpp,1,44
 0x0042a520,Challenge_DrawFlash,game/modes/mode_draw.cpp,1,4
 0x0042a620,Challenge_DrawWeather,game/modes/mode_draw.cpp,1,18
 0x0042a690,Challenge_DrawRain,game/modes/mode_draw.cpp,1,30
@@ -504,9 +504,9 @@ address,name,source,ok,ways
 0x0042e120,IZombie_StopPlant,game/modes/mode_brains.cpp,1,34
 0x0042e2a0,IZombie_AddPlant,game/modes/mode_brains.cpp,1,2
 0x0042e300,Challenge_PlacePlantAtRandom,game/modes/mode_brains.cpp,1,42
-0x0042e490,Challenge_PlacePuzzlePlants,game/modes/mode_puzzle_lawns.cpp,0,96
+0x0042e490,Challenge_PlacePuzzlePlants,game/modes/mode_puzzle_lawns.cpp,1,96
 0x0042efd0,IZombie_ShowGoal,game/modes/mode_brains.cpp,1,4
-0x0042f080,IZombie_Update,game/modes/mode_brains.cpp,0,72
+0x0042f080,IZombie_Update,game/modes/mode_brains.cpp,1,72
 0x0042f270,Seed_IsZombiePacket,game/seeds/seed_questions.cpp,1,30
 0x0042f2d0,Plant_ApplyColourAll,game/plants/plant_basics.cpp,1,32
 0x0042f420,Plant_DrawIZombie,game/plants/plant_draw.cpp,1,8
@@ -603,7 +603,7 @@ address,name,source,ok,ways
 0x00437f60,CreditScreen_Destruct,game/screens/make_credits.cpp,1,6
 0x00438020,CreditScreen_Added,game/screens/screen_title_credits.cpp,1,0
 0x00438070,CreditScreen_Removed,game/screens/screen_title_credits.cpp,1,0
-0x004380d0,Credits_LoadStep,game/screens/screen_credits_load.cpp,0,218
+0x004380d0,Credits_LoadStep,game/screens/screen_credits_load.cpp,1,218
 0x00438f00,Credits_FindEntry,game/screens/screen_credits_play.cpp,1,12
 0x00438ff0,Credits_PlayScene,game/screens/screen_credits_play.cpp,1,14
 0x004391b0,Credits_DrawRays,game/screens/screen_credits_draw.cpp,1,2
@@ -645,15 +645,15 @@ address,name,source,ok,ways
 0x0043d910,Intro_StreetZombieAllowed,game/screens/screen_intro.cpp,1,60
 0x0043d9e0,Intro_StreetZombieKinds,game/screens/screen_intro.cpp,1,10
 0x0043dad0,Intro_StreetPlace,game/screens/screen_intro.cpp,1,16
-0x0043db80,Intro_LoadStep,game/intro/intro_load.cpp,0,192
-0x0043e690,Intro_PlaceStreetZombies,game/screens/screen_intro.cpp,0,216
+0x0043db80,Intro_LoadStep,game/intro/intro_load.cpp,1,192
+0x0043e690,Intro_PlaceStreetZombies,game/screens/screen_intro.cpp,1,216
 0x0043ec40,Intro_AddLevelThings,game/screens/screen_intro.cpp,1,18
 0x0043ecc0,Intro_IsNextRound,game/screens/screen_intro.cpp,1,8
 0x0043ecf0,Intro_SkipsStreet,game/screens/screen_intro.cpp,1,22
 0x0043ed60,Intro_StartsAtHouse,game/screens/screen_intro.cpp,1,18
 0x0043edd0,Intro_OffersSeventhSlot,game/screens/screen_intro.cpp,1,10
 0x0043ee30,Intro_OffersEighthSlot,game/screens/screen_intro.cpp,1,10
-0x0043ee90,Intro_Start,game/intro/intro_begin.cpp,0,336
+0x0043ee90,Intro_Start,game/intro/intro_begin.cpp,1,336
 0x0043f930,Intro_ChoosingSeeds,game/screens/screen_intro.cpp,1,2
 0x0043f950,Intro_Finish,game/intro/intro_lawn.cpp,1,74
 0x0043fc30,Intro_GraveEffects,game/screens/screen_intro.cpp,1,6
@@ -663,11 +663,11 @@ address,name,source,ok,ways
 0x00440760,Board_ShovelLesson,game/board/board_questions.cpp,1,6
 0x00440780,Intro_Update,game/screens/screen_intro.cpp,1,52
 0x00440940,Intro_StartLosing,game/screens/screen_intro.cpp,1,0
-0x00440990,Intro_UpdateZombiesWon,game/intro/intro_lost.cpp,0,48
+0x00440990,Intro_UpdateZombiesWon,game/intro/intro_lost.cpp,1,48
 0x00440e90,Intro_AfterLost,game/screens/screen_intro.cpp,1,6
 0x00440ed0,Intro_Finished,game/intro/intro_talk.cpp,1,62
-0x00441370,Intro_MouseDown,game/intro/intro_talk.cpp,0,70
-0x004417f0,Intro_KeyDown,game/intro/intro_talk.cpp,0,88
+0x00441370,Intro_MouseDown,game/intro/intro_talk.cpp,1,70
+0x004417f0,Intro_KeyDown,game/intro/intro_talk.cpp,1,88
 0x00441d90,Dave_LineDelay,game/app/dave_talk.cpp,1,10
 0x00441ea0,Dave_LineTime,game/app/dave_talk.cpp,1,10
 0x00441fb0,Board_ClearObjects,game/board/board_clicks.cpp,1,12
@@ -751,6 +751,8 @@ address,name,source,ok,ways
 0x00447ed0,GameStringMap_Destruct,framework/containers/container_maps_game_strings.cpp,1,0
 0x00447f20,Pak_Interface,game/app/app_archive.cpp,1,2
 0x00447f90,Pak_FileOpen447f90,game/app/app_archive.cpp,1,6
+0x00447ff0,XmlElement_Construct,framework/misc/parse_element.cpp,1,0
+0x00448090,XmlElement_Destruct,framework/misc/parse_element.cpp,1,8
 0x004481c0,Definition_LoadImage,game/definitions/definition_pictures.cpp,1,32
 0x00448550,Definition_LoadFont,game/definitions/definition_pictures.cpp,1,6
 0x004485e0,Compiled_ReadList,game/definitions/definition_read.cpp,1,10
@@ -770,6 +772,7 @@ address,name,source,ok,ways
 0x00448f90,Definition_DefaultCurve,game/definitions/definition_defaults.cpp,1,4
 0x00448ff0,Definition_Free,game/definitions/definition_files.cpp,1,18
 0x00449080,GameStringMap_Construct,framework/containers/container_maps_game_strings.cpp,1,0
+0x00449090,AttributeList_Construct,framework/misc/parse_element.cpp,1,2
 0x004490f0,GameStringMap_ConstructAgain,framework/containers/container_maps_game_strings.cpp,1,2
 0x00449160,GameStringMap_FreeAll,framework/containers/container_maps_game_strings.cpp,1,0
 0x004491a0,NumberPairList_NewHeadAgain,framework/containers/container_lists.cpp,1,4
@@ -864,7 +867,7 @@ address,name,source,ok,ways
 0x0044f020,MainMenu_Draw,game/drawing/draw_screen_menu.cpp,1,4
 0x0044f070,MainMenu_DrawOverlay,game/drawing/draw_screen_menu.cpp,1,66
 0x0044f780,GameSelector_ShowTrophyToolTip,game/screens/menu_player.cpp,1,20
-0x0044f950,MainMenu_Update,game/screens/menu_main.cpp,0,102
+0x0044f950,MainMenu_Update,game/screens/menu_main.cpp,1,102
 0x00450360,MainMenu_TrackOffset,game/screens/menu_main.cpp,1,0
 0x00450400,MainMenu_Added,game/screens/menu_main.cpp,1,0
 0x00450430,MainMenu_KeyDown,game/screens/menu_main.cpp,1,38
@@ -872,7 +875,7 @@ address,name,source,ok,ways
 0x00450960,MainMenu_MouseDown,game/screens/menu_main.cpp,1,16
 0x00450ac0,MainMenu_ButtonEnter,game/screens/menu_main.cpp,1,16
 0x00450b40,MainMenu_ButtonPressTwice,game/screens/menu_main.cpp,1,10
-0x00450b90,GameSelector_StartAdventure,game/screens/menu_main.cpp,0,28
+0x00450b90,GameSelector_StartAdventure,game/screens/menu_main.cpp,1,28
 0x00450eb0,GameSelector_NoGardenYet,game/screens/menu_player.cpp,1,8
 0x00450ee0,MainMenu_ButtonReleased,game/screens/menu_main.cpp,1,22
 0x004511a0,Player_MakeReadyPlayers,game/saving/save_app.cpp,1,38
@@ -890,7 +893,7 @@ address,name,source,ok,ways
 0x00451f90,GridItem_DrawGrave,game/board/grid_draw.cpp,1,32
 0x00452280,GridItem_DrawSnail,game/board/grid_draw.cpp,1,16
 0x00452450,GridItem_DrawCrater,game/board/grid_draw.cpp,1,48
-0x004526d0,GridItem_DrawVase,game/drawing/draw_objects.cpp,0,32
+0x004526d0,GridItem_DrawVase,game/drawing/draw_objects.cpp,1,32
 0x00452bc0,GridItem_DrawLadder,game/board/grid_draw.cpp,1,8
 0x00452c80,GridItem_GraveEffects,game/board/grid_items.cpp,1,12
 0x00452da0,Portal_MakeOne,game/modes/mode_gates.cpp,1,20
@@ -1022,7 +1025,7 @@ address,name,source,ok,ways
 0x00459c70,CrazyDave_Say,game/app/app_neighbour.cpp,1,2
 0x00459ce0,CrazyDave_ClearHand,game/app/app_neighbour.cpp,1,6
 0x00459d60,CrazyDave_StopSounds,game/app/app_sounds.cpp,1,0
-0x00459db0,CrazyDave_UpdateTalk,game/app/dave_talk.cpp,0,110
+0x00459db0,CrazyDave_UpdateTalk,game/app/dave_talk.cpp,1,110
 0x0045a780,CrazyDave_StopTalking,game/app/app_neighbour.cpp,1,12
 0x0045a8f0,CrazyDave_Update,game/app/app_neighbour.cpp,1,54
 0x0045abb0,CrazyDave_DrawTalk,game/drawing/draw_screen_talk.cpp,1,34
@@ -1263,7 +1266,7 @@ address,name,source,ok,ways
 0x0046c900,Plant_BurnRow,game/plants/plant_fate.cpp,1,26
 0x0046ca00,Plant_BlowAway,game/plants/plant_fate.cpp,1,18
 0x0046caa0,Plant_RemoveSquare,game/plants/plant_fate.cpp,1,8
-0x0046caf0,Plant_DoSpecial,game/plants/plant_fate.cpp,0,54
+0x0046caf0,Plant_DoSpecial,game/plants/plant_fate.cpp,1,54
 0x0046d010,Plant_Imitate,game/plants/plant_fate.cpp,1,42
 0x0046d140,Plant_UpdateImitater,game/plants/plant_fate.cpp,1,8
 0x0046d1f0,Plant_LaunchCob,game/plants/plant_fire.cpp,1,0
@@ -1580,7 +1583,7 @@ address,name,source,ok,ways
 0x004939f0,SeedChooser_WavesHaveJack16,game/screens/screen_seed_rules.cpp,1,10
 0x00493a40,SeedChooser_BoardHas43or26,game/screens/screen_seed_rules.cpp,1,8
 0x00493a90,SeedChooser_UpgradeWarning,game/screens/screen_seed_buttons.cpp,1,16
-0x00493c70,SeedChooser_CheckWarnings,game/screens/screen_seed_rules.cpp,0,112
+0x00493c70,SeedChooser_CheckWarnings,game/screens/screen_seed_rules.cpp,1,112
 0x00494020,SeedChooser_FillRandom,game/screens/screen_seed_packets.cpp,1,34
 0x00494220,SeedChooser_ButtonReleased,game/screens/screen_seed_buttons.cpp,1,22
 0x004943f0,SeedChooser_SeedAt,game/screens/screen_seed_packets.cpp,1,18
@@ -1645,7 +1648,7 @@ address,name,source,ok,ways
 0x0049b050,StoreScreen_ButtonReleased,game/screens/screen_store_rules.cpp,1,14
 0x0049b170,StoreScreen_KeyChar,game/screens/screen_store_rules.cpp,1,6
 0x0049b1a0,Store_ItemPrice,game/screens/screen_store_rules.cpp,1,8
-0x0049b2c0,Store_BuyItem,game/screens/store_buying.cpp,0,80
+0x0049b2c0,Store_BuyItem,game/screens/store_buying.cpp,1,80
 0x0049bbc0,Store_NextLine,game/screens/screen_store_rules.cpp,1,48
 0x0049be60,StoreScreen_MouseDown,game/screens/screen_seed_buttons.cpp,1,36
 0x0049c020,Store_EnableButtons,game/screens/screen_store_rules.cpp,1,18
@@ -1777,7 +1780,7 @@ address,name,source,ok,ways
 0x00520010,Random_Between,game/random.cpp,1,0
 0x00520040,Text_DrawCentred,game/drawing/draw_pictures.cpp,1,6
 0x005200f0,Image_DrawStretched,game/drawing/draw_pictures.cpp,1,4
-0x005201c0,Text_DrawWithTransform,game/drawing/draw_letters.cpp,0,90
+0x005201c0,Text_DrawWithTransform,game/drawing/draw_letters.cpp,1,90
 0x00520960,Image_DrawCellPlain,game/drawing/draw_pictures.cpp,1,0
 0x005209c0,Matrix_FromScaleAngle,game/basics_math.cpp,1,0
 0x00520a40,Image_DrawTransformed,game/drawing/draw_pictures.cpp,1,16
@@ -1932,7 +1935,7 @@ address,name,source,ok,ways
 0x00527e40,Text_Exists,game/app/app_texts.cpp,1,16
 0x00527f30,Text_ApplyMark,game/app/app_texts.cpp,1,12
 0x00527ff0,Text_DrawLine,game/drawing/draw_text.cpp,1,46
-0x005282d0,Text_DrawLines,game/drawing/draw_text.cpp,0,72
+0x005282d0,Text_DrawLines,game/drawing/draw_text.cpp,1,72
 0x005287c0,Text_DrawWrapped,game/drawing/draw_text.cpp,1,8
 0x005288e0,GameStringMap_Find,framework/containers/container_maps_game_strings.cpp,1,12
 0x00528970,String_ReplaceChars,framework/containers/container_string_search.cpp,1,46
@@ -2124,7 +2127,7 @@ address,name,source,ok,ways
 0x00536a40,AvatarTermsDialog_SliderMoved,game/dialogs/dialog_terms.cpp,1,2
 0x00536a80,AvatarTermsDialog_BoxCheckedThunk,game/dialogs/dialog_terms.cpp,1,0
 0x00536a90,Zombie_Construct,game/zombies/zombie_basics.cpp,1,0
-0x00536b00,Zombie_Initialise,game/zombies/zombie_new.cpp,0,216
+0x00536b00,Zombie_Initialise,game/zombies/zombie_new.cpp,1,216
 0x00538840,Zombie_ShowArms,game/zombies/zombie_tracks.cpp,1,2
 0x005388b0,Zombie_HideParts,game/zombies/zombie_shape.cpp,1,14
 0x00538a50,Zombie_RestoreArm,game/zombies/zombie_tracks.cpp,1,10
@@ -2849,13 +2852,15 @@ address,name,source,ok,ways
 0x0058a260,DDImage_Blt,framework/graphics/blit_surface_choose.cpp,1,40
 0x0058a5e0,DDImage_BltMirror,framework/graphics/blit_surface_choose.cpp,1,6
 0x0058a6b0,DDImage_BltF,framework/graphics/blit_surface_turn.cpp,1,10
-0x0058a850,DDImage_BltRotated,framework/graphics/blit_surface_turn.cpp,0,1144
+0x0058a850,DDImage_BltRotated,framework/graphics/blit_surface_turn.cpp,1,1144
 0x00596790,DDImage_StretchBlt,framework/graphics/blit_surface_stretch.cpp,1,186
 0x00599d00,DDImage_StretchBltMirror,framework/graphics/blit_surface_stretch.cpp,1,156
 0x0059ce30,DDImage_BltMatrix,framework/graphics/blit_shapes.cpp,1,18
 0x0059cfa0,DDImage_BltTrianglesTex,framework/graphics/blit_shapes.cpp,1,18
 0x0059d110,DDImage_Palletize,framework/graphics/blit_surface_life.cpp,1,2
 0x0059d140,DDImage_FillScanLinesWithCoverage,framework/graphics/blit_surface_cover.cpp,1,30
+0x0059d9b0,DDImage_ReadFromCache,framework/graphics/blit_surface_cache.cpp,1,6
+0x0059dc90,DDImage_WriteToCache,framework/graphics/blit_surface_cache.cpp,1,14
 0x0059e3c0,Font_Construct,framework/graphics/font_base.cpp,1,0
 0x0059e400,Font_Delete,framework/graphics/font_base.cpp,1,2
 0x0059e430,Font_ConstructCopy,framework/graphics/font_base.cpp,1,0
@@ -2988,6 +2993,8 @@ address,name,source,ok,ways
 0x005aa5d0,ImageFont_HasTag,framework/graphics/font_image.cpp,1,4
 0x005aa6a0,ImageFont_GetDefine,framework/graphics/font_image.cpp,1,2
 0x005aa720,ImageFont_Prepare,framework/graphics/font_image.cpp,1,2
+0x005aa750,ImageFont_ReadFromCache,framework/graphics/font_cache.cpp,1,18
+0x005ab190,ImageFont_WriteToCache,framework/graphics/font_cache.cpp,1,36
 0x005abdc0,MemoryImage_ConstructForThisApp,framework/graphics/blit_memory_life.cpp,1,0
 0x005abe30,MemoryImage_Delete,framework/graphics/blit_memory_life.cpp,1,2
 0x005abe60,MemoryImage_ConstructForApp,framework/graphics/blit_memory_life.cpp,1,0
@@ -3057,6 +3064,8 @@ address,name,source,ok,ways
 0x005bc1e0,SharedImageRef_GetAsMemoryImage,framework/graphics/graphics_shared_image.cpp,1,0
 0x005bc200,SharedImageRef_GetMemoryImage,framework/graphics/graphics_shared_image.cpp,1,2
 0x005bc230,SharedImageRef_GetImage,framework/graphics/graphics_shared_image.cpp,1,2
+0x005bc250,DirectX8_TestVersion,framework/graphics/direct3d_newer.cpp,1,8
+0x005bc350,DirectX8_IsInstalled,framework/graphics/direct3d_newer.cpp,1,4
 0x005bc3d0,NumberSet_Erase,framework/containers/container_maps_numbers.cpp,1,66
 0x005bc970,IntVector_ConstructCopy,framework/containers/container_vectors_numbers.cpp,1,2
 0x005bcae0,PieceVector_Construct,framework/containers/container_vectors_records.cpp,1,0
@@ -3641,6 +3650,7 @@ address,name,source,ok,ways
 0x005fc750,PropertiesParser_DoParse,framework/misc/parse_properties.cpp,1,16
 0x005fcab0,PropertiesParser_ParseBuffer,framework/misc/parse_properties.cpp,1,2
 0x005fcb80,PropertiesParser_GetErrorText,framework/misc/parse_properties.cpp,1,0
+0x005fcbc0,PerfTimer_MeasureCPUSpeed,framework/misc/file_numbers.cpp,1,8
 0x005fcc90,PerfTimer_Construct,framework/misc/file_numbers.cpp,1,0
 0x005fccc0,PerfTimer_CalcDuration,framework/misc/file_numbers.cpp,1,0
 0x005fcd20,PerfTimer_Start,framework/misc/file_numbers.cpp,1,0
@@ -3648,7 +3658,10 @@ address,name,source,ok,ways
 0x005fcd70,PerfTimer_GetDuration,framework/misc/file_numbers.cpp,1,2
 0x005fcda0,PerfTimer_GetCPUSpeed,framework/misc/file_numbers.cpp,1,12
 0x005fce00,Perf_AddRecord,framework/app/program_measures.cpp,1,10
+0x005fd060,Perf_CollateRecords,framework/app/program_measures.cpp,1,4
 0x005fd120,Perf_IsOn,framework/app/program_measures.cpp,1,0
+0x005fd130,Perf_Begin,framework/app/program_measures.cpp,1,2
+0x005fd190,Perf_End,framework/app/program_measures.cpp,1,4
 0x005fd2a0,Perf_GetResults,framework/app/program_measures.cpp,1,10
 0x005fd530,Random_ConstructSeeded,framework/misc/file_numbers.cpp,1,0
 0x005fd550,Random_Construct,framework/misc/file_numbers.cpp,1,0

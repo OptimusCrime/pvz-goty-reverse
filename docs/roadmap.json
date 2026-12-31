@@ -23,12 +23,12 @@
   {"title":"Automatic comparison","status":"done","detail":"Every function against the original with made-up arguments; whole levels compared byte by byte (`tools/emutest.py`, `tools/play_both.py`)."},
   {"title":"Board, plants, zombies, projectiles","status":"done","detail":"Rewritten in batches, each compared with the original."},
   {"title":"Modes, garden, screens, players","status":"done","detail":"All modes, the garden, every screen and dialog, reading and writing players and saved levels."},
-  {"title":"Animation, drawing, sound, framework","status":"current","detail":"Animation, particles, drawing, windows, sound, pictures, fonts and files are written; adverts, crash reports and parts of the start are still the original's."}]},
+  {"title":"Animation, drawing, sound, framework","status":"current","detail":"Written and proven; the original keeps the start, the crash report and the adverts, which the game never reaches."}]},
  {"name":"Recording and replaying a game","milestones":[
   {"title":"Record a real session","status":"done","detail":"With the recorder the original has built in; a made-up player records levels and modes by itself (`tools/play_made.py`)."},
   {"title":"Replay it exactly","status":"done","detail":"With the original's functions and with ours, every checksum after every update is the same (`docs/replaying.md`)."}]},
  {"name":"A program of its own","milestones":[
-  {"title":"Standalone program","status":"planned","detail":"Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs."},
+  {"title":"Standalone program","status":"next","detail":"Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs."},
   {"title":"macOS and 64 bits","status":"planned","detail":"Without the parts that only work on 32-bit Windows."}]},
  {"name":"Something new","milestones":[
   {"title":"New modes and new plants","status":"planned","detail":"Only after the whole game is rewritten and stands on its own."}]}]}

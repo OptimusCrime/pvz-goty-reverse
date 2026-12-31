@@ -29,7 +29,11 @@ def prepare(d):
     slot(0x6D5000, "write", 6, lambda x: 0, lambda x: f"{NAMES[x.arg(1)]} {x.read(x.arg(4), x.arg(5)).hex()}")
     def key(x): note(f"key {x.arg(0):#x} {letters(x, x.arg(1))} {letters(x, x.arg(3))} {[x.arg(i) for i in (2, 4, 5, 6, 8)]}"); x.put(x.arg(7), 0x4321); x.ret(0, 36)
     m.put(0x6D5004, d.stub(key))
-    d.quiet(0x6A0FA1, lambda x: (note(f"opens {letters(x, x.arg(0))} {letters(x, x.arg(1))}"), x.put(t["line"], x.u32(t["lines"]) * (1 + (x.arg(0) == 0x6FD510)) % 7), x.ret(d.list_file if x.u32(t["files"]) & (1 if x.arg(0) == 0x6FD504 else 2) else x.arg(0) == d.file and x.u32(d.file)))[1])
+    was_open = m.actions[m.stand_ins[0x6A0FA1]]; lists = {0x6FD504: 1, 0x6FD510: 2}  # the names of its two files; others open theirs as always
+    def opened(x):
+        if x.arg(0) not in lists: return was_open(x)
+        note(f"opens {letters(x, x.arg(0))} {letters(x, x.arg(1))}"); x.put(t["line"], x.u32(t["lines"]) * (1 + (x.arg(0) == 0x6FD510)) % 7); x.ret(d.list_file if x.u32(t["files"]) & lists[x.arg(0)] else 0)
+    d.quiet(0x6A0FA1, opened)
     was = m.actions[m.stand_ins[0x6A4B8F]]; d.quiet(0x6A4B8F, lambda x: x.ret(int(x.u32(t["line"]) >= 6)) if x.arg(0) == d.list_file else was(x))
     def line(x): n = x.u32(t["line"]); x.put(t["line"], n + 1); ends = x.u32(t["takes"]) == n; ends or x.write(x.arg(0), LINES[n % 6] + b"\0"); x.ret(0 if ends else x.arg(0))
     d.quiet(0x6A5047, line)

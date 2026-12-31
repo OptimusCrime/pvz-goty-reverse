@@ -6,7 +6,7 @@ Not started; measured on 2026-12-31. Goal: the game runs without one instruction
 ## What our code still needs of the original (`python tools/ties.py functions`)
 | What | Number |
 |---|---:|
-| functions still the original's | 139 |
+| functions still the original's | 137 |
 | of them the C and C++ library | 69 |
 | png, jpeg, zlib, Ogg | about 45 |
 | adverts, network, report about the computer, streams, licence client | the rest |
@@ -18,6 +18,9 @@ In a running level none of the original's functions runs any more: 60 updates of
 Not measured: loading, menus, sound, and what the emulator replaces by a stand-in.
 
 The start-up list of the original (`_initterm`) has 39 entries that build global objects. Nearly all call constructors that are ours already.
+
+**Left out, not rewritten:** adverts, the HTTP transfers behind them and the beta login. The list of adverts is not delivered, so the game never reaches them (`re/framework_app.md`).
+The report about the computer and the crash report only run when something fails; the program of its own gets a plain message instead.
 
 ## Way (proven in Settlers 3)
 1. **Our own exe holds the place 0x400000 to 0x81E000 free.** `src/pvzre_host` does so already for the checks (base 0x300000, a section of its own).

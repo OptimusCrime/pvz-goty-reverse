@@ -106,3 +106,20 @@ def beside_the_lawn(b, pokes, arg, give, rng):
 def halfway_down(b, pokes, arg, give, rng):
     """Going into the pool: neither its place nor its height is a round number, so every rounding shows."""
     mower = arg["mower"]; pokes[mower + 0xC, 4] = f32(rng.uniform(80, 500)); pokes[mower + 0x38, 4] = f32(rng.uniform(-60, 5))
+@nudge("App_HasSavedLevel")
+def file_there(b, pokes, arg, give, rng): pokes[b.desk.answers["is the file there"], 4] = rng.randrange(2)
+@nudge("SeedChooser_UpdateToolTip")
+def at_the_edge(b, pokes, arg, give, rng):
+    """The row of packets so far to one side that the note would leave the window."""
+    bank = now(b, pokes, now(b, pokes, arg["chooser"] + 0xD2C) + 0x15C)
+    if bank: pokes[bank + 8, 4] = rng.choice((-400, 0, 900)) & 0xFFFFFFFF
+@nudge("Zombie_UpdateType18")
+def pole_at_tall_nut(b, pokes, arg, give, rng):
+    """Just before a jump over the plant in front, and the moment in it at which a tall-nut is looked for."""
+    z = arg["zombie"]; state, left = rng.choice(((0x1B, 0x46), (0x1B, 0x46), (0x15, 0), (0x18, 0))); pokes.update({(z + 0x28, 4): state, (z + 0x68, 4): left, (z + 0xB0, 4): 0, (z + 0xB4, 4): 0, (z + 0x64, 4): 0, (z + 0xEC, 1): 0}); x = rng.randint(80, 600); pokes[z + 0x2C, 4] = f32(x)
+    for p in b.places["Plant*"]: pokes.update({(p + 0x24, 4): rng.choice((0x17, 0x17, 3)), (p + 0x1C, 4): now(b, pokes, z + 0x1C), (p + 8, 4): x + rng.randint(-60, 60), (p + 0x141, 1): 0})
+@nudge("SexyAppBase_WindowProc")
+def screen_rests_early(b, pokes, arg, give, rng):
+    """Windows wants the screen to rest while the program still loads."""
+    program = now(b, pokes, 0x731CDC)
+    if program: give("kind", 0x112); give("what", 0xF170); pokes[program + 0x37D, 1] = 1; pokes[program + 0x56B, 1] = rng.randrange(2)

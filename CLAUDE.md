@@ -37,6 +37,7 @@
 | `python tools/build.py [target]` | build launcher, observer and `pvzre.dll` (finds Visual Studio's own cmake) |
 | `python tools/emutest.py [name]`, `tools/play_both.py [some]` | our functions against the original: one by one, and in whole levels |
 | `python tools/play_game.py [some] [actions] [seed]` | a made-up player at the mouse, from the main menu on, twice: original and ours |
+| `python tools/ties.py [functions]`, `tools/left_running.py <level> <updates>` | what our code still needs of the original (`docs/own_program.md`); which of its functions still run in a level |
 | `python tools/guard.py` | is anything of the game in the repository? |
 | `python tools/check_observer.py` | check the hooks on our own program |
 | `python tools/probes.py [documented\|all\|report]` | write the observer's address list (small by default); `report` reads its log with names |

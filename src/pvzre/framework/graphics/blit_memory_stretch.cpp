@@ -152,8 +152,9 @@ void MemoryImage_SlowStretchBlt(MemoryPicture* ground, Picture* source, const Re
         std::uint32_t* const to = bits + (where->y + j) * ground->width + where->x;
         const std::uint32_t* sum = down + ((j + 1) * points + 1) * kChannels;
         for (int i = 0; i < where->width; ++i, sum += kChannels) {
-            const std::uint32_t alpha = sum[3] >> 16, under = to[i];
-            if (alpha == 0) continue;
+            const std::uint32_t alpha = sum[3] >> 16;
+            if (alpha == 0) continue;  // before the ground is looked at: there may be none
+            const std::uint32_t under = to[i];
             const Mixed m = MixAlpha(under, alpha);
             const auto mix = [&](int k) { const std::uint32_t mask = 0xFFu << 8 * k; return ((under & mask) * m.rest >> 8 & mask) + (((sum[k] >> 16) * m.part >> 8) << 8 * k); };
             to[i] = m.whole << 24 | mix(0) | mix(1) | mix(2);

@@ -215,7 +215,8 @@ class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
         plain = m.alloc(8); m.call(0x60FA30, ecx=plain); valued = [single(b"left", words[0]), single(b"right", lists[1])]
         self.command = c = m.alloc(0x90); m.call(0x6101C0, ecx=c); names = self.tree({b"ONE": single(b"'1 one'"), b"LIST": lists[1], b"DEEP": lists[2], b"A": single(b"3"), b"X": lists[0], b"A WORD LONGER THAN FIFTEEN": single(b"long")}, lambda at, v: m.put(at, v), 4); m.write(c + 0x68, m.read(names, 0x20))
         table = m.alloc(0x40); m.write(table, m.read(0x702058, 0x2C)); m.put(table + 0x2C, self.stub(lambda x: (self.note(f"command {self.listed(x, x.arg(0))}"), x.ret(self.bit() | self.bit() << 0, 4)))); m.put(c, table); self.own += [c + 0x2C]; self.command_room = m.alloc(0x800)
-        for a in self.own: self.rooms[a] = m.alloc(0x400)
+        self.texts_in_elements = [e + at for e in self.elements for at in (4, 0x20, 0x3C, 0x58)]
+        for a in self.own + self.texts_in_elements: self.rooms[a] = m.alloc(0x400)
         self.singles, self.lists = words + valued, lists; self.b.fixed |= {a + i for a in (self.xml, self.properties, c) for i in range(0, 0x88, 4)}
         places |= {"XmlParser*": [self.xml], "XmlElement*": self.elements, "PropertiesParser*": [self.properties], "Strings*": self.strings, "CommandParser*": [c], "SingleElement*": words + valued, "ListElement*": lists, "DataElement*": words + lists + valued, "Row<int>*": numbers, "Row<double>*": numbers}
     def told(self, x, a): n = x.u32(a + 0x14); return x.read(x.u32(a + 4) if x.u32(a + 0x18) > 15 else a + 4, min(n, 400))
@@ -295,6 +296,9 @@ class Misc(Resources, ProgramParts, PictureLibraries, TapeDialogs):
         if name.startswith("ImageLib"): self.picture_case(names)
         if name.startswith(("SexyApp", "App_", "Shell")): self.program_case(names)
         hint = getattr(self, "case_" + name, None); hint and hint()
+    def case_XmlElement_Destruct(self):
+        """Its four texts, short and long."""
+        for a in self.texts_in_elements: self.text(self.pokes, a, self.words())
     def by_value(self, arg, wide):
         fake = {}; a = self.wides[3] if wide else self.texts[5]; letters = self.words(); self.text(fake, a, letters, wide); [self.pokes.__setitem__(k, v) for k, v in fake.items()]
         for i in range(7): self.give(arg + (f" {i}" if i else ""), fake.get((a + 4 * i, 4), 0))
