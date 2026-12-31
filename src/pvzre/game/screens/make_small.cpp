@@ -69,7 +69,7 @@ void* TitleScreen_Construct(void* place, App* app) {
     title->unusedC4 = title->unusedC5 = title->drawn = false;
     title->needsWords = true;
     {
-        OwnText partner(Name(0x6F9968));
+        OwnText partner(GameText(0x6F9968));
         title->hasPartner = App_GetBoolean(app, &partner, false);
     }
     title->state = TitleState::Black;

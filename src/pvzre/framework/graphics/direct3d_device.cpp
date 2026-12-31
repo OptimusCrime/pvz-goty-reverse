@@ -8,8 +8,8 @@ namespace pvzre::graphics {
 namespace {
 void* const kCardTable = reinterpret_cast<void*>(0x6FDE6C);
 constexpr int kUsualWidth = 640, kUsualHeight = 480, kUsualSide = 64, kLargestSide = 1024, kAnyRatio = 0x10000;
-const char* const kErrorSetting = reinterpret_cast<const char*>(0x6FD2C4);
-const char* const kBetweenErrors = reinterpret_cast<const char*>(0x6FD2C0);
+constexpr GameTextAt kErrorSetting{0x6FD2C4};
+constexpr GameTextAt kBetweenErrors{0x6FD2C0};
 
 THIS_AND(0x5BCEF0, void, Transforms_Construct, (Chain<Matrix3>* list), )
 THIS_AND(0x55E470, void, Transforms_Destruct, (Chain<Matrix3>* list), )

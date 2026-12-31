@@ -47,7 +47,7 @@ void NeedDirectX(Program* program) {
     constexpr int kStopSign = 0x10;
     if (*reinterpret_cast<void**>(0x731CE0) && *reinterpret_cast<void**>(0x731CE4)) return;  // the libraries of drawing and sound
     {
-        LocalText usualHeading(reinterpret_cast<const char*>(0x6FEE44)), headingName("YOU_NEED_DIRECTX"), usualText(reinterpret_cast<const char*>(0x6FEE70)), textName("APP_REQUIRES_DIRECTX");
+        LocalText usualHeading(GameText(0x6FEE44)), headingName("YOU_NEED_DIRECTX"), usualText(GameText(0x6FEE70)), textName("APP_REQUIRES_DIRECTX");
         LocalText heading([&](Text* t) { SexyAppBase_GetString(program, t, &headingName, &usualHeading); });
         LocalText text([&](Text* t) { SexyAppBase_GetString(program, t, &textName, &usualText); });
         Call<int>(kMessageBox, 0, Letters(text), Letters(heading), kStopSign);

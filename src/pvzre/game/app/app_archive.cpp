@@ -6,7 +6,7 @@ namespace {
 using DefinitionArchive = Archive<0x731C40>;
 using MusicArchive = Archive<0x731C58>;
 using TextArchive = Archive<0x731CA8>;
-const char* const kAsText = reinterpret_cast<const char*>(0x6F9FC0);
+constexpr GameTextAt kAsText{0x6F9FC0};
 }  // namespace
 
 void* Pak_Interface() { return DefinitionArchive::Find(); }

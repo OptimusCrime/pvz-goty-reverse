@@ -13,7 +13,7 @@ constexpr int kSlideTime = 180;                                   // the finish 
 struct Point { int x, y; };
 constexpr Point kFinishAt{420, 447}, kFinishSlidFrom{420, 445}, kFinishSlidTo{130, 320};
 constexpr int kMostFaces = 100;
-const char* const g_nothing = Name(0x6EB2E8);
+constexpr GameTextAt g_nothing{0x6EB2E8};
 
 void Update(StoneButton* button) { Button_UpdateMouse(reinterpret_cast<Button*>(button)); }
 void ToStep(Zombatar* screen, int step) {
@@ -289,10 +289,10 @@ void AskToDelete(App* app) {
     BaseDialog* dialog;
     {
         OwnText foot(g_nothing);
-        TranslatedText words(Name(0x6FAB18)), heading(Name(0x6FAB30));
+        TranslatedText words(GameText(0x6FAB18)), heading(GameText(0x6FAB30));
         dialog = AskAboutFace(app, kDeleteFace, &heading, &words, &foot, 2);
     }
-    Rename(dialog->left, Name(0x6FAB4C));
+    Rename(dialog->left, GameText(0x6FAB4C));
 }
 }  // namespace
 
@@ -324,10 +324,10 @@ void Zombatar_AskSaved(Zombatar* screen) {
     BaseDialog* dialog;
     {
         OwnText foot(g_nothing), heading(g_nothing);
-        TranslatedText words(Name(0x6FABAC));
+        TranslatedText words(GameText(0x6FABAC));
         dialog = AskAboutFace(screen->app, kPictureSaved, &heading, &words, &foot, 4);
     }
-    Rename(dialog->left, Name(0x6FABC4));
+    Rename(dialog->left, GameText(0x6FABC4));
 }
 REPLACE_VOID(0x5357D0, 4, Zombatar_AskSaved, s0)
 }  // namespace pvzre

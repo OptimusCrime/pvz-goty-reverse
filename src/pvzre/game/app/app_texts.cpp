@@ -17,7 +17,7 @@ THIS_AND(0x5DE050, void, SexyAppBase_SetString, (App* app, const Text* name, con
 
 namespace {
 using TextArchive = Archive<0x731CA8>;
-const char* const kAsText = reinterpret_cast<const char*>(0x6F9FC0);
+constexpr GameTextAt kAsText{0x6F9FC0};
 constexpr char kNameStart = '[', kNameEnd = ']';
 struct MadeWideText : WideText {
     explicit MadeWideText(const Text* text) { String_ToWide(this, text); }
@@ -50,7 +50,7 @@ const TextEntry* EntryOf(const Text* name) {
 bool Text_ReadName(const char** at, Text* name) {
     const char* const open = std::strchr(*at, kNameStart);
     if (!open) {
-        const char* const blanks = reinterpret_cast<const char*>(0x6F9FB8);
+        const char* const blanks = GameText(0x6F9FB8);
         if (std::strspn(*at, blanks) != std::strlen(*at)) return false;
         String_AssignLetters(name, "", 0);
         return true;
@@ -117,10 +117,10 @@ void Text_LoadListOrStop(const char* name) {
     constexpr int kWindowOf = 0x374, kExclamation = 0x30;
     if (Text_LoadFile(name)) return;
     MadeText words;
-    Text_FormatName(&words, reinterpret_cast<const char*>(0x6F9FC4), name);
+    Text_FormatName(&words, GameText(0x6F9FC4), name);
     void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kWindowOf) : nullptr;
     if (!window) window = CallLibrary<void*>(reinterpret_cast<void*>(0x6D53DC), 0);
-    CallLibrary<int>(reinterpret_cast<void*>(0x6D52A4), 0, window, Letters(&words), reinterpret_cast<const char*>(0x6EE648), kExclamation);
+    CallLibrary<int>(reinterpret_cast<void*>(0x6D52A4), 0, window, Letters(&words), GameText(0x6EE648), kExclamation);
 }
 REPLACE_VOID(0x527B00, 0, Text_LoadListOrStop, eax)
 
@@ -129,7 +129,7 @@ Text* Text_Find(Text* result, const Text* name) {
     OwnText copy("");
     String_AssignPart(&copy, name, 0, -1);
     if (const TextEntry* const entry = EntryOf(&copy)) String_FromWideUnchecked(result, &entry->text);
-    else Text_FormatName(result, reinterpret_cast<const char*>(0x6F9FEC), Letters(name));
+    else Text_FormatName(result, GameText(0x6F9FEC), Letters(name));
     return result;
 }
 REPLACE(0x527B80, 0, Text_Find, s0, ecx)

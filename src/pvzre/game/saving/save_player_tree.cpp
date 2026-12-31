@@ -153,7 +153,7 @@ void ThrowWrongPlace() {
     words.capacity = kInsideRoom;
     words.size = 0;
     words.inside[0] = 0;
-    String_AssignLetters(&words, reinterpret_cast<const char*>(0x6EE514), kWordsLength);
+    String_AssignLetters(&words, GameText(0x6EE514), kWordsLength);
     struct { void* table; int rest[2]; Text words; } error;
     LogicError_Construct(&error, &words);
     error.table = reinterpret_cast<void*>(0x6D6794);

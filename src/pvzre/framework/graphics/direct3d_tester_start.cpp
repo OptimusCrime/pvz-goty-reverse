@@ -16,7 +16,6 @@ bool D3DTester_CheckCardLists(Tester* tester, const char* card);
 namespace {
 constexpr int kKeep = 4;  // the second function of all objects of DirectX: one more user
 enum NewDrawingCall : int { kFreeMemory = 0x5C, kIdentifyCard = 0x6C };
-const char* Letters(std::uintptr_t address) { return reinterpret_cast<const char*>(address); }
 template <class Result = int, class... Arguments> Result AskWindows(std::uintptr_t function, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...); }
 
 ORIGINAL(0x606CD0, Text*, File_RemoveTrailingSlash, (Text* result, const Text* path), STACK(1) STACK(0))
@@ -33,9 +32,9 @@ void OpenSettings(Tester* tester) {
     OwnText path;
     {
         OwnText full, folder;
-        String_ConcatCText(&full, Letters(0x6FD538), reinterpret_cast<const Text*>(reinterpret_cast<const char*>(g_newRecordsApp) + kRegistryKey));
+        String_ConcatCText(&full, GameText(0x6FD538), reinterpret_cast<const Text*>(reinterpret_cast<const char*>(g_newRecordsApp) + kRegistryKey));
         File_RemoveTrailingSlash(&folder, &full);
-        String_Concat(&path, &folder, Letters(0x6FD530));
+        String_Concat(&path, &folder, GameText(0x6FD530));
     }
     AskWindows(kMakeKey, kCurrentUser, LettersOf(path), 0, &kEmpty, 0, kAllRights, nullptr, &tester->settings, nullptr);
 }
@@ -48,7 +47,7 @@ bool TakeDirectDraw(Tester* tester, void* directDraw) {
         return true;
     }
     constexpr std::uintptr_t kFindFunction = 0x6D50C8, kStarterName = 0x6FCF20, kNoStarter = 0x6FD544;
-    void* starter = AskWindows<void*>(kFindFunction, *reinterpret_cast<void**>(0x731CE0), Letters(kStarterName));
+    void* starter = AskWindows<void*>(kFindFunction, *reinterpret_cast<void**>(0x731CE0), GameText(kStarterName));
     if (!starter) return SayError(tester, kNoStarter);
     MustWork(CallLibrary<int>(&starter, 0, nullptr, &tester->directDraw, reinterpret_cast<const void*>(0x6FCEBC), nullptr), kStarterName);
     return true;
@@ -77,7 +76,7 @@ bool HasMemory(Tester* tester) {
     if (answer < 0) {
         OwnText name, notice;
         DirectX_GetErrorName(&name, answer);
-        Text_FormatOne(&notice, Letters(kNotFound), LettersOf(name));
+        Text_FormatOne(&notice, GameText(kNotFound), LettersOf(name));
         return D3DTester_SetNotice(tester, &notice);
     }
     total = (total + static_cast<std::uint32_t>(bits / 8 * width * height)) >> kMegabyteShift;
@@ -158,7 +157,7 @@ bool Prepare(Tester* tester, void* window, void* directDraw) {
     ReadDriverYear(tester, driver);
     if (!D3DTester_CheckCardLists(tester, LettersOf(tester->cardName))) {
         OwnText notice;
-        Text_FormatOne(&notice, Letters(0x6FD5C4), LettersOf(tester->cardName));
+        Text_FormatOne(&notice, GameText(0x6FD5C4), LettersOf(tester->cardName));
         D3DTester_SetNotice(tester, &notice);
     }
     MakeDevice(tester, window);

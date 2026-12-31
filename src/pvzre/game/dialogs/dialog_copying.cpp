@@ -51,7 +51,7 @@ ToolTip* NewToolTip() {
 void* CopySeedDialog_Construct(void* place) {
     CopySeedDialog* const dialog = static_cast<CopySeedDialog*>(place);
     {
-        OwnText foot(Name(0x6EEB20)), words(Name(0x6EB2E8)), heading(Name(0x6F8E80));
+        OwnText foot(GameText(0x6EEB20)), words(GameText(0x6EB2E8)), heading(GameText(0x6F8E80));
         BaseDialog_Construct(dialog, g_app, kNumber, true, &heading, &words, &foot, 1);
     }
     SetTables(dialog, kTable, kListenerTable);

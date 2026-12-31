@@ -45,7 +45,7 @@ StoreScreen* StoreScreen_Construct(void* place, App* app) {
     StoreScreen* const store = static_cast<StoreScreen*>(place);
     Dialog* const dialog = AsDialog(store);
     {
-        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6F958C));
+        OwnText foot(g_textNothing), words(g_textNothing), heading(GameText(0x6F958C));
         Dialog_Construct(dialog, nullptr, nullptr, kNumber, true, &heading, &words, &foot, 0);
     }
     SetTables(dialog, table::kStore, table::kStoreButtons);
@@ -60,15 +60,15 @@ StoreScreen* StoreScreen_Construct(void* place, App* app) {
     store->page = store->shaking = store->shakeX = store->shakeY = 0;
     store->open = true;
     store->everything = store->halted = store->goesOn = false;
-    StartPool(store->coins, kMostCoins, kFirstCoinId, Name(0x6EBC54));
-    LoadPictures(Name(0x6F300C));
+    StartPool(store->coins, kMostCoins, kFirstCoinId, GameText(0x6EBC54));
+    LoadPictures(GameText(0x6F300C));
     Dialog_Resize(dialog, 0, 0, kScreenWidth, kScreenHeight);
     PottedPlant_New(&store->marigold, kMarigold);
     store->marigold.colours = RandomBelow(kColours) + 2;
 
     PictureButton* const back = NewButton(store, kToMenu);
     store->back = back;
-    Rename(back, Name(0x6F9594));
+    Rename(back, GameText(0x6F9594));
     Dress(back, {g_toMenu, g_toMenuLit, g_toMenuDown});
     CallVirtual<void>(back, slot::SetFont, g_fontHouse20);
     SetTextColours(back, Rgb(98, 153, 235), Rgb(167, 192, 235));

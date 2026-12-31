@@ -21,7 +21,6 @@ struct ImitaterScreen { union { char all[0x194];
 
 namespace {
 constexpr int kPlants = 40, kNone = -1, kPacketWidth = 50, kPacketHeight = 70;
-const char* Key(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
 Shift PlaceOf(const ImitaterScreen* screen, int plant) { return {plant % 8 * 51 + screen->width / 2 - 210, plant / 8 * 71 + 114}; }
 Mode ModeOf(const ImitaterScreen* screen) { return screen->app->seedChooser->app->mode; }
 }  // namespace
@@ -69,7 +68,7 @@ void ImitaterScreen_UpdateToolTip(ImitaterScreen* screen) {
     if (ModeOf(screen) == Mode::LastStand && Seed_NotForNow(kind)) warning = 0x6F8E98;
     else if (problems) warning = problems & kUnwise ? 0x6F8EB4 : 0x6F8EC8;
     {
-        const OwnText text(Key(warning));
+        const OwnText text(GameText(warning));
         ToolTip_SetWarning(screen->tip, &text);
     }
     {

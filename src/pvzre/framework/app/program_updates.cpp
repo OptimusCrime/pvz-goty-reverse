@@ -168,7 +168,7 @@ REPLACE(0x5DB280, 4, SexyAppBase_GetCrashText, ecx, s0)
 void SexyAppBase_LoadingThreadStart(Program* program) {
     CallVirtual<void>(program, slot::Load);
     char words[0x100];
-    Library_PrintNumber(words, reinterpret_cast<const char*>(0x6FEC58), Call<std::uint32_t>(kTickCount) - program->startedAt);
+    Library_PrintNumber(words, GameText(0x6FEC58), Call<std::uint32_t>(kTickCount) - program->startedAt);
     Call<void>(kDebugText, words);
     program->loadingEnded = true;
 }

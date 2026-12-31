@@ -36,7 +36,10 @@ The report about the computer and the crash report only run when something fails
    `python tools/check_unpacking.py` compares pictures, sounds and packed definitions of `main.pak` with what the original makes of them in the emulator (`tools/unpack_original.py`), by checksums.
    How the player's language writes numbers goes the same way: `framework/misc/number_style.h`.
    `python tools/build.py own_parts` compiles all our functions as for the program of its own; no function of ours is without a body there.
-7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need.
+7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need. What the constants are (sources, 2026-12-31):
+   - 1,861 texts, mostly names of pictures, animations and files. They are the game's, so they stay in the user's file. All of them go through one function, `GameText(place)` (`src/pvzre/game_text.h`); constants (`GameTextAt`) and tables hold only the place. The program of its own changes that function alone, so that it reads from the user's file.
+   - 121 tables of functions: they become virtual functions of our classes, together with the records they belong to.
+   - about 30 others: ids of DirectX, which go away with it, places of imported functions, single letters. Numbers and tables of numbers are ours already.
 
 Proof: the recordings of `tools/play_made.py`, played by the program of its own, every checksum the same.
 

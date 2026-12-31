@@ -68,13 +68,13 @@ bool Hit(StoneButton* button) { return FieldAt<bool>(button, 0x20) && !FieldAt<b
 void* AvatarTermsDialog_Construct(void* place, App* app) {
     AvatarTermsDialog* const dialog = static_cast<AvatarTermsDialog*>(place);
     {
-        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6FAE5C));
+        OwnText foot(g_textNothing), words(g_textNothing), heading(GameText(0x6FAE5C));
         BaseDialog_Construct(dialog, app, kNumber, true, &heading, &words, &foot, 0);
     }
     SetTermsTables(dialog);
     dialog->app = app;
     {
-        OwnText group(Name(0x6EE8CC));
+        OwnText group(GameText(0x6EE8CC));
         Pictures_LoadGroup(g_program->resources, &group);
     }
     dialog->agreed = Checkbox_Make(kAgreed, &dialog->boxListener, app->windowed);
@@ -115,7 +115,7 @@ void AvatarTermsDialog_Draw(AvatarTermsDialog* dialog, Graphics* g) {
     Graphics_SetClipRectOf(g, &kFrame);
     constexpr int kEndsAt = 260, kWhite = 255;
     const Rect room{kFrame.x, dialog->scrolled, kFrame.width, 1200};
-    TranslatedText terms(Name(0x6FAE74));
+    TranslatedText terms(GameText(0x6FAE74));
     dialog->textEnd = kEndsAt - Text_DrawLines(g, &terms, &room, g_termsFont, 0, true, false, kWhite, kWhite, kWhite, kWhite);
 }
 REPLACE_VOID(0x536640, 4, AvatarTermsDialog_Draw, ecx, s0)

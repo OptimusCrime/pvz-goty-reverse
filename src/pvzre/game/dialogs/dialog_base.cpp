@@ -6,8 +6,8 @@ namespace pvzre {
 namespace {
 constexpr std::uint32_t kTable = 0x6F1D38, kListenerTable = 0x6F93D8;
 constexpr int kHeadRoom = 45;  // the head on the upper edge reaches so far over the frame
-const char *const kTextNothing = reinterpret_cast<const char*>(0x6EB2E8), *const kTextYes = reinterpret_cast<const char*>(0x6F1CE4), *const kTextNo = reinterpret_cast<const char*>(0x6F1CF4),
-    *const kTextOk = reinterpret_cast<const char*>(0x6F1D00), *const kTextCancel = reinterpret_cast<const char*>(0x6F1D0C);
+const char *const kTextNothing = GameText(0x6EB2E8), *const kTextYes = GameText(0x6F1CE4), *const kTextNo = GameText(0x6F1CF4),
+    *const kTextOk = GameText(0x6F1D00), *const kTextCancel = GameText(0x6F1D0C);
 const ColourRGB* const g_dialogColours = reinterpret_cast<const ColourRGB*>(0x7270F0);
 
 void SetDisabled(ButtonWidget* button, bool disabled) { if (button) CallVirtual<void>(button, slot::SetDisabled, disabled); }

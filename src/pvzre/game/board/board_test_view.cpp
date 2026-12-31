@@ -33,11 +33,11 @@ constexpr std::uintptr_t Nothing = 0x6EB2E8;
 
 class Page {
 public:
-    Page() : text_(Name(pattern::Nothing)) {}
+    Page() : text_(GameText(pattern::Nothing)) {}
     template <class... Values>
     void Add(std::uintptr_t pattern, Values... values) {
         MadeText line;
-        reinterpret_cast<Text*(__cdecl*)(Text*, const char*, ...)>(Text_FormatPlain_at_0x607010)(&line, Name(pattern), values...);
+        reinterpret_cast<Text*(__cdecl*)(Text*, const char*, ...)>(Text_FormatPlain_at_0x607010)(&line, GameText(pattern), values...);
         String_AppendPart(&text_, &line, 0, -1);
     }
     // White with a black edge.
@@ -65,7 +65,7 @@ void WriteWaves(Page& page, Board* board) {
     const float waited = ShareOf(since, board->waveWait);
     page.Add(pattern::Waves);
     page.Add(pattern::Wave, board->wavesStarted, board->waves);
-    page.Add(pattern::SinceWave, since, Name(since > kSoonest ? pattern::Nothing : pattern::TooSoon));
+    page.Add(pattern::SinceWave, since, GameText(since > kSoonest ? pattern::Nothing : pattern::TooSoon));
     page.Add(pattern::NextWave, board->nextWaveIn, board->waveWait, PerCent(waited));
     if (board->hurryBelow == -1) page.Add(pattern::BeforeFirst);
     else {

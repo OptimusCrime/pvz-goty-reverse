@@ -7,9 +7,9 @@
 namespace pvzre {
 
 namespace {
-inline const char* const g_wordNoClick = reinterpret_cast<const char*>(0x6F18BC);
-inline const char* const g_textPresents = reinterpret_cast<const char*>(0x6EE4DC);
-inline const char* const g_partGarden = reinterpret_cast<const char*>(0x6EE4CC);
+inline constexpr GameTextAt g_wordNoClick{0x6F18BC};
+inline constexpr GameTextAt g_textPresents{0x6EE4DC};
+inline constexpr GameTextAt g_partGarden{0x6EE4CC};
 // Moments of the opening of the credits.
 inline int& g_logoFrom = *reinterpret_cast<int*>(0x72CAC4);
 inline int& g_blackUntil = *reinterpret_cast<int*>(0x72CAC8);

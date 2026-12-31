@@ -248,7 +248,6 @@ inline bool& g_smoothed = *reinterpret_cast<bool*>(0x731C87);
 
 // Names of the calls for error messages, in the original's own data.
 namespace call_name {
-inline const char* At(std::uintptr_t address) { return reinterpret_cast<const char*>(address); }
 constexpr std::uintptr_t MakeDirect3D = 0x6FD2D8, MakeDevice = 0x6FD2F8, Abilities = 0x6EB2E8, FindDirectDraw = 0x6FD31C, NoTexture = 0x6FD330, Lock = 0x6FD340, Unlock = 0x6FD350, Smooth = 0x6FD360, Plain = 0x6FD37C, SetTexture = 0x6FD398, DrawPiece = 0x6FD3AC,
     DrawCut = 0x6FD3C4, DrawTurned = 0x6FD3DC, DrawFullTriangles = 0x6FD3F4, DrawTriangles = 0x6FD414, DrawTrianglePieces = 0x6FD42C, DrawLine = 0x6FD444, FillRect = 0x6FD45C, FillPolygon = 0x6FD474;
 }
@@ -263,7 +262,7 @@ inline Text& g_lastError = *reinterpret_cast<Text*>(0x7E2CC8);  // of a call to 
 int D3DInterface_ClassifyPixelFormat(const SurfacePixels* pixels);
 bool D3DInterface_CheckResult(int answer, const char* what);
 // Whether the call went well.
-inline bool Check(int answer, std::uintptr_t what) { return !D3DInterface_CheckResult(answer, call_name::At(what)); }
+inline bool Check(int answer, std::uintptr_t what) { return !D3DInterface_CheckResult(answer, GameText(what)); }
 inline void Draw(void* device, Shape shape, const Vertex* vertices, int count, std::uintptr_t what) { Check(CallDirectX(device, kDeviceDraw, shape, kVertexFormat, vertices, count, 0), what); }
 inline void UseTexture(void* device, void* texture) { Check(CallDirectX(device, kDeviceSetTexture, 0, texture), call_name::SetTexture); }
 

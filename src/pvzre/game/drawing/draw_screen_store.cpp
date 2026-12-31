@@ -19,7 +19,6 @@ constexpr int kPlaces = 8, kInFirstRow = 3, kPages = 4, kMiddle = 5, kFirstUpgra
 constexpr struct { int item; std::uintptr_t picture; int x, y; } kPictures[] = {
     {22, 0x72ED60, 1, 7}, {24, 0x72F498, -5, 10}, {23, 0x72F69C, 0, 28}, {8, 0x72EDE0, 0, 0}, {18, 0x72F16C, -8, 2}, {25, 0x72EDE8, -8, 2}, {27, 0x72EC50, -8, 2}, {29, 0x72EEF4, -1, 13}, {30, 0x72F4D0, 0, -9},
     {28, 0x72EDD8, -11, -2}, {20, 0x72EF40, -24, 14}, {13, 0x72EFDC, -14, -4}, {kPlantFood, 0x72EB80, -11, -2}, {16, 0x72EEFC, -12, 3}, {kSprays, 0x72EF1C, -12, 3}, {17, 0x72F140, -12, 3}, {19, 0x72F058, -12, 3}};
-const char* Key(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
 Shift PlaceOf(int place) { return place <= kInFirstRow ? Shift{place * 74 + 422, 206} : Shift{place * 74 + 76, 310}; }
 
 void Lighten(Graphics* g, int alpha) {
@@ -37,8 +36,8 @@ void DrawPacketPlaces(StoreScreen* store, Graphics* g, const Shift& at, bool poi
     const int places = FieldAt<int>(store->app->player, 0x240) + 7;
     MadeText words;
     {
-        const OwnText pattern(Key(0x6F95B0));
-        Text_ReplaceNumber(&words, &pattern, Key(0x6EE3D4), places);
+        const OwnText pattern(GameText(0x6F95B0));
+        Text_ReplaceNumber(&words, &pattern, GameText(0x6EE3D4), places);
     }
     const Rect frame{at.x, at.y + 6, 55, 70};
     Text_DrawWrapped(&words, &frame, &g_white, g, PictureAt(0x72EF94), kMiddle, false);
@@ -48,7 +47,7 @@ void DrawThing(int item, const Shift& at, Graphics* g, StoreScreen* store) {
         if (picture.item != item) continue;
         Graphics_DrawImage(g, PictureAt(picture.picture), at.x + picture.x, at.y + picture.y);
         if (item != kPlantFood && item != kSprays) return;
-        const OwnText amount(Key(0x6F95C8));
+        const OwnText amount(GameText(0x6F95C8));
         Text_DrawCentred(&amount, PictureAt(0x72EF94), at.x + 54, g, at.y + 62, kTextBefore, g_white.red, g_white.green, g_white.blue, g_white.alpha);
         return;
     }
@@ -90,8 +89,8 @@ void Store_DrawSlot(StoreScreen* store, Graphics* g, int place, int item) {
         Text_FormatMoney(&price, Store_ItemPrice(item));
         DrawAbout(g, &price, PictureAt(0x72F440), at.x + 23, at.y + 85, {0, 0, 0, kFull});
     }
-    if (Store_ItemComingSoon(store, item)) DrawAcross(g, Key(0x6F95CC), {at.x - (item == 1 || item == kPacketPlaces ? 4 : 0), at.y, 60, 70});
-    else if (Store_ItemSoldOut(store, item)) DrawAcross(g, Key(0x6F95DC), {at.x, at.y, 50, 70});
+    if (Store_ItemComingSoon(store, item)) DrawAcross(g, GameText(0x6F95CC), {at.x - (item == 1 || item == kPacketPlaces ? 4 : 0), at.y, 60, 70});
+    else if (Store_ItemSoldOut(store, item)) DrawAcross(g, GameText(0x6F95DC), {at.x, at.y, 50, 70});
     else if (store->pointed == item) {
         if (static_cast<unsigned>(item) <= kLastPlantItem) Graphics_DrawImage(g, PictureAt(0x72F868), at.x, at.y);
         else Store_DrawItem(item, place, g, store, true);
@@ -140,13 +139,13 @@ void StoreScreen_Draw(StoreScreen* store, Graphics* g) {
     for (int i = 0; i < kPages; ++i) pages += Store_PageShown(store, i);
     OwnText line(g_noText);
     {
-        const OwnText pattern(Key(0x6F95E8));
+        const OwnText pattern(GameText(0x6F95E8));
         MadeText made;
-        String_AssignPart(&line, Text_ReplaceNumber(&made, &pattern, Key(0x6ED8B4), store->page + 1), 0, -1);
+        String_AssignPart(&line, Text_ReplaceNumber(&made, &pattern, GameText(0x6ED8B4), store->page + 1), 0, -1);
     }
     {
         MadeText made;
-        String_AssignPart(&line, Text_ReplaceNumber(&made, &line, Key(0x6F95F8), pages), 0, -1);
+        String_AssignPart(&line, Text_ReplaceNumber(&made, &line, GameText(0x6F95F8), pages), 0, -1);
     }
     DrawAbout(g, &line, PictureAt(0x72F440), 470, 500, {128, 128, 128, kFull});
 }

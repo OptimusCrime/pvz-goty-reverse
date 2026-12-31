@@ -28,6 +28,8 @@
   the C library (`library_own.cpp`, `check_library.py`), png, jpeg, zlib and Ogg (`file_libraries_own.cpp`, `check_unpacking.py`), the global objects (`start_globals.cpp`, `check_globals.py`), and `WinMain` (`Game_Main`).
   Today's `iswspace` takes 0x85 for a blank, the original's does not: it would have cut texts of the XML files at "...".
   The program of its own is still not made: what it asks of Steam is the user's to decide.
+- **The game's texts go through one function** (`src/pvzre/game_text.h`), over 20 helpers for the same thing are gone. 76 functions whose instructions changed were tested again, all the same as the original.
+  With the usual seed and a loaded computer `ZenGarden_SellPlant` and `Survival_NextRound` miss one rare way each in their 40 seconds (before the change too); seeds 2 and 3 see everything.
 - `check_all.py` took "0 not run" for a failure; naming a tool runs only that one now.
 - `settle.py` puts declarations into the wrong space in headers with a space of their own (84 calls); tried and taken back.
 - New tools: `ties.py` (what our code still needs of the original), `left_running.py` (which of the original's functions still run in a level: none in levels 1 and 10 and mode 26, 60 updates each), `play_both.py --only=7,15,mode26`. `play_both.py --help` had started a run over all levels; it prints its help now.

@@ -74,7 +74,7 @@ int FModMusicInterface_LoadStream(FmodPlayer*, const Text* givenName) {
         MadeText file, folder;
         File_GetFileName(&file, givenName, true);
         AppData_GetFolder(&folder);
-        NameWith cached(&folder, Name(0x7020E0));
+        NameWith cached(&folder, GameText(0x7020E0));
         MadeText whole;
         Text_Join(&whole, &cached, &file);
         Text_JoinLetters(&path, &whole, kWavEnding);

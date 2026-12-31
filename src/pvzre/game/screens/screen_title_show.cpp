@@ -58,7 +58,7 @@ void DrawSign(const TitleScreen* title, Graphics* g, Picture* sign) {
     Graphics_DrawImage(g, sign, (title->place.width - WidthOf(sign)) / 2, (title->place.height - HeightOf(sign)) / 2);
 }
 Picture* FirstSign() {
-    OwnText name(Name(0x6F997C));
+    OwnText name(GameText(0x6F997C));
     return App_GetBoolean(g_newRecordsApp, &name, false) ? g_partnerSign : g_makerSign;
 }
 Picture* SecondSign() { return FirstSign() == g_partnerSign ? g_makerSign : g_partnerSign; }
@@ -140,7 +140,7 @@ void ShowBar(TitleScreen* title, float progress) {
     constexpr float kNothing = 1e-6f, kMostBefore = 0.9f, kShortest = 100, kLongest = 3000;
     title->needsWords = false;
     Hyperlink* const start = title->start;
-    Rename(start, Name(0x6EEA0C));
+    Rename(start, GameText(0x6EEA0C));
     CallVirtual<void>(start, slot::SetFont, g_fontBar);
     Put(start, kBarX, kBarWidth, static_cast<int>(title->barFull), kBarHeight);
     start->visible = true;
@@ -240,7 +240,7 @@ void UpdateBar(TitleScreen* title) {
         const double most = title->barFull * static_cast<double>(0.99f);  // the end only when everything is loaded
         if (title->barNow > most) title->barNow = Narrow(most);
     } else if (title->barNow > title->barFull) {
-        Rename(start, Name(0x6F9994));
+        Rename(start, GameText(0x6F9994));
         title->barNow = title->barFull;
     }
     if (title->progress + static_cast<double>(0.01f) < share || title->ready) SetSpeed(title, share);

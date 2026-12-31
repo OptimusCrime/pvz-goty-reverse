@@ -4,11 +4,11 @@
 
 namespace pvzre::graphics {
 namespace {
-const char* const kFontError = reinterpret_cast<const char*>(0x6FD990);
-const char* const kNumber = reinterpret_cast<const char*>(0x6FBF88);
-const char* const kOnLine = reinterpret_cast<const char*>(0x6FBF90);
-const char* const kDescriptor = reinterpret_cast<const char*>(0x6FDC48);
-const char* const kLineEnd = reinterpret_cast<const char*>(0x6FBF44);
+constexpr GameTextAt kFontError{0x6FD990};
+constexpr GameTextAt kNumber{0x6FBF88};
+constexpr GameTextAt kOnLine{0x6FBF90};
+constexpr GameTextAt kDescriptor{0x6FDC48};
+constexpr GameTextAt kLineEnd{0x6FBF44};
 constexpr int kParserLoad = 0x30;
 
 struct WideText { int unused; char16_t inside[8]; std::uint32_t size, capacity; };  // letters of two bytes
@@ -51,14 +51,14 @@ bool FontData_Error(FontData* data, const Text* message) {
         String_Joined(&place, &numbered, &letters);
         String_AppendString(&whole, &place);
     }
-    CallLibrary<int>(kShowMessage, 0, 0, LettersOf(whole), kFontError, 0);
+    CallLibrary<int>(kShowMessage, 0, 0, LettersOf(whole), kFontError.Letters(), 0);
     return false;
 }
 REPLACE(0x5A26B0, 4, FontData_Error, ecx, s0)
 
 // Whether it was read now: whatever the reading brought. A second time nothing happens.
 bool FontData_Load(FontData* data, void* program, const Text* file) {
-    const char16_t* const kNothing = reinterpret_cast<const char16_t*>(0x6FBF84);
+    const char16_t* const kNothing = GameWideText(0x6FBF84);
     if (data->loaded) return false;
     data->program = program;
     Wide_AssignLetters(reinterpret_cast<WideText*>(&data->lineText), kNothing, Library_WideLength(kNothing));
@@ -76,10 +76,10 @@ REPLACE(0x5A70E0, 8, FontData_Load, ecx, s0, s1)
 
 // The older kind: one picture with the letters side by side, and a file with their widths.
 bool FontData_LoadLegacy(FontData* data, Image* picture, const Text* file) {
-    const char* const kMain = reinterpret_cast<const char*>(0x6FDC64);
-    const char* const kRead = reinterpret_cast<const char*>(0x6F9FC0);
-    const char* const kTwoNumbers = reinterpret_cast<const char*>(0x6FDC6C);
-    const char* const kLetterAndNumber = reinterpret_cast<const char*>(0x6FDC74);
+    const char* const kMain = GameText(0x6FDC64);
+    const char* const kRead = GameText(0x6F9FC0);
+    const char* const kTwoNumbers = GameText(0x6FDC6C);
+    const char* const kLetterAndNumber = GameText(0x6FDC74);
     constexpr char kToSmall = 'a' - 'A';
     if (data->loaded) return false;
     FontLayer* layer = FontData_AddLayer(data, nullptr);

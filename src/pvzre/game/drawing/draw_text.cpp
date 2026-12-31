@@ -18,7 +18,7 @@ int Text_DrawLine(Graphics* g, const Text* text, int x, int y, TextMarks* marks,
 namespace {
 enum Place { kLeft = 0, kRight = 1, kMiddle = 2, kLeftCentred = 3, kRightCentred = 4, kMiddleCentred = 5 };
 constexpr int kLineEndsAreBlanks = 1;
-const char* const g_nothing = reinterpret_cast<const char*>(0x6EB2E8);
+constexpr GameTextAt g_nothing{0x6EB2E8};
 
 // The functions of a font of the framework's.
 int Ascent(void* font) { return CallVirtual<int>(font, kFontAscent); }

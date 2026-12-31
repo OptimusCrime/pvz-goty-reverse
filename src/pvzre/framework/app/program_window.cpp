@@ -158,7 +158,7 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
     switch (kind) {
         case kDestroyed: {
             char words[0x100];
-            Library_PrintAddress(words, reinterpret_cast<const char*>(0x6FEA34), window);
+            Library_PrintAddress(words, GameText(0x6FEA34), window);
             Call<void>(kDebugText, words);
             return kGoOn;
         }

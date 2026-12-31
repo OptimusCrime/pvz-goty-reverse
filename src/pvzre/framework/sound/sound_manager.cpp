@@ -6,7 +6,7 @@ namespace pvzre {
 namespace {
 constexpr std::uint32_t kClearEvery = 1000;  // milliseconds
 constexpr int kInaudible = -2000, kSilent = -10000;  // hundredths of a decibel
-const char* const kNoName = reinterpret_cast<const char*>(0x6EB2E8);
+constexpr GameTextAt kNoName{0x6EB2E8};
 void* const g_clock = reinterpret_cast<void*>(0x6D508C);
 void* const g_textFree = reinterpret_cast<void*>(0x401AE0);
 void* const kManagerTable = reinterpret_cast<void*>(0x702C44);

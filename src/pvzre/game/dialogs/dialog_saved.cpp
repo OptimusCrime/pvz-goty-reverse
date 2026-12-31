@@ -17,17 +17,17 @@ constexpr Mode kWithSound = static_cast<Mode>(19), kAlsoWithSound = static_cast<
 void* ContinueDialog_Construct(void* place, App* app) {
     ContinueDialog* const dialog = static_cast<ContinueDialog*>(place);
     {
-        OwnText foot(Name(0x6EDC94)), words(Name(0x6EB2E8)), heading(Name(0x6EDCAC));
+        OwnText foot(GameText(0x6EDC94)), words(GameText(0x6EB2E8)), heading(GameText(0x6EDCAC));
         BaseDialog_Construct(dialog, app, kContinue, true, &heading, &words, &foot, 4);
     }
     SetTables(dialog, kTable, kListenerTable);
     const bool adventure = app->mode == Mode::Adventure;
     {
-        TranslatedText words(Name(adventure ? 0x6EDCC4 : 0x6EDCF8));
+        TranslatedText words(GameText(adventure ? 0x6EDCC4 : 0x6EDCF8));
         SetText(dialog->lines, &words);
     }
-    dialog->goOn = NamedButton(dialog, kGoOn, Name(0x6EB7C0));
-    dialog->startAnew = NamedButton(dialog, kStartAnew, Name(adventure ? 0x6EDCE0 : 0x6EDD08));
+    dialog->goOn = NamedButton(dialog, kGoOn, GameText(0x6EB7C0));
+    dialog->startAnew = NamedButton(dialog, kStartAnew, GameText(adventure ? 0x6EDCE0 : 0x6EDD08));
     dialog->tall = true;
     Dialog_LayOut(dialog, 10, 60, true);
     return dialog;
@@ -98,12 +98,12 @@ void ContinueDialog_ButtonReleased(DialogListener* listenerPart, int button) {
     } else if (button == kStartAnew) {
         if (dialog->app->mode == Mode::Adventure) {
             BaseDialog* asked;
-            { OwnText foot(Name(0x6EB2E8)), words(Name(0x6EDD1C)), heading(Name(0x6EDD2C)); asked = AskWith(dialog->app, kAskAnew, heading, words, foot, 2); }
-            Rename(asked->left, Name(0x6EDD44));
+            { OwnText foot(GameText(0x6EB2E8)), words(GameText(0x6EDD1C)), heading(GameText(0x6EDD2C)); asked = AskWith(dialog->app, kAskAnew, heading, words, foot, 2); }
+            Rename(asked->left, GameText(0x6EDD44));
         } else {
             BaseDialog* asked;
-            { OwnText foot(Name(0x6EB2E8)), words(Name(0x6EDD58)), heading(Name(0x6EDD64)); asked = AskWith(dialog->app, kAskAnew, heading, words, foot, 2); }
-            Rename(asked->left, Name(0x6EDD08));
+            { OwnText foot(GameText(0x6EB2E8)), words(GameText(0x6EDD58)), heading(GameText(0x6EDD64)); asked = AskWith(dialog->app, kAskAnew, heading, words, foot, 2); }
+            Rename(asked->left, GameText(0x6EDD08));
         }
     } else {
         CloseDialog(dialog->app, dialog->id);

@@ -27,7 +27,6 @@ struct AchievementsScreen { union { char all[0xD0];
 
 namespace {
 constexpr int kAchievements = 21, kInRow = 7, kPictureSize = 70;
-const char* Key(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
 Rect PartOf(int which) { return {which % kInRow * kPictureSize, which / kInRow * kPictureSize, kPictureSize, kPictureSize}; }
 bool Holds(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height; }
 bool IsPointed(const AchievementsScreen* screen, const Rect& r) { return Holds(r, screen->manager->pointerX, screen->manager->pointerY); }
@@ -108,13 +107,13 @@ void AwardScreen_DrawNewPlant(AwardScreen* screen, Graphics* g) {
     MadeText name;
     Plant_Name(&name, plant, PlantKind::None);
     OwnText words(g_noText);
-    if (App_IsTrial(screen->app) && number >= kNotInTrial && plant != PlantKind::TangleKelp) String_AssignLetters(&words, Key(0x6EB800), 27);
+    if (App_IsTrial(screen->app) && number >= kNotInTrial && plant != PlantKind::TangleKelp) String_AssignLetters(&words, GameText(0x6EB800), 27);
     else {
         MadeText about;
         String_AssignPart(&words, Plant_ToolTipText(&about, plant), 0, -1);
     }
     {
-        const OwnText title(Key(0x6EB81C));
+        const OwnText title(GameText(0x6EB81C));
         AwardScreen_DrawPage(g, &title, &name, &words);
     }
     Graphics_SetScale(g, 2, 2, 350, 129);
@@ -130,7 +129,7 @@ void AwardScreen_DrawAchievements(AwardScreen* screen, Graphics* g) {
     Graphics_FillRect(g, 0, 0, FieldAt<int>(screen, 0x48), FieldAt<int>(screen, 0x4C));
     Graphics_SetColorizeImages(g, false);
     Graphics_DrawImage(g, PictureAt(0x72F454), 0, 0);
-    DrawAbout(g, Key(0x6EB828), PictureAt(0x72F2EC), 400, 58, {220, 220, 220, kFull});
+    DrawAbout(g, GameText(0x6EB828), PictureAt(0x72F2EC), 400, 58, {220, 220, 220, kFull});
     for (int i = 0; i < screen->partsEnd - screen->parts; ++i) {
         const Rect part = PartOf(screen->parts[i].which), to{220, screen->parts[i].now + 10, kPictureSize, kPictureSize};
         Graphics_DrawImagePartStretched(g, PictureAt(0x72F130), &to, &part);
@@ -139,8 +138,8 @@ void AwardScreen_DrawAchievements(AwardScreen* screen, Graphics* g) {
             MadeText name;
             Achievements_Name(&name, screen->parts[i].which);
             MadeText pattern;
-            Text_Translate(&pattern, Key(0x6EB850));
-            Text_ReplaceName(&line, &pattern, Key(0x6EB840), &name);
+            Text_Translate(&pattern, GameText(0x6EB850));
+            Text_ReplaceName(&line, &pattern, GameText(0x6EB840), &name);
         }
         DrawAbout(g, &line, PictureAt(0x72ED08), 450, screen->parts[i].now + 25, {224, 187, 98, kFull});
         const Rect frame{300, screen->parts[i].now + 20, 300, 60};
@@ -163,7 +162,7 @@ constexpr Present kPresents[] = {{5, {0x6EB99C, 0x6EB9B4, 0x6EB9C0}, 0x72EDC0, 1
 constexpr Note kNotes[] = {{10, 0x72F3FC, 0x72EE50, 131, 132}, {20, 0x72F874, 0x72EBB4, 133, 127}, {30, 0x72F3FC, 0x72F1FC, 120, 117}, {40, 0x72F874, 0x72ECC4, 102, 117}, {50, 0x72F3FC, 0x72ECAC, 114, 138}};
 
 void DrawPageOf(Graphics* g, const Words& page) {
-    const OwnText words(Key(page.words)), name(Key(page.name)), title(Key(page.title));
+    const OwnText words(GameText(page.words)), name(GameText(page.name)), title(GameText(page.title));
     AwardScreen_DrawPage(g, &title, &name, &words);
 }
 void DrawInMiddle(Graphics* g, std::uintptr_t which, int y) {
@@ -216,7 +215,7 @@ void DrawAfterLevel(AwardScreen* screen, int level, Graphics* g) {
     for (const Note& note : kNotes) {
         if (level != note.level) continue;
         DrawPaper(g, note.back, note.picture, note.x, note.y);
-        DrawAbout(g, Key(0x6EB9D0), PictureAt(0x72F760), 400, 70, {kFull, 200, 0, kFull});
+        DrawAbout(g, GameText(0x6EB9D0), PictureAt(0x72F760), 400, 70, {kFull, 200, 0, kFull});
         return;
     }
     if (level == 1 && App_AdventureDone(screen->app)) {

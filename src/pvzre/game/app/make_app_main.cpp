@@ -14,8 +14,8 @@ constexpr int kSetWarnings = 0x54, kStep1Prepare = 0xC4, kStep2Run = 0xC0, kStep
 constexpr int kFolderOfFiles = 0x98;
 constexpr std::size_t kAppSize = 0xA18;
 constexpr int kNoWindow = 0, kPlainBox = 0;
-const char* const kNoServiceHeading = reinterpret_cast<const char*>(0x6F9530);
-const char* const kNoServiceWords = reinterpret_cast<const char*>(0x6F953C);
+constexpr GameTextAt kNoServiceHeading{0x6F9530};
+constexpr GameTextAt kNoServiceWords{0x6F953C};
 constexpr const char* kResourceList = "properties\\resources.xml";
 constexpr const char* kResourceListAbove = "..\\properties\\resources.xml";
 
@@ -40,7 +40,7 @@ int Game_Main(void*, void*, char*, int) {
     if (windows::Call<bool>(kServiceStart)) {
         g_serviceRuns = true;
         CallVirtual<void>(windows::Call<void*>(kServiceClient), kSetWarnings, kTellsWarnings);
-    } else windows::Call<int>(windows::kMessageBox, kNoWindow, kNoServiceWords, kNoServiceHeading, kPlainBox);
+    } else windows::Call<int>(windows::kMessageBox, kNoWindow, kNoServiceWords.Letters(), kNoServiceHeading.Letters(), kPlainBox);
     HandOverTables();
     g_app = GameApp_Construct(static_cast<App*>(Library_New(kAppSize)));
     const bool isAbove = !IsThere(LocalText(kResourceList)) && IsThere(LocalText(kResourceListAbove));

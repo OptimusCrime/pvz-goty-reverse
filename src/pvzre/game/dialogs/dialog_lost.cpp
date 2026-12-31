@@ -16,12 +16,12 @@ void PlaceMenuButton(GameOverDialog* dialog) { Put(dialog->menu, 635 - dialog->p
 void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode) {
     GameOverDialog* const dialog = static_cast<GameOverDialog*>(place);
     {
-        OwnText foot(Name(0x6EB2E8)), heading(Name(0x6F1D1C));
+        OwnText foot(GameText(0x6EB2E8)), heading(GameText(0x6F1D1C));
         BaseDialog_Construct(dialog, g_app, kLost, true, &heading, words, &foot, 4);
     }
     SetTables(dialog, kTable, kListenerTable);
     dialog->menu = nullptr;
-    { OwnText again(Name(0x6F1D28)); Button_SetText(dialog->left, &again); }
+    { OwnText again(GameText(0x6F1D28)); Button_SetText(dialog->left, &again); }
     if (namesMode) {
         TranslatedText mode(g_modeEntries[static_cast<int>(dialog->app->mode)].name);
         SetText(dialog->header, &mode);
@@ -31,7 +31,7 @@ void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode) {
     const int width = dialog->place.width, height = dialog->place.height;
     BaseDialog_Resize(dialog, (kScreenWidth - width) / 2, (kScreenHeight - height) / 2, width, height);
     dialog->cutsToSize = false;
-    dialog->menu = NamedButton(dialog, kMenu, Name(0x6EB7AC));
+    dialog->menu = NamedButton(dialog, kMenu, GameText(0x6EB7AC));
     PlaceMenuButton(dialog);
     g_app->board->shovelShown = false;
     reinterpret_cast<StoneButton*>(g_app->board->menuButton)->hidden = true;
@@ -82,7 +82,7 @@ void PauseDialog_Show(App* app) {
     Board_PauseSet(app->board, true);
     BaseDialog* dialog;
     {
-        OwnText foot(Name(0x6F1334)), words(Name(0x6F1344)), heading(Name(0x6F1358));
+        OwnText foot(GameText(0x6F1334)), words(GameText(0x6F1344)), heading(GameText(0x6F1358));
         dialog = AskWith(app, kPause, heading, words, foot, 4);
     }
     DialogCover_SetAnimation(dialog->cover, 5, 42);

@@ -18,18 +18,18 @@ struct Text; bool File_Exists(const Text* path, bool* maybeIsFolder);
 inline bool File_Exists(const Text* name, int unused) { return Same<bool>(static_cast<bool (*)(const Text*, bool*)>(pvzre::File_Exists), name, unused); }
 
 void App_ErrorBox(const char* words, const char* heading);
-inline const char* const g_recoveredName = reinterpret_cast<const char*>(0x6F2E74);
-inline const char* const g_copiesFolder = reinterpret_cast<const char*>(0x6F9568);
-inline const char* const g_copyPattern = reinterpret_cast<const char*>(0x6F9578);
+inline constexpr GameTextAt g_recoveredName{0x6F2E74};
+inline constexpr GameTextAt g_copiesFolder{0x6F9568};
+inline constexpr GameTextAt g_copyPattern{0x6F9578};
 // What is said when something fails
-inline const char* const g_readHeading = reinterpret_cast<const char*>(0x6F2D54);
-inline const char* const g_tooShort = reinterpret_cast<const char*>(0x6F2D6C);
-inline const char* const g_otherVersion = reinterpret_cast<const char*>(0x6F2D7C);
-inline const char* const g_readFailed = reinterpret_cast<const char*>(0x6F2DB4);
-inline const char* const g_writeHeading = reinterpret_cast<const char*>(0x6F2DC8);
-inline const char* const g_notOpened = reinterpret_cast<const char*>(0x6F2DE0);
-inline const char* const g_wrongSize = reinterpret_cast<const char*>(0x6F2DF8);
-inline const char* const g_notTheSame = reinterpret_cast<const char*>(0x6F2E10);
+inline constexpr GameTextAt g_readHeading{0x6F2D54};
+inline constexpr GameTextAt g_tooShort{0x6F2D6C};
+inline constexpr GameTextAt g_otherVersion{0x6F2D7C};
+inline constexpr GameTextAt g_readFailed{0x6F2DB4};
+inline constexpr GameTextAt g_writeHeading{0x6F2DC8};
+inline constexpr GameTextAt g_notOpened{0x6F2DE0};
+inline constexpr GameTextAt g_wrongSize{0x6F2DF8};
+inline constexpr GameTextAt g_notTheSame{0x6F2E10};
 
 // A message; the program ends after it.
 inline void Fail(const char* words, const char* heading) {

@@ -36,13 +36,13 @@ static_assert(sizeof(DataReader) == 0x18 && sizeof(DataWriter) == 0x14 && sizeof
 inline std::uint32_t& g_buildNumber = *reinterpret_cast<std::uint32_t*>(0x7327D0);  // of the date the program was made: files of other builds are refused
 inline void**(&g_picturesByNumber)[0x36F] = *reinterpret_cast<void** (*)[0x36F]>(0x725990);
 inline char*& g_trailData = *reinterpret_cast<char**>(0x731CB4);                   // by kind, 56 bytes each
-inline const char* const g_noLetters = reinterpret_cast<const char*>(0x6EB2E8);
-inline const char* const g_levelFilePattern = reinterpret_cast<const char*>(0x6F12CC);    // without a folder, for the cloud
-inline const char* const g_playerFilePattern = reinterpret_cast<const char*>(0x6F2D94);
-inline const char* const g_playerCloudPattern = reinterpret_cast<const char*>(0x6F2DA8);
-inline const char* const g_playersFolder = reinterpret_cast<const char*>(0x6EBCB4);
-inline const char* const g_listFile = reinterpret_cast<const char*>(0x6F1320);
-inline const char* const g_listCloudFile = reinterpret_cast<const char*>(0x6F2E60);
+inline constexpr GameTextAt g_noLetters{0x6EB2E8};
+inline constexpr GameTextAt g_levelFilePattern{0x6F12CC};    // without a folder, for the cloud
+inline constexpr GameTextAt g_playerFilePattern{0x6F2D94};
+inline constexpr GameTextAt g_playerCloudPattern{0x6F2DA8};
+inline constexpr GameTextAt g_playersFolder{0x6EBCB4};
+inline constexpr GameTextAt g_listFile{0x6F1320};
+inline constexpr GameTextAt g_listCloudFile{0x6F2E60};
 inline void* const g_readerTable = reinterpret_cast<void*>(0x6EE4F4);
 inline void* const g_writerTable = reinterpret_cast<void*>(0x6EE538);
 inline void* const g_playerFileTable = reinterpret_cast<void*>(0x6EE530);

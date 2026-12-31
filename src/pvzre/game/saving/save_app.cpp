@@ -15,7 +15,6 @@ ORIGINAL(0x6395C0, void, App_FrameworkWriteRegistry, (App* app), REG(ecx, 0))
 namespace {
 const char* const kLastPlayer = "CurUser";
 // The words for the program's states are the original's own.
-const char* WordsAt(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
 }  // namespace
 
 void GameApp_WriteRegistry(App* app) {
@@ -47,16 +46,16 @@ REPLACE_VOID(0x457FF0, 0, GameApp_ReadRegistry, ecx)
 Text* App_DescribeState(Text* result) {
     const auto say = [result](const char* words) { String_FromLetters(result, words); return result; };
     App* const app = g_app;
-    if (!app) return say(WordsAt(0x6F1950));
+    if (!app) return say(GameText(0x6F1950));
     switch (app->state) {
-        case AppState::Loading: return say(WordsAt(0x6F195C));
-        case AppState::Menu: return say(WordsAt(0x6F196C));
-        case AppState::Award: return say(WordsAt(0x6F197C));
-        case AppState::GameChoice: return say(WordsAt(0x6F198C));
-        case AppState::Credits: return say(WordsAt(0x6F19A0));
+        case AppState::Loading: return say(GameText(0x6F195C));
+        case AppState::Menu: return say(GameText(0x6F196C));
+        case AppState::Award: return say(GameText(0x6F197C));
+        case AppState::GameChoice: return say(GameText(0x6F198C));
+        case AppState::Credits: return say(GameText(0x6F19A0));
         default: break;
     }
-    if (!app->board) return say(WordsAt(0x6F19A8));
+    if (!app->board) return say(GameText(0x6F19A8));
     if (App_IsFirstAdventure(app)) return Level_FormatName(result, app->board->level);
     if (app->mode != Mode::Adventure) return say(g_modeRows[static_cast<int>(app->mode) - 1].name);
     MadeText level;
@@ -74,7 +73,7 @@ void Player_MakeReadyPlayers(MainMenu* menu) {
         {0x6EEC58, 41, 0, 500, 1, 1, 1, 2, 1, 0}, {0x6EEC60, 1, 1, 1000, 1, 1, 1, 2, 1, 1},
     };
     const auto add = [menu](std::uint32_t name) {
-        const OwnText text(WordsAt(name));
+        const OwnText text(GameText(name));
         return Player_New(menu->app->players, &text);
     };
     for (const Ready& ready : kReady) {

@@ -37,7 +37,7 @@ void Begin(const Tester* tester, int sourceShare, int groundShare) {
 
 [[noreturn]] void Fail(std::uintptr_t words) {
     OwnText text;
-    String_AssignLetters(&text, reinterpret_cast<const char*>(words));
+    String_AssignLetters(&text, GameText(words));
     throw TestFailure(&text);
 }
 
@@ -106,9 +106,9 @@ bool Test(Tester* tester, const Mixture& mixture) {
 void D3DTester_CheckResult(int answer, const char* what) {
     if (answer >= 0) return;
     OwnText error, name;
-    String_AssignLetters(&error, reinterpret_cast<const char*>(0x6FD6D0));
+    String_AssignLetters(&error, GameText(0x6FD6D0));
     String_AppendLetters(&error, what);
-    String_AppendLetters(&error, reinterpret_cast<const char*>(0x6FD2C0));
+    String_AppendLetters(&error, GameText(0x6FD2C0));
     DirectX_GetErrorName(&name, answer);
     String_AppendString(&error, &name);
     throw TestFailure(&error);

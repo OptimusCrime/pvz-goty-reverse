@@ -32,7 +32,7 @@ void SexyApp_Init(Program* program) {
     constexpr Sentence kSentences[] = {{"UNEXPECTED_ERROR", 0x7031B8, 0x7E2DAC}, {"PLEASE_HELP", 0x7032A0, 0x7E386C}, {"FAILED_CONNECT_POPCAP", 0x701550, 0x7E2D90}};
     constexpr std::uint32_t kPictureLibraryText = 0x703420, kSite = 0x7E37C4;
     for (const Sentence& sentence : kSentences) {
-        LocalText usual(reinterpret_cast<const char*>(sentence.usual)), name(sentence.name);
+        LocalText usual(GameText(sentence.usual)), name(sentence.name);
         LocalText text([&](Text* t) { SexyAppBase_GetString(program, t, &name, &usual); });
         LocalWideText wide([&text](WideText* t) { String_ToWideForward(t, &text); });
         WideString_Assign(reinterpret_cast<WideText*>(sentence.place), &wide);
@@ -42,7 +42,7 @@ void SexyApp_Init(Program* program) {
     Debug_Number("BuildNum: %d\r\n", program->buildNumber);
     Debug_Words("BuildDate: %s\r\n", Letters(program->buildDate));
     {
-        LocalText text(reinterpret_cast<const char*>(kPictureLibraryText));
+        LocalText text(GameText(kPictureLibraryText));
         ImageLib_SetJ2KText(&text);
     }
     SexyAppBase_Init(program);

@@ -16,11 +16,11 @@ constexpr double kQuiet = 0.1, kSongVolume = 0.85;
 void* ButtonPart(CreditScreen* screen) { return &FieldAt<char>(screen, table::kButtonPart); }
 
 DialogButton* NewToMenu(CreditScreen* screen) {
-    OwnText name(Name(0x6EDECC));
+    OwnText name(GameText(0x6EDECC));
     return DialogButton_Construct(kToMenu, ButtonPart(screen), &name);
 }
 PictureButton* NewAgain(CreditScreen* screen) {
-    OwnText name(Name(0x6EDEE8));
+    OwnText name(GameText(0x6EDEE8));
     PictureButton* const button = PictureButton_Make(kAgain, ButtonPart(screen), &name, g_fontHouse16, nullptr, g_creditsPlay, nullptr);
     button->textDownX = button->textDownY = 1;
     SetTextColours(button, kWhite, kGold);
@@ -32,12 +32,12 @@ void TakeLine(Text& line, const Text* name) {
         FoundText found(name);
         SetText(line, &found);
     }
-    if (line.size == 1 && *Letters(&line) == '-') String_AssignLetters(&line, Name(0x6EC86C), 1);
+    if (line.size == 1 && *Letters(&line) == '-') String_AssignLetters(&line, GameText(0x6EC86C), 1);
 }
 // The table of texts has them under running numbers.
 void TakeNames(CreditScreen* screen) {
-    struct RolesName : MadeText { explicit RolesName(int number) { Text_FormatNumber(this, Name(0x6EDF00), number); } };
-    struct NamesName : MadeText { explicit NamesName(int number) { Text_FormatNumber(this, Name(0x6EDF18), number); } };
+    struct RolesName : MadeText { explicit RolesName(int number) { Text_FormatNumber(this, GameText(0x6EDF00), number); } };
+    struct NamesName : MadeText { explicit NamesName(int number) { Text_FormatNumber(this, GameText(0x6EDF18), number); } };
     for (screen->names = 0;; ++screen->names) {
         RolesName key(screen->names + 1);
         if (!Text_Exists(&key)) return;
@@ -68,7 +68,7 @@ void* CreditScreen_Construct(void* place, App* app) {
     FieldAt<bool>(screen, 0x108) = false;
     Effects_FreeAll(app->effects);
     Music_Stop(app->music);
-    LoadPictures(Name(0x6EB6A4));
+    LoadPictures(GameText(0x6EB6A4));
     FieldAt<float>(screen, 0xD0) = FieldAt<float>(screen, 0xD4) = 0;
     screen->scene = screen->sceneTime = 0;
     FieldAt<bool>(screen, 0xCC) = false;

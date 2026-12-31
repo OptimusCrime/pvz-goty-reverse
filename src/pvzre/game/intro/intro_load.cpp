@@ -17,11 +17,11 @@ ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name)
 
 namespace {
 constexpr int kWaveSize = 50, kPlants = 53, kLoadTime = 0x57B4;
-inline const char* const g_groupPool = reinterpret_cast<const char*>(0x6EBCE0);
-inline const char* const g_groupFog = reinterpret_cast<const char*>(0x6EBCF8);
-inline const char* const g_groupRoof = reinterpret_cast<const char*>(0x6EBD10);
-inline const char* const g_groupGames = reinterpret_cast<const char*>(0x6EB640);
-inline const char* const g_groupCredits = reinterpret_cast<const char*>(0x6EB6A4);
+inline constexpr GameTextAt g_groupPool{0x6EBCE0};
+inline constexpr GameTextAt g_groupFog{0x6EBCF8};
+inline constexpr GameTextAt g_groupRoof{0x6EBD10};
+inline constexpr GameTextAt g_groupGames{0x6EB640};
+inline constexpr GameTextAt g_groupCredits{0x6EB6A4};
 
 template <class... Kinds> void Load(Kinds... kinds) { (Reanim_EnsureLoaded(kinds, 1), ...); }
 void LoadGroup(const char* group) {
@@ -63,7 +63,7 @@ void LoadForLevel(const Intro* intro) {
 }
 
 void LoadForAdvert() {
-    for (const char* const group : {g_groupPool, g_groupFog, g_groupRoof, g_groupGames}) LoadGroup(group);
+    for (const char* const group : std::initializer_list<const char*>{g_groupPool, g_groupFog, g_groupRoof, g_groupGames}) LoadGroup(group);
     LoadShownZombies(0, 2, 4, 12, 18, 16, 22);
     LoadPlants(17, 18, 31, 16, 22, 21, 19, 1, 0, 9, 9, 33, 25, 10, 26, 8, 24, 32, 3, 6);
 }

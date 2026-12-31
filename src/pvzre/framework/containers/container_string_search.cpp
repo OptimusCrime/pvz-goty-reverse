@@ -60,6 +60,6 @@ REPLACE(0x4498A0, 0, String_ConcatLetters, esi, edi, s0)
 String* String_ConcatChar(String* result, const String* text, char letter) { return new (result) String(String(*text).Append(1, letter)); }
 REPLACE(0x626480, 0, String_ConcatChar, s0, s1, s2)
 // Puts so many letters in place of one. The game only ever takes one out.
-String* String_ReplaceChars(String* text, Size at, Size count) { return &text->Replace(at, 1, reinterpret_cast<const char*>(0x6EB2E8), count); }
+String* String_ReplaceChars(String* text, Size at, Size count) { return &text->Replace(at, 1, GameText(0x6EB2E8), count); }
 REPLACE(0x528970, 4, String_ReplaceChars, edi, eax, s0)
 }  // namespace pvzre::containers

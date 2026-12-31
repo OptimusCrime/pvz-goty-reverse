@@ -72,7 +72,7 @@ DDInterface* DDInterface_Construct(DDInterface* drawing, char* app) {
     void* const kFindFunction = reinterpret_cast<void*>(0x6D50C8);  // of Windows
     void* const library = *reinterpret_cast<void**>(0x731CE0);
     struct { std::uintptr_t variable, name; } constexpr kStarters[] = {{0x731CC0, 0x6FCF0C}, {0x731CC4, 0x6FCF20}};
-    for (const auto& starter : kStarters) *reinterpret_cast<void**>(starter.variable) = CallLibrary<void*>(kFindFunction, 0, library, reinterpret_cast<const char*>(starter.name));
+    for (const auto& starter : kStarters) *reinterpret_cast<void**>(starter.variable) = CallLibrary<void*>(kFindFunction, 0, library, GameText(starter.name));
     return drawing;
 }
 REPLACE(0x561EA0, 4, DDInterface_Construct, ecx, s0)
@@ -118,7 +118,7 @@ REPLACE(0x5621B0, 4, DDInterface_Delete, ecx, s0)
 // What starting DirectDraw came to, in the original's words.
 Text* DDInterface_ResultToText(Text* text, unsigned result) {
     constexpr std::uintptr_t kWords[] = {0x6FCF34, 0x6FCF40, 0x6FCF4C, 0x6FCF64, 0x6FCF78, 0x6FCF90, 0x6FCFA8}, kUnknown = 0x6FCFC4;
-    String_FromLetters(text, reinterpret_cast<const char*>(result < std::size(kWords) ? kWords[result] : kUnknown));
+    String_FromLetters(text, GameText(result < std::size(kWords) ? kWords[result] : kUnknown));
     return text;
 }
 REPLACE(0x5623E0, 0, DDInterface_ResultToText, s0, s1)
@@ -126,7 +126,7 @@ REPLACE(0x5623E0, 0, DDInterface_ResultToText, s0, s1)
 // Whether the call failed; if so, its name and DirectX's word for the answer are kept.
 bool DDInterface_SetErrorText(DDInterface* drawing, int answer, const char* what) {
     if (answer >= 0) return false;
-    const char* const kPattern = reinterpret_cast<const char*>(0x6FCFD4);
+    const char* const kPattern = GameText(0x6FCFD4);
     Text name, error;
     DirectX_GetErrorName(&name, answer);
     Text_FormatTwo(&error, kPattern, what, LettersOf(name));
@@ -203,7 +203,7 @@ REPLACE(0x5629F0, 4, DDInterface_TestDirect3D, ecx, s0)
 
 // Surfaces for a window of another size: the picture is halved step by step, then brought to the size.
 void DDInterface_MakeDrawSurface(DDInterface* drawing, int width, int height) {
-    const char* const kWhat = reinterpret_cast<const char*>(0x6FD0A0);
+    const char* const kWhat = GameText(0x6FD0A0);
     constexpr int kMostHalvings = 3;
     for (void*& surface : drawing->stretching) Release(surface);
     if (drawing->inWindow && (drawing->width != width || drawing->height != height)) {

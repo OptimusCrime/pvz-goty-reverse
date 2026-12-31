@@ -18,8 +18,8 @@ inline void*& g_pictureBigPacket = *reinterpret_cast<void**>(0x72EEF0);
 inline void*& g_picturePacketPlants = *reinterpret_cast<void**>(0x72EBA0);  // some plants, drawn small by hand
 inline void*& g_fontPrice = *reinterpret_cast<void**>(0x72EF74);
 inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
-const char* const g_patternPrice = reinterpret_cast<const char*>(0x6EDB50);
-const char* const g_patternRisingPrice = reinterpret_cast<const char*>(0x6F93F4);
+constexpr GameTextAt g_patternPrice{0x6EDB50};
+constexpr GameTextAt g_patternRisingPrice{0x6F93F4};
 
 float ScaleX(const Graphics& g) { return reinterpret_cast<const float&>(g.clip[0]); }
 float ScaleY(const Graphics& g) { return reinterpret_cast<const float&>(g.clip[1]); }

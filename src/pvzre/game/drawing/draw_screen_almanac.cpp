@@ -19,7 +19,6 @@ enum Page { kIndex = 0, kPlants = 1, kZombies = 2 };
 constexpr int kPlantPlaces = 49, kZombiePlaces = 26, kGroundX = 521, kGroundY = 107, kZombieGroundX = 518, kZombieGroundY = 110;
 struct TextMark { const char* name; void** font; Colour colour; int lineChange, flags; };
 inline TextMark (&g_textMarks)[12] = *reinterpret_cast<TextMark (*)[12]>(0x72CB48);
-const char* Name(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
 
 Shift PlantCard(int kind) {
     if (kind == static_cast<int>(PlantKind::Imitater)) return {20, 23};
@@ -132,7 +131,7 @@ void HideMarkedWords(App* app) {
 
 void Almanac_DrawIndex(AlmanacScreen* almanac, Graphics* g) {
     Graphics_DrawImage(g, PictureAt(0x72F200), 0, 0);
-    DrawAbout(g, Name(0x6EB4A0), PictureAt(0x72F2EC), 400, 60, {220, 220, 220, kFull});
+    DrawAbout(g, GameText(0x6EB4A0), PictureAt(0x72F2EC), 400, 60, {220, 220, 220, kFull});
     if (almanac->shownPlant) DrawPlantAt(g, almanac->shownPlant);
     if (almanac->shownZombie) DrawZombieAt(g, almanac->shownZombie);
 }
@@ -140,7 +139,7 @@ REPLACE_VOID(0x403DA0, 8, Almanac_DrawIndex, s0, s1)
 
 void Almanac_DrawPlants(AlmanacScreen* almanac, Graphics* g) {
     Graphics_DrawImage(g, PictureAt(0x72F728), 0, 0);
-    DrawAbout(g, Name(0x6EB4BC), PictureAt(0x72F138), 400, 48, {213, 159, 43, kFull});
+    DrawAbout(g, GameText(0x6EB4BC), PictureAt(0x72F138), 400, 48, {213, 159, 43, kFull});
     const int pointed = Almanac_PlantAt(almanac, almanac->app->keys->pointerX, almanac->app->keys->pointerY);
     for (int kind = 0; kind < kPlantPlaces; ++kind) {
         const Shift at = PlantCard(kind);
@@ -170,7 +169,7 @@ REPLACE_VOID(0x403F90, 8, Almanac_DrawPlants, s0, s1)
 
 void Almanac_DrawZombies(AlmanacScreen* almanac, Graphics* g) {
     Graphics_DrawImage(g, PictureAt(0x72F278), 0, 0);
-    DrawAbout(g, Name(0x6EB4D8), PictureAt(0x72F760), 400, 54, {0, 196, 0, kFull});
+    DrawAbout(g, GameText(0x6EB4D8), PictureAt(0x72F760), 400, 54, {0, 196, 0, kFull});
     const int pointed = Almanac_ZombieAt(almanac, almanac->app->keys->pointerX, almanac->app->keys->pointerY);
     for (int kind = 0; kind < kZombiePlaces; ++kind) DrawZombiePlace(almanac, g, kind, pointed == kind);
     Graphics_DrawImage(g, PictureAt(IsOneOf(almanac->shownZombie->type, ZombieKind::IceMachine, ZombieKind::BobsledTeam) ? 0x72F040 : 0x72F4A4), kZombieGroundX, kZombieGroundY);

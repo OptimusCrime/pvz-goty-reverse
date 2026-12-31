@@ -30,7 +30,7 @@ template <std::uintptr_t Variables> struct Archive {
         }
         return *static_cast<void**>(variables[1]);
     }
-    static ArchiveFile* Open(const char* name, const char* toRead = reinterpret_cast<const char*>(0x6EE4F0)) {
+    static ArchiveFile* Open(const char* name, const char* toRead = GameText(0x6EE4F0)) {
         if (void* const archive = Find()) return CallVirtual<ArchiveFile*>(archive, kOpen, name, toRead);
         void* const onDisk = Library_OpenFile(name, toRead);
         if (!onDisk) return nullptr;

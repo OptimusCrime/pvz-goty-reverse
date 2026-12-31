@@ -27,7 +27,7 @@ template <class T> void GiveRoom(Pool<T>* pool, std::uint32_t firstId, std::uint
     pool->block = static_cast<T*>(Library_NewArray(kMostOfEach * sizeof(T)));
     pool->capacity = kMostOfEach;
     pool->nextId = firstId;
-    pool->name = reinterpret_cast<const char*>(name);
+    pool->name = GameText(name);
 }
 void ForgetTrails(Pool<Trail>* pool) { Pool_422410(reinterpret_cast<Pool<GridItem>*>(pool)); }
 }  // namespace

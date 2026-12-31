@@ -30,7 +30,7 @@ Button* NewSmall(SeedChooser* chooser, int id, const char* name, int x, int y) {
 }
 Button* NewStart() {
     StoneButton* const button = NewStoneButton(kStart);
-    SetLabel(button, Name(0x6F8EE4));
+    SetLabel(button, GameText(0x6F8EE4));
     DressAsStart(button, g_fontStoneYellow, Rgb(64, 64, 64), g_plainWhite);
     Put(button, 154, 545, 156, 42);
     button->textY = -1;
@@ -39,14 +39,14 @@ Button* NewStart() {
 }
 Button* NewMenuButton() {
     StoneButton* const button = NewStoneButton(kMenu);
-    SetLabel(button, Name(0x6EBC88));
+    SetLabel(button, GameText(0x6EBC88));
     Put(button, 681, -10, 117, 46);
     button->ofStone = true;
     return As<Button>(button);
 }
 Button* NewRandomButton(const App* app) {
     StoneButton* const button = NewStoneButton(kRandom);
-    SetLabel(button, Name(0x6F8EF8));
+    SetLabel(button, GameText(0x6F8EF8));
     Dress(button, {g_blank, g_blank, g_blank}, g_fontSmall, kYellow, kPale);
     Put(button, 332, 546, 100, 30);
     if (!app->developer) Hide(button);
@@ -105,10 +105,10 @@ SeedChooser* SeedChooser_Construct(void* place) {
     chooser->start = NewStart();
     chooser->menu = NewMenuButton();
     chooser->random = NewRandomButton(app);
-    chooser->showLawn = NewSmall(chooser, kShowLawn, Name(0x6F8F08), 22, 561);
+    chooser->showLawn = NewSmall(chooser, kShowLawn, GameText(0x6F8F08), 22, 561);
     if (!Intro_IsNextRound(chooser->board->intro)) Hide(chooser->showLawn);
-    chooser->store = NewSmall(chooser, kStore, Name(0x6F8F14), 680, 572);
-    chooser->almanac = NewSmall(chooser, kAlmanac, Name(0x6F8F24), 560, 572);
+    chooser->store = NewSmall(chooser, kStore, GameText(0x6F8F14), 680, 572);
+    chooser->almanac = NewSmall(chooser, kAlmanac, GameText(0x6F8F24), 560, 572);
     chooser->copying = NewCopyingButton(chooser);
     if (!HasCome(app->player, kAlmanacLevel)) Hide(chooser->almanac);
     if (!HasCome(app->player, kStoreLevel) && !(app->player && app->player->storeKnown)) Hide(chooser->store);

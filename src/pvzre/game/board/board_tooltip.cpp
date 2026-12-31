@@ -20,7 +20,7 @@ constexpr std::uint32_t kEmpty = 0x6EB2E8, kInBrackets = 0x6EB498;
 using Setter = void(ToolTip* tip, const Text* text);
 void Set(Setter* part, Board* board, std::uint32_t key) {
     Text text;
-    String_FromC(&text, reinterpret_cast<const char*>(key));
+    String_FromC(&text, GameText(key));
     part(board->toolTip, &text);
     String_Free(&text);
 }
@@ -47,7 +47,7 @@ void ShowZombie(Board* board, int x, int y) {
         return;
     }
     Text name;
-    Text_FormatWord(&name, reinterpret_cast<const char*>(kInBrackets), g_zombieRows[static_cast<int>(zombie->type)].name);
+    Text_FormatWord(&name, GameText(kInBrackets), g_zombieRows[static_cast<int>(zombie->type)].name);
     ToolTip_SetHeading(tip, &name);
     Set(ToolTip_SetBody, board, App_KnowsAlmanac(app) && zombie->type != ZombieKind::RedEyedGiant ? 0x6EBE18 : kEmpty);
     Set(ToolTip_SetWarning, board, kEmpty);

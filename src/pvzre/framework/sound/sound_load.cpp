@@ -115,7 +115,7 @@ bool DSoundManager_LoadAu(SoundManager* manager, int sound, const Text* name) {
     if (!file) return false;
     Tag tag;
     tag.Read(file);
-    if (!tag.Is(Name(0x7020D0))) return false;
+    if (!tag.Is(GameText(0x7020D0))) return false;
     const std::uint32_t start = ReadTurned(file), length = ReadTurned(file), kind = ReadTurned(file), rate = ReadTurned(file), channels = ReadTurned(file);
     PakFileSound_Seek(file, static_cast<int>(start), kFromStart);
     if (kind != kTelephone && kind != kOf8Bits) return false;

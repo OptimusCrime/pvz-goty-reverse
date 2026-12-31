@@ -12,7 +12,7 @@ void* const kBassTable = reinterpret_cast<void*>(0x702C98);
 void* const kFmodTable = reinterpret_cast<void*>(0x702C90);
 void* const g_loadLibrary = reinterpret_cast<void*>(0x6D50CC);
 void* const g_findFunction = reinterpret_cast<void*>(0x6D50C8);
-const char* const kErrorHeading = reinterpret_cast<const char*>(0x6EE648);
+constexpr GameTextAt kErrorHeading{0x6EE648};
 constexpr int kStopSign = 0x10;
 
 void EndWith(const char* words) {
@@ -75,7 +75,7 @@ MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file) {
         if (one.needed) Bass_CheckFunction(found, one.name);
     };
     for (const LibraryFunction& one : kBassStartFunctions) find(one);
-    if (!PlaceOf(bass, kBassNewVolume) && !PlaceOf(bass, kBassOldVolume)) EndWith(reinterpret_cast<const char*>(0x7021A8));
+    if (!PlaceOf(bass, kBassNewVolume) && !PlaceOf(bass, kBassOldVolume)) EndWith(GameText(0x7021A8));
     for (const LibraryFunction& one : kBassFunctions) find(one);
     bass->isNew = PlaceOf(bass, kBassSettings) != nullptr;
     if (!bass->isNew) {

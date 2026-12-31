@@ -46,7 +46,7 @@ void SetFontOfWords(int kind) {
     constexpr int kDark = 124;
     for (int i = 0; i < g_animationData[kind].trackCount; ++i) {
         const TrackData& track = TracksOf(kind)[i];
-        const bool words = std::strcmp(track.name, Name(kPartWords)) == 0 || std::strcmp(track.name, Name(kPartWords2)) == 0;
+        const bool words = std::strcmp(track.name, GameText(kPartWords)) == 0 || std::strcmp(track.name, GameText(kPartWords2)) == 0;
         for (int frame = 0; frame < track.count && frame < kDark; ++frame) if (words) track.frames[frame].font = g_fontWords;
     }
 }
@@ -55,7 +55,7 @@ void SetFontOfWords(int kind) {
 void Credits_LoadStep(CreditScreen* screen) {
     FieldAt<bool>(screen, 0x108) = true;
     Music_LoadCredits(screen->app->music);
-    for (const std::uintptr_t group : {0x6EB6B8, 0x6EB704, 0x6EBCE0, 0x6EBCF8, 0x6EBD10, 0x6EB674}) LoadPictures(Name(group));
+    for (const std::uintptr_t group : {0x6EB6B8, 0x6EB704, 0x6EBCE0, 0x6EBCF8, 0x6EBD10, 0x6EB674}) LoadPictures(GameText(group));
     for (const int kind : {0x78, 0x79, 0x7A, 0x7B, 0x7D, 0x7E, 0x7F, 0x7C, 0x80, 0x07, 0x16, 0x81, 0x15, 0x39, 0x1D, 0x84, 0x83, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8A, 0x8B, 0x82, 0x10, 0x0D, 0x04, 0x0E, 0x4A, 0x05, 0x11, 0x12, 0x0F}) {
         LoadAnimation(kind);
     }

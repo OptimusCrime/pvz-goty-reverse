@@ -49,7 +49,7 @@ struct LocalElement : XmlElement {
 bool Next(PropertiesParser* parser, XmlElement& element) { return CallVirtual<bool>(parser->xml, kNextElement, &element); }
 // Complains about a word in quotes.
 bool Refuse(PropertiesParser* parser, std::uint32_t message, const Text& word) {
-    LocalText start([&](Text* t) { String_ConcatCText(t, Words(message), &word); });
+    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(message), &word); });
     LocalText error([&](Text* t) { String_Concat(t, &start, "'"); });
     PropertiesParser_Fail(parser, &error);
     return false;
@@ -90,14 +90,14 @@ void PropertiesParser_Fail(PropertiesParser* parser, const Text* error) {
     const int line = XMLParser_GetLineNumber(parser->xml);
     String_AssignString(&parser->error, error);
     if (line > 0) {
-        LocalText where([&](Text* t) { Text_FormatFrom(t, Words(kOnLine), &line); });
+        LocalText where([&](Text* t) { Text_FormatFrom(t, GameText(kOnLine), &line); });
         String_AppendString(&parser->error, &where);
     }
     const bool hasFile = Length(LocalText([&](Text* t) { XMLParser_GetFileName(parser->xml, t); })) != 0;
     if (!hasFile) return;
     LocalText file([&](Text* t) { XMLParser_GetFileName(parser->xml, t); });
     const char* const letters = Letters(file);
-    LocalText where([&](Text* t) { Text_FormatFrom(t, Words(kInFile), &letters); });
+    LocalText where([&](Text* t) { Text_FormatFrom(t, GameText(kInFile), &letters); });
     String_AppendString(&parser->error, &where);
 }
 REPLACE_VOID(0x5FB430, 4, PropertiesParser_Fail, ecx, s0)

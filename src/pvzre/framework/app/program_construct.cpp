@@ -179,7 +179,7 @@ void SetUsualTexts(Program* program) {
     struct Usual { const char* name; std::uint32_t text; };
     constexpr Usual kTexts[] = {{"UPDATE_CHECK_TITLE", 0x6FE06C}, {"UPDATE_CHECK_BODY", 0x6FE088}, {"UP_TO_DATE_TITLE", 0x6FE10C}, {"UP_TO_DATE_BODY", 0x6FE128}, {"NEW_VERSION_TITLE", 0x6FE1A4}, {"NEW_VERSION_BODY", 0x6FE1C0}};
     for (const Usual& usual : kTexts) {
-        LocalWideText text([&usual](WideText* t) { WideString_FromC(t, reinterpret_cast<const char16_t*>(usual.text)); });
+        LocalWideText text([&usual](WideText* t) { WideString_FromC(t, GameWideText(usual.text)); });
         LocalText name(usual.name);
         SexyAppBase_SetString(program, &name, &text);
     }

@@ -117,10 +117,10 @@ Animation* NewPart(MainMenu* menu) { return Reanim_AddToPool(menu->app->effects-
 struct NumberedName : MadeText { NumberedName(const char* pattern, int number) { Text_FormatNumber(this, pattern, number); } };
 Animation* MakeGround(MainMenu* menu) {
     Animation* const body = NewPart(menu);
-    Reanim_PlayAndStart(body, Name(0x6EE8E0), kHold, 0, 30);
-    Reanim_SetGroupByPrefix(body, Name(0x6EE8EC), -1);
-    Reanim_SetGroupByPrefix(body, Name(0x6ED300), -1);
-    Reanim_SetTrackGroup(body, Name(0x6EE8F4), 1);
+    Reanim_PlayAndStart(body, GameText(0x6EE8E0), kHold, 0, 30);
+    Reanim_SetGroupByPrefix(body, GameText(0x6EE8EC), -1);
+    Reanim_SetGroupByPrefix(body, GameText(0x6ED300), -1);
+    Reanim_SetTrackGroup(body, GameText(0x6EE8F4), 1);
     menu->animation = body->id;
     menu->sign = kSignOpens;
     int first, count;  // what hangs on it follows the last picture of the falling sign
@@ -132,7 +132,7 @@ Animation* MakeGround(MainMenu* menu) {
 void MakeCloud(MainMenu* menu, int number) {
     constexpr int kTogether = 8001, kMoving = 6000;
     Animation* const cloud = NewPart(menu);
-    NumberedName name(Name(0x6EE914), number < 2 ? number + 1 : number + 2);  // there is no third one
+    NumberedName name(GameText(0x6EE914), number < 2 ? number + 1 : number + 2);  // there is no third one
     Reanim_PlayAndStart(cloud, Letters(&name), kHold, 0, 0);
     menu->clouds[number] = cloud->id;
     int& pause = menu->cloudPauses[number];
@@ -145,7 +145,7 @@ void MakeCloud(MainMenu* menu, int number) {
 }
 void MakeFlower(MainMenu* menu, int number, Animation* ground) {
     Animation* const flower = NewPart(menu);
-    NumberedName name(Name(0x6EE924), number + 1);
+    NumberedName name(GameText(0x6EE924), number + 1);
     Reanim_PlayAndStart(flower, Letters(&name), kHold, 0, 0);
     flower->rate = 0;
     Reanim_AttachTo(flower, ground, g_menuRight);
@@ -165,7 +165,7 @@ void* MainMenu_Construct(void* place, App* app) {
     MainMenu* const menu = static_cast<MainMenu*>(place);
     Widget_Construct(AsWidget(menu));
     SetScreenTables(menu, table::kMenu, table::kMenuButtons);
-    LoadPictures(Name(0x6EE8CC));
+    LoadPictures(GameText(0x6EE8CC));
     menu->app = app;
     menu->level = 1;
     menu->loading = menu->hasTrophy = false;

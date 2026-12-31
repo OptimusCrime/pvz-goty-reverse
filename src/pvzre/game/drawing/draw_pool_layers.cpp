@@ -84,7 +84,7 @@ void SetBeyond(void* device, Beyond how) {
     for (int direction : {13, 14}) {  // across and down
         using Set = int(__stdcall*)(void*, int, int, Beyond);
         const int result = (*reinterpret_cast<Set*>(*static_cast<char**>(device) + kSetTextureState))(device, kFirst, direction, how);
-        D3DInterface_CheckResult(result, reinterpret_cast<const char*>(0x6F2E44));
+        D3DInterface_CheckResult(result, GameText(0x6F2E44));
     }
 }
 template <class T> T& Field(void* record, int at) { return *reinterpret_cast<T*>(static_cast<char*>(record) + at); }

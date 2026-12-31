@@ -21,7 +21,7 @@ std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {
     g_numbersOutdated = true;
-    for (const ResourceVariable& entry : entries) *reinterpret_cast<std::uint32_t*>(entry.variable) = Ask(manager, reinterpret_cast<const char*>(entry.name));
+    for (const ResourceVariable& entry : entries) *reinterpret_cast<std::uint32_t*>(entry.variable) = Ask(manager, GameText(entry.name));
     return true;
 }
 }  // namespace

@@ -5,7 +5,7 @@
 namespace pvzre::graphics {
 namespace {
 void* const kDataTable = reinterpret_cast<void*>(0x6FDF08);
-const char* const kUndefinedLayer = reinterpret_cast<const char*>(0x6FD998);
+constexpr GameTextAt kUndefinedLayer{0x6FD998};
 
 using DefineMap = Tree<Text, Element*>;
 using LayerMap = Tree<Text, FontLayer*>;

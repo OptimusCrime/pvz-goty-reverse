@@ -107,9 +107,9 @@ App* GameApp_Construct(App* app) {
     for (const int yes : at::kYes) FieldAt<bool>(app, yes) = true;
     for (const int number : at::kNotSet) FieldAt<int>(app, number) = 0;
     const auto name = [app](int where, std::string_view text) { String_AssignLetters(&FieldAt<Text>(app, where), text.data(), static_cast<int>(text.size())); };
-    name(at::kRegistryPlace, Name(0x6F1288));
-    name(at::kName, Name(0x6F12A0));
-    const OwnText title(Name(0x6F12B0));
+    name(at::kRegistryPlace, GameText(0x6F1288));
+    name(at::kName, GameText(0x6F12A0));
+    const OwnText title(GameText(0x6F12B0));
     SetText(FieldAt<Text>(app, at::kTitle), &title);
 
     app->player = nullptr;

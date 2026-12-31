@@ -96,7 +96,7 @@ void ZombatarColours_Draw(ZombatarColours* colours, Graphics* g) {
     Paper_Picture(g, g_coloursPicture, colours->place.x + 6, colours->place.y);
     if (colours->kind == 3 || colours->kind == 4) {
         const Rect room{colours->place.x + 25, colours->place.y + 45, colours->place.width - 40, colours->place.height};
-        OwnText text(Name(colours->kind == 3 ? 0x6FA46C : 0x6FA44C));
+        OwnText text(GameText(colours->kind == 3 ? 0x6FA46C : 0x6FA44C));
         const Colour white{255, 255, 255, 255};
         Text_DrawWrapped(&text, &room, &white, g, g_pictureButtonFont, 0, false);
         return;

@@ -15,13 +15,12 @@ enum class Kind : std::uint32_t { Letters = 1, Bytes = 3, Number = 4 };  // of a
 constexpr std::uintptr_t kReadValue = 0x6D5018, kWriteValue = 0x6D5000;  // of Windows
 constexpr int kVersion = 2, kMostLetters = 0x1000;
 
-const char* Letters(std::uintptr_t address) { return reinterpret_cast<const char*>(address); }
-const char* const kVersionName = Letters(0x6FD4B8);
-const char* const kLeastName = Letters(0x6FD4C0);
-const char* const kWantedName = Letters(0x6FD4D0);
-const char* const kCardName = Letters(0x6FD4E0);
-const char* const kErrorName = Letters(0x6FD4EC);
-const char* const kNoticeName = Letters(0x6FD4FC);
+constexpr GameTextAt kVersionName{0x6FD4B8};
+constexpr GameTextAt kLeastName{0x6FD4C0};
+constexpr GameTextAt kWantedName{0x6FD4D0};
+constexpr GameTextAt kCardName{0x6FD4E0};
+constexpr GameTextAt kErrorName{0x6FD4EC};
+constexpr GameTextAt kNoticeName{0x6FD4FC};
 
 // The value's length, if it could be read.
 std::optional<std::uint32_t> Read(const Tester* tester, const char* name, Kind kind, void* value, std::uint32_t room) {
@@ -88,9 +87,9 @@ REPLACE(0x56F680, 8, D3DTester_IsCardListed, ecx, s0, s1)
 
 // Whether the card may be used: not in the list of bad ones, and in that of the good ones. Without such a list a new driver or a known maker is enough.
 bool D3DTester_CheckCardLists(Tester* tester, const char* card) {
-    const char* const kBadCards = Letters(0x6FD504);
-    const char* const kGoodCards = Letters(0x6FD510);
-    const char* const kToRead = Letters(0x6F9FC0);
+    const char* const kBadCards = GameText(0x6FD504);
+    const char* const kGoodCards = GameText(0x6FD510);
+    const char* const kToRead = GameText(0x6F9FC0);
     constexpr std::uintptr_t kMakers[] = {0x6FD518, 0x6FD520, 0x6FD528};
     constexpr int kNewDriver = 2002;  // the year
     enum class Listed { NoList, No, Yes };
@@ -105,7 +104,7 @@ bool D3DTester_CheckCardLists(Tester* tester, const char* card) {
     if (const Listed good = look(kGoodCards); good != Listed::NoList) return good == Listed::Yes;
     if (tester->driverYear >= kNewDriver) return true;
     for (const std::uintptr_t maker : kMakers)
-        if (String_FindNoCase(card, Letters(maker)) >= 0) return true;
+        if (String_FindNoCase(card, GameText(maker)) >= 0) return true;
     return false;
 }
 REPLACE(0x56F7A0, 4, D3DTester_CheckCardLists, ecx, s0)
@@ -118,7 +117,7 @@ void D3DTester_TestOrReadResults(Tester* tester, void* window, void* directDraw)
         tester->hasNewResults = false;
         if (D3DTester_Init(tester, window, directDraw)) D3DTester_TestAll(tester);
         else if (tester->mayKeepResults && !tester->hasNewResults) {
-            tester->works = CallLibrary<int>(reinterpret_cast<void*>(kReadValue), 0, tester->settings, kErrorName, nullptr, nullptr, nullptr, nullptr) != 0;  // nothing kept yet
+            tester->works = CallLibrary<int>(reinterpret_cast<void*>(kReadValue), 0, tester->settings, kErrorName.Letters(), nullptr, nullptr, nullptr, nullptr) != 0;  // nothing kept yet
             tester->hasNewResults = true;
         }
         if (tester->hasNewResults) D3DTester_WriteResults(tester);

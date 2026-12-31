@@ -54,14 +54,14 @@ inline bool Program_ShouldUseCard(App* app) { return Same<bool>(static_cast<bool
 template <class Part> OptionsDialog* From(Part* part, int place) { return reinterpret_cast<OptionsDialog*>(reinterpret_cast<char*>(part) - place); }
 OptionsDialog* From(DialogListener* part) { return From(part, offsetof(Dialog, buttonListener)); }
 void Tell(App* app, int number, std::uint32_t heading, std::uint32_t words) {
-    OwnText foot(Name(0x6EEB20)), lines(Name(words)), head(Name(heading));
+    OwnText foot(GameText(0x6EEB20)), lines(GameText(words)), head(GameText(heading));
     AskWith(app, number, head, lines, foot, 4);
 }
 void SetChecked(Checkbox* box, bool checked) { CallVirtual<void>(box, slot::SetValue, checked, false); }
 // The label ends where its slider or box begins.
 void WriteLabel(Graphics* g, std::uint32_t name, int end, int y) {
     const Colour colour{107, 109, 145, 255};
-    OwnText letters(Name(name));
+    OwnText letters(GameText(name));
     void* const font = g_optionsFont;
     FoundText text(&letters);
     const int width = TextWidth(font, &text);
@@ -78,7 +78,7 @@ Slider* NewSlider(OptionsDialog* dialog, int id) {
 }
 // The large one at the foot, back to the game.
 PictureButton* NewBack(OptionsDialog* dialog) {
-    OwnText name(Name(0x6F2194));
+    OwnText name(GameText(0x6F2194));
     PictureButton* const back = PictureButton_Make(kYes, ListenerOf(dialog), &name, nullptr, g_backPicture, g_backPicture, g_backDown);
     back->pushedX = back->pushedY = 0;
     back->textX = -2;
@@ -93,7 +93,7 @@ PictureButton* NewBack(OptionsDialog* dialog) {
 }
 void Hide(Widget* widget) { CallVirtual<void>(widget, slot::SetVisible, false); }
 void SetName(ButtonWidget* button, std::uint32_t name) {
-    OwnText text(Name(name));
+    OwnText text(GameText(name));
     Button_SetText(button, &text);
 }
 // Which of the ways out there are here.
@@ -120,7 +120,7 @@ void* OptionsDialog_Construct(void* place, App* app, bool fromMenu) {
     OptionsDialog* const dialog = static_cast<OptionsDialog*>(place);
     constexpr int kNumber = 2, kButtonText = 3, kMusicVolume = 0xE0, kSoundVolume = 0xE4, kSetScale = 0x40;
     {
-        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6F218C));
+        OwnText foot(g_textNothing), words(g_textNothing), heading(GameText(0x6F218C));
         Dialog_Construct(dialog, nullptr, nullptr, kNumber, true, &heading, &words, &foot, 0);
     }
     dialog->fromMenu = fromMenu;
@@ -128,9 +128,9 @@ void* OptionsDialog_Construct(void* place, App* app, bool fromMenu) {
     dialog->app = app;
     constexpr Colour kYellow{255, 255, 100, 255};
     Dialog_SetColor(dialog, kButtonText, &kYellow);
-    dialog->almanac = NamedButton(dialog, kAlmanac, Name(0x6EB7D4));
-    dialog->restart = NamedButton(dialog, kRestart, Name(0x6EDCE0));
-    dialog->menu = NamedButton(dialog, kMenu, Name(0x6EB7AC));
+    dialog->almanac = NamedButton(dialog, kAlmanac, GameText(0x6EB7D4));
+    dialog->restart = NamedButton(dialog, kRestart, GameText(0x6EDCE0));
+    dialog->menu = NamedButton(dialog, kMenu, GameText(0x6EB7AC));
     dialog->back = NewBack(dialog);
     dialog->music = NewSlider(dialog, kMusic);
     const float volume = static_cast<float>(CallVirtual<double>(app, kMusicVolume));
@@ -142,7 +142,7 @@ void* OptionsDialog_Construct(void* place, App* app, bool fromMenu) {
     ChooseButtons(dialog);
     for (int& lower : dialog->lower) lower = 0;
     dialog->labelFont = g_optionsFont;
-    OwnText scale(Name(0x6F21B0));
+    OwnText scale(GameText(0x6F21B0));
     CallVirtual<void>(dialog->labelFont, kSetScale, App_GetNumber(g_program, &scale, 1.0));
     return dialog;
 }
@@ -272,11 +272,11 @@ void RestartLevel(OptionsDialog* dialog) {
     if (App_IsPuzzle(app)) heading = 0x6F22B8, words = 0x6F22D0;
     else if (App_IsSpecialMode(app)) heading = 0x6F22E8, words = 0x6F2304;
     else if (App_IsSurvival(app)) heading = 0x6F2320, words = 0x6F233C;
-    OwnText head(Name(heading)), lines(Name(words));
+    OwnText head(GameText(heading)), lines(GameText(words));
     BaseDialog* asked;
-    { OwnText foot(Name(0x6EB2E8)); asked = AskWith(dialog->app, kAskRestart, head, lines, foot, 1); }
-    Rename(asked->left, Name(0x6F236C));
-    Rename(asked->right, Name(0x6EDC94));
+    { OwnText foot(GameText(0x6EB2E8)); asked = AskWith(dialog->app, kAskRestart, head, lines, foot, 1); }
+    Rename(asked->left, GameText(0x6F236C));
+    Rename(asked->right, GameText(0x6EDC94));
     if (CallVirtual<int>(asked, kDialogWait, 1) != kYes) return;
     Music_Stop(dialog->app->music);
     Sound_StopAll(dialog->app->sounds);

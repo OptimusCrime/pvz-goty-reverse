@@ -17,9 +17,9 @@ void* const kVoiceBaseTable = reinterpret_cast<void*>(0x702B8C);
 // What DirectSound answers when it can not copy, and the original's words for it.
 struct Refusal { std::uint32_t answer; const char* words; };
 const Refusal kRefusals[] = {
-    {0x8878000A, reinterpret_cast<const char*>(0x6FFFF8)}, {0x88780032, reinterpret_cast<const char*>(0x700070)}, {0x80070057, reinterpret_cast<const char*>(0x702100)},
-    {0x8007000E, reinterpret_cast<const char*>(0x702114)}, {0x887800AA, reinterpret_cast<const char*>(0x7000EC)}};
-const char* const kRefusedHeading = reinterpret_cast<const char*>(0x7020FC);
+    {0x8878000A, GameText(0x6FFFF8)}, {0x88780032, GameText(0x700070)}, {0x80070057, GameText(0x702100)},
+    {0x8007000E, GameText(0x702114)}, {0x887800AA, GameText(0x7000EC)}};
+constexpr GameTextAt kRefusedHeading{0x7020FC};
 }  // namespace
 
 void DSoundInstance_RehupPan(Voice* voice);

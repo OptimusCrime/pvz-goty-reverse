@@ -5,7 +5,7 @@ namespace pvzre {
 namespace {
 constexpr std::uint32_t kCoverTable = 0x6F1E70;
 constexpr int kLyingZombie = 30;  // the animation
-const char* const kPart = reinterpret_cast<const char*>(0x6EDFD8);
+constexpr GameTextAt kPart{0x6EDFD8};
 void FreeAnimation(DialogCover* cover) {
     if (!cover->animation) return;
     Reanim_RemoveFromPool(cover->app->effects->animations, cover->animation);

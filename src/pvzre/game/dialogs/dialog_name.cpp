@@ -18,7 +18,7 @@ VARIABLE(void*, g_nameFont, 0x72EC00)
 void* NameDialog_Construct(void* place, App* app, bool renames) {
     NameDialog* const dialog = static_cast<NameDialog*>(place);
     {
-        OwnText foot(Name(0x6EB2E8)), words(Name(0x6F24DC)), heading(Name(renames ? 0x6F24F0 : 0x6F2500));
+        OwnText foot(GameText(0x6EB2E8)), words(GameText(0x6F24DC)), heading(GameText(renames ? 0x6F24F0 : 0x6F2500));
         BaseDialog_Construct(dialog, app, renames ? kRename : kNewPlayer, true, &heading, &words, &foot, 2);
     }
     dialog->hears = app;

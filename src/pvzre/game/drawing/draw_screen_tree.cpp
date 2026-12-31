@@ -14,7 +14,6 @@ enum State { kGrows = 11, kSays = 12, kSaysAgain = 14 };
 enum Layer { kBehind = 1, kLeaves = 2, kFace = 3, kFront = 4 };
 constexpr std::uintptr_t kFigureFont = 0x72EF94;
 struct HitThing { void* what; int kind; };
-const char* Key(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
 
 // With the food in hand over it.
 bool IsPointed(Challenge* tree) {
@@ -34,7 +33,7 @@ void DrawWords(Challenge* tree, Graphics* g, int height) {
     const Shift at = height < 7 ? Shift{400, 152} : height < 12 ? Shift{395, 60} : Shift{390, 52};
     Graphics_DrawImage(g, PictureAt(0x72F6F0), at.x, at.y);
     MadeText words;
-    Text_FormatNumber(&words, Key(0x6ED2AC), tree->line);
+    Text_FormatNumber(&words, GameText(0x6ED2AC), tree->line);
     const Rect frame{at.x + 25, at.y + 6, 233, 144};
     Text_DrawWrapped(&words, &frame, &g_black, g, PictureAt(0x72EC00), kMiddle, false);
 }
@@ -47,8 +46,8 @@ float NumberSize(int time) {
 void DrawHeight(Graphics* g, int height, float size) {
     MadeText line;
     {
-        const OwnText pattern(Key(0x6ED2CC));
-        Text_ReplaceNumber(&line, &pattern, Key(0x6ED2C0), height);
+        const OwnText pattern(GameText(0x6ED2CC));
+        Text_ReplaceNumber(&line, &pattern, GameText(0x6ED2C0), height);
     }
     const int letters = CallVirtual<int>(PictureAt(kFigureFont), kFontWidth, static_cast<const Text*>(&line));
     const float width = static_cast<float>(static_cast<double>(letters) * size), tall = static_cast<float>(static_cast<double>(size) * FieldAt<int>(PictureAt(kFigureFont), 4));

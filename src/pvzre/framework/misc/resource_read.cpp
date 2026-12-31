@@ -86,13 +86,13 @@ bool ResourceManager_Fail(ResourceManager* manager, const Text* error) {
     Library_PrintNumber(number, "%d", line);
     String_AssignString(&manager->error, error);
     if (line > 0) {
-        LocalText start(Words(kOnLine));
+        LocalText start(GameText(kOnLine));
         LocalText whole([&](Text* t) { String_Concat(t, &start, number); });
         String_AppendString(&manager->error, &whole);
     }
     if (Length(LocalText([&](Text* t) { XMLParser_GetFileName(manager->xml, t); })) == 0) return false;
     LocalText file([&](Text* t) { XMLParser_GetFileName(manager->xml, t); });
-    LocalText start([&](Text* t) { String_ConcatCText(t, Words(kInFile), &file); });
+    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(kInFile), &file); });
     LocalText whole([&](Text* t) { String_Concat(t, &start, "'"); });
     String_AppendString(&manager->error, &whole);
     return false;
@@ -325,7 +325,7 @@ REPLACE(0x60D330, 0, ResourceManager_DoParseResources, ecx)
 bool ResourceManager_ParseList(ResourceManager* manager, const Text* path) {
     manager->xml = XMLParser_Construct(static_cast<XmlParser*>(Library_New(sizeof(XmlParser))));
     if (!CallVirtual<bool>(manager->xml, kOpenFile, path)) {
-        LocalText error([&](Text* t) { String_ConcatCText(t, Words(kFileNotFound), path); });
+        LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kFileNotFound), path); });
         ResourceManager_Fail(manager, &error);
     }
     LocalElement element;

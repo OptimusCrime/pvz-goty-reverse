@@ -107,7 +107,7 @@ Text* State_DefaultName(Text* result) {
     result->capacity = kLettersInside;
     result->size = 0;
     result->inside[0] = 0;
-    String_AssignLetters(result, reinterpret_cast<const char*>(0x6F9ADC), kLength);
+    String_AssignLetters(result, GameText(0x6F9ADC), kLength);
     return result;
 }
 REPLACE(0x51F800, 0, State_DefaultName, s0)

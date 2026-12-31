@@ -35,7 +35,7 @@ float Narrow(double value) { return static_cast<float>(value); }
 // A part of the scenery in its present state.
 struct Scenery : AnimationFrame {
     Scenery(Animation* stage, std::uintptr_t part) : AnimationFrame{kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, nullptr, nullptr, g_textNothing} {
-        Reanim_TrackState(stage, Reanim_TrackNumber(stage, Name(part)), this);
+        Reanim_TrackState(stage, Reanim_TrackNumber(stage, GameText(part)), this);
     }
     bool IsShown() const { return shown != -1.0f; }
     int Width() const { return CellsOf(picture).width - 1; }

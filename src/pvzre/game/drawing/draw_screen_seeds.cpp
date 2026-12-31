@@ -71,7 +71,7 @@ void SeedChooser_Draw(SeedChooser* chooser, Graphics* g) {
     if (!Board_PlantsAreChosen(board) || (board->intro && Intro_ChoosingSeeds(board->intro))) return;
     Graphics_DrawImage(g, PictureAt(0x72EF38), 0, 87);
     if (!App_IsTrial(chooser->app) && chooser->app->player->bought[kBank] > 0) Graphics_DrawImage(g, PictureAt(0x72F038), 459, 503);
-    DrawAbout(g, reinterpret_cast<const char*>(0x6F8F38), PictureAt(0x72F6FC), 229, 110, g_white);
+    DrawAbout(g, GameText(0x6F8F38), PictureAt(0x72F6FC), 229, 110, g_white);
     DrawPlaces(chooser, g);
     DrawSlots(chooser, g);
     DrawLying(chooser, g);

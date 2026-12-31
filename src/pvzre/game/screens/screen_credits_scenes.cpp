@@ -94,13 +94,13 @@ void UpdateFirst(const CreditScreen* screen, const Stage& stage) {
 }
 // The words are black on the light stage and white afterwards; those in the bubble are always black.
 void UpdateWords(const Stage& stage) {
-    AnimationTrack &words = stage.Track(stage.show, Name(0x6EDF2C)), &moreWords = stage.Track(stage.show, Name(0x6EDF34));
+    AnimationTrack &words = stage.Track(stage.show, GameText(0x6EDF2C)), &moreWords = stage.Track(stage.show, GameText(0x6EDF34));
     const Colour& colour = stage.At(124) > stage.show->at ? g_black : g_plainWhite;
     SetColour(words, colour);
     SetColour(moreWords, colour);
     if (Animation* const bubble = Reanim_FindInside(stage.show, kBubble)) {
-        for (const std::uintptr_t name : {0x6EDFE4, 0x6EDFF0, 0x6EDFFC}) SetColour(stage.Track(bubble, Name(name)), g_black);
-        stage.Track(bubble, Name(0x6EE008)).shake = stage.At(112) < stage.show->at ? 2.0f : 0.0f;
+        for (const std::uintptr_t name : {0x6EDFE4, 0x6EDFF0, 0x6EDFFC}) SetColour(stage.Track(bubble, GameText(name)), g_black);
+        stage.Track(bubble, GameText(0x6EE008)).shake = stage.At(112) < stage.show->at ? 2.0f : 0.0f;
     }
     if (stage.Passes(120)) stage.Add(kBeatWords);
 }
@@ -113,7 +113,7 @@ void MoveUnderBrain(CreditScreen* screen, const Stage& stage) {
     constexpr float kUnset = -10000, kRowY = 230;
     std::uint32_t& below = FieldAt<std::uint32_t>(screen, 0xB8);
     AnimationFrame scenery{kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, nullptr, nullptr, g_textNothing};
-    Reanim_TrackState(stage.show, Reanim_TrackNumber(stage.show, Name(0x6EDFA8)), &scenery);
+    Reanim_TrackState(stage.show, Reanim_TrackNumber(stage.show, GameText(0x6EDFA8)), &scenery);
     const float x = Narrow(scenery.x + 856.0);
     if (stage.Passes(188)) below = stage.Add(kUnderBrain, x, kRowY)->id;
     Particles* const system = reinterpret_cast<Pool<Particles>*>(screen->app->effects->particles)->Find(below);
@@ -167,7 +167,7 @@ Mouth MouthBetween(const CreditEntry& from, const CreditEntry& to, float share) 
 void Sing(const CreditScreen* screen, const Stage& stage, Mouth mouth) {
     Animation* const singer = Reanim_FindInside(stage.show, kSinger);
     if (!singer) return;
-    const char* const head = Name(0x6EDFD8);
+    const char* const head = GameText(0x6EDFD8);
     if (screen->scene == kThird && stage.At(255) < stage.show->at) {  // the last picture: both stand still
         stage.Track(singer, head).picture = g_headWinks;
         Animation* const other = Reanim_FindInside(stage.show, kSecondSinger);

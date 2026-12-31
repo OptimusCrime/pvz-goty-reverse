@@ -18,8 +18,7 @@ enum Page { kSurvival = 0, kMiniGames = 1, kPuzzles = 3 };
 enum Unlocking { kStillLocked = 1, kOpening = 2 };
 constexpr Colour kWhite{kFull, kFull, kFull, kFull};
 constexpr int kRows = 72, kDark = 92, kEven = 1;
-const char* Key(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
-const char* const g_unknownName = Key(0x6ED8C8), * const g_needsAdventure = Key(0x6ED940);
+constexpr GameTextAt g_unknownName{0x6ED8C8}, g_needsAdventure{0x6ED940};
 void* const& g_lockPicture = *reinterpret_cast<void* const*>(0x72F374), * const& g_openLockPicture = *reinterpret_cast<void* const*>(0x72EF98);
 
 MenuButton* ButtonOf(ChallengeScreen* screen, int row) { return static_cast<MenuButton*>(screen->games[row]); }
@@ -86,26 +85,26 @@ void DrawRecord(ChallengeScreen* screen, Graphics* g, int row, int record, int x
     } else if (IsOneOf(mode, Mode::VaseLast, Mode::ZombiePuzzleLast)) {
         MadeText run;
         {
-            const OwnText pattern(Key(0x6ED8E4));
-            Text_ReplaceNumber(&run, &pattern, Key(0x6EBD94), record);
+            const OwnText pattern(GameText(0x6ED8E4));
+            Text_ReplaceNumber(&run, &pattern, GameText(0x6EBD94), record);
         }
         const Rect frame{x, y + 15, 96, 200};
         Text_DrawWrapped(&run, &frame, &kWhite, g, PictureAt(0x72F314), kTextAbout, false);
         Text_DrawWrapped(&run, &frame, &red, g, PictureAt(0x72EDE4), kTextAbout, false);
     } else if (Between(mode, Mode::SurvivalFirst, Mode::SurvivalLast)) {
         MadeText flags;
-        Text_FormatCount(&flags, record, Key(0x6EC5C8), Key(0x6EC5B8));
+        Text_FormatCount(&flags, record, GameText(0x6EC5C8), GameText(0x6EC5B8));
         DrawAbout(g, Letters(&flags), PictureAt(0x72F314), x + 48, y + 48, kWhite);
         DrawAbout(g, Letters(&flags), PictureAt(0x72EDE4), x + 48, y + 48, red);
     }
 }
 const char* HintFor(ChallengeScreen* screen, Mode mode) {
     App* const app = screen->app;
-    if (screen->page == kPuzzles && Between(mode, Mode::VaseFirst, Mode::VaseLast)) return !App_AdventureDone(app) && mode == static_cast<Mode>(54) ? g_needsAdventure : Key(0x6ED95C);
-    if (screen->page == kPuzzles && Between(mode, Mode::ZombiePuzzleFirst, Mode::ZombiePuzzleLast)) return !App_AdventureDone(app) && mode == static_cast<Mode>(64) ? g_needsAdventure : Key(0x6ED97C);
+    if (screen->page == kPuzzles && Between(mode, Mode::VaseFirst, Mode::VaseLast)) return !App_AdventureDone(app) && mode == static_cast<Mode>(54) ? g_needsAdventure : GameText(0x6ED95C);
+    if (screen->page == kPuzzles && Between(mode, Mode::ZombiePuzzleFirst, Mode::ZombiePuzzleLast)) return !App_AdventureDone(app) && mode == static_cast<Mode>(64) ? g_needsAdventure : GameText(0x6ED97C);
     if (!App_AdventureDone(app) || App_IsTrial(app)) return g_needsAdventure;
-    if (Between(mode, Mode::SurvivalEndlessFirst, Mode::SurvivalLast)) return Key(0x6ED998);
-    return screen->page == kSurvival ? Key(0x6ED9B0) : screen->page == kMiniGames ? Key(0x6ED9CC) : nullptr;
+    if (Between(mode, Mode::SurvivalEndlessFirst, Mode::SurvivalLast)) return GameText(0x6ED998);
+    return screen->page == kSurvival ? GameText(0x6ED9B0) : screen->page == kMiniGames ? GameText(0x6ED9CC) : nullptr;
 }
 }  // namespace
 
@@ -143,13 +142,13 @@ REPLACE_VOID(0x432650, 12, ChallengeScreen_DrawButton, s0, s1, s2)
 void ChallengeScreen_Draw(ChallengeScreen* screen, Graphics* g) {
     Graphics_SetLinearBlend(g, true);
     Graphics_DrawImage(g, PictureAt(0x72F454), 0, 0);
-    DrawAbout(g, Key(screen->page == kSurvival ? 0x6ED8F8 : screen->page == kPuzzles ? 0x6ED904 : 0x6ED914), PictureAt(0x72F2EC), 400, 58, {220, 220, 220, kFull});
+    DrawAbout(g, GameText(screen->page == kSurvival ? 0x6ED8F8 : screen->page == kPuzzles ? 0x6ED904 : 0x6ED914), PictureAt(0x72F2EC), 400, 58, {220, 220, 220, kFull});
     const int page = screen->page, won = App_CountTrophies(screen->app, page), most = page == kSurvival ? 10 : page == kMiniGames ? 20 : page == kPuzzles ? 18 : 0;
     if (most) {
         MadeText trophies;
         {
             MadeText pattern;
-            Text_Translate(&pattern, Key(0x6ED928));
+            Text_Translate(&pattern, GameText(0x6ED928));
             Text_FormatNumbers(&trophies, Letters(&pattern), won, most);
         }
         DrawAbout(g, &trophies, PictureAt(0x72ED08), 739, 73, {kFull, 240, 0, kFull});

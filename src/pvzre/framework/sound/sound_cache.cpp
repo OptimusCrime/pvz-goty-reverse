@@ -53,7 +53,7 @@ REPLACE(0x62A190, 12, DSoundManager_CacheAsFile, ecx, s0, s1, s2)
 struct SharedCache;
 namespace {
 SharedCache* const g_shared = reinterpret_cast<SharedCache*>(0x7E37E0);
-const char* const kSoundKind = Name(0x701C1C);
+constexpr GameTextAt kSoundKind{0x701C1C};
 constexpr int kRoomForFormat = 0x12;
 }  // namespace
 bool SharedCache_IsConnected(SharedCache* cache);
@@ -103,7 +103,7 @@ bool DSoundManager_WriteToCache(SoundManager* manager, int sound, const Text* na
     if (!room.Unlock()) return false;
     OwnText kind(kSoundKind);
     FullPath path(name);
-    NameWith request(&path, Name(0x6FD974));
+    NameWith request(&path, GameText(0x6FD974));
     FullPath words(name);
     SharedCache_SendRequest(g_shared, &words, &kind, &request);
     return true;

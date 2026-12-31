@@ -26,7 +26,6 @@ void* const g_xmlTable = reinterpret_cast<void*>(0x701F48);
 constexpr int kGetLetter = 0x18, kPutLetter = 0x1C, kPutText = 0x20;  // places in it
 
 // What it complains about, as the original words it.
-const char* Words(std::uint32_t at) { return reinterpret_cast<const char*>(at); }
 constexpr std::uint32_t kUnableToOpen = 0x6FF430, kIllegalLetter = 0x6FF448, kInternalError = 0x6FF45C, kUnexpectedStart = 0x6FF46C, kUnexpectedEnd = 0x6FF488,
                         kNotTheStart = 0x6FF498, kEnd = 0x6FF4B0, kUnexpectedClose = 0x6FF4B8, kUnexpectedEndOfFile = 0x6FF4CC;
 
@@ -101,7 +100,7 @@ bool XMLParser_OpenFile(XmlParser* parser, const Text* path) {
         return true;
     }
     parser->line = 0;
-    LocalText error([&](Text* t) { String_ConcatCText(t, Words(kUnableToOpen), path); });
+    LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kUnableToOpen), path); });
     LocalText narrow([&](Text* t) { String_CopyForPath(t, &error); });
     XMLParser_Fail(parser, &narrow);
     return false;
@@ -159,7 +158,7 @@ private:
     using Add = bool(XmlParser*, XmlElement*, const Text*, const Text*);
     static void Empty(WideText& text) { WideString_AssignLetters(&text, u"", 0); }
     bool Complain(std::uint32_t message) {
-        LocalText error(Words(message));
+        LocalText error(GameText(message));
         XMLParser_Fail(&parser, &error);
         return false;
     }
@@ -240,8 +239,8 @@ private:
         if (slash == kNotFound && Length(section) == 0) return Refuse(kUnexpectedEnd);
         LocalText innermost([&](Text* t) { String_Part(t, &section, slash + 1, kWhole); });
         if (String_Compare(&innermost, 0, Length(innermost), Letters(element.value), Length(element.value)) != 0) {
-            LocalText first([&](Text* t) { String_ConcatCText(t, Words(kEnd), &element.value); });
-            LocalText second([&](Text* t) { String_Concat(t, &first, Words(kNotTheStart)); });
+            LocalText first([&](Text* t) { String_ConcatCText(t, GameText(kEnd), &element.value); });
+            LocalText second([&](Text* t) { String_Concat(t, &first, GameText(kNotTheStart)); });
             LocalText third([&](Text* t) { String_ConcatText(t, &second, &innermost); });
             LocalText error([&](Text* t) { String_Concat(t, &third, "'"); });
             XMLParser_Fail(&parser, &error);

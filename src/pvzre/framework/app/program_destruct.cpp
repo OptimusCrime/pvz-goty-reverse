@@ -36,7 +36,7 @@ constexpr std::uint32_t kListsAt = 0x714;
 // A question with yes and no about the graphics card; the game's own texts may replace the two that are here.
 int Ask(Program* program, std::uint32_t question, const char* questionName) {
     constexpr int kYesNoQuestion = 0x24;
-    LocalText usualHeading("Hardware Acceleration Confirmation"), headingName("HARDWARE_ACCEL_CONFIRMATION"), usualText(reinterpret_cast<const char*>(question)), textName(questionName);
+    LocalText usualHeading("Hardware Acceleration Confirmation"), headingName("HARDWARE_ACCEL_CONFIRMATION"), usualText(GameText(question)), textName(questionName);
     LocalText heading([&](Text* t) { SexyAppBase_GetString(program, t, &headingName, &usualHeading); });
     LocalText maker([&](Text* t) { String_CopyForPath(t, &program->maker); });
     LocalText start([&](Text* t) { String_Concat(t, &maker, " "); });

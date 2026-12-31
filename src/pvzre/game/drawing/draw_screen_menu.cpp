@@ -20,12 +20,11 @@ bool App_AdventureDone(App* app);
 int App_CountTrophies(App* app, int page);
 
 namespace {
-const char* Key(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
 Animation* AnimationOf(MainMenu* menu, std::uint32_t id) { return &menu->app->effects->animations->block[id & 0xFFFF]; }
 AnimationFrame PartNow(Animation* animation, const char* part) {
     constexpr float kNone = -10000;
     const int track = Reanim_TrackNumber(animation, part);
-    AnimationFrame frame{kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, nullptr, nullptr, Key(0x6EB2E8)};
+    AnimationFrame frame{kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, nullptr, nullptr, GameText(0x6EB2E8)};
     Reanim_TrackState(animation, track, &frame);
     return frame;
 }
@@ -35,7 +34,7 @@ void DrawFigure(Graphics* g, float x, float y, double addX, double addY, int fig
 void DrawLevel(MainMenu* menu, Graphics* g) {
     constexpr int kStages = 6, kTrialEnd = 25, kNumberColour = 5;
     const int pressed = menu->adventure->down && menu->adventure->over ? 1 : 0;
-    const AnimationFrame stone = PartNow(AnimationOf(menu, menu->animation), Key(0x6EE934));
+    const AnimationFrame stone = PartNow(AnimationOf(menu, menu->animation), GameText(0x6EE934));
     float stageX = static_cast<float>(static_cast<double>(pressed) + stone.x), stageY = static_cast<float>(static_cast<double>(pressed) + stone.y);
     float numberX = stageX;
     const float numberY = stageY;
@@ -70,7 +69,7 @@ void DrawVersion(Graphics* g) {
     Graphics_SetFont(g, PictureAt(0x72EC00));
     const Colour grey{200, 200, 200, kFull};
     Graphics_SetColor(g, &grey);
-    const OwnText version(Key(*reinterpret_cast<const bool*>(0x731C39) ? 0x6EEA18 : 0x6EEA48));
+    const OwnText version(GameText(*reinterpret_cast<const bool*>(0x731C39) ? 0x6EEA18 : 0x6EEA48));
     Graphics_DrawString(g, &version, 27, 594);
 }
 bool HasEveryTrophy(App* app) {
@@ -104,7 +103,7 @@ void MainMenu_DrawOverlay(MainMenu* menu, Graphics* g) {
     Graphics_Translate(g, menu->x + 800, 0);
     for (const std::uint32_t& flower : menu->flowers) Reanim_DrawAll(AnimationOf(menu, flower), g);
     if (FieldAt<bool>(menu->app, 0x11C)) DrawVersion(g);
-    const AnimationFrame trophy = PartNow(AnimationOf(menu, menu->animation), Key(0x6EEA68));
+    const AnimationFrame trophy = PartNow(AnimationOf(menu, menu->animation), GameText(0x6EEA68));
     if (menu->hasTrophy) DrawSunflower(menu, g, trophy);
     ToolTip_Draw(menu->toolTip, g);
 }
@@ -122,7 +121,7 @@ REPLACE_VOID(0x451A00, 0, GameSelector_DrawMoreWaysPanel, esi)
 namespace {
 // While the menu opens these three hang on the stone, moved by the pixel's part it is off.
 void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
-    const AnimationFrame stone = PartNow(animation, Key(0x6EE934));
+    const AnimationFrame stone = PartNow(animation, GameText(0x6EE934));
     const float restX = static_cast<float>(std::fmod(static_cast<double>(stone.x), 1.0)), restY = static_cast<float>(std::fmod(static_cast<double>(stone.y), 1.0));
     for (MenuButton* const* place : {&menu->options, &menu->quit, &menu->help}) {
         MenuButton* const button = *place;
@@ -135,8 +134,8 @@ void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
 void DrawName(MainMenu* menu, Animation* animation, Graphics* g) {
     constexpr std::uintptr_t kFont = 0x72EC00;
     MadeText name;
-    String_Concat(&name, Key(0x6EEC78), reinterpret_cast<const Text*>(menu->app->player));
-    const int track = Reanim_TrackNumber(animation, Key(0x6EEC7C));
+    String_Concat(&name, GameText(0x6EEC78), reinterpret_cast<const Text*>(menu->app->player));
+    const int track = Reanim_TrackNumber(animation, GameText(0x6EEC7C));
     float sign[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     Reanim_AttachMatrix(animation, sign, track);
     const float width = static_cast<float>(CallVirtual<int>(PictureAt(kFont), kFontWidth, static_cast<const Text*>(&name)));

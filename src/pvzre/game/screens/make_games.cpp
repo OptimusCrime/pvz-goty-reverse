@@ -18,7 +18,7 @@ ButtonWidget* NewButton(ChallengeScreen* screen, int id) {
     return button;
 }
 PictureButton* NewBack(ChallengeScreen* screen) {
-    OwnText name(Name(0x6ED890));
+    OwnText name(GameText(0x6ED890));
     PictureButton* const button = PictureButton_Make(kBack, ButtonPart(screen), &name, nullptr, g_smallButtonGlow, g_smallButton, g_smallButtonGlow);
     button->textDownX = button->textDownY = 1;
     SetTextColours(button, kSlate, kSlate);
@@ -26,10 +26,10 @@ PictureButton* NewBack(ChallengeScreen* screen) {
     return button;
 }
 void NamePage(ButtonWidget* button, int page) {
-    if (page == kHidden) return Rename(button, Name(0x6ED8A0));
-    OwnText pattern(Name(0x6ED8BC));
+    if (page == kHidden) return Rename(button, GameText(0x6ED8A0));
+    OwnText pattern(GameText(0x6ED8BC));
     MadeText name;
-    SetText(button->label, Text_ReplaceNumber(&name, &pattern, Name(0x6ED8B4), page));
+    SetText(button->label, Text_ReplaceNumber(&name, &pattern, GameText(0x6ED8B4), page));
 }
 void MakePageButton(ChallengeScreen* screen, int page) {
     ButtonWidget* const button = NewButton(screen, kFirstPage + page);
@@ -78,7 +78,7 @@ void* ChallengeScreen_Construct(void* place, App* app, int page) {
     screen->everything = false;
     screen->unlocking = screen->unlockTime = 0;
     screen->unlocked = -1;
-    LoadPictures(Name(0x6EB640));
+    LoadPictures(GameText(0x6EB640));
     screen->back = NewBack(screen);
     for (int i = 0; i < kPages; ++i) MakePageButton(screen, i);
     for (int row = 0; row < kGames; ++row) MakeGameButton(screen, row);

@@ -69,7 +69,7 @@ void SignFalls(MainMenu* menu, Animation* body) {
 // The menu has opened: its buttons take over from the pictures.
 void EndOpening(MainMenu* menu, Animation* body) {
     App* const app = menu->app;
-    for (const char* const track : {g_menuAdventure, g_menuStart, g_menuGames, g_menuPuzzles, g_menuSurvival}) Reanim_SetTrackGroup(body, track, -1);
+    for (const char* const track : std::initializer_list<const char*>{g_menuAdventure, g_menuStart, g_menuGames, g_menuPuzzles, g_menuSurvival}) Reanim_SetTrackGroup(body, track, -1);
     for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->faces, menu->achievements}) button->locked = false;
     for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->store, menu->almanac, menu->changePlayer, menu->faces, menu->achievements}) button->takesPointer = true;
     if (!app->player) {

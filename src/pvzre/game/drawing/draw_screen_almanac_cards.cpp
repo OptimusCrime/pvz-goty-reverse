@@ -7,8 +7,7 @@ bool Almanac_ZombieReadable(AlmanacScreen* almanac, ZombieKind kind);
 ORIGINAL(0x607010, Text*, Text_FormatLetters, (Text* result, const char* pattern, const char* letters), STACK(2) STACK(1) STACK(0))
 
 namespace {
-const char* At(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
-const char* const g_patternHeading = At(0x6EB354), * const g_patternDescription = At(0x6EB36C), * const g_patternCost = At(0x6EB380), * const g_patternName = At(0x6EB498);
+constexpr GameTextAt g_patternHeading{0x6EB354}, g_patternDescription{0x6EB36C}, g_patternCost{0x6EB380}, g_patternName{0x6EB498};
 void* Font() { return PictureAt(0x72F440); }
 int Spacing() { return CallVirtual<int>(Font(), kFontHeight); }
 
@@ -36,9 +35,9 @@ struct Unmarked : MadeText {
     explicit Unmarked(const Text& text) {
         {
             const OwnText nothing(g_noText);
-            Text_ReplaceName(this, &text, At(0x6EB448), &nothing);
+            Text_ReplaceName(this, &text, GameText(0x6EB448), &nothing);
         }
-        Replace(*this, At(0x6EB454), g_noText);
+        Replace(*this, GameText(0x6EB454), g_noText);
     }
 };
 int WidthOf(const Text& text) {
@@ -66,9 +65,9 @@ void PlaceSlider(AlmanacScreen* almanac, AlmanacCardWords& card, const Rect& fra
 }
 void SetRecharge(AlmanacCardWords& card, int recharge) {
     constexpr int kShort = 750, kLong = 3000;
-    String_AssignLetters(&card.recharge, At(0x6EB3AC), 46);
-    Replace(card.recharge, At(0x6EB3F0), At(recharge == kShort ? 0x6EB3DC : recharge == kLong ? 0x6EB404 : 0x6EB418));
-    Replace(card.recharge, At(0x6EB43C), At(0x6EB430));
+    String_AssignLetters(&card.recharge, GameText(0x6EB3AC), 46);
+    Replace(card.recharge, GameText(0x6EB3F0), GameText(recharge == kShort ? 0x6EB3DC : recharge == kLong ? 0x6EB404 : 0x6EB418));
+    Replace(card.recharge, GameText(0x6EB43C), GameText(0x6EB430));
 }
 // Cost and recharge stand side by side if each has the room, else below each other.
 void PlaceCostAndRecharge(AlmanacCardWords& card) {
@@ -102,17 +101,17 @@ void Almanac_DrawZombieCard(AlmanacScreen* almanac, Graphics* g) {
         card.how = 0;
     } else {
         constexpr int kMiddle = 5;
-        String_AssignLetters(&card.description, At(0x6EB45C), 33);
+        String_AssignLetters(&card.description, GameText(0x6EB45C), 33);
         card.how = kMiddle;
     }
-    if (almanac->zombie == ZombieKind::Yeti && IsYetiSecret(almanac->app->player)) String_AssignLetters(&card.name, At(0x6EB480), 21);
+    if (almanac->zombie == ZombieKind::Yeti && IsYetiSecret(almanac->app->player)) String_AssignLetters(&card.name, GameText(0x6EB480), 21);
     else Become(card.name, [&](Text* made) { return Text_FormatLetters(made, g_patternName, row.name); });
     TakeHeading(g, card, card.words);
     GraphicsCopy page(g);
     Graphics_ClipRectOf(&page, &card.words);
     page.y = card.scroll;
     card.height = DrawInk(&page, card.description, card.words, card.how, true);
-    PlaceSlider(almanac, card, card.words, At(0x72C8F8));
+    PlaceSlider(almanac, card, card.words, GameText(0x72C8F8));
     card.placed = true;
 }
 REPLACE_VOID(0x403610, 4, Almanac_DrawZombieCard, edi, s0)
@@ -135,7 +134,7 @@ void Almanac_DrawPlantCard(AlmanacScreen* almanac, Graphics* g) {
     card.words.height -= heading;
     if (almanac->plant != PlantKind::Imitater) {
         Become(card.cost, [&](Text* made) { return Text_FormatNumber(made, g_patternCost, row.cost); });
-        Replace(card.cost, At(0x6EB3A4), At(0x6EB39C));
+        Replace(card.cost, GameText(0x6EB3A4), GameText(0x6EB39C));
         SetRecharge(card, row.recharge);
         PlaceCostAndRecharge(card);
     }
@@ -144,7 +143,7 @@ void Almanac_DrawPlantCard(AlmanacScreen* almanac, Graphics* g) {
     page.y = card.scroll;
     const Rect frame{card.words.x, card.words.y, card.words.width, card.words.height - 4};
     card.height = DrawInk(&page, card.description, frame, 0, true);
-    PlaceSlider(almanac, card, frame, At(0x72C898));
+    PlaceSlider(almanac, card, frame, GameText(0x72C898));
     card.placed = true;
 }
 REPLACE_VOID(0x402930, 8, Almanac_DrawPlantCard, s0, s1)

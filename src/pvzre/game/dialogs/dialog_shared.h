@@ -141,7 +141,6 @@ void BaseDialog_SetButtonFont(BaseDialog* dialog, int enabledAt);
 inline void Add(Widget* to, void* child) { CallVirtual<void>(to, slot::Add, child); }
 inline void Remove(Widget* from, void* child) { CallVirtual<void>(from, slot::Remove, child); }
 inline void* ListenerOf(Dialog* dialog) { return &dialog->buttonListener; }
-inline const char* Name(std::uint32_t address) { return reinterpret_cast<const char*>(address); }  // of a text, in the original's own data
 constexpr int kScreenWidth = 800, kScreenHeight = 600;
 inline void SetTables(Dialog* dialog, std::uint32_t own, std::uint32_t listener) {
     SetTable(dialog, own);

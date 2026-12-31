@@ -179,7 +179,7 @@ void SayFailedAndEnd(Program* program, int answer) {
     {
         LocalText english("Failed to initialize DirectDraw: "), key("FAILED_INIT_DIRECTDRAW");
         LocalText kind([answer](Text* t) { Device_ResultToText(t, answer); });
-        LocalText start([&](Text* t) { String_Concat(t, &kind, Words(0x6EC86C)); });
+        LocalText start([&](Text* t) { String_Concat(t, &kind, GameText(0x6EC86C)); });
         LocalText details([&](Text* t) { String_ConcatText(t, &start, &program->device->error); });
         LocalText shown([&](Text* t) { String_CopyForPath(t, &details); });
         LocalText named([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });

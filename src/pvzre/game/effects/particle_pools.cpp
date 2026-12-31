@@ -66,7 +66,6 @@ EffectLink* NewLink(EffectList& list, std::uint32_t id) {
     ++list.count;
     return link;
 }
-const char* PoolName(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
 }  // namespace
 
 void List_AddFirst(EffectList* list, const std::uint32_t* id) {
@@ -122,9 +121,9 @@ REPLACE_VOID(0x44B0F0, 0, Particles_Empty, eax)
 
 // The pools themselves are empty records before.
 void ParticlePools_Construct(ParticlePools* pools) {
-    MakePool(pools->systems, 0xD172, PoolName(0x6F9F8C));
-    MakePool(pools->emitters, 0xDD69, PoolName(0x6F9FA0));
-    MakePool(pools->particles, 0xD172, PoolName(0x6F9FAC));
+    MakePool(pools->systems, 0xD172, GameText(0x6F9F8C));
+    MakePool(pools->emitters, 0xDD69, GameText(0x6F9FA0));
+    MakePool(pools->particles, 0xD172, GameText(0x6F9FAC));
     MakeStore(pools->particleLinks);
     MakeStore(pools->emitterLinks);
 }

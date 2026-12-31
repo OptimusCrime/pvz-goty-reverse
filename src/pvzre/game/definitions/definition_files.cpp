@@ -146,8 +146,8 @@ bool Definition_Load(const Text* name, const RecordLayout* layout, void* record)
     if (Compiled_ReadFile(&path, layout, static_cast<char*>(record))) return true;
     {
         OwnText words;
-        Text_FormatWord(&words, reinterpret_cast<const char*>(0x6EE650), CharactersOf(path));
-        App_ErrorBox(CharactersOf(words), reinterpret_cast<const char*>(0x6EE648));
+        Text_FormatWord(&words, GameText(0x6EE650), CharactersOf(path));
+        App_ErrorBox(CharactersOf(words), GameText(0x6EE648));
     }
     Library_Exit(0);
     return false;

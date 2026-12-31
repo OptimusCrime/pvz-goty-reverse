@@ -45,7 +45,6 @@ inline void*& g_pictureChocolateTool = *reinterpret_cast<void**>(0x72F060);
 inline void*& g_pictureGlove = *reinterpret_cast<void**>(0x72F140);
 inline void*& g_pictureMoneySign = *reinterpret_cast<void**>(0x72F8C8);
 inline void*& g_pictureTreeFood = *reinterpret_cast<void**>(0x72EDD8);
-const char* TextAt(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
 
 int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }
 void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour& colour) { CallVirtual<void>(font, kFontDraw, g, x, y, text, &colour, &g->look[kClipAt]); }
@@ -58,7 +57,7 @@ struct Translated : MadeWords {
 // So many of so many, in the words of the mode.
 struct CountOf : MadeWords {
     CountOf(const char* what, int now, int goal) {
-        const Translated word(what), pattern(TextAt(0x6EC834));
+        const Translated word(what), pattern(GameText(0x6EC834));
         Text_FormatThree(this, pattern.Letters(), now, goal, word.Letters());
     }
 };
@@ -100,16 +99,16 @@ void Board_DrawProgressMeter(Board* board, Graphics* g) {
     const int mode = static_cast<int>(app.mode);
     const bool match = app.mode == Mode::Beghouled || app.mode == Mode::BeghouledTwist, squirrel = app.board && mode == 49, zombiquarium = mode == 23;
     if (match) {
-        const CountOf count(TextAt(0x6EC828), board->challenge->points, kMatches);
+        const CountOf count(GameText(0x6EC828), board->challenge->points, kMatches);
         Words shown;
         String_Free(&shown);
         Text_Lookup(&shown, &count);
         const int half = WidthOf(g_fontMeter, &shown) / 2;
         DrawWith(g_fontMeter, g, width / 2 - half + kMeterX, kMeterTextY, &shown, kGold);
-    } else if (squirrel) DrawCount(g, width, TextAt(0x6EC84C), board->challenge->points, kMatchesOfBossLess);
-    else if (app.mode == Mode::SlotMachine) DrawCount(g, width, TextAt(0x6EC858), Between(board->sun, kSunGoal), kSunGoal);
-    else if (zombiquarium) DrawCount(g, width, TextAt(0x6EC858), Between(board->sun, kZombies), kZombies);
-    else if (IsZombiePuzzle(app)) DrawCount(g, width, TextAt(0x6EC860), board->challenge->points, kBrains);
+    } else if (squirrel) DrawCount(g, width, GameText(0x6EC84C), board->challenge->points, kMatchesOfBossLess);
+    else if (app.mode == Mode::SlotMachine) DrawCount(g, width, GameText(0x6EC858), Between(board->sun, kSunGoal), kSunGoal);
+    else if (zombiquarium) DrawCount(g, width, GameText(0x6EC858), Between(board->sun, kZombies), kZombies);
+    else if (IsZombiePuzzle(app)) DrawCount(g, width, GameText(0x6EC860), board->challenge->points, kBrains);
     else if (Board_MeterSections(board)) DrawFlags(board, g, width);
     Graphics_DrawImage(g, g_pictureMeterLevel, kLevelX, kMeterTextY);
     if (match || zombiquarium || squirrel || App_IsSlotMachine(board->app) || IsZombiePuzzle(app) || App_IsFinalBoss(board->app)) return;
@@ -128,7 +127,7 @@ void Assign(Text* text, const char* letters) {
 }
 
 void AssignNameWith(Text* name, const char* mode, const Text& count) {
-    const Translated words(mode), pattern(TextAt(0x6EC88C));
+    const Translated words(mode), pattern(GameText(0x6EC88C));
     MadeWords both;
     String_AssignPart(name, Text_FormatWords(&both, pattern.Letters(), words.Letters(), LettersOf(count)), 0, -1);
 }
@@ -139,9 +138,9 @@ void NameOf(Text* name, Board* board) {
     if (mode == 0) {
         MadeWords number;
         Level_FormatName(&number, board->level);
-        const Translated level(TextAt(0x6EC870));
+        const Translated level(GameText(0x6EC870));
         MadeWords withBlank, whole;
-        String_Concat(&withBlank, &level, TextAt(0x6EC86C));
+        String_Concat(&withBlank, &level, GameText(0x6EC86C));
         String_AssignPart(name, String_ConcatText(&whole, &withBlank, &number), 0, -1);
         return;
     }
@@ -150,10 +149,10 @@ void NameOf(Text* name, Board* board) {
         const int flags = Board_FlagsDone(board);
         if (flags <= 0) return Assign(name, words);
         MadeWords count, line;
-        Text_FormatCount(&count, flags, TextAt(0x6EC5C8), TextAt(0x6EC5B8));
+        Text_FormatCount(&count, flags, GameText(0x6EC5C8), GameText(0x6EC5B8));
         {
-            const Words pattern(TextAt(0x6EC878));
-            Text_ReplaceName(&line, &pattern, TextAt(0x6EC5D4), &count);
+            const Words pattern(GameText(0x6EC878));
+            Text_ReplaceName(&line, &pattern, GameText(0x6EC5D4), &count);
         }
         return AssignNameWith(name, words, line);
     }
@@ -162,8 +161,8 @@ void NameOf(Text* name, Board* board) {
         if (streak <= 0) return Assign(name, words);
         MadeWords line;
         {
-            const Words pattern(TextAt(0x6EC8A0));
-            Text_ReplaceNumber(&line, &pattern, TextAt(0x6EBD94), streak);
+            const Words pattern(GameText(0x6EC8A0));
+            Text_ReplaceNumber(&line, &pattern, GameText(0x6EBD94), streak);
         }
         return AssignNameWith(name, words, line);
     }
@@ -211,7 +210,7 @@ void Board_DrawGardenTools(Board* board, Graphics* g) {
         const auto drawLeft = [&](int left) {
             MadeWords count;
             {
-                const Translated pattern(TextAt(0x6EC8B4));
+                const Translated pattern(GameText(0x6EC8B4));
                 Text_FormatNumber(&count, pattern.Letters(), left);
             }
             Text_DrawCentred(&count, g_fontName, x + 64, g, y + 65, 1, g_white.red, g_white.green, g_white.blue, g_white.alpha);

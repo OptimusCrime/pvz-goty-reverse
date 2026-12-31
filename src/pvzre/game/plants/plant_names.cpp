@@ -16,10 +16,10 @@ struct OwnedText : Text { OwnedText() { capacity = 0; } ~OwnedText() { if (capac
 void MakeEmpty(Text* text) { text->capacity = 15; text->size = 0; text->inside[0] = 0; }
 const char* LettersOf(const Text& text) { return text.capacity >= 16 ? text.elsewhere : text.inside; }
 // Patterns and names in the original's data.
-const char* const kNamePattern = reinterpret_cast<const char*>(0x6EB498);
-const char* const kToolTipPattern = reinterpret_cast<const char*>(0x6F2D44);
-const char* const kImitatedText = reinterpret_cast<const char*>(0x6F2D30);
-const char* const kPlantMark = reinterpret_cast<const char*>(0x6F2D28);
+constexpr GameTextAt kNamePattern{0x6EB498};
+constexpr GameTextAt kToolTipPattern{0x6F2D44};
+constexpr GameTextAt kImitatedText{0x6F2D30};
+constexpr GameTextAt kPlantMark{0x6F2D28};
 
 void LookUp(Text* result, Text* key, const char* pattern, PlantKind type) {
     Text_FormatWord(key, pattern, g_plantRows[static_cast<int>(type)].name);

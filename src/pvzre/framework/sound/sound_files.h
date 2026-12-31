@@ -8,7 +8,6 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {
-inline const char* Name(std::uint32_t address) { return reinterpret_cast<const char*>(address); }  // of a text of the original's
 
 struct SoundFile { void* unused[2]; void* onDisk; };
 SoundFile* PakFileSound_Open(const char* name, const char* how);
@@ -19,7 +18,7 @@ int PakFileSound_Read(void* room, int size, int count, SoundFile* file);
 int PakFileSound_AtEnd(SoundFile* file);
 int PakFileSound_SeekCallback(SoundFile* maybeFile, int offset, int offsetAbove, int from);  // as the ogg library calls it: with a distance of 64 bits
 enum SeekFrom : int { kFromStart = 0, kFromEnd = 2 };
-inline const char* const kToRead = Name(0x6EE4F0);
+inline constexpr GameTextAt kToRead{0x6EE4F0};
 
 // Files the game writes itself.
 void File_MakeFolders(const Text* path);
@@ -27,24 +26,24 @@ Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
 Text* File_GetFileName(Text* result, const Text* path, bool withoutEnding);
 ORIGINAL(0x421E90, Text*, Text_JoinLetters, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
 ORIGINAL(0x421F40, Text*, Text_Join, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-inline const char* const kToWrite = Name(0x6EE534);
+inline constexpr GameTextAt kToWrite{0x6EE534};
 
 inline void String_Assign(Text* text, const Text* from) { String_AssignPart(text, from, 0, -1); }
 inline int LengthOf(const Text& text) { return static_cast<int>(text.size); }
 struct TextCopy : OwnText { explicit TextCopy(const Text* from) : OwnText("") { String_Assign(this, from); } };
 struct NameWith : MadeText { NameWith(const Text* name, const char* ending) { Text_JoinLetters(this, name, ending); } };
-inline const char* const kWavEnding = Name(0x7020D8);
-inline const char* const kMp3Ending = Name(0x7020E8);
-inline const char* const kOggEnding = Name(0x7020F0);
-inline const char* const kAuEnding = Name(0x7020F8);
+inline constexpr GameTextAt kWavEnding{0x7020D8};
+inline constexpr GameTextAt kMp3Ending{0x7020E8};
+inline constexpr GameTextAt kOggEnding{0x7020F0};
+inline constexpr GameTextAt kAuEnding{0x7020F8};
 // The names of the parts of a wav.
 constexpr int kTagLength = 4;
-inline const char* const kRiffTag = Name(0x7020A0);
-inline const char* const kWaveTag = Name(0x7020A8);
-inline const char* const kFormatTag = Name(0x7020B0);
-inline const char* const kDependsTag = Name(0x7020B8);  // the original's own: made from another file, whose name and time follow
-inline const char* const kXorTag = Name(0x7020C0);      // the original's own: a byte that is laid over the samples
-inline const char* const kDataTag = Name(0x7020C8);
+inline constexpr GameTextAt kRiffTag{0x7020A0};
+inline constexpr GameTextAt kWaveTag{0x7020A8};
+inline constexpr GameTextAt kFormatTag{0x7020B0};
+inline constexpr GameTextAt kDependsTag{0x7020B8};  // the original's own: made from another file, whose name and time follow
+inline constexpr GameTextAt kXorTag{0x7020C0};      // the original's own: a byte that is laid over the samples
+inline constexpr GameTextAt kDataTag{0x7020C8};
 
 // How samples are kept; the record of Windows.
 struct SoundFormat {

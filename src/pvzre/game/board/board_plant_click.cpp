@@ -35,8 +35,8 @@ PlantsOn OnSquare(Board* board, int column, int row) {
 void AdvisePicture(Board* board, int column, int row) {
     Text name, pattern, text;
     Plant_Name(&name, Challenge_ArtPlant(board->challenge, row, column), PlantKind::None);
-    String_FromC(&pattern, reinterpret_cast<const char*>(0x6EC420));
-    Text_ReplaceName(&text, &pattern, reinterpret_cast<const char*>(0x6EC418), &name);
+    String_FromC(&pattern, GameText(0x6EC420));
+    Text_ReplaceName(&text, &pattern, GameText(0x6EC418), &name);
     String_Free(&pattern);
     if (!board->adviceShown[10]) Board_ShowAdviceOnce(10, board, kStyleHint, &text);
     String_Free(&text);

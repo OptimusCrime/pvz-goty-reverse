@@ -52,7 +52,7 @@ int Text_DrawWrapped(const Text* text, const Rect* frame, const Colour* colour, 
 int Text_DrawLines(Graphics* g, const Text* text, const Rect* frame, void* font, int how, bool draws, bool all, int red, int green, int blue, int alpha);
 
 inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
-inline const char* const g_partStands = reinterpret_cast<const char*>(0x6EDFD8);  // the first part of most animations
+inline constexpr GameTextAt g_partStands{0x6EDFD8};  // the first part of most animations
 inline void* PictureAt(std::uintptr_t variable) { return *reinterpret_cast<void**>(variable); }
 enum TextPlace { kTextAt = 0, kTextBefore = 1, kTextAbout = 2 };
 constexpr int kWindowWidth = 800, kWindowHeight = 600;

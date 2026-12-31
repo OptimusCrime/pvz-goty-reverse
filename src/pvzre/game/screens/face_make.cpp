@@ -167,7 +167,7 @@ void Zombatar_SavePicture(Zombatar* screen) {
     file.pixels = CallVirtual<std::uint32_t*>(picture, kGetPixels);
     MadeText folder, path;
     Program_DesktopFolder(g_program, &folder);
-    Text_FormatPath(&path, Name(0x6FAB98), Letters(&folder), screen->app->player->madeFaces);
+    Text_FormatPath(&path, GameText(0x6FAB98), Letters(&folder), screen->app->player->madeFaces);
     ImageLib_WriteJpeg(&path, &file, kQuality);
     file.pixels = nullptr;  // they are the picture's
     Delete(picture);
@@ -198,13 +198,13 @@ void LoadGroup(const char* name) {
 ZombatarDialog* ZombatarDialog_Construct(ZombatarDialog* dialog, App* app) {
     constexpr int kNumber = 51;
     {
-        OwnText foot(Name(0x6EB2E8)), words(Name(0x6EB2E8)), heading(Name(0x6FACFC));
+        OwnText foot(GameText(0x6EB2E8)), words(GameText(0x6EB2E8)), heading(GameText(0x6FACFC));
         BaseDialog_Construct(dialog, app, kNumber, true, &heading, &words, &foot, 0);
     }
     SetTables(dialog, kDialogTable, kListenerTable);
     dialog->app = app;
-    LoadGroup(Name(0x6EB300));
-    LoadGroup(Name(0x6EE8CC));
+    LoadGroup(GameText(0x6EB300));
+    LoadGroup(GameText(0x6EE8CC));
     dialog->zombieX = 80;
     dialog->zombieY = 350;
     dialog->zombie = nullptr;

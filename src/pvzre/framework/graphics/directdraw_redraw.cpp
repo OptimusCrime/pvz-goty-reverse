@@ -13,7 +13,7 @@ THIS_AND(0x445DF0, bool, String_IsEmpty, (const Text* text), )
 constexpr int kLockToRead = 0x11;
 constexpr std::uintptr_t kInWindowName = 0x6FD260, kToBackName = 0x6FD270, kFlipName = 0x6FD28C, kOnScreenName = 0x6FD2A8;  // for error messages
 
-bool Went(DDInterface* drawing, int answer, std::uintptr_t what) { return !DDInterface_SetErrorText(drawing, answer, reinterpret_cast<const char*>(what)); }
+bool Went(DDInterface* drawing, int answer, std::uintptr_t what) { return !DDInterface_SetErrorText(drawing, answer, GameText(what)); }
 bool IsOn(const DDInterface* drawing, AppField field) { return OfApp<bool>(drawing, field); }
 
 // From one place to another, whole or in parts.

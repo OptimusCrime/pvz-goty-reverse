@@ -19,7 +19,7 @@ void GameApp_ShowCreditScreen(App* app);
 Animation* Attachment_FirstReanim(std::uint32_t* attached);
 
 namespace {
-inline const char* const g_partTongue = reinterpret_cast<const char*>(0x6EE014);
+inline constexpr GameTextAt g_partTongue{0x6EE014};
 constexpr int kAdd = 0xC, kRemove = 0x10, kTitleDone = 0x1A8, kSetVolume = 0xF0;  // places in tables of functions
 constexpr int kReplay = 0, kMenu = 1, kReturn = 13, kEscape = 27, kSpace = 32;
 constexpr int kSingerZombie = 0x7B, kTongueEvery = 4, kNotDrawn = -1;

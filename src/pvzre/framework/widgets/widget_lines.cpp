@@ -13,8 +13,8 @@ THIS_AND(0x55D850, void, LineColours_Assign, (Row<Colour>* colours, const Row<Co
 namespace {
 constexpr int kNone = -1, kTextColour = 2;
 constexpr int kBarSetMost = 0x11C, kSortKey = 0x118;
-const char* const g_noText = reinterpret_cast<const char*>(0x6EDF14);  // what the other columns get for a new line
-const char* const g_fillLetter = reinterpret_cast<const char*>(0x6FBF48);  // in front of short sort keys
+constexpr GameTextAt g_noText{0x6EDF14};  // what the other columns get for a new line
+constexpr GameTextAt g_fillLetter{0x6FBF48};  // in front of short sort keys
 template <class Act> void ForColumns(List* list, Act act) {  // from the first one on
     while (list->before) list = list->before;
     for (; list; list = list->next) act(list);

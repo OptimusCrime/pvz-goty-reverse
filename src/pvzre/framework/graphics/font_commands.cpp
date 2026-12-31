@@ -6,7 +6,6 @@
 
 namespace pvzre::graphics {
 namespace {
-const char* At(std::uintptr_t text) { return reinterpret_cast<const char*>(text); }
 using DefineMap = Tree<Text, Element*>;
 struct NamedText { Text name, value; };
 struct LetterPair { char from, to; };
@@ -77,7 +76,7 @@ Element* NewList() { return ListElement_Construct(Library_New(kListSize)); }
 
 bool Say(FontData* data, std::uintptr_t message) {
     OwnText text;
-    String_FromC(&text, At(message));
+    String_FromC(&text, GameText(message));
     return CallVirtual<bool>(data, kParserError, static_cast<const Text*>(&text));
 }
 bool ToInteger(const Text& text, int* number) {
@@ -137,7 +136,7 @@ bool DefineValue(Line& line) {
 
 void AddNumber(Element* list, int number) {
     OwnText text;
-    Text_FormatNumber(&text, At(0x6EDB50), number);
+    Text_FormatNumber(&text, GameText(0x6EDB50), number);
     Element* element = TextElement_Construct(Library_New(kWordSize), &text);
     Elements_AddLast(&list->list, &element);
 }
@@ -298,7 +297,7 @@ bool SetPicture(Line& line) {
     SharedImageRef picture;
     {
         OwnText variant;
-        String_FromC(&variant, At(0x6EB2E8));
+        String_FromC(&variant, GameText(0x6EB2E8));
         CallVirtual<void*>(line.data->program, kProgramGetPicture, &picture, static_cast<const Text*>(&path), static_cast<const Text*>(&variant), &isNew);
     }
     String_AssignString(&layer->pictureName, &path);
@@ -308,7 +307,7 @@ bool SetPicture(Line& line) {
         if (isNew) {
             CallVirtual<void>(image, kPictureBitsChanged);
             OwnText how, whole;
-            String_FromC(&how, At(0x6FDA88));
+            String_FromC(&how, GameText(0x6FDA88));
             Image* named = SharedImageRef_GetImage(&picture);
             CallVirtual<void>(named, kPictureNamed, static_cast<const Text*>(File_GetFullPath(&whole, &path)), static_cast<const Text*>(&how));
         }
@@ -440,7 +439,7 @@ bool FontData_HandleCommand(FontData* data, const Element* list) {
     OwnText name;
     String_Copy(&name, &line.Part(0)->text);
     for (const Command& command : kCommands) {
-        if (Library_CompareNoCase(LettersOf(name), At(command.name)) != 0) continue;
+        if (Library_CompareNoCase(LettersOf(name), GameText(command.name)) != 0) continue;
         if (line.parts.Count() != command.parts) line.wrongCount = true;
         else if (!command.run(line)) return false;
         std::uintptr_t message = 0;

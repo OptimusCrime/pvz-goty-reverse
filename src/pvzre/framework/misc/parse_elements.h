@@ -49,6 +49,5 @@ struct LocalList : ListElement {
 };
 template <class T> T* NewElement() { return static_cast<T*>(Library_New(sizeof(T))); }
 // Texts of the program itself, by their place.
-inline const char* Words(std::uint32_t at) { return reinterpret_cast<const char*>(at); }
 }  // namespace misc
 }  // namespace pvzre

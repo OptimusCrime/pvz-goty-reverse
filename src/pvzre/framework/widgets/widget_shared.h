@@ -140,7 +140,7 @@ Widget* Widget_Construct(Widget* widget);
 THIS_AND(0x5BAF20, void*, SystemFont_Construct, (void* room, App* app, const Text* name, int size, int bold, int script, int slanted, int underlined), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
 THIS_AND(0x405F00, void, Label_FromLetters, (Text* text, const char* from), STACK(1))
 THIS_AND(0x401AE0, void, Label_Free, (Text* text), )
-inline const char* const g_fallbackFont = reinterpret_cast<const char*>(0x6EBC74);  // name of a font of the system
+inline constexpr GameTextAt g_fallbackFont{0x6EBC74};  // name of a font of the system
 inline App*& g_program = *reinterpret_cast<App**>(0x731CDC);
 THIS_AND(0x5E0480, void, Program_SetPointer, (App* app, Pointer kind), STACK(1))
 struct PaperCopy : Graphics {  // drawing on it leaves the state of the first one alone

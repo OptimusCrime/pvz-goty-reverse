@@ -23,7 +23,7 @@ enum class Words : std::uintptr_t {
     Create = 0x6FCF0C, CreateEx = 0x6FCF20, FindOld = 0x6FCFDC, Wanted = 0x6FCFFC, Shape = 0x6FD028, Window = 0x6FD054, WindowPrimary = 0x6FD080, WindowDrawing = 0x6FD0A0, WindowClipper = 0x6FD0C4, Screen = 0x6FD0DC, Shown = 0x6FD108,
     TakeScreen = 0x6FD134, SetMode = 0x6FD154, ScreenPrimary = 0x6FD170, NextSurface = 0x6FD194, ScreenDrawing = 0x6FD1A8, ScreenClipper = 0x6FD1D0, Buffer = 0x6FD1EC, OldCursor = 0x6FD218, NewCursor = 0x6FD234, NoCard = 0x6FD250
 };
-const char* Letters(Words words) { return reinterpret_cast<const char*>(words); }
+const char* Letters(Words words) { return GameText(static_cast<std::uint32_t>(words)); }
 
 THIS_AND(0x612320, void, Ratio_Set, (Proportion* proportion, int across, int down), STACK(2) STACK(1))
 THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))

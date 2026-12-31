@@ -37,7 +37,7 @@ bool Same(const Text* a, const Text* b) { return String_Compare(a, 0, static_cas
 
 int AddLine(UserDialog* dialog, const Text* line) { return CallVirtual<int>(dialog->names, list_slot::AddLine, line, false); }
 void AddLineForNew(UserDialog* dialog) {
-    TranslatedText line(Name(kCreateNew));
+    TranslatedText line(GameText(kCreateNew));
     AddLine(dialog, &line);
 }
 void Select(UserDialog* dialog, int row) { CallVirtual<void>(dialog->names, list_slot::SetSelected, row); }
@@ -52,7 +52,7 @@ template <class Part> UserDialog* From(Part* part, int place) { return reinterpr
 void* UserDialog_Construct(void* place, App* app) {
     UserDialog* const dialog = static_cast<UserDialog*>(place);
     {
-        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6FA0CC));
+        OwnText foot(g_textNothing), words(g_textNothing), heading(GameText(0x6FA0CC));
         BaseDialog_Construct(dialog, app, kNumber, true, &heading, &words, &foot, 2);
     }
     SetUserTables(dialog);
@@ -62,8 +62,8 @@ void* UserDialog_Construct(void* place, App* app) {
     dialog->names->framed = true;
     dialog->names->align = 1;
     dialog->names->lineHeight = 24;
-    dialog->rename = NamedButton(dialog, kRename, Name(0x6FA0DC));
-    dialog->remove = NamedButton(dialog, kRemove, Name(0x6FA0EC));
+    dialog->rename = NamedButton(dialog, kRename, GameText(0x6FA0DC));
+    dialog->remove = NamedButton(dialog, kRemove, GameText(0x6FA0EC));
 
     // The one who plays now stands first.
     dialog->count = 0;

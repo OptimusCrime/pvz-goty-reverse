@@ -49,12 +49,12 @@ void AddAchievements(AwardScreen* screen) {
 struct NotePictures { std::uint32_t ground, note; };
 constexpr std::uint32_t kPaper = 0x6EB68C, kDay = 0x6EB6B8, kNight = 0x6EB704;
 void LoadNote(const NotePictures& pictures) {
-    LoadPictures(Name(pictures.ground));
-    LoadPictures(Name(kPaper));
-    LoadPictures(Name(pictures.note));
+    LoadPictures(GameText(pictures.ground));
+    LoadPictures(GameText(kPaper));
+    LoadPictures(GameText(pictures.note));
 }
 void LoadGroups(const AwardScreen* screen, int level) {
-    LoadPictures(Name(0x6EB65C));
+    LoadPictures(GameText(0x6EB65C));
     if (screen->kind == kCreditsNote) return LoadNote({0x6EB674, 0x6EB6A4});
     if (screen->kind == kHelpNote) return LoadNote({kDay, 0x6EB6D0});
     if (screen->app->mode != Mode::Adventure) return;
@@ -78,7 +78,7 @@ StoneButton* NewLarge(AwardScreen* screen, int y) {
 }
 StoneButton* NewToMenu(AwardScreen* screen) {
     StoneButton* const button = NewStoneButton(kToMenu);
-    SetLabel(button, Name(0x6EB780));
+    SetLabel(button, GameText(0x6EB780));
     DressAsSmall(button);
     Put(button, 677, 16, 111, 26);
     button->parent = AsWidget(screen);
@@ -86,7 +86,7 @@ StoneButton* NewToMenu(AwardScreen* screen) {
     return button;
 }
 void DressForCredits(StoneButton* button) {
-    SetLabel(button, Name(0x6EB79C));
+    SetLabel(button, GameText(0x6EB79C));
     button->pictureDisabled = button->bright = nullptr;
     Dress(button, {g_creditsPlay, nullptr, nullptr}, g_fontHouse20, kWhite, kGold);
     Put(button, 325, 505, 190, 73);
@@ -101,16 +101,16 @@ void NameButtons(AwardScreen* screen, int level, bool achievements) {
     App* const app = screen->app;
     if (screen->kind == kCreditsNote) return DressForCredits(goOn);
     if (screen->kind == kHelpNote || app->mode != Mode::Adventure) {
-        SetLabel(goOn, Name(kMenu));
+        SetLabel(goOn, GameText(kMenu));
         return Hide(Stone(screen->menu));
     }
     if (level == 1 && HasFinished(app->player)) {
         const int which = kAdventureWon;
         Achievements_Unlock(&which, app, &achievements);
-        SetLabel(goOn, Name(kContinue));
+        SetLabel(goOn, GameText(kContinue));
         return Hide(Stone(screen->menu));
     }
-    SetLabel(goOn, Name(level == 15 ? kSeeAlmanac : IsOneOf(level, 25, 35, 45) ? kContinue : kNextLevel));
+    SetLabel(goOn, GameText(level == 15 ? kSeeAlmanac : IsOneOf(level, 25, 35, 45) ? kContinue : kNextLevel));
 }
 }  // namespace
 
@@ -126,7 +126,7 @@ void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) 
     screen->showsAchievements = achievements;
     screen->time = 0;
     if (achievements) {
-        LoadPictures(Name(0x6EB640));
+        LoadPictures(GameText(0x6EB640));
         AddAchievements(screen);
     }
     const int level = app->player->level;
@@ -149,7 +149,7 @@ void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) 
         screen->hasMenu = !toMenu->hidden;
         Hide(Stone(screen->start));
         Hide(toMenu);
-        SetLabel(next, Name(0x6EB7C0));
+        SetLabel(next, GameText(0x6EB7C0));
     }
     if (AwardScreen_IsNote(screen)) {
         Music_Stop(app->music);

@@ -13,6 +13,7 @@
 // the function's declaration above them to make up arguments.
 #include <cstdint>
 #include <type_traits>
+#include "game_text.h"
 
 namespace pvzre {
 struct Replacement { std::uint32_t address; const char* name; void (*entry)(); };

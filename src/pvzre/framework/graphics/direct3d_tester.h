@@ -27,14 +27,14 @@ struct TestFailure {
     ~TestFailure() { String_Free(&what); }
 };
 void D3DTester_CheckResult(int answer, const char* what);
-inline void MustWork(int answer, std::uintptr_t what) { D3DTester_CheckResult(answer, reinterpret_cast<const char*>(what)); }
+inline void MustWork(int answer, std::uintptr_t what) { D3DTester_CheckResult(answer, GameText(what)); }
 
 bool D3DTester_SetError(Tester* tester, const Text* error);
 bool D3DTester_SetNotice(Tester* tester, const Text* notice);
 // The same with words of the original's own data.
 template <bool (*set)(Tester*, const Text*)> bool Say(Tester* tester, std::uintptr_t words) {
     OwnText text;
-    String_AssignLetters(&text, reinterpret_cast<const char*>(words));
+    String_AssignLetters(&text, GameText(words));
     return set(tester, &text);
 }
 inline bool SayError(Tester* tester, std::uintptr_t words) { return Say<D3DTester_SetError>(tester, words); }

@@ -19,7 +19,7 @@ ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16
 
 bool Fail(CommandParser* parser, const Text& error) { return CallVirtual<bool>(parser, slot::Error, &error); }
 bool Fail(CommandParser* parser, std::uint32_t message) {
-    LocalText error(Words(message));
+    LocalText error(GameText(message));
     return Fail(parser, error);
 }
 DataElement* Meaning(CommandParser* parser, const Text& name) { return CallVirtual<DataElement*>(parser, slot::Meaning, &name); }
@@ -99,7 +99,7 @@ REPLACE(0x610520, 8, DescParser_Unquote, ecx, s0, s1)
 
 namespace {
 bool FailUnknown(CommandParser* parser, const Text& word) {
-    LocalText start([&](Text* t) { String_ConcatCText(t, Words(0x701DF0), &word); });
+    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(0x701DF0), &word); });
     LocalText error([&](Text* t) { String_Concat(t, &start, "\""); });
     Fail(parser, error);
     return false;
@@ -326,7 +326,7 @@ bool DescParser_LoadDescriptor(CommandParser* parser, const Text* path) {
     String_Erase(&parser->error, 0, kWhole);
     WideString_AssignLetters(&command, u"", 0);
     if (!EncodingParser_OpenFile(parser, path)) {
-        LocalText error([&](Text* t) { String_ConcatCText(t, Words(kUnableToOpen), path); });
+        LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kUnableToOpen), path); });
         return Fail(parser, error);
     }
     while (good && !CallVirtual<bool>(parser, slot::AtEnd)) {

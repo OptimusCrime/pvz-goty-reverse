@@ -96,14 +96,14 @@ void DrawPageNumber(Zombatar* screen, Graphics* g) {
     Paper_SetFont(g, g_pictureButtonFont);
     MadeText words;
     {
-        TranslatedText pattern(Name(0x6FAB68));
+        TranslatedText pattern(GameText(0x6FAB68));
         Text_FormatNumbers(&words, Letters(&pattern), screen->page, screen->pages);
     }
     Paper_Write(g, &words, MiddleOfArrows(screen) - 15, HeightOfArrows(screen) + 50);
 }
 void DrawSkinWords(Zombatar* screen, Graphics* g) {
     const Rect room{screen->place.width / 2 - 200, 160, 500, 100};
-    OwnText name(Name(0x6FAB78));
+    OwnText name(GameText(0x6FAB78));
     void* const font = g_dialogLinesFont;
     FoundText words(&name);
     Text_DrawLines(g, &words, &room, font, kCentred, true, false, kGold.red, kGold.green, kGold.blue, 175);
@@ -124,14 +124,14 @@ void WriteCentred(Graphics* g, const char* name, void* const& font, int x, int y
 }
 void DrawQuestion(Zombatar* screen, Graphics* g) {
     constexpr Colour kWhite{255, 255, 255, 255};
-    WriteCentred(g, Name(0x6FAA70), g_questionFont, screen->place.width / 2, 160, kGold);
+    WriteCentred(g, GameText(0x6FAA70), g_questionFont, screen->place.width / 2, 160, kGold);
     {
         const Rect room{screen->place.width / 2 - 245, 200, 500, 100};
-        OwnText words(Name(0x6FAA94));
+        OwnText words(GameText(0x6FAA94));
         Text_DrawWrapped(&words, &room, &kWhite, g, g_explainFont, kCentred, false);
     }
-    WriteCentred(g, Name(0x6FAAB8), g_pictureButtonFont, screen->place.width / 2 - 110, 310, kWhite);
-    WriteCentred(g, Name(0x6FAAD8), g_pictureButtonFont, screen->place.width / 2 + 130, 310, kWhite);
+    WriteCentred(g, GameText(0x6FAAB8), g_pictureButtonFont, screen->place.width / 2 - 110, 310, kWhite);
+    WriteCentred(g, GameText(0x6FAAD8), g_pictureButtonFont, screen->place.width / 2 + 130, 310, kWhite);
     Draw(screen->back, g);
     Draw(screen->finish, g);
 }
@@ -162,13 +162,13 @@ void DrawFaceNumber(Zombatar* screen, Graphics* g) {
     Paper_SetColour(g, &g_white);
     if (!screen->app->player) return;
     MadeText number;
-    Text_FormatNumbers(&number, Name(0x6FAAF4), screen->shown + 1, screen->app->player->madeFaces);
+    Text_FormatNumbers(&number, GameText(0x6FAAF4), screen->shown + 1, screen->app->player->madeFaces);
     const int x = MiddleOfArrows(screen) - 115, y = HeightOfArrows(screen) - 230;
     Paper_Write(g, &number, x, y);
     Paper_SetFont(g, g_nameFont);
     constexpr Colour kPointed{22, 253, 5, 255};
     Paper_SetColour(g, screen->nameHeld ? &kPointed : &g_white);
-    TranslatedText words(Name(0x6FAAFC));
+    TranslatedText words(GameText(0x6FAAFC));
     Paper_Write(g, &words, x + 130, y);
 }
 }  // namespace

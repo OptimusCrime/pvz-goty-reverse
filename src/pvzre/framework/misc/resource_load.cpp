@@ -107,7 +107,7 @@ void Apply(const PictureResource& resource, MemoryPicture* picture) {
 bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resource) {
     void* cached;
     {
-        LocalText name(Words(kCacheName));
+        LocalText name(GameText(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         cached = CachedPicture(&path, &name);
     }
@@ -139,7 +139,7 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
     PictureRef_Assign(&resource->picture, &shared);
     Apply(*resource, picture);
     {
-        LocalText name(Words(kCacheName));
+        LocalText name(GameText(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         CallVirtual<void>(picture, picture::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));
     }
@@ -179,7 +179,7 @@ void AddTags(void* made, const Text& tags) {
     char letters[0x400];
     int length = 0;
     while ((letters[length] = Letters(tags)[length])) ++length;
-    const auto between = [](char letter) { for (const char* at = Words(kBetweenTags); *at; ++at) if (*at == letter) return true; return false; };
+    const auto between = [](char letter) { for (const char* at = GameText(kBetweenTags); *at; ++at) if (*at == letter) return true; return false; };
     for (char* at = letters;;) {
         while (*at && between(*at)) ++at;
         if (!*at) break;
@@ -208,13 +208,13 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         LocalText name([&](Text* t) { String_Part(t, &resource->path, kLetters, kWhole); });
         void* const other = ResourceManager_GetFont(manager, &name);
         if (!other) {
-            LocalText error([&](Text* t) { String_ConcatCText(t, Words(kFontNotFound), &name); });
+            LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kFontNotFound), &name); });
             return ResourceManager_Fail(manager, &error);
         }
         made = CallVirtual<void*>(other, font::Copy);
     } else {
         {
-            LocalText name(Words(kCacheName));
+            LocalText name(GameText(kCacheName));
             LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
             made = CachedFont(&path, &name);
         }
@@ -224,7 +224,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
             return true;
         }
         made = PictureFont_Construct(Library_New(kPictureFontSize), manager->program, &resource->path);
-        LocalText name(Words(kCacheName));
+        LocalText name(GameText(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         CallVirtual<void>(made, font::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));
     }

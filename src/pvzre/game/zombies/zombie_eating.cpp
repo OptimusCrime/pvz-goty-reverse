@@ -8,7 +8,7 @@ namespace {
 enum { kSoundChomp = 5, kSoundChompSoft = 6, kSoundSplash = 19, kSoundGetIn = 52, kSoundFloop = 68 };
 constexpr int kNeedsOverlap = 20;
 inline int& g_soundMindControlled = *reinterpret_cast<int*>(0x72F7FC);
-inline const char* const g_textPeashooterEaten = reinterpret_cast<const char*>(0x6FBAB0);
+inline constexpr GameTextAt g_textPeashooterEaten{0x6FBAB0};
 
 bool IsHardShell(P type) { return IsOneOf(type, P::WallNut, P::TallNut, P::Pumpkin); }
 bool IsPlantable(Board* board, int column, int row) {

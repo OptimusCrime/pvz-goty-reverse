@@ -31,12 +31,12 @@ void*& FontOf(Board* board) { return FieldAt<void*>(board, 0x170); }
 template <class T> T* NewOf(std::size_t size) { return static_cast<T*>(Library_New(static_cast<int>(size))); }
 
 void MakePools(Board* board) {
-    StartPool(board->zombies, kMostThings, 0xDF6D, Name(0x6EBC38));
-    StartPool(board->plants, kMostThings, 0xDC61, Name(0x6EBC40));
-    StartPool(board->projectiles, kMostThings, 0xD26F, Name(0x6EBC48));
-    StartPool(board->coins, kMostThings, 0xDF69, Name(0x6EBC54));
-    StartPool(board->mowers, kMostMowers, 0xD177, Name(0x6EBC5C));
-    StartPool(board->gridItems, kMostGridItems, 0xD269, Name(0x6EBC68));
+    StartPool(board->zombies, kMostThings, 0xDF6D, GameText(0x6EBC38));
+    StartPool(board->plants, kMostThings, 0xDC61, GameText(0x6EBC40));
+    StartPool(board->projectiles, kMostThings, 0xD26F, GameText(0x6EBC48));
+    StartPool(board->coins, kMostThings, 0xDF69, GameText(0x6EBC54));
+    StartPool(board->mowers, kMostMowers, 0xD177, GameText(0x6EBC5C));
+    StartPool(board->gridItems, kMostGridItems, 0xD269, GameText(0x6EBC68));
 }
 void EndPools(Board* board) {
     EndPool(board->zombies, ZombiePool_Clear);
@@ -117,7 +117,7 @@ StoneButton* NewSecondButton(Board* board) {
     return button;
 }
 void NameAsWayOut(StoneButton* menu) {
-    SetLabel(menu, Name(0x6EB7AC));
+    SetLabel(menu, GameText(0x6EB7AC));
     Put(menu, 628, -10, 163, 46);
 }
 void MakeButtons(Board* board, Mode mode) {
@@ -134,7 +134,7 @@ void MakeButtons(Board* board, Mode mode) {
         shop->parent = AsWidget(board);
         Put(shop, 678, 33, WidthOf(g_storeKey), 40);
     } else {
-        SetLabel(menu, Name(0x6EBC88));
+        SetLabel(menu, GameText(0x6EBC88));
         Put(menu, 681, -10, 117, 46);
     }
     if (mode == Mode::LastStand) {
@@ -146,7 +146,7 @@ void MakeButtons(Board* board, Mode mode) {
         StoneButton* const buy = NewSecondButton(board);
         buy->ofStone = true;
         buy->hidden = true;
-        SetLabel(buy, Name(0x6EBC98));
+        SetLabel(buy, GameText(0x6EBC98));
     }
 }
 void FreeIntro(Intro* intro) {

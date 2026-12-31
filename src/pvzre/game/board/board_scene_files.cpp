@@ -18,10 +18,9 @@ ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const
 namespace {
 // The groups of pictures in the game's list of files, by the scene's number.
 enum SceneNumber { kDay, kNight, kPool, kFog, kRoof, kRoofNight, kMushrooms, kGreenhouse, kAquarium, kTree };
-inline const char* Group(unsigned at) { return reinterpret_cast<const char*>(at); }
-const char* const kGroupDay = Group(0x6EB6B8), *const kGroupNight = Group(0x6EB704), *const kGroupPool = Group(0x6EBCE0), *const kGroupFog = Group(0x6EBCF8), *const kGroupRoof = Group(0x6EBD10),
-    *const kGroupRoofNight = Group(0x6EB674), *const kGroupUnsodded = Group(0x6EBCC0), *const kGroupGreenhouse = Group(0x6EBD28), *const kGroupOverlay = Group(0x6EBD44), *const kGroupAquarium = Group(0x6EBD60),
-    *const kGroupMushrooms = Group(0x6EBD78), *const kUserFolder = Group(0x6EBCB4);
+constexpr GameTextAt kGroupDay{0x6EB6B8}, kGroupNight{0x6EB704}, kGroupPool{0x6EBCE0}, kGroupFog{0x6EBCF8}, kGroupRoof{0x6EBD10},
+    kGroupRoofNight{0x6EB674}, kGroupUnsodded{0x6EBCC0}, kGroupGreenhouse{0x6EBD28}, kGroupOverlay{0x6EBD44}, kGroupAquarium{0x6EBD60},
+    kGroupMushrooms{0x6EBD78}, kUserFolder{0x6EBCB4};
 constexpr int kTreeAnimation = 0x75;
 
 void LoadGroup(const char* group) {

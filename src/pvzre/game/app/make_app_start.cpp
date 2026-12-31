@@ -74,8 +74,8 @@ void OfferSharedCache() {
     constexpr int kYesNo = 4, kAgreed = 6, kMinimised = 6;
     constexpr unsigned kLastError = 31;
     if (!SharedCache_IsConnected(g_sharedCache) && g_newRecordsApp->developer
-        && CallLibrary<int>(g_askUser, 0, g_newRecordsApp->window, Name(0x6F13F4), Name(0x6F13E8), kYesNo) == kAgreed
-        && CallLibrary<unsigned>(g_startProgram, 0, Name(0x6F140C), kMinimised) > kLastError)
+        && CallLibrary<int>(g_askUser, 0, g_newRecordsApp->window, GameText(0x6F13F4), GameText(0x6F13E8), kYesNo) == kAgreed
+        && CallLibrary<unsigned>(g_startProgram, 0, GameText(0x6F140C), kMinimised) > kLastError)
         SharedCache_Construct(g_sharedCache);
     if (SharedCache_IsConnected(g_sharedCache) && !g_newRecordsApp->developer) SharedCache_Disconnect(g_sharedCache);
 }
@@ -83,17 +83,17 @@ void OfferSharedCache() {
 void SetPlayerFolder() {
     MadeText folder, whole;
     AppData_GetFolder(&folder);
-    String_ConcatC(&whole, &folder, Name(0x6F141C));
+    String_ConcatC(&whole, &folder, GameText(0x6F141C));
     SetText(FieldAt<Text>(g_newRecordsApp, at::kPlayerFolder), &whole);
 }
 
 bool LoadWholeGroup(std::uintptr_t name) {
-    const OwnText group(Name(name));
+    const OwnText group(GameText(name));
     return Pictures_LoadWholeGroup(g_newRecordsApp->resources, &group);
 }
 
 int Setting(App* app, std::uintptr_t name, int otherwise) {
-    const OwnText text(Name(name));
+    const OwnText text(GameText(name));
     return SexyAppBase_GetInteger(app, &text, otherwise);
 }
 
@@ -122,7 +122,7 @@ void MakeTypedWords(App* app) {
     TypedWord** next = &app->typedWords[1];
     for (const std::uintptr_t letters : kWords) {
         TypedWord* const typed = static_cast<TypedWord*>(Library_New(sizeof(TypedWord)));
-        const OwnText word(Name(letters));
+        const OwnText word(GameText(letters));
         *next++ = Input_ConstructWord(typed, &word);
     }
 }
@@ -147,7 +147,7 @@ void GameApp_Init(App* app) {
     SetPlayerFolder();
 
     const auto readList = [app] {
-        const OwnText path(Name(0x6F1248));
+        const OwnText path(GameText(0x6F1248));
         return ResourceManager_ParseList(app->resources, &path);
     };
     if (!readList()) {
@@ -183,10 +183,10 @@ REPLACE_VOID(0x456950, 0, GameApp_Init, ecx)
 void GameApp_LoadingThread(App* app) {
     constexpr std::uintptr_t kLoaderBar = 0x6F14B4;
     if (!LoadWholeGroup(kLoaderBar)) return;
-    Text_LoadListOrStop(Name(0x6F14C0));
-    Text_LoadListOrStop(Name(0x6F14DC));
+    Text_LoadListOrStop(GameText(0x6F14C0));
+    Text_LoadListOrStop(GameText(0x6F14DC));
     {
-        const OwnText layout(Name(0x6F14F8));
+        const OwnText layout(GameText(0x6F14F8));
         SexyAppBase_LoadProperties(app, &layout, true, false);
     }
     {
@@ -198,13 +198,13 @@ void GameApp_LoadingThread(App* app) {
 
     int& work = FieldAt<int>(app, at::kWorkToDo);
     for (const LoadGroup& group : {kFonts, kImages, kSounds}) {
-        const OwnText name(Name(group.name));
+        const OwnText name(GameText(group.name));
         work += ResourceManager_CountAll(app->resources, &name) * group.step;
     }
     work += kStepsOfDefinitions;
     work += App_CountPreload(app) + kStepsOfMusic;
 
-    const auto load = [app](const LoadGroup& group) { App_LoadGroupWithProgress(app, Name(group.name), group.step); };
+    const auto load = [app](const LoadGroup& group) { App_LoadGroupWithProgress(app, GameText(group.name), group.step); };
     load(kImages);
     load(kFonts);
     if (Stops(app)) return;

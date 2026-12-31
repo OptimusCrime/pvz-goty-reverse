@@ -36,7 +36,7 @@ Button* NewSmall(AlmanacScreen* almanac, int id, const char* name, const ButtonL
 }
 Button* NewPlantsButton(AlmanacScreen* almanac) {
     StoneButton* const button = NewStoneButton(kPlants);
-    SetLabel(button, Name(0x6EB334));
+    SetLabel(button, GameText(0x6EB334));
     DressAsStart(button, g_fontStoneYellow, g_plainWhite, g_plainWhite);
     Put(button, 130, 345, 156, 42);
     button->textY = -1;
@@ -44,7 +44,7 @@ Button* NewPlantsButton(AlmanacScreen* almanac) {
 }
 Button* NewZombiesButton(AlmanacScreen* almanac) {
     StoneButton* const button = NewStoneButton(kZombies);
-    SetLabel(button, Name(0x6EB344));
+    SetLabel(button, GameText(0x6EB344));
     Put(button, 487, 345, 210, 48);
     button->ofStone = true;
     return Finished(almanac, button);
@@ -77,7 +77,7 @@ void MakeSlider(AlmanacScreen* almanac) {
 AlmanacScreen* AlmanacScreen_Construct(void* place, App* app) {
     AlmanacScreen* const almanac = static_cast<AlmanacScreen*>(place);
     {
-        OwnText foot(g_textNothing), words(g_textNothing), heading(Name(0x6EB2EC));
+        OwnText foot(g_textNothing), words(g_textNothing), heading(GameText(0x6EB2EC));
         BaseDialog_Construct(almanac, app, kNumber, true, &heading, &words, &foot, 0);
     }
     SetAlmanacTables(almanac);
@@ -90,12 +90,12 @@ AlmanacScreen* AlmanacScreen_Construct(void* place, App* app) {
     almanac->shownZombie = nullptr;
     almanac->shownPlant = nullptr;
     AsDialog(almanac)->draws = false;
-    LoadPictures(Name(0x6EB300));
+    LoadPictures(GameText(0x6EB300));
     for (Zombie*& zombie : almanac->moreZombies) zombie = nullptr;
     BaseDialog_Resize(AsDialog(almanac), 0, 0, kScreenWidth, kScreenHeight);
 
-    almanac->close = NewSmall(almanac, kClose, Name(0x6EB314), {g_almanacClose, g_almanacCloseLit, nullptr}, 676, 89, -8);
-    almanac->index = NewSmall(almanac, kIndex, Name(0x6EB324), {g_almanacIndex, g_almanacIndexLit, nullptr}, 32, 164, 8);
+    almanac->close = NewSmall(almanac, kClose, GameText(0x6EB314), {g_almanacClose, g_almanacCloseLit, nullptr}, 676, 89, -8);
+    almanac->index = NewSmall(almanac, kIndex, GameText(0x6EB324), {g_almanacIndex, g_almanacIndexLit, nullptr}, 32, 164, 8);
     almanac->plants = NewPlantsButton(almanac);
     almanac->zombies = NewZombiesButton(almanac);
     MakeSlider(almanac);

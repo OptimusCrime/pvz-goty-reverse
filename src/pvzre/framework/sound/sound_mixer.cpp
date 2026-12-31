@@ -98,9 +98,9 @@ void Take(void*& library, int users, int size, Load load, int file, int complain
     CallLibrary<int>(countUp, 0, reinterpret_cast<int*>(users));
     if (library) return;
     void* block = Library_New(size);
-    library = block ? load(static_cast<MusicLibrary*>(block), reinterpret_cast<const char*>(file)) : nullptr;
+    library = block ? load(static_cast<MusicLibrary*>(block), GameText(file)) : nullptr;
     if (static_cast<MusicLibrary*>(library)->library) return;
-    ShowError(reinterpret_cast<const char*>(complaint), reinterpret_cast<const char*>(0x6EE648), kStopSign);
+    ShowError(GameText(complaint), GameText(0x6EE648), kStopSign);
     Library_Exit(0);
 }
 }  // namespace

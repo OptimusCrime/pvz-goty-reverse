@@ -7,7 +7,7 @@
 namespace pvzre::graphics {
 namespace {
 void* const kImageFontTable = reinterpret_cast<void*>(0x6FDF4C);
-const char* const kNoText = reinterpret_cast<const char*>(0x6EB2E8);
+constexpr GameTextAt kNoText{0x6EB2E8};
 
 using ActiveList = Chain<ActiveFontLayer>;
 THIS_AND(0x5BE950, void, Active_Construct, (ActiveList* list), )

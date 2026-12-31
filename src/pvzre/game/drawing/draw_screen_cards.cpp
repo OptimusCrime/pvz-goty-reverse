@@ -11,11 +11,10 @@ void PlantImage_Create(Animation* body, int variant);
 void Zombie_HideParts(Animation* animation, ZombieKind type);
 
 namespace {
-const char* Part(std::uintptr_t at) { return reinterpret_cast<const char*>(at); }
-const char* const g_partHead = Part(0x6F28E8), * const g_partOtherHead = Part(0x6F2904), * const g_partButter = Part(0x6F2978), * const g_partWaterline = Part(0x6F2EDC), * const g_partArmed = Part(0x6ED1E8);
-const char* const g_partHeads[] = {Part(0x6EE460), Part(0x6EE498), Part(0x6EE47C)};
-const char* const g_partInnerArm = Part(0x6F2BA0), * const g_partFlag = Part(0x6F2EEC), * const g_partPoleVaulter = Part(0x6F2F28), * const g_partPogo = Part(0x6F2F1C);
-const char* const g_partsBossArm[] = {Part(0x6F2EF8), Part(0x6F2F04), Part(0x6F2F10)};
+constexpr GameTextAt g_partHead{0x6F28E8}, g_partOtherHead{0x6F2904}, g_partButter{0x6F2978}, g_partWaterline{0x6F2EDC}, g_partArmed{0x6ED1E8};
+constexpr GameTextAt g_partHeads[] = {{0x6EE460}, {0x6EE498}, {0x6EE47C}};
+constexpr GameTextAt g_partInnerArm{0x6F2BA0}, g_partFlag{0x6F2EEC}, g_partPoleVaulter{0x6F2F28}, g_partPogo{0x6F2F1C};
+constexpr GameTextAt g_partsBossArm[] = {{0x6F2EF8}, {0x6F2F04}, {0x6F2F10}};
 
 // A new picture to draw on.
 struct Canvas {

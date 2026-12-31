@@ -76,16 +76,16 @@ template <class T> void Delete(T* object) { if (object) CallVirtual<void*>(objec
 // A complaint with texts put into it.
 template <class... Values> bool FailWith(ResourceManager* manager, std::uint32_t pattern, Values... values) {
     const char* const row[] = {values...};
-    LocalText error([&](Text* t) { Text_FormatFrom(t, Words(pattern), row); });
+    LocalText error([&](Text* t) { Text_FormatFrom(t, GameText(pattern), row); });
     return ResourceManager_Fail(manager, &error);
 }
 inline bool Fail(ResourceManager* manager, std::uint32_t message) {
-    LocalText error(Words(message));
+    LocalText error(GameText(message));
     return ResourceManager_Fail(manager, &error);
 }
 // A complaint about a word in quotes.
 inline bool Refuse(ResourceManager* manager, std::uint32_t message, const Text& word) {
-    LocalText start([&](Text* t) { String_ConcatCText(t, Words(message), &word); });
+    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(message), &word); });
     LocalText error([&](Text* t) { String_Concat(t, &start, "'"); });
     return ResourceManager_Fail(manager, &error);
 }

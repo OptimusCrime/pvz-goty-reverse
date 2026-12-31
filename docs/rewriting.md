@@ -16,6 +16,7 @@ function does, as somebody would who knows the rules of the game, not a transcri
    - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
    - Recording and playing back hook some functions of the original (`HOOKED` in `tools/settle.py`). Call those by their address (`ORIGINAL`), ours too: a direct call would pass the hook by, and the playback goes wrong far away from the cause.
      Where ours takes the place of instructions that recording changes, it asks a seam of `replay/seams.h`, which is empty without a recording.
+   - Texts of the game are named by place: `GameText(0x...)` where one is used, `constexpr GameTextAt kName{0x...};` as a constant (it is not copied: `kName.Letters()` for a template or `...`). No `reinterpret_cast<const char*>` of an address.
 3. **What must stay exact:** order and number of random numbers and of calls; widths and signs; rounding. The original calculates on the x87 unit with 53 bits:
    an intermediate that it stores as float (`fstp dword`) is a `static_cast<float>`, everything else stays `double`. `test ah, 1`: less; `test ah, 0x41`: less or equal; `test ah, 5` + `jnp`: less. Conversion to whole numbers cuts off.
    A sum that the original keeps on the unit has its first term as `double`: `static_cast<double>(place.x) + 800 - 71.0`. `int + float` turns the whole number into a float first (wrong from 16 million on, found in `MainMenu_Update`),

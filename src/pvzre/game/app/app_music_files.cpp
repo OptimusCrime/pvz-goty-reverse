@@ -78,14 +78,13 @@ void LoadCopy(Music* music, const char* name, int copy) {
     if (!Music_LoadFile(&file, music, copy)) music->off = true;
     else CallBass(kSetAttribute, Tune_Handle(music, copy), kInterpolation, kGood);
 }
-const char* NameAt(std::uintptr_t address) { return reinterpret_cast<const char*>(address); }
 }  // namespace
 
 void Music_LoadAll(Music* music) {
     constexpr std::uintptr_t kMainFile = 0x6F2138, kDrumsFile = 0x6F2150;
-    LoadCopy(music, NameAt(kMainFile), kMainCopy);
+    LoadCopy(music, GameText(kMainFile), kMainCopy);
     FieldAt<int>(music->app, 0x57C) += kWork;
-    LoadCopy(music, NameAt(kDrumsFile), kDrumsCopy);
+    LoadCopy(music, GameText(kDrumsFile), kDrumsCopy);
     FieldAt<int>(music->app, 0x57C) += kWork;
 }
 REPLACE_VOID(0x460BF0, 0, Music_LoadAll, ecx)
@@ -93,7 +92,7 @@ REPLACE_VOID(0x460BF0, 0, Music_LoadAll, ecx)
 void Music_LoadCredits(Music* music) {
     constexpr std::uintptr_t kSongFile = 0x6F216C;
     PieceTree& pieces = PlayerOf(music).pieces;
-    if (FindPiece(pieces, kCreditsCopy) == pieces.head) LoadCopy(music, NameAt(kSongFile), kCreditsCopy);
+    if (FindPiece(pieces, kCreditsCopy) == pieces.head) LoadCopy(music, GameText(kSongFile), kCreditsCopy);
 }
 REPLACE_VOID(0x460D20, 0, Music_LoadCredits, esi)
 }  // namespace pvzre

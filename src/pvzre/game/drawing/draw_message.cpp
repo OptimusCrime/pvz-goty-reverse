@@ -20,10 +20,10 @@ constexpr int kNotFlying = -1, kBlackPulse = 75;
 inline void*& g_fontMoneyOutline = *reinterpret_cast<void**>(0x72F314);
 inline void*& g_fontBig = *reinterpret_cast<void**>(0x72EF94);
 inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
-const char* const g_nothing = reinterpret_cast<const char*>(0x6EB2E8);
-const char* const g_flagsPattern = reinterpret_cast<const char*>(0x6EC878);
-const char* const g_oneFlag = reinterpret_cast<const char*>(0x6EC5C8);
-const char* const g_manyFlags = reinterpret_cast<const char*>(0x6EC5B8);
+constexpr GameTextAt g_nothing{0x6EB2E8};
+constexpr GameTextAt g_flagsPattern{0x6EC878};
+constexpr GameTextAt g_oneFlag{0x6EC5C8};
+constexpr GameTextAt g_manyFlags{0x6EC5B8};
 
 struct Look { int y = 596, x = 400, band = 0, shift = 0, darkest = kFull; Colour colour{250, 250, 0, kFull}; bool fades = false; };
 Look LookOf(int style) {

@@ -22,7 +22,6 @@ void Board_CheatDance(Board* board, bool on);
 namespace {
 constexpr int kLostDialog = 17, kDialogSlot = 0x12C, kDialogSize = 0x190, kLetters = 70;
 constexpr int kStyleTyped = 13;
-const char* Key(std::uint32_t address) { return reinterpret_cast<const char*>(address); }
 
 // Only the one that got in is left near the house.
 void RemoveOthersInHouse(Board* board, Zombie* winner) {
@@ -53,21 +52,21 @@ bool TextOfLoss(Board* board, Text* text) {
     text->inside[0] = 0;
     // The letters are copied, long ones into memory of their own.
     const auto take = [&] { String_AssignPart(text, &filled, 0, -1); String_Free(&filled); };
-    if (app.mode == Mode::Aquarium) String_FromC(text, Key(0x6EC598));
+    if (app.mode == Mode::Aquarium) String_FromC(text, GameText(0x6EC598));
     else if (app.mode == Mode::LastStand) {
-        Text_FormatCount(&amount, Board_FlagsDone(board), Key(0x6EC5C8), Key(0x6EC5B8));
-        String_FromC(&pattern, Key(0x6EC5DC));
-        Text_ReplaceName(&filled, &pattern, Key(0x6EC5D4), &amount);
+        Text_FormatCount(&amount, Board_FlagsDone(board), GameText(0x6EC5C8), GameText(0x6EC5B8));
+        String_FromC(&pattern, GameText(0x6EC5DC));
+        Text_ReplaceName(&filled, &pattern, GameText(0x6EC5D4), &amount);
         take();
         String_Free(&pattern);
         String_Free(&amount);
     } else if (IsOneOf(app.mode, Mode::VaseLast, Mode::ZombiePuzzleLast)) {
         const int rounds = board->challenge->rounds;
-        String_FromC(&pattern, Key(0x6EC5F8));
+        String_FromC(&pattern, GameText(0x6EC5F8));
         Text_ReplaceNumber(&filled, &pattern, g_textNumberMark, rounds);
         take();
         String_Free(&pattern);
-    } else if (IsZombiePuzzle(app)) String_FromC(text, Key(0x6EC618));
+    } else if (IsZombiePuzzle(app)) String_FromC(text, GameText(0x6EC618));
     else return false;
     return true;
 }
@@ -82,8 +81,8 @@ void ShowLoss(Board* board, Text* text) {
     Reanim_EnsureLoaded(kLetters, 1);
     Animation* letters = App_AddReanim(board->app, -220, 0, 900000, kLetters);
     letters->loop = 3;
-    std::memcpy(letters->tracks[Reanim_TrackNumber(letters, Key(0x6EC634))].colour, g_colourOfLost, sizeof g_colourOfLost);
-    Reanim_SetPart(letters, Key(0x6EC640));
+    std::memcpy(letters->tracks[Reanim_TrackNumber(letters, GameText(0x6EC634))].colour, g_colourOfLost, sizeof g_colourOfLost);
+    Reanim_SetPart(letters, GameText(0x6EC640));
 }
 
 // A word that wants a higher tree: a hint while one plays, and the sound for no.

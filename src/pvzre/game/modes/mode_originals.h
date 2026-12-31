@@ -11,7 +11,7 @@ struct Hit { void* what; int kind; };
 
 // The original's own names of texts and of parts of animations.
 namespace names {
-#define NAME(place, name) inline const char* const name = reinterpret_cast<const char*>(place);
+#define NAME(place, name) inline constexpr GameTextAt name{place};
 NAME(0x6ECE18, matchDrag) NAME(0x6ECE84, matchUpgrades) NAME(0x6ECEA8, matchGoal) NAME(0x6ECEA0, matchGoalPlace) NAME(0x6ECEC4, matchNearlyDone)
 NAME(0x6ECF0C, matchBuyRepair) NAME(0x6ED070, matchNoMoves) NAME(0x6ED08C, matchCrater)
 NAME(0x6ED150, vasesShovel) NAME(0x6ED17C, vasesUseHammer) NAME(0x6ED1F4, brainsGoal)
