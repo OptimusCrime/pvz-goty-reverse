@@ -17,6 +17,7 @@ int PakFileSound_Seek(SoundFile* file, int offset, int from);
 int PakFileSound_Tell(SoundFile* file);
 int PakFileSound_Read(void* room, int size, int count, SoundFile* file);
 int PakFileSound_AtEnd(SoundFile* file);
+int PakFileSound_SeekCallback(SoundFile* maybeFile, int offset, int offsetAbove, int from);  // as the ogg library calls it: with a distance of 64 bits
 enum SeekFrom : int { kFromStart = 0, kFromEnd = 2 };
 inline const char* const kToRead = Name(0x6EE4F0);
 

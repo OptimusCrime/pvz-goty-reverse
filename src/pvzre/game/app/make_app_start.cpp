@@ -1,4 +1,5 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
+#include "framework/misc/number_style.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/tables.h"
@@ -35,7 +36,6 @@ ORIGINAL(0x52A190, void, Trail_LoadAll, (), )
 ORIGINAL(0x524470, void, Particle_LoadAll, (), )
 namespace {
 ORIGINAL(0x421E90, Text*, String_ConcatC, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x606290, void, String_SetLocale, (const Text* locale), STACK(0))
 ORIGINAL(0x5215C0, bool, Pictures_LoadWholeGroup, (void* resources, const Text* group), REG(eax, 0) REG(edi, 1))
 inline int ResourceManager_CountAll(void* resources, const Text* group) { return Same<int>(static_cast<int (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_CountAll), resources, group); }
 inline bool ResourceManager_ParseList(void* resources, const Text* path) { return Same<bool>(static_cast<bool (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_ParseList), resources, path); }
@@ -192,7 +192,7 @@ void GameApp_LoadingThread(App* app) {
     {
         MadeText locale;
         Text_Translate(&locale, "[LOCALE]");
-        String_SetLocale(&locale);
+        Language_Set(&locale);
     }
     if (app->title) FieldAt<bool>(app->title, at::kLayoutRead) = true;
 

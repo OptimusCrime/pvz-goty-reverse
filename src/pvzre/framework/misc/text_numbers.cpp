@@ -1,4 +1,5 @@
 // Numbers in texts, and texts between narrow and wide letters (re/framework_app.md).
+#include "framework/misc/number_style.h"
 #include "framework/misc/text_shared.h"
 #include "game/tables.h"
 
@@ -34,9 +35,6 @@ template <class T, void (*Free)(T*)> bool ReadGivenInteger(T& text, int* value) 
     return good;
 }
 
-// How the player's language writes numbers: the record of the library.
-void*& g_numberStyle = *reinterpret_cast<void**>(0x7E384C);
-constexpr int kSeparator = 8, kGrouping = 0xC;  // places in its table
 constexpr char kNoMoreGroups = 0x7F;
 char* WriteDigit(char* at, int* number) {
     *--at = static_cast<char>(*number % 10 + '0');
@@ -86,12 +84,12 @@ Text* String_WithThousands(Text* result, int number) {
     char letters[32];
     char* const end = letters + sizeof letters;
     char* at = end;
-    LocalText groups([&](Text* t) { CallVirtual<void>(g_numberStyle, kGrouping, t); });
+    LocalText groups([&](Text* t) { Language_DigitGroups(t); });
     const char* group = Letters(groups);
     if (*group == kNoMoreGroups || *group <= 0) {
         while (number) at = WriteDigit(at, &number);
     } else {
-        const char separator = CallVirtual<char>(g_numberStyle, kSeparator);
+        const char separator = Language_DigitSeparator();
         int written = 0;
         while (number) {
             at = WriteDigit(at, &number);
