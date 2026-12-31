@@ -20,7 +20,7 @@ Not measured: loading, menus, sound, and what the emulator replaces by a stand-i
 The start-up list of the original (`_initterm`) has 39 entries that build global objects. Nearly all call constructors that are ours already.
 
 In the sources 106 functions are the libraries' and have a second side for the program of its own (steps 5 and 6). What has none yet (2026-12-31):
-the adverts (3), the test login (1), the page for the browser made from a file with gaps (8 functions of the C++ library's streams), the report about the computer (1), two starting points that are handed to jpeg, and what asks the licence client (4, not looked at).
+the adverts (3), the test login (1), the page for the browser made from a file with gaps (8 functions of the C++ library's streams; no direct call of it is known, it only stands in two tables of virtual functions), the report about the computer (1), and what asks the licence client (4, not looked at).
 
 **Left out, not rewritten:** adverts, the HTTP transfers behind them and the beta login. The list of adverts is not delivered, so the game never reaches them (`re/framework_app.md`).
 The report about the computer and the crash report only run when something fails; the program of its own gets a plain message instead.

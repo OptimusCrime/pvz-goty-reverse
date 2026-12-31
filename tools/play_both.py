@@ -44,6 +44,7 @@ def played(what, updates):
         if why[0] and why[1]: return name, True, done, f"both stop: {why[0]}", b.calls
         if any(why): return name, False, done, f"only one stops: {why}", b.calls
         done += STEP
+        if done % 1000 < STEP and done < updates: print(f"     {name}: {done} of {updates} updates, {time.time() - start:.0f} s", flush=True)  # hours otherwise pass without a word
 def main():
     if any(x.startswith("-") and not x.startswith("--only=") for x in sys.argv[1:]): print(__doc__); return 2  # not a whole run of hours by mistake
     updates = next((int(a) for a in sys.argv[1:] if a.isdigit()), 4000); todo = [1, 7, 15, 24, 35, 45, 50, ("mode", 26)] if "some" in sys.argv else [*range(1, 51), *(("mode", i) for i in range(1, 73))]
