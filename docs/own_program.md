@@ -37,6 +37,7 @@ The report about the computer and the crash report only run when something fails
    An error thrown keeps only its kind as words; everything that catches one takes any kind and does not look into it.
 6. **png, jpeg, zlib, Ogg** by the libraries themselves, from their authors: **written**, `framework/misc/file_libraries_own.cpp` behind `file_libraries.h`, fetched by `cmake/Libraries.cmake` only when asked for. jpeg is the original's version, 6b, because the colours depend on how it calculates.
    `python tools/check_unpacking.py` compares pictures, sounds and packed definitions of `main.pak` with what the original makes of them in the emulator (`tools/unpack_original.py`), by checksums.
+   Result (2026-12-31): **all 2,902 the same**: 2,412 png, 72 jpg, 167 ogg, 251 packed definitions. The gif files are read by our own code.
    How the player's language writes numbers goes the same way: `framework/misc/number_style.h`.
    `python tools/build.py own_parts` compiles all our functions as for the program of its own; no function of ours is without a body there.
 7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need. What the constants are (sources, 2026-12-31):
