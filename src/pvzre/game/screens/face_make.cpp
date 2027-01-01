@@ -1,4 +1,5 @@
 // The screen for faces: made and ended, its dialog, and the picture on the player's desktop (re/almanac.md).
+#include "framework/tables/picture_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -165,7 +166,7 @@ struct WrittenImage : FileImage {
 
 // Under the number of faces the player has made so far.
 void Zombatar_SavePicture(Zombatar* screen) {
-    constexpr int kQuality = 40, kGetPixels = 0x7C;
+    constexpr int kQuality = 40;
     const int width = Image_GetWidth(g_faceSize);
     MemoryPicture* const picture = NewEmptyPicture(width, Image_GetHeight(g_faceSize));
     PageOn page(picture);
@@ -174,7 +175,7 @@ void Zombatar_SavePicture(Zombatar* screen) {
     WrittenImage file;
     file.width = Image_GetWidth(reinterpret_cast<Picture*>(picture));
     file.height = Image_GetHeight(reinterpret_cast<Picture*>(picture));
-    file.pixels = CallVirtual<std::uint32_t*>(picture, kGetPixels);
+    file.pixels = CallVirtual(picture, &MemoryPictureTable::GetBits);
     MadeText folder, path;
     Program_DesktopFolder(g_program, &folder);
     Text_Format(&path, GameText(0x6FAB98), Letters(&folder), screen->app->player->madeFaces);
@@ -256,11 +257,11 @@ REPLACE_VOID(0x535FA0, 4, ZombatarDialog_Removed, ecx, s0)
 
 void ZombatarDialog_Update(ZombatarDialog* dialog) {
     Widget_Update(dialog);
-    Tell(dialog->screen, slot::Update);
+    Tell(dialog->screen, &ContainerTable::Update);
     const Zombatar* const screen = dialog->screen;
     if (screen->changedNow || screen->colours->changedBefore) Zombie_ApplyZombatar(dialog->zombie, dialog->app, screen->face);
     if (dialog->zombie) Zombie_Update(dialog->zombie);
-    Tell(dialog, slot::Mark);
+    Tell(dialog, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x535D30, 0, ZombatarDialog_Update, ecx)
 

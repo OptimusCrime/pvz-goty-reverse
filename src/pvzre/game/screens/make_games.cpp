@@ -1,4 +1,5 @@
 // The choice of small games, puzzles and survival: made and ended (re/screens.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
 
@@ -36,7 +37,7 @@ void MakePageButton(ChallengeScreen* screen, int page) {
     screen->pageButtons[page] = button;
     NamePage(button, page);
     Dress(button, {g_blank, g_blank, g_blank});
-    CallVirtual<void>(button, slot::SetFont, g_fontSmall);
+    CallVirtual(button, &ButtonTable::SetFont, g_fontSmall);
     SetTextColours(button, kYellow, Rgb(220, 220, 0));
     Put(button, 100 * (page + 2), 540, 100, 75);
     if (!ChallengeScreen_PagesSwitchable(screen) || page == kSurvival || page == kPuzzles) button->visible = false;

@@ -1,9 +1,10 @@
 // The program's own questions: quitting, a new, renamed or deleted player, and what a button of a dialog does (re/dialogs.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/edit_list_records.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void* NameDialog_Construct(void* place, App* app, bool renames);
@@ -24,7 +25,7 @@ enum Buttons { kYesNo = 1, kOkCancel = 2, kOkOnly = 4 };
 constexpr int kPageWidth = 800, kPageHeight = 600;
 const char* const kOk = "[DIALOG_BUTTON_OK]";
 
-void* Ask(App* app, int number, const Text& heading, const Text& words, const Text& foot, int buttons) { return CallVirtual<void*>(app, kAppAsk, number, 1, &heading, &words, &foot, buttons); }
+void* Ask(App* app, int number, const Text& heading, const Text& words, const Text& foot, int buttons) { return CallVirtual(app, &ProgramTable::ShowDialogText, number, true, &heading, &words, &foot, buttons); }
 void NameButton(ButtonWidget* button, const char* name) {
     MadeText words;
     Text_Translate(&words, name);
@@ -32,7 +33,7 @@ void NameButton(ButtonWidget* button, const char* name) {
 }
 void PutInMiddle(void* dialog) {
     const int width = static_cast<Widget*>(dialog)->place.width, height = static_cast<Widget*>(dialog)->place.height;
-    CallVirtual<void>(dialog, kWidgetPlace, (kPageWidth - width) / 2, (kPageHeight - height) / 2, width, height);
+    CallVirtual(dialog, &WidgetTable::Resize, (kPageWidth - width) / 2, (kPageHeight - height) / 2, width, height);
 }
 void Complain(App* app, int number, const char* headingName, const char* wordsName) {
     const OwnText foot(kOk), words(wordsName), heading(headingName);
@@ -45,9 +46,9 @@ void* NewNameDialog(App* app, bool renames) {
     return dialog;
 }
 PlayerList* PlayersOf(App* app) { return app->players; }
-void Focus(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowFocus, widget); }
+void Focus(App* app, void* widget) { CallVirtual(app->windows, &ContainerTable::SetFocus, widget); }
 void PlayerChanged(App* app) {
-    CallVirtual<void>(app->windows, kWindowMarkAll);
+    CallVirtual(app->windows, &ContainerTable::MarkAllDirty);
     if (app->mainMenu) GameSelector_SyncPlayer(app->mainMenu, true);
 }
 }  // namespace
@@ -55,7 +56,7 @@ void PlayerChanged(App* app) {
 void App_ShowCreateUserDialog(App* app) {
     CloseDialog(app, kNewUser);
     void* const dialog = NewNameDialog(app, false);
-    CallVirtual<void>(app, kAppAddDialog, kNewUser, dialog);
+    CallVirtual(app, &ProgramTable::AddDialogWithId, kNewUser, dialog);
 }
 REPLACE_VOID(0x455A80, 0, App_ShowCreateUserDialog, edi)
 
@@ -65,8 +66,8 @@ void GameApp_ShowAvatarTermsDialog(App* app) {
     void* const room = Library_New(sizeof(AvatarTermsDialog));
     void* const dialog = room ? AvatarTermsDialog_Construct(room, app) : nullptr;
     const int width = app->width, height = app->height;
-    CallVirtual<void>(dialog, kWidgetPlace, width / 8, height / 8, width - width / 4, height - height / 4);
-    CallVirtual<void>(app, kAppAddDialog, kTerms, dialog);
+    CallVirtual(dialog, &WidgetTable::Resize, width / 8, height / 8, width - width / 4, height - height / 4);
+    CallVirtual(app, &ProgramTable::AddDialogWithId, kTerms, dialog);
     Focus(app, dialog);
 }
 REPLACE_VOID(0x454F70, 0, GameApp_ShowAvatarTermsDialog, esi)
@@ -76,10 +77,10 @@ void App_ShowRenameUserDialog(App* app, const Text* name) {
     CloseDialog(app, kRenameUser);
     void* const dialog = NewNameDialog(app, true);
     Edit*& field = static_cast<NameDialog*>(dialog)->edit;
-    CallVirtual<void>(field, kDialogHeight, name, 1);
+    CallVirtual(field, &EditTable::SetText, name, true);
     field->caret = name->size;
     field->otherEnd = 0;
-    CallVirtual<void>(app, kAppAddDialog, kRenameUser, dialog);
+    CallVirtual(app, &ProgramTable::AddDialogWithId, kRenameUser, dialog);
 }
 REPLACE_VOID(0x456250, 4, App_ShowRenameUserDialog, edi, s0)
 
@@ -199,8 +200,8 @@ void App_RenameUser(App* app, bool accepted) {
     if (plays) app->player = PlayerList_ByName(PlayersOf(app), &name);
     List* const rows = static_cast<UserDialog*>(users)->names;
     const int row = rows->selected;
-    if (row < static_cast<UserDialog*>(users)->count) CallVirtual<void>(rows, kListSetLine, row, static_cast<const Text*>(&name));
-    CallVirtual<void>(app->windows, kWindowMarkAll);
+    if (row < static_cast<UserDialog*>(users)->count) CallVirtual(rows, &ListTable::SetLine, row, &name);
+    CallVirtual(app->windows, &ContainerTable::MarkAllDirty);
     CloseDialog(app, kRenameUser);
     Focus(app, users);
 }

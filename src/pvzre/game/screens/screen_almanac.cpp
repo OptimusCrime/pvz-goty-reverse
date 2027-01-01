@@ -1,8 +1,8 @@
 // The almanac: which cards are there, what the pointer is over, the plant and zombie shown (re/almanac.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_CloseAlmanac(App* app);
@@ -25,8 +25,8 @@ Place ZombieCard(int kind) {
 }
 bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(kind)); }
 bool Clicked(const Button* button) { return button->pointed && !button->disabled && !button->hidden; }
-void Resize(void* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, kWidgetPlace, x, y, width, height); }
-void SlideTo(AlmanacSlider* slider, double value) { CallVirtual<void>(slider, kScrollbarValue, value); }
+void Resize(void* widget, int x, int y, int width, int height) { CallVirtual(widget, &WidgetTable::Resize, x, y, width, height); }
+void SlideTo(AlmanacSlider* slider, double value) { CallVirtual(slider, &ScrollbarTable::SetValue, value); }
 constexpr int kLoosePlant = sizeof(Plant) - sizeof(int), kLooseZombie = sizeof(Zombie) - sizeof(int);  // without the number that only a record in a list has behind it
 void FreeZombie(Zombie*& zombie) {
     Zombie_Remove(zombie);
@@ -135,7 +135,7 @@ void Almanac_MakePictures(AlmanacScreen* almanac, int page) {
         almanac->index->hidden = true;
         almanac->plants->hidden = false;
         almanac->zombies->hidden = false;
-        CallVirtual<void>(almanac->slider, kWidgetShow, 0);  // not shown
+        CallVirtual(almanac->slider, &WidgetTable::SetVisible, false);  // not shown
         SlideTo(almanac->slider, 0);
         almanac->card.scroll = 0;
         return;
@@ -151,14 +151,14 @@ REPLACE_VOID(0x403AE0, 0, Almanac_MakePictures, ecx, eax)
 
 void AlmanacScreen_Added(AlmanacScreen* almanac, void* manager) {
     WidgetContainer_AddedToManager(AsWidget(almanac), AsManager(manager));
-    CallVirtual<void>(almanac, kWidgetAdd, almanac->slider);
+    CallVirtual(almanac, &ContainerTable::AddWidget, almanac->slider);
 }
 REPLACE_VOID(0x402780, 4, AlmanacScreen_Added, ecx, s0)
 
 void AlmanacScreen_Removed(AlmanacScreen* almanac, void* manager) {
     BaseDialog_Removed(almanac, manager);
     Almanac_FreePictures(almanac);
-    CallVirtual<void>(almanac, kWidgetRemove, almanac->slider);
+    CallVirtual(almanac, &ContainerTable::RemoveWidget, almanac->slider);
 }
 REPLACE_VOID(0x4027B0, 4, AlmanacScreen_Removed, ecx, s0)
 
@@ -218,7 +218,7 @@ void AlmanacScreen_Update(AlmanacScreen* almanac) {
     for (Button* const button : buttons) hand = hand || Clicked(button);
     App_SetCursor(app, hand);
     ++app->poolSurface->counter;
-    CallVirtual<void>(almanac, kWidgetMark);  // to be drawn
+    CallVirtual(almanac, &ContainerTable::MarkDirty);  // to be drawn
 }
 REPLACE_VOID(0x403C50, 0, AlmanacScreen_Update, ecx)
 
@@ -249,15 +249,15 @@ void AlmanacSlider_ClampValue(AlmanacSlider* slider) {
     if (slider->most - slider->seen < slider->value) slider->value = slider->most - slider->seen;
     if (slider->value < 0) slider->value = 0;
     const bool needed = slider->most > slider->seen;
-    CallVirtual<void>(slider, kWidgetDisable, !needed);
-    if (slider->less) CallVirtual<void>(slider->less, kWidgetDisable, !needed);
-    if (slider->more) CallVirtual<void>(slider->more, kWidgetDisable, !needed);
+    CallVirtual(slider, &WidgetTable::SetDisabled, !needed);
+    if (slider->less) CallVirtual(slider->less, &WidgetTable::SetDisabled, !needed);
+    if (slider->more) CallVirtual(slider->more, &WidgetTable::SetDisabled, !needed);
     if (slider->hidesUnneeded) {
-        CallVirtual<void>(slider, kWidgetShow, needed);
-        if (slider->less) CallVirtual<void>(slider->more, kWidgetShow, needed);  // the original asks for one and shows the other
-        if (slider->more) CallVirtual<void>(slider->less, kWidgetShow, needed);
+        CallVirtual(slider, &WidgetTable::SetVisible, needed);
+        if (slider->less) CallVirtual(slider->more, &WidgetTable::SetVisible, needed);  // the original asks for one and shows the other
+        if (slider->more) CallVirtual(slider->less, &WidgetTable::SetVisible, needed);
     }
-    if (slider->value != before) CallVirtual<void>(slider->listener, kListenerFirst, slider->number, slider->value);
+    if (slider->value != before) CallVirtual(slider->listener, &ScrollListenerTable::ScrollPosition, slider->number, slider->value);
 }
 REPLACE_VOID(0x43D4A0, 0, AlmanacSlider_ClampValue, ecx)
 }  // namespace pvzre

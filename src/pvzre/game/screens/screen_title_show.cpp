@@ -1,4 +1,6 @@
 // The title as it is drawn, and how it goes on (re/startup.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "replay/seams.h"
 #include <cmath>
 
@@ -29,8 +31,8 @@ VARIABLE(Picture*, g_barEarth, 0x72F6A0)
 VARIABLE(Picture*, g_barGrass, 0x72F5E4)
 VARIABLE(Picture*, g_shadow, 0x72F574)
 VARIABLE(Picture*, g_rolledGrass, 0x72EFD0)
-VARIABLE(void*, g_soundFlower, 0x72F274)
-VARIABLE(void*, g_soundZombie, 0x72F318)
+VARIABLE(int, g_soundFlower, 0x72F274)
+VARIABLE(int, g_soundZombie, 0x72F318)
 VARIABLE(void*, g_fontBar, 0x72EC00)
 constexpr CurveKind kLinear = 1, kEaseIn = 2, kBounce = 9;
 constexpr int kBarX = 240, kBarWidth = 650, kBarHeight = 50;
@@ -141,7 +143,7 @@ void ShowBar(TitleScreen* title, float progress) {
     title->needsWords = false;
     Hyperlink* const start = title->start;
     Rename(start, GameText(0x6EEA0C));
-    CallVirtual<void>(start, slot::SetFont, g_fontBar);
+    CallVirtual(start, &ButtonTable::SetFont, g_fontBar);
     Put(start, kBarX, kBarWidth, static_cast<int>(title->barFull), kBarHeight);
     start->visible = true;
     float whole = kLongest;
@@ -172,10 +174,9 @@ void SetSpeed(TitleScreen* title, float share) {
 void GetReady(TitleScreen* title) {
     App* const app = title->app;
     title->ready = true;
-    CallVirtual<void>(title->start, slot::SetDisabled, 0);
+    CallVirtual(title->start, &WidgetTable::SetDisabled, false);
     const auto withMenu = [&] {
-        constexpr int kTitleDone = 0x1A8;
-        CallVirtual<void>(app, kTitleDone);
+        CallVirtual(app, &ProgramTable::LeaveTitle);
     };
     const auto pastMenu = [&] { withMenu(); App_CloseMainMenu(app); };
     switch (title->key) {
@@ -189,11 +190,11 @@ void GetReady(TitleScreen* title) {
     case 'R': pastMenu(); return GameApp_ShowCreditScreen(app);
     }
     if (app->developer && app->player && title->key != 'T') return App_LeaveTitleToMode(app, Mode::Adventure);
-    CallVirtual<void>(title->start, slot::SetVisible, 1);
+    CallVirtual(title->start, &WidgetTable::SetVisible, true);
 }
 // A flower shoots up where the roll has just passed, at the end a zombie.
 void AddGrowth(TitleScreen* title, float before) {
-    constexpr int kFlower = 0, kZombie = 1, kStays = 3, kLast = 4, kPlay = 0xD8;
+    constexpr int kFlower = 0, kZombie = 1, kStays = 3, kLast = 4;
     constexpr float kPlaces[] = {0.11f, 0.32f, 0.54f, 0.72f, 0.906f};
     enum { kScaleX = 0, kMoveX = 2, kScaleY = 4, kMoveY = 5 };
     App* const app = title->app;
@@ -218,14 +219,13 @@ void AddGrowth(TitleScreen* title, float before) {
             matrix[kMoveX] = Narrow(x - 20.0);
             matrix[kMoveY] = 511;
         }
-        CallVirtual<void>(app, kPlay, g_soundFlower);
-        if (i == kLast) CallVirtual<void>(app, kPlay, g_soundZombie);
+        CallVirtual(app, &ProgramTable::PlaySample, g_soundFlower);
+        if (i == kLast) CallVirtual(app, &ProgramTable::PlaySample, g_soundZombie);
     }
 }
 void UpdateBar(TitleScreen* title) {
-    constexpr int kGetProgress = 0x100;
     App* const app = title->app;
-    const float progress = Narrow(CallVirtual<double>(app, kGetProgress));
+    const float progress = Narrow(CallVirtual(app, &ProgramTable::GetLoadingThreadProgress));
     if (title->needsWords) ShowBar(title, progress);
     const float share = Narrow((static_cast<double>(progress) - title->barFrom) / (1.0 - title->barFrom));
     Hyperlink* const start = title->start;
@@ -253,7 +253,7 @@ void TitleScreen_Update(TitleScreen* title) {
     Widget_Update(title);
     App* const app = title->app;
     if (app->ended) return;  // the program ends
-    CallVirtual<void>(title, slot::Mark);
+    CallVirtual(title, &ContainerTable::MarkDirty);
     if (!title->drawn) return;
     if (title->state == TitleState::Black) {
         Music_Reload(app->music);

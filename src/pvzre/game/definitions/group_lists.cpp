@@ -1,6 +1,7 @@
 // The program has a variable for every entry of the resource list. Once a group is loaded its variables are filled, by the group's own list (re/resources.md, "Groups").
 #include <string_view>
 
+#include "framework/tables/file_tables.h"
 #include "game_data.h"
 #include "game/definitions/group_lists.h"
 #include "game/definitions/group_shared.h"
@@ -8,16 +9,15 @@
 namespace pvzre {
 namespace definitions {
 namespace {
-enum ManagerAsk { kGetPicture = 0x40, kGetSound = 0x44, kGetFont = 0x48 };
 inline bool& g_numbersOutdated = GameVariable<bool>(0x731C84);  // a table from picture to number has to be made anew
 
 // What an entry is, the beginning of its name says.
 std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
     const OwnText name(id.data());
-    if (id.starts_with("SOUND_")) return CallVirtual<std::uint32_t>(manager, kGetSound, &name);
-    if (id.starts_with("FONT_") && !id.starts_with("FONT_IMAGE_")) return CallVirtual<std::uint32_t>(manager, kGetFont, &name);  // the letters of some fonts are pictures of the list
+    if (id.starts_with("SOUND_")) return CallVirtual<std::uint32_t>(manager, &ResourceManagerTable::GetSoundThrow, &name);
+    if (id.starts_with("FONT_") && !id.starts_with("FONT_IMAGE_")) return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(CallVirtual(manager, &ResourceManagerTable::GetFontThrow, &name)));  // the letters of some fonts are pictures of the list
     PictureHold picture;
-    const PictureRef* const found = CallVirtual<const PictureRef*>(manager, kGetPicture, &picture.shared, &name);
+    const PictureRef* const found = CallVirtual<const PictureRef*>(manager, &ResourceManagerTable::GetImageThrow, &picture.shared, &name);
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(SharedImageRef_GetAsMemoryImage(found)));
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {

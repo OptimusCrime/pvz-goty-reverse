@@ -1,9 +1,11 @@
 // The game's buttons: of stone, or with pictures (re/dialogs.md).
+#include "framework/tables/font_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/game_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void ButtonWidget_Destruct(ButtonWidget* button);
@@ -12,11 +14,11 @@ constexpr std::uint32_t kStoneTable = 0x6EE668, kDialogTable = 0x6EE7A8;
 constexpr GamePlace<const ColourRGB> g_buttonColours{0x7291D0};
 const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool Has(const Picture* picture, const Rect& part) { return picture || part.width; }
-void Show(Button* button, Graphics* g, Picture* picture, const Rect& part, int by) { CallVirtual<void>(button, kStoneShow, g, picture, &part, by, by); }
+void Show(Button* button, Graphics* g, Picture* picture, const Rect& part, int by) { CallVirtual(button, &StoneButtonTable::DrawButtonImage, g, picture, &part, by, by); }
 // The upper edge of a line of letters in the middle of this height.
 int LineIn(void* font, int height) {
-    const int above = height - FontSays(font, font_slot::Ascent) / 6 - 1;
-    return (FontSays(font, font_slot::Ascent) + above) / 2;
+    const int above = height - FontSays(font, &FontTable::GetAscent) / 6 - 1;
+    return (FontSays(font, &FontTable::GetAscent) + above) / 2;
 }
 }  // namespace
 
@@ -120,7 +122,7 @@ void Button_UpdateMouse(Button* button) {
         button->pressed = false;
     }
     const Widget* const focus = manager->focus;
-    if ((!focus || focus != parent) && CallVirtual<int>(app, app_slot::Dialogs) > 0) button->pressed = button->pointed = button->held = button->isChosen = false;  // a dialog is before it
+    if ((!focus || focus != parent) && CallVirtual(app, &ProgramTable::GetDialogCount) > 0) button->pressed = button->pointed = button->held = button->isChosen = false;  // a dialog is before it
 
     if (!button->pointed) {
         if (button->pressed || !(button->over > 0)) return;
@@ -209,7 +211,7 @@ REPLACE(0x44C280, 4, Button_Delete, ecx, s0)
 // Three of the stone button's virtual functions
 void ButtonFont_SetFont(Button* button, void* font) {
     Delete(button->font);
-    button->font = CallVirtual<void*>(font, font_slot::Copy);
+    button->font = CallVirtual(font, &FontTable::Duplicate);
 }
 REPLACE_VOID(0x44C320, 4, ButtonFont_SetFont, ecx, s0)
 

@@ -1,4 +1,5 @@
 // The screen for faces: drawing (re/almanac.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_picture_records.h"
 #include "game/screens/face_shared.h"
@@ -183,7 +184,7 @@ void Zombatar_DrawControls(Zombatar* screen, Graphics* g) {
         DrawSkinWords(screen, g);
     }
     Zombatar_DrawTabs(screen, g);
-    CallVirtual<void>(screen->colours, slot::Draw, g);
+    CallVirtual(screen->colours, &ContainerTable::Draw, g);
 }
 REPLACE_VOID(0x533F80, 4, Zombatar_DrawControls, ebx, s0)
 

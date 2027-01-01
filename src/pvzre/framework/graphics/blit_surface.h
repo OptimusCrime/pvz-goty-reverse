@@ -1,5 +1,6 @@
 #pragma once
 // Pictures on a surface of the card, and reaching their pixels (re/framework_drawing.md; re/framework_pixels.md, "On a surface").
+#include "framework/tables/picture_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/graphics/blit_memory.h"
@@ -31,10 +32,6 @@ struct SurfacePicture : MemoryPicture {
 };
 static_assert(In32Bits(sizeof(SurfaceDescription) == 0x6C && sizeof(SurfacePicture) == 0xEC));
 
-enum SurfaceSlot : int {
-    kSurfaceNormalFillRect = 0x94, kSurfaceAdditiveFillRect = 0x98, kSurfaceNormalBlt = 0x9C, kSurfaceAdditiveBlt = 0xA0, kSurfaceNormalLine = 0xA4, kSurfaceAdditiveLine = 0xA8,
-    kSurfaceNormalLineAA = 0xAC, kSurfaceAdditiveLineAA = 0xB0, kSurfaceNormalBltMirror = 0xB4, kSurfaceAdditiveBltMirror = 0xB8, kSurfaceLock = 0xBC, kSurfaceUnlock = 0xC0
-};
 // Places in the table of a DirectDraw surface.
 enum CardSlot : int { kCardAddRef = 0x4, kCardRelease = 0x8, kCardBlt = 0x14, kCardDescribe = 0x58, kCardLock = 0x64, kCardSetColorKey = 0x74, kCardUnlock = 0x80 };
 
@@ -52,8 +49,8 @@ inline SurfacePicture* AsSurfacePicture(void* picture) {
 // Held as long as the pixels are used.
 class SurfaceLock {
 public:
-    explicit SurfaceLock(SurfacePicture* picture) : picture_(picture), isHeld_(CallVirtual<bool>(picture, kSurfaceLock)) {}
-    ~SurfaceLock() { if (isHeld_) CallVirtual<void>(picture_, kSurfaceUnlock); }
+    explicit SurfaceLock(SurfacePicture* picture) : picture_(picture), isHeld_(CallVirtual(picture, &SurfacePictureTable::LockSurface)) {}
+    ~SurfaceLock() { if (isHeld_) CallVirtual(picture_, &SurfacePictureTable::UnlockSurface); }
     SurfaceLock(const SurfaceLock&) = delete;
     SurfaceLock& operator=(const SurfaceLock&) = delete;
     explicit operator bool() const { return isHeld_; }

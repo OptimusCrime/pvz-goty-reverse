@@ -1,11 +1,11 @@
 // Pictures in other colours, made once and kept: washed out, less colourful, white (re/drawing.md, "Colours and filters").
+#include "framework/tables/virtual_call.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/board/board_walk.h"
 #include "game/drawing/draw_picture_records.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 // The library's map from a picture to its copy: a search tree whose head node is at once its end.
@@ -141,7 +141,7 @@ void Filter_FreeCopies() {
     for (int kind = 0; kind < kFilters; ++kind) {
         FilterMap* const map = &g_filterCopies[kind];
         for (FilterNode* node = map->head->left; node != map->head; node = NextOf(node))
-            if (node->copy) CallVirtual<void>(node->copy, kDelete, 1);
+            if (node->copy) CallVirtual(node->copy, &DeletableTable::Delete, 1);
         for (FilterNode* node = map->head->parent; !node->isHead;) {
             FilterMap_EraseBranch(node->right);
             FilterNode* const left = node->left;

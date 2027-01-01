@@ -1,4 +1,5 @@
 // Pictures drawn as triangles: through a matrix, and triangles with places in the picture; on pictures in memory and on surfaces (re/framework_pixels.md).
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_surface.h"
 #include "framework/triangles/fill_list.h"
@@ -64,17 +65,17 @@ constexpr int kPixelSize = 4;
 
 void MemoryImage_BltMatrix(MemoryPicture* ground, Picture* source, float x, float y, const Matrix3* matrix, const Rect* clip, const Colour* colour, BlitMode mode, const Rect* part, bool isSmooth) {
     source->isDrawn = true;
-    void* const bits = CallVirtual<void*>(ground, kPictureGetBits);
+    void* const bits = CallVirtual<void*>(ground, &MemoryPictureTable::GetBits);
     MemoryImage_BltMatrixHelper(ground, source, x, y, matrix, clip, colour, mode, part, bits, ground->width * kPixelSize, LayoutOf(ground), isSmooth);
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5BA8B0, 36, MemoryImage_BltMatrix, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
 void MemoryImage_BltTrianglesTex(MemoryPicture* ground, Picture* source, const CornerTriangle* triangles, int count, const Rect* clip, const Colour* colour, BlitMode mode, float x, float y, bool isSmooth) {
     source->isDrawn = true;
-    void* const bits = CallVirtual<void*>(ground, kPictureGetBits);
+    void* const bits = CallVirtual<void*>(ground, &MemoryPictureTable::GetBits);
     MemoryImage_BltTrianglesHelper(ground, source, triangles, count, clip, colour, mode, bits, ground->width * kPixelSize, LayoutOf(ground), x, y, isSmooth);
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5BACA0, 36, MemoryImage_BltTrianglesTex, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 

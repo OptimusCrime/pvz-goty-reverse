@@ -1,7 +1,7 @@
 // What answering a dialog of the program does (re/dialogs.md). A button's number: 2000 and the dialog for yes, 3000 and the dialog for no.
+#include "framework/tables/program_table.h"
 #include "game_data.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void App_AskCloudUpload(App* app);
@@ -69,7 +69,7 @@ void AnswerYes(App* app, int dialog) {
 }
 void AnswerNo(App* app, int dialog) {
     switch (dialog) {
-        case kFive: CloseDialog(app, dialog); CallVirtual<void>(app, kAppShutDown); return;
+        case kFive: CloseDialog(app, dialog); CallVirtual(app, &ProgramTable::Shutdown); return;
         case kUsers: case kJump: if (OpenDialog(app, dialog)) CloseDialog(app, dialog); return;
         case kNewUser: App_FinishUserDialog(app, false); return;
         case kDeleteUser: App_DeleteUser(app, false); return;

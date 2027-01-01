@@ -1,5 +1,7 @@
 // Achievements: reached, shown over the lawn, and taken over from the service that also keeps them (re/rules.md, re/data_details.md).
 // Also the award screen's updates and the music after the credits, small things of the screens.
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
 
@@ -37,8 +39,8 @@ bool Achievements_Unlock(const int* which, App* app, const bool* show) {
         MadeText name;
         Achievements_ServiceName(&name, *which);
         if (void* const service = Service(app)) {
-            CallVirtual<void>(service, kStatisticsReach, Letters(&name));
-            CallVirtual<void>(service, kStatisticsKeep);
+            CallForeign<void>(service, kStatisticsReach, Letters(&name));
+            CallForeign<void>(service, kStatisticsKeep);
         }
     }
     Player* const player = app->player;
@@ -67,7 +69,7 @@ void Achievements_TakeFromService(Player* player) {
         MadeText name;
         Achievements_ServiceName(&name, which);
         bool reached = false;
-        if (void* const service = Service(app)) CallVirtual<int>(service, kStatisticsIsReached, Letters(&name), &reached);
+        if (void* const service = Service(app)) CallForeign<int>(service, kStatisticsIsReached, Letters(&name), &reached);
         if (!player->achievements[which] && reached) player->achievements[which] = player->achievementsNew[which] = true;
     }
     if (HasWonAllGames(app->player)) {
@@ -92,11 +94,11 @@ void AwardScreen_Update(AwardScreen* screen) {
             screen->next->disabled = false;
         }
     }
-    if (CallVirtual<int>(app, kAppDialogCount) > 0) return;  // a dialog is open
+    if (CallVirtual(app, &ProgramTable::GetDialogCount) > 0) return;  // a dialog is open
     for (Button* const button : {screen->start, screen->menu, screen->next}) Button_UpdateMouse(button);
     const auto over = [](const Button* button) { return button->pointed && !button->disabled && !button->hidden; };
     App_SetCursor(app, over(screen->start) || over(screen->menu));
-    CallVirtual<void>(screen, kWidgetMark);  // to be drawn
+    CallVirtual(screen, &ContainerTable::MarkDirty);  // to be drawn
     if (screen->fade > 0) --screen->fade;
 }
 REPLACE_VOID(0x409DC0, 0, AwardScreen_Update, ecx)

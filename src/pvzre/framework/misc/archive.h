@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdio>
 
+#include "framework/tables/file_tables.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/tables.h"
@@ -15,7 +16,6 @@ struct ArchiveFile { void* unused[2]; void* onDisk; };
 
 // Reached through a piece of shared memory with the number of this process in its name; the two variables lie one after the other.
 template <std::uintptr_t Variables> struct Archive {
-    enum Call : int { kOpen = 4, kClose = 8, kSeek = 0xC, kTell = 0x10, kRead = 0x14 };
     enum From : int { kFromStart = 0, kFromEnd = 2 };
     static void* Find() {
         void** const variables = reinterpret_cast<void**>(Variables);
@@ -32,7 +32,7 @@ template <std::uintptr_t Variables> struct Archive {
         return *static_cast<void**>(variables[1]);
     }
     static ArchiveFile* Open(const char* name, const char* toRead = GameText(0x6EE4F0)) {
-        if (void* const archive = Find()) return CallVirtual<ArchiveFile*>(archive, kOpen, name, toRead);
+        if (void* const archive = Find()) return CallVirtual<ArchiveFile*>(archive, &ArchiveTable::Open, name, toRead);
         void* const onDisk = Library_OpenFile(name, toRead);
         if (!onDisk) return nullptr;
         auto* const file = static_cast<ArchiveFile*>(Library_New(sizeof(ArchiveFile)));
@@ -40,21 +40,21 @@ template <std::uintptr_t Variables> struct Archive {
         return file;
     }
     static int Close(ArchiveFile* file) {
-        if (void* const archive = Find()) return CallVirtual<int>(archive, kClose, file);
+        if (void* const archive = Find()) return CallVirtual(archive, &ArchiveTable::Close, file);
         const int result = Library_CloseFile(file->onDisk);
         Library_Delete(file);
         return result;
     }
     static int Seek(ArchiveFile* file, int offset, int from) {
-        if (void* const archive = Find()) return CallVirtual<int>(archive, kSeek, file, offset, from);
+        if (void* const archive = Find()) return CallVirtual(archive, &ArchiveTable::Seek, file, offset, from);
         return Library_SeekFile(file->onDisk, offset, from);
     }
     static int Tell(ArchiveFile* file) {
-        if (void* const archive = Find()) return CallVirtual<int>(archive, kTell, file);
+        if (void* const archive = Find()) return CallVirtual(archive, &ArchiveTable::Tell, file);
         return Library_TellFile(file->onDisk);
     }
     static int Read(void* room, int count, ArchiveFile* file) {
-        if (void* const archive = Find()) return CallVirtual<int>(archive, kRead, room, 1, count, file);
+        if (void* const archive = Find()) return CallVirtual(archive, &ArchiveTable::Read, room, 1, count, file);
         return Library_ReadFile(room, 1, count, file->onDisk);
     }
 };

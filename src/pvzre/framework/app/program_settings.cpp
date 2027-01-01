@@ -1,4 +1,5 @@
 // What the file of properties says, by name, and reading that file (re/framework_app.md).
+#include "framework/tables/program_table.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
@@ -92,7 +93,7 @@ REPLACE_VOID(0x5DE2C0, 12, SexyAppBase_SetDouble, ecx, s0, s1, s2)
 void SexyAppBase_ResourceError(Program* program, bool ends) {
     {
         LocalText error([program](Text* t) { ResourceManager_GetErrorText(program->resources, t); });
-        CallVirtual<void>(program, slot::Box, static_cast<Text*>(&error));
+        CallVirtual(program, &ProgramTable::Popup, &error);
     }
     if (ends) SexyAppBase_ExitProgram(program, 0);
 }
@@ -113,22 +114,22 @@ bool SexyAppBase_LoadProperties(Program* program, const Text* path, bool needed,
         LocalText shown([path](Text* t) { String_CopyForPath(t, path); });
         LocalText start([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
         LocalText whole([&](Text* t) { String_ConcatText(t, &start, &shown); });
-        CallVirtual<void>(program, slot::Box, static_cast<Text*>(&whole));
+        CallVirtual(program, &ProgramTable::Popup, &whole);
         return false;
     }
-    if (checksSignature && !CallVirtual<bool>(program, slot::CheckSignature, static_cast<Buffer*>(&buffer), path)) {
+    if (checksSignature && !CallVirtual(program, &ProgramTable::CheckSignature, &buffer, path)) {
         LocalText english("Signature check failed on "), key("PROPERTIES_SIG_FAILED");
         LocalText quoted([path](Text* t) { String_Concat(t, path, "'"); });
         LocalText shown([&](Text* t) { String_CopyForPath(t, &quoted); });
         LocalText start([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
         LocalText whole([&](Text* t) { String_ConcatText(t, &start, &shown); });
-        CallVirtual<void>(program, slot::Box, static_cast<Text*>(&whole));
+        CallVirtual(program, &ProgramTable::Popup, &whole);
         return false;
     }
     LocalParser parser(program);
     if (PropertiesParser_ParseBuffer(&parser, &buffer)) return true;
     LocalText error([&](Text* t) { PropertiesParser_GetErrorText(&parser, t); });
-    CallVirtual<void>(program, slot::Box, static_cast<Text*>(&error));
+    CallVirtual(program, &ProgramTable::Popup, &error);
     return false;
 }
 REPLACE(0x5DD8A0, 12, SexyAppBase_LoadProperties, ecx, s0, s1, s2)

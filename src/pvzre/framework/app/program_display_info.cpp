@@ -1,4 +1,6 @@
 // What F8 shows: whether the card draws, how many pictures and sounds there are, and what they take of its memory (re/framework_widgets.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/sound_tables.h"
 #include "layout.h"
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
@@ -81,7 +83,6 @@ void AddMemory(Text* words, const CardMemory& memory) {
 }  // namespace
 
 void SexyAppBase_ShowDisplayInfo(Program* program) {
-    constexpr int kCountSounds = 0x44, kMessage = 0x78;
     enum Layout : int { Alpha8 = 1, Alpha4 = 2, NoAlpha = 4, Colours256 = 8 };
     const CardMemory memory = AskForMemory(program->device->directDraw);
     auto& pictures = reinterpret_cast<containers::NumberSet&>(program->pictures);
@@ -92,7 +93,7 @@ void SexyAppBase_ShowDisplayInfo(Program* program) {
     LocalText words;
     AddCard(&words, program);
     AddLine(&words, [&](Text* t) { Text_Format(t, "Num Images: %d\r\n", program->pictures.count); });
-    const int sounds = CallVirtual<int>(program->soundOutput, kCountSounds);
+    const int sounds = CallVirtual(program->soundOutput, &SoundManagerTable::GetSoundCount);
     AddLine(&words, [&](Text* t) { Text_Format(t, "Num Sounds: %d\r\n", sounds); });
     AddMemory(&words, memory);
     {
@@ -105,7 +106,7 @@ void SexyAppBase_ShowDisplayInfo(Program* program) {
     AddLayout(&words, &textures, Colours256, "Palette8: %d - %s KB\r\n");
     {
         LocalText heading("Video Stats");
-        CallVirtual<int>(program, kMessage, static_cast<Text*>(&words), static_cast<Text*>(&heading), 0);
+        CallVirtual(program, &ProgramTable::MessageBox, &words, &heading, 0);
     }
     program->lastDrawn = Call<std::uint32_t>(kTime);
 }

@@ -1,4 +1,6 @@
 // The screen for faces: its steps, buttons and pages (re/almanac.md).
+#include "framework/tables/game_tables.h"
+#include "framework/tables/program_table.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
 
@@ -37,11 +39,10 @@ void DisableMaking(Zombatar* screen, bool disabled) {
 }
 bool Hit(const Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 void Press(Zombatar* screen, int button) {
-    constexpr int kButtonReleased = 0x118;
-    CallVirtual<void>(screen, kButtonReleased, button);
+    CallVirtual(screen, &ZombatarTable::ButtonReleased, button);
 }
 BaseDialog* AskAboutFace(App* app, int number, const Text* heading, const Text* words, const Text* foot, int buttons) {
-    return static_cast<BaseDialog*>(CallVirtual<void*>(app, app_slot::AskDialog, number, 0, heading, words, foot, buttons));
+    return static_cast<BaseDialog*>(CallVirtual(app, &ProgramTable::ShowDialogText, number, false, heading, words, foot, buttons));
 }
 }  // namespace
 
@@ -53,7 +54,7 @@ void Zombatar_Update(Zombatar* screen) {
             Update(screen->pageBefore);
             Update(screen->pageAfter);
             for (Button* tab : screen->tabs) Update(tab);
-            Tell(screen->colours, slot::Update);
+            Tell(screen->colours, &ContainerTable::Update);
             Update(screen->finish);
             Update(screen->look);
             screen->face[screen->choice] = screen->colours->chosen;

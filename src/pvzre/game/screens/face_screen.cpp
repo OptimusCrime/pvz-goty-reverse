@@ -1,4 +1,5 @@
 // The screen on which the player makes a zombie's face: its parts, colours and steps (re/almanac.md).
+#include "framework/tables/game_tables.h"
 #include "game_data.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
@@ -62,8 +63,7 @@ void Zombatar_NewFace(Zombatar* screen) {
     ShowColours(screen, 0, screen->face[0]);
     const int height = Image_GetHeight(g_finishPicture);
     Button* const finish = screen->finish;
-    constexpr int kResize = 0xC;
-    CallVirtual<void>(finish, kResize, 420, 447, Image_GetWidth(g_finishPicture), height);
+    CallVirtual(finish, &StoneButtonTable::Resize, 420, 447, Image_GetWidth(g_finishPicture), height);
     screen->changed = true;
 }
 REPLACE_VOID(0x5349D0, 0, Zombatar_NewFace, esi)

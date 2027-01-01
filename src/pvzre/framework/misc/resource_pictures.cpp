@@ -2,10 +2,10 @@
 #include <cstddef>
 #include <new>
 
+#include "framework/tables/virtual_call.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_files.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 using namespace misc;
@@ -101,7 +101,7 @@ FilePicture* Join(FilePicture* picture, FilePicture* alpha) {
         const int count = picture->width * picture->height;
         for (int i = 0; i < count; ++i) picture->bits[i] = (picture->bits[i] & kColors) | alpha->bits[i] << 24;
     }
-    CallVirtual<void*>(alpha, kDelete, 1);
+    CallVirtual(alpha, &DeletableTable::Delete, 1);
     return picture;
 }
 }  // namespace

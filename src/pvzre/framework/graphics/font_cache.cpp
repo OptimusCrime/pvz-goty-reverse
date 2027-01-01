@@ -1,4 +1,5 @@
 // Fonts in the memory shared with other games (re/framework_fonts.md). The game switches that off at its start.
+#include "framework/tables/program_table.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
@@ -118,12 +119,11 @@ void ReadLetter(EntryReader& from, CharMap* letters) {
     CharData_Destruct(&named.data);
 }
 void ReadPicture(EntryReader& from, FontLayer* layer) {
-    constexpr int kProgramGetPicture = 0x10C;
     from.Words(&layer->pictureName);
     const LocalText variant(kNoVariant);
     SharedImageRef picture;
     bool* const isNew = nullptr;  // nobody asks
-    CallVirtual<void*>(g_newRecordsApp, kProgramGetPicture, &picture, static_cast<const Text*>(&layer->pictureName), static_cast<const Text*>(&variant), isNew);
+    CallVirtual<void*>(g_newRecordsApp, &ProgramTable::GetSharedImage, &picture, static_cast<const Text*>(&layer->pictureName), &variant, isNew);
     SharedImageRef_Assign(&layer->picture, &picture);
     SharedImageRef_Destruct(&picture);
 }

@@ -1,5 +1,7 @@
 // Time, updates, the loops around them, focus and the end of the program (re/framework_app.md).
 #include <bit>
+#include "framework/tables/program_table.h"
+#include "framework/tables/sound_tables.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -21,7 +23,6 @@ inline void WindowManager_UpdateSmooth(WindowManager* windows, std::uint32_t par
 inline void WindowManager_GotFocus(WindowManager* windows) { return Same<void>(WidgetManager_GotFocus, windows); }
 inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(WidgetManager_LostFocus, windows); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
-constexpr int kUpdateMusic = 0x4C;     // in the table of the music
 const bool& g_halted = GameVariable<const bool>(0x731CCB);  // while a recording is played: P
 constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0;
 struct WindowPlace { std::uint32_t size = sizeof(WindowPlace), flags, shown, rest[8]; };
@@ -53,7 +54,7 @@ REPLACE_VOID(0x5DC950, 0, SexyAppBase_CountTime, ecx)
 void SexyAppBase_Update(Program* program) {
     ++program->updates;
     if (!program->minimized && WindowManager_Update(program->windows)) ++program->changed;
-    CallVirtual<void>(program->musicOutput, kUpdateMusic);
+    CallVirtual(program->musicOutput, &MusicTable::Update);
     SexyAppBase_CleanSharedImages(program);
 }
 REPLACE_VOID(0x5D4720, 0, SexyAppBase_Update, ecx)
@@ -68,19 +69,19 @@ bool SexyAppBase_UpdateFrames(Program* program) {
         SetPriority(0);
         program->loaded = true;
         program->yields = false;
-        CallVirtual<void>(program, slot::Loaded);
+        CallVirtual(program, &ProgramTable::LoadingCompleted);
     };
     if (program->replays) {
         if (program->loadingEnded && !program->loaded && program->recordedLoaded) endLoading();
         if (program->loaded != program->recordedLoaded || program->updates == program->recordedUpdates) return false;
-        CallVirtual<void>(program, slot::StartLoop);
+        CallVirtual(program, &ProgramTable::UpdateFrame);
         return true;
     }
     if (program->loadingEnded && !program->loaded) {
         endLoading();
         if (program->records) Record(program, Recorded::LoadingEnded);
     }
-    CallVirtual<void>(program, slot::StartLoop);
+    CallVirtual(program, &ProgramTable::UpdateFrame);
     return true;
 }
 REPLACE(0x5D47E0, 0, SexyAppBase_UpdateFrames, ecx)
@@ -89,14 +90,14 @@ REPLACE(0x5D47E0, 0, SexyAppBase_UpdateFrames, ecx)
 void SexyAppBase_RunMessages(Program* program) {
     while (!program->ended) {
         if (program->leavesLoop) program->leavesLoop = false;
-        CallVirtual<void>(program, slot::Loop);
+        CallVirtual(program, &ProgramTable::Loop);
     }
 }
 REPLACE_VOID(0x5DD220, 0, SexyAppBase_RunMessages, ecx)
 bool SexyAppBase_UpdateApp(Program* program) {
     for (;;) {
         bool updated;
-        if (!CallVirtual<bool>(program, slot::UpdateStep, &updated)) return false;
+        if (!CallVirtual(program, &ProgramTable::UpdateStep, &updated)) return false;
         if (updated) return true;
     }
 }
@@ -107,14 +108,14 @@ void SexyAppBase_RehupFocus(Program* program) {
     if (focused == program->focused) return;
     program->focused = focused;
     if (focused) {
-        if (program->mutesInBack) CallVirtual<void>(program, slot::Unmute, true);
+        if (program->mutesInBack) CallVirtual(program, &ProgramTable::Unmute, true);
         WindowManager_GotFocus(program->windows);
-        CallVirtual<void>(program, slot::Focused);
+        CallVirtual(program, &ProgramTable::GotFocus);
         return;
     }
-    if (program->mutesInBack) CallVirtual<void>(program, slot::Mute, true);
+    if (program->mutesInBack) CallVirtual(program, &ProgramTable::Mute, true);
     WindowManager_LostFocus(program->windows);
-    CallVirtual<void>(program, slot::Unfocused);
+    CallVirtual(program, &ProgramTable::PauseOnFocusLoss);
     Call<int>(kReleaseMouse);
     WindowManager_ReleaseAll(program->windows);
 }
@@ -170,7 +171,7 @@ REPLACE(0x5DB280, 4, SexyAppBase_GetCrashText, ecx, s0)
 
 // Loading goes on in a thread of its own while the title is shown.
 void SexyAppBase_LoadingThreadStart(Program* program) {
-    CallVirtual<void>(program, slot::Load);
+    CallVirtual(program, &ProgramTable::LoadingThread);
     char words[0x100];
     Library_PrintNumber(words, GameText(0x6FEC58), Call<std::uint32_t>(kTickCount) - program->startedAt);
     Call<void>(kDebugText, words);
@@ -209,7 +210,7 @@ void SexyAppBase_URLOpenFailed(Program* program, const Text*) { program->opensPa
 REPLACE_VOID(0x5CE820, 4, SexyAppBase_URLOpenFailed, ecx, s0)
 void SexyAppBase_URLOpenSucceeded(Program* program, const Text*) {
     program->opensPage = false;
-    if (program->endsWithPage) CallVirtual<void>(program, slot::End);
+    if (program->endsWithPage) CallVirtual(program, &ProgramTable::Shutdown);
 }
 REPLACE_VOID(0x5CE840, 4, SexyAppBase_URLOpenSucceeded, ecx, s0)
 bool SexyAppBase_OpenURL(Program* program, const Text* page, bool ends) {
@@ -220,7 +221,7 @@ bool SexyAppBase_OpenURL(Program* program, const Text* page, bool ends) {
     String_AssignString(&program->page, page);
     program->pageAskedAt = Call<std::uint32_t>(kTickCount);
     if (Call<int>(kShellOpen, nullptr, "open", Letters(*page), nullptr, nullptr, kNormal) > kFailures) return true;
-    CallVirtual<void>(program, slot::PageFailed, page);
+    CallVirtual(program, &ProgramTable::OpenBrowser, page);
     return false;
 }
 REPLACE(0x5CE880, 8, SexyAppBase_OpenURL, ecx, s0, s1)

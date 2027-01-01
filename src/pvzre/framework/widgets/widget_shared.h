@@ -2,6 +2,8 @@
 // The widgets of the framework: their fields, their table of functions, the lists they hang in (re/framework.md, re/framework_widgets.md).
 #include <cstddef>
 
+#include "framework/tables/widget_tables.h"
+#include "framework/tables/font_tables.h"
 #include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
@@ -25,15 +27,8 @@ namespace pvzre {
 struct Widget; struct WidgetManager;
 
 
-// Places in the table of functions, in bytes.
-namespace slot {
-constexpr int Delete = 0, GetRect = 4, Intersects = 8, Add = 0xC, Remove = 0x10, Forget = 0x18, RemoveAll = 0x1C, SetFocus = 0x20, IsBelow = 0x24, MarkAll = 0x28, ScreenPlace = 0x3C, MarkChild = 0x40, Mark = 0x44,
-    MarkFullChild = 0x48, MarkFull = 0x4C, Joined = 0x50, Left = 0x54, Update = 0x58, UpdateAll = 0x5C, UpdateF = 0x60, UpdateAllF = 0x64, Draw = 0x68, DrawAll = 0x6C, ColoursChangedAll = 0x70, ColoursChanged = 0x74, OrderChanged = 0x78,
-    SetColour = 0x88, ShowHand = 0x98, Resize = 0xA0, WantsFocus = 0xA8, DrawOverlayOf = 0xAC, DrawOverlay = 0xB0, GotFocus = 0xB4, LostFocus = 0xB8, Letter = 0xBC, KeyDown = 0xC0, KeyUp = 0xC4, MouseIn = 0xC8, MouseOut = 0xCC, MouseMove = 0xD0,
-    MouseDownButton = 0xD4, MouseDown = 0xD8, MouseUpButton = 0xDC, MouseUp = 0xE0, MouseUpPlain = 0xE4, MouseDrag = 0xE8, MouseWheel = 0xEC, IsPointVisible = 0xF0, Contains = 0x110, InsetRect = 0x114;
-}
-inline void Tell(Widget* w, int place) { CallVirtual<void>(w, place); }
-inline void Tell(WidgetManager* m, int place) { CallVirtual<void>(m, place); }
+template <class Table> void Tell(Widget* w, Entry<void()> Table::*entry) { CallVirtual(w, entry); }
+template <class Table> void Tell(WidgetManager* m, Entry<void()> Table::*entry) { CallVirtual(m, entry); }
 
 inline int& g_widgetsDepth = GameVariable<int>(0x7E3E7C);  // raised for every widget with children when the colours of the system change
 struct Picture;
@@ -120,16 +115,8 @@ struct Scrollbar : Widget {
 static_assert(In32Bits(offsetof(Scrollbar, value) == 0xB8 && offsetof(Scrollbar, lying) == 0xD0 && offsetof(Scrollbar, mouseX) == 0xF4 && offsetof(Scrollbar, trackHeld) == 0x108));
 struct Scrollbutton : ButtonWidget { bool lying; int arrow; };  // arrow: 1 up, 2 down, 3 left, 4 right, 0 as its number says
 static_assert(In32Bits(offsetof(Scrollbutton, arrow) == 0x13C));
-namespace slot {
-constexpr int EditIsPartOfWord = 0x128, EditKey = 0x118, EditMarkWord = 0x11C, EditLetterAt = 0x12C, EditShowCaret = 0x130;
-constexpr int BarSetPage = 0x120, ListFind = 0x130, ListSetLineColour = 0x138;
-constexpr int SetVisible = 0x7C, SetColours = 0x80, SetColoursRGB = 0x84, ColourOr = 0x90, SetDisabled = 0x94;
-constexpr int BarSetValue = 0x124, BarDrawThumb = 0x150, BarDrawThumbAt = 0x154, BarTrack = 0x158, BarThumb = 0x15C, BarThumbPlace = 0x160, BarKeepInside = 0x164, BarSetThumbPlace = 0x168, BarCompare = 0x16C;
-constexpr int PutInFront = 0x38, Move = 0xA4, SetFont = 0x11C, IsButtonDown = 0x120, DrawButtonPicture = 0x118, SetValue = 0x118, GetColour = 0x8C, WriteCentred = 0xF8, WriteWrapped = 0x100, WrappedHeight = 0x104;
-}
-namespace font_slot { constexpr int Delete = 0, Ascent = 4, AboveLetters = 8, Height = 0x10, LineHeight = 0x18, Width = 0x1C, Copy = 0x2C; }
-inline int TextWidth(void* font, const Text* text) { return CallVirtual<int>(font, font_slot::Width, text); }
-inline int FontSays(void* font, int place) { return CallVirtual<int>(font, place); }
+inline int TextWidth(void* font, const Text* text) { return CallVirtual(font, &FontTable::StringWidth, text); }
+inline int FontSays(void* font, Entry<int()> FontTable::*entry) { return CallVirtual(font, entry); }
 void ReplaceFont(void*& own, void* font);
 void* FallbackFont(App* app, int size, bool bold);
 inline void SetPointer(Widget* widget, Pointer kind) { Program_SetPointer(widget->manager->app, kind); }

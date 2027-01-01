@@ -1,6 +1,7 @@
 // A surface for a picture: asked of the card, then filled with the picture's pixels in its layout (re/framework_pixels.md, "On a surface"). DirectDraw knows no half clear pixels, only one colour that is not drawn.
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/graphics/blit_surface_sums.h"
@@ -91,7 +92,7 @@ template <class Word, class Pixel> void Fill(const SurfacePicture* picture, cons
 }
 void SetKey(const SurfacePicture* picture, std::uint32_t key) {
     const std::uint32_t range[] = {key, key};
-    CallVirtual<int>(picture->surface, kCardSetColorKey, picture->surface, kKeyOfSource, range);
+    CallForeign<int>(picture->surface, kCardSetColorKey, picture->surface, kKeyOfSource, range);
 }
 
 void Fill16(SurfacePicture* picture, const Layout& layout) {
@@ -159,10 +160,10 @@ void Fill32(SurfacePicture* picture, const Layout& layout) {
 // False without a surface. A layout that is neither 16 nor 32 bits leaves it locked.
 bool DDImage_GenerateSurface(SurfacePicture* picture) {
     if (picture->surface) return true;
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     if (picture->isPartlyClear) return false;
     picture->wantsSurface = true;
-    if (picture->colours) CallVirtual<std::uint32_t*>(picture, kPictureGetBits);
+    if (picture->colours) CallVirtual(picture, &MemoryPictureTable::GetBits);
 
     WantedSurface wanted;
     std::memset(&wanted, 0, sizeof(wanted));
@@ -173,14 +174,14 @@ bool DDImage_GenerateSurface(SurfacePicture* picture) {
     wanted.height = picture->height;
     const InterfaceLock lock(picture->screen);
     if (DDInterface_CreateSurface(picture->screen, &wanted, &picture->surface, nullptr) != 0) return false;
-    if (!CallVirtual<bool>(picture, kSurfaceLock)) return false;
+    if (!CallVirtual(picture, &SurfacePictureTable::LockSurface)) return false;
     const Layout layout{MasksOf(picture), picture->screen->colours};
     if (picture->description.pixelBits == 16) {
         if (picture->description.bits) Fill16(picture, layout);
     } else if (picture->description.pixelBits == 32) {
         if (picture->description.bits) Fill32(picture, layout);
     } else return false;
-    CallVirtual<void>(picture, kSurfaceUnlock);
+    CallVirtual(picture, &SurfacePictureTable::UnlockSurface);
     return true;
 }
 REPLACE(0x571FF0, 0, DDImage_GenerateSurface, ecx)

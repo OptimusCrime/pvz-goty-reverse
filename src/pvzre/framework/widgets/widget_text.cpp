@@ -1,4 +1,6 @@
 // The text of a field to write in: what is seen of it, how long it may be, which part shows (re/framework_input.md).
+#include "framework/tables/font_tables.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "framework/widgets/widget_rows.h"
 #include <cstdlib>
@@ -25,13 +27,13 @@ void EditWidget_AddWidthCheckFont(Edit* edit, void* font, int width) {
     Chain_InsertBefore(fonts, fonts.end, WidthFont{nullptr, 0});
     WidthFont& added = fonts.end->before->value;
     added.width = width;
-    added.font = CallVirtual<void*>(font, font_slot::Copy);
+    added.font = CallVirtual(font, &FontTable::Duplicate);
 }
 REPLACE_VOID(0x556220, 8, EditWidget_AddWidthCheckFont, ecx, s0, s1)
 
 void EditWidget_SetFont(Edit* edit, void* font, void* maybeWidthFont) {
     DeleteObject(edit->font);
-    edit->font = CallVirtual<void*>(font, font_slot::Copy);
+    edit->font = CallVirtual(font, &FontTable::Duplicate);
     EditWidget_ClearWidthCheckFonts(edit);
     if (maybeWidthFont) EditWidget_AddWidthCheckFont(edit, maybeWidthFont, -1);
 }
@@ -42,8 +44,8 @@ void EditWidget_SetText(Edit* edit, const Text* text, bool fromStart) {
     edit->caret = LengthOf(edit->text);
     edit->otherEnd = 0;
     if (fromStart) edit->firstSeen = 0;
-    else CallVirtual<void>(edit, slot::EditShowCaret, 1);
-    Tell(edit, slot::Mark);
+    else CallVirtual(edit, &EditTable::FocusCursor, true);
+    Tell(edit, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x556290, 8, EditWidget_SetText, ecx, s0, s1)
 
@@ -91,7 +93,7 @@ void EditWidget_FocusCursor(Edit* edit, bool bigJump) {
     const int step = bigJump ? kBigJump : 1;
     while (edit->caret < edit->firstSeen) {
         edit->firstSeen = std::max(edit->firstSeen - step, 0);
-        Tell(edit, slot::Mark);
+        Tell(edit, &ContainerTable::MarkDirty);
     }
     if (!edit->font) return;
     const Text* seen = EditWidget_GetDisplayString(edit);
@@ -103,7 +105,7 @@ void EditWidget_FocusCursor(Edit* edit, bool bigJump) {
     };
     while (caretIsOutside()) {
         edit->firstSeen = std::min(edit->firstSeen + step, LengthOf(edit->text) - 1);
-        Tell(edit, slot::Mark);
+        Tell(edit, &ContainerTable::MarkDirty);
     }
 }
 REPLACE_VOID(0x559020, 4, EditWidget_FocusCursor, ecx, s0)
@@ -116,7 +118,7 @@ void EditWidget_Draw(Edit* edit, Graphics* paper) {
     const Text* seen = EditWidget_GetDisplayString(edit);
     const Rect& place = edit->place;
     const auto colour = [=](Graphics* on, Colours which) { Graphics_SetColor(on, &edit->colours.first[which]); };
-    const auto height = [=] { return FontSays(edit->font, font_slot::Height); };
+    const auto height = [=] { return FontSays(edit->font, &FontTable::GetHeight); };
     const auto placeOf = [=](int letter) {
         const OwnText before(seen, 0, letter), hidden(seen, 0, edit->firstSeen);
         const int left = TextWidth(edit->font, &hidden);
@@ -145,7 +147,7 @@ void EditWidget_Draw(Edit* edit, Graphics* paper) {
         colour(sheet, marked && active ? kMarkedText : kText);
         {
             const OwnText shown(seen, edit->firstSeen, kToTheEnd);
-            const int ascent = FontSays(edit->font, font_slot::Ascent);
+            const int ascent = FontSays(edit->font, &FontTable::GetAscent);
             Graphics_DrawString(sheet, &shown, kEdge, (place.height - height()) / 2 + ascent);
         }
         DeleteObject(sheet);

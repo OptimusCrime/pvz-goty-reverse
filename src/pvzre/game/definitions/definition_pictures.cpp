@@ -1,4 +1,5 @@
 // The pictures and fonts that definitions name: from the list, or else a file that is found by the beginning of its name (re/resources.md, "Pictures outside the list").
+#include "framework/tables/program_table.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "game/definitions/group_shared.h"
@@ -14,7 +15,6 @@ namespace definitions {
 namespace {
 struct PictureFolder { const char* start; const char* folder; };
 inline const auto& g_pictureFolders = GameVariable<const PictureFolder[4]>(0x729218);
-constexpr int kAppLoadPicture = 0x10C;
 
 // The folder and what follows the beginning of the name. As many letters go as the beginning has; whether they are the same is not asked.
 void PathIn(const PictureFolder& place, const Text& name, int startLength, Text* path) {
@@ -25,7 +25,7 @@ void PathIn(const PictureFolder& place, const Text& name, int startLength, Text*
 }
 void LoadFile(const Text& path, PictureHold* picture) {
     const OwnText noOther(names::emptyText);
-    CallVirtual<void*>(&TheApp(), kAppLoadPicture, &picture->shared, &path, &noOther, 0);
+    CallVirtual<void*>(&TheApp(), &ProgramTable::GetSharedImage, &picture->shared, &path, &noOther, nullptr);
 }
 struct TextOwner {  // a text given by value belongs to the one that gets it
     ~TextOwner() { FreeLetters(text); }

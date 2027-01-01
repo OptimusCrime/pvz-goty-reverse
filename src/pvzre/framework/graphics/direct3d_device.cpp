@@ -1,6 +1,7 @@
 // The way to the graphics card: made with the window's surfaces, begin and end of a picture, which pictures have textures (re/framework_drawing.md).
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -291,7 +292,7 @@ bool D3DInterface_CreateImageTexture(D3DInterface* card, PixelImage* image) {
     }
     TextureData* data = image->texture;
     TextureData_CheckCreateTextures(data, image, card->device, card->directDraw);
-    if (dropsPixels) CallVirtual<void>(image, kPixelsDrop);
+    if (dropsPixels) CallVirtual(image, &MemoryPictureTable::PurgeBits);
     return data->format != kNoFormat;
 }
 REPLACE(0x56CBB0, 4, D3DInterface_CreateImageTexture, ecx, s0)

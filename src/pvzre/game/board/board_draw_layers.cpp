@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "framework/tables/font_tables.h"
 #include "game/board/board_drawing.h"
 #include "game/board/board_walk.h"
 
@@ -145,7 +146,7 @@ REPLACE_VOID(0x41D920, 4, Board_DrawFrontLayer, s0, eax)
 
 // The player's money, while it changes or the neighbour sells.
 void Board_DrawMoney(Board* board, Graphics* g) {
-    constexpr int kWidthSlot = 0x1C, kShownFor = 15;
+    constexpr int kShownFor = 15;
     const App& app = *board->app;
     if ((app.state != AppState::Playing && app.neighbour == 0) || board->moneyShown <= 0) return;
     const int y = 599 - PictureHeight(g_pictureMoneyBank);
@@ -159,7 +160,7 @@ void Board_DrawMoney(Board* board, Graphics* g) {
     Graphics_SetFont(g, g_fontMoney);
     Text amount;
     Text_FormatMoney(&amount, app.player->money);
-    Graphics_DrawString(g, &amount, x - CallVirtual<int>(g_fontMoney, kWidthSlot, &amount) + 116, y + 24);
+    Graphics_DrawString(g, &amount, x - CallVirtual(g_fontMoney, &FontTable::StringWidth, &amount) + 116, y + 24);
     Graphics_SetColorizeImages(g, false);
     String_Free(&amount);
 }

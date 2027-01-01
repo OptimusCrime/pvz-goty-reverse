@@ -286,7 +286,7 @@ class Dialogs:
         self.level(pokes, rng); self.lawnless(pokes, rng); give("button", rng.choice((0, 1, 1, 2, 2, 3, 1000))); m = self.m; pokes[m.board + 0x174, 4] = rng.choice((0, m.u32(m.board + 0x174), m.u32(m.board + 0x174))); pokes[m.app + 0x91C, 4] = rng.choice((2, 3))
         if rng.random() < .5: pokes[self.w.number, 4] = 1000
     def OptionsDialog_BoxChecked(self, pokes, rng, give): give("box", rng.choice((6, 7, 7, 8))); pokes[self.m.app + 0x36A, 1] = rng.randrange(2)
-    def OptionsDialog_SliderMoved(self, pokes, rng, give): give("slider", rng.choice((4, 5, 5, 6))); low, high = struct.unpack("<2I", struct.pack("<d", rng.choice((0, 1, .5, rng.random())))); give("lowWord", low); give("highWord", high)
+    def OptionsDialog_SliderMoved(self, pokes, rng, give): give("slider", rng.choice((4, 5, 5, 6))); low, high = struct.unpack("<2I", struct.pack("<d", rng.choice((0, 1, .5, rng.random())))); give("value", low); give("value high", high)
     def OptionsDialog_Resize(self, pokes, rng, give): pokes[self.m.app + 0x918, 4] = rng.choice((0, 43, 50))
     def PictureButton_IsPointVisible(self, pokes, rng, give): give("x", rng.randrange(-20, 120)); give("y", rng.randrange(-20, 100))
     def BaseDialog_Construct(self, pokes, rng, give): give("buttons", rng.randrange(6)); give("number", rng.randrange(60)); [give(k, t) for k, t in zip(("heading", "words", "foot"), self.texts)]

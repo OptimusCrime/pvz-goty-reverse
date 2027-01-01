@@ -1,9 +1,9 @@
 // The pictures of plants, zombies and mowers on cards and packets: each drawn once and kept (re/almanac.md).
+#include "framework/tables/virtual_call.h"
 #include "framework/graphics/picture_record.h"
 #include "framework/containers/container_functions.h"
 #include "game/effects/effects.h"
 #include "game/drawing/draw_screens.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 MemoryPicture* Atlas_NewPicture(int width, int height);
@@ -29,7 +29,7 @@ struct Canvas {
     ~Canvas() { Graphics_Destruct(&page); }
     void Scale(float size) { ScaleX(page) = ScaleY(page) = size; }
 };
-void Delete(void* picture) { if (picture) CallVirtual<void>(picture, kDelete, 1); }
+void Delete(void* picture) { if (picture) CallVirtual(picture, &DeletableTable::Delete, 1); }
 bool IsWidePlant(int type) { return IsOneOf(static_cast<PlantKind>(type), PlantKind::MelonPult, PlantKind::WinterMelon); }
 }  // namespace
 

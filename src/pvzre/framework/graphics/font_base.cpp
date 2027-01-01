@@ -1,4 +1,5 @@
 // The plain font every other one is made from: heights only, letters without a width (re/framework_textures.md).
+#include "framework/tables/font_tables.h"
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 
@@ -55,10 +56,10 @@ REPLACE(0x59E500, 4, Font_StringWidth, ecx, s0)
 int Font_CharWidth(Font* font, char letter) {
     OwnText text;
     String_AddChar(&text, letter);
-    return CallVirtual<int>(font, kFontStringWidth, static_cast<const Text*>(&text));
+    return CallVirtual(font, &FontTable::StringWidth, &text);
 }
 REPLACE(0x59E510, 4, Font_CharWidth, ecx, s0)
 
-int Font_CharWidthKern(Font* font, char letter, char /*before*/) { return CallVirtual<int>(font, kFontCharWidth, letter); }
+int Font_CharWidthKern(Font* font, char letter, char /*before*/) { return CallVirtual(font, &FontTable::CharWidth, letter); }
 REPLACE(0x59E5A0, 8, Font_CharWidthKern, ecx, s0, s1)
 }  // namespace pvzre::graphics

@@ -1,4 +1,5 @@
 // Pictures on a surface from beginning to end, and their pixels read back (re/framework_drawing.md).
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/graphics/blit_surface.h"
@@ -36,7 +37,7 @@ void* AppOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterp
 void* CardSurfaceOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x68); }
 bool Is3D(ScreenInterface* screen) { return reinterpret_cast<const bool*>(screen)[0x38]; }
 void Release(void*& surface) {
-    if (surface) CallVirtual<int>(surface, kCardRelease, surface);
+    if (surface) CallForeign<int>(surface, kCardRelease, surface);
     surface = nullptr;
 }
 }  // namespace
@@ -69,7 +70,7 @@ REPLACE(0x571C80, 0, DDImage_ConstructForInterface, ecx)
 
 void DDImage_Destruct(SurfacePicture* picture) {
     picture->table = kSurfacePictureTable;
-    if (picture->surface) CallVirtual<int>(picture->surface, kCardRelease, picture->surface);
+    if (picture->surface) CallForeign<int>(picture->surface, kCardRelease, picture->surface);
     DDInterface_RemoveImage(picture->screen, picture);
     Blit_DestructMemoryPicture(picture);
 }
@@ -105,7 +106,7 @@ bool DDImage_LockSurface(SurfacePicture* picture) {
         picture->description.size = sizeof(SurfaceDescription);
         void* const surface = DDImage_GetSurface(picture);
         constexpr std::uint32_t kWait = 1;
-        if (CallVirtual<int>(surface, kCardLock, surface, 0, &picture->description, kWait, 0) != 0) return false;
+        if (CallForeign<int>(surface, kCardLock, surface, 0, &picture->description, kWait, 0) != 0) return false;
     }
     ++picture->locks;
     return true;
@@ -114,7 +115,7 @@ REPLACE(0x571E60, 0, DDImage_LockSurface, ecx)
 
 bool DDImage_UnlockSurface(SurfacePicture* picture) {
     if (DDImage_CheckImage3D(picture)) return false;
-    if (--picture->locks == 0) CallVirtual<int>(picture->surface, kCardUnlock, picture->surface, 0);
+    if (--picture->locks == 0) CallForeign<int>(picture->surface, kCardUnlock, picture->surface, 0);
     return true;
 }
 REPLACE(0x571F00, 0, DDImage_UnlockSurface, ecx)
@@ -122,12 +123,12 @@ REPLACE(0x571F00, 0, DDImage_UnlockSurface, ecx)
 void DDImage_SetSurface(SurfacePicture* picture, void* surface) {
     picture->isSurfaceGiven = true;
     picture->surface = surface;
-    CallVirtual<int>(surface, kCardAddRef, surface);
+    CallForeign<int>(surface, kCardAddRef, surface);
     constexpr std::uint32_t kWidthAndHeight = 6;
     SurfaceDescription description{};
     description.size = sizeof(SurfaceDescription);
     description.asked = kWidthAndHeight;
-    CallVirtual<int>(surface, kCardDescribe, surface, &description);
+    CallForeign<int>(surface, kCardDescribe, surface, &description);
     picture->width = description.width;
     picture->height = description.height;
     picture->isLockForbidden = false;
@@ -136,8 +137,8 @@ REPLACE_VOID(0x571F60, 4, DDImage_SetSurface, ecx, s0)
 
 void DDImage_DeleteSurface(SurfacePicture* picture) {
     if (!picture->surface) return;
-    if (!picture->colours && !picture->bits && !picture->texture) CallVirtual<void*>(picture, kPictureGetBits);
-    CallVirtual<int>(picture->surface, kCardRelease, picture->surface);
+    if (!picture->colours && !picture->bits && !picture->texture) CallVirtual<void*>(picture, &MemoryPictureTable::GetBits);
+    CallForeign<int>(picture->surface, kCardRelease, picture->surface);
     picture->surface = nullptr;
 }
 REPLACE_VOID(0x5733B0, 0, DDImage_DeleteSurface, ecx)
@@ -151,7 +152,7 @@ REPLACE_VOID(0x573410, 0, DDImage_ReInit, ecx)
 void DDImage_PurgeBits(SurfacePicture* picture) {
     if (picture->isSurfaceGiven) return;
     picture->dropsBits = true;
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     if (!Surface_IsProgram3D(picture->app)) {
         if (picture->wantsSurface && DDImage_GenerateSurface(picture)) {
             FreeBlock(picture->bits);
@@ -160,7 +161,7 @@ void DDImage_PurgeBits(SurfacePicture* picture) {
             return;
         }
     } else if (picture->surface) {
-        CallVirtual<void*>(picture, kPictureGetBits);
+        CallVirtual<void*>(picture, &MemoryPictureTable::GetBits);
         DDImage_DeleteSurface(picture);
     }
     Blit_MemoryPurgeBits(picture);
@@ -195,7 +196,7 @@ REPLACE_VOID(0x573630, 0, DDImage_DeleteExtraBuffers, ecx)
 void DDImage_SetVideoMemory(SurfacePicture* picture, bool isInCardMemory) {
     if (isInCardMemory == picture->isInCardMemory) return;
     picture->isInCardMemory = isInCardMemory;
-    CallVirtual<void*>(picture, kPictureGetBits);
+    CallVirtual<void*>(picture, &MemoryPictureTable::GetBits);
     DDImage_DeleteSurface(picture);
 }
 REPLACE_VOID(0x573660, 4, DDImage_SetVideoMemory, ecx, s0)
@@ -210,7 +211,7 @@ void DDImage_Create(SurfacePicture* picture, int width, int height) {
     picture->width = width;
     picture->height = height;
     picture->bits = nullptr;
-    CallVirtual<void>(picture, kPictureBitsChanged);
+    CallVirtual(picture, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x57B100, 8, DDImage_Create, ecx, s0, s1)
 

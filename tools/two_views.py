@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Objects that our sources describe twice: do both descriptions still agree when a pointer has 8 bytes? (docs/own_program.md, step 7)
 
-Two files that name only the fields they use hand the same object to each other through Same<> (src/pvzre/replace.h). With 32 bits both have every field at the
+Two files that name only the fields they use hand the same object to each other through Same<> (src/pvzre/replace.h) or a table of functions (framework/tables/virtual_call.h). With 32 bits both have every field at the
 original's offset. With 64 bits a gap `char unknown...` in one of them that hides a pointer of the other lets the fields behind it drift apart. The compiler tells
 which types meet in Same<> and where their members lie, in 32 and in 64 bits; members that share an offset in 32 bits must share one in 64, and none may change places.
 
@@ -22,6 +22,9 @@ def copy_that_asks(room):
     start = "template <class Result, class Theirs"; first = "    static_assert(((sizeof(Places)"
     assert text.count(start) == 1 and text.count(first) == 1, "Same<> looks different now"
     header.write_text(text.replace(start, ASK).replace(first, "    static_assert(((TwoViews<Places, Arguments>::seen == 1) && ...)); static_assert(TwoViews<Theirs, Result>::seen == 1);\n" + first), encoding="utf-8")
+    table = room / "pvzre/framework/tables/virtual_call.h"; text = table.read_text(encoding="utf-8"); start = "template <class Place, class Value> Place HandOver"; first = "        return (Place)value;"
+    assert text.count(start) == 1 and text.count(first) == 1, "HandOver looks different now"
+    table.write_text(text.replace(start, 'template <class A, class B> struct TwoViews;\n' + start).replace(first, "        static_assert(TwoViews<Place, Value>::seen == 1);\n" + first).replace("#include <type_traits>", '#include <type_traits>\n#include "replace.h"'), encoding="utf-8")
 def layouts(told):
     """{type: (size, [(offset, member)])}; members of a base count as the type's own."""
     found = {}; told = re.sub(r"<unnamed-tag>", "nameless", told)
@@ -89,7 +92,7 @@ def main():
     for a, b in sorted(pairs):
         if a in views and b in views and (d := drift(*views[a], *views[b])): bad[a, b] = d
     sizes = [(a, b) for a, b in sorted(pairs) if a in views and b in views and views[a][0][0] == views[b][0][0] and views[a][1][0] != views[b][1][0]]
-    print(f"{len(pairs)} pairs of types meet in Same<>; {len(bad)} drift apart with 64 bits, {len(set(sizes) - bad.keys())} more only in their size")
+    print(f"{len(pairs)} pairs of types meet in calls; {len(bad)} drift apart with 64 bits, {len(set(sizes) - bad.keys())} more only in their size")
     for (a, b), d in sorted(bad.items(), key=lambda x: -len(x[1])):
         at, to, side, name, other, now = d[0]; print(f"{len(d):5} {a} | {b}: first {name} at {at:#x}")
         if show and show in (short(a), short(b)): print("\n".join(f"        {(a, b)[s].split('::')[-1]}.{n} {at:#x} -> {to:#x}; the other's {o} -> {w:#x}" for at, to, s, n, o, w in d))

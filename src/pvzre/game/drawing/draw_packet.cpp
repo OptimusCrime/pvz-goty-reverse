@@ -1,9 +1,9 @@
 // The packet of a plant or, in the zombie puzzles, of a zombie: in the bank, at the choice, in vases and in the hand (re/drawing_details.md, re/board_small_parts.md).
+#include "framework/tables/font_tables.h"
 #include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 namespace graphics { struct ImageFont; }
@@ -93,16 +93,16 @@ int ColumnOfSmallPlant(int kind) {
 }
 
 void DrawPrice(const Text& price, Graphics* g, float x, float y) {
-    constexpr int kRight = 32, kBottom = 54, kDraw = 0x28;
+    constexpr int kRight = 32, kBottom = 54;
     constexpr float kLarge = 1.8f;
-    const int width = CallVirtual<int>(g_fontPrice, kFontWidth, &price), left = kRight - width, top = CallVirtual<int>(g_fontPrice, kFontAscent) + kBottom;
+    const int width = CallVirtual(g_fontPrice, &FontTable::StringWidth, &price), left = kRight - width, top = CallVirtual(g_fontPrice, &FontTable::GetAscent) + kBottom;
     const float scaleX = ScaleX(*g), scaleY = ScaleY(*g);
     if (scaleX == 1 && scaleY == 1) {
         const Colour colour = g_black;
         Words shown;
         String_Free(&shown);
         Text_Lookup(&shown, &price);
-        CallVirtual<void>(g_fontPrice, kDraw, g, Whole(static_cast<double>(left) + x), Whole(static_cast<double>(top) + y), &shown, &colour, &g->look[kClipAt]);
+        CallVirtual(g_fontPrice, &FontTable::DrawString, g, Whole(static_cast<double>(left) + x), Whole(static_cast<double>(top) + y), &shown, &colour, &g->look[kClipAt]);
         return;
     }
     const float matrix[9] = {scaleX, 0, static_cast<float>(static_cast<double>(left) * scaleX + x), 0, scaleY, static_cast<float>(static_cast<double>(top) * scaleY + y), 0, 0, 1};

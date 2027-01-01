@@ -1,4 +1,5 @@
 // What a key does in the field to write in: letters, deleting, moving, the clipboard, one step back (re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
@@ -13,13 +14,11 @@ namespace {
 constexpr int kNothingMarked = -1, kToTheEnd = -1;
 constexpr char kCopy = 3, kPaste = 0x16, kCut = 0x18, kStepBack = 0x1A;  // with the control key
 enum Key : int { kBackspace = 8, kEnter = 0xD, kEnd = 0x23, kHome = 0x24, kLeft = 0x25, kRight = 0x27, kDeleteKey = 0x2E };
-namespace asks { constexpr int Entered = 0, AllowsLetter = 8, AllowsText = 0xC; }
-constexpr int kLetterWidth = 0x20;       // of the font
 constexpr int kAllLetters = 0xF5;        // a switch of the program: letters above 0x7F, too
 
 bool IsMarked(const Edit& edit) { return edit.otherEnd != kNothingMarked && edit.otherEnd != edit.caret; }
-bool WordAt(Edit* edit, int at) { return CallVirtual<bool>(edit, slot::EditIsPartOfWord, static_cast<int>(static_cast<unsigned char>(LettersOf(edit->text)[at]))); }
-bool AllowsLetter(Edit* edit, char letter) { return CallVirtual<bool>(edit->listener, asks::AllowsLetter, edit->id, static_cast<int>(static_cast<unsigned char>(letter))); }
+bool WordAt(Edit* edit, int at) { return CallVirtual(edit, &EditTable::IsPartOfWord, static_cast<int>(static_cast<unsigned char>(LettersOf(edit->text)[at]))); }
+bool AllowsLetter(Edit* edit, char letter) { return CallVirtual(edit->listener, &EditListenerTable::AllowsLetter, edit->id, static_cast<int>(static_cast<unsigned char>(letter))); }
 
 void Replace(Edit* edit, int from, int to, const Text* by) {  // the letters from .. to - 1; by: null for nothing
     const OwnText tail(&edit->text, to, kToTheEnd), head(&edit->text, 0, from);
@@ -58,7 +57,7 @@ bool Paste(Edit* edit) {  // only the first line, without the letters that are n
     for (std::uint32_t i = 0; i < lines.size; ++i) {
         const char letter = LettersOf(lines)[i];
         if (letter == '\r' || letter == '\n') break;
-        if (CallVirtual<int>(edit->font, kLetterWidth, static_cast<int>(static_cast<unsigned char>(letter))) && AllowsLetter(edit, letter)) String_AddChar(&line, letter);
+        if (CallVirtual(edit->font, &FontTable::CharWidth, letter) && AllowsLetter(edit, letter)) String_AddChar(&line, letter);
     }
     if (edit->otherEnd == kNothingMarked) Replace(edit, edit->caret, edit->caret, &line);
     else ReplaceMarked(edit, &line);
@@ -121,7 +120,7 @@ bool Write(EditWhole* edit, const Text* letter) {
         edit->otherEnd = kNothingMarked;
     }
     ++edit->caret;
-    CallVirtual<void>(edit, slot::EditShowCaret, 0);
+    CallVirtual(edit, &EditTable::FocusCursor, false);
     return newStep;
 }
 bool CanBeWritten(Edit* edit, const Text* text, char letter) {
@@ -153,7 +152,7 @@ void EditWidget_ProcessKey(Edit* field, int key, char letter) {
     else if (key == kDeleteKey) newStep = DeleteBehind(edit);
     else if (key == kHome) edit->caret = 0;
     else if (key == kEnd) edit->caret = LengthOf(edit->text);
-    else if (key == kEnter) CallVirtual<void>(edit->listener, asks::Entered, edit->id, &edit->text);
+    else if (key == kEnter) CallVirtual(edit->listener, &EditListenerTable::TextEntered, edit->id, &edit->text);
     else {
         OwnText written;
         String_ConstructRepeated(&written, 1, static_cast<unsigned char>(letter));
@@ -168,9 +167,9 @@ void EditWidget_ProcessKey(Edit* field, int key, char letter) {
         edit->blink = 0;
         edit->caretSeen = true;
     }
-    CallVirtual<void>(edit, slot::EditShowCaret, 1);
+    CallVirtual(edit, &EditTable::FocusCursor, true);
     if (unmarks || edit->otherEnd == edit->caret) edit->otherEnd = kNothingMarked;
-    if (!CallVirtual<bool>(edit->listener, asks::AllowsText, edit->id, &edit->text)) {
+    if (!CallVirtual(edit->listener, &EditListenerTable::AllowsText, edit->id, &edit->text)) {
         String_AssignString(&edit->text, &text);
         edit->caret = caret;
         edit->otherEnd = otherEnd;
@@ -179,7 +178,7 @@ void EditWidget_ProcessKey(Edit* field, int key, char letter) {
         edit->caretBefore = caret;
         edit->otherEndBefore = otherEnd;
     }
-    Tell(edit, slot::Mark);
+    Tell(edit, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x557110, 8, EditWidget_ProcessKey, ecx, s0, s1)
 }  // namespace pvzre

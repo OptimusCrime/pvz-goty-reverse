@@ -1,8 +1,9 @@
 // Opening the program's screens and dialogs, and what follows a level (re/app_life.md, re/screens.md, re/dialogs.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 #include "game/screens/credits_shared.h"
 
@@ -24,10 +25,10 @@ constexpr int kWindowWidth = 800, kWindowHeight = 600, kMenuWidth = 2400, kMenuH
 constexpr Mode kThirdVases = static_cast<Mode>(53), kThirdZombiePuzzle = static_cast<Mode>(63);
 enum Dialogs { kOptions = 2, kAlmanac = 3, kStore = 4, kUser = 29, kContinue = 37, kRestart = 39 };
 
-void PlaceWidget(void* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, kWidgetPlace, x, y, width, height); }
-void PutBehind(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowToBack, widget); }
+void PlaceWidget(void* widget, int x, int y, int width, int height) { CallVirtual(widget, &WidgetTable::Resize, x, y, width, height); }
+void PutBehind(App* app, void* widget) { CallVirtual(app->windows, &ContainerTable::BringToBack, widget); }
 void FillWindow(App* app, void* screen) { PlaceWidget(screen, 0, 0, app->width, app->height); }
-void AddDialog(App* app, int number, void* dialog) { CallVirtual<void>(app, kAppAddDialog, number, dialog); }
+void AddDialog(App* app, int number, void* dialog) { CallVirtual(app, &ProgramTable::AddDialogWithId, number, dialog); }
 void PlaceInMiddle(void* dialog, int width, int height) { PlaceWidget(dialog, (kWindowWidth - width) / 2, (kWindowHeight - height) / 2, width, height); }
 void PlaceInMiddle(void* dialog) { const Rect& place = static_cast<Widget*>(dialog)->place; PlaceInMiddle(dialog, place.width, place.height); }
 void CloseTitle(App* app) {

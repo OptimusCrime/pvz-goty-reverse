@@ -1,6 +1,6 @@
 // The four lawns that the advert and the opening of the last film show: who stands where (re/minigames.md, re/drawing_details.md).
+#include "framework/tables/widget_tables.h"
 #include "game/intro/intro_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void Board_ClearObjects(Intro* intro);
@@ -71,7 +71,7 @@ template <class Plants, class Zombies> void Build(Intro* intro, const Plants& pl
     for (const ShownPlant& plant : plants) Place(intro->board, plant);
     for (const ShownZombie& zombie : zombies) Place(intro->board, zombie);
     intro->stopped = true;
-    for (int update = 0; update < kUpdatesBefore; ++update) CallVirtual<void>(intro->board, kWidgetUpdate);
+    for (int update = 0; update < kUpdatesBefore; ++update) CallVirtual(intro->board, &ContainerTable::Update);
     intro->stopped = false;
 }
 void Begin(Intro* intro) {

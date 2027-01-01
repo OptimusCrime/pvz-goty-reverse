@@ -1,6 +1,9 @@
 // The program itself: how it is made, how it is closed and how it ends (re/data_details.md).
 #include <iterator>
 #include <string_view>
+#include "framework/tables/file_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "game/saving/player_list_records.h"
 #include "framework/containers/container_functions.h"
@@ -57,9 +60,8 @@ void EndList(UnusedList& list) {
     Library_Delete(list.owner);
 }
 template <class Screen> void EndScreen(App* app, Screen*& screen) {
-    constexpr int kRemove = 0x10;
     if (!screen) return;
-    CallVirtual<void>(app->windows, kRemove, screen);
+    CallVirtual(app->windows, &ContainerTable::RemoveWidget, screen);
     Delete(screen);
 }
 void SaveLevel(App* app) {
@@ -159,9 +161,8 @@ void GameApp_Destruct(App* app) {
     Delete(app->players);
     Library_Delete(app->mowersLeft);
     {
-        constexpr int kFreeGroup = 0x18;
         OwnText everything(g_textNothing);
-        CallVirtual<void>(app->resources, kFreeGroup, &everything);
+        CallVirtual(app->resources, &ResourceManagerTable::DeleteResources, &everything);
     }
     EndText(app->playerFolder);
     EndText(app->neighbourWords);
@@ -176,13 +177,13 @@ REPLACE(0x453A10, 4, GameApp_Delete, ecx, s0)
 
 // Before the program is marked as closed the end is only asked for.
 void GameApp_Shutdown(App* app) {
-    constexpr int kDialogs = 59, kEndDialog = 0x134;
+    constexpr int kDialogs = 59;
     if (!app->loadingEnded) {
         app->endsSoon = true;
         return;
     }
     if (app->ended) return;
-    for (int dialog = 0; dialog < kDialogs; ++dialog) CallVirtual<void>(app, kEndDialog, dialog);
+    for (int dialog = 0; dialog < kDialogs; ++dialog) CallVirtual(app, &ProgramTable::CloseDialog, dialog);
     if (app->board) {
         SaveLevel(app);
         App_RemoveBoard(app);

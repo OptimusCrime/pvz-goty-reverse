@@ -1,4 +1,5 @@
 // The window's manager: which widget gets the mouse (re/framework_widgets.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_shared.h"
 
 namespace pvzre {
@@ -26,9 +27,9 @@ Widget* Widgets_FindAt(Widget* container, int x, int y, int flags, bool* found, 
                 return child;
             }
             Rect room;
-            if (widget->takesMouse && Inside(*CallVirtual<Rect*>(widget, slot::InsetRect, &room), x, y)) {
+            if (widget->takesMouse && Inside(*CallVirtual(widget, &WidgetTable::GetInsetRect, &room), x, y)) {
                 *found = true;
-                if (CallVirtual<bool>(widget, slot::IsPointVisible, x - place.x, y - place.y)) {
+                if (CallVirtual(widget, &WidgetTable::IsPointVisible, x - place.x, y - place.y)) {
                     if (insideX) *insideX = x - place.x;
                     if (insideY) *insideY = y - place.y;
                     return widget;
@@ -68,7 +69,7 @@ void WidgetManager_SendMouseUps(WidgetManager* manager, Widget* widget, int butt
     for (int i = 0; i < 3; ++i) {
         if (!(buttons & 1 << i)) continue;
         widget->pressed = false;
-        CallVirtual<void>(widget, slot::MouseUp, manager->mouseX - widget->place.x, manager->mouseY - widget->place.y, clicks[i]);
+        CallVirtual(widget, &WidgetTable::MouseUpCounted, manager->mouseX - widget->place.x, manager->mouseY - widget->place.y, clicks[i]);
     }
 }
 REPLACE_VOID(0x54EA40, 8, WidgetManager_SendMouseUps, ecx, s0, s1)
@@ -84,15 +85,15 @@ REPLACE_VOID(0x54EAD0, 8, WidgetManager_RemapPointer, ecx, s0, s1)
 
 void WidgetManager_MouseEnter(WidgetManager*, Widget* widget) {
     widget->mouseOver = true;
-    Tell(widget, slot::MouseIn);
-    if (widget->hand) CallVirtual<void>(widget, slot::ShowHand, 1);
+    Tell(widget, &WidgetTable::MouseEnter);
+    if (widget->hand) CallVirtual(widget, &WidgetTable::ShowFinger, true);
 }
 REPLACE_VOID(0x54EB60, 4, WidgetManager_MouseEnter, ecx, s0)
 
 void WidgetManager_MouseLeave(WidgetManager*, Widget* widget) {
     widget->mouseOver = false;
-    Tell(widget, slot::MouseOut);
-    if (widget->hand) CallVirtual<void>(widget, slot::ShowHand, 0);
+    Tell(widget, &WidgetTable::MouseLeave);
+    if (widget->hand) CallVirtual(widget, &WidgetTable::ShowFinger, false);
 }
 REPLACE_VOID(0x54EBB0, 4, WidgetManager_MouseLeave, ecx, s0)
 
@@ -100,7 +101,7 @@ void WidgetManager_RemovePopup(WidgetManager* manager) {
     Widget* popup = manager->popup;
     if (!popup) return;
     manager->popup = nullptr;
-    CallVirtual<void>(manager, slot::Remove, popup);
+    CallVirtual(manager, &ContainerTable::RemoveWidget, popup);
 }
 REPLACE_VOID(0x54F6D0, 0, WidgetManager_RemovePopup, ecx)
 
@@ -117,7 +118,7 @@ void WidgetManager_SetMousePosition(WidgetManager* manager, int x, int y) {
         manager->under = widget;
         if (widget) WidgetManager_MouseEnter(manager, widget);
     } else if (!moved) return;
-    if (widget) CallVirtual<void>(widget, slot::MouseMove, insideX, insideY);
+    if (widget) CallVirtual(widget, &WidgetTable::MouseMove, insideX, insideY);
 }
 REPLACE_VOID(0x54F710, 8, WidgetManager_SetMousePosition, ecx, s0, s1)
 
@@ -139,7 +140,7 @@ bool WidgetManager_MouseUp(WidgetManager* manager, int x, int y, int clicks) {
     if (its) {
         if (!manager->buttonsOnPressed) manager->pressed = nullptr;
         pressed->pressed = false;
-        CallVirtual<void>(pressed, slot::MouseUp, x - pressed->place.x, y - pressed->place.y, clicks);
+        CallVirtual(pressed, &WidgetTable::MouseUpCounted, x - pressed->place.x, y - pressed->place.y, clicks);
     }
     WidgetManager_SetMousePosition(manager, x, y);
     return true;
@@ -152,7 +153,7 @@ bool WidgetManager_MouseDown(WidgetManager* manager, int x, int y, int clicks) {
     const int button = ButtonOf(clicks);
     manager->buttons |= button;
     WidgetManager_SetMousePosition(manager, x, y);
-    if (manager->popup && !CallVirtual<bool>(manager->popup, slot::Contains, x, y)) WidgetManager_RemovePopup(manager);
+    if (manager->popup && !CallVirtual(manager->popup, &WidgetTable::Contains, x, y)) WidgetManager_RemovePopup(manager);
     int insideX = 0, insideY = 0;  // with nothing under the mouse the original hands on what lies on its stack
     Widget* widget = WidgetManager_FindWidget(manager, x, y, &insideX, &insideY);
     if (manager->pressed) widget = manager->pressed;
@@ -160,9 +161,9 @@ bool WidgetManager_MouseDown(WidgetManager* manager, int x, int y, int clicks) {
     manager->buttonsOnPressed |= button;
     manager->pressed = widget;
     if (!widget) return true;
-    if (CallVirtual<bool>(widget, slot::WantsFocus)) CallVirtual<void>(manager, slot::SetFocus, widget);
+    if (CallVirtual(widget, &WidgetTable::WantsFocus)) CallVirtual(manager, &ContainerTable::SetFocus, widget);
     widget->pressed = true;
-    CallVirtual<void>(widget, slot::MouseDown, insideX, insideY, clicks);
+    CallVirtual(widget, &WidgetTable::MouseDownCounted, insideX, insideY, clicks);
     return true;
 }
 REPLACE(0x54F9D0, 12, WidgetManager_MouseDown, ecx, s0, s1, s2)
@@ -185,8 +186,8 @@ bool WidgetManager_MouseDrag(WidgetManager* manager, int x, int y) {
     if (manager->under && manager->under != manager->pressed) LoseMouse(manager);
     if (!manager->pressed) return true;
     Shift room;
-    const Shift corner = *CallVirtual<Shift*>(manager->pressed, slot::ScreenPlace, &room);
-    CallVirtual<void>(manager->pressed, slot::MouseDrag, x - corner.x, y - corner.y);
+    const Shift corner = *CallVirtual(manager->pressed, &ContainerTable::GetAbsolutePosition, &room);
+    CallVirtual(manager->pressed, &WidgetTable::MouseDrag, x - corner.x, y - corner.y);
     Widget* widget = WidgetManager_FindWidget(manager, x, y, nullptr, nullptr);
     if (widget && widget == manager->pressed) {
         if (!manager->under) {

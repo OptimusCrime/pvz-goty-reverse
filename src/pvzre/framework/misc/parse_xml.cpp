@@ -1,4 +1,5 @@
 // The XML reader: one element after the other (re/framework_app.md).
+#include "framework/tables/file_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -25,7 +26,6 @@ inline void Order_Add(void* list, const Place* place) { return Same<void>(contai
 inline void Attributes_Clear(TextMap* map) { return Same<void>(containers::GameStringMap_Clear, map); }
 inline void Order_Clear(void* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 constexpr GamePlace<void> g_xmlTable{0x701F48};
-constexpr int kGetLetter = 0x18, kPutLetter = 0x1C, kPutText = 0x20;  // places in it
 
 // What it complains about, as the original words it.
 constexpr std::uint32_t kUnableToOpen = 0x6FF430, kIllegalLetter = 0x6FF448, kInternalError = 0x6FF45C, kUnexpectedStart = 0x6FF46C, kUnexpectedEnd = 0x6FF488,
@@ -134,7 +134,7 @@ public:
     bool Read() {
         for (;;) {
             char16_t letter;
-            const auto got = CallVirtual<LetterResult>(&parser, kGetLetter, &letter);
+            const auto got = CallVirtual(&parser, &ParserTable::GetChar, &letter);
             if (got == LetterResult::Wrong) return Complain(kIllegalLetter);
             if (got == LetterResult::End) return Complain(kInternalError);
             if (got != LetterResult::Good) {
@@ -190,7 +190,7 @@ private:
         } else if (quoted) belongs = true;
         else if (letter == '<') {
             if (element.kind == XmlKind::Letters) {
-                CallVirtual<bool>(&parser, kPutLetter, &letter);
+                CallVirtual(&parser, &ParserTable::PutChar, &letter);
                 return Step::Finished;
             }
             if (element.kind != XmlKind::None) return Refuse(kUnexpectedStart);
@@ -279,7 +279,7 @@ private:
             }
             {
                 LocalWideText wide([&](WideText* t) { String_ToWide(t, &end); });
-                CallVirtual<bool>(&parser, kPutText, &wide);
+                CallVirtual(&parser, &ParserTable::PutString, &wide);
             }
             Empty(key);
             String_Free(&end);

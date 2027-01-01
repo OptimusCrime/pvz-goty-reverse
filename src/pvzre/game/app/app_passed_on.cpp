@@ -1,4 +1,5 @@
 // Places of the game's tables that only pass on to the framework, each a function of its own in the original (re/small_functions.md).
+#include "framework/tables/program_table.h"
 #include "game_data.h"
 #include "game/app/app_originals.h"
 
@@ -15,9 +16,9 @@ REPLACE_VOID(0x456940, 4, GameApp_ResourceError, ecx, s0)
 
 // The browser is there: the dialog that said so goes.
 void GameApp_BrowserOpened(App* app, const Text* address) {
-    constexpr int kCloseDialog = 0x134, kOpeningBrowser = 11;
+    constexpr int kOpeningBrowser = 11;
     SexyApp_URLOpenSucceeded(app, address);
-    CallVirtual<void>(app, kCloseDialog, kOpeningBrowser);
+    CallVirtual(app, &ProgramTable::CloseDialog, kOpeningBrowser);
 }
 REPLACE_VOID(0x458290, 4, GameApp_BrowserOpened, ecx, s0)
 

@@ -1,6 +1,7 @@
 // Making animations and giving them back: records, tracks and definitions (re/data_details.md).
 #include <cstring>
 
+#include "framework/tables/virtual_call.h"
 #include "framework/library.h"
 #include "game/effects/animation_shared.h"
 #include "game/effects/atlas_shared.h"
@@ -125,8 +126,7 @@ REPLACE_VOID(0x47B580, 4, Reanims_FreePool, s0)
 // The definition of a kind and the picture its parts were gathered in.
 void Reanim_FreeDefinition(AnimationData* data) {
     if (AnimationAtlas* atlas = static_cast<AnimationAtlas*>(data->atlas)) {
-        constexpr int kDestroy = 0;
-        if (atlas->picture) CallVirtual<void>(atlas->picture, kDestroy, 1);
+        if (atlas->picture) CallVirtual(atlas->picture, &DeletableTable::Delete, 1);
         atlas->picture = nullptr;
         atlas->count = 0;
         Library_Delete(atlas);

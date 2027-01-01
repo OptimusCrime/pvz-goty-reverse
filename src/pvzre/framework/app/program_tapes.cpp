@@ -1,4 +1,5 @@
 // The file of a recording, and what the command line says about recordings (re/framework_app.md).
+#include "framework/tables/program_table.h"
 #include "framework/containers/container_functions.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -185,7 +186,7 @@ void SexyAppBase_CommandLineArgument(Program* program, const Text* name, const T
             LocalText shown([name](Text* t) { String_CopyForPath(t, name); });
             LocalText start([&](Text* t) { SexyAppBase_GetString(program, t, &key, &otherwise); });
             LocalText whole([&](Text* t) { String_ConcatText(t, &start, &shown); });
-            CallVirtual<void>(program, slot::Box, &whole);
+            CallVirtual(program, &ProgramTable::Popup, &whole);
         }
         SexyAppBase_ExitProgram(program, 0);
     }

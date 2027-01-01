@@ -12,12 +12,6 @@
 
 namespace pvzre {
 
-// Its functions, places in bytes in the table.
-enum PictureSlot : int {
-    kPictureFillRect = 0x8, kPictureBltRotated = 0x2C, kPictureNative = 0x44, kPictureRuns = 0x48, kPictureAddedRuns = 0x4C, kPicturePurgeBits = 0x50, kPictureDropSoftware = 0x54, kPictureDrop3D = 0x58,
-    kPictureBitsChanged = 0x64, kPictureCommitBits = 0x68, kPictureGetBits = 0x7C, kPicturePalletize = 0x88
-};
-
 // The layout of the screen as the interface to the card keeps it: masks, how many bits each colour has, and how far up they lie.
 struct ScreenColours { std::uint32_t masks[3], widths[3], shifts[3]; };
 struct ScreenInterface { void* table; std::uint32_t bits; ScreenColours colours; };

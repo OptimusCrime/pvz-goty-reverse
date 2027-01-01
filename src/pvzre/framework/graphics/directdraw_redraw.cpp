@@ -1,6 +1,7 @@
 // The finished picture goes to the screen: into the window, there following the ray of the screen, or by changing the surface shown (re/framework_pixels.md).
 #include <climits>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
@@ -120,7 +121,7 @@ bool RedrawByFlipping(DDInterface* drawing, const Path& path) {
     if (drawing->usesCard && drawing->hasEdges) {  // black beside the picture
         const Rect left{0, 0, path.to.left, drawing->fullHeight}, right{path.to.right, 0, drawing->fullWidth - path.to.right, drawing->fullHeight};
         for (const Rect* side : {&left, &right})
-            if (side->width > 0) CallVirtual<void>(drawing->otherScreenImage, kImageFillWith, side, kBlack);
+            if (side->width > 0) CallVirtual(drawing->otherScreenImage, &SurfacePictureTable::NormalFillRect, side, kBlack);
     }
     drawing->cursor = drawing->nextCursor;
     DDInterface_DrawCursor(drawing, drawing->videoSurface, true);

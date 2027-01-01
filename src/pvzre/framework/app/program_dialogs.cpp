@@ -1,4 +1,6 @@
 // Dialogs by number, windows deleted later, message boxes, the clipboard (re/framework_app.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/app/program_shared.h"
 #include "framework/widgets/dialog_record.h"
@@ -30,8 +32,6 @@ inline Dialog* Dialog_Make(void* room, void* picture, void* buttonPicture, int n
 inline void WindowManager_AddModal(WindowManager* windows, Dialog* dialog) { return Same<void>(WidgetManager_AddModal, windows, dialog); }
 inline void WindowManager_PopModal(WindowManager* windows, Dialog* dialog) { return Same<void>(WidgetManager_PopModal, windows, dialog); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
-namespace place { constexpr int Add = 0xC, Remove = 0x10; }                                          // in the table of the windows
-namespace dialogPlace { constexpr int SetFrame = 0xA0, HeightFor = 0x124, IsModal = 0x128; }          // in a dialog's table
 constexpr int kNoResult = -1;
 }  // namespace
 
@@ -40,9 +40,9 @@ Dialog* SexyAppBase_NewDialog(Program*, int number, bool modal, const Text* head
 }
 REPLACE(0x5CE160, 24, SexyAppBase_NewDialog, ecx, s0, s1, s2, s3, s4, s5)
 Dialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
-    CallVirtual<void>(program, slot::KillDialog, number);
-    auto* const dialog = CallVirtual<Dialog*>(program, slot::NewDialog, number, modal, heading, words, foot, buttons);
-    CallVirtual<void>(program, slot::AddDialog, number, dialog);
+    CallVirtual(program, &ProgramTable::CloseDialog, number);
+    auto* const dialog = CallVirtual<Dialog*>(program, &ProgramTable::NewDialog, number, modal, heading, words, foot, buttons);
+    CallVirtual(program, &ProgramTable::AddDialogWithId, number, dialog);
     return dialog;
 }
 REPLACE(0x5CE200, 24, SexyAppBase_DoDialog, ecx, s0, s1, s2, s3, s4, s5)
@@ -65,53 +65,53 @@ bool SexyAppBase_KillDialogDelete(Program* program, int number, bool removes, bo
     }
     MapPlace behind;
     Dialogs_Erase(&program->dialogs, &behind, program->dialogs.owner, node);
-    if (removes || deletes) CallVirtual<void>(program->windows, place::Remove, dialog);
-    if (CallVirtual<bool>(dialog, dialogPlace::IsModal)) {
-        CallVirtual<void>(program, slot::ModalClosed);
+    if (removes || deletes) CallVirtual(program->windows, &ContainerTable::RemoveWidget, dialog);
+    if (CallVirtual(dialog, &DialogTable::IsModal)) {
+        CallVirtual(program, &ProgramTable::ModalDialogClosed);
         WindowManager_PopModal(program->windows, dialog);
     }
-    if (deletes) CallVirtual<void>(program, slot::DeleteLater, dialog);
+    if (deletes) CallVirtual(program, &ProgramTable::SafeDeleteWidget, dialog);
     return true;
 }
 REPLACE(0x5CE300, 12, SexyAppBase_KillDialogDelete, ecx, s0, s1, s2)
-bool SexyAppBase_KillDialog(Program* program, int number) { return CallVirtual<bool>(program, slot::KillAndDelete, number, 1, 1); }
+bool SexyAppBase_KillDialog(Program* program, int number) { return CallVirtual(program, &ProgramTable::KillDialogDelete, number, true, true); }
 REPLACE(0x5CE530, 4, SexyAppBase_KillDialog, ecx, s0)
-bool SexyAppBase_KillDialogRemove(Program* program, const Dialog* dialog) { return CallVirtual<bool>(program, slot::KillDialog, dialog->id); }
+bool SexyAppBase_KillDialogRemove(Program* program, const Dialog* dialog) { return CallVirtual(program, &ProgramTable::CloseDialog, dialog->id); }
 REPLACE(0x5CE560, 4, SexyAppBase_KillDialogRemove, ecx, s0)
 int SexyAppBase_GetDialogCount(Program* program) { return static_cast<int>(program->dialogs.count); }
 REPLACE(0x5CE590, 0, SexyAppBase_GetDialogCount, ecx)
 // A dialog without a size gets half the width of the program, in the middle.
 void SexyAppBase_AddDialogWithId(Program* program, int number, Dialog* dialog) {
-    CallVirtual<void>(program, slot::KillDialog, number);
+    CallVirtual(program, &ProgramTable::CloseDialog, number);
     if (dialog->place.width == 0) {
-        const int width = program->width / 2, height = CallVirtual<int>(dialog, dialogPlace::HeightFor, width);
-        CallVirtual<void>(dialog, dialogPlace::SetFrame, (program->width - width) / 2, program->height / 5, width, height);
+        const int width = program->width / 2, height = CallVirtual(dialog, &DialogTable::GetPreferredHeight, width);
+        CallVirtual(dialog, &WidgetTable::Resize, (program->width - width) / 2, program->height / 5, width, height);
     }
     const DialogPair pair{number, dialog};
     AddedDialog added;
     Dialogs_Add(&program->dialogs, &added, &pair);
     DialogRing_Insert(&program->dialogRing, program->dialogRing.owner, program->dialogRing.end, &dialog);
-    CallVirtual<void>(program->windows, place::Add, dialog);
-    if (!CallVirtual<bool>(dialog, dialogPlace::IsModal)) return;
+    CallVirtual(program->windows, &ContainerTable::AddWidget, dialog);
+    if (!CallVirtual(dialog, &DialogTable::IsModal)) return;
     WindowManager_AddModal(program->windows, dialog);
-    CallVirtual<void>(program, slot::ModalOpened);
+    CallVirtual(program, &ProgramTable::DialogAdded);
 }
 REPLACE_VOID(0x5CE5B0, 8, SexyAppBase_AddDialogWithId, ecx, s0, s1)
-void SexyAppBase_AddDialog(Program* program, Dialog* dialog) { CallVirtual<void>(program, slot::AddDialog, dialog->id, dialog); }
+void SexyAppBase_AddDialog(Program* program, Dialog* dialog) { CallVirtual(program, &ProgramTable::AddDialogWithId, dialog->id, dialog); }
 REPLACE_VOID(0x5CE720, 4, SexyAppBase_AddDialog, ecx, s0)
 
 namespace {
 // The two buttons of a dialog, handed on to the listener for buttons that lies right before that for dialogs.
-void HandOn(void* listener, int slotOfListener, int dialog, int button) {
+void HandOn(void* listener, Entry<void(int button)> ButtonListenerTable::*entry, int dialog, int button) {
     constexpr int kYes = 1000, kNo = 1001, kYesFrom = 2000, kNoFrom = 3000;
     void* const buttons = static_cast<char*>(listener) - 4;
-    if (button == kYes) CallVirtual<void>(buttons, slotOfListener, dialog + kYesFrom);
-    else if (button == kNo) CallVirtual<void>(buttons, slotOfListener, dialog + kNoFrom);
+    if (button == kYes) CallVirtual(buttons, entry, dialog + kYesFrom);
+    else if (button == kNo) CallVirtual(buttons, entry, dialog + kNoFrom);
 }
 }  // namespace
-void SexyAppBase_ButtonPress(void* listener, int dialog, int button) { HandOn(listener, 4, dialog, button); }
+void SexyAppBase_ButtonPress(void* listener, int dialog, int button) { HandOn(listener, &ButtonListenerTable::Press, dialog, button); }
 REPLACE_VOID(0x5CE750, 8, SexyAppBase_ButtonPress, ecx, s0, s1)
-void SexyAppBase_ButtonDepress(void* listener, int dialog, int button) { HandOn(listener, 8, dialog, button); }
+void SexyAppBase_ButtonDepress(void* listener, int dialog, int button) { HandOn(listener, &ButtonListenerTable::Depress, dialog, button); }
 REPLACE_VOID(0x5CE7B0, 8, SexyAppBase_ButtonDepress, ecx, s0, s1)
 
 void SexyAppBase_SafeDeleteWidget(Program* program, void* widget) {
@@ -156,24 +156,24 @@ void SexyAppBase_EndPopup(Program* program) {
 REPLACE_VOID(0x5D5E30, 0, SexyAppBase_EndPopup, ecx)
 int SexyAppBase_MessageBox(Program* program, const Text* words, const Text* heading, int kind) {
     if (SexyAppBase_IsScreenSaver(program)) {
-        CallVirtual<void>(program, slot::SaverError, words);
+        CallVirtual(program, &ProgramTable::LogScreenSaverError, words);
         return 1;
     }
-    CallVirtual<void>(program, slot::BeginBox);
+    CallVirtual(program, &ProgramTable::BeginPopup);
     const int answer = Call<int>(kMessageBox, program->window, Letters(*words), Letters(*heading), kind);
-    CallVirtual<void>(program, slot::EndBox);
+    CallVirtual(program, &ProgramTable::EndPopup);
     return answer;
 }
 REPLACE(0x5D5E90, 12, SexyAppBase_MessageBox, ecx, s0, s1, s2)
 int SexyAppBase_MsgBoxText(Program* program, const WideText* words, const WideText* heading, int kind) {
     if (SexyAppBase_IsScreenSaver(program)) {
         LocalText narrow([words](Text* t) { String_FromWide(t, words, nullptr); });
-        CallVirtual<void>(program, slot::SaverError, static_cast<Text*>(&narrow));
+        CallVirtual(program, &ProgramTable::LogScreenSaverError, &narrow);
         return 1;
     }
-    CallVirtual<void>(program, slot::BeginBox);
+    CallVirtual(program, &ProgramTable::BeginPopup);
     const int answer = Call<int>(kMessageBoxWide, program->window, Letters(*words), Letters(*heading), kind);
-    CallVirtual<void>(program, slot::EndBox);
+    CallVirtual(program, &ProgramTable::EndPopup);
     return answer;
 }
 REPLACE(0x5D5F10, 12, SexyAppBase_MsgBoxText, ecx, s0, s1, s2)
@@ -184,33 +184,33 @@ constexpr const char* kErrorKey = "FATAL_ERROR";
 }  // namespace
 void SexyAppBase_Popup(Program* program, const Text* words) {
     if (SexyAppBase_IsScreenSaver(program)) {
-        CallVirtual<void>(program, slot::SaverError, words);
+        CallVirtual(program, &ProgramTable::LogScreenSaverError, words);
         return;
     }
-    CallVirtual<void>(program, slot::BeginBox);
+    CallVirtual(program, &ProgramTable::BeginPopup);
     if (!program->ended) {
         LocalText english(kErrorHeading), key(kErrorKey);
         LocalText named([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
         LocalText heading([&](Text* t) { String_CopyForPath(t, &named); });
         Call<int>(kMessageBox, program->window, Letters(*words), Letters(static_cast<const Text&>(heading)), kErrorBox);
     }
-    CallVirtual<void>(program, slot::EndBox);
+    CallVirtual(program, &ProgramTable::EndPopup);
 }
 REPLACE_VOID(0x5D6000, 4, SexyAppBase_Popup, ecx, s0)
 void SexyAppBase_PopupWide(Program* program, const WideText* words) {
     if (SexyAppBase_IsScreenSaver(program)) {
         LocalText narrow([words](Text* t) { String_FromWide(t, words, nullptr); });
-        CallVirtual<void>(program, slot::SaverError, static_cast<Text*>(&narrow));
+        CallVirtual(program, &ProgramTable::LogScreenSaverError, &narrow);
         return;
     }
-    CallVirtual<void>(program, slot::BeginBox);
+    CallVirtual(program, &ProgramTable::BeginPopup);
     if (!program->ended) {
         LocalText english(kErrorHeading), key(kErrorKey);
         LocalText named([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
         LocalWideText heading([&](WideText* t) { String_ToWideForward(t, &named); });
         Call<int>(kMessageBoxWide, program->window, Letters(*words), Letters(static_cast<const WideText&>(heading)), kErrorBox);
     }
-    CallVirtual<void>(program, slot::EndBox);
+    CallVirtual(program, &ProgramTable::EndPopup);
 }
 REPLACE_VOID(0x5D6170, 4, SexyAppBase_PopupWide, ecx, s0)
 }  // namespace pvzre

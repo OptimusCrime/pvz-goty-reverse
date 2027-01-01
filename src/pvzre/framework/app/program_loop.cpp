@@ -1,6 +1,9 @@
 // When updates and pictures come, commands out of a recording, the pointer and the end of the program (re/framework_app.md).
 #include <cmath>
 
+#include "framework/tables/program_table.h"
+#include "framework/tables/sound_tables.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/app/recorded.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
@@ -37,13 +40,12 @@ inline bool Key_Letter(WindowManager* windows, char letter) { return Same<bool>(
 inline bool Device_SetPointer(DrawDevice* device, void* picture) { return Same<bool>(graphics::DDInterface_SetCursorImage, device, picture); }
 inline void Device_MovePointer(DrawDevice* device, int x, int y) { return Same<void>(graphics::DDInterface_SetCursorPosition, device, x, y); }
 inline bool Program_ProcessMessage(Program* program, bool single) { return Same<bool>(SexyAppBase_ProcessMessage, program, single); }
-constexpr int kReleaseEverything = 0x28, kResumeSounds = 0x3C;  // in the tables of the windows and of the sounds
 struct Point { int x, y; };
 
 std::uint32_t Now() { return Call<std::uint32_t>(kTime); }
 void Sleep(int milliseconds) { Call<void>(kSleep, milliseconds); }
-void Draw(Program* program) { CallVirtual<void>(program, slot::DrawPicture); }
-bool UpdateOnce(Program* program) { return CallVirtual<bool>(program, slot::UpdateOnce); }
+void Draw(Program* program) { CallVirtual(program, &ProgramTable::DrawDirtyStuff); }
+bool UpdateOnce(Program* program) { return CallVirtual(program, &ProgramTable::UpdateFrames); }
 
 // The updates left over from the part of one, then that part.
 template <class Before> void MoreUpdates(Program* program, double step, Before before) {
@@ -57,7 +59,7 @@ template <class Before> void MoreUpdates(Program* program, double step, Before b
         SexyAppBase_ProcessSafeDeleteList(program);
         program->part -= 1;
     }
-    CallVirtual<void>(program, slot::UpdatePart, static_cast<float>(step));
+    CallVirtual(program, &ProgramTable::UpdateFramesF, static_cast<float>(step));
     SexyAppBase_ProcessSafeDeleteList(program);
 }
 bool Skips(const Program* program) { return program->updates < program->skipTo || program->skipsOn; }
@@ -67,7 +69,7 @@ bool SkipForward(Program* program, double step) {
     constexpr std::uint32_t kSecond = 1000;
     if (!program->mutedForSkipping && !program->showsSkipping) {
         program->mutedForSkipping = true;
-        CallVirtual<void>(program, slot::Mute, 1);
+        CallVirtual(program, &ProgramTable::Mute, true);
     }
     std::uint32_t& flags = GameVariable<std::uint32_t>(0x7E4F30);
     std::uint32_t& shownAt = GameVariable<std::uint32_t>(0x7E4F2C);
@@ -107,7 +109,7 @@ void WatchSpeed(Program* program, std::uint32_t now) {
 
 bool SexyAppBase_RunUpdates(Program* program, bool mayWait) {
     enum Step : int { kUpdate = 1, kUpdateMore = 2, kDone = 3 };
-    if (program->endsSoon) CallVirtual<void>(program, slot::End);
+    if (program->endsSoon) CallVirtual(program, &ProgramTable::Shutdown);
     const bool followsScreen = !program->replays && program->smooth && !program->drawsAlways && !program->tooSlow && (!program->inWindow || (program->waitsForScreen && !program->noWaiting));
     double time, step = 1;
     if (program->smooth) {
@@ -118,8 +120,8 @@ bool SexyAppBase_RunUpdates(Program* program, bool mayWait) {
         if (Skips(program) && SkipForward(program, step)) return true;
         if (program->mutedForSkipping) {
             program->mutedForSkipping = false;
-            CallVirtual<void>(program->soundOutput, kResumeSounds);
-            CallVirtual<void>(program, slot::Unmute, 1);
+            CallVirtual(program->soundOutput, &SoundManagerTable::StopAllSounds);
+            CallVirtual(program, &ProgramTable::Unmute, true);
         }
     }
     if (!program->standsStill && program->speed > 0) {
@@ -194,7 +196,7 @@ bool SexyAppBase_LoopStep(Program* program, bool* updated) {
         if (!Program_ProcessMessage(program, 1)) program->step = kUpdates;
     } else if (program->stepMode == kRuns) {
         const int before = program->updates;
-        CallVirtual<bool>(program, slot::Pass, 1);
+        CallVirtual(program, &ProgramTable::RunUpdates, true);
         if (updated) *updated = program->updates != before;
     } else if (program->stepMode == kWaits) {
         Sleep(program->stepTime);
@@ -202,7 +204,7 @@ bool SexyAppBase_LoopStep(Program* program, bool* updated) {
     } else {
         program->stepMode = kWaits;
         UpdateOnce(program);
-        CallVirtual<void>(program, slot::UpdatePart, 1.0f);
+        CallVirtual(program, &ProgramTable::UpdateFramesF, 1.0f);
         Draw(program);
     }
     --program->depth;
@@ -226,17 +228,17 @@ void TakeLong(Program* program) {
         case Active:
             program->active = Buffer_ReadBits(from, 1, false) != 0;
             SexyAppBase_RehupFocus(program);
-            if (program->active && !program->windowed) CallVirtual<void>(program->windows, kReleaseEverything);
-            if (program->opensPage && !program->active) CallVirtual<void>(program, slot::OpenPage, &program->page);
+            if (program->active && !program->windowed) CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
+            if (program->opensPage && !program->active) CallVirtual(program, &ProgramTable::BrowserOpened, &program->page);
             break;
         case Minimized: {
             const bool minimized = Buffer_ReadBoolean(from);
             if (!program->ended && minimized != program->minimized) {
                 program->minimized = minimized;
-                if (minimized) CallVirtual<void>(program, slot::Mute, 1);
+                if (minimized) CallVirtual(program, &ProgramTable::Mute, true);
                 else {
-                    CallVirtual<void>(program, slot::Unmute, 1);
-                    CallVirtual<void>(program->windows, kReleaseEverything);
+                    CallVirtual(program, &ProgramTable::Unmute, true);
+                    CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
                 }
             }
             SexyAppBase_RehupFocus(program);
@@ -250,15 +252,15 @@ void TakeLong(Program* program) {
             Key_Letter(windows, static_cast<std::uint8_t>(Buffer_ReadBits(from, bytes * 8, false)));
             break;
         }
-        case End: CallVirtual<void>(program, slot::End); break;
+        case End: CallVirtual(program, &ProgramTable::Shutdown); break;
         case MouseInside:
             program->mouseInside = true;
-            CallVirtual<void>(program, slot::Cursor);
+            CallVirtual(program, &ProgramTable::UpdatePointer);
             break;
         case MouseLeft:
             Mouse_Leaves(windows, program->mouseX, program->mouseY);
             program->mouseInside = false;
-            CallVirtual<void>(program, slot::Cursor);
+            CallVirtual(program, &ProgramTable::UpdatePointer);
             break;
         case LoadingEnded: program->recordedLoaded = true; break;
         case Screen:
@@ -382,7 +384,7 @@ REPLACE_VOID(0x5DC190, 0, SexyAppBase_CursorThreadProc, s0)
 
 // From another thread it only asks for the end.
 void SexyAppBase_ShutDown(Program* program) {
-    constexpr int kStopAll = 0x18, kBackToDesktop = 0x4C;  // in the tables of the music and of the screen
+    constexpr int kBackToDesktop = 0x4C;  // place in the table of a DirectDraw surface
     if (program->thread != 0 && Call<std::uint32_t>(kThreadId) != program->thread) {
         program->endsSoon = true;
         return;
@@ -390,25 +392,25 @@ void SexyAppBase_ShutDown(Program* program) {
     if (program->ended) return;
     program->leavesLoop = true;
     program->ended = true;
-    CallVirtual<void>(program, slot::Stopping);
+    CallVirtual(program, &ProgramTable::ShutdownHook);
     if (program->replays) {
-        CallVirtual<void>(program, slot::SetMusicVolume, program->musicBefore);
-        CallVirtual<void>(program, slot::SetSoundVolume, program->soundBefore);
+        CallVirtual(program, &ProgramTable::SetMusicVolume, program->musicBefore);
+        CallVirtual(program, &ProgramTable::SetSfxVolume, program->soundBefore);
     }
     while (program->cursorThread) Sleep(10);
-    if (program->musicOutput) CallVirtual<void>(program->musicOutput, kStopAll);
+    if (program->musicOutput) CallVirtual(program->musicOutput, &MusicTable::StopAllMusic);
     if (!program->inWindow && program->device && program->device->surface) CallLibrary<int>(*static_cast<void**>(program->device->surface), kBackToDesktop, program->device->surface);
     if (program->window) Call<int>(kShowWindow, program->window, 0);
     SexyAppBase_RestoreResolution(program);
-    if (program->registryRead) CallVirtual<void>(program, slot::KeepSettings);
+    if (program->registryRead) CallVirtual(program, &ProgramTable::WriteRegistry);
     ImageLib_UnloadJ2KLibrary();
 }
 REPLACE_VOID(0x5D4520, 0, SexyAppBase_ShutDown, ecx)
 void SexyAppBase_CrashHappened(Program* program) {
-    CallVirtual<void>(program, slot::SetMusicVolume, 0.0);
+    CallVirtual(program, &ProgramTable::SetMusicVolume, 0.0);
     Call<int>(kShowWindow, program->window, 0);
     program->crashed = true;
-    CallVirtual<void>(program, slot::Cursor);
+    CallVirtual(program, &ProgramTable::UpdatePointer);
 }
 REPLACE_VOID(0x5D4000, 0, SexyAppBase_CrashHappened, ecx)
 void SexyAppBase_HandleGameAlreadyRunning(Program* program) {

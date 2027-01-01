@@ -1,6 +1,7 @@
 // Other programs' windows, which a change of the screen's size pushes aside, and what another copy of this program sends (re/framework_app.md, re/framework_base.md).
 #include <cstdlib>
 
+#include "framework/tables/program_table.h"
 #include "framework/widgets/dialog_record.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -47,12 +48,11 @@ REPLACE(0x5CD2B0, 8, SexyAppBase_EnumWindowsForMove, s0, s1)
 struct SentWords { std::uint32_t kind, bytes; const char16_t* letters; };
 bool SexyApp_HandleCopyData(Program* program, void*, std::uint32_t message, std::uint32_t, const SentWords* sent, int* answer) {
     constexpr std::uint32_t kWordsSent = 0x4A;
-    constexpr int kTakesWords = 0x1A4;
     if (message != kWordsSent) return false;
     if (sent->kind == program->alreadyRunning) {
         LocalWideText words;
         WideString_AssignLetters(&words, sent->letters, sent->bytes / sizeof(char16_t));
-        CallVirtual<int>(program, kTakesWords, static_cast<WideText*>(&words));
+        CallVirtual(program, &ProgramTable::WordsFromNeighbour, &words);
     }
     *answer = 1;
     return true;

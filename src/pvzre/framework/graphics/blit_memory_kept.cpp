@@ -1,6 +1,7 @@
 // What a picture in memory works out from its pixels and keeps: marks for clear pixels, pixels in the screen's layout, runs of alike pixels, numbers of colours (re/framework_drawing.md).
 #include <algorithm>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_memory.h"
 
@@ -60,8 +61,8 @@ REPLACE_VOID(0x5AF4F0, 0, MemoryImage_CommitBits, ecx)
 
 void* MemoryImage_GetNativeAlphaData(MemoryPicture* picture, const ScreenInterface* screen) {
     if (picture->native) return picture->native;
-    CallVirtual<void>(picture, kPictureCommitBits);
-    const std::uint32_t* const from = picture->colours ? picture->colours : CallVirtual<std::uint32_t*>(picture, kPictureGetBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
+    const std::uint32_t* const from = picture->colours ? picture->colours : CallVirtual(picture, &MemoryPictureTable::GetBits);
     const int count = picture->colours ? kPaletteSize : picture->width * picture->height;
     std::uint32_t* const native = NewBlock<std::uint32_t>(count);
     for (int i = 0; i < count; ++i) native[i] = InLayout(from[i], screen->colours);
@@ -71,11 +72,11 @@ void* MemoryImage_GetNativeAlphaData(MemoryPicture* picture, const ScreenInterfa
 REPLACE(0x5AF690, 4, MemoryImage_GetNativeAlphaData, ecx, s0)
 
 std::uint8_t* MemoryImage_GetRLAlphaData(MemoryPicture* picture) {
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     if (picture->runs) return picture->runs;
     picture->runs = NewBlock<std::uint8_t>(picture->width * picture->height);
     if (picture->colours) WriteRuns(picture->runs, picture, NumberedPixels{picture->numbers, picture->colours}, AlphaKind);
-    else WriteRuns(picture->runs, picture, PlainPixels{picture->native ? static_cast<const std::uint32_t*>(picture->native) : CallVirtual<const std::uint32_t*>(picture, kPictureGetBits)}, AlphaKind);
+    else WriteRuns(picture->runs, picture, PlainPixels{picture->native ? static_cast<const std::uint32_t*>(picture->native) : CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits)}, AlphaKind);
     return picture->runs;
 }
 REPLACE(0x5AF960, 0, MemoryImage_GetRLAlphaData, ecx)
@@ -83,7 +84,7 @@ REPLACE(0x5AF960, 0, MemoryImage_GetRLAlphaData, ecx)
 std::uint8_t* MemoryImage_GetRLAdditiveData(MemoryPicture* picture, const ScreenInterface* screen) {
     if (picture->addedRuns) return picture->addedRuns;
     const auto isBright = [](std::uint32_t pixel) { return (pixel & 0xFFFFFF) != 0; };
-    const std::uint32_t* const native = CallVirtual<const std::uint32_t*>(picture, kPictureNative, screen);
+    const std::uint32_t* const native = CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetNativeAlphaData, screen);
     picture->addedRuns = NewBlock<std::uint8_t>(picture->width * picture->height);
     if (picture->colours) WriteRuns(picture->addedRuns, picture, NumberedPixels{picture->numbers, native}, isBright);
     else WriteRuns(picture->addedRuns, picture, PlainPixels{native}, isBright);
@@ -112,9 +113,9 @@ REPLACE(0x5B04F0, 0, MemoryImage_GetBits, ecx)
 
 // To at most 256 colours; if there are more, the picture stays as it is.
 bool MemoryImage_Palletize(MemoryPicture* picture) {
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     if (picture->colours) return true;
-    CallVirtual<void>(picture, kPictureGetBits);
+    CallVirtual(picture, &MemoryPictureTable::GetBits);
     if (!picture->bits) return false;
     picture->numbers = NewBlock<std::uint8_t>(picture->width * picture->height);
     picture->colours = NewBlock<std::uint32_t>(kPaletteSize);

@@ -1,4 +1,5 @@
 // Which textures a picture gets: their sizes, their format, when they are made anew (re/framework_textures.md, "The texture record").
+#include "framework/tables/picture_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
@@ -162,8 +163,8 @@ bool MakePalette(const PixelImage& image, void* directDraw, void** palette) {
 }  // namespace
 
 void TextureData_CreateTextures(TextureData* data, PixelImage* image, void* device, void* directDraw) {
-    CallVirtual<void>(image, kPixelsLeaveSurface);
-    CallVirtual<void>(image, kPixelsLookForClear);
+    CallVirtual(image, &MemoryPictureTable::DeleteSWBuffers);
+    CallVirtual(image, &MemoryPictureTable::CommitBits);
     int format = k8888;
     if (!image->isPartlyClear && !image->hasClearPixels && g_textureFormats & k565 && !(image->flags & kWant8888)) format = k565;
     void* palette = nullptr;

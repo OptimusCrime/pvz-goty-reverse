@@ -1,4 +1,5 @@
 // One update of the program, a level begun or loaded, what is loaded for a player, the makers' jump to a level (re/app_life.md, re/board.md, re/screens.md).
+#include "framework/tables/program_table.h"
 #include "framework/widgets/edit_list_records.h"
 #include "game/screens/title_shared.h"
 #include "game_data.h"
@@ -67,8 +68,8 @@ void AskService(App* app) {
         void* const user = g_userService();
         void* const achievements = g_achievementService();
         if (!user || !achievements) { asked = true; return; }
-        if (!CallVirtual<bool>(user, kUserIsLoggedOn)) return;
-        asked = CallVirtual<bool>(achievements, kStatisticsAskFor);
+        if (!CallForeign<bool>(user, kUserIsLoggedOn)) return;
+        asked = CallForeign<bool>(achievements, kStatisticsAskFor);
     }
     g_runServiceCalls();
 }
@@ -110,7 +111,7 @@ bool App_StartLevelOrLoad(App* app) {
     Text_Format(&name, "game%d_%d.dat", app->player->number, static_cast<int>(app->mode));
     App* const program = g_newRecordsApp;
     bool loaded;
-    if (g_storageService() && CallVirtual<int>(g_storageService(), kStorageFiles) > 0 && !program->staysOnDisk) {
+    if (g_storageService() && CallForeign<int>(g_storageService(), kStorageFiles) > 0 && !program->staysOnDisk) {
         Cloud_Read(&name, &app->keepsAchievements);
         GameApp_ShowBoard(app);
         loaded = Board_TryLoad(app->board, &path);
@@ -182,7 +183,7 @@ bool App_FinishJumpDialog(void* dialog) {
     else Library_ScanOne(letters, "%d", &level);
     if (level <= 0) {
         const OwnText foot(g_jumpOk), words(g_jumpWrong), heading(g_jumpHeading);
-        CallVirtual<void*>(app, kAppAsk, kJumpWrong, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kOkOnly);
+        CallVirtual(app, &ProgramTable::ShowDialogText, kJumpWrong, true, &heading, &words, &foot, kOkOnly);
         return false;
     }
     app->mode = static_cast<Mode>(0);

@@ -1,11 +1,11 @@
 // The two libraries for music: small calls, how many use them, and letting them go; the file functions for sounds (re/framework_sound.md, re/framework_small.md).
 #include <cstdio>
 
+#include "framework/tables/file_tables.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 namespace {
@@ -19,7 +19,7 @@ constexpr int kModulePlace = 0x80000000;  // the place is a row and a position o
 
 void LetGo(void*& library, int* users) {
     if (!library || CallLibrary<int>(g_countDown, 0, users) > 0) return;
-    if (void* gone = library) CallVirtual<void>(gone, kDelete, 1);
+    if (void* gone = library) CallVirtual(gone, &DeletableTable::Delete, 1);
     library = nullptr;
 }
 void Unload(MusicLibrary* library, void* table) {
@@ -85,7 +85,6 @@ REPLACE(0x62E1F0, 4, FMod_Delete, ecx, s0)
 namespace {
 
 void* Archive() { return *GameVariable<void**>(0x731D80); }
-enum ArchiveCall : int { kOpen = 4, kClose = 8, kSeek = 0xC, kTell = 0x10, kRead = 0x14, kAtEnd = 0x28 };
 }  // namespace
 
 // The archive is found through a piece of shared memory with the number of this process in its name.
@@ -107,7 +106,7 @@ void* Sound_FindArchive() {
 REPLACE(0x627E60, 0, Sound_FindArchive, ecx)
 
 SoundFile* PakFileSound_Open(const char* name, const char* how) {
-    if (Sound_FindArchive()) return CallVirtual<SoundFile*>(Archive(), kOpen, name, how);
+    if (Sound_FindArchive()) return CallVirtual<SoundFile*>(Archive(), &ArchiveTable::Open, name, how);
     void* const onDisk = Library_OpenFile(name, how);
     if (!onDisk) return nullptr;
     auto* const file = static_cast<SoundFile*>(Library_New(sizeof(SoundFile)));
@@ -118,7 +117,7 @@ SoundFile* PakFileSound_Open(const char* name, const char* how) {
 REPLACE(0x627EF0, 0, PakFileSound_Open, s0, s1)
 
 int PakFileSound_Close(SoundFile* file) {
-    if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kClose, file);
+    if (Sound_FindArchive()) return CallVirtual(Archive(), &ArchiveTable::Close, file);
     const int result = Library_CloseFile(file->onDisk);
     Library_Delete(file);
     return result;
@@ -126,25 +125,25 @@ int PakFileSound_Close(SoundFile* file) {
 REPLACE(0x627FB0, 0, PakFileSound_Close, s0)
 
 int PakFileSound_Seek(SoundFile* file, int offset, int from) {
-    if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kSeek, file, offset, from);
+    if (Sound_FindArchive()) return CallVirtual(Archive(), &ArchiveTable::Seek, file, offset, from);
     return Library_SeekFile(file->onDisk, offset, from);
 }
 REPLACE(0x628010, 0, PakFileSound_Seek, s0, s1, s2)
 
 int PakFileSound_Tell(SoundFile* file) {
-    if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kTell, file);
+    if (Sound_FindArchive()) return CallVirtual(Archive(), &ArchiveTable::Tell, file);
     return Library_TellFile(file->onDisk);
 }
 REPLACE(0x628060, 0, PakFileSound_Tell, s0)
 
 int PakFileSound_Read(void* room, int size, int count, SoundFile* file) {
-    if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kRead, room, size, count, file);
+    if (Sound_FindArchive()) return CallVirtual(Archive(), &ArchiveTable::Read, room, size, count, file);
     return Library_ReadFile(room, size, count, file->onDisk);
 }
 REPLACE(0x6280A0, 0, PakFileSound_Read, s0, s1, s2, s3)
 
 int PakFileSound_AtEnd(SoundFile* file) {
-    if (Sound_FindArchive()) return CallVirtual<int>(Archive(), kAtEnd, file);
+    if (Sound_FindArchive()) return CallVirtual(Archive(), &ArchiveTable::AtEnd, file);
     return Library_FileAtEnd(file->onDisk);
 }
 REPLACE(0x628100, 0, PakFileSound_AtEnd, s0)

@@ -1,4 +1,5 @@
 // Pictures: what all kinds share, and the times and order of their cells (re/framework_drawing.md, re/framework_textures.md).
+#include "framework/tables/picture_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
@@ -9,7 +10,7 @@ namespace {
 constexpr GamePlace<void> kImageTable{0x6FDD94};
 constexpr GamePlace<void> kNativeDisplayTable{0x6FDCBC};
 
-void Fill(Image* image, const Rect& place, const Colour* colour, DrawMode mode) { CallVirtual<void>(image, kImageFillRect, &place, colour, mode); }
+void Fill(Image* image, const Rect& place, const Colour* colour, DrawMode mode) { CallVirtual(image, &PictureTable::FillRect, &place, colour, mode); }
 void DropAnimation(Image* image) {
     if (!image->animation) return;
     AnimInfo_Destruct(image->animation);

@@ -1,4 +1,5 @@
 // Compiled files: found, read whole, unpacked and checked. A number over all tables of fields tells whether file and program are of the same version (re/file_formats.md, "Compiled files").
+#include "framework/tables/file_tables.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -21,8 +22,6 @@ namespace {
 constexpr std::uint32_t kPackedMark = 0xDEADFED4;
 constexpr std::uint32_t kPackedHead = 8;  // the mark and the size once unpacked
 struct PackedHead { std::uint32_t mark; int size; char bytes[1]; };
-// What the archive offers for its files; places in its table.
-enum ArchiveCall { kArchiveClose = 0x8, kArchiveSeek = 0xC, kArchiveTell = 0x10, kArchiveRead = 0x14 };
 constexpr int kFromStart = 0, kFromEnd = 2;
 
 inline void* Archive() { return *GameVariable<void**>(0x731C44); }
@@ -33,7 +32,7 @@ public:
     ~OpenFile() {
         if (!file) return;
         if (Pak_Interface()) {
-            CallVirtual<int>(Archive(), kArchiveClose, file);
+            CallVirtual(Archive(), &ArchiveTable::Close, file);
             return;
         }
         Library_CloseFile(file->own);
@@ -41,9 +40,9 @@ public:
     }
     OpenFile(const OpenFile&) = delete;
     explicit operator bool() const { return file != nullptr; }
-    void Seek(int to, int from) { Pak_Interface() ? CallVirtual<int>(Archive(), kArchiveSeek, file, to, from) : Library_SeekFile(file->own, to, from); }
-    int Tell() { return Pak_Interface() ? CallVirtual<int>(Archive(), kArchiveTell, file) : Library_TellFile(file->own); }
-    int Read(void* to, int size) { return Pak_Interface() ? CallVirtual<int>(Archive(), kArchiveRead, to, 1, size, file) : Library_ReadFile(to, 1, size, file->own); }
+    void Seek(int to, int from) { Pak_Interface() ? CallVirtual(Archive(), &ArchiveTable::Seek, file, to, from) : Library_SeekFile(file->own, to, from); }
+    int Tell() { return Pak_Interface() ? CallVirtual(Archive(), &ArchiveTable::Tell, file) : Library_TellFile(file->own); }
+    int Read(void* to, int size) { return Pak_Interface() ? CallVirtual(Archive(), &ArchiveTable::Read, to, 1, size, file) : Library_ReadFile(to, 1, size, file->own); }
 
 private:
     PackedFile* const file;

@@ -1,4 +1,5 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/picture_record.h"
 #include "layout.h"
 #include "framework/graphics/graphics_functions.h"
@@ -6,7 +7,6 @@
 #include "game_data.h"
 #include "game/board/board_walk.h"
 #include "game/effects/triangles_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 struct CanvasPlace { float x, y; };
@@ -44,7 +44,7 @@ void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
         D3DInterface_BltTriangles(card, triangles->corners, triangles->count, &g_white, triangles->mode, triangles->picture, 0, 0, smooth, nullptr);
     } else {
         const Rect page{0, 0, kPageWidth, kPageHeight};
-        CallVirtual<void>(g->target, kTargetTriangles, triangles->picture, triangles->corners, triangles->count, &page, &g_white, triangles->mode, 0.0f, 0.0f, smooth);
+        CallVirtual(g->target, &PictureTable::BltTrianglesTex, triangles->picture, triangles->corners, triangles->count, &page, &g_white, triangles->mode, 0.0f, 0.0f, smooth);
     }
     triangles->count = 0;
     g_addingWithoutCard = false;

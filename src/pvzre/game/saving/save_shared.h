@@ -73,7 +73,7 @@ inline void* CloudOf(App* app) { return &app->keepsAchievements; }
 inline void* Storage() { return (GameVariable<void* (*)()>(0x6D548C))(); }  // Steam's files; none without Steam
 // The storage's functions by their places
 constexpr int kStorageWrite = 0x0, kStorageSize = 0x4, kStorageRead = 0x8, kStorageHas = 0xC, kStorageCount = 0x10, kStorageName = 0x14, kStorageRoom = 0x18;
-inline bool CloudHasFiles() { return Storage() && CallVirtual<int>(Storage(), kStorageCount) > 0; }
+inline bool CloudHasFiles() { return Storage() && CallForeign<int>(Storage(), kStorageCount) > 0; }
 inline bool UsesCloud(App* app) { return CloudHasFiles() && !NoCloud(app); }
 inline void ReadyBuffer(SavedFile* file, bool reading) { Buffer_Construct(file); file->failed = false; file->reading = reading; }
 }  // namespace pvzre

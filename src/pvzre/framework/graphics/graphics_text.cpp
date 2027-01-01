@@ -1,6 +1,7 @@
 // Texts on a canvas: one line with colour codes, and lines broken to a width (re/framework_fonts.md).
 #include <cstring>
 
+#include "framework/tables/font_tables.h"
 #include "framework/graphics/graphics_shared.h"
 
 namespace pvzre::graphics {
@@ -22,12 +23,12 @@ int CodedColour(const char* digits, int first) {
     for (int i = 0; i < kCodeDigits; ++i) colour += HexDigit(digits[i]) << 4 * (kCodeDigits - 1 - i);
     return colour;
 }
-int WidthOf(Font* font, const Text* text) { return CallVirtual<int>(font, kFontStringWidth, text); }
-int Asked(Font* font, FontSlot slot) { return CallVirtual<int>(font, slot); }
+int WidthOf(Font* font, const Text* text) { return CallVirtual(font, &FontTable::StringWidth, text); }
+int Asked(Font* font, Entry<int()> FontTable::*entry) { return CallVirtual(font, entry); }
 }  // namespace
 
 void Graphics_DrawString(Graphics* g, const Text* text, int x, int y) {
-    if (g->now.font) CallVirtual<void>(g->now.font, kFontDrawString, g, x, y, text, &g->now.colour, &g->now.clip);
+    if (g->now.font) CallVirtual(g->now.font, &FontTable::DrawString, g, x, y, text, &g->now.colour, &g->now.clip);
 }
 REPLACE_VOID(0x59F130, 12, Graphics_DrawString, ecx, s0, s1, s2)
 
@@ -86,9 +87,9 @@ int Graphics_WriteWordWrapped(Graphics* g, const Rect* place, const Text* text, 
     const std::uint32_t size = text->size;
     if (end < 0) end = static_cast<int>(size);
     Font* const font = g->now.font;
-    int down = Asked(font, kFontAscent);
-    down -= Asked(font, kFontAscentPadding);
-    if (lineHeight == -1) lineHeight = Asked(font, kFontLineSpacing);
+    int down = Asked(font, &FontTable::GetAscent);
+    down -= Asked(font, &FontTable::GetAscentPadding);
+    if (lineHeight == -1) lineHeight = Asked(font, &FontTable::GetLineSpacing);
 
     const char* letters = LettersOf(*text);
     std::uint32_t i = 0;
@@ -115,7 +116,7 @@ int Graphics_WriteWordWrapped(Graphics* g, const Rect* place, const Text* text, 
             width = place->width + 1;
             lastBlank = static_cast<int>(i++);
         }
-        width += CallVirtual<int>(font, kFontCharWidthKern, letter, previous);
+        width += CallVirtual(font, &FontTable::CharWidthKern, letter, previous);
         previous = letter;
         if (width <= place->width) {
             ++i;
@@ -158,13 +159,13 @@ int Graphics_WriteWordWrapped(Graphics* g, const Rect* place, const Text* text, 
     if (lastColour) *lastColour = g->now.colour;
     g->now.colour = before;
     if (widest) *widest = largest;
-    return Asked(font, kFontDescent) + down - lineHeight;
+    return Asked(font, &FontTable::GetDescent) + down - lineHeight;
 }
 REPLACE(0x5A08F0, 32, Graphics_WriteWordWrapped, ecx, s0, s1, s2, s3, s4, s5, s6, s7)
 
 int Graphics_DrawStringWordWrapped(Graphics* g, const Text* text, int x, int y, int width, int lineHeight, Align align, int* widest) {
-    int above = Asked(g->now.font, kFontAscent);
-    above -= Asked(g->now.font, kFontAscentPadding);
+    int above = Asked(g->now.font, &FontTable::GetAscent);
+    above -= Asked(g->now.font, &FontTable::GetAscentPadding);
     const Rect place{x, y - above, width, 0};
     return Graphics_WriteWordWrapped(g, &place, text, lineHeight, align, widest, kToTheEnd, nullptr, nullptr);
 }

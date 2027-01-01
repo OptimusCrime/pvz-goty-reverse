@@ -1,5 +1,6 @@
 #pragma once
 // For what makes the screens and ends them: their tables of virtual functions, their buttons with places and pictures.
+#include "framework/tables/game_tables.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -61,19 +62,18 @@ inline void PlayUnlessOn(Music* music, Tune tune) {
 }
 
 // Buttons of stone, which are no widgets
-namespace stone_slot { constexpr int SetFont = 8, Resize = 0xC, SetLabel = 0x10; }
 inline Button* NewStoneButton(int id) { return Button_Construct(static_cast<Button*>(Library_New(sizeof(Button))), id); }
 inline void SetLabel(Button* button, const char* name) {
     OwnText label(name);
-    CallVirtual<void>(button, stone_slot::SetLabel, &label);
+    CallVirtual(button, &StoneButtonTable::SetLabel, &label);
 }
-inline void Put(Button* button, int x, int y, int width, int height) { CallVirtual<void>(button, stone_slot::Resize, x, y, width, height); }
+inline void Put(Button* button, int x, int y, int width, int height) { CallVirtual(button, &StoneButtonTable::Resize, x, y, width, height); }
 struct ButtonLook { Picture *picture, *over, *down; };
 inline void Dress(Button* button, const ButtonLook& look, void* font, const Colour& text, const Colour& textOver) {
     button->picture = look.picture;
     button->pictureOver = look.over;
     button->pictureDown = look.down;
-    CallVirtual<void>(button, stone_slot::SetFont, font);
+    CallVirtual(button, &StoneButtonTable::SetFont, font);
     button->colours[0] = text;
     button->colours[1] = textOver;
 }
@@ -99,7 +99,7 @@ inline void SetTextColours(ButtonWidget* button, const Colour& text, const Colou
     button->colours.first[0] = text;
     button->colours.first[1] = textOver;
 }
-inline void SetVisible(Widget* widget, bool visible) { CallVirtual<void>(widget, slot::SetVisible, visible); }
+inline void SetVisible(Widget* widget, bool visible) { CallVirtual(widget, &WidgetTable::SetVisible, visible); }
 
 // An empty widget over a screen; it lets its owner draw what lies on top of everything.
 struct ScreenOverlay : Widget { void* owner; };

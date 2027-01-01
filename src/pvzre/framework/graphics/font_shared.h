@@ -94,9 +94,6 @@ struct SysFont : Font {
     bool twice;  // drawn again one pixel to the right: a bold look
 };
 static_assert(In32Bits(sizeof(SysFont) == 0x20));
-enum ImageFontSlot : int { kFontDrawStringEx = 0x34, kFontHasTag = 0x50, kFontPrepare = 0x58, kFontGenerate = 0x30 };
-enum PictureSlot : int { kPictureCreate = 0x78, kPictureBits = 0x7C, kPictureSetMode = 0x80, kPictureBitsChanged = 0x88 };
-enum ParserSlot : int { kParserError = 0x24, kParserDereference = 0x28 };
 
 // Lists and texts of the original's that stay calls.
 

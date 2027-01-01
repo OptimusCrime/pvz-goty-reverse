@@ -1,5 +1,6 @@
 #pragma once
 // The screen for faces itself (re/almanac.md).
+#include "framework/tables/game_tables.h"
 #include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
@@ -62,7 +63,7 @@ void Zombatar_SavePicture(Zombatar* screen);
 inline void Disable(Button* button, bool disabled) { button->disabled = disabled; }
 inline void Place(Button* button, int x, int y, int width, int height) {
     constexpr int kResize = 0xC;
-    CallVirtual<void>(button, kResize, x, y, width, height);
+    CallVirtual(button, &StoneButtonTable::Resize, x, y, width, height);
 }
 inline int FacesMade(const App* app) { return app->player ? app->player->madeFaces : 0; }
 void Player_DeleteZombatar(Player* player, const int* which);

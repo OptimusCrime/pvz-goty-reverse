@@ -37,21 +37,11 @@ struct Matrix3 { float at[3][3]; };
 struct RectDouble { double x, y, width, height; };
 
 
-// Its table of functions, places in bytes.
-enum ImageSlot : int {
-    kImageDelete = 0, kImagePolyFill3D = 4, kImageFillRect = 8, kImageDrawRect = 0xC, kImageClearRect = 0x10, kImageDrawLine = 0x14, kImageDrawLineSmooth = 0x18, kImageFillScanLines = 0x1C, kImageBlt = 0x24, kImageBltF = 0x28,
-    kImageBltRotated = 0x2C, kImageStretchBlt = 0x30, kImageBltMatrix = 0x34, kImageBltTriangles = 0x38, kImageBltMirror = 0x3C, kImageStretchBltMirror = 0x40
-};
-
 struct Font {
     void* table;
     int ascent, ascentPadding, height, lineSpacingOffset;
 };
 static_assert(In32Bits(sizeof(Font) == 0x14));
-enum FontSlot : int {
-    kFontDelete = 0, kFontAscent = 4, kFontAscentPadding = 8, kFontDescent = 0xC, kFontHeight = 0x10, kFontLineSpacingOffset = 0x14, kFontLineSpacing = 0x18, kFontStringWidth = 0x1C, kFontCharWidth = 0x20, kFontCharWidthKern = 0x24,
-    kFontDrawString = 0x28, kFontDuplicate = 0x2C
-};
 
 // What a canvas remembers and can put back.
 struct GraphicsState {

@@ -1,6 +1,6 @@
 // The bar to scroll with: two buttons, a track, and a thumb as long as the part of the whole that is seen (re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_shared.h"
-#include "game/object_calls.h"
 #include <cstring>
 
 namespace pvzre {
@@ -13,24 +13,20 @@ constexpr int kShortestThumb = 8;
 constexpr double kStep = 1.0;
 
 Scrollbar& OfPart(BarListener* part) { return *reinterpret_cast<Scrollbar*>(reinterpret_cast<char*>(part) - offsetof(Scrollbar, buttonListener)); }
-void SetDouble(double& to, int lowWord, int highWord) {
-    const int words[] = {lowWord, highWord};
-    std::memcpy(&to, words, sizeof words);
-}
-int Ask(Scrollbar& bar, int place) { return CallVirtual<int>(&bar, place); }
-void SetValue(Scrollbar& bar, double value) { CallVirtual<void>(&bar, slot::BarSetValue, value); }
-void TellValue(Scrollbar& bar) { CallVirtual<void>(bar.listener, kListenerFirst, bar.id, bar.value); }
+int Ask(Scrollbar& bar, Entry<int()> ScrollbarTable::*entry) { return CallVirtual(&bar, entry); }
+void SetValue(Scrollbar& bar, double value) { CallVirtual(&bar, &ScrollbarTable::SetValue, value); }
+void TellValue(Scrollbar& bar) { CallVirtual(bar.listener, &ScrollListenerTable::ScrollPosition, bar.id, bar.value); }
 int Length(const Scrollbar& bar) { return bar.lying ? bar.place.width : bar.place.height; }
 int TrackStart(Scrollbar& bar) {
-    const int track = Ask(bar, slot::BarTrack);  // asked before the length is read
+    const int track = Ask(bar, &ScrollbarTable::GetTrackSize);  // asked before the length is read
     return (Length(bar) - track) / 2;
 }
-template <class... Arguments> void ToButtons(Scrollbar& bar, int place, Arguments... arguments) {
-    CallVirtual<void>(bar.first, place, arguments...);
-    CallVirtual<void>(bar.second, place, arguments...);
+template <class WidgetEntry, class... Arguments> void ToButtons(Scrollbar& bar, WidgetEntry entry, Arguments... arguments) {
+    CallVirtual(bar.first, entry, arguments...);
+    CallVirtual(bar.second, entry, arguments...);
 }
 void ShowAll(Scrollbar& bar, bool visible) {
-    const auto show = [visible](Widget* widget) { CallVirtual<void>(widget, slot::SetVisible, static_cast<int>(visible)); };
+    const auto show = [visible](Widget* widget) { CallVirtual(widget, &WidgetTable::SetVisible, static_cast<int>(visible)); };
     show(&bar);
     show(bar.second);
     show(bar.first);
@@ -70,48 +66,47 @@ void ScrollbarWidget_SetTrackPictures(Scrollbar* bar, Picture* track, Picture* h
 }
 REPLACE_VOID(0x5528E0, 8, ScrollbarWidget_SetTrackPictures, ecx, s0, s1)
 
-void ScrollbarWidget_SetButtonColorsRGB(Scrollbar* bar, const ColourRGB* colours, int count) { ToButtons(*bar, slot::SetColoursRGB, colours, count); }
+void ScrollbarWidget_SetButtonColorsRGB(Scrollbar* bar, const ColourRGB* colours, int count) { ToButtons(*bar, &WidgetTable::SetColorsRGB, colours, count); }
 REPLACE_VOID(0x552910, 8, ScrollbarWidget_SetButtonColorsRGB, ecx, s0, s1)
 
-void ScrollbarWidget_SetButtonColors(Scrollbar* bar, const Colour* colours, int count) { ToButtons(*bar, slot::SetColours, colours, count); }
+void ScrollbarWidget_SetButtonColors(Scrollbar* bar, const Colour* colours, int count) { ToButtons(*bar, &WidgetTable::SetColors, colours, count); }
 REPLACE_VOID(0x552970, 8, ScrollbarWidget_SetButtonColors, ecx, s0, s1)
 
-void ScrollbarWidget_SetButtonColor(Scrollbar* bar, int index, const Colour* colour) { ToButtons(*bar, slot::SetColour, index, colour); }
+void ScrollbarWidget_SetButtonColor(Scrollbar* bar, int index, const Colour* colour) { ToButtons(*bar, &WidgetTable::SetColor, index, colour); }
 REPLACE_VOID(0x5529D0, 8, ScrollbarWidget_SetButtonColor, ecx, s0, s1)
 
 void ScrollbarWidget_ResizeWithButtons(Scrollbar* bar, int x, int y, int width, int height) {
-    CallVirtual<void>(bar, slot::Resize, x, y, width, height);
+    CallVirtual(bar, &WidgetTable::Resize, x, y, width, height);
     const int square = bar->lying ? height : width, length = bar->buttonLength > 0 ? bar->buttonLength : square;
     if (bar->lying) {
-        CallVirtual<void>(bar->first, slot::Resize, 0, 0, length, height);
-        CallVirtual<void>(bar->second, slot::Resize, width - length, 0, length, height);
+        CallVirtual(bar->first, &WidgetTable::Resize, 0, 0, length, height);
+        CallVirtual(bar->second, &WidgetTable::Resize, width - length, 0, length, height);
     } else {
-        CallVirtual<void>(bar->first, slot::Resize, 0, 0, width, length);
-        CallVirtual<void>(bar->second, slot::Resize, 0, height - length, width, length);
+        CallVirtual(bar->first, &WidgetTable::Resize, 0, 0, width, length);
+        CallVirtual(bar->second, &WidgetTable::Resize, 0, height - length, width, length);
     }
 }
 REPLACE_VOID(0x552A30, 16, ScrollbarWidget_ResizeWithButtons, ecx, s0, s1, s2, s3)
 
-// The doubles come in two halves on the stack.
-void ScrollbarWidget_SetMaxValue(Scrollbar* bar, int lowWord, int highWord) {
-    SetDouble(bar->most, lowWord, highWord);
-    Tell(bar, slot::BarKeepInside);
-    Tell(bar, slot::Mark);
+void ScrollbarWidget_SetMaxValue(Scrollbar* bar, double most) {
+    bar->most = most;
+    Tell(bar, &ScrollbarTable::ClampValue);
+    Tell(bar, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x552B90, 8, ScrollbarWidget_SetMaxValue, ecx, s0, s1)
 
-void ScrollbarWidget_SetPageSize(Scrollbar* bar, int lowWord, int highWord) {
-    SetDouble(bar->page, lowWord, highWord);
-    Tell(bar, slot::BarKeepInside);
-    Tell(bar, slot::Mark);
+void ScrollbarWidget_SetPageSize(Scrollbar* bar, double page) {
+    bar->page = page;
+    Tell(bar, &ScrollbarTable::ClampValue);
+    Tell(bar, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x552BD0, 8, ScrollbarWidget_SetPageSize, ecx, s0, s1)
 
-void ScrollbarWidget_SetValue(Scrollbar* bar, int lowWord, int highWord) {
-    SetDouble(bar->value, lowWord, highWord);
-    Tell(bar, slot::BarKeepInside);
+void ScrollbarWidget_SetValue(Scrollbar* bar, double value) {
+    bar->value = value;
+    Tell(bar, &ScrollbarTable::ClampValue);
     TellValue(*bar);
-    Tell(bar, slot::Mark);
+    Tell(bar, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x552C10, 8, ScrollbarWidget_SetValue, ecx, s0, s1)
 
@@ -120,7 +115,7 @@ REPLACE(0x552C80, 0, ScrollbarWidget_IsAtEnd, ecx)
 
 void ScrollbarWidget_GoToEnd(Scrollbar* bar) {
     bar->value = bar->most - bar->page;
-    Tell(bar, slot::BarKeepInside);
+    Tell(bar, &ScrollbarTable::ClampValue);
     SetValue(*bar, bar->value);
 }
 REPLACE_VOID(0x552CD0, 0, ScrollbarWidget_GoToEnd, ecx)
@@ -130,7 +125,7 @@ void ScrollbarWidget_DrawThumb(Scrollbar* bar, Graphics* paper, int x, int y, in
         const Rect place{x, y, width, height};
         return Paper_Box(paper, &place, bar->thumb);
     }
-    const auto use = [=](int index) { Graphics_SetColor(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, index)); };
+    const auto use = [=](int index) { Graphics_SetColor(paper, CallVirtual<const Colour*>(bar, &WidgetTable::GetColorOr, index)); };
     use(2);
     Graphics_FillRect(paper, x, y, width, height);
     use(5);  // light edges above and on the left
@@ -145,7 +140,7 @@ void ScrollbarWidget_DrawThumb(Scrollbar* bar, Graphics* paper, int x, int y, in
 }
 REPLACE_VOID(0x552D30, 20, ScrollbarWidget_DrawThumb, ecx, s0, s1, s2, s3, s4)
 
-void ScrollbarWidget_DrawThumbForward(Scrollbar* bar, Graphics* paper, int x, int y, int width, int height) { CallVirtual<void>(bar, slot::BarDrawThumbAt, paper, x, y, width, height); }
+void ScrollbarWidget_DrawThumbForward(Scrollbar* bar, Graphics* paper, int x, int y, int width, int height) { CallVirtual(bar, &ScrollbarTable::DrawThumb, paper, x, y, width, height); }
 REPLACE_VOID(0x552EC0, 20, ScrollbarWidget_DrawThumbForward, ecx, s0, s1, s2, s3, s4)
 
 int ScrollbarWidget_GetTrackSize(Scrollbar* bar) { return Length(*bar) - 2 * (bar->buttonLength > 0 ? bar->buttonLength : bar->first->place.width); }
@@ -153,34 +148,34 @@ REPLACE(0x552F00, 0, ScrollbarWidget_GetTrackSize, ecx)
 
 int ScrollbarWidget_GetThumbSize(Scrollbar* bar) {
     if (bar->most < bar->page) return 0;
-    const int track = Ask(*bar, slot::BarTrack), size = static_cast<int>(track * bar->page / bar->most + 0.5);
+    const int track = Ask(*bar, &ScrollbarTable::GetTrackSize), size = static_cast<int>(track * bar->page / bar->most + 0.5);
     return size < kShortestThumb ? kShortestThumb : size;
 }
 REPLACE(0x552FA0, 0, ScrollbarWidget_GetThumbSize, ecx)
 
 int ScrollbarWidget_GetThumbPosition(Scrollbar* bar) {
     if (bar->most < bar->page) return 0;
-    const int track = Ask(*bar, slot::BarTrack), room = track - Ask(*bar, slot::BarThumb);
+    const int track = Ask(*bar, &ScrollbarTable::GetTrackSize), room = track - Ask(*bar, &ScrollbarTable::GetThumbSize);
     return static_cast<int>(room * bar->value / (bar->most - bar->page) + 0.5);
 }
 REPLACE(0x553020, 0, ScrollbarWidget_GetThumbPosition, ecx)
 
 // The track before and behind the middle of the thumb, then the thumb. The part the mouse is held on looks different.
 void ScrollbarWidget_Draw(Scrollbar* bar, Graphics* paper) {
-    const int thumb = Ask(*bar, slot::BarThumb), start = TrackStart(*bar), thumbPlace = Ask(*bar, slot::BarThumbPlace), middle = thumbPlace + thumb / 2;
+    const int thumb = Ask(*bar, &ScrollbarTable::GetThumbSize), start = TrackStart(*bar), thumbPlace = Ask(*bar, &ScrollbarTable::GetThumbPosition), middle = thumbPlace + thumb / 2;
     const auto stretch = [bar](int from, int length) { return bar->lying ? Rect{from, 0, length, bar->place.height} : Rect{0, from, bar->place.width, length}; };
     const Rect before = stretch(start, middle);
     const int height = bar->place.height;  // looked up before the bar is asked for its track, the width after it
-    const Rect behind = bar->lying ? Rect{start + middle, 0, Ask(*bar, slot::BarTrack) - middle, height} : stretch(start + middle, Ask(*bar, slot::BarTrack) - middle);
+    const Rect behind = bar->lying ? Rect{start + middle, 0, Ask(*bar, &ScrollbarTable::GetTrackSize) - middle, height} : stretch(start + middle, Ask(*bar, &ScrollbarTable::GetTrackSize) - middle);
     const Rect on = stretch(start + thumbPlace, thumb);
     const auto draw = [=](const Rect& part, bool held) {
         if (Picture* picture = held ? bar->trackHeld : bar->track) return Paper_Box(paper, &part, picture);
-        Graphics_SetColor(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, held ? 1 : 0));
+        Graphics_SetColor(paper, CallVirtual<const Colour*>(bar, &WidgetTable::GetColorOr, held ? 1 : 0));
         Graphics_FillRectOf(paper, &part);
     };
     draw(before, bar->paging == kPagingBack);
     draw(behind, bar->paging == kPagingOn);
-    if (thumb > 0) CallVirtual<void>(bar, slot::BarDrawThumb, paper, on.x, on.y, on.width, on.height);
+    if (thumb > 0) CallVirtual(bar, &ScrollbarTable::DrawThumbForward, paper, on.x, on.y, on.width, on.height);
 }
 REPLACE_VOID(0x5530A0, 4, ScrollbarWidget_Draw, ecx, s0)
 
@@ -190,8 +185,8 @@ void ScrollbarWidget_ClampValue(Scrollbar* bar) {
     if (bar->value > bar->most - bar->page) bar->value = bar->most - bar->page;
     if (bar->value < 0) bar->value = 0;
     const int scrolls = bar->most > bar->page;
-    CallVirtual<void>(bar, slot::SetDisabled, 1 - scrolls);
-    ToButtons(*bar, slot::SetDisabled, 1 - scrolls);
+    CallVirtual(bar, &WidgetTable::SetDisabled, 1 - scrolls);
+    ToButtons(*bar, &WidgetTable::SetDisabled, 1 - scrolls);
     if (bar->hides) ShowAll(*bar, scrolls != 0);
     if (bar->value != before) TellValue(*bar);
 }
@@ -199,8 +194,8 @@ REPLACE_VOID(0x5534E0, 0, ScrollbarWidget_ClampValue, ecx)
 
 void ScrollbarWidget_SetThumbPosition(Scrollbar* bar, int position) {
     const double part = position * (bar->most - bar->page);
-    const int track = Ask(*bar, slot::BarTrack);
-    SetValue(*bar, part / (track - Ask(*bar, slot::BarThumb)));
+    const int track = Ask(*bar, &ScrollbarTable::GetTrackSize);
+    SetValue(*bar, part / (track - Ask(*bar, &ScrollbarTable::GetThumbSize)));
 }
 REPLACE_VOID(0x5536A0, 4, ScrollbarWidget_SetThumbPosition, ecx, s0)
 
@@ -224,9 +219,9 @@ void ScrollbarWidget_Update(Scrollbar* bar) {
     WidgetContainer_Update(bar);
     if (bar->paging != kPagingBack && bar->paging != kPagingOn) return;
     const int way = bar->paging == kPagingBack ? -1 : 1;
-    if (CallVirtual<int>(bar, slot::BarCompare, bar->mouseX, bar->mouseY) != way) {
+    if (CallVirtual(bar, &ScrollbarTable::CompareWithThumb, bar->mouseX, bar->mouseY) != way) {
         bar->paging = kNotPaging;
-        Tell(bar, slot::Mark);
+        Tell(bar, &ContainerTable::MarkDirty);
     } else if (++bar->pagingUpdates >= kHeldUpdates) {
         SetValue(*bar, bar->value + way * bar->page);
         bar->pagingUpdates = kNextPage;
@@ -237,18 +232,18 @@ REPLACE_VOID(0x553850, 0, ScrollbarWidget_Update, ecx)
 // -1 before the thumb, 0 on it, 1 behind it.
 int ScrollbarWidget_CompareWithThumb(Scrollbar* bar, int x, int y) {
     const int asked = bar->lying ? x : y, at = asked - TrackStart(*bar);
-    if (at < Ask(*bar, slot::BarThumbPlace)) return -1;
-    const int thumbPlace = Ask(*bar, slot::BarThumbPlace);
-    return at >= thumbPlace + Ask(*bar, slot::BarThumb);
+    if (at < Ask(*bar, &ScrollbarTable::GetThumbPosition)) return -1;
+    const int thumbPlace = Ask(*bar, &ScrollbarTable::GetThumbPosition);
+    return at >= thumbPlace + Ask(*bar, &ScrollbarTable::GetThumbSize);
 }
 REPLACE(0x5539D0, 8, ScrollbarWidget_CompareWithThumb, ecx, s0, s1)
 
 void ScrollbarWidget_MouseDown(Scrollbar* bar, int x, int y, int, int) {
     if (!bar->disabled) {
-        const int where = CallVirtual<int>(bar, slot::BarCompare, x, y);
+        const int where = CallVirtual(bar, &ScrollbarTable::CompareWithThumb, x, y);
         if (where == 0) {
             bar->pulled = true;
-            bar->startOfPull = Ask(*bar, slot::BarThumbPlace);
+            bar->startOfPull = Ask(*bar, &ScrollbarTable::GetThumbPosition);
             bar->gripX = x;
             bar->gripY = y;
         } else if (where == -1 || where == 1) {
@@ -265,12 +260,12 @@ REPLACE_VOID(0x553A90, 16, ScrollbarWidget_MouseDown, ecx, s0, s1, s2, s3)
 void ScrollbarWidget_MouseUp(Scrollbar* bar, int, int, int, int) {
     bar->paging = kNotPaging;
     bar->pulled = false;
-    Tell(bar, slot::Mark);
+    Tell(bar, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x553BE0, 16, ScrollbarWidget_MouseUp, ecx, s0, s1, s2, s3)
 
 void ScrollbarWidget_MouseDrag(Scrollbar* bar, int x, int y) {
-    if (bar->pulled) CallVirtual<void>(bar, slot::BarSetThumbPlace, bar->startOfPull + (bar->lying ? x - bar->gripX : y - bar->gripY));
+    if (bar->pulled) CallVirtual(bar, &ScrollbarTable::SetThumbPosition, bar->startOfPull + (bar->lying ? x - bar->gripX : y - bar->gripY));
     bar->mouseX = x;
     bar->mouseY = y;
 }
@@ -301,7 +296,7 @@ void ScrollbuttonWidget_Draw(Scrollbutton* button, Graphics* paper) {
         Picture* picture = down ? button->pictureDown : button->disabled && button->pictureDisabled ? button->pictureDisabled : button->picture;
         return Graphics_DrawImageCel(paper, picture, 0, 0, cell);
     }
-    const auto use = [=](int index) { Graphics_SetColor(paper, CallVirtual<const Colour*>(button, slot::ColourOr, index)); };
+    const auto use = [=](int index) { Graphics_SetColor(paper, CallVirtual<const Colour*>(button, &WidgetTable::GetColorOr, index)); };
     use(5);
     Graphics_FillRect(paper, 0, 0, width, height);
     if (down) {

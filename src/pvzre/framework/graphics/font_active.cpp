@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
@@ -68,8 +69,8 @@ void MakeEven(FontLayer& layer, const ImageFont& font) {
     if (even) return;
 
     Image* whole = NewPicture(font);
-    CallVirtual<void>(whole, kPictureCreate, width, bottom - top);
-    CallVirtual<void>(whole, kPictureSetMode, 1, 1);
+    CallVirtual(whole, &MemoryPictureTable::Create, width, bottom - top);
+    CallVirtual(whole, &MemoryPictureTable::SetImageMode, true, true);
     OwnGraphics g(whole);
     int x = 0;
     for (auto& letter : layer.letters) {
@@ -97,7 +98,7 @@ void MakeScaled(ActiveFontLayer& active, FontLayer& layer, const ImageFont& font
     }
     active.picture = scaled;
     active.ownsPicture = true;
-    CallVirtual<void>(scaled, kPictureCreate, width, height);
+    CallVirtual(scaled, &MemoryPictureTable::Create, width, height);
     OwnGraphics g(scaled);
     for (const auto& letter : layer.letters)
         if (SharedImageRef_GetAsMemoryImage(&layer.picture)) {
@@ -106,10 +107,10 @@ void MakeScaled(ActiveFontLayer& active, FontLayer& layer, const ImageFont& font
         }
     if (font.whitePictures) {
         const int count = scaled->width * scaled->height;
-        int* bits = CallVirtual<int*>(scaled, kPictureBits);
+        int* bits = CallVirtual<int*>(scaled, &MemoryPictureTable::GetBits);
         for (int i = 0; i < count; ++i) bits[i] |= kWhiteBits;
     }
-    CallVirtual<void>(scaled, kPictureBitsChanged);
+    CallVirtual(scaled, &MemoryPictureTable::Palletize);
 }
 }  // namespace
 

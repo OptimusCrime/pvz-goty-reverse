@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/graphics/blit_memory.h"
@@ -74,7 +75,7 @@ MemoryPicture* MemoryImage_ConstructCopy(MemoryPicture* picture, MemoryPicture* 
     picture->app = other->app;
 
     const bool madeBits = !other->bits && !other->colours;
-    if (madeBits) CallVirtual<void>(other, kPictureGetBits);
+    if (madeBits) CallVirtual(other, &MemoryPictureTable::GetBits);
     const std::uint32_t count = picture->width * picture->height;
     picture->bits = CopyOf(other->bits, count + 1);
     if (picture->bits) picture->bits[count] = kPictureEnd;
@@ -136,8 +137,8 @@ void MemoryImage_SetBits(MemoryPicture* picture, const std::uint32_t* bits, int 
     }
     std::memcpy(picture->bits, bits, count * sizeof(std::uint32_t));
     picture->bits[count] = kPictureEnd;
-    CallVirtual<void>(picture, kPictureBitsChanged);
-    if (commits) CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::BitsChanged);
+    if (commits) CallVirtual(picture, &MemoryPictureTable::CommitBits);
 }
 REPLACE_VOID(0x5B0360, 16, MemoryImage_SetBits, ecx, s0, s1, s2, s3)
 
@@ -146,13 +147,13 @@ void MemoryImage_Create(MemoryPicture* picture, int width, int height) {
     picture->width = width;
     picture->height = height;
     picture->hasClearPixels = picture->isPartlyClear = true;
-    CallVirtual<void>(picture, kPictureBitsChanged);
+    CallVirtual(picture, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5B0490, 8, MemoryImage_Create, ecx, s0, s1)
 
 // Before the last copy goes the pixels are made from it.
 void MemoryImage_DeleteSWBuffers(MemoryPicture* picture) {
-    if (!picture->bits && !picture->numbers) CallVirtual<void>(picture, kPictureGetBits);
+    if (!picture->bits && !picture->numbers) CallVirtual(picture, &MemoryPictureTable::GetBits);
     FreeBlock(picture->native);
     FreeBlock(picture->addedRuns);
     FreeBlock(picture->runs);
@@ -160,7 +161,7 @@ void MemoryImage_DeleteSWBuffers(MemoryPicture* picture) {
 REPLACE_VOID(0x5B01D0, 0, MemoryImage_DeleteSWBuffers, ecx)
 
 void MemoryImage_DeleteNativeData(MemoryPicture* picture) {
-    if (!picture->bits && !picture->numbers) CallVirtual<void>(picture, kPictureGetBits);
+    if (!picture->bits && !picture->numbers) CallVirtual(picture, &MemoryPictureTable::GetBits);
     FreeBlock(picture->native);
     FreeBlock(picture->addedRuns);
 }
@@ -170,14 +171,14 @@ void MemoryImage_Delete3DBuffers(MemoryPicture* picture) { SexyAppBase_Remove3DD
 REPLACE_VOID(0x5B0260, 0, MemoryImage_Delete3DBuffers, ecx)
 
 void MemoryImage_DeleteExtraBuffers(MemoryPicture* picture) {
-    CallVirtual<void>(picture, kPictureDropSoftware);
-    CallVirtual<void>(picture, kPictureDrop3D);
+    CallVirtual(picture, &MemoryPictureTable::DeleteSWBuffers);
+    CallVirtual(picture, &MemoryPictureTable::Delete3DBuffers);
 }
 REPLACE_VOID(0x5B0280, 0, MemoryImage_DeleteExtraBuffers, ecx)
 
 void MemoryImage_ReInit(MemoryPicture* picture) {
-    if (picture->wantsColours) CallVirtual<void>(picture, kPicturePalletize);
-    if (picture->dropsBits) CallVirtual<void>(picture, kPicturePurgeBits);
+    if (picture->wantsColours) CallVirtual(picture, &MemoryPictureTable::Palletize);
+    if (picture->dropsBits) CallVirtual(picture, &MemoryPictureTable::PurgeBits);
 }
 REPLACE_VOID(0x5B02B0, 0, MemoryImage_ReInit, ecx)
 
@@ -188,7 +189,7 @@ void MemoryImage_PurgeBits(MemoryPicture* picture) {
         if (!picture->texture) return;
     } else {
         if (!picture->bits && !picture->numbers) return;
-        CallVirtual<void*>(picture, kPictureNative, InterfaceOf(g_newRecordsApp));
+        CallVirtual(picture, &MemoryPictureTable::GetNativeAlphaData, InterfaceOf(g_newRecordsApp));
     }
     FreeBlock(picture->bits);
     if (!picture->texture) return;

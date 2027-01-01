@@ -1,4 +1,5 @@
 // Turned pictures on a surface, and one drawn between whole points (re/framework_blits.md, "Turned").
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_surface_sums.h"
 #include "framework/graphics/blit_turn.h"
@@ -52,15 +53,15 @@ template <class Word, class Pixels> void DrawTurned(const SurfaceGround<Word>& p
 void DDImage_BltRotated(SurfacePicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY) {
     source->isDrawn = true;
     if (ground->isLockForbidden) return;
-    CallVirtual<void>(ground, kPictureCommitBits);
+    CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (DDImage_CheckImage3D(ground)) return D3DInterface_BltRotated(CardOf(ground->screen), source, x, y, clip, colour, mode, angle, centreX, centreY, part);
     const bool is3D = reinterpret_cast<const bool*>(ground->screen)[0x38];
     if (ground->staysInMemory || ground->isPartlyClear || (ground->hasClearPixels && !ground->hasKeyColour) || is3D) return MemoryImage_BltRotated(ground, source, x, y, part, clip, colour, mode, angle, centreX, centreY);
     RectDouble bounds{};
     if (!MemoryImage_GetRotatedBounds(ground, &x, &y, part, clip, angle, &bounds, centreX, centreY)) return;
     if (MemoryPicture* const picture = AsMemoryPicture(source)) {
-        CallVirtual<void>(picture, kPictureCommitBits);
-        const std::uint32_t* const bits = picture->colours ? nullptr : CallVirtual<const std::uint32_t*>(picture, kPictureGetBits);
+        CallVirtual(picture, &MemoryPictureTable::CommitBits);
+        const std::uint32_t* const bits = picture->colours ? nullptr : CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits);
         const SurfaceLock lock(ground);
         if (!lock) return;
         const Turn turn{x, y, *part, bounds, angle, centreX, centreY};
@@ -77,7 +78,7 @@ REPLACE_VOID(0x58A850, 44, DDImage_BltRotated, ecx, s0, s1, s2, s3, s4, s5, s6, 
 // Between whole points: with 3D, or without it as a turned picture with the angle 0.
 void DDImage_BltF(SurfacePicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode) {
     source->isDrawn = true;
-    if (!DDImage_CheckImage3D(ground)) return CallVirtual<void>(ground, kPictureBltRotated, source, x, y, part, clip, colour, mode, 0.0, 0.0f, 0.0f);
+    if (!DDImage_CheckImage3D(ground)) return CallVirtual(ground, &PictureTable::BltRotated, source, x, y, part, clip, colour, mode, 0.0, 0.0f, 0.0f);
     const RectDouble seen{static_cast<double>(clip->x), static_cast<double>(clip->y), static_cast<double>(clip->width), static_cast<double>(clip->height)};
     const RectDouble whole{x, y, static_cast<double>(part->width), static_cast<double>(part->height)};
     RectDouble shared;

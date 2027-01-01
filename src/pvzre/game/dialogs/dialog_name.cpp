@@ -1,4 +1,5 @@
 // The dialog that asks for a player's name (re/dialogs.md).
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -45,7 +46,7 @@ REPLACE_VOID(0x463B30, 0, NameDialog_Destruct, ecx)
 void NameDialog_Added(NameDialog* dialog, WidgetManager* manager) {
     BaseDialog_Added(dialog, manager);
     Add(dialog, dialog->edit);
-    CallVirtual<void>(manager, slot::SetFocus, dialog->edit);
+    CallVirtual(manager, &ContainerTable::SetFocus, dialog->edit);
 }
 REPLACE_VOID(0x463BA0, 4, NameDialog_Added, ecx, s0)
 
@@ -73,8 +74,8 @@ REPLACE_VOID(0x463C70, 4, NameDialog_Draw, ecx, s0)
 // Enter is the same as the button.
 void NameDialog_TextEntered(EditListener* editPart, int, const Text*) {
     const NameDialog* const dialog = reinterpret_cast<NameDialog*>(reinterpret_cast<char*>(editPart) - offsetof(NameDialog, editListener));
-    constexpr int kButtonOfDialog = 2000, kButtonReleased = 8;
-    CallVirtual<void>(dialog->hears, kButtonReleased, dialog->id + kButtonOfDialog);
+    constexpr int kButtonOfDialog = 2000;
+    CallVirtual(dialog->hears, &ButtonListenerTable::Depress, dialog->id + kButtonOfDialog);
 }
 REPLACE_VOID(0x463CD0, 8, NameDialog_TextEntered, ecx, s0, s1)
 

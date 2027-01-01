@@ -1,10 +1,11 @@
 // What the board does at every update, besides its waves (re/board.md, re/board_life.md, re/levels.md, re/level_end.md).
 #include <cstdlib>
 
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 Zombie* Board_FindBoss(Board* board);
@@ -268,7 +269,7 @@ void Board_UpdateLevel(Board* board) {
 REPLACE_VOID(0x418D70, 0, Board_UpdateLevel, ecx)
 
 namespace {
-constexpr int kNothing = 0, kPoolSparkle = 34;
+constexpr int kPoolSparkle = 34;
 
 void UpdateButtons(Board& board) {
     const bool disabled = !Board_CanInteract(&board) || board.startButtonPressed;
@@ -300,10 +301,10 @@ void UpdatePool(Board& board) {
 
 // Against its name: puts the open dialogs before everything else, one after the other.
 void Board_ApplyCheatLooks(Board* board) {
-    if (board->manager) CallVirtual<void>(board->manager, kWindowMarkAll);
+    if (board->manager) CallVirtual(board->manager, &ContainerTable::MarkAllDirty);
     for (const auto* node = board->app->dialogRing.end->next; node != board->app->dialogRing.end; node = node->next) {
-        CallVirtual<void>(board->manager, kWindowToFront, node->value);
-        CallVirtual<void>(node->value, kWidgetMark);
+        CallVirtual(board->manager, &ContainerTable::BringToFront, node->value);
+        CallVirtual(node->value, &ContainerTable::MarkDirty);
     }
 }
 REPLACE_VOID(0x4194D0, 0, Board_ApplyCheatLooks, ebx)
@@ -312,7 +313,7 @@ REPLACE_VOID(0x4194D0, 0, Board_ApplyCheatLooks, ebx)
 void Board_Update(Board* board) {
     App& app = *board->app;
     Widget_Update(board);
-    CallVirtual<void>(board, kWidgetMark);
+    CallVirtual(board, &ContainerTable::MarkDirty);
     Intro_Update(board->intro);
     Board_UpdateMouse(board);
     if (app.mode == Mode::Garden) ZenGarden_Update(app.garden);
@@ -330,7 +331,7 @@ void Board_Update(Board* board) {
     if (board->cannonAimTime > 0) --board->cannonAimTime;
     if (board->sunBlinks > 0) --board->sunBlinks;
     Shake(*board);
-    if (board->moneyShown > 0 && CallVirtual<int>(&app, kAppFindDialog, 50) == kNothing) --board->moneyShown;
+    if (board->moneyShown > 0 && CallVirtual(&app, &ProgramTable::GetDialog, 50) == nullptr) --board->moneyShown;
     Board_ApplyCheatLooks(board);
     if (board->frozenFor > 0) return;
     ++board->animationCounter;

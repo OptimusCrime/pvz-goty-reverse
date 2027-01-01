@@ -1,4 +1,5 @@
 // The program before its first picture: folders, archive, the lock of a second start, windows, screen, recording, sound and language (re/framework_app.md).
+#include "framework/tables/program_table.h"
 #include "layout.h"
 #include "framework/app/recorded.h"
 #include "game_data.h"
@@ -26,7 +27,6 @@ void WidgetManager_Resize(WidgetManager* manager, const Rect* canvas, const Rect
 SoundManager* DSoundManager_Construct(SoundManager* manager, void* window, bool withFmod);
 void SexyAppBase_SetCursor(Program* program, int cursor);
 namespace {
-namespace place { constexpr int MakeMusic = 0x48, Initialized = 0x4C, BeforeReading = 0x60, ReadSettings = 0x174, MakeCursors = 0x68, ReadCommandLine = 0xAC, SecondStart = 0xBC, ChangeFolder = 0xD0; }
 constexpr std::uint32_t kLastError = 0x6D5118, kMakeLock = 0x6D5128, kNameMessage = 0x6D5368, kLoadIcon = 0x6D537C, kNameWindows = 0x6D52E8, kMakeCursor = 0x6D5380, kReadScreen = 0x6D5378;
 constexpr const char* kHiddenWindow = "InvisWindow";
 void*& g_module = GameVariable<void*>(0x731320);
@@ -95,7 +95,7 @@ void ChooseDataFolder(Program* program) {
 }
 
 void OpenArchive(Program* program) {
-    if (!CallVirtual<bool>(program, place::ChangeFolder, Letters(program->folder))) Library_ChangeFolder(Letters(program->folder));
+    if (!CallVirtual(program, &ProgramTable::ChangeFolderHook, Letters(program->folder))) Library_ChangeFolder(Letters(program->folder));
     LocalText name("main.pak");
     PakInterface_AddPakFile(GameVariable<PackInterface*>(0x722CBC), &name);
 }
@@ -111,7 +111,7 @@ void LookForFirstStart(Program* program) {
         LocalText product([&](Text* t) { String_CopyForPath(t, &program->product); }), name([&](Text* t) { String_Concat(t, &product, "Mutex"); });
         program->onlyOneLock = Call<void*>(kMakeLock, 0, 1, Letters(name));
     }
-    if (Call<int>(kLastError) == kAlreadyThere) CallVirtual<void>(program, place::SecondStart);
+    if (Call<int>(kLastError) == kAlreadyThere) CallVirtual(program, &ProgramTable::HandleGameAlreadyRunning);
 }
 
 void SeedNumbers(Program* program) {
@@ -121,7 +121,7 @@ void SeedNumbers(Program* program) {
         LocalText error;
         if (!recorded::SexyAppBase_ReadDemoBuffer(program, &error)) {
             program->replays = false;
-            CallVirtual<void>(program, slot::Box, static_cast<Text*>(&error));
+            CallVirtual(program, &ProgramTable::Popup, &error);
             SexyAppBase_ExitProgram(program, 0);
         }
     }
@@ -185,9 +185,9 @@ void MakeSound(Program* program) {
         void* const room = Library_New(sizeof(SoundManager));
         program->soundOutput = room ? DSoundManager_Construct(static_cast<SoundManager*>(room), program->noMusic ? nullptr : program->window, program->otherMusic) : nullptr;
     }
-    CallVirtual<void>(program, slot::SetSoundVolume, program->soundVolume);
-    program->musicOutput = CallVirtual<void*>(program, place::MakeMusic, program->otherWindow);
-    CallVirtual<void>(program, slot::SetMusicVolume, program->musicVolume);
+    CallVirtual(program, &ProgramTable::SetSfxVolume, program->soundVolume);
+    program->musicOutput = CallVirtual(program, &ProgramTable::CreateMusicInterface, program->otherWindow);
+    CallVirtual(program, &ProgramTable::SetMusicVolume, program->musicVolume);
 }
 void ChooseLanguage(Program* program) {
     LocalText usual("English_United States"), name("LOCALE"), language([&](Text* t) { SexyAppBase_GetString(program, t, &name, &usual); });
@@ -200,10 +200,10 @@ void SexyAppBase_Init(Program* program) {
     program->thread = Call<std::uint32_t>(kThreadId);
     if (program->ended) return;
     NeedDirectX(program);
-    CallVirtual<void>(program, place::ReadSettings);
-    CallVirtual<void>(program, place::BeforeReading);
+    CallVirtual(program, &ProgramTable::InitProperties);
+    CallVirtual(program, &ProgramTable::ReadRegistry);
     if (Windows_IsVistaOrLater()) ChooseDataFolder(program);
-    if (!program->commandLineRead) CallVirtual<void>(program, place::ReadCommandLine);
+    if (!program->commandLineRead) CallVirtual(program, &ProgramTable::ReadCommandLine);
     if (SexyAppBase_IsScreenSaver(program)) program->onlyOne = false;
     if (!g_module) g_module = Call<void*>(kModule, 0);
     OpenArchive(program);
@@ -211,7 +211,7 @@ void SexyAppBase_Init(Program* program) {
     SeedNumbers(program);
     MakeHiddenWindow(program);
     MakeCursors(program);
-    CallVirtual<void>(program, place::MakeCursors);
+    CallVirtual(program, &ProgramTable::DeveloperSlot26);
     {
         Rect window, canvas;
         Rect_Set(&window, 0, 0, program->width, program->height);
@@ -220,7 +220,7 @@ void SexyAppBase_Init(Program* program) {
     }
     CheckDesktop(program);
     ChangeDesktop(program);
-    CallVirtual<void>(program, slot::SetWindow);
+    CallVirtual(program, &ProgramTable::MakeWindow);
     if (program->replays) {
         TakeCommand(program);
         program->windowed = Buffer_ReadBoolean(&program->recording);
@@ -228,7 +228,7 @@ void SexyAppBase_Init(Program* program) {
     }
     MakeSound(program);
     if (SexyAppBase_IsScreenSaver(program)) SexyAppBase_SetCursor(program, kNoCursor);
-    CallVirtual<void>(program, place::Initialized);
+    CallVirtual(program, &ProgramTable::LoadSettings);
     ChooseLanguage(program);
     program->initialized = true;
 }

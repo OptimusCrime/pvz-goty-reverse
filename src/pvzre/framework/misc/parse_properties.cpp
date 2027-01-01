@@ -1,6 +1,7 @@
 // The file of properties: named texts, numbers and switches for the program (re/framework_app.md).
 #include <bit>
 
+#include "framework/tables/file_tables.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
@@ -31,7 +32,6 @@ void PropertiesParser_Fail(PropertiesParser* parser, const Text* error);
 bool PropertiesParser_DoParse(PropertiesParser* parser);
 namespace {
 constexpr GamePlace<void> g_propertiesTable{0x701FD4};
-constexpr int kDelete = 0, kSetSource = 0x14, kNextElement = 0x24;  // places in the table of the XML reader
 constexpr int kStringLists = 0x714;                                 // in the program
 constexpr std::uint32_t kOnLine = 0x6FFD20, kInFile = 0x6FFD2C, kUnexpectedSection = 0x6FFD3C, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70,
                         kInvalidBoolean = 0x6FFDB4, kInvalidInteger = 0x6FFDD8, kInvalidDouble = 0x6FFDFC;
@@ -49,7 +49,7 @@ struct LocalElement : XmlElement {
     LocalElement(const LocalElement&) = delete; LocalElement& operator=(const LocalElement&) = delete;
     ~LocalElement() { XmlElement_Destruct(this); }
 };
-bool Next(PropertiesParser* parser, XmlElement& element) { return CallVirtual<bool>(parser->xml, kNextElement, &element); }
+bool Next(PropertiesParser* parser, XmlElement& element) { return CallVirtual(parser->xml, &XmlParserTable::NextElement, &element); }
 // Complains about a word in quotes.
 bool Refuse(PropertiesParser* parser, std::uint32_t message, const Text& word) {
     LocalText start([&](Text* t) { String_ConcatLetters(t, GameText(message), &word); });
@@ -225,7 +225,7 @@ bool PropertiesParser_DoParse(PropertiesParser* parser) {
         LocalText error([&](Text* t) { XMLParser_GetErrorText(parser->xml, t); });
         PropertiesParser_Fail(parser, &error);
     }
-    if (parser->xml) CallVirtual<void*>(parser->xml, kDelete, 1);
+    if (parser->xml) CallVirtual(parser->xml, &ParserTable::Delete, 1);
     parser->xml = nullptr;
     return !parser->failed;
 }
@@ -234,7 +234,7 @@ bool PropertiesParser_ParseBuffer(PropertiesParser* parser, Buffer* buffer) {
     parser->xml = XMLParser_Construct(NewElement<XmlParser>());
     {
         LocalWideText letters([&](WideText* t) { Buffer_ToWideString(buffer, t); });
-        CallVirtual<void>(parser->xml, kSetSource, &letters);
+        CallVirtual(parser->xml, &ParserTable::SetStringSource, &letters);
     }
     return PropertiesParser_DoParse(parser);
 }

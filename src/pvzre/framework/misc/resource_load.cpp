@@ -1,4 +1,9 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "framework/tables/file_tables.h"
+#include "framework/tables/font_tables.h"
+#include "framework/tables/picture_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/sound_tables.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/graphics/picture_record.h"
 #include "framework/containers/container_functions.h"
@@ -23,10 +28,6 @@ constexpr std::uint32_t kPictureFailed = 0x701C9C, kGridSizeWrong = 0x701CB8, kA
                         kFontNotFound = 0x701D58, kFontFailed = 0x701D70, kBetweenTags = 0x701D88;
 constexpr std::uint32_t kWhite = 0xFFFFFF;
 constexpr int kSounds = 0x514, kLooksForAlpha = 0x574;                                 // in the program
-namespace program { constexpr int ReadPicture = 0x104, SetShared = 0x108, GetShared = 0x10C; }
-namespace picture { constexpr int DropBits = 0x50, BitsChanged = 0x64, Finish = 0x68, MakePalette = 0x88, Store = 0xC8; }
-namespace sound { constexpr int Load = 0xC, SetVolume = 0x18, SetPan = 0x1C, FreePlace = 0x40; }
-namespace font { constexpr int Copy = 0x2C, AddTag = 0x48, Update = 0x58, Store = 0x5C; }
 inline void* CachedPicture(const Text* path, const Text* name) { return Same<void*>(DDImage_ReadFromCache, path, name); }
 inline void* CachedFont(const Text* path, const Text* name) { return Same<void*>(graphics::ImageFont_ReadFromCache, path, name); }
 inline void* WindowsFont_Construct(void* font, const Text* name, int size, bool bold, bool italic, bool underlined) { return Same<void*>(graphics::SysFont_Construct, font, name, size, bold, italic, underlined); }
@@ -66,7 +67,7 @@ bool ResourceManager_LoadAlphaGrid(ResourceManager* manager, const PictureResour
             for (int y = 0; y < height; ++y, line += picture->width)
                 for (int x = 0; x < width; ++x) line[x] = WithAlpha(line[x], *from++);
         }
-    CallVirtual<void>(picture, picture::BitsChanged);
+    CallVirtual(picture, &MemoryPictureTable::BitsChanged);
     return true;
 }
 REPLACE(0x60DA20, 8, ResourceManager_LoadAlphaGrid, ecx, s0, s1)
@@ -76,7 +77,7 @@ bool ResourceManager_LoadAlphaImage(ResourceManager* manager, const PictureResou
     if (!alpha) return FailWith(manager, kPictureFailed, Letters(resource->alphaPath));
     if (alpha->width != picture->width || alpha->height != picture->height) return FailWith(manager, kAlphaSizeWrong, Letters(resource->path), Letters(resource->alphaPath));
     for (int i = 0; i < picture->width * picture->height; ++i) picture->bits[i] = WithAlpha(picture->bits[i], alpha->bits[i]);
-    CallVirtual<void>(picture, picture::BitsChanged);
+    CallVirtual(picture, &MemoryPictureTable::BitsChanged);
     return true;
 }
 REPLACE(0x60DD70, 8, ResourceManager_LoadAlphaImage, ecx, s0, s1)
@@ -88,11 +89,11 @@ enum PictureOption : std::uint32_t { kDivides = 1, kBits4444 = 4, kBits8888 = 8 
 void Apply(const PictureResource& resource, MemoryPicture* picture) {
     At<bool>(picture, kDropsBits) = resource.dropsBits;
     if (resource.onCard) {
-        CallVirtual<void>(picture, picture::Finish);
+        CallVirtual(picture, &MemoryPictureTable::CommitBits);
         if (!At<bool>(picture, kOnCard)) At<bool>(picture, kKeepsSurface) = At<bool>(picture, kDropsBits) = true;
     }
     if (resource.palette) {
-        if (!At<void*>(picture, kPalette)) CallVirtual<bool>(picture, picture::MakePalette);
+        if (!At<void*>(picture, kPalette)) CallVirtual(picture, &MemoryPictureTable::Palletize);
         else At<bool>(picture, kWantsPalette) = true;
     }
     if (resource.bits4444) picture->flags |= kBits4444;
@@ -103,7 +104,7 @@ void Apply(const PictureResource& resource, MemoryPicture* picture) {
     }
     picture->rows = resource.rows;
     picture->columns = resource.columns;
-    if (At<bool>(picture, kDropsBits)) CallVirtual<void>(picture, picture::DropBits);
+    if (At<bool>(picture, kDropsBits)) CallVirtual(picture, &MemoryPictureTable::PurgeBits);
 }
 }  // namespace
 bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resource) {
@@ -115,9 +116,9 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
     }
     if (cached) {
         LocalPicture shared;
-        CallVirtual<void*>(TheProgram(), program::SetShared, static_cast<PictureRef*>(&shared), &resource->path, &resource->variant, cached, 0);
+        CallVirtual<void*>(TheProgram(), &ProgramTable::SetSharedImage, &shared, &resource->path, &resource->variant, cached, nullptr);
         PictureRef_Assign(&resource->picture, &shared);
-        CallVirtual<void>(manager, manage::Loaded, resource);
+        CallVirtual(manager, &ResourceManagerTable::ResourceLoaded, resource);
         return true;
     }
     // Slip of the original: whether transparency is looked for beside the file is worked out from the list and then not used; it never is.
@@ -128,7 +129,7 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
     const bool before = looks;
     looks = false;
     bool isNew;
-    CallVirtual<void*>(TheProgram(), program::GetShared, static_cast<PictureRef*>(&shared), &resource->path, &resource->variant, &isNew);
+    CallVirtual<void*>(TheProgram(), &ProgramTable::GetSharedImage, &shared, &resource->path, &resource->variant, &isNew);
     At<bool>(TheProgram(), kLooksForAlpha) = before;
     alphaColor = kWhite;
     auto* const picture = static_cast<MemoryPicture*>(PictureOf(shared));
@@ -137,28 +138,28 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
         if (Length(resource->alphaPath) != 0 && !ResourceManager_LoadAlphaImage(manager, resource, picture)) return false;
         if (Length(resource->alphaGridPath) != 0 && !ResourceManager_LoadAlphaGrid(manager, resource, picture)) return false;
     }
-    CallVirtual<void>(picture, picture::Finish);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     PictureRef_Assign(&resource->picture, &shared);
     Apply(*resource, picture);
     {
         LocalText name(GameText(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
-        CallVirtual<void>(picture, picture::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));
+        CallVirtual(picture, &SurfacePictureTable::WriteToCache, &path, &name);
     }
-    CallVirtual<void>(manager, manage::Loaded, resource);
+    CallVirtual(manager, &ResourceManagerTable::ResourceLoaded, resource);
     return true;
 }
 REPLACE(0x60DFE0, 4, ResourceManager_LoadImage, ecx, s0)
 
 bool ResourceManager_LoadSound(ResourceManager* manager, SoundResource* resource) {
     const auto sounds = [&] { return At<void*>(manager->program, kSounds); };
-    const int place = CallVirtual<int>(sounds(), sound::FreePlace);
+    const int place = CallVirtual(sounds(), &SoundManagerTable::GetFreeSoundId);
     if (place < 0) return Fail(manager, kNoSoundPlace);
-    if (!CallVirtual<bool>(sounds(), sound::Load, place, &resource->path)) return FailWith(manager, kSoundFailed, Letters(resource->path));
-    if (resource->volume >= 0) CallVirtual<void>(sounds(), sound::SetVolume, place, resource->volume);
-    if (resource->pan != 0) CallVirtual<void>(sounds(), sound::SetPan, place, resource->pan);
+    if (!CallVirtual(sounds(), &SoundManagerTable::LoadSound, place, &resource->path)) return FailWith(manager, kSoundFailed, Letters(resource->path));
+    if (resource->volume >= 0) CallVirtual(sounds(), &SoundManagerTable::SetBaseVolume, place, resource->volume);
+    if (resource->pan != 0) CallVirtual(sounds(), &SoundManagerTable::SetBasePan, place, resource->pan);
     resource->sound = place;
-    CallVirtual<void>(manager, manage::Loaded, resource);
+    CallVirtual(manager, &ResourceManagerTable::ResourceLoaded, resource);
     return true;
 }
 REPLACE(0x60E690, 4, ResourceManager_LoadSound, ecx, s0)
@@ -189,18 +190,18 @@ void AddTags(void* made, const Text& tags) {
         const bool last = !*end;
         *end = 0;
         LocalText tag(at);
-        CallVirtual<bool>(made, font::AddTag, static_cast<Text*>(&tag));
+        CallVirtual(made, &ImageFontTable::AddTag, &tag);
         if (last) break;
         at = end + 1;
     }
-    CallVirtual<void>(made, font::Update);
+    CallVirtual(made, &ImageFontTable::Prepare);
 }
 }  // namespace
 bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) {
     void* made;
     if (resource->ofWindows) made = MakeWindowsFont(*resource);
     else if (Length(resource->picturePath) != 0) {
-        void* const picture = CallVirtual<void*>(manager->program, program::ReadPicture, &resource->picturePath, 1);
+        void* const picture = CallVirtual(manager->program, &ProgramTable::GetImage, &resource->picturePath, true);
         if (!picture) return FailWith(manager, kPictureFailed, Letters(resource->picturePath));
         resource->picture = picture;
         made = PictureFont_ConstructOld(Library_New(sizeof(graphics::ImageFont)), picture, &resource->path);
@@ -212,7 +213,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
             LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kFontNotFound), &name); });
             return ResourceManager_Fail(manager, &error);
         }
-        made = CallVirtual<void*>(other, font::Copy);
+        made = CallVirtual(other, &FontTable::Duplicate);
     } else {
         {
             LocalText name(GameText(kCacheName));
@@ -221,13 +222,13 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         }
         if (made) {
             resource->font = made;
-            CallVirtual<void>(manager, manage::Loaded, resource);
+            CallVirtual(manager, &ResourceManagerTable::ResourceLoaded, resource);
             return true;
         }
         made = PictureFont_Construct(Library_New(sizeof(graphics::ImageFont)), manager->program, &resource->path);
         LocalText name(GameText(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
-        CallVirtual<void>(made, font::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));
+        CallVirtual(made, &ImageFontTable::WriteToCache, &path, &name);
     }
     const void* const kFont = GameAddress(0x72D370);
     const void* const kPictureFont = GameAddress(0x72D2F0);
@@ -241,7 +242,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         if (Length(resource->tags) != 0) AddTags(withPicture, resource->tags);
     }
     resource->font = made;
-    CallVirtual<void>(manager, manage::Loaded, resource);
+    CallVirtual(manager, &ResourceManagerTable::ResourceLoaded, resource);
     return true;
 }
 REPLACE(0x60E870, 4, ResourceManager_LoadFont, ecx, s0)
@@ -255,13 +256,13 @@ bool ResourceManager_LoadNext(ResourceManager* manager) {
         if (resource->madeByProgram) continue;
         switch (resource->kind) {
             case ResourceKind::Picture:
-                if (!PictureOf(static_cast<PictureResource*>(resource)->picture)) return CallVirtual<bool>(manager, manage::LoadPicture, resource);
+                if (!PictureOf(static_cast<PictureResource*>(resource)->picture)) return CallVirtual(manager, &ResourceManagerTable::LoadImage, resource);
                 break;
             case ResourceKind::Sound:
-                if (static_cast<SoundResource*>(resource)->sound == kNoSound) return CallVirtual<bool>(manager, manage::LoadSound, resource);
+                if (static_cast<SoundResource*>(resource)->sound == kNoSound) return CallVirtual(manager, &ResourceManagerTable::LoadSound, resource);
                 break;
             case ResourceKind::Font:
-                if (!static_cast<FontResource*>(resource)->font) return CallVirtual<bool>(manager, manage::LoadFont, resource);
+                if (!static_cast<FontResource*>(resource)->font) return CallVirtual(manager, &ResourceManagerTable::LoadFont, resource);
                 break;
         }
     }
@@ -279,8 +280,8 @@ REPLACE_VOID(0x60F130, 4, ResourceManager_StartLoading, ecx, s0)
 bool ResourceManager_LoadResources(ResourceManager* manager, const Text* group) {
     String_AssignC(&manager->error, "");
     manager->failed = false;
-    CallVirtual<void>(manager, manage::Start, group);
-    while (CallVirtual<bool>(manager, manage::LoadNext)) {}
+    CallVirtual(manager, &ResourceManagerTable::StartLoading, group);
+    while (CallVirtual(manager, &ResourceManagerTable::LoadNext)) {}
     if (ResourceManager_HadError(manager)) return false;
     int place[4];
     LoadedGroups_Add(&manager->loadedGroups, place, group);

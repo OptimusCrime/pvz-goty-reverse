@@ -1,4 +1,5 @@
 // The dialog with the list of players (re/dialogs.md).
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
@@ -19,7 +20,6 @@ namespace {
 constexpr std::uint32_t kTable = 0x6FA120, kListenerTable = 0x6FA258, kListTable = 0x6FA274, kEditTable = 0x6FA280;
 constexpr int kNumber = 29, kRename = 0, kRemove = 1, kMostPlayers = 8, kColours = 5;
 constexpr std::uint32_t kCreateNew = 0x6FA0FC;
-namespace list_slot { constexpr int SetSelected = 0x14C, Line = 0x120, AddLine = 0x124, CountLines = 0x12C, RemoveLine = 0x13C; }
 constexpr GamePlace<const ColourRGB> g_listColours{0x72693C};
 VARIABLE(void*, g_nameFont, 0x72EC00)
 
@@ -27,12 +27,12 @@ VARIABLE(void*, g_nameFont, 0x72EC00)
 const Text* NameOf(const Player* player) { return &player->name; }
 bool Same(const Text* a, const Text* b) { return String_Compare(a, 0, static_cast<int>(a->size), Letters(b), static_cast<int>(b->size)) == 0; }
 
-int AddLine(UserDialog* dialog, const Text* line) { return CallVirtual<int>(dialog->names, list_slot::AddLine, line, false); }
+int AddLine(UserDialog* dialog, const Text* line) { return CallVirtual(dialog->names, &ListTable::AddLine, line, false); }
 void AddLineForNew(UserDialog* dialog) {
     TranslatedText line(GameText(kCreateNew));
     AddLine(dialog, &line);
 }
-void Select(UserDialog* dialog, int row) { CallVirtual<void>(dialog->names, list_slot::SetSelected, row); }
+void Select(UserDialog* dialog, int row) { CallVirtual(dialog->names, &ListTable::SetSelected, row); }
 void SetUserTables(UserDialog* dialog) {
     SetTables(dialog, kTable, kListenerTable);
     SetTable(dialog, kListTable, offsetof(UserDialog, listListener));
@@ -50,7 +50,7 @@ void* UserDialog_Construct(void* place, App* app) {
     SetUserTables(dialog);
     dialog->centred = false;
     dialog->names = ListWidget_Construct(static_cast<List*>(Library_New(sizeof(List))), 0, g_nameFont, &dialog->listListener);
-    CallVirtual<void>(dialog->names, slot::SetColoursRGB, g_listColours.At(), kColours);
+    CallVirtual(dialog->names, &WidgetTable::SetColorsRGB, g_listColours.At(), kColours);
     dialog->names->framed = true;
     dialog->names->align = 1;
     dialog->names->lineHeight = 24;
@@ -119,7 +119,7 @@ Text* UserDialog_SelectedName(void* place, Text* result) {
     UserDialog* const dialog = static_cast<UserDialog*>(place);
     const int row = dialog->names->selected;
     if (row >= 0 && row < dialog->count) {
-        CallVirtual<void>(dialog->names, list_slot::Line, result, row);
+        CallVirtual(dialog->names, &ListTable::GetStringAt, result, row);
         return result;
     }
     result->capacity = sizeof result->inside - 1;
@@ -133,8 +133,8 @@ REPLACE(0x52B650, 0, UserDialog_SelectedName, ecx, esi)
 // The chosen player is gone; the one before is chosen.
 void UserDialog_RowDeleted(UserDialog* dialog) {
     const int row = dialog->names->selected;
-    CallVirtual<void>(dialog->names, list_slot::RemoveLine, row);
-    if (CallVirtual<int>(dialog->names, list_slot::CountLines) > 1) Select(dialog, row > 0 ? row - 1 : 0);
+    CallVirtual(dialog->names, &ListTable::RemoveLine, row);
+    if (CallVirtual(dialog->names, &ListTable::GetLineCount) > 1) Select(dialog, row > 0 ? row - 1 : 0);
     if (--dialog->count == kMostPlayers - 1) AddLineForNew(dialog);
 }
 REPLACE_VOID(0x52B6B0, 0, UserDialog_RowDeleted, edi)
@@ -163,8 +163,8 @@ REPLACE_VOID(0x52B7C0, 4, UserDialog_ButtonReleased, ecx, s0)
 
 void UserDialog_TextEntered(EditListener* editPart, int, const Text*) {
     const UserDialog* const dialog = From(editPart, offsetof(UserDialog, editListener));
-    constexpr int kButtonOfDialog = 2000, kButtonReleased = 8;
-    CallVirtual<void>(dialog->app, kButtonReleased, dialog->id + kButtonOfDialog);
+    constexpr int kButtonOfDialog = 2000;
+    CallVirtual(dialog->app, &ButtonListenerTable::Depress, dialog->id + kButtonOfDialog);
 }
 REPLACE_VOID(0x52B870, 8, UserDialog_TextEntered, ecx, s0, s1)
 

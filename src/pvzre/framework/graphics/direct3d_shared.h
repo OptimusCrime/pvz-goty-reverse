@@ -113,7 +113,6 @@ static_assert(In32Bits(offsetof(TextureData, palette) == 0x18 && offsetof(Textur
 
 // A picture with pixels of its own.
 enum TextureSwitch : int { kFewPieces = 1, kSmallPieces = 2, kWant4444 = 4, kWant8888 = 8 };
-enum PixelImageSlot : int { kPixelsDrop = 0x50, kPixelsLeaveSurface = 0x54, kPixelsLookForClear = 0x68, kPixelsGet = 0x7C };
 
 struct Viewport { int x, y, width, height; float nearest, farthest; };
 struct D3DInterface {

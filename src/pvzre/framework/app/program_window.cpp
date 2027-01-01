@@ -1,6 +1,7 @@
 // What Windows calls for every message: most are kept for the next update, some are answered at once (re/framework_input.md).
 #include <algorithm>
 
+#include "framework/tables/program_table.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
@@ -22,7 +23,6 @@ enum Kind : std::uint32_t { kDestroyed = 2, kSized = 5, kEnabled = 0xA, kPaint =
     kKeyDown = 0x100, kKeyUp = 0x101, kLetter = 0x102, kKeyDownWithAlt = 0x104, kKeyUpWithAlt = 0x105, kLetterWithAlt = 0x106, kCommand = 0x112, kTimer = 0x113, kMouseFirst = 0x200, kMouseLast = 0x208, kWheel = 0x20A, kSizing = 0x214, kPower = 0x218 };
 constexpr std::uint32_t kKeyControl = 0x11, kKeyAlt = 0x12, kKeyF4 = 0x73;
 constexpr int kOwnerOfWindow = -21;  // the program is kept with the window
-namespace place { constexpr int Letter = 0x150, KeyDown = 0x158, Close = 0x15C, MayOpen = 0x184, Message = 0x188, AlreadyRunning = 0xB8, DrawAll = 0x170; }
 
 struct Rectangle { int left, top, right, bottom; };
 Rectangle ClientRectangle(void* window) {
@@ -112,10 +112,10 @@ bool Keep(Program* program, void* window, std::uint32_t kind, std::uintptr_t wha
         if (what == kKeyControl) program->controlDown = pressed;
         if (what == kKeyAlt) program->altDown = pressed;
     }
-    if (pressed && CallVirtual<bool>(program, place::KeyDown, what, program->controlDown, program->altDown)) return true;
+    if (pressed && CallVirtual(program, &ProgramTable::DebugKeyDownAsync, what, program->controlDown, program->altDown)) return true;
     if (program->replays) {
         if (kind == kLetter) SteerRecording(program, what);
-        else if (kind == kKeyDown) CallVirtual<void>(program, slot::DebugKey, what);
+        else if (kind == kKeyDown) CallVirtual(program, &ProgramTable::DebugKey, what);
     }
     if (IsWanted(program, kind)) {
         WindowsMessage message;
@@ -131,7 +131,7 @@ bool Keep(Program* program, void* window, std::uint32_t kind, std::uintptr_t wha
             return false;
         case kSized: SizeChanged(program, window, what); return false;
         case kKeyDownWithAlt: return what != kKeyF4;
-        case kClose: CallVirtual<void>(program, place::Close); return true;
+        case kClose: CallVirtual<void>(program, &ProgramTable::CloseAsked); return true;
         default: return false;
     }
 }
@@ -168,8 +168,8 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
         case kEnabled:
             if (program) program->windowDisabled = what == 0;
             return kGoOn;
-        case kOpens: return program && !CallVirtual<bool>(program, place::MayOpen) ? kZero : kGoOn;
-        case kLetterWithAlt: return program && CallVirtual<bool>(program, place::Letter, what) ? kZero : kGoOn;
+        case kOpens: return program && !CallVirtual(program, &ProgramTable::MayRestoreWindow) ? kZero : kGoOn;
+        case kLetterWithAlt: return program && CallVirtual(program, &ProgramTable::IsAltKeyUsed, what) ? kZero : kGoOn;
         case kFramePressed: {
             if (!program) return kGoOn;
             const int answer = Call<int>(kUsual, window, kind, what, where);
@@ -184,17 +184,17 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
             return asks && program && !(program->screenMayRest && program->loaded && program->inWindow) ? Answer{true, kRefused} : kGoOn;
         }
         case kSetsCursor:
-            if (!program->crashed) CallVirtual<void>(program, slot::Cursor);
+            if (!program->crashed) CallVirtual(program, &ProgramTable::UpdatePointer);
             return kOne;
         case kEraseBack: return kOne;
-        case kWindowsEnds: CallVirtual<void>(program, slot::End); return kGoOn;
+        case kWindowsEnds: CallVirtual(program, &ProgramTable::Shutdown); return kGoOn;
         case kPaint: {
             const bool noPainting = GameVariable<const bool>(0x731D4E);
             if (!program->initialized || noPainting || program->crashed) return kGoOn;
             char paint[0x40];
             ClientRectangle(window);
             Call<void*>(kBeginPaint, window, paint);
-            if (program->running) CallVirtual<void>(program, place::DrawAll, 0);
+            if (program->running) CallVirtual(program, &ProgramTable::Redraw, nullptr);
             Call<int>(kEndPaint, window, paint);
             return kZero;
         }
@@ -209,7 +209,7 @@ int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uintptr_t what
     Program* const program = Call<Program*>(kWindowValue, window, kOwnerOfWindow);
     if (program) {
         answer = 0;
-        if (CallVirtual<bool>(program, place::Message, window, kind, what, where, &answer)) return answer;
+        if (CallVirtual(program, &ProgramTable::HandleCopyData, window, kind, what, where, &answer)) return answer;
     }
     if (IsKept(kind)) {
         if (kind == kActivated && program && !program->replays && window == program->window) program->active = what != 0;
@@ -218,7 +218,7 @@ int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uintptr_t what
         return given.value;
     }
     if (program && kind == program->alreadyRunning && window == program->window) {
-        CallVirtual<void>(program, place::AlreadyRunning, what, where);
+        CallVirtual(program, &ProgramTable::HandleNotifyGameMessage, what, where);
         return 0;
     }
     return Call<int>(TheProgram()->wideWindows ? kUsualWide : kUsual, window, kind, what, where);

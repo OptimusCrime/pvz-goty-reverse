@@ -1,5 +1,7 @@
 #pragma once
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include <initializer_list>
 #include "framework/app/recorded.h"
@@ -9,7 +11,6 @@
 #include "framework/texts.h"
 #include "framework/library.h"
 #include "game/app/trial.h"
-#include "game/object_calls.h"
 #include "game/tables.h"
 #include "replace.h"
 
@@ -294,13 +295,13 @@ void Reanim_Initialise(Animation* animation, AnimationData* data, float x, float
 void Reanim_Free(Animation* animation);
 
 // The program's own virtual functions
-inline void* OpenDialog(App* app, int number) { return CallVirtual<void*>(app, kAppFindDialog, number); }
-inline bool CloseDialog(App* app, int number) { return CallVirtual<bool>(app, kAppEndDialog, number); }
-inline void DeleteLater(App* app, void* widget) { CallVirtual<void>(app, kAppDeleteLater, widget); }
+inline void* OpenDialog(App* app, int number) { return CallVirtual<void*>(app, &ProgramTable::GetDialog, number); }
+inline bool CloseDialog(App* app, int number) { return CallVirtual(app, &ProgramTable::CloseDialog, number); }
+inline void DeleteLater(App* app, void* widget) { CallVirtual(app, &ProgramTable::SafeDeleteWidget, widget); }
 // The window system
-inline void AddToWindow(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowAdd, widget); }
-inline void TakeFromWindow(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowRemove, widget); }
-inline void GiveFocus(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowFocus, widget); }
+inline void AddToWindow(App* app, void* widget) { CallVirtual(app->windows, &ContainerTable::AddWidget, widget); }
+inline void TakeFromWindow(App* app, void* widget) { CallVirtual(app->windows, &ContainerTable::RemoveWidget, widget); }
+inline void GiveFocus(App* app, void* widget) { CallVirtual(app->windows, &ContainerTable::SetFocus, widget); }
 template <class T> T& FieldAt(void* object, int place) { return *reinterpret_cast<T*>(static_cast<char*>(object) + place); }
 
 // The price of the next slot for packets, in tens: by how many are bought (four at most).
@@ -313,7 +314,7 @@ inline int PriceOfNextSlot() {
     }
 }
 inline void Show(void* widget, bool shown) { static_cast<Widget*>(widget)->takesMouse = shown; }
-inline void ShowDialog(void* dialog) { CallVirtual<int>(dialog, kDialogWait, 1); }  // until it is answered
+inline void ShowDialog(void* dialog) { CallVirtual(dialog, &DialogTable::WaitForResult, true); }  // until it is answered
 inline Text& NeighbourWords(App* app) { return app->neighbourWords; }
 inline bool HasFinished(const Player* player) { return player && player->finished > 0; }  // the adventure at least once
 inline bool Between(Mode mode, Mode first, Mode last) { return mode >= first && mode <= last; }

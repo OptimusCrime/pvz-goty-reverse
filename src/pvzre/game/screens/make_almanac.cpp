@@ -1,6 +1,7 @@
 // The almanac: made and ended (re/almanac.md).
 #include <array>
 
+#include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
 
@@ -62,20 +63,19 @@ void DropEnd(Scrollbar* slider, ButtonWidget*& end) {
 }
 // Without buttons at its ends, and out of sight until a card needs it.
 void MakeSlider(AlmanacScreen* almanac) {
-    constexpr int kHidesUnneeded = 0x118, kSetMost = 0x11C, kPutBar = 0x144;
     Scrollbar* const slider = ScrollbarWidget_Construct(static_cast<Scrollbar*>(Library_New(sizeof(Scrollbar))), kSlider, &SliderPart(almanac));
     SetScreenTables(slider, table::kAlmanacSlider, table::kAlmanacSliderButtons);
     almanac->slider = reinterpret_cast<AlmanacSlider*>(slider);
-    CallVirtual<void>(slider, kPutBar, 10, 10, 6, 100);
-    CallVirtual<void>(slider, kHidesUnneeded, false);
-    CallVirtual<void>(slider, kSetMost, kPagesOfSlider);
-    CallVirtual<void>(slider, slot::BarSetPage, kSeenAtOnce);
-    CallVirtual<void>(slider, slot::BarSetValue, 0.0);
-    CallVirtual<void>(slider, slot::BarSetThumbPlace, 0);
+    CallVirtual(slider, &ScrollbarTable::ResizeWithButtons, 10, 10, 6, 100);
+    CallVirtual(slider, &ScrollbarTable::SetInvisIfNoScroll, false);
+    CallVirtual(slider, &ScrollbarTable::SetMaxValue, kPagesOfSlider);
+    CallVirtual(slider, &ScrollbarTable::SetPageSize, kSeenAtOnce);
+    CallVirtual(slider, &ScrollbarTable::SetValue, 0.0);
+    CallVirtual(slider, &ScrollbarTable::SetThumbPosition, 0);
     DropEnd(slider, slider->first);
     DropEnd(slider, slider->second);
     SetVisible(slider, false);
-    CallVirtual<void>(slider, slot::BarSetValue, 0.0);
+    CallVirtual(slider, &ScrollbarTable::SetValue, 0.0);
 }
 }  // namespace
 
@@ -141,6 +141,6 @@ REPLACE_VOID(0x402500, 0, ScrollListener_Construct, eax)
 void ButtonListener_Construct(void* part) { SetTable(part, 0x6FC210); }
 REPLACE_VOID(0x40BAF0, 0, ButtonListener_Construct, eax)
 // A second click counts like the first.
-void ButtonListener_ButtonPressTwice(void* part, int button, int) { CallVirtual<void>(part, 4, button); }
+void ButtonListener_ButtonPressTwice(void* part, int button, int) { CallVirtual(part, &ButtonListenerTable::Press, button); }
 REPLACE_VOID(0x401B10, 8, ButtonListener_ButtonPressTwice, ecx, s0, s1)
 }  // namespace pvzre

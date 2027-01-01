@@ -37,9 +37,6 @@ struct Voice {
     std::uint32_t rate;     // samples a second
 };
 static_assert(In32Bits(sizeof(Voice) == 0x38));
-// Its table of functions, places in bytes.
-enum VoiceSlot : int { kVoiceDelete = 0, kVoiceGiveUp = 4, kVoiceBaseVolume = 8, kVoiceBasePan = 0xC, kVoiceStop = 0x20, kVoicePlaying = 0x24, kVoiceGivenUp = 0x28 };
-
 struct SoundManager {
     void* table;
     void* sounds[kSounds];      // buffers with the loaded files

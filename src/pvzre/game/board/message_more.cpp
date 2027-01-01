@@ -1,13 +1,15 @@
 // The letters of a flying message, amounts of money, questions to the player, typed words (re/text.md, re/dialogs.md, re/app_life.md).
+#include "framework/tables/font_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void* Message_Font(Message* message);
 
 namespace {
-constexpr int kFontLineHeight = kFontLineSpacing, kNewLine = '\n';
-int LetterWidth(void* font, char letter) { return CallVirtual<int>(font, kFontLetterWidth, static_cast<int>(static_cast<unsigned char>(letter))); }
+constexpr int kNewLine = '\n';
+int LetterWidth(void* font, char letter) { return CallVirtual(font, &FontTable::CharWidth, static_cast<int>(static_cast<unsigned char>(letter))); }
 }  // namespace
 
 // An animation for every letter; each line stands in the middle.
@@ -25,7 +27,7 @@ void Message_LayOut(Message* message) {
         line.size = 0;
         line.capacity = 15;
         String_AssignLetters(&line, message->words + start, at - start);
-        widths[lines] = static_cast<float>(CallVirtual<int>(font, kFontWidth, &line));
+        widths[lines] = static_cast<float>(CallVirtual(font, &FontTable::StringWidth, &line));
         if (widths[lines] > widest) widest = widths[lines];
         ++lines;
         start = at + 1;
@@ -50,7 +52,7 @@ void Message_LayOut(Message* message) {
         x = static_cast<float>(LetterWidth(font, message->words[at]) + x);
         if (message->words[at] != kNewLine) continue;
         x = static_cast<float>(-widths[++line] * 0.5);
-        y = static_cast<float>(CallVirtual<int>(font, kFontLineHeight) + y);
+        y = static_cast<float>(CallVirtual(font, &FontTable::GetLineSpacing) + y);
     }
 }
 REPLACE_VOID(0x45F410, 4, Message_LayOut, s0)
@@ -81,7 +83,7 @@ int App_AskDialog(App* app, int number, const char* heading, const char* words, 
     void* dialog;
     {
         const OwnText first(yes), body(words), head(heading);
-        dialog = CallVirtual<void*>(app, kAppAsk, number, 1, &head, &body, &first, buttons);
+        dialog = CallVirtual(app, &ProgramTable::ShowDialogText, number, true, &head, &body, &first, buttons);
     }
     const auto name = [&](ButtonWidget* button, const char* with) {
         if (!button) return;
@@ -91,7 +93,7 @@ int App_AskDialog(App* app, int number, const char* heading, const char* words, 
     name(static_cast<BaseDialog*>(dialog)->left, yes);
     name(static_cast<BaseDialog*>(dialog)->right, no);
     GiveFocus(app, dialog);
-    const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
+    const int answer = CallVirtual(dialog, &DialogTable::WaitForResult, true);
     GiveFocus(app, focus);
     return answer;
 }

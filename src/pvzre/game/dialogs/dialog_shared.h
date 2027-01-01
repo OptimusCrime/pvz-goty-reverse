@@ -1,5 +1,7 @@
 #pragma once
 // The game's own dialogs and buttons (re/dialogs.md, re/zombatar.md).
+#include "framework/tables/virtual_call.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
@@ -12,7 +14,6 @@ constexpr int kPaperAlpha = (0x3C - offsetof(Graphics, look)) / 4;  // of the co
 struct BaseDialog; struct DialogListener;
 
 constexpr int kYes = 1000, kNo = 1001;
-namespace app_slot { constexpr int AskDialog = 0x120, Dialogs = 0x13C, SetMusicVolume = 0xF0, SetSoundVolume = 0xF4; }
 
 #define VARIABLE(type, name, address) inline type& name = GameVariable<type>(address);
 // The frame of a dialog: three pictures across and three down, the middle ones repeated.
@@ -45,7 +46,7 @@ VARIABLE(int, g_soundButton, 0x72F0E8)
 
 inline int Truncated(double value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<int>(value) : -2147483647 - 1; }
 inline void SetTable(void* object, std::uint32_t table, int part = 0) { FieldAt<std::uint32_t>(object, part) = table; }
-inline void Delete(void* object) { if (object) CallVirtual<void*>(object, slot::Delete, 1); }
+inline void Delete(void* object) { if (object) CallVirtual(object, &DeletableTable::Delete, 1); }
 // The first of an object's virtual functions: ends it and, if asked, frees its memory.
 template <class Kind> Kind* EndAndFree(Kind* object, int how, void (*end)(Kind*)) {
     constexpr int kFree = 1;
@@ -53,7 +54,7 @@ template <class Kind> Kind* EndAndFree(Kind* object, int how, void (*end)(Kind*)
     if (how & kFree) Library_Delete(object);
     return object;
 }
-inline void Put(Widget* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, slot::Resize, x, y, width, height); }
+inline void Put(Widget* widget, int x, int y, int width, int height) { CallVirtual(widget, &WidgetTable::Resize, x, y, width, height); }
 inline BaseDialog* DialogOf(DialogListener* part) { return reinterpret_cast<BaseDialog*>(reinterpret_cast<char*>(part) - offsetof(Dialog, buttonListener)); }
 inline void SetText(Text& text, const Text* to) { String_AssignPart(&text, to, 0, -1); }
 // The name in brackets is looked up in the table of texts.
@@ -95,8 +96,8 @@ void BaseDialog_Resize(BaseDialog* dialog, int x, int y, int width, int height);
 void BaseDialog_Draw(BaseDialog* dialog, Graphics* g);
 void BaseDialog_Update(BaseDialog* dialog);
 void BaseDialog_SetButtonFont(BaseDialog* dialog, int enabledAt);
-inline void Add(Widget* to, void* child) { CallVirtual<void>(to, slot::Add, child); }
-inline void Remove(Widget* from, void* child) { CallVirtual<void>(from, slot::Remove, child); }
+inline void Add(Widget* to, void* child) { CallVirtual(to, &ContainerTable::AddWidget, child); }
+inline void Remove(Widget* from, void* child) { CallVirtual(from, &ContainerTable::RemoveWidget, child); }
 inline void* ListenerOf(Dialog* dialog) { return &dialog->buttonListener; }
 constexpr int kScreenWidth = 800, kScreenHeight = 600;
 inline void SetTables(Dialog* dialog, std::uint32_t own, std::uint32_t listener) {
@@ -109,7 +110,7 @@ inline DialogButton* NamedButton(Dialog* dialog, int id, const char* name) {
 }
 // Asks in a dialog of its own, with one or two buttons.
 inline BaseDialog* AskWith(App* app, int number, const Text& heading, const Text& words, const Text& foot, int buttons) {
-    return static_cast<BaseDialog*>(CallVirtual<void*>(app, app_slot::AskDialog, number, 1, &heading, &words, &foot, buttons));
+    return static_cast<BaseDialog*>(CallVirtual(app, &ProgramTable::ShowDialogText, number, true, &heading, &words, &foot, buttons));
 }
 inline void Rename(ButtonWidget* button, const char* name) {
     TranslatedText text(name);

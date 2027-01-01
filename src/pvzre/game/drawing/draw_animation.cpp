@@ -1,4 +1,5 @@
 // One part of a running animation: where its picture lies, and drawing it (re/animation.md, re/drawing_details.md).
+#include "framework/tables/font_tables.h"
 #include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game/effects/animation_shared.h"
@@ -110,9 +111,8 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
         AddTo(matrix[2], static_cast<float>(width * kHalf));
         AddTo(matrix[5], static_cast<float>(height * kHalf));
     } else if (HasText(frame)) {
-        constexpr int kWidth = 0x1C;
         Words words(frame.text);
-        const int width = CallVirtual<int>(frame.font, kWidth, static_cast<Text*>(&words));
+        const int width = CallVirtual(frame.font, &FontTable::StringWidth, &words);
         AddTo(matrix[2], -static_cast<float>(width * kHalf));
         AddTo(matrix[5], static_cast<float>(AscentOf(frame.font)));
     } else {

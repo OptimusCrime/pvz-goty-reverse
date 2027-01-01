@@ -1,9 +1,9 @@
 // A level is set up: its scene, graves and packets (re/levels.md).
 #include <initializer_list>
 
+#include "framework/tables/widget_tables.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_HasBelt(Board* board);
@@ -180,7 +180,7 @@ void Board_StartLevel(Board* board) {
         packet.type = PlantKind::None;
     }
     GivePackets(*board);
-    CallVirtual<void>(board->manager, kWindowMarkAll);
+    CallVirtual(board->manager, &ContainerTable::MarkAllDirty);
     board->paused = false;
     board->sunBlinks = 0;
     if (!IsStormLevel(app) && app.mode != Mode::StormyNight && board->scene == Scene::Fog) {

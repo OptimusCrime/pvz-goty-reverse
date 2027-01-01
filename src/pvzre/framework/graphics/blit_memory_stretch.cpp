@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/blit_stretch.h"
 
 namespace pvzre {
@@ -35,8 +36,8 @@ REPLACE(0x5B3330, 20, MemoryImage_ClipStretchMirror, ecx, s0, s1, s2, s3, s4)
 void MemoryImage_FastStretchBlt(MemoryPicture* ground, Picture* source, const Rect* where, const RectDouble* part, const Colour* colour, BlitMode) {
     source->isDrawn = true;
     if (MemoryPicture* const picture = AsMemoryPicture(source)) {
-        std::uint32_t* row = CallVirtual<std::uint32_t*>(ground, kPictureGetBits) + where->y * ground->width + where->x;
-        const std::uint32_t* const from = CallVirtual<const std::uint32_t*>(picture, kPictureGetBits);
+        std::uint32_t* row = CallVirtual(ground, &MemoryPictureTable::GetBits) + where->y * ground->width + where->x;
+        const std::uint32_t* const from = CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits);
         const double across = part->width / where->width, down = part->height / where->height;
         if (IsSame(*colour, g_white)) {
             double y = part->y;
@@ -52,7 +53,7 @@ void MemoryImage_FastStretchBlt(MemoryPicture* ground, Picture* source, const Re
             }
         }
     }
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5BA380, 20, MemoryImage_FastStretchBlt, ecx, s0, s1, s2, s3, s4)
 
@@ -124,12 +125,12 @@ void StretchDown(const std::uint32_t* from, int rows, double at0, int y, double 
 // Colour and mode are not looked at.
 void MemoryImage_SlowStretchBlt(MemoryPicture* ground, Picture* source, const Rect* where, const RectDouble* part, const Colour*, BlitMode) {
     source->isDrawn = true;
-    const std::uint32_t* const firstBits = CallVirtual<const std::uint32_t*>(ground, kPictureGetBits);
+    const std::uint32_t* const firstBits = CallVirtual<const std::uint32_t*>(ground, &MemoryPictureTable::GetBits);
     (void)firstBits;  // for its effect alone: they are asked for again below
     MemoryPicture* const picture = AsMemoryPicture(source);
     if (!picture) return;
-    const std::uint32_t* const pixels = picture->colours ? nullptr : CallVirtual<const std::uint32_t*>(picture, kPictureGetBits);
-    std::uint32_t* const bits = CallVirtual<std::uint32_t*>(ground, kPictureGetBits);
+    const std::uint32_t* const pixels = picture->colours ? nullptr : CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits);
+    std::uint32_t* const bits = CallVirtual(ground, &MemoryPictureTable::GetBits);
     int x = static_cast<int>(std::floor(part->x)), y = static_cast<int>(std::floor(part->y));
     int columns = static_cast<int>(std::ceil(part->x - x + part->width)), rows = static_cast<int>(std::ceil(part->y - y + part->height));
     if (x < 0) x = 0;
@@ -162,7 +163,7 @@ void MemoryImage_SlowStretchBlt(MemoryPicture* ground, Picture* source, const Re
     }
     FreeBlock(down);
     FreeBlock(across);
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5B7B80, 20, MemoryImage_SlowStretchBlt, ecx, s0, s1, s2, s3, s4)
 

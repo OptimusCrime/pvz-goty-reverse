@@ -1,4 +1,6 @@
 // The manager of pictures, sounds and fonts: making, emptying, counting, looking up (re/resources.md).
+#include "framework/tables/file_tables.h"
+#include "framework/tables/sound_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -64,8 +66,8 @@ REPLACE(0x60A190, 4, ResourceManager_DeleteFontRes, ecx, s0)
 void ResourceManager_FreeImageRes(PictureResource* picture) { PictureRef_Release(&picture->picture); }
 REPLACE_VOID(0x60A1E0, 0, ResourceManager_FreeImageRes, ecx)
 void ResourceManager_FreeSoundRes(SoundResource* sound) {
-    constexpr int kSounds = 0x514, kRelease = 0x10;
-    if (sound->sound >= 0) CallVirtual<void>(*reinterpret_cast<void**>(GameVariable<std::uint8_t*>(0x731CDC) + kSounds), kRelease, sound->sound);
+    constexpr int kSounds = 0x514;
+    if (sound->sound >= 0) CallVirtual(*reinterpret_cast<void**>(GameVariable<std::uint8_t*>(0x731CDC) + kSounds), &SoundManagerTable::ReleaseSound, sound->sound);
     sound->sound = kNoSound;
 }
 REPLACE_VOID(0x60A200, 0, ResourceManager_FreeSoundRes, ecx)
@@ -129,7 +131,7 @@ bool ResourceManager_IsGroupLoaded(ResourceManager* manager, const Text* group) 
 REPLACE(0x60A750, 4, ResourceManager_IsGroupLoaded, ecx, s0)
 void ResourceManager_DeleteMapAll(ResourceManager*, ResourceMap* map) {
     for (auto* at = map->First(); at != map->end; at = at->Next()) {
-        CallVirtual<void>(at->value, kFreeIt);
+        CallVirtual(at->value, &ResourceTable::FreeContents);
         Delete(at->value);
     }
     Resources_Clear(map);
@@ -137,11 +139,11 @@ void ResourceManager_DeleteMapAll(ResourceManager*, ResourceMap* map) {
 REPLACE_VOID(0x60A7B0, 4, ResourceManager_DeleteMapAll, ecx, s0)
 void ResourceManager_DeleteResourcesOfMap(ResourceManager*, ResourceMap* map, const Text* group) {
     for (auto* at = map->First(); at != map->end; at = at->Next())
-        if (Length(*group) == 0 || Equal(at->value->group, Letters(*group))) CallVirtual<void>(at->value, kFreeIt);
+        if (Length(*group) == 0 || Equal(at->value->group, Letters(*group))) CallVirtual(at->value, &ResourceTable::FreeContents);
 }
 REPLACE_VOID(0x60A850, 8, ResourceManager_DeleteResourcesOfMap, ecx, s0, s1)
 void ResourceManager_DeleteResources(ResourceManager* manager, const Text* group) {
-    for (ResourceMap* map : {&manager->pictures, &manager->sounds, &manager->fonts}) CallVirtual<void>(manager, manage::FreeMap, map, group);
+    for (ResourceMap* map : {&manager->pictures, &manager->sounds, &manager->fonts}) CallVirtual(manager, &ResourceManagerTable::DeleteResourcesOfMap, map, group);
     LoadedGroups_Erase(&manager->loadedGroups, group);
 }
 REPLACE_VOID(0x60A8E0, 4, ResourceManager_DeleteResources, ecx, s0)
@@ -174,14 +176,14 @@ REPLACE(0x60F380, 4, ResourceManager_CountAll, ecx, s0)
 PictureRef* ResourceManager_GetImage(ResourceManager* manager, PictureRef* result, const Text* id) {
     auto* const picture = FindIn<PictureResource>(manager->pictures, *id);
     if (!picture) return PictureRef_Construct(result, nullptr);
-    if (!PictureOf(picture->picture) && (picture->madeByProgram || !CallVirtual<bool>(manager, manage::LoadPicture, picture))) return PictureRef_Construct(result, nullptr);
+    if (!PictureOf(picture->picture) && (picture->madeByProgram || !CallVirtual(manager, &ResourceManagerTable::LoadImage, picture))) return PictureRef_Construct(result, nullptr);
     return PictureRef_ConstructCopy(result, &picture->picture);
 }
 REPLACE(0x60E570, 8, ResourceManager_GetImage, ecx, s0, s1)
 void* ResourceManager_GetOrLoadFont(ResourceManager* manager, const Text* id) {
     auto* const font = FindIn<FontResource>(manager->fonts, *id);
     if (!font) return nullptr;
-    if (!font->font && (font->madeByProgram || !CallVirtual<bool>(manager, manage::LoadFont, font))) return nullptr;
+    if (!font->font && (font->madeByProgram || !CallVirtual(manager, &ResourceManagerTable::LoadFont, font))) return nullptr;
     return font->font;
 }
 REPLACE(0x60EF40, 4, ResourceManager_GetOrLoadFont, ecx, s0)
@@ -228,7 +230,7 @@ REPLACE(0x60E550, 4, ResourceManager_DeleteImage, ecx, s0)
 bool ResourceManager_ReplaceImage(ResourceManager* manager, const Text* id, void* picture) {
     auto* const resource = FindIn<PictureResource>(manager->pictures, *id);
     if (!resource) return false;
-    CallVirtual<void>(resource, kFreeIt);
+    CallVirtual(resource, &ResourceTable::FreeContents);
     PictureRef_AssignOwn(&resource->picture, picture);
     resource->picture.ownsIt = true;
     return true;

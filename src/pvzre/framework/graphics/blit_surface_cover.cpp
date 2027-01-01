@@ -1,6 +1,7 @@
 // Shapes on a surface where every pixel has its own cover, and the clear colour of a surface (re/framework_pixels.md; re/framework_drawing.md).
 #include <algorithm>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/graphics/blit_surface.h"
 
@@ -43,8 +44,7 @@ void FillCoveredByCard(SurfacePicture* ground, CoveredRow* rows, int count, cons
     const Rect whole{0, 0, right - left + 1, bottom - top + 1};
     MemoryImage_Create(&shape, whole.width, whole.height);
     MemoryImage_FillScanLinesWithCoverage(&shape, rows, count, colour, mode, covers, coverX - left, coverY - top, coverWidth, coverHeight);
-    constexpr int kSurfaceBlt = 0x24;
-    CallVirtual<void>(ground, kSurfaceBlt, &shape, left, top, &whole, &g_white, mode);
+    CallVirtual(ground, &PictureTable::Blt, &shape, left, top, &whole, &g_white, mode);
     MemoryImage_Destruct(&shape);
 }
 }  // namespace
@@ -72,13 +72,13 @@ void DDImage_SetColorKey(SurfacePicture* ground) {
     screen.size = sizeof(screen);
     screen.asked = kAsked;
     void* const card = *reinterpret_cast<void**>(reinterpret_cast<char*>(ground->screen) + 0x60);
-    if (CallVirtual<int>(card, kCardDescribe, card, &screen) < 0) return;
+    if (CallForeign<int>(card, kCardDescribe, card, &screen) < 0) return;
     if (screen.pixelBits != 16 && screen.pixelBits != 24 && screen.pixelBits != 32) return;
     const SurfaceLock lock(ground);
     if (!lock) return;
     const std::uint32_t first = screen.pixelBits == 16 ? *reinterpret_cast<const std::uint16_t*>(ground->description.bits) : *reinterpret_cast<const std::uint32_t*>(ground->description.bits);
     const std::uint32_t range[] = {first, first};
-    CallVirtual<int>(ground->surface, kCardSetColorKey, ground->surface, kKeyOfSource, range);
+    CallForeign<int>(ground->surface, kCardSetColorKey, ground->surface, kKeyOfSource, range);
 }
 REPLACE_VOID(0x5736A0, 0, DDImage_SetColorKey, ecx)
 }  // namespace pvzre

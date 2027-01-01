@@ -1,5 +1,6 @@
 #pragma once
 // Texts, growing rows and rings of the original's, as the widgets fill and empty them.
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -8,7 +9,6 @@
 
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 
@@ -101,5 +101,5 @@ template <class T> T* Gone(T* object, int how) {  // with its memory, if asked f
     if (how & 1) Library_Delete(object);
     return object;
 }
-inline void DeleteObject(void* object) { if (object) CallVirtual<void>(object, kDelete, 1); }  // with its memory
+inline void DeleteObject(void* object) { if (object) CallVirtual(object, &ContainerTable::Delete, 1); }  // with its memory
 }  // namespace pvzre

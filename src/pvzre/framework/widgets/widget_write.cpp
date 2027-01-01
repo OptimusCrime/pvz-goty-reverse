@@ -1,4 +1,5 @@
 // Writing in a widget, and the place beside another one (re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "framework/widgets/widget_shared.h"
 #include <cstdlib>
@@ -28,8 +29,8 @@ Rect* Widget_WriteCenteredLine(Widget* widget, Rect* result, Graphics* paper, in
     void* font = FontOf(paper);
     const int width = TextWidth(font, text), x = (widget->place.width - width) / 2;
     Graphics_DrawString(paper, text, x, y);
-    const int height = FontSays(font, font_slot::Height);
-    *result = {x, y - FontSays(font, font_slot::Ascent), width, height};
+    const int height = FontSays(font, &FontTable::GetHeight);
+    *result = {x, y - FontSays(font, &FontTable::GetAscent), width, height};
     return result;
 }
 REPLACE(0x550BA0, 16, Widget_WriteCenteredLine, ecx, s0, s1, s2, s3)
@@ -46,8 +47,8 @@ Rect* Widget_WriteCenteredLineShadow(Widget* widget, Rect* result, Graphics* pap
     Graphics_SetColor(paper, &colour);
     Graphics_DrawString(paper, text, left(), y);
     const int up = shadow->y > 0 ? 0 : shadow->y, aside = shadow->x > 0 ? 0 : shadow->x;
-    const int height = FontSays(font, font_slot::Height) + std::abs(shadow->y), whole = width + std::abs(shadow->x);
-    *result = {x + aside, y - FontSays(font, font_slot::Ascent) + up, whole, height};
+    const int height = FontSays(font, &FontTable::GetHeight) + std::abs(shadow->y), whole = width + std::abs(shadow->x);
+    *result = {x + aside, y - FontSays(font, &FontTable::GetAscent) + up, whole, height};
     return result;
 }
 REPLACE(0x550C30, 52, Widget_WriteCenteredLineShadow, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12)
@@ -81,7 +82,7 @@ void Widget_WriteNumberFromStrip(Widget*, Graphics* paper, int number, int x, in
         Graphics* cut = Graphics_Create(paper);
         Graphics_ClipRect(cut, at, y, width, Image_GetHeight(digits));
         Graphics_DrawImage(cut, digits, at - digit * width, y);
-        if (cut) CallVirtual<void>(cut, slot::Delete, 1);
+        if (cut) CallVirtual(cut, &ContainerTable::Delete, 1);
     }
 }
 REPLACE_VOID(0x550E90, 24, Widget_WriteNumberFromStrip, ecx, s0, s1, s2, s3, s4, s5)
@@ -111,7 +112,7 @@ void Widget_Layout(Widget* widget, int flags, Widget* other, int leftPad, int to
     if (flags & 0x80000) height = bottom - y + heightPad;
     if (flags & 0x100000) x = (other->place.width - width) / 2 + left + leftPad;
     if (flags & 0x200000) y = (other->place.height - height) / 2 + top + topPad;
-    CallVirtual<void>(widget, slot::Resize, x, y, width, height);
+    CallVirtual(widget, &WidgetTable::Resize, x, y, width, height);
 }
 REPLACE_VOID(0x551090, 24, Widget_Layout, ecx, s0, s1, s2, s3, s4, s5)
 }  // namespace pvzre

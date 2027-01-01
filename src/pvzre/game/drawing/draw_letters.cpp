@@ -1,6 +1,7 @@
 // The letters of a text one by one through a matrix, for texts in animations (re/drawing_details.md).
 #include <cmath>
 
+#include "framework/tables/font_tables.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/font_shared.h"
@@ -40,12 +41,11 @@ void Append(LetterDrawing* drawing, int order) {
 }  // namespace
 
 void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour) {
-    constexpr int kPrepare = 0x58;
     Words shown;
     Text_Lookup(&shown, text);
     for (int i = 0; i < kOrders; ++i) g_firstOfOrder[i] = g_lastOfOrder[i] = nullptr;
     if (!font->data->loaded) return;
-    CallVirtual<void>(font, kPrepare);
+    CallVirtual(font, &ImageFontTable::Prepare);
 
     int x = 0, count = 0;
     for (std::uint32_t i = 0; i < shown.size; ++i) {

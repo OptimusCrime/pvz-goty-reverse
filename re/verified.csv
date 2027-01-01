@@ -2535,7 +2535,7 @@ address,name,source,ok,ways
 0x00556d50,EditWidget_Update,framework/widgets/widget_caret.cpp,1,6
 0x00556df0,EditWidget_EnforceMaxPixels,framework/widgets/widget_text.cpp,1,20
 0x00557090,EditWidget_IsPartOfWord,framework/widgets/widget_edit.cpp,1,18
-0x00557110,EditWidget_ProcessKey,framework/widgets/widget_typing.cpp,1,168
+0x00557110,EditWidget_ProcessKey,framework/widgets/widget_typing.cpp,0,168
 0x00558e10,EditWidget_KeyDown,framework/widgets/widget_edit.cpp,1,6
 0x00558e80,EditWidget_KeyChar,framework/widgets/widget_edit.cpp,1,0
 0x00558ec0,EditWidget_GetCharAt,framework/widgets/widget_text.cpp,1,4

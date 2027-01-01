@@ -1,4 +1,5 @@
 // The shop: made and ended (re/shop.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
 
@@ -37,7 +38,7 @@ PictureButton* NewArrow(StoreScreen* store, int id, const ButtonLook& look, int 
 void TurnOff(void* arrow, Picture* off) {
     PictureButton* const button = static_cast<PictureButton*>(arrow);
     button->pictureDisabled = off;
-    CallVirtual<void>(button, slot::SetDisabled, true);
+    CallVirtual(button, &WidgetTable::SetDisabled, true);
 }
 }  // namespace
 
@@ -70,7 +71,7 @@ StoreScreen* StoreScreen_Construct(void* place, App* app) {
     store->back = back;
     Rename(back, GameText(0x6F9594));
     Dress(back, {g_toMenu, g_toMenuLit, g_toMenuDown});
-    CallVirtual<void>(back, slot::SetFont, g_fontHouse20);
+    CallVirtual(back, &ButtonTable::SetFont, g_fontHouse20);
     SetTextColours(back, Rgb(98, 153, 235), Rgb(167, 192, 235));
     Put(back, 366, 512, WidthOf(g_toMenu), HeightOf(g_toMenu));
     back->textX = -7;

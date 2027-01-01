@@ -1,4 +1,5 @@
 // The blinking caret of a field to write in, and the caret of Windows that goes along when the program has its switch for that set (re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "framework/widgets/widget_rows.h"
 
@@ -20,7 +21,7 @@ bool HasSystemCaret(Edit* edit) { return edit->manager && Of<bool>(edit->manager
 void EditWidget_UpdateCaretPos(Edit* edit) {
     App* app = edit->manager->app;
     Shift at;
-    CallVirtual<Shift*>(edit, slot::ScreenPlace, &at);
+    CallVirtual(edit, &ContainerTable::GetAbsolutePosition, &at);
     const int x = KeepInside(at.x, Of<int>(app, kProgramWidth)), y = KeepInside(at.y, Of<int>(app, kProgramHeight));
     CallLibrary<int>(g_caretCalls, kSetPlace, x, y);
 }
@@ -36,7 +37,7 @@ void EditWidget_GotFocus(Edit* edit) {
     }
     edit->caretSeen = true;
     edit->blink = 0;
-    Tell(edit, slot::Mark);
+    Tell(edit, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x556C50, 0, EditWidget_GotFocus, ecx)
 
@@ -47,7 +48,7 @@ void EditWidget_LostFocus(Edit* edit) {
         CallLibrary<int>(g_caretCalls, kDestroy);
     }
     edit->caretSeen = false;
-    Tell(edit, slot::Mark);
+    Tell(edit, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x556CE0, 0, EditWidget_LostFocus, ecx)
 
@@ -56,7 +57,7 @@ void EditWidget_Update(Edit* edit) {
     if (!edit->focused) return;
     if (Of<bool>(edit->manager->app, kSystemCaret)) EditWidget_UpdateCaretPos(edit);
     if (++edit->blink <= edit->blinkTime) return;
-    Tell(edit, slot::Mark);
+    Tell(edit, &ContainerTable::MarkDirty);
     edit->blink = 0;
     edit->caretSeen = !edit->caretSeen;
 }

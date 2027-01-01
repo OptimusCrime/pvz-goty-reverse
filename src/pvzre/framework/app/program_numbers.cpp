@@ -1,4 +1,5 @@
 // Small pictures with numbers for those who made the game: pictures a second, the place of the pointer, the time left of a recording (re/framework_app.md).
+#include "framework/tables/picture_tables.h"
 #include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
@@ -63,17 +64,16 @@ template <std::uintptr_t Font, std::uintptr_t Made, std::uintptr_t AtEnd> System
 }
 
 NumberPicture* PictureFor(NumberPicture*& kept, SystemFont* font) {
-    enum Function : int { kBits = 0x50, kCreate = 0x78, kSetKind = 0x80, kKeepInMemory = 0x84 };
     constexpr int kWidth = 50, kRoomAround = 4;
     if (kept) return kept;
     void* const room = Library_New(sizeof(NumberPicture));
     kept = room ? DrawnPicture_Construct(room, TheProgram()->device) : nullptr;
-    CallVirtual<void>(kept, kCreate, kWidth, font->height + kRoomAround);
-    CallVirtual<void>(kept, kSetKind, 0, 0);
-    CallVirtual<void>(kept, kKeepInMemory, 1);
+    CallVirtual(kept, &MemoryPictureTable::Create, kWidth, font->height + kRoomAround);
+    CallVirtual(kept, &MemoryPictureTable::SetImageMode, false, false);
+    CallVirtual(kept, &MemoryPictureTable::SetVolatile, true);
     kept->hasTransparent = false;
     kept->keepsBits = true;
-    CallVirtual<void*>(kept, kBits);
+    CallVirtual<void*>(kept, &MemoryPictureTable::PurgeBits);
     return kept;
 }
 

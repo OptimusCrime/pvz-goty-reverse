@@ -1,6 +1,7 @@
 // Clicks with a tool in the hand, and the lesson of the first visit (re/garden_life.md).
 #include <initializer_list>
 
+#include "framework/tables/game_tables.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -39,10 +40,10 @@ REPLACE_VOID(0x52DFF0, 8, ZenGarden_UseHeldTool, ecx, eax, s0, s1)
 
 // The neighbour comes and talks; the buttons wait.
 void ZenGarden_StartLesson(Garden* garden) {
-    constexpr int kSetLabel = 0x10, kFirstLine = 2100;
+    constexpr int kFirstLine = 2100;
     {
         NamedText text(names::gardenLeave);
-        CallVirtual<void>(garden->board->menuButton, kSetLabel, &text);
+        CallVirtual(garden->board->menuButton, &StoneButtonTable::SetLabel, &text);
     }
     for (Button* button : {garden->board->startButton, garden->board->menuButton}) button->disabled = button->hidden = true;
     CrazyDave_Enter(garden->app);

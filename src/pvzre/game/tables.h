@@ -1,5 +1,6 @@
 #pragma once
 // The original's own variables and property tables, at their addresses (re/tables.md). For the standalone program they become ours.
+#include "framework/tables/program_table.h"
 #include "layout.h"
 #include "game_data.h"
 #include "game_text.h"
@@ -427,10 +428,10 @@ template <class Result, class... Arguments> Result CallLibrary(void* table, int 
     using Function = Result(__stdcall*)(Arguments...);
     return (*reinterpret_cast<Function*>(static_cast<char*>(table) + place))(arguments...);
 }
-// A function out of an object's table of virtual functions, by its place in bytes.
-template <class Result, class... Arguments> Result CallVirtual(void* object, int place, Arguments... arguments) {
-    using Function = Result(__thiscall*)(void*, Arguments...);
+// A function out of the table of an object that somebody else's library made (Steam, DirectDraw), by its place in bytes. For our own kinds: CallVirtual (framework/tables/virtual_call.h).
+template <class Result, class... Arguments> Result CallForeign(void* object, int place, Arguments... arguments) {
+    using Function = Result(PVZRE_TABLE_CALL*)(void*, Arguments...);
     return (*reinterpret_cast<Function**>(object))[place / 4](object, arguments...);
 }
-inline void PlaySample(App* app, int sound) { CallVirtual<void>(app, 0xD8, sound); }
+inline void PlaySample(App* app, int sound) { CallVirtual(app, &ProgramTable::PlaySample, sound); }
 }  // namespace pvzre

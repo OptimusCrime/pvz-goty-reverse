@@ -1,6 +1,6 @@
 // The player's record: starting values, faces of the player's own making; the choice of a player (re/user_file.md).
+#include "framework/tables/widget_tables.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_AdventureDone(App* app);
@@ -75,7 +75,7 @@ void App_SelectUser(App* app, bool chosen) {
         }
         if (player) {
             app->player = player;
-            CallVirtual<void>(app->windows, kWindowMarkAll);
+            CallVirtual(app->windows, &ContainerTable::MarkAllDirty);
             if (app->mainMenu) GameSelector_SyncPlayer(app->mainMenu, true);
         }
     }

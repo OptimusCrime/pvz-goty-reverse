@@ -1,4 +1,5 @@
 // The kind of program that the maker's games have in common, above the framework's: making it and taking it apart (re/framework_base.md).
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
@@ -55,10 +56,9 @@ Program* SexyApp_Construct(Program* program) {
 REPLACE(0x637CE0, 0, SexyApp_Construct, ecx)
 
 void SexyApp_Destruct(Program* program) {
-    constexpr int kDeleteInternet = 4;
     SetTables(program);
     Delete(program->testLogin);
-    if (program->internet) CallVirtual<void*>(program->internet, kDeleteInternet, 1);
+    if (program->internet) CallVirtual<void*>(program->internet, &InternetManagerTable::Delete, 1);
     for (Text* text : {&program->code, &program->nameInCode, &program->userName, &program->buildDate, &program->cameFrom, &program->unknown79C, &program->unknown780, &program->unknown764, &program->testSite}) String_Free(text);
     SexyAppBase_Destruct(program);
 }

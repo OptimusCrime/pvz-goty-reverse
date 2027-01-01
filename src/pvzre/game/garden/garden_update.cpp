@@ -1,4 +1,5 @@
 // The garden's step of every update, clicks in it, and leaving it, also for the shop (re/garden_life.md).
+#include "framework/tables/program_table.h"
 #include "game/garden/garden_shared.h"
 
 namespace pvzre {
@@ -32,8 +33,8 @@ bool Contains(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.widt
 }  // namespace
 
 void ZenGarden_Update(Garden* garden) {
-    constexpr int kFindDialog = 0x124, kShopDialog = 4;
-    if (CallVirtual<void*>(garden->app, kFindDialog, kShopDialog)) return;
+    constexpr int kShopDialog = 4;
+    if (CallVirtual<void*>(garden->app, &ProgramTable::GetDialog, kShopDialog)) return;
     CrazyDave_Update(garden->app);
     Challenge& challenge = *garden->board->challenge;
     if (garden->board->hand->holds != Holds::Nothing) {

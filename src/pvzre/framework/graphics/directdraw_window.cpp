@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
+#include "framework/tables/virtual_call.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/texts.h"
@@ -31,7 +33,6 @@ void DDInterface_MoveCursor(DDInterface* drawing, void* surface, bool onScreen, 
 
 namespace {
 constexpr GamePlace<void> kDrawingTable{0x6FDE7C};
-constexpr int kDestroy = 0;           // the first function of our own objects
 constexpr int kUsualFrequency = 60, kMillisecondsPerSecond = 1000, kUsualCursorSide = 64;
 
 inline void CriticalSection_Construct(CriticalSection* section) { return Same<void>(static_cast<void* (*)(void*)>(pvzre::CriticalSection_Construct), section); }
@@ -44,7 +45,7 @@ inline void Images_Erase(ImageSet* images, TreePlace<ImageSet::Node>* next, Tree
 constexpr int kLockToWrite = 0x21;
 
 template <class Object> void Destroy(Object*& object) {
-    if (object) CallVirtual<void*>(object, kDestroy, 1);
+    if (object) CallVirtual(object, &DeletableTable::Delete, 1);
     object = nullptr;
 }
 }  // namespace
@@ -111,8 +112,8 @@ void DDInterface_Destruct(DDInterface* drawing) {
     for (int* table : drawing->limits) Library_DeleteArray(table);
     DDInterface_CleanUp(drawing);
     // both stay set: nothing looks at them any more
-    if (drawing->card) CallVirtual<void*>(drawing->card, kDestroy, 1);
-    if (drawing->tester) CallVirtual<void*>(drawing->tester, kDestroy, 1);
+    if (drawing->card) CallVirtual(drawing->card, &DeletableTable::Delete, 1);
+    if (drawing->tester) CallVirtual(drawing->tester, &DeletableTable::Delete, 1);
     String_Free(&drawing->error);
     DDInterface_FreeImageSet(&drawing->images);
     CriticalSection_Destruct(&drawing->busy);
@@ -242,12 +243,12 @@ void DDInterface_SetVideoOnlyDraw(DDInterface* drawing, bool inVideo) {
         const SurfaceDescription wanted = Describe(drawing->width, drawing->height, kInVideoMemory);
         if (DDInterface_CreateSurface(drawing, &wanted, &drawing->videoSurface, nullptr) < 0) drawing->drawsInVideo = false;
     }
-    if (drawing->screenImage) CallVirtual<void*>(drawing->screenImage, kDestroy, 1);
+    if (drawing->screenImage) CallVirtual(drawing->screenImage, &DeletableTable::Delete, 1);
     drawing->screenImage = NewSurfaceImage(drawing);
-    CallVirtual<void>(drawing->screenImage, kImageSetSurface, drawing->drawsInVideo ? drawing->videoSurface : drawing->drawSurface);
+    CallVirtual(drawing->screenImage, &SurfacePictureTable::SetSurface, drawing->drawsInVideo ? drawing->videoSurface : drawing->drawSurface);
     constexpr int kNoLocking = 0x75, kInVideoOnly = 0x76;  // of a DirectDraw picture
     for (const int at : {kNoLocking, kInVideoOnly}) reinterpret_cast<bool*>(drawing->screenImage)[at] = drawing->drawsInVideo;
-    CallVirtual<void>(drawing->screenImage, kImageClear, 0, 0);
+    CallVirtual(drawing->screenImage, &MemoryPictureTable::SetImageMode, false, false);
 }
 REPLACE_VOID(0x564C90, 4, DDInterface_SetVideoOnlyDraw, ecx, s0)
 

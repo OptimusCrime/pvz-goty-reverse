@@ -1,4 +1,5 @@
 // Reading a font's description, and what is said about its mistakes (re/framework_fonts.md).
+#include "framework/tables/file_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -17,7 +18,6 @@ constexpr GameTextAt kNumber{0x6FBF88};
 constexpr GameTextAt kOnLine{0x6FBF90};
 constexpr GameTextAt kDescriptor{0x6FDC48};
 constexpr GameTextAt kLineEnd{0x6FBF44};
-constexpr int kParserLoad = 0x30;
 
 
 struct LetterPair { char from, to; };
@@ -68,7 +68,7 @@ bool FontData_Load(FontData* data, void* program, const Text* file) {
         String_AssignString(&data->errorHeading, &heading);
     }
     String_AssignString(&data->file, file);
-    data->loaded = CallVirtual<bool>(data, kParserLoad, file);
+    data->loaded = CallVirtual(data, &CommandParserTable::LoadDescriptor, file);
     return true;
 }
 REPLACE(0x5A70E0, 8, FontData_Load, ecx, s0, s1)

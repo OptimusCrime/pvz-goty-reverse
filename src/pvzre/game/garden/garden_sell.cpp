@@ -1,4 +1,6 @@
 // A plant of the garden is sold: the neighbour asks first (re/garden_life.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include <cstring>
 
@@ -24,16 +26,16 @@ void Fill(Text* text, const char* place, Text* value) {
     Take(text, &filled);
 }
 bool AskWhetherToSell(Garden* garden, Text* title, Text* question) {
-    constexpr int kAsk = 0x120, kWaitForResult = 0x12C, kSellDialog = 0x2F, kYesAndNo = 1, kMoneyShownFor = 1000;
+    constexpr int kSellDialog = 0x2F, kYesAndNo = 1, kMoneyShownFor = 1000;
     Widget* dialog;
     {
         NamedText nothing(names::emptyText);
-        dialog = CallVirtual<Widget*>(garden->app, kAsk, kSellDialog, 1, title, question, &nothing, kYesAndNo);
+        dialog = CallVirtual<Widget*>(garden->app, &ProgramTable::ShowDialogText, kSellDialog, true, title, question, &nothing, kYesAndNo);
     }
     dialog->place.x += 120;
     dialog->place.y += 60;
     garden->board->moneyShown = kMoneyShownFor;
-    const bool yes = CallVirtual<int>(dialog, kWaitForResult, 1) == kYes;
+    const bool yes = CallVirtual(dialog, &DialogTable::WaitForResult, true) == kYes;
     CrazyDave_Leave(garden->app);
     return yes;
 }

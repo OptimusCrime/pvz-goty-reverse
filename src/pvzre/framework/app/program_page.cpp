@@ -1,4 +1,5 @@
 // A page for the browser out of a file with gaps: written into a new file of the folder temp and opened (re/framework_base.md).
+#include "framework/tables/program_table.h"
 #include "framework/app/page_files.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -45,7 +46,7 @@ bool SexyApp_OpenHtmlTemplate(Program* program, const Text* path, const TextMap*
         to.WriteLine(Letters(filled));
     }
     LocalText whole([&page](Text* t) { File_GetFullPath(t, &page); });
-    return CallVirtual<bool>(program, slot::OpenPage + 4, static_cast<Text*>(&whole), false);
+    return CallVirtual(program, &ProgramTable::ShowOpeningBrowser, &whole, false);
 }
 REPLACE(0x6396F0, 8, SexyApp_OpenHtmlTemplate, ecx, s0, s1)
 }  // namespace pvzre

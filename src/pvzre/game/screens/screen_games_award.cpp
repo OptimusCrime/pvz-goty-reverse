@@ -1,6 +1,6 @@
 // The choice of survival, small games and puzzles, and the screen with an award (re/screens.md, re/screens_detail.md).
+#include "framework/tables/widget_tables.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_AdventureDone(App* app);
@@ -126,23 +126,23 @@ void ChallengeScreen_Update(ChallengeScreen* screen) {
         screen->unlockTime = 0;
         screen->unlocked = -1;
     }
-    CallVirtual<void>(screen, kWidgetMark);  // to be drawn
+    CallVirtual(screen, &ContainerTable::MarkDirty);  // to be drawn
 }
 REPLACE_VOID(0x4332C0, 0, ChallengeScreen_Update, ecx)
 
 void ChallengeScreen_Added(ChallengeScreen* screen, void* manager) {
     WidgetContainer_AddedToManager(AsWidget(screen), AsManager(manager));
-    CallVirtual<void>(screen, kWidgetAdd, screen->back);
-    for (void* const button : screen->games) CallVirtual<void>(screen, kWidgetAdd, button);
-    for (ButtonWidget* const button : screen->pageButtons) CallVirtual<void>(screen, kWidgetAdd, button);
+    CallVirtual(screen, &ContainerTable::AddWidget, screen->back);
+    for (void* const button : screen->games) CallVirtual(screen, &ContainerTable::AddWidget, button);
+    for (ButtonWidget* const button : screen->pageButtons) CallVirtual(screen, &ContainerTable::AddWidget, button);
 }
 REPLACE_VOID(0x4333F0, 4, ChallengeScreen_Added, ecx, s0)
 
 void ChallengeScreen_Removed(ChallengeScreen* screen, void* manager) {
     WidgetContainer_RemovedFromManager(AsWidget(screen), AsManager(manager));
-    CallVirtual<void>(screen, kWidgetRemove, screen->back);
-    for (void* const button : screen->games) CallVirtual<void>(screen, kWidgetRemove, button);
-    for (ButtonWidget* const button : screen->pageButtons) CallVirtual<void>(screen, kWidgetRemove, button);
+    CallVirtual(screen, &ContainerTable::RemoveWidget, screen->back);
+    for (void* const button : screen->games) CallVirtual(screen, &ContainerTable::RemoveWidget, button);
+    for (ButtonWidget* const button : screen->pageButtons) CallVirtual(screen, &ContainerTable::RemoveWidget, button);
 }
 REPLACE_VOID(0x433460, 4, ChallengeScreen_Removed, ecx, s0)
 
@@ -215,7 +215,7 @@ void AwardScreen_NextPage(AwardScreen* screen) {
         App_StartMode(app, Mode::Adventure, false);
         return;
     }
-    CallVirtual<void>(screen, kWidgetPlace, 0, 0, app->width, app->height);
+    CallVirtual(screen, &WidgetTable::Resize, 0, 0, app->width, app->height);
     HideButton(screen->start, !screen->hasStart);
     HideButton(screen->menu, !screen->hasMenu);
     HideButton(screen->next, true);

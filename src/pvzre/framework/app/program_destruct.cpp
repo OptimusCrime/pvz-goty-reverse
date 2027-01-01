@@ -1,4 +1,6 @@
 // The end of the program's record: asks whether the graphics card worked, then deletes all it holds (re/framework_app.md).
+#include "framework/tables/file_tables.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
@@ -87,9 +89,8 @@ void EndWindow(void*& window) {
 }
 
 void DeleteDialogs(Program* program) {
-    constexpr int kRemove = 0x10;
     for (auto* node = program->dialogs.end->left; node != program->dialogs.end; node = NodeBehind(node)) {
-        CallVirtual<void>(program->windows, kRemove, node->value);
+        CallVirtual(program->windows, &ContainerTable::RemoveWidget, node->value);
         Delete(node->value);
     }
     Dialogs_Empty(&program->dialogs);
@@ -138,7 +139,7 @@ void EndParts(Program* program) {
 }  // namespace
 
 void SexyAppBase_Destruct(Program* program) {
-    constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kDeleteResources = 0x2C;
+    constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204;
     program->table = kProgramTable;
     program->listenerTable = kListenerTable;
     SexyAppBase_ShutDown(program);
@@ -146,7 +147,7 @@ void SexyAppBase_Destruct(Program* program) {
     DeleteDialogs(program);
     EndWindow(program->otherWindow);
     Delete(program->windows);
-    if (program->resources) CallVirtual<void*>(program->resources, kDeleteResources, 1);
+    if (program->resources) CallVirtual<void*>(program->resources, &ResourceManagerTable::Delete, 1);
     DeletePictures(program);
     Delete(program->device);
     Delete(program->musicOutput);

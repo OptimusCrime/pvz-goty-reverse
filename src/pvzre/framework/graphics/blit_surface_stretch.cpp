@@ -1,4 +1,5 @@
 // Stretched pictures on a surface, also mirrored: always the nearest pixel, places counted with 16 bits behind the point (re/framework_blits.md, "Stretched"; re/framework_textures.md).
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_stretch.h"
 #include "framework/graphics/blit_surface_sums.h"
@@ -30,8 +31,8 @@ template <class Word> struct StretchedWhole { ColourMasks masks; WholeColour who
 template <class Sum> struct StretchedAdded { Sum sum; template <class Word> Word operator()(Word ground, std::uint32_t pixel) const { return pixel == 0 ? ground : sum.Add(ground, pixel); } };
 
 template <bool isMirrored> bool DrawStretched(SurfacePicture* ground, MemoryPicture* picture, const Rect& where, const RectDouble& part, const Colour& colour, BlitMode mode) {
-    CallVirtual<void>(picture, kPictureCommitBits);
-    const auto* const native = CallVirtual<const std::uint32_t*>(picture, kPictureNative, ground->screen);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
+    const auto* const native = CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetNativeAlphaData, ground->screen);
     const SurfaceLock lock(ground);
     if (!lock) return false;
     const int stepX = static_cast<int>(part.width * kPlaceOne / where.width), stepY = static_cast<int>(part.height * kPlaceOne / where.height);
@@ -66,7 +67,7 @@ void DDImage_StretchBlt(SurfacePicture* ground, Picture* source, const Rect* whe
     source->isDrawn = true;
     SurfacePicture* const onSurface = AsSurfacePicture(source);
     MemoryPicture* const picture = AsMemoryPicture(source);
-    CallVirtual<void>(ground, kPictureCommitBits);
+    CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (DDImage_CheckImage3D(ground)) return D3DInterface_StretchBlt(CardOf(ground->screen), source, where, part, clip, colour, mode, isFast, false);
     Rect seen{};
     RectDouble seenPart{};
@@ -83,8 +84,7 @@ void DDImage_StretchBlt(SurfacePicture* ground, Picture* source, const Rect* whe
         const Rect whole{0, 0, seen.width, seen.height};
         MemoryImage_Create(&smooth, seen.width, seen.height);
         MemoryImage_SlowStretchBlt(&smooth, source, &whole, &seenPart, colour, BlitMode::over);
-        constexpr int kSurfaceBlt = 0x24;
-        CallVirtual<void>(ground, kSurfaceBlt, &smooth, seen.x, seen.y, &whole, colour, mode);
+        CallVirtual(ground, &PictureTable::Blt, &smooth, seen.x, seen.y, &whole, colour, mode);
         MemoryImage_Destruct(&smooth);
     }
     DDImage_DeleteAllNonSurfaceData(ground);
@@ -95,7 +95,7 @@ void DDImage_StretchBltMirror(SurfacePicture* ground, Picture* source, const Rec
     source->isDrawn = true;
     AsSurfacePicture(source);  // asked for and never used
     MemoryPicture* const picture = AsMemoryPicture(source);
-    CallVirtual<void>(ground, kPictureCommitBits);
+    CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (DDImage_CheckImage3D(ground)) return D3DInterface_StretchBlt(CardOf(ground->screen), source, where, part, clip, colour, mode, isFast, true);
     Rect seen{};
     RectDouble seenPart{};

@@ -1,4 +1,5 @@
 // The window's manager: focus, dialogs that shut out what lies behind them, keys (re/framework_widgets.md, re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_shared.h"
 
 namespace pvzre {
@@ -7,9 +8,9 @@ namespace {
 void LoseFocus(WidgetManager& manager) {
     Widget* widget = manager.focus;
     manager.focus = nullptr;
-    Tell(widget, slot::LostFocus);
+    Tell(widget, &WidgetTable::LostFocus);
 }
-bool IsShutOut(WidgetManager* manager, Widget* widget, int flag) { return widget && manager->behindModal.remove & flag && CallVirtual<bool>(manager, slot::IsBelow, widget, manager->modal); }
+bool IsShutOut(WidgetManager* manager, Widget* widget, int flag) { return widget && manager->behindModal.remove & flag && CallVirtual(manager, &ContainerTable::IsBelow, widget, manager->modal); }
 }  // namespace
 
 void WidgetManager_RestoreFlags(KeptFlags* kept) {
@@ -64,7 +65,7 @@ void WidgetManager_PopModal(WidgetManager* manager, Widget* widget) {
         WidgetManager_SetModal(manager, entry.modalBefore, &entry.flagsBefore);
         if (!manager->focus) {
             manager->focus = entry.focusBefore;
-            if (manager->focus) Tell(manager->focus, slot::GotFocus);
+            if (manager->focus) Tell(manager->focus, &WidgetTable::GotFocus);
         }
         Chain_Take(manager->modals, manager->modals.end->before);  // whichever is the last one now
         if (last) return;
@@ -82,20 +83,20 @@ REPLACE_VOID(0x54EF60, 8, WidgetManager_Resize, ecx, s0, s1)
 
 void WidgetManager_SetFocus(WidgetManager* manager, Widget* widget) {
     if (widget == manager->focus) return;
-    if (manager->focus) Tell(manager->focus, slot::LostFocus);
+    if (manager->focus) Tell(manager->focus, &WidgetTable::LostFocus);
     if (!widget || widget->manager != manager) {
         manager->focus = nullptr;
         return;
     }
     manager->focus = widget;
-    if (manager->windowActive) Tell(widget, slot::GotFocus);
+    if (manager->windowActive) Tell(widget, &WidgetTable::GotFocus);
 }
 REPLACE_VOID(0x54EFE0, 4, WidgetManager_SetFocus, ecx, s0)
 
 void WidgetManager_GotFocus(WidgetManager* manager) {
     if (manager->windowActive) return;
     manager->windowActive = true;
-    if (manager->focus) Tell(manager->focus, slot::GotFocus);
+    if (manager->focus) Tell(manager->focus, &WidgetTable::GotFocus);
 }
 REPLACE_VOID(0x54F090, 0, WidgetManager_GotFocus, ecx)
 
@@ -105,7 +106,7 @@ void WidgetManager_LostFocus(WidgetManager* manager) {
     manager->buttons = 0;
     for (int key = 0; key < kKeys; ++key) if (manager->keys[key]) WidgetManager_KeyUp(manager, key);
     manager->windowActive = false;
-    if (manager->focus) Tell(manager->focus, slot::LostFocus);
+    if (manager->focus) Tell(manager->focus, &WidgetTable::LostFocus);
 }
 REPLACE_VOID(0x54F0E0, 0, WidgetManager_LostFocus, ecx)
 
@@ -113,8 +114,8 @@ bool WidgetManager_KeyChar(WidgetManager* manager, char letter) {
     manager->lastInput = manager->root.updates;
     const int code = static_cast<unsigned char>(letter);
     if (code == kKeyTab && manager->keys[kKeyControl]) {
-        if (manager->tabWidget) CallVirtual<void>(manager->tabWidget, slot::Letter, code);
-    } else if (manager->focus) CallVirtual<void>(manager->focus, slot::Letter, code);
+        if (manager->tabWidget) CallVirtual(manager->tabWidget, &WidgetTable::KeyChar, code);
+    } else if (manager->focus) CallVirtual(manager->focus, &WidgetTable::KeyChar, code);
     return true;
 }
 REPLACE(0x54FE20, 4, WidgetManager_KeyChar, ecx, s0)
@@ -122,7 +123,7 @@ REPLACE(0x54FE20, 4, WidgetManager_KeyChar, ecx, s0)
 bool WidgetManager_KeyDown(WidgetManager* manager, int key) {
     manager->lastInput = manager->root.updates;
     if (key >= 0 && key < kKeys) manager->keys[key] = true;
-    if (manager->focus) CallVirtual<void>(manager->focus, slot::KeyDown, key);
+    if (manager->focus) CallVirtual(manager->focus, &WidgetTable::KeyDown, key);
     return true;
 }
 REPLACE(0x54FEB0, 4, WidgetManager_KeyDown, ecx, s0)
@@ -131,14 +132,14 @@ bool WidgetManager_KeyUp(WidgetManager* manager, int key) {
     manager->lastInput = manager->root.updates;
     if (key >= 0 && key < kKeys) manager->keys[key] = false;
     if (key == kKeyTab && manager->keys[kKeyControl]) return true;
-    if (manager->focus) CallVirtual<void>(manager->focus, slot::KeyUp, key);
+    if (manager->focus) CallVirtual(manager->focus, &WidgetTable::KeyUp, key);
     return true;
 }
 REPLACE(0x54FF20, 4, WidgetManager_KeyUp, ecx, s0)
 
 void WidgetManager_MouseWheel(WidgetManager* manager, int turned) {
     manager->lastInput = manager->root.updates;
-    if (manager->focus) CallVirtual<void>(manager->focus, slot::MouseWheel, turned);
+    if (manager->focus) CallVirtual(manager->focus, &WidgetTable::MouseWheel, turned);
 }
 REPLACE_VOID(0x54FDD0, 4, WidgetManager_MouseWheel, ecx, s0)
 }  // namespace pvzre

@@ -1,9 +1,9 @@
 // The advert of the trial and the opening of the last film: the neighbour's lines wait and last as they say themselves, and at some of them
 // something is shown (re/minigames.md, re/drawing_details.md).
+#include "framework/tables/game_tables.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/intro/intro_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 Particles* App_AddParticles(App* app, float x, float y, int order, int kind);
@@ -140,8 +140,8 @@ void Intro_UpdateUpsell(Intro* intro) {
     if (intro->number38 > 0) --intro->number38;
     if (intro->advertLine == kLastLine) {  // now the two buttons
         if (intro->number38 != 0) return;
-        CallVirtual<void>(board->startButton, kStonePlace, 510, 420, 210, 46);
-        CallVirtual<void>(board->menuButton, kStonePlace, 510, 480, 210, 46);
+        CallVirtual(board->startButton, &StoneButtonTable::Resize, 510, 420, 210, 46);
+        CallVirtual(board->menuButton, &StoneButtonTable::Resize, 510, 480, 210, 46);
         board->menuButton->hidden = false;
         board->startButton->hidden = false;
         return;

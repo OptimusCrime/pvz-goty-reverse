@@ -1,4 +1,6 @@
 // The messages Windows has sent, one after the other: written down in a recording and passed on to the windows of the game (re/framework_input.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "replay/seams.h"
@@ -30,7 +32,6 @@ inline bool Key_Down(WindowManager* windows, int key) { return Same<bool>(Widget
 inline bool Key_Up(WindowManager* windows, int key) { return Same<bool>(WidgetManager_KeyUp, windows, key); }
 inline bool Key_Letter(WindowManager* windows, char letter) { return Same<bool>(WidgetManager_KeyChar, windows, letter); }
 inline void Mouse_IntoPicture(WindowManager* windows, int* x, int* y) { return Same<void>(WidgetManager_RemapPointer, windows, x, y); }
-constexpr int kReleaseEverything = 0x28, kColorsChanged = 0x70;  // in the table of the windows
 
 enum Kind : std::uint32_t { kMoved = 3, kSized = 5, kClosed = 0x10, kColors = 0x15, kActivated = 0x1C, kScreenChanged = 0x7E, kKeyDown = 0x100, kKeyUp = 0x101, kLetter = 0x102, kKeyDownWithAlt = 0x104, kKeyUpWithAlt = 0x105, kTimer = 0x113,
     kMouseMove = 0x200, kLeftDown = 0x201, kLeftUp = 0x202, kLeftTwice = 0x203, kRightDown = 0x204, kRightUp = 0x205, kRightTwice = 0x206, kMiddleDown = 0x207, kMiddleUp = 0x208, kWheel = 0x20A };
@@ -117,13 +118,13 @@ bool Listens(const Program* program) { return !g_ownDialog && !program->crashed;
 
 void SetInside(Program* program, bool inside) {
     program->mouseInside = inside;
-    CallVirtual<void>(program, slot::Cursor);
+    CallVirtual(program, &ProgramTable::UpdatePointer);
 }
 void OnActivated(Program* program, const WindowsMessage& message) {
     if (message.window != program->window || !Listens(program) || program->ended) return;
     SexyAppBase_RehupFocus(program);
-    if (program->active && !program->windowed) CallVirtual<void>(program->windows, kReleaseEverything);
-    if (program->opensPage && !program->active) CallVirtual<void>(program, slot::OpenPage, &program->page);
+    if (program->active && !program->windowed) CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
+    if (program->opensPage && !program->active) CallVirtual(program, &ProgramTable::BrowserOpened, &program->page);
 }
 void OnMouse(Program* program, const WindowsMessage& message) {
     if (!Listens(program)) return;
@@ -151,7 +152,7 @@ void OnKeyDown(Program* program, const WindowsMessage& message) {
     constexpr int kControl = 0x11, kAlt = 0x12, kInBackground = 1;
     program->movedAt = program->timerAt;
     if (message.what == kEnter && message.kind == kKeyDownWithAlt && !program->onlyFullScreen && !program->onlyWindowed && program->altEnter) {
-        CallVirtual<void>(program, slot::SwitchWindowed, !program->windowed);
+        CallVirtual(program, &ProgramTable::SwitchWindowed, !program->windowed);
         SexyAppBase_ReleaseAllKeys(program);
         return;
     }
@@ -159,7 +160,7 @@ void OnKeyDown(Program* program, const WindowsMessage& message) {
         Call<int>(kPlayFile, "c:\\windows\\media\\Windows XP Menu Command.wav", 0, kInBackground);
         program->debugKeys = !program->debugKeys;
     }
-    if (program->debugKeys && CallVirtual<bool>(program, slot::DebugKey, message.what)) return;
+    if (program->debugKeys && CallVirtual(program, &ProgramTable::DebugKey, message.what)) return;
     Key_Down(program->windows, static_cast<int>(message.what));
 }
 void OnMoved(Program* program, const WindowsMessage& message) {
@@ -178,14 +179,14 @@ void OnSized(Program* program, const WindowsMessage& message) {
     if (message.window == program->window && !program->ended && minimized != program->minimized) {
         program->minimized = minimized;
         if (minimized) {
-            if (program->mutesInBack) CallVirtual<void>(program, slot::Mute, 1);
+            if (program->mutesInBack) CallVirtual(program, &ProgramTable::Mute, true);
         } else {
-            if (program->mutesInBack) CallVirtual<void>(program, slot::Unmute, 1);
-            CallVirtual<void>(program->windows, kReleaseEverything);
+            if (program->mutesInBack) CallVirtual(program, &ProgramTable::Unmute, true);
+            CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
         }
     }
     SexyAppBase_RehupFocus(program);
-    if (message.what == kLargest) CallVirtual<void>(program, slot::SwitchWindowed, 0);
+    if (message.what == kLargest) CallVirtual(program, &ProgramTable::SwitchWindowed, false);
 }
 
 struct Point { int x, y; };
@@ -197,8 +198,8 @@ void OnTimer(Program* program, const WindowsMessage& message) {
     if (now - program->timerAt > kLate) program->lateAt = now;
     program->timerAt = now;
     if (program->opensPage && now - program->lateAt > kQuiet) {
-        if (now - program->pageAskedAt > kAgain && !program->active) CallVirtual<void>(program, slot::OpenPage, &program->page);
-        else if (now - program->pageAskedAt > kGivesUp && program->active) CallVirtual<void>(program, slot::PageFailed, &program->page);
+        if (now - program->pageAskedAt > kAgain && !program->active) CallVirtual(program, &ProgramTable::BrowserOpened, &program->page);
+        else if (now - program->pageAskedAt > kGivesUp && program->active) CallVirtual(program, &ProgramTable::OpenBrowser, &program->page);
     }
     Point first{0, 0}, last, mouse;
     Call<int>(kClientToScreen, message.window, &first);
@@ -221,8 +222,8 @@ void PassOn(Program* program, const WindowsMessage& message) {
         case kMoved: OnMoved(program, message); break;
         case kSized: OnSized(program, message); break;
         case kColors: case kScreenChanged:
-            CallVirtual<void>(program->windows, kColorsChanged);
-            CallVirtual<void>(program->windows, kReleaseEverything);
+            CallVirtual(program->windows, &ContainerTable::SystemColoursChangedAll);
+            CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
             break;
         case kActivated: OnActivated(program, message); break;
         case kKeyDown: case kKeyDownWithAlt: OnKeyDown(program, message); break;
@@ -253,7 +254,7 @@ bool SexyAppBase_ProcessMessage(Program* program, bool single) {
         if (!program->replays) PassOn(program, message);
         if (message.kind == kClosed && IsOurs(program, message)) {
             program->replaysByHand = true;
-            CallVirtual<void>(program, slot::End);
+            CallVirtual(program, &ProgramTable::Shutdown);
         }
         if (single) break;
     }

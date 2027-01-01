@@ -1,4 +1,5 @@
 // Music through BASS: pieces by number, each a module or a stream; start, stop, halt, fading, volumes (re/framework_sound.md).
+#include "framework/tables/sound_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/sound/sound_library_calls.h"
 
@@ -94,8 +95,7 @@ inline void Pieces_Erase(PieceTree* pieces, PiecePlace* next, void* owner, Piece
 inline void Pieces_EraseAll(PieceTree* pieces) { return Same<void>(containers::BassMusicMap_Clear, pieces); }
 
 void BassMusicInterface_UnloadMusic(BassPlayer* player, int number) {
-    constexpr int kStopOne = 0xC;
-    CallVirtual<void>(player, kStopOne, number);
+    CallVirtual(player, &MusicTable::StopMusic, number);
     PieceNode* node = FindPiece(player->pieces, number);
     if (node == player->pieces.head) return;
     Free(node->piece);
@@ -105,8 +105,7 @@ void BassMusicInterface_UnloadMusic(BassPlayer* player, int number) {
 REPLACE_VOID(0x62CFC0, 4, BassMusicInterface_UnloadMusic, ecx, s0)
 
 void BassMusicInterface_UnloadAllMusic(BassPlayer* player) {
-    constexpr int kStopAll = 0x18;
-    CallVirtual<void>(player, kStopAll);
+    CallVirtual(player, &MusicTable::StopAllMusic);
     ForEachPiece(player->pieces, [](PieceNode& node) { Free(node.piece); });
     Pieces_EraseAll(&player->pieces);
 }

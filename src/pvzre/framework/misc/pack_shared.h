@@ -25,8 +25,6 @@ struct PackInterface {
 };
 static_assert(In32Bits(offsetof(PackInterface, archives) == 0x18 && offsetof(PackInterface, files) == 0x20 && sizeof(PackInterface) == 0x40));
 
-// Places in its table of functions.
-namespace pack_slot { constexpr int Open = 4, Close = 8, Seek = 0xC, Tell = 0x10, Read = 0x14, ReadChar = 0x18, UnreadChar = 0x1C, AtEnd = 0x28; }
 
 namespace misc {
 constexpr std::uint8_t kSecret = 0xF7;  // every byte of an archive is turned by it

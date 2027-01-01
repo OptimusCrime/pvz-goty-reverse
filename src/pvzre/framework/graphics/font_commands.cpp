@@ -1,6 +1,9 @@
 // The commands a font's description is made of (re/framework_fonts.md, "Commands").
 #include <iterator>
 
+#include "framework/tables/file_tables.h"
+#include "framework/tables/picture_tables.h"
+#include "framework/tables/program_table.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "framework/graphics/font_shared.h"
@@ -84,16 +87,15 @@ public:
     Element* Get() { return reinterpret_cast<Element*>(room); }
     const Row<Element*>& Parts() { return Get()->list; }
 };
-enum ElementSlot : int { kElementDelete = 0, kElementDuplicate = 4 };
 void DeleteElement(Element* element) {
-    if (element) CallVirtual<void*>(element, kElementDelete, 1);
+    if (element) CallVirtual(element, &ElementTable::Delete, 1);
 }
 Element* NewList() { return ListElement_Construct(Library_New(sizeof(pvzre::ListElement))); }
 
 bool Say(FontData* data, std::uintptr_t message) {
     OwnText text;
     String_FromC(&text, GameText(message));
-    return CallVirtual<bool>(data, kParserError, static_cast<const Text*>(&text));
+    return CallVirtual(data, &CommandParserTable::Error, &text);
 }
 bool ToInteger(const Text& text, int* number) {
     Text copy;
@@ -144,8 +146,8 @@ bool DefineValue(Line& line) {
         }
         Define(line.data, name, list);
     } else {
-        const Element* meant = CallVirtual<Element*>(line.data, kParserDereference, &value->text);
-        Define(line.data, name, CallVirtual<Element*>(const_cast<Element*>(meant ? meant : value), kElementDuplicate));
+        const Element* meant = CallVirtual<Element*>(line.data, &CommandParserTable::RunCommand, &value->text);
+        Define(line.data, name, CallVirtual<Element*>(const_cast<Element*>(meant ? meant : value), &ElementTable::Duplicate));
     }
     return true;
 }
@@ -295,7 +297,7 @@ bool AddSettings(Line& line) {
 
 // The picture stands beside the description. It is looked for without the program's other places for files.
 bool SetPicture(Line& line) {
-    constexpr int kOtherPlaces = 0x574, kProgramGetPicture = 0x10C, kPictureNamed = 0xC8;
+    constexpr int kOtherPlaces = 0x574;
     FontLayer* layer;
     OwnText file;
     if (!line.Layer(&layer) || !Parser_DataToText(line.data, line.Part(2), &file)) return line.wrongType = true;
@@ -314,18 +316,18 @@ bool SetPicture(Line& line) {
     {
         OwnText variant;
         String_FromC(&variant, GameText(0x6EB2E8));
-        CallVirtual<void*>(line.data->program, kProgramGetPicture, &picture, static_cast<const Text*>(&path), static_cast<const Text*>(&variant), &isNew);
+        CallVirtual<void*>(line.data->program, &ProgramTable::GetSharedImage, &picture, &path, &variant, &isNew);
     }
     String_AssignString(&layer->pictureName, &path);
     otherPlaces = before;
     Image* image = SharedImageRef_GetAsMemoryImage(&picture);
     if (image) {
         if (isNew) {
-            CallVirtual<void>(image, kPictureBitsChanged);
+            CallVirtual(image, &MemoryPictureTable::Palletize);
             OwnText how, whole;
             String_FromC(&how, GameText(0x6FDA88));
             Image* named = SharedImageRef_GetImage(&picture);
-            CallVirtual<void>(named, kPictureNamed, static_cast<const Text*>(File_GetFullPath(&whole, &path)), static_cast<const Text*>(&how));
+            CallVirtual(named, &SurfacePictureTable::WriteToCache, static_cast<const Text*>(File_GetFullPath(&whole, &path)), &how);
         }
         SharedImageRef_Assign(&layer->picture, &picture);
     } else Say(line.data, 0x6FDA94);

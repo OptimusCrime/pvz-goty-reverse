@@ -1,4 +1,5 @@
 // What all widgets have in common when they are made, and how each kind goes: its own things first, then those of the kind below it.
+#include "framework/tables/widget_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
@@ -146,9 +147,9 @@ Scrollbar* ScrollbarWidget_Construct(Scrollbar* bar, int id, void* listener) {
     Widget_SetDisabled(bar, true);
     const auto button = [=](int which) { return ScrollbuttonWidget_Construct(static_cast<Scrollbutton*>(Library_New(sizeof(Scrollbutton))), which, &bar->buttonListener, kUsualArrow); };
     bar->first = button(kFirst);
-    CallVirtual<void>(bar->first, slot::SetDisabled, 1);
+    CallVirtual(bar->first, &WidgetTable::SetDisabled, true);
     bar->second = button(kSecond);
-    CallVirtual<void>(bar->second, slot::SetDisabled, 1);
+    CallVirtual(bar->second, &WidgetTable::SetDisabled, true);
     bar->hides = bar->pulled = bar->lying = false;
     bar->value = bar->most = bar->page = 0;
     bar->paging = bar->pagingUpdates = bar->buttonUpdates = 0;
@@ -184,7 +185,7 @@ List* ListWidget_Construct(List* list, int id, void* maybeFont, void* listener) 
     Row_Construct(list->lineColours);
     list->align = 0;
     list->hovered = list->selected = -1;
-    list->lineHeight = maybeFont ? FontSays(maybeFont, font_slot::Height) : -1;
+    list->lineHeight = maybeFont ? FontSays(maybeFont, &FontTable::GetHeight) : -1;
     Widget_SetColorsRGB(list, kOfList, kListColours);
     list->id = id;
     list->font = maybeFont;

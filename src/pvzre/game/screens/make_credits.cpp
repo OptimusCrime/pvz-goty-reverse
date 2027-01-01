@@ -1,4 +1,5 @@
 // The credits: made with all names in them, and ended (re/screens_detail.md).
+#include "framework/tables/program_table.h"
 #include "framework/misc/text_print.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/make_shared.h"
@@ -90,7 +91,7 @@ void* CreditScreen_Construct(void* place, App* app) {
     Put(overlay, 0, 0, kScreenWidth, kScreenHeight);
 
     screen->volumeBefore = app->musicVolume;
-    if (app->musicVolume < kQuiet) CallVirtual<void>(app, app_slot::SetMusicVolume, kSongVolume);  // the song is to be heard in any case
+    if (app->musicVolume < kQuiet) CallVirtual(app, &ProgramTable::SetMusicVolume, kSongVolume);  // the song is to be heard in any case
     TakeNames(screen);
     screen->length = Credits_MeasureScroll(screen);
     screen->scroll = static_cast<float>(toMenu->place.y - 50);

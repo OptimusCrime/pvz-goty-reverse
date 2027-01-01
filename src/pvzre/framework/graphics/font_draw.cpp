@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "framework/tables/font_tables.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
@@ -95,7 +96,7 @@ void ImageFont_DrawStringEx(ImageFont* font, Graphics* g, int x, int y, const Te
         if (width) *width = 0;
         return;
     }
-    CallVirtual<void>(font, kFontPrepare);
+    CallVirtual(font, &ImageFontTable::Prepare);
     const bool colorized = g->now.colorizeImages;
     g->now.colorizeImages = true;
 
@@ -135,7 +136,7 @@ void ImageFont_DrawStringEx(ImageFont* font, Graphics* g, int x, int y, const Te
 REPLACE_VOID(0x5A97B0, 32, ImageFont_DrawStringEx, ecx, s0, s1, s2, s3, s4, s5, s6, s7)
 
 void ImageFont_DrawString(ImageFont* font, Graphics* g, int x, int y, const Text* text, const Colour* colour, const Rect* clip) {
-    CallVirtual<void>(font, kFontDrawStringEx, g, x, y, text, colour, clip, 0, 0);
+    CallVirtual(font, &ImageFontTable::DrawStringEx, g, x, y, text, colour, clip, nullptr, nullptr);
 }
 REPLACE_VOID(0x5AA240, 24, ImageFont_DrawString, ecx, s0, s1, s2, s3, s4, s5)
 }  // namespace pvzre::graphics

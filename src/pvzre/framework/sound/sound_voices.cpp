@@ -1,6 +1,7 @@
 // One playing copy of a sound: loudness, position, pitch, playing, giving up (re/framework_sound.md).
 #include <cmath>
 
+#include "framework/tables/sound_tables.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
@@ -82,7 +83,7 @@ void DSoundInstance_RehupPan(Voice* voice) {
 REPLACE_VOID(0x62B6F0, 0, DSoundInstance_RehupPan, ecx)
 
 void DSoundInstance_Release(Voice* voice) {
-    CallVirtual<void>(voice, kVoiceStop);
+    CallVirtual(voice, &VoiceTable::Stop);
     voice->givenUp = true;
 }
 REPLACE_VOID(0x62B730, 0, DSoundInstance_Release, ecx)
@@ -113,7 +114,7 @@ REPLACE_VOID(0x62B7B0, 4, DSoundInstance_SetBasePan, ecx, s0)
 
 // From the beginning, once or again and again.
 bool DSoundInstance_Play(Voice* voice, bool repeats, bool endsItself) {
-    CallVirtual<void>(voice, kVoiceStop);
+    CallVirtual(voice, &VoiceTable::Stop);
     voice->played = true;
     voice->endsItself = endsItself;
     if (!voice->buffer) return false;
@@ -148,7 +149,7 @@ REPLACE(0x62B970, 0, DSoundInstance_IsPlaying, ecx)
 
 // Also gives it up if it was to end itself and has played out.
 bool DSoundInstance_IsReleased(Voice* voice) {
-    if (!voice->givenUp && voice->endsItself && voice->played && !CallVirtual<bool>(voice, kVoicePlaying)) CallVirtual<void>(voice, kVoiceGiveUp);
+    if (!voice->givenUp && voice->endsItself && voice->played && !CallVirtual(voice, &VoiceTable::IsPlaying)) CallVirtual(voice, &VoiceTable::Release);
     return voice->givenUp;
 }
 REPLACE(0x62B9D0, 0, DSoundInstance_IsReleased, ecx)

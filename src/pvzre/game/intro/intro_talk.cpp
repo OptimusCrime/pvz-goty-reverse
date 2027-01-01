@@ -1,6 +1,7 @@
 // Clicks and keys while a level is introduced: the neighbour's next line and what some of his lines set off (re/credits_and_board_details.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game/intro/intro_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_SaveNow(App* app);
@@ -44,12 +45,12 @@ void OfferSlot(Intro* intro) {
     void* dialog;
     {
         const OwnText nothing(g_textNothing);
-        dialog = CallVirtual<void*>(app, kAppAsk, 50, 1, static_cast<const Text*>(&money), static_cast<const Text*>(&words), static_cast<const Text*>(&nothing), 1);
+        dialog = CallVirtual(app, &ProgramTable::ShowDialogText, 50, true, &money, &words, &nothing, 1);
     }
     static_cast<Widget*>(dialog)->place.x += 120;
     static_cast<Widget*>(dialog)->place.y += 130;
     board->moneyShown = 100;
-    const bool taken = CallVirtual<int>(dialog, kDialogWait, 1) == kYes;
+    const bool taken = CallVirtual(dialog, &DialogTable::WaitForResult, true) == kYes;
     if (taken) {
         int& left = app->player->money;
         left -= price;

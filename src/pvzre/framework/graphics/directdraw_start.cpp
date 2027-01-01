@@ -4,6 +4,8 @@
 #include <climits>
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
+#include "framework/tables/program_table.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
@@ -173,7 +175,7 @@ DrawingStart StartOnScreen(DDInterface* drawing, void* window) {
     const int next = kBackSurface;
     if (Fails(drawing, CallDirectX(drawing->primary, kSurfaceNext, &next, &drawing->videoSurface), Words::NextSurface)) return DrawingStart::NoSurface;
     drawing->otherScreenImage = NewSurfaceImage(drawing);
-    CallVirtual<void>(drawing->otherScreenImage, kImageSetSurface, drawing->videoSurface);
+    CallVirtual(drawing->otherScreenImage, &SurfacePictureTable::SetSurface, drawing->videoSurface);
     if (drawing->hasEdges) {
         DDInterface_ClearSurface(drawing, drawing->primary);
         DDInterface_ClearSurface(drawing, drawing->videoSurface);
@@ -204,8 +206,8 @@ bool MakeCursorSurfaces(DDInterface* drawing) {
         if (Fails(drawing, DDInterface_CreateSurface(drawing, &wanted, &drawing->cursorSurfaces[i], nullptr), kNames[i])) return false;
     for (int i = 0; i < 2; ++i) {
         drawing->cursorImages[i] = NewSurfaceImage(drawing);
-        CallVirtual<void>(drawing->cursorImages[i], kImageSetSurface, drawing->cursorSurfaces[i]);
-        CallVirtual<void>(drawing->cursorImages[i], kImageClear, 0, 0);
+        CallVirtual(drawing->cursorImages[i], &SurfacePictureTable::SetSurface, drawing->cursorSurfaces[i]);
+        CallVirtual(drawing->cursorImages[i], &MemoryPictureTable::SetImageMode, false, false);
     }
     return true;
 }
@@ -241,13 +243,12 @@ bool ReadColours(DDInterface* drawing) {
 }  // namespace
 
 DrawingStart DDInterface_Init(DDInterface* drawing, void* window, bool inWindow) {
-    constexpr int kCardWasTested = 0x160;  // of the program: it writes down what the test found
     const Held held(&drawing->busy);
     drawing->ready = false;
     DDInterface_CleanUp(drawing);
     const Started started = StartDirectDraw(drawing);
     if (started.result != DrawingStart::Fine) return started.result;
-    if (DDInterface_TestDirect3D(drawing, window) && drawing->tester->works) CallVirtual<void>(drawing->app, kCardWasTested);
+    if (DDInterface_TestDirect3D(drawing, window) && drawing->tester->works) CallVirtual(drawing->app, &ProgramTable::Slot88);
     Measure(drawing, window, inWindow);
     Tell(Words::Wanted, drawing->width, drawing->height, drawing->proportion);
     if (Fails(drawing, started.answer, Words::Create)) return DrawingStart::NoDrawing;

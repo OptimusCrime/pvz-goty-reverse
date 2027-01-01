@@ -1,8 +1,10 @@
 // The choice of plants before a level: what the neighbour chooses, the look at the lawn, clicks and the words at the pointer (re/seed_choice.md, re/intro.md).
+#include "framework/tables/game_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "framework/library.h"
 #include "game/intro/intro_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -59,9 +61,9 @@ void OpenCopying(SeedChooser* chooser) {
     Tap(chooser);
     void* const place = Library_New(sizeof(CopySeedDialog));
     void* const dialog = place ? CopySeedDialog_Construct(place) : nullptr;
-    CallVirtual<void>(app, kAppAddDialog, static_cast<Dialog*>(dialog)->id, dialog);
+    CallVirtual(app, &ProgramTable::AddDialogWithId, static_cast<Dialog*>(dialog)->id, dialog);
     const int width = static_cast<Dialog*>(dialog)->place.width, height = static_cast<Dialog*>(dialog)->place.height;
-    CallVirtual<void>(dialog, kWidgetPlace, (kScreenWidth - width) / 2, (kScreenHeight - height) / 2, width, height);
+    CallVirtual(dialog, &WidgetTable::Resize, (kScreenWidth - width) / 2, (kScreenHeight - height) / 2, width, height);
     GiveFocus(app, dialog);
 }
 
@@ -198,7 +200,7 @@ void SeedChooser_MouseDown(SeedChooser* chooser, int x, int y, int clicks) {
     for (const int number : {kRandomButton, kLawnButton}) {  // these two act at once
         if (!over(number == kRandomButton ? chooser->random : chooser->showLawn)) continue;
         Tap(chooser);
-        CallVirtual<void>(chooser, kSeedChoicePress, number);
+        CallVirtual(chooser, &SeedChooserTable::ButtonReleased, number);
         return;
     }
     if (over(chooser->menu)) PlaySample(chooser->app, g_soundGraveButton);
@@ -214,7 +216,7 @@ REPLACE_VOID(0x494DC0, 12, SeedChooser_MouseDown, ecx, s0, s1, s2)
 void SeedChooser_UpdateToolTip(SeedChooser* chooser) {
     App* const app = chooser->app;
     ToolTip* const tip = chooser->toolTip;
-    if (!app->windows->mouseInside || !app->active || CallVirtual<int>(app, kAppDialogCount) > 0 || chooser->state == kLooksAtLawn) return HideTip(chooser);
+    if (!app->windows->mouseInside || !app->active || CallVirtual(app, &ProgramTable::GetDialogCount) > 0 || chooser->state == kLooksAtLawn) return HideTip(chooser);
     if (chooser->inFlight > 0) return;
     if (Button_IsUsable(chooser->copying) && chooser->takesMouse) {
         { MadeText words; ToolTip_SetBody(tip, Plant_ToolTipText(&words, PlantKind::Imitater)); }

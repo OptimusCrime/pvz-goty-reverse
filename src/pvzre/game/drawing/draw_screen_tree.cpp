@@ -1,8 +1,8 @@
 // The tree that talks (re/board_small_parts.md).
+#include "framework/tables/font_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_screens.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 namespace graphics { struct ImageFont; }
@@ -51,7 +51,7 @@ void DrawHeight(Graphics* g, int height, float size) {
         const OwnText pattern(GameText(0x6ED2CC));
         Text_ReplaceNumber(&line, &pattern, GameText(0x6ED2C0), height);
     }
-    const int letters = CallVirtual<int>(PictureAt(kFigureFont), kFontWidth, static_cast<const Text*>(&line));
+    const int letters = CallVirtual(PictureAt(kFigureFont), &FontTable::StringWidth, &line);
     const float width = static_cast<float>(static_cast<double>(letters) * size), tall = static_cast<float>(static_cast<double>(size) * FieldAt<int>(PictureAt(kFigureFont), 4));
     const float matrix[9] = {size, 0, static_cast<float>(400.0 - width * 0.5), 0, size, static_cast<float>(tall * 0.5 + 20.0), 0, 0, 1};
     const Colour white{kFull, kFull, kFull, kFull};

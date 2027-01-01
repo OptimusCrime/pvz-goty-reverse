@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/tables/font_tables.h"
 #include "framework/graphics/font_shared.h"
 #include "layout.h"
 #include "game_data.h"
@@ -211,7 +212,7 @@ std::uint32_t WithCover(std::uint32_t onWhite, std::uint32_t onBlack) {
 void WriteAsPicture(const SysFont* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) {
     void* const tools = Call<void*>(kCreateCompatibleDC, nullptr);
     void* const fontBefore = Call<void*>(kSelectObject, tools, font->handle);
-    const int width = CallVirtual<int>(const_cast<SysFont*>(font), kFontStringWidth, text), height = font->height;
+    const int width = CallVirtual(const_cast<SysFont*>(font), &FontTable::StringWidth, text), height = font->height;
     struct { int size, width, height; short planes, bits; int unused[6]; } const description{sizeof description, width, -height, 1, 32, {}};  // from the top down
     const struct { int left, top, right, bottom; } whole{0, 0, width, height};
     enum StockBrush : int { kWhite = 0, kBlack = 4 };

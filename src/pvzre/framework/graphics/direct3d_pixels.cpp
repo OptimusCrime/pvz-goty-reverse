@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/direct3d_shared.h"
 
 namespace pvzre::graphics {
@@ -16,7 +17,7 @@ std::uint16_t To565(std::uint32_t pixel) { return static_cast<std::uint16_t>((pi
 std::uint32_t From4444(std::uint16_t pixel) { return kAlphaFull | (pixel & 0xF000u) << 16 | (pixel & 0xF00u) << 12 | (pixel & 0xF0u) << 8 | (pixel & 0xFu) << 4; }
 std::uint32_t From565(std::uint16_t pixel) { return kAlphaFull | (pixel & 0xF800u) << 8 | (pixel & 0x7E0u) << 5 | (pixel & 0x1Fu) << 3; }
 
-std::uint32_t* PixelsAt(PixelImage* image, int x, int y) { return CallVirtual<std::uint32_t*>(image, kPixelsGet) + image->width * y + x; }
+std::uint32_t* PixelsAt(PixelImage* image, int x, int y) { return CallVirtual(image, &MemoryPictureTable::GetBits) + image->width * y + x; }
 
 // One more pixel at the end of each row, if asked for: smoothing looks at it.
 template <class Pixel, class Source, class Convert>

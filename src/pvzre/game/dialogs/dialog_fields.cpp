@@ -1,4 +1,5 @@
 // Fields for names and boxes to tick, as the game makes them for its dialogs (re/dialogs.md).
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -33,8 +34,8 @@ Edit* NameField_Construct(BaseDialog* dialog, void* listener) {
     SetTable(field, kTable);
     field->dialog = dialog;
     field->startsLarge = dialog->id != kRename;
-    CallVirtual<void>(field, 0x120, g_nameFont, nullptr);  // the font, and none that the text must fit in
-    CallVirtual<void>(field, slot::SetColours, g_fieldColours.At(), kColours);
+    CallVirtual(field, &EditTable::SetFont, g_nameFont, nullptr);  // the font, and none that the text must fit in
+    CallVirtual(field, &WidgetTable::SetColors, g_fieldColours.At(), kColours);
     field->edit.blinkTime = kBlinkTime;
     return &field->edit;
 }
@@ -45,7 +46,7 @@ REPLACE(0x45C780, 4, EditField_Delete, ecx, s0)
 
 void EditField_KeyDown(NameField* field, int key) {
     EditWidget_KeyDown(&field->edit, key);
-    if (key == kEscape) CallVirtual<void>(field->dialog, slot::KeyDown, kEscape);
+    if (key == kEscape) CallVirtual(field->dialog, &WidgetTable::KeyDown, kEscape);
 }
 REPLACE_VOID(0x45C7A0, 4, EditField_KeyDown, ecx, s0)
 

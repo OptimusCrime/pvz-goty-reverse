@@ -1,4 +1,6 @@
 // Words and lists as the reader of commands makes them (re/framework_input.md).
+#include "framework/tables/file_tables.h"
+#include "framework/tables/virtual_call.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
@@ -6,13 +8,12 @@
 namespace pvzre {
 using namespace misc;
 namespace {
-constexpr int kDelete = 0, kDuplicate = 4;  // places in the tables of functions
 constexpr GamePlace<void> g_elementTable{0x702034};
 constexpr GamePlace<void> g_singleTable{0x702040};
 constexpr GamePlace<void> g_listTable{0x70204C};
 
-void DeleteElement(DataElement* element) { if (element) CallVirtual<void*>(element, kDelete, 1); }
-DataElement* Duplicate(DataElement* element) { return CallVirtual<DataElement*>(element, kDuplicate); }
+void DeleteElement(DataElement* element) { if (element) CallVirtual(element, &DeletableTable::Delete, 1); }
+DataElement* Duplicate(DataElement* element) { return CallVirtual(element, &ElementTable::Duplicate); }
 template <class T, class Destruct> T* DeleteWith(T* element, int flags, Destruct destruct) {
     destruct(element);
     if (flags & 1) Library_Delete(element);

@@ -1,6 +1,7 @@
 // Rectangles, lines and pictures on a canvas: it adds its shift, picks its colour, cuts, and hands over to the picture it draws on (re/framework_drawing.md).
 #include <cmath>
 
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_shared.h"
 
 namespace pvzre::graphics {
@@ -18,8 +19,9 @@ const Colour* PictureColour(const Graphics* g) { return g->now.colorizeImages ? 
 float Floor(float value) { return static_cast<float>(std::floor(static_cast<double>(value))); }
 float Ceiling(float value) { return static_cast<float>(std::ceil(static_cast<double>(value))); }
 
-void Stretch(const Graphics* g, Image* image, const Rect& to, const Rect* part, int slot) {
-    CallVirtual<void>(g->now.target, slot, image, &to, part, &g->now.clip, PictureColour(g), g->now.mode, g->now.fastStretch);
+using StretchEntry = decltype(&PictureTable::StretchBlt);
+void Stretch(const Graphics* g, Image* image, const Rect& to, const Rect* part, StretchEntry entry) {
+    CallVirtual(g->now.target, entry, image, &to, part, &g->now.clip, PictureColour(g), g->now.mode, g->now.fastStretch);
 }
 template <class T> void Swap(T& a, T& b) { const T kept = a; a = b; b = kept; }
 
@@ -48,7 +50,7 @@ bool ClipAlong(double& from, double& fromAcross, double& to, double& toAcross, i
 void Graphics_FillRect(Graphics* g, int x, int y, int width, int height) {
     if (g->now.colour.alpha == 0) return;
     const Rect visible = Common(Shifted(g, {x, y, width, height}), g->now.clip);
-    CallVirtual<void>(g->now.target, kImageFillRect, &visible, &g->now.colour, g->now.mode);
+    CallVirtual(g->now.target, &PictureTable::FillRect, &visible, &g->now.colour, g->now.mode);
 }
 REPLACE_VOID(0x59EB80, 16, Graphics_FillRect, ecx, s0, s1, s2, s3)
 
@@ -60,7 +62,7 @@ void Graphics_DrawRect(Graphics* g, int x, int y, int width, int height) {
     if (g->now.colour.alpha == 0) return;
     const Rect frame = Shifted(g, {x, y, width, height}), covered{frame.x, frame.y, width + 1, height + 1};
     if (Same(covered, Common(covered, g->now.clip))) {
-        CallVirtual<void>(g->now.target, kImageDrawRect, &frame, &g->now.colour, g->now.mode);
+        CallVirtual(g->now.target, &PictureTable::DrawRect, &frame, &g->now.colour, g->now.mode);
         return;
     }
     Graphics_FillRect(g, x, y, width + 1, 1);
@@ -87,7 +89,7 @@ REPLACE(0x59EDE0, 16, Graphics_ClipLine, ecx, s0, s1, s2, s3)
 
 void Graphics_DrawLine(Graphics* g, int x1, int y1, int x2, int y2) {
     PointD from{static_cast<double>(g->now.x) + x1, static_cast<double>(g->now.y) + y1}, to{static_cast<double>(g->now.x) + x2, static_cast<double>(g->now.y) + y2};
-    if (Graphics_ClipLine(g, &from.x, &from.y, &to.x, &to.y)) CallVirtual<void>(g->now.target, kImageDrawLine, from.x, from.y, to.x, to.y, &g->now.colour, g->now.mode);
+    if (Graphics_ClipLine(g, &from.x, &from.y, &to.x, &to.y)) CallVirtual(g->now.target, &PictureTable::DrawLine, from.x, from.y, to.x, to.y, &g->now.colour, g->now.mode);
 }
 REPLACE_VOID(0x59F080, 16, Graphics_DrawLine, ecx, s0, s1, s2, s3)
 
@@ -96,7 +98,7 @@ void Graphics_DrawImage(Graphics* g, Image* image, int x, int y) {
     if (IsScaled(g)) return Graphics_DrawImagePart(g, image, x, y, &whole);
     const int left = ShiftedX(g, x), top = ShiftedY(g, y);
     const Rect visible = Common({left, top, image->width, image->height}, g->now.clip), part{visible.x - left, visible.y - top, visible.width, visible.height};
-    if (!IsEmpty(part)) CallVirtual<void>(g->now.target, kImageBlt, image, visible.x, visible.y, &part, PictureColour(g), g->now.mode);
+    if (!IsEmpty(part)) CallVirtual(g->now.target, &PictureTable::Blt, image, visible.x, visible.y, &part, PictureColour(g), g->now.mode);
 }
 REPLACE_VOID(0x59F180, 12, Graphics_DrawImage, ecx, s0, s1, s2)
 
@@ -108,11 +110,11 @@ void Graphics_DrawImagePart(Graphics* g, Image* image, int x, int y, const Rect*
         const float height = Ceiling(static_cast<float>(static_cast<double>(g->now.scaleY) * part->height)), width = Ceiling(static_cast<float>(static_cast<double>(g->now.scaleX) * part->width));
         const float down = Floor(static_cast<float>((top - static_cast<double>(g->now.originY)) * g->now.scaleY)), across = Floor(static_cast<float>((left - static_cast<double>(g->now.originX)) * g->now.scaleX));
         const Rect to{static_cast<int>(static_cast<double>(g->now.originX) + across), static_cast<int>(static_cast<double>(g->now.originY) + down), static_cast<int>(width), static_cast<int>(height)};
-        Stretch(g, image, to, part, kImageStretchBlt);
+        Stretch(g, image, to, part, &PictureTable::StretchBlt);
         return;
     }
     const Rect visible = Common({left, top, part->width, part->height}, g->now.clip), source{part->x + visible.x - left, part->y + visible.y - top, visible.width, visible.height};
-    if (!IsEmpty(source)) CallVirtual<void>(g->now.target, kImageBlt, image, visible.x, visible.y, &source, PictureColour(g), g->now.mode);
+    if (!IsEmpty(source)) CallVirtual(g->now.target, &PictureTable::Blt, image, visible.x, visible.y, &source, PictureColour(g), g->now.mode);
 }
 REPLACE_VOID(0x59F2C0, 16, Graphics_DrawImagePart, ecx, s0, s1, s2, s3)
 
@@ -124,24 +126,24 @@ void Graphics_DrawImageMirror(Graphics* g, Image* image, int x, int y, const Rec
     const Rect visible = Common({left, top, part->width, part->height}, g->now.clip);
     const int cutAtRight = part->width - visible.width - (visible.x - left);
     const Rect source{part->x + cutAtRight, part->y + visible.y - top, visible.width, visible.height};
-    if (!IsEmpty(source)) CallVirtual<void>(g->now.target, kImageBltMirror, image, visible.x, visible.y, &source, PictureColour(g), g->now.mode);
+    if (!IsEmpty(source)) CallVirtual(g->now.target, &PictureTable::BltMirror, image, visible.x, visible.y, &source, PictureColour(g), g->now.mode);
 }
 REPLACE_VOID(0x59F560, 20, Graphics_DrawImageMirror, ecx, s0, s1, s2, s3, s4)
 
-void Graphics_DrawImagePartStretched(Graphics* g, Image* image, const Rect* to, const Rect* part) { Stretch(g, image, Shifted(g, *to), part, kImageStretchBlt); }
+void Graphics_DrawImagePartStretched(Graphics* g, Image* image, const Rect* to, const Rect* part) { Stretch(g, image, Shifted(g, *to), part, &PictureTable::StretchBlt); }
 REPLACE_VOID(0x59F850, 12, Graphics_DrawImagePartStretched, ecx, s0, s1, s2)
 
-void Graphics_DrawImageMirrorStretched(Graphics* g, Image* image, const Rect* to, const Rect* part, bool mirrored) { Stretch(g, image, Shifted(g, *to), part, mirrored ? kImageStretchBltMirror : kImageStretchBlt); }
+void Graphics_DrawImageMirrorStretched(Graphics* g, Image* image, const Rect* to, const Rect* part, bool mirrored) { Stretch(g, image, Shifted(g, *to), part, mirrored ? &PictureTable::StretchBltMirror : &PictureTable::StretchBlt); }
 REPLACE_VOID(0x59F6C0, 16, Graphics_DrawImageMirrorStretched, ecx, s0, s1, s2, s3)
 
 void Graphics_DrawImageStretched(Graphics* g, Image* image, int x, int y, int width, int height) {
     const Rect whole = WholeOf(image);
-    Stretch(g, image, Shifted(g, {x, y, width, height}), &whole, kImageStretchBlt);
+    Stretch(g, image, Shifted(g, {x, y, width, height}), &whole, &PictureTable::StretchBlt);
 }
 REPLACE_VOID(0x59F790, 20, Graphics_DrawImageStretched, ecx, s0, s1, s2, s3, s4)
 
 void Graphics_DrawImagePartF(Graphics* g, Image* image, float x, float y, const Rect* part) {
-    CallVirtual<void>(g->now.target, kImageBltF, image, x + g->now.x, y + g->now.y, part, &g->now.clip, PictureColour(g), g->now.mode);
+    CallVirtual(g->now.target, &PictureTable::BltF, image, x + g->now.x, y + g->now.y, part, &g->now.clip, PictureColour(g), g->now.mode);
 }
 REPLACE_VOID(0x59F9A0, 16, Graphics_DrawImagePartF, ecx, s0, s1, s2, s3)
 
@@ -152,7 +154,7 @@ void Graphics_DrawImageF(Graphics* g, Image* image, float x, float y) {
 REPLACE_VOID(0x59F900, 12, Graphics_DrawImageF, ecx, s0, s1, s2)
 
 void Graphics_DrawTrianglesTex(Graphics* g, Image* texture, const void* triangles, int count) {
-    CallVirtual<void>(g->now.target, kImageBltTriangles, texture, triangles, count, &g->now.clip, PictureColour(g), g->now.mode, g->now.x, g->now.y, g->now.linearBlend);
+    CallVirtual(g->now.target, &PictureTable::BltTrianglesTex, texture, triangles, count, &g->now.clip, PictureColour(g), g->now.mode, g->now.x, g->now.y, g->now.linearBlend);
 }
 REPLACE_VOID(0x59FA30, 12, Graphics_DrawTrianglesTex, ecx, s0, s1, s2)
 

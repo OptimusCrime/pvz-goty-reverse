@@ -1,4 +1,5 @@
 // The lines of a list: added, changed, taken out, sorted. Lists beside each other are the columns of one table and always change together (re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
@@ -13,7 +14,6 @@ inline void LineColours_Assign(Row<Colour>* colours, const Row<Colour>* from) { 
 
 namespace {
 constexpr int kNone = -1, kTextColour = 2;
-constexpr int kBarSetMost = 0x11C, kSortKey = 0x118;
 constexpr GameTextAt g_noText{0x6EDF14};  // what the other columns get for a new line
 constexpr GameTextAt g_fillLetter{0x6FBF48};  // in front of short sort keys
 template <class Act> void ForColumns(List* list, Act act) {  // from the first one on
@@ -21,7 +21,7 @@ template <class Act> void ForColumns(List* list, Act act) {  // from the first o
     for (; list; list = list->next) act(list);
 }
 void TellBar(List* list) {
-    if (list->bar) CallVirtual<void>(list->bar, kBarSetMost, static_cast<double>(list->lines.Count()));
+    if (list->bar) CallVirtual(list->bar, &ScrollbarTable::SetMaxValue, static_cast<double>(list->lines.Count()));
 }
 void InsertText(Row<Text>& lines, int line, const Text* text) {
     TextPlace done;
@@ -39,7 +39,7 @@ REPLACE(0x554710, 8, ListWidget_GetStringAt, ecx, s0, s1)
 
 void ListWidget_SetLine(List* list, int line, const Text* text) {
     String_AssignString(&list->lines.first[line], text);
-    Tell(list, slot::Mark);
+    Tell(list, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x554C00, 8, ListWidget_SetLine, ecx, s0, s1)
 
@@ -56,7 +56,7 @@ int ListWidget_AddLine(List* list, const Text* text, bool sorted) {
             if (column == list) InsertText(column->lines, line, text);
             else InsertText(column->lines, line, &static_cast<const Text&>(EmptyLine()));
             Row_Insert(column->lineColours, line, list->colours.first[kTextColour]);
-            Tell(column, slot::Mark);
+            Tell(column, &ContainerTable::MarkDirty);
         });
     } else {
         line = list->lines.Count();
@@ -64,7 +64,7 @@ int ListWidget_AddLine(List* list, const Text* text, bool sorted) {
             if (column == list) Lines_AddLast(&column->lines, text);
             else Lines_AddLast(&column->lines, &static_cast<const Text&>(EmptyLine()));
             Row_Insert(column->lineColours, column->lineColours.Count(), list->colours.first[kTextColour]);
-            Tell(column, slot::Mark);
+            Tell(column, &ContainerTable::MarkDirty);
         });
     }
     TellBar(list);
@@ -80,7 +80,7 @@ void ListWidget_RemoveLine(List* list, int line) {
             String_Free(lines.behind - 1);
             --lines.behind;
             Row_Erase(column->lineColours, line);
-            Tell(column, slot::Mark);
+            Tell(column, &ContainerTable::MarkDirty);
         });
     TellBar(list);
 }
@@ -92,7 +92,7 @@ void ListWidget_RemoveAll(List* list) {
         column->lines.behind = column->lines.first;
         column->lineColours.behind = column->lineColours.first;
         column->selected = column->hovered = kNone;
-        Tell(column, slot::Mark);
+        Tell(column, &ContainerTable::MarkDirty);
     });
     TellBar(list);
 }
@@ -108,7 +108,7 @@ Text* ListWidget_GetSortKey(List* list, Text* result, int line) {
     }
     if (!list->sortsBackwards && !list->next) return String_Copy(result, &key);
     OwnText others;
-    CallVirtual<Text*>(list->next, kSortKey, static_cast<Text*>(&others), line);
+    CallVirtual(list->next, &ListTable::GetSortKey, &others, line);
     return list->sortsBackwards ? String_ConcatText(result, &others, &key) : String_ConcatText(result, &key, &others);
 }
 REPLACE(0x553FF0, 8, ListWidget_GetSortKey, ecx, s0, s1)
@@ -138,7 +138,7 @@ void ListWidget_Sort(List* list, bool ascending) {
     for (int i = 0; i < count; ++i) {
         order[i] = i;
         OwnText key;
-        CallVirtual<Text*>(list, kSortKey, static_cast<Text*>(&key), i);
+        CallVirtual(list, &ListTable::GetSortKey, &key, i);
         String_AssignString(&keys[i], &key);
     }
     for (int round = 1; round < count; ++round)
@@ -161,7 +161,7 @@ void ListWidget_Sort(List* list, bool ascending) {
         }
         Lines_Assign(&column->lines, &lines);
         LineColours_Assign(&column->lineColours, &colours);
-        Tell(column, slot::Mark);
+        Tell(column, &ContainerTable::MarkDirty);
         Row_Destruct(colours);
         Lines_Destruct(&lines);
     });

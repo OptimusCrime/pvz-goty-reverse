@@ -1,6 +1,8 @@
 // The choice of plants: what may be chosen, the questions before the start, buttons and keys (re/seed_choice.md, re/intro.md).
+#include "framework/tables/game_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -118,14 +120,14 @@ void SeedChooser_KeyChar(SeedChooser* chooser, int letter) {
     const char typed = static_cast<char>(letter);
     if (chooser->state == kLooksAtLawn && IsOneOf(typed, ' ', '\r', '\x1B')) SeedChooser_EndLawnView(chooser);
     else if (chooser->app->developer && typed == '\x1B') SeedChooser_FillRandom(chooser);
-    else CallVirtual<void>(chooser->board, kWidgetLetter, letter);  // the board knows the typed words
+    else CallVirtual(chooser->board, &WidgetTable::KeyChar, letter);  // the board knows the typed words
 }
 REPLACE_VOID(0x495500, 4, SeedChooser_KeyChar, ecx, s0)
 
 void SeedChooser_MouseUp(SeedChooser* chooser, int x, int y, int clicks) {
     static_cast<void>(x), static_cast<void>(y);
     if (clicks != 1) return;
-    const auto press = [&](int number) { CallVirtual<void>(chooser, kSeedChoicePress, number); };
+    const auto press = [&](int number) { CallVirtual(chooser, &SeedChooserTable::ButtonReleased, number); };
     if (Usable(chooser->menu)) press(kMenu);
     else if (Usable(chooser->start)) press(kStart);
     else if (Usable(chooser->almanac)) press(kAlmanac);
@@ -136,7 +138,7 @@ REPLACE_VOID(0x494C90, 12, SeedChooser_MouseUp, ecx, s0, s1, s2)
 // A hand over what can be clicked, else the arrow; left alone while a dialog is open or the shovel is explained.
 void SeedChooser_UpdatePointer(SeedChooser* chooser) {
     App* const app = chooser->app;
-    if (CallVirtual<int>(app, kAppDialogCount) || IsOneOf(chooser->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn) || app->mode == Mode::Advert) return;
+    if (CallVirtual(app, &ProgramTable::GetDialogCount) || IsOneOf(chooser->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn) || app->mode == Mode::Advert) return;
     PlantKind plant = SeedChooser_SeedAt(chooser, chooser->pointerX, chooser->pointerY);
     if (plant != PlantKind::None) {
         const SeedPacket& packet = chooser->packets[static_cast<int>(plant)];

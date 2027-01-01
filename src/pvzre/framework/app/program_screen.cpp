@@ -1,4 +1,6 @@
 // The window, and what is drawn into it once the updates are done (re/framework_app.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/dialog_record.h"
 #include "layout.h"
 #include <cstdlib>
@@ -29,8 +31,6 @@ inline bool WindowManager_Draw(WindowManager* windows) { return Same<bool>(Widge
 inline void* Device_ScreenPicture(DrawDevice* device) { return Same<void*>(graphics::DDInterface_GetScreenImage, device); }
 inline DrawDevice* Device_Construct(void* room, Program* program) { return Same<DrawDevice*>(graphics::DDInterface_Construct, room, program); }
 inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
-constexpr int kReleaseEverything = 0x28;  // in the table of the windows
-constexpr int kShowFrame = 0x170;         // in that of the program
 struct SmallPicture {
     char unknown0[0x24];
     int width;                                // 0x24
@@ -79,7 +79,7 @@ bool SexyAppBase_DrawDirtyStuff(Program* program) {
     constexpr std::uint32_t kSecond = 1000;
     const RandomForbidden forbidden;
     if (GameVariable<const bool>(0x731CF4)) {  // the screen was lost
-        CallVirtual<void>(program, kShowFrame, 0);
+        CallVirtual(program, &ProgramTable::Redraw, nullptr);
         return NothingDrawn(program);
     }
     MakeNumbers(program);
@@ -105,7 +105,7 @@ bool SexyAppBase_DrawDirtyStuff(Program* program) {
     }
     const std::uint32_t before = Now();
     program->shownAt = before;
-    CallVirtual<void>(program, kShowFrame, 0);
+    CallVirtual(program, &ProgramTable::Redraw, nullptr);
     SexyAppBase_CountTime(program);
     const std::uint32_t after = Now();
     program->showingTime = after - before;
@@ -177,7 +177,7 @@ void SayColorsAndEnd(Program* program) {
         LocalText english("Please set your desktop color depth to 16 bit.");
         LocalText key("PLEASE_SET_COLOR_DEPTH");
         LocalText shown([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
-        CallVirtual<void>(program, slot::Box, &shown);
+        CallVirtual(program, &ProgramTable::Popup, &shown);
     }
     SexyAppBase_ExitProgram(program, 1);
 }
@@ -190,7 +190,7 @@ void SayFailedAndEnd(Program* program, int answer) {
         LocalText shown([&](Text* t) { String_CopyForPath(t, &details); });
         LocalText named([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
         LocalText whole([&](Text* t) { String_ConcatText(t, &named, &shown); });
-        CallVirtual<void>(program, slot::Box, &whole);
+        CallVirtual(program, &ProgramTable::Popup, &whole);
     }
     SexyAppBase_ExitProgram(program, 1);
 }
@@ -224,13 +224,13 @@ void SexyAppBase_MakeWindow(Program* program) {
         if (program->onlyWindowed) SayColorsAndEnd(program);
         else {
             program->onlyFullScreen = true;
-            CallVirtual<void>(program, slot::SwitchWindowed, 0);
+            CallVirtual(program, &ProgramTable::SwitchWindowed, false);
         }
         return;
     }
     if (!program->windowed && (answer == kNoScreen || answer == kNoSize)) {
         program->onlyWindowed = true;
-        CallVirtual<void>(program, slot::SwitchWindowed, 1);
+        CallVirtual(program, &ProgramTable::SwitchWindowed, true);
     } else if (answer == k3dFailed || (answer != kGood && SexyAppBase_Is3D(program))) {
         SexyAppBase_Set3DAcceleration(program, false, true);
         return;
@@ -239,15 +239,15 @@ void SexyAppBase_MakeWindow(Program* program) {
     program->active = Call<void*>(kActiveWindow) == program->window;
     program->unknown540 = false;
     if (program->minimized) {
-        if (program->mutesInBack) CallVirtual<void>(program, slot::Unmute, 1);
+        if (program->mutesInBack) CallVirtual(program, &ProgramTable::Unmute, true);
         program->minimized = false;
         wasActive = program->active;
         SexyAppBase_RehupFocus(program);
     }
     if (wasActive != program->active) SexyAppBase_RehupFocus(program);
-    CallVirtual<void>(program, slot::Drawing);
+    CallVirtual(program, &ProgramTable::ReInitImages);
     program->windows->picture = Device_ScreenPicture(program->device);
-    CallVirtual<void>(program->windows, kReleaseEverything);
+    CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
     Call<int>(kStartTimer, program->window, kTimerNumber, program->stepTime, 0);
 }
 REPLACE_VOID(0x5DB2B0, 0, SexyAppBase_MakeWindow, ecx)

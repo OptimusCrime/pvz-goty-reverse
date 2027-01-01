@@ -1,4 +1,5 @@
 // The achievements' page beside the menu, and the title screen: made and ended (re/screens_detail.md).
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "framework/library.h"
 #include "game/screens/title_shared.h"
@@ -79,7 +80,7 @@ void* TitleScreen_Construct(void* place, App* app) {
 REPLACE(0x49C1F0, 8, TitleScreen_Construct, s0, s1)
 
 // The empty widget over a screen
-void ScreenOverlay_Draw(ScreenOverlay* overlay, Graphics* g) { CallVirtual<void>(overlay->owner, slot::DrawOverlay, g); }
+void ScreenOverlay_Draw(ScreenOverlay* overlay, Graphics* g) { CallVirtual(overlay->owner, &WidgetTable::DrawOverlay, g); }
 REPLACE_VOID(0x437880, 4, ScreenOverlay_Draw, ecx, s0)
 ScreenOverlay* ScreenOverlay_Delete(ScreenOverlay* overlay, int flags) {
     Widget_Destruct(overlay);

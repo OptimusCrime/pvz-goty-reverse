@@ -1,4 +1,5 @@
 // The manager of the sounds: 256 places for files, 32 voices at once (re/framework_sound.md).
+#include "framework/tables/sound_tables.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -16,10 +17,10 @@ constexpr GamePlace<void> kManagerBaseTable{0x702BC4};
 constexpr int kFmodClose = 0x14, kSharedPriority = 1;
 
 void Remove(Voice*& place) {
-    if (Voice* voice = place) CallVirtual<void>(voice, kVoiceDelete, 1);
+    if (Voice* voice = place) CallVirtual(voice, &VoiceTable::Delete, 1);
     place = nullptr;
 }
-bool IsFree(Voice* voice) { return CallVirtual<bool>(voice, kVoiceGivenUp); }
+bool IsFree(Voice* voice) { return CallVirtual(voice, &VoiceTable::IsReleased); }
 }  // namespace
 
 
@@ -112,19 +113,18 @@ Voice* DSoundManager_GetSoundInstance(SoundManager* manager, unsigned sound) {
             return nullptr;
         }
     }
-    CallVirtual<void>(voice, kVoiceBasePan, manager->basePans[sound]);
-    CallVirtual<void>(voice, kVoiceBaseVolume, manager->baseVolumes[sound]);
+    CallVirtual(voice, &VoiceTable::SetBasePan, manager->basePans[sound]);
+    CallVirtual(voice, &VoiceTable::SetBaseVolume, manager->baseVolumes[sound]);
     return voice;
 }
 REPLACE(0x62ACE0, 4, DSoundManager_GetSoundInstance, ecx, s0)
 
 // The place that has the file, else the highest free one, where it is loaded; -1: none is free, or it can not be loaded.
 int DSoundManager_LoadSoundByName(SoundManager* manager, Text* name) {
-    constexpr int kLoadInto = 0xC;
     for (int i = 0; i < kSounds; i++)
         if (String_Equal(&manager->names[i], name)) return i;
     for (int i = kSounds - 1; i >= 0; i--)
-        if (!manager->sounds[i]) return CallVirtual<bool>(manager, kLoadInto, i, name) ? i : -1;
+        if (!manager->sounds[i]) return CallVirtual(manager, &SoundManagerTable::LoadSound, i, name) ? i : -1;
     return -1;
 }
 REPLACE(0x629F00, 4, DSoundManager_LoadSoundByName, ecx, s0)
@@ -171,7 +171,7 @@ void DSoundManager_StopAllSounds(SoundManager* manager) {
     for (int i = 0; i < kVoices; i++) {
         if (!manager->voices[i]) continue;
         const bool endsItself = manager->voices[i]->endsItself;
-        CallVirtual<void>(manager->voices[i], kVoiceStop);
+        CallVirtual(manager->voices[i], &VoiceTable::Stop);
         manager->voices[i]->endsItself = endsItself;
     }
 }

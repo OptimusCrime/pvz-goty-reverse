@@ -1,4 +1,6 @@
 // The program from its first picture to its last, the choice of the music library, and the keys for those who made it (re/framework_app.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
@@ -29,7 +31,6 @@ inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>
 inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(BassMusicInterface_Construct, music, window); }
 inline void Timer_Start(void* timer) { return Same<void>(PerfTimer_Start, timer); }
 
-namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
 constexpr int kMillisecondsInSecond = 1000;
 
 void Tell(const char* pattern, int number) {
@@ -60,7 +61,7 @@ void SwitchNumbers(Program* program, bool shift) {
     } else {
         program->showsNumbers = !program->showsNumbers;
     }
-    CallVirtual<void>(program->windows, place::WindowsDirty);
+    CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
     if (!program->showsNumbers) return;
     Timer_Start(GameAddress(0x7E2CE8));
     GameVariable<int>(0x731318) = 0;
@@ -73,7 +74,7 @@ void SwitchCard(Program* program) {
     Library_PrintWord(words, "3D-Mode: %s", SexyAppBase_Is3D(program) ? "ON" : "OFF");
     {
         LocalText heading("Mode Switch"), text(words);
-        CallVirtual<int>(program, place::Message, static_cast<Text*>(&text), static_cast<Text*>(&heading), 0);
+        CallVirtual(program, &ProgramTable::MessageBox, &text, &heading, 0);
     }
     program->lastDrawn = Call<std::uint32_t>(kTime);
 }
@@ -86,7 +87,7 @@ void SwitchMeasuring(Program* program) {
     Perf_End();
     {
         LocalText heading("Perf Results"), results([](Text* t) { Perf_GetResults(t); }), text(Letters(results));
-        CallVirtual<int>(program, place::Message, static_cast<Text*>(&text), static_cast<Text*>(&heading), 0);
+        CallVirtual(program, &ProgramTable::MessageBox, &text, &heading, 0);
     }
     SexyAppBase_ForgetLateTime(program, false);
 }
@@ -105,14 +106,14 @@ void SexyAppBase_Start(Program* program) {
     program->lastDrawn = startedAt;
     program->movedAt = startedAt;
     program->timerAt = startedAt;
-    CallVirtual<void>(program, place::WholeLoop);
+    CallVirtual(program, &ProgramTable::RunMessages);
     SexyAppBase_ProcessSafeDeleteList(program);
     program->running = false;
     SexyAppBase_WaitForLoadingThread(program);
     TellNumbers(program, startedAt);
     Call<int>(kEndTime, kFinestTime);
-    CallVirtual<void>(program, place::AfterLoop);
-    CallVirtual<void>(program, slot::KeepSettings);
+    CallVirtual(program, &ProgramTable::MaybeShowAd);
+    CallVirtual(program, &ProgramTable::WriteRegistry);
 }
 REPLACE_VOID(0x5DD5A0, 0, SexyAppBase_Start, ecx)
 

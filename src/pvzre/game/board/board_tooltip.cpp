@@ -1,9 +1,9 @@
 // The small sign at the pointer (re/board_life.md, re/playing.md). Keys are addresses of the names of texts in the original.
+#include "framework/tables/program_table.h"
 #include "framework/widgets/widget_records.h"
 #include "framework/misc/text_print.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_CanInteract(Board* board);
@@ -172,7 +172,7 @@ void ShowInPlay(Board* board, int x, int y) {
 void Board_UpdateToolTip(Board* board) {
     App& app = *board->app;
     const WidgetManager& keys = *app.windows;
-    if (keys.mouseInside && app.active && board->frozenFor <= 0 && CallVirtual<int>(&app, kAppDialogCount) <= 0 && app.state != AppState::Lost) {
+    if (keys.mouseInside && app.active && board->frozenFor <= 0 && CallVirtual(&app, &ProgramTable::GetDialogCount) <= 0 && app.state != AppState::Lost) {
         const int x = keys.mouseX - board->place.x, y = keys.mouseY - board->place.y;
         if (app.state == AppState::Intro) return ShowZombie(board, x, y);
         if (Board_CanInteract(board)) return ShowInPlay(board, x, y);

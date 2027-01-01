@@ -13,7 +13,6 @@ enum DrawingCall : int { kMakeClipper = 0x10, kShowOrdinarySurface = 0x28, kAskF
 enum WindowSurfaceCall : int { kSurfaceFlip = 0x2C, kSurfaceNext = 0x30, kSurfaceSetClipper = 0x70 };
 constexpr int kClipperSetWindow = 0x20;
 enum Cooperation : int { kOrdinaryWindow = 8, kWholeScreen = 0x11 };  // the second: exclusive, over the whole screen
-enum WindowImageCall : int { kImageClear = 0x80, kImageFillWith = 0x94, kImageSetSurface = 0xC4 };
 enum SurfaceAbility : int { kBackSurface = 4, kOfSeveral = 8, kFlips = 0x10, kOffScreen = 0x40, kPrimary = 0x200, kInMainMemory = 0x800, kFor3D = 0x2000, kInVideoMemory = 0x4000 };
 constexpr int kWrongPixels = static_cast<int>(0x88760091);  // DirectDraw's word for a format that is not taken
 constexpr int kNow = 0x1000000;  // the surface is waited for

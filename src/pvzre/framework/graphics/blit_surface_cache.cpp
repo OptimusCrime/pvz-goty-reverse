@@ -1,4 +1,5 @@
 // Pictures in the memory shared with other games (re/framework_drawing.md). The game switches that off at its start.
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/blit_surface.h"
 #include "framework/library.h"
 #include "framework/misc/shared_cache.h"
@@ -85,7 +86,7 @@ void DDImage_WriteToCache(SurfacePicture* picture, const Text* path, const Text*
         to.Bytes(picture->colours, kPaletteBytes);
         to.Bytes(picture->numbers, PixelsOf(picture));
     } else {
-        CallVirtual<void*>(picture, kPictureGetBits);
+        CallVirtual<void*>(picture, &MemoryPictureTable::GetBits);
         to.Bytes(picture->bits, PixelsOf(picture) * static_cast<int>(sizeof(std::uint32_t)));
     }
     to.Write(picture->columns, picture->rows);

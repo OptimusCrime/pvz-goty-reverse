@@ -1,7 +1,8 @@
 // The files that the service keeps, and the move of all players there or back (re/user_file.md, re/screens.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
-#include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
@@ -24,7 +25,7 @@ void EraseList(App* app) {
 
 // A copy stays in a folder of its own, whether the service took the file or not.
 bool Cloud_Write(const Text* name, const int* size, const void* data) {
-    const bool taken = Storage() && CallVirtual<bool>(Storage(), kStorageWrite, Letters(name), data, *size);
+    const bool taken = Storage() && CallForeign<bool>(Storage(), kStorageWrite, Letters(name), data, *size);
     {
         MadeText folder;
         AppData_GetFolder(&folder);
@@ -47,10 +48,10 @@ REPLACE(0x498440, 12, Cloud_Write, s0, s1, s2)
 
 // Puts a file of the cloud on the disk under the same name.
 bool Cloud_Read(const Text* name, void* cloud) {
-    if (!Storage() || !CallVirtual<bool>(Storage(), kStorageHas, Letters(name))) return false;
-    const int size = CallVirtual<int>(Storage(), kStorageSize, Letters(name));
+    if (!Storage() || !CallForeign<bool>(Storage(), kStorageHas, Letters(name))) return false;
+    const int size = CallForeign<int>(Storage(), kStorageSize, Letters(name));
     void* const data = Library_NewArray(size);
-    const bool read = CallVirtual<int>(Storage(), kStorageRead, Letters(name), data, size) != 0;
+    const bool read = CallForeign<int>(Storage(), kStorageRead, Letters(name), data, size) != 0;
     if (read) {
         OwnBuffer buffer;
         Buffer_SetData(&buffer, data, size);
@@ -75,7 +76,7 @@ Text* Cloud_FileName(Text* result, const int* number) {
         String_FromC(result, g_noLetters);
         return result;
     }
-    const LettersCopy name(CallVirtual<const char*>(Storage(), kStorageName, *number, &size));
+    const LettersCopy name(CallForeign<const char*>(Storage(), kStorageName, *number, &size));
     MadeText copy;
     String_CopyForPath(&copy, &name);
     String_FromC(result, Letters(&copy));
@@ -85,8 +86,8 @@ REPLACE(0x4987E0, 4, Cloud_FileName, edi, s0)
 
 int PlayerList_CloudRoom(CloudRoom* cloud) {
     cloud->room = cloud->free = 0;
-    cloud->files = CallVirtual<int>(Storage(), kStorageCount);
-    CallVirtual<bool>(Storage(), kStorageRoom, &cloud->room, &cloud->free);
+    cloud->files = CallForeign<int>(Storage(), kStorageCount);
+    CallForeign<bool>(Storage(), kStorageRoom, &cloud->room, &cloud->free);
     return cloud->files;
 }
 REPLACE(0x471BB0, 0, PlayerList_CloudRoom, esi)
@@ -123,7 +124,7 @@ void App_AskCloudConflict(App* app) {
         MadeText words, heading;
         Text_Translate(&words, "[STEAM_CLOUD_CONFLICT_MESSAGE]");
         Text_Translate(&heading, "[STEAM_CLOUD_UPLOAD_HEADER]");
-        dialog = CallVirtual<void*>(app, kAppAsk, kCloudConflict, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kThreeButtons);
+        dialog = CallVirtual(app, &ProgramTable::ShowDialogText, kCloudConflict, true, &heading, &words, &foot, kThreeButtons);
     }
     struct Named { ButtonWidget* BaseDialog::*button; const char* name; };
     for (const auto& [button, name] : {Named{&BaseDialog::left, "[STEAM_CLOUD_CONFLICT_LOCAL_BUTTON]"}, Named{&BaseDialog::right, "[STEAM_CLOUD_CONFLICT_CLOUD_BUTTON]"}, Named{&BaseDialog::last, "[STEAM_CLOUD_CONFLICT_CANCEL_BUTTON]"}}) {
@@ -131,7 +132,7 @@ void App_AskCloudConflict(App* app) {
         Text_Translate(&words, name);
         String_AssignPart(&(static_cast<BaseDialog*>(dialog)->*button)->label, &words, 0, -1);
     }
-    const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
+    const int answer = CallVirtual(dialog, &DialogTable::WaitForResult, true);
     if (answer == kKeepDisk) {
         PlayerList_Load(app->players, true);
         App_MoveUsersToCloud(app);

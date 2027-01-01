@@ -1,4 +1,6 @@
 // The program and Windows: its pointer, pages in the browser, and loading a group of resources while the title moves on (re/data_details.md, re/resources.md).
+#include "framework/tables/file_tables.h"
+#include "framework/tables/program_table.h"
 #include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
@@ -24,7 +26,6 @@ using definitions::Resources_LoadGroupByName;
 
 namespace {
 constexpr int kBrowserNotice = 11, kAlways = 1, kNoButton = 0, kOneButton = 4;
-constexpr int kAsk = 0x120, kEndDialog = 0x134, kDrawMarked = 0x16C, kResourceError = 0x1AC, kStartGroup = 0x38;  // places in the tables of functions
 
 enum class Pointer : int { Arrow = 0, Hand = 1, Dragging = 2, Words = 3, Forbidden = 4, SizeAll = 5, SizeRising = 6, SizeUpDown = 7, SizeFalling = 8, SizeSideways = 9, Wait = 10, None = 11, Own = 12 };
 // Windows' own pointers, by its numbers.
@@ -58,7 +59,7 @@ void* PointerFor(App* app) {
 }
 void Notice(App* app, const char* headingName, const Text& words, const char* footName, int buttons) {
     const OwnText foot(footName), heading(headingName);
-    CallVirtual<void*>(app, kAsk, kBrowserNotice, kAlways, static_cast<const Text*>(&heading), &words, static_cast<const Text*>(&foot), buttons);
+    CallVirtual(app, &ProgramTable::ShowDialogText, kBrowserNotice, kAlways, &heading, &words, &foot, buttons);
 }
 }  // namespace
 
@@ -68,7 +69,7 @@ REPLACE_VOID(0x45B1F0, 0, GameApp_UpdatePointer, ecx)
 // When the browser did not open: the address can be pasted into it by hand.
 void GameApp_OpenBrowser(App* app, const Text* page) {
     SexyAppBase_URLOpenFailed(app, page);
-    CallVirtual<bool>(app, kEndDialog, kBrowserNotice);
+    CallVirtual(app, &ProgramTable::CloseDialog, kBrowserNotice);
     SexyAppBase_CopyToClipboard(app, page);
     MadeText words;
     {
@@ -87,7 +88,7 @@ bool GameApp_ShowOpeningBrowser(App* app, const Text* page, bool ends) {
         const OwnText words("[OPENING_BROWSER]");
         Notice(app, "[OPENING_BROWSER]", words, "", kNoButton);
     }
-    CallVirtual<void>(app, kDrawMarked);
+    CallVirtual(app, &ProgramTable::DrawDirtyStuff);
     return SexyAppBase_OpenURL(app, page, ends);
 }
 REPLACE(0x4582B0, 8, GameApp_ShowOpeningBrowser, ecx, s0, s1)
@@ -101,7 +102,7 @@ void App_LoadGroupWithProgress(App* app, const char* group, int step) {
     const auto stops = [app, now] { return now(app->closing); };
     {
         const OwnText name(group);
-        CallVirtual<void>(resources(), kStartGroup, static_cast<const Text*>(&name));
+        CallVirtual(resources(), &ResourceManagerTable::StartLoading, &name);
     }
     while (!closed() && !stops() && !now(app->endsSoon) && Pictures_LoadNext(g_newRecordsApp->resources)) app->loadingDone += step;
     if (closed() || stops()) return;
@@ -110,7 +111,7 @@ void App_LoadGroupWithProgress(App* app, const char* group, int step) {
         ResourceManager_CountAll(resources(), &name);  // for a line in a log that is gone
         return;
     }
-    CallVirtual<void>(app, kResourceError, 0);
+    CallVirtual(app, &ProgramTable::ResourceError, false);
     app->endsSoon = true;
 }
 REPLACE_VOID(0x4578F0, 8, App_LoadGroupWithProgress, edi, s0, s1)

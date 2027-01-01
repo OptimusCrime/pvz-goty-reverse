@@ -1,7 +1,8 @@
 // The main menu lives: what moves by itself, keys, clicks and buttons (re/screens.md, re/screens_detail.md).
 #include <cmath>
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game/effects/effects.h"
-#include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 
 namespace pvzre {
@@ -126,7 +127,7 @@ REPLACE_VOID(0x450360, 12, MainMenu_TrackOffset, eax, edi, s0, s1, s2)
 
 void MainMenu_Update(MainMenu* menu) {
     Widget_Update(menu);
-    CallVirtual<void>(menu, kWidgetMark);  // to be drawn
+    CallVirtual(menu, &ContainerTable::MarkDirty);  // to be drawn
     GameSelector_ShowTrophyToolTip(menu);
     if (menu->slideTime > 0) {
         const int y = Curve_WholeNumber(kMenuSlide, 0, menu->slideTime, menu->slideFromY, menu->slideToY, kSmoothCurve);
@@ -138,7 +139,7 @@ void MainMenu_Update(MainMenu* menu) {
     if (Particles* const leaves = app->effects->particles->systems.Find(menu->leaves)) Particles_UpdateSystem(leaves);
     if (menu->starting) {
         if (++menu->startTime > kStartsAfter) return LeaveForAdventure(menu);
-        CallVirtual<void>(menu->adventure, kWidgetSetColour, kPictureColour, menu->startTime % 20 < 10 ? &kDark : &g_white);
+        CallVirtual(menu->adventure, &WidgetTable::SetColor, kPictureColour, menu->startTime % 20 < 10 ? &kDark : &g_white);
         if (menu->startTime == kLaughAt) PlaySample(app, g_soundLaugh);
     }
     Animation* const body = AnimationOf(menu, menu->animation);
@@ -146,7 +147,7 @@ void MainMenu_Update(MainMenu* menu) {
         if (menu->manager) WidgetManager_RefreshMouse(AsManager(menu->manager));
         if (body->loops > 0) EndOpening(menu, body);
     } else if (menu->sign == kSignWaits) {
-        if (!CallVirtual<void*>(app, kAppFindDialog, kNewPlayerDialog)) SignFalls(menu, body);
+        if (!CallVirtual<void*>(app, &ProgramTable::GetDialog, kNewPlayerDialog)) SignFalls(menu, body);
     } else if (menu->sign == kSignFalls && body->loops > 0) menu->sign = kSignHangs;
 
     MoveClouds(menu);
@@ -303,7 +304,7 @@ void GameSelector_StartAdventure(MainMenu* menu) {
     PlaySample(app, g_soundLost);
     menu->starting = true;
     for (PictureButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->options, menu->quit, menu->help, menu->changePlayer, menu->store, menu->almanac, menu->survival, menu->garden, menu->faces, menu->achievements})
-        CallVirtual<void>(button, kWidgetDisable, 1);  // does nothing any more
+        CallVirtual(button, &WidgetTable::SetDisabled, true);  // does nothing any more
     Animation* const hand = App_AddReanim(app, -70, 10, 0, kHand);
     hand->loop = kOnce;
     menu->hand = hand->id;

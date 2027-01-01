@@ -1,4 +1,5 @@
 // Where the game begins: Steam, the app, the folder with the files, its three steps of life and its end (re/startup.md).
+#include "framework/tables/program_table.h"
 #include "game_data.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
@@ -11,7 +12,7 @@ App* GameApp_Construct(App* app);
 
 namespace {
 constexpr std::uint32_t kServiceStart = 0x6D547C, kServiceClient = 0x6D5490;  // of Steam
-constexpr int kSetWarnings = 0x54, kStep1Prepare = 0xC4, kStep2Run = 0xC0, kStep3End = 0xA8, kDeleteApp = 0x44;  // places in the tables of functions
+constexpr int kSetWarnings = 0x54;  // places in the tables of functions
 constexpr int kFolderOfFiles = 0x98;
 constexpr int kNoWindow = 0, kPlainBox = 0;
 constexpr GameTextAt kNoServiceHeading{0x6F9530};
@@ -40,16 +41,16 @@ void __cdecl IgnoreWarning(int, const char*) {}  // what is left of a log
 int Game_Main(void*, void*, char*, int) {
     if (windows::Call<bool>(kServiceStart)) {
         g_serviceRuns = true;
-        CallVirtual<void>(windows::Call<void*>(kServiceClient), kSetWarnings, PLACE_OF(0x523660, IgnoreWarning));
+        CallForeign<void>(windows::Call<void*>(kServiceClient), kSetWarnings, PLACE_OF(0x523660, IgnoreWarning));
     } else windows::Call<int>(windows::kMessageBox, kNoWindow, kNoServiceWords.Letters(), kNoServiceHeading.Letters(), kPlainBox);
     HandOverTables();
     g_app = GameApp_Construct(static_cast<App*>(Library_New(sizeof(App))));
     const bool isAbove = !IsThere(LocalText(kResourceList)) && IsThere(LocalText(kResourceListAbove));
     String_AssignC(reinterpret_cast<Text*>(reinterpret_cast<char*>(g_app) + kFolderOfFiles), isAbove ? ".." : ".");
-    CallVirtual<void>(g_app, kStep1Prepare);
-    CallVirtual<void>(g_app, kStep2Run);
-    const int left = CallVirtual<int>(g_app, kStep3End);
-    return g_app ? CallVirtual<int>(g_app, kDeleteApp, 1) : left;
+    CallVirtual(g_app, &ProgramTable::Init);
+    CallVirtual(g_app, &ProgramTable::Start);
+    CallVirtual(g_app, &ProgramTable::Shutdown);
+    return g_app ? static_cast<int>(reinterpret_cast<std::intptr_t>(CallVirtual(g_app, &ProgramTable::Delete, 1))) : 0;
 }
 REPLACE(0x4534F0, 16, Game_Main, s0, s1, s2, s3)
 }  // namespace pvzre

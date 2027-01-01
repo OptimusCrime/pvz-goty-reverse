@@ -1,4 +1,6 @@
 // The rounds through all widgets: updating and drawing (re/framework_widgets.md).
+#include "framework/tables/picture_tables.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 
@@ -37,21 +39,21 @@ REPLACE_VOID(0x54DA30, 0, WidgetContainer_Update, ecx)
 
 void WidgetContainer_UpdateAll(Widget* widget, RoundFlags* flags) {
     const OwnFlags own(flags, widget->flagChange);
-    if (flags->Now() & kFlagMark) Tell(widget, slot::Mark);
+    if (flags->Now() & kFlagMark) Tell(widget, &ContainerTable::MarkDirty);
     WidgetManager* manager = widget->manager;
     if (!manager) return;
     if (flags->Now() & kFlagUpdate && widget->updateSeen != manager->root.updates) {
         widget->updateSeen = manager->root.updates;
-        Tell(widget, slot::Update);
+        Tell(widget, &ContainerTable::Update);
     }
-    ForChildren(*widget, flags, [manager] { return manager; }, [flags](Widget* child) { CallVirtual<void>(child, slot::UpdateAll, flags); });
+    ForChildren(*widget, flags, [manager] { return manager; }, [flags](Widget* child) { CallVirtual(child, &ContainerTable::UpdateAll, flags); });
 }
 REPLACE_VOID(0x54DA50, 4, WidgetContainer_UpdateAll, ecx, s0)
 
 void WidgetContainer_UpdateAllF(Widget* widget, RoundFlags* flags, float part) {
     const OwnFlags own(flags, widget->flagChange);
-    if (flags->Now() & kFlagUpdate) CallVirtual<void>(widget, slot::UpdateF, part);
-    ForChildren(*widget, flags, [widget] { return widget->manager; }, [=](Widget* child) { CallVirtual<void>(child, slot::UpdateAllF, flags, part); });
+    if (flags->Now() & kFlagUpdate) CallVirtual(widget, &ContainerTable::UpdateF, part);
+    ForChildren(*widget, flags, [widget] { return widget->manager; }, [=](Widget* child) { CallVirtual(child, &ContainerTable::UpdateAllF, flags, part); });
 }
 REPLACE_VOID(0x54DCA0, 8, WidgetContainer_UpdateAllF, ecx, s0, s1)
 
@@ -60,12 +62,12 @@ void WidgetContainer_DrawAll(Widget* widget, RoundFlags* flags, Graphics* paper)
     const OwnFlags own(flags, widget->flagChange);
     if (widget->cutsToSize && flags->Now() & kFlagCut) Graphics_ClipRect(paper, 0, 0, widget->place.width, widget->place.height);
     if (!widget->children.count) {
-        if (flags->Now() & kFlagDraw) CallVirtual<void>(widget, slot::Draw, paper);
+        if (flags->Now() & kFlagDraw) CallVirtual(widget, &ContainerTable::Draw, paper);
         return;
     }
     if (flags->Now() & kFlagDraw) {
         Graphics_PushState(paper);
-        CallVirtual<void>(widget, slot::Draw, paper);
+        CallVirtual(widget, &ContainerTable::Draw, paper);
         Graphics_PopState(paper);
     }
     for (Node* node = widget->children.First(); node != widget->children.end; node = node->next) {
@@ -74,16 +76,16 @@ void WidgetContainer_DrawAll(Widget* widget, RoundFlags* flags, Graphics* paper)
         if (child == widget->manager->modal) flags->reachedModal = true;
         PaperCopy moved(paper);
         Graphics_Translate(&moved, child->place.x, child->place.y);
-        CallVirtual<void>(child, slot::DrawAll, flags, static_cast<Graphics*>(&moved));
+        CallVirtual(child, &ContainerTable::DrawAll, flags, &moved);
         child->marked = false;
     }
 }
 REPLACE_VOID(0x54DE80, 8, WidgetContainer_DrawAll, ecx, s0, s1)
 
 void WidgetContainer_SystemColoursChangedAll(Widget* widget) {
-    Tell(widget, slot::ColoursChanged);
+    Tell(widget, &ContainerTable::SystemColoursChanged);
     if (widget->children.count) ++g_widgetsDepth;
-    for (Node* node = widget->children.First(); node != widget->children.end; node = node->next) Tell(node->value, slot::ColoursChangedAll);
+    for (Node* node = widget->children.First(); node != widget->children.end; node = node->next) Tell(node->value, &ContainerTable::SystemColoursChangedAll);
 }
 REPLACE_VOID(0x54E1F0, 0, WidgetContainer_SystemColoursChangedAll, ecx)
 
@@ -101,7 +103,7 @@ bool WidgetManager_UpdateFrame(WidgetManager* manager) {
     RoundFlags flags;
     WidgetManager_StartFlags(manager, &flags);
     manager->root.updateSeen = ++manager->root.updates;
-    CallVirtual<void>(manager, slot::UpdateAll, &flags);
+    CallVirtual(manager, &ContainerTable::UpdateAll, &flags);
     return manager->root.marked;
 }
 REPLACE(0x54F640, 0, WidgetManager_UpdateFrame, ecx)
@@ -109,7 +111,7 @@ REPLACE(0x54F640, 0, WidgetManager_UpdateFrame, ecx)
 bool WidgetManager_UpdateFrameF(WidgetManager* manager, float part) {
     RoundFlags flags;
     WidgetManager_StartFlags(manager, &flags);
-    CallVirtual<void>(manager, slot::UpdateAllF, &flags, part);
+    CallVirtual(manager, &ContainerTable::UpdateAllF, &flags, part);
     return manager->root.marked;
 }
 REPLACE(0x54F690, 4, WidgetManager_UpdateFrameF, ecx, s0)
@@ -131,7 +133,7 @@ void WidgetManager_DrawOverlays(WidgetManager* manager, int upTo) {
             Graphics_Translate(&paper, widget->place.x, widget->place.y);
             Graphics_SetFastStretch(&paper, !paper.Flag(kDrawnByCard));
             Graphics_SetLinearBlend(&paper, paper.Flag(kDrawnByCard));
-            CallVirtual<void>(widget, slot::DrawOverlayOf, static_cast<Graphics*>(&paper), order);
+            CallVirtual(widget, &WidgetTable::DrawOverlayWithPriority, &paper, order);
             manager->overlays.first[i].widget = nullptr;
         }
         manager->firstOverlay = next;
@@ -146,7 +148,6 @@ REPLACE_VOID(0x54E790, 4, WidgetManager_DrawOverlays, ecx, s0)
 
 // Every widget with a mark and its children, on a paper of its own, then the second drawings. Says if anything was drawn.
 bool WidgetManager_Draw(WidgetManager* manager) {
-    constexpr int kLock = 0xBC, kUnlock = 0xC0;
     Chain<Widget*>& children = manager->root.children;
     RoundFlags flags;
     WidgetManager_StartFlags(manager, &flags);
@@ -158,7 +159,7 @@ bool WidgetManager_Draw(WidgetManager* manager) {
     PaperCopy screen(manager->picture);
     manager->drawingOn = &screen;
     void* picture = Library_CastTo(manager->picture, 0, g_pictureKind, g_cardPictureKind, 0);
-    const bool locked = picture && CallVirtual<bool>(picture, kLock);
+    const bool locked = picture && CallVirtual(picture, &SurfacePictureTable::LockSurface);
     if (marked > 0) {
         PaperCopy moved(static_cast<const Graphics*>(&screen));
         Graphics_Translate(&moved, -manager->canvas.x, -manager->canvas.y);
@@ -171,13 +172,13 @@ bool WidgetManager_Draw(WidgetManager* manager) {
             Graphics_SetFastStretch(&paper, !byCard);
             Graphics_SetLinearBlend(&paper, byCard);
             Graphics_Translate(&paper, widget->place.x, widget->place.y);
-            CallVirtual<void>(widget, slot::DrawAll, &flags, static_cast<Graphics*>(&paper));
+            CallVirtual(widget, &ContainerTable::DrawAll, &flags, &paper);
             drawn = true;
             widget->marked = false;
         }
     }
     WidgetManager_DrawOverlays(manager, kNoOverlay);
-    if (locked) CallVirtual<void>(picture, kUnlock);
+    if (locked) CallVirtual(picture, &SurfacePictureTable::UnlockSurface);
     manager->drawingOn = nullptr;
     return drawn;
 }

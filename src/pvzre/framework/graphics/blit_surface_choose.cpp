@@ -1,4 +1,5 @@
 // Which way a drawing order goes: by the card with 3D, straight onto the surface, or as a picture in memory (re/framework_pixels.md, "Who draws").
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_surface.h"
 
@@ -32,17 +33,17 @@ REPLACE(0x5738C0, 32, DDImage_PolyFill3D, ecx, s0, s1, s2, s3, s4, s5, s6, s7)
 
 void DDImage_FillRect(SurfacePicture* ground, const Rect* where, const Colour* colour, BlitMode mode) {
     if (DDImage_CheckImage3D(ground)) return D3DInterface_FillRect(CardOf(ground->screen), where, colour, mode);
-    CallVirtual<void>(ground, kPictureCommitBits);
+    CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (BelongsInMemory(ground)) return Choose_FillInMemory(ground, where, colour, mode);
-    if (mode == BlitMode::over) CallVirtual<void>(ground, kSurfaceNormalFillRect, where, colour);
-    else if (mode == BlitMode::added) CallVirtual<void>(ground, kSurfaceAdditiveFillRect, where, colour);
+    if (mode == BlitMode::over) CallVirtual(ground, &SurfacePictureTable::NormalFillRect, where, colour);
+    else if (mode == BlitMode::added) CallVirtual(ground, &SurfacePictureTable::AdditiveFillRect, where, colour);
     DDImage_DeleteAllNonSurfaceData(ground);
 }
 REPLACE_VOID(0x573920, 12, DDImage_FillRect, ecx, s0, s1, s2)
 
 void DDImage_Blt(SurfacePicture* ground, Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode) {
     source->isDrawn = true;
-    CallVirtual<void>(ground, kPictureCommitBits);
+    CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (DDImage_CheckImage3D(ground)) {
         void* const card = CardOf(ground->screen);
         SurfacePicture* const onSurface = AsSurfacePicture(source);
@@ -53,17 +54,17 @@ void DDImage_Blt(SurfacePicture* ground, Picture* source, int x, int y, const Re
     }
     if (BelongsInMemory(ground) && !(Is3D(ground->screen) && !ground->staysInMemory && !ground->isPartlyClear && !(ground->hasClearPixels && !ground->hasKeyColour) && IsFrontOrBack(ground)))
         return Choose_BltInMemory(ground, source, x, y, part, colour, mode);
-    if (mode == BlitMode::over) CallVirtual<void>(ground, kSurfaceNormalBlt, source, x, y, part, colour);
-    else if (mode == BlitMode::added) CallVirtual<void>(ground, kSurfaceAdditiveBlt, source, x, y, part, colour);
+    if (mode == BlitMode::over) CallVirtual(ground, &SurfacePictureTable::NormalBlt, source, x, y, part, colour);
+    else if (mode == BlitMode::added) CallVirtual(ground, &SurfacePictureTable::AdditiveBlt, source, x, y, part, colour);
     DDImage_DeleteAllNonSurfaceData(ground);
 }
 REPLACE_VOID(0x58A260, 24, DDImage_Blt, ecx, s0, s1, s2, s3, s4, s5)
 
 void DDImage_BltMirror(SurfacePicture* ground, Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode) {
-    CallVirtual<void>(ground, kPictureCommitBits);
+    CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (DDImage_CheckImage3D(ground)) return D3DInterface_BltMirror(CardOf(ground->screen), source, static_cast<float>(x), static_cast<float>(y), part, colour, mode, false);
-    if (mode == BlitMode::over) CallVirtual<void>(ground, kSurfaceNormalBltMirror, source, x, y, part, colour);
-    else if (mode == BlitMode::added) CallVirtual<void>(ground, kSurfaceAdditiveBltMirror, source, x, y, part, colour);
+    if (mode == BlitMode::over) CallVirtual(ground, &SurfacePictureTable::NormalBltMirror, source, x, y, part, colour);
+    else if (mode == BlitMode::added) CallVirtual(ground, &SurfacePictureTable::AdditiveBltMirror, source, x, y, part, colour);
     DDImage_DeleteAllNonSurfaceData(ground);
 }
 REPLACE_VOID(0x58A5E0, 24, DDImage_BltMirror, ecx, s0, s1, s2, s3, s4, s5)

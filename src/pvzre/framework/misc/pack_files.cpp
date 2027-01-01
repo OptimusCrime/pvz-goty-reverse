@@ -1,4 +1,5 @@
 // Files for the rest of the framework: from the archive if there is one, else from the disk. The original has these functions once per part that reads files.
+#include "framework/tables/file_tables.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
@@ -15,29 +16,29 @@ template <> struct Shared<Part::Xml> : SharedAt<0x731D00, 0x731D04> {};
 template <> struct Shared<Part::Picture> : SharedAt<0x731D94, 0x731D98> {};
 
 template <Part part> PackFile* Open(const char* path, const char* mode) {
-    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<PackFile*>(archives, pack_slot::Open, path, mode);
+    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual(archives, &ArchiveTable::Open, path, mode);
     return NewDiskFile(path, mode);
 }
 template <Part part> int Close(PackFile* file) {
-    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Close, file);
+    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual(archives, &ArchiveTable::Close, file);
     const int result = Library_CloseFile(file->disk);
     Library_Delete(file);
     return result;
 }
 template <Part part> int Seek(PackFile* file, int distance, int origin) {
-    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Seek, file, distance, origin);
+    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual(archives, &ArchiveTable::Seek, file, distance, origin);
     return Library_SeekFile(file->disk, distance, origin);
 }
 template <Part part> int Tell(PackFile* file) {
-    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Tell, file);
+    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual(archives, &ArchiveTable::Tell, file);
     return Library_TellFile(file->disk);
 }
 template <Part part> int Read(void* room, int size, int count, PackFile* file) {
-    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::Read, room, size, count, file);
+    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual(archives, &ArchiveTable::Read, room, size, count, file);
     return Library_ReadFile(room, size, count, file->disk);
 }
 template <Part part> int AtEnd(PackFile* file) {
-    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual<int>(archives, pack_slot::AtEnd, file);
+    if (PackInterface* archives = Shared<part>::Get()) return CallVirtual(archives, &ArchiveTable::AtEnd, file);
     return Library_FileAtEnd(file->disk);
 }
 }  // namespace
@@ -68,12 +69,12 @@ REPLACE(0x5F4A90, 0, PakFileXml_Tell, s0)
 int PakFileXml_Read(void* room, int size, int count, PackFile* file) { return Read<Part::Xml>(room, size, count, file); }
 REPLACE(0x5F4AD0, 0, PakFileXml_Read, s0, s1, s2, s3)
 int PakFileXml_ReadChar(PackFile* file) {
-    if (PackInterface* archives = Shared<Part::Xml>::Get()) return CallVirtual<int>(archives, pack_slot::ReadChar, file);
+    if (PackInterface* archives = Shared<Part::Xml>::Get()) return CallVirtual(archives, &ArchiveTable::ReadChar, file);
     return Library_ReadLetter(file->disk);
 }
 REPLACE(0x5F4B30, 0, PakFileXml_ReadChar, s0)
 int PakFileXml_UnreadChar(int letter, PackFile* file) {
-    if (PackInterface* archives = Shared<Part::Xml>::Get()) return CallVirtual<int>(archives, pack_slot::UnreadChar, letter, file);
+    if (PackInterface* archives = Shared<Part::Xml>::Get()) return CallVirtual(archives, &ArchiveTable::UnreadChar, letter, file);
     return Library_UnreadLetter(letter, file->disk);
 }
 REPLACE(0x5F4B70, 0, PakFileXml_UnreadChar, s0, s1)

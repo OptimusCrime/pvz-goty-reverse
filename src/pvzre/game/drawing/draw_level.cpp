@@ -1,4 +1,5 @@
 // The picture of the level: everything on the board by its order (re/board.md, re/board_life.md), what the hand holds, the button of the wheelbarrow.
+#include "framework/tables/program_table.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_rows.h"
@@ -200,8 +201,8 @@ REPLACE_VOID(0x419D50, 8, Board_DrawSorted, s0, s1)
 
 // Nothing is drawn behind the shop and the almanac. The lowest number of pictures a second, measured every ten seconds, is kept.
 void Board_Draw(Board* board, Graphics* g) {
-    constexpr int kFindDialog = 0x124, kShop = 4, kAlmanac = 3, kMeasured = 10000;
-    if (CallVirtual<void*>(board->app, kFindDialog, kShop) || CallVirtual<void*>(board->app, kFindDialog, kAlmanac)) return;
+    constexpr int kShop = 4, kAlmanac = 3, kMeasured = 10000;
+    if (CallVirtual<void*>(board->app, &ProgramTable::GetDialog, kShop) || CallVirtual<void*>(board->app, &ProgramTable::GetDialog, kAlmanac)) return;
     Graphics_SetLinearBlend(g, true);
     const int now = CallLibrary<int>(WindowsFunction(0x6D508C), 0);
     if (board->drawCount == 0 || !board->intro->loaded) {

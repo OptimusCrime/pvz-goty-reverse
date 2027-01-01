@@ -1,8 +1,8 @@
 // The credits keep up with their song (re/screens.md, re/screens_detail.md).
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "game/app/app_originals.h"
 #include "game/board/board_walk.h"
-#include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
 
 namespace pvzre {
@@ -177,8 +177,8 @@ REPLACE_VOID(0x43A6E0, 0, Credits_StartBlink, edi)
 
 // Song, scene and clock begin at a frame of a scene.
 void Credits_UpdateMusicTime(CreditScreen* screen, int scene, float frame) {
-    CallVirtual<void>(screen->toMenu, kWidgetShow, 0);
-    CallVirtual<void>(screen->again, kWidgetShow, 0);
+    CallVirtual(screen->toMenu, &WidgetTable::SetVisible, false);
+    CallVirtual(screen->again, &WidgetTable::SetVisible, false);
     screen->sceneTime = 0;
     Effects_FreeAll(screen->app->effects);
     Animation* const stage = Credits_PlayScene(scene == kNames ? 3 : scene + 1, screen);
@@ -229,7 +229,7 @@ void CreditScreen_Update(CreditScreen* screen) {
         for (; steps > 0; --steps) Credits_Update(screen);
     }
     screen->loadedBefore = screen->loaded;
-    CallVirtual<void>(screen, kWidgetMark);  // to be drawn again
+    CallVirtual(screen, &ContainerTable::MarkDirty);  // to be drawn again
 }
 REPLACE_VOID(0x43A7C0, 0, CreditScreen_Update, ecx)
 }  // namespace pvzre

@@ -1,6 +1,7 @@
 // The main menu for the present player: what is open, the trophy, and the achievements that follow from the record (re/screens_detail.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
-#include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 
 namespace pvzre {
@@ -23,10 +24,10 @@ void Open(PictureButton* button, bool open) {
 }
 void ShowStone(PictureButton* button, Picture* lit, bool locked) {
     button->pictureOver = button->pictureDown = lit;
-    CallVirtual<void>(button, kWidgetSetColour, kPictureColour, locked ? &kDark : &g_white);
+    CallVirtual(button, &WidgetTable::SetColor, kPictureColour, locked ? &kDark : &g_white);
 }
 void ColourTrack(AnimationTrack& track, PictureButton* button) {
-    const int* const colour = CallVirtual<const int*>(button, kWidgetColour, kPictureColour);
+    const int* const colour = CallVirtual<const int*>(button, &WidgetTable::GetColorOr, kPictureColour);
     for (int part = 0; part < 4; ++part) track.colour[part] = colour[part];
 }
 void Slide(MainMenu* menu, int x, int y) {
@@ -36,7 +37,7 @@ void Slide(MainMenu* menu, int x, int y) {
     menu->slideToX = x;
     menu->slideToY = y;
 }
-void ToFront(MainMenu* menu, void* page) { CallVirtual<void>(menu->manager, kWindowFocus, page); }
+void ToFront(MainMenu* menu, void* page) { CallVirtual(menu->manager, &ContainerTable::SetFocus, page); }
 void Achieve(App* app, int which) {
     const bool show = true;
     Achievements_Unlock(&which, app, &show);
@@ -96,11 +97,11 @@ void GameSelector_SyncPlayer(void* screen, bool changed) {
         menu->loading = true;
         {
             const OwnText foot(g_textNothing), words(g_textNothing), heading(g_textLoading);
-            CallVirtual<void*>(app, kAppAsk, kMenuLoading, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), 0);
+            CallVirtual(app, &ProgramTable::ShowDialogText, kMenuLoading, true, &heading, &words, &foot, 0);
         }
-        CallVirtual<void>(app, kAppDrawMarked);
+        CallVirtual(app, &ProgramTable::DrawDirtyStuff);
         App_PreloadForPlayer(app);
-        CallVirtual<void>(app, kAppEndDialog, kMenuLoading);
+        CallVirtual(app, &ProgramTable::CloseDialog, kMenuLoading);
         menu->loading = false;
     }
     if (Particles* const leaves = app->effects->particles->systems.Find(menu->leaves)) {
@@ -127,7 +128,7 @@ REPLACE_VOID(0x44EB90, 4, GameSelector_SyncPlayer, ecx, s0)
 
 void GameSelector_ShowTrophyToolTip(MainMenu* menu) {
     App* const app = menu->app;
-    if (!app->player || app->player->finished <= 0 || CallVirtual<void*>(app, kAppFindDialog, kMenuLoading)) return;
+    if (!app->player || app->player->finished <= 0 || CallVirtual<void*>(app, &ProgramTable::GetDialog, kMenuLoading)) return;
     const auto show = [&](const Text& words, int x, int y) {
         ToolTip* const tip = menu->toolTip;
         ToolTip_SetBody(tip, &words);

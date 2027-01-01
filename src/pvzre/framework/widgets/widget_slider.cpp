@@ -1,6 +1,6 @@
 // The slider: a value from 0 to 1, a thumb on a track that lies or stands (re/framework_input.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_shared.h"
-#include "game/object_calls.h"
 #include <cstring>
 
 namespace pvzre {
@@ -13,14 +13,13 @@ void KeepInside(double& value) {
     if (value < 0) value = 0;
     else if (value > 1) value = 1;
 }
-void TellValue(Slider* slider) { CallVirtual<void>(slider->listener, kListenerFirst, slider->id, slider->value); }
+void TellValue(Slider* slider) { CallVirtual(slider->listener, &SliderListenerTable::SliderMoved, slider->id, slider->value); }
 }  // namespace
 
-void Slider_SetValue(Slider* slider, int lowWord, int highWord) {  // the two halves of a double on the stack
-    const int words[] = {lowWord, highWord};
-    std::memcpy(&slider->value, words, sizeof words);
+void Slider_SetValue(Slider* slider, double value) {
+    slider->value = value;
     KeepInside(slider->value);
-    Tell(slider, slot::MarkFull);
+    Tell(slider, &ContainerTable::MarkDirtyFull);
 }
 REPLACE_VOID(0x5514E0, 8, Slider_SetValue, ecx, s0, s1)
 
@@ -54,7 +53,7 @@ REPLACE_VOID(0x551550, 4, Slider_Draw, ecx, s0)
 // On the thumb it is pulled from now on, beside it the value jumps there.
 void Slider_MouseDown(Slider* slider, int x, int y, int) {
     const int at = slider->lying ? x : y;
-    if (!IsOnThumb(*slider, at)) return CallVirtual<void>(slider, slot::SetValue, static_cast<double>(at) / Length(*slider));
+    if (!IsOnThumb(*slider, at)) return CallVirtual(slider, &SliderTable::SetValue, static_cast<double>(at) / Length(*slider));
     SetPointer(slider, Pointer::Pulling);
     slider->pulled = true;
     (slider->lying ? slider->gripX : slider->gripY) = at - ThumbPlace(*slider);
@@ -72,7 +71,7 @@ void Slider_MouseDrag(Slider* slider, int x, int y) {
     KeepInside(slider->value);
     if (slider->value == before) return;
     TellValue(slider);
-    Tell(slider, slot::MarkFull);
+    Tell(slider, &ContainerTable::MarkDirtyFull);
 }
 REPLACE_VOID(0x551C90, 8, Slider_MouseDrag, ecx, s0, s1)
 

@@ -1,4 +1,5 @@
 // What all of the game's dialogs have in common: the frame, two or three buttons, a cover (re/dialogs.md).
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -11,20 +12,20 @@ const char *const kTextNothing = GameText(0x6EB2E8), *const kTextYes = GameText(
     *const kTextOk = GameText(0x6F1D00), *const kTextCancel = GameText(0x6F1D0C);
 constexpr GamePlace<const ColourRGB> g_dialogColours{0x7270F0};
 
-void SetDisabled(ButtonWidget* button, bool disabled) { if (button) CallVirtual<void>(button, slot::SetDisabled, disabled); }
+void SetDisabled(ButtonWidget* button, bool disabled) { if (button) CallVirtual(button, &WidgetTable::SetDisabled, disabled); }
 void SetAllDisabled(BaseDialog* dialog, bool disabled) {
     SetDisabled(dialog->left, disabled);
     SetDisabled(dialog->right, disabled);
     SetDisabled(dialog->last, disabled);
 }
-void AddChild(BaseDialog* dialog, Widget* child) { if (child) CallVirtual<void>(dialog, slot::Add, child); }
-void RemoveChild(BaseDialog* dialog, Widget* child) { if (child) CallVirtual<void>(dialog, slot::Remove, child); }
+void AddChild(BaseDialog* dialog, Widget* child) { if (child) CallVirtual(dialog, &ContainerTable::AddWidget, child); }
+void RemoveChild(BaseDialog* dialog, Widget* child) { if (child) CallVirtual(dialog, &ContainerTable::RemoveWidget, child); }
 ButtonWidget* MakeButton(BaseDialog* dialog, int id, const char* name) {
     OwnText text(name);
     return DialogButton_Construct(id, &dialog->buttonListener, &text);
 }
 int AcrossEdges(const Dialog& d) { return d.border.left + d.border.right + d.inside.left + d.inside.right; }
-int LineHeight(const Dialog& d) { return FontSays(d.linesFont, font_slot::LineHeight) + d.lineSpacing; }
+int LineHeight(const Dialog& d) { return FontSays(d.linesFont, &FontTable::GetLineSpacing) + d.lineSpacing; }
 }  // namespace
 
 // Buttons: 1 yes and no, 2 fine and back, 3 all three, 4 one with a text of its own; else none.
@@ -93,8 +94,8 @@ void Dialog_LayOut(BaseDialog* dialog, int moreWidth, int moreHeight, bool wider
 
     int height = dialog->inside.top + dialog->inside.bottom + dialog->border.top + dialog->border.bottom + moreHeight + kHeadRoom;
     if (dialog->header.size) {
-        height -= FontSays(dialog->headerFont, font_slot::AboveLetters);
-        height += FontSays(dialog->headerFont, font_slot::Height) + dialog->belowHeader;
+        height -= FontSays(dialog->headerFont, &FontTable::GetAscentPadding);
+        height += FontSays(dialog->headerFont, &FontTable::GetHeight) + dialog->belowHeader;
     }
     if (dialog->lines.size) {
         if (wider) width += WidthOf(g_dialogTop);
@@ -102,7 +103,7 @@ void Dialog_LayOut(BaseDialog* dialog, int moreWidth, int moreHeight, bool wider
         Graphics_SetFont(&paper, dialog->linesFont);
         const int lineHeight = LineHeight(*dialog);
         constexpr int kBelowLines = 30;
-        height += CallVirtual<int>(dialog, slot::WrappedHeight, static_cast<Graphics*>(&paper), width - AcrossEdges(*dialog) - 4, &dialog->lines, lineHeight) + kBelowLines;
+        height += CallVirtual(dialog, &WidgetTable::GetWordWrappedHeight, &paper, width - AcrossEdges(*dialog) - 4, &dialog->lines, lineHeight) + kBelowLines;
     }
     height += dialog->buttonHeight + 8;
     const int lowest = HeightOf(g_dialogTopLeft) + HeightOf(dialog->tall ? g_dialogTallLeft : g_dialogBottomLeft) + kHeadRoom;
@@ -113,7 +114,7 @@ REPLACE_VOID(0x45D0C0, 12, Dialog_LayOut, esi, s0, s1, s2)
 
 void BaseDialog_Added(BaseDialog* dialog, WidgetManager* manager) {
     Dialog_AddedToManager(dialog, manager);
-    CallVirtual<void>(dialog, slot::Add, dialog->cover);
+    CallVirtual(dialog, &ContainerTable::AddWidget, dialog->cover);
     AddChild(dialog, dialog->left);
     AddChild(dialog, dialog->right);
     AddChild(dialog, dialog->last);
@@ -126,7 +127,7 @@ void BaseDialog_Removed(void* place, void* manager) {
     RemoveChild(dialog, dialog->left);
     RemoveChild(dialog, dialog->right);
     RemoveChild(dialog, dialog->last);
-    CallVirtual<void>(dialog, slot::Remove, dialog->cover);
+    CallVirtual(dialog, &ContainerTable::RemoveWidget, dialog->cover);
     DialogCover* const cover = dialog->cover;
     if (!cover->animation) return;
     Reanim_RemoveFromPool(cover->app->effects->animations, cover->animation);
@@ -144,7 +145,7 @@ REPLACE_VOID(0x45D3F0, 4, BaseDialog_SetButtonFont, ecx, s0)
 void BaseDialog_Update(BaseDialog* dialog) {
     Dialog_Update(dialog);
     if (dialog->updates == dialog->enabledAt) SetAllDisabled(dialog, false);
-    Tell(dialog, slot::Mark);
+    Tell(dialog, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x45D450, 0, BaseDialog_Update, ecx)
 
@@ -220,25 +221,25 @@ void BaseDialog_Draw(BaseDialog* dialog, Graphics* g) {
 
     int top = dialog->inside.top + dialog->border.top + kHeadRoom;
     if (dialog->header.size) {
-        top -= FontSays(dialog->headerFont, font_slot::AboveLetters);
-        const int line = top + FontSays(dialog->headerFont, font_slot::Ascent);
+        top -= FontSays(dialog->headerFont, &FontTable::GetAscentPadding);
+        const int line = top + FontSays(dialog->headerFont, &FontTable::GetAscent);
         Graphics_SetFont(g, dialog->headerFont);
         Graphics_SetColor(g, &dialog->colours.first[0]);
         Rect written;
-        CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, g, line, &dialog->header);
-        top = line - FontSays(dialog->headerFont, font_slot::Ascent);
-        top += FontSays(dialog->headerFont, font_slot::Height) + dialog->belowHeader;
+        CallVirtual(dialog, &WidgetTable::WriteCenteredLine, &written, g, line, &dialog->header);
+        top = line - FontSays(dialog->headerFont, &FontTable::GetAscent);
+        top += FontSays(dialog->headerFont, &FontTable::GetHeight) + dialog->belowHeader;
     }
     Graphics_SetFont(g, dialog->linesFont);
     Graphics_SetColor(g, &dialog->colours.first[1]);
     Rect room{dialog->border.left + dialog->inside.left + 2, top, dialog->place.width - AcrossEdges(*dialog) - 4, 0};
     if (dialog->centred) {
-        const int lines = CallVirtual<int>(dialog, slot::WrappedHeight, g, room.width, &dialog->lines, LineHeight(*dialog));
+        const int lines = CallVirtual(dialog, &WidgetTable::GetWordWrappedHeight, g, room.width, &dialog->lines, LineHeight(*dialog));
         int rest = dialog->place.height - dialog->inside.bottom - dialog->border.bottom - dialog->buttonHeight - top - 55;
         if (dialog->tall) rest -= 36;
         room.y += (rest - lines) / 2;
     }
-    CallVirtual<int>(dialog, slot::WriteWrapped, g, &room, &dialog->lines, LineHeight(*dialog), dialog->linesAlign);
+    CallVirtual(dialog, &WidgetTable::WriteWordWrapped, g, &room, &dialog->lines, LineHeight(*dialog), dialog->linesAlign);
 }
 REPLACE_VOID(0x45D840, 4, BaseDialog_Draw, ecx, s0)
 

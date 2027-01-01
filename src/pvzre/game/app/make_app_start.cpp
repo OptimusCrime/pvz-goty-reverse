@@ -1,4 +1,6 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "game/definitions/definitions.h"
 #include "game/effects/effects.h"
 #include "framework/texts.h"
@@ -58,9 +60,6 @@ constexpr GamePlace<SoundKind> g_firstSoundKind{0x727198};
 constexpr WindowsPlace g_askUser{0x6D52A4};  // the system's
 constexpr WindowsPlace g_startProgram{0x6D5070};
 
-namespace start_slot { constexpr int kPrepareProperties = 0xAC, kResourceError = 0x1AC; }
-namespace screen_slot { constexpr int kResize = 0xA0; }
-namespace screens_slot { constexpr int kAdd = 0xC, kFocus = 0x20; }
 namespace at {
 constexpr int kCardLists[] = {0xD4, 0xD8, 0xDC, 0xE0};
 }
@@ -102,9 +101,9 @@ int Setting(App* app, std::uintptr_t name, int otherwise) {
 void ShowTitle(App* app) {
     auto* const title = static_cast<TitleScreen*>(TitleScreen_Construct(Library_New(sizeof(TitleScreen)), app));
     app->title = title;
-    CallVirtual<void>(title, screen_slot::kResize, 0, 0, app->width, app->height);
-    CallVirtual<void>(app->windows, screens_slot::kAdd, app->title);
-    CallVirtual<void>(app->windows, screens_slot::kFocus, app->title);
+    CallVirtual(title, &WidgetTable::Resize, 0, 0, app->width, app->height);
+    CallVirtual(app->windows, &ContainerTable::AddWidget, app->title);
+    CallVirtual(app->windows, &ContainerTable::SetFocus, app->title);
 }
 
 // The first one is no word but the cursor keys and two letters.
@@ -136,7 +135,7 @@ bool Stops(const App* app) {
 }  // namespace
 
 void GameApp_Init(App* app) {
-    CallVirtual<void>(app, start_slot::kPrepareProperties);
+    CallVirtual(app, &ProgramTable::ReadCommandLine);
     if (g_atStart) g_atStart();
     if (!app->developer) app->onlyOne = true;
     OfferSharedCache();
@@ -153,7 +152,7 @@ void GameApp_Init(App* app) {
         return ResourceManager_ParseList(app->resources, &path);
     };
     if (!readList()) {
-        CallVirtual<void>(app, start_slot::kResourceError, 1);
+        CallVirtual(app, &ProgramTable::ResourceError, true);
         return;
     }
     constexpr std::uintptr_t kInit = 0x6F1428;

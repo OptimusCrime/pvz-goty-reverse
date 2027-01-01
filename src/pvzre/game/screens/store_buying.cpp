@@ -1,9 +1,10 @@
 // The shop: what lies under the pointer, and buying it (re/shop.md, re/garden.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/intro/intro_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -29,11 +30,11 @@ constexpr int kYes = 1000, kNone = 1000, kMostMoney = 99999, kShakes = 120, kThi
 // A window with a question, not yet shown.
 void* Ask(App* app, int number, const char* heading, const Text* words, const char* foot, int buttons) {
     const OwnText last(foot), first(heading);
-    return CallVirtual<void*>(app, kAppAsk, number, 1, static_cast<const Text*>(&first), words, static_cast<const Text*>(&last), buttons);
+    return CallVirtual(app, &ProgramTable::ShowDialogText, number, true, &first, words, &last, buttons);
 }
 void* Ask(App* app, int number, const char* heading, const char* words, const char* foot, int buttons) {
     const OwnText last(foot), middle(words), first(heading);
-    return CallVirtual<void*>(app, kAppAsk, number, 1, static_cast<const Text*>(&first), static_cast<const Text*>(&middle), static_cast<const Text*>(&last), buttons);
+    return CallVirtual(app, &ProgramTable::ShowDialogText, number, true, &first, &middle, &last, buttons);
 }
 void NameButtons(void* dialog) {
     const auto name = [&](ButtonWidget* button, const char* words) {
@@ -46,7 +47,7 @@ void NameButtons(void* dialog) {
 // The shop stands still until it is answered.
 int Answer(StoreScreen* store, void* dialog) {
     store->halted = true;
-    const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
+    const int answer = CallVirtual(dialog, &DialogTable::WaitForResult, true);
     store->halted = false;
     return answer;
 }

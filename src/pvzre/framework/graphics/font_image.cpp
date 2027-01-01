@@ -1,6 +1,8 @@
 // The font of pictures: its life, size, tags and the widths of its letters (re/framework_fonts.md).
 #include <algorithm>
 
+#include "framework/tables/file_tables.h"
+#include "framework/tables/font_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
@@ -111,7 +113,7 @@ int ImageFont_StringWidth(ImageFont* font, const Text* text) {
     char before = 0;
     for (int i = 0; i < static_cast<int>(text->size); ++i) {
         const char letter = LettersOf(*text)[i];
-        width += CallVirtual<int>(font, kFontCharWidthKern, letter, before);
+        width += CallVirtual(font, &FontTable::CharWidthKern, letter, before);
         before = letter;
     }
     return width;
@@ -120,7 +122,7 @@ REPLACE(0x5A93E0, 4, ImageFont_StringWidth, ecx, s0)
 
 // The widest of its layers, with the distance to the letter before.
 int ImageFont_CharWidthKern(ImageFont* font, char letter, char before) {
-    CallVirtual<void>(font, kFontPrepare);
+    CallVirtual(font, &ImageFontTable::Prepare);
     const double size = font->pointSize * font->scale;
     letter = static_cast<char>(ImageFont_GetMappedChar(font, letter));
     if (before) before = static_cast<char>(ImageFont_GetMappedChar(font, before));
@@ -140,7 +142,7 @@ int ImageFont_CharWidthKern(ImageFont* font, char letter, char before) {
 }
 REPLACE(0x5A9460, 8, ImageFont_CharWidthKern, ecx, s0, s1)
 
-int ImageFont_CharWidth(ImageFont* font, char letter) { return CallVirtual<int>(font, kFontCharWidthKern, letter, 0); }
+int ImageFont_CharWidth(ImageFont* font, char letter) { return CallVirtual(font, &FontTable::CharWidthKern, letter, 0); }
 REPLACE(0x5A9780, 4, ImageFont_CharWidth, ecx, s0)
 
 void ImageFont_SetPointSize(ImageFont* font, int pointSize) {
@@ -163,7 +165,7 @@ REPLACE(0x5AA360, 0, ImageFont_GetDefinedPointSize, ecx)
 
 // Tags choose the layers. They are kept in capital letters.
 bool ImageFont_AddTag(ImageFont* font, const Text* tag) {
-    if (CallVirtual<bool>(font, kFontHasTag, tag)) return false;
+    if (CallVirtual(font, &ImageFontTable::HasTag, tag)) return false;
     Text name;
     String_ToUpper(&name, tag);
     Texts_AddLast(&font->tags, &name);
@@ -193,7 +195,7 @@ REPLACE(0x5AA5D0, 4, ImageFont_HasTag, ecx, s0)
 
 // A value of the description as text; empty if there is none.
 Text* ImageFont_GetDefine(const ImageFont* font, Text* value, const Text* name) {
-    if (void* element = CallVirtual<void*>(font->data, kParserDereference, name)) DescParser_DataElementToText(font->data, value, element, 1);
+    if (void* element = CallVirtual<void*>(font->data, &CommandParserTable::RunCommand, name)) DescParser_DataElementToText(font->data, value, element, 1);
     else String_FromC(value, kNoText);
     return value;
 }
@@ -201,7 +203,7 @@ REPLACE(0x5AA6A0, 8, ImageFont_GetDefine, ecx, s0, s1)
 
 void ImageFont_Prepare(ImageFont* font) {
     if (font->activeValid) return;
-    CallVirtual<void>(font, kFontGenerate);
+    CallVirtual(font, &ImageFontTable::GenerateActiveFontLayers);
     font->activeValid = true;
 }
 REPLACE_VOID(0x5AA720, 0, ImageFont_Prepare, ecx)

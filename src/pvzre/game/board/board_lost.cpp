@@ -1,6 +1,7 @@
 // An enemy reaches the house (re/level_end.md), and the words typed for fun (re/board_life.md).
 #include <cstring>
 
+#include "framework/tables/program_table.h"
 #include "framework/library.h"
 #include "game/board/board_advise.h"
 #include "game/board/board_originals.h"
@@ -20,7 +21,7 @@ void Board_CheatSweets(Board* board, bool on);
 void Board_CheatDance(Board* board, bool on);
 
 namespace {
-constexpr int kLostDialog = 17, kDialogSlot = 0x12C, kLetters = 70;
+constexpr int kLostDialog = 17, kLetters = 70;
 constexpr int kStyleTyped = 13;
 
 // Only the one that got in is left near the house.
@@ -74,7 +75,7 @@ void ShowLoss(Board* board, Text* text) {
     App* app = board->app;
     void* memory = Library_New(sizeof(GameOverDialog));
     void* dialog = memory ? GameOverDialog_Construct(memory, text, 1) : nullptr;
-    CallVirtual<void>(app, kDialogSlot, kLostDialog, dialog);
+    CallVirtual(app, &ProgramTable::AddDialogWithId, kLostDialog, dialog);
     Music_Stop(board->app->music);
     Board_ReleaseZombies(board);
     PlaySample(board->app, g_soundLost);

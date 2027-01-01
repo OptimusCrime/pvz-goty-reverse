@@ -2,10 +2,10 @@
 #include <cmath>
 #include <cstring>
 
+#include "framework/tables/font_tables.h"
 #include "framework/texts.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
@@ -20,13 +20,13 @@ constexpr int kLineEndsAreBlanks = 1;
 constexpr GameTextAt g_nothing{0x6EB2E8};
 
 // The functions of a font of the framework's.
-int Ascent(void* font) { return CallVirtual<int>(font, kFontAscent); }
-int AscentPadding(void* font) { return CallVirtual<int>(font, kFontAscentPadding); }
-int Descent(void* font) { return CallVirtual<int>(font, kFontDescent); }
-int LineSpacing(void* font) { return CallVirtual<int>(font, kFontLineSpacing); }
-int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }
-int WidthOf(void* font, char letter, char before) { return CallVirtual<int>(font, kFontLetterWidthAfter, static_cast<int>(letter), static_cast<int>(before)); }
-void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) { CallVirtual<void>(font, kFontDraw, g, x, y, text, colour, &g->look[kClipAt]); }
+int Ascent(void* font) { return CallVirtual(font, &FontTable::GetAscent); }
+int AscentPadding(void* font) { return CallVirtual(font, &FontTable::GetAscentPadding); }
+int Descent(void* font) { return CallVirtual(font, &FontTable::GetDescent); }
+int LineSpacing(void* font) { return CallVirtual(font, &FontTable::GetLineSpacing); }
+int WidthOf(void* font, const Text* text) { return CallVirtual(font, &FontTable::StringWidth, text); }
+int WidthOf(void* font, char letter, char before) { return CallVirtual(font, &FontTable::CharWidthKern, static_cast<int>(letter), static_cast<int>(before)); }
+void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) { CallVirtual(font, &FontTable::DrawString, g, x, y, text, colour, &g->look[kClipAt]); }
 int TopOf(void* font) {
     const int padding = AscentPadding(font);
     return Ascent(font) - padding;

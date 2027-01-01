@@ -1,4 +1,5 @@
 // Finding a sound: the places and endings that are tried (re/framework_sound.md).
+#include "framework/tables/sound_tables.h"
 #include "framework/sound/sound_files.h"
 
 namespace pvzre {
@@ -19,9 +20,8 @@ bool IsWholePath(const Text& name) {  // from the root of a disk, or too short t
 
 // Tried in this order: shared memory, the player's own copy, then the endings.
 bool DSoundManager_LoadSound(SoundManager* manager, int sound, const Text* name) {
-    constexpr int kReleaseSound = 0x10;
     if (static_cast<std::uint32_t>(sound) >= kSounds) return false;
-    CallVirtual<void>(manager, kReleaseSound, sound);
+    CallVirtual(manager, &SoundManagerTable::ReleaseSound, sound);
     if (!manager->device) return true;
     String_Assign(&manager->names[sound], name);
     TextCopy file(name);

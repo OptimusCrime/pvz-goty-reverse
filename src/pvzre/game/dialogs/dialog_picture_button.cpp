@@ -1,4 +1,5 @@
 // Buttons with a picture and a text on it, as in the menu, the shop and the garden (re/dialogs.md).
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -11,7 +12,7 @@ constexpr int kText = 0, kTextOver = 1, kPicture = 5;  // the colours
 const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool ShowIfThere(PictureButton* button, Graphics* g, Picture* picture, const Rect& part, int x, int y) {
     if (!ButtonWidget_HaveButtonImage(button, picture, &part)) return false;
-    CallVirtual<void>(button, slot::DrawButtonPicture, g, picture, &part, x, y);
+    CallVirtual(button, &ButtonTable::DrawButtonImage, g, picture, &part, x, y);
     return true;
 }
 void WriteLabel(PictureButton* button, Graphics* g, void* font, int colour, int x, int y) {
@@ -37,7 +38,7 @@ REPLACE(0x44CBD0, 8, PictureButton_Construct, s0, ecx, s1)
 PictureButton* PictureButton_Make(int id, void* listener, const Text* text, void* font, Picture* over, Picture* picture, Picture* down) {
     static_assert(In32Bits(sizeof(PictureButton) == 0x190));
     PictureButton* const button = PictureButton_Construct(static_cast<PictureButton*>(Library_New(sizeof(PictureButton))), id, listener);
-    CallVirtual<void>(button, slot::SetFont, font ? font : g_pictureButtonFont);
+    CallVirtual(button, &ButtonTable::SetFont, font ? font : g_pictureButtonFont);
     Button_SetText(button, text);
     button->place.width = WidthOf(picture);
     button->place.height = HeightOf(picture);
@@ -64,8 +65,8 @@ void PictureButton_Draw(PictureButton* button, Graphics* g) {
     if (button->font) {
         if (button->align == 0) x += (button->place.width - TextWidth(button->font, &button->label)) / 2;
         else if (button->align == 1) x += button->place.width - TextWidth(button->font, &button->label);
-        const int above = button->place.height - FontSays(button->font, font_slot::Ascent) / 6 - 1;
-        y += (FontSays(button->font, font_slot::Ascent) + above) / 2;
+        const int above = button->place.height - FontSays(button->font, &FontTable::GetAscent) / 6 - 1;
+        y += (FontSays(button->font, &FontTable::GetAscent) + above) / 2;
     }
     Graphics_SetColorizeImages(g, 1);
     Graphics_SetColor(g, &button->colours.first[kPicture]);
@@ -80,7 +81,7 @@ void PictureButton_Draw(PictureButton* button, Graphics* g) {
         if (button->over > 0 && ButtonWidget_HaveButtonImage(button, button->pictureOver, &button->partOver)) {
             if (button->over < 1) Shown(button->picture, button->part);
             g->look[kPaperAlpha] = Truncated(button->over * 255);
-            CallVirtual<void>(button, slot::DrawButtonPicture, g, button->pictureOver, &button->partOver, button->pictureX, button->pictureY);
+            CallVirtual(button, &ButtonTable::DrawButtonImage, g, button->pictureOver, &button->partOver, button->pictureX, button->pictureY);
         } else if (!((button->mouseOver || button->pressed) && Shown(button->pictureOver, button->partOver))) {
             Shown(button->picture, button->part);
         }

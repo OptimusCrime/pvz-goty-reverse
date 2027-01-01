@@ -1,4 +1,5 @@
 // Turned pictures on pictures in memory, and the box around a turned one (re/framework_blits.md, "Turned").
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/blit_turn.h"
 
 namespace pvzre {
@@ -81,10 +82,10 @@ void MemoryImage_BltRotated(MemoryPicture* ground, Picture* source, float x, flo
     if (!picture) return;
     const Turn turn{x, y, *part, bounds, angle, centreX, centreY};
     const int first = part->x + part->y * part->width;
-    const auto draw = [&](auto from) { DrawTurned(SurfaceGround<std::uint32_t>(CallVirtual<std::uint32_t*>(ground, kPictureGetBits), ground->width), from, picture->width, turn, *colour, mode, AddingTable(ground->app)); };
+    const auto draw = [&](auto from) { DrawTurned(SurfaceGround<std::uint32_t>(CallVirtual(ground, &MemoryPictureTable::GetBits), ground->width), from, picture->width, turn, *colour, mode, AddingTable(ground->app)); };
     if (picture->colours) draw(NumberedPixels{picture->numbers + first, picture->colours});
-    else draw(PlainPixels{CallVirtual<const std::uint32_t*>(picture, kPictureGetBits) + first});
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    else draw(PlainPixels{CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits) + first});
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5B34D0, 44, MemoryImage_BltRotated, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10)
 }  // namespace pvzre

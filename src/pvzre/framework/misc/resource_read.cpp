@@ -1,4 +1,5 @@
 // Reading the list of resources: its groups and their pictures, sounds and fonts (re/resources.md).
+#include "framework/tables/file_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
@@ -24,7 +25,6 @@ void ResourceManager_ReadIntegerList(const Text* text, Row<int>* numbers);
 bool ResourceManager_DoParseResources(ResourceManager* manager);
 struct Program; bool SexyAppBase_Is3D(Program* program);
 namespace {
-constexpr int kOpenFile = 8, kNextElement = 0x24;  // of the XML reader
 constexpr std::uint32_t kOnLine = 0x6FBF90, kInFile = 0x701A20, kNoPath = 0x701A34, kAlreadyDefined = 0x701A54, kInvalidAnimation = 0x701B44, kNoFontSize = 0x701BB4,
                         kUnexpectedElement = 0x701C00, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70, kNoGroupName = 0x701C38, kFileNotFound = 0x701C4C, kNoManifest = 0x701C7C;
 struct NewResource { Text id; Resource* resource; };
@@ -45,7 +45,7 @@ struct LocalElement : XmlElement {
     LocalElement(const LocalElement&) = delete; LocalElement& operator=(const LocalElement&) = delete;
     ~LocalElement() { XmlElement_Destruct(this); }
 };
-bool Next(ResourceManager* manager, XmlElement& element) { return CallVirtual<bool>(manager->xml, kNextElement, &element); }
+bool Next(ResourceManager* manager, XmlElement& element) { return CallVirtual(manager->xml, &XmlParserTable::NextElement, &element); }
 
 const Text* Attribute(const XmlElement& element, const char* name) {
     LocalText key(name);
@@ -67,7 +67,7 @@ void ForgetError(ResourceManager* manager) {
 }
 // What all kinds have. 0 if it is no good; a name that is there already gets the new path and attributes if the manager replaces.
 template <class T> T* ReadCommon(ResourceManager* manager, const XmlElement* element, T* made, ResourceMap& map) {
-    if (CallVirtual<bool>(manager, manage::Common, element, made, &map)) return made;
+    if (CallVirtual(manager, &ResourceManagerTable::ParseCommonResource, element, made, &map)) return made;
     if (!manager->wasThere || !manager->replaces) {
         Delete(made);
         return nullptr;
@@ -272,18 +272,19 @@ bool ResourceManager_ParseSetDefaults(ResourceManager* manager, XmlElement* elem
 REPLACE(0x60CA10, 4, ResourceManager_ParseSetDefaults, ecx, s0)
 
 bool ResourceManager_ParseResources(ResourceManager* manager) {
-    constexpr struct { const char* name; int reader; } kElements[] = {{"Image", manage::Picture}, {"Sound", manage::Sound}, {"Font", manage::Font}, {"SetDefaults", manage::Defaults}};
+    using Reader = Entry<bool(XmlElement* element)> ResourceManagerTable::*;
+    constexpr struct { const char* name; Reader reader; } kElements[] = {{"Image", &ResourceManagerTable::ParseImage}, {"Sound", &ResourceManagerTable::ParseSound}, {"Font", &ResourceManagerTable::ParseFont}, {"SetDefaults", &ResourceManagerTable::ParseSetDefaults}};
     for (;;) {
         LocalElement element;
         if (!Next(manager, element)) return false;
         if (element.kind == XmlKind::Letters) return Refuse(manager, kElementNotExpected, element.value);
         if (element.kind == XmlKind::End) return true;
         if (element.kind != XmlKind::Start) continue;
-        int reader = -1;
+        Reader reader = nullptr;
         for (const auto& known : kElements)
-            if (reader < 0 && Equal(element.value, known.name)) reader = known.reader;
-        if (reader < 0) return Refuse(manager, kInvalidSection, element.value);
-        if (!CallVirtual<bool>(manager, reader, static_cast<XmlElement*>(&element)) || !Next(manager, element)) return false;
+            if (!reader && Equal(element.value, known.name)) reader = known.reader;
+        if (!reader) return Refuse(manager, kInvalidSection, element.value);
+        if (!CallVirtual(manager, reader, &element) || !Next(manager, element)) return false;
         if (element.kind != XmlKind::End) return Fail(manager, kUnexpectedElement);
     }
 }
@@ -308,7 +309,7 @@ void ReadGroups(ResourceManager* manager) {
                 Fail(manager, kNoGroupName);
                 return;
             }
-            if (!CallVirtual<bool>(manager, manage::Group)) return;
+            if (!CallVirtual(manager, &ResourceManagerTable::ParseResources)) return;
         } else if (element.kind == XmlKind::Letters) {
             Refuse(manager, kElementNotExpected, element.value);
             return;
@@ -331,7 +332,7 @@ REPLACE(0x60D330, 0, ResourceManager_DoParseResources, ecx)
 // Another top element is a fault, yet everything is read.
 bool ResourceManager_ParseList(ResourceManager* manager, const Text* path) {
     manager->xml = XMLParser_Construct(static_cast<XmlParser*>(Library_New(sizeof(XmlParser))));
-    if (!CallVirtual<bool>(manager->xml, kOpenFile, path)) {
+    if (!CallVirtual(manager->xml, &ParserTable::OpenFile, path)) {
         LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kFileNotFound), path); });
         ResourceManager_Fail(manager, &error);
     }

@@ -1,4 +1,5 @@
 // Drawing pictures on a surface without 3D: over and added, each also mirrored (re/framework_blits.md).
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/blit_stretch.h"
 #include "framework/graphics/blit_surface_sums.h"
 
@@ -23,7 +24,7 @@ template <class Draw> void WithNative(MemoryPicture* picture, const std::uint32_
     if (picture->colours) draw(NumberedPixels{picture->numbers + first, native});
     else draw(PlainPixels{native + first});
 }
-const std::uint32_t* NativeOf(MemoryPicture* picture, const SurfacePicture* ground) { return CallVirtual<const std::uint32_t*>(picture, kPictureNative, ground->screen); }
+const std::uint32_t* NativeOf(MemoryPicture* picture, const SurfacePicture* ground) { return CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetNativeAlphaData, ground->screen); }
 
 template <bool isMirrored> void DrawOver(SurfacePicture* ground, MemoryPicture* picture, int x, int y, const Rect& part, const Colour& colour) {
     if (ground->isLockForbidden) return;
@@ -31,7 +32,7 @@ template <bool isMirrored> void DrawOver(SurfacePicture* ground, MemoryPicture* 
     const SurfaceLock lock(ground);
     if (!lock) return;
     const std::uint32_t* const native = NativeOf(picture, ground);
-    CallVirtual<const std::uint8_t*>(picture, kPictureRuns);  // the original goes by them: clear ones are left out, solid ones copied
+    CallVirtual<const std::uint8_t*>(picture, &MemoryPictureTable::GetRLAlphaData);  // the original goes by them: clear ones are left out, solid ones copied
     WithNative(picture, native, part, [&](auto from) {
         OnGround(ground, [&]<class Word>(const SurfaceGround<Word>& pixels) {
             WithOver<Word>(ground, colour, [&](const auto& sum) { EachPixel<isMirrored>(pixels, x, y, from, picture->width, part, sum); });
@@ -55,7 +56,7 @@ void DrawChangingOften(SurfacePicture* ground, MemoryPicture* picture, int x, in
         });
     };
     if (picture->colours) draw(NumberedPixels{picture->numbers + first, picture->colours});
-    else draw(PlainPixels{CallVirtual<const std::uint32_t*>(picture, kPictureGetBits) + first});
+    else draw(PlainPixels{CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits) + first});
 }
 template <class Word> struct CopySeen { Word operator()(Word ground, std::uint32_t pixel) const { return pixel >> 24 == 0 ? ground : static_cast<Word>(pixel); } };
 template <class Word> struct CopyAll { Word operator()(Word, std::uint32_t pixel) const { return static_cast<Word>(pixel); } };
@@ -78,12 +79,12 @@ void DrawPlain(SurfacePicture* ground, MemoryPicture* picture, int x, int y, con
 namespace {
 // Surface to surface, by the card itself; a lock is let go meanwhile. False if it can not be had again.
 bool CopyByCard(SurfacePicture* ground, SurfacePicture* source, CardRect to, CardRect from) {
-    if (ground->locks > 0) CallVirtual<int>(ground->surface, kCardUnlock, ground->surface, 0);
+    if (ground->locks > 0) CallForeign<int>(ground->surface, kCardUnlock, ground->surface, 0);
     CardEffects effects{sizeof(CardEffects)};
     const std::uint32_t how = source->hasClearPixels ? kCardWait | kCardKeyColour : kCardWait;
     void* const target = DDImage_GetSurface(ground);
-    CallVirtual<int>(target, kCardBlt, target, &to, DDImage_GetSurface(source), &from, how, &effects);
-    return ground->locks <= 0 || CallVirtual<int>(ground->surface, kCardLock, ground->surface, 0, &ground->description, 1, 0) == 0;
+    CallForeign<int>(target, kCardBlt, target, &to, DDImage_GetSurface(source), &from, how, &effects);
+    return ground->locks <= 0 || CallForeign<int>(ground->surface, kCardLock, ground->surface, 0, &ground->description, 1, 0) == 0;
 }
 }  // namespace
 
@@ -100,7 +101,7 @@ void DDImage_NormalBlt(SurfacePicture* ground, Picture* source, int x, int y, co
     MemoryPicture* const picture = AsMemoryPicture(source);
     SurfacePicture* const onSurface = AsSurfacePicture(source);
     if (!picture) return;
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     const bool isWhite = IsSame(*colour, g_white), hasSurface = onSurface && onSurface->surface;
     if (picture->changesOften && !hasSurface && !ground->isLockForbidden && isWhite) DrawChangingOften(ground, picture, x, y, *part);
     else if (picture->isPartlyClear || !isWhite) DrawOver<false>(ground, picture, x, y, *part, *colour);
@@ -113,7 +114,7 @@ void DDImage_NormalBltMirror(SurfacePicture* ground, Picture* source, int x, int
     source->isDrawn = true;
     MemoryPicture* const picture = AsMemoryPicture(source);
     if (!picture) return;
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     DrawOver<true>(ground, picture, x, y, *part, *colour);
 }
 REPLACE_VOID(0x5824E0, 20, DDImage_NormalBltMirror, ecx, s0, s1, s2, s3, s4)
@@ -127,9 +128,9 @@ template <bool isMirrored> void DrawAdded(SurfacePicture* ground, Picture* sourc
     const SurfaceLock lock(ground);
     if (!lock) return;
     const std::uint32_t* const native = NativeOf(picture, ground);
-    CallVirtual<void>(picture, kPictureCommitBits);
+    CallVirtual(picture, &MemoryPictureTable::CommitBits);
     const SurfaceLock again(ground);  // locked twice in the original; the second only counts
-    CallVirtual<const std::uint8_t*>(picture, kPictureAddedRuns, ground->screen);
+    CallVirtual<const std::uint8_t*>(picture, &MemoryPictureTable::GetRLAdditiveData, ground->screen);
     WithNative(picture, native, part, [&](auto from) {
         OnGround(ground, [&]<class Word>(const SurfaceGround<Word>& pixels) {
             WithAdded<Word>(ground, colour, [&](const auto& sum) { EachPixel<isMirrored>(pixels, x, y, from, picture->width, part, sum); });

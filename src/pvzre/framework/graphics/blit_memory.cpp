@@ -1,4 +1,5 @@
 // Drawing on a picture in memory: over, added, rectangles (re/framework_pixels.md, "On a picture in memory").
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/blit_memory.h"
 #include <algorithm>
 
@@ -72,13 +73,13 @@ template <class Pixels> void OverSolidGround(MemoryPicture* ground, std::uint32_
             else for (; i < end; ++i) to[i] = MixedOnSolid(to[i], from[i]);
         }
 }
-std::uint32_t* PlaceIn(MemoryPicture* picture, int x, int y) { return CallVirtual<std::uint32_t*>(picture, kPictureGetBits) + y * picture->width + x; }
+std::uint32_t* PlaceIn(MemoryPicture* picture, int x, int y) { return CallVirtual(picture, &MemoryPictureTable::GetBits) + y * picture->width + x; }
 
 template <class Pixels> void DrawOver(MemoryPicture* ground, std::uint32_t* to, MemoryPicture* picture, Pixels from, const Rect& part, const Colour& colour) {
     const auto each = [&](const auto& sum) { EachPixel(ground, to, picture->width, from, part, sum); };
     const bool isWhite = IsSame(colour, g_white);
     if (isWhite && !ground->isPartlyClear && !ground->hasClearPixels) {
-        const std::uint8_t* const runs = CallVirtual<const std::uint8_t*>(picture, kPictureRuns);  // worked out once and kept
+        const std::uint8_t* const runs = CallVirtual<const std::uint8_t*>(picture, &MemoryPictureTable::GetRLAlphaData);  // worked out once and kept
         OverSolidGround(ground, to, picture->width, from, runs + part.y * picture->width + part.x, part);
     } else if (isWhite) each(OverWhite);
     else if (colour.red == colour.green && colour.green == colour.blue) each(OverGrey{static_cast<std::uint32_t>(colour.red), static_cast<std::uint32_t>(colour.alpha)});
@@ -98,13 +99,13 @@ template <class Draw> void FromEither(MemoryPicture* ground, Picture* source, in
     if (!picture) return;
     const int first = part.y * picture->width + part.x;
     if (!picture->colours) {
-        const std::uint32_t* const pixels = CallVirtual<std::uint32_t*>(picture, kPictureGetBits) + first;
+        const std::uint32_t* const pixels = CallVirtual(picture, &MemoryPictureTable::GetBits) + first;
         draw(PlaceIn(ground, x, y), picture, PlainPixels{pixels});
     } else {
         const NumberedPixels numbered{picture->numbers + first, picture->colours};
         draw(PlaceIn(ground, x, y), picture, numbered);
     }
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 }  // namespace
 
@@ -128,14 +129,14 @@ REPLACE_VOID(0x5B2E70, 24, MemoryImage_Blt, ecx, s0, s1, s2, s3, s4, s5)
 // At a place with a fraction: turned by nothing.
 void MemoryImage_BltF(MemoryPicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode) {
     source->isDrawn = true;
-    CallVirtual<void>(ground, kPictureBltRotated, source, x, y, part, clip, colour, mode, 0.0, 0.0f, 0.0f);
+    CallVirtual(ground, &PictureTable::BltRotated, source, x, y, part, clip, colour, mode, 0.0, 0.0f, 0.0f);
 }
 REPLACE_VOID(0x5B2EE0, 28, MemoryImage_BltF, ecx, s0, s1, s2, s3, s4, s5, s6)
 
 // The mode is not looked at: added gives the same.
 void MemoryImage_FillRect(MemoryPicture* ground, const Rect* where, const Colour* colour, BlitMode) {
     const std::uint32_t pixel = AsPixel(*colour), alpha = pixel >> 24;
-    std::uint32_t* const bits = CallVirtual<std::uint32_t*>(ground, kPictureGetBits);
+    std::uint32_t* const bits = CallVirtual(ground, &MemoryPictureTable::GetBits);
     for (int y = where->y; y < where->y + where->height; ++y) {
         std::uint32_t* const row = bits + y * ground->width + where->x;
         for (int i = 0; i < where->width; ++i) {
@@ -148,29 +149,29 @@ void MemoryImage_FillRect(MemoryPicture* ground, const Rect* where, const Colour
             row[i] = shares.alpha << 24 | mix(kRedBlue) | mix(kGreen);
         }
     }
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5B07A0, 12, MemoryImage_FillRect, ecx, s0, s1, s2)
 
 void MemoryImage_ClearRect(MemoryPicture* ground, const Rect* where) {
-    std::uint32_t* const bits = CallVirtual<std::uint32_t*>(ground, kPictureGetBits);
+    std::uint32_t* const bits = CallVirtual(ground, &MemoryPictureTable::GetBits);
     for (int y = where->y; y < where->y + where->height; ++y)
         for (int x = where->x; x < where->x + where->width; ++x) bits[y * ground->width + x] = 0;
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5B0980, 4, MemoryImage_ClearRect, ecx, s0)
 
 void MemoryImage_Clear(MemoryPicture* ground) {
-    std::uint32_t* const bits = CallVirtual<std::uint32_t*>(ground, kPictureGetBits);
+    std::uint32_t* const bits = CallVirtual(ground, &MemoryPictureTable::GetBits);
     if (!bits) return;
     for (int i = 0; i < ground->width * ground->height; ++i) bits[i] = 0;
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5B0A20, 0, MemoryImage_Clear, ecx)
 
 // Rows of a shape, each pixel with its own cover. Slip: a pixel that is not covered does not move on in the ground, the rest of the row slides left.
 void MemoryImage_FillScanLinesWithCoverage(MemoryPicture* ground, const CoveredRow* rows, int count, const Colour* colour, BlitMode, const std::uint8_t* covers, int coverX, int coverY, int coverWidth, int) {
-    std::uint32_t* const bits = CallVirtual<std::uint32_t*>(ground, kPictureGetBits);
+    std::uint32_t* const bits = CallVirtual(ground, &MemoryPictureTable::GetBits);
     const std::uint32_t pixel = AsPixel(*colour);
     for (const CoveredRow* row = rows; row < rows + count; ++row) {
         std::uint32_t* to = bits + row->y * ground->width + row->x;
@@ -184,7 +185,7 @@ void MemoryImage_FillScanLinesWithCoverage(MemoryPicture* ground, const CoveredR
             *to++ = mixed;
         }
     }
-    CallVirtual<void>(ground, kPictureBitsChanged);
+    CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5BAAD0, 36, MemoryImage_FillScanLinesWithCoverage, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 }  // namespace pvzre

@@ -1,7 +1,7 @@
 // The list of players on the disk and in the cloud (re/user_file.md, re/app_life.md).
+#include "framework/tables/virtual_call.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
-#include "game/object_calls.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
@@ -36,7 +36,7 @@ void RebuildInCloud(App* app) {
         PlayerList_Insert(list, &name, &player, &number);
     }
     PlayerList_SaveToCloud(list);
-    if (list) CallVirtual<void*>(list, kDelete, 1);
+    if (list) CallVirtual(list, &DeletableTable::Delete, 1);
 }
 // Fetches the list into the folder of the disk. True if it is there only for a moment.
 bool FetchFromCloud(App* app, const Text* path) {
@@ -46,7 +46,7 @@ bool FetchFromCloud(App* app, const Text* path) {
     if (File_Exists(path, nullptr)) App_AskCloudConflict(app);
     else momentary = true;
     if (NoCloud(app)) return momentary;
-    if (!Storage() || !CallVirtual<bool>(Storage(), kStorageHas, Letters(&name))) RebuildInCloud(app);
+    if (!Storage() || !CallForeign<bool>(Storage(), kStorageHas, Letters(&name))) RebuildInCloud(app);
     Cloud_Read(&name, CloudOf(app));
     return true;
 }

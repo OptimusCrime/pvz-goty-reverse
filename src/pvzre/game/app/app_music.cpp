@@ -1,7 +1,7 @@
 // Music: which tune, starting, halting and stopping it (re/music.md).
+#include "framework/tables/sound_tables.h"
 #include "layout.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 #include "framework/sound/sound_shared.h"
 
 namespace pvzre {
@@ -42,7 +42,7 @@ void StartCopy(Music* music, int copy, int order, double volume) {
     PieceNode& node = FileOf(music, copy);
     if (node.isHead) return;
     Piece& file = node.piece;
-    if (file.stream) { CallVirtual<void>(music->app->musicOutput, kMusicPlay, copy, order, static_cast<int>(copy == 4)); return; }
+    if (file.stream) { CallVirtual(music->app->musicOutput, &MusicTable::PlayMusic, copy, order, static_cast<int>(copy == 4)); return; }
     CallLibrary<int>(g_scorePlayer, 0x3C, file.module);  // stop
     Tune_BeginOrder(music, copy, music->tune);
     file.stopsWhenSilent = false;
@@ -54,7 +54,7 @@ void StartCopy(Music* music, int copy, int order, double volume) {
     CallLibrary<int>(g_scorePlayer, 0x50, file.module, order | kFromScore, 0);
     CallLibrary<int>(g_scorePlayer, 0x40, file.module, 0);  // play
 }
-void Silence(Music* music, int copy) { CallVirtual<void>(music->output, kMusicStop, copy); }
+void Silence(Music* music, int copy) { CallVirtual(music->output, &MusicTable::StopMusic, copy); }
 }  // namespace
 
 int Tune_Handle(Music* music, int copy) { return FileOf(music, copy).piece.module; }

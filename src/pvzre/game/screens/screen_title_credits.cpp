@@ -1,9 +1,11 @@
 // What the title screen and the credits hear of buttons and keys (re/screens_detail.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/virtual_call.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/title_shared.h"
 
@@ -16,7 +18,6 @@ Animation* Attachment_FirstReanim(std::uint32_t* attached);
 
 namespace {
 inline constexpr GameTextAt g_partTongue{0x6EE014};
-constexpr int kAdd = 0xC, kRemove = 0x10, kTitleDone = 0x1A8, kSetVolume = 0xF0;  // places in tables of functions
 constexpr int kReplay = 0, kMenu = 1, kReturn = 13, kEscape = 27, kSpace = 32;
 constexpr int kSingerZombie = 0x7B, kTongueEvery = 4, kNotDrawn = -1;
 
@@ -27,33 +28,33 @@ const char* TrackName(const Animation* animation, int track) {
 }
 void GoOn(TitleScreen* title) {
     PlaySample(title->app, g_soundTap3);
-    CallVirtual<void>(title->app, kTitleDone);
+    CallVirtual(title->app, &ProgramTable::LeaveTitle);
 }
 void Forget(App* app) {
     CreditScreen*& credits = app->credits;
     if (!credits) return;
-    CallVirtual<void>(app->windows, kRemove, credits);
-    CallVirtual<void>(app, kAppDeleteLater, credits);  // deleted later
+    CallVirtual(app->windows, &ContainerTable::RemoveWidget, credits);
+    CallVirtual(app, &ProgramTable::SafeDeleteWidget, credits);  // deleted later
     credits = nullptr;
 }
 }  // namespace
 
 void TitleScreen_Added(TitleScreen* title, WidgetManager* manager) {
     WidgetContainer_AddedToManager(AsWidget(title), AsManager(manager));
-    CallVirtual<void>(manager, kAdd, title->start);
+    CallVirtual(manager, &ContainerTable::AddWidget, title->start);
 }
 REPLACE_VOID(0x49D410, 4, TitleScreen_Added, ecx, s0)
 
 void TitleScreen_Removed(TitleScreen* title, WidgetManager* manager) {
     WidgetContainer_RemovedFromManager(AsWidget(title), AsManager(manager));
-    CallVirtual<void>(manager, kRemove, title->start);
+    CallVirtual(manager, &ContainerTable::RemoveWidget, title->start);
 }
 REPLACE_VOID(0x49D440, 4, TitleScreen_Removed, ecx, s0)
 
 void TitleScreen_Destruct(TitleScreen* title) {
     *reinterpret_cast<const void**>(title) = GameAddress(0x6F99A8);  // its own functions, and those that hear of its button
     title->buttonListener = const_cast<void*>(static_cast<const void*>(GameAddress(0x6F9AC0)));
-    if (title->start) CallVirtual<void>(title->start, kDelete, 1);
+    if (title->start) CallVirtual(title->start, &DeletableTable::Delete, 1);
     Widget_Destruct(AsWidget(title));
 }
 REPLACE_VOID(0x49C400, 0, TitleScreen_Destruct, ecx)
@@ -70,7 +71,7 @@ REPLACE_VOID(0x49D470, 4, TitleScreen_ButtonPress, ecx, s0)
 
 void TitleScreen_ButtonReleased(TitleButtons* part, int button) {
     TitleScreen* const title = ScreenOf(part);
-    if (button == 0) CallVirtual<void>(title->app, kTitleDone);
+    if (button == 0) CallVirtual(title->app, &ProgramTable::LeaveTitle);
     else if (button == 1) title->chosen = true;
 }
 REPLACE_VOID(0x49D490, 4, TitleScreen_ButtonReleased, ecx, s0)
@@ -86,14 +87,14 @@ REPLACE_VOID(0x49D500, 4, TitleScreen_KeyDown, ecx, s0)
 
 void CreditScreen_Added(CreditScreen* screen, WidgetManager* manager) {
     WidgetContainer_AddedToManager(AsWidget(screen), AsManager(manager));
-    for (int i = 0; i < 3; ++i) CallVirtual<void>(screen, kAdd, screen->parts[i]);
+    for (int i = 0; i < 3; ++i) CallVirtual(screen, &ContainerTable::AddWidget, screen->parts[i]);
 }
 REPLACE_VOID(0x438020, 4, CreditScreen_Added, ecx, s0)
 
 void CreditScreen_Removed(CreditScreen* screen, WidgetManager* manager) {
     WidgetContainer_RemovedFromManager(AsWidget(screen), AsManager(manager));
-    for (int i = 0; i < 3; ++i) CallVirtual<void>(screen, kRemove, screen->parts[i]);
-    CallVirtual<void>(screen->app, kSetVolume, screen->volumeBefore);
+    for (int i = 0; i < 3; ++i) CallVirtual(screen, &ContainerTable::RemoveWidget, screen->parts[i]);
+    CallVirtual(screen->app, &ProgramTable::SetMusicVolume, screen->volumeBefore);
 }
 REPLACE_VOID(0x438070, 4, CreditScreen_Removed, ecx, s0)
 

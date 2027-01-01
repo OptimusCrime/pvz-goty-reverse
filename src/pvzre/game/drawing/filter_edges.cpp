@@ -1,6 +1,7 @@
 // The colours of a picture's clear pixels (re/drawing.md).
 #include <algorithm>
 
+#include "framework/tables/picture_tables.h"
 #include "game/drawing/draw_picture_records.h"
 
 namespace pvzre {
@@ -36,14 +37,13 @@ struct StopWatch { char all[0x20]; };
 inline void StopWatch_Construct(StopWatch* watch) { return Same<void>(PerfTimer_Construct, watch); }
 inline void StopWatch_Start(StopWatch* watch) { return Same<void>(PerfTimer_Start, watch); }
 inline double StopWatch_Read(StopWatch* watch) { return Same<double>(PerfTimer_GetDuration, watch); }
-constexpr int kReadPixels = 0x68;
 }  // namespace
 
 // Clear pixels take the colour of their neighbours, so that a picture drawn smaller or larger has no dark edge.
 void Image_FillEdges(void* picture) {
     MemoryPicture* const image = static_cast<MemoryPicture*>(picture);
     if (!image->bits) return;
-    CallVirtual<void>(image, kReadPixels);
+    CallVirtual(image, &MemoryPictureTable::CommitBits);
     if (!image->hasClearPixels) return;
     StopWatch watch;
     StopWatch_Construct(&watch);

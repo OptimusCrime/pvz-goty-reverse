@@ -1,9 +1,9 @@
 #pragma once
 // What the introduction of a level, the neighbour and the lessons share.
+#include "framework/tables/widget_tables.h"
 #include "framework/graphics/drawing.h"
 #include "game/app/app_originals.h"
 #include "game/board/board_walk.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
@@ -19,6 +19,6 @@ inline void PlayGroup(const App& app, int group) {
 inline void FadeMusic(App* app, int updates) {
     if (app->music->tune != -1) app->music->fadeLeft = app->music->fadeLength = updates;
 }
-inline void MoveTo(void* widget, int x, int y) { CallVirtual<void>(widget, kWidgetMove, x, y); }
+inline void MoveTo(void* widget, int x, int y) { CallVirtual(widget, &WidgetTable::Move, x, y); }
 constexpr int kSmoothCurve = 4;     // starts and ends slowly
 }  // namespace pvzre

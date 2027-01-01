@@ -1,4 +1,5 @@
 // The registry below the current user, and files, each with its place in a recording (re/framework_app.md).
+#include "framework/tables/program_table.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
@@ -179,7 +180,7 @@ void SexyAppBase_ReadCommandLine(Program* program) {
     if (at) at = find(at, ' ');
     if (at) {
         LocalText line(at + 1);
-        CallVirtual<void>(program, slot::CommandLine, static_cast<Text*>(&line));
+        CallVirtual(program, &ProgramTable::SplitCommandLine, &line);
     }
     program->commandLineRead = true;
 }
@@ -199,7 +200,7 @@ void SexyAppBase_SplitCommandLine(Program* program, const Text* line) {
         else String_AddChar(inValue ? &value : &name, letter);
         if (i == Length(*line) - 1) ends = true;
         if (!ends || Length(name) == 0) continue;
-        CallVirtual<void>(program, slot::Argument, static_cast<Text*>(&name), static_cast<Text*>(&value));
+        CallVirtual(program, &ProgramTable::CommandLineArgument, &name, &value);
         String_AssignC(&name, "");
         String_AssignC(&value, "");
         inValue = false;

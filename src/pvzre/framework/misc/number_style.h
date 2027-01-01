@@ -16,11 +16,11 @@ inline void*& g_numberStyle = GameVariable<void*>(0x7E384C);  // the record of t
 }
 inline void Language_DigitGroups(Text* groups) {
     constexpr int kGrouping = 0xC;  // places in its table
-    CallVirtual<void>(misc::g_numberStyle, kGrouping, groups);
+    CallForeign<void>(misc::g_numberStyle, kGrouping, groups);
 }
 inline char Language_DigitSeparator() {
     constexpr int kSeparator = 8;
-    return CallVirtual<char>(misc::g_numberStyle, kSeparator);
+    return CallForeign<char>(misc::g_numberStyle, kSeparator);
 }
 #endif
 }  // namespace pvzre

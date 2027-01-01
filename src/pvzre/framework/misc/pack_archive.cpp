@@ -1,4 +1,5 @@
 // The archive: adding one, reading files out of it (re/framework_base.md).
+#include "framework/tables/file_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -74,7 +75,7 @@ Archive* OpenArchive(PackInterface* archives, const Text* path, int* size) {
     return AddArchive(archives, file, mapping, bytes);
 }
 template <class T> int ReadInto(PackInterface* archives, PackFile* file, T& value, int size = sizeof(T), int count = 1) {
-    return CallVirtual<int>(archives, pack_slot::Read, &value, size, count, file);
+    return CallVirtual(archives, &ArchiveTable::Read, &value, size, count, file);
 }
 }  // namespace
 
@@ -108,9 +109,9 @@ bool PakInterface_AddPakFile(PackInterface* archives, const Text* path) {
     String_AssignString(&itself->name, path);
     itself->start = 0;
     itself->size = size;
-    PackFile* const file = CallVirtual<PackFile*>(archives, pack_slot::Open, Letters(*path), "rb");
+    PackFile* const file = CallVirtual(archives, &ArchiveTable::Open, Letters(*path), "rb");
     if (!file) return false;
-    const auto close = [&] { CallVirtual<int>(archives, pack_slot::Close, file); };
+    const auto close = [&] { CallVirtual(archives, &ArchiveTable::Close, file); };
     std::uint32_t mark = 0, version = 0;
     ReadInto(archives, file, mark);
     if (mark != kArchiveMark) { close(); return false; }
@@ -123,7 +124,7 @@ bool PakInterface_AddPakFile(PackInterface* archives, const Text* path) {
         std::uint8_t length = 0;
         char name[kLongestPath];
         ReadInto(archives, file, length);
-        CallVirtual<int>(archives, pack_slot::Read, name, 1, static_cast<int>(length), file);
+        CallVirtual(archives, &ArchiveTable::Read, name, 1, static_cast<int>(length), file);
         name[length] = 0;
         int bytes = 0;
         std::uint32_t time[2];
@@ -142,7 +143,7 @@ bool PakInterface_AddPakFile(PackInterface* archives, const Text* path) {
         entry->time[1] = time[1];
         start += bytes;
     }
-    const int header = CallVirtual<int>(archives, pack_slot::Tell, file);
+    const int header = CallVirtual(archives, &ArchiveTable::Tell, file);
     for (auto* at = archives->files.First(); at != archives->files.end; at = at->Next())
         if (at->value.archive == archive) at->value.start += header;
     close();

@@ -1,6 +1,7 @@
 // What happens in the scenes of the credits' song, step by step (re/credits_and_board_details.md).
 #include <cstring>
 
+#include "framework/tables/widget_tables.h"
 #include "game/effects/effects.h"
 #include "game_data.h"
 #include "game/screens/credits_shared.h"
@@ -81,9 +82,8 @@ void GoOn(CreditScreen* screen, Stage& stage) {
     } else if (screen->scene == kThird && ended) {
         screen->scene = kNames;
     } else if (screen->scene == kNames && ++screen->sceneTime == kButtonsAfter) {
-        constexpr int kSetVisible = 0x7C;
-        CallVirtual<void>(screen->toMenu, kSetVisible, 1);
-        CallVirtual<void>(screen->again, kSetVisible, 1);
+        CallVirtual(screen->toMenu, &WidgetTable::SetVisible, true);
+        CallVirtual(screen->again, &WidgetTable::SetVisible, true);
     }
 }
 

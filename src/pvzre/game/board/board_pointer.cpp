@@ -2,10 +2,11 @@
 #include <cmath>
 #include <initializer_list>
 
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool Board_CanInteract(Board* board);
@@ -148,7 +149,7 @@ int GardenToolAt(Board* board, int x, int y) {
 GridItem* VaseAt(Board* board, int x, int y) {
     App& app = *board->app;
     if (!IsVaseLevel(app) || board->hand->holds != Holds::Nothing || board->challenge->state == kVaseOpening || app.state != AppState::Playing) return nullptr;
-    if (CallVirtual<int>(&app, kAppFindDialog, kPauseDialog) != 0 || CallVirtual<int>(&app, kAppFindDialog, kOtherDialog) != 0) return nullptr;
+    if (CallVirtual(&app, &ProgramTable::GetDialog, kPauseDialog) != nullptr || CallVirtual(&app, &ProgramTable::GetDialog, kOtherDialog) != nullptr) return nullptr;
     const int column = Board_PixelToColumn(board, x, y);
     return Board_GridItemAt(board, ItemKind::Vase, column, Board_PixelToRow(board, x, y));
 }
@@ -215,8 +216,8 @@ int CursorHere(Board* board, int x, int y) {
 void Board_UpdatePointer(Board* board) {
     App& app = *board->app;
     const int x = app.windows->mouseX - board->place.x, y = app.windows->mouseY - board->place.y;
-    if (app.seedChooser && CallVirtual<bool>(app.seedChooser, kWidgetContains, board->place.x + x, board->place.y + y)) return;
-    if (CallVirtual<int>(&app, kAppDialogCount) > 0) return;
+    if (app.seedChooser && CallVirtual(app.seedChooser, &WidgetTable::Contains, board->place.x + x, board->place.y + y)) return;
+    if (CallVirtual(&app, &ProgramTable::GetDialogCount) > 0) return;
     App_SetCursor(&app, CursorHere(board, x, y));
 }
 REPLACE_VOID(0x411A30, 0, Board_UpdatePointer, edi)

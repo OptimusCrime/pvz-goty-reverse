@@ -1,7 +1,7 @@
 // The packets of the choice of plants: where they lie and how they fly (re/seed_choice.md).
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "game/app/app_originals.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -214,7 +214,7 @@ void SeedChooser_Update(SeedChooser* chooser) {
     for (Button* const button : {chooser->start, chooser->random, chooser->showLawn, chooser->almanac, chooser->copying, chooser->store, chooser->menu}) Button_UpdateMouse(button);
     SeedChooser_UpdateViewLawn(chooser);
     SeedChooser_UpdatePointer(chooser);
-    CallVirtual<void>(chooser, kWidgetMark);  // to be drawn
+    CallVirtual(chooser, &ContainerTable::MarkDirty);  // to be drawn
 }
 REPLACE_VOID(0x493830, 0, SeedChooser_Update, ecx)
 }  // namespace pvzre

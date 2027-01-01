@@ -1,6 +1,7 @@
 // The framework's dialog: a box to pull about, with header, lines, footer and up to three buttons (re/framework_input.md).
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/widgets/widget_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 struct DialogListener;  // the part of a dialog its buttons tell what happens
@@ -22,7 +23,7 @@ int RoomAcross(const Dialog& d, int width) { return width - Across(d.inside) - A
 const Rect& WindowOf(const Dialog& d) { return reinterpret_cast<const Widget*>(d.manager)->place; }
 void SetTo(Graphics* paper, Dialog* dialog, int index, const Colour& otherwise) {
     Colour room;
-    Graphics_SetColor(paper, CallVirtual<const Colour*>(dialog, slot::GetColour, &room, index, &otherwise));
+    Graphics_SetColor(paper, CallVirtual<const Colour*>(dialog, &WidgetTable::GetColor, &room, index, &otherwise));
 }
 int Between(int value, int least, int most) { return value < least ? least : value > most ? most : value; }
 }  // namespace
@@ -30,11 +31,11 @@ int Between(int value, int least, int most) { return value < least ? least : val
 void Dialog_SetColor(Dialog* dialog, int index, const Colour* colour) {
     Widget_SetColor(dialog, index, colour);
     if (index != colour_index::ButtonText && index != colour_index::ButtonTextOver) return;
-    ForButtons(*dialog, [&](ButtonWidget* button) { CallVirtual<void>(button, slot::SetColour, index - colour_index::ButtonText, colour); });
+    ForButtons(*dialog, [&](ButtonWidget* button) { CallVirtual(button, &WidgetTable::SetColor, index - colour_index::ButtonText, colour); });
 }
 REPLACE_VOID(0x55B690, 8, Dialog_SetColor, ecx, s0, s1)
 
-void Dialog_SetButtonFont(Dialog* dialog, void* font) { ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual<void>(button, slot::SetFont, font); }); }
+void Dialog_SetButtonFont(Dialog* dialog, void* font) { ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual(button, &ButtonTable::SetFont, font); }); }
 REPLACE_VOID(0x55B7F0, 4, Dialog_SetButtonFont, ecx, s0)
 
 void Dialog_SetHeaderFont(Dialog* dialog, void* font) { ReplaceFont(dialog->headerFont, font); }
@@ -54,21 +55,21 @@ int Dialog_GetPreferredHeight(Dialog* dialog, int width) {
     int height = Upright(dialog->inside) + Upright(dialog->border);
     bool any = false;
     if (dialog->header.size) {
-        height += FontSays(dialog->headerFont, font_slot::Height);
-        height -= FontSays(dialog->headerFont, font_slot::AboveLetters);
+        height += FontSays(dialog->headerFont, &FontTable::GetHeight);
+        height -= FontSays(dialog->headerFont, &FontTable::GetAscentPadding);
         any = true;
     }
     if (dialog->lines.size) {
         if (any) height += dialog->belowHeader;
         PaperCopy paper;
         Graphics_SetFont(&paper, dialog->linesFont);
-        const int lineHeight = FontSays(dialog->linesFont, font_slot::LineHeight) + dialog->lineSpacing;
-        height += CallVirtual<int>(dialog, slot::WrappedHeight, static_cast<Graphics*>(&paper), RoomAcross(*dialog, width) - 4, &dialog->lines, lineHeight);
+        const int lineHeight = FontSays(dialog->linesFont, &FontTable::GetLineSpacing) + dialog->lineSpacing;
+        height += CallVirtual(dialog, &WidgetTable::GetWordWrappedHeight, &paper, RoomAcross(*dialog, width) - 4, &dialog->lines, lineHeight);
         any = true;
     }
     if (dialog->footer.size && dialog->kind != kNoFooterText) {
         if (any) height += kBetweenTexts;
-        height += FontSays(dialog->headerFont, font_slot::LineHeight);
+        height += FontSays(dialog->headerFont, &FontTable::GetLineSpacing);
         any = true;
     }
     if (dialog->yes) {
@@ -99,43 +100,43 @@ void Dialog_Draw(Dialog* dialog, Graphics* paper) {
     Rect written;
     if (dialog->header.size) {
         void* const& font = dialog->headerFont;
-        y += FontSays(font, font_slot::Ascent);
-        y -= FontSays(font, font_slot::AboveLetters);
+        y += FontSays(font, &FontTable::GetAscent);
+        y -= FontSays(font, &FontTable::GetAscentPadding);
         Graphics_SetFont(paper, font);
         Graphics_SetColor(paper, colour(0));
-        CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, paper, y, &dialog->header);
-        y += FontSays(font, font_slot::Height);
-        y -= FontSays(font, font_slot::Ascent);
+        CallVirtual(dialog, &WidgetTable::WriteCenteredLine, &written, paper, y, &dialog->header);
+        y += FontSays(font, &FontTable::GetHeight);
+        y -= FontSays(font, &FontTable::GetAscent);
         y += dialog->belowHeader;
     }
     Graphics_SetFont(paper, dialog->linesFont);
     Graphics_SetColor(paper, colour(colour_index::Lines));
     const Rect room{dialog->border.left + dialog->inside.left + 2, y, RoomAcross(*dialog, width) - 4, 0};
-    const int lineHeight = FontSays(dialog->linesFont, font_slot::LineHeight) + dialog->lineSpacing;
-    y += CallVirtual<int>(dialog, slot::WriteWrapped, paper, &room, &dialog->lines, lineHeight, dialog->linesAlign);
+    const int lineHeight = FontSays(dialog->linesFont, &FontTable::GetLineSpacing) + dialog->lineSpacing;
+    y += CallVirtual(dialog, &WidgetTable::WriteWordWrapped, paper, &room, &dialog->lines, lineHeight, dialog->linesAlign);
     if (dialog->footer.size && dialog->kind != kNoFooterText) {
-        y += kBetweenTexts + FontSays(dialog->headerFont, font_slot::LineHeight);
+        y += kBetweenTexts + FontSays(dialog->headerFont, &FontTable::GetLineSpacing);
         Graphics_SetFont(paper, dialog->headerFont);
         Graphics_SetColor(paper, colour(colour_index::Footer));
-        CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, paper, y, &dialog->footer);
+        CallVirtual(dialog, &WidgetTable::WriteCenteredLine, &written, paper, y, &dialog->footer);
     }
 }
 REPLACE_VOID(0x55BD70, 4, Dialog_Draw, ecx, s0)
 
 void Dialog_AddedToManager(Dialog* dialog, WidgetManager* manager) {
     WidgetContainer_AddedToManager(dialog, manager);
-    ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual<void>(manager, slot::Add, button); });
+    ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual(manager, &ContainerTable::AddWidget, button); });
 }
 REPLACE_VOID(0x55C240, 4, Dialog_AddedToManager, ecx, s0)
 
 void Dialog_RemovedFromManager(Dialog* dialog, WidgetManager* manager) {
     WidgetContainer_RemovedFromManager(dialog, manager);
-    ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual<void>(manager, slot::Remove, button); });
+    ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual(manager, &ContainerTable::RemoveWidget, button); });
 }
 REPLACE_VOID(0x55C2D0, 4, Dialog_RemovedFromManager, ecx, s0)
 
 void Dialog_OrderInManagerChanged(Dialog* dialog) {
-    ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual<void>(dialog->manager, slot::PutInFront, button, dialog); });
+    ForButtons(*dialog, [=](ButtonWidget* button) { CallVirtual(dialog->manager, &ContainerTable::PutInFront, button, dialog); });
 }
 REPLACE_VOID(0x55C360, 0, Dialog_OrderInManagerChanged, ecx)
 
@@ -146,8 +147,8 @@ void Dialog_Resize(Dialog* dialog, int x, int y, int width, int height) {
     const Dialog& d = *dialog;
     const int buttonHeight = d.buttonHeight, count = !d.no ? 1 : d.third ? 3 : 2, beside = count > 1 ? d.besideButtons : 0;
     const int each = count == 1 ? RoomAcross(d, d.place.width) : (RoomAcross(d, d.place.width) - count * beside - d.betweenButtons) / count;
-    CallVirtual<void>(d.yes, slot::Resize, d.place.x + d.border.left + d.inside.left + beside, d.place.y + d.place.height - d.inside.bottom - d.border.bottom - buttonHeight, each, buttonHeight);
-    const auto follow = [&](ButtonWidget* button, const ButtonWidget* before) { CallVirtual<void>(button, slot::Resize, before->place.x + each + d.betweenButtons, before->place.y, each, buttonHeight); };
+    CallVirtual(d.yes, &WidgetTable::Resize, d.place.x + d.border.left + d.inside.left + beside, d.place.y + d.place.height - d.inside.bottom - d.border.bottom - buttonHeight, each, buttonHeight);
+    const auto follow = [&](ButtonWidget* button, const ButtonWidget* before) { CallVirtual(button, &WidgetTable::Resize, before->place.x + each + d.betweenButtons, before->place.y, each, buttonHeight); };
     if (count > 1) follow(d.no, d.yes);
     if (count > 2) follow(d.third, d.no);
 }
@@ -175,7 +176,7 @@ void Dialog_MouseDrag(Dialog* dialog, int x, int y) {
         return to;
     };
     const int toX = pull(place.x, x, dialog->gripX, place.width, window.width), toY = pull(place.y, y, dialog->gripY, place.height, window.height);
-    CallVirtual<void>(dialog, slot::Move, toX, toY);
+    CallVirtual(dialog, &WidgetTable::Move, toX, toY);
 }
 REPLACE_VOID(0x55C7F0, 8, Dialog_MouseDrag, ecx, s0, s1)
 
@@ -191,15 +192,14 @@ REPLACE(0x55C9F0, 0, Dialog_IsModal, ecx)
 
 // The program goes on from in here until there is an answer, the dialog is gone or the program ends.
 int Dialog_WaitForResult(Dialog* dialog, bool removes) {
-    constexpr int kUpdateStep = 0x17C, kKillDialog = 0x134;
-    while (CallVirtual<bool>(g_program, kUpdateStep, 0) && dialog->manager && dialog->result == kNoResult) {}
-    if (removes) CallVirtual<void>(g_program, kKillDialog, dialog->id);
+    while (CallVirtual(g_program, &ProgramTable::UpdateStep, nullptr) && dialog->manager && dialog->result == kNoResult) {}
+    if (removes) CallVirtual(g_program, &ProgramTable::CloseDialog, dialog->id);
     return dialog->result;
 }
 REPLACE(0x55CA10, 4, Dialog_WaitForResult, ecx, s0)
 
 void Dialog_ButtonPress(DialogListener* listenerPart, int button) {
-    if (button == kYes || button == kNo) CallVirtual<void>(OfPart(listenerPart).listener, kListenerFirst, OfPart(listenerPart).id, button);
+    if (button == kYes || button == kNo) CallVirtual(OfPart(listenerPart).listener, &DialogListenerTable::DialogButtonPress, OfPart(listenerPart).id, button);
 }
 REPLACE_VOID(0x55CA90, 4, Dialog_ButtonPress, ecx, s0)
 
@@ -207,7 +207,7 @@ void Dialog_ButtonDepress(DialogListener* listenerPart, int button) {
     if (button != kYes && button != kNo) return;
     Dialog& dialog = OfPart(listenerPart);
     dialog.result = button;
-    CallVirtual<void>(dialog.listener, kListenerSecond, dialog.id, button);
+    CallVirtual(dialog.listener, &DialogListenerTable::DialogButtonDepress, dialog.id, button);
 }
 REPLACE_VOID(0x55CAE0, 4, Dialog_ButtonDepress, ecx, s0)
 }  // namespace pvzre

@@ -1,6 +1,7 @@
 // To the shop from the garden and from the tree, and back (re/garden_life.md, re/shop.md).
 #include <optional>
 
+#include "framework/tables/widget_tables.h"
 #include "framework/misc/text_print.h"
 #include "game/garden/garden_shared.h"
 
@@ -19,9 +20,8 @@ void LabelBack(StoreScreen* shop) {
 }
 // Returns when the shop is closed.
 void WaitFor(StoreScreen* shop, int backTo) {
-    constexpr int kWaitForResult = 0x12C;
     shop->page = backTo;
-    CallVirtual<void>(shop, kWaitForResult, 1);
+    CallVirtual(shop, &DialogTable::WaitForResult, true);
 }
 void PlayGardenTune(App* app) {
     constexpr int kGardenTune = 8, kFromStart = -1, kNoDrums = -1;

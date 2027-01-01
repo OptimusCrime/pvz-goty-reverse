@@ -1,4 +1,5 @@
 // A recording of everything that comes from outside, and playing it back (re/framework_app.md).
+#include "framework/tables/program_table.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
@@ -77,15 +78,15 @@ REPLACE_VOID(0x5E0EB0, 0, SexyAppBase_DemoSyncRefreshRate, ecx)
 
 // S while it is played: silence, and back to what it was.
 void SexyAppBase_ToggleMusicMute() {
-    if (CallVirtual<double>(TheProgram(), slot::MusicVolume) == 0) CallVirtual<void>(TheProgram(), slot::SetMusicVolume, TheProgram()->musicBefore);
+    if (CallVirtual(TheProgram(), &ProgramTable::GetMusicVolume) == 0) CallVirtual(TheProgram(), &ProgramTable::SetMusicVolume, TheProgram()->musicBefore);
     else {
         TheProgram()->musicBefore = TheProgram()->musicVolume;
-        CallVirtual<void>(TheProgram(), slot::SetMusicVolume, 0.0);
+        CallVirtual(TheProgram(), &ProgramTable::SetMusicVolume, 0.0);
     }
-    if (CallVirtual<double>(TheProgram(), slot::SoundVolume) == 0) CallVirtual<void>(TheProgram(), slot::SetSoundVolume, TheProgram()->soundBefore);
+    if (CallVirtual(TheProgram(), &ProgramTable::GetSfxVolume) == 0) CallVirtual(TheProgram(), &ProgramTable::SetSfxVolume, TheProgram()->soundBefore);
     else {
         TheProgram()->soundBefore = TheProgram()->soundVolume;
-        CallVirtual<void>(TheProgram(), slot::SetSoundVolume, 0.0);
+        CallVirtual(TheProgram(), &ProgramTable::SetSfxVolume, 0.0);
     }
 }
 REPLACE_VOID(0x5D71B0, 0, SexyAppBase_ToggleMusicMute, ecx)

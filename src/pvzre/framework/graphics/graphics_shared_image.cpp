@@ -1,4 +1,5 @@
 // A picture several can hold (re/framework_textures.md, "A shared picture").
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_shared.h"
 
 namespace pvzre::graphics {
@@ -43,7 +44,7 @@ SharedImageRef* SharedImageRef_ConstructFromImage(SharedImageRef* ref, SharedIma
 REPLACE(0x5BC030, 4, SharedImageRef_ConstructFromImage, ecx, s0)
 
 void SharedImageRef_Release(SharedImageRef* ref) {
-    if (ref->deletesOwn && ref->own) CallVirtual<void*>(ref->own, kImageDelete, 1);
+    if (ref->deletesOwn && ref->own) CallVirtual(ref->own, &PictureTable::Delete, 1);
     ref->own = nullptr;
     if (ref->shared && --ref->shared->users == 0) reinterpret_cast<bool*>(g_program)[kHasUnusedImages] = true;
     ref->shared = nullptr;

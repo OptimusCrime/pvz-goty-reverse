@@ -61,7 +61,7 @@ REPLACE_VOID(0x45DDB0, 4, DialogCover_Draw, ecx, s0)
 void DialogCover_Update(DialogCover* cover) {
     if (!cover->animation) return;
     Reanim_Update(cover->animation);
-    Tell(cover->parent, slot::Mark);
+    Tell(cover->parent, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x45DDD0, 0, DialogCover_Update, ecx)
 

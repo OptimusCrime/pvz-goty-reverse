@@ -1,4 +1,6 @@
 // Pictures and single cells of them, moved, stretched or through a matrix (re/drawing.md), and a line of text about a place (re/text.md).
+#include "framework/tables/font_tables.h"
+#include "framework/tables/picture_tables.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
@@ -46,7 +48,7 @@ REPLACE_VOID(0x520960, 0, Image_DrawCellPlain, esi, s0, s1, s2, s3)
 // Everything that is stretched or turned ends here. With a graphics card moved by half a pixel, straight to it where nothing is cut off.
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode) {
     constexpr unsigned kEdgesToFill = 0x1000;
-    constexpr int kScreenWidth = 800, kScreenHeight = 600, kDrawMatrix = 0x34;
+    constexpr int kScreenWidth = 800, kScreenHeight = 600;
     float shift = 0;
     if (App_Is3D(g_newRecordsApp)) shift = -0.5f;
     else if (mode == kAdded) g_addsInSoftware = true;
@@ -56,7 +58,7 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
         cells.flags &= ~kEdgesToFill;
     }
     const int smoothed = static_cast<unsigned char>(reinterpret_cast<const char*>(g)[0x4B]);
-    const auto draw = [&](const int* within) { CallVirtual<void>(g->target, kDrawMatrix, picture, shift, shift, matrix, within, colour, mode, part, smoothed); };
+    const auto draw = [&](const int* within) { CallVirtual(g->target, &PictureTable::BltMatrix, picture, shift, shift, matrix, within, colour, mode, part, smoothed); };
     if (clip[0] == 0 && clip[1] == 0 && clip[2] == kScreenWidth && clip[3] == kScreenHeight) {
         if (Image_IsOnScreen3D(g->target)) {
             cells.drawn = true;
@@ -98,13 +100,13 @@ REPLACE_VOID(0x520E60, 0, Image_DrawScaledCentre, edi, esi, s0, s1, s2, s3)
 
 // One line of a text that may be the name of one, from a place on, before it or about it.
 void Text_DrawCentred(const Text* text, void* font, int x, Graphics* g, int y, int how, int red, int green, int blue, int alpha) {
-    constexpr int kBefore = 1, kAbout = 2, kWidth = 0x1C, kDraw = 0x28;
+    constexpr int kBefore = 1, kAbout = 2;
     Text shown;
     Text_Lookup(&shown, text);
-    if (how == kBefore) x -= CallVirtual<int>(font, kWidth, &shown);
-    else if (how == kAbout) x -= CallVirtual<int>(font, kWidth, &shown) / 2;
+    if (how == kBefore) x -= CallVirtual(font, &FontTable::StringWidth, &shown);
+    else if (how == kAbout) x -= CallVirtual(font, &FontTable::StringWidth, &shown) / 2;
     const Colour colour{red, green, blue, alpha};
-    CallVirtual<void>(font, kDraw, g, x, y, &shown, &colour, &g->look[kClipAt]);
+    CallVirtual(font, &FontTable::DrawString, g, x, y, &shown, &colour, &g->look[kClipAt]);
     String_Free(&shown);
 }
 REPLACE_VOID(0x520040, 0, Text_DrawCentred, edx, ebx, ecx, s0, s1, s2, s3, s4, s5, s6)

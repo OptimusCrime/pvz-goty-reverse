@@ -1,4 +1,5 @@
 // Loading a group of the list, one entry after another (re/resources.md, "Groups").
+#include "framework/tables/file_tables.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "game/definitions/group_shared.h"
@@ -15,7 +16,6 @@ inline void SexyAppBase_ResourceError(App* app, bool ends) { return Same<void>(s
 inline void* GroupSet_FindOrInsert(void* result, void* set, const Text* name) { return Same<void*>(containers::GameStringSet_Add, set, result, name); }
 
 namespace {
-enum ManagerCall { kManagerLoadNext = 0x30, kManagerBegin = 0x38 };
 constexpr int kNoSound = -1;
 
 // Is it there already? The program's own pictures have no file at all.
@@ -40,7 +40,7 @@ bool Pictures_LoadNext(ResourceManager* manager) {
     while (next != manager->list->end && IsThere(next->resource)) next = next->next;
     if (next == manager->list->end) return false;
     Resource* const record = next->resource;
-    if (!CallVirtual<bool>(manager, kManagerLoadNext)) return false;
+    if (!CallVirtual(manager, &ResourceManagerTable::LoadNext)) return false;
     if (record->kind == ResourceKind::Picture) {
         if (PictureUse* picture = SharedImageRef_GetAsMemoryImage(&static_cast<PictureResource*>(record)->picture)) picture->flags |= kNamedByDefinition;
     }
@@ -52,7 +52,7 @@ REPLACE(0x521790, 0, Pictures_LoadNext, esi)
 bool Pictures_LoadGroup(ResourceManager* manager, const Text* group) {
     using Assign = bool (*)(ResourceManager*, const char*);
     if (ResourceManager_IsGroupLoaded(manager, group)) return true;
-    CallVirtual<void>(manager, kManagerBegin, group);
+    CallVirtual(manager, &ResourceManagerTable::StartLoading, group);
     while (!TheApp().ended && Pictures_LoadNext(manager)) {}
     if (TheApp().ended) return false;
     const Assign assign = GameVariable<const Assign>(0x731C88);

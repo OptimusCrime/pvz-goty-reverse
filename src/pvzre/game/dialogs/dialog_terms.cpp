@@ -1,4 +1,7 @@
 // What the player agrees to before making faces (re/dialogs.md).
+#include "framework/tables/game_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/widget_tables.h"
 #include "layout.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -33,8 +36,7 @@ VARIABLE(Picture*, g_thumb, 0x72F6B8)
 VARIABLE(void*, g_termsFont, 0x72EF74)
 using definitions::Pictures_LoadGroup;
 void Place(Button* button, int x, const Picture* picture) {
-    constexpr int kResize = 0xC;
-    CallVirtual<void>(button, kResize, x, 344, Image_GetWidth(const_cast<Picture*>(picture)), Image_GetHeight(const_cast<Picture*>(picture)));
+    CallVirtual(button, &StoneButtonTable::Resize, x, 344, Image_GetWidth(const_cast<Picture*>(picture)), Image_GetHeight(const_cast<Picture*>(picture)));
 }
 Button* NewStone(AvatarTermsDialog* dialog, int id, Picture* picture, Picture* lit) {
     Button* const button = Button_Construct(static_cast<Button*>(Library_New(sizeof(Button))), id);
@@ -53,8 +55,7 @@ void SetTermsTables(AvatarTermsDialog* dialog) {
 AvatarTermsDialog* From(void* part, std::size_t place) { return reinterpret_cast<AvatarTermsDialog*>(static_cast<char*>(part) - place); }
 AvatarTermsDialog* From(DialogListener* part) { return From(part, offsetof(Dialog, buttonListener)); }
 void Close(App* app) {
-    constexpr int kFind = 0x124, kKill = 0x134;
-    if (CallVirtual<Dialog*>(app, kFind, kNumber)) CallVirtual<bool>(app, kKill, kNumber);
+    if (CallVirtual(app, &ProgramTable::GetDialog, kNumber)) CallVirtual(app, &ProgramTable::CloseDialog, kNumber);
 }
 bool Hit(Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 }  // namespace
@@ -73,11 +74,11 @@ void* AvatarTermsDialog_Construct(void* place, App* app) {
     }
     dialog->agreed = Checkbox_Make(kAgreed, &dialog->boxListener, app->windowed);
     Put(dialog->agreed, 400, 340, 45, 45);
-    CallVirtual<void>(dialog->agreed, slot::SetValue, false, false);
+    CallVirtual(dialog->agreed, &CheckboxTable::SetChecked, false, false);
     dialog->accept = NewStone(dialog, kAccept, g_accept, g_acceptLit);
     dialog->refuse = NewStone(dialog, kRefuse, g_refuse, g_refuseLit);
     dialog->slider = Slider_Construct(static_cast<Slider*>(Library_New(sizeof(Slider))), g_track, g_thumb, kSlider, &dialog->sliderListener);
-    CallVirtual<void>(dialog->slider, slot::SetValue, 0.0);
+    CallVirtual(dialog->slider, &SliderTable::SetValue, 0.0);
     dialog->slider->lying = false;
     Put(dialog->slider, 500, 140, Image_GetWidth(g_thumb), Image_GetHeight(g_track));
     dialog->textTop = dialog->scrolled = kFrame.y;
@@ -114,12 +115,10 @@ void AvatarTermsDialog_Draw(AvatarTermsDialog* dialog, Graphics* g) {
 }
 REPLACE_VOID(0x536640, 4, AvatarTermsDialog_Draw, ecx, s0)
 
-// The value comes as the two halves of a double.
-void AvatarTermsDialog_SliderMoved(TermsSliderListener* part, int slider, std::uint32_t lowWord, std::uint32_t highWord) {
+void AvatarTermsDialog_SliderMoved(TermsSliderListener* part, int slider, double value) {
     if (slider != kSlider) return;
     AvatarTermsDialog* const dialog = From(part, offsetof(AvatarTermsDialog, sliderListener));
-    const std::uint64_t both = static_cast<std::uint64_t>(highWord) << 32 | lowWord;
-    dialog->scrolled = Truncated(dialog->textTop - (dialog->textTop - dialog->textEnd) * *reinterpret_cast<const double*>(&both));
+    dialog->scrolled = Truncated(dialog->textTop - (dialog->textTop - dialog->textEnd) * value);
 }
 REPLACE_VOID(0x536A40, 12, AvatarTermsDialog_SliderMoved, ecx, s0, s1, s2)
 
@@ -177,8 +176,7 @@ void AvatarTermsDialog_ButtonReleased(DialogListener* listenerPart, int button) 
     AvatarTermsDialog* const dialog = From(listenerPart);
     if (button == kRefuse) return Close(dialog->app);
     if (button != kAccept) return;
-    constexpr int kIsChecked = 0x11C;
-    if (CallVirtual<unsigned char>(dialog->agreed, kIsChecked) != 1) {
+    if (CallVirtual<unsigned char>(dialog->agreed, &CheckboxTable::IsChecked) != 1) {
         dialog->arrowShown = true;
         return;
     }
@@ -190,9 +188,8 @@ void AvatarTermsDialog_ButtonReleased(DialogListener* listenerPart, int button) 
 REPLACE_VOID(0x536900, 4, AvatarTermsDialog_ButtonReleased, ecx, s0)
 
 void AvatarTermsDialog_MouseUp(AvatarTermsDialog* dialog, int, int, int) {
-    constexpr int kButtonDepress = 8;
     const int button = Hit(dialog->accept) ? kAccept : Hit(dialog->refuse) ? kRefuse : 0;
-    if (button) CallVirtual<void>(ListenerOf(dialog), kButtonDepress, button);
+    if (button) CallVirtual(ListenerOf(dialog), &ButtonListenerTable::Depress, button);
 }
 REPLACE_VOID(0x5369D0, 12, AvatarTermsDialog_MouseUp, ecx, s0, s1, s2)
 
@@ -202,7 +199,7 @@ void AvatarTermsDialog_BoxChecked(AvatarTermsDialog* dialog, int box, bool check
     dialog->arrowShown = false;
     dialog->arrowBrighter = true;
     dialog->arrowAlpha = 0;
-    CallVirtual<void>(dialog->agreed, slot::SetValue, 1, 0);
+    CallVirtual(dialog->agreed, &CheckboxTable::SetChecked, true, false);
 }
 REPLACE_VOID(0x536540, 8, AvatarTermsDialog_BoxChecked, ecx, s0, s1)
 

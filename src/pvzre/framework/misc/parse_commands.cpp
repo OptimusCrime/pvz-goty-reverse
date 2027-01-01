@@ -1,4 +1,5 @@
 // The reader of descriptions made of commands, such as those of the fonts: Name first, second=(a, b); (re/framework_input.md).
+#include "framework/tables/file_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -12,18 +13,17 @@ void EncodingParser_Destruct(EncodingParser* parser);
 bool EncodingParser_OpenFile(EncodingParser* parser, const Text* path);
 bool DescParser_ParseToList(CommandParser* parser, const WideText* line, ListElement* list, bool inner, int* maybeAt);
 namespace {
-namespace slot { constexpr int Close = 0xC, AtEnd = 0x10, GetLetter = 0x18, PutLetter = 0x1C, Error = 0x24, Meaning = 0x28, Command = 0x2C; }
 constexpr std::uint32_t kUnableToOpen = 0x701E9C, kInvalidLetter = 0x701EB4, kInternalError = 0x6FF45C, kMissingCommand = 0x701E8C, kUnexpectedListEnd = 0x701E14,
                         kUnexpectedListStart = 0x701E28, kOpenSingleQuotes = 0x701E40, kOpenDoubleQuotes = 0x701E5C, kOpenList = 0x701E78;
 inline void Names_Construct(Map<DataElement*>* map, const void* order, const void* room) { return Same<void>(containers::StringBoolMap_Construct, map, order, room); }
 inline void Names_Destruct(Map<DataElement*>* map) { return Same<void>(containers::StringIntMap_FreeAll, map); }
 
-bool Fail(CommandParser* parser, const Text& error) { return CallVirtual<bool>(parser, slot::Error, &error); }
+bool Fail(CommandParser* parser, const Text& error) { return CallVirtual(parser, &CommandParserTable::Error, &error); }
 bool Fail(CommandParser* parser, std::uint32_t message) {
     LocalText error(GameText(message));
     return Fail(parser, error);
 }
-DataElement* Meaning(CommandParser* parser, const Text& name) { return CallVirtual<DataElement*>(parser, slot::Meaning, &name); }
+DataElement* Meaning(CommandParser* parser, const Text& name) { return CallVirtual(parser, &CommandParserTable::RunCommand, &name); }
 }  // namespace
 
 CommandParser* DescParser_Construct(CommandParser* parser) {
@@ -134,8 +134,7 @@ bool DescParser_Dereference(CommandParser* parser, const ListElement* from, List
             LocalText upper([&](Text* t) { String_ToUpper(t, &word); });
             const auto* const found = parser->names.Find(upper);
             if (!found) return FailUnknown(parser, word);
-            constexpr int kDuplicate = 4;
-            AddItem(to, CallVirtual<DataElement*>(found->value, kDuplicate));
+            AddItem(to, CallVirtual(found->value, &ElementTable::Duplicate));
         }
     }
     return true;
@@ -314,7 +313,7 @@ bool DescParser_ParseDescriptorLine(CommandParser* parser, const WideText* line)
         Fail(parser, kMissingCommand);
         return false;
     }
-    return CallVirtual<bool>(parser, slot::Command, static_cast<ListElement*>(&words));
+    return CallVirtual(parser, &CommandParserTable::HandleCommand, &words);
 }
 REPLACE(0x611D00, 4, DescParser_ParseDescriptorLine, ecx, s0)
 
@@ -330,11 +329,11 @@ bool DescParser_LoadDescriptor(CommandParser* parser, const Text* path) {
         LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kUnableToOpen), path); });
         return Fail(parser, error);
     }
-    while (good && !CallVirtual<bool>(parser, slot::AtEnd)) {
+    while (good && !CallVirtual(parser, &ParserTable::AtEnd)) {
         bool remark = false, lineStart = true, indented = false, single = false, twice = false, escaped = false;
         for (;;) {
             char16_t letter;
-            const auto got = CallVirtual<LetterResult>(parser, slot::GetLetter, &letter);
+            const auto got = CallVirtual(parser, &ParserTable::GetChar, &letter);
             if (got == LetterResult::Failed) break;
             if (got != LetterResult::Good) return Fail(parser, got == LetterResult::Wrong ? kInvalidLetter : kInternalError);
             if (letter == '\r') continue;
@@ -344,7 +343,7 @@ bool DescParser_LoadDescriptor(CommandParser* parser, const Text* path) {
                 if (blank) indented = true;
                 if (blank || letter == '\n') continue;
                 if (parser->form & kEndsWithoutIndent && !indented && Length(command) > 0) {
-                    CallVirtual<bool>(parser, slot::PutLetter, &letter);
+                    CallVirtual(parser, &ParserTable::PutChar, &letter);
                     break;
                 }
                 if (letter == '#') remark = true;
@@ -378,7 +377,7 @@ bool DescParser_LoadDescriptor(CommandParser* parser, const Text* path) {
     }
     WideString_Erase(&command, 0, kWhole);
     parser->line = 0;
-    CallVirtual<bool>(parser, slot::Close);
+    CallVirtual(parser, &ParserTable::CloseFile);
     return good;
 }
 REPLACE(0x611E40, 4, DescParser_LoadDescriptor, ecx, s0)

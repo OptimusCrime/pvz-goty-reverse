@@ -1,9 +1,9 @@
 // A level is lost: the view goes to the house, the large letters come, then the window (re/intro.md).
 #include <cstring>
 
+#include "framework/tables/program_table.h"
 #include "framework/library.h"
 #include "game/intro/intro_shared.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
@@ -31,7 +31,7 @@ void ShowWindow(Intro* intro) {
             Text_ReplaceName(&words, &pattern, g_wordFlags, &flags);
         }
         window = NewWindow(&words, 1);
-        CallVirtual<void>(app, kAppAddDialog, kDialog, window);
+        CallVirtual(app, &ProgramTable::AddDialogWithId, kDialog, window);
         return;
     }
     void* const place = Library_New(sizeof(GameOverDialog));
@@ -39,7 +39,7 @@ void ShowWindow(Intro* intro) {
         const OwnText nothing(g_textNothing);
         window = GameOverDialog_Construct(place, &nothing, 0);
     } else window = nullptr;
-    CallVirtual<void>(app, kAppAddDialog, kDialog, window);
+    CallVirtual(app, &ProgramTable::AddDialogWithId, kDialog, window);
 }
 }  // namespace
 

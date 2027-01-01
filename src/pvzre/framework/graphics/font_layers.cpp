@@ -1,4 +1,5 @@
 // The layers of a font and their letters (re/framework_fonts.md).
+#include "framework/tables/picture_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/containers/game_lists.h"
 #include "game_data.h"
@@ -167,7 +168,7 @@ REPLACE(0x5A77D0, 4, ActiveFontLayer_ConstructCopy, ecx, s0)
 
 void ActiveFontLayer_Destruct(ActiveFontLayer* active) {
     active->table = kActiveLayerTable;
-    if (active->ownsPicture && active->picture) CallVirtual<void*>(active->picture, kImageDelete, 1);
+    if (active->ownsPicture && active->picture) CallVirtual(active->picture, &PictureTable::Delete, 1);
     ActiveFontLayer_FreeMap(&active->places);
 }
 REPLACE_VOID(0x5A7890, 0, ActiveFontLayer_Destruct, ecx)

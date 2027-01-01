@@ -1,4 +1,8 @@
 // Pictures the program keeps: all of them, the shared ones by name, and the switches of 3D and full screen (re/framework_app.md).
+#include "framework/tables/picture_tables.h"
+#include "framework/tables/program_table.h"
+#include "framework/tables/sound_tables.h"
+#include "framework/tables/widget_tables.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/misc/resource_files.h"
@@ -48,16 +52,14 @@ inline bool Device_Redraw(DrawDevice* device, const void* clip) { return Same<bo
 inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
 inline bool CardCheck_IsGood(struct CardCheck* card) { return Same<bool>(graphics::D3DTester_HasNoErrorText, card); }
 inline void WindowManager_Resize(WindowManager* windows, const void* mouse, const void* screen) { return Same<void>(WidgetManager_Resize, windows, mouse, screen); }
-constexpr int kMarkAllDirty = 0x28;
-namespace picture { constexpr int ForgetData = 0x5C, MakeAgain = 0x60, ForgetSurface = 0x6C, SetBits = 0x74, Create = 0x78, Store = 0xC8; }
 
-void ForEachPicture(const Program* program, int function) {
-    for (PictureNode* at = program->pictures.end->left; at != program->pictures.end; at = NodeBehind(at)) CallVirtual<void>(at->picture, function);
+void ForEachPicture(const Program* program, Entry<void()> MemoryPictureTable::*entry) {
+    for (PictureNode* at = program->pictures.end->left; at != program->pictures.end; at = NodeBehind(at)) CallVirtual(at->picture, entry);
 }
 void* NewDrawnPicture(Program* program) { return DrawnPicture_Construct(Library_New(sizeof(SurfacePicture)), program->device); }
 void ShowNewScreen(Program* program) {
     program->windows->picture = Device_ScreenPicture(program->device);
-    CallVirtual<void>(program->windows, kMarkAllDirty);
+    CallVirtual(program->windows, &ContainerTable::MarkAllDirty);
 }
 
 // The entry for a name and a variant, both in capitals, made if it is new.
@@ -105,14 +107,14 @@ void SexyAppBase_Remove3DData(Program* program, void* picture) {
     if (program->device) Device_Remove3DData(program->device, picture);
 }
 REPLACE_VOID(0x5E0DD0, 4, SexyAppBase_Remove3DData, ecx, s0)
-void SexyAppBase_DeleteNativeImageData(Program* program) { ForEachPicture(program, picture::ForgetSurface); }
+void SexyAppBase_DeleteNativeImageData(Program* program) { ForEachPicture(program, &MemoryPictureTable::DeleteNativeData); }
 REPLACE_VOID(0x5DBD30, 0, SexyAppBase_DeleteNativeImageData, ecx)
 void SexyAppBase_DeleteExtraImageData(Program* program) {
     const SectionLock lock(&program->device->section);
-    ForEachPicture(program, picture::ForgetData);
+    ForEachPicture(program, &MemoryPictureTable::DeleteExtraBuffers);
 }
 REPLACE_VOID(0x5DBDD0, 0, SexyAppBase_DeleteExtraImageData, ecx)
-void SexyAppBase_ReInitImages(Program* program) { ForEachPicture(program, picture::MakeAgain); }
+void SexyAppBase_ReInitImages(Program* program) { ForEachPicture(program, &MemoryPictureTable::ReInit); }
 REPLACE_VOID(0x5DBED0, 0, SexyAppBase_ReInitImages, ecx)
 
 PictureRef* SexyAppBase_SetSharedImage(Program* program, PictureRef* result, const Text* name, const Text* variant, void* picture, bool* isNew) {
@@ -131,7 +133,7 @@ REPLACE_VOID(0x5E14B0, 0, SexyAppBase_FreeSharedKey, ecx)
 PictureRef* SexyAppBase_GetSharedImage(Program* program, PictureRef* result, const Text* name, const Text* variant, bool* isNew) {
     SharedEntry entry(program, name, variant);
     if (isNew) *isNew = entry.isNew;
-    if (entry.isNew) entry.Put(Length(*name) != 0 && Letters(*name)[0] == '!' ? NewDrawnPicture(program) : CallVirtual<void*>(program, slot::ReadPicture, name, 0));
+    if (entry.isNew) entry.Put(Length(*name) != 0 && Letters(*name)[0] == '!' ? NewDrawnPicture(program) : CallVirtual(program, &ProgramTable::GetImage, name, false));
     return PictureRef_ConstructCopy(result, &entry);
 }
 REPLACE(0x5E14D0, 16, SexyAppBase_GetSharedImage, ecx, s0, s1, s2, s3)
@@ -166,20 +168,20 @@ void* SexyAppBase_GetImage(Program* program, const Text* path, bool keepsBits) {
     void* const made = NewDrawnPicture(program);
     Text* const madePath = reinterpret_cast<Text*>(static_cast<char*>(made) + 8);
     String_AssignString(madePath, path);
-    CallVirtual<void>(made, picture::SetBits, file->bits, file->width, file->height, keepsBits);
+    CallVirtual(made, &MemoryPictureTable::SetBits, file->bits, file->width, file->height, keepsBits);
     String_AssignString(madePath, path);
     Delete(file);
     if (program->keepsPictures) {
         LocalText name(kName);
         LocalText full([path](Text* t) { File_GetFullPath(t, path); });
-        CallVirtual<void>(made, picture::Store, static_cast<Text*>(&full), static_cast<Text*>(&name));
+        CallVirtual(made, &SurfacePictureTable::WriteToCache, &full, &name);
     }
     return made;
 }
 REPLACE(0x5E04E0, 8, SexyAppBase_GetImage, ecx, s0, s1)
 void* SexyAppBase_CopyImagePart(Program* program, void* picture, const Area* part) {
     void* const made = NewDrawnPicture(program);
-    CallVirtual<void>(made, picture::Create, part->width, part->height);
+    CallVirtual(made, &MemoryPictureTable::Create, part->width, part->height);
     LocalGraphics g;
     Graphics_Construct(&g, made);
     Graphics_DrawImage(&g, picture, -part->x, -part->y);
@@ -207,8 +209,8 @@ bool SexyAppBase_Is3DAccelerationRecommended(Program* program) { return program-
 REPLACE(0x5E0E70, 0, SexyAppBase_Is3DAccelerationRecommended, ecx)
 int SexyAppBase_InitDDInterface(Program* program) {
     DrawDevice* const device = program->device;
-    CallVirtual<void>(program, slot::BeforeDevice);
-    CallVirtual<void>(program, slot::BeforeDrawing);
+    CallVirtual(program, &ProgramTable::PreDirectDrawHook);
+    CallVirtual(program, &ProgramTable::DeleteNativeImageData);
     const int answer = Device_Init(device, program->window, program->inWindow);
     SexyAppBase_DemoSyncRefreshRate(program);
     if (answer != 0) return answer;
@@ -217,7 +219,7 @@ int SexyAppBase_InitDDInterface(Program* program) {
     program->area[2] = device->width;
     program->area[3] = device->height;
     WindowManager_Resize(program->windows, program->area, &device->area);
-    CallVirtual<void>(program, slot::AfterDevice);
+    CallVirtual(program, &ProgramTable::PostDirectDrawHook);
     return answer;
 }
 REPLACE(0x5DD450, 0, SexyAppBase_InitDDInterface, ecx)
@@ -241,16 +243,16 @@ void SexyAppBase_Set3DAcceleration(Program* program, bool is3d, bool atOnce) {
             LocalText shown([&](Text* t) { String_CopyForPath(t, &details); });
             LocalText named([&](Text* t) { SexyAppBase_GetString(program, t, &key, &english); });
             LocalText whole([&](Text* t) { String_ConcatText(t, &named, &shown); });
-            CallVirtual<void>(program, slot::Box, static_cast<Text*>(&whole));
+            CallVirtual(program, &ProgramTable::Popup, &whole);
         }
         SexyAppBase_ExitProgram(program, 1);
     }
-    CallVirtual<void>(program, slot::Drawing);
+    CallVirtual(program, &ProgramTable::ReInitImages);
     ShowNewScreen(program);
 }
 REPLACE_VOID(0x5E0F50, 8, SexyAppBase_Set3DAcceleration, ecx, s0, s1)
 void SexyAppBase_SwitchScreenMode(Program* program, bool windowed, bool is3d, bool evenIfSame) {
-    constexpr int kSetWindow = 0x38, kShown = 1, kWithoutFocus = 4;
+    constexpr int kShown = 1, kWithoutFocus = 4;
     if (program->onlyFullScreen) windowed = false;
     if (program->windowed == windowed && !evenIfSame) {
         SexyAppBase_Set3DAcceleration(program, is3d, true);
@@ -258,19 +260,19 @@ void SexyAppBase_SwitchScreenMode(Program* program, bool windowed, bool is3d, bo
     }
     SexyAppBase_Set3DAcceleration(program, is3d, false);
     program->windowed = windowed;
-    CallVirtual<void>(program, slot::SetWindow);
+    CallVirtual(program, &ProgramTable::MakeWindow);
     if (program->opensPage) Call<int>(kShowWindow, program->window, kWithoutFocus);
     else {
         Call<int>(kShowWindow, program->window, kShown);
         Call<int>(kToFront, program->window);
     }
-    if (program->soundOutput) CallVirtual<void>(program->soundOutput, kSetWindow, program->window, program->windowed);
+    if (program->soundOutput) CallVirtual(program->soundOutput, &SoundManagerTable::SetCooperativeWindow, program->window, program->windowed);
     program->lastDrawn = Call<std::uint32_t>(kTime);
 }
 REPLACE_VOID(0x5DC200, 12, SexyAppBase_SwitchScreenMode, ecx, s0, s1, s2)
-void SexyAppBase_SwitchWindowed(Program* program, bool windowed) { CallVirtual<void>(program, slot::SwitchScreen, windowed, SexyAppBase_Is3D(program), false); }
+void SexyAppBase_SwitchWindowed(Program* program, bool windowed) { CallVirtual(program, &ProgramTable::SwitchWindowMode, windowed, SexyAppBase_Is3D(program), false); }
 REPLACE_VOID(0x5DC310, 4, SexyAppBase_SwitchWindowed, ecx, s0)
-void SexyAppBase_SwitchScreenModeAgain(Program* program) { CallVirtual<void>(program, slot::SwitchScreen, program->windowed, SexyAppBase_Is3D(program), true); }
+void SexyAppBase_SwitchScreenModeAgain(Program* program) { CallVirtual(program, &ProgramTable::SwitchWindowMode, program->windowed, SexyAppBase_Is3D(program), true); }
 REPLACE_VOID(0x5DC340, 0, SexyAppBase_SwitchScreenModeAgain, ecx)
 void SexyAppBase_SetAlphaDisabled(Program* program, bool off) {
     if (program->alphaOff == off) return;
@@ -281,12 +283,12 @@ void SexyAppBase_SetAlphaDisabled(Program* program, bool off) {
 REPLACE_VOID(0x5DC380, 4, SexyAppBase_SetAlphaDisabled, ecx, s0)
 void SexyAppBase_SetCursor(Program* program, int cursor) {
     program->cursor = cursor;
-    CallVirtual<void>(program, slot::Cursor);
+    CallVirtual(program, &ProgramTable::UpdatePointer);
 }
 REPLACE_VOID(0x5E0480, 4, SexyAppBase_SetCursor, ecx, s0)
 void SexyAppBase_EnableCustomCursors(Program* program, bool on) {
     program->ownCursors = on;
-    CallVirtual<void>(program, slot::Cursor);
+    CallVirtual(program, &ProgramTable::UpdatePointer);
 }
 REPLACE_VOID(0x5E04B0, 4, SexyAppBase_EnableCustomCursors, ecx, s0)
 
@@ -317,7 +319,7 @@ void SexyAppBase_Redraw(Program* program, const void* clip) {
         const int answer = SexyAppBase_InitDDInterface(program);
         if (program->windowed && answer == kWrongColors) {
             if (!program->active) return;
-            CallVirtual<void>(program, slot::SwitchWindowed, 0);
+            CallVirtual(program, &ProgramTable::SwitchWindowed, false);
             program->onlyFullScreen = true;
             return;
         }
@@ -326,7 +328,7 @@ void SexyAppBase_Redraw(Program* program, const void* clip) {
             return;
         }
         if (answer != 0) return;
-        CallVirtual<void>(program, slot::Drawing);
+        CallVirtual(program, &ProgramTable::ReInitImages);
         ShowNewScreen(program);
         program->lastDrawn = Call<std::uint32_t>(kTime);
     }

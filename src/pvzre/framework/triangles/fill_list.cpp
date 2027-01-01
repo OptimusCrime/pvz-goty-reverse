@@ -1,4 +1,5 @@
 // The table of the 62 drawers and what uses it (re/drawing.md, "Triangles without 3D").
+#include "framework/tables/picture_tables.h"
 #include "game_data.h"
 #include "framework/triangles/fill_list.h"
 #include "framework/graphics/blit_shared.h"
@@ -32,7 +33,7 @@ std::int32_t In65536ths(double value) { return CutToWhole(value * kOneIn65536ths
 
 FillPicture PictureFor(MemoryPicture* picture) {
     FillPicture out;
-    out.pixels = CallVirtual<const std::uint32_t*>(picture, kPictureGetBits);
+    out.pixels = CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits);
     out.width = picture->width;
     out.height = picture->height;
     out.pixelCount = picture->width * picture->height;
@@ -68,7 +69,7 @@ void Software_DrawTriangles(Corner* corners, int count, MemoryPicture* picture, 
     const float right = static_cast<float>(clip->x + clip->width - 1), bottom = static_cast<float>(clip->y + clip->height - 1);
     const FillTint tint{static_cast<std::uint32_t>(colour->alpha), static_cast<std::uint32_t>(colour->red), static_cast<std::uint32_t>(colour->green), static_cast<std::uint32_t>(colour->blue)};
     const bool isTinted = colour->red != g_white.red || colour->green != g_white.green || colour->blue != g_white.blue || colour->alpha != g_white.alpha;
-    if (picture) CallVirtual<void>(picture, kPictureCommitBits);
+    if (picture) CallVirtual(picture, &MemoryPictureTable::CommitBits);
     const bool hasAlpha = picture && (picture->isPartlyClear || picture->hasClearPixels || smooth);
 
     FillPicture texture{};

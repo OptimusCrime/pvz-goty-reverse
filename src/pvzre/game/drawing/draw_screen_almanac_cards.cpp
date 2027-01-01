@@ -1,8 +1,9 @@
 // The cards of the almanac: their words are looked up and laid out when a plant or zombie is chosen (re/almanac.md).
+#include "framework/tables/font_tables.h"
+#include "framework/tables/widget_tables.h"
 #include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_screen_almanac.h"
-#include "game/object_calls.h"
 
 namespace pvzre {
 bool Almanac_ZombieReadable(AlmanacScreen* almanac, ZombieKind kind);
@@ -10,7 +11,7 @@ bool Almanac_ZombieReadable(AlmanacScreen* almanac, ZombieKind kind);
 namespace {
 constexpr GameTextAt g_patternHeading{0x6EB354}, g_patternDescription{0x6EB36C}, g_patternCost{0x6EB380}, g_patternName{0x6EB498};
 void* Font() { return PictureAt(0x72F440); }
-int Spacing() { return CallVirtual<int>(Font(), kFontHeight); }
+int Spacing() { return CallVirtual(Font(), &FontTable::GetHeight); }
 
 template <class Make> void Become(Text& text, Make make) {
     MadeText made;
@@ -44,25 +45,25 @@ struct Unmarked : MadeText {
 int WidthOf(const Text& text) {
     MadeText shown;
     const Text* const words = Text_Lookup(&shown, &text);
-    return CallVirtual<int>(Font(), kFontWidth, words);
+    return CallVirtual(Font(), &FontTable::StringWidth, words);
 }
 
 // The slider stands beside the words if they are higher than their frame.
 void PlaceSlider(AlmanacScreen* almanac, AlmanacCardWords& card, const Rect& frame, const void* colours) {
     constexpr double kWhole = 100;
     const double kPart = GameVariable<const double>(0x72CF90);
-    CallVirtual<void>(almanac->slider, kScrollbarValue, 0.0);
+    CallVirtual(almanac->slider, &ScrollbarTable::SetValue, 0.0);
     card.scroll = 0;
     if (card.height <= card.words.height) {
-        CallVirtual<void>(almanac->slider, kWidgetShow, 0);
+        CallVirtual(almanac->slider, &WidgetTable::SetVisible, false);
         return;
     }
     card.words = frame;
-    CallVirtual<void>(almanac->slider, kWidgetColours, colours, 7);
-    CallVirtual<void>(almanac->slider, kWidgetShow, 1);
-    CallVirtual<void>(almanac->slider, kScrollbarPlace, card.words.width + card.words.x - 6, card.words.y, 8, card.words.height);
+    CallVirtual(almanac->slider, &WidgetTable::SetColors, colours, 7);
+    CallVirtual(almanac->slider, &WidgetTable::SetVisible, true);
+    CallVirtual(almanac->slider, &ScrollbarTable::ResizeWithButtons, card.words.width + card.words.x - 6, card.words.y, 8, card.words.height);
     card.words.width -= 7;
-    CallVirtual<void>(almanac->slider, kScrollbarPage, static_cast<double>(card.words.height) / card.height * kPart * kWhole);
+    CallVirtual(almanac->slider, &ScrollbarTable::SetPageSize, static_cast<double>(card.words.height) / card.height * kPart * kWhole);
 }
 void SetRecharge(AlmanacCardWords& card, int recharge) {
     constexpr int kShort = 750, kLong = 3000;
