@@ -11,7 +11,7 @@ ORIGINAL(0x63CEC0, void, Bytes_Construct, (Bytes* bytes), REG(ecx, 0))
 ORIGINAL(0x61CEA0, void, Bytes_Free, (Bytes* bytes), REG(ecx, 0))
 ORIGINAL(0x618110, void, Bytes_Clear, (Bytes* bytes), REG(ecx, 0))
 ORIGINAL(0x63CF50, void, Bytes_Add, (Bytes* bytes, const std::uint8_t* value), STACK(1) REG(ecx, 0))
-ORIGINAL(0x63D8B0, void, Bytes_InsertRange, (Bytes* bytes, void* owner, std::uint8_t* at, const void* from, const void* to), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+ORIGINAL(0x63D8B0, void, Bytes_InsertRange, (Bytes* bytes, void* owner, std::uint8_t* at, const void* from, const void* to, int kind), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void* const g_bufferTable = reinterpret_cast<void*>(0x701F7C);
 
 void NoteLength(Buffer* buffer) { if (buffer->writeAt > buffer->bits) buffer->bits = buffer->writeAt; }
@@ -98,7 +98,8 @@ REPLACE_VOID(0x63C840, 8, Buffer_WriteBytes, ecx, s0, s1)
 // The place for reading stays where it was.
 void Buffer_SetData(Buffer* buffer, const std::uint8_t* from, int count) {
     Bytes_Clear(&buffer->bytes);
-    Bytes_InsertRange(&buffer->bytes, &buffer->bytes, buffer->bytes.first, from, from + count);
+    constexpr int kAnyKind = 0;  // the library's mark for the kind of iterator; nobody reads it
+    Bytes_InsertRange(&buffer->bytes, &buffer->bytes, buffer->bytes.first, from, from + count, kAnyKind);
     buffer->bits = buffer->bytes.Count() * 8;
 }
 REPLACE_VOID(0x63C880, 8, Buffer_SetData, ecx, s0, s1)

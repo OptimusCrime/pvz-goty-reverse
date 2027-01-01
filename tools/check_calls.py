@@ -32,8 +32,8 @@ def walk(start, limit=4000, depth=0):
             if m in ("xor", "sub", "sbb") and len(y.operands) == 2 and y.op_str.split(", ")[0] == y.op_str.split(", ")[-1]: r = set()
             if m == "mov" and y.op_str == "edi, edi" or m == "lea" and re.fullmatch(r"(e..), \[(?:\1|e.. \+ 0)\]", y.op_str) or m in ("or", "and") and y.op_str.endswith((", 0xffffffff", ", 0")): r = set()  # filler, or a constant
             reads |= r - written; written = written | w
-            if m == "call" and "ecx" not in written and depth < 3 and y.operands[0].type == X.X86_OP_IMM and y.op_str != ROOM:  # the object handed straight on
-                inner = y.operands[0].imm; KNOWN[inner] = KNOWN.get(inner) or walk(inner, 400, depth + 1); reads |= KNOWN[inner][1] & {"ecx"}
+            if m == "call" and depth < 3 and y.operands[0].type == X.X86_OP_IMM and y.op_str != ROOM:  # the object handed straight on; other registers may be
+                inner = y.operands[0].imm; KNOWN[inner] = KNOWN.get(inner) or walk(inner, 400, depth + 1); handed = KNOWN[inner][1] - written; reads |= handed & {"ecx"}; pushed |= handed - {"ecx"}
             if m == "call" and y.op_str != ROOM: written = written | {"eax", "ecx", "edx"}
             if m.startswith("ret"): ends.add(int(y.op_str, 16) if y.op_str else 0); break
             if m == "int3": break
