@@ -4,6 +4,7 @@
 #include "framework/containers/game_lists.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; void* SexyAppBase_CopyImage(Program* program, void* picture);
@@ -12,7 +13,6 @@ struct Program; void* SexyAppBase_CopyImage(Program* program, void* picture);
 namespace pvzre::graphics {
 static_assert(sizeof(containers::FontLayer) == sizeof(FontLayer) && sizeof(containers::ActiveFontLayer) == sizeof(ActiveFontLayer));
 namespace {
-constexpr GamePlace<void> kActiveLayerTable{0x6FDF40};
 constexpr Colour kNothing = {0, 0, 0, 0};
 
 using KerningMap = Tree<char, int>;

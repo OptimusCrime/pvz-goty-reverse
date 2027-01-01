@@ -1,6 +1,7 @@
 // New sliders, buttons and check boxes. What all widgets have in common: widget_life.cpp.
 #include "game_data.h"
 #include "framework/widgets/widget_rows.h"
+#include "framework/tables/our_widget_tables.h"
 
 namespace pvzre {
 namespace {
@@ -13,7 +14,7 @@ const Colour& g_widgetWhite = GameVariable<const Colour>(0x7AACA8);
 
 Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener) {
     Widget_Construct(slider);
-    SetTable(slider, 0x6FC8A4);
+    SetTable(slider, kSliderTable);
     slider->listener = listener;
     slider->value = 0;
     slider->id = id;
@@ -28,7 +29,7 @@ REPLACE(0x551420, 16, Slider_Construct, ecx, s0, s1, s2, s3)
 
 Checkbox* Checkbox_Construct(Checkbox* box, Picture* picture, Picture* checked, int id, void* listener) {
     Widget_Construct(box);
-    SetTable(box, 0x6FCD8C);
+    SetTable(box, kCheckboxTable);
     box->listener = listener;
     box->id = id;
     box->checked = false;
@@ -45,7 +46,7 @@ REPLACE(0x5596C0, 16, Checkbox_Construct, ecx, s0, s1, s2, s3)
 
 ButtonWidget* ButtonWidget_Construct(ButtonWidget* button, int id, void* listener) {
     Widget_Construct(button);
-    SetTable(button, 0x6FC38C);
+    SetTable(button, kButtonTable);
     MakeEmpty(button->label);
     button->part = button->partOver = button->partDown = button->partDisabled = {0, 0, 0, 0};
     button->id = id;
@@ -63,7 +64,7 @@ REPLACE(0x559A90, 8, ButtonWidget_Construct, ecx, s0, s1)
 
 DialogButton* DialogButton_ConstructBase(DialogButton* button, Picture* box, int id, void* listener) {
     ButtonWidget_Construct(button, id, listener);
-    SetTable(button, 0x6FC4B4);
+    SetTable(button, kDialogButtonTable);
     button->box = box;
     button->textX = button->textY = 0;
     button->pushedX = button->pushedY = 1;
@@ -75,7 +76,7 @@ REPLACE(0x55CB30, 12, DialogButton_ConstructBase, ecx, s0, s1, s2)
 
 Scrollbutton* ScrollbuttonWidget_Construct(Scrollbutton* button, int id, void* listener, int arrow) {
     ButtonWidget_Construct(button, id, listener);
-    SetTable(button, 0x6FC77C);
+    SetTable(button, kScrollbuttonTable);
     button->lying = false;
     button->arrow = arrow;
     return button;
@@ -84,7 +85,7 @@ REPLACE(0x551E70, 12, ScrollbuttonWidget_Construct, ecx, s0, s1, s2)
 
 Hyperlink* HyperlinkWidget_Construct(Hyperlink* link, int id, void* listener) {
     ButtonWidget_Construct(link, id, listener);
-    SetTable(link, 0x6FCB2C);
+    SetTable(link, kHyperlinkTable);
     link->colour = link->colourOver = {255, 255, 255, 255};
     link->hand = true;
     link->lineBelow = 3;

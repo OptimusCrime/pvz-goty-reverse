@@ -7,6 +7,7 @@
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; bool SexyAppBase_RegistryWriteString(Program* program, const Text* name, const Text* value);
@@ -14,7 +15,6 @@ struct Program; bool SexyAppBase_RegistryWriteString(Program* program, const Tex
 
 namespace pvzre::graphics {
 namespace {
-constexpr GamePlace<void> kCardTable{0x6FDE6C};
 constexpr int kUsualWidth = 640, kUsualHeight = 480, kUsualSide = 64, kLargestSide = 1024, kAnyRatio = 0x10000;
 constexpr GameTextAt kErrorSetting{0x6FD2C4};
 constexpr GameTextAt kBetweenErrors{0x6FD2C0};

@@ -57,7 +57,7 @@ bool Paste(Edit* edit) {  // only the first line, without the letters that are n
     for (std::uint32_t i = 0; i < lines.size; ++i) {
         const char letter = LettersOf(lines)[i];
         if (letter == '\r' || letter == '\n') break;
-        if (CallVirtual(edit->font, &FontTable::CharWidth, letter) && AllowsLetter(edit, letter)) String_AddChar(&line, letter);
+        if (CallVirtual(edit->font, &FontTable::CharWidth, static_cast<unsigned char>(letter)) && AllowsLetter(edit, letter)) String_AddChar(&line, letter);
     }
     if (edit->otherEnd == kNothingMarked) Replace(edit, edit->caret, edit->caret, &line);
     else ReplaceMarked(edit, &line);

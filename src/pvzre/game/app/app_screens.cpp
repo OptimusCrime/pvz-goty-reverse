@@ -145,7 +145,7 @@ REPLACE_VOID(0x457380, 0, GameApp_Start, ecx)
 bool GameApp_DebugKey(App* app, int key) { return App_FrameworkDebugKey(app, key); }
 REPLACE(0x457390, 4, GameApp_DebugKey, ecx, s0)
 
-bool GameApp_Slot52(App* app, int unused) { static_cast<void>(app), static_cast<void>(unused); return false; }
+bool GameApp_Slot52(App*, const char* /*folder*/) { return false; }
 REPLACE(0x457370, 4, GameApp_Slot52, ecx, s0)
 
 // Between window and whole screen; the box of the options follows if they are open.

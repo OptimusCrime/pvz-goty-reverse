@@ -9,6 +9,7 @@
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
 #include "framework/misc/properties_parser.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; void SexyAppBase_SetDouble(Program* program, const Text* name, double value);
@@ -31,7 +32,6 @@ Text* XMLParser_GetFileName(XmlParser* parser, Text* result);
 void PropertiesParser_Fail(PropertiesParser* parser, const Text* error);
 bool PropertiesParser_DoParse(PropertiesParser* parser);
 namespace {
-constexpr GamePlace<void> g_propertiesTable{0x701FD4};
 constexpr int kStringLists = 0x714;                                 // in the program
 constexpr std::uint32_t kOnLine = 0x6FFD20, kInFile = 0x6FFD2C, kUnexpectedSection = 0x6FFD3C, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70,
                         kInvalidBoolean = 0x6FFDB4, kInvalidInteger = 0x6FFDD8, kInvalidDouble = 0x6FFDFC;
@@ -66,7 +66,7 @@ struct LocalName : LocalText {
 }  // namespace
 
 PropertiesParser* PropertiesParser_Construct(PropertiesParser* parser, void* program) {
-    parser->table = g_propertiesTable;
+    parser->table = kPropertiesParserTable;
     String_ConstructEmpty(&parser->error);
     parser->program = static_cast<std::uint8_t*>(program);
     parser->failed = false;
@@ -75,7 +75,7 @@ PropertiesParser* PropertiesParser_Construct(PropertiesParser* parser, void* pro
 }
 REPLACE(0x5FB3C0, 4, PropertiesParser_Construct, ecx, s0)
 void PropertiesParser_Destruct(PropertiesParser* parser) {
-    parser->table = g_propertiesTable;
+    parser->table = kPropertiesParserTable;
     String_Free(&parser->error);
 }
 REPLACE_VOID(0x5FB5E0, 0, PropertiesParser_Destruct, ecx)

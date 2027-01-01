@@ -6,6 +6,7 @@
 //   again   with `play`: this computer's own drawing, sounds and clock instead, noted as while recording
 //   made    lets a made-up player play while the game records itself (made_player.h)
 //   fast    hurries the last two
+//   aside   an ordinary game whose saves and settings are none of the player's own: files in the folder, the rest in memory only (tools/show_game.py)
 //   look    writes the plain bytes of the level now and then to pvzre.look, and for the updates named in pvzre.range to pvzre.board
 #include <cstdint>
 #include <set>

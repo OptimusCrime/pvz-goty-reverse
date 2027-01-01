@@ -1,10 +1,10 @@
 // The colours for the parts of a face (re/almanac.md).
 #include "game_data.h"
 #include "game/screens/face_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 namespace {
-constexpr std::uint32_t kTable = 0x6FA490;
 constexpr GamePlace<const Colour> g_faceColours{0x7AA898};
 constexpr int kNone = -1;
 int StepAcross(const ZombatarColours* colours) { return Image_GetWidth(g_colourPicture) + colours->gap; }
@@ -14,7 +14,7 @@ int StepDown(const ZombatarColours* colours) { return Image_GetHeight(g_colourPi
 ZombatarColours* ZombatarColours_Construct(ZombatarColours* colours, App* app) {
     Widget_Construct(colours);
     colours->app = app;
-    SetTable(colours, kTable);
+    SetTable(colours, kZombatarColoursTable);
     colours->gap = 4;
     colours->inRow = 9;
     colours->chosen = colours->pointed = kNone;
@@ -36,7 +36,7 @@ ZombatarColours* ZombatarColours_Construct(ZombatarColours* colours, App* app) {
 REPLACE(0x530FF0, 8, ZombatarColours_Construct, s0, s1)
 
 void ZombatarColours_Destruct(ZombatarColours* colours) {
-    SetTable(colours, kTable);
+    SetTable(colours, kZombatarColoursTable);
     WidgetContainer_RemoveAll(colours, true, false);
     Widget_Destruct(colours);
 }

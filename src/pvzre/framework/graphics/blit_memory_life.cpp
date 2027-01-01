@@ -7,6 +7,7 @@
 #include "game_data.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {
 inline void Image_Construct(MemoryPicture* picture) { return Same<void>(static_cast<graphics::Image* (*)(graphics::Image*)>(pvzre::graphics::Image_Construct), picture); }
@@ -22,7 +23,6 @@ struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool Blit_IsProgram3D(void* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 namespace {
-constexpr GamePlace<void> kMemoryPictureTable{0x6FDDDC};
 
 template <class T> T* CopyOf(const T* block, std::uint32_t count) {
     if (!block) return nullptr;

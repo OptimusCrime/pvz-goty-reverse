@@ -22,8 +22,8 @@ struct LateDelete { int depth; void* widget; };  // goes when the updates are no
 }  // namespace base
 
 struct Program {
-    std::uintptr_t table;                     // 0x0
-    std::uintptr_t listenerTable;             // 0x4
+    void* table;                              // 0x0
+    void* listenerTable;                      // 0x4
     std::uint32_t seed;                       // 0x8
     Text maker;                               // 0xc
     Text makerFolder;                         // 0x28

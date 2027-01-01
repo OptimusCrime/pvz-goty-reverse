@@ -5,12 +5,11 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
+#include "framework/tables/our_sound_tables.h"
 
 namespace pvzre {
 
 namespace {
-constexpr GamePlace<void> kBassTable{0x702C98};
-constexpr GamePlace<void> kFmodTable{0x702C90};
 constexpr WindowsPlace g_loadLibrary{0x6D50CC};
 constexpr WindowsPlace g_findFunction{0x6D50C8};
 constexpr GameTextAt kErrorHeading{0x6EE648};
@@ -70,7 +69,7 @@ void FMod_CheckFunction(void* function, const char* name) { EndIfMissing(functio
 REPLACE_VOID(0x62DC30, 0, FMod_CheckFunction, s0, s1)
 
 MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file) {
-    if (!Open(bass, kBassTable, file)) return bass;
+    if (!Open(bass, kBassLibraryTable, file)) return bass;
     const auto find = [bass](const LibraryFunction& one) {
         void* const found = PlaceOf(bass, one.place) = Find(bass, one.name);
         if (one.needed) Bass_CheckFunction(found, one.name);
@@ -93,7 +92,7 @@ MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file) {
 REPLACE(0x62BAB0, 4, Bass_LoadLibrary, ecx, s0)
 
 MusicLibrary* FMod_LoadLibrary(MusicLibrary* fmod, const char* file) {
-    if (!Open(fmod, kFmodTable, file)) return fmod;
+    if (!Open(fmod, kFmodLibraryTable, file)) return fmod;
     for (const FmodFunction& one : kFmodFunctions) {
         void* const found = PlaceOf(fmod, one.place) = Find(fmod, one.name);
         FMod_CheckFunction(found, one.quoted);

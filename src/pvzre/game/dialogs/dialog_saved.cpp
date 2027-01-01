@@ -2,12 +2,12 @@
 #include "layout.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/intro/intro_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 bool App_IsVasePuzzle(App* app);
 void Zombie_StartLoop(Zombie* zombie);
 namespace {
-constexpr std::uint32_t kTable = 0x6EDD78, kListenerTable = 0x6EDEB0;
 constexpr int kContinue = 37, kAskAnew = 39, kGoOn = 0, kStartAnew = 1;
 constexpr int kDancerLevel = 40, kDancerTune = 49;
 constexpr Mode kWithSound = static_cast<Mode>(19), kAlsoWithSound = static_cast<Mode>(47);
@@ -19,7 +19,7 @@ void* ContinueDialog_Construct(void* place, App* app) {
         OwnText foot(GameText(0x6EDC94)), words(GameText(0x6EB2E8)), heading(GameText(0x6EDCAC));
         BaseDialog_Construct(dialog, app, kContinue, true, &heading, &words, &foot, 4);
     }
-    SetTables(dialog, kTable, kListenerTable);
+    SetTables(dialog, kContinueDialogTable, kContinueDialogButtonsTable);
     const bool adventure = app->mode == Mode::Adventure;
     {
         TranslatedText words(GameText(adventure ? 0x6EDCC4 : 0x6EDCF8));
@@ -34,7 +34,7 @@ void* ContinueDialog_Construct(void* place, App* app) {
 REPLACE(0x436E40, 4, ContinueDialog_Construct, s0, ecx)
 
 void ContinueDialog_Destruct(ContinueDialog* dialog) {
-    SetTables(dialog, kTable, kListenerTable);
+    SetTables(dialog, kContinueDialogTable, kContinueDialogButtonsTable);
     Delete(dialog->goOn);
     Delete(dialog->startAnew);
     BaseDialog_Destruct(dialog);

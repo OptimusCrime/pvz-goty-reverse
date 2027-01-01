@@ -8,6 +8,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; double SexyAppBase_GetDouble(Program* program, const Text* name, double otherwise);
@@ -34,7 +35,6 @@ struct Program; bool SexyAppBase_Is3DAccelerationSupported(Program* program);
 struct Program; bool SexyAppBase_Is3DAccelerationRecommended(Program* program);
 namespace {
 static_assert(In32Bits(offsetof(OptionsDialog, music) == 0x178 && offsetof(OptionsDialog, back) == 0x194 && offsetof(OptionsDialog, lower) == 0x1A0));
-constexpr std::uint32_t kTable = 0x6F2388, kListenerTable = 0x6F24B8, kSliderTable = 0x6F24D4, kBoxTable = 0x6F24D8;
 constexpr int kAlmanac = 0, kMenu = 1, kRestart = 2, kMusic = 4, kSounds = 5, kWholeScreen = 6, kByCard = 7;
 constexpr int kNoWindow = 10, kNoCard = 16, kAskRestart = 23;
 constexpr double kLoudest = 0.65f;   // for sounds
@@ -67,9 +67,9 @@ void WriteLabel(Graphics* g, std::uint32_t name, int end, int y) {
     CallVirtual(font, &FontTable::DrawString, g, end - width, y, &text, &colour, reinterpret_cast<char*>(g) + 0x20);
 }
 void SetOptionsTables(OptionsDialog* dialog) {
-    SetTables(dialog, kTable, kListenerTable);
-    SetTable(dialog, kSliderTable, offsetof(OptionsDialog, sliderListener));
-    SetTable(dialog, kBoxTable, offsetof(OptionsDialog, boxListener));
+    SetTables(dialog, kOptionsDialogTable, kOptionsDialogButtonsTable);
+    SetTable(dialog, kOptionsDialogSlidersTable, offsetof(OptionsDialog, sliderListener));
+    SetTable(dialog, kOptionsDialogBoxesTable, offsetof(OptionsDialog, boxListener));
 }
 Slider* NewSlider(OptionsDialog* dialog, int id) {
     return Slider_Construct(static_cast<Slider*>(Library_New(sizeof(Slider))), g_sliderSlot, g_sliderKnob, id, &dialog->sliderListener);

@@ -2,6 +2,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
+#include "framework/tables/our_widget_tables.h"
 
 namespace pvzre {
 void Widget_Destruct(Widget* widget);
@@ -22,8 +23,8 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
     enum Kind { kYesNo = 1, kOkCancel = 2, kThree = 3, kFooterOnly = 4 };
     constexpr int kFirstButton = 1000, kSecondButton = 1001, kNoResult = 0x7FFFFFFF, kInside = 24, kUsualButtonHeight = 24, kColours = 7;
     Widget_Construct(dialog);
-    SetTable(dialog, 0x6FC234);
-    SetTable(&dialog->buttonListener, 0x6FC368);
+    SetTable(dialog, kDialogTable);
+    SetTable(&dialog->buttonListener, kDialogButtonsTable);
     MakeEmpty(dialog->header);
     MakeEmpty(dialog->footer);
     MakeEmpty(dialog->lines);
@@ -87,8 +88,8 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
 REPLACE(0x55AC00, 32, Dialog_Construct, ecx, s0, s1, s2, s3, s4, s5, s6, s7)
 
 void Dialog_Destruct(Dialog* dialog) {
-    SetTable(dialog, 0x6FC234);
-    SetTable(&dialog->buttonListener, 0x6FC368);
+    SetTable(dialog, kDialogTable);
+    SetTable(&dialog->buttonListener, kDialogButtonsTable);
     DeleteObject(dialog->yes);
     DeleteObject(dialog->no);
     DeleteObject(dialog->third);

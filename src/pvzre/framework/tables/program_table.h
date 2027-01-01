@@ -105,6 +105,10 @@ struct ProgramTable : ButtonListenerTable {
     Entry<bool()> Loop;                                                                                     // 0x180
     Entry<bool()> MayRestoreWindow;                                                                             // 0x184
     Entry<bool(void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where, int* answer)> HandleCopyData;  // 0x188
+};
+
+// What the makers of the game added to every program of theirs.
+struct OwnProgramTable : ProgramTable {
     Entry<void()> Licence99;                                                                                    // 0x18c
     Entry<void()> Licence100;                                                                                   // 0x190
     Entry<void()> Licence101;                                                                                   // 0x194
@@ -112,10 +116,11 @@ struct ProgramTable : ButtonListenerTable {
     Entry<bool(const Text* path, const misc::Map<Text, Text>* values)> OpenHtmlTemplate;                                      // 0x19c
     Entry<void()> OpenDownloadedAd;                                                                             // 0x1a0
     Entry<void(const WideText* words)> WordsFromNeighbour;                                                                            // 0x1a4
+};
+
+struct AppTable : OwnProgramTable {
     Entry<void()> LeaveTitle;                                                                                   // 0x1a8
     Entry<void(bool ends)> ResourceError;                                                                       // 0x1ac
-    Entry<void(int dialog, int button)> ButtonPress;                                                            // 0x1b0
-    Entry<void(int dialog, int button)> ButtonDepress;                                                          // 0x1b4
 };
 // What looked after the adverts.
 struct InternetManagerTable {

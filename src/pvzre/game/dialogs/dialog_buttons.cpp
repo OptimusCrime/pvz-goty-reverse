@@ -6,11 +6,11 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 void ButtonWidget_Destruct(ButtonWidget* button);
 namespace {
-constexpr std::uint32_t kStoneTable = 0x6EE668, kDialogTable = 0x6EE7A8;
 constexpr GamePlace<const ColourRGB> g_buttonColours{0x7291D0};
 const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool Has(const Picture* picture, const Rect& part) { return picture || part.width; }
@@ -65,7 +65,7 @@ void Button_DrawText(Graphics* g, int x, int y, int width, int height, bool pres
 REPLACE_VOID(0x44BF50, 0, Button_DrawText, edi, ecx, eax, s0, s1, s2, s3, s4)
 
 Button* Button_Construct(Button* button, int id) {
-    SetTable(button, kStoneTable);
+    SetTable(button, kStoneButtonTable);
     button->label.capacity = sizeof button->label.inside - 1;
     button->label.size = 0;
     button->label.inside[0] = 0;
@@ -89,7 +89,7 @@ Button* Button_Construct(Button* button, int id) {
 REPLACE(0x44C0E0, 4, Button_Construct, esi, s0)
 
 void Button_Destruct(Button* button) {
-    SetTable(button, kStoneTable);
+    SetTable(button, kStoneButtonTable);
     Delete(button->font);
     Text& label = button->label;
     if (label.capacity >= sizeof label.inside) Library_Delete(label.elsewhere);
@@ -196,7 +196,7 @@ DialogButton* DialogButton_Construct(int id, void* listener, const Text* text) {
     static_assert(In32Bits(sizeof(DialogButton) == 0x150));
     DialogButton* const button = static_cast<DialogButton*>(Library_New(sizeof(DialogButton)));
     DialogButton_ConstructBase(button, nullptr, id, listener);
-    SetTable(button, kDialogTable);
+    SetTable(button, kGameButtonTable);
     Button_SetText(button, text);
     button->pushedX = button->pushedY = 1;
     button->seeThrough = button->partlySeeThrough = true;

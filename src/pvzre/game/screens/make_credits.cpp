@@ -3,6 +3,7 @@
 #include "framework/misc/text_print.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/make_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 int Credits_MeasureScroll(CreditScreen* screen);
@@ -56,7 +57,7 @@ void TakeNames(CreditScreen* screen) {
 void* CreditScreen_Construct(void* place, App* app) {
     CreditScreen* const screen = static_cast<CreditScreen*>(place);
     Widget_Construct(AsWidget(screen));
-    SetScreenTables(screen, table::kCredits, table::kCreditsButtons);
+    SetScreenTables(screen, kCreditsTable, kCreditsButtonsTable);
     PerfTimer_Construct(screen->timer);
     for (Text& what : screen->whats) MakeEmpty(what);
     for (Text& who : screen->whos) MakeEmpty(who);
@@ -100,7 +101,7 @@ void* CreditScreen_Construct(void* place, App* app) {
 REPLACE(0x4378B0, 4, CreditScreen_Construct, s0, ecx)
 
 void CreditScreen_Destruct(CreditScreen* screen) {
-    SetScreenTables(screen, table::kCredits, table::kCreditsButtons);
+    SetScreenTables(screen, kCreditsTable, kCreditsButtonsTable);
     Delete(screen->again);
     Delete(screen->toMenu);
     Delete(screen->parts[2]);

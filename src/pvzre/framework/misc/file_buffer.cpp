@@ -4,6 +4,7 @@
 #include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/file_shared.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -14,7 +15,6 @@ inline void Bytes_Free(Bytes* bytes) { return Same<void>(containers::ByteVector_
 inline void Bytes_Clear(Bytes* bytes) { return Same<void>(containers::ByteVector_Clear, bytes); }
 inline void Bytes_Add(Bytes* bytes, const std::uint8_t* value) { return Same<void>(containers::ByteVector_AddLast, bytes, value); }
 inline void Bytes_InsertRange(Bytes* bytes, void* owner, std::uint8_t* at, const void* from, const void* to, int /*kind*/) { pvzre::containers::ByteVector_InsertRange(reinterpret_cast<containers::ByteVector*>(bytes), containers::PlaceAt<containers::BytePlace>(owner, at), reinterpret_cast<const containers::Byte*>(from), reinterpret_cast<const containers::Byte*>(to)); }
-constexpr GamePlace<void> g_bufferTable{0x701F7C};
 
 void NoteLength(Buffer* buffer) { if (buffer->writeAt > buffer->bits) buffer->bits = buffer->writeAt; }
 }  // namespace
@@ -25,14 +25,14 @@ void Buffer_WriteShort(Buffer* buffer, std::int16_t value);
 std::int16_t Buffer_ReadShort(Buffer* buffer);
 
 Buffer* Buffer_Construct(Buffer* buffer) {
-    buffer->table = g_bufferTable;
+    buffer->table = kBufferTable;
     Bytes_Construct(&buffer->bytes);
     buffer->bits = buffer->readAt = buffer->writeAt = 0;
     return buffer;
 }
 REPLACE(0x63C200, 0, Buffer_Construct, ecx)
 void Buffer_Destruct(Buffer* buffer) {
-    buffer->table = g_bufferTable;
+    buffer->table = kBufferTable;
     Bytes_Free(&buffer->bytes);
     Library_Delete(buffer->bytes.owner);
 }

@@ -3,10 +3,10 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 namespace {
-constexpr std::uint32_t kTable = 0x6F1D38, kListenerTable = 0x6F93D8;
 constexpr int kHeadRoom = 45;  // the head on the upper edge reaches so far over the frame
 const char *const kTextNothing = GameText(0x6EB2E8), *const kTextYes = GameText(0x6F1CE4), *const kTextNo = GameText(0x6F1CF4),
     *const kTextOk = GameText(0x6F1D00), *const kTextCancel = GameText(0x6F1D0C);
@@ -35,8 +35,8 @@ void* BaseDialog_Construct(void* place, App* app, int number, bool modal, const 
         OwnText nothing(kTextNothing);
         Dialog_Construct(dialog, nullptr, nullptr, number, modal, heading, words, &nothing, 0);
     }
-    SetTable(dialog, kTable);
-    SetTable(dialog, kListenerTable, offsetof(Dialog, buttonListener));
+    SetTable(dialog, kBaseDialogTable);
+    SetTable(dialog, kGameDialogButtonsTable, offsetof(Dialog, buttonListener));
     dialog->app = app;
     dialog->enabledAt = -1;
     dialog->cover = DialogCover_Construct(static_cast<DialogCover*>(Library_New(sizeof(DialogCover))));
@@ -75,8 +75,8 @@ void* BaseDialog_Construct(void* place, App* app, int number, bool modal, const 
 REPLACE(0x45CB20, 28, BaseDialog_Construct, s0, s1, s2, s3, ecx, s4, s5, s6)
 
 void BaseDialog_Destruct(BaseDialog* dialog) {
-    SetTable(dialog, kTable);
-    SetTable(dialog, kListenerTable, offsetof(Dialog, buttonListener));
+    SetTable(dialog, kBaseDialogTable);
+    SetTable(dialog, kGameDialogButtonsTable, offsetof(Dialog, buttonListener));
     Delete(dialog->cover);
     Delete(dialog->left);
     Delete(dialog->right);

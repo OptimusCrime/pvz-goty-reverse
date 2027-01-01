@@ -22,6 +22,7 @@ if(PVZRE_FILES)  # tools/build.py: only these, for work side by side
   set(PVZRE_SOURCES ${PVZRE_FILES})
 else()
   file(GLOB_RECURSE PVZRE_SOURCES CONFIGURE_DEPENDS src/pvzre/*.cpp src/pvzre/*.h)
+  list(FILTER PVZRE_SOURCES EXCLUDE REGEX "/tables/(our|fill)_.*[.]cpp$")  # in the original's process its own tables of functions stay (framework/tables/own_table.h)
 endif()
 add_library(pvzre SHARED ${PVZRE_SOURCES})
 target_include_directories(pvzre PRIVATE src src/pvzre)

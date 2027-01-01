@@ -4,6 +4,7 @@
 #include "framework/library.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/pack_shared.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -52,7 +53,7 @@ char16_t Joined(char16_t first, char16_t second) {  // cut to the lower half: le
 }  // namespace
 
 EncodingParser* EncodingParser_Construct(EncodingParser* parser) {
-    parser->table = GameAddress(0x701F20);
+    parser->table = kEncodingParserTable;
     Letters_Construct(&parser->ahead);
     parser->file = nullptr;
     SetReader(parser, kReadUtf8);
@@ -61,7 +62,7 @@ EncodingParser* EncodingParser_Construct(EncodingParser* parser) {
 }
 REPLACE(0x612DB0, 0, EncodingParser_Construct, ecx)
 void EncodingParser_Destruct(EncodingParser* parser) {
-    parser->table = GameAddress(0x701F20);
+    parser->table = kEncodingParserTable;
     if (parser->file) PakFileXml_Close(parser->file);
     Letters_Free(&parser->ahead);
     Library_Delete(parser->ahead.owner);

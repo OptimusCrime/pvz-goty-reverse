@@ -48,6 +48,7 @@ class OwnDll(Dll):
         for a, code in empty_places().items(): m.write(a, code)
         for a, entry in self.entries.items(): m.write(a, b"\xe9" + struct.pack("<i", entry - a - 5))
         for a, code in kept.items(): m.write(a, code)
+        fill = next(AT + e.address for e in self.pe.DIRECTORY_ENTRY_EXPORT.symbols if e.name == b"pvzre_fill_tables"); m.call(fill)  # our tables of functions (framework/tables/own_table.h)
         def stops(u, number, data): m.bad = f"reaches the original's code at {m.eip - 1:#x}, called from {m.u32(m.esp):#x}"; u.emu_stop()
         m.u.hook_add(UC_HOOK_INTR, stops); m.u.ctl_flush_tb()
 

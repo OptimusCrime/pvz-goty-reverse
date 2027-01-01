@@ -1,6 +1,7 @@
 // The list of players: find, add, rename, delete (re/app_life.md, re/data_details.md).
 #include "framework/library.h"
 #include "game/saving/save_players.h"
+#include "game/tables/our_app_tables.h"
 
 namespace pvzre {
 namespace {
@@ -36,7 +37,7 @@ Player* Choose(PlayerList* list, PlayerNode* node) {
 }  // namespace
 
 PlayerList* PlayerList_Construct(PlayerList* list) {
-    list->table = g_playerListTable;
+    list->table = kPlayerListTable;
     PlayerMap_Construct(&list->map);
     PlayerList_Clear471df0(list);
     return list;
@@ -44,7 +45,7 @@ PlayerList* PlayerList_Construct(PlayerList* list) {
 REPLACE(0x471BF0, 4, PlayerList_Construct, s0)
 
 void PlayerList_Destruct(PlayerList* list) {
-    list->table = g_playerListTable;
+    list->table = kPlayerListTable;
     PlayerMap_Free(&list->map);
     Library_Delete(list->map.own);
 }

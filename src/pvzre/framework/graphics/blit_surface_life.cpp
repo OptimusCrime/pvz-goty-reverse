@@ -4,6 +4,7 @@
 #include "game_data.h"
 #include "framework/graphics/blit_surface.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForApp(MemoryPicture* picture, void* app);
@@ -32,7 +33,6 @@ struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool Surface_IsProgram3D(void* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 namespace {
-constexpr GamePlace<void> kSurfacePictureTable{0x6FDCC4};
 void* AppOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x2C); }
 void* CardSurfaceOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x68); }
 bool Is3D(ScreenInterface* screen) { return reinterpret_cast<const bool*>(screen)[0x38]; }

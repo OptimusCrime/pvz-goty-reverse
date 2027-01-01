@@ -12,6 +12,7 @@
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/saving/save_shared.h"
+#include "game/tables/our_app_tables.h"
 
 namespace pvzre {
 // The program's library
@@ -66,7 +67,7 @@ Player* Player_Assign(Player* player, const Player* from);
 // A buffer of the framework, a reader of its bytes, a writer into new memory; each is given back at its end.
 struct OwnBuffer : SavedFile { OwnBuffer() { Buffer_Construct(this); } ~OwnBuffer() { Buffer_Destruct(this); } };
 struct BufferReader : DataReader {
-    explicit BufferReader(SavedFile* buffer) : DataReader{g_readerTable, nullptr, nullptr, 0, 0, false} {
+    explicit BufferReader(SavedFile* buffer) : DataReader{kDataReaderTable, nullptr, nullptr, 0, 0, false} {
         const int length = Buffer_GetLength(buffer);
         at = Buffer_GetData(buffer);
         size = length;
@@ -75,7 +76,7 @@ struct BufferReader : DataReader {
 };
 struct MemoryWriter : DataWriter {
     static constexpr int kFirstRoom = 32;
-    MemoryWriter() : DataWriter{g_writerTable, nullptr, nullptr, 0, 0} {
+    MemoryWriter() : DataWriter{kDataWriterTable, nullptr, nullptr, 0, 0} {
         Library_DeleteArray(nullptr);
         memory = static_cast<char*>(Library_NewArray(kFirstRoom));
         room = kFirstRoom;
@@ -121,7 +122,6 @@ struct NewPlayer : Player {  // without a name
     NewPlayer() { name.capacity = 15; name.size = 0; name.inside[0] = 0; Player_Reset(this); }
     ~NewPlayer() { if (name.capacity >= 16) Library_Delete(name.elsewhere); }
 };
-inline constexpr GamePlace<void> g_playerListTable{0x6F2E84};
 
 inline PlayerMap* PlayerMap_Construct(PlayerMap* map) { return Same<PlayerMap*>(containers::GamePlayerMap_Construct, map); }
 inline PlayerPlace* PlayerMap_EraseRange(PlayerMap* map, PlayerPlace* after, void* own, PlayerNode* from, void* sameOwn, PlayerNode* to) { return reinterpret_cast<PlayerPlace*>(pvzre::containers::GamePlayerMap_EraseRange(reinterpret_cast<containers::PlayerMap*>(map), reinterpret_cast<containers::PlayerMap::Place*>(after), containers::PlaceAt<containers::PlayerMap::Place>(own, from), containers::PlaceAt<containers::PlayerMap::Place>(sameOwn, to))); }

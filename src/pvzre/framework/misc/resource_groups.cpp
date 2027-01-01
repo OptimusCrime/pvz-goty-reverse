@@ -6,6 +6,7 @@
 #include "framework/library.h"
 #include "framework/containers/game_errors.h"
 #include "framework/misc/resource_shared.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct Resource; namespace definitions { Resource* ResourceRecord_Construct(Resource* record); }
@@ -18,7 +19,6 @@ void ResourceManager_Destruct(ResourceManager* manager);
 void ResourceManager_DeleteMapAll(ResourceManager* manager, ResourceMap* map);
 bool ResourceManager_ReplaceImage(ResourceManager* manager, const Text* id, void* picture);
 namespace {
-constexpr GamePlace<void> g_managerTable{0x701F84};
 struct LoadedPlace { void* owner; void* node; };
 inline void LoadedGroups_Construct(void* set) { return Same<void>(containers::StringSet_ConstructAlone, set); }
 inline void LoadedGroups_Destruct(void* set) { return Same<void>(containers::StringSet_FreeAll, set); }
@@ -40,7 +40,7 @@ template <class T> T* FindIn(const ResourceMap& map, const Text& id) {
 
 FontResource* ResourceManager_ConstructFontRes(FontResource* font) {
     Resource_Construct(font);
-    font->table = GameAddress(0x70201C);
+    font->table = kFontResourceTable;
     String_ConstructEmpty(&font->picturePath);
     String_ConstructEmpty(&font->tags);
     font->kind = ResourceKind::Font;
@@ -80,7 +80,7 @@ void ResourceManager_FreeFontRes(FontResource* font) {
 REPLACE_VOID(0x60A250, 0, ResourceManager_FreeFontRes, ecx)
 
 ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* program) {
-    manager->table = g_managerTable;
+    manager->table = kResourceManagerTable;
     LoadedGroups_Construct(&manager->loadedGroups);
     Resources_Construct(&manager->pictures);
     Resources_Construct(&manager->sounds);
@@ -114,7 +114,7 @@ void ResourceManager_FreeMap60a500(misc::AnyMap* groups) {
 }
 REPLACE_VOID(0x60A500, 0, ResourceManager_FreeMap60a500, ecx)
 void ResourceManager_Destruct(ResourceManager* manager) {
-    manager->table = g_managerTable;
+    manager->table = kResourceManagerTable;
     for (ResourceMap* map : {&manager->pictures, &manager->sounds, &manager->fonts}) ResourceManager_DeleteMapAll(manager, map);
     ResourceManager_FreeMap60a500(&manager->groups);
     for (Text* text : {&manager->prefix, &manager->folder, &manager->group, &manager->error}) String_Free(text);

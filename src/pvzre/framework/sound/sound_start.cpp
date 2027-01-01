@@ -2,14 +2,12 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
+#include "framework/tables/our_sound_tables.h"
 
 namespace pvzre {
 void FMod_AddReference();
 
 namespace {
-constexpr GamePlace<void> kBareManager{0x702BC4};
-constexpr GamePlace<void> kDirectSoundManager{0x702C44};
-constexpr GamePlace<void> kBareVoice{0x702B8C};
 constexpr WindowsPlace g_findFunction{0x6D50C8};
 void*& g_directSound = GameVariable<void*>(0x731CE4);  // its library
 constexpr int kFmodSettingRoom = 8, kFmodSetWindow = 0xC, kFmodStart = 0x10;
@@ -36,24 +34,24 @@ void MakeMainBuffer(SoundManager* manager) {
 }  // namespace
 
 SoundManager* SoundManager_Construct(SoundManager* manager) {
-    manager->table = kBareManager;
+    manager->table = kBareSoundManagerTable;
     return manager;
 }
 REPLACE(0x627DC0, 0, SoundManager_Construct, ecx)
-SoundManager* SoundManager_Delete(SoundManager* manager, int how) { return DeleteBare(manager, kBareManager, how); }
+SoundManager* SoundManager_Delete(SoundManager* manager, int how) { return DeleteBare(manager, kBareSoundManagerTable, how); }
 REPLACE(0x627DE0, 4, SoundManager_Delete, ecx, s0)
 Voice* SoundInstance_Construct(Voice* voice) {
-    voice->table = kBareVoice;
+    voice->table = kBareVoiceTable;
     return voice;
 }
 REPLACE(0x627E10, 0, SoundInstance_Construct, ecx)
-Voice* SoundInstance_Delete(Voice* voice, int how) { return DeleteBare(voice, kBareVoice, how); }
+Voice* SoundInstance_Delete(Voice* voice, int how) { return DeleteBare(voice, kBareVoiceTable, how); }
 REPLACE(0x627E30, 4, SoundInstance_Delete, ecx, s0)
 
 // Without a window, or without DirectSound, there is no device and every sound stays silent.
 SoundManager* DSoundManager_Construct(SoundManager* manager, void* window, bool withFmod) {
     enum Sharing : int { kNormal = 1, kPreferred = 2 };
-    manager->table = kDirectSoundManager;
+    manager->table = kSoundManagerTable;
     for (Text& name : manager->names) {
         name.capacity = sizeof name.inside - 1;
         name.size = 0;

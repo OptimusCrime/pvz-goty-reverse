@@ -5,6 +5,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct PictureResource; namespace definitions { PictureResource* PictureRecord_Construct(PictureResource* record); }
@@ -153,7 +154,7 @@ REPLACE(0x60AC60, 12, ResourceManager_ParseCommonResource, ecx, s0, s1, s2)
 bool ResourceManager_ParseSound(ResourceManager* manager, XmlElement* element) {
     auto* const made = static_cast<SoundResource*>(Library_New(sizeof(SoundResource)));
     Resource_Construct(made);
-    made->table = GameAddress(0x702010);
+    made->table = kSoundResourceTable;
     made->kind = ResourceKind::Sound;
     made->sound = kNoSound;
     made->volume = -1;  // as the program has it

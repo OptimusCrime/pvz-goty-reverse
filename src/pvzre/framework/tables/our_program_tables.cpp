@@ -1,0 +1,236 @@
+#include "framework/tables/our_program_tables.h"
+#include "framework/tables/our_widget_tables.h"
+
+namespace pvzre {
+// Defined beside the kinds they belong to. A declaration here that does not fit its function does not link.
+struct Buffer;
+struct Dialog;
+struct PictureRef;
+struct Program;
+struct Text;
+struct WideText;
+namespace misc { template <class Value, class Key> struct Map; }
+bool SexyAppBase_RunUpdates(Program* program, bool mayWait);
+void SexyAppBase_Update(Program* program);
+bool SexyAppBase_UpdateFrames(Program* program);
+void SexyAppBase_UpdateFramesF(Program* program, float part);
+void SexyAppBase_MakeWindow(Program* program);
+void SexyAppBase_EnforceCursor(Program* program);
+void SexyAppBase_ReInitImages(Program* program);
+void SexyAppBase_DeleteNativeImageData(Program* program);
+void SexyAppBase_DeleteExtraImageData(Program* program);
+Program* SexyAppBase_Delete(Program* program, std::uint32_t how);
+void* SexyAppBase_CreateMusicInterface(Program* program, void* window);
+void SexyAppBase_WriteRegistry(Program* program);
+void SexyAppBase_ReadRegistry(Program* program);
+Dialog* SexyAppBase_NewDialog(Program*, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
+void SexyAppBase_BeginPopup(Program* program);
+void SexyAppBase_EndPopup(Program* program);
+int SexyAppBase_MsgBoxText(Program* program, const WideText* words, const WideText* heading, int kind);
+int SexyAppBase_MessageBox(Program* program, const Text* words, const Text* heading, int kind);
+void SexyAppBase_PopupWide(Program* program, const WideText* words);
+void SexyAppBase_Popup(Program* program, const Text* words);
+void SexyAppBase_LogScreenSaverError(Program* program, const Text* error);
+void SexyAppBase_SafeDeleteWidget(Program* program, void* widget);
+void SexyAppBase_URLOpenFailed(Program* program, const Text*);
+void SexyAppBase_URLOpenSucceeded(Program* program, const Text*);
+bool SexyAppBase_OpenURL(Program* program, const Text* page, bool ends);
+Text* SexyAppBase_GetProductVersion(Program* program, Text* result, const Text* path);
+void SexyAppBase_CrashHappened(Program* program);
+void SexyAppBase_ShutDown(Program* program);
+void SexyAppBase_ReadCommandLine(Program* program);
+void SexyAppBase_SplitCommandLine(Program* program, const Text* line);
+void SexyAppBase_CommandLineArgument(Program* program, const Text* name, const Text* value);
+void SexyAppBase_HandleNotifyGameMessage(Program* program, int what, std::uint32_t message);
+void SexyAppBase_HandleGameAlreadyRunning(Program* program);
+void SexyAppBase_Start(Program* program);
+void SexyAppBase_Init(Program* program);
+void SexyAppBase_PlaySamplePanned(Program* program, int number, int pan);
+void SexyAppBase_PlaySample(Program* program, int number);
+double SexyAppBase_GetMasterVolume(Program* program);
+double SexyAppBase_GetMusicVolume(Program* program);
+double SexyAppBase_GetSfxVolume(Program* program);
+bool SexyAppBase_IsMuted(Program* program);
+void SexyAppBase_SetMasterVolume(Program* program, double volume);
+void SexyAppBase_SetMusicVolume(Program* program, double volume);
+void SexyAppBase_SetSfxVolume(Program* program, double volume);
+void SexyAppBase_Mute(Program* program, bool byItself);
+void SexyAppBase_Unmute(Program* program, bool byItself);
+double SexyAppBase_GetLoadingThreadProgress(Program* program);
+void* SexyAppBase_GetImage(Program* program, const Text* path, bool keepsBits);
+PictureRef* SexyAppBase_SetSharedImage(Program* program, PictureRef* result, const Text* name, const Text* variant, void* picture, bool* isNew);
+PictureRef* SexyAppBase_GetSharedImage(Program* program, PictureRef* result, const Text* name, const Text* variant, bool* isNew);
+void SexyAppBase_SwitchScreenMode(Program* program, bool windowed, bool is3d, bool evenIfSame);
+void SexyAppBase_SwitchWindowed(Program* program, bool windowed);
+void SexyAppBase_SwitchScreenModeAgain(Program* program);
+void SexyAppBase_SetAlphaDisabled(Program* program, bool off);
+Dialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
+Dialog* SexyAppBase_GetDialog(Program* program, int number);
+void SexyAppBase_AddDialog(Program* program, Dialog* dialog);
+void SexyAppBase_AddDialogWithId(Program* program, int number, Dialog* dialog);
+bool SexyAppBase_KillDialogRemove(Program* program, const Dialog* dialog);
+bool SexyAppBase_KillDialog(Program* program, int number);
+bool SexyAppBase_KillDialogDelete(Program* program, int number, bool removes, bool deletes);
+int SexyAppBase_GetDialogCount(Program* program);
+bool SexyAppBase_IsAltKeyUsed(Program*, int key);
+bool SexyAppBase_DebugKey(Program* program, int key);
+Text* SexyAppBase_GetCrashText(Program*, Text* result);
+bool SexyAppBase_DrawDirtyStuff(Program* program);
+void SexyAppBase_Redraw(Program* program, const void* clip);
+void SexyAppBase_RunMessages(Program* program);
+bool SexyAppBase_LoopStep(Program* program, bool* updated);
+bool SexyAppBase_UpdateApp(Program* program);
+bool SexyAppBase_MayRestoreWindow(Program* program);
+void SexyAppBase_ButtonPress(void* listener, int dialog, int button);
+void SexyAppBase_ButtonDepress(void* listener, int dialog, int button);
+void SexyApp_UpdateFrames(Program* program);
+Program* SexyApp_Delete(Program* program, int flags);
+void SexyApp_WriteToRegistry(Program* program);
+void SexyApp_URLOpenSucceeded(Program* program, const Text* page);
+void SexyApp_CommandLineArgument(Program* program, const Text* name, const Text* value);
+void SexyApp_Init(Program* program);
+bool App_CheckSignature(Program*, const Buffer* file, const Text*);
+void SexyApp_InitProperties(Program* program);
+bool SexyApp_HandleCopyData(Program* program, void*, std::uint32_t message, std::uintptr_t, std::uintptr_t where, int* answer);
+bool SexyApp_OpenHtmlTemplate(Program* program, const Text* path, const misc::Map<Text, Text>* values);
+
+ProgramTable MakeProgramTable() {
+    ProgramTable table{kButtonListenerTable.Ours()};
+    table.RunUpdates = Ours<SexyAppBase_RunUpdates>;
+    table.UpdateFrame = Ours<SexyAppBase_Update>;
+    table.UpdateFrames = Ours<SexyAppBase_UpdateFrames>;
+    table.UpdateFramesF = Ours<SexyAppBase_UpdateFramesF>;
+    table.MakeWindow = Ours<SexyAppBase_MakeWindow>;
+    table.UpdatePointer = Ours<SexyAppBase_EnforceCursor>;
+    table.ReInitImages = Ours<SexyAppBase_ReInitImages>;
+    table.DeleteNativeImageData = Ours<SexyAppBase_DeleteNativeImageData>;
+    table.DeleteExtraImageData = Ours<SexyAppBase_DeleteExtraImageData>;
+    table.LoadingCompleted = DoesNothing;
+    table.Delete = Ours<SexyAppBase_Delete>;
+    table.CreateMusicInterface = Ours<SexyAppBase_CreateMusicInterface>;
+    table.LoadSettings = DoesNothing;
+    table.ShutdownHook = DoesNothing;
+    table.MaybeShowAd = DoesNothing;
+    table.LoadingThread = DoesNothing;
+    table.WriteRegistry = Ours<SexyAppBase_WriteRegistry>;
+    table.ReadRegistry = Ours<SexyAppBase_ReadRegistry>;
+    table.NewDialog = Ours<SexyAppBase_NewDialog>;
+    table.DeveloperSlot26 = DoesNothing;
+    table.BeginPopup = Ours<SexyAppBase_BeginPopup>;
+    table.EndPopup = Ours<SexyAppBase_EndPopup>;
+    table.MsgBoxText = Ours<SexyAppBase_MsgBoxText>;
+    table.MessageBox = Ours<SexyAppBase_MessageBox>;
+    table.PopupWide = Ours<SexyAppBase_PopupWide>;
+    table.Popup = Ours<SexyAppBase_Popup>;
+    table.LogScreenSaverError = Ours<SexyAppBase_LogScreenSaverError>;
+    table.SafeDeleteWidget = Ours<SexyAppBase_SafeDeleteWidget>;
+    table.OpenBrowser = Ours<SexyAppBase_URLOpenFailed>;
+    table.BrowserOpened = Ours<SexyAppBase_URLOpenSucceeded>;
+    table.ShowOpeningBrowser = Ours<SexyAppBase_OpenURL>;
+    table.GetProductVersion = Ours<SexyAppBase_GetProductVersion>;
+    table.CrashHappened = Ours<SexyAppBase_CrashHappened>;
+    table.GetCrashInfo = LeftOut;
+    table.GetCrashWebParams = DoesNothing;
+    table.Shutdown = Ours<SexyAppBase_ShutDown>;
+    table.ReadCommandLine = Ours<SexyAppBase_ReadCommandLine>;
+    table.SplitCommandLine = Ours<SexyAppBase_SplitCommandLine>;
+    table.CommandLineArgument = Ours<SexyAppBase_CommandLineArgument>;
+    table.HandleNotifyGameMessage = Ours<SexyAppBase_HandleNotifyGameMessage>;
+    table.HandleGameAlreadyRunning = Ours<SexyAppBase_HandleGameAlreadyRunning>;
+    table.Start = Ours<SexyAppBase_Start>;
+    table.Init = Ours<SexyAppBase_Init>;
+    table.PreDirectDrawHook = DoesNothing;
+    table.PostDirectDrawHook = DoesNothing;
+    table.ChangeFolderHook = DoesNothing;
+    table.PlaySamplePanned = Ours<SexyAppBase_PlaySamplePanned>;
+    table.PlaySample = Ours<SexyAppBase_PlaySample>;
+    table.GetMasterVolume = Ours<SexyAppBase_GetMasterVolume>;
+    table.GetMusicVolume = Ours<SexyAppBase_GetMusicVolume>;
+    table.GetSfxVolume = Ours<SexyAppBase_GetSfxVolume>;
+    table.IsMuted = Ours<SexyAppBase_IsMuted>;
+    table.SetMasterVolume = Ours<SexyAppBase_SetMasterVolume>;
+    table.SetMusicVolume = Ours<SexyAppBase_SetMusicVolume>;
+    table.SetSfxVolume = Ours<SexyAppBase_SetSfxVolume>;
+    table.Mute = Ours<SexyAppBase_Mute>;
+    table.Unmute = Ours<SexyAppBase_Unmute>;
+    table.GetLoadingThreadProgress = Hooked<0x5D1EA0, SexyAppBase_GetLoadingThreadProgress>;
+    table.GetImage = Ours<SexyAppBase_GetImage>;
+    table.SetSharedImage = Ours<SexyAppBase_SetSharedImage>;
+    table.GetSharedImage = Ours<SexyAppBase_GetSharedImage>;
+    table.SwitchWindowMode = Ours<SexyAppBase_SwitchScreenMode>;
+    table.SwitchWindowed = Ours<SexyAppBase_SwitchWindowed>;
+    table.SwitchScreenModeAgain = Ours<SexyAppBase_SwitchScreenModeAgain>;
+    table.SetAlphaDisabled = Ours<SexyAppBase_SetAlphaDisabled>;
+    table.ShowDialogText = Ours<SexyAppBase_DoDialog>;
+    table.GetDialog = Ours<SexyAppBase_GetDialog>;
+    table.AddDialog = Ours<SexyAppBase_AddDialog>;
+    table.AddDialogWithId = Ours<SexyAppBase_AddDialogWithId>;
+    table.KillDialogRemove = Ours<SexyAppBase_KillDialogRemove>;
+    table.CloseDialog = Ours<SexyAppBase_KillDialog>;
+    table.KillDialogDelete = Ours<SexyAppBase_KillDialogDelete>;
+    table.GetDialogCount = Ours<SexyAppBase_GetDialogCount>;
+    table.DialogAdded = DoesNothing;
+    table.ModalDialogClosed = DoesNothing;
+    table.GotFocus = DoesNothing;
+    table.PauseOnFocusLoss = DoesNothing;
+    table.IsAltKeyUsed = Ours<SexyAppBase_IsAltKeyUsed>;
+    table.DebugKey = Ours<SexyAppBase_DebugKey>;
+    table.DebugKeyDownAsync = DoesNothing;
+    table.CloseAsked = DoesNothing;
+    table.Slot88 = DoesNothing;
+    table.GetCrashText = Ours<SexyAppBase_GetCrashText>;
+    table.CheckSignature = DoesNothing;
+    table.DrawDirtyStuff = Hooked<0x5D5660, SexyAppBase_DrawDirtyStuff>;
+    table.Redraw = Ours<SexyAppBase_Redraw>;
+    table.InitProperties = DoesNothing;
+    table.RunMessages = Ours<SexyAppBase_RunMessages>;
+    table.UpdateStep = Ours<SexyAppBase_LoopStep>;
+    table.Loop = Ours<SexyAppBase_UpdateApp>;
+    table.MayRestoreWindow = Ours<SexyAppBase_MayRestoreWindow>;
+    table.HandleCopyData = DoesNothing;
+    return table;
+}
+
+DialogListenerTable MakeProgramDialogsTable() {
+    DialogListenerTable table{};
+    table.DialogButtonPress = Ours<SexyAppBase_ButtonPress>;
+    table.DialogButtonDepress = Ours<SexyAppBase_ButtonDepress>;
+    return table;
+}
+
+OwnProgramTable MakeOwnProgramTable() {
+    OwnProgramTable table{kProgramTable.Ours()};
+    table.UpdateFrame = Ours<SexyApp_UpdateFrames>;
+    table.Delete = Ours<SexyApp_Delete>;
+    table.WriteRegistry = Ours<SexyApp_WriteToRegistry>;
+    table.ReadRegistry = LeftOut;
+    table.DeveloperSlot26 = LeftOut;
+    table.BrowserOpened = Ours<SexyApp_URLOpenSucceeded>;
+    table.GetCrashWebParams = LeftOut;
+    table.CommandLineArgument = Ours<SexyApp_CommandLineArgument>;
+    table.Init = Ours<SexyApp_Init>;
+    table.CheckSignature = Ours<App_CheckSignature>;
+    table.InitProperties = Ours<SexyApp_InitProperties>;
+    table.HandleCopyData = Ours<SexyApp_HandleCopyData>;
+    table.Licence99 = LeftOut;
+    table.Licence100 = LeftOut;
+    table.Licence101 = LeftOut;
+    table.Licence102 = LeftOut;
+    table.OpenHtmlTemplate = Ours<SexyApp_OpenHtmlTemplate>;
+    table.OpenDownloadedAd = LeftOut;
+    table.WordsFromNeighbour = DoesNothing;
+    return table;
+}
+
+DialogListenerTable MakeOwnProgramDialogsTable() {
+    DialogListenerTable table = kProgramDialogsTable.Ours();
+    return table;
+}
+
+void FillProgramTables() {
+    kProgramTable.Fill();
+    kProgramDialogsTable.Fill();
+    kOwnProgramTable.Fill();
+    kOwnProgramDialogsTable.Fill();
+}
+}  // namespace pvzre

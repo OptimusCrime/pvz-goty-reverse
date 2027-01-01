@@ -4,6 +4,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
+#include "framework/tables/our_sound_tables.h"
 
 namespace pvzre {
 namespace {
@@ -12,8 +13,6 @@ constexpr int kInaudible = -2000, kSilent = -10000;  // hundredths of a decibel
 constexpr GameTextAt kNoName{0x6EB2E8};
 constexpr WindowsPlace g_clock{0x6D508C};
 void* const g_textFree = reinterpret_cast<void*>(0x401AE0);
-constexpr GamePlace<void> kManagerTable{0x702C44};
-constexpr GamePlace<void> kManagerBaseTable{0x702BC4};
 constexpr int kFmodClose = 0x14, kSharedPriority = 1;
 
 void Remove(Voice*& place) {
@@ -183,7 +182,7 @@ void DSoundManager_SetCooperativeWindow(SoundManager* manager, void* window, boo
 REPLACE_VOID(0x62B360, 8, DSoundManager_SetCooperativeWindow, ecx, s0, s1)
 
 void DSoundManager_Destruct(SoundManager* manager) {
-    manager->table = kManagerTable;
+    manager->table = kSoundManagerTable;
     DSoundManager_ReleaseChannels(manager);
     DSoundManager_ReleaseSounds(manager);
     if (manager->mainBuffer) CallSound<int>(manager->mainBuffer, kBufferRelease);
@@ -193,7 +192,7 @@ void DSoundManager_Destruct(SoundManager* manager) {
         if (manager->hasFmod) FMod_ReleaseReference();
     }
     Library_DestroyEach(manager->names, sizeof(Text), kSounds, g_textFree);
-    manager->table = kManagerBaseTable;
+    manager->table = kBareSoundManagerTable;
 }
 REPLACE_VOID(0x628470, 0, DSoundManager_Destruct, ecx)
 

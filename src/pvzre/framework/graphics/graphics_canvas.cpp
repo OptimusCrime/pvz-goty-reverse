@@ -2,10 +2,10 @@
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre::graphics {
 namespace {
-constexpr GamePlace<void> kGraphicsTable{0x6FDE84};
 
 // Field by field: what lies between and behind them stays as it is.
 void CopyState(GraphicsState& to, const GraphicsState& from) {

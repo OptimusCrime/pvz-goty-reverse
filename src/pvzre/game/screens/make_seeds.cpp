@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "game/screens/make_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 int Board_SeedSlotX(Board* board, int slot);
@@ -90,7 +91,7 @@ bool HasCome(const Player* player, int level) { return player && (player->finish
 SeedChooser* SeedChooser_Construct(void* place) {
     SeedChooser* const chooser = static_cast<SeedChooser*>(place);
     Widget_Construct(AsWidget(chooser));
-    SetTable(chooser, table::kSeedChooser);
+    SetTable(chooser, kSeedChooserTable);
     App* const app = g_newRecordsApp;
     chooser->app = app;
     chooser->board = app->board;
@@ -129,7 +130,7 @@ SeedChooser* SeedChooser_Construct(void* place) {
 REPLACE(0x491B50, 4, SeedChooser_Construct, s0)
 
 void SeedChooser_Destruct(SeedChooser* chooser) {
-    SetTable(chooser, table::kSeedChooser);
+    SetTable(chooser, kSeedChooserTable);
     for (Button* button : {chooser->start, chooser->random, chooser->showLawn, chooser->almanac, chooser->copying, chooser->store}) Delete(button);
     DeleteToolTip(chooser->toolTip);
     Delete(chooser->menu);

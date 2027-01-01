@@ -3,6 +3,7 @@
 #include "framework/graphics/graphics_functions.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 void Effects_FreeAll(Effects* effects);
@@ -162,7 +163,7 @@ void FreeIntro(Intro* intro) {
 Board* Board_Construct(void* place, App* app) {
     Board* const board = static_cast<Board*>(place);
     Widget_Construct(AsWidget(board));
-    SetScreenTables(board, table::kBoard, table::kBoardButtons);
+    SetScreenTables(board, kBoardTable, kBoardButtonsTable);
     MakeEmpty(board->zombies);
     MakeEmpty(board->plants);
     MakeEmpty(board->projectiles);
@@ -205,7 +206,7 @@ Board* Board_Construct(void* place, App* app) {
 REPLACE(0x40B060, 4, Board_Construct, s0, ecx)
 
 void Board_Destruct(Board* board) {
-    SetScreenTables(board, table::kBoard, table::kBoardButtons);
+    SetScreenTables(board, kBoardTable, kBoardButtonsTable);
     if (board->message) {
         Message_Clear(board->message);
         Library_Delete(board->message);

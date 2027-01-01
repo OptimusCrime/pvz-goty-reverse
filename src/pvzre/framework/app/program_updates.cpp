@@ -19,7 +19,7 @@ void SexyAppBase_CursorThreadProc(Program* program);
 
 namespace {
 inline bool WindowManager_Update(WindowManager* windows) { return Same<bool>(WidgetManager_UpdateFrame, windows); }
-inline void WindowManager_UpdateSmooth(WindowManager* windows, std::uint32_t part) { return Same<void>(WidgetManager_UpdateFrameF, windows, std::bit_cast<float>(part)); }
+inline void WindowManager_UpdateSmooth(WindowManager* windows, float part) { return Same<void>(WidgetManager_UpdateFrameF, windows, part); }
 inline void WindowManager_GotFocus(WindowManager* windows) { return Same<void>(WidgetManager_GotFocus, windows); }
 inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(WidgetManager_LostFocus, windows); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
@@ -58,7 +58,7 @@ void SexyAppBase_Update(Program* program) {
     SexyAppBase_CleanSharedImages(program);
 }
 REPLACE_VOID(0x5D4720, 0, SexyAppBase_Update, ecx)
-void SexyAppBase_UpdateFramesF(Program* program, std::uint32_t part) {
+void SexyAppBase_UpdateFramesF(Program* program, float part) {
     if (program->smooth && !program->minimized) WindowManager_UpdateSmooth(program->windows, part);
 }
 REPLACE_VOID(0x5D47A0, 4, SexyAppBase_UpdateFramesF, ecx, s0)

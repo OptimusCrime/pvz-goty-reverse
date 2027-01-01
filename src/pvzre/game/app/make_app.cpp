@@ -14,6 +14,7 @@
 #include "framework/sound/sound_shared.h"
 #include "game/app/trial.h"
 #include "game/screens/make_shared.h"
+#include "game/tables/our_app_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; Program* SexyApp_Construct(Program* program);
@@ -43,7 +44,6 @@ inline UnusedList* List_Construct(UnusedList* list) { return Same<UnusedList*>(c
 inline void List_Clear(UnusedList* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 inline void SmallPictures_Clear(void* list) { containers::CardList_Clear(static_cast<EffectList*>(list)); }
 
-constexpr std::uint32_t kAppTable = 0x6F19E0, kAppButtonsTable = 0x6F1B90;
 constexpr int kButtonsPart = 4;
 // What only the start and the end of the program ask for; the framework's own fields come before 0x868.
 namespace at {
@@ -78,7 +78,7 @@ template <class Part> void FreePart(Part*& part) {
 App* GameApp_Construct(App* app) {
     SexyApp_Construct(app);
     SetTable(app, kAppTable);
-    SetTable(app, kAppButtonsTable, kButtonsPart);
+    SetTable(app, kAppDialogsTable, kButtonsPart);
     for (auto& list : app->unusedLists) List_Construct(&list);
     for (Text& text : app->unusedTexts) MakeEmpty(text);
     MakeEmpty(app->neighbourWords);
@@ -141,7 +141,7 @@ REPLACE(0x4536D0, 4, GameApp_Construct, s0)
 
 void GameApp_Destruct(App* app) {
     SetTable(app, kAppTable);
-    SetTable(app, kAppButtonsTable, kButtonsPart);
+    SetTable(app, kAppDialogsTable, kButtonsPart);
     if (app->board && app->player) Player_Save(app->player);
     if (app->board) {
         SaveLevel(app);

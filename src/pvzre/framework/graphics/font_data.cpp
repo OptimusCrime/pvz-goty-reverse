@@ -5,6 +5,7 @@
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct CommandParser; void DescParser_Destruct(CommandParser* parser);
@@ -13,7 +14,6 @@ struct CommandParser; CommandParser* DescParser_Construct(CommandParser* parser)
 
 namespace pvzre::graphics {
 namespace {
-constexpr GamePlace<void> kDataTable{0x6FDF08};
 constexpr GameTextAt kUndefinedLayer{0x6FD998};
 
 using DefineMap = Tree<Text, Element*>;
@@ -37,7 +37,7 @@ inline void Layers_Insert(Chain<FontLayer>* list, void* owner, ChainNode<FontLay
 
 FontData* FontData_Construct(FontData* data) {
     DescParser_Construct(data);
-    data->table = kDataTable;
+    data->table = kFontDataTable;
     Mapped_Construct(&data->mapped, &kEmpty, &kEmpty);
     Layers_Construct(&data->layers);
     LayersByName_Construct(reinterpret_cast<LayerMap*>(&data->layersByName), &kEmpty, &kEmpty);
@@ -57,7 +57,7 @@ void FontData_FreeLayersByName(LayerMap* map) { FreeMap(map, LayersByName_Destru
 REPLACE_VOID(0x5A23A0, 0, FontData_FreeLayersByName, ecx)
 
 void FontData_Destruct(FontData* data) {
-    data->table = kDataTable;
+    data->table = kFontDataTable;
     for (DefineMap::Node& define : *reinterpret_cast<DefineMap*>(&data->names)) {
         Text name;  // the original copies the entry
         String_Copy(&name, &define.key);

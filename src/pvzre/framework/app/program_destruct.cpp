@@ -5,6 +5,7 @@
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_program_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -139,9 +140,8 @@ void EndParts(Program* program) {
 }  // namespace
 
 void SexyAppBase_Destruct(Program* program) {
-    constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204;
     program->table = kProgramTable;
-    program->listenerTable = kListenerTable;
+    program->listenerTable = kProgramDialogsTable;
     SexyAppBase_ShutDown(program);
     ConfirmCard(program);
     DeleteDialogs(program);

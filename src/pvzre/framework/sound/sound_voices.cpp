@@ -5,6 +5,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
+#include "framework/tables/our_sound_tables.h"
 
 namespace pvzre {
 namespace {
@@ -13,8 +14,6 @@ constexpr double kQuietest = 0.015f;                    // of the program's volu
 constexpr double kHalfTone = 1.0594630943592953;        // the twelfth root of 2
 constexpr double kLowestRate = 100, kHighestRate = 100000;
 constexpr std::uint32_t kUsualRate = 44100;
-constexpr GamePlace<void> kVoiceTable{0x702C10};
-constexpr GamePlace<void> kVoiceBaseTable{0x702B8C};
 
 // What DirectSound answers when it can not copy, and the original's words for it.
 struct Refusal { std::uint32_t answer; const char* words; };
@@ -52,7 +51,7 @@ REPLACE(0x62B3A0, 8, DSoundInstance_Construct, ecx, s0, s1)
 void DSoundInstance_Destruct(Voice* voice) {
     voice->table = kVoiceTable;
     if (voice->buffer) CallSound<int>(voice->buffer, kBufferRelease);
-    voice->table = kVoiceBaseTable;
+    voice->table = kBareVoiceTable;
 }
 REPLACE_VOID(0x62B5B0, 0, DSoundInstance_Destruct, ecx)
 

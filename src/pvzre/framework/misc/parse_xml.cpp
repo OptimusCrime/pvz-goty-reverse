@@ -7,6 +7,7 @@
 #include "framework/misc/parse_shared.h"
 #include "framework/misc/windows_calls.h"
 #include "game/tables.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -25,7 +26,6 @@ inline Text* Attributes_Named(TextMap* map, const Text* key) { return Same<Text*
 inline void Order_Add(void* list, const Place* place) { return Same<void>(containers::NumberPairList_AddLastAgain, list, place); }
 inline void Attributes_Clear(TextMap* map) { return Same<void>(containers::GameStringMap_Clear, map); }
 inline void Order_Clear(void* list) { return Same<void>(containers::AddressList_ClearThird, list); }
-constexpr GamePlace<void> g_xmlTable{0x701F48};
 
 // What it complains about, as the original words it.
 constexpr std::uint32_t kUnableToOpen = 0x6FF430, kIllegalLetter = 0x6FF448, kInternalError = 0x6FF45C, kUnexpectedStart = 0x6FF46C, kUnexpectedEnd = 0x6FF488,
@@ -40,7 +40,7 @@ void XMLParser_Destruct(XmlParser* parser);
 
 XmlParser* XMLParser_Construct(XmlParser* parser) {
     EncodingParser_Construct(parser);
-    parser->table = g_xmlTable;
+    parser->table = kXmlParserTable;
     String_ConstructEmpty(&parser->fileName);
     String_ConstructEmpty(&parser->error);
     String_ConstructEmpty(&parser->section);
@@ -57,7 +57,7 @@ XmlParser* XMLParser_Delete(XmlParser* parser, int flags) {
 }
 REPLACE(0x5F4C60, 4, XMLParser_Delete, ecx, s0)
 void XMLParser_Destruct(XmlParser* parser) {
-    parser->table = g_xmlTable;
+    parser->table = kXmlParserTable;
     String_Free(&parser->section);
     String_Free(&parser->error);
     String_Free(&parser->fileName);

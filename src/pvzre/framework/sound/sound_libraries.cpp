@@ -6,11 +6,10 @@
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
+#include "framework/tables/our_sound_tables.h"
 
 namespace pvzre {
 namespace {
-constexpr GamePlace<void> kBassTable{0x702C98};
-constexpr GamePlace<void> kFmodTable{0x702C90};
 constexpr WindowsPlace g_unloadLibrary{0x6D50C0};
 constexpr WindowsPlace g_countDown{0x6D50C4};
 constexpr GamePlace<int> g_bassUsers{0x731D88};
@@ -61,10 +60,10 @@ REPLACE_VOID(0x62C5A0, 0, Bass_ReleaseReference, ecx)
 void FMod_ReleaseReference() { LetGo(g_fmod, g_fmodUsers); }
 REPLACE_VOID(0x62E2E0, 0, FMod_ReleaseReference, ecx)
 
-void Bass_Destruct(MusicLibrary* bass) { Unload(bass, kBassTable); }
+void Bass_Destruct(MusicLibrary* bass) { Unload(bass, kBassLibraryTable); }
 REPLACE_VOID(0x62C3E0, 0, Bass_Destruct, ecx)
 
-void FMod_Destruct(MusicLibrary* fmod) { Unload(fmod, kFmodTable); }
+void FMod_Destruct(MusicLibrary* fmod) { Unload(fmod, kFmodLibraryTable); }
 REPLACE_VOID(0x62E220, 0, FMod_Destruct, ecx)
 
 MusicLibrary* Bass_Delete(MusicLibrary* bass, int how) {

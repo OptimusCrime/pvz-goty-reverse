@@ -1,9 +1,9 @@
 // The animation above the upper edge of a dialog (re/dialogs.md).
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 namespace {
-constexpr std::uint32_t kCoverTable = 0x6F1E70;
 constexpr int kLyingZombie = 30;  // the animation
 constexpr GameTextAt kPart{0x6EDFD8};
 void FreeAnimation(DialogCover* cover) {
@@ -21,13 +21,13 @@ DialogCover* DialogCover_Construct(DialogCover* cover) {
     cover->owner = nullptr;
     cover->takesMouse = cover->cutsToSize = false;
     cover->seeThrough = true;
-    SetTable(cover, kCoverTable);
+    SetTable(cover, kDialogCoverTable);
     return cover;
 }
 REPLACE(0x45DBD0, 0, DialogCover_Construct, esi)
 
 void DialogCover_Destruct(DialogCover* cover) {
-    SetTable(cover, kCoverTable);
+    SetTable(cover, kDialogCoverTable);
     FreeAnimation(cover);
     Widget_Destruct(cover);
 }

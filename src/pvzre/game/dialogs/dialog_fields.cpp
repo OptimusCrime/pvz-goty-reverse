@@ -4,6 +4,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 struct EditListener;
@@ -12,7 +13,6 @@ void EditWidget_Destruct(Edit* edit);
 void EditWidget_KeyDown(Edit* edit, int key);
 void EditWidget_KeyChar(Edit* edit, char letter);
 Checkbox* Checkbox_Construct(Checkbox* box, Picture* picture, Picture* checked, int id, void* listener);
-namespace {
 struct NameField {
     Edit edit;                                // 0x0
     char unknown124[0x28];
@@ -20,7 +20,7 @@ struct NameField {
     bool startsLarge;                         // 0x150: the next letter becomes a capital
 };
 static_assert(In32Bits(sizeof(NameField) == 0x154));
-constexpr std::uint32_t kTable = 0x6F1BB0;
+namespace {
 constexpr int kEscape = 27, kRename = 32, kColours = 5, kBlinkTime = 14;
 constexpr GamePlace<const ColourRGB> g_fieldColours{0x727148};
 VARIABLE(void*, g_nameFont, 0x72EC00)
@@ -31,7 +31,7 @@ VARIABLE(Picture*, g_boxTicked, 0x72EB58)
 Edit* NameField_Construct(BaseDialog* dialog, void* listener) {
     NameField* const field = static_cast<NameField*>(Library_New(sizeof(NameField)));
     EditWidget_Construct(&field->edit, 0, listener);
-    SetTable(field, kTable);
+    SetTable(field, kNameFieldTable);
     field->dialog = dialog;
     field->startsLarge = dialog->id != kRename;
     CallVirtual(field, &EditTable::SetFont, g_nameFont, nullptr);  // the font, and none that the text must fit in

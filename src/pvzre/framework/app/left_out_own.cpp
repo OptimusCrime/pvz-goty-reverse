@@ -52,8 +52,10 @@ void App_ReadSettings(Program* program) {
 }
 void App_StartService(Program*) {}
 void App_CheckTestLogin(Program*) {}
+void App_ShowAdvertAtEnd(Program*) {}  // every second time the program ends
 REPLACE_OWN(0x4541A0, App_ReadSettings, ecx)
 REPLACE_OWN(0x45B5A0, App_StartService, ecx)
 REPLACE_OWN(0x458580, App_CheckTestLogin, ecx)
+REPLACE_OWN(0x63AA80, App_ShowAdvertAtEnd, ecx)
 }  // namespace pvzre
 #endif  // PVZRE_OWN_PROGRAM

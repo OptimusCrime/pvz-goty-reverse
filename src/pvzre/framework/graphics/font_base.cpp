@@ -2,10 +2,10 @@
 #include "framework/tables/font_tables.h"
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre::graphics {
 namespace {
-constexpr GamePlace<void> kFontTable{0x6FDED4};
 }
 
 Font* Font_Construct(Font* font) {

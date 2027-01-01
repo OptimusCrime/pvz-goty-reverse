@@ -152,7 +152,7 @@ void GameApp_Init(App* app) {
         return ResourceManager_ParseList(app->resources, &path);
     };
     if (!readList()) {
-        CallVirtual(app, &ProgramTable::ResourceError, true);
+        CallVirtual(app, &AppTable::ResourceError, true);
         return;
     }
     constexpr std::uintptr_t kInit = 0x6F1428;

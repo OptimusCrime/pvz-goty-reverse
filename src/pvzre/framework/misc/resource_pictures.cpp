@@ -6,6 +6,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_files.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -20,14 +21,14 @@ Text& g_alphaPathRead = GameVariable<Text>(0x7E39C0);  // and the one with its t
 }  // namespace
 
 FilePicture* ImageLib_ConstructImage(FilePicture* picture) {
-    picture->table = GameAddress(0x702F30);
+    picture->table = kFilePictureTable;
     picture->width = picture->height = 0;
     picture->bits = nullptr;
     return picture;
 }
 REPLACE(0x631FD0, 0, ImageLib_ConstructImage, ecx)
 void ImageLib_DestructImage(FilePicture* picture) {
-    picture->table = GameAddress(0x702F30);
+    picture->table = kFilePictureTable;
     Library_DeleteArray(picture->bits);
 }
 REPLACE_VOID(0x632040, 0, ImageLib_DestructImage, ecx)

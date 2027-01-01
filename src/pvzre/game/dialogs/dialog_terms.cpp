@@ -5,6 +5,7 @@
 #include "layout.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
@@ -24,7 +25,6 @@ void GameSelector_SlideZombatar(MainMenu* menu);
 void Graphics_SetClipRectOf(Graphics* g, const Rect* rect);
 namespace {
 constexpr int kNumber = 52, kAgreed = 500, kAccept = 501, kRefuse = 502, kSlider = 503;
-constexpr std::uint32_t kTable = 0x6FAE88, kListenerTable = 0x6FAFC0, kBoxTable = 0x6FAFDC, kSliderTable = 0x6FAFE0;
 constexpr Rect kFrame{50, 130, 435, 160};  // through which the terms are seen
 VARIABLE(Picture*, g_accept, 0x72F398)
 VARIABLE(Picture*, g_acceptLit, 0x72F584)
@@ -48,9 +48,9 @@ Button* NewStone(AvatarTermsDialog* dialog, int id, Picture* picture, Picture* l
     return button;
 }
 void SetTermsTables(AvatarTermsDialog* dialog) {
-    SetTables(dialog, kTable, kListenerTable);
-    SetTable(dialog, kBoxTable, offsetof(AvatarTermsDialog, boxListener));
-    SetTable(dialog, kSliderTable, offsetof(AvatarTermsDialog, sliderListener));
+    SetTables(dialog, kTermsDialogTable, kTermsDialogButtonsTable);
+    SetTable(dialog, kTermsDialogBoxTable, offsetof(AvatarTermsDialog, boxListener));
+    SetTable(dialog, kTermsDialogSliderTable, offsetof(AvatarTermsDialog, sliderListener));
 }
 AvatarTermsDialog* From(void* part, std::size_t place) { return reinterpret_cast<AvatarTermsDialog*>(static_cast<char*>(part) - place); }
 AvatarTermsDialog* From(DialogListener* part) { return From(part, offsetof(Dialog, buttonListener)); }

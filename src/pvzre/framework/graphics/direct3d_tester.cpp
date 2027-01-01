@@ -6,14 +6,13 @@
 #include "game_data.h"
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre::graphics {
 namespace {
 constexpr std::uint32_t kWhite = 0xFFFFFFFF, kColourBits = 0xFFFFFF;
 constexpr int kStillAlike = 0x300;  // the sum of the squares of the differences of red, green and blue
 
-constexpr GamePlace<void> kTestImageTable{0x6FDEC0};
-constexpr GamePlace<void> kTesterTable{0x6FDE74};
 
 }  // namespace
 

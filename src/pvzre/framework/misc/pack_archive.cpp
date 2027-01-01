@@ -4,6 +4,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -83,7 +84,7 @@ PackInterface* PakInterface_PublishShared() { return SharedInterface(GameVariabl
 REPLACE(0x63F870, 0, PakInterface_PublishShared, eax)
 
 PackInterface* PakInterface_Construct(PackInterface* archives) {
-    archives->table = GameAddress(0x703744);
+    archives->table = kArchiveTable;
     Archives_Construct(&archives->archivesOwner);
     char order[4], room[4];
     Entries_Construct(&archives->files, order, room);
@@ -92,7 +93,7 @@ PackInterface* PakInterface_Construct(PackInterface* archives) {
 }
 REPLACE(0x63F900, 0, PakInterface_Construct, ecx)
 void PakInterface_Destruct(PackInterface* archives) {
-    archives->table = GameAddress(0x703744);
+    archives->table = kArchiveTable;
     Entries_Destruct(&archives->files);
     Library_Delete(archives->files.owner);
     Archives_Destruct(&archives->archivesOwner);

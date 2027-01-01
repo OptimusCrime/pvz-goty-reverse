@@ -3,6 +3,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
+#include "framework/tables/our_sound_tables.h"
 
 namespace pvzre {
 namespace {
@@ -44,9 +45,6 @@ struct Mixer {
     void Close() { CallLibrary<int>(g_mixerCalls, kClose, handle); }
 };
 
-constexpr GamePlace<void> kPlayerTable{0x702CA4};
-constexpr GamePlace<void> kBassPlayerTable{0x702CFC};
-constexpr GamePlace<void> kFmodPlayerTable{0x702D54};
 constexpr int kSamplesPerSecond = 44100, kBufferSetting = 0, kBufferLength = 2000, kUsualDevice = 1, kAnyDevice = -1;
 constexpr int kLoudest = 40, kLoudestFmod = 100;
 constexpr int kRepeat = 4, kRamping = 0x200;
@@ -76,12 +74,12 @@ void DSoundManager_SetMasterVolume(SoundManager*, double volume) {
 REPLACE_VOID(0x62B240, 8, DSoundManager_SetMasterVolume, ecx, s0, s1)
 
 MusicPlayer* MusicInterface_Construct(MusicPlayer* player) {
-    player->table = kPlayerTable;
+    player->table = kBareMusicTable;
     return player;
 }
 REPLACE(0x62FC70, 0, MusicInterface_Construct, ecx)
 
-void MusicInterface_Destruct(MusicPlayer* player) { player->table = kPlayerTable; }
+void MusicInterface_Destruct(MusicPlayer* player) { player->table = kBareMusicTable; }
 REPLACE_VOID(0x62FCC0, 0, MusicInterface_Destruct, ecx)
 
 MusicPlayer* MusicInterface_Delete(MusicPlayer* player, int how) {
@@ -115,7 +113,7 @@ REPLACE_VOID(0x62E250, 0, FMod_AddReference, ecx)
 
 FmodPlayer* FModMusicInterface_Construct(FmodPlayer* player, void*) {
     MusicInterface_Construct(player);
-    player->table = kFmodPlayerTable;
+    player->table = kFmodMusicTable;
     char order, memory;
     FmodPieces_Construct(&player->pieces, &order, &memory);
     FMod_AddReference();
@@ -128,7 +126,7 @@ REPLACE(0x62E390, 4, FModMusicInterface_Construct, ecx, s0)
 // Opening the library changes the computer's loudness: it is read before and put back.
 BassPlayer* BassMusicInterface_Construct(BassPlayer* player, void* window) {
     MusicInterface_Construct(player);
-    player->table = kBassPlayerTable;
+    player->table = kBassMusicTable;
     char order, memory;
     Pieces_Construct(&player->pieces, &order, &memory);
     Bass_AddReference();
@@ -156,7 +154,7 @@ void BassMusicInterface_FreeMap(PieceTree* pieces) {
 REPLACE_VOID(0x62C8B0, 0, BassMusicInterface_FreeMap, ecx)
 
 void BassMusicInterface_Destruct(BassPlayer* player) {
-    player->table = kBassPlayerTable;
+    player->table = kBassMusicTable;
     CallBass(kBassHaltAll);
     CallBass(kBassClose);
     Bass_ReleaseReference();
@@ -179,7 +177,7 @@ void FModMusicInterface_FreeMap(PieceTree* pieces) {
 REPLACE_VOID(0x62E460, 0, FModMusicInterface_FreeMap, ecx)
 
 void FModMusicInterface_Destruct(FmodPlayer* player) {
-    player->table = kFmodPlayerTable;
+    player->table = kFmodMusicTable;
     FMod_ReleaseReference();
     FModMusicInterface_FreeMap(&player->pieces);
     MusicInterface_Destruct(player);

@@ -4,10 +4,10 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 namespace {
-constexpr std::uint32_t kTable = 0x6EE680;
 constexpr int kText = 0, kTextOver = 1, kPicture = 5;  // the colours
 const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool ShowIfThere(PictureButton* button, Graphics* g, Picture* picture, const Rect& part, int x, int y) {
@@ -25,7 +25,7 @@ void WriteLabel(PictureButton* button, Graphics* g, void* font, int colour, int 
 
 PictureButton* PictureButton_Construct(PictureButton* button, int id, void* listener) {
     DialogButton_ConstructBase(button, nullptr, id, listener);
-    SetTable(button, kTable);
+    SetTable(button, kPictureButtonTable);
     for (Spot& corner : button->corners) corner = {0, 0};
     button->fontOver = nullptr;
     button->textDownX = button->textDownY = button->pictureX = button->pictureY = 0;

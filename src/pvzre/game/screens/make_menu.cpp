@@ -5,6 +5,7 @@
 #include "game/screens/achievements_page.h"
 #include "game/screens/make_shared.h"
 #include "game/screens/menu_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 void* AchievementsScreen_Construct(void* place, App* app);
@@ -166,7 +167,7 @@ void MakeGrass(MainMenu* menu) {
 void* MainMenu_Construct(void* place, App* app) {
     MainMenu* const menu = static_cast<MainMenu*>(place);
     Widget_Construct(AsWidget(menu));
-    SetScreenTables(menu, table::kMenu, table::kMenuButtons);
+    SetScreenTables(menu, kMenuTable, kMenuButtonsTable);
     LoadPictures(GameText(0x6EE8CC));
     menu->app = app;
     menu->level = 1;
@@ -201,7 +202,7 @@ void* MainMenu_Construct(void* place, App* app) {
 REPLACE(0x44D1F0, 8, MainMenu_Construct, s0, s1)
 
 void MainMenu_Destruct(MainMenu* menu) {
-    SetScreenTables(menu, table::kMenu, table::kMenuButtons);
+    SetScreenTables(menu, kMenuTable, kMenuButtonsTable);
     WidgetContainer_RemoveAll(AsWidget(menu), true, true);
     Widget_Destruct(AsWidget(menu));
 }

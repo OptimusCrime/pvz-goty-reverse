@@ -65,4 +65,9 @@ struct MusicTable {
     Entry<void(int number, double amplify)> SetMusicAmplify;            // 0x48
     Entry<void()> Update;                                               // 0x4c
 };
+
+struct FmodMusicTable : MusicTable {
+    Entry<bool(int number, const Text* start, const Text* rest, bool repeats)> LoadStreamsWithExtra;  // 0x50
+    Entry<bool(int number, const Text* name, bool repeats)> LoadStreamOnly;                           // 0x54
+};
 }  // namespace pvzre

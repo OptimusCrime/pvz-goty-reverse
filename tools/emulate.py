@@ -21,7 +21,8 @@ IMPORTS = _imports()
 # harmless stand-ins: name -> (arguments, result). Anything else stops the run and is named.
 QUIET = {"EnterCriticalSection": (1, 0), "LeaveCriticalSection": (1, 0), "InitializeCriticalSection": (1, 0), "InitializeCriticalSectionAndSpinCount": (2, 1), "DeleteCriticalSection": (1, 0),
          "GetTickCount": (0, 1000), "timeGetTime": (0, 1000), "GetCurrentThreadId": (0, 1), "GetCurrentProcessId": (0, 1), "GetLastError": (0, 0), "SetLastError": (1, 0),
-         "TlsGetValue": (1, 0), "GetProcessHeap": (0, 1), "InterlockedIncrement": (1, 1), "InterlockedDecrement": (1, 0), "SteamRemoteStorage": (0, 0), "Sleep": (1, 0)}
+         "TlsGetValue": (1, 0), "GetProcessHeap": (0, 1), "InterlockedIncrement": (1, 1), "InterlockedDecrement": (1, 0), "SteamRemoteStorage": (0, 0), "Sleep": (1, 0),
+         "AcquireSRWLockExclusive": (1, 0), "ReleaseSRWLockExclusive": (1, 0), "WakeAllConditionVariable": (1, 0)}  # the last three: today's library, before it makes a static variable of a function
 REGS = {n: globals()["UC_X86_REG_" + n.upper()] for n in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp", "eip")}
 HEAP, HEAP_SIZE, STACK, STACK_SIZE, STOP = 0x10000000, 0x4000000, 0x0F000000, 0x100000, 0x0EFF0000
 IMPORT_CODE, REPLACED = 0x0EF00000, 0x0EF80000

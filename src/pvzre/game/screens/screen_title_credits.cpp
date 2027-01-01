@@ -8,6 +8,7 @@
 #include "game/app/app_originals.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/title_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 struct TitleButtons; struct CreditButtons;  // the parts that hear of buttons
@@ -28,7 +29,7 @@ const char* TrackName(const Animation* animation, int track) {
 }
 void GoOn(TitleScreen* title) {
     PlaySample(title->app, g_soundTap3);
-    CallVirtual(title->app, &ProgramTable::LeaveTitle);
+    CallVirtual(title->app, &AppTable::LeaveTitle);
 }
 void Forget(App* app) {
     CreditScreen*& credits = app->credits;
@@ -52,8 +53,8 @@ void TitleScreen_Removed(TitleScreen* title, WidgetManager* manager) {
 REPLACE_VOID(0x49D440, 4, TitleScreen_Removed, ecx, s0)
 
 void TitleScreen_Destruct(TitleScreen* title) {
-    *reinterpret_cast<const void**>(title) = GameAddress(0x6F99A8);  // its own functions, and those that hear of its button
-    title->buttonListener = const_cast<void*>(static_cast<const void*>(GameAddress(0x6F9AC0)));
+    *reinterpret_cast<const void**>(title) = kTitleTable;  // its own functions, and those that hear of its button
+    title->buttonListener = kTitleButtonsTable;
     if (title->start) CallVirtual(title->start, &DeletableTable::Delete, 1);
     Widget_Destruct(AsWidget(title));
 }
@@ -71,7 +72,7 @@ REPLACE_VOID(0x49D470, 4, TitleScreen_ButtonPress, ecx, s0)
 
 void TitleScreen_ButtonReleased(TitleButtons* part, int button) {
     TitleScreen* const title = ScreenOf(part);
-    if (button == 0) CallVirtual(title->app, &ProgramTable::LeaveTitle);
+    if (button == 0) CallVirtual(title->app, &AppTable::LeaveTitle);
     else if (button == 1) title->chosen = true;
 }
 REPLACE_VOID(0x49D490, 4, TitleScreen_ButtonReleased, ecx, s0)

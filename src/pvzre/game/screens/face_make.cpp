@@ -7,6 +7,8 @@
 #include "game/drawing/draw_picture_records.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
+#include "game/tables/our_dialog_tables.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
@@ -42,7 +44,6 @@ VARIABLE(Picture*, g_newFaceOver, 0x72ED64)
 VARIABLE(Picture*, g_dialogGround, 0x72EEB0)
 VARIABLE(Picture*, g_lawnBehind, 0x72F4A4)
 VARIABLE(Picture*, g_dialogFront, 0x72ED40)
-constexpr std::uint32_t kScreenTable = 0x6FABE0, kDialogTable = 0x6FAD08, kListenerTable = 0x6FAE40;
 
 struct TabPictures { std::uint32_t usual, over, chosen; };
 constexpr TabPictures kTabPictures[kChoices] = {{0x72F83C, 0x72F83C, 0x72EC74}, {0x72EE5C, 0x72F1E4, 0x72ED0C}, {0x72F81C, 0x72EBD0, 0x72F7AC}, {0x72F1AC, 0x72EDF0, 0x72F858}, {0x72F610, 0x72ECA0, 0x72F064},
@@ -86,7 +87,7 @@ void MakeTabs(Zombatar* screen) {
 Zombatar* Zombatar_Construct(Zombatar* screen, App* app) {
     constexpr int kAbovePageArrows = 215, kAboveFaceArrows = 189, kUnderButtons = 97;
     Widget_Construct(screen);
-    SetTable(screen, kScreenTable);
+    SetTable(screen, kZombatarTable);
     screen->app = app;
     screen->nameHeld = false;
     Widget_Resize(screen, 25, 25, Image_GetWidth(g_facesGround), app->height);
@@ -137,7 +138,7 @@ Zombatar* Zombatar_Construct(Zombatar* screen, App* app) {
 REPLACE(0x5316A0, 4, Zombatar_Construct, s0, ecx)
 
 void Zombatar_Destruct(Zombatar* screen) {
-    SetTable(screen, kScreenTable);
+    SetTable(screen, kZombatarTable);
     Delete(screen->pageBefore);
     Delete(screen->pageAfter);
     for (Button* tab : screen->tabs) Delete(tab);
@@ -205,7 +206,7 @@ ZombatarDialog* ZombatarDialog_Construct(ZombatarDialog* dialog, App* app) {
         OwnText foot(GameText(0x6EB2E8)), words(GameText(0x6EB2E8)), heading(GameText(0x6FACFC));
         BaseDialog_Construct(dialog, app, kNumber, true, &heading, &words, &foot, 0);
     }
-    SetTables(dialog, kDialogTable, kListenerTable);
+    SetTables(dialog, kZombatarDialogTable, kZombatarButtonsTable);
     dialog->app = app;
     LoadGroup(GameText(0x6EB300));
     LoadGroup(GameText(0x6EE8CC));
@@ -219,7 +220,7 @@ ZombatarDialog* ZombatarDialog_Construct(ZombatarDialog* dialog, App* app) {
 REPLACE(0x535970, 4, ZombatarDialog_Construct, s0, ecx)
 
 void ZombatarDialog_Destruct(ZombatarDialog* dialog) {
-    SetTables(dialog, kDialogTable, kListenerTable);
+    SetTables(dialog, kZombatarDialogTable, kZombatarButtonsTable);
     Delete(dialog->screen);
     FreeZombie(dialog);
     WidgetContainer_RemoveAll(dialog, true, false);

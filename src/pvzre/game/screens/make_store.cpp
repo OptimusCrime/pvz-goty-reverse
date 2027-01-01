@@ -2,6 +2,7 @@
 #include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 void CoinPool_Clear(Pool<Coin>* pool);
@@ -49,7 +50,7 @@ StoreScreen* StoreScreen_Construct(void* place, App* app) {
         OwnText foot(g_textNothing), words(g_textNothing), heading(GameText(0x6F958C));
         Dialog_Construct(dialog, nullptr, nullptr, kNumber, true, &heading, &words, &foot, 0);
     }
-    SetTables(dialog, table::kStore, table::kStoreButtons);
+    SetTables(dialog, kStoreTable, kStoreButtonsTable);
     MakeEmpty(Line(store));
     MakeEmpty(store->coins);
     store->app = app;
@@ -96,7 +97,7 @@ StoreScreen* StoreScreen_Construct(void* place, App* app) {
 REPLACE(0x498920, 8, StoreScreen_Construct, s0, s1)
 
 void StoreScreen_Destruct(StoreScreen* store) {
-    SetTables(AsDialog(store), table::kStore, table::kStoreButtons);
+    SetTables(AsDialog(store), kStoreTable, kStoreButtonsTable);
     EndPool(store->coins, CoinPool_Clear);
     Delete(store->back);
     Delete(store->pageBefore);

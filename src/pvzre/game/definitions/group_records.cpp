@@ -5,6 +5,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/definitions/group_shared.h"
+#include "framework/tables/our_file_tables.h"
 
 namespace pvzre {
 namespace definitions {
@@ -13,8 +14,6 @@ inline void AttributeMap_Free(void* map) { return Same<void>(containers::GameStr
 inline void* PictureMap_FindOrAdd(void* map, void* result, const void* entry) { return Same<void*>(containers::GameStringIntMap_AddAgain, map, result, entry); }
 
 namespace {
-inline constexpr GamePlace<const void> g_recordTable{0x701FF8};
-inline constexpr GamePlace<const void> g_pictureTable{0x702004};
 constexpr int kToTheEnd = -1;
 
 void MakeEmpty(Text& text) {
@@ -29,7 +28,7 @@ void FreeText(Text& text) {
 }  // namespace
 
 Resource* ResourceRecord_Construct(Resource* record) {
-    record->table = g_recordTable;
+    record->table = kResourceTable;
     MakeEmpty(record->id);
     MakeEmpty(record->group);
     MakeEmpty(record->path);
@@ -39,7 +38,7 @@ Resource* ResourceRecord_Construct(Resource* record) {
 REPLACE(0x51F660, 4, ResourceRecord_Construct, s0)
 
 void ResourceRecord_Destruct(Resource* record) {
-    record->table = g_recordTable;
+    record->table = kResourceTable;
     AttributeMap_Free(&record->attributes);
     Library_Delete(record->attributes.owner);
     FreeText(record->path);
@@ -57,7 +56,7 @@ REPLACE(0x51F620, 4, ResourceRecord_Delete, ecx, s0)
 
 PictureResource* PictureRecord_Construct(PictureResource* record) {
     ResourceRecord_Construct(record);
-    record->table = g_pictureTable;
+    record->table = kPictureResourceTable;
     SharedImageRef_ConstructEmpty(&record->picture);
     MakeEmpty(record->alphaPath);
     MakeEmpty(record->alphaGridPath);

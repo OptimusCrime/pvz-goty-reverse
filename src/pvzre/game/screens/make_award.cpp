@@ -2,6 +2,7 @@
 #include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
@@ -114,7 +115,7 @@ void NameButtons(AwardScreen* screen, int level, bool achievements) {
 void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) {
     AwardScreen* const screen = static_cast<AwardScreen*>(place);
     Widget_Construct(AsWidget(screen));
-    SetTable(screen, table::kAward);
+    SetTable(screen, kAwardTable);
     RisingParts_Construct(&screen->parts);
     screen->app = app;
     AsWidget(screen)->cutsToSize = false;
@@ -158,7 +159,7 @@ void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) 
 REPLACE(0x407290, 16, AwardScreen_Construct, s0, s1, s2, s3)
 
 void AwardScreen_Destruct(AwardScreen* screen) {
-    SetTable(screen, table::kAward);
+    SetTable(screen, kAwardTable);
     for (Button* button : {screen->start, screen->menu, screen->next}) Delete(button);
     RisingParts& parts = screen->parts;
     if (parts.first) Library_Delete(parts.first);

@@ -45,7 +45,7 @@ VARIABLE(int, g_soundGrave, 0x72F258)
 VARIABLE(int, g_soundButton, 0x72F0E8)
 
 inline int Truncated(double value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<int>(value) : -2147483647 - 1; }
-inline void SetTable(void* object, std::uint32_t table, int part = 0) { FieldAt<std::uint32_t>(object, part) = table; }
+inline void SetTable(void* object, void* table, int part = 0) { FieldAt<void*>(object, part) = table; }
 inline void Delete(void* object) { if (object) CallVirtual(object, &DeletableTable::Delete, 1); }
 // The first of an object's virtual functions: ends it and, if asked, frees its memory.
 template <class Kind> Kind* EndAndFree(Kind* object, int how, void (*end)(Kind*)) {
@@ -100,7 +100,7 @@ inline void Add(Widget* to, void* child) { CallVirtual(to, &ContainerTable::AddW
 inline void Remove(Widget* from, void* child) { CallVirtual(from, &ContainerTable::RemoveWidget, child); }
 inline void* ListenerOf(Dialog* dialog) { return &dialog->buttonListener; }
 constexpr int kScreenWidth = 800, kScreenHeight = 600;
-inline void SetTables(Dialog* dialog, std::uint32_t own, std::uint32_t listener) {
+inline void SetTables(Dialog* dialog, void* own, void* listener) {
     SetTable(dialog, own);
     SetTable(dialog, listener, offsetof(Dialog, buttonListener));
 }

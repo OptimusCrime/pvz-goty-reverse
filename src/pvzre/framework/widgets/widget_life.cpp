@@ -3,6 +3,7 @@
 #include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
+#include "framework/tables/our_widget_tables.h"
 
 namespace pvzre {
 void EditWidget_ClearWidthCheckFonts(Edit* edit);
@@ -22,7 +23,7 @@ constexpr ColourRGB kOfEdit[kEditColours] = {{255, 255, 255}, {0, 0, 0}, {0, 0, 
 }  // namespace
 
 Widget* WidgetContainer_Construct(Widget* container) {
-    SetTable(container, 0x6FC194);
+    SetTable(container, kContainerTable);
     Chain_Construct(container->children);
     container->flagChange = {0, 0};
     container->place = {0, 0, 0, 0};
@@ -39,7 +40,7 @@ Widget* WidgetContainer_Construct(Widget* container) {
 REPLACE(0x54BA90, 0, WidgetContainer_Construct, ecx)
 
 void WidgetContainer_Destruct(Widget* container) {
-    SetTable(container, 0x6FC194);
+    SetTable(container, kContainerTable);
     Chain_Destruct(container->children);
 }
 REPLACE_VOID(0x54BBF0, 0, WidgetContainer_Destruct, ecx)
@@ -49,7 +50,7 @@ REPLACE(0x54BBC0, 4, WidgetContainer_Delete, ecx, s0)
 
 Widget* Widget_Construct(Widget* widget) {
     WidgetContainer_Construct(widget);
-    SetTable(widget, 0x6FBFF4);
+    SetTable(widget, kWidgetTable);
     Row_Construct(widget->colours);
     widget->insetLeft = widget->insetTop = widget->insetRight = widget->insetBottom = 0;
     widget->manager = nullptr;
@@ -68,7 +69,7 @@ Colour* Color_Construct4(Colour* colour, int red, int green, int blue, int alpha
 REPLACE(0x555BA0, 16, Color_Construct4, ecx, s0, s1, s2, s3)
 
 void Widget_Destruct(Widget* widget) {
-    SetTable(widget, 0x6FBFF4);
+    SetTable(widget, kWidgetTable);
     Row_Destruct(widget->colours);
     WidgetContainer_Destruct(widget);
 }
@@ -76,7 +77,7 @@ REPLACE_VOID(0x5500C0, 0, Widget_Destruct, ecx)
 
 WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app) {
     WidgetContainer_Construct(&manager->root);
-    SetTable(manager, 0x6FC114);
+    SetTable(manager, kWidgetManagerTable);
     Row_Construct(manager->overlays);
     manager->inactiveFlags = manager->behindModal = manager->usualModal = {0, 0};
     Chain_Construct(manager->modals);
@@ -101,7 +102,7 @@ WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app) {
 REPLACE(0x54E2C0, 4, WidgetManager_Construct, ecx, s0)
 
 void WidgetManager_Destruct(WidgetManager* manager) {
-    SetTable(manager, 0x6FC114);
+    SetTable(manager, kWidgetManagerTable);
     Chain_Destruct(manager->modals);
     Row_Destruct(manager->overlays);
     WidgetContainer_Destruct(&manager->root);
@@ -115,7 +116,7 @@ Slider* Slider_Delete(Slider* slider, int how) { return Widget_Destruct(slider),
 REPLACE(0x5514B0, 4, Slider_Delete, ecx, s0)
 
 void ButtonWidget_Destruct(ButtonWidget* button) {
-    SetTable(button, 0x6FC38C);
+    SetTable(button, kButtonTable);
     DeleteObject(button->font);
     String_Free(&button->label);
     Widget_Destruct(button);
@@ -129,7 +130,7 @@ ButtonWidget* ButtonWidget_Delete(ButtonWidget* button, int how) { return Button
 REPLACE(0x559BF0, 4, ButtonWidget_Delete, ecx, s0)
 
 void ScrollbuttonWidget_Destruct(Scrollbutton* button) {
-    SetTable(button, 0x6FC77C);
+    SetTable(button, kScrollbuttonTable);
     ButtonWidget_Destruct(button);
 }
 REPLACE_VOID(0x551EE0, 0, ScrollbuttonWidget_Destruct, ecx)
@@ -140,8 +141,8 @@ REPLACE(0x551EB0, 4, ScrollbuttonWidget_Delete, ecx, s0)
 Scrollbar* ScrollbarWidget_Construct(Scrollbar* bar, int id, void* listener) {
     constexpr int kFirst = 0, kSecond = 1, kUsualArrow = 0;
     Widget_Construct(bar);
-    SetTable(bar, 0x6FC5E4);
-    SetTable(&bar->buttonListener, 0x6FC758);
+    SetTable(bar, kScrollbarTable);
+    SetTable(&bar->buttonListener, kScrollbarButtonsTable);
     bar->id = id;
     bar->listener = listener;
     Widget_SetDisabled(bar, true);
@@ -163,8 +164,8 @@ Scrollbar* ScrollbarWidget_Construct(Scrollbar* bar, int id, void* listener) {
 REPLACE(0x5523D0, 8, ScrollbarWidget_Construct, ecx, s0, s1)
 
 void ScrollbarWidget_Destruct(Scrollbar* bar) {
-    SetTable(bar, 0x6FC5E4);
-    SetTable(&bar->buttonListener, 0x6FC758);
+    SetTable(bar, kScrollbarTable);
+    SetTable(&bar->buttonListener, kScrollbarButtonsTable);
     for (ButtonWidget** button : {&bar->first, &bar->second}) {
         if (!*button) continue;
         WidgetContainer_RemoveWidget(bar, *button);
@@ -179,8 +180,8 @@ REPLACE(0x552640, 4, ScrollbarWidget_Delete, ecx, s0)
 
 List* ListWidget_Construct(List* list, int id, void* maybeFont, void* listener) {
     Widget_Construct(list);
-    SetTable(list, 0x6FC9CC);
-    SetTable(&list->scrollListener, 0x6FCB20);
+    SetTable(list, kListTable);
+    SetTable(&list->scrollListener, kListScrollTable);
     Row_Construct(list->lines);
     Row_Construct(list->lineColours);
     list->align = 0;
@@ -201,8 +202,8 @@ List* ListWidget_Construct(List* list, int id, void* maybeFont, void* listener) 
 REPLACE(0x553D20, 12, ListWidget_Construct, ecx, s0, s1, s2)
 
 void ListWidget_Destruct(List* list) {
-    SetTable(list, 0x6FC9CC);
-    SetTable(&list->scrollListener, 0x6FCB20);
+    SetTable(list, kListTable);
+    SetTable(&list->scrollListener, kListScrollTable);
     Row_Destruct(list->lineColours);
     ListLines_Destruct(&list->lines);
     Widget_Destruct(list);
@@ -216,7 +217,7 @@ Edit* EditWidget_Construct(Edit* edit, int id, void* listener) {
     constexpr int kUsualBlinkTime = 40;
     auto* whole = static_cast<EditWhole*>(edit);
     Widget_Construct(edit);
-    SetTable(edit, 0x6FCC54);
+    SetTable(edit, kEditTable);
     MakeEmpty(edit->text);
     MakeEmpty(edit->dots);
     Chain_Construct(WidthFonts(edit));
@@ -237,7 +238,7 @@ REPLACE(0x555EB0, 8, EditWidget_Construct, ecx, s0, s1)
 
 void EditWidget_Destruct(Edit* edit) {
     auto* whole = static_cast<EditWhole*>(edit);
-    SetTable(edit, 0x6FCC54);
+    SetTable(edit, kEditTable);
     DeleteObject(edit->font);
     EditWidget_ClearWidthCheckFonts(edit);
     String_Free(&whole->textBefore);

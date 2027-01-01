@@ -176,7 +176,7 @@ void GetReady(TitleScreen* title) {
     title->ready = true;
     CallVirtual(title->start, &WidgetTable::SetDisabled, false);
     const auto withMenu = [&] {
-        CallVirtual(app, &ProgramTable::LeaveTitle);
+        CallVirtual(app, &AppTable::LeaveTitle);
     };
     const auto pastMenu = [&] { withMenu(); App_CloseMainMenu(app); };
     switch (title->key) {

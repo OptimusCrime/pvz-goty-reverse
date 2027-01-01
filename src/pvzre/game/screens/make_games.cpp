@@ -2,6 +2,7 @@
 #include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 int ChallengeScreen_LockReason(ChallengeScreen* screen, int row);
@@ -71,7 +72,7 @@ void ShowUnlocked(ChallengeScreen* screen) {
 void* ChallengeScreen_Construct(void* place, App* app, int page) {
     ChallengeScreen* const screen = static_cast<ChallengeScreen*>(place);
     Widget_Construct(AsWidget(screen));
-    SetScreenTables(screen, table::kChallenge, table::kChallengeButtons);
+    SetScreenTables(screen, kChallengeTable, kChallengeButtonsTable);
     screen->shakeX = screen->shakeY = 0;
     screen->page = page;
     screen->app = app;
@@ -94,7 +95,7 @@ void* ChallengeScreen_Construct(void* place, App* app, int page) {
 REPLACE(0x431870, 12, ChallengeScreen_Construct, s0, s1, s2)
 
 void ChallengeScreen_Destruct(ChallengeScreen* screen) {
-    SetScreenTables(screen, table::kChallenge, table::kChallengeButtons);
+    SetScreenTables(screen, kChallengeTable, kChallengeButtonsTable);
     Delete(screen->back);
     for (void* game : screen->games) Delete(game);
     for (ButtonWidget* page : screen->pageButtons) Delete(page);

@@ -6,6 +6,7 @@
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/saving/player_list_records.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 struct EditListener; struct UserListListener;
@@ -17,7 +18,6 @@ void App_ShowRenameUserDialog(App* app, const Text* name);
 void App_AskDeleteUser(App* app, const Text* name);
 void App_SelectUser(App* app, bool chosen);
 namespace {
-constexpr std::uint32_t kTable = 0x6FA120, kListenerTable = 0x6FA258, kListTable = 0x6FA274, kEditTable = 0x6FA280;
 constexpr int kNumber = 29, kRename = 0, kRemove = 1, kMostPlayers = 8, kColours = 5;
 constexpr std::uint32_t kCreateNew = 0x6FA0FC;
 constexpr GamePlace<const ColourRGB> g_listColours{0x72693C};
@@ -34,9 +34,9 @@ void AddLineForNew(UserDialog* dialog) {
 }
 void Select(UserDialog* dialog, int row) { CallVirtual(dialog->names, &ListTable::SetSelected, row); }
 void SetUserTables(UserDialog* dialog) {
-    SetTables(dialog, kTable, kListenerTable);
-    SetTable(dialog, kListTable, offsetof(UserDialog, listListener));
-    SetTable(dialog, kEditTable, offsetof(UserDialog, editListener));
+    SetTables(dialog, kUserDialogTable, kUserDialogButtonsTable);
+    SetTable(dialog, kUserDialogListTable, offsetof(UserDialog, listListener));
+    SetTable(dialog, kUserDialogEditTable, offsetof(UserDialog, editListener));
 }
 template <class Part> UserDialog* From(Part* part, int place) { return reinterpret_cast<UserDialog*>(reinterpret_cast<char*>(part) - place); }
 }  // namespace

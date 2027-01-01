@@ -111,7 +111,7 @@ void App_LoadGroupWithProgress(App* app, const char* group, int step) {
         ResourceManager_CountAll(resources(), &name);  // for a line in a log that is gone
         return;
     }
-    CallVirtual(app, &ProgramTable::ResourceError, false);
+    CallVirtual(app, &AppTable::ResourceError, false);
     app->endsSoon = true;
 }
 REPLACE_VOID(0x4578F0, 8, App_LoadGroupWithProgress, edi, s0, s1)

@@ -45,9 +45,6 @@ inline constexpr GameTextAt g_playerCloudPattern{0x6F2DA8};
 inline constexpr GameTextAt g_playersFolder{0x6EBCB4};
 inline constexpr GameTextAt g_listFile{0x6F1320};
 inline constexpr GameTextAt g_listCloudFile{0x6F2E60};
-inline constexpr GamePlace<void> g_readerTable{0x6EE4F4};
-inline constexpr GamePlace<void> g_writerTable{0x6EE538};
-inline constexpr GamePlace<void> g_playerFileTable{0x6EE530};
 
 Buffer* Buffer_Construct(Buffer* buffer);
 void Buffer_Destruct(Buffer* buffer);

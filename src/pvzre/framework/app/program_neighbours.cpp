@@ -46,13 +46,14 @@ int SexyAppBase_EnumWindowsForMove(std::uint32_t window, int putsBack) {
 REPLACE(0x5CD2B0, 8, SexyAppBase_EnumWindowsForMove, s0, s1)
 
 struct SentWords { std::uint32_t kind, bytes; const char16_t* letters; };
-bool SexyApp_HandleCopyData(Program* program, void*, std::uint32_t message, std::uint32_t, const SentWords* sent, int* answer) {
+bool SexyApp_HandleCopyData(Program* program, void*, std::uint32_t message, std::uintptr_t, std::uintptr_t where, int* answer) {
     constexpr std::uint32_t kWordsSent = 0x4A;
     if (message != kWordsSent) return false;
+    const auto* const sent = reinterpret_cast<const SentWords*>(where);
     if (sent->kind == program->alreadyRunning) {
         LocalWideText words;
         WideString_AssignLetters(&words, sent->letters, sent->bytes / sizeof(char16_t));
-        CallVirtual(program, &ProgramTable::WordsFromNeighbour, &words);
+        CallVirtual(program, &OwnProgramTable::WordsFromNeighbour, &words);
     }
     *answer = 1;
     return true;

@@ -2626,7 +2626,7 @@ window.PROGRESS_DATA = {"generated":"2027-01-01","kinds":["unknown","classified"
 [5598544,151,6,15,"EditWidget_Update","",52,3,2,1],
 [5598704,664,6,15,"EditWidget_EnforceMaxPixels","",52,10,2,2],
 [5599376,120,6,15,"EditWidget_IsPartOfWord","",52,9,8,1],
-[5599504,7419,5,15,"EditWidget_ProcessKey","",52,84,49,28],
+[5599504,7419,6,15,"EditWidget_ProcessKey","",52,84,49,28],
 [5606928,107,6,15,"EditWidget_KeyDown","",52,3,0,0],
 [5607040,49,6,15,"EditWidget_KeyChar","",52],
 [5607104,337,6,15,"EditWidget_GetCharAt","",52,2,2,0],

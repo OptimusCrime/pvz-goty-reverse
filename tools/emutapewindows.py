@@ -66,7 +66,7 @@ class TapeDialogs:
         for at in self.windows_known: self.bytes_at(pokes, at, struct.pack("<4i", *(rng.randrange(-50, 900) for _ in range(4))))
     def case_SexyApp_HandleCopyData(self):
         rng, pokes = self.rng, self.pokes; words = "some words of another".encode("utf-16-le"); self.bytes_at(pokes, self.content, words); pokes[self.host + 0x100, 4] = 0xC001
-        self.give("message", rng.choice((0x4A, 0x4A, 0x4A, 5))); self.give("sent", self.sent); self.give("answer", self.clean); pokes[self.sent, 4] = rng.choice((0xC001, 0xC001, 7)); pokes[self.sent + 4, 4] = rng.choice((0, 5, 8, 14, 16, len(words))); pokes[self.sent + 8, 4] = self.content
+        self.give("message", rng.choice((0x4A, 0x4A, 0x4A, 5))); self.give("where", self.sent); self.give("answer", self.clean); pokes[self.sent, 4] = rng.choice((0xC001, 0xC001, 7)); pokes[self.sent + 4, 4] = rng.choice((0, 5, 8, 14, 16, len(words))); pokes[self.sent + 8, 4] = self.content
     def case_ImageLib_FindJ2KLibrary(self):
         self.pokes[0x731D9C, 4] = self.rng.choice((0, 0, 0, 0x55)); self.bytes_at(self.pokes, self.typed, (self.rng.choice(("C:\\", "C:\\games", "D:\\a folder\\", "")) + "\0").encode("utf-16-le"))
     def measured(self):

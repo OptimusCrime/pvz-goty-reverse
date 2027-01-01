@@ -4,19 +4,19 @@
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_program_tables.h"
 
 namespace pvzre {
 using namespace misc;
 Program* SexyAppBase_Construct(Program* program);
 void SexyAppBase_Destruct(Program* program);
 namespace {
-constexpr int kProgramTable = 0x70346C, kListenerTable = 0x703618;
 Program*& g_ownProgram = GameVariable<Program*>(0x731DA0);
 const char* const& g_build = GameVariable<const char* const>(0x7230D0);  // the number of the build in 8 letters, then its date
 
 void SetTables(Program* program) {
-    program->table = kProgramTable;
-    program->listenerTable = kListenerTable;
+    program->table = kOwnProgramTable;
+    program->listenerTable = kOwnProgramDialogsTable;
 }
 void ReadBuild(Program* program) {
     constexpr int kNumberLetters = 8;

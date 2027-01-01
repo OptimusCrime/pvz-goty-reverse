@@ -2,6 +2,7 @@
 #include "layout.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
@@ -17,7 +18,6 @@ int ImitaterScreen_PlantAt(ImitaterScreen* screen, int x, int y);
 void ImitaterScreen_UpdateToolTip(ImitaterScreen* screen);
 void ImitaterScreen_Pointer(ImitaterScreen* screen);
 namespace {
-constexpr std::uint32_t kTable = 0x6F92A0, kListenerTable = 0x6F93D8;
 constexpr int kNumber = 49, kPlants = 40;
 constexpr Mode kWithoutSun = static_cast<Mode>(31);  // plants that give sun or need the night are of no use there
 ImitaterScreen* Drawn(CopySeedDialog* dialog) { return reinterpret_cast<ImitaterScreen*>(dialog); }
@@ -53,7 +53,7 @@ void* CopySeedDialog_Construct(void* place) {
         OwnText foot(GameText(0x6EEB20)), words(GameText(0x6EB2E8)), heading(GameText(0x6F8E80));
         BaseDialog_Construct(dialog, g_app, kNumber, true, &heading, &words, &foot, 1);
     }
-    SetTables(dialog, kTable, kListenerTable);
+    SetTables(dialog, kCopySeedDialogTable, kGameDialogButtonsTable);
     Dialog_LayOut(dialog, 500 - dialog->place.width, 600 - dialog->place.height, true);
     dialog->toolTip = NewToolTip();
     dialog->cutsToSize = false;
@@ -66,7 +66,7 @@ REPLACE(0x4912D0, 4, CopySeedDialog_Construct, s0)
 
 CopySeedDialog* CopySeedDialog_Destruct(CopySeedDialog* dialog, int flags) {
     ToolTip* const tip = dialog->toolTip;
-    SetTables(dialog, kTable, kListenerTable);
+    SetTables(dialog, kCopySeedDialogTable, kGameDialogButtonsTable);
     if (tip) {
         ToolTip_FreeTexts(tip);
         Library_Delete(tip);

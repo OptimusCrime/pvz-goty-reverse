@@ -4,6 +4,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_players.h"
+#include "game/tables/our_app_tables.h"
 
 namespace pvzre {
 inline void FileMap_ConstructFirst(FileMap* map) { return Same<void>(containers::GameNumberMap_ConstructAgain, map); }
@@ -68,7 +69,7 @@ void DataReader_ReadString(DataReader* reader, Text* text) {
 REPLACE_VOID(0x4460B0, 0, DataReader_ReadString, ebx, esi)
 
 void DataReader_Destruct(DataReader* reader) {
-    reader->table = g_readerTable;
+    reader->table = kDataReaderTable;
     if (reader->file) Library_CloseFile(reader->file);
     if (reader->ownsMemory) Library_DeleteArray(reader->at);
     reader->file = nullptr;
@@ -119,7 +120,7 @@ void DataWriter_WriteString(DataWriter* writer, const Text* text) {
 REPLACE_VOID(0x447DE0, 0, DataWriter_WriteString, ecx, eax)
 
 void FileWriter_Destruct(DataWriter* writer) {
-    writer->table = g_writerTable;
+    writer->table = kDataWriterTable;
     if (writer->file) Library_CloseFile(writer->file);
     writer->file = nullptr;
     Library_DeleteArray(writer->memory);
@@ -154,7 +155,7 @@ REPLACE_VOID(0x446490, 4, SavedFileMaps_Reset, s0)
 
 namespace {
 PlayerFile* ConstructFile(PlayerFile* file, DataReader* reader, DataWriter* writer) {
-    file->table = g_playerFileTable;
+    file->table = kPlayerFileTable;
     FileMap_ConstructFirst(&file->records);
     FileMap_ConstructSecond(&file->numbers);
     NumberList_Construct(&file->list);
@@ -174,7 +175,7 @@ PlayerFile* DataWriter_ConstructWrite(PlayerFile* file, DataWriter* writer) { re
 REPLACE(0x446370, 8, DataWriter_ConstructWrite, s0, s1)
 
 void DataWriter_Destruct(PlayerFile* file) {
-    file->table = g_playerFileTable;
+    file->table = kPlayerFileTable;
     if (file->list.first) Library_Delete(file->list.first);
     file->list.first = file->list.last = file->list.end = nullptr;
     Library_Delete(file->list.own);

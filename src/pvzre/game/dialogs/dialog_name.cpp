@@ -4,13 +4,13 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 struct EditListener;
 Edit* NameField_Construct(BaseDialog* dialog, void* listener);
 void EditWidget_AddWidthCheckFont(Edit* edit, void* font, int width);
 namespace {
-constexpr std::uint32_t kTable = 0x6F2510, kListenerTable = 0x6F93D8, kEditTable = 0x6F2648;
 constexpr int kNewPlayer = 30, kRename = 32;
 VARIABLE(Picture*, g_editPicture, 0x72F510)
 VARIABLE(void*, g_nameFont, 0x72EC00)
@@ -23,8 +23,8 @@ void* NameDialog_Construct(void* place, App* app, bool renames) {
         BaseDialog_Construct(dialog, app, renames ? kRename : kNewPlayer, true, &heading, &words, &foot, 2);
     }
     dialog->hears = app;
-    SetTables(dialog, kTable, kListenerTable);
-    dialog->editListener = GameAddress(kEditTable);
+    SetTables(dialog, kNameDialogTable, kGameDialogButtonsTable);
+    dialog->editListener = kNameDialogEditTable;
     dialog->centred = false;
     dialog->edit = NameField_Construct(dialog, &dialog->editListener);
     constexpr int kMostLetters = 12, kWidest = 220;
@@ -36,8 +36,8 @@ void* NameDialog_Construct(void* place, App* app, bool renames) {
 REPLACE(0x463940, 12, NameDialog_Construct, s0, s1, s2)
 
 void NameDialog_Destruct(NameDialog* dialog) {
-    SetTables(dialog, kTable, kListenerTable);
-    dialog->editListener = GameAddress(kEditTable);
+    SetTables(dialog, kNameDialogTable, kGameDialogButtonsTable);
+    dialog->editListener = kNameDialogEditTable;
     Delete(dialog->edit);
     BaseDialog_Destruct(dialog);
 }

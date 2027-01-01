@@ -2,10 +2,10 @@
 #include "layout.h"
 #include "game_data.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {
 namespace {
-constexpr std::uint32_t kTable = 0x6F1F88, kListenerTable = 0x6F20C0;
 constexpr int kLost = 17, kMenu = 1, kPause = 19;
 struct ModeEntry { int unknown[5]; const char* name; };
 constexpr GamePlace<const ModeEntry> g_modeEntries{0x72A358};
@@ -19,7 +19,7 @@ void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode) {
         OwnText foot(GameText(0x6EB2E8)), heading(GameText(0x6F1D1C));
         BaseDialog_Construct(dialog, g_app, kLost, true, &heading, words, &foot, 4);
     }
-    SetTables(dialog, kTable, kListenerTable);
+    SetTables(dialog, kLostDialogTable, kLostDialogButtonsTable);
     dialog->menu = nullptr;
     { OwnText again(GameText(0x6F1D28)); Button_SetText(dialog->left, &again); }
     if (namesMode) {

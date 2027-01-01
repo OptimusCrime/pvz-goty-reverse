@@ -4,6 +4,9 @@
 #include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
+#include "framework/tables/our_widget_tables.h"
+#include "game/tables/our_dialog_tables.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 Scrollbar* ScrollbarWidget_Construct(Scrollbar* bar, int id, void* listener);
@@ -24,8 +27,8 @@ std::array<Text*, kCardTexts> CardTexts(AlmanacScreen* almanac) {
 }
 void*& SliderPart(AlmanacScreen* almanac) { return almanac->sliderListener; }  // hears of the slider
 void SetAlmanacTables(AlmanacScreen* almanac) {
-    SetScreenTables(almanac, table::kAlmanac, table::kAlmanacButtons);
-    SetTable(almanac, table::kAlmanacScroll, 0x18C);
+    SetScreenTables(almanac, kAlmanacTable, kGameDialogButtonsTable);
+    SetTable(almanac, kAlmanacScrollTable, 0x18C);
 }
 Button* Finished(AlmanacScreen* almanac, Button* button) {
     button->parent = AsDialog(almanac);
@@ -64,7 +67,7 @@ void DropEnd(Scrollbar* slider, ButtonWidget*& end) {
 // Without buttons at its ends, and out of sight until a card needs it.
 void MakeSlider(AlmanacScreen* almanac) {
     Scrollbar* const slider = ScrollbarWidget_Construct(static_cast<Scrollbar*>(Library_New(sizeof(Scrollbar))), kSlider, &SliderPart(almanac));
-    SetScreenTables(slider, table::kAlmanacSlider, table::kAlmanacSliderButtons);
+    SetScreenTables(slider, kAlmanacSliderTable, kAlmanacSliderButtonsTable);
     almanac->slider = reinterpret_cast<AlmanacSlider*>(slider);
     CallVirtual(slider, &ScrollbarTable::ResizeWithButtons, 10, 10, 6, 100);
     CallVirtual(slider, &ScrollbarTable::SetInvisIfNoScroll, false);
@@ -130,15 +133,15 @@ AlmanacScreen* AlmanacScreen_Delete(AlmanacScreen* almanac, int how) { return En
 REPLACE(0x4024E0, 4, AlmanacScreen_Delete, ecx, s0)
 
 void* AlmanacSlider_Delete(Scrollbar* slider, int how) {
-    SetScreenTables(slider, table::kAlmanacSlider, table::kAlmanacSliderButtons);
+    SetScreenTables(slider, kAlmanacSliderTable, kAlmanacSliderButtonsTable);
     return EndAndFree(slider, how, ScrollbarWidget_Destruct);
 }
 REPLACE(0x43D3C0, 4, AlmanacSlider_Delete, ecx, s0)
 
 // The parts of a screen that hear of a slider or of buttons, before the screen puts in its own functions.
-void ScrollListener_Construct(void* part) { SetTable(part, 0x6FC5DC); }
+void ScrollListener_Construct(void* part) { SetTable(part, kScrollListenerTable); }
 REPLACE_VOID(0x402500, 0, ScrollListener_Construct, eax)
-void ButtonListener_Construct(void* part) { SetTable(part, 0x6FC210); }
+void ButtonListener_Construct(void* part) { SetTable(part, kButtonListenerTable); }
 REPLACE_VOID(0x40BAF0, 0, ButtonListener_Construct, eax)
 // A second click counts like the first.
 void ButtonListener_ButtonPressTwice(void* part, int button, int) { CallVirtual(part, &ButtonListenerTable::Press, button); }

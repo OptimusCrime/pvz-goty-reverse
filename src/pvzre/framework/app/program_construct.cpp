@@ -6,6 +6,7 @@
 #include "framework/library.h"
 #include "framework/misc/resource_records.h"
 #include "framework/widgets/widget_records.h"
+#include "framework/tables/our_program_tables.h"
 
 namespace pvzre {
 using namespace misc;
@@ -38,7 +39,6 @@ inline void LateDeletes_Construct(void* ring) { return Same<void>(containers::Nu
 inline void Marks_Construct(void* ring) { return Same<void>(containers::StringNumberList_Construct, ring); }
 inline WindowManager* WindowManager_Construct(void* room, Program* program) { return Same<WindowManager*>(WidgetManager_Construct, room, program); }
 inline ResourceManager* ResourceManager_Construct(void* room, Program* program) { return Same<ResourceManager*>(static_cast<ResourceManager* (*)(ResourceManager*, void*)>(pvzre::ResourceManager_Construct), room, program); }
-constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204;
 
 void MakeParts(Program* program) {
     char order, memory;
@@ -207,7 +207,7 @@ Program* SexyAppBase_Construct(Program* program) {
     constexpr int kTabletMeasure = 86;
     MakeParts(program);
     program->table = kProgramTable;
-    program->listenerTable = kListenerTable;
+    program->listenerTable = kProgramDialogsTable;
     GameVariable<Program*>(0x731CDC) = program;
     FindLibraries();
     program->onlyOneLock = nullptr;

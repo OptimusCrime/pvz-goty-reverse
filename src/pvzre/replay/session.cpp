@@ -248,7 +248,9 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
     if (!play && g_trace && !Moves_Attach()) g_place.log("mouse moves are handed on as always");
     if (follow || (g_trace && Progress_Note(Beside(L"pvzre.loading")))) Progress_Attach();
     if (follow || (g_trace && Sounds_Note(Beside(L"pvzre.heard")))) Sounds_Attach();
-    if ((play || g_made) && !EnterOwnWorld()) return false;
+    const bool aside = words.count("aside") != 0;
+    if (aside && !MadePlayer_Registry()) return false;
+    if ((play || g_made || aside) && !EnterOwnWorld()) return false;
     if (play) {
         HookIn(g_readDemo, ReadDemoOnce);
         HookIn(g_prepare, PrepareInTurn);

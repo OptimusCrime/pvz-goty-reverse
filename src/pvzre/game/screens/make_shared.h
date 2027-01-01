@@ -4,25 +4,18 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
 }  // namespace pvzre
 
 namespace pvzre {
-// Where the original keeps the virtual functions of its screens. The second ones are those of the part that hears of buttons.
-// They become ordinary classes when all functions in them are ours.
-namespace table {
-constexpr std::uint32_t kAchievements = 0x6EB1D0, kAward = 0x6EBB20, kSeedChooser = 0x6F9180, kOverlay = 0x6F9850;
-constexpr std::uint32_t kAlmanac = 0x6EB4F8, kAlmanacButtons = 0x6F93D8, kAlmanacScroll = 0x6F237C, kAlmanacSlider = 0x6EE1B0, kAlmanacSliderButtons = 0x6EE320;
-constexpr std::uint32_t kChallenge = 0x6ED9F0, kChallengeButtons = 0x6EDB08, kCredits = 0x6EE068, kCreditsButtons = 0x6EE180;
-constexpr std::uint32_t kMenu = 0x6EEC88, kMenuButtons = 0x6EEDA0, kStore = 0x6F9700, kStoreButtons = 0x6F9830, kTitle = 0x6F99A8, kTitleButtons = 0x6F9AC0;
-constexpr std::uint32_t kBoard = 0x6ECC60, kBoardButtons = 0x6ECD78;
-constexpr int kButtonPart = sizeof(Widget);  // where the second one stands
-}
-inline void SetScreenTables(void* screen, std::uint32_t own, std::uint32_t buttons) {
+// The second table is that of the part that hears of buttons.
+constexpr int kButtonPart = sizeof(Widget);
+inline void SetScreenTables(void* screen, void* own, void* buttons) {
     SetTable(screen, own);
-    SetTable(screen, buttons, table::kButtonPart);
+    SetTable(screen, buttons, kButtonPart);
 }
 
 VARIABLE(Picture*, g_seedButton, 0x72F6C8)
@@ -105,7 +98,7 @@ inline void SetVisible(Widget* widget, bool visible) { CallVirtual(widget, &Widg
 struct ScreenOverlay : Widget { void* owner; };
 inline ScreenOverlay* NewOverlay(void* owner) {
     ScreenOverlay* const overlay = static_cast<ScreenOverlay*>(Widget_Construct(static_cast<Widget*>(Library_New(sizeof(ScreenOverlay)))));
-    SetTable(overlay, table::kOverlay);
+    SetTable(overlay, kOverlayTable);
     overlay->owner = owner;
     overlay->takesMouse = false;
     overlay->seeThrough = true;

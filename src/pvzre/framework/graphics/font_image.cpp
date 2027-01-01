@@ -7,6 +7,7 @@
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct CommandParser; struct DataElement; Text* DescParser_DataElementToText(CommandParser* parser, Text* result, const DataElement* element, bool inner);
@@ -14,7 +15,6 @@ struct CommandParser; struct DataElement; Text* DescParser_DataElementToText(Com
 
 namespace pvzre::graphics {
 namespace {
-constexpr GamePlace<void> kImageFontTable{0x6FDF4C};
 constexpr GameTextAt kNoText{0x6EB2E8};
 
 using ActiveList = Chain<ActiveFontLayer>;

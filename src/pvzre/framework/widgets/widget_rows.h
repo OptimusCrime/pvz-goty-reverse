@@ -96,7 +96,7 @@ struct EditWhole : Edit {
 };
 static_assert(In32Bits(offsetof(EditWhole, textBefore) == 0x124 && offsetof(EditWhole, lastEdit) == 0x148));
 Text* EditWidget_GetDisplayString(Edit* edit);
-inline void SetTable(void* object, std::uint32_t table) { *static_cast<void**>(object) = GameAddress(table); }  // the original's functions of this kind
+inline void SetTable(void* object, void* table) { *static_cast<void**>(object) = table; }  // the functions of this kind
 template <class T> T* Gone(T* object, int how) {  // with its memory, if asked for
     if (how & 1) Library_Delete(object);
     return object;

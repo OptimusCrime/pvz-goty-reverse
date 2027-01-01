@@ -11,6 +11,7 @@
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {  // written elsewhere
 void CriticalSection_Destruct(void* section);
@@ -32,7 +33,6 @@ void DDInterface_DrawCursor(DDInterface* drawing, void* surface, bool onScreen);
 void DDInterface_MoveCursor(DDInterface* drawing, void* surface, bool onScreen, int x, int y);
 
 namespace {
-constexpr GamePlace<void> kDrawingTable{0x6FDE7C};
 constexpr int kUsualFrequency = 60, kMillisecondsPerSecond = 1000, kUsualCursorSide = 64;
 
 inline void CriticalSection_Construct(CriticalSection* section) { return Same<void>(static_cast<void* (*)(void*)>(pvzre::CriticalSection_Construct), section); }

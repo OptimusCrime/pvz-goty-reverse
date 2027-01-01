@@ -4,6 +4,7 @@
 #include "framework/library.h"
 #include "game/screens/title_shared.h"
 #include "game/screens/achievements_page.h"
+#include "game/tables/our_screen_tables.h"
 
 namespace pvzre {
 void Message_Clear(Message* message);
@@ -19,7 +20,7 @@ constexpr int kGround = 15700;       // height of the earth between the first pi
 void* AchievementsScreen_Construct(void* place, App* app) {
     AchievementsPage* const page = static_cast<AchievementsPage*>(place);
     Widget_Construct(page);
-    SetTable(page, table::kAchievements);
+    SetTable(page, kAchievementsTable);
     page->app = app;
     page->place.width = kScreenWidth;
     page->place.height = Image_GetHeight(g_achievementsChina) + Image_GetHeight(g_achievementsTop) + kGround;
@@ -37,7 +38,7 @@ REPLACE(0x401000, 4, AchievementsScreen_Construct, esi, s0)
 
 void AchievementsScreen_Destruct(void* place) {
     AchievementsPage* const page = static_cast<AchievementsPage*>(place);
-    SetTable(page, table::kAchievements);
+    SetTable(page, kAchievementsTable);
     if (page->message) {
         Message_Clear(page->message);
         Library_Delete(page->message);
@@ -52,7 +53,7 @@ REPLACE(0x4010E0, 4, AchievementsScreen_Delete, ecx, s0)
 void* TitleScreen_Construct(void* place, App* app) {
     TitleScreen* const title = static_cast<TitleScreen*>(place);
     Widget_Construct(title);
-    SetScreenTables(title, table::kTitle, table::kTitleButtons);
+    SetScreenTables(title, kTitleTable, kTitleButtonsTable);
     title->barNow = title->barFrom = title->progress = 0;
     title->barFull = 314;
     title->barSpeed = 0.2f;

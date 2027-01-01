@@ -4,11 +4,10 @@
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre::graphics {
 namespace {
-constexpr GamePlace<void> kImageTable{0x6FDD94};
-constexpr GamePlace<void> kNativeDisplayTable{0x6FDCBC};
 
 void Fill(Image* image, const Rect& place, const Colour* colour, DrawMode mode) { CallVirtual(image, &PictureTable::FillRect, &place, colour, mode); }
 void DropAnimation(Image* image) {
@@ -90,7 +89,7 @@ void AnimInfo_Compute(AnimInfo* animation, int cells, int firstDelay, int lastDe
 REPLACE_VOID(0x5A1460, 12, AnimInfo_Compute, ecx, s0, s1, s2)
 
 Image* Image_Construct(Image* image) {
-    image->table = kImageTable;
+    image->table = kPictureTable;
     MakeEmpty(image->name);
     image->width = image->height = 0;
     image->rows = image->columns = 1;
@@ -102,7 +101,7 @@ REPLACE(0x5A1030, 0, Image_Construct, ecx)
 
 // Everything but the name.
 Image* Image_ConstructCopy(Image* image, const Image* from) {
-    image->table = kImageTable;
+    image->table = kPictureTable;
     MakeEmpty(image->name);
     image->width = from->width;
     image->height = from->height;
@@ -115,7 +114,7 @@ Image* Image_ConstructCopy(Image* image, const Image* from) {
 REPLACE(0x5A10C0, 4, Image_ConstructCopy, ecx, s0)
 
 void Image_Destruct(Image* image) {
-    image->table = kImageTable;
+    image->table = kPictureTable;
     DropAnimation(image);
     String_Free(&image->name);
 }

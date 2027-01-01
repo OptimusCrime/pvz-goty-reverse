@@ -8,6 +8,7 @@
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
+#include "framework/tables/our_graphics_tables.h"
 
 namespace pvzre {  // written elsewhere
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
@@ -23,7 +24,6 @@ void D3DInterface_EndDraw(D3DInterface* card);
 void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);
 
 namespace {
-constexpr GamePlace<void> kSysFontTable{0x6FDE8C};
 
 // Functions of Windows, by the place where the program keeps their addresses.
 enum Windows : std::uintptr_t {
