@@ -11,7 +11,6 @@
 - One recorded game (level 45) hung once at its start with an empty trace; 16 repeats were fine. Not explained.
 - Does the observer work in the real game? Checked only on our own programs so far (`pvzre.dll` does).
 - A drag that leaves the window to the left or above is recorded wrongly by the original (12 bits without a sign); not cured.
-- `check_playing.py` stops at the end of `noted1` and `noted2` (update 29,670, where the player quits and the registry is written), only in the test that writes files a moment later; 25 parts before it pass. Last night's DLL gives the same, so it is not from the new functions. Not looked into.
 - Each note ends with what is still unknown in its part.
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
@@ -23,6 +22,7 @@
 - The made-up player's first four games from the main menu (12 actions each) and the first levels (200 updates each): all the same as the original.
 - Recording and playing back are one piece of code for both programs now (`replay/session.cpp`); `dllmain.cpp` only joins the game. In the program of its own every hook finds its place; no recording was played with it yet (needs Steam).
 - `check_pvzre.py`, "as fast as it can": under load the launcher sometimes comes too late for the stand-in, which the check counts as a note. Seen once in three runs of the new DLL, the other two were right.
+- `check_playing.py` is right again (25 of 25, `noted1` and `noted2`). The test was wrong, not our playing back: it moved files into the update although the recording has a mouse move after them at the same time, so the button had written them at once. Recordings of the made-up player do not fit this check (it expects loading to end as in `noted1`); they are judged by `play_made.py`.
 - Found: a comparison function (0x419b50) that the list of functions did not have. Two small getters of fonts are ours now.
 - `play_game.py` had been broken since the framework's update functions became ours: a few instructions that its tools write over a function count as a stand-in now.
 

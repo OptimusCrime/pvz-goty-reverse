@@ -4,13 +4,16 @@ every key and button must come at the recorded update. For comparison also witho
 
   python tools/check_playing.py [recording] [updates]
 """
-import pathlib, struct, sys
+import itertools, pathlib, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 import pefile
 from emulate import Machine
 from emutest import AT, DLL, Dll
 from recording import Bits, LONG, Recording, full_screen, in_window
 RAW = pathlib.Path(__file__).resolve().parent.parent / "recordings/raw"
+def last_of_its_time(events, i):
+    """Can an update have written this file? Mouse and keys come before the update of their time, so nothing of them may follow: then the button wrote it at once."""
+    return all(kind in SYNC for time, kind, _ in itertools.takewhile(lambda e: e[0] == events[i][0], events[i + 1:]))
 def play(data, asks, until, turns, first=0, cloud=None, body=False):
     """asks: the update from which the loading thread is ready for its first entry; None: main thread only. first: begin with this entry, long after loading.
     cloud: files in Steam's cloud; then the last step of loading is the original's own (0x457ff0), otherwise one of ours that reads what was recorded."""
@@ -31,7 +34,7 @@ def play(data, asks, until, turns, first=0, cloud=None, body=False):
         v = (next(f for n, f in LONG.values() if n == kind)(b) or (None,))[-1]; m.put(buffer + 0x20, b.at); m.write(app + 0x5F4, b"\1"); return v
     later = {}  # what the game reads and writes after loading: behind a button in its answer to it, else in the update that ends with this time
     for i in range(before + 1, len(events)):
-        if events[i][1] in SYNC: j = next(j for j in range(i, -1, -1) if events[j][1] not in SYNC); later.setdefault((events[i][0], ("body" if body else events[j][1]) if events[j][0] == events[i][0] else "update"), []).append(events[i])
+        if events[i][1] in SYNC: j = next(j for j in range(i, -1, -1) if events[j][1] not in SYNC); later.setdefault((events[i][0], ("body" if body and last_of_its_time(events, i) else events[j][1]) if events[j][0] == events[i][0] else "update"), []).append(events[i])
     def answer(x, name):
         if turns and (now(), name) in later: x_kept()
         for t, kind, v in later.pop((now(), name), ()): head = m.u32(app + 0x5F4) & 0xFF; assert head or m.u32(app + 0x5F0) == t, (t, kind); wrong.extend([] if (take(kind) if v else skip()) == (v[-1] if v else None) else [(t, kind)])
@@ -97,7 +100,7 @@ def parts(data, after, n=12):
     cuts = sorted({c for c in cuts if c < len(e) - 1}); return [(data, 0, (e[b][0] + 3 if b else e[-1][0]), True, a) for a, b in zip(cuts, cuts[1:] + [0])]
 def body_parts(data):
     """The pieces with a file behind a button, once more with the file written by the next update instead of by the button at once."""
-    e = list(Recording(data).commands()); behind = [e[i][0] for i in range(1, len(e)) if e[i][1] in SYNC and e[i - 1][0] == e[i][0] and e[i - 1][1] == "release"]
+    e = list(Recording(data).commands()); behind = [e[i][0] for i in range(1, len(e)) if e[i][1] in SYNC and e[i - 1][0] == e[i][0] and e[i - 1][1] == "release" and last_of_its_time(e, i)]
     return [(*p, None, True) for p in parts(data, 1205, 40) if any(e[p[4]][0] <= t <= p[2] for t in behind)][:3]
 def job(x): return x, play(*x)
 def click(active):
