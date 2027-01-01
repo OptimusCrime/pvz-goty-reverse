@@ -62,7 +62,8 @@ if(PVZRE_LIBRARIES)
     target_link_options(pvz_game PRIVATE /OPT:NOREF /OPT:NOICF /MAP)  # the map: where tools/own_dll.py finds the library's functions
     target_link_libraries(pvz_game PRIVATE png_part jpeg_part tremor_part)
     # It lies below the original's addresses, and its empty section over them.
-    add_executable(pvz WIN32 EXCLUDE_FROM_ALL src/own_program/main.cpp)
-    target_link_options(pvz PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO)
+    add_executable(pvz WIN32 EXCLUDE_FROM_ALL src/own_program/main.cpp src/own_program/pvz.manifest)
+    # The version as in the original: Windows tells programs for a newer one other sizes of a window's frame.
+    target_link_options(pvz PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO /SUBSYSTEM:WINDOWS,5.01)
     add_dependencies(pvz pvz_game)
 endif()

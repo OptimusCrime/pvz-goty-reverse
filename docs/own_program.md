@@ -46,6 +46,9 @@ The report about the computer and the crash report only run when something fails
 
 Proof: the recordings of `tools/play_made.py`, played by the program of its own, every checksum the same.
 
+To Windows `pvz.exe` is a program like the original: made for version 5 and looking after the screen's real size itself (`pvz.manifest`). Without that Windows would stretch its window on a screen with large points and tell it other sizes.
+It finds the game's icon and pointer in the copied data, although it has not loaded that program itself (tried with `LoadIcon` and `LoadCursor`).
+
 ## What it leaves out
 `framework/app/left_out_own.cpp` and `game/app/trial.h`: no adverts, no test login, no report about the computer, no licence client. It is never the trial, because Steam has said that the game is owned.
 Nothing is without a side of its own any more; the last was the page for the browser (`page_files.h`), which nothing is known to call and which is therefore not tried in the program of its own.

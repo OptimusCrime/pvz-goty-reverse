@@ -96,6 +96,8 @@ int pvz_play() {
 int pvz_prepare(const wchar_t* folder) {
     try {
         own_program::Prepare(folder);
+        constexpr int kNoPictures = 4;
+        if (!own_program::WindowsFindsPictures()) return kNoPictures;
         return own_program::BeginSession() ? 0 : 1;
     } catch (const own_program::NoCopy& why) {
         OutputDebugStringA(why.what());

@@ -149,6 +149,12 @@ void PlaceOurFunctions() {
         if (row->address) WriteJump(row->address, reinterpret_cast<const void*>(row->entry));  // the linker may leave empty room between
 }
 
+bool WindowsFindsPictures() {
+    constexpr int kGamesPointer = 104;
+    const HINSTANCE game = ModuleOf(nullptr);
+    return LoadIconA(game, "IDI_MAIN_ICON") && LoadCursorA(game, MAKEINTRESOURCEA(kGamesPointer));
+}
+
 void* LeadElsewhere(std::uint32_t address, const void* to) {
     if (address < kCode.from || address >= kCode.to || *At<std::uint8_t>(address) != kJump) return nullptr;
     std::uint32_t distance;

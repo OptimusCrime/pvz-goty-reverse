@@ -4,14 +4,21 @@
   python tools/check_own_program.py     after `python tools/build.py pvz`; PVZRE_OWN_BUILD chooses the build
 """
 import pathlib, re, shutil, subprocess, sys, tempfile, time
+import pefile
 import own_dll
 from emutest import ROOT, SOURCES, functions
 from hidden_desktop import Program
 PROGRAM, COPY = own_dll.OWN.with_name("pvz.exe"), ROOT / "Plants Vs Zombies"
 
 def prepares():
-    """It reads the player's copy, connects Windows' functions and builds the global objects; another file it refuses."""
+    """It reads the player's copy, connects Windows' functions, builds the global objects, and Windows finds the game's icon and pointer in it; another file it refuses."""
     return Program([PROGRAM, "--prepare", COPY]).wait(60) == 0 and Program([PROGRAM, "--prepare", ROOT]).wait(60) == 1
+def same_to_windows():
+    """What Windows reads of a program before it treats its windows one way or another: the version it is made for, and who looks after the size of the screen's points. As in the original, or what differs."""
+    def told(pe):
+        pages = [pe.get_data(l.data.struct.OffsetToData, l.data.struct.Size) for kind in pe.DIRECTORY_ENTRY_RESOURCE.entries if kind.id == 24 for e in kind.directory.entries for l in e.directory.entries]  # 24: manifest
+        return pe.OPTIONAL_HEADER.MajorSubsystemVersion, any(re.search(rb"<(\w+:)?dpiAware[^>]*>true<", page) for page in pages)
+    return told(pefile.PE(str(PROGRAM))), told(pefile.PE(str(ROOT / "analysis/game_image.bin")))
 def joins_sessions():
     """Recording, playing back and the made-up player find all the places where they step in (replay/session.h). What went wrong, or nothing. In a folder of its own."""
     wrong = []
@@ -48,6 +55,7 @@ def main():
     good = True
     def tell(ok, words): nonlocal good; good &= ok; print(f"{'ok  ' if ok else 'FAIL'} {words}")
     tell(prepares(), "reads the player's copy; refuses a folder without one")
+    ours, original = same_to_windows(); tell(ours == original, f"Windows treats its window as the original's: version {ours[0]}, looks after the screen's size itself: {ours[1]}" + ("" if ours == original else f"; the original {original}"))
     wrong = joins_sessions(); tell(not wrong, f"records, plays back and lets a made-up player in: {'; '.join(wrong) or 'every hook finds its place'}")
     places = unknown_places(); tell(not places, f"places of the original's code without a function of ours: {', '.join(places) or 'none'}")
     answer = refuses_without_steam()
