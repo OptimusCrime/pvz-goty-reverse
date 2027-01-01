@@ -20,7 +20,7 @@ HEADERS = ("framework/library.h", "framework/misc/file_libraries.h", "framework/
 def empty_places():
     """What own_program/player_copy.cpp writes where the original does nothing."""
     text = (ROOT / "src/own_program/player_copy.cpp").read_text(encoding="utf-8"); out = {}
-    for address, taken, no in re.findall(r"\{(0x[0-9A-F]{6}), (\d+)(, true)?\}", text): out[int(address, 16)] = (b"\x32\xc0" if no else b"") + (b"\xc2" + struct.pack("<H", int(taken)) if int(taken) else b"\xc3")
+    for address, taken, answer in re.findall(r"\{(0x[0-9A-F]{6}), (\d+)(?:, Answer::(\w+))?\}", text): out[int(address, 16)] = {"": b"", "No": b"\xb0\0", "Yes": b"\xb0\1"}[answer] + (b"\xc2" + struct.pack("<H", int(taken)) if int(taken) else b"\xc3")
     for a, b in re.findall(r"\{(0x[0-9A-F]{6}), (0x[0-9A-F]{6})\}", text): out[int(a, 16)] = b"\xe9" + struct.pack("<i", int(b, 16) - int(a, 16) - 5)
     return out
 

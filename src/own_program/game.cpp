@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <string>
+#include "own_program/crash_log.h"
 #include "own_program/game.h"
 #include "own_program/player_copy.h"
 #include "own_program/steam.h"
@@ -88,6 +89,7 @@ int pvz_play() {
         return 1;
     }
     if (!BeginSession()) return 1;
+    LogCrashes(Log);
     std::filesystem::current_path(folder);  // the game names its files from there
     return pvzre::Game_Main(nullptr, nullptr, nullptr, 0);
 }

@@ -603,7 +603,8 @@ address,size,category,group,name,status,doc,notes
 0x00437330,49,game,Game code,ContinueDialog_Removed,documented,re/dialogs.md,
 0x00437370,229,game,Game code,ContinueDialog_RestartSounds,documented,re/dialogs.md,
 0x00437460,1045,game,Game code,ContinueDialog_ButtonReleased,documented,re/dialogs.md,
-0x00437880,46,game,Game code,ScreenOverlay_Draw,observed,re/small_functions.md,of the empty widget over a screen: lets its owner draw what lies on top; behind it the deleting destructor
+0x00437880,16,game,Game code,ScreenOverlay_Draw,observed,re/small_functions.md,of the empty widget over a screen: lets its owner draw what lies on top
+0x00437890,30,game,Game code,ScreenOverlay_Delete,documented,re/small_functions.md,of the empty widget over a screen: taken down and freed
 0x004378b0,1672,game,Game code,CreditScreen_Construct,observed,re/screens_detail.md,
 0x00437f40,30,game,Game code,CreditScreen_Delete,documented,re/screens_detail.md,
 0x00437f60,182,game,Game code,CreditScreen_Destruct,documented,re/screens_detail.md,

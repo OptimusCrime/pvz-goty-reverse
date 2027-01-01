@@ -16,6 +16,7 @@ def run(*words):
         time.sleep(5)
     return r.stdout + r.stderr
 def main():
+    if "--help" in sys.argv: print(__doc__); return 0
     option = lambda n, usual: next((a.split("=")[1] for a in sys.argv if a.startswith(f"--{n}=")), usual); updates, seed = option("updates", "9000"), option("seed", "1"); good = 0
     games = [a for a in sys.argv[1:] if ":" in a] or (SOME if "some" in sys.argv else GAMES); more = ["--all"] if "--all" in sys.argv else []
     games = sorted(games, key=lambda g: g not in SOME)  # the most telling ones first

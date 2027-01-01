@@ -34,6 +34,7 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 #define REPLACE(...)
 #define REPLACE_VOID(...)
 #define REPLACE_OWN(...)
+#define REPLACE_OWN_ANSWER(...)
 #else
 #pragma section(".repl$a", read)
 #pragma section(".repl$m", read)
@@ -83,6 +84,8 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 #define REPLACE_VOID(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_NOTHING, __VA_ARGS__)
 // Only in the program of its own: a place of the original that leads to something else there. Without a result, and nothing taken off the stack.
 #define REPLACE_OWN(address, ours, ...) PV_BRIDGE(address, 0, ours, PV_KEEP_NOTHING, __VA_ARGS__)
+// The same with a result and arguments on the stack.
+#define REPLACE_OWN_ANSWER(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_EAX, __VA_ARGS__)
 #define PV_BRIDGE(address, pops, ours, result, ...)                                                                   \
     __declspec(naked) void ours##_entry() {                                                                           \
         __asm pushad __asm mov ebp, esp PV_PUSH(__VA_ARGS__) __asm call ours __asm mov esp, ebp                       \

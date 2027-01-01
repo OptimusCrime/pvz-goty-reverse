@@ -81,4 +81,10 @@ REPLACE(0x49C1F0, 8, TitleScreen_Construct, s0, s1)
 // The empty widget over a screen
 void ScreenOverlay_Draw(ScreenOverlay* overlay, Graphics* g) { CallVirtual<void>(overlay->owner, slot::DrawOverlay, g); }
 REPLACE_VOID(0x437880, 4, ScreenOverlay_Draw, ecx, s0)
+ScreenOverlay* ScreenOverlay_Delete(ScreenOverlay* overlay, int flags) {
+    Widget_Destruct(overlay);
+    if (flags & 1) Library_Delete(overlay);
+    return overlay;
+}
+REPLACE(0x437890, 4, ScreenOverlay_Delete, ecx, s0)
 }  // namespace pvzre

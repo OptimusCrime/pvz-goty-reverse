@@ -603,7 +603,8 @@ address	size	source	callers	callees	string_refs
 0x00437330	49	vtable	0	1	0
 0x00437370	229	ghidra	1	4	0
 0x00437460	1045	vtable	0	12	6
-0x00437880	46	vtable	0	2	0
+0x00437880	16	vtable	0	0	0
+0x00437890	30	vtable	0	2	0
 0x004378b0	1672	ghidra	1	19	5
 0x00437f40	30	ghidra	0	2	0
 0x00437f60	182	ghidra	1	2	0

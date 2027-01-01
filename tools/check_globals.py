@@ -8,8 +8,8 @@ import pefile
 from emulate import IMPORTS, Machine
 from check_library import FIRST_LETTERS, FIRST_LOCALE, THREAD_BLOCK
 from emutest import AT, DLL, Dll
-LIST, LIST_END = 0x6D58FC, 0x6D6714
-LEFT_OUT = {0x6D40F0: "crash report", 0x6D4210: "HTTP transfer", 0x6D4350: "list of lost memory", 0x6D4400: "language of the library", 0x6D4430: "language of the library", 0x6D4560: "licence client"}
+LIST, LIST_END = 0x6D5498, 0x6D6714
+LEFT_OUT = {0x6D3720: "marks nobody reads", 0x6D36F0: "stopwatch nobody reads", 0x6D40F0: "crash report", 0x6D4210: "HTTP transfer", 0x6D4350: "list of lost memory", 0x6D4400: "language of the library", 0x6D4430: "language of the library", 0x6D4560: "licence client"}
 WINDOWS = {"OpenFileMappingA": (3, 0), "CreateFileMappingA": (6, 0), "OpenMutexA": (3, 0), "CreateMutexA": (3, 0), "GetCurrentProcessId": (0, 77)}  # arguments, answer: nobody else shares pictures
 AT_END, MALLOC, CHECKED = 0x6A2083, 0x6A6F1F, (0x71F000, 0x7E7000)
 

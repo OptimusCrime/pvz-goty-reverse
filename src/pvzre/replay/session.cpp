@@ -2,6 +2,7 @@
 #include "replay/session.h"
 
 #include <windows.h>
+#include <cfloat>
 #include <cstdio>
 #include <cstring>
 #include "replay/clock.h"
@@ -32,6 +33,7 @@ FILE* Open(const wchar_t* name, const wchar_t* mode) {
 FILE* g_trace = nullptr;
 FILE* g_look = nullptr;
 bool g_fast = false, g_made = false;
+bool g_follows = false;  // a recording is played back with its notes
 void(__thiscall* g_updateFrame)(App*) = reinterpret_cast<void(__thiscall*)(App*)>(0x4577A0);
 
 // The original's own factor for the speed of playing back (its keys + and -), and no waiting for the screen. Only once loading is over.
@@ -44,19 +46,24 @@ void HurryUp(unsigned char* app) {
 }
 
 // The whole record of the level, raw, to see which field differs in two runs.
-struct Range { unsigned from = 1, to = 0; };
-Range ReadRange() {
-    Range range;
-    if (FILE* const file = Open(L"pvzre.range", L"r")) {
-        if (fscanf_s(file, "%u %u", &range.from, &range.to) != 2) range.to = 0;
-        fclose(file);
-    }
-    return range;
+struct Range {
+    unsigned from = 1, to = 0;
+    bool Has(unsigned update) const { return update >= from && update <= to; }
+};
+const Range& WantedRange() {
+    static const Range wanted = [] {
+        Range range;
+        if (FILE* const file = Open(L"pvzre.range", L"r")) {
+            if (fscanf_s(file, "%u %u", &range.from, &range.to) != 2) range.to = 0;
+            fclose(file);
+        }
+        return range;
+    }();
+    return wanted;
 }
 void WriteBoard(const App* app, unsigned update) {
     constexpr unsigned kModeBytes = 0x100;
-    static const Range range = ReadRange();
-    if (update < range.from || update > range.to) return;
+    if (!WantedRange().Has(update)) return;
     FILE* const file = Open(L"pvzre.board", L"ab");
     if (!file) return;
     static const char none[kModeBytes] = {};
@@ -65,7 +72,7 @@ void WriteBoard(const App* app, unsigned update) {
     fwrite(app->board->challenge ? static_cast<const void*>(app->board->challenge) : none, kModeBytes, 1, file);
     fclose(file);
 }
-// Update, the level, its mode's part, then zombies, plants, mowers: number, size of one, all of them.
+// Update, the level, its mode's part, then zombies, plants, mowers: number, size of one, all of them. Now and then, and always in the range.
 template <class Records> void WritePool(const Records& records) {
     const std::uint32_t head[] = {records.used, sizeof records.block[0]};
     fwrite(head, sizeof head, 1, g_look);
@@ -73,7 +80,7 @@ template <class Records> void WritePool(const Records& records) {
 }
 void WriteLook(const App* app, unsigned update) {
     constexpr unsigned kEvery = 300;
-    if (!app->board->challenge || update % kEvery != 0) return;
+    if (!app->board->challenge || (update % kEvery != 0 && !WantedRange().Has(update))) return;
     fwrite(&update, sizeof update, 1, g_look);
     fwrite(app->board, sizeof(Board), 1, g_look);
     fwrite(app->board->challenge, sizeof(Challenge), 1, g_look);
@@ -83,12 +90,19 @@ void WriteLook(const App* app, unsigned update) {
     fflush(g_look);
 }
 
+// Direct3D leaves the main thread calculating with 24 binary digits, and so the recordings were made. On a desktop nobody sees there is no Direct3D: the numbers would end differently.
+void CalculateAsWithDirect3D() {
+    unsigned was;
+    _controlfp_s(&was, _PC_24, _MCW_PC);
+}
+
 void __fastcall TracedUpdateFrame(App* app) {
     constexpr unsigned kFewUpdates = 500, kLostAtMost = 100;  // a crash loses a second at most
     Clock_BeforeUpdate(app);
     Progress_BeforeUpdate(app);
     Draws_BeforeUpdate(app);
     HurryUp(reinterpret_cast<unsigned char*>(app));
+    if (g_follows) CalculateAsWithDirect3D();
     if (g_made) MadePlayer_Update(app);
     g_updateFrame(app);
     const TraceRow row = TraceNow(app);
@@ -137,6 +151,19 @@ void __cdecl OrdinaryPriority() {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
     g_place.log("play: loading completed");
 }
+// For finding where the game and its recording part: every entry that is taken by a question of the game, and who asked (tools/crash.py names the places).
+bool g_logsEntries = false;
+void LogEntry(Player* app) {
+    constexpr int kUpdates = 0x4E4, kKind = 0x5F8, kReadAt = 0x5DC, kFrames = 12;
+    const auto* const at = reinterpret_cast<const char*>(app);
+    const auto number = [at](int place) { return *reinterpret_cast<const int*>(at + place); };
+    void* callers[kFrames];
+    const int count = RtlCaptureStackBackTrace(1, kFrames, callers, nullptr);
+    const auto ours = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(L"pvz_game.dll"));
+    char text[16 * kFrames] = {};
+    for (int i = 0; i < count; ++i) std::snprintf(text + std::strlen(text), sizeof text - std::strlen(text), " %zX", reinterpret_cast<std::uintptr_t>(callers[i]) - ours);
+    g_place.log("entry: update %d, kind %d, bit %d; stack%s", number(kUpdates), number(kKind), number(kReadAt), text);
+}
 bool __fastcall PrepareInTurn(Player* app, void*, bool required) {
     constexpr int kUpdates = 0x4E4;
     if (!required) return Turns_NextForPlayer(app, g_prepare, WaitForLoading, OrdinaryPriority);
@@ -147,7 +174,9 @@ bool __fastcall PrepareInTurn(Player* app, void*, bool required) {
         g_place.log("play: update %d, the loading thread reads its entry%s", *reinterpret_cast<int*>(reinterpret_cast<char*>(app) + kUpdates), given ? "" : " without having been offered one");
     }
     if (GetCurrentThreadId() == g_mainThread) Turns_GameAsks(app);
-    return g_prepare(app, true);
+    const bool prepared = g_prepare(app, true);
+    if (g_logsEntries) LogEntry(app);
+    return prepared;
 }
 
 void FollowNotes() {
@@ -206,10 +235,12 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
     if (words.count("trace")) g_trace = Open(L"pvzre.trace", L"wb");
     if (words.count("look")) g_look = Open(L"pvzre.look", L"wb");
     if (g_trace) HookIn(g_updateFrame, TracedUpdateFrame);
+    g_logsEntries = play && words.count("entries") != 0;
     if (play || g_trace) ClearNewMemory();
     if (g_made && !BeginMadePlayer()) return false;
 
     const bool follow = play && !words.count("again");
+    g_follows = follow;
     if (follow) FollowNotes();
     else if (play) g_place.log("play: noted anew");
     if (!follow && g_trace) Clock_Note(Beside(L"pvzre.began"));

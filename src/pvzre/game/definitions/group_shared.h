@@ -18,7 +18,7 @@ struct PictureHold {
     ~PictureHold() { SharedImageRef_Destruct(&shared); }
     PictureHold(const PictureHold&) = delete;
     PictureUse* Get() const { return SharedImageRef_GetAsMemoryImage(&shared); }
-    PictureRef shared;
+    PictureRef shared{};  // empty, so that nothing is let go if nobody fills it
 };
 
 inline ResourceManager* Resources() { return TheApp().resources; }

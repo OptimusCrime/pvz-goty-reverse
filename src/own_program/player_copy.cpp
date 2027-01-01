@@ -51,14 +51,18 @@ void WriteJump(std::uint32_t at, const void* to) {
 }
 
 // Places of the original where nothing happens; they stand in many tables. `taken`: bytes they take off the stack.
-struct EmptyPlace { std::uint32_t address; std::uint16_t taken; bool saysNo; };
-constexpr EmptyPlace kEmptyPlaces[] = {{0x491B40, 12}, {0x523660, 0}, {0x535F90, 4}, {0x57AE10, 36}, {0x5CE810, 0}, {0x62FCE0, 8, true}, {0x62FCF0, 12}, {0x62FD00, 4}, {0x62FD10, 20}, {0x62FD20, 16}};
+enum class Answer { None, No, Yes };
+struct EmptyPlace { std::uint32_t address; std::uint16_t taken; Answer answer = Answer::None; };
+constexpr EmptyPlace kEmptyPlaces[] = {{0x491B40, 12}, {0x523660, 0}, {0x535F90, 4}, {0x5563E0, 0, Answer::Yes}, {0x57AE10, 36}, {0x5CE810, 0}, {0x62FCE0, 8, Answer::No}, {0x62FCF0, 12}, {0x62FD00, 4}, {0x62FD10, 20}, {0x62FD20, 16}};
 constexpr std::uint32_t kPassedOn[][2] = {{0x532EF0, 0x54D270}};  // only jumps to another place
 
 void WriteEmpty(const EmptyPlace& place) {
-    constexpr std::uint8_t kAnswerNo[] = {0x32, 0xC0};  // xor al, al
+    constexpr std::uint8_t kSetAnswer = 0xB0;  // mov al, ...
     std::uint8_t* at = At<std::uint8_t>(place.address);
-    if (place.saysNo) at = std::copy(std::begin(kAnswerNo), std::end(kAnswerNo), at);
+    if (place.answer != Answer::None) {
+        *at++ = kSetAnswer;
+        *at++ = place.answer == Answer::Yes;
+    }
     if (place.taken == 0) {
         *at = kReturn;
     } else {

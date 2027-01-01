@@ -598,6 +598,7 @@ address,name,source,ok,ways
 0x00437370,ContinueDialog_RestartSounds,game/dialogs/dialog_saved.cpp,1,20
 0x00437460,ContinueDialog_ButtonReleased,game/dialogs/dialog_saved.cpp,1,42
 0x00437880,ScreenOverlay_Draw,game/screens/make_small.cpp,1,2
+0x00437890,ScreenOverlay_Delete,game/screens/make_small.cpp,1,2
 0x004378b0,CreditScreen_Construct,game/screens/make_credits.cpp,1,48
 0x00437f40,CreditScreen_Delete,game/screens/make_credits.cpp,1,2
 0x00437f60,CreditScreen_Destruct,game/screens/make_credits.cpp,1,6
@@ -3761,6 +3762,9 @@ address,name,source,ok,ways
 0x0060f360,ResourceManager_CountFonts,framework/misc/resource_groups.cpp,1,0
 0x0060f380,ResourceManager_CountAll,framework/misc/resource_groups.cpp,1,0
 0x0060f3c0,ResourceManager_GetFont,framework/misc/resource_groups.cpp,1,2
+0x0060f420,ResourceManager_GetImageThrow,framework/misc/resource_groups.cpp,1,8
+0x0060f670,ResourceManager_GetSoundThrow,framework/misc/resource_groups.cpp,1,8
+0x0060f800,ResourceManager_GetFontThrow,framework/misc/resource_groups.cpp,1,8
 0x0060f990,ResourceManager_ReplaceImage,framework/misc/resource_groups.cpp,1,2
 0x0060fa30,DataElement_Construct,framework/misc/parse_elements.cpp,1,0
 0x0060fa50,DataElement_Delete,framework/misc/parse_elements.cpp,1,2
@@ -3884,6 +3888,7 @@ address,name,source,ok,ways
 0x00616b00,NumberMap_Find,framework/containers/container_maps_numbers.cpp,1,8
 0x00616be0,StringNode_DestroyValue,framework/containers/container_records.cpp,1,0
 0x00616c00,StringListMap_DestroyPair,framework/containers/container_maps_lists.cpp,1,0
+0x00616c40,Buffer_Delete,framework/misc/file_buffer.cpp,1,2
 0x00616c70,String_InsertLetters,framework/containers/container_strings.cpp,1,10
 0x00616d80,String_FindNoneOf,framework/containers/container_string_search.cpp,1,6
 0x006175c0,WideString_AppendRepeated,framework/containers/container_wide_strings.cpp,1,6

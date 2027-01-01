@@ -22,7 +22,11 @@ std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {
     g_numbersOutdated = true;
-    for (const ResourceVariable& entry : entries) GameVariable<std::uint32_t>(entry.variable) = Ask(manager, GameText(entry.name));
+    try {
+        for (const ResourceVariable& entry : entries) GameVariable<std::uint32_t>(entry.variable) = Ask(manager, GameText(entry.name));
+    } catch (...) {  // like the original: whatever went wrong, the group is not there
+        return false;
+    }
     return true;
 }
 }  // namespace

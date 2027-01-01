@@ -21,12 +21,18 @@ bool EncodingParser_ReadUtf16Char(EncodingParser* parser, char16_t* letter, bool
 bool EncodingParser_ReadUtf16LittleChar(EncodingParser* parser, char16_t*, bool* wrong);
 bool EncodingParser_ReadUtf16BigChar(EncodingParser* parser, char16_t*, bool* wrong);
 namespace {
-using ReadLetter = bool(__thiscall*)(EncodingParser*, char16_t*, bool*);
-// The readers as the original's table of kinds names them.
+// The reader that a file has, as the original keeps it: by its address.
 inline const std::uintptr_t kReadAscii = PLACE_OF(0x612F80, EncodingParser_ReadAsciiChar), kReadUtf8 = PLACE_OF(0x612FD0, EncodingParser_ReadUtf8Char), kReadUtf16 = PLACE_OF(0x6132B0, EncodingParser_ReadUtf16Char),
                             kReadUtf16Little = PLACE_OF(0x613440, EncodingParser_ReadUtf16LittleChar), kReadUtf16Big = PLACE_OF(0x613510, EncodingParser_ReadUtf16BigChar);
 void SetReader(EncodingParser* parser, std::uintptr_t reader) { parser->read = reinterpret_cast<void*>(reader); }
 bool Reads(const EncodingParser* parser, std::uintptr_t reader) { return parser->read == reinterpret_cast<void*>(reader); }
+bool ReadLetter(EncodingParser* parser, char16_t* letter, bool* wrong) {
+    if (Reads(parser, kReadAscii)) return EncodingParser_ReadAsciiChar(parser, letter, wrong);
+    if (Reads(parser, kReadUtf16)) return EncodingParser_ReadUtf16Char(parser, letter, wrong);
+    if (Reads(parser, kReadUtf16Little)) return EncodingParser_ReadUtf16LittleChar(parser, letter, wrong);
+    if (Reads(parser, kReadUtf16Big)) return EncodingParser_ReadUtf16BigChar(parser, letter, wrong);
+    return EncodingParser_ReadUtf8Char(parser, letter, wrong);
+}
 
 constexpr char16_t kMark = 0xFEFF, kMarkTurned = 0xFFFE;
 constexpr int kHalfMask = 0xFC00, kFirstHalf = 0xD800, kSecondHalf = 0xDC00, kHalfBits = 0x3FF;
@@ -203,7 +209,7 @@ LetterResult EncodingParser_GetChar(EncodingParser* parser, char16_t* maybeLette
     }
     if (!parser->file || PakFileXml_AtEnd(parser->file)) return LetterResult::Failed;
     bool wrong = false;
-    if (reinterpret_cast<ReadLetter>(parser->read)(parser, maybeLetter, &wrong)) return LetterResult::Good;
+    if (ReadLetter(parser, maybeLetter, &wrong)) return LetterResult::Good;
     return wrong ? LetterResult::Wrong : LetterResult::Failed;
 }
 REPLACE(0x613950, 4, EncodingParser_GetChar, ecx, s0)

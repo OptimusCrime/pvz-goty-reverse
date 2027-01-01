@@ -37,6 +37,12 @@ void Buffer_Destruct(Buffer* buffer) {
     Library_Delete(buffer->bytes.owner);
 }
 REPLACE_VOID(0x63C260, 0, Buffer_Destruct, ecx)
+Buffer* Buffer_Delete(Buffer* buffer, int flags) {
+    Buffer_Destruct(buffer);
+    if (flags & 1) Library_Delete(buffer);
+    return buffer;
+}
+REPLACE(0x616C40, 4, Buffer_Delete, ecx, s0)
 
 void Buffer_SeekFront(Buffer* buffer) { buffer->readAt = 0; }
 REPLACE_VOID(0x63C3E0, 0, Buffer_SeekFront, ecx)

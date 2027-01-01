@@ -29,6 +29,7 @@ address	source
 0x00437330	vtable
 0x00437460	vtable
 0x00437880	padding
+0x00437890	vtable
 0x00438020	vtable
 0x00438070	vtable
 0x0043a7c0	vtable

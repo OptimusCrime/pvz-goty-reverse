@@ -11,12 +11,14 @@
   python tools/session.py compare <name>           where the runs part (also done after each playing back)
 Add --direct to hand the options to steam.exe itself instead of a steam:// address: that does without Steam's question (tried: nobody has to be there).
 Add --fast to play back up to 20 times as fast.
+Add --look=<from>-<to> to keep level, zombies, plants and mowers of these updates whole (tools/looks.py compares two such files).
 Add --without=<file> to leave out the functions named in it, --limit=<seconds> to end a game that does not come to its end.
 Everything goes to recordings/raw/, which git ignores: a recording holds your player's name and saves.
 """
 import csv, ctypes, struct, pathlib, shutil, subprocess, sys, time, urllib.parse, os, winreg
 from recording import Recording, full_screen, in_window
 from trace import align, compare, rows
+LOOK = next((a.partition("=")[2] or "now and then" for a in sys.argv if a.startswith("--look")), "")  # write level, zombies, plants and mowers whole: every 300th update, and these
 ROOT = pathlib.Path(__file__).resolve().parent.parent; RAW = ROOT / "recordings/raw"; BIN = ROOT / "build" / os.environ.get("PVZRE_BUILD", "x86") / "bin/Release"; APP = 3590
 def url(*options): return f"steam://run/{APP}//{urllib.parse.quote(' '.join(options))}/"
 def begin(options):
@@ -52,7 +54,8 @@ def closed(seconds=180):
 def run(options, words, trace):
     """Starts the game with these options, joins it and waits for its end."""
     if not closed(): print("the game is still running, so no other can be started: close it first"); return False
-    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", "pvzre.counts", *NOTED.values())]
+    RAW.mkdir(parents=True, exist_ok=True); (BIN / "pvzre.txt").write_text("\n".join(words)); [(BIN / n).unlink(missing_ok=True) for n in ("pvzre.log", "pvzre.trace", "pvzre.counts", "pvzre.look", "pvzre.range", *NOTED.values())]
+    if "-" in LOOK: (BIN / "pvzre.range").write_text(LOOK.replace("-", " "))
     print("Steam may ask whether to start the game with these options: allow it.", flush=True); joiner = subprocess.Popen([str(BIN / "launcher.exe"), "--ours", *(["--play"] if {"play", "made"} & set(words) else []), "--wait", "180"], stdout=subprocess.PIPE, text=True); time.sleep(1); begin(options)
     said = joiner.communicate()[0].strip(); print(said)
     if joiner.returncode: return False
@@ -66,6 +69,7 @@ def run(options, words, trace):
         if time.time() - since > limit: subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True); print(f"ended after {limit:.0f} s: the game did not come to its end"); since = 1e18; time.sleep(3)
     print((BIN / "pvzre.log").read_text().strip() if (BIN / "pvzre.log").exists() else "the DLL wrote nothing"); 
     if (BIN / "pvzre.trace").exists(): moved(BIN / "pvzre.trace", trace)
+    if LOOK and (BIN / "pvzre.look").exists(): moved(BIN / "pvzre.look", trace.with_suffix(".look"))
     return True
 def steam_cloud():
     """Steam's folder with the game's cloud files of whoever is signed in; None if there is none."""
@@ -111,7 +115,7 @@ def main():
         if len(plan) < 2 or plan[0] not in ("level", "mode", "menu") or file.exists(): print("made <name> level|mode|menu <number> [updates] [seed], with a name that is free"); return 2
         kind, number, updates, seed = (*plan, *("12000", "1")[len(plan) - 2:])[:4]; cloud = RAW / f"{name}.cloud"; copied(None, cloud); copied(None, RAW / f"{name}.userdata"); [(cloud / n).write_bytes(d) for n, d in made_files(kind, int(number)).items()]
         copied(cloud, BIN / "pvzre.cloud"); shutil.rmtree(BIN / "pvzre.play", ignore_errors=True); [p.write_text(f"{kind} {number} {updates} {seed}") for p in (BIN / "pvzre.made", RAW / f"{name}.made")]; before = saves()
-        good = run(["-record", f"-demofile={file}"], ["original", "trace", "made"] + ["look"] * ("--look" in sys.argv) + ["fast"] * ("--fast" in sys.argv), RAW / f"{name}.recorded.trace"); keep_noted(name); print("your own saves: " + (f"CHANGED: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
+        good = run(["-record", f"-demofile={file}"], ["original", "trace", "made"] + ["look"] * bool(LOOK) + ["fast"] * ("--fast" in sys.argv), RAW / f"{name}.recorded.trace"); keep_noted(name); print("your own saves: " + (f"CHANGED: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))
         if not good or not file.exists(): print("the game wrote no recording"); return 1
         r = Recording(file.read_bytes()); print(f"recorded {r.updates / 100:.0f} s, {sum(1 for _ in r.commands())} commands"); return 0
     if what == "record":
@@ -135,7 +139,7 @@ def main():
     copied(RAW / f"{name}.cloud", BIN / "pvzre.cloud"); play = BIN / "pvzre.play"; shutil.rmtree(play, ignore_errors=True); copied(RAW / f"{name}.userdata", play / "userdata"); before = saves(); [(BIN / f"pvzre.{n}").unlink(missing_ok=True) for n in NOTED]
     for n in NOTED:
         if (RAW / f"{name}.{n}").exists(): shutil.copy(RAW / f"{name}.{n}", BIN / f"pvzre.{n}")
-    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["count"] * (mode == "ours") + ["look"] * ("--look" in sys.argv) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
+    done = run(["-play", f"-demofile={file}"], ["play", "trace"] + ["again"] * (what == "again") + ["fast"] * ("--fast" in sys.argv) + ["count"] * (mode == "ours") + ["look"] * bool(LOOK) + ["original"] * (mode == "original") + left_out(), RAW / f"{name}.{'recorded' if what == 'again' else mode}.trace")
     if what == "again": keep_noted(name)
     if (BIN / "pvzre.counts").exists(): moved(BIN / "pvzre.counts", RAW / f"{name}.counts")  # how often each of our functions was called
     print("your own saves: " + (f"CHANGED while playing back: {changed(before)}; this should not happen, please tell" if changed(before) else "untouched"))

@@ -3,11 +3,12 @@
 
   python tools/check_own_program.py     after `python tools/build.py pvz`; PVZRE_OWN_BUILD chooses the build
 """
-import pathlib, re, shutil, subprocess, sys, tempfile, time
+import collections, csv, pathlib, re, shutil, struct, subprocess, sys, tempfile, time
 import pefile
 import own_dll
 from emutest import ROOT, SOURCES, functions
 from hidden_desktop import Program
+from survey import IMG, TEXT, TEXT_END, offset, u32
 PROGRAM, COPY = own_dll.OWN.with_name("pvz.exe"), ROOT / "Plants Vs Zombies"
 
 def prepares():
@@ -39,6 +40,24 @@ def unknown_places():
             if re.match(r"\s*REPLACE", words) or "SmallFont<" in words: continue  # SmallFont hands its place to PLACE_OF
             out += [f"{path.relative_to(SOURCES).as_posix()}:{number} {a}" for a in re.findall(r"\b0x[4-6][0-9A-Fa-f]{5}\b", words) if own_dll.CODE <= int(a, 16) < own_dll.CODE_END and int(a, 16) not in known]
     return out
+# In tables, but nothing of ours calls them: adverts and the download of files, licence and registration, the crash report, the sign-in of testers, an exception of theirs.
+NOT_CALLED = {0x561E20, 0x5D4050, 0x5FDB10, 0x5FE030, 0x5FFF90, 0x601CD0, 0x608030, 0x6389C0, 0x639B30, 0x63A550, 0x63A5E0, 0x63A650, 0x63AA80, 0x63AAF0, 0x63AF40, 0x63B360, 0x63B5F0, 0x642EB0}
+def holes_in_tables():
+    """Functions in tables that some constructor stores and that lead nowhere in this program, so that the first call through the table would stop it. The C++ library's own (Std_...) have their like in ours, as has the C library from 0x690000 on."""
+    rows = {int(r["address"], 16): r["name"] for r in csv.DictReader((ROOT / "re/functions.csv").open(encoding="utf-8"))}
+    known = set(functions()) | set(own_dll.empty_places()) | NOT_CALLED | {0x532EF0}  # the last: only a jump, led on by player_copy.cpp
+    for folder in (SOURCES, ROOT / "src/own_program"):
+        for path in folder.rglob("*.cpp"): known |= {int(a, 16) for a in re.findall(r"REPLACE_OWN\w*\((0x\w+)", path.read_text(encoding="utf-8"))}
+    code, tables = IMG[offset(TEXT):offset(TEXT) + TEXT_END - TEXT], set()
+    for m in re.finditer(rb"\xc7(?:[\x00-\x03\x06\x07]|\x04\x24|[\x40-\x43\x45-\x47].|\x44\x24.|\x85.{4}|[\x80-\x84\x86\x87].{4}|\x84\x24.{4})(.{4})", code, re.S):  # mov [record + place], number
+        table, = struct.unpack("<I", m.group(1))
+        if 0x6D5000 <= table < 0x72F000 and u32(table) in rows: tables.add(table)
+    missing = collections.defaultdict(list)
+    for table, after in zip(ordered := sorted(tables), ordered[1:] + [0x72F000]):
+        for place in range(table, after, 4):
+            if (f := u32(place)) not in rows: break
+            if f < 0x690000 and f not in known and not rows[f].startswith("Std_"): missing[f].append(f"{rows[f]} ({f:#x}) in table {table:#x}")
+    return [w[0] for _, w in sorted(missing.items())], len(tables)
 def casts_around_the_header():
     """Places of the original's data that our sources make an address of by themselves, past game_data.h and game_text.h. (Places of functions are another matter: unknown_places.)"""
     found = []
@@ -65,6 +84,7 @@ def main():
     ours, original = same_to_windows(); tell(ours == original, f"Windows treats its window as the original's: version {ours[0]}, looks after the screen's size itself: {ours[1]}" + ("" if ours == original else f"; the original {original}"))
     wrong = joins_sessions(); tell(not wrong, f"records, plays back and lets a made-up player in: {'; '.join(wrong) or 'every hook finds its place'}")
     places = unknown_places(); tell(not places, f"places of the original's code without a function of ours: {', '.join(places) or 'none'}")
+    holes, count = holes_in_tables(); tell(not holes, f"functions in {count} tables without one of ours: {', '.join(holes) or 'none'}")
     around = casts_around_the_header(); tell(not around, f"places of its data that do not go through game_data.h: {', '.join(around) or 'none'}")
     answer = refuses_without_steam()
     if answer is None: print("note Steam is running, so how it refuses without Steam is not checked")

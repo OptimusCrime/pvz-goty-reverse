@@ -45,6 +45,7 @@
 | `python tools/build.py pvz`, `tools/check_own_program.py` | the program of its own (`docs/own_program.md`) and its checks without playing; it needs a running Steam that says the game is owned |
 | `python tools/play_both.py own`, `tools/play_game.py own` | the same levels and games with that program, none of the original's code left |
 | `python tools/play_recording.py [name]` | the original's recordings played back by that program, all checksums compared; needs Steam, shows nothing without `--show` |
+| `python tools/crash.py`, `tools/where.py`, `tools/looks.py` | that program when it goes wrong: names for the places in its `stopped:` lines; where a running one is; the records of two playbacks field by field |
 | `python tools/build.py unpack_check`, `tools/unpack_original.py`, `tools/check_unpacking.py` | pictures, sounds and packed definitions of `main.pak` with today's png, jpeg, zlib and Tremor against the original's |
 | `python tools/guard.py` | is anything of the game in the repository? |
 | `python tools/check_observer.py` | check the hooks on our own program |

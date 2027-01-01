@@ -3,7 +3,7 @@
 ## Current focus
 1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,410 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
    Still the original's: the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
-   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. Next: run it on a real screen, with the recordings; it needs Steam running (user, 2027-01-01).
+   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. With a running Steam it plays all 44 recordings, every checksum the same. Next: tables of functions of our own, then the places of the original's data.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -16,6 +16,10 @@
 
 ## Session log
 ### 2027-01-01: the program of its own
+- **`pvz.exe` plays (evening, Steam running): all 44 recordings of the made-up player, 9,001 updates each, every checksum the same as the original's.** On a hidden desktop; six of them also on the screen.
+- The biggest fault was in our own check: the original's start list has 319 entries, `check_globals.py` had begun in the middle of it (0x6D58FC in place of 0x6D5498), so the times of the introduction, the zombatar's colours, the marks in texts and the number for saved levels were all nothing. Found because the first recording showed the lawn at once. Now `start_values.cpp`, and the check covers the whole list.
+- The rest, one after the other: `docs/own_program.md`, "Recordings". `check_own_program.py` looks through all 192 tables for functions we do not have; `session.cpp` can name every recorded entry (`--entries`) and write the records of some updates (`--look`).
+- In the real game our DLL (4,415 functions) played levels 2 and 10 again, all the same.
 - **Decided by the user: it requires a running Steam that says the game is owned.** No switch to leave that out.
 - `pvz.exe` and `pvz_game.dll` (`src/own_program/`): reads texts, tables and the beginnings of variables from the player's copy; the original's code area holds only jumps to ours and `int 3`.
 - Emulator and hidden desktop only, nothing is `observed`. Steam was not running, so the program has only been seen to prepare itself and to refuse.

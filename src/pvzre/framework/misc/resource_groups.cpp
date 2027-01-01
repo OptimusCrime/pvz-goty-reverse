@@ -2,6 +2,7 @@
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
+#include "framework/containers/game_errors.h"
 #include "framework/misc/resource_shared.h"
 
 namespace pvzre {  // written elsewhere
@@ -189,6 +190,38 @@ void* ResourceManager_GetFont(ResourceManager* manager, const Text* id) {
     return font ? font->font : nullptr;
 }
 REPLACE(0x60F3C0, 4, ResourceManager_GetFont, ecx, s0)
+
+// For the program's own variables: what is not there is an error, except for what the program makes itself (and only if the manager allows that).
+namespace {
+constexpr std::uint32_t kNoPicture = 0x701D90, kNoSoundThere = 0x701DB0, kNoFont = 0x701DD0;  // "... resource not found: %s"
+constexpr std::uint32_t kResourceErrorTable = 0x702028, kResourceErrorKind = 0x70C62C;
+void ThrowMissing(ResourceManager* manager, std::uint32_t pattern, const Text* id) {
+    FailWith(manager, pattern, Letters(*id));
+    containers::ThrowError(Letters(manager->error), kResourceErrorTable, kResourceErrorKind);
+}
+bool MayBeMissing(const ResourceManager* manager, const Resource* resource) { return resource && manager->allowsMissing && resource->madeByProgram; }
+}  // namespace
+PictureRef* ResourceManager_GetImageThrow(ResourceManager* manager, PictureRef* result, const Text* id) {
+    const auto* const picture = FindIn<PictureResource>(manager->pictures, *id);
+    if (picture && (picture->picture.own || PictureOf(picture->picture))) return PictureRef_ConstructCopy(result, &picture->picture);
+    if (!MayBeMissing(manager, picture)) ThrowMissing(manager, kNoPicture, id);
+    return PictureRef_Construct(result, nullptr);
+}
+REPLACE(0x60F420, 8, ResourceManager_GetImageThrow, ecx, s0, s1)
+int ResourceManager_GetSoundThrow(ResourceManager* manager, const Text* id) {
+    const auto* const sound = FindIn<SoundResource>(manager->sounds, *id);
+    if (sound && sound->sound != kNoSound) return sound->sound;
+    if (!MayBeMissing(manager, sound)) ThrowMissing(manager, kNoSoundThere, id);
+    return kNoSound;
+}
+REPLACE(0x60F670, 4, ResourceManager_GetSoundThrow, ecx, s0)
+void* ResourceManager_GetFontThrow(ResourceManager* manager, const Text* id) {
+    const auto* const font = FindIn<FontResource>(manager->fonts, *id);
+    if (font && font->font) return font->font;
+    if (!MayBeMissing(manager, font)) ThrowMissing(manager, kNoFont, id);
+    return nullptr;
+}
+REPLACE(0x60F800, 4, ResourceManager_GetFontThrow, ecx, s0)
 
 bool ResourceManager_DeleteImage(ResourceManager* manager, const Text* id) { return ResourceManager_ReplaceImage(manager, id, nullptr); }
 REPLACE(0x60E550, 4, ResourceManager_DeleteImage, ecx, s0)

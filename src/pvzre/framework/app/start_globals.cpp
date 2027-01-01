@@ -1,7 +1,8 @@
 // The global objects of the game (docs/own_program.md, step 4). Compared with the original's list by tools/check_globals.py.
 //
 // Not built here: the HTTP transfer and the crash report, which are not rewritten; the list of lost memory, which only a report at the end reads; the library's record of the
-// player's language (0x7E3848), which goes away together with the original's C library; the numbers of the licence client, which nobody looked at.
+// player's language (0x7E3848), which goes away together with the original's C library; the numbers of the licence client, which nobody looked at;
+// a second list of two marks for texts (0x72CE90) and a stopwatch (0x76A828), which nothing reads.
 // The original also notes for each object how it ends. A program that closes gives its memory and its files back without that.
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
@@ -9,6 +10,7 @@
 #include "game_data.h"
 #include "framework/app/start_globals.h"
 #include "framework/misc/text_shared.h"
+#include "game/app/start_values.h"
 
 namespace pvzre {  // written elsewhere
 struct PackInterface; PackInterface* PakInterface_Construct(PackInterface* archives);
@@ -44,10 +46,10 @@ void BuildGlobals() {
     *At<Colour>(0x7AACB8) = {0, 0, 0, kFull};
     *At<Colour>(0x7AACA8) = {kFull, kFull, kFull, kFull};
 
-    // The letters waiting to be drawn (framework/graphics/font_draw.cpp): only their colour has a beginning.
-    constexpr std::uint32_t kDrawings = 0x7AACC8, kDrawingSize = 0x38, kColourOfDrawing = 0x20;
+    // The letters waiting to be drawn (framework/graphics/font_draw.cpp; turned ones: Text_DrawWithTransform): only their colour has a beginning.
+    constexpr std::uint32_t kDrawings = 0x7AACC8, kTurnedDrawings = 0x732828, kDrawingSize = 0x38, kColourOfDrawing = 0x20;
     constexpr int kMostDrawings = 0x1000;
-    for (int i = 0; i < kMostDrawings; ++i) *At<Colour>(kDrawings + kDrawingSize * i + kColourOfDrawing) = {0, 0, 0, kFull};
+    for (const std::uint32_t list : {kDrawings, kTurnedDrawings}) for (int i = 0; i < kMostDrawings; ++i) *At<Colour>(list + kDrawingSize * i + kColourOfDrawing) = {0, 0, 0, kFull};
 
     Global_Picture(At<void>(0x7AAC70));
     CriticalSection_Construct(At<void>(0x7AAC58));
@@ -60,5 +62,6 @@ void BuildGlobals() {
     Global_NumbersByText(At<void>(0x7E2D38));
     SharedCache_Construct(At<SharedCache>(0x7E37E0));
     Global_Archives(At<void>(0x7E3A18));
+    SetStartValues();
 }
 }  // namespace pvzre
