@@ -13,10 +13,11 @@ void File_MakeFolders(const Text* path);
 void SexyAppBase_Destruct(Program* program);
 void Random_CountForbidden(bool leaves);
 namespace {
-struct NumberNode { NumberNode *left, *above, *right; int value; bool black, isEnd; };
+struct NumberNode { NumberNode *left, *above, *right; std::intptr_t value; bool black, isEnd; };
 using NumberSet = Tree<NumberNode>;
+static_assert(containers::kSameNodes<NumberNode, containers::IdSet> && containers::kSameNodes<NumberNode, containers::NumberSet>);
 inline void Numbers_Construct(NumberSet* set, const void* order, const void* memory) { return Same<void>(containers::IdSet_Construct, set, order, memory); }
-inline void Numbers_Add(NumberSet* set, void* result, const int* number) { return Same<void>(containers::IdSet_Add, set, result, number); }
+inline void Numbers_Add(NumberSet* set, void* result, const std::intptr_t* number) { return Same<void>(containers::IdSet_Add, set, result, number); }
 inline void Numbers_Clear(NumberSet* set) { return Same<void>(containers::NumberSet_FreeAll, set); }
 inline void Numbers_FreeOwner(NumberSet* set) { return Same<void>(containers::Block_FreePointed, set); }
 
@@ -24,8 +25,8 @@ struct LocalNumbers : NumberSet {
     LocalNumbers() { char order, memory; Numbers_Construct(this, &order, &memory); }
     LocalNumbers(const LocalNumbers&) = delete; LocalNumbers& operator=(const LocalNumbers&) = delete;
     ~LocalNumbers() { Numbers_Clear(this); Numbers_FreeOwner(this); }
-    int Smallest() const { return end->left->value; }
-    int Largest() const { return end->right->value; }
+    int Smallest() const { return static_cast<int>(end->left->value); }
+    int Largest() const { return static_cast<int>(end->right->value); }
 };
 
 // The three functions of version.dll, looked up once.
@@ -86,7 +87,8 @@ int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes) {
             isOne = Library_ScanOne(found.name, Letters(pattern), &number) == 1;
         }
         struct { void* owner; void* node; bool isNew; } added;
-        if (isOne) Numbers_Add(&numbers, &added, &number);
+        const std::intptr_t key = number;
+        if (isOne) Numbers_Add(&numbers, &added, &key);
     } while (Call<int>(kFindNext, search, &found) != 0);
     Call<int>(kFindClose, search);
     if (static_cast<int>(numbers.count) > kept - 1 && removes) {

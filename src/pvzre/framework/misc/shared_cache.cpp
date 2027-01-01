@@ -17,6 +17,7 @@ struct EntryNode { EntryNode *left, *parent, *right; std::uint8_t* entry; void* 
 struct EntryMap { void* owner; int unused[5]; EntryNode* end; std::uint32_t count; };
 struct EntryPlace { void* owner; EntryNode* node; };
 struct AddedEntry { EntryPlace place; bool isNew; };
+static_assert(containers::kSameNodes<EntryNode, containers::IntMap> && containers::kSameNodes<EntryNode, containers::NumberMap>);
 struct OpenEntry { std::uint8_t* entry; void* handle; };
 struct SharedCache {
     void* lock[6];     // Windows: a critical section

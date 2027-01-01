@@ -9,7 +9,7 @@ struct DataElement;
 enum class Encoding : int;
 enum class LetterResult : int;
 struct FontResource;
-struct FoundFile;
+namespace windows { struct FoundFile; }
 struct ListElement;
 struct PackFile;
 struct PackSearch;
@@ -33,8 +33,8 @@ struct ArchiveTable {
     Entry<char*(char* room, int letters, PackFile* file)> DefaultReadLine;    // 0x20
     Entry<char*(char* room, int letters, PackFile* file)> ReadLine;           // 0x24
     Entry<int(PackFile* file)> AtEnd;                                         // 0x28
-    Entry<PackSearch*(const char* pattern, FoundFile* found)> FindFirstFile;  // 0x2c
-    Entry<int(PackSearch* search, FoundFile* found)> FindNextFile;            // 0x30
+    Entry<PackSearch*(const char* pattern, windows::FoundFile* found)> FindFirstFile;  // 0x2c
+    Entry<int(PackSearch* search, windows::FoundFile* found)> FindNextFile;            // 0x30
     Entry<int(PackSearch* search)> FindClose;                                 // 0x34
 };
 

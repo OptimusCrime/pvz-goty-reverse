@@ -12,8 +12,8 @@ inline void FileMap_ConstructSecond(FileMap* map) { return Same<void>(containers
 inline void NumberList_Construct(NumberList* list) { return Same<void>(containers::AddressVector_ConstructEmpty, list); }
 inline void IntMap_Free(FileMap* map) { return Same<void>(containers::GameNumberMap_FreeAll, map); }
 inline void FileMap_EraseSubtree(void* node) { containers::GameNumberMap_FreeBelow(static_cast<containers::NumberMap::Node*>(node)); }
-inline int* FileMap_FirstValue(FileMap* map, const int* number) { return Same<int*>(containers::GameNumberMap_FindOrAdd, map, number); }
-inline int* FileMap_SecondValue(FileMap* map, const int* number) { return Same<int*>(containers::GameIntMap_FindOrAdd, map, number); }
+inline std::intptr_t* FileMap_FirstValue(FileMap* map, const std::intptr_t* number) { return Same<std::intptr_t*>(containers::GameNumberMap_FindOrAdd, map, number); }
+inline std::intptr_t* FileMap_SecondValue(FileMap* map, const std::intptr_t* number) { return Same<std::intptr_t*>(containers::GameIntMap_FindOrAdd, map, number); }
 
 using ReadError = LibraryError;  // what a reader throws when there is nothing more
 inline constexpr GamePlace<void> g_readErrorTable{0x6EE4F8};
@@ -147,7 +147,7 @@ void SavedFileMaps_Reset(PlayerFile* file) {
     }
     file->list.last = file->list.first;
     file->nextRecord = 1;
-    const int none = 0;
+    const std::intptr_t none = 0;
     *FileMap_FirstValue(&file->records, &none) = 0;
     *FileMap_SecondValue(&file->numbers, &none) = 0;
 }

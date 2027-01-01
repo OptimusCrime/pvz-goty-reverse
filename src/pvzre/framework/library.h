@@ -96,7 +96,6 @@ ORIGINAL(0x69FE08, void*, Library_ErrorConstructWithWords, (void* error, const c
 ORIGINAL(0x69FE78, void*, Library_ErrorCopy, (void* error, const void* from), STACK(1) REG(ecx, 0))
 ORIGINAL(0x69FED5, void, Library_ErrorDestruct, (void* error), REG(ecx, 0))
 ORIGINAL(0x6A7576, void, Library_Throw, (void* error, const void* kind), STACK(1) STACK(0))
-ORIGINAL(0x6C0C00, void*, Library_CastTo, (void* object, int offset, const void* from, const void* to, int throws), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
 }  // namespace pvzre
 
 #ifdef PVZRE_OWN_PROGRAM

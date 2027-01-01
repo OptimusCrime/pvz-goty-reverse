@@ -60,8 +60,8 @@ bool Pictures_LoadGroup(ResourceManager* manager, const Text* group) {
         SexyAppBase_ResourceError(&TheApp(), true);
         return false;
     }
-    char added[12];
-    GroupSet_FindOrInsert(added, &manager->loadedGroups, group);
+    containers::StringSet::Added added;
+    GroupSet_FindOrInsert(&added, &manager->loadedGroups, group);
     return true;
 }
 REPLACE(0x5215C0, 0, Pictures_LoadGroup, eax, edi)

@@ -11,7 +11,7 @@ namespace pvzre {
 namespace definitions {
 inline void* AttributeMap_Construct(void* map) { return Same<void*>(containers::GameStringMap_ConstructAgain, map); }
 inline void AttributeMap_Free(void* map) { return Same<void>(containers::GameStringMap_FreeAll, map); }
-inline void* PictureMap_FindOrAdd(void* map, void* result, const void* entry) { return Same<void*>(containers::GameStringIntMap_AddAgain, map, result, entry); }
+inline void* PictureMap_FindOrAdd(void* map, containers::StringIntMap::Added* result, const void* entry) { return Same<void*>(containers::GameStringIntMap_AddAgain, map, result, entry); }
 
 namespace {
 constexpr int kToTheEnd = -1;
@@ -102,8 +102,8 @@ void Resources_EnterPicture(ResourceManager* manager, const Text* name, const Pi
     struct Entry { OwnText name; Resource* record; } entry;
     String_AssignPart(&entry.name, name, 0, kToTheEnd);
     entry.record = record;
-    char added[12];
-    PictureMap_FindOrAdd(&manager->pictures, added, &entry);
+    containers::StringIntMap::Added added;
+    PictureMap_FindOrAdd(&manager->pictures, &added, &entry);
 }
 REPLACE_VOID(0x5216B0, 8, Resources_EnterPicture, s0, edi, s1)
 }  // namespace definitions

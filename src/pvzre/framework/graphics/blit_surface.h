@@ -5,6 +5,7 @@
 #include "game_data.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/library.h"
+#include "framework/graphics/kind_of.h"
 
 namespace pvzre {
 // What DirectDraw tells of a surface; only the parts that are asked for.
@@ -42,10 +43,7 @@ void* DDImage_GetSurface(SurfacePicture* picture);
 void DDImage_DeleteAllNonSurfaceData(SurfacePicture* picture);
 bool DDImage_CheckImage3D(SurfacePicture* picture);
 
-inline SurfacePicture* AsSurfacePicture(void* picture) {
-    const auto pictureKind = GameAddress(0x72D494), surfaceKind = GameAddress(0x72D2D4);
-    return static_cast<SurfacePicture*>(Library_CastTo(picture, 0, pictureKind, surfaceKind, 0));
-}
+inline SurfacePicture* AsSurfacePicture(void* picture) { return static_cast<SurfacePicture*>(PictureOnSurface(picture)); }
 // Held as long as the pixels are used.
 class SurfaceLock {
 public:

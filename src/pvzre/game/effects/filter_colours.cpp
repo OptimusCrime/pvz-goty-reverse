@@ -14,8 +14,9 @@ struct FilterPlace { void* owner; FilterNode* node; };
 struct FilterMap { void* owner; int unused[5]; FilterNode* head; int count; };
 struct FilterPair { MemoryPicture* from; MemoryPicture* copy; };
 static_assert(In32Bits(sizeof(FilterMap) == 0x20));
+static_assert(containers::kSameNodes<FilterNode, containers::NumberMap>);
 inline constexpr GamePlace<FilterMap> g_filterCopies{0x732640};  // one for each kind
-inline void* FilterMap_Insert(FilterMap* map, void* result, const FilterPair* pair) { return Same<void*>(containers::GameNumberMap_AddAgain, map, result, pair); }
+inline void* FilterMap_Insert(FilterMap* map, containers::NumberMap::Added* result, const FilterPair* pair) { return Same<void*>(containers::GameNumberMap_AddAgain, map, result, pair); }
 inline void FilterMap_EraseBranch(FilterNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }
 
 namespace {
@@ -131,8 +132,8 @@ void* Filter_GetPicture(int kind, void* picture) {
     if (found != map->head && found->from == from) return found->copy;
     MemoryPicture* const copy = Filter_MakeImage(from, kind);
     const FilterPair pair{from, copy};
-    int result[3];  // where it was put in, and whether it was new
-    FilterMap_Insert(map, result, &pair);
+    containers::NumberMap::Added added;
+    FilterMap_Insert(map, &added, &pair);
     return copy;
 }
 REPLACE(0x44BA30, 0, Filter_GetPicture, eax, s0)

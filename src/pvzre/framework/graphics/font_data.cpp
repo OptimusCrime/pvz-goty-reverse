@@ -18,6 +18,7 @@ constexpr GameTextAt kUndefinedLayer{0x6FD998};
 
 using DefineMap = Tree<Text, Element*>;
 using LayerMap = Tree<Text, FontLayer*>;
+static_assert(containers::kSameNodes<LayerMap::Node, containers::StringIntMap>);
 using LetterMap = Tree<char, char>;
 static_assert(In32Bits(offsetof(LayerMap::Node, value) == 0x28));
 

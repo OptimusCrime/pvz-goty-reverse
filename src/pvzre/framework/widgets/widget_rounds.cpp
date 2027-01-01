@@ -3,6 +3,7 @@
 #include "framework/tables/widget_tables.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
+#include "framework/graphics/kind_of.h"
 
 namespace pvzre {
 using Node = ChainNode<Widget*>;
@@ -158,7 +159,7 @@ bool WidgetManager_Draw(WidgetManager* manager) {
     manager->overlays.behind = manager->overlays.first;
     PaperCopy screen(manager->picture);
     manager->drawingOn = &screen;
-    void* picture = Library_CastTo(manager->picture, 0, g_pictureKind, g_cardPictureKind, 0);
+    void* const picture = PictureOnSurface(manager->picture);
     const bool locked = picture && CallVirtual(picture, &SurfacePictureTable::LockSurface);
     if (marked > 0) {
         PaperCopy moved(static_cast<const Graphics*>(&screen));

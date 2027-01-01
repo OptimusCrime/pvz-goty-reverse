@@ -51,7 +51,8 @@ inline const int& KeyOf(const MusicRecord& record) { return record.song; }
 
 struct LetterKey { signed char letter; unsigned char others[3]; };         // the others do not count
 inline bool operator<(const LetterKey& a, const LetterKey& b) { return a.letter < b.letter; }
-using NumberMap = Tree<Pair<std::uintptr_t, int>, Smaller>;                // also for addresses
+// What lies in the maps below is a word: a number, or the address of something. The original's linker made one function of both where their code was the same.
+using NumberMap = Tree<Pair<std::uintptr_t, std::intptr_t>, Smaller>;
 using KerningMap = Tree<Pair<LetterKey, int>, Smaller>;
 struct CharData {                                                          // of a letter in a font
     Rect picture; Shift offset; KerningMap kernings; int width, order;
@@ -60,16 +61,16 @@ struct CharData {                                                          // of
 };
 
 using NumberSet = Tree<std::uintptr_t, Smaller>;                          // mostly of addresses
-using IdSet = Tree<int, Smaller>;
+using IdSet = Tree<std::intptr_t, Smaller>;                               // of numbers; freed by the function for NumberSet
 using LetterMap = Tree<Pair<signed char, char>, Smaller>;
-using IntMap = Tree<Pair<int, int>, Smaller>;
+using IntMap = Tree<Pair<std::intptr_t, std::intptr_t>, Smaller>;          // also by the addresses of pictures, which the original compares as if they had a sign
 using FallingMap = Tree<Pair<int, int>, Larger>;
 using SizeMap = Tree<Pair<int, Shift>, Smaller>;
 using WindowMap = Tree<Pair<std::uintptr_t, Rect>, Smaller>;
 using LetterRectMap = Tree<Pair<signed char, Rect>, Smaller>;
 using LeakMap = Tree<Pair<std::uintptr_t, LeakRecord>, Smaller>;
 using StringSet = Tree<String, SmallerNoCase>;
-using StringIntMap = Tree<Pair<String, int>, SmallerText>;
+using StringIntMap = Tree<Pair<String, std::intptr_t>, SmallerText>;
 using StringBoolMap = Tree<Pair<String, bool>, SmallerText>;
 using StringDoubleMap = Tree<Pair<String, double>, SmallerText>;
 using SymbolMap = Tree<Pair<NumberPair, String>, SmallerPair<Smaller>>;
@@ -84,6 +85,10 @@ using CharDataMap = Tree<Pair<signed char, CharData>, Smaller>;
 using PakMap = Tree<Pair<String, PakFile>, SmallerText>;
 using PlayerMap = Tree<Pair<String, PlayerRecord>, SmallerNoCase>;         // by name
 inline IntMap& g_pictureNumbers = GameVariable<IntMap>(0x7E3EF4);  // the numbers pictures have in a saved game
+
+// Nodes that other areas describe with records of their own: as large as the ones here, in 64 bits too.
+template <class Theirs, class Map> inline constexpr bool kSameNodes = sizeof(Theirs) == sizeof(typename Map::Node);
+static_assert(kSameNodes<StringBoolMap::Node, StringIntMap> && kSameNodes<NumberMap::Node, IntMap> && kSameNodes<IdSet::Node, NumberSet>);  // the head of the one is made or freed by the functions of the other
 
 // Where the original looks for the colour and the mark of the head.
 template <class Map> inline constexpr Size kColourAt = offsetof(typename Map::Node, isBlack);

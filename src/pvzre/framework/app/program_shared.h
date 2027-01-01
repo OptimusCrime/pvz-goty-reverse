@@ -15,7 +15,7 @@
 namespace pvzre {
 using namespace base;
 using WindowManager = WidgetManager;
-using DialogMap = misc::Map<Dialog*, int>;
+using DialogMap = misc::Map<Dialog*, std::intptr_t>;
 struct PropertiesParser;
 struct DrawDevice {
     char unknown0[0x34];

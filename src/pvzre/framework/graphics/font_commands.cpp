@@ -34,6 +34,7 @@ Text* File_GetFullPath(Text* result, const Text* path);
 namespace pvzre::graphics {
 namespace {
 using DefineMap = Tree<Text, Element*>;
+static_assert(containers::kSameNodes<DefineMap::Node, containers::StringIntMap>);
 struct NamedText { Text name, value; };
 struct LetterPair { char from, to; };
 struct LetterNumber { char letter; int number; };
@@ -63,7 +64,7 @@ inline void Defines_Erase(void* map, TreePlace<DefineMap::Node>* after, void* ow
 inline void Defines_Add(void* map, TreeAdded<DefineMap::Node>* added, const NamedElement* element) { return Same<void>(containers::StringIntMap_Add, map, added, element); }
 inline void Mapped_Add(FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair) { return Same<void>(containers::LetterMap_Add, map, added, pair); }
 inline void Kerning_Add(Tree<char, int>* map, TreeAdded<Tree<char, int>::Node>* added, const LetterNumber* distance) { return Same<void>(containers::KerningMap_Add, map, added, distance); }
-inline void Settings_Add(Tree<int, int>* map, TreeAdded<Tree<int, int>::Node>* added, const NamedText* setting) { return Same<void>(containers::StringMap_Add, map, added, setting); }
+inline void Settings_Add(Tree<Text, Text>* map, TreeAdded<Tree<Text, Text>::Node>* added, const NamedText* setting) { return Same<void>(containers::StringMap_Add, map, added, setting); }
 
 struct OwnTexts : Row<Text> {
     OwnTexts() { Texts_Construct(this); }
@@ -287,7 +288,7 @@ bool AddSettings(Line& line) {
         NamedText setting;
         String_Copy(&setting.name, &names.first[i]);
         String_Copy(&setting.value, &values.first[i]);
-        TreeAdded<Tree<int, int>::Node> added;
+        TreeAdded<Tree<Text, Text>::Node> added;
         Settings_Add(&layer->settings, &added, &setting);
         String_Free(&setting.value);
         String_Free(&setting.name);

@@ -14,6 +14,7 @@
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
+#include "framework/graphics/kind_of.h"
 
 namespace pvzre {  // written elsewhere
 namespace definitions { void Picture_FreeAnimData(graphics::AnimInfo* cells); }
@@ -71,8 +72,6 @@ struct SharedImageRef { SharedImage* shared; Image* own; bool deletesOwn; };  //
 inline Colour& g_white = GameVariable<Colour>(0x7AACA8);
 inline Image& g_noImage = GameVariable<Image>(0x7AAC70);  // what a canvas without a picture draws on
 
-inline constexpr GamePlace<const void> g_imageKind{0x72D494};
-
 // Parts of the library and of other areas that stay calls.
 inline Row<int>* Numbers_Construct(Row<int>* row) { return Same<Row<int>*>(containers::IntVector_Construct, row); }
 inline Row<int>* Numbers_ConstructCopy(Row<int>* row, const Row<int>* from) { return Same<Row<int>*>(containers::IntVector_ConstructCopy, row, from); }
@@ -85,7 +84,7 @@ inline void States_RemoveLast(Chain<GraphicsState>* list) { return Same<void>(co
 inline void AnimInfo_Destruct(AnimInfo* animation) { return Same<void>(definitions::Picture_FreeAnimData, animation); }
 
 // The object if it is a picture of the graphics card's side, else nothing.
-inline Image* AsCardImage(const Image* image) { return static_cast<Image*>(Library_CastTo(const_cast<Image*>(image), 0, g_imageKind, g_cardPictureKind, 0)); }
+inline Image* AsCardImage(const Image* image) { return static_cast<Image*>(PictureOnSurface(image)); }
 inline bool DDImage_CheckImage3D(Image* image) { return Same<bool>(static_cast<bool (*)(SurfacePicture*)>(pvzre::DDImage_CheckImage3D), image); }
 inline const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
 inline void MakeEmpty(Text& text) {

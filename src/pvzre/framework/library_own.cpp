@@ -177,9 +177,5 @@ void Library_Throw(void* error, const void* kind) {
     std::snprintf(words, sizeof words, "error of the kind %p, table %#x", kind, static_cast<ExceptionRecord*>(error)->table);
     throw std::runtime_error(words);
 }
-// What dynamic_cast calls. It reads the descriptions of the game's classes beside their tables; the compiler still lays them out as in 2010.
-void* Library_CastTo(void* object, int offset, const void* from, const void* to, int throws) {
-    return __RTDynamicCast(object, offset, const_cast<void*>(from), const_cast<void*>(to), throws);
-}
 }  // namespace pvzre
 #endif  // PVZRE_OWN_PROGRAM

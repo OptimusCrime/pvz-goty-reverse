@@ -163,7 +163,7 @@ class Widgets:
         def fresh(x): self.labels[x.ecx] = f"fresh {len(self.b.outside)}"; self.note(f"fresh paper({x.arg(0):#x})"); x.write(x.ecx, bytes(0x78)); x.ret(x.ecx, 4)
         kinds = m.alloc(0x200); self.canvas = m.alloc(0x40); m.put(self.canvas, kinds); self.card = m.alloc(4); self.cast = m.alloc(4); self.b.silent |= set()
         m.put(kinds + 0xBC, self.stub(lambda x: (lambda bit: (self.note("picture lock"), x.ret(0xABCD00 | bit)))(self.bit()))); m.put(kinds + 0xC0, self.stub(lambda x: (self.note("picture unlock"), x.ret(0))))
-        def kind_of(x): self.note(f"kind({', '.join(hex(x.arg(i)) for i in range(5))})"); x.ret(x.arg(0) if x.u32(self.cast) else 0)
+        def kind_of(x): self.note(f"is {x.arg(0):#x} a {x.arg(3):#x}"); x.ret(x.arg(0) if x.u32(self.cast) else 0)
         quiet(0x6C0C00, kind_of); quiet(0x5E0E00, lambda x: (self.note(f"by card? {x.ecx:#x}"), x.ret(0xABCD00 | x.u32(self.card) & 1)))
         quiet(0x5BAF20, system); quiet(0x59E760, fresh)
         self.width, self.height = m.alloc(4), m.alloc(4); quiet(0x5A12C0, lambda x: x.ret(x.u32(self.width) + (x.ecx >> 8 & 7))); quiet(0x5A12E0, lambda x: x.ret(x.u32(self.height) + (x.ecx >> 8 & 7)))

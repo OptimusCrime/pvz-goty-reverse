@@ -32,7 +32,7 @@ struct NamedElement { Text name; Element* value; };
 struct FontData;
 struct FontLayer {
     FontData* data;
-    Tree<int, int> settings;  // texts by name; nothing looks into it
+    Tree<Text, Text> settings;  // texts by name; nothing looks into it
     Text name;
     Row<Text> requiredTags, excludedTags;
     CharMap letters;

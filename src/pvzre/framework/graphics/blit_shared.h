@@ -9,6 +9,7 @@
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
+#include "framework/graphics/kind_of.h"
 
 namespace pvzre {
 
@@ -20,17 +21,13 @@ constexpr std::uint32_t kPictureEnd = 0x4BEEFADE;  // a mark behind the last pix
 constexpr int kPaletteSize = 256;
 constexpr std::uint32_t kRedBlue = 0xFF00FF, kGreen = 0xFF00, kSolid = 0xFF000000;
 
-
 template <class T> T* NewBlock(std::uint32_t count) { return static_cast<T*>(Library_NewArray(count * sizeof(T))); }
 template <class T> void FreeBlock(T*& block) {
     Library_DeleteArray(const_cast<void*>(static_cast<const void*>(block)));
     block = nullptr;
 }
 // The picture as one in memory; nothing if it is of another kind.
-inline MemoryPicture* AsMemoryPicture(void* picture) {
-    const auto pictureKind = GameAddress(0x72D494), memoryKind = GameAddress(0x72D2B4);
-    return static_cast<MemoryPicture*>(Library_CastTo(picture, 0, pictureKind, memoryKind, 0));
-}
+inline MemoryPicture* AsMemoryPicture(void* picture) { return static_cast<MemoryPicture*>(PictureInMemory(picture)); }
 inline void* CardOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x30); }  // what draws with 3D
 inline ScreenInterface* InterfaceOf(void* app) { return *reinterpret_cast<ScreenInterface**>(static_cast<char*>(app) + 0x3A0); }
 // Colours added up stop at the brightest: a table for 0 to 511.

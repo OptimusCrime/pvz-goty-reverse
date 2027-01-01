@@ -37,7 +37,6 @@ enum class Pointer : int { Arrow = 0, Hand = 1, Pulling = 2, Text = 3 };
 #define THIS_AND(address, result, name, parameters, places) ORIGINAL(address, result, name, parameters, places REG(ecx, 0))
 inline void Paper_Box(Graphics* paper, const Rect* place, Picture* picture) { return Same<void>(graphics::Graphics_DrawImageBox, paper, place, picture); }
 inline void Paper_BoxPart(Graphics* paper, const Rect* part, const Rect* place, Picture* picture) { return Same<void>(graphics::Graphics_DrawImageBoxPart, paper, part, place, picture); }
-inline constexpr GamePlace<const void> g_pictureKind{0x72D2B4}, g_cardPictureKind{0x72D2D4};
 inline bool Program_DrawsByCard(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 Widget* Widget_Construct(Widget* widget);
 inline void* SystemFont_Construct(void* room, App* app, const Text* name, int size, int bold, bool script, bool slanted, bool underlined) { return Same<void*>(graphics::SysFont_ConstructForApp, room, app, name, size, bold, script, slanted, underlined); }

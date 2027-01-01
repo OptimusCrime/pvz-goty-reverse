@@ -55,7 +55,7 @@ struct Program {
     bool hasInternet;                         // 0x11c
     char letters[0x200];                      // 0x11d: which byte stands for which letter
     WidgetManager* windows;                   // 0x320
-    misc::Map<Dialog*, int> dialogs;                        // 0x324
+    misc::Map<Dialog*, std::intptr_t> dialogs;              // 0x324
     base::Ring<Dialog*> dialogRing;        // 0x344
     std::uint32_t thread;                     // 0x360
     bool crashed;                             // 0x364
@@ -206,7 +206,7 @@ struct Program {
     base::Shape shape;                              // 0x68c
     misc::Map<WideText> texts;          // 0x694
     misc::Map<bool> switches;                 // 0x6b4
-    misc::Map<int> numbers;                   // 0x6d4
+    misc::Map<std::intptr_t> numbers;         // 0x6d4
     misc::Map<double> reals;                  // 0x6f4
     misc::AnyMap lists;                       // 0x714: of texts
     ResourceManager* resources;               // 0x734

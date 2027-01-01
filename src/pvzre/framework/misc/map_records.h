@@ -4,7 +4,7 @@
 
 namespace pvzre::misc {
 inline bool Less(const Text& a, const Text& b);  // text_maps.h
-inline bool Less(int a, int b) { return a < b; }
+inline bool Less(std::intptr_t a, std::intptr_t b) { return a < b; }
 
 // The node behind this one in the order of the keys.
 template <class AnyNode> AnyNode* NodeBehind(AnyNode* at) {
@@ -21,7 +21,7 @@ template <class Value, class Key = Text> struct Node {
     Node *left, *above, *right;  // of the ring node: first, root, last
     alignas(alignof(Value)) Key key;
     Value value;
-    alignas(4) bool black; bool isEnd;
+    alignas(void*) bool black; bool isEnd;
     Node* Next() { return NodeBehind(this); }
 };
 template <class Value, class Key = Text> struct Map {

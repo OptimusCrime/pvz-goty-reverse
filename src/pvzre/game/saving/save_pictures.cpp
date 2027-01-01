@@ -6,8 +6,8 @@
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
-struct PictureNumberNode { PictureNumberNode* left; PictureNumberNode* parent; PictureNumberNode* right; void* picture; int number; bool black, end; };
-static_assert(In32Bits(sizeof(PictureNumberNode) == 0x18));
+struct PictureNumberNode { PictureNumberNode* left; PictureNumberNode* parent; PictureNumberNode* right; void* picture; std::intptr_t number; bool black, end; };
+static_assert(In32Bits(sizeof(PictureNumberNode) == 0x18) && containers::kSameNodes<PictureNumberNode, containers::IntMap>);
 struct PicturePlace { void* tree; PictureNumberNode* node; };  // a place in the tree, as the original's library hands it on
 struct PictureTree { void* own; int unused[5]; PictureNumberNode* head; int size; };
 inline PictureTree& g_pictureNumbers = GameVariable<PictureTree>(0x7E3EF4);
@@ -17,7 +17,7 @@ constexpr int kPictures = 0x36F;                                      // also th
 
 inline void PictureMap_Construct() { containers::PictureNumbers_Construct(); }
 inline void PictureTree_EraseSubtree(PictureNumberNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }
-inline int* PictureMap_ValueOf(void** picture) { return Same<int*>(containers::PictureNumbers_FindOrAdd, picture); }
+inline std::intptr_t* PictureMap_ValueOf(void** picture) { return Same<std::intptr_t*>(containers::PictureNumbers_FindOrAdd, picture); }
 inline void PictureMap_Find(PicturePlace* result, void** picture) { return Same<void>(containers::PictureNumbers_Find, result, picture); }
 inline void PictureMap_EraseRange(PicturePlace* result, void* tree, PictureNumberNode* from, void* sameTree, PictureNumberNode* to) { pvzre::containers::PictureNumbers_EraseRange(reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(tree, from), containers::PlaceAt<containers::IntMap::Place>(sameTree, to)); }
 
@@ -49,7 +49,7 @@ int SyncPicture_NumberOf(void* picture) {
     }
     PicturePlace place;
     PictureMap_Find(&place, &picture);
-    return place.node == g_pictureNumbers.head ? kPictures : place.node->number;
+    return place.node == g_pictureNumbers.head ? kPictures : static_cast<int>(place.node->number);
 }
 REPLACE(0x48E100, 0, SyncPicture_NumberOf, s0)
 

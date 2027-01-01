@@ -21,11 +21,13 @@ namespace {
 template <class Value> struct Added { void* owner; Node<Value>* node; bool isNew; };
 struct TextPair { Text name; WideText value; };
 struct SwitchPair { Text name; bool value; };
-struct NumberPair { Text name; int value; };
+struct NumberPair { Text name; std::intptr_t value; };
 struct RealPair { Text name; alignas(8) double value; };
+static_assert(containers::kSameNodes<Node<std::intptr_t>, containers::StringIntMap> && containers::kSameNodes<Node<bool>, containers::StringBoolMap>);
+static_assert(containers::kSameNodes<Node<double>, containers::StringDoubleMap> && containers::kSameNodes<Node<WideText>, containers::WideStringMap>);
 inline void Texts_Add(Map<WideText>* map, Added<WideText>* result, const TextPair* pair) { return Same<void>(containers::WideStringMap_Add, map, result, pair); }
 inline void Switches_Add(Map<bool>* map, Added<bool>* result, const SwitchPair* pair) { return Same<void>(containers::StringBoolMap_Add, map, result, pair); }
-inline void Numbers_Add(Map<int>* map, Added<int>* result, const NumberPair* pair) { return Same<void>(containers::GameStringIntMap_Add, map, result, pair); }
+inline void Numbers_Add(Map<std::intptr_t>* map, Added<std::intptr_t>* result, const NumberPair* pair) { return Same<void>(containers::GameStringIntMap_Add, map, result, pair); }
 inline void Reals_Add(Map<double>* map, Added<double>* result, const RealPair* pair) { return Same<void>(containers::StringDoubleMap_Add, map, result, pair); }
 
 template <class Value> Value* Find(const Map<Value>& map, const Text& name) {
@@ -40,8 +42,8 @@ bool SexyAppBase_GetBoolean(Program* program, const Text* name, bool otherwise) 
 }
 REPLACE(0x5DDE30, 8, SexyAppBase_GetBoolean, ecx, s0, s1)
 int SexyAppBase_GetInteger(Program* program, const Text* name, int otherwise) {
-    const int* const value = Find(program->numbers, *name);
-    return value ? *value : otherwise;
+    const std::intptr_t* const value = Find(program->numbers, *name);
+    return value ? static_cast<int>(*value) : otherwise;
 }
 REPLACE(0x5DDEC0, 8, SexyAppBase_GetInteger, ecx, s0, s1)
 double SexyAppBase_GetDouble(Program* program, const Text* name, double otherwise) {
@@ -73,7 +75,7 @@ void SexyAppBase_SetString(Program* program, const Text* name, const WideText* v
 }
 REPLACE_VOID(0x5DE050, 8, SexyAppBase_SetString, ecx, s0, s1)
 namespace {
-template <class Pair, class Value, class Add> void Set(Map<Value>* map, const Text* name, Value value, Add add) {
+template <class Pair, class Value, class Add> void Set(Map<Value>* map, const Text* name, std::type_identity_t<Value> value, Add add) {
     Pair pair;
     String_Copy(&pair.name, name);
     pair.value = value;

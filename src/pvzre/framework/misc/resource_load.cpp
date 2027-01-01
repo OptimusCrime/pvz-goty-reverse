@@ -12,6 +12,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
+#include "framework/graphics/kind_of.h"
 
 namespace pvzre {  // written elsewhere
 struct SurfacePicture; SurfacePicture* DDImage_ReadFromCache(const Text* path, const Text* name);
@@ -230,9 +231,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         CallVirtual(made, &ImageFontTable::WriteToCache, &path, &name);
     }
-    const void* const kFont = GameAddress(0x72D370);
-    const void* const kPictureFont = GameAddress(0x72D2F0);
-    if (void* const withPicture = Library_CastTo(made, 0, kFont, kPictureFont, false)) {
+    if (void* const withPicture = FontOfPictures(made)) {
         constexpr int kData = 0x14, kIsReady = 0x88;
         void* const data = At<void*>(withPicture, kData);
         if (!data || !At<bool>(data, kIsReady)) {

@@ -18,8 +18,9 @@ struct Widget; struct WidgetManager; void WidgetManager_AddModal(WidgetManager* 
 struct Widget; struct WidgetManager; void WidgetManager_PopModal(WidgetManager* manager, Widget* widget);
 struct WidgetManager; void WidgetManager_ReleaseAll(WidgetManager* manager);
 namespace {
-struct DialogPair { int number; Dialog* dialog; };
-struct MapPlace { void* owner; Node<Dialog*, int>* node; };
+struct DialogPair { std::intptr_t number; Dialog* dialog; };
+struct MapPlace { void* owner; Node<Dialog*, std::intptr_t>* node; };
+static_assert(containers::kSameNodes<Node<Dialog*, std::intptr_t>, containers::IntMap>);
 struct RingPlace { void* owner; RingNode<Dialog*>* node; };
 struct AddedDialog { MapPlace place; bool isNew; };
 inline void Dialogs_Add(DialogMap* map, AddedDialog* result, const DialogPair* pair) { return Same<void>(containers::IntMap_Add, map, result, pair); }
