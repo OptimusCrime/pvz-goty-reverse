@@ -2,6 +2,7 @@
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
 #include <initializer_list>
 #include "framework/library.h"
+#include "game/app/trial.h"
 #include "game/object_calls.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -132,7 +133,6 @@ Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 // The program
 bool App_StartLevelOrLoad(App* app);
 void PauseDialog_Show(App* app);
-ORIGINAL(0x45B570, bool, App_IsTrial, (App* app), REG(esi, 0))
 struct Program; void SexyAppBase_ForgetLateTime(Program* program, bool alsoHoldBack);
 inline void App_ForgetLateTime(App* app, bool time) { return Same<void>(static_cast<void (*)(Program*, bool)>(pvzre::SexyAppBase_ForgetLateTime), app, time); }
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, void* name), STACK(1) REG(ecx, 0))
@@ -232,7 +232,6 @@ void Zombie_Remove(Zombie* zombie);
 void Zombie_FreeWithAttachment(Zombie* zombie);
 void ChallengeScreen_UpdateToolTip(ChallengeScreen* screen);
 void Store_BuyItem(StoreScreen* store, int item);
-ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Message_LayOut(Message* message);
 void Button_SetText(void* button, const Text* text);
 Text* UserDialog_SelectedName(void* place, Text* result);

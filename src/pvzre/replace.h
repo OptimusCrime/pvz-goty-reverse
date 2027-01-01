@@ -33,6 +33,7 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 #ifndef _M_IX86  // the standalone program on other systems: the functions alone, no bridges
 #define REPLACE(...)
 #define REPLACE_VOID(...)
+#define REPLACE_OWN(...)
 #else
 #pragma section(".repl$a", read)
 #pragma section(".repl$m", read)
@@ -80,6 +81,8 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 #define PV_KEEP_NOTHING()
 #define REPLACE(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_EAX, __VA_ARGS__)
 #define REPLACE_VOID(address, pops, ours, ...) PV_BRIDGE(address, pops, ours, PV_KEEP_NOTHING, __VA_ARGS__)
+// Only in the program of its own: a place of the original that leads to something else there. Without a result, and nothing taken off the stack.
+#define REPLACE_OWN(address, ours, ...) PV_BRIDGE(address, 0, ours, PV_KEEP_NOTHING, __VA_ARGS__)
 #define PV_BRIDGE(address, pops, ours, result, ...)                                                                   \
     __declspec(naked) void ours##_entry() {                                                                           \
         __asm pushad __asm mov ebp, esp PV_PUSH(__VA_ARGS__) __asm call ours __asm mov esp, ebp                       \

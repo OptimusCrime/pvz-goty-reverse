@@ -52,11 +52,17 @@ if(PVZRE_LIBRARIES)
     target_compile_definitions(unpack_check PRIVATE PVZRE_OWN_PROGRAM _CRT_SECURE_NO_WARNINGS)
     target_compile_options(unpack_check PRIVATE /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /permissive-)
     target_link_libraries(unpack_check PRIVATE png_part jpeg_part tremor_part)
-    # All our functions compiled as for the program of its own: no such program yet, but whatever breaks its side of a header is seen here.
-    file(GLOB_RECURSE OWN_SOURCES CONFIGURE_DEPENDS src/pvzre/framework/*.cpp src/pvzre/game/*.cpp)
-    add_library(own_parts STATIC EXCLUDE_FROM_ALL ${OWN_SOURCES})
-    target_include_directories(own_parts PRIVATE src src/pvzre)
-    target_compile_definitions(own_parts PRIVATE PVZRE_OWN_PROGRAM _CRT_SECURE_NO_WARNINGS)
-    target_compile_options(own_parts PRIVATE /MP4 /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /GS- /permissive-)
-    target_link_libraries(own_parts PRIVATE png_part jpeg_part tremor_part)
+    # The program of its own (docs/own_program.md): all our functions without the original's code. It plays only when Steam says that the game is owned.
+    file(GLOB_RECURSE OWN_SOURCES CONFIGURE_DEPENDS src/pvzre/framework/*.cpp src/pvzre/framework/*.h src/pvzre/game/*.cpp src/pvzre/game/*.h)
+    add_library(pvz_game SHARED EXCLUDE_FROM_ALL ${OWN_SOURCES}
+        src/own_program/game.cpp src/own_program/game.h src/own_program/player_copy.cpp src/own_program/player_copy.h src/own_program/steam.cpp src/own_program/steam.h)
+    target_include_directories(pvz_game PRIVATE src src/pvzre)
+    target_compile_definitions(pvz_game PRIVATE PVZRE_OWN_PROGRAM NOMINMAX _CRT_SECURE_NO_WARNINGS)
+    target_compile_options(pvz_game PRIVATE /MP4 /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /GS- /permissive-)
+    target_link_options(pvz_game PRIVATE /OPT:NOREF /OPT:NOICF /MAP)  # the map: where tools/own_dll.py finds the library's functions
+    target_link_libraries(pvz_game PRIVATE png_part jpeg_part tremor_part)
+    # It lies below the original's addresses, and its empty section over them.
+    add_executable(pvz WIN32 EXCLUDE_FROM_ALL src/own_program/main.cpp)
+    target_link_options(pvz PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO)
+    add_dependencies(pvz pvz_game)
 endif()

@@ -2,23 +2,19 @@
 """Whole levels twice in the emulator, once as the original and once with all our functions (src/pvzre) in place of its own, as Detours does it in the game.
 After every few updates all memory of both must be the same, byte by byte.
 
-  python tools/play_both.py [some] [updates] [--only=7,15,mode26]    levels 1 to 50 and modes 1 to 72; some = eight of them, --only = these; 4000 updates each if not said otherwise
+  python tools/play_both.py [some] [own] [updates] [--only=7,15,mode26]    levels 1 to 50 and modes 1 to 72; some = eight of them, --only = these; 4000 updates each if not said otherwise
+  own: the program of its own (pvz_game.dll), with none of the original's code left (own_dll.py)
 """
 import collections, os, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from unicorn import UC_HOOK_CODE
-import emulate, emutest
-from emutest import Dll, functions
+import emulate, own_dll
+from emutest import functions
 STEP = 20
 def prepare(what, ours):
     from world import World
-    m = World(mode=what[1]) if isinstance(what, tuple) else World(level=what); dll = Dll(); dll.load(m); m.calls = collections.Counter()
-    if ours:
-        for address, entry in dll.entries.items():
-            if address in m.stand_ins: continue  # absent in the emulator
-            m.write(address, b"\xe9" + struct.pack("<i", entry - address - 5))
-            at = dll.bodies.get(address, entry); m.u.hook_add(UC_HOOK_CODE, lambda u, a, n, x: m.calls.update((x,)), address, at, at)  # counted in ours: they call each other without the way over the original's address
-        emutest.SPECS.update(functions()); dll.stand_ins(m); m.u.ctl_flush_tb()  # what the emulator has a stand-in for (music) is not run by ours either
+    m = World(mode=what[1]) if isinstance(what, tuple) else World(level=what); m.calls = collections.Counter()
+    own_dll.prepare(m)
+    if ours: own_dll.join(m)
     m.begin()
     if not isinstance(what, tuple):
         for c, k in ((0, 1), (1, 0), (2, 5), (3, 8), (4, 3), (5, 17)):

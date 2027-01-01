@@ -1,4 +1,5 @@
 // The kind of program that the maker's games have in common, above the framework's: making it and taking it apart (re/framework_base.md).
+#include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -7,7 +8,6 @@ using namespace misc;
 Program* SexyAppBase_Construct(Program* program);
 void SexyAppBase_Destruct(Program* program);
 namespace {
-ORIGINAL(0x5FDA20, void*, Internet_Construct, (void* internet), REG(ecx, 0))
 constexpr int kProgramTable = 0x70346C, kListenerTable = 0x703618;
 Program*& g_ownProgram = *reinterpret_cast<Program**>(0x731DA0);
 const char* const& g_build = *reinterpret_cast<const char* const*>(0x7230D0);  // the number of the build in 8 letters, then its date

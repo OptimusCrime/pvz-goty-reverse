@@ -1,5 +1,6 @@
 #pragma once
 // Functions of the original that the board's files call and that are not rewritten yet.
+#include "game/app/trial.h"
 #include "game/tables.h"
 #include "game/originals.h"
 
@@ -168,7 +169,6 @@ void App_RemoveBoard(App* app);
 void App_StartMode(App* app, Mode mode, bool looksForSaved);
 void GameApp_ShowOptionsDialog(App* app, bool fromMenu);
 void App_LeaveToMenu(App* app);
-ORIGINAL(0x45B550, void, App_ReportIngame, (App* app), REG(eax, 0))
 void Widget_MouseUpCounted(Widget* widget, int x, int y, int clicks);
 void Widget_MouseMove(void* widget, int x, int y);
 void PlantPool_Clear(Pool<Plant>* pool);

@@ -92,7 +92,7 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 
 | Milestone | State | |
 |---|---|---|
-| Standalone program | next | Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs. |
+| Standalone program | **in progress** | Plays in the emulator without one instruction of the original; needs your own copy of the game and a running Steam that says you own it. Not tried on a real screen yet. |
 | macOS and 64 bits | planned | Without the parts that only work on 32-bit Windows. |
 
 **Something new**

@@ -42,7 +42,12 @@ void DrawList_AddBoss(DrawRow* rows, Board* board, int* count, Zombie* boss);
 ORIGINAL(0x4225D0, void, DrawList_Part, (DrawRange* middle, DrawRow* first, DrawRow* last, DrawnBefore before), STACK(3) STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x422960, void, DrawList_MakeHeap, (DrawRow* first, DrawRow* last, DrawnBefore before), STACK(2) REG(eax, 1) REG(ecx, 0))
 ORIGINAL(0x4229D0, void, DrawList_SortHeap, (DrawRow* first, DrawRow* last, DrawnBefore before), STACK(2) REG(eax, 0) REG(ecx, 1))
-inline const DrawnBefore g_drawnBefore = reinterpret_cast<DrawnBefore>(0x419B50);  // by order, then by address
+// By order, then by where the thing lies in memory.
+bool DrawRow_IsBefore(const DrawRow* row, const DrawRow* other) {
+    if (row->order != other->order) return row->order < other->order;
+    return reinterpret_cast<std::uintptr_t>(row->what) < reinterpret_cast<std::uintptr_t>(other->what);
+}
+inline const DrawnBefore g_drawnBefore = reinterpret_cast<DrawnBefore>(PLACE_OF(0x419B50, DrawRow_IsBefore));
 inline int& g_introSlideStart = *reinterpret_cast<int*>(0x7320AC);
 
 namespace {

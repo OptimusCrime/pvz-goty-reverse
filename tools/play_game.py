@@ -2,14 +2,14 @@
 """Plays the whole program in the emulator by mouse from its main menu, twice at the same time: once the original, once with all our functions in place of its own.
 A made-up player presses on, buys and plants, picks up what falls, sets zombies. After every action all memory of both must be the same, byte by byte.
 
-  python tools/play_game.py [some] [actions] [seed]    levels and modes; some = four of them; 250 actions each if not said otherwise
+  python tools/play_game.py [some] [own] [actions] [seed]    levels and modes; some = four of them; 250 actions each if not said otherwise
+  own: the program of its own, with none of the original's code left (own_dll.py)
 Needs tools/scene_pictures.py and tools/pictures.py write once.
 """
 import collections, os, random, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from unicorn import UC_HOOK_CODE
-import emulate
-from emutest import Dll, functions
+import emulate, own_dll
+from emutest import functions
 GAMES = [("level", n) for n in (1, 2, 3, 5, 7, 12, 15, 22, 27, 33, 35, 43, 50)] + [("mode", n) for n in (1, 17, 18, 19, 20, 21, 23, 24, 26, 30, 31, 34, 51, 55, 61, 65)]
 def start(what, ours):
     from ways_journey import Journey
@@ -20,12 +20,9 @@ def start(what, ours):
                 m.asked = getattr(m, "asked", 0) + 1
                 if m.asked < 60: m.plan = m.pressed(*m.place(1000), 5)
             return super().next_turn()
-    kind, n = what; m = Player(level=n if kind == "level" else 30).open(finished=0 if kind == "level" else 1, money=500, record=[] if kind == "level" else [(0x58 + 4 * i, 1) for i in range(1, 73) if i != n] + [(at, 1) for at in (0x34C, 0x350, 0x364)]); dll = Dll(); dll.load(m); m.calls = collections.Counter()
-    if ours:
-        for address, entry in dll.entries.items():
-            if address in m.stand_ins: continue
-            m.write(address, b"\xe9" + struct.pack("<i", entry - address - 5)); m.u.hook_add(UC_HOOK_CODE, lambda u, a, s, x: m.calls.update((x,)), address, address, address)
-        import emutest; emutest.SPECS.update(emutest.functions()); dll.stand_ins(m); m.u.ctl_flush_tb()  # as in play_both.py
+    kind, n = what; m = Player(level=n if kind == "level" else 30).open(finished=0 if kind == "level" else 1, money=500, record=[] if kind == "level" else [(0x58 + 4 * i, 1) for i in range(1, 73) if i != n] + [(at, 1) for at in (0x34C, 0x350, 0x364)]); m.calls = collections.Counter()
+    own_dll.prepare(m)
+    if ours: own_dll.join(m)
     if kind == "level": m.press(100, after=0)
     else: begin_mode(m, n)
     m.wait(lambda: m.u32(m.app + 0x868), 900); return m
@@ -43,7 +40,7 @@ def begin_mode(m, n):
     """The mode's entry in its list, pressed (tools/ways_journey.py: entry)."""
     button, first = (110, 1) if n <= 15 else (101, 16) if n <= 50 else (102, 51); at = n - first; m.press(button, after=30)
     m.click((38 + 155 * (at % 5) + 52, (125 + 145 * (at // 5) if button == 110 else 93 + 119 * (at // 5)) + 57), after=0)
-def state(m): return m.read(0x71F000, 0xC8000), m.read(emulate.HEAP, m.top - emulate.HEAP)
+def differences(a, b): return own_dll.differing(a, b, ((0x71F000, 0xC8000), (emulate.HEAP, min(a.top, b.top) - emulate.HEAP)))
 def action(rng, m):
     """What the player does next: places to click, updates to wait after each."""
     m.board = b = m.u32(m.app + 0x868); lawn = lambda: (rng.randrange(45, 755), rng.randrange(85, 575))
@@ -65,9 +62,9 @@ def play(what, actions, seed):
         for m in (a, b):
             try: act(m, places, wait, i % 25 == 24); why.append("")
             except Exception as e: why.append(f"{type(e).__name__} {str(e)[:110]}")
-        x, y = state(a), state(b)
-        if x != y or a.top != b.top or bool(why[0]) != bool(why[1]):
-            at = [f"{base + i:#x}" for base, p, q in zip((0x71F000, emulate.HEAP), x, y) if p != q for i in [i for i, (u, v) in enumerate(zip(p, q)) if u != v][:4]]
+        wrong = differences(a, b)
+        if wrong or a.top != b.top or bool(why[0]) != bool(why[1]):
+            at = [f"{w:#x}" for w in wrong[:8]] or ["size of the heap"]
             return name, False, i, f"differs in action {i} {did[-1]}, before {did[-3:-1]}: memory {at}, board {a.board:#x}, ends {why}", b.calls
         if why[0]: return name, True, i, f"both stop at action {i}: {why[0]}", b.calls
     return name, True, actions, f"{a.u32(a.board + 0x5568) if a.board else '-'}: {len(a.plants()) if a.board else 0} plants, {len(a.zombies()) if a.board else 0} zombies, wave {a.u32(a.board + 0x5594) if a.board else 0}, {time.time() - begin:.0f} s", b.calls

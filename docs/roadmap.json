@@ -28,7 +28,7 @@
   {"title":"Record a real session","status":"done","detail":"With the recorder the original has built in; a made-up player records levels and modes by itself (`tools/play_made.py`)."},
   {"title":"Replay it exactly","status":"done","detail":"With the original's functions and with ours, every checksum after every update is the same (`docs/replaying.md`)."}]},
  {"name":"A program of its own","milestones":[
-  {"title":"Standalone program","status":"next","detail":"Runs without the original program; reads pictures, sounds and texts from your own copy of the game, which it needs."},
+  {"title":"Standalone program","status":"current","detail":"Plays in the emulator without one instruction of the original; needs your own copy of the game and a running Steam that says you own it. Not tried on a real screen yet."},
   {"title":"macOS and 64 bits","status":"planned","detail":"Without the parts that only work on 32-bit Windows."}]},
  {"name":"Something new","milestones":[
   {"title":"New modes and new plants","status":"planned","detail":"Only after the whole game is rewritten and stands on its own."}]}]}

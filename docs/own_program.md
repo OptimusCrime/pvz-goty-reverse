@@ -1,6 +1,7 @@
-# A program of its own: the plan
+# A program of its own
 
-Libraries (5 and 6) and start (4) written and compared, the rest not started; measured on 2026-12-31. Goal: the game runs without one instruction of the original program. The user's own copy is read as data only, at runtime; nothing of it comes into the repository.
+**It exists since 2027-01-01** (steps 1 to 6): `python tools/build.py pvz` makes `pvz.exe` and `pvz_game.dll`. Without one instruction of the original's it plays like the original in the emulator; on a real screen it has not run yet.
+Goal: the game runs without one instruction of the original program. The user's own copy is read as data only, at runtime; nothing of it comes into the repository.
 `pvzre.dll` stays beside it: comparing and playing back recordings need the original.
 
 ## What our code still needs of the original (`python tools/ties.py functions`)
@@ -26,9 +27,9 @@ the adverts (3), the test login (1), the page for the browser made from a file w
 The report about the computer and the crash report only run when something fails; the program of its own gets a plain message instead.
 
 ## Way (proven in Settlers 3)
-1. **Our own exe holds the place 0x400000 to 0x81E000 free.** `src/pvzre_host` does so already for the checks (base 0x300000, a section of its own).
-2. **Read the user's `PlantsVsZombies.exe`**, find the inner program (offset 0x1A71A2, checked by its time stamp), copy only constants, variables and resources. The range of the code is filled with `int 3`.
-3. **A jump to ours** at the address of every function of ours, so tables of virtual functions work as they are. Whatever is missing stops at its address and so names itself.
+1. **Our own exe holds the place 0x400000 to 0x81E000 free**: `src/own_program/main.cpp`, at 0x300000 with an empty section behind it. All else is in `pvz_game.dll`, so that the emulator can load it, too.
+2. **Read the user's `PlantsVsZombies.exe`**, find the inner program (offset 0x1A71A2, checked by its time stamp), copy only constants, variables and resources. The range of the code is filled with `int 3` (`own_program/player_copy.cpp`). Windows' functions are connected as the original's table of imports names them; two of them are ours, because the game asks for "its own" file and module.
+3. **A jump to ours** at the address of every function of ours, so tables of virtual functions work as they are. Whatever is missing stops at its address and so names itself. Places where the original does nothing at all, which stand in many tables, are written as what they are (`kEmptyPlaces`).
 4. **Our own start:** the 39 global objects: 33 are built by `BuildGlobals` (`framework/app/start_globals.cpp`), every byte as by the original's list (`python tools/check_globals.py`). Left out are the HTTP transfer, the crash report, the list of lost memory, the library's record of the player's language (2 entries) and the numbers of the licence client, which nobody looked at. Then the program's start (`WinMain`), which is ours already (`Game_Main`, `game/app/make_app_main.cpp`) and asks Steam as the original does.
 5. **The C library's functions** by those of today's compiler: **written**, `src/pvzre/framework/library_own.cpp` behind `library.h`, switched on by `PVZRE_OWN_PROGRAM`. Memory taken by one library must not be given back to the other: all of them change together.
    `python tools/check_library.py` asks it and the original's (in the emulator) the same: letters, comparing without case, `rand`, `atoi`, `log10`, `pow`, printing and reading whole numbers are the same. `sin` and `cos` are for every angle asked up to 1e9, `atan2` as float, which is what all three places keep.
@@ -39,7 +40,6 @@ The report about the computer and the crash report only run when something fails
    `python tools/check_unpacking.py` compares pictures, sounds and packed definitions of `main.pak` with what the original makes of them in the emulator (`tools/unpack_original.py`), by checksums.
    Result (2026-12-31): **all 2,902 the same**: 2,412 png, 72 jpg, 167 ogg, 251 packed definitions. The gif files are read by our own code.
    How the player's language writes numbers goes the same way: `framework/misc/number_style.h`.
-   `python tools/build.py own_parts` compiles all our functions as for the program of its own; no function of ours is without a body there.
 7. Then, one area at a time, constants and variables by address become our own; that is what 64 bits and macOS need. What the constants are (sources, 2026-12-31):
    - 1,861 texts, mostly names of pictures, animations and files. They are the game's, so they stay in the user's file. All of them go through one function, `GameText(place)` (`src/pvzre/game_text.h`); constants (`GameTextAt`) and tables hold only the place. The program of its own changes that function alone, so that it reads from the user's file.
    - 121 tables of functions: they become virtual functions of our classes, together with the records they belong to.
@@ -47,6 +47,16 @@ The report about the computer and the crash report only run when something fails
 
 Proof: the recordings of `tools/play_made.py`, played by the program of its own, every checksum the same.
 
-## To be decided by the user
-**Steam and the licence.** The licence check stays as it is, and the client's code is not analysed. A program of its own does not contain it, so what it asks before it plays (the files alone, or a running Steam that says the game is owned) is not for us to settle.
-Until then only the parts that do not depend on it are built, and no exe that plays the game is made.
+## What it leaves out
+`framework/app/left_out_own.cpp` and `game/app/trial.h`: no adverts, no test login, no report about the computer, no licence client. It is never the trial, because Steam has said that the game is owned.
+Without a side of its own is only the page for the browser (`program_page.cpp`), which nothing is known to call.
+
+## Checks
+- `python tools/check_own_program.py`: it reads the player's copy, every place of the original's code that our sources name leads to something of ours, and without Steam it refuses. On a hidden desktop, nothing is shown.
+- `python tools/play_both.py own`, `python tools/play_game.py own`: whole levels, and games from the main menu by a made-up player, in the emulator: on one side the original, on the other `pvz_game.dll` with the original's code area filled with `int 3`. All memory must be the same.
+  Two addresses of the stack count as the same: they are left over in fields that nobody sets. zlib is the same stand-in on both sides, because today's takes other room in memory (what it unpacks: `check_unpacking.py`).
+  Found that way: the comparison by which a level's things are put in order for drawing (0x419b50), missing in the list of functions.
+
+## Steam and the licence, decided by the user
+The licence check stays as it is, and the client's code is not analysed. The program of its own does not contain it.
+**Decided (user, 2027-01-01): a running Steam is required.** `own_program/steam.cpp` asks it, before anything of the game is read, through Valve's `steam_api.dll` from the player's own copy: is Steam running, and does this account own app 3590? If not, the program says so and ends. There is no switch to leave the question out, not for tests either.

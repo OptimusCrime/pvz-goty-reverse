@@ -3,6 +3,7 @@
 #include <string_view>
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
+#include "game/app/trial.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -19,7 +20,6 @@ struct Program; void SexyAppBase_ShutDown(Program* program);
 inline void SexyAppBase_ShutDown(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_ShutDown), app); }
 struct Program; void SexyAppBase_ProcessSafeDeleteList(Program* program);
 inline void SexyAppBase_ProcessSafeDeleteList(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_ProcessSafeDeleteList), app); }
-THIS_AND(0x63E130, void, Service_Destruct, (void* service), )
 
 struct PlayerList; PlayerList* PlayerList_Construct(PlayerList* list);
 void RegisterTriangleDrawers();

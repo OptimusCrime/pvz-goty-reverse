@@ -31,6 +31,13 @@ REPLACE(0x567E10, 0, Record_ReadField0, ecx)
 int Font_GetAscent(const Font* font) { return font->ascent; }
 REPLACE(0x567E20, 0, Font_GetAscent, ecx)
 
+// Another class, a loaded picture, has its height and its pixels in these two places and shares the functions.
+int Font_GetAscentPadding(const Font* font) { return font->ascentPadding; }
+REPLACE(0x632070, 0, Font_GetAscentPadding, ecx)
+
+int Font_GetHeight(const Font* font) { return font->height; }
+REPLACE(0x632090, 0, Font_GetHeight, ecx)
+
 int Font_GetDescent(const Font* font) { return font->height - font->ascent; }
 REPLACE(0x59E4A0, 0, Font_GetDescent, ecx)
 

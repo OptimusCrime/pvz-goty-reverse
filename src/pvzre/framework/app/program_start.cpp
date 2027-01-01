@@ -1,4 +1,5 @@
 // The program from its first picture to its last, the choice of the music library, and the keys for those who made it (re/framework_app.md).
+#include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -25,7 +26,6 @@ inline void* NoMusic_Construct(void* music) { return Same<void*>(static_cast<Mus
 inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<FmodPlayer* (*)(FmodPlayer*, void*)>(pvzre::FModMusicInterface_Construct), music, window); }
 inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<BassPlayer* (*)(BassPlayer*, void*)>(pvzre::BassMusicInterface_Construct), music, window); }
 inline void Timer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
-ORIGINAL(0x5CEF00, void, DumpProgramInfo, (Program* program), REG(ecx, 0))
 
 namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
 constexpr int kMillisecondsInSecond = 1000;

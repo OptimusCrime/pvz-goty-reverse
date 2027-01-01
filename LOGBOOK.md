@@ -3,7 +3,7 @@
 ## Current focus
 1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,408 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
    Still the original's: the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
-   Next: **the program of its own** (`docs/own_program.md`; `python tools/ties.py functions` lists the 137 functions still needed). Its question about Steam and the licence is the user's to answer.
+   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. Next: run it on a real screen, with the recordings; it needs Steam running (user, 2027-01-01).
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -16,6 +16,14 @@
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2027-01-01: the program of its own
+- **Decided by the user: it requires a running Steam that says the game is owned.** No switch to leave that out.
+- `pvz.exe` and `pvz_game.dll` (`src/own_program/`): reads texts, tables and the beginnings of variables from the player's copy; the original's code area holds only jumps to ours and `int 3`.
+- Emulator and hidden desktop only, nothing is `observed`. Steam was not running, so the program has only been seen to prepare itself and to refuse.
+- The made-up player's first four games from the main menu (12 actions each) and the first levels (200 updates each): all the same as the original.
+- Found: a comparison function (0x419b50) that the list of functions did not have. Two small getters of fonts are ours now.
+- `play_game.py` had been broken since the framework's update functions became ours: a few instructions that its tools write over a function count as a stand-in now.
+
 ### 2026-12-31: every function proven, and what a program of its own needs
 - Emulator only; the screen was not free, so nothing new is `observed`.
 - **A whole run over all functions** (14 workers, 83 minutes): 4,394 functions, 2.8 million cases, one difference. The smooth stretching of a picture read the pixel below before it knew whether there is anything to draw; the original asks first (a target without memory would have ended the game). Repaired.

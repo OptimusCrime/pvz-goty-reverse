@@ -8,7 +8,7 @@
 
 ## Rules
 - `Plants Vs Zombies/` and `analysis/` are ignored by git; never commit anything from them.
-- The licence check stays as it is: no unwrapped runnable copy of the original, no replaced Steam files; hooks join the game started through Steam. The PopCapDRM client code is not analysed.
+- The licence check stays as it is: no unwrapped runnable copy of the original, no replaced Steam files; hooks join the game started through Steam. The PopCapDRM client code is not analysed. The program of its own plays only when a running Steam says that the game is owned, without a switch to leave that out (user, 2027-01-01).
 - Say what was observed, what is inferred and what is unknown. Status `observed` only after a check in the running game.
 - Start of a session: read `LOGBOOK.md`. End: update it, run the checks, commit.
 - The repository is public (`origin`, OptimusCrime/pvz-goty-reverse): commit and push finished pieces of work as they come (user, 2026-12-29). Before a push nothing of the game may be in it.
@@ -40,6 +40,8 @@
 | `python tools/ties.py [functions]`, `tools/left_running.py <level> <updates>` | what our code still needs of the original (`docs/own_program.md`); which of its functions still run in a level |
 | `python tools/check_library.py [questions] [seed]`, `files` | the C library of the program of its own against the original's; `files`: every number in the text files of `main.pak` |
 | `python tools/check_globals.py` | our global objects against those of the original's start list |
+| `python tools/build.py pvz`, `tools/check_own_program.py` | the program of its own (`docs/own_program.md`) and its checks without playing; it needs a running Steam that says the game is owned |
+| `python tools/play_both.py own`, `tools/play_game.py own` | the same levels and games with that program, none of the original's code left |
 | `python tools/build.py unpack_check`, `tools/unpack_original.py`, `tools/check_unpacking.py` | pictures, sounds and packed definitions of `main.pak` with today's png, jpeg, zlib and Tremor against the original's |
 | `python tools/guard.py` | is anything of the game in the repository? |
 | `python tools/check_observer.py` | check the hooks on our own program |

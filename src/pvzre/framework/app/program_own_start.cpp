@@ -1,4 +1,5 @@
 // What the maker's own kind of program adds to the start and to the settings; what belongs to the licence is only handed on (re/framework_base.md).
+#include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -18,10 +19,6 @@ void SexyAppBase_URLOpenSucceeded(Program* program, const Text* page);
 void SexyAppBase_Update(Program* program);
 namespace {
 ORIGINAL(0x4465A0, void, WideString_Assign, (WideText* text, const WideText* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5FDC20, void, Internet_LoadAdverts, (void* internet), REG(ecx, 0))
-ORIGINAL(0x5FF3E0, void, Internet_UpdateAdverts, (void* internet), REG(ecx, 0))
-ORIGINAL(0x607E40, void*, TestLogin_Construct, (void* room, Program* program), STACK(1) REG(ecx, 0))
-ORIGINAL(0x638460, void, Licence_Keep, (Program* program, Text name, Text code, int timesPlayed, int timesStarted), STACK(16) STACK(15) STACK(14) STACK(13) STACK(12) STACK(11) STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 }  // namespace
 
 // Sentences for the window that shows a crash; the long English ones stay in the original's data.
