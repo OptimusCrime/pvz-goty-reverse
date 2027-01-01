@@ -1,4 +1,5 @@
 // The blinking caret of a field to write in, and the caret of Windows that goes along when the program has its switch for that set (re/framework_input.md).
+#include "game_data.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
@@ -10,7 +11,7 @@ namespace {
 constexpr int kProgramWindow = 0x374, kProgramWidth = 0xC0, kProgramHeight = 0xC4, kSystemCaret = 0x39E, kFromBorder = 10;
 template <class T> T& Of(App* app, int place) { return *reinterpret_cast<T*>(reinterpret_cast<char*>(app) + place); }
 // Where the original keeps the addresses of the calls for the caret of Windows.
-void* const g_caretCalls = reinterpret_cast<void*>(0x6D52A8);
+constexpr WindowsPlace g_caretCalls{0x6D52A8};
 enum CaretCall : int { kSetPlace = 0, kCreate = 4, kDestroy = 8, kShow = 0xC, kHide = 0x10 };
 int KeepInside(int value, int size) { return value < kFromBorder ? kFromBorder : value > size - kFromBorder ? size - kFromBorder : value; }
 bool HasSystemCaret(Edit* edit) { return edit->manager && Of<bool>(edit->manager->app, kSystemCaret); }

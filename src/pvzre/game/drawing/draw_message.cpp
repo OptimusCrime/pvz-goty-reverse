@@ -1,4 +1,5 @@
 // The message over the lawn: on a dark band, with an outline, or as letters that fly in (re/text.md).
+#include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 
@@ -17,9 +18,9 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
 
 namespace {
 constexpr int kNotFlying = -1, kBlackPulse = 75;
-inline void*& g_fontMoneyOutline = *reinterpret_cast<void**>(0x72F314);
-inline void*& g_fontBig = *reinterpret_cast<void**>(0x72EF94);
-inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
+inline void*& g_fontMoneyOutline = GameVariable<void*>(0x72F314);
+inline void*& g_fontBig = GameVariable<void*>(0x72EF94);
+inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 constexpr GameTextAt g_nothing{0x6EB2E8};
 constexpr GameTextAt g_flagsPattern{0x6EC878};
 constexpr GameTextAt g_oneFlag{0x6EC5C8};

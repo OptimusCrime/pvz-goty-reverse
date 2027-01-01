@@ -1,4 +1,5 @@
 // The game's buttons: of stone, or with pictures (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/object_calls.h"
@@ -7,8 +8,8 @@ namespace pvzre {
 void ButtonWidget_Destruct(ButtonWidget* button);
 namespace {
 constexpr std::uint32_t kStoneTable = 0x6EE668, kDialogTable = 0x6EE7A8;
-const ColourRGB* const g_buttonColours = reinterpret_cast<const ColourRGB*>(0x7291D0);
-const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
+constexpr GamePlace<const ColourRGB> g_buttonColours{0x7291D0};
+const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool Has(const Picture* picture, const Rect& part) { return picture || part.width; }
 void Show(StoneButton* button, Graphics* g, Picture* picture, const Rect& part, int by) { CallVirtual<void>(button, kStoneShow, g, picture, &part, by, by); }
 // The upper edge of a line of letters in the middle of this height.

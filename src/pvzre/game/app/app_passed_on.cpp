@@ -1,4 +1,5 @@
 // Places of the game's tables that only pass on to the framework, each a function of its own in the original (re/small_functions.md).
+#include "game_data.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -18,8 +19,8 @@ REPLACE_VOID(0x458290, 4, GameApp_BrowserOpened, ecx, s0)
 
 // Before the game has a window of its own the message belongs to the one that is active.
 void App_ErrorBox(const char* words, const char* heading) {
-    void* const activeWindow = reinterpret_cast<void*>(0x6D53DC);  // both the system's
-    void* const showMessage = reinterpret_cast<void*>(0x6D52A4);
+    void* const activeWindow = WindowsFunction(0x6D53DC);  // both the system's
+    void* const showMessage = WindowsFunction(0x6D52A4);
     constexpr int kWindow = 0x374, kExclamation = 0x30;
     void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kWindow) : nullptr;
     if (!window) window = CallLibrary<void*>(activeWindow, 0);

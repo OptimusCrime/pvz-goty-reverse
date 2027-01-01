@@ -1,4 +1,5 @@
 // The manager of pictures, sounds and fonts: making, emptying, counting, looking up (re/resources.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
 
@@ -8,7 +9,7 @@ void ResourceManager_Destruct(ResourceManager* manager);
 void ResourceManager_DeleteMapAll(ResourceManager* manager, ResourceMap* map);
 bool ResourceManager_ReplaceImage(ResourceManager* manager, const Text* id, void* picture);
 namespace {
-void* const g_managerTable = reinterpret_cast<void*>(0x701F84);
+constexpr GamePlace<void> g_managerTable{0x701F84};
 struct LoadedPlace { void* owner; void* node; };
 ORIGINAL(0x6154F0, void, LoadedGroups_Construct, (void* set), REG(ecx, 0))
 ORIGINAL(0x61A4B0, void, LoadedGroups_Destruct, (void* set), REG(ecx, 0))
@@ -31,7 +32,7 @@ void* OwnerOf(const void* container) { return *static_cast<void* const*>(contain
 
 FontResource* ResourceManager_ConstructFontRes(FontResource* font) {
     Resource_Construct(font);
-    font->table = reinterpret_cast<void*>(0x70201C);
+    font->table = GameAddress(0x70201C);
     String_ConstructEmpty(&font->picturePath);
     String_ConstructEmpty(&font->tags);
     font->kind = ResourceKind::Font;
@@ -58,7 +59,7 @@ void ResourceManager_FreeImageRes(PictureResource* picture) { PictureRef_Release
 REPLACE_VOID(0x60A1E0, 0, ResourceManager_FreeImageRes, ecx)
 void ResourceManager_FreeSoundRes(SoundResource* sound) {
     constexpr int kSounds = 0x514, kRelease = 0x10;
-    if (sound->sound >= 0) CallVirtual<void>(*reinterpret_cast<void**>(*reinterpret_cast<std::uint8_t**>(0x731CDC) + kSounds), kRelease, sound->sound);
+    if (sound->sound >= 0) CallVirtual<void>(*reinterpret_cast<void**>(GameVariable<std::uint8_t*>(0x731CDC) + kSounds), kRelease, sound->sound);
     sound->sound = kNoSound;
 }
 REPLACE_VOID(0x60A200, 0, ResourceManager_FreeSoundRes, ecx)

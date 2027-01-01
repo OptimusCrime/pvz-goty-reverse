@@ -1,6 +1,7 @@
 // Sounds once decoded are kept: as a wav of the player's, or in the memory shared with other programs, which this game leaves off (re/framework_sound.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
 
@@ -52,7 +53,7 @@ REPLACE(0x62A190, 12, DSoundManager_CacheAsFile, ecx, s0, s1, s2)
 // The memory shared with other programs: entries by a kind and a name.
 struct SharedCache;
 namespace {
-SharedCache* const g_shared = reinterpret_cast<SharedCache*>(0x7E37E0);
+constexpr GamePlace<SharedCache> g_shared{0x7E37E0};
 constexpr GameTextAt kSoundKind{0x701C1C};
 constexpr int kRoomForFormat = 0x12;
 }  // namespace

@@ -1,6 +1,7 @@
 // What Windows calls for every message: most are kept for the next update, some are answered at once (re/framework_input.md).
 #include <algorithm>
 
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -147,7 +148,7 @@ constexpr Answer kGoOn{false, 0}, kZero{true, 0}, kOne{true, 1};
 Answer SystemCommand(const Program* program, std::uint32_t what) {
     constexpr std::uint32_t kCommandBits = 0xFFF0, kScreenRests = 0xF170, kSaverStarts = 0xF140;
     if ((what & kCommandBits) == kScreenRests) {
-        *reinterpret_cast<std::uint32_t*>(0x731CFC) = Call<std::uint32_t>(kTickCount);
+        GameVariable<std::uint32_t>(0x731CFC) = Call<std::uint32_t>(kTickCount);
         if (program && !(program->screenMayRest && program->loaded)) return kZero;
     }
     if ((what & kCommandBits) == kSaverStarts && program && !(program->loaded && program->inWindow)) return kZero;
@@ -186,7 +187,7 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
         case kEraseBack: return kOne;
         case kWindowsEnds: CallVirtual<void>(program, slot::End); return kGoOn;
         case kPaint: {
-            const bool noPainting = *reinterpret_cast<const bool*>(0x731D4E);
+            const bool noPainting = GameVariable<const bool>(0x731D4E);
             if (!program->initialized || noPainting || program->crashed) return kGoOn;
             char paint[0x40];
             ClientRectangle(window);

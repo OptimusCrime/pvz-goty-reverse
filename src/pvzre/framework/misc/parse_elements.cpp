@@ -1,4 +1,5 @@
 // Words and lists as the reader of commands makes them (re/framework_input.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 
@@ -6,9 +7,9 @@ namespace pvzre {
 using namespace misc;
 namespace {
 constexpr int kDelete = 0, kDuplicate = 4;  // places in the tables of functions
-void* const g_elementTable = reinterpret_cast<void*>(0x702034);
-void* const g_singleTable = reinterpret_cast<void*>(0x702040);
-void* const g_listTable = reinterpret_cast<void*>(0x70204C);
+constexpr GamePlace<void> g_elementTable{0x702034};
+constexpr GamePlace<void> g_singleTable{0x702040};
+constexpr GamePlace<void> g_listTable{0x70204C};
 
 void DeleteElement(DataElement* element) { if (element) CallVirtual<void*>(element, kDelete, 1); }
 DataElement* Duplicate(DataElement* element) { return CallVirtual<DataElement*>(element, kDuplicate); }

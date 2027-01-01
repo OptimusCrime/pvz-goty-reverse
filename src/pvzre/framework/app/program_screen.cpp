@@ -1,6 +1,7 @@
 // The window, and what is drawn into it once the updates are done (re/framework_app.md).
 #include <cstdlib>
 
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -31,8 +32,8 @@ ORIGINAL(0x5623E0, Text*, Device_ResultToText, (Text* result, int answer), STACK
 constexpr int kReleaseEverything = 0x28;  // in the table of the windows
 constexpr int kShowFrame = 0x170;         // in that of the program
 struct SmallPicture { union { char all[0x40]; AT(0x24, int, width); AT(0x28, int, height); }; };
-SmallPicture* SpeedPicture() { return *reinterpret_cast<SmallPicture**>(0x731CF0); }
-SmallPicture* RecordingPicture() { return *reinterpret_cast<SmallPicture**>(0x731CF8); }
+SmallPicture* SpeedPicture() { return GameVariable<SmallPicture*>(0x731CF0); }
+SmallPicture* RecordingPicture() { return GameVariable<SmallPicture*>(0x731CF8); }
 
 struct RandomForbidden {  // while a picture is drawn, random numbers would make a recording go astray
     RandomForbidden() { Random_CountForbidden(false); }
@@ -71,15 +72,15 @@ bool NothingDrawn(Program* program) {
 bool SexyAppBase_DrawDirtyStuff(Program* program) {
     constexpr std::uint32_t kSecond = 1000;
     const RandomForbidden forbidden;
-    if (*reinterpret_cast<const bool*>(0x731CF4)) {  // the screen was lost
+    if (GameVariable<const bool>(0x731CF4)) {  // the screen was lost
         CallVirtual<void>(program, kShowFrame, 0);
         return NothingDrawn(program);
     }
     MakeNumbers(program);
     const std::uint32_t start = Now();
-    std::uint32_t& lastSecond = *reinterpret_cast<std::uint32_t*>(0x7E3E9C);
+    std::uint32_t& lastSecond = GameVariable<std::uint32_t>(0x7E3E9C);
     if (start - lastSecond > kSecond) lastSecond = start;
-    if (*reinterpret_cast<const bool*>(0x731CCB)) return NothingDrawn(program);
+    if (GameVariable<const bool>(0x731CCB)) return NothingDrawn(program);
     program->drawing = true;
     const bool drawn = WindowManager_Draw(program->windows);
     program->drawing = false;
@@ -119,7 +120,7 @@ struct Edges { int left, top, right, bottom; };
 constexpr int kNowhere = -1;
 void* CreateWindowsWindow(Program* program, std::uint32_t above, std::uint32_t style, int x, int y, int width, int height) {
     Windows_IsWindows9x();  // once with letters of two bytes, once without
-    return Call<void*>(kMakeWindow, above, "MainWindow", Letters(program->title), style, x, y, width, height, 0, 0, *reinterpret_cast<void**>(0x731320), 0);
+    return Call<void*>(kMakeWindow, above, "MainWindow", Letters(program->title), style, x, y, width, height, 0, 0, GameVariable<void*>(0x731320), 0);
 }
 void Remember(void* window, Program* program) { Call<int>(kSetWindowValue, window, -21, program); }
 

@@ -1,5 +1,6 @@
 #pragma once
 // The kinds of sets and maps the original has, by what lies in their nodes.
+#include "game_data.h"
 #include "framework/library.h"
 #include "game_elements.h"
 #include "game_tree.h"
@@ -77,7 +78,7 @@ using SharedImageMap = Tree<Pair<Pair<String, String>, SharedImage>, SmallerPair
 using CharDataMap = Tree<Pair<signed char, CharData>, Smaller>;
 using PakMap = Tree<Pair<String, PakFile>, SmallerText>;
 using PlayerMap = Tree<Pair<String, PlayerRecord>, SmallerNoCase>;         // by name
-inline IntMap& g_pictureNumbers = *reinterpret_cast<IntMap*>(0x7E3EF4);  // the numbers pictures have in a saved game
+inline IntMap& g_pictureNumbers = GameVariable<IntMap>(0x7E3EF4);  // the numbers pictures have in a saved game
 
 // Where the original looks for the colour and the mark of the head.
 template <class Map> inline constexpr Size kColourAt = offsetof(typename Map::Node, isBlack);

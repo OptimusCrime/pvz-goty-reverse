@@ -1,5 +1,6 @@
 // Zombies: what the kinds of the pool and of the fish tank do in an update of their own (re/zombie_life.md, re/puzzles.md).
 #include <cmath>
+#include "game_data.h"
 #include "game/zombies/zombie_originals.h"
 
 namespace pvzre {
@@ -229,7 +230,7 @@ void Zombie_UpdateAquarium(Zombie* zombie) {
     }
     if (zombie->age % 100 != 0) return;
     Zombie_TakeDamage(zombie, kNoFlash, 10);  // hunger
-    if (zombie->gone || IsDying(*zombie)) PlaySample(zombie->app, *reinterpret_cast<int*>(0x72EBD8));
+    if (zombie->gone || IsDying(*zombie)) PlaySample(zombie->app, GameVariable<int>(0x72EBD8));
 }
 REPLACE_VOID(0x53DA80, 0, Zombie_UpdateAquarium, eax)
 }  // namespace pvzre

@@ -1,6 +1,7 @@
 // The letters of a text one by one through a matrix, for texts in animations (re/drawing_details.md).
 #include <cmath>
 
+#include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 
@@ -48,9 +49,9 @@ ORIGINAL(0x521D20, const Rect*, Map_ValueOf521d20, (void* map, const char* lette
 
 namespace {
 constexpr int kMostDrawings = 4096, kOrders = 256;
-inline LetterDrawing (&g_letterDrawings)[kMostDrawings] = *reinterpret_cast<LetterDrawing (*)[kMostDrawings]>(0x732828);
-inline LetterDrawing* (&g_firstOfOrder)[kOrders] = *reinterpret_cast<LetterDrawing* (*)[kOrders]>(0x730300);
-inline LetterDrawing* (&g_lastOfOrder)[kOrders] = *reinterpret_cast<LetterDrawing* (*)[kOrders]>(0x730700);
+inline LetterDrawing (&g_letterDrawings)[kMostDrawings] = GameVariable<LetterDrawing[kMostDrawings]>(0x732828);
+inline LetterDrawing* (&g_firstOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730300);
+inline LetterDrawing* (&g_lastOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730700);
 
 int CutAt255(int value) { return value < kFull ? value : kFull; }
 Colour ColourOfLayer(const FontLayer& layer, const Colour& colour) {

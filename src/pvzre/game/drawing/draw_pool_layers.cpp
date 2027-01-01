@@ -1,4 +1,5 @@
 // The water of the pool: three layers on a net of 15 by 5 fields whose knots drift in waves; the third is the light (re/drawing.md).
+#include "game_data.h"
 #include <cmath>
 #include <initializer_list>
 
@@ -16,7 +17,7 @@ ORIGINAL(0x59FA30, void, Graphics_DrawTrianglesTex, (Graphics* g, void* picture,
 ORIGINAL(0x567F30, void, D3DInterface_CheckResult, (int result, const char* where), STACK(1) STACK(0))
 
 namespace {
-template <std::uint32_t address> void* PictureAt() { return *reinterpret_cast<void**>(address); }
+template <std::uint32_t address> void* PictureAt() { return GameVariable<void*>(address); }
 constexpr auto kPool = PictureAt<0x72EB54>, kPoolNight = PictureAt<0x72F198>, kBase = PictureAt<0x72F1CC>, kBaseNight = PictureAt<0x72EF68>, kShading = PictureAt<0x72F244>, kShadingNight = PictureAt<0x72F6D8>;
 
 constexpr int kColumns = 15, kRows = 5, kLayers = 3, kCornersPerField = 6, kTrianglesPerLayer = kColumns * kRows * 2;

@@ -1,6 +1,7 @@
 // One playing copy of a sound: loudness, position, pitch, playing, giving up (re/framework_sound.md).
 #include <cmath>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 
@@ -11,8 +12,8 @@ constexpr double kQuietest = 0.015f;                    // of the program's volu
 constexpr double kHalfTone = 1.0594630943592953;        // the twelfth root of 2
 constexpr double kLowestRate = 100, kHighestRate = 100000;
 constexpr std::uint32_t kUsualRate = 44100;
-void* const kVoiceTable = reinterpret_cast<void*>(0x702C10);
-void* const kVoiceBaseTable = reinterpret_cast<void*>(0x702B8C);
+constexpr GamePlace<void> kVoiceTable{0x702C10};
+constexpr GamePlace<void> kVoiceBaseTable{0x702B8C};
 
 // What DirectSound answers when it can not copy, and the original's words for it.
 struct Refusal { std::uint32_t answer; const char* words; };

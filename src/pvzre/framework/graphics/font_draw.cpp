@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game_data.h"
 #include "framework/graphics/font_shared.h"
 
 namespace pvzre::graphics {
@@ -12,16 +13,16 @@ struct LetterDrawing {
 };
 static_assert(sizeof(LetterDrawing) == 0x38);
 constexpr int kMostDrawings = 0x1000, kOrders = 0x100, kMiddleOrder = 0x80;
-inline LetterDrawing (&g_drawings)[kMostDrawings] = *reinterpret_cast<LetterDrawing (*)[kMostDrawings]>(0x7AACC8);
-inline LetterDrawing* (&g_firstOfOrder)[kOrders] = *reinterpret_cast<LetterDrawing* (*)[kOrders]>(0x730F08);
-inline LetterDrawing* (&g_lastOfOrder)[kOrders] = *reinterpret_cast<LetterDrawing* (*)[kOrders]>(0x730B00);
+inline LetterDrawing (&g_drawings)[kMostDrawings] = GameVariable<LetterDrawing[kMostDrawings]>(0x7AACC8);
+inline LetterDrawing* (&g_firstOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730F08);
+inline LetterDrawing* (&g_lastOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730B00);
 
 // Only one text at a time uses the lists above.
 class OneAtATime {
     static constexpr std::uintptr_t kSection = 0x7AAC58, kEnter = 0x6D50E4, kLeave = 0x6D50D4;
 public:
-    OneAtATime() { CallLibrary<void>(reinterpret_cast<void*>(kEnter), 0, kSection); }
-    ~OneAtATime() { CallLibrary<void>(reinterpret_cast<void*>(kLeave), 0, kSection); }
+    OneAtATime() { CallLibrary<void>(WindowsFunction(kEnter), 0, kSection); }
+    ~OneAtATime() { CallLibrary<void>(WindowsFunction(kLeave), 0, kSection); }
     OneAtATime(const OneAtATime&) = delete;
     OneAtATime& operator=(const OneAtATime&) = delete;
 };

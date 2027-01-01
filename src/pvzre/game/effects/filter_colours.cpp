@@ -1,4 +1,5 @@
 // Pictures in other colours, made once and kept: washed out, less colourful, white (re/drawing.md, "Colours and filters").
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/board/board_walk.h"
 #include "game/drawing/draw_picture_records.h"
@@ -11,7 +12,7 @@ struct FilterPlace { void* owner; FilterNode* node; };
 struct FilterMap { void* owner; int unused[5]; FilterNode* head; int count; };
 struct FilterPair { PixelImage* from; PixelImage* copy; };
 static_assert(sizeof(FilterMap) == 0x20);
-inline FilterMap* const g_filterCopies = reinterpret_cast<FilterMap*>(0x732640);  // one for each kind
+inline constexpr GamePlace<FilterMap> g_filterCopies{0x732640};  // one for each kind
 ORIGINAL(0x44BAE0, void*, FilterMap_Insert, (FilterMap* map, void* result, const FilterPair* pair), STACK(2) STACK(1) REG(ebx, 0))
 ORIGINAL(0x44BC70, void, FilterMap_EraseBranch, (FilterMap* map, FilterNode* node), STACK(1) REG(ecx, 0))
 

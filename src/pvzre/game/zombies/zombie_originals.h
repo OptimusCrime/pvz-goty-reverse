@@ -1,6 +1,7 @@
 #pragma once
 // What the files about zombies share: functions of the original that they call and that are not rewritten yet (in a namespace of their own),
 // our own ones by name, and small helpers.
+#include "game_data.h"
 #include "game/board/board_walk.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -14,7 +15,7 @@ struct FacePart;      // zombie_face.cpp
 struct WeightedSpot { int column, row, weight; };
 struct SoundRow { int sound; float pitch; int rest[11]; };
 static_assert(sizeof(SoundRow) == 0x34);
-inline SoundRow*& g_soundRows = *reinterpret_cast<SoundRow**>(0x731C90);
+inline SoundRow*& g_soundRows = GameVariable<SoundRow*>(0x731C90);
 struct TrackFrame { float x, y; float rest[9]; };
 struct TrackData { const char* name; TrackFrame* frames; int count; };
 

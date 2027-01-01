@@ -1,4 +1,5 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
+#include "game_data.h"
 #include "game/board/board_walk.h"
 #include "game/effects/triangles_shared.h"
 #include "game/object_calls.h"
@@ -21,7 +22,7 @@ ORIGINAL(0x567E40, std::uint32_t, Color_ToInt, (const Colour* colour), REG(ecx, 
 ORIGINAL(0x5F6C70, const CanvasPlace*, Matrix3_TransformPoint, (const float* matrix, CanvasPlace* result, const CanvasPlace* place), STACK(2) STACK(1) REG(ecx, 0))
 ORIGINAL(0x56E240, void, D3DInterface_BltTriangles, (void* card, const Corner* corners, int count, const Colour* colour, int mode, void* picture, float x, float y, int smooth, int repeats),
     STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-inline bool& g_addingWithoutCard = *reinterpret_cast<bool*>(0x731C86);  // the program's own drawing asks for it
+inline bool& g_addingWithoutCard = GameVariable<bool>(0x731C86);  // the program's own drawing asks for it
 
 namespace {
 constexpr unsigned kEdgesToFill = 0x1000;

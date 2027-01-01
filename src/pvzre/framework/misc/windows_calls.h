@@ -1,12 +1,13 @@
 #pragma once
 // What the framework asks of Windows, by the place of each function in the original's table of imports.
+#include "game_data.h"
 #include <cstdint>
 
 #include "game/tables.h"
 
 namespace pvzre::windows {
 template <class Result, class... Arguments> Result Call(std::uint32_t place, Arguments... arguments) {
-    return CallLibrary<Result>(reinterpret_cast<void*>(place), 0, arguments...);
+    return CallLibrary<Result>(WindowsFunction(place), 0, arguments...);
 }
 using Handle = void*;
 inline const Handle kNoFile = reinterpret_cast<Handle>(-1);

@@ -1,6 +1,7 @@
 // When updates and pictures come, commands out of a recording, the pointer and the end of the program (re/framework_app.md).
 #include <cmath>
 
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
@@ -68,8 +69,8 @@ bool SkipForward(Program* program, double step) {
         program->mutedForSkipping = true;
         CallVirtual<void>(program, slot::Mute, 1);
     }
-    std::uint32_t& flags = *reinterpret_cast<std::uint32_t*>(0x7E4F30);
-    std::uint32_t& shownAt = *reinterpret_cast<std::uint32_t*>(0x7E4F2C);
+    std::uint32_t& flags = GameVariable<std::uint32_t>(0x7E4F30);
+    std::uint32_t& shownAt = GameVariable<std::uint32_t>(0x7E4F2C);
     if (!(flags & 1)) {
         flags |= 1;
         shownAt = Call<std::uint32_t>(kTickCount);
@@ -360,7 +361,7 @@ void SexyAppBase_PointerThread(Program* program) {
         if (pictures != program->pictureCount) shown = {program->device->cursorAt[0], program->device->cursorAt[1]};
         if (mouse.x != shown.x || mouse.y != shown.y) {
             const std::uint32_t now = Now();
-            if (!*reinterpret_cast<const bool*>(0x731CF4) && now - program->pictureAt > program->device->pictureTime + kLeftForPicture) {
+            if (!GameVariable<const bool>(0x731CF4) && now - program->pictureAt > program->device->pictureTime + kLeftForPicture) {
                 Device_MovePointer(program->device, mouse.x, mouse.y);
                 shown = mouse;
             } else {

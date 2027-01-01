@@ -1,4 +1,5 @@
 // The archive: adding one, reading files out of it (re/framework_base.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
 
@@ -76,20 +77,20 @@ template <class T> int ReadInto(PackInterface* archives, PackFile* file, T& valu
 }
 }  // namespace
 
-PackInterface* PakInterface_PublishShared() { return SharedInterface(*reinterpret_cast<Handle*>(0x731DAC), *reinterpret_cast<PackInterface***>(0x731FB0)); }
+PackInterface* PakInterface_PublishShared() { return SharedInterface(GameVariable<Handle>(0x731DAC), GameVariable<PackInterface**>(0x731FB0)); }
 REPLACE(0x63F870, 0, PakInterface_PublishShared, eax)
 
 PackInterface* PakInterface_Construct(PackInterface* archives) {
-    archives->table = reinterpret_cast<void*>(0x703744);
+    archives->table = GameAddress(0x703744);
     Archives_Construct(&archives->archivesOwner);
     char order[4], room[4];
     Entries_Construct(&archives->files, order, room);
-    if (!PakInterface_PublishShared()) **reinterpret_cast<PackInterface***>(0x731FB0) = archives;
+    if (!PakInterface_PublishShared()) *GameVariable<PackInterface**>(0x731FB0) = archives;
     return archives;
 }
 REPLACE(0x63F900, 0, PakInterface_Construct, ecx)
 void PakInterface_Destruct(PackInterface* archives) {
-    archives->table = reinterpret_cast<void*>(0x703744);
+    archives->table = GameAddress(0x703744);
     Entries_Destruct(&archives->files);
     Library_Delete(archives->files.owner);
     Archives_Destruct(&archives->archivesOwner);

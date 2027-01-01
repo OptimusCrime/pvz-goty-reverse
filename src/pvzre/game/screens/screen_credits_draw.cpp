@@ -1,6 +1,7 @@
 // Names, rays, fog and the dark of the credits (re/credits_and_board_details.md).
 #include <cmath>
 
+#include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 #include "game/object_calls.h"
@@ -15,7 +16,7 @@ ORIGINAL(0x5E0E00, bool, Credits_Is3D, (App* app), REG(ecx, 0))
 ORIGINAL(0x567E40, std::uint32_t, Credits_ColourNumber, (const Colour* colour), REG(ecx, 0))
 
 namespace {
-inline void*& g_pictureRays = *reinterpret_cast<void**>(0x72F5A8);
+inline void*& g_pictureRays = GameVariable<void*>(0x72F5A8);
 constexpr float kTurn = 6.2831855f, kHalfTurn = 3.1415927f, kQuarterTurn = 1.5707964f;
 constexpr int kMiddle = 380, kLeftEnds = 350, kRightWide = 400, kTall = 768, kLineGap = 8;
 float SineOf(float angle) { return static_cast<float>(std::sin(static_cast<double>(angle))); }

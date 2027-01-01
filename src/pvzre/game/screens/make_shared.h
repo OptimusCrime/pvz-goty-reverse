@@ -1,5 +1,6 @@
 #pragma once
 // For what makes the screens and ends them: their tables of virtual functions, their buttons with places and pictures.
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
@@ -32,7 +33,7 @@ VARIABLE(void*, g_fontStoneYellow, 0x72F6FC)
 VARIABLE(void*, g_fontStone15, 0x72ED08)
 constexpr Colour Rgb(int red, int green, int blue) { return {red, green, blue, 255}; }
 constexpr Colour kSlate = Rgb(42, 42, 90), kGold = Rgb(213, 159, 43), kYellow = Rgb(255, 240, 0), kPale = Rgb(200, 200, 255), kWhite = Rgb(255, 255, 255);
-inline const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);  // the framework's
+inline const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);  // the framework's
 
 ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
 void Music_Stop(Music* music);

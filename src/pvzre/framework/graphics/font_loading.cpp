@@ -1,4 +1,5 @@
 // Reading a font's description, and what is said about its mistakes (re/framework_fonts.md).
+#include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -39,7 +40,7 @@ void MapMissing(FontData* data, FontLayer* layer, char first, char last, int toO
 
 // A box with the message, the file and the line. The answer is no, so that reading ends.
 bool FontData_Error(FontData* data, const Text* message) {
-    void* const kShowMessage = reinterpret_cast<void*>(0x6D52A4);  // of Windows
+    void* const kShowMessage = WindowsFunction(0x6D52A4);  // of Windows
     OwnText whole;
     String_Joined(&whole, &data->errorHeading, message);
     const WideText& line = reinterpret_cast<const WideText&>(data->lineText);

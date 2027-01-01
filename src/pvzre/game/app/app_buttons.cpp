@@ -1,4 +1,5 @@
 // What answering a dialog of the program does (re/dialogs.md). A button's number: 2000 and the dialog for yes, 3000 and the dialog for no.
+#include "game_data.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -28,7 +29,7 @@ enum Dialog_ {
     kNoticeYes = 20008, kNoticeNo = 10008
 };
 constexpr int kRound = 10000, kYes = 2000, kNo = 3000, kNoEnd = 4000, kSunGiven = 100, kLeft = 4, kJumped = 6, kCloseMessage = 0x10;
-inline void* const g_postMessage = reinterpret_cast<void*>(0x6D53D4);  // the library's: asks the window to close
+inline constexpr WindowsPlace g_postMessage{0x6D53D4};  // the library's: asks the window to close
 
 void AnswerYes(App* app, int dialog) {
     switch (dialog) {

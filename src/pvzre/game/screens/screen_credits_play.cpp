@@ -1,4 +1,5 @@
 // The credits keep up with their song (re/screens.md, re/screens_detail.md).
+#include "game_data.h"
 #include "game/app/app_originals.h"
 #include "game/board/board_walk.h"
 #include "game/object_calls.h"
@@ -34,7 +35,7 @@ enum Scene { kFirst = 0, kSecond = 1, kThird = 2, kNames = 3 };
 constexpr int kStage = 120, kSinger = 7, kBlinkEvery = 700, kSongTune = 13, kSongSound = 0x55, kPauseDialog = 48, kNo = 1001;
 constexpr int kSecondBegins = 57142, kThirdBegins = 112000, kNamesBegin = 159142;  // in the song, milliseconds
 constexpr int kTooLate = 10000, kPerStep = 10;
-inline const CreditEntry* const g_creditEntries = reinterpret_cast<const CreditEntry*>(0x7292A8);
+inline constexpr GamePlace<const CreditEntry> g_creditEntries{0x7292A8};
 constexpr int kEntries = 268;
 constexpr float kSinceFirst[] = {2, 400, 785};  // the first frames of the scenes in the table
 
@@ -55,9 +56,9 @@ template <int N> int PlaceIn(const SongPart (&parts)[N], float frame) {
 
 // The clock is set as if it had run for so long.
 void Credits_SetClock(void* timer, int milliseconds) {
-    CallLibrary<int>(reinterpret_cast<void*>(0x6D5088), 0, timer);
+    CallLibrary<int>(WindowsFunction(0x6D5088), 0, timer);
     std::int64_t perSecond;
-    CallLibrary<int>(reinterpret_cast<void*>(0x6D5084), 0, &perSecond);
+    CallLibrary<int>(WindowsFunction(0x6D5084), 0, &perSecond);
     *static_cast<std::int64_t*>(timer) += milliseconds * perSecond / -1000;
 }
 REPLACE_VOID(0x43BDA0, 4, Credits_SetClock, esi, s0)

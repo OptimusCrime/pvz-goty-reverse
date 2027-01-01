@@ -1,4 +1,5 @@
 // The manager of the sounds: 256 places for files, 32 voices at once (re/framework_sound.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 
@@ -7,10 +8,10 @@ namespace {
 constexpr std::uint32_t kClearEvery = 1000;  // milliseconds
 constexpr int kInaudible = -2000, kSilent = -10000;  // hundredths of a decibel
 constexpr GameTextAt kNoName{0x6EB2E8};
-void* const g_clock = reinterpret_cast<void*>(0x6D508C);
+constexpr WindowsPlace g_clock{0x6D508C};
 void* const g_textFree = reinterpret_cast<void*>(0x401AE0);
-void* const kManagerTable = reinterpret_cast<void*>(0x702C44);
-void* const kManagerBaseTable = reinterpret_cast<void*>(0x702BC4);
+constexpr GamePlace<void> kManagerTable{0x702C44};
+constexpr GamePlace<void> kManagerBaseTable{0x702BC4};
 constexpr int kFmodClose = 0x14, kSharedPriority = 1;
 
 void Remove(Voice*& place) {
@@ -131,9 +132,9 @@ REPLACE(0x629F00, 4, DSoundManager_LoadSoundByName, ecx, s0)
 
 // When a file was last written; false: it can not be opened.
 bool DSoundManager_GetFileTime(SoundManager*, const Text* file, std::uint32_t* written) {
-    void* const open = reinterpret_cast<void*>(0x6D50D0);
-    void* const times = reinterpret_cast<void*>(0x6D50E8);
-    void* const close = reinterpret_cast<void*>(0x6D50EC);
+    void* const open = WindowsFunction(0x6D50D0);
+    void* const times = WindowsFunction(0x6D50E8);
+    void* const close = WindowsFunction(0x6D50EC);
     constexpr int kToRead = 0x80000000, kIfThere = 3, kFailed = -1;
     written[0] = written[1] = 0;
     const char* name = file->capacity > 15 ? file->elsewhere : file->inside;

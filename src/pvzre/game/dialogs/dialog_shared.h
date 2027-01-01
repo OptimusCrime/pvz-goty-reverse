@@ -1,5 +1,6 @@
 #pragma once
 // The game's own dialogs and buttons (re/dialogs.md, re/zombatar.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/app/app_originals.h"
@@ -54,7 +55,7 @@ static_assert(offsetof(DialogButton, box) == 0x138 && offsetof(PictureButton, fo
 constexpr int kYes = 1000, kNo = 1001;
 namespace app_slot { constexpr int AskDialog = 0x120, Dialogs = 0x13C, SetMusicVolume = 0xF0, SetSoundVolume = 0xF4; }
 
-#define VARIABLE(type, name, address) inline type& name = *reinterpret_cast<type*>(address);
+#define VARIABLE(type, name, address) inline type& name = GameVariable<type>(address);
 // The frame of a dialog: three pictures across and three down, the middle ones repeated.
 VARIABLE(Picture*, g_dialogTopLeft, 0x72EFB8)
 VARIABLE(Picture*, g_dialogTop, 0x72F1C4)

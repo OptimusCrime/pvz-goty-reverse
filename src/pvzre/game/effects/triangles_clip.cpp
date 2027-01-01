@@ -1,9 +1,10 @@
 // Cutting triangles off at the edges of the clip rectangle (re/drawing.md).
+#include "game_data.h"
 #include "game/effects/triangles_shared.h"
 
 namespace pvzre {
-inline int& g_madeCornerCount = *reinterpret_cast<int*>(0x731C4C);       // corners that cutting one triangle has made so far
-inline Corner* const g_madeCorners = reinterpret_cast<Corner*>(0x732140);
+inline int& g_madeCornerCount = GameVariable<int>(0x731C4C);       // corners that cutting one triangle has made so far
+inline constexpr GamePlace<Corner> g_madeCorners{0x732140};
 
 namespace {
 // A colour's byte between two others. The difference counts as a number without sign, so with a smaller second one the sum goes round 2^32.

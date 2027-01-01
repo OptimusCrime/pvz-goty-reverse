@@ -2,13 +2,14 @@
 #include <algorithm>
 #include <iterator>
 
+#include "game_data.h"
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/misc/windows_calls.h"
 
 namespace pvzre::graphics {
 namespace {
-void*& g_library = *reinterpret_cast<void**>(0x731CCC);
-void*& g_direct3D = *reinterpret_cast<void**>(0x731CD0);
+void*& g_library = GameVariable<void*>(0x731CCC);
+void*& g_direct3D = GameVariable<void*>(0x731CD0);
 }  // namespace
 
 // Leaves library and object open for the caller to close, also when something is missing.

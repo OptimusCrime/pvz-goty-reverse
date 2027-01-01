@@ -1,4 +1,5 @@
 // The pages of the almanac (re/almanac.md); the cards beside them: draw_screen_almanac_cards.cpp.
+#include "game_data.h"
 #include "game/drawing/draw_screen_almanac.h"
 
 namespace pvzre {
@@ -18,7 +19,7 @@ namespace {
 enum Page { kIndex = 0, kPlants = 1, kZombies = 2 };
 constexpr int kPlantPlaces = 49, kZombiePlaces = 26, kGroundX = 521, kGroundY = 107, kZombieGroundX = 518, kZombieGroundY = 110;
 struct TextMark { const char* name; void** font; Colour colour; int lineChange, flags; };
-inline TextMark (&g_textMarks)[12] = *reinterpret_cast<TextMark (*)[12]>(0x72CB48);
+inline TextMark (&g_textMarks)[12] = GameVariable<TextMark[12]>(0x72CB48);
 
 Shift PlantCard(int kind) {
     if (kind == static_cast<int>(PlantKind::Imitater)) return {20, 23};
@@ -90,7 +91,7 @@ void DrawZombiePlace(AlmanacScreen* almanac, Graphics* g, int kind, bool pointed
         Graphics_DrawImage(g, PictureAt(0x72F250), at.x, at.y);
         return;
     }
-    DrawWindow(g, *reinterpret_cast<void**>(0x72F1A0), at, pointed);
+    DrawWindow(g, GameVariable<void*>(0x72F1A0), at, pointed);
     GraphicsCopy page(g);
     Graphics_SetClipRect(&page, at.x + 2, at.y + 2, 72, 72);
     MoveBy(&page, at.x + 1, at.y - 6);
@@ -107,7 +108,7 @@ void DrawZombiePlace(AlmanacScreen* almanac, Graphics* g, int kind, bool pointed
     if (!pictures->zombies[shown]) pictures->zombies[shown] = AlmanacCard_DrawZombie(shown);
     Image_DrawScaled(pictures->zombies[shown], &page, 0, 0, ScaleX(page), ScaleY(page));
     Graphics_SetColorizeImages(&page, false);
-    DrawWindow(g, *reinterpret_cast<void**>(0x72F4A0), at, pointed);
+    DrawWindow(g, GameVariable<void*>(0x72F4A0), at, pointed);
 }
 void DrawShownZombie(Graphics* g, AlmanacScreen* almanac) {
     GraphicsCopy page(g);
@@ -157,7 +158,7 @@ void Almanac_DrawPlants(AlmanacScreen* almanac, Graphics* g) {
     Graphics_DrawImage(g, PictureAt(0x72EF88), 459, 86);
     AlmanacCardWords& card = WordsOf(almanac);
     DrawAbout(g, &card.name, PictureAt(0x72F6FC), 617, 288, g_white);
-    void*& font = *reinterpret_cast<void**>(0x72F440);
+    void*& font = GameVariable<void*>(0x72F440);
     Text_DrawWrapped(&card.heading, &card.headingPlace, &kInk, g, font, 0, false);
     if (almanac->plant != PlantKind::Imitater) {
         Text_DrawWrapped(&card.cost, &card.costPlace, &g_white, g, font, 0, false);
@@ -178,7 +179,7 @@ void Almanac_DrawZombies(AlmanacScreen* almanac, Graphics* g) {
     AlmanacCardWords& card = WordsOf(almanac);
     DrawAbout(g, &card.name, PictureAt(0x72F830), 613, 362, {190, kFull, 135, kFull});
     HideMarkedWords(almanac->app);
-    void*& font = *reinterpret_cast<void**>(0x72F440);
+    void*& font = GameVariable<void*>(0x72F440);
     Text_DrawWrapped(&card.heading, &card.headingPlace, &kInk, g, font, card.how, false);
     DrawMoved(almanac, g, [&](Graphics* page) { card.height = Text_DrawWrapped(&card.description, &card.words, &kInk, page, font, card.how, true); });
 }

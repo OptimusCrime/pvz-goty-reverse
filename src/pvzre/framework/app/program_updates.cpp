@@ -1,5 +1,6 @@
 // Time, updates, the loops around them, focus and the end of the program (re/framework_app.md).
 #include <bit>
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -18,7 +19,7 @@ inline void WindowManager_GotFocus(WindowManager* windows) { return Same<void>(s
 inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_LostFocus), windows); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_ReleaseAll), windows); }
 constexpr int kUpdateMusic = 0x4C;     // in the table of the music
-const bool& g_halted = *reinterpret_cast<const bool*>(0x731CCB);  // while a recording is played: P
+const bool& g_halted = GameVariable<const bool>(0x731CCB);  // while a recording is played: P
 constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0, kLoadingThread = 0x5DBF70, kCursorThread = 0x5DC190;
 struct WindowPlace { std::uint32_t size = sizeof(WindowPlace), flags, shown, rest[8]; };
 constexpr std::uint32_t kIsMinimized = 2;

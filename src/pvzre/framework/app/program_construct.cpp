@@ -1,4 +1,5 @@
 // The program's record: what is in it before anything has been read (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -62,7 +63,7 @@ void MakeParts(Program* program) {
 }
 
 void FindLibraries() {
-    void** const drawing = reinterpret_cast<void**>(0x731CE0);  // DirectDraw, DirectSound, versions of files, since when nothing was pressed
+    void** const drawing = &GameVariable<void*>(0x731CE0);  // DirectDraw, DirectSound, versions of files, since when nothing was pressed
     drawing[2] = Call<void*>(kLoadLibrary, "version.dll");
     drawing[0] = Call<void*>(kLoadLibrary, "ddraw.dll");
     drawing[1] = Call<void*>(kLoadLibrary, "dsound.dll");
@@ -205,7 +206,7 @@ Program* SexyAppBase_Construct(Program* program) {
     MakeParts(program);
     *reinterpret_cast<int*>(program->all) = kProgramTable;
     *reinterpret_cast<int*>(program->all + 4) = kListenerTable;
-    *reinterpret_cast<Program**>(0x731CDC) = program;
+    GameVariable<Program*>(0x731CDC) = program;
     FindLibraries();
     program->onlyOneLock = nullptr;
     program->alreadyRunning = 0;
@@ -229,7 +230,7 @@ Program* SexyAppBase_Construct(Program* program) {
     program->thread = 0;
     program->onTablet = Call<int>(kMeasure, kTabletMeasure) != 0;
     if (program->onTablet) program->hasBorder = false;
-    *reinterpret_cast<Program**>(0x731D08) = program;
+    GameVariable<Program*>(0x731D08) = program;
     return program;
 }
 REPLACE(0x5CB060, 0, SexyAppBase_Construct, ecx)

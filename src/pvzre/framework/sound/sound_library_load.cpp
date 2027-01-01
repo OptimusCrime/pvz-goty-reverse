@@ -2,16 +2,17 @@
 #include <cstdio>
 #include <initializer_list>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
 
 namespace pvzre {
 
 namespace {
-void* const kBassTable = reinterpret_cast<void*>(0x702C98);
-void* const kFmodTable = reinterpret_cast<void*>(0x702C90);
-void* const g_loadLibrary = reinterpret_cast<void*>(0x6D50CC);
-void* const g_findFunction = reinterpret_cast<void*>(0x6D50C8);
+constexpr GamePlace<void> kBassTable{0x702C98};
+constexpr GamePlace<void> kFmodTable{0x702C90};
+constexpr WindowsPlace g_loadLibrary{0x6D50CC};
+constexpr WindowsPlace g_findFunction{0x6D50C8};
 constexpr GameTextAt kErrorHeading{0x6EE648};
 constexpr int kStopSign = 0x10;
 

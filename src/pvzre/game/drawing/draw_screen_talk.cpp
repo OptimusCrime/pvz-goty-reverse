@@ -1,4 +1,5 @@
 // What the neighbour says, and what is drawn over the lawn before the credits and in the advert (re/drawing_details.md, re/minigames.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/board/board_walk.h"
 #include "game/drawing/draw_screens.h"
@@ -11,12 +12,12 @@ inline constexpr GameTextAt g_wordNoClick{0x6F18BC};
 inline constexpr GameTextAt g_textPresents{0x6EE4DC};
 inline constexpr GameTextAt g_partGarden{0x6EE4CC};
 // Moments of the opening of the credits.
-inline int& g_logoFrom = *reinterpret_cast<int*>(0x72CAC4);
-inline int& g_blackUntil = *reinterpret_cast<int*>(0x72CAC8);
-inline int& g_logoSmall = *reinterpret_cast<int*>(0x732110);
-inline int& g_logoUntil = *reinterpret_cast<int*>(0x732114);
-inline int& g_fadeFrom = *reinterpret_cast<int*>(0x732118);
-inline int& g_fadeUntil = *reinterpret_cast<int*>(0x73211C);
+inline int& g_logoFrom = GameVariable<int>(0x72CAC4);
+inline int& g_blackUntil = GameVariable<int>(0x72CAC8);
+inline int& g_logoSmall = GameVariable<int>(0x732110);
+inline int& g_logoUntil = GameVariable<int>(0x732114);
+inline int& g_fadeFrom = GameVariable<int>(0x732118);
+inline int& g_fadeUntil = GameVariable<int>(0x73211C);
 
 bool TakeOut(Text& line, const char* word, int length) {
     if (String_IndexOf(&line, word, length, 0) == -1) return false;

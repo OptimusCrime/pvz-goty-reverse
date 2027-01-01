@@ -1,11 +1,12 @@
 // Pictures: what all kinds share, and the times and order of their cells (re/framework_drawing.md, re/framework_textures.md).
+#include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kImageTable = reinterpret_cast<void*>(0x6FDD94);
-void* const kNativeDisplayTable = reinterpret_cast<void*>(0x6FDCBC);
+constexpr GamePlace<void> kImageTable{0x6FDD94};
+constexpr GamePlace<void> kNativeDisplayTable{0x6FDCBC};
 
 void Fill(Image* image, const Rect& place, const Colour* colour, DrawMode mode) { CallVirtual<void>(image, kImageFillRect, &place, colour, mode); }
 void DropAnimation(Image* image) {

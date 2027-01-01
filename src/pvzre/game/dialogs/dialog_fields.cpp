@@ -1,4 +1,5 @@
 // Fields for names and boxes to tick, as the game makes them for its dialogs (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
@@ -17,7 +18,7 @@ struct NameField { union { char all[0x154];
 }; };
 constexpr std::uint32_t kTable = 0x6F1BB0;
 constexpr int kEscape = 27, kRename = 32, kColours = 5, kBlinkTime = 14;
-const ColourRGB* const g_fieldColours = reinterpret_cast<const ColourRGB*>(0x727148);
+constexpr GamePlace<const ColourRGB> g_fieldColours{0x727148};
 VARIABLE(void*, g_nameFont, 0x72EC00)
 VARIABLE(Picture*, g_boxFree, 0x72F8CC)
 VARIABLE(Picture*, g_boxTicked, 0x72EB58)
@@ -30,7 +31,7 @@ Edit* NameField_Construct(BaseDialog* dialog, void* listener) {
     field->dialog = dialog;
     field->startsLarge = dialog->id != kRename;
     CallVirtual<void>(field, 0x120, g_nameFont, nullptr);  // the font, and none that the text must fit in
-    CallVirtual<void>(field, slot::SetColours, g_fieldColours, kColours);
+    CallVirtual<void>(field, slot::SetColours, g_fieldColours.At(), kColours);
     field->edit.blinkTime = kBlinkTime;
     return &field->edit;
 }

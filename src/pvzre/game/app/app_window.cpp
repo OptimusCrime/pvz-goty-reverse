@@ -1,4 +1,5 @@
 // The program and Windows: its pointer, pages in the browser, and loading a group of resources while the title moves on (re/data_details.md, re/resources.md).
+#include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 

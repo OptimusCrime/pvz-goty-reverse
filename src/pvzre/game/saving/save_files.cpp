@@ -1,4 +1,5 @@
 // Readers and writers of the players' files: from memory, as the game uses them, or from an open file (re/user_file.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_players.h"
 
@@ -13,7 +14,7 @@ ORIGINAL(0x4465D0, int*, FileMap_FirstValue, (FileMap* map, const int* number), 
 ORIGINAL(0x446780, int*, FileMap_SecondValue, (FileMap* map, const int* number), STACK(1) REG(ebx, 0))
 
 using ReadError = LibraryError;  // what a reader throws when there is nothing more
-inline void* const g_readErrorTable = reinterpret_cast<void*>(0x6EE4F8);
+inline constexpr GamePlace<void> g_readErrorTable{0x6EE4F8};
 
 ReadError* ReadError_Copy(ReadError* error, const ReadError* from) {
     Library_ErrorCopy(error, from);
@@ -34,7 +35,7 @@ REPLACE_VOID(0x445F30, 0, ReadError_Destruct, ecx)
 
 namespace {
 [[noreturn]] void ThrowReadError() {
-    const auto kKind = reinterpret_cast<const void*>(0x70C4D4);  // how the program's library knows it
+    const auto kKind = GameAddress(0x70C4D4);  // how the program's library knows it
     ReadError error;
     Library_ErrorConstruct(&error);
     error.table = g_readErrorTable;

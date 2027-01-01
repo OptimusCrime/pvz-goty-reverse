@@ -1,4 +1,5 @@
 // Small pictures with numbers for those who made the game: pictures a second, the place of the pointer, the time left of a recording (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -88,8 +89,8 @@ void WriteNumbers(NumberPicture* picture, SystemFont* font, const char* pattern,
     ++picture->changes;
 }
 
-NumberPicture*& PictureOfRate() { return *reinterpret_cast<NumberPicture**>(0x731CF0); }  // shared by the rate and the pointer
-NumberPicture*& PictureOfTime() { return *reinterpret_cast<NumberPicture**>(0x731CF8); }
+NumberPicture*& PictureOfRate() { return GameVariable<NumberPicture*>(0x731CF0); }  // shared by the rate and the pointer
+NumberPicture*& PictureOfTime() { return GameVariable<NumberPicture*>(0x731CF8); }
 
 // A line below the number changes its colour with every picture; half of it when the program leaves time to others.
 void DrawBar(NumberPicture* picture, bool odd) {
@@ -109,10 +110,10 @@ void DrawBar(NumberPicture* picture, bool odd) {
 
 void SexyAppBase_MakeFPSImage() {
     constexpr int kMillisecondsInSecond = 1000;
-    int& pictures = *reinterpret_cast<int*>(0x731318);
-    int& rate = *reinterpret_cast<int*>(0x73131C);
-    bool& startsAgain = *reinterpret_cast<bool*>(0x731CF5);
-    void* const timer = reinterpret_cast<void*>(0x7E2CE8);
+    int& pictures = GameVariable<int>(0x731318);
+    int& rate = GameVariable<int>(0x73131C);
+    bool& startsAgain = GameVariable<bool>(0x731CF5);
+    void* const timer = GameAddress(0x7E2CE8);
     ++pictures;
     SystemFont* const font = SmallFont<0x7E4FA4, 0x7E4FC4, 0x6D4B20>();
     NumberPicture* const picture = PictureFor(PictureOfRate(), font);
@@ -142,7 +143,7 @@ REPLACE_VOID(0x5D5000, 0, SexyAppBase_MakeMousePosImage, s0, s1)
 void SexyAppBase_MakeDemoTimeImage() {
     constexpr double kEvery = 1000.0;
     constexpr int kMillisecondsInSecond = 1000, kInMinute = 60, kInHour = 3600;
-    std::uint32_t& last = *reinterpret_cast<std::uint32_t*>(0x7E3E98);
+    std::uint32_t& last = GameVariable<std::uint32_t>(0x7E3E98);
     SystemFont* const font = SmallFont<0x7E4F5C, 0x7E4F7C, 0x6D4B40>();
     NumberPicture* const picture = PictureFor(PictureOfTime(), font);
     const std::uint32_t now = Call<std::uint32_t>(kTickCount);

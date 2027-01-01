@@ -1,6 +1,7 @@
 // The finished picture goes to the screen: into the window, there following the ray of the screen, or by changing the surface shown (re/framework_pixels.md).
 #include <climits>
 
+#include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
 
 namespace pvzre::graphics {
@@ -110,7 +111,7 @@ bool RedrawInWindow(DDInterface* drawing, Path path) {
 // Into the surface behind the one shown, which then changes places with it.
 bool RedrawByFlipping(DDInterface* drawing, const Path& path) {
     constexpr int kWaitForFlip = 1;
-    const Colour* const kBlack = reinterpret_cast<const Colour*>(0x7AACB8);
+    const Colour* const kBlack = &GameVariable<const Colour>(0x7AACB8);
     const int copied = drawing->drawsInVideo ? 0 : path.Copy(drawing->videoSurface, drawing->drawSurface);
     if (copied < 0) {
         drawing->redrawing = false;

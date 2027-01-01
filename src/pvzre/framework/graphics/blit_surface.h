@@ -1,5 +1,6 @@
 #pragma once
 // Pictures on a surface of the card, and reaching their pixels (re/framework_drawing.md; re/framework_pixels.md, "On a surface").
+#include "game_data.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/library.h"
 
@@ -33,7 +34,7 @@ enum SurfaceSlot : int {
 // Places in the table of a DirectDraw surface.
 enum CardSlot : int { kCardAddRef = 0x4, kCardRelease = 0x8, kCardBlt = 0x14, kCardDescribe = 0x58, kCardLock = 0x64, kCardSetColorKey = 0x74, kCardUnlock = 0x80 };
 
-inline bool& g_isRedOnTop = *reinterpret_cast<bool*>(0x731CCA);
+inline bool& g_isRedOnTop = GameVariable<bool>(0x731CCA);
 
 bool DDImage_GenerateSurface(SurfacePicture* picture);
 void* DDImage_GetSurface(SurfacePicture* picture);
@@ -41,7 +42,7 @@ void DDImage_DeleteAllNonSurfaceData(SurfacePicture* picture);
 bool DDImage_CheckImage3D(SurfacePicture* picture);
 
 inline SurfacePicture* AsSurfacePicture(void* picture) {
-    const auto pictureKind = reinterpret_cast<const void*>(0x72D494), surfaceKind = reinterpret_cast<const void*>(0x72D2D4);
+    const auto pictureKind = GameAddress(0x72D494), surfaceKind = GameAddress(0x72D2D4);
     return static_cast<SurfacePicture*>(Library_CastTo(picture, 0, pictureKind, surfaceKind, 0));
 }
 // Held as long as the pixels are used.

@@ -1,4 +1,5 @@
 // Beginning with DirectSound, and what a manager and a voice of any kind have in common (re/framework_sound.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
 
@@ -6,11 +7,11 @@ namespace pvzre {
 void FMod_AddReference();
 
 namespace {
-void* const kBareManager = reinterpret_cast<void*>(0x702BC4);
-void* const kDirectSoundManager = reinterpret_cast<void*>(0x702C44);
-void* const kBareVoice = reinterpret_cast<void*>(0x702B8C);
-void* const g_findFunction = reinterpret_cast<void*>(0x6D50C8);
-void*& g_directSound = *reinterpret_cast<void**>(0x731CE4);  // its library
+constexpr GamePlace<void> kBareManager{0x702BC4};
+constexpr GamePlace<void> kDirectSoundManager{0x702C44};
+constexpr GamePlace<void> kBareVoice{0x702B8C};
+constexpr WindowsPlace g_findFunction{0x6D50C8};
+void*& g_directSound = GameVariable<void*>(0x731CE4);  // its library
 constexpr int kFmodSettingRoom = 8, kFmodSetWindow = 0xC, kFmodStart = 0x10;
 
 template <class Bare> Bare* DeleteBare(Bare* bare, void* table, int how) {

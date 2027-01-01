@@ -1,11 +1,12 @@
 // Which textures a picture gets: their sizes, their format, when they are made anew (re/framework_textures.md, "The texture record").
+#include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 
 namespace pvzre::graphics {
 namespace {
 constexpr int kUsualPiece = 64, kMostSide = 1024, kColours = 256, kPaletteBytes = kColours * 4;
-inline bool& g_bestSidesKnown = *reinterpret_cast<bool*>(0x7E3E80);
-inline int (&g_bestSides)[kMostSide] = *reinterpret_cast<int (*)[kMostSide]>(0x7E3F18);
+inline bool& g_bestSidesKnown = GameVariable<bool>(0x7E3E80);
+inline int (&g_bestSides)[kMostSide] = GameVariable<int[kMostSide]>(0x7E3F18);
 
 THIS_AND(0x5BCAE0, void, Pieces_Construct, (Row<TexturePiece>* row), )
 THIS_AND(0x5BF340, void, Pieces_Free, (Row<TexturePiece>* row), )

@@ -4,6 +4,7 @@
 #include <iterator>
 #include <string_view>
 
+#include "game_data.h"
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/misc/text_print.h"
@@ -47,9 +48,9 @@ bool TakeDirectDraw(Tester* tester, void* directDraw) {
         return true;
     }
     constexpr std::uintptr_t kFindFunction = 0x6D50C8, kStarterName = 0x6FCF20, kNoStarter = 0x6FD544;
-    void* starter = AskWindows<void*>(kFindFunction, *reinterpret_cast<void**>(0x731CE0), GameText(kStarterName));
+    void* starter = AskWindows<void*>(kFindFunction, GameVariable<void*>(0x731CE0), GameText(kStarterName));
     if (!starter) return SayError(tester, kNoStarter);
-    MustWork(CallLibrary<int>(&starter, 0, nullptr, &tester->directDraw, reinterpret_cast<const void*>(0x6FCEBC), nullptr), kStarterName);
+    MustWork(CallLibrary<int>(&starter, 0, nullptr, &tester->directDraw, GameAddress(0x6FCEBC), nullptr), kStarterName);
     return true;
 }
 
@@ -110,8 +111,8 @@ void ReadDriverYear(Tester* tester, Text& path) {
 
 void MakeDevice(Tester* tester, void* window) {
     constexpr int kSide = 100;  // of what is drawn into
-    const void* const kDirect3D = reinterpret_cast<const void*>(0x6FCEEC);
-    const void* const kByHardware = reinterpret_cast<const void*>(0x6FCEFC);
+    const void* const kDirect3D = GameAddress(0x6FCEEC);
+    const void* const kByHardware = GameAddress(0x6FCEFC);
     MustWork(CallDirectX(tester->directDraw, kAskFor, kDirect3D, &tester->direct3D), call_name::MakeDirect3D);
     MustWork(CallDirectX(tester->directDraw, kSetCooperation, window, kOrdinaryWindow), 0x6FD5E0);
     const SurfaceDescription target = Describe(kSide, kSide, kOffScreen | kFor3D);

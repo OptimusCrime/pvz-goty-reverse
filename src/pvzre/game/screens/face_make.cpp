@@ -1,4 +1,5 @@
 // The screen for faces: made and ended, its dialog, and the picture on the player's desktop (re/almanac.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_picture_records.h"
@@ -36,7 +37,7 @@ constexpr std::uint32_t kScreenTable = 0x6FABE0, kDialogTable = 0x6FAD08, kListe
 struct TabPictures { std::uint32_t usual, over, chosen; };
 constexpr TabPictures kTabPictures[kChoices] = {{0x72F83C, 0x72F83C, 0x72EC74}, {0x72EE5C, 0x72F1E4, 0x72ED0C}, {0x72F81C, 0x72EBD0, 0x72F7AC}, {0x72F1AC, 0x72EDF0, 0x72F858}, {0x72F610, 0x72ECA0, 0x72F064},
     {0x72EB48, 0x72F8EC, 0x72F054}, {0x72EBA8, 0x72F480, 0x72F634}, {0x72EF08, 0x72F10C, 0x72F338}, {0x72EC20, 0x72F088, 0x72F2DC}};
-Picture*& PictureAt(std::uint32_t address) { return *reinterpret_cast<Picture**>(address); }
+Picture*& PictureAt(std::uint32_t address) { return GameVariable<Picture*>(address); }
 
 StoneButton* NewButton(int id, Picture* usual, Picture* over, Picture* down) {
     StoneButton* const button = Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id);

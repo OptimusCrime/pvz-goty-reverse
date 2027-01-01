@@ -1,4 +1,5 @@
 // The end of the program's record: asks whether the graphics card worked, then deletes all it holds (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -69,7 +70,7 @@ void ConfirmCard(Program* program) {
             SexyAppBase_RegistryWriteBoolean(program, &name, program->device->is3d);
         }
     }
-    const bool endedBadly = *reinterpret_cast<const bool*>(0x731CC8);
+    const bool endedBadly = GameVariable<const bool>(0x731CC8);
     if (asked || !endedBadly || SexyAppBase_IsScreenSaver(program)) return;
     if (Ask(program, 0x6FE3C0, "HARDWARE_ACCEL_NOT_WORKING") != kNo) return;
     LocalText name(kRegistryName);
@@ -95,7 +96,7 @@ void DeleteDialogs(Program* program) {
     DialogRing_Empty(&program->dialogRing);
 }
 void DeletePictures(Program* program) {
-    void*& numbers = *reinterpret_cast<void**>(0x731CF0);
+    void*& numbers = GameVariable<void*>(0x731CF0);
     Delete(numbers);
     numbers = nullptr;
     auto& shared = program->sharedPictures;
@@ -154,7 +155,7 @@ void SexyAppBase_Destruct(Program* program) {
     SexyAppBase_WaitForLoadingThread(program);
     Call<int>(kDestroyCursor, program->handCursor);
     Call<int>(kDestroyCursor, program->dragCursor);
-    *reinterpret_cast<Program**>(0x731CDC) = nullptr;
+    GameVariable<Program*>(0x731CDC) = nullptr;
     SexyAppBase_WriteDemoBuffer(program);
     if (program->onlyOneLock) Call<int>(kCloseHandle, program->onlyOneLock);
     for (const std::uint32_t library : {0x731CE0, 0x731CE4, 0x731CE8}) Call<int>(kFreeLibrary, *reinterpret_cast<void**>(library));

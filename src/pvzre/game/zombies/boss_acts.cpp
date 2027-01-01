@@ -1,4 +1,5 @@
 // The boss: what it does with its arms and legs (re/boss.md).
+#include "game_data.h"
 #include "game/zombies/zombie_originals.h"
 
 namespace pvzre {
@@ -6,7 +7,7 @@ using Z = ZombieKind;
 namespace {
 constexpr int kSoundMoves = 89, kSoundRope = 44, kSoundStamp = 40, kStampedFrom = 5;  // sounds; the first column its foot reaches
 constexpr int kBungees = 3;
-inline int& g_soundVan = *reinterpret_cast<int*>(0x72ED6C);
+inline int& g_soundVan = GameVariable<int>(0x72ED6C);
 
 void Wake(Zombie* z) {
     if (z->frozen > 0) Zombie_EndFreeze(z);

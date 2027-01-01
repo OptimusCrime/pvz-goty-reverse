@@ -1,4 +1,5 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
 
@@ -32,7 +33,7 @@ ORIGINAL(0x5A7D20, void*, PictureFont_ConstructOld, (void* font, void* picture, 
 ORIGINAL(0x521E00, void, LoadedGroups_Add, (void* set, void* result, const Text* name), STACK(2) STACK(0) REG(ebx, 1))
 
 template <class T> T& At(void* object, int offset) { return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(object) + offset); }
-std::uint8_t* TheProgram() { return *reinterpret_cast<std::uint8_t**>(0x731CDC); }
+std::uint8_t* TheProgram() { return GameVariable<std::uint8_t*>(0x731CDC); }
 
 struct LocalPicture : PictureRef {
     LocalPicture() = default;
@@ -120,7 +121,7 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
     }
     // Slip of the original: whether transparency is looked for beside the file is worked out from the list and then not used; it never is.
     LocalPicture shared;
-    std::uint32_t& alphaColor = *reinterpret_cast<std::uint32_t*>(0x7230DC);
+    std::uint32_t& alphaColor = GameVariable<std::uint32_t>(0x7230DC);
     alphaColor = resource->alphaColor;
     bool& looks = At<bool>(TheProgram(), kLooksForAlpha);
     const bool before = looks;
@@ -228,8 +229,8 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         CallVirtual<void>(made, font::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));
     }
-    const void* const kFont = reinterpret_cast<const void*>(0x72D370);
-    const void* const kPictureFont = reinterpret_cast<const void*>(0x72D2F0);
+    const void* const kFont = GameAddress(0x72D370);
+    const void* const kPictureFont = GameAddress(0x72D2F0);
     if (void* const withPicture = Library_CastTo(made, 0, kFont, kPictureFont, false)) {
         constexpr int kData = 0x14, kIsReady = 0x88;
         void* const data = At<void*>(withPicture, kData);

@@ -1,4 +1,5 @@
 // All definitions of the game: read at the start or when first needed, freed at the end (re/data_details.md).
+#include "game_data.h"
 #include <initializer_list>
 #include <string_view>
 
@@ -18,7 +19,7 @@ TrailKind* Trail_ConstructDefinition(TrailKind* kind);
 namespace {
 struct AnimationFile { int kind; const char* name; int flags; };
 constexpr int kParticleFiles = 106, kTrailFiles = 1, kAnimationFiles = 144, kLoadingPerFile = 6;
-template <class T> T& At(std::uint32_t address) { return *reinterpret_cast<T*>(address); }
+template <class T> T& At(std::uint32_t address) { return GameVariable<T>(address); }
 inline const DefinitionFile* const g_particleFileNames = &At<const DefinitionFile>(0x7286B8);
 inline const DefinitionFile* const g_trailFileNames = &At<const DefinitionFile>(0x7290C8);
 inline const AnimationFile* const g_animationFileNames = &At<const AnimationFile>(0x728A08);

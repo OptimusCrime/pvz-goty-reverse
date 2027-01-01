@@ -3,6 +3,7 @@
 // DirectSound, the mixer of Windows, BASS and FMOD stay calls: nothing of them is rewritten.
 #include <cstdint>
 
+#include "game_data.h"
 #include "game/records.h"
 #include "game/tables.h"
 #include "framework/widgets/widget_shared.h"  // new and free of the original
@@ -91,14 +92,14 @@ template <class Work> void ForEachPiece(PieceTree& pieces, Work work) {
 }
 
 // The two libraries: a record with the addresses of their functions.
-inline void*& g_fmod = *reinterpret_cast<void**>(0x731D8C);
+inline void*& g_fmod = GameVariable<void*>(0x731D8C);
 struct MusicLibrary { void* table; void* library; bool isNew; };  // isNew: BASS 2.2 and later
 inline bool HasNewBass() { return static_cast<MusicLibrary*>(g_scorePlayer)->isNew; }
 template <class... Arguments> int CallBass(int place, Arguments... arguments) { return CallLibrary<int>(g_scorePlayer, place, arguments...); }
 template <class... Arguments> int CallFmod(int place, Arguments... arguments) { return CallLibrary<int>(g_fmod, place, arguments...); }
 
 // Where the original keeps the addresses of functions of Windows.
-inline void* const g_messageBox = reinterpret_cast<void*>(0x6D52A4);
+inline constexpr WindowsPlace g_messageBox{0x6D52A4};
 inline void ShowError(const char* words, const char* heading, int look) { CallLibrary<int>(g_messageBox, 0, static_cast<void*>(nullptr), words, heading, look); }
 
 int DSoundManager_VolumeToDecibel(SoundManager* manager, double volume);

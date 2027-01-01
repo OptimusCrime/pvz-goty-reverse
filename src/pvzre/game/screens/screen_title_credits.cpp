@@ -1,4 +1,5 @@
 // What the title screen and the credits hear of buttons and keys (re/screens_detail.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
@@ -54,8 +55,8 @@ void TitleScreen_Removed(TitleScreen* title, WidgetManager* manager) {
 REPLACE_VOID(0x49D440, 4, TitleScreen_Removed, ecx, s0)
 
 void TitleScreen_Destruct(TitleScreen* title) {
-    *reinterpret_cast<const void**>(title) = reinterpret_cast<const void*>(0x6F99A8);  // its own functions, and those that hear of its button
-    FieldAt<const void*>(title, 0xA0) = reinterpret_cast<const void*>(0x6F9AC0);
+    *reinterpret_cast<const void**>(title) = GameAddress(0x6F99A8);  // its own functions, and those that hear of its button
+    FieldAt<const void*>(title, 0xA0) = GameAddress(0x6F9AC0);
     if (title->start) CallVirtual<void>(title->start, kDelete, 1);
     Widget_Destruct(AsWidget(title));
 }

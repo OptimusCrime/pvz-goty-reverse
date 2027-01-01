@@ -1,4 +1,5 @@
 // The program before its first picture: folders, archive, the lock of a second start, windows, screen, recording, sound and language (re/framework_app.md).
+#include "game_data.h"
 #include "framework/misc/number_style.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -29,7 +30,7 @@ ORIGINAL(0x5CD540, bool, Recording_Read, (Program* program, Text* error), STACK(
 namespace place { constexpr int MakeMusic = 0x48, Initialized = 0x4C, BeforeReading = 0x60, ReadSettings = 0x174, MakeCursors = 0x68, ReadCommandLine = 0xAC, SecondStart = 0xBC, ChangeFolder = 0xD0; }
 constexpr std::uint32_t kLastError = 0x6D5118, kMakeLock = 0x6D5128, kNameMessage = 0x6D5368, kLoadIcon = 0x6D537C, kNameWindows = 0x6D52E8, kMakeCursor = 0x6D5380, kReadScreen = 0x6D5378;
 constexpr const char* kHiddenWindow = "InvisWindow";
-void*& g_module = *reinterpret_cast<void**>(0x731320);
+void*& g_module = GameVariable<void*>(0x731320);
 
 struct WindowClass {
     std::uint32_t style, answers;
@@ -45,7 +46,7 @@ struct ScreenMode { union { char all[0x9C];
 
 void NeedDirectX(Program* program) {
     constexpr int kStopSign = 0x10;
-    if (*reinterpret_cast<void**>(0x731CE0) && *reinterpret_cast<void**>(0x731CE4)) return;  // the libraries of drawing and sound
+    if (GameVariable<void*>(0x731CE0) && GameVariable<void*>(0x731CE4)) return;  // the libraries of drawing and sound
     {
         LocalText usualHeading(GameText(0x6FEE44)), headingName("YOU_NEED_DIRECTX"), usualText(GameText(0x6FEE70)), textName("APP_REQUIRES_DIRECTX");
         LocalText heading([&](Text* t) { SexyAppBase_GetString(program, t, &headingName, &usualHeading); });
@@ -91,7 +92,7 @@ void ChooseDataFolder(Program* program) {
 void OpenArchive(Program* program) {
     if (!CallVirtual<bool>(program, place::ChangeFolder, Letters(program->folder))) Library_ChangeFolder(Letters(program->folder));
     LocalText name("main.pak");
-    PakInterface_AddPakFile(*reinterpret_cast<PackInterface**>(0x722CBC), &name);
+    PakInterface_AddPakFile(GameVariable<PackInterface*>(0x722CBC), &name);
 }
 
 // A message and a lock with the product's name, by which a second start finds the first.

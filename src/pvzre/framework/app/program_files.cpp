@@ -1,6 +1,7 @@
 // Whole files read and written, also out of and into a recording and the memory shared with other programs; the settings kept in the registry (re/framework_app.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
@@ -34,7 +35,7 @@ inline std::uint8_t* Shared_OpenWrite(void* cache, const Text* path, const Text*
 inline void Shared_Announce(void* cache, std::uint8_t* room) { return Same<void>(static_cast<bool (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_Announce), cache, room); }
 inline void Shared_CloseWrite(void* cache, std::uint8_t* room) { return Same<void>(static_cast<void (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_CloseWrite), cache, room); }
 inline void Shared_SendRequest(void* cache, const Text* path, const Text* kind, const Text* other) { return Same<void>(static_cast<void (*)(SharedCache*, const Text*, const Text*, const Text*)>(pvzre::SharedCache_SendRequest), cache, path, kind, other); }
-void* const kCache = reinterpret_cast<void*>(0x7E37E0);
+constexpr GamePlace<void> kCache{0x7E37E0};
 constexpr const char* kKind = "Buffer";
 
 // Another copy of the program finds the file in shared memory: one byte that says whether there is one, then all of it.

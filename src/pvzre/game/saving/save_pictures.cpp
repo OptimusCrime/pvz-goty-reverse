@@ -1,4 +1,5 @@
 // Saved levels: a picture's number in the program's list, by a search tree that is made when it is first needed (re/saved_level.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_shared.h"
 
@@ -7,9 +8,9 @@ struct PictureNode { PictureNode* left; PictureNode* parent; PictureNode* right;
 static_assert(sizeof(PictureNode) == 0x18);
 struct PicturePlace { void* tree; PictureNode* node; };  // a place in the tree, as the original's library hands it on
 struct PictureTree { void* own; int unused[5]; PictureNode* head; int size; };
-inline PictureTree& g_pictureNumbers = *reinterpret_cast<PictureTree*>(0x7E3EF4);
-inline std::uint8_t& g_pictureNumbersMade = *reinterpret_cast<std::uint8_t*>(0x7E4F58);
-inline bool& g_picturesChanged = *reinterpret_cast<bool*>(0x731C84);  // other pictures are loaded: the numbers are found anew
+inline PictureTree& g_pictureNumbers = GameVariable<PictureTree>(0x7E3EF4);
+inline std::uint8_t& g_pictureNumbersMade = GameVariable<std::uint8_t>(0x7E4F58);
+inline bool& g_picturesChanged = GameVariable<bool>(0x731C84);  // other pictures are loaded: the numbers are found anew
 constexpr int kPictures = 0x36F;                                      // also the number of no picture
 
 ORIGINAL(0x48E5B0, void, PictureMap_Construct, (), )

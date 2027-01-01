@@ -1,5 +1,6 @@
 #pragma once
 // The screen for faces itself (re/almanac.md).
+#include "game_data.h"
 #include "game/screens/face_part.h"
 #include "game/screens/face_shared.h"
 
@@ -41,7 +42,7 @@ VARIABLE(Picture*, g_finishPicture, 0x72EEE0)
 VARIABLE(Picture*, g_faceSize, 0x72F8C4)       // the backdrop of a face: as large as a whole picture of one
 VARIABLE(Picture*, g_skinPicture, 0x72ED58)
 VARIABLE(Picture*, g_skinOutline, 0x72F730)
-inline Colour& FaceColour(int number) { return reinterpret_cast<Colour*>(0x7AA898)[number == kNothing ? kPlainColour : number]; }
+inline Colour& FaceColour(int number) { return (&GameVariable<Colour>(0x7AA898))[number == kNothing ? kPlainColour : number]; }
 THIS_AND(0x59F790, void, Paper_PictureStretched, (Graphics* paper, Picture* picture, int x, int y, int width, int height), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
 struct Graphics; void Graphics_SetClipRect(Graphics* g, int x, int y, int width, int height);
 inline void Paper_SetClip(Graphics* paper, int x, int y, int width, int height) { return Same<void>(static_cast<void (*)(Graphics*, int, int, int, int)>(pvzre::Graphics_SetClipRect), paper, x, y, width, height); }

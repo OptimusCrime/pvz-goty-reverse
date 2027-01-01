@@ -1,6 +1,7 @@
 // How long the parts of the program take: a part marks its begin and its end, and F2 shows the sums (re/framework_widgets.md).
 #include <intrin.h>
 
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
 #include "framework/containers/game_memory.h"
@@ -15,14 +16,14 @@ struct MarkList { void* owner; TimeMark* first; TimeMark* behind; TimeMark* room
 struct PartTimes { const char* name; int unused; std::int64_t begun, steps; double time, longest; int depth, calls; };
 static_assert(sizeof(TimeMark) == 0x18 && sizeof(PartTimes) == sizeof(containers::TimingRecord));
 
-containers::TimingMap& g_parts = *reinterpret_cast<containers::TimingMap*>(0x7E2D18);
-MarkList& g_marks = *reinterpret_cast<MarkList*>(0x7E2D08);  // looked at later, so that marking takes little time
-int& g_markCount = *reinterpret_cast<int*>(0x731D6C);
-int& g_markDepth = *reinterpret_cast<int*>(0x731D68);
-std::uint64_t& g_begun = *reinterpret_cast<std::uint64_t*>(0x731328);
-std::uint64_t& g_ownSteps = *reinterpret_cast<std::uint64_t*>(0x731330);  // what measuring itself took
-double& g_timeOfAll = *reinterpret_cast<double*>(0x731D60);
-bool& g_isMeasuring = *reinterpret_cast<bool*>(0x731D4D);
+containers::TimingMap& g_parts = GameVariable<containers::TimingMap>(0x7E2D18);
+MarkList& g_marks = GameVariable<MarkList>(0x7E2D08);  // looked at later, so that marking takes little time
+int& g_markCount = GameVariable<int>(0x731D6C);
+int& g_markDepth = GameVariable<int>(0x731D68);
+std::uint64_t& g_begun = GameVariable<std::uint64_t>(0x731328);
+std::uint64_t& g_ownSteps = GameVariable<std::uint64_t>(0x731330);  // what measuring itself took
+double& g_timeOfAll = GameVariable<double>(0x731D60);
+bool& g_isMeasuring = GameVariable<bool>(0x731D4D);
 
 PartTimes& TimesAt(const containers::TimingMap::Place& place) { return reinterpret_cast<PartTimes&>(*place.Get()); }
 int DigitsFor(double time) {

@@ -1,4 +1,5 @@
 // Reading the list of resources: its groups and their pictures, sounds and fonts (re/resources.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
 
@@ -145,7 +146,7 @@ REPLACE(0x60AC60, 12, ResourceManager_ParseCommonResource, ecx, s0, s1, s2)
 bool ResourceManager_ParseSound(ResourceManager* manager, XmlElement* element) {
     auto* const made = static_cast<SoundResource*>(Library_New(sizeof(SoundResource)));
     Resource_Construct(made);
-    made->table = reinterpret_cast<void*>(0x702010);
+    made->table = GameAddress(0x702010);
     made->kind = ResourceKind::Sound;
     made->sound = kNoSound;
     made->volume = -1;  // as the program has it

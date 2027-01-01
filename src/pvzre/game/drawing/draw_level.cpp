@@ -1,4 +1,5 @@
 // The picture of the level: everything on the board by its order (re/board.md, re/board_life.md), what the hand holds, the button of the wheelbarrow.
+#include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 
@@ -48,7 +49,7 @@ bool DrawRow_IsBefore(const DrawRow* row, const DrawRow* other) {
     return reinterpret_cast<std::uintptr_t>(row->what) < reinterpret_cast<std::uintptr_t>(other->what);
 }
 inline const DrawnBefore g_drawnBefore = reinterpret_cast<DrawnBefore>(PLACE_OF(0x419B50, DrawRow_IsBefore));
-inline int& g_introSlideStart = *reinterpret_cast<int*>(0x7320AC);
+inline int& g_introSlideStart = GameVariable<int>(0x7320AC);
 
 namespace {
 enum DrawKind {
@@ -208,7 +209,7 @@ void Board_Draw(Board* board, Graphics* g) {
     constexpr int kFindDialog = 0x124, kShop = 4, kAlmanac = 3, kMeasured = 10000;
     if (CallVirtual<void*>(board->app, kFindDialog, kShop) || CallVirtual<void*>(board->app, kFindDialog, kAlmanac)) return;
     Graphics_SetLinearBlend(g, true);
-    const int now = CallLibrary<int>(reinterpret_cast<void*>(0x6D508C), 0);
+    const int now = CallLibrary<int>(WindowsFunction(0x6D508C), 0);
     if (board->drawCount == 0 || !board->intro->loaded) {
         board->drawStarted = board->drawMeasured = now;
         board->drawCount = board->drawnTillThen = 1;
@@ -224,16 +225,16 @@ void Board_Draw(Board* board, Graphics* g) {
 REPLACE_VOID(0x41E590, 4, Board_Draw, ecx, s0)
 
 namespace {
-inline void*& g_pictureGoldCan = *reinterpret_cast<void**>(0x72EFDC);
-inline void*& g_pictureGoldCanRing = *reinterpret_cast<void**>(0x72ECBC);
-inline void*& g_pictureFertilizer = *reinterpret_cast<void**>(0x72EB80);
-inline void*& g_pictureBugSpray = *reinterpret_cast<void**>(0x72EF1C);
-inline void*& g_picturePhonograph = *reinterpret_cast<void**>(0x72EEFC);
-inline void*& g_pictureGlove = *reinterpret_cast<void**>(0x72F140);
-inline void*& g_pictureMoneySign = *reinterpret_cast<void**>(0x72F8C8);
-inline void*& g_pictureTreeFood = *reinterpret_cast<void**>(0x72EDD8);
-inline void*& g_pictureWheelbarrow = *reinterpret_cast<void**>(0x72F058);
-inline void*& g_pictureCannonAim = *reinterpret_cast<void**>(0x72EBD4);
+inline void*& g_pictureGoldCan = GameVariable<void*>(0x72EFDC);
+inline void*& g_pictureGoldCanRing = GameVariable<void*>(0x72ECBC);
+inline void*& g_pictureFertilizer = GameVariable<void*>(0x72EB80);
+inline void*& g_pictureBugSpray = GameVariable<void*>(0x72EF1C);
+inline void*& g_picturePhonograph = GameVariable<void*>(0x72EEFC);
+inline void*& g_pictureGlove = GameVariable<void*>(0x72F140);
+inline void*& g_pictureMoneySign = GameVariable<void*>(0x72F8C8);
+inline void*& g_pictureTreeFood = GameVariable<void*>(0x72EDD8);
+inline void*& g_pictureWheelbarrow = GameVariable<void*>(0x72F058);
+inline void*& g_pictureCannonAim = GameVariable<void*>(0x72EBD4);
 
 // A plant in the wheelbarrow, smaller the older it is. The places are from the first one's.
 void DrawInWheelbarrow(Garden* garden, Graphics* g, PottedPlant* potted, const Shift& small, const Shift& medium, const Shift& large) {

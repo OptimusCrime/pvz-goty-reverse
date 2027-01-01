@@ -44,5 +44,5 @@ def main():
                 if not same: bad.append(f"{names.get(pair[0], f'a helper at {pair[0]:#x}')}: {why}")
                 else: more += [c for c in calls if c not in seen and not seen.add(c)]
             todo = more
-    print("\n".join(bad[:30])); print(f"{len(seen)} functions compared, {len(bad)} differ, {len(gone)} are no longer there"); return bool(bad or gone)
+    print("\n".join(bad)); print(f"{len(seen)} functions compared, {len(bad)} differ, {len(gone)} are no longer there"); return bool(bad or gone)
 if __name__ == "__main__": sys.exit(main())

@@ -4,11 +4,12 @@
 #include <cstdint>
 #include <type_traits>
 
+#include "game_data.h"
 #include "framework/misc/text_shared.h"
 
 namespace pvzre {
 struct SharedCache;
-inline SharedCache* const g_sharedCache = reinterpret_cast<SharedCache*>(0x7E37E0);
+inline constexpr GamePlace<SharedCache> g_sharedCache{0x7E37E0};
 
 bool SharedCache_IsConnected(SharedCache* cache);
 bool SharedCache_OpenRead(SharedCache* cache, const Text* name, const Text* kind, std::uint8_t** entry, int* size);

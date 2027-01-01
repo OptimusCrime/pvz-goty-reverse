@@ -110,7 +110,7 @@ REPLACE(0x52A060, 0, Trail_Load, ecx, edi)
 
 // A frame says only what changes: everything else is as in the frame before.
 bool Reanim_LoadDefinition(const Text* name, AnimationData* data) {
-    if (!Definition_Load(name, reinterpret_cast<const RecordLayout*>(g_animationLayout), data)) return false;
+    if (!Definition_Load(name, static_cast<const RecordLayout*>(g_animationLayout.At()), data)) return false;
     for (int i = 0; i < data->trackCount; ++i) {
         const TrackData& track = static_cast<TrackData*>(data->tracks)[i];
         AnimationFrame before{0, 0, 0, 0, 1, 1, 0, 1, nullptr, nullptr, names::emptyText};

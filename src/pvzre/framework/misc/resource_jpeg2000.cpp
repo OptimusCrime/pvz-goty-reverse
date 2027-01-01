@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <iterator>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_files.h"
 #include "framework/misc/windows_calls.h"
@@ -11,13 +12,13 @@ using namespace misc;
 using namespace windows;
 void ImageLib_UnloadJ2KLibrary();
 namespace {
-void*& g_library = *reinterpret_cast<void**>(0x731D9C);
-bool& g_isFirst = *reinterpret_cast<bool*>(0x722446);
-const bool& g_drawsOpaque = *reinterpret_cast<const bool*>(0x722B65);
+void*& g_library = GameVariable<void*>(0x731D9C);
+bool& g_isFirst = GameVariable<bool>(0x722446);
+const bool& g_drawsOpaque = GameVariable<const bool>(0x722B65);
 
 enum Function : int { Version, Unlock, OpenOther, OpenFile, Close, Information, SizeAt, Decode, LastError, ErrorText, kFunctions };
 constexpr const char* kNames[kFunctions] = {"_J2K_getVersion@0", "_J2K_Unlock@4", "_J2K_OpenCustom@8", "_J2K_OpenFile@4", "_J2K_Close@4", "_J2K_GetInfo@16", "_J2K_GetResolutionDimensions@16", "_J2K_Decode@20", "_J2K_getLastError@0", "_J2K_getErrorStr@4"};
-void** const g_functions = reinterpret_cast<void**>(0x7E3ECC);
+constexpr GamePlace<void*> g_functions{0x7E3ECC};
 template <class Result, class... Arguments> Result Ask(Function function, Arguments... arguments) { return CallLibrary<Result>(g_functions, function * sizeof(void*), arguments...); }
 
 // False when the library is too old or not whole.
@@ -42,7 +43,7 @@ FilePicture* ImageLib_ReadJpeg2000(const Text* path) {
             ImageLib_UnloadJ2KLibrary();
             return nullptr;
         }
-        Ask<int>(Unlock, Letters(*reinterpret_cast<const Text*>(0x7E39DC)));
+        Ask<int>(Unlock, Letters(GameVariable<const Text>(0x7E39DC)));
     }
     void* const opened = Ask<void*>(OpenOther, file, &kReading[0]);
     if (!opened) {

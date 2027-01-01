@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/library.h"
 
@@ -19,7 +20,7 @@ struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool Blit_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
 
 namespace {
-void* const kMemoryPictureTable = reinterpret_cast<void*>(0x6FDDDC);
+constexpr GamePlace<void> kMemoryPictureTable{0x6FDDDC};
 
 template <class T> T* CopyOf(const T* block, std::uint32_t count) {
     if (!block) return nullptr;

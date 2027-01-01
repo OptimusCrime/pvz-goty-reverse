@@ -1,10 +1,11 @@
 // What a font's description says: counted by the fonts that use it (re/framework_fonts.md).
+#include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "game/object_calls.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kDataTable = reinterpret_cast<void*>(0x6FDF08);
+constexpr GamePlace<void> kDataTable{0x6FDF08};
 constexpr GameTextAt kUndefinedLayer{0x6FD998};
 
 using DefineMap = Tree<Text, Element*>;

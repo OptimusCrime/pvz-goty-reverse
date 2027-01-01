@@ -1,4 +1,5 @@
 // The page of achievements to the side of the menu: it is scrolled, and led back from (re/screens_detail.md, "Achievements").
+#include "game_data.h"
 #include "game/screens/menu_shared.h"
 
 namespace pvzre {
@@ -19,7 +20,7 @@ struct AchievementsPage { union { char all[0xD0];
 
 namespace {
 enum { kKeyUp = 38, kKeyDown = 40, kButtonSpeed = 22 };
-inline Rect& BackArea() { return *reinterpret_cast<Rect*>(0x72C970); }  // moves with the page
+inline Rect& BackArea() { return GameVariable<Rect>(0x72C970); }  // moves with the page
 bool Contains(const Rect& area, int x, int y) { return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height; }
 void Push(AchievementsPage* page, int direction) {
     page->speed = page->fastest;

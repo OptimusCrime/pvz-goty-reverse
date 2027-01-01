@@ -1,4 +1,5 @@
 // The player's language for the program of its own (number_style.h), from today's C++ library. Empty in pvzre.dll.
+#include "game_data.h"
 #include "framework/misc/number_style.h"
 #ifdef PVZRE_OWN_PROGRAM
 #include <locale>
@@ -22,7 +23,7 @@ const std::numpunct<char>& Style() { return std::use_facet<std::numpunct<char>>(
 }  // namespace
 
 void Language_Set(const Text* name) {
-    String_AssignString(reinterpret_cast<Text*>(0x7E39A4), name);  // the name last asked for, known or not
+    String_AssignString(&GameVariable<Text>(0x7E39A4), name);  // the name last asked for, known or not
     Language() = LocaleOr(Letters(*name), Language());
 }
 void Language_DigitGroups(Text* groups) { String_FromC(groups, Style().grouping().c_str()); }

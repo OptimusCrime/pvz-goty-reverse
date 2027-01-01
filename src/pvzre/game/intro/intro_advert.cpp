@@ -1,5 +1,6 @@
 // The advert of the trial and the opening of the last film: the neighbour's lines wait and last as they say themselves, and at some of them
 // something is shown (re/minigames.md, re/drawing_details.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
@@ -38,11 +39,11 @@ inline constexpr GameTextAt g_partHead3{0x6EE498};
 inline constexpr GameTextAt g_trackHead3{0x6EE4A8};
 inline constexpr GameTextAt g_trackDaveBody{0x6EE4B4};
 inline constexpr GameTextAt g_trackDavePot{0x6EE4C0};
-inline int& g_openingSlides = *reinterpret_cast<int*>(0x72CAC8);
-inline int& g_openingWave = *reinterpret_cast<int*>(0x732110);
-inline int& g_openingSlidesDone = *reinterpret_cast<int*>(0x732114);
-inline int& g_openingQuiet = *reinterpret_cast<int*>(0x732118);
-inline int& g_openingEnds = *reinterpret_cast<int*>(0x732120);
+inline int& g_openingSlides = GameVariable<int>(0x72CAC8);
+inline int& g_openingWave = GameVariable<int>(0x732110);
+inline int& g_openingSlidesDone = GameVariable<int>(0x732114);
+inline int& g_openingQuiet = GameVariable<int>(0x732118);
+inline int& g_openingEnds = GameVariable<int>(0x732120);
 
 Animation* NeighbourOf(const App* app) { return &app->effects->animations->block[app->neighbourAnimation & 0xFFFF]; }
 Animation* Standing(App* app, int kind) {

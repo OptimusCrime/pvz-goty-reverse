@@ -1,4 +1,5 @@
 // What was won: the page of a new plant or present, the new achievements that come up, and the list of all of them (re/screens_detail.md).
+#include "game_data.h"
 #include "game/drawing/draw_screens.h"
 
 namespace pvzre {
@@ -64,7 +65,7 @@ int WordsX(int column) { return column ? 480 : 190; }
 
 void AchievementsScreen_Draw(AchievementsScreen* screen, Graphics* g) {
     DrawRock(screen, g);
-    if (IsPointed(screen, *reinterpret_cast<const Rect*>(0x72C970)) && PictureAt(0x72F3A8)) Graphics_DrawImage(g, PictureAt(0x72F3A8), 128, 55);
+    if (IsPointed(screen, GameVariable<const Rect>(0x72C970)) && PictureAt(0x72F3A8)) Graphics_DrawImage(g, PictureAt(0x72F3A8), 128, 55);
     DrawPictures(screen, g);
     Graphics_SetFont(g, PictureAt(0x72ED08));
     SetColour(g, {21, 175, 0, kFull});

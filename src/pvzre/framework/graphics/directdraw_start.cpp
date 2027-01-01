@@ -4,6 +4,7 @@
 #include <climits>
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -38,11 +39,11 @@ static_assert(offsetof(WindowFacts, style) == 0x24 && sizeof(WindowFacts) == 0x3
 // The starting function's answer; nothing if the newer DirectDraw is there but not its older side.
 struct Started { DrawingStart result; int answer; };
 Started StartDirectDraw(DDInterface* drawing) {
-    void** const create = reinterpret_cast<void**>(0x731CC0);
-    void** const createEx = reinterpret_cast<void**>(0x731CC4);  // of newer systems
+    void** const create = &GameVariable<void*>(0x731CC0);
+    void** const createEx = &GameVariable<void*>(0x731CC4);  // of newer systems
     if (!*createEx) return {DrawingStart::Fine, CallLibrary<int>(create, 0, nullptr, &drawing->oldDirectDraw, nullptr)};
-    const void* const kNewKind = reinterpret_cast<const void*>(0x6FCEBC);
-    const void* const kOldKind = reinterpret_cast<const void*>(0x6FCEAC);
+    const void* const kNewKind = GameAddress(0x6FCEBC);
+    const void* const kOldKind = GameAddress(0x6FCEAC);
     int answer = CallLibrary<int>(createEx, 0, nullptr, &drawing->directDraw, kNewKind, nullptr);
     if (Fails(drawing, answer, Words::CreateEx)) return {DrawingStart::NoDrawing, answer};
     answer = CallDirectX(drawing->directDraw, kAskFor, kOldKind, &drawing->oldDirectDraw);

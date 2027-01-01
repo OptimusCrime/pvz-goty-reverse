@@ -1,4 +1,5 @@
 // The XML reader: one element after the other (re/framework_app.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_shared.h"
 #include "framework/misc/windows_calls.h"
@@ -22,7 +23,7 @@ ORIGINAL(0x614400, void, Order_Add, (void* list, const Place* place), STACK(1) R
 ORIGINAL(0x449620, void, Attributes_Clear, (TextMap* map), REG(eax, 0))
 ORIGINAL(0x45C300, void, Order_Clear, (void* list), REG(esi, 0))
 ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16_t* from, int length), STACK(2) STACK(1) REG(ecx, 0))
-void* const g_xmlTable = reinterpret_cast<void*>(0x701F48);
+constexpr GamePlace<void> g_xmlTable{0x701F48};
 constexpr int kGetLetter = 0x18, kPutLetter = 0x1C, kPutText = 0x20;  // places in it
 
 // What it complains about, as the original words it.

@@ -1,9 +1,10 @@
 // The layers of a font and their letters (re/framework_fonts.md).
+#include "game_data.h"
 #include "framework/graphics/font_shared.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kActiveLayerTable = reinterpret_cast<void*>(0x6FDF40);
+constexpr GamePlace<void> kActiveLayerTable{0x6FDF40};
 constexpr Colour kNothing = {0, 0, 0, 0};
 
 using KerningMap = Tree<char, int>;

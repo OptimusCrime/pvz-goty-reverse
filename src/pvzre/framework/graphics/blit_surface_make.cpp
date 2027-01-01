@@ -1,6 +1,7 @@
 // A surface for a picture: asked of the card, then filled with the picture's pixels in its layout (re/framework_pixels.md, "On a surface"). DirectDraw knows no half clear pixels, only one colour that is not drawn.
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/blit_surface_sums.h"
 #include "framework/library.h"
 #include "game/tables.h"
@@ -20,8 +21,8 @@ struct WantedSurface { union { char all[0x7C];
 static_assert(sizeof(WantedSurface) == 0x7C);
 constexpr std::uint32_t kKindHeightWidth = 7, kInSystemMemory = 0x800, kInCardMemory = 0x4000, kKeyOfSource = 8;
 
-void* const g_enterSection = reinterpret_cast<void*>(0x6D50E4);
-void* const g_leaveSection = reinterpret_cast<void*>(0x6D50D4);
+constexpr WindowsPlace g_enterSection{0x6D50E4};
+constexpr WindowsPlace g_leaveSection{0x6D50D4};
 // The interface's lock, shared with its other users.
 class InterfaceLock {
 public:

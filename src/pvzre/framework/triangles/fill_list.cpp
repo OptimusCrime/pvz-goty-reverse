@@ -1,10 +1,11 @@
 // The table of the 62 drawers and what uses it (re/drawing.md, "Triangles without 3D").
+#include "game_data.h"
 #include "framework/triangles/fill_list.h"
 #include "framework/graphics/blit_shared.h"
 #include "replace.h"
 
 namespace pvzre {
-inline TriangleDrawer* const g_triangleDrawers = reinterpret_cast<TriangleDrawer*>(0x731DB0);  // 32 of each layout, by options
+inline constexpr GamePlace<TriangleDrawer> g_triangleDrawers{0x731DB0};  // 32 of each layout, by options
 
 namespace {
 constexpr double kOneIn65536ths = 65536.0;

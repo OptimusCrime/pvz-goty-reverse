@@ -1,4 +1,5 @@
 // Under and over the lawn: how far the level is, its name, and the tools of the garden (re/board_life.md).
+#include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -28,22 +29,22 @@ namespace {
 constexpr int kLinear = 1, kFlagLesson = 8;  // state of a mode while the first flag of the tutorial moves
 constexpr int kMeterX = 600, kMeterTop = 575, kMeterTextY = 589, kLevelLength = 150;
 constexpr Colour kGold{224, 187, 98, kFull};
-inline void*& g_pictureMeter = *reinterpret_cast<void**>(0x72EF18);
-inline void*& g_pictureMeterParts = *reinterpret_cast<void**>(0x72F128);  // a head, a pole, a flag
-inline void*& g_pictureMeterLevel = *reinterpret_cast<void**>(0x72EF54);
-inline void*& g_fontMeter = *reinterpret_cast<void**>(0x72F1C8);
-inline void*& g_fontName = *reinterpret_cast<void**>(0x72EF94);
-inline void*& g_pictureNextGarden = *reinterpret_cast<void**>(0x72F114);
-inline void*& g_pictureToolBank = *reinterpret_cast<void**>(0x72EB7C);
-inline void*& g_pictureCan = *reinterpret_cast<void**>(0x72ECD8);
-inline void*& g_pictureGoldCan = *reinterpret_cast<void**>(0x72EFDC);
-inline void*& g_pictureFertilizer = *reinterpret_cast<void**>(0x72EB80);
-inline void*& g_pictureBugSpray = *reinterpret_cast<void**>(0x72EF1C);
-inline void*& g_picturePhonograph = *reinterpret_cast<void**>(0x72EEFC);
-inline void*& g_pictureChocolateTool = *reinterpret_cast<void**>(0x72F060);
-inline void*& g_pictureGlove = *reinterpret_cast<void**>(0x72F140);
-inline void*& g_pictureMoneySign = *reinterpret_cast<void**>(0x72F8C8);
-inline void*& g_pictureTreeFood = *reinterpret_cast<void**>(0x72EDD8);
+inline void*& g_pictureMeter = GameVariable<void*>(0x72EF18);
+inline void*& g_pictureMeterParts = GameVariable<void*>(0x72F128);  // a head, a pole, a flag
+inline void*& g_pictureMeterLevel = GameVariable<void*>(0x72EF54);
+inline void*& g_fontMeter = GameVariable<void*>(0x72F1C8);
+inline void*& g_fontName = GameVariable<void*>(0x72EF94);
+inline void*& g_pictureNextGarden = GameVariable<void*>(0x72F114);
+inline void*& g_pictureToolBank = GameVariable<void*>(0x72EB7C);
+inline void*& g_pictureCan = GameVariable<void*>(0x72ECD8);
+inline void*& g_pictureGoldCan = GameVariable<void*>(0x72EFDC);
+inline void*& g_pictureFertilizer = GameVariable<void*>(0x72EB80);
+inline void*& g_pictureBugSpray = GameVariable<void*>(0x72EF1C);
+inline void*& g_picturePhonograph = GameVariable<void*>(0x72EEFC);
+inline void*& g_pictureChocolateTool = GameVariable<void*>(0x72F060);
+inline void*& g_pictureGlove = GameVariable<void*>(0x72F140);
+inline void*& g_pictureMoneySign = GameVariable<void*>(0x72F8C8);
+inline void*& g_pictureTreeFood = GameVariable<void*>(0x72EDD8);
 
 int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }
 void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour& colour) { CallVirtual<void>(font, kFontDraw, g, x, y, text, &colour, &g->look[kClipAt]); }
@@ -117,7 +118,7 @@ REPLACE_VOID(0x41A9C0, 8, Board_DrawProgressMeter, s0, s1)
 
 namespace {
 struct ModeRow { int mode; int unused[4]; const char* name; };
-inline const ModeRow* const g_modeRows = reinterpret_cast<const ModeRow*>(0x72A358);
+inline constexpr GamePlace<const ModeRow> g_modeRows{0x72A358};
 
 void Assign(Text* text, const char* letters) {
     int length = 0;

@@ -162,7 +162,7 @@ void FillTriangle(FillCorner* corners, void* surface, std::uint32_t pitch, const
 template <class Format, unsigned kOptions>
 void DrawTriangle(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole) {
     if constexpr ((kOptions & ~kFillSmooth) != 0) {
-        if (*g_fillAdds) {
+        if (g_fillAdds) {
             if constexpr (Format::kCanAdd) FillTriangle<Format, kOptions, true>(corners, surface, pitch, picture, whole);
             return;
         }

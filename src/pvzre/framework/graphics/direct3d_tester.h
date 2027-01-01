@@ -1,11 +1,12 @@
 #pragma once
 // What the files about the test of the graphics card share (re/framework_textures.md).
+#include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 
 namespace pvzre::graphics {
 constexpr int kTile = 64;  // the side of the texture
 constexpr std::uint32_t kBlack = 0xFF000000;
-inline bool& g_takes8888 = *reinterpret_cast<bool*>(0x731CC9);  // else 4444
+inline bool& g_takes8888 = GameVariable<bool>(0x731CC9);  // else 4444
 
 THIS_AND(0x405F00, Text*, String_FromLetters, (Text* text, const char* letters), STACK(1))
 THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))

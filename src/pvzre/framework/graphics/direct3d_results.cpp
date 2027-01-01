@@ -1,4 +1,5 @@
 // What the test of the card found is kept in Windows' registry, and read as long as card and wishes are the same; lists of cards that are not wanted (re/framework_textures.md).
+#include "game_data.h"
 #include <cstring>
 #include <optional>
 
@@ -24,7 +25,7 @@ constexpr GameTextAt kNoticeName{0x6FD4FC};
 
 // The value's length, if it could be read.
 std::optional<std::uint32_t> Read(const Tester* tester, const char* name, Kind kind, void* value, std::uint32_t room) {
-    if (CallLibrary<int>(reinterpret_cast<void*>(kReadValue), 0, tester->settings, name, nullptr, &kind, value, &room) != 0) return std::nullopt;
+    if (CallLibrary<int>(WindowsFunction(kReadValue), 0, tester->settings, name, nullptr, &kind, value, &room) != 0) return std::nullopt;
     return room;
 }
 bool HasNumber(const Tester* tester, const char* name, int expected) {
@@ -38,7 +39,7 @@ bool ReadText(const Tester* tester, const char* name, Text* text) {
     return true;
 }
 
-void Write(const Tester* tester, const char* name, Kind kind, const void* value, std::uint32_t length) { CallLibrary<int>(reinterpret_cast<void*>(kWriteValue), 0, tester->settings, name, 0, kind, value, length); }
+void Write(const Tester* tester, const char* name, Kind kind, const void* value, std::uint32_t length) { CallLibrary<int>(WindowsFunction(kWriteValue), 0, tester->settings, name, 0, kind, value, length); }
 void WriteNumber(const Tester* tester, const char* name, int value) { Write(tester, name, Kind::Number, &value, sizeof value); }
 void WriteText(const Tester* tester, const char* name, const Text& text) { Write(tester, name, Kind::Letters, LettersOf(text), static_cast<std::uint32_t>(text.size) + 1); }
 
@@ -117,7 +118,7 @@ void D3DTester_TestOrReadResults(Tester* tester, void* window, void* directDraw)
         tester->hasNewResults = false;
         if (D3DTester_Init(tester, window, directDraw)) D3DTester_TestAll(tester);
         else if (tester->mayKeepResults && !tester->hasNewResults) {
-            tester->works = CallLibrary<int>(reinterpret_cast<void*>(kReadValue), 0, tester->settings, kErrorName.Letters(), nullptr, nullptr, nullptr, nullptr) != 0;  // nothing kept yet
+            tester->works = CallLibrary<int>(WindowsFunction(kReadValue), 0, tester->settings, kErrorName.Letters(), nullptr, nullptr, nullptr, nullptr) != 0;  // nothing kept yet
             tester->hasNewResults = true;
         }
         if (tester->hasNewResults) D3DTester_WriteResults(tester);

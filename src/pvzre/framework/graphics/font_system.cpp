@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
 
@@ -17,7 +18,7 @@ struct SysFont : Font {
     bool twice;  // drawn again one pixel to the right: a bold look
 };
 static_assert(sizeof(SysFont) == 0x20);
-void* const kSysFontTable = reinterpret_cast<void*>(0x6FDE8C);
+constexpr GamePlace<void> kSysFontTable{0x6FDE8C};
 
 // Functions of Windows, by the place where the program keeps their addresses.
 enum Windows : std::uintptr_t {

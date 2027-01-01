@@ -1,4 +1,5 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
+#include "game_data.h"
 #include "framework/misc/number_style.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -47,10 +48,10 @@ inline void* Sound_Construct(void* sound) { return Same<void*>(static_cast<Sound
 inline Music* Music_Construct(void* place) { return Same<Music*>(static_cast<Music* (*)(Music*)>(pvzre::Music_Construct), place); }
 inline void PoolEffect_Load(PoolSurface* surface) { return Same<void>(static_cast<void (*)(PoolEffect*)>(pvzre::PoolEffect_Load), surface); }
 
-SharedCache* const g_sharedCache = reinterpret_cast<SharedCache*>(0x7E37E0);
-SoundKind* const g_firstSoundKind = reinterpret_cast<SoundKind*>(0x727198);
-void* const g_askUser = reinterpret_cast<void*>(0x6D52A4);  // the system's
-void* const g_startProgram = reinterpret_cast<void*>(0x6D5070);
+constexpr GamePlace<SharedCache> g_sharedCache{0x7E37E0};
+constexpr GamePlace<SoundKind> g_firstSoundKind{0x727198};
+constexpr WindowsPlace g_askUser{0x6D52A4};  // the system's
+constexpr WindowsPlace g_startProgram{0x6D5070};
 
 namespace start_slot { constexpr int kPrepareProperties = 0xAC, kResourceError = 0x1AC; }
 namespace screen_slot { constexpr int kResize = 0xA0; }

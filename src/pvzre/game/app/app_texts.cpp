@@ -1,6 +1,7 @@
 // The game's texts: reading the list, finding one by its name, and what a mark inside of one sets (re/text.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/archive.h"
 #include "framework/misc/text_print.h"
@@ -120,8 +121,8 @@ void Text_LoadListOrStop(const char* name) {
     MadeText words;
     Text_Format(&words, GameText(0x6F9FC4), name);
     void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kWindowOf) : nullptr;
-    if (!window) window = CallLibrary<void*>(reinterpret_cast<void*>(0x6D53DC), 0);
-    CallLibrary<int>(reinterpret_cast<void*>(0x6D52A4), 0, window, Letters(&words), GameText(0x6EE648), kExclamation);
+    if (!window) window = CallLibrary<void*>(WindowsFunction(0x6D53DC), 0);
+    CallLibrary<int>(WindowsFunction(0x6D52A4), 0, window, Letters(&words), GameText(0x6EE648), kExclamation);
 }
 REPLACE_VOID(0x527B00, 0, Text_LoadListOrStop, eax)
 
@@ -149,8 +150,8 @@ struct TextMarks { const char* name; void** font; Colour colour; int lineChange,
 static_assert(sizeof(TextMarks) == 0x20);
 // The first mark that the word begins with. No font and no colour: they stay as they are.
 void Text_ApplyMark(const char* word, TextMarks* now) {
-    const TextMarks* const marks = *reinterpret_cast<const TextMarks**>(0x723ACC);
-    const int count = *reinterpret_cast<const int*>(0x7254D0);
+    const TextMarks* const marks = GameVariable<const TextMarks*>(0x723ACC);
+    const int count = GameVariable<const int>(0x7254D0);
     for (int i = 0; i < count; ++i) {
         const TextMarks& mark = marks[i];
         if (std::strncmp(word, mark.name, std::strlen(mark.name)) != 0) continue;

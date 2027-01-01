@@ -1,5 +1,6 @@
 #pragma once
 // Texts, growing rows and rings of the original's, as the widgets fill and empty them.
+#include "game_data.h"
 #include <algorithm>
 #include <cstring>
 
@@ -100,7 +101,7 @@ struct EditWhole : Edit {
 };
 static_assert(offsetof(EditWhole, textBefore) == 0x124 && offsetof(EditWhole, lastEdit) == 0x148);
 Text* EditWidget_GetDisplayString(Edit* edit);
-inline void SetTable(void* object, std::uint32_t table) { *static_cast<void**>(object) = reinterpret_cast<void*>(table); }  // the original's functions of this kind
+inline void SetTable(void* object, std::uint32_t table) { *static_cast<void**>(object) = GameAddress(table); }  // the original's functions of this kind
 template <class T> T* Gone(T* object, int how) {  // with its memory, if asked for
     if (how & 1) Library_Delete(object);
     return object;

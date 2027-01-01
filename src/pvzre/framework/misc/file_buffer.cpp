@@ -1,4 +1,5 @@
 // A row of bytes that is written and read bit by bit: saved levels, players, recordings, lists (re/framework_base.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/file_shared.h"
@@ -12,7 +13,7 @@ ORIGINAL(0x61CEA0, void, Bytes_Free, (Bytes* bytes), REG(ecx, 0))
 ORIGINAL(0x618110, void, Bytes_Clear, (Bytes* bytes), REG(ecx, 0))
 ORIGINAL(0x63CF50, void, Bytes_Add, (Bytes* bytes, const std::uint8_t* value), STACK(1) REG(ecx, 0))
 ORIGINAL(0x63D8B0, void, Bytes_InsertRange, (Bytes* bytes, void* owner, std::uint8_t* at, const void* from, const void* to, int kind), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-void* const g_bufferTable = reinterpret_cast<void*>(0x701F7C);
+constexpr GamePlace<void> g_bufferTable{0x701F7C};
 
 void NoteLength(Buffer* buffer) { if (buffer->writeAt > buffer->bits) buffer->bits = buffer->writeAt; }
 }  // namespace

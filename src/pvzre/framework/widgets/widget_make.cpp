@@ -1,4 +1,5 @@
 // New sliders, buttons and check boxes. What all widgets have in common: widget_life.cpp.
+#include "game_data.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
@@ -7,7 +8,7 @@ constexpr int kButtonColours = 6;
 // Text, text under the mouse, dark edge, light edge, inner edge, ground.
 constexpr ColourRGB kUsual[kButtonColours] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {255, 255, 255}, {132, 132, 132}, {212, 212, 212}};
 constexpr ColourRGB kOfDialog[kButtonColours] = {{255, 255, 255}, {255, 255, 255}, {0, 0, 0}, {255, 255, 255}, {132, 132, 132}, {212, 212, 212}};
-const Colour& g_widgetWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
+const Colour& g_widgetWhite = GameVariable<const Colour>(0x7AACA8);
 }  // namespace
 
 Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener) {

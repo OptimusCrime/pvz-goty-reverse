@@ -1,4 +1,5 @@
 // The little window beside the pointer: a heading, a warning and a text in lines (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -17,9 +18,9 @@ struct TipTexts { Text heading, body, warning; int x, y, width, height; bool sho
 static_assert(sizeof(TipTexts) == 0x78);
 
 namespace {
-inline void*& g_fontHeading = *reinterpret_cast<void**>(0x72ECF0);
-inline void*& g_fontText = *reinterpret_cast<void**>(0x72EF74);
-inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
+inline void*& g_fontHeading = GameVariable<void*>(0x72ECF0);
+inline void*& g_fontText = GameVariable<void*>(0x72EF74);
+inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 TipTexts& TextsOf(ToolTip* tip) { return *reinterpret_cast<TipTexts*>(tip); }
 int Ascent(void* font) { return CallVirtual<int>(font, kFontAscent); }
 int WidthOf(void* font, const Text* text) { return CallVirtual<int>(font, kFontWidth, text); }

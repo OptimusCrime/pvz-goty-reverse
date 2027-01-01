@@ -1,4 +1,5 @@
 // Pictures the program keeps: all of them, the shared ones by name, and the switches of 3D and full screen (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -291,9 +292,9 @@ REPLACE_VOID(0x5E04B0, 4, SexyAppBase_EnableCustomCursors, ecx, s0)
 void SexyAppBase_Redraw(Program* program, const void* clip) {
     constexpr int kWrongColors = 6, k3dFailed = 7, kIsMinimized = 2;
     constexpr std::uint32_t kPause = 1000;
-    static bool& triedAlready = *reinterpret_cast<bool*>(0x731CF4);
-    static std::uint32_t& lastTry = *reinterpret_cast<std::uint32_t*>(0x7E3E94);
-    if (program->drawing || program->ended || *reinterpret_cast<const bool*>(0x731CCB)) return;
+    static bool& triedAlready = GameVariable<bool>(0x731CF4);
+    static std::uint32_t& lastTry = GameVariable<std::uint32_t>(0x7E3E94);
+    if (program->drawing || program->ended || GameVariable<const bool>(0x731CCB)) return;
     if (Device_Redraw(program->device, clip)) {
         if (triedAlready) {
             triedAlready = false;
@@ -302,7 +303,7 @@ void SexyAppBase_Redraw(Program* program, const void* clip) {
         ++program->drawn;
         return;
     }
-    *reinterpret_cast<bool*>(0x731CC8) = false;
+    GameVariable<bool>(0x731CC8) = false;
     if (!triedAlready) triedAlready = true;
     struct { std::uint32_t size, flags, shown, rest[8]; } place{sizeof place};
     Call<int>(kWindowPlace, program->window, &place);

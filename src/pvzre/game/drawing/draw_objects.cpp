@@ -1,4 +1,5 @@
 // A vase on the lawn with what is in it, when it is lit up (re/objects_life.md), and the pictures of zombies cut off at the ground (re/zombie_life.md).
+#include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 
@@ -12,10 +13,10 @@ void AlmanacCard_DrawZombieCached(void* pictures, Graphics* g, int kind, float x
 ORIGINAL(0x59F6C0, void, Graphics_DrawImageMirrorStretched, (Graphics* g, void* picture, const Rect* to, const Rect* from, bool mirrored), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 namespace {
-inline void*& g_pictureVaseShadow = *reinterpret_cast<void**>(0x72EDB0);
-inline void*& g_pictureVases = *reinterpret_cast<void**>(0x72F810);
-inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
-inline const Colour& g_turnedColour = *reinterpret_cast<const Colour*>(0x7AABD8);
+inline void*& g_pictureVaseShadow = GameVariable<void*>(0x72EDB0);
+inline void*& g_pictureVases = GameVariable<void*>(0x72F810);
+inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
+inline const Colour& g_turnedColour = GameVariable<const Colour>(0x7AABD8);
 inline float& ScaleX(Graphics& g) { return reinterpret_cast<float&>(g.clip[0]); }
 inline float& ScaleY(Graphics& g) { return reinterpret_cast<float&>(g.clip[1]); }
 float Sum(float a, double b) { return static_cast<float>(a + b); }

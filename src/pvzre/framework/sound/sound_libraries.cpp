@@ -1,6 +1,7 @@
 // The two libraries for music: small calls, how many use them, and letting them go; the file functions for sounds (re/framework_sound.md, re/framework_small.md).
 #include <cstdio>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
@@ -8,12 +9,12 @@
 
 namespace pvzre {
 namespace {
-void* const kBassTable = reinterpret_cast<void*>(0x702C98);
-void* const kFmodTable = reinterpret_cast<void*>(0x702C90);
-void* const g_unloadLibrary = reinterpret_cast<void*>(0x6D50C0);
-void* const g_countDown = reinterpret_cast<void*>(0x6D50C4);
-int* const g_bassUsers = reinterpret_cast<int*>(0x731D88);
-int* const g_fmodUsers = reinterpret_cast<int*>(0x731D90);
+constexpr GamePlace<void> kBassTable{0x702C98};
+constexpr GamePlace<void> kFmodTable{0x702C90};
+constexpr WindowsPlace g_unloadLibrary{0x6D50C0};
+constexpr WindowsPlace g_countDown{0x6D50C4};
+constexpr GamePlace<int> g_bassUsers{0x731D88};
+constexpr GamePlace<int> g_fmodUsers{0x731D90};
 constexpr int kModulePlace = 0x80000000;  // the place is a row and a position of the score
 
 void LetGo(void*& library, int* users) {
@@ -83,17 +84,17 @@ REPLACE(0x62E1F0, 4, FMod_Delete, ecx, s0)
 // Files for the decoders of ogg: out of the archive if it is there, else of the disk.
 namespace {
 
-void* Archive() { return **reinterpret_cast<void***>(0x731D80); }
+void* Archive() { return *GameVariable<void**>(0x731D80); }
 enum ArchiveCall : int { kOpen = 4, kClose = 8, kSeek = 0xC, kTell = 0x10, kRead = 0x14, kAtEnd = 0x28 };
 }  // namespace
 
 // The archive is found through a piece of shared memory with the number of this process in its name.
 int Sound_FindArchive() {
-    static void*& g_shared = *reinterpret_cast<void**>(0x731D7C);
-    static void**& g_view = *reinterpret_cast<void***>(0x731D80);
-    void* const processNumber = reinterpret_cast<void*>(0x6D5080);
-    void* const makeShared = reinterpret_cast<void*>(0x6D507C);
-    void* const showShared = reinterpret_cast<void*>(0x6D5078);
+    static void*& g_shared = GameVariable<void*>(0x731D7C);
+    static void**& g_view = GameVariable<void**>(0x731D80);
+    void* const processNumber = WindowsFunction(0x6D5080);
+    void* const makeShared = WindowsFunction(0x6D507C);
+    void* const showShared = WindowsFunction(0x6D5078);
     if (!g_shared) {
         constexpr int kReadAndWrite = 4, kEverything = 0xF001F, kSize = sizeof(void*);
         char name[0x104];

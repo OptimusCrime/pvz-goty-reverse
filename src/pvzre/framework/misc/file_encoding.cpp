@@ -1,4 +1,5 @@
 // Letters read one by one from files of different encodings, with letters put back in front (re/framework_app.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/pack_shared.h"
@@ -38,7 +39,7 @@ char16_t Joined(char16_t first, char16_t second) {  // cut to the lower half: le
 }  // namespace
 
 EncodingParser* EncodingParser_Construct(EncodingParser* parser) {
-    parser->table = reinterpret_cast<void*>(0x701F20);
+    parser->table = GameAddress(0x701F20);
     Letters_Construct(&parser->ahead);
     parser->file = nullptr;
     SetReader(parser, kReadUtf8);
@@ -47,7 +48,7 @@ EncodingParser* EncodingParser_Construct(EncodingParser* parser) {
 }
 REPLACE(0x612DB0, 0, EncodingParser_Construct, ecx)
 void EncodingParser_Destruct(EncodingParser* parser) {
-    parser->table = reinterpret_cast<void*>(0x701F20);
+    parser->table = GameAddress(0x701F20);
     if (parser->file) PakFileXml_Close(parser->file);
     Letters_Free(&parser->ahead);
     Library_Delete(parser->ahead.owner);

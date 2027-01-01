@@ -1,5 +1,6 @@
 #pragma once
 // The program of the framework, below the game's own: properties, registry, dialogs, sounds, recording, updates (re/framework_app.md).
+#include "game_data.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/text_maps.h"
@@ -167,7 +168,7 @@ struct LocalBuffer : Buffer {
     ~LocalBuffer() { Buffer_Destruct(this); }
 };
 template <class T> void Delete(T* object) { if (object) CallVirtual<void*>(object, kDelete, 1); }
-inline Program* TheProgram() { return *reinterpret_cast<Program**>(0x731CDC); }
+inline Program* TheProgram() { return GameVariable<Program*>(0x731CDC); }
 
 // The start of a long command in the recording: how much time went by, that it is long, which one.
 inline void Record(Program* program, Recorded what) {

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -21,7 +22,7 @@ void DDInterface_DrawCursor(DDInterface* drawing, void* surface, bool onScreen);
 void DDInterface_MoveCursor(DDInterface* drawing, void* surface, bool onScreen, int x, int y);
 
 namespace {
-void* const kDrawingTable = reinterpret_cast<void*>(0x6FDE7C);
+constexpr GamePlace<void> kDrawingTable{0x6FDE7C};
 constexpr int kDestroy = 0;           // the first function of our own objects
 constexpr int kUsualFrequency = 60, kMillisecondsPerSecond = 1000, kUsualCursorSide = 64;
 
@@ -69,10 +70,10 @@ DDInterface* DDInterface_Construct(DDInterface* drawing, char* app) {
     drawing->tester = nullptr;
 
     // the two ways to start DirectDraw, from its library
-    void* const kFindFunction = reinterpret_cast<void*>(0x6D50C8);  // of Windows
-    void* const library = *reinterpret_cast<void**>(0x731CE0);
+    void* const kFindFunction = WindowsFunction(0x6D50C8);  // of Windows
+    void* const library = GameVariable<void*>(0x731CE0);
     struct { std::uintptr_t variable, name; } constexpr kStarters[] = {{0x731CC0, 0x6FCF0C}, {0x731CC4, 0x6FCF20}};
-    for (const auto& starter : kStarters) *reinterpret_cast<void**>(starter.variable) = CallLibrary<void*>(kFindFunction, 0, library, GameText(starter.name));
+    for (const auto& starter : kStarters) GameVariable<void*>(starter.variable) = CallLibrary<void*>(kFindFunction, 0, library, GameText(starter.name));
     return drawing;
 }
 REPLACE(0x561EA0, 4, DDInterface_Construct, ecx, s0)
@@ -145,7 +146,7 @@ int DDInterface_CreateSurface(DDInterface* drawing, const SurfaceDescription* wa
     const Held held(&drawing->busy);
     int answer;
     if (drawing->directDraw) {
-        const void* const kOldSurface = reinterpret_cast<const void*>(0x6FCECC);  // the number of that kind of object
+        const void* const kOldSurface = GameAddress(0x6FCECC);  // the number of that kind of object
         void* made;
         answer = CallDirectX(drawing->directDraw, kDrawMakeSurface, wanted, &made, nullptr);
         if (answer < 0) return answer;

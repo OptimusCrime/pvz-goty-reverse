@@ -1,10 +1,11 @@
 // A canvas: made, copied, its state kept and put back, its clip, shift and scale (re/framework_fonts.md, re/framework_textures.md).
+#include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kGraphicsTable = reinterpret_cast<void*>(0x6FDE84);
+constexpr GamePlace<void> kGraphicsTable{0x6FDE84};
 
 // Field by field: what lies between and behind them stays as it is.
 void CopyState(GraphicsState& to, const GraphicsState& from) {

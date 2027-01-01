@@ -1,6 +1,7 @@
 // Zombies with a face the player has made: which tracks of the head are shown, in which colours (re/almanac.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/screens/face_part.h"
 #include "game/zombies/zombie_originals.h"
@@ -43,8 +44,8 @@ REPLACE_VOID(0x534DE0, 0, Zombie_HideFaceTracks, edx, s0)
 
 void Zombie_ApplyZombatar(Zombie* zombie, App* app, const int* face) {
     constexpr int kSkin = 0, kClothes = 1, kBackdrop = 8;  // not parts of the head
-    const auto* colours = reinterpret_cast<const Colour*>(0x7AA898);
-    const auto* white = reinterpret_cast<const Colour*>(0x7AAB88);
+    const auto* colours = &GameVariable<const Colour>(0x7AA898);
+    const auto* white = &GameVariable<const Colour>(0x7AAB88);
     Zombie_HideFaceTracks(zombie, app);
     Animation* head = HeadOf(zombie, app);
     for (int choice = 0; choice < kChoices; ++choice) {

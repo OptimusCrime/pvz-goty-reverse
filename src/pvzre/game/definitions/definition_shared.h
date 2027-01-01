@@ -4,6 +4,7 @@
 #include <cstring>
 #include <initializer_list>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
@@ -28,8 +29,8 @@ using Stream = const char*;  // how far an unpacked file has been read
 
 ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 
-inline const RecordLayout& g_particleLayout = *reinterpret_cast<const RecordLayout*>(0x725964);
-inline const RecordLayout& g_trailLayout = *reinterpret_cast<const RecordLayout*>(0x723A24);
+inline const RecordLayout& g_particleLayout = GameVariable<const RecordLayout>(0x725964);
+inline const RecordLayout& g_trailLayout = GameVariable<const RecordLayout>(0x723A24);
 inline App& TheApp() { return *g_newRecordsApp; }
 
 constexpr std::uint32_t kLettersInside = 15;  // longer texts lie elsewhere

@@ -1,6 +1,7 @@
 // The program has a variable for every entry of the resource list. Once a group is loaded its variables are filled, by the group's own list (re/resources.md, "Groups").
 #include <string_view>
 
+#include "game_data.h"
 #include "game/definitions/group_lists.h"
 #include "game/definitions/group_shared.h"
 
@@ -8,7 +9,7 @@ namespace pvzre {
 namespace definitions {
 namespace {
 enum ManagerAsk { kGetPicture = 0x40, kGetSound = 0x44, kGetFont = 0x48 };
-inline bool& g_numbersOutdated = *reinterpret_cast<bool*>(0x731C84);  // a table from picture to number has to be made anew
+inline bool& g_numbersOutdated = GameVariable<bool>(0x731C84);  // a table from picture to number has to be made anew
 
 // What an entry is, the beginning of its name says.
 std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
@@ -21,7 +22,7 @@ std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {
     g_numbersOutdated = true;
-    for (const ResourceVariable& entry : entries) *reinterpret_cast<std::uint32_t*>(entry.variable) = Ask(manager, GameText(entry.name));
+    for (const ResourceVariable& entry : entries) GameVariable<std::uint32_t>(entry.variable) = Ask(manager, GameText(entry.name));
     return true;
 }
 }  // namespace

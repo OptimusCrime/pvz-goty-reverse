@@ -1,5 +1,6 @@
 // The main menu (re/screens_detail.md).
 #include <cmath>
+#include "game_data.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
@@ -69,7 +70,7 @@ void DrawVersion(Graphics* g) {
     Graphics_SetFont(g, PictureAt(0x72EC00));
     const Colour grey{200, 200, 200, kFull};
     Graphics_SetColor(g, &grey);
-    const OwnText version(GameText(*reinterpret_cast<const bool*>(0x731C39) ? 0x6EEA18 : 0x6EEA48));
+    const OwnText version(GameText(GameVariable<const bool>(0x731C39) ? 0x6EEA18 : 0x6EEA48));
     Graphics_DrawString(g, &version, 27, 594);
 }
 bool HasEveryTrophy(App* app) {

@@ -1,5 +1,6 @@
 // Memory shared with other games of the maker's: pictures and sounds once decoded (re/framework_app.md).
 // Another program with a window for it must run; this game never finds one, so nothing here does anything but say no.
+#include "game_data.h"
 #include <cstdio>
 #include <cstring>
 

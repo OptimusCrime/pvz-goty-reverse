@@ -2,6 +2,7 @@
 // Pictures of the framework and what drawing pixel by pixel needs of them (re/framework_drawing.md, "A picture in memory"; re/framework_pixels.md).
 #include <cstdint>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/records.h"
 #include "game/tables.h"
@@ -58,7 +59,7 @@ template <class T> void FreeBlock(T*& block) {
 }
 // The picture as one in memory; nothing if it is of another kind.
 inline MemoryPicture* AsMemoryPicture(void* picture) {
-    const auto pictureKind = reinterpret_cast<const void*>(0x72D494), memoryKind = reinterpret_cast<const void*>(0x72D2B4);
+    const auto pictureKind = GameAddress(0x72D494), memoryKind = GameAddress(0x72D2B4);
     return static_cast<MemoryPicture*>(Library_CastTo(picture, 0, pictureKind, memoryKind, 0));
 }
 inline void* CardOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x30); }  // what draws with 3D

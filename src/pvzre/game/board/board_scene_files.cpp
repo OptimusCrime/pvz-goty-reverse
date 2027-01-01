@@ -1,4 +1,5 @@
 // What the board asks for and keeps: the pictures of its scene, and the level saved on leaving (re/board_life.md).
+#include "game_data.h"
 #include "game/app/app_originals.h"
 #include "game/board/board_walk.h"
 
@@ -80,7 +81,7 @@ bool Board_TryLoad(Board* board, const Text* name) {
     if (!SavedLevel_Load(board, name)) return false;
     Board_LoadScenePictures(board);
     App_ForgetLateTime(board->app, 0);
-    board->drawStarted = board->drawMeasured = CallLibrary<int>(reinterpret_cast<void*>(0x6D508C), 0);
+    board->drawStarted = board->drawMeasured = CallLibrary<int>(WindowsFunction(0x6D508C), 0);
     board->drawCount = board->drawnTillThen = 1;
     Board_ApplyCheatLooks(board);
     return true;

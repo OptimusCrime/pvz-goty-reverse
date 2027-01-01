@@ -1,6 +1,7 @@
 // What happens in the scenes of the credits' song, step by step (re/credits_and_board_details.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/make_shared.h"
 
@@ -33,7 +34,7 @@ VARIABLE(void*, g_headSings3, 0x72ECFC)
 VARIABLE(void*, g_headSings4, 0x72F2B4)
 VARIABLE(void*, g_headSings5, 0x72F620)
 VARIABLE(void*, g_headWinks, 0x72F2C8)
-const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
+const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 constexpr float Narrow(double value) { return static_cast<float>(value); }
 
 // The scene that is shown; frames are counted from its beginning.

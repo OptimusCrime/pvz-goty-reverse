@@ -1,4 +1,5 @@
 // The packet of a plant or, in the zombie puzzles, of a zombie: in the bank, at the choice, in vases and in the hand (re/drawing_details.md, re/board_small_parts.md).
+#include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -14,11 +15,11 @@ void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int colu
 void* Filter_GetPicture(int kind, void* picture);
 
 namespace {
-inline void*& g_picturePacketCells = *reinterpret_cast<void**>(0x72EE64);
-inline void*& g_pictureBigPacket = *reinterpret_cast<void**>(0x72EEF0);
-inline void*& g_picturePacketPlants = *reinterpret_cast<void**>(0x72EBA0);  // some plants, drawn small by hand
-inline void*& g_fontPrice = *reinterpret_cast<void**>(0x72EF74);
-inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
+inline void*& g_picturePacketCells = GameVariable<void*>(0x72EE64);
+inline void*& g_pictureBigPacket = GameVariable<void*>(0x72EEF0);
+inline void*& g_picturePacketPlants = GameVariable<void*>(0x72EBA0);  // some plants, drawn small by hand
+inline void*& g_fontPrice = GameVariable<void*>(0x72EF74);
+inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 constexpr GameTextAt g_patternPrice{0x6EDB50};
 constexpr GameTextAt g_patternRisingPrice{0x6F93F4};
 

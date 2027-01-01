@@ -1,4 +1,5 @@
 // The screen on which the player makes a zombie's face: its parts, colours and steps (re/almanac.md).
+#include "game_data.h"
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
 
@@ -6,7 +7,7 @@ namespace pvzre {
 namespace {
 Picture*& TabPicture(int tab) {
     static constexpr std::uint32_t kPictures[] = {0x72EC74, 0x72ED0C, 0x72F7AC, 0x72F858, 0x72F064, 0x72F054, 0x72F634, 0x72F338, 0x72F2DC};
-    return *reinterpret_cast<Picture**>(kPictures[tab]);
+    return GameVariable<Picture*>(kPictures[tab]);
 }
 // The text below the parts or the colours of one kind, with the colour the part has now.
 void ShowColours(Zombatar* screen, int kind, int chosen) {
@@ -20,7 +21,7 @@ FacePart* Zombatar_ChosenPart(const int* face, const int* choice) {
     int part = face[kChoices + *choice];
     if (part == kNothing || *choice < 1 || *choice > 8) return nullptr;
     if (part >= 17) part -= static_cast<unsigned>(part) / 17;  // the empty places of the pages do not count
-    return reinterpret_cast<FacePart*>(kTables[*choice] + part * sizeof(FacePart));
+    return &GameVariable<FacePart>(kTables[*choice] + part * sizeof(FacePart));
 }
 REPLACE(0x533DC0, 0, Zombatar_ChosenPart, ecx, eax)
 

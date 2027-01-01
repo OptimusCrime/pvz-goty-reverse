@@ -1,6 +1,7 @@
 // The program itself: how it is made, how it is closed and how it ends (re/data_details.md).
 #include <iterator>
 #include <string_view>
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 #include "game/app/trial.h"
@@ -49,8 +50,8 @@ constexpr int kClosed = 0x56A;
 constexpr int kKeptPictures = 0xD4;  // in the small pictures: the list of those not in use
 }
 constexpr int kColours = 32;
-void* const g_moduleOf = reinterpret_cast<void*>(0x6D5074);     // the system's
-void* const g_loadPointer = reinterpret_cast<void*>(0x6D52A0);
+constexpr WindowsPlace g_moduleOf{0x6D5074};     // the system's
+constexpr WindowsPlace g_loadPointer{0x6D52A0};
 
 void EndTextList(TextList& list) {
     Texts_Clear(&list);

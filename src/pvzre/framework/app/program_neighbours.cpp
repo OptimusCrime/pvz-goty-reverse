@@ -1,6 +1,7 @@
 // Other programs' windows, which a change of the screen's size pushes aside, and what another copy of this program sends (re/framework_app.md, re/framework_base.md).
 #include <cstdlib>
 
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
 #include "framework/library.h"
@@ -13,8 +14,8 @@ ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16
 constexpr std::uint32_t kIsSmall = 0x6D538C, kIsVisible = 0x6D5304;
 struct Edges { int left, top, right, bottom; };
 
-containers::WindowMap& g_windows = *reinterpret_cast<containers::WindowMap*>(0x7E4F34);  // where each one stood
-std::uint32_t& g_windowsMade = *reinterpret_cast<std::uint32_t*>(0x7E4F54);
+containers::WindowMap& g_windows = GameVariable<containers::WindowMap>(0x7E4F34);  // where each one stood
+std::uint32_t& g_windowsMade = GameVariable<std::uint32_t>(0x7E4F54);
 
 void EndWindows() { g_windows.Destruct(); }
 void MakeWindowsOnce() {

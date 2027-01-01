@@ -1,4 +1,5 @@
 // One update of the program, a level begun or loaded, what is loaded for a player, the makers' jump to a level (re/app_life.md, re/board.md, re/screens.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
@@ -25,13 +26,13 @@ bool Cloud_Read(const Text* name, void* cloud);
 ORIGINAL(0x63BE00, void, Program_UpdateFrames, (App* app), REG(ecx, 0))
 
 namespace {
-inline bool& g_playsSlowly = *reinterpret_cast<bool*>(0x731C3A);  // the makers' keys: every fourth update, or twenty at once
-inline bool& g_playsFast = *reinterpret_cast<bool*>(0x731C3B);
-inline int& g_slowCount = *reinterpret_cast<int*>(0x731C54);
-inline void* const g_clock = reinterpret_cast<void*>(0x6D508C);
-inline void* (*&g_userService)() = *reinterpret_cast<void* (**)()>(0x6D5480);
-inline void* (*&g_storageService)() = *reinterpret_cast<void* (**)()>(0x6D548C);
-inline void (*&g_runServiceCalls)() = *reinterpret_cast<void (**)()>(0x6D5488);
+inline bool& g_playsSlowly = GameVariable<bool>(0x731C3A);  // the makers' keys: every fourth update, or twenty at once
+inline bool& g_playsFast = GameVariable<bool>(0x731C3B);
+inline int& g_slowCount = GameVariable<int>(0x731C54);
+inline constexpr WindowsPlace g_clock{0x6D508C};
+inline void* (*&g_userService)() = GameVariable<void* (*)()>(0x6D5480);
+inline void* (*&g_storageService)() = GameVariable<void* (*)()>(0x6D548C);
+inline void (*&g_runServiceCalls)() = GameVariable<void (*)()>(0x6D5488);
 inline constexpr GameTextAt g_jumpWrong{0x6EDB58};
 inline constexpr GameTextAt g_jumpHeading{0x6EDBA8};
 inline constexpr GameTextAt g_jumpOk{0x6EDB54};

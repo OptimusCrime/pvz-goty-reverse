@@ -1,4 +1,5 @@
 // Writing in a widget, and the place beside another one (re/framework_input.md).
+#include "game_data.h"
 #include "framework/widgets/widget_shared.h"
 #include <cstdlib>
 
@@ -7,7 +8,7 @@ namespace {
 void* FontOf(const Graphics* paper) { return *reinterpret_cast<void* const*>(reinterpret_cast<const char*>(paper) + 0x40); }
 // While something is written, the letters are cut (or not) as the program says it for all widgets.
 constexpr int kCutsLetters = 0x4A;
-const bool& g_widgetsCutLetters = *reinterpret_cast<const bool*>(0x722B6E);
+const bool& g_widgetsCutLetters = GameVariable<const bool>(0x722B6E);
 template <class Write> int WithCutting(Graphics* paper, Write write) {
     bool& cuts = reinterpret_cast<bool*>(paper)[kCutsLetters];
     const bool before = cuts;

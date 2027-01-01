@@ -1,4 +1,5 @@
 // How a dialog with its buttons is made, and how it goes.
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 
@@ -11,8 +12,8 @@ inline Text* Program_TextNamed(App* app, Text* room, const Text* name, const Tex
 namespace {
 // Names of the program's texts, and what is written when it has none of that name.
 const char *const g_keyYes = GameText(0x6FBF5C), *const g_keyNo = GameText(0x6FBF70), *const g_keyOk = GameText(0x6FBEE4), *const g_keyCancel = GameText(0x6FBEA4);
-const Text &g_usualYes = *reinterpret_cast<const Text*>(0x7AAC3C), &g_usualNo = *reinterpret_cast<const Text*>(0x7AAC04), &g_usualOk = *reinterpret_cast<const Text*>(0x7AABE8), &g_usualCancel = *reinterpret_cast<const Text*>(0x7AAC20);
-ColourRGB* const g_dialogColours = reinterpret_cast<ColourRGB*>(0x723A78);
+const Text &g_usualYes = GameVariable<const Text>(0x7AAC3C), &g_usualNo = GameVariable<const Text>(0x7AAC04), &g_usualOk = GameVariable<const Text>(0x7AABE8), &g_usualCancel = GameVariable<const Text>(0x7AAC20);
+constexpr GamePlace<ColourRGB> g_dialogColours{0x723A78};
 constexpr int kPictureHeight = 0x28 / sizeof(int);
 }  // namespace
 

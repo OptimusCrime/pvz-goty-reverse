@@ -1,10 +1,11 @@
 // Cutting a triangle off at the edges of the clip before it is filled without 3D (re/drawing.md): the framework's own copy of what the game has in triangles_clip.cpp.
+#include "game_data.h"
 #include "framework/triangles/fill_list.h"
 #include "replace.h"
 
 namespace pvzre {
-inline int& g_fillMadeCount = *reinterpret_cast<int*>(0x731DA8);  // corners that cutting one triangle has made so far
-inline Corner* const g_fillMadeCorners = reinterpret_cast<Corner*>(0x731738);
+inline int& g_fillMadeCount = GameVariable<int>(0x731DA8);  // corners that cutting one triangle has made so far
+inline constexpr GamePlace<Corner> g_fillMadeCorners{0x731738};
 
 namespace {
 std::uint32_t Between(std::uint32_t from, std::uint32_t to, int shift, float part) {

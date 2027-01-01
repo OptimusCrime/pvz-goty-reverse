@@ -1,4 +1,5 @@
 // The program from its first picture to its last, the choice of the music library, and the keys for those who made it (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -60,10 +61,10 @@ void SwitchNumbers(Program* program, bool shift) {
     }
     CallVirtual<void>(program->windows, place::WindowsDirty);
     if (!program->showsNumbers) return;
-    Timer_Start(reinterpret_cast<void*>(0x7E2CE8));
-    *reinterpret_cast<int*>(0x731318) = 0;
-    *reinterpret_cast<int*>(0x73131C) = 0;
-    *reinterpret_cast<bool*>(0x731CF5) = true;
+    Timer_Start(GameAddress(0x7E2CE8));
+    GameVariable<int>(0x731318) = 0;
+    GameVariable<int>(0x73131C) = 0;
+    GameVariable<bool>(0x731CF5) = true;
 }
 void SwitchCard(Program* program) {
     SexyAppBase_Set3DAcceleration(program, !SexyAppBase_Is3D(program), true);

@@ -2,6 +2,7 @@
 // The widgets of the framework: their fields, their table of functions, the lists they hang in (re/framework.md, re/framework_widgets.md).
 #include <cstddef>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/records.h"
 #include "game/tables.h"
@@ -101,7 +102,7 @@ constexpr int Delete = 0, GetRect = 4, Intersects = 8, Add = 0xC, Remove = 0x10,
 inline void Tell(Widget* w, int place) { CallVirtual<void>(w, place); }
 inline void Tell(WidgetManager* m, int place) { CallVirtual<void>(m, place); }
 
-inline int& g_widgetsDepth = *reinterpret_cast<int*>(0x7E3E7C);  // raised for every widget with children when the colours of the system change
+inline int& g_widgetsDepth = GameVariable<int>(0x7E3E7C);  // raised for every widget with children when the colours of the system change
 struct Picture;
 enum class Pointer : int { Arrow = 0, Hand = 1, Pulling = 2, Text = 3 };
 // The framework's drawing and the program's pointer, not rewritten yet.
@@ -134,14 +135,14 @@ THIS_AND(0x59F080, void, Paper_Line, (Graphics* paper, int x, int y, int toX, in
 THIS_AND(0x59FD00, void, Paper_Box, (Graphics* paper, const Rect* place, Picture* picture), STACK(2) STACK(1))
 THIS_AND(0x59FD40, void, Paper_BoxPart, (Graphics* paper, const Rect* part, const Rect* place, Picture* picture), STACK(3) STACK(2) STACK(1))
 THIS_AND(0x59E760, Graphics*, Paper_Construct, (Graphics* paper, Picture* picture), STACK(1))
-inline const void *const g_pictureKind = reinterpret_cast<const void*>(0x72D2B4), *const g_cardPictureKind = reinterpret_cast<const void*>(0x72D2D4);
+inline constexpr GamePlace<const void> g_pictureKind{0x72D2B4}, g_cardPictureKind{0x72D2D4};
 THIS_AND(0x5E0E00, bool, Program_DrawsByCard, (App* app), )
 Widget* Widget_Construct(Widget* widget);
 THIS_AND(0x5BAF20, void*, SystemFont_Construct, (void* room, App* app, const Text* name, int size, int bold, int script, int slanted, int underlined), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
 THIS_AND(0x405F00, void, Label_FromLetters, (Text* text, const char* from), STACK(1))
 THIS_AND(0x401AE0, void, Label_Free, (Text* text), )
 inline constexpr GameTextAt g_fallbackFont{0x6EBC74};  // name of a font of the system
-inline App*& g_program = *reinterpret_cast<App**>(0x731CDC);
+inline App*& g_program = GameVariable<App*>(0x731CDC);
 THIS_AND(0x5E0480, void, Program_SetPointer, (App* app, Pointer kind), STACK(1))
 struct PaperCopy : Graphics {  // drawing on it leaves the state of the first one alone
     int rest[3];

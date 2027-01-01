@@ -1,6 +1,7 @@
 // The dialog with the volumes and the screen, and the ways out of a level (re/dialogs.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/object_calls.h"
@@ -47,7 +48,7 @@ VARIABLE(Picture*, g_backPicture, 0x72F144)
 VARIABLE(Picture*, g_backDown, 0x72F4F8)
 VARIABLE(void*, g_backFont, 0x72F3F0)
 VARIABLE(void*, g_backFontLit, 0x72F150)
-const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
+const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 inline bool Program_CanUseCard(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3DAccelerationSupported), app); }
 inline bool Program_ShouldUseCard(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3DAccelerationRecommended), app); }
 

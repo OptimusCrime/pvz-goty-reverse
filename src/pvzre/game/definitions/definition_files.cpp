@@ -1,4 +1,5 @@
 // Compiled files: found, read whole, unpacked and checked. A number over all tables of fields tells whether file and program are of the same version (re/file_formats.md, "Compiled files").
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/file_libraries.h"
 #include "framework/misc/text_print.h"
@@ -21,7 +22,7 @@ struct PackedHead { std::uint32_t mark; int size; char bytes[1]; };
 enum ArchiveCall { kArchiveClose = 0x8, kArchiveSeek = 0xC, kArchiveTell = 0x10, kArchiveRead = 0x14 };
 constexpr int kFromStart = 0, kFromEnd = 2;
 
-inline void* Archive() { return **reinterpret_cast<void***>(0x731C44); }
+inline void* Archive() { return *GameVariable<void**>(0x731C44); }
 // A file, in the archive or beside it.
 class OpenFile {
 public:

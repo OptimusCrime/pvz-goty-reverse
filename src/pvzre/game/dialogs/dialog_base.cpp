@@ -1,4 +1,5 @@
 // What all of the game's dialogs have in common: the frame, two or three buttons, a cover (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
@@ -8,7 +9,7 @@ constexpr std::uint32_t kTable = 0x6F1D38, kListenerTable = 0x6F93D8;
 constexpr int kHeadRoom = 45;  // the head on the upper edge reaches so far over the frame
 const char *const kTextNothing = GameText(0x6EB2E8), *const kTextYes = GameText(0x6F1CE4), *const kTextNo = GameText(0x6F1CF4),
     *const kTextOk = GameText(0x6F1D00), *const kTextCancel = GameText(0x6F1D0C);
-const ColourRGB* const g_dialogColours = reinterpret_cast<const ColourRGB*>(0x7270F0);
+constexpr GamePlace<const ColourRGB> g_dialogColours{0x7270F0};
 
 void SetDisabled(ButtonWidget* button, bool disabled) { if (button) CallVirtual<void>(button, slot::SetDisabled, disabled); }
 void SetAllDisabled(BaseDialog* dialog, bool disabled) {

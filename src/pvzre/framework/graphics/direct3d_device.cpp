@@ -1,12 +1,13 @@
 // The way to the graphics card: made with the window's surfaces, begin and end of a picture, which pictures have textures (re/framework_drawing.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kCardTable = reinterpret_cast<void*>(0x6FDE6C);
+constexpr GamePlace<void> kCardTable{0x6FDE6C};
 constexpr int kUsualWidth = 640, kUsualHeight = 480, kUsualSide = 64, kLargestSide = 1024, kAnyRatio = 0x10000;
 constexpr GameTextAt kErrorSetting{0x6FD2C4};
 constexpr GameTextAt kBetweenErrors{0x6FD2C0};
@@ -139,8 +140,8 @@ int D3DInterface_KeepDepthFormat(const SurfacePixels* pixels, SurfacePixels* kep
 REPLACE(0x568560, 8, D3DInterface_KeepDepthFormat, s0, s1)
 
 int D3DInterface_UpdateViewport(D3DInterface* card) {
-    void* const kInsideOfWindow = reinterpret_cast<void*>(0x6D52D8);  // functions of Windows
-    void* const kToScreen = reinterpret_cast<void*>(0x6D52E4);
+    void* const kInsideOfWindow = WindowsFunction(0x6D52D8);  // functions of Windows
+    void* const kToScreen = WindowsFunction(0x6D52E4);
     struct { int left, top, right, bottom; } inside;
     CallLibrary<int>(kInsideOfWindow, 0, card->window, &inside);  // the answers are not used
     CallLibrary<int>(kToScreen, 0, card->window, &inside.left);
@@ -151,8 +152,8 @@ int D3DInterface_UpdateViewport(D3DInterface* card) {
 REPLACE(0x568480, 0, D3DInterface_UpdateViewport, ecx)
 
 bool D3DInterface_InitDirect3D(D3DInterface* card) {
-    const void* const kDirect3D = reinterpret_cast<const void*>(0x6FCEEC);
-    const void* const kHardware = reinterpret_cast<const void*>(0x6FCEFC);
+    const void* const kDirect3D = GameAddress(0x6FCEEC);
+    const void* const kHardware = GameAddress(0x6FCEFC);
     void* const kCollectFormat = reinterpret_cast<void*>(0x568450);
     void* const kKeepDepth = reinterpret_cast<void*>(0x568560);
     constexpr int kSquareOnly = 0x100, kPaletteAlpha = 0x80;
@@ -192,7 +193,7 @@ bool D3DInterface_InitDirect3D(D3DInterface* card) {
 REPLACE(0x568590, 0, D3DInterface_InitDirect3D, ecx)
 
 bool D3DInterface_InitFromDirectDraw(D3DInterface* card, const DDInterface* drawing) {
-    const void* const kNewSurface = reinterpret_cast<const void*>(0x6FCEDC);
+    const void* const kNewSurface = GameAddress(0x6FCEDC);
     String_Erase(&g_lastError, 0, kToTheEnd);
     card->directDraw = drawing->directDraw;
     card->window = drawing->window;

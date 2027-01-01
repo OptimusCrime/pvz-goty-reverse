@@ -1,4 +1,5 @@
 // The pictures and fonts that definitions name: from the list, or else a file that is found by the beginning of its name (re/resources.md, "Pictures outside the list").
+#include "game_data.h"
 #include "game/definitions/group_shared.h"
 
 namespace pvzre {
@@ -10,7 +11,7 @@ ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, c
 
 namespace {
 struct PictureFolder { const char* start; const char* folder; };
-inline const auto& g_pictureFolders = *reinterpret_cast<const PictureFolder(*)[4]>(0x729218);
+inline const auto& g_pictureFolders = GameVariable<const PictureFolder[4]>(0x729218);
 constexpr int kAppLoadPicture = 0x10C;
 
 // The folder and what follows the beginning of the name. As many letters go as the beginning has; whether they are the same is not asked.

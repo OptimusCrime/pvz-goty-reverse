@@ -1,4 +1,5 @@
 // What every widget can do: place, colours, visibility, focus, clicks (re/framework_input.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 
@@ -26,8 +27,8 @@ void TellButton(Widget* widget, int place, int x, int y, int clicks) {
     else if (clicks >= 0) CallVirtual<void>(widget, place, x, y, 0, clicks);
     else CallVirtual<void>(widget, place, x, y, 1, -clicks);
 }
-Colour& g_noColour = *reinterpret_cast<Colour*>(0x7E4F18);
-int& g_noColourMade = *reinterpret_cast<int*>(0x7E4F28);
+Colour& g_noColour = GameVariable<Colour>(0x7E4F18);
+int& g_noColourMade = GameVariable<int>(0x7E4F28);
 }  // namespace
 
 bool Widget_IsPointVisible(Widget*, int, int) { return true; }

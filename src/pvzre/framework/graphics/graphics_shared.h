@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"  // lists, rows, memory of the original
 #include "game/records.h"
@@ -88,10 +89,10 @@ struct SharedImage { Image* image; int users; };
 struct SharedImageRef { SharedImage* shared; Image* own; bool deletesOwn; };  // its own one comes first
 
 // Variables of the original.
-inline Colour& g_white = *reinterpret_cast<Colour*>(0x7AACA8);
-inline Image& g_noImage = *reinterpret_cast<Image*>(0x7AAC70);  // what a canvas without a picture draws on
+inline Colour& g_white = GameVariable<Colour>(0x7AACA8);
+inline Image& g_noImage = GameVariable<Image>(0x7AAC70);  // what a canvas without a picture draws on
 
-inline const void* const g_imageKind = reinterpret_cast<const void*>(0x72D494);
+inline constexpr GamePlace<const void> g_imageKind{0x72D494};
 
 // Parts of the library and of other areas that stay calls.
 THIS_AND(0x401AE0, void, String_Free, (Text* text), )

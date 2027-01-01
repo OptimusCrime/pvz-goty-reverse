@@ -1,4 +1,5 @@
 // What the list keeps of each picture, sound and font: made empty, freed, entered (re/resources.md, re/data_details.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/definitions/group_shared.h"
 
@@ -11,8 +12,8 @@ ORIGINAL(0x521F30, void*, PictureMap_FindOrAdd, (void* map, void* result, const 
 ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 namespace {
-inline const void* const g_recordTable = reinterpret_cast<const void*>(0x701FF8);
-inline const void* const g_pictureTable = reinterpret_cast<const void*>(0x702004);
+inline constexpr GamePlace<const void> g_recordTable{0x701FF8};
+inline constexpr GamePlace<const void> g_pictureTable{0x702004};
 constexpr int kToTheEnd = -1;
 
 void MakeEmpty(Text& text) {

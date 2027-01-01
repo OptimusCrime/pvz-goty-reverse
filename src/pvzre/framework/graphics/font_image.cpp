@@ -1,12 +1,13 @@
 // The font of pictures: its life, size, tags and the widths of its letters (re/framework_fonts.md).
 #include <algorithm>
 
+#include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kImageFontTable = reinterpret_cast<void*>(0x6FDF4C);
+constexpr GamePlace<void> kImageFontTable{0x6FDF4C};
 constexpr GameTextAt kNoText{0x6EB2E8};
 
 using ActiveList = Chain<ActiveFontLayer>;

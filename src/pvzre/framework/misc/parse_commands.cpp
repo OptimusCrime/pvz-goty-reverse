@@ -1,4 +1,5 @@
 // The reader of descriptions made of commands, such as those of the fonts: Name first, second=(a, b); (re/framework_input.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 
@@ -27,7 +28,7 @@ DataElement* Meaning(CommandParser* parser, const Text& name) { return CallVirtu
 
 CommandParser* DescParser_Construct(CommandParser* parser) {
     EncodingParser_Construct(parser);
-    parser->table = reinterpret_cast<void*>(0x702058);
+    parser->table = GameAddress(0x702058);
     String_ConstructEmpty(&parser->error);
     WideString_Tidy(&parser->command, false, 0);
     char order[4], room[4];
@@ -37,7 +38,7 @@ CommandParser* DescParser_Construct(CommandParser* parser) {
 }
 REPLACE(0x6101C0, 0, DescParser_Construct, ecx)
 void DescParser_Destruct(CommandParser* parser) {
-    parser->table = reinterpret_cast<void*>(0x702058);
+    parser->table = GameAddress(0x702058);
     Names_Destruct(&parser->names);
     Library_Delete(parser->names.owner);
     WideString_Free(&parser->command);

@@ -1,6 +1,7 @@
 // The room for particle systems, their emitters and particles: made at the start, records taken and given back (re/particles.md, re/data_details.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/effects/particle_shared.h"
 
@@ -148,8 +149,8 @@ REPLACE_VOID(0x526FE0, 0, Particles_FreePools, eax)
 
 namespace {
 constexpr int kPiecesPerBlock = 16;
-inline int& g_storeCount = *reinterpret_cast<int*>(0x731C8C);
-inline BlockPool* const g_stores = reinterpret_cast<BlockPool*>(0x72F900);
+inline int& g_storeCount = GameVariable<int>(0x731C8C);
+inline constexpr GamePlace<BlockPool> g_stores{0x72F900};
 }  // namespace
 
 // The program's own stores of small pieces, one for each size.

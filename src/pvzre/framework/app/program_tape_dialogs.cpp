@@ -1,4 +1,5 @@
 // Two small windows while a recording is played: the list of its marks (key L) and the question for a time (key J), made of Windows' own parts (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -199,7 +200,7 @@ template <class Fill> int RunDialog(std::uint32_t answers, Fill fill) {
     if (!room) return -1;
     fill(Description(Call<void*>(kLockRoom, room)));
     Call<int>(kUnlockRoom, room);
-    const int answer = Call<int>(kRunDialog, *reinterpret_cast<void**>(0x731320), room, TheProgram()->window, answers, 0);
+    const int answer = Call<int>(kRunDialog, GameVariable<void*>(0x731320), room, TheProgram()->window, answers, 0);
     Call<void*>(kFreeRoom, room);
     TheProgram()->lastDrawn = Call<std::uint32_t>(kTime);
     return answer;

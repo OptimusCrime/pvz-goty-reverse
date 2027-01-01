@@ -1,4 +1,5 @@
 // The program as a screen saver: anything the player does ends it, after the password of old versions of Windows (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
@@ -10,7 +11,7 @@ struct Saver {
     bool started; int moves; Point pointer; bool asking; int (__stdcall* checkPassword)(void* window);
 };
 static_assert(sizeof(Saver) == 0x18 && offsetof(Saver, asking) == 0x10);
-Saver& TheSaver() { return *reinterpret_cast<Saver*>(0x7E3EA0); }
+Saver& TheSaver() { return GameVariable<Saver>(0x7E3EA0); }
 constexpr int kSaverRuns = 0x61;  // tells Windows whether the key for the task list works
 
 enum Kind : std::uint32_t { kCreated = 1, kActivated = 6, kClose = 0x10, kProgramActivated = 0x1C, kFrameActivated = 0x86, kKeyDown = 0x100, kKeyDownWithAlt = 0x104, kCommand = 0x112, kMouseMove = 0x200, kLeftDown = 0x201, kRightDown = 0x204, kMiddleDown = 0x207 };
@@ -65,7 +66,7 @@ bool MovedOften(std::uint32_t where) {
 // The screen has just gone to rest: that sends messages of its own.
 bool ComesFromRest(std::uint32_t kind) {
     constexpr std::uint32_t kAWhile = 1000;
-    if (Call<std::uint32_t>(kTickCount) - *reinterpret_cast<const std::uint32_t*>(0x731CFC) >= kAWhile) return false;
+    if (Call<std::uint32_t>(kTickCount) - GameVariable<const std::uint32_t>(0x731CFC) >= kAWhile) return false;
     return kind == kProgramActivated || kind == kActivated || kind == kClose || kind == kFrameActivated || kind == kMouseMove;
 }
 

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <string_view>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "framework/misc/archive.h"
@@ -26,7 +27,7 @@ enum BassCall : int { kLoadModuleOld = 0x88, kLoadModule = 0x8C, kLoadStream = 0
 constexpr int kFromEnd = 2, kFromStart = 0, kFromMemory = 1;
 constexpr int kInterpolation = 2, kGood = 4;  // of the samples of a score
 constexpr int kWork = 3500;                   // what a file counts in the bar of the title
-inline char** const g_streamsInMemory = reinterpret_cast<char**>(0x731C60);  // these are read while they play
+inline constexpr GamePlace<char*> g_streamsInMemory{0x731C60};  // these are read while they play
 
 char Lower(char letter) { return letter >= 'A' && letter <= 'Z' ? static_cast<char>(letter - 'A' + 'a') : letter; }
 bool EndsOn(const Text* file, std::string_view ending) {

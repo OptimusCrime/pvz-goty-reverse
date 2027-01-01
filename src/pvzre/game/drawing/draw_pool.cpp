@@ -1,6 +1,7 @@
 // The light on the water of the pool: patches of light made from noise that drifts two ways (re/drawing.md).
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -17,7 +18,7 @@ struct PixelImage { union { char all[0x6C];
 struct PoolEffect { std::uint8_t* noise; PixelImage* light; App* app; int counter; };
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
-inline PixelImage*& g_pictureNoise = *reinterpret_cast<PixelImage**>(0x72EEC8);
+inline PixelImage*& g_pictureNoise = GameVariable<PixelImage*>(0x72EEC8);
 
 namespace {
 constexpr int kNoiseSize = 256, kWidth = 128, kHeight = 64, kFixedOne = 0x10000;

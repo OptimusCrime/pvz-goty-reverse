@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iterator>
 
+#include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/graphics/graphics_trees.h"
 
@@ -18,8 +19,8 @@ class Held {  // from here to the end of the block of code no other thread enter
     static constexpr std::uintptr_t kEnter = 0x6D50E4, kLeave = 0x6D50D4;  // of Windows
     CriticalSection* section;
 public:
-    explicit Held(CriticalSection* section) : section(section) { CallLibrary<void>(reinterpret_cast<void*>(kEnter), 0, section); }
-    ~Held() { CallLibrary<void>(reinterpret_cast<void*>(kLeave), 0, section); }
+    explicit Held(CriticalSection* section) : section(section) { CallLibrary<void>(WindowsFunction(kEnter), 0, section); }
+    ~Held() { CallLibrary<void>(WindowsFunction(kLeave), 0, section); }
     Held(const Held&) = delete;
     Held& operator=(const Held&) = delete;
 };
@@ -235,16 +236,16 @@ struct DDInterface { union { void* table; char all[0xD64];
 static_assert(sizeof(DDInterface) == 0xD64);
 
 // Of the card.
-inline bool& g_cardTakesAnySide = *reinterpret_cast<bool*>(0x72EB3A);  // not only squares
-inline bool& g_redIsHighest = *reinterpret_cast<bool*>(0x731CCA);  // on the screen
-inline bool& g_targetLost = *reinterpret_cast<bool*>(0x731CC8);
-inline int& g_smallestTextureWidth = *reinterpret_cast<int*>(0x731310);
-inline int& g_smallestTextureHeight = *reinterpret_cast<int*>(0x73130C);
-inline int& g_largestTextureWidth = *reinterpret_cast<int*>(0x730F00);
-inline int& g_largestTextureHeight = *reinterpret_cast<int*>(0x731308);
-inline int& g_largestTextureRatio = *reinterpret_cast<int*>(0x730F04);
-inline int& g_textureFormats = *reinterpret_cast<int*>(0x731314);
-inline bool& g_smoothed = *reinterpret_cast<bool*>(0x731C87);
+inline bool& g_cardTakesAnySide = GameVariable<bool>(0x72EB3A);  // not only squares
+inline bool& g_redIsHighest = GameVariable<bool>(0x731CCA);  // on the screen
+inline bool& g_targetLost = GameVariable<bool>(0x731CC8);
+inline int& g_smallestTextureWidth = GameVariable<int>(0x731310);
+inline int& g_smallestTextureHeight = GameVariable<int>(0x73130C);
+inline int& g_largestTextureWidth = GameVariable<int>(0x730F00);
+inline int& g_largestTextureHeight = GameVariable<int>(0x731308);
+inline int& g_largestTextureRatio = GameVariable<int>(0x730F04);
+inline int& g_textureFormats = GameVariable<int>(0x731314);
+inline bool& g_smoothed = GameVariable<bool>(0x731C87);
 
 // Names of the calls for error messages, in the original's own data.
 namespace call_name {
@@ -257,7 +258,7 @@ inline std::uint32_t SwappedRedBlue(std::uint32_t pixel) { return (pixel & 0xFF0
 ORIGINAL(0x602EA0, void, DirectX_GetErrorName, (Text* name, int answer), STACK(1) STACK(0))
 THIS_AND(0x405980, void, String_Erase, (Text* text, int from, int count), STACK(2) STACK(1))
 constexpr int kToTheEnd = -1;
-inline Text& g_lastError = *reinterpret_cast<Text*>(0x7E2CC8);  // of a call to DirectX
+inline Text& g_lastError = GameVariable<Text>(0x7E2CC8);  // of a call to DirectX
 
 int D3DInterface_ClassifyPixelFormat(const SurfacePixels* pixels);
 bool D3DInterface_CheckResult(int answer, const char* what);

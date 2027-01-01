@@ -1,6 +1,7 @@
 // The file of properties: named texts, numbers and switches for the program (re/framework_app.md).
 #include <bit>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
@@ -27,7 +28,7 @@ static_assert(offsetof(PropertiesParser, failed) == 0x28);
 void PropertiesParser_Fail(PropertiesParser* parser, const Text* error);
 bool PropertiesParser_DoParse(PropertiesParser* parser);
 namespace {
-void* const g_propertiesTable = reinterpret_cast<void*>(0x701FD4);
+constexpr GamePlace<void> g_propertiesTable{0x701FD4};
 constexpr int kDelete = 0, kSetSource = 0x14, kNextElement = 0x24;  // places in the table of the XML reader
 constexpr int kStringLists = 0x714;                                 // in the program
 constexpr std::uint32_t kOnLine = 0x6FFD20, kInFile = 0x6FFD2C, kUnexpectedSection = 0x6FFD3C, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70,

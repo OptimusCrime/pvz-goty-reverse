@@ -1,4 +1,5 @@
 // The messages Windows has sent, one after the other: written down in a recording and passed on to the windows of the game (re/framework_input.md).
+#include "game_data.h"
 #include "replay/seams.h"
 #include "framework/app/program_shared.h"
 
@@ -110,7 +111,7 @@ void WriteDown(Program* program, const WindowsMessage& message) {
     Buffer_GetLength(&program->recording);
 }
 
-const bool& g_ownDialog = *reinterpret_cast<const bool*>(0x731D4E);  // a dialog of Windows of our own is open
+const bool& g_ownDialog = GameVariable<const bool>(0x731D4E);  // a dialog of Windows of our own is open
 bool Listens(const Program* program) { return !g_ownDialog && !program->crashed; }
 
 void SetInside(Program* program, bool inside) {

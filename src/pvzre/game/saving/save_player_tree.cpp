@@ -1,6 +1,7 @@
 // The players in memory: a red and black tree sorted by name, as the original's library builds it (re/containers.md).
 #include <utility>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_players.h"
 
@@ -101,11 +102,11 @@ REPLACE_VOID(0x4741B0, 4, PlayerTree_RotateLeft, ecx, s0)
 // More than can be counted: thrown as if there were no memory left.
 void* PlayerTree_Allocate(std::uint32_t count) {
     if (0xFFFFFFFF / count < sizeof(PlayerNode)) {
-        const auto kKind = reinterpret_cast<const void*>(0x70C444);
+        const auto kKind = GameAddress(0x70C444);
         const char* const noWords = nullptr;
         LibraryError error;
         Library_ErrorConstructWithWords(&error, &noWords);
-        error.table = reinterpret_cast<void*>(0x6D6770);
+        error.table = GameAddress(0x6D6770);
         Library_Throw(&error, kKind);
     }
     return Library_New(count * sizeof(PlayerNode));
@@ -147,7 +148,7 @@ REPLACE(0x473970, 8, PlayerList_Find, esi, s0, s1)
 namespace {
 // The library's own complaint about a place behind the end; no caller gives one.
 void ThrowWrongPlace() {
-    const auto kKind = reinterpret_cast<const void*>(0x70C510);
+    const auto kKind = GameAddress(0x70C510);
     constexpr int kWordsLength = 27;
     MadeText words;
     words.capacity = kInsideRoom;
@@ -156,7 +157,7 @@ void ThrowWrongPlace() {
     String_AssignLetters(&words, GameText(0x6EE514), kWordsLength);
     struct { void* table; int rest[2]; Text words; } error;
     LogicError_Construct(&error, &words);
-    error.table = reinterpret_cast<void*>(0x6D6794);
+    error.table = GameAddress(0x6D6794);
     Library_Throw(&error, kKind);
 }
 }  // namespace

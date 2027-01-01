@@ -1,5 +1,6 @@
 #pragma once
 // What the drawing of the screens (draw_screen_*.cpp) shares: almanac, shop, choice of games, awards, menus (re/screens_detail.md, re/almanac.md).
+#include "game_data.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -51,9 +52,9 @@ void Text_DrawCentred(const Text* text, void* font, int x, Graphics* g, int y, i
 int Text_DrawWrapped(const Text* text, const Rect* frame, const Colour* colour, Graphics* g, void* font, int how, bool all);
 int Text_DrawLines(Graphics* g, const Text* text, const Rect* frame, void* font, int how, bool draws, bool all, int red, int green, int blue, int alpha);
 
-inline const Colour& g_black = *reinterpret_cast<const Colour*>(0x7AACB8);
+inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 inline constexpr GameTextAt g_partStands{0x6EDFD8};  // the first part of most animations
-inline void* PictureAt(std::uintptr_t variable) { return *reinterpret_cast<void**>(variable); }
+inline void* PictureAt(std::uint32_t variable) { return GameVariable<void*>(variable); }
 enum TextPlace { kTextAt = 0, kTextBefore = 1, kTextAbout = 2 };
 constexpr int kWindowWidth = 800, kWindowHeight = 600;
 

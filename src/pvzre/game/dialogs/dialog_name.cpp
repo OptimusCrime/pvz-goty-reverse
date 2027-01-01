@@ -1,4 +1,5 @@
 // The dialog that asks for a player's name (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
@@ -23,7 +24,7 @@ void* NameDialog_Construct(void* place, App* app, bool renames) {
     }
     dialog->hears = app;
     SetTables(dialog, kTable, kListenerTable);
-    dialog->editListener = reinterpret_cast<void*>(kEditTable);
+    dialog->editListener = GameAddress(kEditTable);
     dialog->centred = false;
     dialog->edit = NameField_Construct(dialog, &dialog->editListener);
     constexpr int kMostLetters = 12, kWidest = 220;
@@ -36,7 +37,7 @@ REPLACE(0x463940, 12, NameDialog_Construct, s0, s1, s2)
 
 void NameDialog_Destruct(NameDialog* dialog) {
     SetTables(dialog, kTable, kListenerTable);
-    dialog->editListener = reinterpret_cast<void*>(kEditTable);
+    dialog->editListener = GameAddress(kEditTable);
     Delete(dialog->edit);
     BaseDialog_Destruct(dialog);
 }

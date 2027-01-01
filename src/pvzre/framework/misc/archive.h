@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdio>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/tables.h"
 #include "framework/widgets/widget_shared.h"
@@ -19,9 +20,9 @@ template <std::uintptr_t Variables> struct Archive {
     static void* Find() {
         void** const variables = reinterpret_cast<void**>(Variables);
         if (!variables[0]) {
-            void* const processNumber = reinterpret_cast<void*>(0x6D5080);
-            void* const makeShared = reinterpret_cast<void*>(0x6D507C);
-            void* const showShared = reinterpret_cast<void*>(0x6D5078);
+            void* const processNumber = WindowsFunction(0x6D5080);
+            void* const makeShared = WindowsFunction(0x6D507C);
+            void* const showShared = WindowsFunction(0x6D5078);
             constexpr int kReadAndWrite = 4, kEverything = 0xF001F, kSize = sizeof(void*);
             char name[0x100];
             std::snprintf(name, sizeof name, "gPakInterfaceP_%d", CallLibrary<int>(processNumber, 0));

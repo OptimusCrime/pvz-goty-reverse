@@ -1,4 +1,5 @@
 // The dialog with the list of players (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
@@ -23,7 +24,7 @@ constexpr std::uint32_t kTable = 0x6FA120, kListenerTable = 0x6FA258, kListTable
 constexpr int kNumber = 29, kRename = 0, kRemove = 1, kMostPlayers = 8, kColours = 5;
 constexpr std::uint32_t kCreateNew = 0x6FA0FC;
 namespace list_slot { constexpr int SetSelected = 0x14C, Line = 0x120, AddLine = 0x124, CountLines = 0x12C, RemoveLine = 0x13C; }
-const ColourRGB* const g_listColours = reinterpret_cast<const ColourRGB*>(0x72693C);
+constexpr GamePlace<const ColourRGB> g_listColours{0x72693C};
 VARIABLE(void*, g_nameFont, 0x72EC00)
 
 // The program's players, a search tree by their names.
@@ -58,7 +59,7 @@ void* UserDialog_Construct(void* place, App* app) {
     SetUserTables(dialog);
     dialog->centred = false;
     dialog->names = ListWidget_Construct(static_cast<List*>(Library_New(sizeof(List))), 0, g_nameFont, &dialog->listListener);
-    CallVirtual<void>(dialog->names, slot::SetColoursRGB, g_listColours, kColours);
+    CallVirtual<void>(dialog->names, slot::SetColoursRGB, g_listColours.At(), kColours);
     dialog->names->framed = true;
     dialog->names->align = 1;
     dialog->names->lineHeight = 24;

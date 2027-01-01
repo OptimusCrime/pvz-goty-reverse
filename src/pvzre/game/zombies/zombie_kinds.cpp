@@ -1,4 +1,5 @@
 // Zombies: what the land types do in an update of their own (re/zombies.md, re/zombie_life.md).
+#include "game_data.h"
 #include "game/zombies/zombie_originals.h"
 #include "game/zombies/zombie_pictures.h"
 
@@ -9,8 +10,8 @@ namespace {
 enum { kSoundExplosion = 23, kSoundJackScreams = 34, kSoundGiantThud = 40, kSoundSwing = 47, kSoundImp = 88, kSoundPaperRarrgh = 66, kSoundDirt = 80, kSoundWakeUp = 83, kSoundPole1 = 74, kSoundPole2 = 78 };
 enum { kSoundGroupPogo = 26, kSoundGroupBonk = 48, kSoundGroupGroan = 70 };
 constexpr int kDust = 31, kBonk = 29;  // particles
-inline int& g_soundBalloonPop = *reinterpret_cast<int*>(0x72F8B8);
-inline int& g_soundLadder = *reinterpret_cast<int*>(0x72EC78);
+inline int& g_soundBalloonPop = GameVariable<int>(0x72F8B8);
+inline int& g_soundLadder = GameVariable<int>(0x72EC78);
 
 void Walk(Zombie* z, ZombieState state, int mixing) { z->state = state; Zombie_ChooseWalkAnimation(z, mixing); }
 // It has run into a tall nut.

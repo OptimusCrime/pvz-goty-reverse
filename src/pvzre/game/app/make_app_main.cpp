@@ -1,4 +1,5 @@
 // Where the game begins: Steam, the app, the folder with the files, its three steps of life and its end (re/startup.md).
+#include "game_data.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
 #include "game/app/app_originals.h"
@@ -23,7 +24,7 @@ constexpr const char* kResourceListAbove = "..\\properties\\resources.xml";
 void HandOverTables() {
     constexpr std::uint32_t kTextMarks = 0x72CB48;
     constexpr int kTextMarkCount = 12;
-    const auto set = [](std::uint32_t place, std::uint32_t value) { *reinterpret_cast<std::uint32_t*>(place) = value; };
+    const auto set = [](std::uint32_t place, std::uint32_t value) { GameVariable<std::uint32_t>(place) = value; };
     set(0x723ACC, kTextMarks);
     set(0x7254D0, kTextMarkCount);
     set(0x725970, 0x45B9C0);  // App_DescribeState

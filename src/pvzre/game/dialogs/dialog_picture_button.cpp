@@ -1,4 +1,5 @@
 // Buttons with a picture and a text on it, as in the menu, the shop and the garden (re/dialogs.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
@@ -6,7 +7,7 @@ namespace pvzre {
 namespace {
 constexpr std::uint32_t kTable = 0x6EE680;
 constexpr int kText = 0, kTextOver = 1, kPicture = 5;  // the colours
-const Colour& g_plainWhite = *reinterpret_cast<const Colour*>(0x7AACA8);
+const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool ShowIfThere(PictureButton* button, Graphics* g, Picture* picture, const Rect& part, int x, int y) {
     if (!ButtonWidget_HaveButtonImage(button, picture, &part)) return false;
     CallVirtual<void>(button, slot::DrawButtonPicture, g, picture, &part, x, y);

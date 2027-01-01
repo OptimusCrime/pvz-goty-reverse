@@ -1,4 +1,5 @@
 // Zombies: what they eat and crush, bites, water, changing sides (re/zombies.md, re/zombie_life.md).
+#include "game_data.h"
 #include "game/zombies/zombie_originals.h"
 
 namespace pvzre {
@@ -7,7 +8,7 @@ using P = PlantKind;
 namespace {
 enum { kSoundChomp = 5, kSoundChompSoft = 6, kSoundSplash = 19, kSoundGetIn = 52, kSoundFloop = 68 };
 constexpr int kNeedsOverlap = 20;
-inline int& g_soundMindControlled = *reinterpret_cast<int*>(0x72F7FC);
+inline int& g_soundMindControlled = GameVariable<int>(0x72F7FC);
 inline constexpr GameTextAt g_textPeashooterEaten{0x6FBAB0};
 
 bool IsHardShell(P type) { return IsOneOf(type, P::WallNut, P::TallNut, P::Pumpkin); }

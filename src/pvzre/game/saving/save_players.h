@@ -2,6 +2,7 @@
 // The files of single players and the list of them (re/user_file.md, re/data_details.md): readers, writers and the sorted tree of records.
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
@@ -36,8 +37,8 @@ inline constexpr GameTextAt g_notTheSame{0x6F2E10};
 inline void Fail(const char* words, const char* heading) {
     constexpr int kWarningSign = 0x30, kMainWindow = 0x374;
     void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kMainWindow) : nullptr;
-    if (!window) window = (*reinterpret_cast<void*(__stdcall**)()>(0x6D53DC))();
-    (*reinterpret_cast<int(__stdcall**)(void*, const char*, const char*, int)>(0x6D52A4))(window, words, heading, kWarningSign);
+    if (!window) window = (GameVariable<void*(__stdcall*)()>(0x6D53DC))();
+    (GameVariable<int(__stdcall*)(void*, const char*, const char*, int)>(0x6D52A4))(window, words, heading, kWarningSign);
     Library_Exit(0);
 }
 
@@ -141,7 +142,7 @@ struct NewPlayer : Player {  // without a name
     Text* Name() { return reinterpret_cast<Text*>(this); }
 };
 static_assert(sizeof(PlayerMap) == 0x20 && sizeof(PlayerList) == 0x2C);
-inline void* const g_playerListTable = reinterpret_cast<void*>(0x6F2E84);
+inline constexpr GamePlace<void> g_playerListTable{0x6F2E84};
 
 ORIGINAL(0x473CD0, PlayerMap*, PlayerMap_Construct, (PlayerMap* map), STACK(0))
 ORIGINAL(0x4742E0, PlayerPlace*, PlayerMap_EraseRange, (PlayerMap* map, PlayerPlace* after, void* own, PlayerNode* from, void* sameOwn, PlayerNode* to), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(eax, 0))

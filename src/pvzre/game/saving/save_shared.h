@@ -1,5 +1,6 @@
 #pragma once
 // Files of players and of saved levels (re/user_file.md, re/saved_level.md): what is written, byte by byte, and where it goes.
+#include "game_data.h"
 #include "game/tables.h"
 #include "replace.h"
 
@@ -33,9 +34,9 @@ struct PlayerFile { union { char all[0x70];
 }; };
 static_assert(sizeof(DataReader) == 0x18 && sizeof(DataWriter) == 0x14 && sizeof(PlayerFile) == 0x70 && sizeof(FileMap) == 0x20 && sizeof(NumberList) == 0x18);
 
-inline std::uint32_t& g_buildNumber = *reinterpret_cast<std::uint32_t*>(0x7327D0);  // of the date the program was made: files of other builds are refused
-inline void**(&g_picturesByNumber)[0x36F] = *reinterpret_cast<void** (*)[0x36F]>(0x725990);
-inline char*& g_trailData = *reinterpret_cast<char**>(0x731CB4);                   // by kind, 56 bytes each
+inline std::uint32_t& g_buildNumber = GameVariable<std::uint32_t>(0x7327D0);  // of the date the program was made: files of other builds are refused
+inline void**(&g_picturesByNumber)[0x36F] = GameVariable<void**[0x36F]>(0x725990);
+inline char*& g_trailData = GameVariable<char*>(0x731CB4);                   // by kind, 56 bytes each
 inline constexpr GameTextAt g_noLetters{0x6EB2E8};
 inline constexpr GameTextAt g_levelFilePattern{0x6F12CC};    // without a folder, for the cloud
 inline constexpr GameTextAt g_playerFilePattern{0x6F2D94};
@@ -43,9 +44,9 @@ inline constexpr GameTextAt g_playerCloudPattern{0x6F2DA8};
 inline constexpr GameTextAt g_playersFolder{0x6EBCB4};
 inline constexpr GameTextAt g_listFile{0x6F1320};
 inline constexpr GameTextAt g_listCloudFile{0x6F2E60};
-inline void* const g_readerTable = reinterpret_cast<void*>(0x6EE4F4);
-inline void* const g_writerTable = reinterpret_cast<void*>(0x6EE538);
-inline void* const g_playerFileTable = reinterpret_cast<void*>(0x6EE530);
+inline constexpr GamePlace<void> g_readerTable{0x6EE4F4};
+inline constexpr GamePlace<void> g_writerTable{0x6EE538};
+inline constexpr GamePlace<void> g_playerFileTable{0x6EE530};
 
 struct Buffer; Buffer* Buffer_Construct(Buffer* buffer);
 inline void Buffer_Construct(SavedFile* file) { return Same<void>(static_cast<Buffer* (*)(Buffer*)>(pvzre::Buffer_Construct), file); }
@@ -73,7 +74,7 @@ void App_AskCloudUpload(App* app);
 
 inline bool& NoCloud(App* app) { return *reinterpret_cast<bool*>(reinterpret_cast<char*>(app) + 0xA14); }
 inline void* CloudOf(App* app) { return reinterpret_cast<char*>(app) + 0x9E8; }
-inline void* Storage() { return (*reinterpret_cast<void* (**)()>(0x6D548C))(); }  // Steam's files; none without Steam
+inline void* Storage() { return (GameVariable<void* (*)()>(0x6D548C))(); }  // Steam's files; none without Steam
 // The storage's functions by their places
 constexpr int kStorageWrite = 0x0, kStorageSize = 0x4, kStorageRead = 0x8, kStorageHas = 0xC, kStorageCount = 0x10, kStorageName = 0x14, kStorageRoom = 0x18;
 inline bool CloudHasFiles() { return Storage() && CallVirtual<int>(Storage(), kStorageCount) > 0; }

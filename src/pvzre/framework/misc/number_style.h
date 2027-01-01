@@ -1,5 +1,6 @@
 #pragma once
 // How the player's language writes numbers: the original's C++ library knows it; for the program of its own today's does (number_style_own.cpp).
+#include "game_data.h"
 #include "framework/misc/text_shared.h"
 #include "game/tables.h"
 
@@ -11,7 +12,7 @@ char Language_DigitSeparator();
 #else
 ORIGINAL(0x606290, void, Language_Set, (const Text* name), STACK(0))
 namespace misc {
-inline void*& g_numberStyle = *reinterpret_cast<void**>(0x7E384C);  // the record of the library
+inline void*& g_numberStyle = GameVariable<void*>(0x7E384C);  // the record of the library
 }
 inline void Language_DigitGroups(Text* groups) {
     constexpr int kGrouping = 0xC;  // places in its table

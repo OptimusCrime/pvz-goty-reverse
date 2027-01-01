@@ -1,4 +1,5 @@
 // Loading a group of the list, one entry after another (re/resources.md, "Groups").
+#include "game_data.h"
 #include "game/definitions/group_shared.h"
 
 namespace pvzre {
@@ -48,7 +49,7 @@ bool Pictures_LoadGroup(ResourceManager* manager, const Text* group) {
     CallVirtual<void>(manager, kManagerBegin, group);
     while (!TheApp().ended && Pictures_LoadNext(manager)) {}
     if (TheApp().ended) return false;
-    const Assign assign = *reinterpret_cast<const Assign*>(0x731C88);
+    const Assign assign = GameVariable<const Assign>(0x731C88);
     if (ResourceManager_HadError(manager) || (assign && !assign(manager, CharactersOf(*group)))) {
         SexyAppBase_ResourceError(&TheApp(), true);
         return false;

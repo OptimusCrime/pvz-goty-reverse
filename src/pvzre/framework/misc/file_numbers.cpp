@@ -1,6 +1,7 @@
 // Random numbers, checksums, proportions, names of keys, measuring time (re/framework_small.md, re/framework.md).
 #include <intrin.h>
 
+#include "game_data.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
@@ -17,8 +18,8 @@ namespace {
 constexpr int kShift = 397, kUsualSeed = 4357;
 constexpr std::uint32_t kUpperBit = 0x80000000, kLowerBits = 0x7FFFFFFF, kTurn = 0x9908B0DF;
 constexpr double kHighest = 2147483647.0;
-Random* const g_random = reinterpret_cast<Random*>(0x7E2E00);
-int& g_randomForbidden = *reinterpret_cast<int*>(0x731D70);  // counted, never asked for
+constexpr GamePlace<Random> g_random{0x7E2E00};
+int& g_randomForbidden = GameVariable<int>(0x731D70);  // counted, never asked for
 
 std::uint32_t Mixed(std::uint32_t upper, std::uint32_t lower) {
     const std::uint32_t both = (upper & kUpperBit) | (lower & kLowerBits);
@@ -97,7 +98,7 @@ int Key_GetCodeFromName(const Text* name) {
     constexpr int kMostLetters = 10, kKeys = 87;
     struct Key { char name[12]; int code; };
     static_assert(sizeof(Key) == 16);
-    const Key* const keys = reinterpret_cast<const Key*>(0x7231D8);
+    const Key* const keys = &GameVariable<const Key>(0x7231D8);
     if (Length(*name) > kMostLetters) return 0;
     char letters[kMostLetters + 1];
     int length = 0;
@@ -134,7 +135,7 @@ REPLACE(0x5FCBC0, 0, PerfTimer_MeasureCPUSpeed, eax)
 // Time between two moments in milliseconds.
 struct Stopwatch { std::int64_t started; double duration; bool runs; };
 namespace {
-std::int64_t& g_processorSpeed = *reinterpret_cast<std::int64_t*>(0x731D58);
+std::int64_t& g_processorSpeed = GameVariable<std::int64_t>(0x731D58);
 }  // namespace
 Stopwatch* PerfTimer_Construct(Stopwatch* watch) {
     watch->duration = 0;

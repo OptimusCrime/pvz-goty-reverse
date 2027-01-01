@@ -3,6 +3,7 @@
 // Not built here: the HTTP transfer and the crash report, which are not rewritten; the list of lost memory, which only a report at the end reads; the library's record of the
 // player's language (0x7E3848), which goes away together with the original's C library; the numbers of the licence client, which nobody looked at.
 // The original also notes for each object how it ends. A program that closes gives its memory and its files back without that.
+#include "game_data.h"
 #include "framework/app/start_globals.h"
 #include "framework/misc/text_shared.h"
 
@@ -22,7 +23,7 @@ ORIGINAL(0x614EC0, void*, Global_Marks, (void* list), REG(ecx, 0))
 ORIGINAL(0x48E240, void*, Global_NumbersByText, (void* map), REG(esi, 0))
 
 namespace {
-template <class T> T* At(std::uint32_t place) { return reinterpret_cast<T*>(place); }
+template <class T> T* At(std::uint32_t place) { return static_cast<T*>(GameAddress(place)); }
 struct WordAt { std::uint32_t place, words; };
 }  // namespace
 

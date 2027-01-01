@@ -1,10 +1,11 @@
 // The colours for the parts of a face (re/almanac.md).
+#include "game_data.h"
 #include "game/screens/face_shared.h"
 
 namespace pvzre {
 namespace {
 constexpr std::uint32_t kTable = 0x6FA490;
-const Colour* const g_faceColours = reinterpret_cast<const Colour*>(0x7AA898);
+constexpr GamePlace<const Colour> g_faceColours{0x7AA898};
 constexpr int kNone = -1;
 int StepAcross(const ZombatarColours* colours) { return Picture_Width(g_colourPicture) + colours->gap; }
 int StepDown(const ZombatarColours* colours) { return Picture_Height(g_colourPicture) + colours->gap; }

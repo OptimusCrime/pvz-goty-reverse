@@ -1,5 +1,6 @@
 #pragma once
 // What the drawing of plants and shots calls that is still the original's (re/drawing.md), and where the original keeps their pictures.
+#include "game_data.h"
 #include "game/plants/plant_parts.h"
 
 namespace pvzre {
@@ -46,5 +47,5 @@ enum class PlantPicture : std::uint32_t {
     Pea = 0x72F260, SnowPea = 0x72EE9C, Spike = 0x72F288, Star = 0x72F000, Puff = 0x72F48C, Cob = 0x72F210, BossBall = 0x72ED20, Cabbage = 0x72F5D8, Kernel = 0x72F2D4,
     Butter = 0x72EC84, Melon = 0x72F580, WinterMelon = 0x72ED3C
 };
-inline void* PictureOf(PlantPicture picture) { return *reinterpret_cast<void**>(static_cast<std::uintptr_t>(picture)); }
+inline void* PictureOf(PlantPicture picture) { return GameVariable<void*>(static_cast<std::uint32_t>(picture)); }
 }  // namespace pvzre

@@ -1,11 +1,12 @@
 // The loudness of the computer through the mixer of Windows, and making and deleting the players of music (re/framework_app.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
 
 namespace pvzre {
 namespace {
 // Where the original keeps the addresses of the mixer's functions.
-void* const g_mixerCalls = reinterpret_cast<void*>(0x6D5410);
+constexpr GamePlace<void> g_mixerCalls{0x6D5410};
 enum MixerCall : int { kOpen = 0, kControls = 4, kRead = 8, kLine = 0xC, kClose = 0x10, kAbilities = 0x18, kWrite = 0x1C };
 constexpr std::uint32_t kWaveLine = 0x1008, kLoudness = 0x50030001;  // the line of the program's sound, the kind of control
 constexpr int kLineByKind = 3, kOneControlByKind = 2;
@@ -42,9 +43,9 @@ struct Mixer {
     void Close() { CallLibrary<int>(g_mixerCalls, kClose, handle); }
 };
 
-void* const kPlayerTable = reinterpret_cast<void*>(0x702CA4);
-void* const kBassPlayerTable = reinterpret_cast<void*>(0x702CFC);
-void* const kFmodPlayerTable = reinterpret_cast<void*>(0x702D54);
+constexpr GamePlace<void> kPlayerTable{0x702CA4};
+constexpr GamePlace<void> kBassPlayerTable{0x702CFC};
+constexpr GamePlace<void> kFmodPlayerTable{0x702D54};
 constexpr int kSamplesPerSecond = 44100, kBufferSetting = 0, kBufferLength = 2000, kUsualDevice = 1, kAnyDevice = -1;
 constexpr int kLoudest = 40, kLoudestFmod = 100;
 constexpr int kRepeat = 4, kRamping = 0x200;
@@ -93,7 +94,7 @@ REPLACE(0x62FC90, 4, MusicInterface_Delete, ecx, s0)
 namespace {
 using Load = MusicLibrary* (*)(MusicLibrary* library, const char* file);
 void Take(void*& library, int users, int size, Load load, int file, int complaint) {
-    void* const countUp = reinterpret_cast<void*>(0x6D5164);
+    void* const countUp = WindowsFunction(0x6D5164);
     constexpr int kStopSign = 0x10;
     CallLibrary<int>(countUp, 0, reinterpret_cast<int*>(users));
     if (library) return;

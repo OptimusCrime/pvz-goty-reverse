@@ -1,4 +1,5 @@
 // Files and folders on the disk, the folder for the player's data, versions of Windows (re/framework_app.md).
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
@@ -9,16 +10,16 @@ using windows::FoundFile, windows::Handle;
 bool Windows_IsVistaOrLater();
 namespace {
 constexpr int kLongestPath = 256;
-Text* const g_dataFolder = reinterpret_cast<Text*>(0x7E3988);  // where this player's files go; empty: beside the game
+constexpr GamePlace<Text> g_dataFolder{0x7E3988};  // where this player's files go; empty: beside the game
 
 // The version of Windows, asked for once.
 struct VersionInfo { std::uint32_t size, major, minor, build, platform; char rest[0x9C - 20]; };
 constexpr std::uint32_t kPlatform9x = 1, kVista = 6, kOlderSize = 0x94;
 struct VersionQuestion { bool open, yes; };
-bool& g_asksFor9x = *reinterpret_cast<bool*>(0x72DA98);
-bool& g_asksForVista = *reinterpret_cast<bool*>(0x72DA99);
-bool& g_is9x = *reinterpret_cast<bool*>(0x7E3EC8);
-bool& g_isVista = *reinterpret_cast<bool*>(0x7E3EC9);
+bool& g_asksFor9x = GameVariable<bool>(0x72DA98);
+bool& g_asksForVista = GameVariable<bool>(0x72DA99);
+bool& g_is9x = GameVariable<bool>(0x7E3EC8);
+bool& g_isVista = GameVariable<bool>(0x7E3EC9);
 template <class Test> bool AnswerOnce(bool& open, bool& answer, Test test) {
     if (!open) return answer;
     VersionInfo info{};

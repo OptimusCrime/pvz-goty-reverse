@@ -1,4 +1,5 @@
 // What the maker's own kind of program adds to the start and to the settings; what belongs to the licence is only handed on (re/framework_base.md).
+#include "game_data.h"
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -30,9 +31,9 @@ void SexyApp_Init(Program* program) {
         LocalText usual(GameText(sentence.usual)), name(sentence.name);
         LocalText text([&](Text* t) { SexyAppBase_GetString(program, t, &name, &usual); });
         LocalWideText wide([&text](WideText* t) { String_ToWideForward(t, &text); });
-        WideString_Assign(reinterpret_cast<WideText*>(sentence.place), &wide);
+        WideString_Assign(&GameVariable<WideText>(sentence.place), &wide);
     }
-    String_AssignC(reinterpret_cast<Text*>(kSite), "www.popcap.com");
+    String_AssignC(&GameVariable<Text>(kSite), "www.popcap.com");
     Debug_Print("Product: %s\r\n", Letters(program->product));
     Debug_Print("BuildNum: %d\r\n", program->buildNumber);
     Debug_Print("BuildDate: %s\r\n", Letters(program->buildDate));

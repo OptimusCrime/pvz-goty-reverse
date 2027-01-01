@@ -1,5 +1,6 @@
 #pragma once
 // Where the original keeps the pictures that the zombies change to, once they are loaded.
+#include "game_data.h"
 #include <cstdint>
 
 namespace pvzre {
@@ -26,5 +27,5 @@ enum class Picture : std::uint32_t {
     WallnutCracked2 = 0x72F078, WhitewaterShadow = 0x72EF60, YetiOuterarmHand = 0x72F2E4, YetiOuterarmUpper2 = 0x72ED48, Yetihead = 0x72EE08, Zamboni1Damage1 = 0x72EDA4,
     Zamboni1Damage2 = 0x72F494, Zamboni2Damage1 = 0x72EDF4, Zamboni2Damage2 = 0x72EC34,
 };
-inline void* PictureOf(Picture picture) { return *reinterpret_cast<void**>(static_cast<std::uintptr_t>(picture)); }
+inline void* PictureOf(Picture picture) { return GameVariable<void*>(static_cast<std::uint32_t>(picture)); }
 }  // namespace pvzre

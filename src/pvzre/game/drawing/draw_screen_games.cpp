@@ -1,4 +1,5 @@
 // The choice of mini-games, puzzles and survival levels (re/screens_detail.md).
+#include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_screens.h"
 #include "game/screens/menu_shared.h"
@@ -20,7 +21,7 @@ enum Unlocking { kStillLocked = 1, kOpening = 2 };
 constexpr Colour kWhite{kFull, kFull, kFull, kFull};
 constexpr int kRows = 72, kDark = 92, kEven = 1;
 constexpr GameTextAt g_unknownName{0x6ED8C8}, g_needsAdventure{0x6ED940};
-void* const& g_lockPicture = *reinterpret_cast<void* const*>(0x72F374), * const& g_openLockPicture = *reinterpret_cast<void* const*>(0x72EF98);
+void* const& g_lockPicture = GameVariable<void* const>(0x72F374), * const& g_openLockPicture = GameVariable<void* const>(0x72EF98);
 
 MenuButton* ButtonOf(ChallengeScreen* screen, int row) { return static_cast<MenuButton*>(screen->games[row]); }
 ToolTip* TipOf(ChallengeScreen* screen) { return FieldAt<ToolTip*>(screen, 0x1DC); }

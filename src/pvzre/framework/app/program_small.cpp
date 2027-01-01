@@ -1,4 +1,5 @@
 // The version of a program file, old recordings, what a screen saver says about its errors, and the end of the program's own memory (re/framework_app.md).
+#include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -33,9 +34,9 @@ struct VersionLibrary {
     int (__stdcall* find)(const void* room, const char* what, const char** value, std::uint32_t* length);
 };
 VersionLibrary& TheVersionLibrary() {
-    VersionLibrary& library = *reinterpret_cast<VersionLibrary*>(0x7E3E88);
+    VersionLibrary& library = GameVariable<VersionLibrary>(0x7E3E88);
     if (!library.sizeOf) {
-        void*& loaded = *reinterpret_cast<void**>(0x731CE8);
+        void*& loaded = GameVariable<void*>(0x731CE8);
         library.sizeOf = Call<decltype(library.sizeOf)>(kFunctionOfLibrary, loaded, "GetFileVersionInfoSizeA");
         library.read = Call<decltype(library.read)>(kFunctionOfLibrary, loaded, "GetFileVersionInfoA");
         library.find = Call<decltype(library.find)>(kFunctionOfLibrary, loaded, "VerQueryValueA");
@@ -99,7 +100,7 @@ REPLACE(0x5DE610, 0, SexyAppBase_RemoveOldDemos, s0, s1, s2)
 // A screen saver can not show a box: its errors go into a file, begun anew with each run.
 void SexyAppBase_LogScreenSaverError(Program* program, const Text* error) {
     static_cast<void>(program);
-    bool& isFirst = *reinterpret_cast<bool*>(0x72D823);
+    bool& isFirst = GameVariable<bool>(0x72D823);
     const char* const mode = isFirst ? "w" : "a+";
     isFirst = false;
     LocalText path([](Text* t) {

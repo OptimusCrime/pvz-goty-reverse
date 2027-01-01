@@ -1,9 +1,10 @@
 // The plain font every other one is made from: heights only, letters without a width (re/framework_textures.md).
+#include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 
 namespace pvzre::graphics {
 namespace {
-void* const kFontTable = reinterpret_cast<void*>(0x6FDED4);
+constexpr GamePlace<void> kFontTable{0x6FDED4};
 }
 
 Font* Font_Construct(Font* font) {

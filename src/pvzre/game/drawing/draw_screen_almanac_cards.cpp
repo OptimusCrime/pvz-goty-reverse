@@ -1,4 +1,5 @@
 // The cards of the almanac: their words are looked up and laid out when a plant or zombie is chosen (re/almanac.md).
+#include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_screen_almanac.h"
 #include "game/object_calls.h"
@@ -49,7 +50,7 @@ int WidthOf(const Text& text) {
 // The slider stands beside the words if they are higher than their frame.
 void PlaceSlider(AlmanacScreen* almanac, AlmanacCardWords& card, const Rect& frame, const void* colours) {
     constexpr double kWhole = 100;
-    const double kPart = *reinterpret_cast<const double*>(0x72CF90);
+    const double kPart = GameVariable<const double>(0x72CF90);
     CallVirtual<void>(almanac->slider, kScrollbarValue, 0.0);
     card.scroll = 0;
     if (card.height <= card.words.height) {

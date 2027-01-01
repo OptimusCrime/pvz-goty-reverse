@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game_data.h"
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/library.h"
 
@@ -11,8 +12,8 @@ namespace {
 constexpr std::uint32_t kWhite = 0xFFFFFFFF, kColourBits = 0xFFFFFF;
 constexpr int kStillAlike = 0x300;  // the sum of the squares of the differences of red, green and blue
 
-void* const kTestImageTable = reinterpret_cast<void*>(0x6FDEC0);
-void* const kTesterTable = reinterpret_cast<void*>(0x6FDE74);
+constexpr GamePlace<void> kTestImageTable{0x6FDEC0};
+constexpr GamePlace<void> kTesterTable{0x6FDE74};
 
 }  // namespace
 
@@ -176,7 +177,7 @@ Tester* D3DTester_Construct(Tester* tester) {
 REPLACE(0x56F040, 0, D3DTester_Construct, ecx)
 
 void D3DTester_CleanUp(Tester* tester) {
-    void* const kCloseKey = reinterpret_cast<void*>(0x6D5008);  // of Windows
+    void* const kCloseKey = WindowsFunction(0x6D5008);  // of Windows
     for (void** object : {&tester->directDraw, &tester->direct3D, &tester->device, &tester->target, &tester->texture, &tester->otherTexture}) Release(*object);
     if (tester->settings) CallLibrary<int>(kCloseKey, 0, tester->settings);
     tester->settings = nullptr;

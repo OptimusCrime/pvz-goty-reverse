@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <new>
 
+#include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_files.h"
 #include "game/object_calls.h"
@@ -15,19 +16,19 @@ FilePicture* ImageLib_ReadGif(const Text* path);
 FilePicture* ImageLib_ReadTga(const Text* path);
 FilePicture* ImageLib_FindImage(const Text* path, bool withAlpha);
 namespace {
-Text& g_pathRead = *reinterpret_cast<Text*>(0x7E39F8);       // the file read last
-Text& g_alphaPathRead = *reinterpret_cast<Text*>(0x7E39C0);  // and the one with its transparency
+Text& g_pathRead = GameVariable<Text>(0x7E39F8);       // the file read last
+Text& g_alphaPathRead = GameVariable<Text>(0x7E39C0);  // and the one with its transparency
 }  // namespace
 
 FilePicture* ImageLib_ConstructImage(FilePicture* picture) {
-    picture->table = reinterpret_cast<void*>(0x702F30);
+    picture->table = GameAddress(0x702F30);
     picture->width = picture->height = 0;
     picture->bits = nullptr;
     return picture;
 }
 REPLACE(0x631FD0, 0, ImageLib_ConstructImage, ecx)
 void ImageLib_DestructImage(FilePicture* picture) {
-    picture->table = reinterpret_cast<void*>(0x702F30);
+    picture->table = GameAddress(0x702F30);
     Library_DeleteArray(picture->bits);
 }
 REPLACE_VOID(0x632040, 0, ImageLib_DestructImage, ecx)
@@ -92,7 +93,7 @@ FilePicture* FindAlpha(const Text* path, int slash, const Text& name) {
 // Without a picture of its own the transparency is drawn in one colour.
 FilePicture* Join(FilePicture* picture, FilePicture* alpha) {
     if (!picture) {
-        const std::uint32_t color = *reinterpret_cast<const std::uint32_t*>(0x7230DC);
+        const std::uint32_t color = GameVariable<const std::uint32_t>(0x7230DC);
         const int count = alpha->width * alpha->height;
         for (int i = 0; i < count; ++i) alpha->bits[i] = (alpha->bits[i] & 0xFF) << 24 | color;
         return alpha;
@@ -107,7 +108,7 @@ FilePicture* Join(FilePicture* picture, FilePicture* alpha) {
 }  // namespace
 // Tries the kinds one after the other, or only that of the ending.
 FilePicture* ImageLib_FindImage(const Text* path, bool withAlpha) {
-    if (!*reinterpret_cast<const bool*>(0x722447)) withAlpha = false;
+    if (!GameVariable<const bool>(0x722447)) withAlpha = false;
     const int dot = LastIndexOf(*path, '.'), back = LastIndexOf(*path, '\\'), forward = LastIndexOf(*path, '/'), slash = back > forward ? back : forward;
     LocalText ending, name;
     if (dot > slash) {
@@ -137,14 +138,14 @@ REPLACE(0x6370E0, 0, ImageLib_FindImage, s0, s1)
 
 // The library for JPEG 2000 is not delivered.
 void ImageLib_UnloadJ2KLibrary() {
-    void*& library = *reinterpret_cast<void**>(0x731D9C);
+    void*& library = GameVariable<void*>(0x731D9C);
     if (!library) return;
     windows::Call<int>(windows::kFreeLibrary, library);
     library = nullptr;
-    *reinterpret_cast<bool*>(0x722446) = true;
+    GameVariable<bool>(0x722446) = true;
 }
 REPLACE_VOID(0x636C30, 0, ImageLib_UnloadJ2KLibrary, ecx)
-void ImageLib_SetJ2KText(const Text* text) { String_AssignString(reinterpret_cast<Text*>(0x7E39DC), text); }
+void ImageLib_SetJ2KText(const Text* text) { String_AssignString(&GameVariable<Text>(0x7E39DC), text); }
 REPLACE_VOID(0x636C60, 0, ImageLib_SetJ2KText, s0)
 int ImageLib_J2KSeekCallback(PackFile* file, int to) { return PakFileImage_Seek(file, to, 0); }
 REPLACE(0x636C80, 8, ImageLib_J2KSeekCallback, s0, s1)

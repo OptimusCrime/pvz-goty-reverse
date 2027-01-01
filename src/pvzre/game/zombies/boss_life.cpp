@@ -1,9 +1,10 @@
 // The boss: how it is put together, its update, damage to see and its end (re/boss.md).
+#include "game_data.h"
 #include "game/zombies/zombie_originals.h"
 
 namespace pvzre {
 namespace {
-inline int& g_soundBossExplosion = *reinterpret_cast<int*>(0x72ECEC);
+inline int& g_soundBossExplosion = GameVariable<int>(0x72ECEC);
 constexpr int kSmoke = 59, kSoundGroupHead = 90, kSoundStamp = 40;
 }
 

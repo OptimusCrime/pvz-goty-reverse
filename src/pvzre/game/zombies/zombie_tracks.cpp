@@ -1,4 +1,5 @@
 // Zombies: their animation, which parts of it are seen, how fast it plays (re/zombie_life.md, re/animation.md).
+#include "game_data.h"
 #include "game/zombies/zombie_originals.h"
 
 #include <initializer_list>
@@ -8,8 +9,8 @@ using Z = ZombieKind;
 namespace {
 constexpr int kShown = 0, kHidden = -1;
 constexpr int kLoop = 0;
-inline const int (&g_turnedColour)[4] = *reinterpret_cast<const int (*)[4]>(0x7AABD8);
-inline void*& g_garlicHeadPicture = *reinterpret_cast<void**>(0x72F624);
+inline const int (&g_turnedColour)[4] = GameVariable<const int[4]>(0x7AABD8);
+inline void*& g_garlicHeadPicture = GameVariable<void*>(0x72F624);
 }
 
 void Zombie_HideTrack(Zombie* zombie, const char* track, int group) {
