@@ -1,7 +1,7 @@
 # Logbook
 
 ## Current focus
-1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,408 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
+1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,410 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
    Still the original's: the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
    **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. Next: run it on a real screen, with the recordings; it needs Steam running (user, 2027-01-01).
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
@@ -21,6 +21,7 @@
 - Emulator and hidden desktop only, nothing is `observed`. Steam was not running, so the program has only been seen to prepare itself and to refuse.
 - **All 50 levels and 72 modes, 200 updates each, the same as the original**, byte by byte, without one of its instructions (`play_both.py own 200`: 24,400 updates, 19,349,225 calls of 359 functions). That was the DLL of about 06:00; what came later is recording and the page for the browser.
 - **All 29 games of the made-up player from the main menu, 80 actions each, the same** (`play_game.py own 80`, the DLL of 07:26: 2,320 actions, 1,179 of our functions used). Before that four games of 12 actions.
+- **A whole run over all 4,410 functions with the DLL of 07:26** (6 workers, 2 hours, 3.2 million cases): no difference. `Coin_UpdateCollected` had missed three of its 98 ways (a prize whose counter starts below zero, seen only by luck); the test now makes such prizes, and run alone it sees all of them.
 - Recording and playing back are one piece of code for both programs now (`replay/session.cpp`); `dllmain.cpp` only joins the game. In the program of its own every hook finds its place; no recording was played with it yet (needs Steam).
 - `check_pvzre.py`, "as fast as it can": under load the launcher sometimes comes too late for the stand-in, which the check counts as a note. Seen once in three runs of the new DLL, the other two were right.
 - `check_playing.py` is right again (25 of 25, `noted1` and `noted2`). The test was wrong, not our playing back: it moved files into the update although the recording has a mouse move after them at the same time, so the button had written them at once. Recordings of the made-up player do not fit this check (it expects loading to end as in `noted1`); they are judged by `play_made.py`.

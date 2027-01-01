@@ -74,6 +74,7 @@ def trophies(b, pokes, mine, give, rng, exact):
     m = b.m; c = of(b, "Coin*", mine); pokes[b.desk.long, 4] = rng.randrange(2)
     if rng.random() < .5: pokes.update({(c + 0x58, 4): rng.choice((25, 26, 27)), (c + 0x24, 4): f32(rng.choice((35, 36, 34, 200))), (c + 0x28, 4): f32(rng.choice((487, 480, 490))), (m.board + 0x5600, 1): rng.randrange(2), (m.board + 0x5604, 4): rng.choice((0x40, 0x40, 3)), (b.places["Message*"][0] + 0x88, 4): rng.choice((0, 5))})
     if rng.random() < .3: pokes[c + 0x24, 4] = f32(rng.choice((15, 35, 39, 442, 662))); pokes[c + 0x28, 4] = f32(rng.choice((0, 487, 558, 546)))
+    if rng.random() < .1: pokes.update({(c + 0x58, 4): rng.choice((8, 18, 20, 24)), (c + 0x54, 4): rng.choice((0xFFFFFFFF, 0xFFFFFFFE, 0, 349, 399))})  # a prize on its way to the middle, also before its start
 @hint("Coin_Initialise")
 def kinds_and_ways(b, pokes, mine, give, rng, exact):
     if rng.random() < .7: give("type", rng.randrange(1, 29)); give("way", rng.randrange(7))

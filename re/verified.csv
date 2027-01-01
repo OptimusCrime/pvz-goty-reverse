@@ -4272,6 +4272,8 @@ address,name,source,ok,ways
 0x00631fd0,ImageLib_ConstructImage,framework/misc/resource_pictures.cpp,1,0
 0x00632010,ImageLib_DeleteImage,framework/misc/resource_pictures.cpp,1,2
 0x00632040,ImageLib_DestructImage,framework/misc/resource_pictures.cpp,1,0
+0x00632070,Font_GetAscentPadding,framework/graphics/font_base.cpp,1,0
+0x00632090,Font_GetHeight,framework/graphics/font_base.cpp,1,0
 0x006320b0,ImageLib_PngReadCallback,framework/misc/resource_png.cpp,1,2
 0x006320f0,ImageLib_ReadPng,framework/misc/resource_png.cpp,1,12
 0x00632340,ImageLib_ReadTga,framework/misc/resource_pictures.cpp,1,8
@@ -4281,10 +4283,10 @@ address,name,source,ok,ways
 0x00633490,ImageLib_SetJpegQuality,framework/misc/resource_jpeg_write.cpp,1,22
 0x00633640,ImageLib_WriteJpeg,framework/misc/resource_jpeg_write.cpp,1,10
 0x00636360,ImageLib_WritePng,framework/misc/resource_png.cpp,1,12
-0x00636580,ImageLib_JpegInitSource,framework/misc/resource_pictures.cpp,1,0
-0x006365a0,ImageLib_JpegFillBuffer,framework/misc/resource_pictures.cpp,1,4
-0x00636660,ImageLib_JpegSkipInput,framework/misc/resource_pictures.cpp,1,4
-0x006366c0,ImageLib_JpegSetSource,framework/misc/resource_pictures.cpp,1,2
+0x00636580,ImageLib_JpegInitSource,framework/misc/resource_jpeg.cpp,1,0
+0x006365a0,ImageLib_JpegFillBuffer,framework/misc/resource_jpeg.cpp,1,4
+0x00636660,ImageLib_JpegSkipInput,framework/misc/resource_jpeg.cpp,1,4
+0x006366c0,ImageLib_JpegSetSource,framework/misc/resource_jpeg.cpp,1,2
 0x00636770,ImageLib_ReadJpeg,framework/misc/resource_jpeg.cpp,1,16
 0x00636b50,ImageLib_FindJ2KLibrary,framework/misc/resource_jpeg2000.cpp,1,4
 0x00636c30,ImageLib_UnloadJ2KLibrary,framework/misc/resource_pictures.cpp,1,2
