@@ -844,6 +844,7 @@ def job(x):
     return address, r
 
 def main():
+    if {"--help", "-h"} & set(sys.argv): print(__doc__); return 0  # not a whole run of hours by mistake
     a = sys.argv[1:]; value = lambda k, d: int(a.pop(a.index(k) + 1)) if k in a else d; cases, seed, rounds = value("--cases", 400), value("--seed", 1), value("--rounds", 0); show = "--show" in a; parts = [x for x in a if not x.startswith("--")]; listed = {n for x in a if x.startswith("--names=") for n in pathlib.Path(x[8:]).read_text().split()}
     all_ = functions(); chosen = {k: v for k, v in all_.items() if v[0] in listed or not parts and not listed or any(p.lower() in v[0].lower() or p in v[5] or p in FILES[k] for p in parts)}; excuses = excused()
     results = {}; start = time.time(); rounds = rounds or (1 if parts or listed else 3); todo = chosen
@@ -857,6 +858,7 @@ def main():
                 if show or not r["ok"]:
                     print(f"{'ok  ' if r['ok'] else 'FAIL'} {address:#x} {r['name']}: " + (r.get("error") or f"{r['cases']} cases, {r['skipped']} left out, {r['ways'] - len(r['left'])} of {r['ways']} ways, {r['seconds']:.0f} s" + (f"; never {', '.join(r['left'][:6 if 'PVZRE_ALL' not in os.environ else None])}" if r["left"] else "")), flush=True)
                     for case, why in r.get("bad", ())[:2]: print(f"       {why}\n         {case[:300]}")
+                    if r.get("bad"): room = ROOT / "analysis/failed_cases"; room.mkdir(exist_ok=True); (room / f"{r['name']}.txt").write_text("\n\n".join(f"{why}\n{case}" for case, why in r["bad"]), encoding="utf-8")  # whole, to try them again
             todo = {k: v for k, v in todo.items() if not results[k]["ok"] and not results[k].get("error") and not results[k]["bad"]}
             if turn + 1 < rounds and todo: print(f"round {turn + 1}: {time.time() - start:.0f} s, {len(todo)} agree but have not shown every way: once more", flush=True)
             if not todo: break

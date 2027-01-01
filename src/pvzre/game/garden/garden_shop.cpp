@@ -1,4 +1,6 @@
 // To the shop from the garden and from the tree, and back (re/garden_life.md, re/shop.md).
+#include <optional>
+
 #include "framework/misc/text_print.h"
 #include "game/garden/garden_shared.h"
 
@@ -110,18 +112,18 @@ void TreeOfWisdom_Construct(Challenge* challenge) {
 REPLACE_VOID(0x430C50, 4, TreeOfWisdom_Construct, s0)
 
 namespace {
-constexpr int kAmongMushrooms = 1, kTree = -2;
+constexpr int kAmongMushrooms = 1;
 constexpr Scene kSceneMushrooms = Scene::MushroomGarden, kSceneGreenhouse = Scene::Greenhouse, kSceneAquarium = Scene::Aquarium;
 
 void LoadPictures(const char* group) {
     NamedText name(group);
     Pictures_LoadGroup(g_newRecordsApp->resources, &name);
 }
-// Greenhouse, mushrooms, aquarium, tree and again: the next one the player has.
-int NextOf(const Player& player, int shown) {
+// Greenhouse, mushrooms, aquarium, tree and again: the next one the player has; none: the tree, which is no garden.
+std::optional<int> NextOf(const Player& player, int shown) {
     if (shown == kInGreenhouse && player.bought[wares::kMushroomGarden] != 0) return kAmongMushrooms;
     if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms) && player.bought[wares::kAquarium] != 0) return kInAquarium;
-    if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms, kInAquarium) && player.bought[wares::kTree] != 0) return kTree;
+    if (IsOneOf(shown, kInGreenhouse, kAmongMushrooms, kInAquarium) && player.bought[wares::kTree] != 0) return std::nullopt;
     return IsOneOf(shown, kAmongMushrooms, kInAquarium) ? kInGreenhouse : shown;
 }
 }  // namespace
@@ -133,15 +135,15 @@ void ZenGarden_NextGarden(Garden* garden) {
     PlantPool_Clear(&garden->board->plants);
     CoinPool_Clear(&garden->board->coins);
     Effects_FreeAll(garden->app->effects);
-    const int next = NextOf(*garden->app->player, garden->shown);
-    if (next == kTree) {
+    const std::optional<int> next = NextOf(*garden->app->player, garden->shown);
+    if (!next) {
         App_RemoveBoard(garden->app);
         App_StartMode(garden->app, Mode::Tree, false);
         return;
     }
     if (next != garden->shown) {
-        garden->shown = next;
-        garden->board->scene = next == kAmongMushrooms ? kSceneMushrooms : next == kInAquarium ? kSceneAquarium : kSceneGreenhouse;
+        garden->shown = *next;
+        garden->board->scene = *next == kAmongMushrooms ? kSceneMushrooms : *next == kInAquarium ? kSceneAquarium : kSceneGreenhouse;
     }
     switch (garden->board->scene) {
         case kSceneMushrooms: LoadPictures(names::picturesMushrooms); break;

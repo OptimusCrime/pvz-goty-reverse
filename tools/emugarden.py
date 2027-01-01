@@ -113,7 +113,7 @@ def garden(c, name):
         c.byte(c.app + 0x9E5, c.one(0, 1))
         [put(q + 0x13C, c.one(-1, *pots)) for q in c.plants if q != p]
     elif name == "ZenGarden_NextGarden":
-        put(c.garden + 8, c.one(0, 1, 3)); c.mode(43); put(c.board + 0x5564, c.one(6, 7, 8, 0)); [put(c.user + at, c.one(0, 1)) for at in (0x234, 0x238, 0x250, 0x258)]; c.byte(c.board + 0x55C0 + 0x41, c.one(0, 1))
+        put(c.garden + 8, c.one(0, 1, 3, 0, 1, 3, 0, 1, 3, 2)); c.mode(43); put(c.board + 0x5564, c.one(6, 7, 8, 0)); [put(c.user + at, c.one(0, 1)) for at in (0x234, 0x238, 0x250, 0x258)]; c.byte(c.board + 0x55C0 + 0x41, c.one(0, 1))
         if c.chance(.3): put(c.message + 0x290, 5); put(c.message + 0x294, 50); put(c.message + 0x88, 160)
         if c.now(c.board + 0x5564) == 0: [put(g + 8, 0) for g in c.items]  # no garden: a tool would look for its place in what lies on the stack
     elif name == "ZenGarden_StartLesson": c.in_garden(0); put(c.board + 0x160, c.desk.menu_button, c.desk.buttons[0])  # the two buttons that the lesson hides
