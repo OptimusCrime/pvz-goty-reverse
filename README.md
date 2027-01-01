@@ -29,7 +29,7 @@ exactly the same in automatic tests. **It can not be played on its own yet, and 
 Purple: rewritten in our own C++ and the same as the original in tests. Green: checked in the running game. Dark blue: documented, and run in the emulator. Light blue: documented from reading the code. Yellow: purpose known.
 Dark grey: library or runtime code of which only the origin is known. Light grey: not looked at (runtime and licence code).
 
-`python tools/progress.py` writes the page's data, this picture and the table below. Every push to `main` that changes them publishes the page
+`python tools/progress.py` writes the page's data, this picture and the table below. Every push to `main` makes the page anew and publishes it
 (`.github/workflows/pages.yml`).
 
 ## Roadmap

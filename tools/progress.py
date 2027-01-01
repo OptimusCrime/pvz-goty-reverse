@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write docs/progress-data.js (for docs/progress.html), docs/progress.svg and the roadmap in README.md.
+"""Write docs/progress-data.js (for docs/progress.html; not committed, .github/workflows/pages.yml makes it again after every push), docs/progress.svg and the roadmap in README.md.
 From re/functions.csv, re/coverage.csv (what ran in the emulator, tools/coverage.py) and docs/roadmap.json. The map, colours and layout follow the Settlers 3 project.
 
   python tools/progress.py

@@ -12,7 +12,7 @@
 - Say what was observed, what is inferred and what is unknown. Status `observed` only after a check in the running game.
 - Start of a session: read `LOGBOOK.md`. End: update it, run the checks, commit.
 - The repository is public (`origin`, OptimusCrime/pvz-goty-reverse): commit and push finished pieces of work as they come (user, 2026-12-29). Before a push nothing of the game may be in it.
-- When a milestone starts or ends, update `docs/roadmap.json`. Run `python tools/progress.py` before a push: every push to `main` publishes the page (`.github/workflows/pages.yml`).
+- When a milestone starts or ends, update `docs/roadmap.json`. Every push to `main` makes the page anew from what is committed (`.github/workflows/pages.yml`); `python tools/progress.py` before a push renews only the picture and the roadmap of `README.md`.
 
 ## Reimplementation
 - How to: `docs/rewriting.md`. `src/pvzre/` (folders by subject: `re/source_structure.md`): plain C++ without Windows, assembler or addresses except in the `REPLACE` lines (`src/pvzre/replace.h`), which say where the original takes its arguments. The game's records: `game/records.h`. Readable names and short comments; a number with a meaning gets a name.
