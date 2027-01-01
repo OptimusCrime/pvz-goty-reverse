@@ -95,7 +95,7 @@ void SyncEmitter(Emitter* emitter, SavedFile* file, Particles* system) {
         emitter->system = system;
         emitter->kind = kinds + kEmitterRow * number;
     } else {
-        Buffer_WriteLong(file, (static_cast<const char*>(emitter->kind) - kinds) / kEmitterRow);
+        Buffer_WriteLong(file, static_cast<int>((static_cast<const char*>(emitter->kind) - kinds) / kEmitterRow));
     }
     SyncPicture(&emitter->picture, file);
     ParticlePools* const pools = system->pools;

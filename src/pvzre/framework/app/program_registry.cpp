@@ -12,7 +12,7 @@ bool SexyAppBase_RegistryWrite(Program* program, const Text* name, std::uint32_t
 namespace {
 enum RegistryKind : std::uint32_t { kLetters = 1, kNumber = 4 };
 constexpr std::uint32_t kMayRead = 0x20019, kMayWrite = 0x20006, kMayAll = 0xF003F;
-void* const kCurrentUser = reinterpret_cast<void*>(0x80000001);
+void* const kCurrentUser = reinterpret_cast<void*>(std::uintptr_t{0x80000001});
 
 // Folder and name of a value: what is before the last slash of the name belongs to the folder.
 struct RegistryPlace {

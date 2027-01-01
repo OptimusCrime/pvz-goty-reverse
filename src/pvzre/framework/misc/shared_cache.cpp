@@ -1,5 +1,6 @@
 // Memory shared with other games of the maker's: pictures and sounds once decoded (re/framework_app.md).
 // Another program with a window for it must run; this game never finds one, so nothing here does anything but say no.
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -25,7 +26,7 @@ struct SharedCache {
     int message;       // what its window is sent; none: not connected
     EntryMap open;
 };
-static_assert(offsetof(SharedCache, window) == 0x1C && offsetof(SharedCache, message) == 0x28 && offsetof(SharedCache, open) == 0x2C);
+static_assert(In32Bits(offsetof(SharedCache, window) == 0x1C && offsetof(SharedCache, message) == 0x28 && offsetof(SharedCache, open) == 0x2C));
 void* CriticalSection_Construct(void* section);
 void CriticalSection_Destruct(void* section);
 inline void Map_Construct_61bf70(EntryMap* map, const void* order, const void* allocator) { return Same<void>(containers::IntMap_Construct, map, order, allocator); }

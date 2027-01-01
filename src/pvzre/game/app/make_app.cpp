@@ -1,6 +1,7 @@
 // The program itself: how it is made, how it is closed and how it ends (re/data_details.md).
 #include <iterator>
 #include <string_view>
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game/definitions/definitions.h"
 #include "game/effects/effects.h"
@@ -34,7 +35,7 @@ struct PlayerList; PlayerList* PlayerList_Construct(PlayerList* list);
 void RegisterTriangleDrawers();
 namespace {
 struct TextList { void* proxy; int unused[4]; void* head; int count; };
-static_assert(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C);
+static_assert(In32Bits(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C));
 inline TextList* Texts_Construct(TextList* list) { return Same<TextList*>(containers::AddressList_ConstructThird, list); }
 inline void Texts_Clear(TextList* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 inline void* PlayerList_Construct(void* list) { return Same<void*>(static_cast<PlayerList* (*)(PlayerList*)>(pvzre::PlayerList_Construct), list); }

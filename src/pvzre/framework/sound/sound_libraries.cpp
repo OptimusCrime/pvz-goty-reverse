@@ -89,7 +89,7 @@ enum ArchiveCall : int { kOpen = 4, kClose = 8, kSeek = 0xC, kTell = 0x10, kRead
 }  // namespace
 
 // The archive is found through a piece of shared memory with the number of this process in its name.
-int Sound_FindArchive() {
+void* Sound_FindArchive() {
     static void*& g_shared = GameVariable<void*>(0x731D7C);
     static void**& g_view = GameVariable<void**>(0x731D80);
     void* const processNumber = WindowsFunction(0x6D5080);
@@ -102,7 +102,7 @@ int Sound_FindArchive() {
         g_shared = CallLibrary<void*>(makeShared, 0, -1, 0, kReadAndWrite, 0, kSize, name);
         g_view = CallLibrary<void**>(showShared, 0, g_shared, kEverything, 0, 0, kSize);
     }
-    return reinterpret_cast<int>(*g_view);
+    return *g_view;
 }
 REPLACE(0x627E60, 0, Sound_FindArchive, ecx)
 

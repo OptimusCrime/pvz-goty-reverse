@@ -26,9 +26,9 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 }
 // The address of a function of ours that others call: its place in the original, which leads to ours; in the program of its own the function itself.
 #ifdef PVZRE_OWN_PROGRAM
-#define PLACE_OF(address, ours) reinterpret_cast<std::uint32_t>(&ours)
+#define PLACE_OF(address, ours) reinterpret_cast<std::uintptr_t>(&ours)
 #else
-#define PLACE_OF(address, ours) std::uint32_t{address}
+#define PLACE_OF(address, ours) std::uintptr_t{address}
 #endif
 #ifndef _M_IX86  // the standalone program on other systems: the functions alone, no bridges
 #define REPLACE(...)

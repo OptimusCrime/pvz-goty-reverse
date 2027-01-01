@@ -1,6 +1,7 @@
 // The file of properties: named texts, numbers and switches for the program (re/framework_app.md).
 #include <bit>
 
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -32,7 +33,7 @@ struct PropertiesParser {
     Text error;
     bool failed;
 };
-static_assert(offsetof(PropertiesParser, failed) == 0x28);
+static_assert(In32Bits(offsetof(PropertiesParser, failed) == 0x28));
 void PropertiesParser_Fail(PropertiesParser* parser, const Text* error);
 bool PropertiesParser_DoParse(PropertiesParser* parser);
 namespace {

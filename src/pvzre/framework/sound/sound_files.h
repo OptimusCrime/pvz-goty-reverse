@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "layout.h"
 #include "framework/texts.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
@@ -61,7 +62,7 @@ static_assert(sizeof(SoundFormat) == 0x10);
 constexpr int kFormatRoom = 0x12;  // with the length of what may follow it
 
 struct BufferWish { std::uint32_t size, flags, bytes, unused; const SoundFormat* format; };
-static_assert(sizeof(BufferWish) == 0x14);
+static_assert(In32Bits(sizeof(BufferWish) == 0x14));
 enum BufferFileCall : int { kDeviceNewBuffer = 0xC, kBufferFormat = 0x14, kBufferLock = 0x2C, kBufferSetFormat = 0x38, kBufferUnlock = 0x4C };
 
 // A sound's buffer, new and empty; its length is kept.

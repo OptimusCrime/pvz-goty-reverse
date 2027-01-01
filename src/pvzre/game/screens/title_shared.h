@@ -1,5 +1,6 @@
 #pragma once
 // The title: two companies' signs, then the bar of grass that grows while everything is loaded (re/startup.md).
+#include "layout.h"
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
@@ -19,7 +20,7 @@ struct TitleScreen : Widget {
     bool hasPartner, picturesLoaded;
     App* app;
 };
-static_assert(offsetof(TitleScreen, updates) == 0xBC && offsetof(TitleScreen, drawn) == 0xC6 && offsetof(TitleScreen, hasPartner) == 0xD8 && offsetof(TitleScreen, app) == 0xDC);
+static_assert(In32Bits(offsetof(TitleScreen, updates) == 0xBC && offsetof(TitleScreen, drawn) == 0xC6 && offsetof(TitleScreen, hasPartner) == 0xD8 && offsetof(TitleScreen, app) == 0xDC));
 struct Program; struct Text; bool SexyAppBase_GetBoolean(Program* program, const Text* name, bool otherwise);
 inline bool App_GetBoolean(App* app, const Text* name, bool otherwise) { return Same<bool>(SexyAppBase_GetBoolean, app, name, otherwise); }
 }  // namespace pvzre

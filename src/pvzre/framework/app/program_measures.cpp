@@ -1,6 +1,7 @@
 // How long the parts of the program take: a part marks its begin and its end, and F2 shows the sums (re/framework_widgets.md).
 #include <intrin.h>
 
+#include "layout.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
@@ -14,7 +15,7 @@ namespace {
 struct TimeMark { const char* name; int unused; std::int64_t at; bool begins; };  // in steps of the processor's clock
 struct MarkList { void* owner; TimeMark* first; TimeMark* behind; TimeMark* room; int Count() const { return static_cast<int>(behind - first); } };
 struct PartTimes { const char* name; int unused; std::int64_t begun, steps; double time, longest; int depth, calls; };
-static_assert(sizeof(TimeMark) == 0x18 && sizeof(PartTimes) == sizeof(containers::TimingRecord));
+static_assert(In32Bits(sizeof(TimeMark) == 0x18 && sizeof(PartTimes) == sizeof(containers::TimingRecord)));
 
 containers::TimingMap& g_parts = GameVariable<containers::TimingMap>(0x7E2D18);
 MarkList& g_marks = GameVariable<MarkList>(0x7E2D08);  // looked at later, so that marking takes little time

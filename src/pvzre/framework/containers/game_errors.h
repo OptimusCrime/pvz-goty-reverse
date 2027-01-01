@@ -1,5 +1,6 @@
 #pragma once
 // The errors the containers end in: a text and the address of the table that says which kind of error it is.
+#include "layout.h"
 #include "framework/library.h"
 #include "game_string.h"
 
@@ -8,7 +9,7 @@ struct LogicError {
     std::uint32_t table; const char* what; int ownsWhat;  // the library's plain exception
     String message;
 };
-static_assert(sizeof(LogicError) == 0x28);
+static_assert(In32Bits(sizeof(LogicError) == 0x28));
 inline constexpr std::uint32_t kLogicErrorTable = 0x6D677C, kLengthErrorTable = 0x6D6788, kOutOfRangeTable = 0x6D6794;
 inline constexpr int kFreeBlock = 1;  // taken down together with the block it lies in
 inline constexpr std::uint32_t kLengthErrorKind = 0x70C49C, kOutOfRangeKind = 0x70C510;

@@ -1,4 +1,5 @@
 // The screen for faces: made and ended, its dialog, and the picture on the player's desktop (re/almanac.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -190,7 +191,7 @@ struct ZombatarDialog : BaseDialog {
     int zombieX, zombieY;            // from the right edge of the screen; from the top
     Zombatar* screen;
 };
-static_assert(offsetof(ZombatarDialog, app) == 0x18C && offsetof(ZombatarDialog, screen) == 0x19C);
+static_assert(In32Bits(offsetof(ZombatarDialog, app) == 0x18C && offsetof(ZombatarDialog, screen) == 0x19C));
 namespace {
 void FreeZombie(ZombatarDialog* dialog) {
     if (!dialog->zombie) return;

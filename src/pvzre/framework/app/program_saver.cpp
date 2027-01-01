@@ -1,4 +1,5 @@
 // The program as a screen saver: anything the player does ends it, after the password of old versions of Windows (re/framework_app.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 
@@ -10,7 +11,7 @@ struct Point { int x, y; };
 struct Saver {
     bool started; int moves; Point pointer; bool asking; int (__stdcall* checkPassword)(void* window);
 };
-static_assert(sizeof(Saver) == 0x18 && offsetof(Saver, asking) == 0x10);
+static_assert(In32Bits(sizeof(Saver) == 0x18 && offsetof(Saver, asking) == 0x10));
 Saver& TheSaver() { return GameVariable<Saver>(0x7E3EA0); }
 constexpr int kSaverRuns = 0x61;  // tells Windows whether the key for the task list works
 
@@ -46,13 +47,13 @@ void Start() {
     LoadPassword();
 }
 
-bool IsSaverCommand(std::uint32_t what) {
+bool IsSaverCommand(std::uintptr_t what) {
     constexpr std::uint32_t kCommandBits = 0xFFF0, kNextWindow = 0xF040, kWindowBefore = 0xF050, kCloseWindow = 0xF060, kSaverStarts = 0xF140;
     const std::uint32_t command = what & kCommandBits;
     return command == kNextWindow || command == kWindowBefore || command == kCloseWindow || command == kSaverStarts;
 }
 
-bool MovedOften(std::uint32_t where) {
+bool MovedOften(std::uintptr_t where) {
     constexpr int kMovesToEnd = 4;
     Saver& saver = TheSaver();
     const Point now{static_cast<int>(where & 0xFFFF), static_cast<int>(where >> 16)};
@@ -101,7 +102,7 @@ bool AskPassword(void* window) {
 }  // namespace
 
 // True when the message is answered here.
-bool SexyAppBase_ScreenSaverMessage(void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where, int* answer) {
+bool SexyAppBase_ScreenSaverMessage(void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where, int* answer) {
     Saver& saver = TheSaver();
     if (saver.asking) return false;
     switch (kind) {

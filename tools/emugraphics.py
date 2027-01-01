@@ -72,6 +72,10 @@ class Drawing:
         b.places |= any_; b.fixed |= {self.table + at for at in range(0, 0x100, 4)} | set(self.images) | set(self.fonts) | {a + at for a in self.texts for at in range(0, 0x1C, 4)} | {a + at for a in self.images for at in range(8, 0x24, 4)}
         b.fixed |= {a + at for a in self.animations for at in (*range(0xC, 0x24, 4), *range(0x24, 0x3C, 4))}
         self.make_fonts(); self.make_card(); b.fixed |= {a for x, y in self.kept for a in range(x, y, 4)}
+        for c in self.cards:  # who is whose neighbour in the set of pictures, and the marks beside that: a tree with others can not be
+            nodes = [m.u32(c + 0x58)]
+            for n in nodes: nodes += [k for k in (m.u32(n), m.u32(n + 4), m.u32(n + 8)) if k not in nodes]
+            b.fixed |= {n + at for n in nodes for at in (0, 4, 8, 0x10, 0x11)}
     def make_fonts(self):
         """Fonts of pictures, made by the original's own functions: layers with letters, pairs and tags; what they draw in their size is made too."""
         b, m = self.b, self.m; begin = m.top; name = lambda t: self.string(t)

@@ -1,5 +1,6 @@
 #pragma once
 // The kinds of sets and maps the original has, by what lies in their nodes.
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game_elements.h"
@@ -33,7 +34,7 @@ struct StringArray : StringVector {      // an array of strings as part of a rec
     StringArray(const StringArray& other) { ConstructCopy(other); }
     ~StringArray() { Destruct(); }
 };
-using NumberPair = Pair<std::uint32_t, std::uint32_t>;
+using NumberPair = Pair<std::uintptr_t, std::uintptr_t>;
 struct LeakRecord { char place[0x110]; };                                  // where memory was asked for that nobody gave back
 struct TimingRecord { const char* name; int unknown; double numbers[5]; }; // how long a part of the program takes
 struct MusicRecord { int song, unknown; double numbers[5]; };
@@ -50,7 +51,7 @@ inline const int& KeyOf(const MusicRecord& record) { return record.song; }
 
 struct LetterKey { signed char letter; unsigned char others[3]; };         // the others do not count
 inline bool operator<(const LetterKey& a, const LetterKey& b) { return a.letter < b.letter; }
-using NumberMap = Tree<Pair<std::uint32_t, int>, Smaller>;                 // also for addresses
+using NumberMap = Tree<Pair<std::uintptr_t, int>, Smaller>;                // also for addresses
 using KerningMap = Tree<Pair<LetterKey, int>, Smaller>;
 struct CharData {                                                          // of a letter in a font
     Rect picture; Shift offset; KerningMap kernings; int width, order;
@@ -58,15 +59,15 @@ struct CharData {                                                          // of
     ~CharData() { kernings.Destruct(); }
 };
 
-using NumberSet = Tree<std::uint32_t, Smaller>;
+using NumberSet = Tree<std::uintptr_t, Smaller>;                          // mostly of addresses
 using IdSet = Tree<int, Smaller>;
 using LetterMap = Tree<Pair<signed char, char>, Smaller>;
 using IntMap = Tree<Pair<int, int>, Smaller>;
 using FallingMap = Tree<Pair<int, int>, Larger>;
 using SizeMap = Tree<Pair<int, Shift>, Smaller>;
-using WindowMap = Tree<Pair<std::uint32_t, Rect>, Smaller>;
+using WindowMap = Tree<Pair<std::uintptr_t, Rect>, Smaller>;
 using LetterRectMap = Tree<Pair<signed char, Rect>, Smaller>;
-using LeakMap = Tree<Pair<std::uint32_t, LeakRecord>, Smaller>;
+using LeakMap = Tree<Pair<std::uintptr_t, LeakRecord>, Smaller>;
 using StringSet = Tree<String, SmallerNoCase>;
 using StringIntMap = Tree<Pair<String, int>, SmallerText>;
 using StringBoolMap = Tree<Pair<String, bool>, SmallerText>;
@@ -86,9 +87,9 @@ inline IntMap& g_pictureNumbers = GameVariable<IntMap>(0x7E3EF4);  // the number
 
 // Where the original looks for the colour and the mark of the head.
 template <class Map> inline constexpr Size kColourAt = offsetof(typename Map::Node, isBlack);
-static_assert(kColourAt<NumberSet> == 0x10 && kColourAt<LetterMap> == 0xE && kColourAt<NumberMap> == 0x14 && kColourAt<SizeMap> == 0x18 && kColourAt<WindowMap> == 0x20);
-static_assert(kColourAt<LetterRectMap> == 0x20 && kColourAt<LeakMap> == 0x120 && kColourAt<StringSet> == 0x28 && kColourAt<StringIntMap> == 0x2C && kColourAt<StringBoolMap> == 0x2C);
-static_assert(kColourAt<StringDoubleMap> == 0x38 && kColourAt<SymbolMap> == 0x30 && kColourAt<SymbolLineMap> == 0x34 && kColourAt<StringArrayMap> == 0x40);
-static_assert(kColourAt<TimingMap> == 0x40 && kColourAt<MusicMap> == 0x40 && kColourAt<StringMap> == 0x44 && kColourAt<WideStringMap> == 0x44);
-static_assert(kColourAt<SharedImageMap> == 0x4C && kColourAt<CharDataMap> == 0x50 && kColourAt<PakMap> == 0x58 && kColourAt<PlayerMap> == 0x64B8);
+static_assert(In32Bits(kColourAt<NumberSet> == 0x10 && kColourAt<LetterMap> == 0xE && kColourAt<NumberMap> == 0x14 && kColourAt<SizeMap> == 0x18 && kColourAt<WindowMap> == 0x20));
+static_assert(In32Bits(kColourAt<LetterRectMap> == 0x20 && kColourAt<LeakMap> == 0x120 && kColourAt<StringSet> == 0x28 && kColourAt<StringIntMap> == 0x2C && kColourAt<StringBoolMap> == 0x2C));
+static_assert(In32Bits(kColourAt<StringDoubleMap> == 0x38 && kColourAt<SymbolMap> == 0x30 && kColourAt<SymbolLineMap> == 0x34 && kColourAt<StringArrayMap> == 0x40));
+static_assert(In32Bits(kColourAt<TimingMap> == 0x40 && kColourAt<MusicMap> == 0x40 && kColourAt<StringMap> == 0x44 && kColourAt<WideStringMap> == 0x44));
+static_assert(In32Bits(kColourAt<SharedImageMap> == 0x4C && kColourAt<CharDataMap> == 0x50 && kColourAt<PakMap> == 0x58 && kColourAt<PlayerMap> == 0x64B8));
 }  // namespace pvzre::containers

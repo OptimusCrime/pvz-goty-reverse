@@ -1,5 +1,6 @@
 #pragma once
 // What the pages of the almanac and the making of their cards share (re/almanac.md).
+#include "layout.h"
 #include "game/drawing/draw_screens.h"
 
 namespace pvzre {
@@ -14,7 +15,7 @@ struct AlmanacCardWords {
 };
 constexpr int kCardWordsAt = 0x80C;
 inline AlmanacCardWords& WordsOf(AlmanacScreen* almanac) { return FieldAt<AlmanacCardWords>(almanac, kCardWordsAt); }
-static_assert(sizeof(Text) * 6 + sizeof(Rect) * 4 + 8 == 0x8FC - kCardWordsAt);
+static_assert(In32Bits(sizeof(Text) * 6 + sizeof(Rect) * 4 + 8 == 0x8FC - kCardWordsAt));
 constexpr Colour kInk{40, 50, 90, kFull};
 
 // The yeti stays a black shape until its level is reached a second time.

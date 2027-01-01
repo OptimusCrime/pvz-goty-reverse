@@ -1,5 +1,6 @@
 #pragma once
 // Trails: a band behind something that moves (re/particles.md, "Trail"). One kind of the game's is read from a file.
+#include "layout.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
@@ -11,7 +12,7 @@ struct TrailKind {
     int flags;
     FloatTrack duration, widthOverLength, widthOverTime, alphaOverLength, alphaOverTime;
 };
-static_assert(sizeof(TrailKind) == 0x38);
+static_assert(In32Bits(sizeof(TrailKind) == 0x38));
 enum TrailFlag { kTrailLoops = 0x1 };
 constexpr int kFewestPoints = 2, kMostPoints = 20;
 
@@ -34,6 +35,6 @@ struct TrailRecord { union { char all[0xEC];
     AT(0xD8, Colour, colour);
     AT(0xE8, std::uint32_t, id);
 }; };
-static_assert(sizeof(TrailRecord) == sizeof(Trail));
+static_assert(In32Bits(sizeof(TrailRecord) == sizeof(Trail)));
 }  // namespace effects
 }  // namespace pvzre

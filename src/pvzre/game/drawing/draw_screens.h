@@ -1,5 +1,6 @@
 #pragma once
 // What the drawing of the screens (draw_screen_*.cpp) shares: almanac, shop, choice of games, awards, menus (re/screens_detail.md, re/almanac.md).
+#include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -35,7 +36,7 @@ int Text_DrawLines(Graphics* g, const Text* text, const Rect* frame, void* font,
 
 inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 inline constexpr GameTextAt g_partStands{0x6EDFD8};  // the first part of most animations
-inline void* PictureAt(std::uint32_t variable) { return GameVariable<void*>(variable); }
+inline void* PictureAt(std::uintptr_t variable) { return GameVariable<void*>(variable); }
 enum TextPlace { kTextAt = 0, kTextBefore = 1, kTextAbout = 2 };
 constexpr int kWindowWidth = 800, kWindowHeight = 600;
 
@@ -80,7 +81,7 @@ struct CopiedCard { int type; int copied; void* picture; CopiedCard* next; Copie
 struct CopiedCards { CopiedCard* first; CopiedCard* last; int count; BlockPool* store; };
 constexpr int kPlantCards = 53, kMowerCards = 4, kZombieCards = 36;
 struct CardPictures { void* plants[kPlantCards]; CopiedCards copied; void* mowers[kMowerCards]; void* zombies[kZombieCards]; App* app; };
-static_assert(sizeof(CardPictures) == 0x188);
+static_assert(In32Bits(sizeof(CardPictures) == 0x188));
 
 void* AlmanacCard_DrawZombie(int type);
 void* AlmanacCard_DrawPlant(int type, int copied);

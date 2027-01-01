@@ -1,4 +1,5 @@
 // What a font's description says: counted by the fonts that use it (re/framework_fonts.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
@@ -17,7 +18,7 @@ constexpr GameTextAt kUndefinedLayer{0x6FD998};
 using DefineMap = Tree<Text, Element*>;
 using LayerMap = Tree<Text, FontLayer*>;
 using LetterMap = Tree<char, char>;
-static_assert(offsetof(LayerMap::Node, value) == 0x28);
+static_assert(In32Bits(offsetof(LayerMap::Node, value) == 0x28));
 
 inline void DescParser_Construct(void* parser) { return Same<void>(static_cast<CommandParser* (*)(CommandParser*)>(pvzre::DescParser_Construct), parser); }
 inline void DescParser_Destruct(void* parser) { return Same<void>(static_cast<void (*)(CommandParser*)>(pvzre::DescParser_Destruct), parser); }

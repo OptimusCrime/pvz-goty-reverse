@@ -1,5 +1,7 @@
 #pragma once
 // The program of the framework, below the game's own: properties, registry, dialogs, sounds, recording, updates (re/framework_app.md).
+#include "layout.h"
+#include "framework/app/recorded.h"
 #include "game_data.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/parse_elements.h"
@@ -13,7 +15,7 @@ struct ResourceManager;
 struct PropertiesParser;
 struct Measures { int left, top, width, height; };
 struct Shape { int across, down; };  // of a screen, as 4 to 3
-struct WindowsMessage { void* window; std::uint32_t kind, what, place, time; int x, y; };
+struct WindowsMessage { void* window; std::uint32_t kind; std::uintptr_t what, place; std::uint32_t time; int x, y; };
 struct FrameworkDialog { union { char all[0x16C];
     AT(0x48, int, width);
     AT(0x158, int, number);
@@ -45,7 +47,7 @@ struct PictureName { Text name, variant; };
 struct SharedNode { SharedNode *left, *above, *right; PictureName name; SharedPicture shared; bool black, isEnd; };
 struct PictureNode { PictureNode *left, *above, *right; void* picture; bool black, isEnd; };
 template <class AnyNode> struct Tree { void* owner; int unused[5]; AnyNode* end; std::uint32_t count; };
-static_assert(offsetof(SharedNode, shared) == 0x44 && offsetof(SharedNode, isEnd) == 0x4D);
+static_assert(In32Bits(offsetof(SharedNode, shared) == 0x44 && offsetof(SharedNode, isEnd) == 0x4D));
 template <class T> struct RingNode { RingNode *next, *before; T value; };
 template <class T> struct Ring { void* owner; int unused[4]; RingNode<T>* end; std::uint32_t count; };
 struct LateDelete { int depth; void* widget; };  // goes when the updates are no deeper than this
@@ -118,7 +120,7 @@ struct Program { union { char all[0x868];
     AT(0x800, Text, userName);  AT(0x81C, Text, nameInCode);  AT(0x838, Text, code);  // of the licence; only handed on here
     AT(0x854, bool, noLicence);  AT(0x855, bool, unknown855);  AT(0x858, int, timesPlayed);  AT(0x85C, int, timesStarted);  AT(0x860, bool, unknown860);
 }; };
-static_assert(sizeof(misc::Map<int>) == 0x20 && offsetof(misc::Node<double>, value) == 0x30 && sizeof(Ring<int>) == 0x1C);
+static_assert(In32Bits(sizeof(misc::Map<int>) == 0x20 && offsetof(misc::Node<double>, value) == 0x30 && sizeof(Ring<int>) == 0x1C));
 
 // What a recording holds besides the mouse: long commands, five bits.
 enum class Recorded : int { LoadingEnded = 9, Buffer = 0xF, RegistryRead = 0xB, RegistryWritten = 0xC, FileThere = 0xE, FileWritten = 0x10, Bytes = 0x12, RefreshRate = 0x17, Nothing = 0x1F };
@@ -146,8 +148,6 @@ std::uint8_t* Buffer_GetData(Buffer* buffer);
 Buffer* Buffer_Construct(Buffer* buffer);
 void Buffer_Destruct(Buffer* buffer);
 
-// Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
-ORIGINAL(0x5D89A0, bool, DemoCommand_Prepare, (Program* program, bool needed), STACK(1) REG(ecx, 0))
 void SexyAppBase_WriteDemoTiming(Program* program);
 void SexyAppBase_DemoSyncString(Program* program, Text* text);
 void SexyAppBase_DemoSyncRefreshRate(Program* program);
@@ -183,7 +183,7 @@ inline void RecordAnswer(Program* program, Recorded what, bool answer) {
 }
 // The command that is due in a recording; what follows it is read by the caller.
 inline void TakeCommand(Program* program) {
-    DemoCommand_Prepare(program, true);
+    recorded::SexyAppBase_PrepareDemoCommand(program, true);
     program->wantsCommand = true;
 }
 inline bool TakeAnswer(Program* program) {

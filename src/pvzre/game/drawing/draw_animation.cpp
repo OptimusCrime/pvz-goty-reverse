@@ -1,4 +1,5 @@
 // One part of a running animation: where its picture lies, and drawing it (re/animation.md, re/drawing_details.md).
+#include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game/effects/animation_shared.h"
 #include "game/modes/mode_drawing.h"
@@ -20,7 +21,7 @@ constexpr int kWhitened = 2, kNoFilter = -1;
 // Where the pictures of one animation lie in the picture they were gathered in. A frame then has a number instead of a picture.
 struct AtlasCell { Rect part; void* picture; };
 struct Atlas { AtlasCell cells[64]; int count; void* picture; };
-static_assert(sizeof(AtlasCell) == 0x14);
+static_assert(In32Bits(sizeof(AtlasCell) == 0x14));
 struct FileOfKind { const char* name; int unused; int flags; };
 
 AtlasCell* CellOfNumber(void* atlas, void* number) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How far is our code from 64 bits? A 64-bit compiler reads every source of the program of its own (nothing is built); its complaints, sorted by kind and by folder (docs/own_program.md, step 7).
 
-  python tools/wide.py [part of a file name ...] [--show kind]     --show C2338: every place with this number. PVZRE_JOBS: how many compilers at once (4)
+  python tools/wide.py [part of a file name ...] [--show kind]     --show C2338: every place with this number (all: every place). PVZRE_JOBS: how many compilers at once (4)
 """
 import collections, glob, os, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -32,6 +32,6 @@ def main():
     print(f"{len(clean)} of {len(paths)} sources without a complaint; {len(places)} places in the others")
     for number, count in kinds.most_common(): print(f"{count:6} {number}  {examples[number][:150]}")
     for folder, count in collections.Counter("/".join(near(f).split("/")[:2]) for f, _, _ in places).most_common(25): print(f"{count:6} {folder}")
-    if show: print("\n".join(f"{near(f)}:{n} {w[:200]}" for (f, n, k), w in sorted(places.items()) if k == show))
+    if show: print("\n".join(f"{near(f)}:{n} {k} {w[:200]}" for (f, n, k), w in sorted(places.items()) if show in (k, "all")))
     return 0
 if __name__ == "__main__": sys.exit(main())

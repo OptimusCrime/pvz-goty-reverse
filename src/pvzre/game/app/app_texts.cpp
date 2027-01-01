@@ -1,4 +1,5 @@
 // The game's texts: reading the list, finding one by its name, and what a mark inside of one sets (re/text.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include <cstring>
@@ -38,7 +39,7 @@ void AssignTrimmed(Text* text, const char* letters, int length) {
 
 // The map from names to texts in the framework's application.
 struct TextEntry { TextEntry *left, *parent, *right; Text name; WideText text; };
-static_assert(offsetof(TextEntry, text) == 0x28);
+static_assert(In32Bits(offsetof(TextEntry, text) == 0x28));
 struct TextMap { void* owner; char unused[0x14]; TextEntry* end; };
 struct TextPlace { void* owner; TextEntry* entry; };
 TextMap& AllTexts() { return FieldAt<TextMap>(g_newRecordsApp, 0x694); }
@@ -151,7 +152,7 @@ bool Text_Exists(const Text* name) {
 REPLACE(0x527E40, 0, Text_Exists, edx)
 
 struct TextMarks { const char* name; void** font; Colour colour; int lineChange, flags; };
-static_assert(sizeof(TextMarks) == 0x20);
+static_assert(In32Bits(sizeof(TextMarks) == 0x20));
 // The first mark that the word begins with. No font and no colour: they stay as they are.
 void Text_ApplyMark(const char* word, TextMarks* now) {
     const TextMarks* const marks = GameVariable<const TextMarks*>(0x723ACC);

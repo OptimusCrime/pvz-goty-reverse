@@ -6,6 +6,7 @@
 #include <csetjmp>
 #include <cstddef>
 #include <cstdint>
+#include "layout.h"
 #include "framework/library.h"
 #include "game/records.h"
 
@@ -25,7 +26,7 @@ struct PngInfo;
 struct PngBits { std::uint8_t red, green, blue, grey, alpha; };
 ORIGINAL(0x657EC0, void, Png_Error, (Png* png, const char* message), STACK(1) STACK(0))
 ORIGINAL(0x650DD0, Png*, Png_NewReader, (const char* version, void* errors, void* onError, void* onWarning), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x653860, void, Png_SetReader, (Png* png, PackFile* file, std::uint32_t read), STACK(2) STACK(1) STACK(0))
+ORIGINAL(0x653860, void, Png_SetReader, (Png* png, PackFile* file, std::uintptr_t read), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x653670, PngInfo*, Png_NewInfo, (Png* png), STACK(0))
 ORIGINAL(0x6520C0, void, Png_DeleteReader, (Png** png, PngInfo** info, PngInfo** endInfo), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x650FA0, void, Png_ReadInfo, (Png* png, PngInfo* info), STACK(1) STACK(0))
@@ -64,9 +65,9 @@ struct JpegSource {
     PackFile* file; std::uint8_t* room; bool atStart;
 };
 struct JpegBase { JpegErrors* errors; JpegRoom* rooms; int unused[4]; JpegSource* source; };
-static_assert(offsetof(JpegErrors, message) == 0x14 && offsetof(JpegBase, source) == 0x18 && offsetof(JpegSource, file) == 0x1C && sizeof(JpegSource) == 0x28);
+static_assert(In32Bits(offsetof(JpegErrors, message) == 0x14 && offsetof(JpegBase, source) == 0x18 && offsetof(JpegSource, file) == 0x1C && sizeof(JpegSource) == 0x28));
 struct JpegErrorsWithWay { union { char all[0xC4];
-    std::uint32_t stop;
+    std::uintptr_t stop;
     AT(0x8, void*, tell);
     AT(0x84, std::jmp_buf, back);
 }; };
@@ -78,7 +79,7 @@ struct JpegReader { union { char all[0x1B0];
     AT(0x68, int, parts);  // of a pixel: grey or red, green, blue
     AT(0x78, std::uint32_t, row);
 }; };
-static_assert(sizeof(JpegReader) == 0x1B0 && sizeof(std::jmp_buf) == 0x40);
+static_assert(In32Bits(sizeof(JpegReader) == 0x1B0 && sizeof(std::jmp_buf) == 0x40));
 ORIGINAL(0x6586C0, JpegErrorsWithWay*, Jpeg_UsualErrors, (JpegErrorsWithWay* errors), STACK(0))
 ORIGINAL(0x653A40, void, Jpeg_Delete, (JpegReader* jpeg), STACK(0))
 ORIGINAL(0x652D80, void, Jpeg_MakeReader, (JpegReader* jpeg, int version, std::size_t size), STACK(2) STACK(1) STACK(0))
@@ -98,7 +99,7 @@ struct WriterErrors { union { char all[0xC4];
 }; };
 struct StepTable { std::uint16_t steps[64]; bool isWritten; };
 struct ColourPart { int number, index, across, down; };  // how many samples a block has
-static_assert(sizeof(std::jmp_buf) == 0x40 && offsetof(StepTable, isWritten) == 0x80);
+static_assert(In32Bits(sizeof(std::jmp_buf) == 0x40 && offsetof(StepTable, isWritten) == 0x80));
 struct JpegWriter { union { char all[0x168];
     WriterErrors* errors;
     AT(0x14, int, state);

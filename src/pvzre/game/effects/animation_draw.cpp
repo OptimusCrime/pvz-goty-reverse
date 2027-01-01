@@ -1,4 +1,5 @@
 // Animations and what hangs on them are drawn in groups (re/animation.md).
+#include "layout.h"
 #include "game/effects/effects.h"
 #include "game/effects/animation_shared.h"
 #include "game/modes/mode_drawing.h"
@@ -6,7 +7,7 @@
 namespace pvzre {
 // Pieces of one picture, collected to be drawn at once.
 struct Triangles { void* picture; char pieces[768 * 20]; int count, mode; };
-static_assert(sizeof(Triangles) == 0x3C0C);
+static_assert(In32Bits(sizeof(Triangles) == 0x3C0C));
 void Triangles_DrawAll(Triangles* triangles, Graphics* g);
 bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangles* triangles);
 

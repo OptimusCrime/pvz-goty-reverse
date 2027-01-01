@@ -1,5 +1,6 @@
 #pragma once
 // Words and lists as the reader of commands makes them, and the reader itself (re/framework_input.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/misc/file_shared.h"
@@ -10,7 +11,7 @@ namespace pvzre {
 struct DataElement { void* table; bool isList; };
 struct SingleElement : DataElement { alignas(4) Text text; DataElement* value; };  // value: what follows an =
 struct ListElement : DataElement { alignas(4) misc::Row<DataElement*> items; };
-static_assert(sizeof(SingleElement) == 0x28 && offsetof(SingleElement, text) == 8 && sizeof(ListElement) == 0x20);
+static_assert(In32Bits(sizeof(SingleElement) == 0x28 && offsetof(SingleElement, text) == 8 && sizeof(ListElement) == 0x20));
 struct CommandParser : EncodingParser {
     int form;                       // what ends a command: CommandForm
     Text error;
@@ -18,7 +19,7 @@ struct CommandParser : EncodingParser {
     misc::WideText command;
     misc::Map<DataElement*> names;  // what a word stands for
 };
-static_assert(offsetof(CommandParser, form) == 0x28 && offsetof(CommandParser, line) == 0x48 && offsetof(CommandParser, names) == 0x68);
+static_assert(In32Bits(offsetof(CommandParser, form) == 0x28 && offsetof(CommandParser, line) == 0x48 && offsetof(CommandParser, names) == 0x68));
 enum CommandForm : int { kEndsWithSemicolon = 1, kEndsWithoutIndent = 2 };
 
 ListElement* ListDataElement_Construct(ListElement* list);

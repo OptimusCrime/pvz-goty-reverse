@@ -120,7 +120,7 @@ REPLACE(0x458EC0, 0, Level_FormatName, esi, ecx)
 void* Message_Font(Message* message) {
     if (message->style == 16) return g_fontMessageBig;
     if (message->style >= 1 && message->style <= 18) return g_fontMessage;
-    return reinterpret_cast<void*>(message->style - 1);  // no such style: the original leaves the number there
+    return reinterpret_cast<void*>(std::intptr_t{message->style - 1});  // no such style: the original leaves the number there
 }
 REPLACE(0x45FBB0, 0, Message_Font, eax)
 

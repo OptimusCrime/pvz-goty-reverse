@@ -1,6 +1,7 @@
 #pragma once
 // Functions of the original that the special modes and the garden call and that are not rewritten yet, or are being rewritten elsewhere.
 // When all areas are together, tools/settle.py makes plain declarations of those that somebody has written.
+#include "framework/app/recorded.h"
 #include "framework/containers/container_functions.h"
 #include "game/definitions/definitions.h"
 #include "game/effects/effects.h"
@@ -113,7 +114,6 @@ void Reanim_Free(Animation* animation);
 bool Board_ShovelLesson(Intro* intro);
 void App_RemoveBoard(App* app);
 Text* App_SavedLevelName(Text* result, int player, Mode mode);
-ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, Text* name), STACK(1) REG(ecx, 0))
 void App_NewLevel(App* app);
 Rect* Board_HasShovel(Board* board, Rect* place);
 bool Board_ToolUnlocked(Board* board, int tool);

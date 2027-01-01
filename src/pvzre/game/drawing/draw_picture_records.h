@@ -2,6 +2,7 @@
 // A picture that lies in memory as pixels, and what making one needs (re/framework_pixels.md).
 #include <cstring>
 
+#include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "framework/library.h"
 #include "game/tables.h"
@@ -19,7 +20,7 @@ struct PixelImage { union { char all[0x6C];
     AT(0x51, bool, hasAlpha);
     AT(0x52, bool, hasTransparency);
 }; };
-static_assert(sizeof(PixelImage) == 0x6C);
+static_assert(In32Bits(sizeof(PixelImage) == 0x6C));
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
 void Image_FillEdges(void* picture);

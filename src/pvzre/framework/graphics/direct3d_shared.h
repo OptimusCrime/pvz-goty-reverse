@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iterator>
 
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -66,7 +67,7 @@ struct VertexList {
     Vertex* first;
     int count, room;
 };
-static_assert(sizeof(VertexList) == 0xC8C);
+static_assert(In32Bits(sizeof(VertexList) == 0xC8C));
 VertexList* VertexList_ConstructCopy(VertexList* list, const VertexList* from);
 void VertexList_Free(VertexList* list);
 void VertexList_Add(VertexList* list, const Vertex* vertex);
@@ -90,7 +91,7 @@ struct SurfaceDescription {
     SurfacePixels pixels;
     int abilities, abilities2, unused3[3];
 };
-static_assert(offsetof(SurfaceDescription, bits) == 0x24 && offsetof(SurfaceDescription, pixels) == 0x48 && offsetof(SurfaceDescription, abilities) == 0x68 && sizeof(SurfaceDescription) == 0x7C);
+static_assert(In32Bits(offsetof(SurfaceDescription, bits) == 0x24 && offsetof(SurfaceDescription, pixels) == 0x48 && offsetof(SurfaceDescription, abilities) == 0x68 && sizeof(SurfaceDescription) == 0x7C));
 enum DescriptionField : int { kHasAbilities = 1, kHasHeight = 2, kHasWidth = 4, kHasBackSurfaces = 0x20, kHasPixels = 0x1000 };
 constexpr int kOldDescriptionSize = 0x6C;  // of the older surfaces: the same record without its last words
 
@@ -107,7 +108,7 @@ struct TextureData {
     float scaleU, scaleV;       // the picture's size in pieces
     int format, switches;
 };
-static_assert(offsetof(TextureData, palette) == 0x18 && offsetof(TextureData, bytes) == 0x38 && sizeof(TextureData) == 0x4C);
+static_assert(In32Bits(offsetof(TextureData, palette) == 0x18 && offsetof(TextureData, bytes) == 0x38 && sizeof(TextureData) == 0x4C));
 
 // A picture with pixels of its own.
 enum TextureSwitch : int { kFewPieces = 1, kSmallPieces = 2, kWant4444 = 4, kWant8888 = 8 };
@@ -120,7 +121,7 @@ struct PixelImage : Image {
     Byte* numbers;     // of its colours, if it has a palette
     bool changed, hasClear, hasHalfClear, unknown53, dropsPixels;  // dropsPixels: the texture is enough
 };
-static_assert(offsetof(PixelImage, texture) == 0x40 && offsetof(PixelImage, dropsPixels) == 0x54);
+static_assert(In32Bits(offsetof(PixelImage, texture) == 0x40 && offsetof(PixelImage, dropsPixels) == 0x54));
 enum PixelImageSlot : int { kPixelsDrop = 0x50, kPixelsLeaveSurface = 0x54, kPixelsLookForClear = 0x68, kPixelsGet = 0x7C };
 
 struct Viewport { int x, y, width, height; float nearest, farthest; };
@@ -142,7 +143,7 @@ struct D3DInterface {
     bool IsPlain() const { return transforms.count == 0; }
     const Matrix3* Transform() const { return &transforms.end->before->value; }
 };
-static_assert(offsetof(D3DInterface, viewport) == 0x24 && offsetof(D3DInterface, images) == 0x40 && offsetof(D3DInterface, transforms) == 0x60 && sizeof(D3DInterface) == 0x7C);
+static_assert(In32Bits(offsetof(D3DInterface, viewport) == 0x24 && offsetof(D3DInterface, images) == 0x40 && offsetof(D3DInterface, transforms) == 0x60 && sizeof(D3DInterface) == 0x7C));
 
 // The test whether the card draws as it should: small pictures of its own, and what it found.
 struct TestImage {
@@ -239,7 +240,7 @@ struct DDInterface { union { void* table; char all[0xD64];
     AT_LIST(0xD40, Image*, cursorImages, [2]);   // the same two as pictures
     AT(0xD48, Text, error);
 }; };
-static_assert(sizeof(DDInterface) == 0xD64);
+static_assert(In32Bits(sizeof(DDInterface) == 0xD64));
 
 // Of the card.
 inline bool& g_cardTakesAnySide = GameVariable<bool>(0x72EB3A);  // not only squares

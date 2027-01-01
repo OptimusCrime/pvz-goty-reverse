@@ -1,5 +1,6 @@
 #pragma once
 // The list of pictures, sounds and fonts, and its groups (re/resources.md).
+#include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game/definitions/definition_shared.h"
 
@@ -47,7 +48,7 @@ struct PictureRecord : ResourceRecord { union { char more[0xB4];
 }; };
 struct SoundRecord : ResourceRecord { int sound; };
 struct FontRecord : ResourceRecord { void* font; };
-static_assert(sizeof(ResourceRecord) == 0x80 && sizeof(PictureRecord) == 0x134);
+static_assert(In32Bits(sizeof(ResourceRecord) == 0x80 && sizeof(PictureRecord) == 0x134));
 
 struct RecordNode { RecordNode* next; RecordNode* before; ResourceRecord* record; };
 struct GroupList { void* self; char unknown[0x10]; RecordNode* end; };

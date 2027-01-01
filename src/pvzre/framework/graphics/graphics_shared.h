@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -44,7 +45,7 @@ struct AnimInfo {
     Row<int> cells;    // which one is shown when
     int total;
 };
-static_assert(offsetof(AnimInfo, delays) == 0xC && offsetof(AnimInfo, cells) == 0x24 && sizeof(AnimInfo) == 0x40);
+static_assert(In32Bits(offsetof(AnimInfo, delays) == 0xC && offsetof(AnimInfo, cells) == 0x24 && sizeof(AnimInfo) == 0x40));
 
 struct Image {
     void* table;
@@ -54,7 +55,7 @@ struct Image {
     int rows, columns;  // of its cells
     AnimInfo* animation;
 };
-static_assert(offsetof(Image, name) == 8 && offsetof(Image, width) == 0x24 && sizeof(Image) == 0x38);
+static_assert(In32Bits(offsetof(Image, name) == 8 && offsetof(Image, width) == 0x24 && sizeof(Image) == 0x38));
 // Its table of functions, places in bytes.
 enum ImageSlot : int {
     kImageDelete = 0, kImagePolyFill3D = 4, kImageFillRect = 8, kImageDrawRect = 0xC, kImageClearRect = 0x10, kImageDrawLine = 0x14, kImageDrawLineSmooth = 0x18, kImageFillScanLines = 0x1C, kImageBlt = 0x24, kImageBltF = 0x28,
@@ -65,7 +66,7 @@ struct Font {
     void* table;
     int ascent, ascentPadding, height, lineSpacingOffset;
 };
-static_assert(sizeof(Font) == 0x14);
+static_assert(In32Bits(sizeof(Font) == 0x14));
 enum FontSlot : int {
     kFontDelete = 0, kFontAscent = 4, kFontAscentPadding = 8, kFontDescent = 0xC, kFontHeight = 0x10, kFontLineSpacingOffset = 0x14, kFontLineSpacing = 0x18, kFontStringWidth = 0x1C, kFontCharWidth = 0x20, kFontCharWidthKern = 0x24,
     kFontDrawString = 0x28, kFontDuplicate = 0x2C
@@ -88,9 +89,9 @@ struct GraphicsState {
     bool is3D;
     char unused[3];
 };
-static_assert(sizeof(GraphicsState) == 0x4C);
+static_assert(In32Bits(sizeof(GraphicsState) == 0x4C));
 struct Graphics { void* table; GraphicsState now; int unused[3]; Chain<GraphicsState> kept; };
-static_assert(offsetof(Graphics, kept) == 0x5C && sizeof(Graphics) == 0x78);
+static_assert(In32Bits(offsetof(Graphics, kept) == 0x5C && sizeof(Graphics) == 0x78));
 
 struct SharedImage { Image* image; int users; };
 struct SharedImageRef { SharedImage* shared; Image* own; bool deletesOwn; };  // its own one comes first

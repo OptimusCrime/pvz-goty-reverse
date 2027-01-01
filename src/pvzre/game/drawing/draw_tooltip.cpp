@@ -1,4 +1,5 @@
 // The little window beside the pointer: a heading, a warning and a text in lines (re/dialogs.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/drawing.h"
 #include "framework/texts.h"
@@ -16,7 +17,7 @@ inline void Strings_Free529e10(Text* first, Text* last) { containers::StringRang
 
 // Its texts, its place, whether it is shown and whether its place is its middle, the limits for it, the width of a line.
 struct TipTexts { Text heading, body, warning; int x, y, width, height; bool shown, centredOnX; int least, most, lineWidth, blinks; };
-static_assert(sizeof(TipTexts) == 0x78);
+static_assert(In32Bits(sizeof(TipTexts) == 0x78));
 
 namespace {
 inline void*& g_fontHeading = GameVariable<void*>(0x72ECF0);

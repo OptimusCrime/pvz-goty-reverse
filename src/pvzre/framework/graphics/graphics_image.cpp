@@ -1,4 +1,5 @@
 // Pictures: what all kinds share, and the times and order of their cells (re/framework_drawing.md, re/framework_textures.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/library.h"
@@ -18,7 +19,7 @@ void DropAnimation(Image* image) {
 
 // The format of the screen: masks, shifts and bits of the colours.
 struct NativeDisplay { void* table; int values[10]; };
-static_assert(sizeof(NativeDisplay) == 0x2C);
+static_assert(In32Bits(sizeof(NativeDisplay) == 0x2C));
 struct FillLine { int y, x, width; };
 
 NativeDisplay* NativeDisplay_Construct(NativeDisplay* display) {

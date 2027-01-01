@@ -1,5 +1,6 @@
 #pragma once
 // The readers of lists of resources and properties: XML and the older lists of commands (re/framework_app.md, re/resources.md).
+#include "layout.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/text_maps.h"
 
@@ -13,7 +14,7 @@ struct XmlElement {
     misc::TextMap attributes, attributesAsWritten;
     std::uint8_t order[0x38];        // two lists with the attributes in the order they came
 };
-static_assert(offsetof(XmlElement, attributes) == 0x74 && offsetof(XmlElement, order) == 0xB4 && sizeof(XmlElement) == 0xEC);
+static_assert(In32Bits(offsetof(XmlElement, attributes) == 0x74 && offsetof(XmlElement, order) == 0xB4 && sizeof(XmlElement) == 0xEC));
 XmlElement* XmlElement_Construct(XmlElement* element);
 void XmlElement_Destruct(XmlElement* element);
 struct XmlParser : EncodingParser {
@@ -23,5 +24,5 @@ struct XmlParser : EncodingParser {
     bool failed, givesComments;
     alignas(4) Text section;
 };
-static_assert(offsetof(XmlParser, fileName) == 0x28 && offsetof(XmlParser, line) == 0x60 && offsetof(XmlParser, section) == 0x68);
+static_assert(In32Bits(offsetof(XmlParser, fileName) == 0x28 && offsetof(XmlParser, line) == 0x60 && offsetof(XmlParser, section) == 0x68));
 }  // namespace pvzre

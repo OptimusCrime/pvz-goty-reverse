@@ -43,7 +43,7 @@ bool FetchFromCloud(App* app, const Text* path) {
     const ListName name;
     if (!CloudHasFiles()) return false;
     bool momentary = false;
-    if (File_Exists(path, 0)) App_AskCloudConflict(app);
+    if (File_Exists(path, nullptr)) App_AskCloudConflict(app);
     else momentary = true;
     if (NoCloud(app)) return momentary;
     if (!Storage() || !CallVirtual<bool>(Storage(), kStorageHas, Letters(&name))) RebuildInCloud(app);

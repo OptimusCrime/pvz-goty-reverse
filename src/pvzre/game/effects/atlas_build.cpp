@@ -118,7 +118,7 @@ void AnimationAtlas_Build(AnimationAtlas* atlas, AnimationData* data) {
     Atlas_Arrange(atlas, &width, &height);
     EachFrame(data, [&](AnimationFrame& frame) {
         PixelImage* const picture = static_cast<PixelImage*>(frame.picture);
-        if (reinterpret_cast<std::intptr_t>(picture) >= kNumbersBelow && IsSmall(picture)) frame.picture = reinterpret_cast<void*>(NumberOf(atlas, picture) + 1);
+        if (reinterpret_cast<std::intptr_t>(picture) >= kNumbersBelow && IsSmall(picture)) frame.picture = reinterpret_cast<void*>(std::intptr_t{NumberOf(atlas, picture) + 1});
     });
     PixelImage* const all = Atlas_NewPicture(width, height);
     atlas->picture = all;

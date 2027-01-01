@@ -10,7 +10,7 @@
 namespace pvzre {
 using namespace misc;
 using namespace windows;
-bool SexyAppBase_ScreenSaverMessage(void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where, int* answer);
+bool SexyAppBase_ScreenSaverMessage(void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where, int* answer);
 void SexyAppBase_ToggleMusicMute();
 int SexyAppBase_ShowMarkerList();
 int SexyAppBase_ShowJumpToTime();
@@ -32,7 +32,7 @@ Rectangle ClientRectangle(void* window) {
 }
 
 // Keys that steer a recording while it plays.
-void SteerRecording(Program* program, std::uint32_t letter) {
+void SteerRecording(Program* program, std::uintptr_t letter) {
     constexpr double kFaster = 1.5;
     const auto toBeforeEnd = [program](int milliseconds) { program->skipTo = program->recordedLength - milliseconds / program->stepTime; };
     switch (letter) {
@@ -95,7 +95,7 @@ void KeepShape(Program* program, void* window, Rectangle* wanted) {
     wanted->bottom += height - inner.bottom;
 }
 
-void SizeChanged(Program* program, void* window, std::uint32_t how) {
+void SizeChanged(Program* program, void* window, std::uintptr_t how) {
     enum How : std::uint32_t { kRestored, kMinimized };
     program->unknown540 = how == kMinimized;
     if (how != kRestored || !program->keepsShape) return;
@@ -106,7 +106,7 @@ void SizeChanged(Program* program, void* window, std::uint32_t how) {
 }
 
 // Messages kept for the next update; true if the message is answered with zero already.
-bool Keep(Program* program, void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where) {
+bool Keep(Program* program, void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where) {
     const bool pressed = kind == kKeyDown || kind == kKeyDownWithAlt;
     if (pressed || kind == kKeyUp || kind == kKeyUpWithAlt) {
         if (what == kKeyControl) program->controlDown = pressed;
@@ -147,7 +147,7 @@ struct Answer { bool given; int value; };
 constexpr Answer kGoOn{false, 0}, kZero{true, 0}, kOne{true, 1};
 
 // The screen saver and the screen's rest wait until all is loaded.
-Answer SystemCommand(const Program* program, std::uint32_t what) {
+Answer SystemCommand(const Program* program, std::uintptr_t what) {
     constexpr std::uint32_t kCommandBits = 0xFFF0, kScreenRests = 0xF170, kSaverStarts = 0xF140;
     if ((what & kCommandBits) == kScreenRests) {
         GameVariable<std::uint32_t>(0x731CFC) = Call<std::uint32_t>(kTickCount);
@@ -157,7 +157,7 @@ Answer SystemCommand(const Program* program, std::uint32_t what) {
     return kGoOn;
 }
 
-Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where) {
+Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where) {
     switch (kind) {
         case kDestroyed: {
             char words[0x100];
@@ -203,7 +203,7 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
 }
 }  // namespace
 
-int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uint32_t what, std::uint32_t where) {
+int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where) {
     int answer;
     if (TheProgram() && SexyAppBase_IsScreenSaver(TheProgram()) && SexyAppBase_ScreenSaverMessage(window, kind, what, where, &answer)) return answer;
     Program* const program = Call<Program*>(kWindowValue, window, kOwnerOfWindow);

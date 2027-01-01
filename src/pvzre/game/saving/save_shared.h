@@ -1,5 +1,6 @@
 #pragma once
 // Files of players and of saved levels (re/user_file.md, re/saved_level.md): what is written, byte by byte, and where it goes.
+#include "layout.h"
 #include "game_data.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -32,7 +33,7 @@ struct PlayerFile { union { char all[0x70];
     AT(0x50, NumberList, list);
     AT(0x68, int, nextRecord);
 }; };
-static_assert(sizeof(DataReader) == 0x18 && sizeof(DataWriter) == 0x14 && sizeof(PlayerFile) == 0x70 && sizeof(FileMap) == 0x20 && sizeof(NumberList) == 0x18);
+static_assert(In32Bits(sizeof(DataReader) == 0x18 && sizeof(DataWriter) == 0x14 && sizeof(PlayerFile) == 0x70 && sizeof(FileMap) == 0x20 && sizeof(NumberList) == 0x18));
 
 inline std::uint32_t& g_buildNumber = GameVariable<std::uint32_t>(0x7327D0);  // of the date the program was made: files of other builds are refused
 inline void**(&g_picturesByNumber)[0x36F] = GameVariable<void**[0x36F]>(0x725990);

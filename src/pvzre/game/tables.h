@@ -1,5 +1,6 @@
 #pragma once
 // The original's own variables and property tables, at their addresses (re/tables.md). For the standalone program they become ours.
+#include "layout.h"
 #include "game_data.h"
 #include "game_text.h"
 #include "game/records.h"
@@ -9,7 +10,7 @@ struct ZombieRow { ZombieKind type; int animation; int points; int firstLevel; i
 struct PlantRow { PlantKind type; void* picture; int animation; int packet; int cost; int recharge; int shoots; int interval; const char* name; };
 struct ShotRow { ShotKind type; int pictureRow; int damage; };
 struct AllowedRow { ZombieKind type; int inLevel[50]; };
-static_assert(sizeof(ZombieRow) == 28 && sizeof(PlantRow) == 36 && sizeof(AllowedRow) == 204);
+static_assert(In32Bits(sizeof(ZombieRow) == 28 && sizeof(PlantRow) == 36 && sizeof(AllowedRow) == 204));
 
 inline App*& g_app = GameVariable<App*>(0x731C50);
 inline App*& g_newRecordsApp = GameVariable<App*>(0x731CDC);  // the same application, as new records take it

@@ -85,7 +85,7 @@ ORIGINAL(0x6A69E0, double, Library_Power, (double base, double exponent), STACK(
 
 // The program and its errors
 ORIGINAL(0x6A1EC4, void, Library_Exit, (int code), STACK(0))
-ORIGINAL(0x6A2083, int, Library_AtEnd, (std::uint32_t function), STACK(0))
+ORIGINAL(0x6A2083, int, Library_AtEnd, (std::uintptr_t function), STACK(0))
 ORIGINAL(0x6A5B27, int, Library_StartThread, (void* function, int stack, void* argument), STACK(2) STACK(1) STACK(0))
 ORIGINAL(0x6A6DC0, void, Library_GoBack, (std::jmp_buf* back, int answer), STACK(1) STACK(0))
 ORIGINAL(0x68EA67, void, Library_TextTooLong, (), )

@@ -216,11 +216,11 @@ void TurnPage(Zombatar* screen, int by) {
     Disable(screen->pageBefore, atEnd && by < 0);
 }
 void OpenTab(Zombatar* screen, int tab) {
-    struct Tab { FaceChoice choice; std::uint32_t parts; int count; };
+    struct Tab { FaceChoice choice; std::uintptr_t parts; int count; };
     static constexpr Tab kTabs[] = {{kHair, 0x723F00, 16}, {kBeard, 0x724180, 24}, {kTrinkets, 0x724540, 14}, {kGlasses, 0x724770, 16}, {kClothes, 0x7249F0, 12}, {kExtras, 0x724BD0, 15}, {kHat, 0x724E28, 14}, {kBackdrop, 0x725058, 5}};
     const Tab& open = kTabs[tab];
     screen->choice = open.choice;
-    Zombatar_OpenPage(screen, &open.count, reinterpret_cast<const FacePart*>(open.parts));
+    Zombatar_OpenPage(screen, &open.count, &GameVariable<const FacePart>(open.parts));
 }
 void OpenSkin(Zombatar* screen) {
     screen->pointed = screen->chosenItem = kNothing;

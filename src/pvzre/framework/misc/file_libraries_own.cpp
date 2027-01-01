@@ -51,7 +51,7 @@ PackFile* Png_FileOf(Png* png) { return Own(png).file; }
 void Png_Error(Png* png, const char* message) { png_error(Own(png).library, message); }
 Png* Png_NewReader(const char*, void*, void*, void*) { return NewPng(png_create_read_struct); }
 // The way to read is always ReadBytes, the same as ImageLib_PngReadCallback with the library's own record.
-void Png_SetReader(Png* png, PackFile* file, std::uint32_t) {
+void Png_SetReader(Png* png, PackFile* file, std::uintptr_t) {
     if (!png) return;  // the original's caller asks only afterwards
     Own(png).file = file;
     png_set_read_fn(Own(png).library, png, ReadBytes);

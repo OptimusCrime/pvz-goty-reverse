@@ -31,7 +31,7 @@ void FillMarks(void* window) {
     void* const list = PartOf(window);
     int widest = 0;
     void* const canvas = Call<void*>(kGetCanvas, list);
-    void* const font = reinterpret_cast<void*>(Send(list, GetFont, 0, 0));
+    void* const font = Call<void*>(kSend, list, GetFont, 0, 0);
     void* const fontBefore = Call<void*>(kSelect, canvas, font);
     LetterMeasures letters;
     Call<int>(kLetterMeasures, canvas, &letters);

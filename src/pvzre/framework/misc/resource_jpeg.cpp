@@ -60,7 +60,7 @@ void ImageLib_JpegSkipInput(JpegBase* jpeg, int count) {
 }
 REPLACE_VOID(0x636660, 0, ImageLib_JpegSkipInput, s0, s1)
 void ImageLib_JpegSetSource(JpegBase* jpeg, PackFile* file) {
-    const std::uint32_t functions[] = {PLACE_OF(0x636580, ImageLib_JpegInitSource), PLACE_OF(0x6365A0, ImageLib_JpegFillBuffer), PLACE_OF(0x636660, ImageLib_JpegSkipInput),
+    const std::uintptr_t functions[] = {PLACE_OF(0x636580, ImageLib_JpegInitSource), PLACE_OF(0x6365A0, ImageLib_JpegFillBuffer), PLACE_OF(0x636660, ImageLib_JpegSkipInput),
                                        PLACE_OF(0x656570, Jpeg_ResyncToRestart), PLACE_OF(0x677070, Jpeg_NothingToDo)};
     if (!jpeg->source) {
         jpeg->source = static_cast<JpegSource*>(jpeg->rooms->small(jpeg, 0, sizeof(JpegSource)));

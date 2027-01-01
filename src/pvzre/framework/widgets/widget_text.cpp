@@ -1,10 +1,11 @@
 // The text of a field to write in: what is seen of it, how long it may be, which part shows (re/framework_input.md).
+#include "layout.h"
 #include "framework/widgets/widget_rows.h"
 #include <cstdlib>
 
 namespace pvzre {
 struct WidthFont { void* font; int width; };  // the text has to fit into this many pixels in that font; not above 0: the field's own
-static_assert(sizeof(Chain<WidthFont>) == sizeof(Edit::widthFonts));
+static_assert(In32Bits(sizeof(Chain<WidthFont>) == sizeof(Edit::widthFonts)));
 
 namespace {
 constexpr int kBesideText = 8, kGrabsLate = 5, kBigJump = 10;

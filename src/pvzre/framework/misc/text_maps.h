@@ -1,5 +1,6 @@
 #pragma once
 // The library's ordered maps from a text to something else: how they lie in memory, how they are searched and gone through.
+#include "layout.h"
 #include "framework/misc/text_shared.h"
 
 namespace pvzre::misc {
@@ -40,5 +41,5 @@ template <class Value, class Key = Text> struct Map {
 };
 using TextNode = Node<Text>;
 using TextMap = Map<Text>;
-static_assert(sizeof(TextMap) == 0x20 && offsetof(TextNode, value) == 0x28 && offsetof(TextNode, isEnd) == 0x45);
+static_assert(In32Bits(sizeof(TextMap) == 0x20 && offsetof(TextNode, value) == 0x28 && offsetof(TextNode, isEnd) == 0x45));
 }  // namespace pvzre::misc

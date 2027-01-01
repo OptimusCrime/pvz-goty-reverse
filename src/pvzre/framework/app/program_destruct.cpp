@@ -159,7 +159,7 @@ void SexyAppBase_Destruct(Program* program) {
     GameVariable<Program*>(0x731CDC) = nullptr;
     SexyAppBase_WriteDemoBuffer(program);
     if (program->onlyOneLock) Call<int>(kCloseHandle, program->onlyOneLock);
-    for (const std::uint32_t library : {0x731CE0, 0x731CE4, 0x731CE8}) Call<int>(kFreeLibrary, *reinterpret_cast<void**>(library));
+    for (const std::uintptr_t library : {0x731CE0, 0x731CE4, 0x731CE8}) Call<int>(kFreeLibrary, GameVariable<void*>(library));
     EndParts(program);
 }
 REPLACE_VOID(0x5CC3F0, 0, SexyAppBase_Destruct, ecx)

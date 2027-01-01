@@ -1,4 +1,5 @@
 // One element of an XML file: its texts, its attributes and the order in which they came (re/framework_app.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/misc/parse_shared.h"
 
@@ -10,7 +11,7 @@ inline TextMap* Attributes_Construct(TextMap* map) { return Same<TextMap*>(conta
 inline void Attributes_FreeAll(TextMap* map) { return Same<void>(containers::GameStringMap_FreeAll, map); }
 
 struct Orders { AttributeOrder asRead, asWritten; };
-static_assert(sizeof(Orders) == sizeof(XmlElement::order));
+static_assert(In32Bits(sizeof(Orders) == sizeof(XmlElement::order)));
 Orders& OrdersOf(XmlElement* element) { return *reinterpret_cast<Orders*>(element->order); }
 }  // namespace
 

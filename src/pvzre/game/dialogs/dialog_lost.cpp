@@ -1,11 +1,12 @@
 // The dialog of a lost level, and the pause (re/dialogs.md).
+#include "layout.h"
 #include "game_data.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
 namespace {
 struct GameOverDialog : BaseDialog { ButtonWidget* menu; };
-static_assert(offsetof(GameOverDialog, menu) == 0x18C);
+static_assert(In32Bits(offsetof(GameOverDialog, menu) == 0x18C));
 constexpr std::uint32_t kTable = 0x6F1F88, kListenerTable = 0x6F20C0;
 constexpr int kLost = 17, kMenu = 1, kPause = 19;
 struct ModeEntry { int unknown[5]; const char* name; };

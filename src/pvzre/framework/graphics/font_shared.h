@@ -2,6 +2,7 @@
 // Fonts of pictures: a description read from a file (FontData), its layers, and what one size of it draws (re/framework_fonts.md).
 #include <cstring>
 
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "framework/graphics/graphics_shared.h"
@@ -19,7 +20,7 @@ struct CharData {
     Tree<char, int> kerning;  // more distance to the letter behind it
     int width, order;
 };
-static_assert(offsetof(CharData, kerning) == 0x18 && sizeof(CharData) == 0x40);
+static_assert(In32Bits(offsetof(CharData, kerning) == 0x18 && sizeof(CharData) == 0x40));
 using CharMap = Tree<char, CharData>;
 struct NamedChar { char letter; CharData data; };
 
@@ -46,7 +47,7 @@ struct FontLayer {
     int order;
     bool alphaCorrection;
 };
-static_assert(offsetof(FontLayer, letters) == 0x70 && offsetof(FontLayer, mode) == 0xD8 && offsetof(FontLayer, order) == 0x108 && sizeof(FontLayer) == 0x110);
+static_assert(In32Bits(offsetof(FontLayer, letters) == 0x70 && offsetof(FontLayer, mode) == 0xD8 && offsetof(FontLayer, order) == 0x108 && sizeof(FontLayer) == 0x110));
 constexpr int kNoLimit = -1, kModeOfCanvas = -1;
 
 struct FontData { union { void* table; char all[0x12C];
@@ -64,7 +65,7 @@ struct FontData { union { void* table; char all[0x12C];
     AT(0xF4, Text, file);
     AT(0x110, Text, errorHeading);
 }; };
-static_assert(sizeof(FontData) == 0x12C);
+static_assert(In32Bits(sizeof(FontData) == 0x12C));
 
 // A layer in the size that is drawn.
 struct ActiveFontLayer {
@@ -74,7 +75,7 @@ struct ActiveFontLayer {
     bool ownsPicture;
     Tree<char, Rect> places;       // of the letters in the picture
 };
-static_assert(sizeof(ActiveFontLayer) == 0x30);
+static_assert(In32Bits(sizeof(ActiveFontLayer) == 0x30));
 
 struct ImageFont : Font {
     FontData* data;
@@ -86,7 +87,7 @@ struct ImageFont : Font {
     double scale;
     bool whitePictures;            // scaled pictures keep only their alpha
 };
-static_assert(offsetof(ImageFont, active) == 0x38 && offsetof(ImageFont, scale) == 0x58 && sizeof(ImageFont) == 0x68);
+static_assert(In32Bits(offsetof(ImageFont, active) == 0x38 && offsetof(ImageFont, scale) == 0x58 && sizeof(ImageFont) == 0x68));
 enum ImageFontSlot : int { kFontDrawStringEx = 0x34, kFontHasTag = 0x50, kFontPrepare = 0x58, kFontGenerate = 0x30 };
 enum PictureSlot : int { kPictureCreate = 0x78, kPictureBits = 0x7C, kPictureSetMode = 0x80, kPictureBitsChanged = 0x88 };
 enum ParserSlot : int { kParserError = 0x24, kParserDereference = 0x28 };

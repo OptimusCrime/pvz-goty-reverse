@@ -409,7 +409,9 @@ bool SetKerning(Line& line) {
             continue;
         }
         const char* letters = LettersOf(pairs.first[i]);
-        const LetterNumber distance = {letters[1], distances.first[i]};
+        LetterNumber distance{};  // the bytes behind the letter are copied, too
+        distance.letter = letters[1];
+        distance.number = distances.first[i];
         TreeAdded<Tree<char, int>::Node> added;
         Kerning_Add(&FontLayer_GetCharData(layer, letters[0])->kerning, &added, &distance);
     }

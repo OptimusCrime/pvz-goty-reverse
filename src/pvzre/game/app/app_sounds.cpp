@@ -120,7 +120,7 @@ void Sound_Play(SoundVoices* sounds, int kind, float pitch) {
     const int sample = samples[RandomBelow(count)];
     voices.lastSample = sample;
     g_soundListAsks = true;
-    void* const sound = CallVirtual<void*>(g_newRecordsApp->soundOutput, kSoundOutputVoice, *reinterpret_cast<const int*>(how.samples[sample]));
+    void* const sound = CallVirtual<void*>(g_newRecordsApp->soundOutput, kSoundOutputVoice, GameVariable<const int>(static_cast<std::uintptr_t>(how.samples[sample])));
     if (!sound) return;
     free->playing = sound;
     free->uses = 1;

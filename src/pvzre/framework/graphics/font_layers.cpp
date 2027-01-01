@@ -129,7 +129,7 @@ CharData* FontLayer_GetCharData(FontLayer* layer, char letter) {
     if (CharMap::Node* known = layer->letters.Find(letter)) return &known->value;
     CharData empty;
     CharData_Construct(&empty);
-    NamedChar named;
+    NamedChar named{};  // the bytes behind the letter are copied, too
     named.letter = letter;
     Copy(&named.data, empty);
     LetterAdded added;

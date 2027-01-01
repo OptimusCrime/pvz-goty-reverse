@@ -153,7 +153,7 @@ double Library_Power(double base, double exponent) { return std::pow(base, expon
 
 // The program and its errors
 void Library_Exit(int code) { std::exit(code); }
-int Library_AtEnd(std::uint32_t function) { return std::atexit(reinterpret_cast<void(__cdecl*)()>(function)); }
+int Library_AtEnd(std::uintptr_t function) { return std::atexit(reinterpret_cast<void(__cdecl*)()>(function)); }
 int Library_StartThread(void* function, int stack, void* argument) { return static_cast<int>(_beginthread(reinterpret_cast<void(__cdecl*)(void*)>(function), stack, argument)); }
 void Library_GoBack(std::jmp_buf* back, int answer) { std::longjmp(*back, answer); }
 void Library_TextTooLong() { throw std::length_error("string too long"); }

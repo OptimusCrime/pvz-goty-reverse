@@ -1,6 +1,7 @@
 #pragma once
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
 #include <initializer_list>
+#include "framework/app/recorded.h"
 #include "framework/containers/container_functions.h"
 #include "game/definitions/definitions.h"
 #include "game/effects/effects.h"
@@ -132,7 +133,6 @@ bool App_StartLevelOrLoad(App* app);
 void PauseDialog_Show(App* app);
 struct Program; void SexyAppBase_ForgetLateTime(Program* program, bool alsoHoldBack);
 inline void App_ForgetLateTime(App* app, bool time) { return Same<void>(SexyAppBase_ForgetLateTime, app, time); }
-ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, void* name), STACK(1) REG(ecx, 0))
 struct Program; struct Text; bool SexyAppBase_FileExists(Program* program, const Text* path);
 inline bool App_FileExists(App* app, void* name) { return Same<bool>(SexyAppBase_FileExists, app, name); }
 struct Program; void SexyAppBase_SetCursor(Program* program, int cursor);

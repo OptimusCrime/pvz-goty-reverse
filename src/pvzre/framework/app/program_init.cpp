@@ -1,4 +1,6 @@
 // The program before its first picture: folders, archive, the lock of a second start, windows, screen, recording, sound and language (re/framework_app.md).
+#include "layout.h"
+#include "framework/app/recorded.h"
 #include "game_data.h"
 #include "framework/misc/number_style.h"
 #include "framework/app/program_shared.h"
@@ -24,9 +26,6 @@ void WidgetManager_Resize(WidgetManager* manager, const Rect* canvas, const Rect
 SoundManager* DSoundManager_Construct(SoundManager* manager, void* window, bool withFmod);
 void SexyAppBase_SetCursor(Program* program, int cursor);
 namespace {
-// Recording and playing back step in front of these two (replay/hook.h), so they are called by their address.
-ORIGINAL(0x6054C0, void, DataFolder_Set, (const Text* folder), STACK(0))
-ORIGINAL(0x5CD540, bool, Recording_Read, (Program* program, Text* error), STACK(1) REG(ecx, 0))
 namespace place { constexpr int MakeMusic = 0x48, Initialized = 0x4C, BeforeReading = 0x60, ReadSettings = 0x174, MakeCursors = 0x68, ReadCommandLine = 0xAC, SecondStart = 0xBC, ChangeFolder = 0xD0; }
 constexpr std::uint32_t kLastError = 0x6D5118, kMakeLock = 0x6D5128, kNameMessage = 0x6D5368, kLoadIcon = 0x6D537C, kNameWindows = 0x6D52E8, kMakeCursor = 0x6D5380, kReadScreen = 0x6D5378;
 constexpr const char* kHiddenWindow = "InvisWindow";
@@ -38,7 +37,7 @@ struct WindowClass {
     void *module, *icon, *cursor, *background;
     const char *menu, *name;
 };
-static_assert(sizeof(WindowClass) == 0x28);
+static_assert(In32Bits(sizeof(WindowClass) == 0x28));
 struct ScreenMode { union { char all[0x9C];
     AT(0x28, std::uint32_t, given);  // which of the numbers count
     AT(0x68, std::uint32_t, colourBits);  AT(0x6C, int, width);  AT(0x70, int, height);
@@ -75,7 +74,7 @@ void ChooseDataFolder(Program* program) {
         });
         {
             LocalText withSlash([&](Text* t) { String_Concat(t, &folder, "\\"); });
-            DataFolder_Set(&withSlash);
+            recorded::AppData_SetFolder(&withSlash);
         }
         File_MakeFolders(&folder);
         File_AllowAllAccess(&folder);
@@ -114,7 +113,7 @@ void SeedNumbers(Program* program) {
     Random_GlobalSeed(program->seed);
     if (program->replays) {
         LocalText error;
-        if (!Recording_Read(program, &error)) {
+        if (!recorded::SexyAppBase_ReadDemoBuffer(program, &error)) {
             program->replays = false;
             CallVirtual<void>(program, slot::Box, static_cast<Text*>(&error));
             SexyAppBase_ExitProgram(program, 0);

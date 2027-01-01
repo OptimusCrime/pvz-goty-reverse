@@ -1,5 +1,6 @@
 #pragma once
 // Pictures on a surface of the card, and reaching their pixels (re/framework_drawing.md; re/framework_pixels.md, "On a surface").
+#include "layout.h"
 #include "game_data.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/library.h"
@@ -25,7 +26,7 @@ struct SurfacePicture : MemoryPicture {
     int locks;
     SurfaceDescription description;
 };
-static_assert(sizeof(SurfaceDescription) == 0x6C && sizeof(SurfacePicture) == 0xEC);
+static_assert(In32Bits(sizeof(SurfaceDescription) == 0x6C && sizeof(SurfacePicture) == 0xEC));
 
 enum SurfaceSlot : int {
     kSurfaceNormalFillRect = 0x94, kSurfaceAdditiveFillRect = 0x98, kSurfaceNormalBlt = 0x9C, kSurfaceAdditiveBlt = 0xA0, kSurfaceNormalLine = 0xA4, kSurfaceAdditiveLine = 0xA8,

@@ -1,5 +1,6 @@
 #pragma once
 // The game's own dialogs and buttons (re/dialogs.md, re/zombatar.md).
+#include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -19,7 +20,7 @@ struct BaseDialog : Dialog {
     ButtonWidget *left, *right, *last;
     bool tall, centred;              // a higher lower edge; the lines in the middle of their room
 };
-static_assert(offsetof(BaseDialog, cover) == 0x174 && offsetof(BaseDialog, left) == 0x17C && offsetof(BaseDialog, centred) == 0x189 && sizeof(BaseDialog) == 0x18C);
+static_assert(In32Bits(offsetof(BaseDialog, cover) == 0x174 && offsetof(BaseDialog, left) == 0x17C && offsetof(BaseDialog, centred) == 0x189 && sizeof(BaseDialog) == 0x18C));
 // A button drawn from stone, or from pictures. It is no widget: its screen draws it and asks it where the mouse is.
 struct StoneButton {
     void* table; int unused;
@@ -41,7 +42,7 @@ struct StoneButton {
     bool ofStone;
     int textX, textY, pictureX, pictureY;
 };
-static_assert(offsetof(StoneButton, colours) == 0x24 && offsetof(StoneButton, label) == 0x88 && offsetof(StoneButton, part) == 0xC4 && offsetof(StoneButton, over) == 0x110 && offsetof(StoneButton, textX) == 0x12C && sizeof(StoneButton) == 0x140);
+static_assert(In32Bits(offsetof(StoneButton, colours) == 0x24 && offsetof(StoneButton, label) == 0x88 && offsetof(StoneButton, part) == 0xC4 && offsetof(StoneButton, over) == 0x110 && offsetof(StoneButton, textX) == 0x12C && sizeof(StoneButton) == 0x140));
 // A button with a picture and a text on it, which may have any four corners.
 struct Spot { float x, y; };
 struct PictureButton : DialogButton {
@@ -51,7 +52,7 @@ struct PictureButton : DialogButton {
     Spot corners[4];
     int unknown188, unknown18C;
 };
-static_assert(offsetof(DialogButton, box) == 0x138 && offsetof(PictureButton, fontOver) == 0x150 && offsetof(PictureButton, corners) == 0x168);
+static_assert(In32Bits(offsetof(DialogButton, box) == 0x138 && offsetof(PictureButton, fontOver) == 0x150 && offsetof(PictureButton, corners) == 0x168));
 
 constexpr int kYes = 1000, kNo = 1001;
 namespace app_slot { constexpr int AskDialog = 0x120, Dialogs = 0x13C, SetMusicVolume = 0xF0, SetSoundVolume = 0xF4; }

@@ -12,6 +12,9 @@ struct WidgetManager; bool WidgetManager_UpdateFrameF(WidgetManager* manager, fl
 struct WidgetManager; void WidgetManager_GotFocus(WidgetManager* manager);
 struct WidgetManager; void WidgetManager_LostFocus(WidgetManager* manager);
 struct WidgetManager; void WidgetManager_ReleaseAll(WidgetManager* manager);
+void SexyAppBase_LoadingThreadStart(Program* program);
+void SexyAppBase_CursorThreadProc(Program* program);
+
 namespace {
 inline bool WindowManager_Update(WindowManager* windows) { return Same<bool>(WidgetManager_UpdateFrame, windows); }
 inline void WindowManager_UpdateSmooth(WindowManager* windows, std::uint32_t part) { return Same<void>(WidgetManager_UpdateFrameF, windows, std::bit_cast<float>(part)); }
@@ -20,7 +23,7 @@ inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
 constexpr int kUpdateMusic = 0x4C;     // in the table of the music
 const bool& g_halted = GameVariable<const bool>(0x731CCB);  // while a recording is played: P
-constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0, kLoadingThread = 0x5DBF70, kCursorThread = 0x5DC190;
+constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0;
 struct WindowPlace { std::uint32_t size = sizeof(WindowPlace), flags, shown, rest[8]; };
 constexpr std::uint32_t kIsMinimized = 2;
 constexpr int kNormal = 1, kWithoutFocus = 4, kRestore = 9;
@@ -179,14 +182,14 @@ void SexyAppBase_StartLoadingThread(Program* program) {
     program->yields = true;
     SetPriority(1);
     program->loadingStarted = true;
-    Library_StartThread(reinterpret_cast<void*>(kLoadingThread), 0, program);
+    Library_StartThread(reinterpret_cast<void*>(PLACE_OF(0x5DBF70, SexyAppBase_LoadingThreadStart)), 0, program);
 }
 REPLACE_VOID(0x5DBFE0, 0, SexyAppBase_StartLoadingThread, ecx)
 void SexyAppBase_StartCursorThread(Program* program) {
     if (program->cursorThread) return;
     program->cursorThread = true;
     SetPriority(1);
-    Library_StartThread(reinterpret_cast<void*>(kCursorThread), 0, program);
+    Library_StartThread(reinterpret_cast<void*>(PLACE_OF(0x5DC190, SexyAppBase_CursorThreadProc)), 0, program);
 }
 REPLACE_VOID(0x5DC1B0, 0, SexyAppBase_StartCursorThread, ecx)
 void SexyAppBase_WaitForLoadingThread(Program* program) {

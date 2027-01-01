@@ -1,5 +1,6 @@
 #pragma once
 // The screen on which the player makes a zombie's face (re/almanac.md).
+#include "layout.h"
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {
@@ -12,7 +13,7 @@ struct ZombatarColours : Widget {
     int first, pointed, chosen, kind;  // kind 0 skin, 1 hair, 2 bright ones, 3 and 4 have none, only a text
     bool changed, changedBefore;
 };
-static_assert(offsetof(ZombatarColours, inRow) == 0xA4 && offsetof(ZombatarColours, left) == 0xB0 && offsetof(ZombatarColours, first) == 0xCC && offsetof(ZombatarColours, changed) == 0xDC);
+static_assert(In32Bits(offsetof(ZombatarColours, inRow) == 0xA4 && offsetof(ZombatarColours, left) == 0xB0 && offsetof(ZombatarColours, first) == 0xCC && offsetof(ZombatarColours, changed) == 0xDC));
 VARIABLE(Picture*, g_coloursPicture, 0x72F20C)
 VARIABLE(Picture*, g_colourPicture, 0x72EBE8)
 VARIABLE(Picture*, g_noColourPicture, 0x72F14C)

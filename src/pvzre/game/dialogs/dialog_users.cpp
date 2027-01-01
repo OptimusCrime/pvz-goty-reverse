@@ -1,4 +1,5 @@
 // The dialog with the list of players (re/dialogs.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -19,7 +20,7 @@ struct UserDialog : BaseDialog {
     DialogButton *rename, *remove;
     int count;                       // of players; the line behind them is the one for a new player
 };
-static_assert(offsetof(UserDialog, listListener) == 0x18C && offsetof(UserDialog, count) == 0x1A0);
+static_assert(In32Bits(offsetof(UserDialog, listListener) == 0x18C && offsetof(UserDialog, count) == 0x1A0));
 namespace {
 constexpr std::uint32_t kTable = 0x6FA120, kListenerTable = 0x6FA258, kListTable = 0x6FA274, kEditTable = 0x6FA280;
 constexpr int kNumber = 29, kRename = 0, kRemove = 1, kMostPlayers = 8, kColours = 5;
@@ -30,7 +31,7 @@ VARIABLE(void*, g_nameFont, 0x72EC00)
 
 // The program's players, a search tree by their names.
 struct PlayerNode { PlayerNode *left, *parent, *right; char before[0x24]; Text name; };
-static_assert(offsetof(PlayerNode, name) == 0x30);
+static_assert(In32Bits(offsetof(PlayerNode, name) == 0x30));
 struct PlayerTree { void* proxy; int unused[5]; PlayerNode* end; };
 struct PlayerPlace { void* proxy; PlayerNode* node; };
 inline void PlayerPlace_Next(PlayerPlace* place) { return Same<void>(containers::GamePlayerMap_Next, place); }

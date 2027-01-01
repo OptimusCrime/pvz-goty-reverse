@@ -12,7 +12,7 @@ constexpr double kOneIn65536ths = 65536.0;
 constexpr unsigned kOptionSets = 16;
 
 // The original's drawers; the first two of the layout with alpha also serve the one without.
-struct LayoutDrawers { FillLayout layout; std::uint32_t drawers[kOptionSets]; };
+struct LayoutDrawers { FillLayout layout; std::uintptr_t drawers[kOptionSets]; };
 constexpr LayoutDrawers kDrawers[] = {
     {FillLayout::k8888, {0x4B4720, 0x49D560, 0x49E800, 0x49F770, 0x4A0FE0, 0x4A27B0, 0x4A49C0, 0x4A6290, 0x4A8590, 0x4A93F0, 0x4AAA50, 0x4AB970, 0x4AD190, 0x4AE9A0, 0x4B0B70, 0x4B2490}},
     {FillLayout::k888, {0x4B4720, 0x49D560, 0x4B5120, 0x4B6AB0, 0x4B9760, 0x4BC230, 0x4C01B0, 0x4C2EE0, 0x4C7090, 0x4C88D0, 0x4CB1B0, 0x4CCB70, 0x4CF820, 0x4D2370, 0x4D6210, 0x4D8FA0}},

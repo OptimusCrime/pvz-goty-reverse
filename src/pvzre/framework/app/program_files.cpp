@@ -1,6 +1,7 @@
 // Whole files read and written, also out of and into a recording and the memory shared with other programs; the settings kept in the registry (re/framework_app.md).
 #include <cstring>
 
+#include "framework/app/recorded.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -77,12 +78,10 @@ bool SexyAppBase_WriteBytesToFile(Program* program, const Text* path, const void
     return true;
 }
 REPLACE(0x5D3390, 12, SexyAppBase_WriteBytesToFile, ecx, s0, s1, s2)
-// Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
-ORIGINAL(0x5D3390, bool, File_WriteBytes, (Program* program, const Text* path, const void* data, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 bool App_WriteBuffer(Program* program, const Text* path, Buffer* buffer) {
     const int size = Buffer_GetLength(buffer);
-    return File_WriteBytes(program, path, Buffer_GetData(buffer), size);
+    return recorded::SexyAppBase_WriteBytesToFile(program, path, Buffer_GetData(buffer), size);
 }
 REPLACE(0x5D3730, 8, App_WriteBuffer, ecx, s0, s1)
 

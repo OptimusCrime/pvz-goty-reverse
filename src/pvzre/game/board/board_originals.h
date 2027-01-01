@@ -1,5 +1,6 @@
 #pragma once
 // Functions of the original that the board's files call and that are not rewritten yet.
+#include "framework/app/recorded.h"
 #include "game/definitions/definitions.h"
 #include "game/effects/effects.h"
 #include "framework/graphics/drawing.h"
@@ -58,7 +59,6 @@ void Music_PlayForLevel(Music* music);
 void GameApp_ShowSeedChooser(App* app);
 void Intro_Start(Intro* intro);
 Text* App_SavedLevelName(Text* result, int player, Mode mode);
-ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, const Text* name), STACK(1) REG(ecx, 0))
 Random* Random_ConstructSeeded(Random* random, std::uint32_t seed);
 void Widget_Update(void* widget);
 void Button_UpdateMouse(Button* button);

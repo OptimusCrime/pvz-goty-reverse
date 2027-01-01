@@ -1,4 +1,5 @@
 // Music: which tune, starting, halting and stopping it (re/music.md).
+#include "layout.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -27,7 +28,7 @@ int Setting(int handle, int which) { return CallLibrary<int>(g_scorePlayer, 0xA4
 void Set(int handle, int which, int value) { CallLibrary<int>(g_scorePlayer, 0xA8, handle, which, value); }
 // The files that are loaded, a search tree by their number (the end mark has nil set).
 struct ScoreFile { ScoreFile *left, *parent, *right; int unused; int number; int unused2; int score, stream; double volume, step, loudest; bool stopping; char before[7]; char colour; bool nil; };
-static_assert(sizeof(ScoreFile) == 0x48);
+static_assert(In32Bits(sizeof(ScoreFile) == 0x48));
 struct MusicOutput { void* functions; void* tree; char unused[0x14]; ScoreFile* end; };
 ScoreFile& FileOf(Music* music, int number) {
     ScoreFile* const end = static_cast<MusicOutput*>(music->app->musicOutput)->end;

@@ -1,5 +1,6 @@
 #pragma once
 // The screen for faces itself (re/almanac.md).
+#include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/screens/face_part.h"
@@ -14,7 +15,7 @@ constexpr int kPlainColour = 47;     // the last one, white
 constexpr int kStraight = 1;         // course of the finish button on its way
 // Where a piece lies on the pages, and its picture in the frame.
 struct ItemPlace { const FacePart* part; int x, y, left, top, width, height; };
-static_assert(sizeof(ItemPlace) == 0x1C);
+static_assert(In32Bits(sizeof(ItemPlace) == 0x1C));
 struct Zombatar : Widget {
     App* app;
     StoneButton *pageBefore, *pageAfter;
@@ -32,8 +33,8 @@ struct Zombatar : Widget {
     bool changed, changedNow, savesPicture, nameHeld;
     Rect nameRoom;
 };
-static_assert(offsetof(Zombatar, tabs) == 0xAC && offsetof(Zombatar, finish) == 0xD4 && offsetof(Zombatar, colours) == 0xEC && offsetof(Zombatar, items) == 0xFC);
-static_assert(offsetof(Zombatar, inset) == 0xF04 && offsetof(Zombatar, step) == 0xF5C && offsetof(Zombatar, nameRoom) == 0xF70 && sizeof(Zombatar) == 0xF80);
+static_assert(In32Bits(offsetof(Zombatar, tabs) == 0xAC && offsetof(Zombatar, finish) == 0xD4 && offsetof(Zombatar, colours) == 0xEC && offsetof(Zombatar, items) == 0xFC));
+static_assert(In32Bits(offsetof(Zombatar, inset) == 0xF04 && offsetof(Zombatar, step) == 0xF5C && offsetof(Zombatar, nameRoom) == 0xF70 && sizeof(Zombatar) == 0xF80));
 // What its buttons say; the tabs follow each other.
 enum FaceButton : int {
     kPageAfter = 1000, kPageBefore = 1001, kBack = 1002, kFinish = 1003, kNewFace = 1004, kFaceAfter = 1005, kFaceBefore = 1006, kToMenu = 1007, kLook = 1008, kFirstTab = 1009, kLastTab = 1017

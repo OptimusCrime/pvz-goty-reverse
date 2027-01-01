@@ -1,5 +1,6 @@
 #pragma once
 // The kinds of lists the original has, by what lies in their nodes.
+#include "layout.h"
 #include "game_list.h"
 #include "game_maps.h"
 
@@ -58,7 +59,7 @@ using ActiveLayerList = List<ActiveFontLayer>;
 using StringNumberList = List<Pair<String, int>>;
 using TransformList = List<Transform>;
 using PopupAdList = List<PopupAd>;
-static_assert(sizeof(GraphicsState) == 0x4C && sizeof(PopupAd) == 0x64 && sizeof(StringList) == 0x1C);
+static_assert(In32Bits(sizeof(GraphicsState) == 0x4C && sizeof(PopupAd) == 0x64 && sizeof(StringList) == 0x1C));
 
 using StringListMap = Tree<Pair<String, ListPart<Address>>, SmallerNoCase>;
 }  // namespace pvzre::containers

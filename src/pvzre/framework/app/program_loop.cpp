@@ -1,6 +1,7 @@
 // When updates and pictures come, commands out of a recording, the pointer and the end of the program (re/framework_app.md).
 #include <cmath>
 
+#include "framework/app/recorded.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
@@ -36,8 +37,6 @@ inline bool Key_Letter(WindowManager* windows, char letter) { return Same<bool>(
 inline bool Device_SetPointer(DrawDevice* device, void* picture) { return Same<bool>(graphics::DDInterface_SetCursorImage, device, picture); }
 inline void Device_MovePointer(DrawDevice* device, int x, int y) { return Same<void>(graphics::DDInterface_SetCursorPosition, device, x, y); }
 inline bool Program_ProcessMessage(Program* program, bool single) { return Same<bool>(SexyAppBase_ProcessMessage, program, single); }
-// Recording and playing back step in front of this one (replay/hook.h), so it is called by its address.
-ORIGINAL(0x5D8AA0, void, Demo_Play, (Program* program), REG(ecx, 0))
 constexpr int kReleaseEverything = 0x28, kResumeSounds = 0x3C;  // in the tables of the windows and of the sounds
 struct Point { int x, y; };
 
@@ -52,7 +51,7 @@ template <class Before> void MoreUpdates(Program* program, double step, Before b
     program->part -= 1;
     SexyAppBase_ProcessSafeDeleteList(program);
     while (program->part >= 1) {
-        Demo_Play(program);
+        recorded::SexyAppBase_ProcessDemo(program);
         before();
         if (!UpdateOnce(program)) break;
         SexyAppBase_ProcessSafeDeleteList(program);
@@ -191,7 +190,7 @@ bool SexyAppBase_LoopStep(Program* program, bool* updated) {
             Call<int>(kTranslate, message);
             Call<int>(kDispatch, message);
         }
-        Demo_Play(program);
+        recorded::SexyAppBase_ProcessDemo(program);
         if (!Program_ProcessMessage(program, 1)) program->step = kUpdates;
     } else if (program->stepMode == kRuns) {
         const int before = program->updates;
@@ -275,7 +274,7 @@ void SexyAppBase_ProcessDemo(Program* program) {
     if (!program->replays) return;
     Buffer* const from = &program->recording;
     while (!program->ended && program->updates == program->recordedUpdates && !Buffer_AtEnd(from)) {
-        if (!DemoCommand_Prepare(program, false)) continue;
+        if (!recorded::SexyAppBase_PrepareDemoCommand(program, false)) continue;
         program->wantsCommand = true;
         if (!program->isShort) TakeLong(program);
         else if (program->command == kMouseBy) {

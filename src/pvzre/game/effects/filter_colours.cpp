@@ -1,4 +1,5 @@
 // Pictures in other colours, made once and kept: washed out, less colourful, white (re/drawing.md, "Colours and filters").
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -12,7 +13,7 @@ struct FilterNode { FilterNode* left; FilterNode* parent; FilterNode* right; Pix
 struct FilterPlace { void* owner; FilterNode* node; };
 struct FilterMap { void* owner; int unused[5]; FilterNode* head; int count; };
 struct FilterPair { PixelImage* from; PixelImage* copy; };
-static_assert(sizeof(FilterMap) == 0x20);
+static_assert(In32Bits(sizeof(FilterMap) == 0x20));
 inline constexpr GamePlace<FilterMap> g_filterCopies{0x732640};  // one for each kind
 inline void* FilterMap_Insert(FilterMap* map, void* result, const FilterPair* pair) { return Same<void*>(containers::GameNumberMap_AddAgain, map, result, pair); }
 inline void FilterMap_EraseBranch(FilterNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }

@@ -94,7 +94,7 @@ REPLACE(0x62FC90, 4, MusicInterface_Delete, ecx, s0)
 // Loads a library for the first that needs it; without it the program ends.
 namespace {
 using Load = MusicLibrary* (*)(MusicLibrary* library, const char* file);
-void Take(void*& library, int users, int size, Load load, int file, int complaint) {
+void Take(void*& library, std::uintptr_t users, int size, Load load, int file, int complaint) {
     void* const countUp = WindowsFunction(0x6D5164);
     constexpr int kStopSign = 0x10;
     CallLibrary<int>(countUp, 0, reinterpret_cast<int*>(users));

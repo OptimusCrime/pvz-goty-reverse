@@ -1,4 +1,5 @@
 // Saved levels: a picture's number in the program's list, by a search tree that is made when it is first needed (re/saved_level.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -6,7 +7,7 @@
 
 namespace pvzre {
 struct PictureNode { PictureNode* left; PictureNode* parent; PictureNode* right; void* picture; int number; bool black, end; };
-static_assert(sizeof(PictureNode) == 0x18);
+static_assert(In32Bits(sizeof(PictureNode) == 0x18));
 struct PicturePlace { void* tree; PictureNode* node; };  // a place in the tree, as the original's library hands it on
 struct PictureTree { void* own; int unused[5]; PictureNode* head; int size; };
 inline PictureTree& g_pictureNumbers = GameVariable<PictureTree>(0x7E3EF4);
@@ -63,9 +64,9 @@ REPLACE_VOID(0x48FC30, 0, SyncPicture, edi, esi)
 // The first whose picture is not smaller.
 PicturePlace* SyncPictureMap_LowerBound(PicturePlace* result, void** picture) {
     PictureNode* found = g_pictureNumbers.head;
-    const int wanted = reinterpret_cast<int>(*picture);
+    const auto wanted = reinterpret_cast<std::intptr_t>(*picture);
     for (PictureNode* node = found->parent; !node->end;) {
-        if (reinterpret_cast<int>(node->picture) < wanted) node = node->right;
+        if (reinterpret_cast<std::intptr_t>(node->picture) < wanted) node = node->right;
         else {
             found = node;
             node = node->left;

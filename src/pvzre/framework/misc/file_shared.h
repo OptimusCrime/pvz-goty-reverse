@@ -1,5 +1,6 @@
 #pragma once
 // Buffers of bytes and letters read from files.
+#include "layout.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -61,12 +62,12 @@ struct EncodingParser {
     void* read;                  // the function for this kind of file
     bool encodingGiven, atStart, bytesTurned;
 };
-static_assert(offsetof(EncodingParser, read) == 0x20 && offsetof(EncodingParser, bytesTurned) == 0x26);
+static_assert(In32Bits(offsetof(EncodingParser, read) == 0x20 && offsetof(EncodingParser, bytesTurned) == 0x26));
 
 struct Buffer {
     void* table;
     misc::Bytes bytes;
     int bits, readAt, writeAt;  // used so far, and the two places, all in bits
 };
-static_assert(offsetof(Buffer, bits) == 0x1C && sizeof(Buffer) == 0x28);
+static_assert(In32Bits(offsetof(Buffer, bits) == 0x1C && sizeof(Buffer) == 0x28));
 }  // namespace pvzre

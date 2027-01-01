@@ -1,4 +1,5 @@
 // The game's buttons: of stone, or with pictures (re/dialogs.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -192,7 +193,7 @@ REPLACE_VOID(0x44C3B0, 0, Button_Draw, esi, ecx)
 
 // Of a dialog: 33 high.
 DialogButton* DialogButton_Construct(int id, void* listener, const Text* text) {
-    static_assert(sizeof(DialogButton) == 0x150);
+    static_assert(In32Bits(sizeof(DialogButton) == 0x150));
     DialogButton* const button = static_cast<DialogButton*>(Library_New(sizeof(DialogButton)));
     DialogButton_ConstructBase(button, nullptr, id, listener);
     SetTable(button, kDialogTable);

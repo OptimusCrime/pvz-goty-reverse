@@ -3,11 +3,12 @@
 //
 // The functions of this area stand in the namespace effects: older files still call the original's addresses under the same names.
 // When those ORIGINAL lines go, "using effects::..." takes their place.
+#include "layout.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
 struct FieldRow { int kind; FloatTrack x, y; };  // something that acts on particles or on their emitter
-static_assert(sizeof(FieldRow) == 0x14);
+static_assert(In32Bits(sizeof(FieldRow) == 0x14));
 struct EmitterKind { union { char all[0x164];
     void* picture;
     AT(0x4, int, column);          // of the first picture in the sheet
@@ -55,7 +56,7 @@ struct EmitterKind { union { char all[0x164];
     AT(0x154, FloatTrack, cutRight);
     AT(0x15C, FloatTrack, frameRate);
 }; };
-static_assert(sizeof(EmitterKind) == 0x164);
+static_assert(In32Bits(sizeof(EmitterKind) == 0x164));
 struct SystemKind { EmitterKind* emitters; int count; };
 enum EmitterFlag { kTurnedAnyhow = 0x1, kTurnedAsLaunched = 0x2, kWholePixels = 0x4, kEmitterLoops = 0x8, kParticlesLoop = 0x10, kParticlesStay = 0x20, kAnyAge = 0x40,
                    kEndsWhenCrowded = 0x80, kAddsLight = 0x100, kFillsScreen = 0x200, kOnlyWithout3D = 0x400, kOnlyWith3D = 0x800 };
@@ -92,7 +93,7 @@ struct Particle { union { char all[0xA0];
     AT_LIST(0x7C, float, fieldChance, [4][2]);
     AT(0x9C, std::uint32_t, id);
 }; };
-static_assert(sizeof(Particle) == 0xA0 && sizeof(Emitter) == 0xB0 && sizeof(ParticlePools) == 0x7C);
+static_assert(In32Bits(sizeof(Particle) == 0xA0 && sizeof(Emitter) == 0xB0 && sizeof(ParticlePools) == 0x7C));
 // How one particle looks at this moment, and which of it its kind says itself.
 struct ParticleLook { bool hasColour[4], hasScale, hasStretch, hasAngle, hasPlace; float colour[4], scale, stretch, angle, x, y; };
 static_assert(sizeof(ParticleLook) == 0x2C);

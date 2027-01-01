@@ -15,12 +15,18 @@ int PakFileXml_Read(void* room, int size, int count, PackFile* file);
 int PakFileXml_ReadChar(PackFile* file);
 int PakFileXml_UnreadChar(int letter, PackFile* file);
 int PakFileXml_AtEnd(PackFile* file);
+bool EncodingParser_ReadAsciiChar(EncodingParser* parser, char16_t* letter, bool*);
+bool EncodingParser_ReadUtf8Char(EncodingParser* parser, char16_t* letter, bool* wrong);
+bool EncodingParser_ReadUtf16Char(EncodingParser* parser, char16_t* letter, bool* wrong);
+bool EncodingParser_ReadUtf16LittleChar(EncodingParser* parser, char16_t*, bool* wrong);
+bool EncodingParser_ReadUtf16BigChar(EncodingParser* parser, char16_t*, bool* wrong);
 namespace {
 using ReadLetter = bool(__thiscall*)(EncodingParser*, char16_t*, bool*);
 // The readers as the original's table of kinds names them.
-constexpr std::uint32_t kReadAscii = 0x612F80, kReadUtf8 = 0x612FD0, kReadUtf16 = 0x6132B0, kReadUtf16Little = 0x613440, kReadUtf16Big = 0x613510;
-void SetReader(EncodingParser* parser, std::uint32_t reader) { parser->read = reinterpret_cast<void*>(reader); }
-bool Reads(const EncodingParser* parser, std::uint32_t reader) { return parser->read == reinterpret_cast<void*>(reader); }
+inline const std::uintptr_t kReadAscii = PLACE_OF(0x612F80, EncodingParser_ReadAsciiChar), kReadUtf8 = PLACE_OF(0x612FD0, EncodingParser_ReadUtf8Char), kReadUtf16 = PLACE_OF(0x6132B0, EncodingParser_ReadUtf16Char),
+                            kReadUtf16Little = PLACE_OF(0x613440, EncodingParser_ReadUtf16LittleChar), kReadUtf16Big = PLACE_OF(0x613510, EncodingParser_ReadUtf16BigChar);
+void SetReader(EncodingParser* parser, std::uintptr_t reader) { parser->read = reinterpret_cast<void*>(reader); }
+bool Reads(const EncodingParser* parser, std::uintptr_t reader) { return parser->read == reinterpret_cast<void*>(reader); }
 
 constexpr char16_t kMark = 0xFEFF, kMarkTurned = 0xFFFE;
 constexpr int kHalfMask = 0xFC00, kFirstHalf = 0xD800, kSecondHalf = 0xDC00, kHalfBits = 0x3FF;

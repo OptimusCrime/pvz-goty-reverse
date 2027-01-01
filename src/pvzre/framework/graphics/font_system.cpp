@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "layout.h"
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
@@ -22,7 +23,7 @@ struct SysFont : Font {
     bool shadowed;
     bool twice;  // drawn again one pixel to the right: a bold look
 };
-static_assert(sizeof(SysFont) == 0x20);
+static_assert(In32Bits(sizeof(SysFont) == 0x20));
 
 void D3DInterface_EndDraw(D3DInterface* card);
 void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);

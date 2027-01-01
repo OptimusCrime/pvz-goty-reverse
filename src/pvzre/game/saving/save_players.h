@@ -2,6 +2,8 @@
 // The files of single players and the list of them (re/user_file.md, re/data_details.md): readers, writers and the sorted tree of records.
 #include <cstring>
 
+#include "layout.h"
+#include "framework/app/recorded.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "game_data.h"
@@ -14,10 +16,8 @@ namespace pvzre {
 // The program's library
 struct LibraryError { void* table; int rest[2]; };
 // Files of the program
-ORIGINAL(0x5D3390, bool, App_WriteBytes, (App* app, const Text* name, const void* bytes, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void File_MakeFolders(const Text* name);
 struct Text; bool File_Exists(const Text* path, bool* maybeIsFolder);
-inline bool File_Exists(const Text* name, int unused) { return Same<bool>(static_cast<bool (*)(const Text*, bool*)>(pvzre::File_Exists), name, unused); }
 
 void App_ErrorBox(const char* words, const char* heading);
 inline constexpr GameTextAt g_recoveredName{0x6F2E74};
@@ -141,7 +141,7 @@ struct NewPlayer : Player {  // without a name
     ~NewPlayer() { if (Name()->capacity >= 16) Library_Delete(Name()->elsewhere); }
     Text* Name() { return reinterpret_cast<Text*>(this); }
 };
-static_assert(sizeof(PlayerMap) == 0x20 && sizeof(PlayerList) == 0x2C);
+static_assert(In32Bits(sizeof(PlayerMap) == 0x20 && sizeof(PlayerList) == 0x2C));
 inline constexpr GamePlace<void> g_playerListTable{0x6F2E84};
 
 inline PlayerMap* PlayerMap_Construct(PlayerMap* map) { return Same<PlayerMap*>(containers::GamePlayerMap_Construct, map); }

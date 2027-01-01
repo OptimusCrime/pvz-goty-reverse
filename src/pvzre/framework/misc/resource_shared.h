@@ -1,5 +1,6 @@
 #pragma once
 // The list of pictures, sounds and fonts and its groups (re/resources.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/misc/parse_elements.h"
@@ -30,8 +31,8 @@ struct FontResource : Resource {
     bool ofWindows, bold, italic, underlined, shadow;
     int size;
 };
-static_assert(sizeof(PictureResource) == 0x134 && sizeof(SoundResource) == 0x98 && sizeof(FontResource) == 0xCC);
-static_assert(offsetof(PictureResource, alphaPath) == 0x8C && offsetof(PictureResource, rows) == 0xE8 && offsetof(SoundResource, volume) == 0x88 && offsetof(FontResource, size) == 0xC8);
+static_assert(In32Bits(sizeof(PictureResource) == 0x134 && sizeof(SoundResource) == 0x98 && sizeof(FontResource) == 0xCC));
+static_assert(In32Bits(offsetof(PictureResource, alphaPath) == 0x8C && offsetof(PictureResource, rows) == 0xE8 && offsetof(SoundResource, volume) == 0x88 && offsetof(FontResource, size) == 0xC8));
 
 struct ResourceNode { ResourceNode *next, *before; Resource* resource; };
 struct ResourceList { void* owner; int unused[4]; ResourceNode* end; int count; };
@@ -51,8 +52,8 @@ struct ResourceManager {
     ResourceList* list;          // the group that is read or loaded
     ResourcePlace next;
 };
-static_assert(offsetof(ResourceManager, xml) == 0x84 && offsetof(ResourceManager, program) == 0xA8 && offsetof(ResourceManager, folder) == 0xC8);
-static_assert(offsetof(ResourceManager, allowsMissing) == 0x100 && offsetof(ResourceManager, list) == 0x124 && offsetof(ResourceManager, next) == 0x128);
+static_assert(In32Bits(offsetof(ResourceManager, xml) == 0x84 && offsetof(ResourceManager, program) == 0xA8 && offsetof(ResourceManager, folder) == 0xC8));
+static_assert(In32Bits(offsetof(ResourceManager, allowsMissing) == 0x100 && offsetof(ResourceManager, list) == 0x124 && offsetof(ResourceManager, next) == 0x128));
 
 bool ResourceManager_Fail(ResourceManager* manager, const Text* error);
 bool ResourceManager_HadError(ResourceManager* manager);

@@ -1,5 +1,6 @@
 #pragma once
 // The pieces of a face: for the screen, and for the zombie that wears it (re/almanac.md).
+#include "layout.h"
 #include "game/records.h"
 
 namespace pvzre {
@@ -16,5 +17,5 @@ struct FacePart {
     const char* track;               // of the zombie's head
     int order;                       // low ones are drawn first; also the group of the track
 };
-static_assert(sizeof(FacePart) == 0x28);
+static_assert(In32Bits(sizeof(FacePart) == 0x28));
 }  // namespace pvzre

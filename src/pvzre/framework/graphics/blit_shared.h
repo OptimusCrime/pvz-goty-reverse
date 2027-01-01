@@ -2,6 +2,7 @@
 // Pictures of the framework and what drawing pixel by pixel needs of them (re/framework_drawing.md, "A picture in memory"; re/framework_pixels.md).
 #include <cstdint>
 
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/records.h"
@@ -35,7 +36,7 @@ struct MemoryPicture { union { char all[0x6C];
     AT(0x64, bool, isChanged);
     AT(0x68, void*, app);
 }; };
-static_assert(sizeof(MemoryPicture) == 0x6C);
+static_assert(In32Bits(sizeof(MemoryPicture) == 0x6C));
 
 // Its functions, places in bytes in the table.
 enum PictureSlot : int {

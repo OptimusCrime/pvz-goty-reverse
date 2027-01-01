@@ -2,6 +2,7 @@
 // The widgets of the framework: their fields, their table of functions, the lists they hang in (re/framework.md, re/framework_widgets.md).
 #include <cstddef>
 
+#include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
 #include "framework/texts.h"
@@ -62,8 +63,8 @@ struct Widget {
     bool hand, wantsFocus;
     Widget* tabBefore; Widget* tabNext;
 };
-static_assert(offsetof(Widget, manager) == 0x20 && offsetof(Widget, updating) == 0x2C && offsetof(Widget, place) == 0x40 && offsetof(Widget, layer) == 0x60);
-static_assert(offsetof(Widget, colours) == 0x6C && offsetof(Widget, insetLeft) == 0x84 && offsetof(Widget, tabBefore) == 0x98 && sizeof(Widget) == 0xA0);
+static_assert(In32Bits(offsetof(Widget, manager) == 0x20 && offsetof(Widget, updating) == 0x2C && offsetof(Widget, place) == 0x40 && offsetof(Widget, layer) == 0x60));
+static_assert(In32Bits(offsetof(Widget, colours) == 0x6C && offsetof(Widget, insetLeft) == 0x84 && offsetof(Widget, tabBefore) == 0x98 && sizeof(Widget) == 0xA0));
 
 struct ColourRGB { int red, green, blue; };
 struct ModalEntry { Widget* widget; Widget* modalBefore; Widget* focusBefore; FlagChange flagsBefore; };
@@ -169,7 +170,7 @@ struct ButtonWidget : Widget {
     void* listener;
     double over, fadeOut, fadeIn;   // how much of the picture for the mouse over it shows, and its change each update
 };
-static_assert(offsetof(ButtonWidget, picture) == 0xC8 && offsetof(ButtonWidget, turnedRound) == 0x118 && offsetof(ButtonWidget, over) == 0x120 && sizeof(ButtonWidget) == 0x138);
+static_assert(In32Bits(offsetof(ButtonWidget, picture) == 0xC8 && offsetof(ButtonWidget, turnedRound) == 0x118 && offsetof(ButtonWidget, over) == 0x120 && sizeof(ButtonWidget) == 0x138));
 struct DialogButton : ButtonWidget { Picture* box; int pushedX, pushedY, textX, textY; };  // drawn from one picture stretched in the middle
 struct Hyperlink : ButtonWidget { Colour colour, colourOver; int lineHeight, lineBelow; };
 struct Slider : Widget {
@@ -181,7 +182,7 @@ struct Slider : Widget {
     int gripX, gripY;
     bool lying;
 };
-static_assert(offsetof(Slider, value) == 0xA8 && offsetof(Slider, track) == 0xB4 && offsetof(Slider, lying) == 0xC8);
+static_assert(In32Bits(offsetof(Slider, value) == 0xA8 && offsetof(Slider, track) == 0xB4 && offsetof(Slider, lying) == 0xC8));
 struct Checkbox : Widget {
     void* listener;
     int id;
@@ -190,7 +191,7 @@ struct Checkbox : Widget {
     Rect partChecked, partFree;
     Colour frame, ground, tick;
 };
-static_assert(offsetof(Checkbox, partChecked) == 0xB4 && offsetof(Checkbox, tick) == 0xF4);
+static_assert(In32Bits(offsetof(Checkbox, partChecked) == 0xB4 && offsetof(Checkbox, tick) == 0xF4));
 struct Edges { int left, top, right, bottom; };
 struct Dialog : Widget {
     void *buttonListener, *listener;  // the first is the table for what its buttons tell it
@@ -208,7 +209,7 @@ struct Dialog : Widget {
     bool modal;
     int result, betweenButtons, besideButtons;
 };
-static_assert(offsetof(Dialog, box) == 0xA8 && offsetof(Dialog, header) == 0xBC && offsetof(Dialog, kind) == 0x110 && offsetof(Dialog, border) == 0x128 && offsetof(Dialog, id) == 0x158 && offsetof(Dialog, besideButtons) == 0x168);
+static_assert(In32Bits(offsetof(Dialog, box) == 0xA8 && offsetof(Dialog, header) == 0xBC && offsetof(Dialog, kind) == 0x110 && offsetof(Dialog, border) == 0x128 && offsetof(Dialog, id) == 0x158 && offsetof(Dialog, besideButtons) == 0x168));
 struct Scrollbar : Widget {
     void* buttonListener;                // the table for what its buttons tell it
     ButtonWidget *first, *second;        // up or left, down or right
@@ -224,9 +225,9 @@ struct Scrollbar : Widget {
     void* listener;
     Picture *thumb, *track, *trackHeld;
 };
-static_assert(offsetof(Scrollbar, value) == 0xB8 && offsetof(Scrollbar, lying) == 0xD0 && offsetof(Scrollbar, mouseX) == 0xF4 && offsetof(Scrollbar, trackHeld) == 0x108);
+static_assert(In32Bits(offsetof(Scrollbar, value) == 0xB8 && offsetof(Scrollbar, lying) == 0xD0 && offsetof(Scrollbar, mouseX) == 0xF4 && offsetof(Scrollbar, trackHeld) == 0x108));
 struct Scrollbutton : ButtonWidget { bool lying; int arrow; };  // arrow: 1 up, 2 down, 3 left, 4 right, 0 as its number says
-static_assert(offsetof(Scrollbutton, arrow) == 0x13C);
+static_assert(In32Bits(offsetof(Scrollbutton, arrow) == 0x13C));
 struct Edit : Widget {
     int id;
     Text text, dots;                     // dots: what is seen instead when the text is secret
@@ -238,7 +239,7 @@ struct Edit : Widget {
     int blink, blinkTime, firstSeen, mostLetters, widest;
     char dot;
 };
-static_assert(offsetof(Edit, font) == 0xDC && offsetof(Edit, listener) == 0xFC && offsetof(Edit, caret) == 0x104 && offsetof(Edit, dot) == 0x120);
+static_assert(In32Bits(offsetof(Edit, font) == 0xDC && offsetof(Edit, listener) == 0xFC && offsetof(Edit, caret) == 0x104 && offsetof(Edit, dot) == 0x120));
 struct List : Widget {  // several beside each other are the columns of one table
     void* scrollListener;                // the table for what its bar tells it
     int id;
@@ -255,7 +256,7 @@ struct List : Widget {  // several beside each other are the columns of one tabl
     int keyLength, lineHeight;           // -1: that of the font
     bool fillsHovered, handOnLines;
 };
-static_assert(offsetof(List, lines) == 0xB4 && offsetof(List, lineColours) == 0xCC && offsetof(List, top) == 0xE8 && offsetof(List, before) == 0x104 && offsetof(List, lineHeight) == 0x114);
+static_assert(In32Bits(offsetof(List, lines) == 0xB4 && offsetof(List, lineColours) == 0xCC && offsetof(List, top) == 0xE8 && offsetof(List, before) == 0x104 && offsetof(List, lineHeight) == 0x114));
 namespace slot {
 constexpr int EditIsPartOfWord = 0x128, EditKey = 0x118, EditMarkWord = 0x11C, EditLetterAt = 0x12C, EditShowCaret = 0x130;
 constexpr int BarSetPage = 0x120, ListFind = 0x130, ListSetLineColour = 0x138;

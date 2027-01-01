@@ -1,4 +1,5 @@
 // The achievements' page beside the menu, and the title screen: made and ended (re/screens_detail.md).
+#include "layout.h"
 #include "framework/library.h"
 #include "game/screens/title_shared.h"
 
@@ -19,7 +20,7 @@ struct AchievementsPage : Widget {
     int goesUp;
     Rect button;                     // up again
 };
-static_assert(offsetof(AchievementsPage, goesUp) == 0xBC && sizeof(AchievementsPage) == 0xD0);
+static_assert(In32Bits(offsetof(AchievementsPage, goesUp) == 0xBC && sizeof(AchievementsPage) == 0xD0));
 
 }  // namespace
 

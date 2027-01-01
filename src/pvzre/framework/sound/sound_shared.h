@@ -3,6 +3,7 @@
 // DirectSound, the mixer of Windows, BASS and FMOD stay calls: nothing of them is rewritten.
 #include <cstdint>
 
+#include "layout.h"
 #include "game_data.h"
 #include "game/records.h"
 #include "game/tables.h"
@@ -35,7 +36,7 @@ struct Voice {
     double volume;
     std::uint32_t rate;     // samples a second
 };
-static_assert(sizeof(Voice) == 0x38);
+static_assert(In32Bits(sizeof(Voice) == 0x38));
 // Its table of functions, places in bytes.
 enum VoiceSlot : int { kVoiceDelete = 0, kVoiceGiveUp = 4, kVoiceBaseVolume = 8, kVoiceBasePan = 0xC, kVoiceStop = 0x20, kVoicePlaying = 0x24, kVoiceGivenUp = 0x28 };
 
@@ -53,8 +54,8 @@ struct SoundManager {
     void* device;               // DirectSound; none: no sound
     bool hasFmod;
 };
-static_assert(offsetof(SoundManager, names) == 0x404 && offsetof(SoundManager, mainBuffer) == 0x2004 && offsetof(SoundManager, baseVolumes) == 0x2408);
-static_assert(offsetof(SoundManager, voices) == 0x3008 && offsetof(SoundManager, volume) == 0x3088 && offsetof(SoundManager, device) == 0x3094);
+static_assert(In32Bits(offsetof(SoundManager, names) == 0x404 && offsetof(SoundManager, mainBuffer) == 0x2004 && offsetof(SoundManager, baseVolumes) == 0x2408));
+static_assert(In32Bits(offsetof(SoundManager, voices) == 0x3008 && offsetof(SoundManager, volume) == 0x3088 && offsetof(SoundManager, device) == 0x3094));
 
 // A piece of music of either library.
 struct Piece {
@@ -75,15 +76,15 @@ struct PieceNode {
     Piece piece;
     bool red, isHead;
 };
-static_assert(offsetof(PieceNode, piece) == 0x18 && offsetof(PieceNode, isHead) == 0x41);
+static_assert(In32Bits(offsetof(PieceNode, piece) == 0x18 && offsetof(PieceNode, isHead) == 0x41));
 struct PieceTree { void* owner; int unused[5]; PieceNode* head; int count; };
-static_assert(sizeof(PieceTree) == 0x20);
+static_assert(In32Bits(sizeof(PieceTree) == 0x20));
 struct PiecePlace { void* owner; PieceNode* node; };
 
 struct MusicPlayer { void* table; PieceTree pieces; };
 struct BassPlayer : MusicPlayer { int loudest; int moduleFlags; };
 struct FmodPlayer : MusicPlayer { int unused; double volume; int loudestStream, loudestModule; };
-static_assert(sizeof(BassPlayer) == 0x2C && offsetof(FmodPlayer, volume) == 0x28 && offsetof(FmodPlayer, loudestModule) == 0x34);
+static_assert(In32Bits(sizeof(BassPlayer) == 0x2C && offsetof(FmodPlayer, volume) == 0x28 && offsetof(FmodPlayer, loudestModule) == 0x34));
 
 PieceNode* FindPiece(PieceTree& pieces, int number);  // the head if there is none
 PieceNode* NextPiece(PieceNode* node);

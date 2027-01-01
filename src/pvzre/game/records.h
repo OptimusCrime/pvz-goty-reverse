@@ -3,6 +3,7 @@
 // once every field of a record is known it becomes an ordinary struct.
 #include <cstdint>
 
+#include "layout.h"
 #include "game/kinds.h"
 
 namespace pvzre {
@@ -30,7 +31,7 @@ struct Colour { int red, green, blue, alpha; };
 struct Text { int unused; union { char inside[16]; char* elsewhere; }; std::uint32_t size, capacity; };  // a string of the original's: below 16 letters of room they are inside
 // Where and how something is drawn. A copy may move without the others noticing.
 struct Graphics { void* table; void* target; float x, y; int clip[4], look[23]; };
-static_assert(sizeof(Text) == 0x1C && sizeof(Graphics) == 0x7C);
+static_assert(In32Bits(sizeof(Text) == 0x1C && sizeof(Graphics) == 0x7C));
 struct PlantsOn { Plant* under; Plant* around; Plant* over; Plant* plant; };  // on one square: pot or leaf, cover, bean, the plant itself
 struct AttachedPart { std::uint32_t id; int kind; float matrix[9]; bool followsTrack, keepsColour; };  // one of the things in an Attachment (re/animation.md)
 static_assert(sizeof(AttachedPart) == 0x30);
@@ -652,7 +653,7 @@ struct Music { union { char all[0x4C];
 // The sounds: 104 kinds with eight places each (re/music.md).
 struct SoundPlace { void* playing; int uses; bool halted; int startedAt; int haltedAt; };
 struct SoundVoices { SoundPlace places[8]; int lastSample; };
-static_assert(sizeof(SoundVoices) == 0xA4);
+static_assert(In32Bits(sizeof(SoundVoices) == 0xA4));
 struct ToolTip { union { char all[0x78];
     AT(0x54, int, x);
     AT(0x58, int, y);
@@ -821,6 +822,6 @@ struct Board { union { char all[0x57D8];
     AT(0x57D0, int, gardenPlantsFound);
     AT(0x57D4, int, chocolateFound);
 }; };
-static_assert(sizeof(Zombie) == 0x168 && sizeof(Plant) == 0x14C && sizeof(Projectile) == 0x94 && sizeof(Coin) == 0xD8 && sizeof(Mower) == 0x48 && sizeof(GridItem) == 0xEC && sizeof(Board) == 0x57D8);
-static_assert(sizeof(Packet) == 0x50 && sizeof(Bank) == 0x350 && sizeof(Hand) == 0x4C && sizeof(Particles) == 0x2C && sizeof(Attachment) == 0x30C);
+static_assert(In32Bits(sizeof(Zombie) == 0x168 && sizeof(Plant) == 0x14C && sizeof(Projectile) == 0x94 && sizeof(Coin) == 0xD8 && sizeof(Mower) == 0x48 && sizeof(GridItem) == 0xEC && sizeof(Board) == 0x57D8));
+static_assert(In32Bits(sizeof(Packet) == 0x50 && sizeof(Bank) == 0x350 && sizeof(Hand) == 0x4C && sizeof(Particles) == 0x2C && sizeof(Attachment) == 0x30C));
 }  // namespace pvzre

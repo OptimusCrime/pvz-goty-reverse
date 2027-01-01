@@ -34,8 +34,8 @@ constexpr int kReleaseEverything = 0x28, kColorsChanged = 0x70;  // in the table
 
 enum Kind : std::uint32_t { kMoved = 3, kSized = 5, kClosed = 0x10, kColors = 0x15, kActivated = 0x1C, kScreenChanged = 0x7E, kKeyDown = 0x100, kKeyUp = 0x101, kLetter = 0x102, kKeyDownWithAlt = 0x104, kKeyUpWithAlt = 0x105, kTimer = 0x113,
     kMouseMove = 0x200, kLeftDown = 0x201, kLeftUp = 0x202, kLeftTwice = 0x203, kRightDown = 0x204, kRightUp = 0x205, kRightTwice = 0x206, kMiddleDown = 0x207, kMiddleUp = 0x208, kWheel = 0x20A };
-int LowHalf(std::uint32_t value) { return static_cast<std::int16_t>(value); }
-int HighHalf(std::uint32_t value) { return static_cast<std::int16_t>(value >> 16); }
+int LowHalf(std::uintptr_t value) { return static_cast<std::int16_t>(value); }
+int HighHalf(std::uintptr_t value) { return static_cast<std::int16_t>(value >> 16); }
 int WheelSteps(const WindowsMessage& message) { return HighHalf(message.what) / 120; }
 
 // Which button a message is about: 1 left, -1 right, 3 the middle one, 2 and -2 pressed twice; and its bit among those that are down.
@@ -98,8 +98,8 @@ void WriteDown(Program* program, const WindowsMessage& message) {
         case kActivated: if (message.window == program->window) Buffer_WriteBits(WriteLong(program, kWrittenActive), message.what != 0, 1); break;
         case kSized: Buffer_WriteBoolean(WriteLong(program, kWrittenMinimized), message.what == 1); break;
         case kWheel: Buffer_WriteBits(WriteLong(program, kWrittenWheel), WheelSteps(message), kKeyBits); break;
-        case kKeyDown: case kKeyDownWithAlt: Buffer_WriteBits(WriteLong(program, kWrittenKeyDown), message.what, kKeyBits); break;
-        case kKeyUp: case kKeyUpWithAlt: Buffer_WriteBits(WriteLong(program, kWrittenKeyUp), message.what, kKeyBits); break;
+        case kKeyDown: case kKeyDownWithAlt: Buffer_WriteBits(WriteLong(program, kWrittenKeyDown), static_cast<int>(message.what), kKeyBits); break;
+        case kKeyUp: case kKeyUpWithAlt: Buffer_WriteBits(WriteLong(program, kWrittenKeyUp), static_cast<int>(message.what), kKeyBits); break;
         case kLetter: {
             Buffer* const to = WriteLong(program, kWrittenLetter);
             Buffer_WriteBits(to, 0, 1);  // one byte
@@ -160,7 +160,7 @@ void OnKeyDown(Program* program, const WindowsMessage& message) {
         program->debugKeys = !program->debugKeys;
     }
     if (program->debugKeys && CallVirtual<bool>(program, slot::DebugKey, message.what)) return;
-    Key_Down(program->windows, message.what);
+    Key_Down(program->windows, static_cast<int>(message.what));
 }
 void OnMoved(Program* program, const WindowsMessage& message) {
     enum Shown : int { kNormal = 1, kAsBefore = 5 };
@@ -228,7 +228,7 @@ void PassOn(Program* program, const WindowsMessage& message) {
         case kKeyDown: case kKeyDownWithAlt: OnKeyDown(program, message); break;
         case kKeyUp: case kKeyUpWithAlt:
             program->movedAt = program->timerAt;
-            Key_Up(program->windows, message.what);
+            Key_Up(program->windows, static_cast<int>(message.what));
             break;
         case kLetter:
             program->movedAt = program->timerAt;

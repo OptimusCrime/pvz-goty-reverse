@@ -3,13 +3,14 @@
 #include <cctype>
 #include <cmath>
 
+#include "layout.h"
 #include "framework/library.h"
 #include "game/modes/mode_shared.h"
 
 namespace pvzre {
 struct TrackData { const char* name; AnimationFrame* frames; int frameCount; };
 struct FrameTime { float part; int first, next; };  // between two frames
-static_assert(sizeof(AnimationFrame) == 0x2C && sizeof(AnimationTrack) == 0x60);
+static_assert(In32Bits(sizeof(AnimationFrame) == 0x2C && sizeof(AnimationTrack) == 0x60));
 enum AttachedKind { kParticles = 0, kTrail = 1, kAnimation = 2, kAttachment = 3 };
 constexpr float kNotSet = -10000.0f, kJustBelowOne = 0.9999998807907104f;
 

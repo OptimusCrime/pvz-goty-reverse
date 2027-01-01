@@ -1,5 +1,6 @@
 #pragma once
 // Triangles drawn by the processor, for programs without 3D (re/drawing.md, "Triangles without 3D"): what the drawers are handed.
+#include "layout.h"
 #include "game_data.h"
 #include <cstdint>
 
@@ -19,7 +20,7 @@ struct FillPicture {
     std::int32_t highestU, highestV;
     std::uint32_t width, pixelCount, height;
 };
-static_assert(sizeof(FillPicture) == 0x1C);
+static_assert(In32Bits(sizeof(FillPicture) == 0x1C));
 
 // The colour of the whole: 256 leaves everything as it is.
 struct FillTint { std::uint32_t alpha, red, green, blue; };

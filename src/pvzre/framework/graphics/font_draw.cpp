@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
@@ -12,7 +13,7 @@ using RectList = Chain<Rect>;
 struct LetterDrawing {
     Image* picture; int x, y; Rect part; int mode; Colour colour; bool alphaCorrection; LetterDrawing* next;
 };
-static_assert(sizeof(LetterDrawing) == 0x38);
+static_assert(In32Bits(sizeof(LetterDrawing) == 0x38));
 constexpr int kMostDrawings = 0x1000, kOrders = 0x100, kMiddleOrder = 0x80;
 inline LetterDrawing (&g_drawings)[kMostDrawings] = GameVariable<LetterDrawing[kMostDrawings]>(0x7AACC8);
 inline LetterDrawing* (&g_firstOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730F08);

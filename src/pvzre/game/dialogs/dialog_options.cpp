@@ -1,6 +1,7 @@
 // The dialog with the volumes and the screen, and the ways out of a level (re/dialogs.md).
 #include <cstring>
 
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -39,7 +40,7 @@ struct OptionsDialog : Dialog {
     bool fromMenu;
     void* labelFont; int lower[4];       // so much the labels lie lower when there are fewer buttons
 };
-static_assert(offsetof(OptionsDialog, music) == 0x178 && offsetof(OptionsDialog, back) == 0x194 && offsetof(OptionsDialog, lower) == 0x1A0);
+static_assert(In32Bits(offsetof(OptionsDialog, music) == 0x178 && offsetof(OptionsDialog, back) == 0x194 && offsetof(OptionsDialog, lower) == 0x1A0));
 constexpr std::uint32_t kTable = 0x6F2388, kListenerTable = 0x6F24B8, kSliderTable = 0x6F24D4, kBoxTable = 0x6F24D8;
 constexpr int kAlmanac = 0, kMenu = 1, kRestart = 2, kMusic = 4, kSounds = 5, kWholeScreen = 6, kByCard = 7;
 constexpr int kNoWindow = 10, kNoCard = 16, kAskRestart = 23;
