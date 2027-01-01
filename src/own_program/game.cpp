@@ -9,7 +9,9 @@
 #include "own_program/player_copy.h"
 #include "own_program/steam.h"
 #include "pvzre/framework/app/start_globals.h"
+#include "pvzre/game_data.h"
 #include "pvzre/game/tables/fill_tables.h"
+#include "pvzre/game/tables/first_values.h"
 #include "pvzre/replay/seams.h"
 #include "pvzre/replay/session.h"
 
@@ -59,6 +61,9 @@ void Prepare(const std::filesystem::path& folder) {
     ConnectImports(folder);
     PlaceOurFunctions();
     pvzre::FillTables();
+#ifdef PVZRE_OWN_PLACES
+    pvzre::ReadFirstValues();
+#endif
     CloseCode();
     pvzre::BuildGlobals();
 }
@@ -76,6 +81,13 @@ bool BeginSession() {
 
 extern "C" __declspec(dllexport) void pvzre_build_globals() { pvzre::BuildGlobals(); }  // for tools/check_globals.py
 extern "C" __declspec(dllexport) void pvzre_fill_tables() { pvzre::FillTables(); }  // for tools/own_dll.py and check_own_program.py
+
+#ifdef PVZRE_OWN_PLACES
+extern "C" __declspec(dllexport) void* pvzre_first_values() {  // for tools/check_places.py: where the variables lie
+    pvzre::ReadFirstValues();
+    return pvzre::g_variables;
+}
+#endif
 
 int pvz_play() {
     using namespace own_program;

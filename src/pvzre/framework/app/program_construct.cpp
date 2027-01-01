@@ -66,11 +66,10 @@ void MakeParts(Program* program) {
 }
 
 void FindLibraries() {
-    void** const drawing = &GameVariable<void*>(0x731CE0);  // DirectDraw, DirectSound, versions of files, since when nothing was pressed
-    drawing[2] = Call<void*>(kLoadLibrary, "version.dll");
-    drawing[0] = Call<void*>(kLoadLibrary, "ddraw.dll");
-    drawing[1] = Call<void*>(kLoadLibrary, "dsound.dll");
-    drawing[3] = Call<void*>(kFunctionOfLibrary, Call<void*>(kModule, "user32.dll"), "GetLastInputInfo");
+    GameVariable<void*>(0x731CE8) = Call<void*>(kLoadLibrary, "version.dll");
+    GameVariable<void*>(0x731CE0) = Call<void*>(kLoadLibrary, "ddraw.dll");
+    GameVariable<void*>(0x731CE4) = Call<void*>(kLoadLibrary, "dsound.dll");
+    GameVariable<void*>(0x731CEC) = Call<void*>(kFunctionOfLibrary, Call<void*>(kModule, "user32.dll"), "GetLastInputInfo");
     ImageLib_FindJ2KLibrary();
 }
 

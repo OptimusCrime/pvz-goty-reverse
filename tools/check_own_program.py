@@ -33,7 +33,7 @@ def joins_sessions():
 def unknown_places():
     """Places of the original's code that our sources name and that lead nowhere in this program."""
     known = set(functions()) | set(own_dll.empty_places()); out = []
-    shared = {SOURCES / h for h in (*own_dll.HEADERS, "framework/misc/number_style.h", "framework/app/page_files.h", "game/app/trial.h")}
+    shared = {SOURCES / h for h in (*own_dll.HEADERS, "framework/misc/number_style.h", "framework/app/page_files.h", "game/app/trial.h", "framework/graphics/kind_of.h")}
     for path in sorted(p for p in SOURCES.rglob("*.*") if p.suffix in (".cpp", ".h") and p not in shared and p.name != "dllmain.cpp" and "replay" not in p.parts):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             words = re.sub(r"PLACE_OF\(0x\w+", "", line.split("//")[0])

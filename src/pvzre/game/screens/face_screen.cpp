@@ -22,7 +22,7 @@ FacePart* Zombatar_ChosenPart(const int* face, const int* choice) {
     int part = face[kChoices + *choice];
     if (part == kNothing || *choice < 1 || *choice > 8) return nullptr;
     if (part >= 17) part -= static_cast<unsigned>(part) / 17;  // the empty places of the pages do not count
-    return &GameVariable<FacePart>(kTables[*choice] + part * sizeof(FacePart));
+    return &GameVariable<FacePart>(kTables[*choice]) + part;
 }
 REPLACE(0x533DC0, 0, Zombatar_ChosenPart, ecx, eax)
 

@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "game/effects/animation_shared.h"
+#include "game/definitions/known_definitions.h"
 
 namespace pvzre {
 void Reanim_ColourAttached(Animation* animation);
@@ -233,7 +234,7 @@ REPLACE_VOID(0x406D90, 0, Attachment_FreeKind115, eax)
 void Attachment_EndParticlesOfKind(std::uint32_t* attached, int kind) {
     Attachment* attachment = FindAttachment(*attached);
     if (!attachment) return;
-    const void* data = g_particleData + 8 * kind;
+    const void* data = g_particles.kinds + kind;
     EachPart(attachment, [&](Particles& p, AttachedPart& part) {
         if (p.data != data) return;
         ParticleSystem_End(&p);

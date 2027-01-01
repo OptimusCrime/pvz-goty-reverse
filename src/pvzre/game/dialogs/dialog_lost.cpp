@@ -7,8 +7,6 @@
 namespace pvzre {
 namespace {
 constexpr int kLost = 17, kMenu = 1, kPause = 19;
-struct ModeEntry { int unknown[5]; const char* name; };
-constexpr GamePlace<const ModeEntry> g_modeEntries{0x72A358};
 // The button for the menu stays where the one of the level is, wherever the dialog lies.
 void PlaceMenuButton(GameOverDialog* dialog) { Put(dialog->menu, 635 - dialog->place.x, -10 - dialog->place.y, 163, 46); }
 }  // namespace
@@ -23,7 +21,7 @@ void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode) {
     dialog->menu = nullptr;
     { OwnText again(GameText(0x6F1D28)); Button_SetText(dialog->left, &again); }
     if (namesMode) {
-        TranslatedText mode(g_modeEntries[static_cast<int>(dialog->app->mode)].name);
+        TranslatedText mode(g_modeRows[static_cast<int>(dialog->app->mode) - 1].name);
         SetText(dialog->header, &mode);
     }
     if (!words->size) dialog->inside.top += 15;

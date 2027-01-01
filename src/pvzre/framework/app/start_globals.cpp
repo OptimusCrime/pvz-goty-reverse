@@ -6,6 +6,7 @@
 // The original also notes for each object how it ends. A program that closes gives its memory and its files back without that.
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/letter_drawing.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/app/start_globals.h"
@@ -37,7 +38,6 @@ struct WordAt { std::uint32_t place, words; };
 }  // namespace
 
 void BuildGlobals() {
-    struct Colour { int red, green, blue, alpha; };
     constexpr int kFull = 0xFF;
     for (const WordAt& text : {WordAt{0x7AAC3C, 0x6FBF4C}, {0x7AAC04, 0x6FBF50}, {0x7AABE8, 0x6EDB54}, {0x7AAC20, 0x6FBF54},  // the words on buttons
                                {0x7E3988, 0x6EB2E8}, {0x7E39A4, 0x6FEF40}, {0x7E39DC, 0x702DDC}}) String_FromC(At<Text>(text.place), At<const char>(text.words));
@@ -46,10 +46,7 @@ void BuildGlobals() {
     *At<Colour>(0x7AACB8) = {0, 0, 0, kFull};
     *At<Colour>(0x7AACA8) = {kFull, kFull, kFull, kFull};
 
-    // The letters waiting to be drawn (framework/graphics/font_draw.cpp; turned ones: Text_DrawWithTransform): only their colour has a beginning.
-    constexpr std::uint32_t kDrawings = 0x7AACC8, kTurnedDrawings = 0x732828, kDrawingSize = 0x38, kColourOfDrawing = 0x20;
-    constexpr int kMostDrawings = 0x1000;
-    for (const std::uint32_t list : {kDrawings, kTurnedDrawings}) for (int i = 0; i < kMostDrawings; ++i) *At<Colour>(list + kDrawingSize * i + kColourOfDrawing) = {0, 0, 0, kFull};
+    for (LetterDrawing* const list : {g_drawings, g_turnedDrawings}) for (int i = 0; i < kMostDrawings; ++i) list[i].colour = {0, 0, 0, kFull};  // nothing else of them has a beginning
 
     Global_Picture(At<void>(0x7AAC70));
     CriticalSection_Construct(At<void>(0x7AAC58));

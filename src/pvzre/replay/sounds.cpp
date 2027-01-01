@@ -1,6 +1,7 @@
 // See sounds.h.
 #include "replay/hook.h"
 #include "replay/sounds.h"
+#include "game_data.h"
 #include "replay/seams.h"
 
 #include <windows.h>
@@ -42,7 +43,7 @@ std::uint32_t g_update = 0, g_question = 0;
 
 std::uint32_t Now() {
     constexpr unsigned kGame = 0x731CDC, kUpdates = 0x4E4;
-    const auto* app = *reinterpret_cast<const unsigned char* const*>(kGame);
+    const auto* app = GameVariable<const unsigned char* const>(kGame);
     return app ? *reinterpret_cast<const std::uint32_t*>(app + kUpdates) : 0;
 }
 Answer Question(What what) {

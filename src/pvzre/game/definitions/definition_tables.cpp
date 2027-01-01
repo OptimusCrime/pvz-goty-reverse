@@ -5,6 +5,7 @@
 
 #include "framework/library.h"
 #include "game/definitions/definition_shared.h"
+#include "game/definitions/known_definitions.h"
 #include "game/effects/particle_shared.h"
 #include "game/effects/trail_shared.h"
 
@@ -16,23 +17,10 @@ bool Reanim_LoadDefinition(const Text* name, AnimationData* data);
 TrailKind* Trail_ConstructDefinition(TrailKind* kind);
 
 namespace {
-struct AnimationFile { int kind; const char* name; int flags; };
 constexpr int kParticleFiles = 106, kTrailFiles = 1, kAnimationFiles = 144, kLoadingPerFile = 6;
-template <class T> T& At(std::uint32_t address) { return GameVariable<T>(address); }
-inline const DefinitionFile* const g_particleFileNames = &At<const DefinitionFile>(0x7286B8);
-inline const DefinitionFile* const g_trailFileNames = &At<const DefinitionFile>(0x7290C8);
-inline const AnimationFile* const g_animationFileNames = &At<const AnimationFile>(0x728A08);
-
-// The definitions of one kind as the program keeps them: how many, where, and the files they are from.
-template <class Kind, class File> struct KnownDefinitions {
-    int count;
-    Kind* kinds;
-    int fileCount;
-    const File* files;
-    void Forget() { *this = {}; }
-};
-inline auto& g_particles = At<KnownDefinitions<SystemKind, DefinitionFile>>(0x731C98);
-inline auto& g_trails = At<KnownDefinitions<TrailKind, DefinitionFile>>(0x731CB0);
+inline const DefinitionFile* const g_particleFileNames = &GameVariable<const DefinitionFile>(0x7286B8);
+inline const DefinitionFile* const g_trailFileNames = &GameVariable<const DefinitionFile>(0x7290C8);
+inline const AnimationFile* const g_animationFileNames = &GameVariable<const AnimationFile>(0x728A08);
 
 // An array made by the original's compiler: how many there are stands before them.
 struct CountedTrails { int count; TrailKind kinds[1]; };
@@ -92,9 +80,9 @@ void Reanim_EnsureLoaded(int kind, bool ahead) {
     AnimationData& data = g_animationData[kind];
     if (data.tracks) return;
     if (ahead) {
-        if (TheApp().ended || At<bool (*)()>(0x725974)()) return;
+        if (TheApp().ended || GameVariable<bool (*)()>(0x725974)()) return;
     } else {
-        At<bool (*)()>(0x725978)();
+        GameVariable<bool (*)()>(0x725978)();
     }
     const OwnText name(static_cast<const AnimationFile*>(g_animationFiles)[kind].name);
     Reanim_LoadDefinition(&name, &data);

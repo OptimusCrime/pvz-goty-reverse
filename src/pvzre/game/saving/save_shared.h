@@ -37,7 +37,6 @@ static_assert(In32Bits(sizeof(DataReader) == 0x18 && sizeof(DataWriter) == 0x14 
 
 inline std::uint32_t& g_buildNumber = GameVariable<std::uint32_t>(0x7327D0);  // of the date the program was made: files of other builds are refused
 inline void**(&g_picturesByNumber)[0x36F] = GameVariable<void**[0x36F]>(0x725990);
-inline char*& g_trailData = GameVariable<char*>(0x731CB4);                   // by kind, 56 bytes each
 inline constexpr GameTextAt g_noLetters{0x6EB2E8};
 inline constexpr GameTextAt g_levelFilePattern{0x6F12CC};    // without a folder, for the cloud
 inline constexpr GameTextAt g_playerFilePattern{0x6F2D94};

@@ -18,7 +18,7 @@ struct ArchiveFile { void* unused[2]; void* onDisk; };
 template <std::uintptr_t Variables> struct Archive {
     enum From : int { kFromStart = 0, kFromEnd = 2 };
     static void* Find() {
-        void** const variables = reinterpret_cast<void**>(Variables);
+        void* (&variables)[2] = GameVariable<void*[2]>(Variables);
         if (!variables[0]) {
             void* const processNumber = WindowsFunction(0x6D5080);
             void* const makeShared = WindowsFunction(0x6D507C);

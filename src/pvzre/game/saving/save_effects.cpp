@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "game/effects/effects.h"
+#include "game/definitions/known_definitions.h"
 #include "game/effects/animation_shared.h"
 #include "game/effects/particle_shared.h"
 #include "game/saving/save_shared.h"
@@ -11,7 +12,7 @@ void SyncPicture(void** picture, SavedFile* file);
 
 namespace {
 constexpr int kParticleKinds = 0x6A, kTrailKinds = 1, kAnimationKinds = 0x90, kNone = -1;
-constexpr int kParticleRow = 8, kTrailRow = 0x38, kEmitterRow = 0x164;
+constexpr int kEmitterRow = 0x164;
 
 int BytesLeft(const SavedFile* file) { return (file->bits - file->readAt + 7) / 8; }
 // 0 once the file has failed.
@@ -58,10 +59,10 @@ void SyncAnimationKind(AnimationData** data, SavedFile* file) {
 }
 REPLACE_VOID(0x48FA40, 0, SyncAnimationKind, eax, edi)
 
-void SyncParticleType(void** data, SavedFile* file) { SyncRow(data, g_particleData, kParticleRow, kParticleKinds, file); }
+void SyncParticleType(void** data, SavedFile* file) { SyncRow(data, reinterpret_cast<char*>(g_particles.kinds), sizeof(SystemKind), kParticleKinds, file); }
 REPLACE_VOID(0x48FAF0, 0, SyncParticleType, eax, esi)
 
-void SyncTrailType(void** data, SavedFile* file) { SyncRow(data, g_trailData, kTrailRow, kTrailKinds, file); }
+void SyncTrailType(void** data, SavedFile* file) { SyncRow(data, reinterpret_cast<char*>(g_trails.kinds), sizeof(TrailKind), kTrailKinds, file); }
 REPLACE_VOID(0x48FB90, 0, SyncTrailType, edi, esi)
 
 // Each id is a block of its own. A list that is read starts empty; its old links are lost.

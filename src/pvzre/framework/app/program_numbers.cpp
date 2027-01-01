@@ -46,12 +46,12 @@ inline void Timer_Stop(void* timer) { return Same<void>(PerfTimer_Stop, timer); 
 inline double Timer_Duration(void* timer) { return Same<double>(PerfTimer_GetDuration, timer); }
 constexpr int kBlack = 0, kWhite = 0xFFFFFF, kGreen = 0x00FF00, kRed = 0xFF0000;
 
-template <std::uintptr_t Font> void EndSmallFont() { SystemFont_Destruct(reinterpret_cast<SystemFont*>(Font)); }
+template <std::uintptr_t Font> void EndSmallFont() { SystemFont_Destruct(&GameVariable<SystemFont>(Font)); }
 // Each of the three functions has a font of its own, made when it is first called.
 template <std::uintptr_t Font, std::uintptr_t Made, std::uintptr_t AtEnd> SystemFont* SmallFont() {
     constexpr int kPoints = 8, kDefaultScript = 0;
-    SystemFont* const font = reinterpret_cast<SystemFont*>(Font);
-    std::uint32_t& made = *reinterpret_cast<std::uint32_t*>(Made);
+    SystemFont* const font = &GameVariable<SystemFont>(Font);
+    std::uint32_t& made = GameVariable<std::uint32_t>(Made);
     if (!(made & 1)) {
         made |= 1;
         {

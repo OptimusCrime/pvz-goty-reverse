@@ -1,15 +1,31 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 
 namespace pvzre {
 // What our code still keeps at the original's places, by kind. Nothing else turns such a number into an address, so that a program without these places only has to change what stands here.
 // (Texts have their own: game_text.h. Functions: REPLACE and PLACE_OF in replace.h.)
 
-// A variable, or a table that the original holds among its variables.
-template <class Value> Value& GameVariable(std::uintptr_t place) { return *reinterpret_cast<Value*>(static_cast<std::uintptr_t>(place)); }
+#if defined(PVZRE_OWN_PROGRAM) && UINTPTR_MAX > 0xFFFFFFFF && !defined(PVZRE_OWN_PLACES)
+#define PVZRE_OWN_PLACES  // with 64 bits there is no other way
+#endif
+#ifdef PVZRE_OWN_PLACES
+// The program of its own may keep its variables in room of its own. They lie twice as far apart as in the original: with 64 bits what holds addresses grows, at most to twice its size
+// (tools/check_places.py). Each is reached from its own beginning. What they hold before anything runs: game/tables/first_values.cpp.
+constexpr std::uintptr_t kFirstVariable = 0x71F000, kBehindVariables = 0x7E7000, kApart = 2;
+alignas(16) inline std::byte g_variables[(kBehindVariables - kFirstVariable) * kApart];
+#endif
 
-// Something that is only handed on or compared and never read by its type: a class's table of functions, its type's record, an identifier for DirectX.
-inline void* GameAddress(std::uintptr_t place) { return reinterpret_cast<void*>(place); }
+// Something that is only handed on or compared and never read by its type: a class's table of functions, its type's record, an identifier for DirectX; or the address of a variable.
+inline void* GameAddress(std::uintptr_t place) {
+#ifdef PVZRE_OWN_PLACES
+    if (place >= kFirstVariable && place < kBehindVariables) return g_variables + (place - kFirstVariable) * kApart;
+#endif
+    return reinterpret_cast<void*>(place);
+}
+
+// A variable, or a table that the original holds among its variables.
+template <class Value> Value& GameVariable(std::uintptr_t place) { return *static_cast<Value*>(GameAddress(place)); }
 
 // Where the address of a function of Windows stands, in the original's table of imports.
 inline void* WindowsFunction(std::uintptr_t slot) { return GameAddress(slot); }

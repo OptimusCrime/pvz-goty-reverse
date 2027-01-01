@@ -198,7 +198,6 @@ inline ModeRow (&g_modeRows)[72] = GameVariable<ModeRow[72]>(0x72A370);
 inline int& g_animationCount = GameVariable<int>(0x731C74);
 inline void*& g_animationFiles = GameVariable<void*>(0x731C80);     // one per kind: name of the file, flags
 inline int& g_animationFileCount = GameVariable<int>(0x731C7C);
-inline char*& g_particleData = GameVariable<char*>(0x731C9C);           // by kind, 8 bytes each
 inline constexpr GamePlace<const void> g_animationLayout{0x72687C};
 inline AnimationData*& g_animationData = GameVariable<AnimationData*>(0x731C78);  // by kind, 16 bytes each
 inline void*& g_scorePlayer = GameVariable<void*>(0x731D84);  // the library for music, a table of its functions
@@ -208,8 +207,6 @@ inline int& g_soundTap3 = GameVariable<int>(0x72F0E8);  // a button
 inline int& g_soundLost = GameVariable<int>(0x72EDD0);
 inline int& g_soundTypedGroans = GameVariable<int>(0x72F2F0);
 inline int (&g_colourOfLost)[4] = GameVariable<int[4]>(0x7AACB8);  // of the letters when a level is lost
-struct AchievementRow { const char* serviceName; int name, description; };
-inline AchievementRow (&g_achievementRows)[20] = GameVariable<AchievementRow[20]>(0x7290D8);
 inline void*& g_fontMessage = GameVariable<void*>(0x72F2EC);
 inline void*& g_fontMessageBig = GameVariable<void*>(0x72EF94);
 inline constexpr GameTextAt g_argumentTod{0x6F14AC};
@@ -334,7 +331,7 @@ inline void*& g_menuSignPlayerDown = GameVariable<void*>(0x72F348);
 inline void*& g_menuSignMakerDown = GameVariable<void*>(0x72EFCC);
 inline int& g_soundLaugh = GameVariable<int>(0x72ECE8);
 inline bool& g_developer = GameVariable<bool>(0x731C39);
-inline int& g_secondAdventureLevel = GameVariable<int>(0x723D38);
+inline int& g_secondAdventureLevel = g_zombieRows[static_cast<int>(ZombieKind::Yeti)].firstLevel;
 struct MenuFlower { float x, y; };
 inline MenuFlower (&g_menuFlowers)[3] = GameVariable<MenuFlower[3]>(0x6EB1A8);
 inline int& g_bankStartX = GameVariable<int>(0x731C3C);  // where the bank stands before the level begins
@@ -381,7 +378,7 @@ inline constexpr GameTextAt g_wordMouthBigRound{0x6F1880};
 inline constexpr GameTextAt g_wordMouthSmallRound{0x6F1890};
 inline constexpr GameTextAt g_patternLevel{0x6EDB48};
 struct AchievementText { const char* name; const char* description; const char* serviceName; };
-inline AchievementText (&g_achievementTexts)[20] = GameVariable<AchievementText[20]>(0x7290D0);
+inline AchievementText (&g_achievementTexts)[21] = GameVariable<AchievementText[21]>(0x7290D0);
 inline constexpr GameTextAt g_titlePicture{0x6F157C};
 inline constexpr GameTextAt g_patternNumber{0x6EDB50};
 // An amount of money: the names of the sign and of the pattern in the table of texts, and the words in braces of the pattern.

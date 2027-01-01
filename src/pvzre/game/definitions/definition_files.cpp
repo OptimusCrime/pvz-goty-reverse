@@ -24,7 +24,7 @@ constexpr std::uint32_t kPackedHead = 8;  // the mark and the size once unpacked
 struct PackedHead { std::uint32_t mark; int size; char bytes[1]; };
 constexpr int kFromStart = 0, kFromEnd = 2;
 
-inline void* Archive() { return *GameVariable<void**>(0x731C44); }
+inline void* Archive() { return *GameVariable<void**[2]>(0x731C40)[1]; }  // found by DefinitionArchive (framework/misc/archive.h)
 // A file, in the archive or beside it.
 class OpenFile {
 public:

@@ -38,14 +38,14 @@ Animation* HeadOf(const Zombie* z, const App* app) { return SurelyAnimation(app,
 void Zombie_HideFaceTracks(Zombie* zombie, App* app) {
     Animation* head = HeadOf(zombie, app);
     for (const FaceParts& parts : {kHair, kBeards, kGlassesA, kTrinkets, kExtras, kHats})
-        for (int i = 0; i < parts.count; ++i) SetPart(head, reinterpret_cast<const FacePart*>(parts.first)[i].track, kHidden, kHidden);
+        for (int i = 0; i < parts.count; ++i) SetPart(head, (&GameVariable<const FacePart>(parts.first))[i].track, kHidden, kHidden);
 }
 REPLACE_VOID(0x534DE0, 0, Zombie_HideFaceTracks, edx, s0)
 
 void Zombie_ApplyZombatar(Zombie* zombie, App* app, const int* face) {
     constexpr int kSkin = 0, kClothes = 1, kBackdrop = 8;  // not parts of the head
-    const auto* colours = &GameVariable<const Colour>(0x7AA898);
-    const auto* white = &GameVariable<const Colour>(0x7AAB88);
+    constexpr int kPlain = 47;  // the last colour: white, for a part without one
+    const auto* const colours = &GameVariable<const Colour>(0x7AA898);
     Zombie_HideFaceTracks(zombie, app);
     Animation* head = HeadOf(zombie, app);
     for (int choice = 0; choice < kChoices; ++choice) {
@@ -53,7 +53,7 @@ void Zombie_ApplyZombatar(Zombie* zombie, App* app, const int* face) {
         const FacePart* part = Zombatar_ChosenPart(face, &choice);
         if (!part) continue;
         Reanim_SetTrackGroup(head, part->track, part->order);
-        const Colour& colour = face[choice] == -1 ? *white : colours[face[choice]];
+        const Colour& colour = colours[face[choice] == -1 ? kPlain : face[choice]];
         int* tint = head->tracks[Reanim_TrackNumber(head, part->track)].colour;
         tint[0] = colour.red;
         tint[1] = colour.green;

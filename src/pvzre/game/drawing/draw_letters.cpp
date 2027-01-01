@@ -2,6 +2,7 @@
 #include <cmath>
 
 #include "framework/tables/font_tables.h"
+#include "framework/graphics/letter_drawing.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/font_shared.h"
@@ -15,14 +16,10 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
 void Matrix_Multiply(float* out, const float* left, const float* right);
 
 using graphics::ActiveFontLayer, graphics::CharData, graphics::FontLayer, graphics::ImageFont;
-struct LetterDrawing { void* picture; int x, y; Rect part; int mode; Colour colour; bool flag; LetterDrawing* next; };
-static_assert(In32Bits(sizeof(LetterDrawing) == 0x38));
-
 inline const Rect* Places_ValueOf(graphics::Tree<char, Rect>* map, const char* letter) { return Same<const Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
 
 namespace {
-constexpr int kMostDrawings = 4096, kOrders = 256;
-inline LetterDrawing (&g_letterDrawings)[kMostDrawings] = GameVariable<LetterDrawing[kMostDrawings]>(0x732828);
+constexpr int kOrders = 256;
 inline LetterDrawing* (&g_firstOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730300);
 inline LetterDrawing* (&g_lastOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730700);
 
@@ -78,14 +75,14 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
             const Colour own = ColourOfLayer(layer, *colour);
             const int order = shape.order + layer.order;
             if (count >= kMostDrawings) break;
-            LetterDrawing& drawing = g_letterDrawings[count++];
+            LetterDrawing& drawing = g_turnedDrawings[count++];
             drawing.picture = active.picture;
             drawing.colour = own;
             drawing.x = left;
             drawing.y = top;
             drawing.part = *Places_ValueOf(&active.places, &letter);
             drawing.mode = layer.mode;
-            drawing.flag = layer.alphaCorrection;
+            drawing.alphaCorrection = layer.alphaCorrection;
             drawing.next = nullptr;
             Append(&drawing, order);
             if (x + width + spacing > end) end = x + width + spacing;

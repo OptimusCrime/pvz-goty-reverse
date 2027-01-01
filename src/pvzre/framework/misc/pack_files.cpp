@@ -9,7 +9,7 @@ namespace {
 enum class Part { Program, Xml, Picture };
 template <Part> struct Shared { static windows::Handle& Mapping(); static PackInterface**& Memory(); };
 template <std::uint32_t mapping, std::uint32_t memory> struct SharedAt {
-    static PackInterface* Get() { return SharedInterface(*reinterpret_cast<windows::Handle*>(mapping), *reinterpret_cast<PackInterface***>(memory)); }
+    static PackInterface* Get() { return SharedInterface(GameVariable<windows::Handle>(mapping), GameVariable<PackInterface**>(memory)); }
 };
 template <> struct Shared<Part::Program> : SharedAt<0x731CD4, 0x731CD8> {};
 template <> struct Shared<Part::Xml> : SharedAt<0x731D00, 0x731D04> {};

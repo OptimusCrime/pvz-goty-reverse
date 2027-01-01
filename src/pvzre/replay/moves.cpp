@@ -1,5 +1,6 @@
 // See moves.h.
 #include "replay/moves.h"
+#include "game_data.h"
 #include "replay/seams.h"
 
 #include <windows.h>
@@ -13,7 +14,7 @@ using MouseMove = bool(__thiscall*)(void* windows, int x, int y);
 
 bool __fastcall OnlyWrittenMoves(void* windows, int, int x, int y) {
     static int lastX = 0, lastY = 0;  // of the recording: where the last written move went; it begins with 0, 0
-    const char* app = *reinterpret_cast<const char* const*>(kApp);
+    const char* app = GameVariable<const char* const>(kApp);
     const int nowX = *reinterpret_cast<const int*>(app + kWrittenX), nowY = *reinterpret_cast<const int*>(app + kWrittenY);
     if (nowX == lastX && nowY == lastY) return true;
     lastX = nowX; lastY = nowY;

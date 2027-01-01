@@ -144,9 +144,9 @@ void MakeHiddenWindow(Program* program) {
     Call<int>(kSetWindowValue, program->otherWindow, kOwnNumber, program);
 }
 void MakeCursors(Program* program) {
-    constexpr int kSize = 32;
-    program->handCursor = Call<void*>(kMakeCursor, g_module, 11, 4, kSize, kSize, 0x723750, 0x7237D0);
-    program->dragCursor = Call<void*>(kMakeCursor, g_module, 15, 10, kSize, kSize, 0x723850, 0x7238D0);
+    constexpr int kSize = 32;  // in black and white, one bit for a point; they lie among the texts
+    program->handCursor = Call<void*>(kMakeCursor, g_module, 11, 4, kSize, kSize, GameText(0x723750), GameText(0x7237D0));
+    program->dragCursor = Call<void*>(kMakeCursor, g_module, 15, 10, kSize, kSize, GameText(0x723850), GameText(0x7238D0));
 }
 
 // A desktop that is no larger than the game takes no window.

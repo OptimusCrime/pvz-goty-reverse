@@ -89,7 +89,7 @@ void SetStartValues() {
 
     // Changed pictures, one map for each way to change them (game/effects/filter_colours.cpp).
     constexpr int kFilters = 3;
-    for (int i = 0; i < kFilters; ++i) containers::GameNumberMap_ConstructAgain(&GameVariable<containers::NumberMap>(0x732640 + 0x20 * i));
+    for (containers::NumberMap& map : GameVariable<containers::NumberMap[kFilters]>(0x732640)) containers::GameNumberMap_ConstructAgain(&map);
 
     // Saved levels belong to one build: the number comes from the date and time at which the original was made, so that its files are ours too.
     constexpr std::uint32_t kDateAndTime = 0x6F8E6C;

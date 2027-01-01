@@ -1,5 +1,6 @@
 // A particle system: made of its kind, updated, moved, coloured and ended with all its emitters (re/particles.md).
 #include "framework/library.h"
+#include "game/definitions/known_definitions.h"
 #include "game/effects/particle_shared.h"
 
 namespace pvzre {
@@ -31,7 +32,7 @@ REPLACE_VOID(0x524610, 16, ParticleSystem_Construct, s0, s1, s2, s3, ecx, edx)
 
 // Nothing when the system or its emitters would not fit in.
 Particles* Effects_AddParticles(ParticlePools* pools, float x, float y, int drawOrder, int kind) {
-    SystemKind* data = reinterpret_cast<SystemKind*>(g_particleData) + kind;
+    SystemKind* data = g_particles.kinds + kind;
     if (pools->systems.live == pools->systems.capacity || data->count + pools->emitters.live > pools->emitters.capacity) return nullptr;
     Particles* system = Pool_AddSystem(pools);
     system->pools = pools;

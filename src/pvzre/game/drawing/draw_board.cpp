@@ -115,9 +115,6 @@ void Board_DrawProgressMeter(Board* board, Graphics* g) {
 REPLACE_VOID(0x41A9C0, 8, Board_DrawProgressMeter, s0, s1)
 
 namespace {
-struct ModeRow { int mode; int unused[4]; const char* name; };
-inline constexpr GamePlace<const ModeRow> g_modeRows{0x72A358};
-
 void Assign(Text* text, const char* letters) {
     int length = 0;
     while (letters[length]) ++length;
@@ -142,7 +139,7 @@ void NameOf(Text* name, Board* board) {
         String_AssignPart(name, String_ConcatText(&whole, &withBlank, &number), 0, -1);
         return;
     }
-    const char* const words = g_modeRows[mode].name;
+    const char* const words = g_modeRows[mode - 1].name;
     if (IsSurvival(board->app->mode) || board->app->mode == Mode::LastStand) {
         const int flags = Board_FlagsDone(board);
         if (flags <= 0) return Assign(name, words);

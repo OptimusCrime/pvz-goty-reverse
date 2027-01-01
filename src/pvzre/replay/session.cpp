@@ -1,5 +1,6 @@
 // See session.h.
 #include "replay/session.h"
+#include "game_data.h"
 
 #include <windows.h>
 #include <cfloat>
@@ -264,7 +265,7 @@ bool Session_NeedsStart() { return g_playing || g_made; }
 void Session_AtStart(std::uint32_t mainThread, bool inTime) {
     constexpr int kPlaysBack = 0x581;
     g_mainThread = mainThread;
-    auto* const app = *reinterpret_cast<unsigned char**>(kAppAt);
+    auto* const app = GameVariable<unsigned char*>(kAppAt);
     if (g_made) {
         g_place.log(inTime ? "made: the game starts" : "made: too late, the game had started already");
     } else if (!inTime || !app) {

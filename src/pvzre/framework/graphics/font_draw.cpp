@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "framework/tables/font_tables.h"
+#include "framework/graphics/letter_drawing.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
@@ -11,12 +12,7 @@
 namespace pvzre::graphics {
 namespace {
 using RectList = Chain<Rect>;
-struct LetterDrawing {
-    Image* picture; int x, y; Rect part; int mode; Colour colour; bool alphaCorrection; LetterDrawing* next;
-};
-static_assert(In32Bits(sizeof(LetterDrawing) == 0x38));
-constexpr int kMostDrawings = 0x1000, kOrders = 0x100, kMiddleOrder = 0x80;
-inline LetterDrawing (&g_drawings)[kMostDrawings] = GameVariable<LetterDrawing[kMostDrawings]>(0x7AACC8);
+constexpr int kOrders = 0x100, kMiddleOrder = 0x80;
 inline LetterDrawing* (&g_firstOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730F08);
 inline LetterDrawing* (&g_lastOfOrder)[kOrders] = GameVariable<LetterDrawing*[kOrders]>(0x730B00);
 
@@ -24,8 +20,8 @@ inline LetterDrawing* (&g_lastOfOrder)[kOrders] = GameVariable<LetterDrawing*[kO
 class OneAtATime {
     static constexpr std::uintptr_t kSection = 0x7AAC58, kEnter = 0x6D50E4, kLeave = 0x6D50D4;
 public:
-    OneAtATime() { CallLibrary<void>(WindowsFunction(kEnter), 0, kSection); }
-    ~OneAtATime() { CallLibrary<void>(WindowsFunction(kLeave), 0, kSection); }
+    OneAtATime() { CallLibrary<void>(WindowsFunction(kEnter), 0, GameAddress(kSection)); }
+    ~OneAtATime() { CallLibrary<void>(WindowsFunction(kLeave), 0, GameAddress(kSection)); }
     OneAtATime(const OneAtATime&) = delete;
     OneAtATime& operator=(const OneAtATime&) = delete;
 };
@@ -79,7 +75,7 @@ void DrawCollected(Graphics* g) {
             Graphics_SetColor(g, &colour);
             if (drawing->picture) {
                 const Rect part = drawing->part;
-                Graphics_DrawImagePart(g, drawing->picture, drawing->x, drawing->y, &part);
+                Graphics_DrawImagePart(g, static_cast<Image*>(drawing->picture), drawing->x, drawing->y, &part);
             }
             g->now.mode = usual;
         }

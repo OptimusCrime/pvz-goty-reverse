@@ -12,18 +12,18 @@ namespace {
 inline bool& g_numbersOutdated = GameVariable<bool>(0x731C84);  // a table from picture to number has to be made anew
 
 // What an entry is, the beginning of its name says.
-std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
+std::uintptr_t Ask(ResourceManager* manager, std::string_view id) {
     const OwnText name(id.data());
-    if (id.starts_with("SOUND_")) return CallVirtual<std::uint32_t>(manager, &ResourceManagerTable::GetSoundThrow, &name);
-    if (id.starts_with("FONT_") && !id.starts_with("FONT_IMAGE_")) return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(CallVirtual(manager, &ResourceManagerTable::GetFontThrow, &name)));  // the letters of some fonts are pictures of the list
+    if (id.starts_with("SOUND_")) return CallVirtual(manager, &ResourceManagerTable::GetSoundThrow, &name);
+    if (id.starts_with("FONT_") && !id.starts_with("FONT_IMAGE_")) return reinterpret_cast<std::uintptr_t>(CallVirtual(manager, &ResourceManagerTable::GetFontThrow, &name));  // the letters of some fonts are pictures of the list
     PictureHold picture;
     const PictureRef* const found = CallVirtual<const PictureRef*>(manager, &ResourceManagerTable::GetImageThrow, &picture.shared, &name);
-    return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(SharedImageRef_GetAsMemoryImage(found)));
+    return reinterpret_cast<std::uintptr_t>(SharedImageRef_GetAsMemoryImage(found));
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {
     g_numbersOutdated = true;
     try {
-        for (const ResourceVariable& entry : entries) GameVariable<std::uint32_t>(entry.variable) = Ask(manager, GameText(entry.name));
+        for (const ResourceVariable& entry : entries) GameVariable<std::uintptr_t>(entry.variable) = Ask(manager, GameText(entry.name));
     } catch (...) {  // like the original: whatever went wrong, the group is not there
         return false;
     }

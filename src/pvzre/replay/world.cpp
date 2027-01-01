@@ -1,6 +1,7 @@
 // See world.h.
 #include "replay/hook.h"
 #include "replay/world.h"
+#include "game_data.h"
 
 #include <windows.h>
 #include <cstdint>
@@ -36,7 +37,7 @@ Storage g_storage;
 Storage* __cdecl GetStorage() { return &g_storage; }
 void* __cdecl NoService() { return nullptr; }
 HWND __stdcall OwnWindow() {
-    auto* app = *reinterpret_cast<unsigned char**>(kWindowOwnerAt);
+    auto* app = GameVariable<unsigned char*>(kWindowOwnerAt);
     return app ? *reinterpret_cast<HWND*>(app + kWindowOf) : nullptr;
 }
 

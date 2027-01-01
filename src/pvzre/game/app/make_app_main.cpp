@@ -25,7 +25,7 @@ void HandOverTables() {
     constexpr std::uint32_t kTextMarks = 0x72CB48;
     constexpr int kTextMarkCount = 12;
     const auto set = [](std::uint32_t place, std::uint32_t value) { GameVariable<std::uint32_t>(place) = value; };
-    set(0x723ACC, kTextMarks);
+    GameVariable<void*>(0x723ACC) = GameAddress(kTextMarks);
     set(0x7254D0, kTextMarkCount);
     set(0x725970, 0x45B9C0);  // App_DescribeState
     set(0x725974, 0x4534A0);  // App_WantsToClose

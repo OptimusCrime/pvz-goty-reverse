@@ -13,7 +13,6 @@ namespace pvzre {
 namespace definitions {
 
 namespace {
-struct PictureFolder { const char* start; const char* folder; };
 inline const auto& g_pictureFolders = GameVariable<const PictureFolder[4]>(0x729218);
 
 // The folder and what follows the beginning of the name. As many letters go as the beginning has; whether they are the same is not asked.

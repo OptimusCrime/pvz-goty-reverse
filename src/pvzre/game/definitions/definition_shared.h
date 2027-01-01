@@ -27,6 +27,8 @@ struct RecordList { char* items; int count; };
 using PictureUse = MemoryPicture;
 enum PictureUseFlag { kDrawnRepeated = 0x1, kNamedByDefinition = 0x1000 };
 struct DefinitionFile { int kind; const char* name; };
+struct AnimationFile { int kind; const char* name; int flags; };
+struct PictureFolder { const char* start; const char* folder; };  // where pictures lie whose names begin like that
 using Stream = const char*;  // how far an unpacked file has been read
 
 

@@ -95,7 +95,7 @@ using Load = MusicLibrary* (*)(MusicLibrary* library, const char* file);
 void Take(void*& library, std::uintptr_t users, int size, Load load, int file, int complaint) {
     void* const countUp = WindowsFunction(0x6D5164);
     constexpr int kStopSign = 0x10;
-    CallLibrary<int>(countUp, 0, reinterpret_cast<int*>(users));
+    CallLibrary<int>(countUp, 0, &GameVariable<int>(users));
     if (library) return;
     void* block = Library_New(size);
     library = block ? load(static_cast<MusicLibrary*>(block), GameText(file)) : nullptr;
