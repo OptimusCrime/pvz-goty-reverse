@@ -20,17 +20,6 @@ int Text_DrawLines(Graphics* g, const Text* text, const Rect* frame, void* font,
 void GameSelector_SlideZombatar(MainMenu* menu);
 void Graphics_SetClipRectOf(Graphics* g, const Rect* rect);
 namespace {
-struct AvatarTermsDialog : BaseDialog {
-    void *boxListener, *sliderListener;
-    App* app;
-    Checkbox* agreed;
-    Button *accept, *refuse;
-    bool arrowShown, arrowBrighter;  // an arrow to the box, after accepting without it
-    int arrowAlpha;
-    Slider* slider;
-    int textTop, textEnd, scrolled;
-};
-static_assert(In32Bits(offsetof(AvatarTermsDialog, boxListener) == 0x18C && offsetof(AvatarTermsDialog, arrowAlpha) == 0x1A8 && offsetof(AvatarTermsDialog, scrolled) == 0x1B8));
 constexpr int kNumber = 52, kAgreed = 500, kAccept = 501, kRefuse = 502, kSlider = 503;
 constexpr std::uint32_t kTable = 0x6FAE88, kListenerTable = 0x6FAFC0, kBoxTable = 0x6FAFDC, kSliderTable = 0x6FAFE0;
 constexpr Rect kFrame{50, 130, 435, 160};  // through which the terms are seen

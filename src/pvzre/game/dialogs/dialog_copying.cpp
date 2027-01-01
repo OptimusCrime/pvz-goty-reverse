@@ -17,8 +17,6 @@ int ImitaterScreen_PlantAt(ImitaterScreen* screen, int x, int y);
 void ImitaterScreen_UpdateToolTip(ImitaterScreen* screen);
 void ImitaterScreen_Pointer(ImitaterScreen* screen);
 namespace {
-struct CopySeedDialog : BaseDialog { ToolTip* toolTip; PlantKind pointed; };
-static_assert(In32Bits(offsetof(CopySeedDialog, pointed) == 0x190));
 constexpr std::uint32_t kTable = 0x6F92A0, kListenerTable = 0x6F93D8;
 constexpr int kNumber = 49, kPlants = 40;
 constexpr Mode kWithoutSun = static_cast<Mode>(31);  // plants that give sun or need the night are of no use there

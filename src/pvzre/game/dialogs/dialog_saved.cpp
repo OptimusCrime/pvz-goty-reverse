@@ -7,8 +7,6 @@ namespace pvzre {
 bool App_IsVasePuzzle(App* app);
 void Zombie_StartLoop(Zombie* zombie);
 namespace {
-struct ContinueDialog : BaseDialog { ButtonWidget *goOn, *startAnew; };
-static_assert(In32Bits(sizeof(ContinueDialog) == 0x194));
 constexpr std::uint32_t kTable = 0x6EDD78, kListenerTable = 0x6EDEB0;
 constexpr int kContinue = 37, kAskAnew = 39, kGoOn = 0, kStartAnew = 1;
 constexpr int kDancerLevel = 40, kDancerTune = 49;

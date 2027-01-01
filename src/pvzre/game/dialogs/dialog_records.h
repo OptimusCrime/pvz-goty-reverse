@@ -2,11 +2,12 @@
 // The game's own dialogs and buttons: how they lie in memory (re/dialogs.md).
 #include "framework/graphics/picture_record.h"
 #include "framework/widgets/dialog_record.h"
+#include "game/kinds.h"
 
 namespace pvzre {
 inline int WidthOf(const Picture* picture) { return reinterpret_cast<const graphics::Image*>(picture)->width; }
 inline int HeightOf(const Picture* picture) { return reinterpret_cast<const graphics::Image*>(picture)->height; }
-struct Animation; struct Zombie; struct Zombatar; struct Edit; struct List; struct Slider; struct Checkbox;
+struct ToolTip; struct Animation; struct Zombie; struct Zombatar; struct Edit; struct List; struct Slider; struct Checkbox;
 // Lies over a dialog and shows an animation above its upper edge.
 struct DialogCover : Widget { App* app; Animation* animation; Dialog* owner; float x, y; };
 struct BaseDialog : Dialog {
@@ -76,4 +77,21 @@ struct ZombatarDialog : BaseDialog {
     Zombatar* screen;
 };
 static_assert(In32Bits(offsetof(ZombatarDialog, app) == 0x18C && offsetof(ZombatarDialog, screen) == 0x19C));
+struct GameOverDialog : BaseDialog { ButtonWidget* menu; };
+static_assert(In32Bits(offsetof(GameOverDialog, menu) == 0x18C));
+struct ContinueDialog : BaseDialog { ButtonWidget *goOn, *startAnew; };
+static_assert(In32Bits(sizeof(ContinueDialog) == 0x194));
+struct CopySeedDialog : BaseDialog { ToolTip* toolTip; PlantKind pointed; };
+static_assert(In32Bits(offsetof(CopySeedDialog, pointed) == 0x190));
+struct AvatarTermsDialog : BaseDialog {
+    void *boxListener, *sliderListener;
+    App* app;
+    Checkbox* agreed;
+    Button *accept, *refuse;
+    bool arrowShown, arrowBrighter;  // an arrow to the box, after accepting without it
+    int arrowAlpha;
+    Slider* slider;
+    int textTop, textEnd, scrolled;
+};
+static_assert(In32Bits(offsetof(AvatarTermsDialog, boxListener) == 0x18C && offsetof(AvatarTermsDialog, arrowAlpha) == 0x1A8 && offsetof(AvatarTermsDialog, scrolled) == 0x1B8));
 }  // namespace pvzre

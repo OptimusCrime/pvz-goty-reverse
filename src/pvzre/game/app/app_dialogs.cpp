@@ -21,7 +21,7 @@ void* AvatarTermsDialog_Construct(void* place, App* app);
 namespace {
 enum Dialog_ { kQuit = 13, kLeaveGame = 22, kUsers = 29, kNewUser = 30, kDeleteUser = 31, kRenameUser = 32, kNewUserWrong = 33, kRenameWrong = 34, kCloudUpload = 56 };
 enum Buttons { kYesNo = 1, kOkCancel = 2, kOkOnly = 4 };
-constexpr int kNameDialogSize = 0x198, kPageWidth = 800, kPageHeight = 600;
+constexpr int kPageWidth = 800, kPageHeight = 600;
 const char* const kOk = "[DIALOG_BUTTON_OK]";
 
 void* Ask(App* app, int number, const Text& heading, const Text& words, const Text& foot, int buttons) { return CallVirtual<void*>(app, kAppAsk, number, 1, &heading, &words, &foot, buttons); }
@@ -39,7 +39,7 @@ void Complain(App* app, int number, const char* headingName, const char* wordsNa
     Ask(app, number, heading, words, foot, kOkOnly);
 }
 void* NewNameDialog(App* app, bool renames) {
-    void* const room = Library_New(kNameDialogSize);
+    void* const room = Library_New(sizeof(NameDialog));
     void* const dialog = room ? NameDialog_Construct(room, app, renames) : nullptr;
     PutInMiddle(dialog);
     return dialog;
@@ -61,8 +61,8 @@ REPLACE_VOID(0x455A80, 0, App_ShowCreateUserDialog, edi)
 
 // The terms for the maker of faces: three quarters of the window, in its middle.
 void GameApp_ShowAvatarTermsDialog(App* app) {
-    constexpr int kTerms = 0x34, kTermsDialogSize = 0x1BC;
-    void* const room = Library_New(kTermsDialogSize);
+    constexpr int kTerms = 0x34;
+    void* const room = Library_New(sizeof(AvatarTermsDialog));
     void* const dialog = room ? AvatarTermsDialog_Construct(room, app) : nullptr;
     const int width = app->width, height = app->height;
     CallVirtual<void>(dialog, kWidgetPlace, width / 8, height / 8, width - width / 4, height - height / 4);

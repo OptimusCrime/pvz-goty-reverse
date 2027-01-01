@@ -13,7 +13,6 @@ namespace {
 constexpr std::uint32_t kServiceStart = 0x6D547C, kServiceClient = 0x6D5490;  // of Steam
 constexpr int kSetWarnings = 0x54, kStep1Prepare = 0xC4, kStep2Run = 0xC0, kStep3End = 0xA8, kDeleteApp = 0x44;  // places in the tables of functions
 constexpr int kFolderOfFiles = 0x98;
-constexpr std::size_t kAppSize = 0xA18;
 constexpr int kNoWindow = 0, kPlainBox = 0;
 constexpr GameTextAt kNoServiceHeading{0x6F9530};
 constexpr GameTextAt kNoServiceWords{0x6F953C};
@@ -44,7 +43,7 @@ int Game_Main(void*, void*, char*, int) {
         CallVirtual<void>(windows::Call<void*>(kServiceClient), kSetWarnings, PLACE_OF(0x523660, IgnoreWarning));
     } else windows::Call<int>(windows::kMessageBox, kNoWindow, kNoServiceWords.Letters(), kNoServiceHeading.Letters(), kPlainBox);
     HandOverTables();
-    g_app = GameApp_Construct(static_cast<App*>(Library_New(kAppSize)));
+    g_app = GameApp_Construct(static_cast<App*>(Library_New(sizeof(App))));
     const bool isAbove = !IsThere(LocalText(kResourceList)) && IsThere(LocalText(kResourceListAbove));
     String_AssignC(reinterpret_cast<Text*>(reinterpret_cast<char*>(g_app) + kFolderOfFiles), isAbove ? ".." : ".");
     CallVirtual<void>(g_app, kStep1Prepare);

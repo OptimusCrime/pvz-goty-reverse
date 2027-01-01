@@ -12,12 +12,12 @@ Text* Text_FormatCount(Text* result, int count, const char* one, const char* man
 void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode);
 
 namespace {
-constexpr int kViewStarts = 1500, kHouse = 220, kLettersKind = 70, kGroupBite = 5, kGroupScream = 85, kDialogSize = 0x190, kDialog = 17;
+constexpr int kViewStarts = 1500, kHouse = 220, kLettersKind = 70, kGroupBite = 5, kGroupScream = 85, kDialog = 17;
 
 AnimationTrack& Letters(Animation& animation, const char* track) { return animation.tracks[Reanim_TrackNumber(&animation, track)]; }
 
 void* NewWindow(const Text* text, int hasButton) {
-    void* const place = Library_New(kDialogSize);
+    void* const place = Library_New(sizeof(GameOverDialog));
     return place ? GameOverDialog_Construct(place, text, hasButton) : nullptr;
 }
 void ShowWindow(Intro* intro) {
@@ -34,7 +34,7 @@ void ShowWindow(Intro* intro) {
         CallVirtual<void>(app, kAppAddDialog, kDialog, window);
         return;
     }
-    void* const place = Library_New(kDialogSize);
+    void* const place = Library_New(sizeof(GameOverDialog));
     if (place) {
         const OwnText nothing(g_textNothing);
         window = GameOverDialog_Construct(place, &nothing, 0);

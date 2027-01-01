@@ -26,10 +26,10 @@ VARIABLE(Picture*, g_gardenShopLit, 0x72F780)
 VARIABLE(Picture*, g_storeKey, 0x72ECF8)
 enum BoardButton { kMenu = 0, kSecond = 1 };
 constexpr int kMostThings = 1024, kMostMowers = 32, kMostGridItems = 128;
-constexpr std::size_t kMessageSize = 0x31C, kIntroSize = 0x4C, kChallengeSize = 0xBC, kBankSize = 0x350, kFontSize = 0x20;
+constexpr int kFontSize = 0x20;
 
 void*& FontOf(Board* board) { return board->testFont; }
-template <class T> T* NewOf(std::size_t size) { return static_cast<T*>(Library_New(static_cast<int>(size))); }
+template <class T> T* NewOf() { return static_cast<T*>(Library_New(static_cast<int>(sizeof(T)))); }
 
 void MakePools(Board* board) {
     StartPool(board->zombies, kMostThings, 0xDF6D, GameText(0x6EBC38));
@@ -103,7 +103,7 @@ void SetCounts(Board* board) {
     board->diamondsEarned = board->gardenPlantsFound = board->chocolateFound = 0;
 }
 Message* NewMessage(App* app) {
-    Message* const message = NewOf<Message>(kMessageSize);
+    Message* const message = NewOf<Message>();
     message->app = app;
     message->timeLeft = message->style = message->nextStyle = 0;
     message->words[0] = message->nextWords[0] = 0;
@@ -175,10 +175,10 @@ Board* Board_Construct(void* place, App* app) {
     Effects_FreeAll(app->effects);
     board->seed = Between(app->mode, Mode::SurvivalFirst, Mode::SurvivalLast) ? Random_GlobalNext() : app->startedSecond;
     board->moneyShown = board->level = 0;
-    board->hand = Pointer_Construct(NewOf<Hand>(sizeof(Hand)));
-    board->glow = reinterpret_cast<Glow*>(HeldPacket_Construct(NewOf<Hand>(sizeof(Glow))));
-    board->bank = SeedBank_Construct(NewOf<Bank>(kBankSize));
-    board->intro = NewOf<Intro>(kIntroSize);
+    board->hand = Pointer_Construct(NewOf<Hand>());
+    board->glow = reinterpret_cast<Glow*>(HeldPacket_Construct(reinterpret_cast<Hand*>(NewOf<Glow>())));
+    board->bank = SeedBank_Construct(NewOf<Bank>());
+    board->intro = NewOf<Intro>();
     Intro_Construct(board->intro);
     MakeSquares(board);
     SetStart(board);
@@ -196,7 +196,7 @@ Board* Board_Construct(void* place, App* app) {
     board->lesson = Lesson::None;
     board->lessonTime = -1;
     board->lessonArrow = 0;
-    board->challenge = Challenge_Construct(NewOf<Challenge>(kChallengeSize));
+    board->challenge = Challenge_Construct(NewOf<Challenge>());
     AsWidget(board)->cutsToSize = false;
     board->testView = 0;
     MakeButtons(board, app->mode);

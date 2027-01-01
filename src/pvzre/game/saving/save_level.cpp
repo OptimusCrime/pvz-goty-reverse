@@ -87,12 +87,11 @@ void SavedLevel_Sync(Board* board, SavedFile* file) {
         if (file->reading) trail->pool = trails;
     }
 
-    constexpr int kGlowSize = 0x2C, kMessageSize = 0x31C, kChallengeSize = 0xBC;  // the last two have more behind that
     SyncBytes(board->hand, sizeof(Hand), file);
-    SyncBytes(board->glow, kGlowSize, file);
-    SyncBytes(board->message, kMessageSize, file);
+    SyncBytes(board->glow, sizeof(Glow), file);
+    SyncBytes(board->message, sizeof(Message), file);
     SyncBytes(board->bank, sizeof(Bank), file);
-    SyncBytes(board->challenge, kChallengeSize, file);
+    SyncBytes(board->challenge, sizeof(Challenge), file);
     SyncBytes(board->app->music, sizeof(Music), file);
     std::uint32_t mark = kLevelMark;
     SyncNumber(&mark, file);

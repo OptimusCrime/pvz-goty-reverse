@@ -334,9 +334,8 @@ struct Challenge {
     int vases;                                // 0xb0
     int untilDrops;                           // 0xb4: rain
     int line;                                 // 0xb8: what the tree says
-    char unknownBC[0x44];
 };
-static_assert(In32Bits(sizeof(Challenge) == 0x100));
+static_assert(In32Bits(sizeof(Challenge) == 0xbc));
 
 struct Zombie {
     App* app;                                 // 0x0
@@ -636,9 +635,8 @@ struct Message {
     int letterTime;                           // 0x294
     char nextWords[128];                      // 0x298: shown when this one is over
     int nextStyle;                            // 0x318
-    char unknown31C[0x60];
 };
-static_assert(In32Bits(sizeof(Message) == 0x37c));
+static_assert(In32Bits(sizeof(Message) == 0x31c));
 struct Intro {
     App* app;                                 // 0x0
     Board* board;                             // 0x4

@@ -3,6 +3,8 @@
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
+#include "game/screens/menu_shared.h"
+#include "game/screens/credits_shared.h"
 
 namespace pvzre {
 bool App_AdventureDone(App* app);
@@ -48,7 +50,7 @@ void GameApp_ShowMainMenu(App* app) {
         DeleteLater(app, app->mainMenu);
     }
     app->state = AppState::Menu;
-    app->mainMenu = static_cast<MainMenu*>(MainMenu_Construct(Library_New(0x170), app));
+    app->mainMenu = static_cast<MainMenu*>(MainMenu_Construct(Library_New(sizeof(MainMenu)), app));
     PlaceWidget(app->mainMenu, 0, 0, kMenuWidth, kMenuHeight);
     AddToWindow(app, app->mainMenu);
     PutBehind(app, app->mainMenu);
@@ -58,7 +60,7 @@ REPLACE_VOID(0x454630, 0, GameApp_ShowMainMenu, ecx)
 
 void GameApp_ShowBoard(App* app) {
     App_RemoveBoard(app);
-    app->board = Board_Construct(Library_New(0x57D8), app);
+    app->board = Board_Construct(Library_New(sizeof(Board)), app);
     FillWindow(app, app->board);
     AddToWindow(app, app->board);
     PutBehind(app, app->board);
@@ -67,7 +69,7 @@ void GameApp_ShowBoard(App* app) {
 REPLACE_VOID(0x454260, 0, GameApp_ShowBoard, ecx)
 
 void GameApp_ShowSeedChooser(App* app) {
-    app->seedChooser = SeedChooser_Construct(Library_New(0xD58));
+    app->seedChooser = SeedChooser_Construct(Library_New(sizeof(SeedChooser)));
     FillWindow(app, app->seedChooser);
     AddToWindow(app, app->seedChooser);
     PutBehind(app, app->seedChooser);
@@ -76,7 +78,7 @@ REPLACE_VOID(0x454B00, 0, GameApp_ShowSeedChooser, esi)
 
 void GameApp_ShowAwardScreen(App* app, int kind, bool achievements) {
     app->state = AppState::Award;
-    app->awardScreen = static_cast<AwardScreen*>(AwardScreen_Construct(Library_New(0xDC), app, kind, achievements));
+    app->awardScreen = static_cast<AwardScreen*>(AwardScreen_Construct(Library_New(sizeof(AwardScreen)), app, kind, achievements));
     FillWindow(app, app->awardScreen);
     AddToWindow(app, app->awardScreen);
     PutBehind(app, app->awardScreen);
@@ -86,7 +88,7 @@ REPLACE_VOID(0x454760, 8, GameApp_ShowAwardScreen, esi, s0, s1)
 
 void GameApp_ShowCreditScreen(App* app) {
     app->state = AppState::Credits;
-    app->credits = static_cast<CreditScreen*>(CreditScreen_Construct(Library_New(0x1B60), app));
+    app->credits = static_cast<CreditScreen*>(CreditScreen_Construct(Library_New(sizeof(CreditScreen)), app));
     FillWindow(app, app->credits);
     AddToWindow(app, app->credits);
     PutBehind(app, app->credits);
@@ -96,7 +98,7 @@ REPLACE_VOID(0x454870, 0, GameApp_ShowCreditScreen, esi)
 
 void GameApp_ShowChallengeScreen(App* app, int page) {
     app->state = AppState::GameChoice;
-    app->challengeScreen = static_cast<ChallengeScreen*>(ChallengeScreen_Construct(Library_New(0x1FC), app, page));
+    app->challengeScreen = static_cast<ChallengeScreen*>(ChallengeScreen_Construct(Library_New(sizeof(ChallengeScreen)), app, page));
     FillWindow(app, app->challengeScreen);
     AddToWindow(app, app->challengeScreen);
     PutBehind(app, app->challengeScreen);
@@ -106,7 +108,7 @@ REPLACE_VOID(0x454970, 4, GameApp_ShowChallengeScreen, esi, s0)
 
 // Opened at a zombie's card, or with none (-1) at the first page.
 AlmanacScreen* GameApp_ShowAlmanacScreen(App* app, ZombieKind zombie) {
-    AlmanacScreen* const almanac = AlmanacScreen_Construct(Library_New(0x910), app);
+    AlmanacScreen* const almanac = AlmanacScreen_Construct(Library_New(sizeof(AlmanacScreen)), app);
     AddDialog(app, kAlmanac, almanac);
     GiveFocus(app, almanac);
     if (zombie != kNoZombie) {
@@ -118,7 +120,7 @@ AlmanacScreen* GameApp_ShowAlmanacScreen(App* app, ZombieKind zombie) {
 REPLACE(0x454EC0, 0, GameApp_ShowAlmanacScreen, edi, ebx)
 
 StoreScreen* GameApp_ShowStoreScreen(App* app) {
-    StoreScreen* const store = StoreScreen_Construct(Library_New(0x250), app);
+    StoreScreen* const store = StoreScreen_Construct(Library_New(sizeof(StoreScreen)), app);
     AddDialog(app, kStore, store);
     GiveFocus(app, store);
     return store;
@@ -126,7 +128,7 @@ StoreScreen* GameApp_ShowStoreScreen(App* app) {
 REPLACE(0x454A80, 0, GameApp_ShowStoreScreen, edi)
 
 void GameApp_ShowOptionsDialog(App* app, bool fromMenu) {
-    void* const options = OptionsDialog_Construct(Library_New(0x1B0), app, fromMenu);
+    void* const options = OptionsDialog_Construct(Library_New(sizeof(OptionsDialog)), app, fromMenu);
     PlaceInMiddle(options, WidthOf(static_cast<Picture*>(g_optionsPicture)), HeightOf(static_cast<Picture*>(g_optionsPicture)));
     AddDialog(app, kOptions, options);
     GiveFocus(app, options);
@@ -134,7 +136,7 @@ void GameApp_ShowOptionsDialog(App* app, bool fromMenu) {
 REPLACE_VOID(0x454E10, 4, GameApp_ShowOptionsDialog, edi, s0)
 
 void GameApp_ShowContinueDialog(App* app) {
-    void* const dialog = ContinueDialog_Construct(Library_New(0x194), app);
+    void* const dialog = ContinueDialog_Construct(Library_New(sizeof(ContinueDialog)), app);
     PlaceInMiddle(dialog);
     AddDialog(app, kContinue, dialog);
 }
@@ -142,7 +144,7 @@ REPLACE_VOID(0x455040, 0, GameApp_ShowContinueDialog, ebx)
 
 void GameApp_ShowUserDialog(App* app) {
     CloseDialog(app, kUser);
-    void* const dialog = UserDialog_Construct(Library_New(0x1A4), app);
+    void* const dialog = UserDialog_Construct(Library_New(sizeof(UserDialog)), app);
     PlaceInMiddle(dialog);
     AddDialog(app, kUser, dialog);
     GiveFocus(app, dialog);
@@ -150,7 +152,7 @@ void GameApp_ShowUserDialog(App* app) {
 REPLACE_VOID(0x4558F0, 0, GameApp_ShowUserDialog, edi)
 
 void* GameApp_NewDialog(App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
-    void* const dialog = BaseDialog_Construct(Library_New(0x18C), app, number, modal, heading, words, foot, buttons);
+    void* const dialog = BaseDialog_Construct(Library_New(sizeof(BaseDialog)), app, number, modal, heading, words, foot, buttons);
     PlaceInMiddle(dialog);
     return dialog;
 }

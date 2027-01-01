@@ -126,7 +126,7 @@ void SayLine(Intro* intro, int line) {
 
 void Upsell_ShowModeScreen(Intro* intro) {
     Board_ClearObjects(intro);
-    void* const place = Library_New(0x1FC);
+    void* const place = Library_New(sizeof(ChallengeScreen));
     intro->upsell = place ? ChallengeScreen_Construct(place, intro->app, 1) : nullptr;
 }
 REPLACE_VOID(0x4441E0, 0, Upsell_ShowModeScreen, ecx)

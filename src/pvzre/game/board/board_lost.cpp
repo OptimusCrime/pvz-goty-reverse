@@ -20,7 +20,7 @@ void Board_CheatSweets(Board* board, bool on);
 void Board_CheatDance(Board* board, bool on);
 
 namespace {
-constexpr int kLostDialog = 17, kDialogSlot = 0x12C, kDialogSize = 0x190, kLetters = 70;
+constexpr int kLostDialog = 17, kDialogSlot = 0x12C, kLetters = 70;
 constexpr int kStyleTyped = 13;
 
 // Only the one that got in is left near the house.
@@ -72,7 +72,7 @@ bool TextOfLoss(Board* board, Text* text) {
 }
 void ShowLoss(Board* board, Text* text) {
     App* app = board->app;
-    void* memory = Library_New(kDialogSize);
+    void* memory = Library_New(sizeof(GameOverDialog));
     void* dialog = memory ? GameOverDialog_Construct(memory, text, 1) : nullptr;
     CallVirtual<void>(app, kDialogSlot, kLostDialog, dialog);
     Music_Stop(board->app->music);

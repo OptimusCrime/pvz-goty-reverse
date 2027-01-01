@@ -64,8 +64,7 @@ namespace screens_slot { constexpr int kAdd = 0xC, kFocus = 0x20; }
 namespace at {
 constexpr int kCardLists[] = {0xD4, 0xD8, 0xDC, 0xE0};
 }
-constexpr int kSoundKinds = 104, kSoundVoices = 110, kSoundVoiceSize = 0xA4;
-constexpr int kTitleSize = 0xE0, kMusicSize = 0x4C, kCardPicturesSize = 0x188;
+constexpr int kSoundKinds = 104, kSoundVoices = 110;
 
 // How far the title's bar moves for one thing of a group, and for what is loaded beside the groups.
 struct LoadGroup { std::uintptr_t name; int step; };
@@ -101,7 +100,7 @@ int Setting(App* app, std::uintptr_t name, int otherwise) {
 }
 
 void ShowTitle(App* app) {
-    auto* const title = static_cast<TitleScreen*>(TitleScreen_Construct(Library_New(kTitleSize), app));
+    auto* const title = static_cast<TitleScreen*>(TitleScreen_Construct(Library_New(sizeof(TitleScreen)), app));
     app->title = title;
     CallVirtual<void>(title, screen_slot::kResize, 0, 0, app->width, app->height);
     CallVirtual<void>(app->windows, screens_slot::kAdd, app->title);
@@ -166,9 +165,9 @@ void GameApp_Init(App* app) {
     app->mostSeconds = Setting(app, 0x6F144C, kSeconds);
     ShowTitle(app);
 
-    app->music = Music_Construct(Library_New(kMusicSize));
-    char* const voices = static_cast<char*>(Library_New(kSoundVoices * kSoundVoiceSize));
-    for (int i = 0; i < kSoundVoices; ++i) Sound_Construct(voices + i * kSoundVoiceSize);
+    app->music = Music_Construct(Library_New(sizeof(Music)));
+    char* const voices = static_cast<char*>(Library_New(kSoundVoices * static_cast<int>(sizeof(SoundVoices))));
+    for (int i = 0; i < kSoundVoices; ++i) Sound_Construct(voices + i * static_cast<int>(sizeof(SoundVoices)));
     app->sounds = reinterpret_cast<SoundVoices*>(voices);
     app->effects = static_cast<Effects*>(Library_New(sizeof(Effects)));
     *app->effects = {};
@@ -217,7 +216,7 @@ void GameApp_LoadingThread(App* app) {
     PoolEffect_Load(app->poolSurface);
     app->garden = static_cast<Garden*>(Library_New(sizeof(Garden)));
     *app->garden = {g_newRecordsApp, nullptr, 0};
-    void* const cards = Library_New(kCardPicturesSize);
+    void* const cards = Library_New(sizeof(CardPictures));
     static_cast<CardPictures*>(cards)->copied = {};
     app->smallPictures = cards;
     AlmanacCard_Construct477d20(static_cast<CardPictures*>(cards));

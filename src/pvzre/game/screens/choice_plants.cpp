@@ -57,7 +57,7 @@ void OpenCopying(SeedChooser* chooser) {
     App* const app = chooser->app;
     if (chooser->chosen == chooser->board->bank->count) return;
     Tap(chooser);
-    void* const place = Library_New(0x194);
+    void* const place = Library_New(sizeof(CopySeedDialog));
     void* const dialog = place ? CopySeedDialog_Construct(place) : nullptr;
     CallVirtual<void>(app, kAppAddDialog, static_cast<Dialog*>(dialog)->id, dialog);
     const int width = static_cast<Dialog*>(dialog)->place.width, height = static_cast<Dialog*>(dialog)->place.height;
