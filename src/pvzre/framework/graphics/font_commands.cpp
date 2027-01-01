@@ -298,7 +298,6 @@ bool AddSettings(Line& line) {
 
 // The picture stands beside the description. It is looked for without the program's other places for files.
 bool SetPicture(Line& line) {
-    constexpr int kOtherPlaces = 0x574;
     FontLayer* layer;
     OwnText file;
     if (!line.Layer(&layer) || !Parser_DataToText(line.data, line.Part(2), &file)) return line.wrongType = true;
@@ -309,7 +308,7 @@ bool SetPicture(Line& line) {
         String_CopyForPath(&name, &file);
         File_GetPathFrom(&path, &name, &folder);
     }
-    bool& otherPlaces = reinterpret_cast<bool*>(g_newRecordsApp)[kOtherPlaces];
+    bool& otherPlaces = g_newRecordsApp->keepsPictures;
     const bool before = otherPlaces;
     otherPlaces = false;
     bool isNew;

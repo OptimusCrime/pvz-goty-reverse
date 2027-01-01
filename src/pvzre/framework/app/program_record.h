@@ -8,7 +8,7 @@ namespace pvzre {
 struct ResourceManager; struct Dialog; struct WidgetManager; struct DrawDevice;
 namespace base {  // parts of the program
 using Measures = Rect;
-struct Shape { int across, down; };  // of a screen, as 4 to 3
+struct Shape { int across, down; bool operator==(const Shape&) const = default; };  // of a screen, as 4 to 3
 struct WindowsMessage { void* window; std::uint32_t kind; std::uintptr_t what, place; std::uint32_t time; int x, y; };
 struct SharedPicture { void* picture; int users; };
 struct PictureName { Text name, variant; };
@@ -46,12 +46,11 @@ struct Program {
     bool commandLineRead;                     // 0xf2
     bool unknownF3;                           // 0xf3
     bool unknownF4;                           // 0xf4
-    bool unknownF5;                           // 0xf5
+    bool allLetters;                          // 0xf5: fields to write in also take letters above 0x7F
     void* onlyOneLock;                        // 0xf8
     bool onlyOne;                             // 0xfc
     std::uint32_t alreadyRunning;             // 0x100
-    char section;                             // 0x104
-    char unknown105[0x17];
+    CriticalSection section;                  // 0x104
     bool hasInternet;                         // 0x11c
     char letters[0x200];                      // 0x11d: which byte stands for which letter
     WidgetManager* windows;                   // 0x320
@@ -131,7 +130,7 @@ struct Program {
     bool running;                             // 0x53d
     bool active;                              // 0x53e
     bool minimized;                           // 0x53f
-    bool unknown540;                          // 0x540
+    bool drawsNoMore;                         // 0x540
     bool windowDisabled;                      // 0x541
     bool focused;                             // 0x542
     int drawingTimeAll;                       // 0x544
@@ -197,12 +196,12 @@ struct Program {
     bool changed3d;                           // 0x666
     bool asks3d;                              // 0x667
     bool chose3d;                             // 0x668
-    int unknown66C;                           // 0x66c
-    int unknown670;                           // 0x670
+    int leastCardMemory;                      // 0x66c
+    int wantedCardMemory;                     // 0x670
     bool keepsShape;                          // 0x674
     bool centred;                             // 0x675
-    int area[4];                              // 0x678: of the picture in the window
-    bool unknown688;                          // 0x688
+    Rect area;                                // 0x678: of the picture in the window
+    bool hasShape;                            // 0x688
     base::Shape shape;                              // 0x68c
     misc::Map<WideText> texts;          // 0x694
     misc::Map<bool> switches;                 // 0x6b4

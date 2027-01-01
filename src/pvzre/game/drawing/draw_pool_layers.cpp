@@ -1,4 +1,5 @@
 // The water of the pool: three layers on a net of 15 by 5 fields whose knots drift in waves; the third is the light (re/drawing.md).
+#include "framework/graphics/blit_surface.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
@@ -87,7 +88,6 @@ void SetBeyond(void* device, Beyond how) {
         D3DInterface_CheckResult(result, GameText(0x6F2E44));
     }
 }
-template <class T> T& Field(void* record, int at) { return *reinterpret_cast<T*>(static_cast<char*>(record) + at); }
 }  // namespace
 }  // namespace drawing
 
@@ -104,7 +104,7 @@ void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night) {
     constexpr struct { int column, row; } kCorners[kCornersPerField] = {{0, 0}, {0, 1}, {1, 1}, {0, 0}, {1, 1}, {1, 0}};
     static_assert(kCornersPerField == 6);
     Corner triangles[kLayers][kTrianglesPerLayer][3];
-    const Rect& clip = *reinterpret_cast<const Rect*>(g->look);
+    const Rect& clip = g->clip;
     for (int layer = 0; layer < kLayers; ++layer) {
         Corner* corner = triangles[layer][0];
         for (int column = 0; column < kColumns; ++column)
@@ -115,11 +115,10 @@ void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night) {
     Graphics_DrawTrianglesTex(g, night ? kShadingNight() : kShading(), triangles[kShade], kTrianglesPerLayer);
 
     PoolEffect_MakeCaustics(effect);
-    void* const surface = Field<void*>(g->target, 0x6C);
-    void* const card = Field<void*>(surface, 0x30);
-    SetBeyond(Field<void*>(card, 0x20), Beyond::Repeats);
+    const graphics::D3DInterface* const card = AllOf(static_cast<SurfacePicture*>(g->target)->screen).card;
+    SetBeyond(card->device, Beyond::Repeats);
     Graphics_DrawTrianglesTex(g, effect->light, triangles[kLight], kTrianglesPerLayer);
-    SetBeyond(Field<void*>(card, 0x20), Beyond::Ends);
+    SetBeyond(card->device, Beyond::Ends);
 }
 REPLACE_VOID(0x4712B0, 12, PoolEffect_Draw, s0, s1, s2)
 }  // namespace pvzre

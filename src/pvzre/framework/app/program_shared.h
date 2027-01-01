@@ -4,6 +4,7 @@
 #include "layout.h"
 #include "framework/app/program_record.h"
 #include "framework/app/recorded.h"
+#include "framework/graphics/direct3d_shared.h"
 #include "game_data.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/parse_elements.h"
@@ -17,35 +18,7 @@ using namespace base;
 using WindowManager = WidgetManager;
 using DialogMap = misc::Map<Dialog*, std::intptr_t>;
 struct PropertiesParser;
-struct DrawDevice {
-    char unknown0[0x34];
-    struct CardCheck* card;                   // 0x34
-    bool is3d;                                // 0x38
-    char unknown39[0x3];
-    char section;                             // 0x3c: a lock of Windows
-    char unknown3D[0x1b];
-    void* surface;                            // 0x58
-    void* directDraw;                         // 0x5c
-    char unknown60[0x8];
-    void* shown;                              // 0x68: the surface that stands on the screen
-    char unknown6C[0x10];
-    int width;                                // 0x7c
-    int height;                               // 0x80
-    char unknown84[0x1c];
-    int screenWidth;                          // 0xa0
-    int screenHeight;                         // 0xa4
-    char unknownA8[0x8];
-    Measures area;                            // 0xb0
-    char unknownC0[0x4];
-    int refreshRate;                          // 0xc4
-    std::uint32_t pictureTime;                // 0xc8
-    char unknownCC[0xc54];
-    int cursorNext[2];                        // 0xd20
-    int cursorAt[2];                          // 0xd28
-    char unknownD30[0x18];
-    Text error;                               // 0xd48
-};
-static_assert(In32Bits(sizeof(DrawDevice) == 0xd64));
+struct DrawDevice : graphics::DDInterface {};  // as the program sees it
 
 // What a recording holds besides the mouse: long commands, five bits.
 enum class Recorded : int { LoadingEnded = 9, Buffer = 0xF, RegistryRead = 0xB, RegistryWritten = 0xC, FileThere = 0xE, FileWritten = 0x10, Bytes = 0x12, RefreshRate = 0x17, Nothing = 0x1F };

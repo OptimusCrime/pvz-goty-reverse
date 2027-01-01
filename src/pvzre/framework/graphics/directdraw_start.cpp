@@ -63,8 +63,8 @@ void Measure(DDInterface* drawing, void* window, bool inWindow) {
     Edges inside;
     CallWindows(WindowsCall::Inside, window, &inside);
     drawing->window = window;
-    drawing->width = OfApp<int>(drawing, AppField::Width);
-    drawing->height = OfApp<int>(drawing, AppField::Height);
+    drawing->width = drawing->app->width;
+    drawing->height = drawing->app->height;
     Ratio_Set(&drawing->proportion, drawing->width, drawing->height);
     drawing->screenWidth = CallWindows(WindowsCall::Measure, kScreenWidth);
     drawing->screenHeight = CallWindows(WindowsCall::Measure, kScreenHeight);
@@ -73,15 +73,15 @@ void Measure(DDInterface* drawing, void* window, bool inWindow) {
     drawing->fullHeight = drawing->height;
     drawing->fullProportion = drawing->proportion;
     drawing->shown = {0, 0, drawing->width, drawing->height};
-    OfApp<Rect>(drawing, AppField::Area) = drawing->shown;
-    drawing->wantedBits = OfApp<int>(drawing, AppField::ColourBits);
+    drawing->app->area = drawing->shown;
+    drawing->wantedBits = drawing->app->colourBits;
     drawing->inWindow = inWindow;
     drawing->cursorShown = false;
 }
 
 // The window becomes as wide as the wanted proportion says, about the same middle.
 void WidenWindow(DDInterface* drawing, void* window) {
-    const Proportion wanted = OfApp<Proportion>(drawing, AppField::Shape);
+    const Proportion wanted = drawing->app->shape;
     drawing->hasEdges = true;
     drawing->fullWidth = drawing->height * wanted.across / wanted.down;
     drawing->fullHeight = drawing->height;
@@ -100,7 +100,7 @@ void WidenWindow(DDInterface* drawing, void* window) {
     CallWindows(WindowsCall::WithFrame, &place, facts.style, 0, facts.moreStyle);
     CallWindows(WindowsCall::MoveWindow, window, std::max(place.left, 0), std::max(place.top, 0), place.right - place.left, place.bottom - place.top, 0);
 
-    if (OfApp<bool>(drawing, AppField::KeepsShape)) {
+    if (drawing->app->keepsShape) {
         drawing->width = drawing->fullWidth;
         drawing->height = drawing->fullHeight;
         drawing->proportion = drawing->fullProportion;
@@ -114,7 +114,7 @@ void FitToScreen(DDInterface* drawing) {
     drawing->fullWidth = drawing->screenWidth;
     drawing->fullHeight = drawing->screenHeight;
     drawing->fullProportion = drawing->screenProportion;
-    if (OfApp<bool>(drawing, AppField::KeepsShape)) {
+    if (drawing->app->keepsShape) {
         const Proportion own = drawing->proportion, full = drawing->fullProportion;
         const bool isWider = full.across * own.down / full.down > own.across || full.across > own.across * full.down / own.down;
         if (isWider) drawing->proportion = full;
@@ -146,9 +146,9 @@ SurfaceDescription DescribePrimary(const DDInterface* drawing, int flags, int ab
 }
 
 DrawingStart StartInWindow(DDInterface* drawing, void* window) {
-    const Proportion& wanted = OfApp<Proportion>(drawing, AppField::Shape);
+    const Proportion& wanted = drawing->app->shape;
     Tell(Words::Shape, wanted.across, wanted.down, {});
-    if (OfApp<bool>(drawing, AppField::HasShape) && drawing->proportion != wanted) WidenWindow(drawing, window);
+    if (drawing->app->hasShape && drawing->proportion != wanted) WidenWindow(drawing, window);
     Tell(Words::Window, drawing->fullWidth, drawing->fullHeight, drawing->fullProportion);
     CallDirectX(drawing->oldDirectDraw, kSetCooperation, window, kOrdinaryWindow);
 
@@ -182,7 +182,7 @@ DrawingStart StartOnScreen(DDInterface* drawing, void* window) {
     }
     if (!MakeDrawing(drawing, Words::ScreenDrawing)) return DrawingStart::NoSurface;
     if (!KeepInside(drawing, window, Words::ScreenClipper)) return DrawingStart::Failed;
-    if (!OfApp<bool>(drawing, AppField::HasBorder)) CallDirectX(drawing->oldDirectDraw, kShowOrdinarySurface);
+    if (!drawing->app->hasBorder) CallDirectX(drawing->oldDirectDraw, kShowOrdinarySurface);
     return DrawingStart::Fine;
 }
 
@@ -190,7 +190,7 @@ DrawingStart StartOnScreen(DDInterface* drawing, void* window) {
 void AskFrequency(DDInterface* drawing) {
     constexpr int kLeast = 60, kMost = 100, kMillisecondsPerSecond = 1000;
     const auto use = [&](int frequency) {
-        OfApp<bool>(drawing, AppField::TooSlow) = true;
+        drawing->app->tooSlow = true;
         drawing->frequency = frequency;
     };
     const int answer = CallDirectX(drawing->oldDirectDraw, kAskFrequency, &drawing->frequency);

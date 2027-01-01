@@ -26,7 +26,8 @@ struct RoundFlags {
 };
 struct KeptFlags { RoundFlags* flags; int inFront, behind; };  // what they were before a widget changed them
 
-struct Widget {
+// What a widget and the manager of all have in common.
+struct WidgetContainer {
     void* table;
     Chain<Widget*> children;         // from back to front, by layer
     WidgetManager* manager;
@@ -39,6 +40,9 @@ struct Widget {
     bool seeThrough, cutsToSize;
     FlagChange flagChange;
     int overlayOrder, layer;
+};
+static_assert(In32Bits(sizeof(WidgetContainer) == 0x64));
+struct Widget : WidgetContainer {
     bool visible, takesMouse, disabled, focused, pressed, mouseOver, partlySeeThrough;
     Row<Colour> colours;
     int insetLeft, insetTop, insetRight, insetBottom;
@@ -55,21 +59,17 @@ constexpr int kKeys = 0xFF, kKeyTab = 9, kKeyShift = 0x10, kKeyControl = 0x11;
 constexpr int kNoOverlay = 0x7FFFFFFF;
 
 struct WidgetManager {
-    union {
-        Widget root;                          // 0x0: only the fields before 0x64 are the same
-        struct {
-            char unknown0[0x64];
-            Widget* tabWidget;                // 0x64
-            Graphics* drawingOn;              // 0x68
-            App* app;                         // 0x6c
-            void* picture;                    // 0x70
-            char unknown74[0x8];
-            Widget* popup;                    // 0x7c
-            Row<Overlay> overlays;            // 0x80
-            int firstOverlay;                 // 0x98
-            bool windowActive;                // 0x9c
-        };
-    };
+    WidgetContainer root;                     // 0x0
+    Widget* tabWidget;                        // 0x64
+    Graphics* drawingOn;                      // 0x68
+    App* app;                                 // 0x6c
+    void* picture;                            // 0x70
+    char unknown74[0x4];
+    bool unknown78;                           // 0x78
+    Widget* popup;                            // 0x7c
+    Row<Overlay> overlays;                    // 0x80
+    int firstOverlay;                         // 0x98
+    bool windowActive;                        // 0x9c
     Widget* focus;                            // 0xa0
     Widget* pressed;                          // 0xa4
     Widget* under;                            // 0xa8

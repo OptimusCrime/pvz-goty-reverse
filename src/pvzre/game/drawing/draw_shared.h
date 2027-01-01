@@ -10,13 +10,12 @@ namespace pvzre {
 inline MemoryPicture& CellsOf(void* picture) { return *static_cast<MemoryPicture*>(picture); }
 
 // The state of a page behind its place (re/drawing.md): the clip rectangle, the colour and its switch, how colours are laid over what is there.
-constexpr int kClipAt = 0, kColourAt = 4, kModeAt = 9;
 constexpr int kLaidOver = 0, kAdded = 1;
-inline const Rect& ClipOf(const Graphics& g) { return *reinterpret_cast<const Rect*>(&g.look[kClipAt]); }
-inline const Colour& ColourOf(const Graphics& g) { return *reinterpret_cast<const Colour*>(&g.look[kColourAt]); }
-inline int ModeOf(const Graphics& g) { return g.look[kModeAt]; }
-inline bool IsTinted(const Graphics& g) { return reinterpret_cast<const char*>(&g)[0x48] != 0; }
-inline bool IsSmoothed(const Graphics& g) { return reinterpret_cast<const char*>(&g)[0x4B] != 0; }
+inline const Rect& ClipOf(const Graphics& g) { return g.clip; }
+inline const Colour& ColourOf(const Graphics& g) { return g.colour; }
+inline int ModeOf(const Graphics& g) { return g.mode; }
+inline bool IsTinted(const Graphics& g) { return g.colorizeImages; }
+inline bool IsSmoothed(const Graphics& g) { return g.linearBlend; }
 inline const Colour& TintOf(const Graphics& g) { return IsTinted(g) ? ColourOf(g) : g_white; }
 
 

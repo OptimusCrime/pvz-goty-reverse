@@ -15,13 +15,12 @@ inline void Choose_BltInMemory(SurfacePicture* ground, Picture* source, int x, i
 void Card_CopySurface(SurfacePicture* ground, SurfacePicture* source, int x, int y, const Rect& part);
 
 namespace {
-template <class T> T FieldOf(const void* record, int at) { return *reinterpret_cast<const T*>(static_cast<const char*>(record) + at); }
-bool Is3D(const ScreenInterface* screen) { return FieldOf<bool>(screen, 0x38); }
+bool Is3D(const ScreenInterface* screen) { return AllOf(screen).usesCard; }
 // Such a ground has see-through pixels that a surface can not keep, or the card is busy with 3D.
 bool BelongsInMemory(const SurfacePicture* ground) {
     return ground->staysInMemory || ground->isPartlyClear || (ground->hasClearPixels && !ground->hasKeyColour) || Is3D(ground->screen);
 }
-bool IsFrontOrBack(const SurfacePicture* ground) { return ground == FieldOf<SurfacePicture*>(ground->screen, 0xD44) || ground == FieldOf<SurfacePicture*>(ground->screen, 0xD40); }
+bool IsFrontOrBack(const SurfacePicture* ground) { return ground == AllOf(ground->screen).cursorImages[1] || ground == AllOf(ground->screen).cursorImages[0]; }
 }  // namespace
 
 bool DDImage_PolyFill3D(SurfacePicture* ground, const Shift* corners, int count, const Rect* clip, const Colour* colour, BlitMode mode, int x, int y, bool) {
@@ -47,7 +46,7 @@ void DDImage_Blt(SurfacePicture* ground, Picture* source, int x, int y, const Re
     if (DDImage_CheckImage3D(ground)) {
         void* const card = CardOf(ground->screen);
         SurfacePicture* const onSurface = AsSurfacePicture(source);
-        const bool hasBegunScene = FieldOf<int>(card, 0x78) != 0;  // from then on the card can not copy surfaces
+        const bool hasBegunScene = static_cast<const graphics::D3DInterface*>(card)->transforms.count != 0;  // from then on the card can not copy surfaces
         if (onSurface && onSurface->surface && !hasBegunScene && mode == BlitMode::over && IsSame(*colour, g_white) && !onSurface->isPartlyClear) Card_CopySurface(ground, onSurface, x, y, *part);
         else D3DInterface_Blt(card, source, static_cast<float>(x), static_cast<float>(y), part, colour, mode, false);
         return;

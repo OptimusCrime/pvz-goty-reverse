@@ -52,8 +52,8 @@ struct GraphicsCopy : Graphics {
     GraphicsCopy(const GraphicsCopy&) = delete;
     ~GraphicsCopy() { Graphics_Destruct(this); }
 };
-inline float& ScaleX(Graphics& g) { return reinterpret_cast<float&>(g.clip[0]); }
-inline float& ScaleY(Graphics& g) { return reinterpret_cast<float&>(g.clip[1]); }
+inline float& ScaleX(Graphics& g) { return g.scaleX; }
+inline float& ScaleY(Graphics& g) { return g.scaleY; }
 // The page moved to a place.
 inline void MoveBy(Graphics* g, int x, int y) {
     g->x = static_cast<float>(static_cast<double>(x) + g->x);

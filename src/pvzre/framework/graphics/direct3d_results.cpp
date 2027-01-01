@@ -117,9 +117,8 @@ REPLACE(0x56F7A0, 4, D3DTester_CheckCardLists, ecx, s0)
 
 // Tests the card, or takes what an earlier test found. A recording has its own results, those of the computer it was made on.
 void D3DTester_TestOrReadResults(Tester* tester, void* window, void* directDraw) {
-    constexpr int kReplays = 0x581;  // of the program
     char* const app = reinterpret_cast<char*>(g_newRecordsApp);
-    if (!reinterpret_cast<const bool*>(app)[kReplays]) {
+    if (!g_newRecordsApp->replays) {
         tester->hasNewResults = false;
         if (D3DTester_Init(tester, window, directDraw)) D3DTester_TestAll(tester);
         else if (tester->mayKeepResults && !tester->hasNewResults) {

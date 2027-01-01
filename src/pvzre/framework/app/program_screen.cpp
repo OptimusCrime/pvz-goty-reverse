@@ -101,7 +101,7 @@ bool SexyAppBase_DrawDirtyStuff(Program* program) {
     DrawNumbers(program);
     if (program->waitsForScreen && program->inWindow && program->noWaiting) {
         const std::uint32_t passed = Now() - program->shownAt;
-        if (passed < program->device->pictureTime) Call<void>(kSleep, program->device->pictureTime - passed);
+        if (passed < program->device->millisecondsPerFrame) Call<void>(kSleep, program->device->millisecondsPerFrame - passed);
     }
     const std::uint32_t before = Now();
     program->shownAt = before;
@@ -170,7 +170,7 @@ void MakeDevice(Program* program) {
         program->chose3d = true;
     }
     if (is3d) program->chose3d = true;
-    program->device->is3d = is3d;
+    program->device->usesCard = is3d;
 }
 void SayColorsAndEnd(Program* program) {
     {
@@ -200,7 +200,7 @@ void SayFailedAndEnd(Program* program, int answer) {
 void SexyAppBase_MakeWindow(Program* program) {
     enum Answer : int { kGood = 0, kNoScreen = 4, kNoSize = 5, kWrongColors = 6, k3dFailed = 7 };
     constexpr std::uint32_t kAboveAll = 8, kWithoutFrame = 0x90000000;
-    constexpr int kTimerNumber = 100, kForgets3d = 0xBA;  // the second: in the record of the card
+    constexpr int kTimerNumber = 100;
     if (program->window) {
         Remember(program->window, nullptr);
         void* const old = program->window;
@@ -216,7 +216,7 @@ void SexyAppBase_MakeWindow(Program* program) {
     Remember(program->window, program);
     if (!program->device) MakeDevice(program);
     const int answer = SexyAppBase_InitDDInterface(program);
-    if (program->device->card && *(reinterpret_cast<const bool*>(program->device->card) + kForgets3d)) {
+    if (program->device->tester && program->device->tester->works) {
         LocalText name("Is3D");
         SexyAppBase_RegistryEraseValue(program, &name);
     }
@@ -237,7 +237,7 @@ void SexyAppBase_MakeWindow(Program* program) {
     } else if (answer != kGood) SayFailedAndEnd(program, answer);
     bool wasActive = program->active;
     program->active = Call<void*>(kActiveWindow) == program->window;
-    program->unknown540 = false;
+    program->drawsNoMore = false;
     if (program->minimized) {
         if (program->mutesInBack) CallVirtual(program, &ProgramTable::Unmute, true);
         program->minimized = false;

@@ -71,7 +71,7 @@ void DDImage_SetColorKey(SurfacePicture* ground) {
     SurfaceDescription screen{};
     screen.size = sizeof(screen);
     screen.asked = kAsked;
-    void* const card = *reinterpret_cast<void**>(reinterpret_cast<char*>(ground->screen) + 0x60);
+    void* const card = AllOf(ground->screen).primary;
     if (CallForeign<int>(card, kCardDescribe, card, &screen) < 0) return;
     if (screen.pixelBits != 16 && screen.pixelBits != 24 && screen.pixelBits != 32) return;
     const SurfaceLock lock(ground);

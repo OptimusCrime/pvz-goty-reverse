@@ -24,9 +24,6 @@ enum class DrawingStart : int { Fine, Failed, NoDrawing, NoSurface, NoWholeScree
 enum class WindowsCall : std::uintptr_t { Clock = 0x6D508C, MoveWindow = 0x6D52BC, Measure = 0x6D52C0, WithFrame = 0x6D52C4, Inside = 0x6D52D8, About = 0x6D52DC, ToScreen = 0x6D52E4 };
 template <class Result = int, class... Arguments> Result CallWindows(WindowsCall call, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(call), 0, arguments...); }
 
-// What the program itself wants and is told, by place.
-enum class AppField : int { Width = 0xC0, Height = 0xC4, ColourBits = 0xC8, BoxOpen = 0x39C, HasBorder = 0x39D, TooSlow = 0x655, WaitsForScreen = 0x664, NoWaiting = 0x665, KeepsShape = 0x674, Area = 0x678, HasShape = 0x688, Shape = 0x68C };
-template <class T> T& OfApp(const DDInterface* drawing, AppField field) { return *reinterpret_cast<T*>(drawing->app + static_cast<int>(field)); }
 
 struct Edges {
     int left, top, right, bottom;

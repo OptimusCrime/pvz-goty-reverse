@@ -35,11 +35,10 @@ template <class Result, class... Arguments> Result Call(Windows function, Argume
 
 // The window's drawing tools for a while, with the font chosen.
 class WindowTools {
-    static constexpr int kWindow = 0x374;  // of the program
     void* window;
     void* tools;
 public:
-    explicit WindowTools(App* program) : window(*reinterpret_cast<void**>(reinterpret_cast<char*>(program) + kWindow)), tools(Call<void*>(kGetDC, window)) {}
+    explicit WindowTools(App* program) : window(program->window), tools(Call<void*>(kGetDC, window)) {}
     ~WindowTools() { Call<int>(kReleaseDC, window, tools); }
     WindowTools(const WindowTools&) = delete;
     WindowTools& operator=(const WindowTools&) = delete;
@@ -172,10 +171,8 @@ void WriteIntoSurface(const SysFont* font, const Graphics* g, SurfaceImage* targ
     void* const surface = DDImage_GetSurface(target);
     if (!surface) return;
     if (target->locks > 0) CallDirectX(target->surface, kSurfaceUnlock, 0);
-    constexpr int kWidgets = 0x320, kImageOfWidgets = 0x70, kDrawing = 0x3A0;  // of the program
-    char* const program = reinterpret_cast<char*>(g_newRecordsApp);
-    const Image* const screen = *reinterpret_cast<Image**>(*reinterpret_cast<char**>(program + kWidgets) + kImageOfWidgets);
-    if (g->now.target == screen && Program_DrawsByCard(g_newRecordsApp)) D3DInterface_EndDraw((*reinterpret_cast<DDInterface**>(program + kDrawing))->card);
+    const void* const screen = g_newRecordsApp->windows->picture;
+    if (g->now.target == screen && Program_DrawsByCard(g_newRecordsApp)) D3DInterface_EndDraw(reinterpret_cast<DDInterface*>(g_newRecordsApp->device)->card);
     void* tools;
     if (CallDirectX(surface, kSurfaceGetTools, &tools) == 0) {
         void* const before = Call<void*>(kSelectObject, tools, font->handle);

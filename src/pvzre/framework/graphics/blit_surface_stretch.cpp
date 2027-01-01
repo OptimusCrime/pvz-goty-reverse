@@ -77,7 +77,7 @@ void DDImage_StretchBlt(SurfacePicture* ground, Picture* source, const Rect* whe
             if (!Card_CopyStretched(ground, onSurface, seen, seenPart)) return;
         } else if (picture && !DrawStretched<false>(ground, picture, seen, seenPart, *colour, mode)) return;
     } else {
-        const bool is3D = reinterpret_cast<const bool*>(ground->screen)[0x38];
+        const bool is3D = AllOf(ground->screen).usesCard;
         if (ground->staysInMemory || ground->isPartlyClear || ground->hasClearPixels || is3D) return MemoryImage_StretchBlt(ground, source, where, part, clip, colour, mode, isFast);
         MemoryPicture smooth;
         MemoryImage_ConstructForApp(&smooth, ground->app);

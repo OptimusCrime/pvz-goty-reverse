@@ -14,7 +14,6 @@ namespace {
 constexpr int kNothingMarked = -1, kToTheEnd = -1;
 constexpr char kCopy = 3, kPaste = 0x16, kCut = 0x18, kStepBack = 0x1A;  // with the control key
 enum Key : int { kBackspace = 8, kEnter = 0xD, kEnd = 0x23, kHome = 0x24, kLeft = 0x25, kRight = 0x27, kDeleteKey = 0x2E };
-constexpr int kAllLetters = 0xF5;        // a switch of the program: letters above 0x7F, too
 
 bool IsMarked(const Edit& edit) { return edit.otherEnd != kNothingMarked && edit.otherEnd != edit.caret; }
 bool WordAt(Edit* edit, int at) { return CallVirtual(edit, &EditTable::IsPartOfWord, static_cast<int>(static_cast<unsigned char>(LettersOf(edit->text)[at]))); }
@@ -124,7 +123,7 @@ bool Write(EditWhole* edit, const Text* letter) {
     return newStep;
 }
 bool CanBeWritten(Edit* edit, const Text* text, char letter) {
-    const auto code = static_cast<std::uint32_t>(static_cast<int>(letter)), last = reinterpret_cast<const bool*>(g_program)[kAllLetters] ? 0xFFu : 0x7Fu;
+    const auto code = static_cast<std::uint32_t>(static_cast<int>(letter)), last = g_program->allLetters ? 0xFFu : 0x7Fu;
     return code >= ' ' && code <= last && TextWidth(edit->font, text) > 0 && AllowsLetter(edit, letter);
 }
 }  // namespace

@@ -15,7 +15,7 @@ void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int colu
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode);
 void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
 void AlmanacCard_FindCached(void* pictures, int copied, Graphics* g, float x, float y, PlantKind plant);
@@ -30,8 +30,8 @@ struct GraphicsCopy : Graphics {
     GraphicsCopy(const GraphicsCopy&) = delete;
     ~GraphicsCopy() { Graphics_Destruct(this); }
 };
-inline float& ScaleX(Graphics& g) { return reinterpret_cast<float&>(g.clip[0]); }
-inline float& ScaleY(Graphics& g) { return reinterpret_cast<float&>(g.clip[1]); }
+inline float& ScaleX(Graphics& g) { return g.scaleX; }
+inline float& ScaleY(Graphics& g) { return g.scaleY; }
 using graphics::Image;
 
 float Curve_BetweenTimes(int start, int end, int now, float from, float to, CurveKind curve);

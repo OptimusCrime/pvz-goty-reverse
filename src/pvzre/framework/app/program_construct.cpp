@@ -56,7 +56,7 @@ void MakeParts(Program* program) {
     Buffer_Construct(&program->recording);
     Files_Construct(&program->files);
     Marks_Construct(&program->marks);
-    for (int& number : program->area) number = 0;
+    program->area = {};
     Shape_Construct(&program->shape);
     Texts_Construct(&program->texts, &order, &memory);
     Switches_Construct(&program->switches, &order, &memory);
@@ -107,7 +107,7 @@ void SetWindow(Program* program) {
     program->onlyFullScreen = program->onlyWindowed = false;
     program->mayGrow = program->keepsShape = false;
     program->centred = true;
-    program->unknown688 = false;
+    program->hasShape = false;
     program->wideWindows = false;
 }
 void SetTimes(Program* program) {
@@ -137,7 +137,7 @@ void SetTimes(Program* program) {
 }
 void SetStates(Program* program) {
     program->cursor = 0;
-    program->mouseInside = program->running = program->minimized = program->unknown540 = program->windowDisabled = false;
+    program->mouseInside = program->running = program->minimized = program->drawsNoMore = program->windowDisabled = false;
     program->active = program->focused = true;
     program->unknown36D = false;
     program->loaded = program->yields = program->endsSoon = program->loadingStarted = program->loadingEnded = program->cursorThread = false;
@@ -151,15 +151,15 @@ void SetStates(Program* program) {
     program->controlDown = program->altDown = false;
     program->altEnter = true;
     program->dropsShared = false;
-    program->unknownF4 = program->unknownF5 = true;
+    program->unknownF4 = program->allLetters = true;
     program->keepsPictures = true;
     program->sharesFiles = false;
     program->fileCount = 0;
     program->alphaOff = program->debugKeys = false;
     program->unknown738 = 0;
     program->changed3d = program->asks3d = program->chose3d = false;
-    program->unknown66C = 6;
-    program->unknown670 = 14;
+    program->leastCardMemory = 6;
+    program->wantedCardMemory = 14;
     for (void*& picture : program->cursorPictures) picture = nullptr;
 }
 void SetSound(Program* program) {

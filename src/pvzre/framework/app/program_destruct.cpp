@@ -62,7 +62,7 @@ void ConfirmCard(Program* program) {
             if (SexyAppBase_Is3D(program)) {
                 asked = true;
                 const int answer = Ask(program, 0x6FE2E8, "HARDWARE_ACCEL_SWITCHED_ON");
-                program->device->is3d = answer == kYes;
+                program->device->usesCard = answer == kYes;
                 if (answer != kYes) writes = false;
             } else {
                 writes = false;
@@ -70,7 +70,7 @@ void ConfirmCard(Program* program) {
         }
         if (writes) {
             LocalText name(kRegistryName);
-            SexyAppBase_RegistryWriteBoolean(program, &name, program->device->is3d);
+            SexyAppBase_RegistryWriteBoolean(program, &name, program->device->usesCard);
         }
     }
     const bool endedBadly = GameVariable<const bool>(0x731CC8);

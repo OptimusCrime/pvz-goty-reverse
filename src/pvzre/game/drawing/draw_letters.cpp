@@ -12,7 +12,7 @@
 #include "game/drawing/draw_shared.h"
 
 namespace pvzre {
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode);
 void Matrix_Multiply(float* out, const float* left, const float* right);
 
 using graphics::ActiveFontLayer, graphics::CharData, graphics::FontLayer, graphics::ImageFont;
@@ -98,7 +98,7 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
             const float toX = static_cast<float>(part.width * 0.5 + static_cast<float>(drawing->x)), toY = static_cast<float>(part.height * 0.5 + static_cast<float>(drawing->y));
             float place[9] = {1, 0, toX, 0, 1, toY, 0, 0, 1};
             Matrix_Multiply(place, matrix, place);
-            Image_DrawTransformed(drawing->picture, g, &part, place, &g->look[kClipAt], &drawing->colour, mode);
+            Image_DrawTransformed(drawing->picture, g, &part, place, &g->clip, &drawing->colour, mode);
         }
 }
 REPLACE_VOID(0x5201C0, 0, Text_DrawWithTransform, edx, s0, s1, s2, s3)

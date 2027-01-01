@@ -6,7 +6,7 @@
 #include "game/effects/triangles_shared.h"
 
 namespace pvzre {
-void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
+void Triangles_AddPicture(const Rect* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
 
 namespace effects {
 using CellPicture = pvzre::graphics::Image;
@@ -16,7 +16,7 @@ void TriangleGroup_Clear(Triangles* triangles);
 namespace {
 constexpr int kAddedToWhatIsBelow = 1, kNoFixedFrame = -1, kBrightest = 255;
 
-int& ModeOf(Graphics* g) { return reinterpret_cast<int*>(g)[0x44 / 4]; }
+int& ModeOf(Graphics* g) { return g->mode; }
 int PartOfFrames(float part, int frames) {
     const int frame = Whole(static_cast<double>(part) * frames);
     return frame <= 0 ? 0 : frame < frames - 1 ? frame : frames - 1;
@@ -81,7 +81,7 @@ void Particle_DrawImage(ParticleLook* look, const Particle* particle, Graphics* 
     float matrix[9];
     Matrix3_ConstructEmpty(matrix);
     Matrix_FromScaleAngle(matrix, look->x, look->y, look->angle, look->scale, static_cast<float>(static_cast<double>(look->stretch) * look->scale));
-    const auto add = [&](int how) { Triangles_AddPicture(g->look, triangles, g, const_cast<CellPicture*>(picture), matrix, colour, how, &part); };
+    const auto add = [&](int how) { Triangles_AddPicture(&g->clip, triangles, g, const_cast<CellPicture*>(picture), matrix, colour, how, &part); };
     add(mode);
     if (e.extraLight) add(kAddedToWhatIsBelow);
 }

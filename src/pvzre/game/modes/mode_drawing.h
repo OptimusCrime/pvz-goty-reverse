@@ -17,7 +17,7 @@ void Graphics_Destruct(Graphics* g);
 void Graphics_FillRect(Graphics* g, int x, int y, int width, int height);
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawStretched(Graphics* g, int x, int y, float scaleX, float scaleY);
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode);
 void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
@@ -43,8 +43,8 @@ struct GraphicsCopy : Graphics {
     GraphicsCopy(const GraphicsCopy&) = delete;
     ~GraphicsCopy() { Graphics_Destruct(this); }
 };
-inline float& ScaleX(Graphics& g) { return reinterpret_cast<float&>(g.clip[0]); }
-inline float& ScaleY(Graphics& g) { return reinterpret_cast<float&>(g.clip[1]); }
+inline float& ScaleX(Graphics& g) { return g.scaleX; }
+inline float& ScaleY(Graphics& g) { return g.scaleY; }
 constexpr int kFull = 255;
 inline int ToByte(int value) { return value <= 0 ? 0 : value >= kFull ? kFull : value; }
 }  // namespace pvzre

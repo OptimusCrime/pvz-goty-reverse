@@ -1,6 +1,7 @@
 // A player's name as it was typed, and the number of today (re/app_life.md, re/shop.md).
 #include "framework/texts.h"
 #include "framework/library.h"
+#include "framework/widgets/edit_list_records.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
@@ -9,12 +10,10 @@ namespace {
 
 // The name in the field of a dialog: no spaces at its ends, single ones within.
 Text* Text_TrimName(void* dialog, Text* result) {
-    constexpr int kField = 0x194, kTextOfField = 0xA4;
     result->capacity = 15;
     result->size = 0;
     result->inside[0] = 0;
-    const char* const field = *reinterpret_cast<const char* const*>(static_cast<const char*>(dialog) + kField);
-    const Text* const typed = reinterpret_cast<const Text*>(field + kTextOfField);
+    const Text* const typed = &static_cast<const NameDialog*>(dialog)->edit->text;
     char before = ' ';
     for (int i = 0; i < static_cast<int>(typed->size); ++i) {
         const char letter = Letters(typed)[i];

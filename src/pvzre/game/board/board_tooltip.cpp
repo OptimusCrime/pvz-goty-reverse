@@ -4,6 +4,7 @@
 #include "framework/misc/text_print.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
+#include "game/seeds/seed_chooser.h"
 
 namespace pvzre {
 bool Board_CanInteract(Board* board);
@@ -32,9 +33,6 @@ void ShowBelow(Board* board, int x, int y) {
     tip.y = y;
     tip.centredOnX = tip.shown = true;
 }
-// The buttons of the choice of the plants.
-Button* ButtonOf(SeedChooser* chooser, int at) { return *reinterpret_cast<Button**>(reinterpret_cast<char*>(chooser) + at); }
-constexpr int kStoreButton = 0xA8, kAlmanacButton = 0xAC, kCopyButton = 0xB8;
 
 // While the plants are chosen the enemies that walk about at the street tell their names.
 void ShowZombie(Board* board, int x, int y) {
@@ -42,8 +40,8 @@ void ShowZombie(Board* board, int x, int y) {
     ToolTip* tip = board->toolTip;
     SeedChooser* chooser = app->seedChooser;
     Zombie* zombie = nullptr;
-    if (board->intro->choosing && !(SeedBank_Under(board->bank, board->place.x + x, board->place.y + y) & 0xFF) && !Button_IsUsable(ButtonOf(chooser, kAlmanacButton))
-        && !Button_IsUsable(ButtonOf(chooser, kStoreButton)) && !Button_IsUsable(ButtonOf(chooser, kCopyButton))) zombie = Board_ZombieUnderMouse(board, x, y);
+    if (board->intro->choosing && !(SeedBank_Under(board->bank, board->place.x + x, board->place.y + y) & 0xFF) && !Button_IsUsable(chooser->almanac)
+        && !Button_IsUsable(chooser->store) && !Button_IsUsable(chooser->copying)) zombie = Board_ZombieUnderMouse(board, x, y);
     if (!zombie || zombie->wave != -2) {
         tip->shown = false;
         return;
@@ -59,8 +57,8 @@ void ShowZombie(Board* board, int x, int y) {
     tip->y = zombie->type == ZombieKind::Bungee ? zombie->place.y : body.height + body.y - 10;
     tip->shown = tip->centredOnX = true;
     tip->least = Image_GetWidth(g_pictureChooser);
-    tip->most = ButtonOf(chooser, kAlmanacButton)->hidden && ButtonOf(chooser, kStoreButton)->hidden ? 600 : 570;
-    if (!ButtonOf(chooser, kCopyButton)->hidden) {
+    tip->most = chooser->almanac->hidden && chooser->store->hidden ? 600 : 570;
+    if (!chooser->copying->hidden) {
         ToolTip_CalculateSize(tip);
         if (tip->x - tip->width / 2 + board->place.x < 524) tip->most = 503;
     }

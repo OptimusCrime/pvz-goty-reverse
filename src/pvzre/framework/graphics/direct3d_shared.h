@@ -22,7 +22,6 @@ using Byte = unsigned char;
 template <class Result = int, class... Arguments> Result CallDirectX(void* object, int place, Arguments... arguments) {
     return CallLibrary<Result>(*static_cast<void**>(object), place, object, arguments...);
 }
-struct CriticalSection { void* words[6]; };
 class Held {  // from here to the end of the block of code no other thread enters
     static constexpr std::uintptr_t kEnter = 0x6D50E4, kLeave = 0x6D50D4;  // of Windows
     CriticalSection* section;
@@ -175,17 +174,14 @@ inline void Images_Add(ImageSet* images, TreeAdded<ImageSet::Node>* added, Pixel
 inline int Images_Remove(ImageSet* images, PixelImage* const* image) { return Same<int>(containers::NumberSet_EraseKey, images, image); }
 
 // The DirectDraw side of the program: the window's surfaces, the screen's picture and the pointer.
-struct Proportion {  // of a screen's sides, as 4 to 3
-    int across, down;
-    bool operator==(const Proportion&) const = default;
-};
+using Proportion = base::Shape;  // of a screen's sides, as 4 to 3
 struct DDInterface {
     void* table;                              // 0x0
     int pixelBits;                            // 0x4: of the screen
     std::uint32_t colourMasks[3];             // 0x8: red, green, blue; so are all lists of three
     int colourBits[3];                        // 0x14
     int colourShifts[3];                      // 0x20
-    char* app;                                // 0x2c
+    App* app;                                 // 0x2c
     D3DInterface* card;                       // 0x30
     struct Tester* tester;                    // 0x34
     bool usesCard;                            // 0x38

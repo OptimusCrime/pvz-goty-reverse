@@ -48,7 +48,7 @@ int Credits_DrawLinePair(const Text* what, int y, Graphics* g, const Text* who) 
         MadeWords heading;
         Text_Lookup(&heading, &name);
         const int width = CallVirtual(font, &FontTable::StringWidth, &heading);
-        CallVirtual(font, &FontTable::DrawString, g, kMiddle - width / 2, y + kHeadingBase, &heading, &colour, &g->look[kClipAt]);
+        CallVirtual(font, &FontTable::DrawString, g, kMiddle - width / 2, y + kHeadingBase, &heading, &colour, &g->clip);
         return y + kHeadingHigh;
     }
     const int left = Credits_DrawLeftText(what, g, y), right = Credits_DrawRightText(who, g, y);

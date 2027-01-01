@@ -1,13 +1,14 @@
 // Pictures and single cells of them, moved, stretched or through a matrix (re/drawing.md), and a line of text about a place (re/text.md).
 #include "framework/tables/font_tables.h"
 #include "framework/tables/picture_tables.h"
+#include "framework/graphics/blit_surface.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 
 namespace pvzre {
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode);
 void Image_FillEdges(void* picture);
 bool Image_IsOnScreen3D(void* image);
 bool Image_IsOnScreen3D(void* image);
@@ -24,7 +25,7 @@ float Placed(double place) { return static_cast<float>(place); }
 // Stretched about a middle.
 void DrawAbout(void* picture, Graphics* g, const Rect& part, float x, float y, float scaleX, float scaleY) {
     const float matrix[9] = {scaleX, 0, x, 0, scaleY, y, 0, 0, 1};
-    Image_DrawTransformed(picture, g, &part, matrix, &g->look[kClipAt], &TintOf(*g), ModeOf(*g));
+    Image_DrawTransformed(picture, g, &part, matrix, &g->clip, &TintOf(*g), ModeOf(*g));
 }
 }  // namespace
 
@@ -46,7 +47,7 @@ void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell)
 REPLACE_VOID(0x520960, 0, Image_DrawCellPlain, esi, s0, s1, s2, s3)
 
 // Everything that is stretched or turned ends here. With a graphics card moved by half a pixel, straight to it where nothing is cut off.
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode) {
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode) {
     constexpr unsigned kEdgesToFill = 0x1000;
     constexpr int kScreenWidth = 800, kScreenHeight = 600;
     float shift = 0;
@@ -57,17 +58,16 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
         Image_FillEdges(picture);
         cells.flags &= ~kEdgesToFill;
     }
-    const int smoothed = static_cast<unsigned char>(reinterpret_cast<const char*>(g)[0x4B]);
-    const auto draw = [&](const int* within) { CallVirtual(g->target, &PictureTable::BltMatrix, picture, shift, shift, matrix, within, colour, mode, part, smoothed); };
-    if (clip[0] == 0 && clip[1] == 0 && clip[2] == kScreenWidth && clip[3] == kScreenHeight) {
+    const int smoothed = g->linearBlend;
+    const auto draw = [&](const Rect* within) { CallVirtual(g->target, &PictureTable::BltMatrix, picture, shift, shift, matrix, within, colour, mode, part, smoothed); };
+    if (clip->x == 0 && clip->y == 0 && clip->width == kScreenWidth && clip->height == kScreenHeight) {
         if (Image_IsOnScreen3D(g->target)) {
             cells.drawn = true;
-            void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
-            void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);
+            void* const card = CardOf(static_cast<SurfacePicture*>(g->target)->screen);
             D3DInterface_BltTransformed(card, picture, nullptr, colour, mode, part, matrix, smoothed, shift, shift, true);
         } else {
-            const int whole[4] = {0, 0, kScreenWidth + 1, kScreenHeight + 1};
-            draw(whole);
+            const Rect whole{0, 0, kScreenWidth + 1, kScreenHeight + 1};
+            draw(&whole);
         }
     } else draw(clip);
     g_addsInSoftware = false;
@@ -106,7 +106,7 @@ void Text_DrawCentred(const Text* text, void* font, int x, Graphics* g, int y, i
     if (how == kBefore) x -= CallVirtual(font, &FontTable::StringWidth, &shown);
     else if (how == kAbout) x -= CallVirtual(font, &FontTable::StringWidth, &shown) / 2;
     const Colour colour{red, green, blue, alpha};
-    CallVirtual(font, &FontTable::DrawString, g, x, y, &shown, &colour, &g->look[kClipAt]);
+    CallVirtual(font, &FontTable::DrawString, g, x, y, &shown, &colour, &g->clip);
     String_Free(&shown);
 }
 REPLACE_VOID(0x520040, 0, Text_DrawCentred, edx, ebx, ecx, s0, s1, s2, s3, s4, s5, s6)

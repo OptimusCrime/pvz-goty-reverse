@@ -75,8 +75,7 @@ int ListWidget_GetOptimalHeight(List* list) {
 REPLACE(0x555140, 0, ListWidget_GetOptimalHeight, ecx)
 
 void ListWidget_OrderInManagerChanged(List* list) {
-    constexpr int kProgramManager = 0x320;
-    const auto place = [=](Widget* widget) { CallVirtual(*reinterpret_cast<WidgetManager**>(reinterpret_cast<char*>(g_program) + kProgramManager), &ContainerTable::PutInFront, widget, list); };
+    const auto place = [=](Widget* widget) { CallVirtual(g_program->windows, &ContainerTable::PutInFront, widget, list); };
     if (list->next) place(list->next);
     if (list->bar) place(list->bar);
 }

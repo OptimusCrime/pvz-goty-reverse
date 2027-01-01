@@ -68,7 +68,7 @@ void SexyAppBase_DemoSyncBoolean(Program* program, bool* value) {
 }
 REPLACE_VOID(0x5CE0E0, 4, SexyAppBase_DemoSyncBoolean, ecx, s0)
 void SexyAppBase_DemoSyncRefreshRate(Program* program) {
-    program->refreshRate = program->device->refreshRate;
+    program->refreshRate = program->device->frequency;
     if (!program->records) return;
     Record(program, Recorded::RefreshRate);
     Buffer_WriteBoolean(&program->recording, program->windowed);

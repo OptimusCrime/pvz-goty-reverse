@@ -360,15 +360,15 @@ void SexyAppBase_PointerThread(Program* program) {
             Call<int>(kCursorPlace, &mouse);
             Call<int>(kScreenToClient, program->window, &mouse);
         }
-        if (pictures != program->pictureCount) shown = {program->device->cursorAt[0], program->device->cursorAt[1]};
+        if (pictures != program->pictureCount) shown = {program->device->cursor.x, program->device->cursor.y};
         if (mouse.x != shown.x || mouse.y != shown.y) {
             const std::uint32_t now = Now();
-            if (!GameVariable<const bool>(0x731CF4) && now - program->pictureAt > program->device->pictureTime + kLeftForPicture) {
+            if (!GameVariable<const bool>(0x731CF4) && now - program->pictureAt > program->device->millisecondsPerFrame + kLeftForPicture) {
                 Device_MovePointer(program->device, mouse.x, mouse.y);
                 shown = mouse;
             } else {
-                program->device->cursorNext[0] = mouse.x;
-                program->device->cursorNext[1] = mouse.y;
+                program->device->nextCursor.x = mouse.x;
+                program->device->nextCursor.y = mouse.y;
             }
         }
         Sleep(kPause);
@@ -399,7 +399,7 @@ void SexyAppBase_ShutDown(Program* program) {
     }
     while (program->cursorThread) Sleep(10);
     if (program->musicOutput) CallVirtual(program->musicOutput, &MusicTable::StopAllMusic);
-    if (!program->inWindow && program->device && program->device->surface) CallLibrary<int>(*static_cast<void**>(program->device->surface), kBackToDesktop, program->device->surface);
+    if (!program->inWindow && program->device && program->device->oldDirectDraw) CallLibrary<int>(*static_cast<void**>(program->device->oldDirectDraw), kBackToDesktop, program->device->oldDirectDraw);
     if (program->window) Call<int>(kShowWindow, program->window, 0);
     SexyAppBase_RestoreResolution(program);
     if (program->registryRead) CallVirtual(program, &ProgramTable::WriteRegistry);

@@ -31,8 +31,7 @@ void SetStage(D3DInterface* card, StageState state, int value) { CallDirectX(car
 
 // The list of pictures is guarded: they are also made while the program loads.
 struct HeldImages : Held {
-    static constexpr int kDrawing = 0x3A0;  // of the program its DirectDraw side
-    HeldImages() : Held(&(*reinterpret_cast<DDInterface**>(reinterpret_cast<char*>(g_newRecordsApp) + kDrawing))->busy) {}
+    HeldImages() : Held(&reinterpret_cast<DDInterface*>(g_newRecordsApp->device)->busy) {}
 };
 void DeleteTextures(PixelImage* image) {
     if (image->texture) {
@@ -209,8 +208,7 @@ bool D3DInterface_InitFromDirectDraw(D3DInterface* card, const DDInterface* draw
 REPLACE(0x5688A0, 4, D3DInterface_InitFromDirectDraw, ecx, s0)
 
 bool D3DInterface_BeginDraw(D3DInterface* card) {
-    constexpr int kStopped = 0x540;  // of the program: it draws no more
-    if (reinterpret_cast<const bool*>(g_newRecordsApp)[kStopped]) return false;
+    if (g_newRecordsApp->drawsNoMore) return false;
     if (card->drawing) return true;
     g_targetLost = CallDirectX(card->device, kDeviceSetTarget, card->target, 0) < 0;
     if (g_targetLost) return false;

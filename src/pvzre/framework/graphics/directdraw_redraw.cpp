@@ -16,7 +16,6 @@ constexpr int kLockToRead = 0x11;
 constexpr std::uintptr_t kInWindowName = 0x6FD260, kToBackName = 0x6FD270, kFlipName = 0x6FD28C, kOnScreenName = 0x6FD2A8;  // for error messages
 
 bool Went(DDInterface* drawing, int answer, std::uintptr_t what) { return !DDInterface_SetErrorText(drawing, answer, GameText(what)); }
-bool IsOn(const DDInterface* drawing, AppField field) { return OfApp<bool>(drawing, field); }
 
 // From one place to another, whole or in parts.
 struct Path {
@@ -42,7 +41,7 @@ bool WaitForLine(const DDInterface* drawing, int line, int screenHeight, int& ra
 
 // Copies in two halves, each while the ray is in the other one, so that no cut is seen.
 bool CopyBehindRay(DDInterface* drawing, void* source, const Path& path, int screenHeight, int& answer) {
-    const int half = OfApp<int>(drawing, AppField::Height) / 2;
+    const int half = drawing->app->height / 2;
     const int line = path.to.top + half, bottom = path.to.top + drawing->height;
     int ray;
     if (!WaitForLine(drawing, line, screenHeight, ray)) {
@@ -64,7 +63,7 @@ void WaitForScreen(const DDInterface* drawing) {
     constexpr int kUntilItBegins = 1;
     CallDirectX(drawing->oldDirectDraw, kWaitForScreen, kUntilItBegins, nullptr);
 }
-bool FollowsScreen(const DDInterface* drawing) { return IsOn(drawing, AppField::WaitsForScreen) && !IsOn(drawing, AppField::NoWaiting); }
+bool FollowsScreen(const DDInterface* drawing) { return drawing->app->waitsForScreen && !drawing->app->noWaiting; }
 
 // For a smaller window the picture is halved step by step, last it gets the size that is shown. The path starts at the smallest then.
 void* Shrink(const DDInterface* drawing, Path& path) {
@@ -156,7 +155,7 @@ bool DDInterface_Redraw(DDInterface* drawing, const Rect* part) {
     CallDirectX(drawing->drawSurface, kSurfaceUnlock, 0);
 
     if (drawing->inWindow) return RedrawInWindow(drawing, path);
-    if (!IsOn(drawing, AppField::BoxOpen) && IsOn(drawing, AppField::HasBorder)) return RedrawByFlipping(drawing, path);
+    if (!drawing->app->boxOpen && drawing->app->hasBorder) return RedrawByFlipping(drawing, path);
     const int answer = path.Copy(drawing->primary, drawing->drawSurface);
     drawing->redrawing = false;
     return Went(drawing, answer, kOnScreenName);

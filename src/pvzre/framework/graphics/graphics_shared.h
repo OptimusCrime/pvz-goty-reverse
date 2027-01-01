@@ -64,6 +64,8 @@ struct GraphicsState {
 static_assert(In32Bits(sizeof(GraphicsState) == 0x4C));
 struct Graphics { void* table; GraphicsState now; int unused[3]; Chain<GraphicsState> kept; };
 static_assert(In32Bits(offsetof(Graphics, kept) == 0x5C && sizeof(Graphics) == 0x78));
+static_assert(offsetof(pvzre::Graphics, clip) == offsetof(Graphics, now.clip) && offsetof(pvzre::Graphics, font) == offsetof(Graphics, now.font) && offsetof(pvzre::Graphics, is3D) == offsetof(Graphics, now.is3D)
+              && offsetof(pvzre::Graphics, kept) == offsetof(Graphics, kept) && sizeof(pvzre::Graphics) >= sizeof(Graphics));
 
 struct SharedImage { Image* image; int users; };
 struct SharedImageRef { SharedImage* shared; Image* own; bool deletesOwn; };  // its own one comes first

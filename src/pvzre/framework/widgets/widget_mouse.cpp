@@ -11,7 +11,7 @@ void InputCame(WidgetManager& manager) { manager.lastInput = manager.root.update
 }  // namespace
 
 // The front one under this point, children before their parents. found also if the only one there does not want the point.
-Widget* Widgets_FindAt(Widget* container, int x, int y, int flags, bool* found, int* insideX, int* insideY) {
+Widget* Widgets_FindAt(WidgetContainer* container, int x, int y, int flags, bool* found, int* insideX, int* insideY) {
     bool passedModal = false;
     flags = container->flagChange.On(flags);
     for (auto* behind = container->children.end; behind != container->children.First(); behind = behind->before) {

@@ -17,8 +17,8 @@ inline void*& g_pictureVaseShadow = GameVariable<void*>(0x72EDB0);
 inline void*& g_pictureVases = GameVariable<void*>(0x72F810);
 inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 inline const Colour& g_turnedColour = GameVariable<const Colour>(0x7AABD8);
-inline float& ScaleX(Graphics& g) { return reinterpret_cast<float&>(g.clip[0]); }
-inline float& ScaleY(Graphics& g) { return reinterpret_cast<float&>(g.clip[1]); }
+inline float& ScaleX(Graphics& g) { return g.scaleX; }
+inline float& ScaleY(Graphics& g) { return g.scaleY; }
 float Sum(float a, double b) { return static_cast<float>(a + b); }
 
 void DrawSunsInVase(GridItem* vase, Graphics* g, float x, float y) {

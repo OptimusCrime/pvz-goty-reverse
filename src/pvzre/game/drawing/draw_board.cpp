@@ -45,7 +45,7 @@ inline void*& g_pictureMoneySign = GameVariable<void*>(0x72F8C8);
 inline void*& g_pictureTreeFood = GameVariable<void*>(0x72EDD8);
 
 int WidthOf(void* font, const Text* text) { return CallVirtual(font, &FontTable::StringWidth, text); }
-void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour& colour) { CallVirtual(font, &FontTable::DrawString, g, x, y, text, &colour, &g->look[kClipAt]); }
+void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour& colour) { CallVirtual(font, &FontTable::DrawString, g, x, y, text, &colour, &g->clip); }
 
 struct Translated : MadeWords {
     explicit Translated(const char* name) { Text_Translate(this, name); }

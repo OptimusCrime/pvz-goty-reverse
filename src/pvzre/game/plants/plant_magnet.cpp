@@ -20,8 +20,8 @@ void Plant_PlayIdle(Plant* plant, float rate);
 namespace {
 constexpr int kSilverHeld = 18;  // what it holds, in the order of the coins: silver, gold, diamond
 double Length(double x, double y) { return static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(x * x + y * y)))); }
-int HalfWidth(const void* picture) { return *reinterpret_cast<const int*>(static_cast<const char*>(picture) + 0x24) / 2; }
-int HalfHeight(const void* picture) { return *reinterpret_cast<const int*>(static_cast<const char*>(picture) + 0x28) / 2; }
+int HalfWidth(const void* picture) { return static_cast<const graphics::Image*>(picture)->width / 2; }
+int HalfHeight(const void* picture) { return static_cast<const graphics::Image*>(picture)->height / 2; }
 // The middle of the picture where its corner was, moved by a little.
 void Centre(HeldMetal& held, const void* picture, double dx = 0, double dy = 0) {
     held.x = static_cast<float>(dx - HalfWidth(picture) + held.x);

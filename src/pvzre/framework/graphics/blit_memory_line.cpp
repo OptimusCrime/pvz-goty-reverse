@@ -76,7 +76,7 @@ namespace {
 using LineEntry = Entry<void(double startX, double startY, double endX, double endY, const Colour* colour)> SurfacePictureTable::*;
 void DrawLineOnSurface(SurfacePicture* ground, const Line& line, const Colour* colour, BlitMode mode, LineEntry over, LineEntry added) {
     if (DDImage_CheckImage3D(ground)) return D3DInterface_DrawLine(CardOf(ground->screen), line.startX, line.startY, line.endX, line.endY, colour, mode);
-    const bool is3D = reinterpret_cast<const bool*>(ground->screen)[0x38];
+    const bool is3D = AllOf(ground->screen).usesCard;
     if (ground->staysInMemory || ground->isPartlyClear || ground->hasClearPixels || is3D) return MemoryImage_DrawLine(ground, line.startX, line.startY, line.endX, line.endY, colour, mode);  // a hard line for a smooth one too
     if (DrawnAsRect(ground, line, colour, mode)) return;
     CallVirtual(ground, &MemoryPictureTable::CommitBits);

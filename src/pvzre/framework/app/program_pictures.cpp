@@ -50,7 +50,7 @@ inline void Device_SetVideoOnly(DrawDevice* device, bool on) { return Same<void>
 inline void Device_Remove3DData(DrawDevice* device, void* picture) { return Same<void>(graphics::DDInterface_Remove3DData, device, picture); }
 inline bool Device_Redraw(DrawDevice* device, const void* clip) { return Same<bool>(graphics::DDInterface_Redraw, device, clip); }
 inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
-inline bool CardCheck_IsGood(struct CardCheck* card) { return Same<bool>(graphics::D3DTester_HasNoErrorText, card); }
+inline bool CardCheck_IsGood(graphics::Tester* card) { return Same<bool>(graphics::D3DTester_HasNoErrorText, card); }
 inline void WindowManager_Resize(WindowManager* windows, const void* mouse, const void* screen) { return Same<void>(WidgetManager_Resize, windows, mouse, screen); }
 
 void ForEachPicture(const Program* program, Entry<void()> MemoryPictureTable::*entry) {
@@ -68,7 +68,7 @@ struct SharedEntry : PictureRef {
     bool isNew;
     SharedEntry(Program* program, const Text* given, const Text* givenVariant) : name([given](Text* t) { String_ToUpper(t, given); }), variant([givenVariant](Text* t) { String_ToUpper(t, givenVariant); }) {
         PictureRef_ConstructEmpty(this);
-        const SectionLock lock(&program->device->section);
+        const SectionLock lock(&program->device->busy);
         AddedShared place;
         {
             LocalText keyName(static_cast<const Text*>(&name)), keyVariant(static_cast<const Text*>(&variant));
@@ -90,13 +90,13 @@ struct SharedEntry : PictureRef {
 }  // namespace
 
 void SexyAppBase_AddMemoryImage(Program* program, void* picture) {
-    const SectionLock lock(&program->device->section);
+    const SectionLock lock(&program->device->busy);
     AddedPicture place;
     Pictures_Add(&program->pictures, &place, &picture);
 }
 REPLACE_VOID(0x5E0C30, 4, SexyAppBase_AddMemoryImage, ecx, s0)
 void SexyAppBase_RemoveMemoryImage(Program* program, void* picture) {
-    const SectionLock lock(&program->device->section);
+    const SectionLock lock(&program->device->busy);
     PictureHere place, behind;
     Pictures_Find(&program->pictures, &place, &picture);
     if (place.node != program->pictures.end) Pictures_Erase(&program->pictures, &behind, place.owner, place.node);
@@ -110,7 +110,7 @@ REPLACE_VOID(0x5E0DD0, 4, SexyAppBase_Remove3DData, ecx, s0)
 void SexyAppBase_DeleteNativeImageData(Program* program) { ForEachPicture(program, &MemoryPictureTable::DeleteNativeData); }
 REPLACE_VOID(0x5DBD30, 0, SexyAppBase_DeleteNativeImageData, ecx)
 void SexyAppBase_DeleteExtraImageData(Program* program) {
-    const SectionLock lock(&program->device->section);
+    const SectionLock lock(&program->device->busy);
     ForEachPicture(program, &MemoryPictureTable::DeleteExtraBuffers);
 }
 REPLACE_VOID(0x5DBDD0, 0, SexyAppBase_DeleteExtraImageData, ecx)
@@ -138,7 +138,7 @@ PictureRef* SexyAppBase_GetSharedImage(Program* program, PictureRef* result, con
 }
 REPLACE(0x5E14D0, 16, SexyAppBase_GetSharedImage, ecx, s0, s1, s2, s3)
 void SexyAppBase_CleanSharedImages(Program* program) {
-    const SectionLock lock(&program->device->section);
+    const SectionLock lock(&program->device->busy);
     if (!program->dropsShared) return;
     Tree<SharedNode>& all = program->sharedPictures;
     for (SharedNode* at = all.end->left; at != all.end;) {
@@ -197,15 +197,14 @@ void* SexyAppBase_CopyImage(Program* program, void* picture) {
 REPLACE(0x5E0850, 4, SexyAppBase_CopyImage, ecx, s0)
 
 // 3D and the way the program fills the screen.
-bool SexyAppBase_Is3D(Program* program) { return program->device->is3d; }
+bool SexyAppBase_Is3D(Program* program) { return program->device->usesCard; }
 REPLACE(0x5E0E00, 0, SexyAppBase_Is3D, ecx)
 bool SexyAppBase_Is3DAccelerationSupported(Program* program) {
-    constexpr int kFault = 0x78;  // the card's, as a text
-    auto* const card = program->device->card;
-    return card && Length(*reinterpret_cast<const Text*>(reinterpret_cast<const char*>(card) + kFault)) == 0;
+    const graphics::Tester* const tester = program->device->tester;
+    return tester && Length(tester->error) == 0;
 }
 REPLACE(0x5E0E20, 0, SexyAppBase_Is3DAccelerationSupported, ecx)
-bool SexyAppBase_Is3DAccelerationRecommended(Program* program) { return program->device->card && CardCheck_IsGood(program->device->card); }
+bool SexyAppBase_Is3DAccelerationRecommended(Program* program) { return program->device->tester && CardCheck_IsGood(program->device->tester); }
 REPLACE(0x5E0E70, 0, SexyAppBase_Is3DAccelerationRecommended, ecx)
 int SexyAppBase_InitDDInterface(Program* program) {
     DrawDevice* const device = program->device;
@@ -214,20 +213,20 @@ int SexyAppBase_InitDDInterface(Program* program) {
     const int answer = Device_Init(device, program->window, program->inWindow);
     SexyAppBase_DemoSyncRefreshRate(program);
     if (answer != 0) return answer;
-    program->area[0] = program->centred ? (program->width - device->width) / 2 : 0;
-    program->area[1] = program->centred ? (program->height - device->height) / 2 : 0;
-    program->area[2] = device->width;
-    program->area[3] = device->height;
-    WindowManager_Resize(program->windows, program->area, &device->area);
+    program->area.x = program->centred ? (program->width - device->width) / 2 : 0;
+    program->area.y = program->centred ? (program->height - device->height) / 2 : 0;
+    program->area.width = device->width;
+    program->area.height = device->height;
+    WindowManager_Resize(program->windows, &program->area, &device->shown);
     CallVirtual(program, &ProgramTable::PostDirectDrawHook);
     return answer;
 }
 REPLACE(0x5DD450, 0, SexyAppBase_InitDDInterface, ecx)
 // Without 3D if the card fails; if that fails too, the program ends with a message.
 void SexyAppBase_Set3DAcceleration(Program* program, bool is3d, bool atOnce) {
-    if (program->device->is3d == is3d) return;
+    if (program->device->usesCard == is3d) return;
     program->changed3d = true;
-    program->device->is3d = is3d;
+    program->device->usesCard = is3d;
     if (!atOnce) return;
     const int answer = SexyAppBase_InitDDInterface(program);
     if (is3d && answer != 0) {

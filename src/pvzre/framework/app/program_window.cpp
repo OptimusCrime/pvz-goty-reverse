@@ -97,11 +97,11 @@ void KeepShape(Program* program, void* window, Rectangle* wanted) {
 
 void SizeChanged(Program* program, void* window, std::uintptr_t how) {
     enum How : std::uint32_t { kRestored, kMinimized };
-    program->unknown540 = how == kMinimized;
+    program->drawsNoMore = how == kMinimized;
     if (how != kRestored || !program->keepsShape) return;
     const Rectangle inner = ClientRectangle(window);
     Device_MakeDrawSurface(program->device, inner.right, inner.bottom);
-    program->windows->window = program->device->area;
+    program->windows->window = program->device->shown;
     Call<int>(kPaintAgain, window, 0, 0);
 }
 
@@ -143,11 +143,11 @@ bool IsKept(std::uint32_t kind) {
     }
 }
 
-struct Answer { bool given; int value; };
-constexpr Answer kGoOn{false, 0}, kZero{true, 0}, kOne{true, 1};
+struct MessageAnswer { bool given; int value; };
+constexpr MessageAnswer kGoOn{false, 0}, kZero{true, 0}, kOne{true, 1};
 
 // The screen saver and the screen's rest wait until all is loaded.
-Answer SystemCommand(const Program* program, std::uintptr_t what) {
+MessageAnswer SystemCommand(const Program* program, std::uintptr_t what) {
     constexpr std::uint32_t kCommandBits = 0xFFF0, kScreenRests = 0xF170, kSaverStarts = 0xF140;
     if ((what & kCommandBits) == kScreenRests) {
         GameVariable<std::uint32_t>(0x731CFC) = Call<std::uint32_t>(kTickCount);
@@ -157,7 +157,7 @@ Answer SystemCommand(const Program* program, std::uintptr_t what) {
     return kGoOn;
 }
 
-Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where) {
+MessageAnswer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where) {
     switch (kind) {
         case kDestroyed: {
             char words[0x100];
@@ -181,7 +181,7 @@ Answer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, std::uin
             constexpr std::uint32_t kMayStandby = 1, kMaySleep = 0;
             constexpr int kRefused = 0x424D5144;
             const bool asks = what == kMayStandby || what == kMaySleep;
-            return asks && program && !(program->screenMayRest && program->loaded && program->inWindow) ? Answer{true, kRefused} : kGoOn;
+            return asks && program && !(program->screenMayRest && program->loaded && program->inWindow) ? MessageAnswer{true, kRefused} : kGoOn;
         }
         case kSetsCursor:
             if (!program->crashed) CallVirtual(program, &ProgramTable::UpdatePointer);
@@ -214,7 +214,7 @@ int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uintptr_t what
     if (IsKept(kind)) {
         if (kind == kActivated && program && !program->replays && window == program->window) program->active = what != 0;
         if (program && !program->boxOpen && Keep(program, window, kind, what, where)) return 0;
-    } else if (const Answer given = AnswerAtOnce(program, window, kind, what, where); given.given) {
+    } else if (const MessageAnswer given = AnswerAtOnce(program, window, kind, what, where); given.given) {
         return given.value;
     }
     if (program && kind == program->alreadyRunning && window == program->window) {

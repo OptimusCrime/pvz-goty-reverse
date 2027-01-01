@@ -66,8 +66,7 @@ REPLACE(0x60A190, 4, ResourceManager_DeleteFontRes, ecx, s0)
 void ResourceManager_FreeImageRes(PictureResource* picture) { PictureRef_Release(&picture->picture); }
 REPLACE_VOID(0x60A1E0, 0, ResourceManager_FreeImageRes, ecx)
 void ResourceManager_FreeSoundRes(SoundResource* sound) {
-    constexpr int kSounds = 0x514;
-    if (sound->sound >= 0) CallVirtual(*reinterpret_cast<void**>(GameVariable<std::uint8_t*>(0x731CDC) + kSounds), &SoundManagerTable::ReleaseSound, sound->sound);
+    if (sound->sound >= 0) CallVirtual(GameVariable<App*>(0x731CDC)->soundOutput, &SoundManagerTable::ReleaseSound, sound->sound);
     sound->sound = kNoSound;
 }
 REPLACE_VOID(0x60A200, 0, ResourceManager_FreeSoundRes, ecx)

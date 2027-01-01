@@ -11,7 +11,7 @@ namespace pvzre {
 float Curve_BetweenF(CurveKind curve, float start, float end, float now, float from, float to);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
 void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode);
 bool Pool_NextAnimation(Pool<Animation>* pool, Animation** at);
 void Effects_Update(Effects* effects);
 void Music_Reload(Music* music);
@@ -102,7 +102,7 @@ void DrawGrowingBar(const TitleScreen* title, Graphics* g, int top) {
     float matrix[9];
     Matrix_FromScaleAngle(matrix, Narrow(rolled + 251.0), Narrow(kRollHalf - scale * kRollHalf + (top - 3.0)), angle, scale, scale);
     const Rect part{0, 0, WidthOf(g_rolledGrass), HeightOf(g_rolledGrass)};
-    Image_DrawTransformed(g_rolledGrass, g, &part, matrix, &g->look[kClipAt], &g_plainWhite, ModeOf(*g));
+    Image_DrawTransformed(g_rolledGrass, g, &part, matrix, &g->clip, &g_plainWhite, ModeOf(*g));
 }
 void DrawBar(const TitleScreen* title, Graphics* g) {
     const int top = title->start->place.y - 17;

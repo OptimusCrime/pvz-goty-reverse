@@ -23,11 +23,11 @@ inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 constexpr GameTextAt g_patternPrice{0x6EDB50};
 constexpr GameTextAt g_patternRisingPrice{0x6F93F4};
 
-float ScaleX(const Graphics& g) { return reinterpret_cast<const float&>(g.clip[0]); }
-float ScaleY(const Graphics& g) { return reinterpret_cast<const float&>(g.clip[1]); }
+float ScaleX(const Graphics& g) { return g.scaleX; }
+float ScaleY(const Graphics& g) { return g.scaleY; }
 void SetScale(Graphics& g, float x, float y) {
-    reinterpret_cast<float&>(g.clip[0]) = x;
-    reinterpret_cast<float&>(g.clip[1]) = y;
+    g.scaleX = x;
+    g.scaleY = y;
 }
 int Number(PlantKind type) { return static_cast<int>(type); }
 
@@ -102,7 +102,7 @@ void DrawPrice(const Text& price, Graphics* g, float x, float y) {
         Words shown;
         String_Free(&shown);
         Text_Lookup(&shown, &price);
-        CallVirtual(g_fontPrice, &FontTable::DrawString, g, Whole(static_cast<double>(left) + x), Whole(static_cast<double>(top) + y), &shown, &colour, &g->look[kClipAt]);
+        CallVirtual(g_fontPrice, &FontTable::DrawString, g, Whole(static_cast<double>(left) + x), Whole(static_cast<double>(top) + y), &shown, &colour, &g->clip);
         return;
     }
     const float matrix[9] = {scaleX, 0, static_cast<float>(static_cast<double>(left) * scaleX + x), 0, scaleY, static_cast<float>(static_cast<double>(top) * scaleY + y), 0, 0, 1};

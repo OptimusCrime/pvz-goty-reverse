@@ -22,7 +22,7 @@ constexpr ColourRGB kOfList[kListColours] = {{255, 255, 255}, {255, 255, 255}, {
 constexpr ColourRGB kOfEdit[kEditColours] = {{255, 255, 255}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {255, 255, 255}};
 }  // namespace
 
-Widget* WidgetContainer_Construct(Widget* container) {
+WidgetContainer* WidgetContainer_Construct(WidgetContainer* container) {
     SetTable(container, kContainerTable);
     Chain_Construct(container->children);
     container->flagChange = {0, 0};
@@ -39,7 +39,7 @@ Widget* WidgetContainer_Construct(Widget* container) {
 }
 REPLACE(0x54BA90, 0, WidgetContainer_Construct, ecx)
 
-void WidgetContainer_Destruct(Widget* container) {
+void WidgetContainer_Destruct(WidgetContainer* container) {
     SetTable(container, kContainerTable);
     Chain_Destruct(container->children);
 }
@@ -88,7 +88,7 @@ WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app) {
     manager->mouseInside = false;
     manager->tabWidget = nullptr;
     manager->picture = nullptr;
-    reinterpret_cast<bool*>(manager)[0x78] = false;  // what it says is not known
+    manager->unknown78 = false;  // what it says is not known
     manager->popup = manager->focus = manager->pressed = manager->under = manager->modal = nullptr;
     manager->usualModal.remove = kFlagMouse | kFlagKeys;
     manager->root.place.width = manager->root.place.height = 0;

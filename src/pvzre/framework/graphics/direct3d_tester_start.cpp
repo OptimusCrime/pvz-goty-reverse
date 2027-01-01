@@ -30,11 +30,10 @@ template <class Result = int, class... Arguments> Result AskWindows(std::uintptr
 void OpenSettings(Tester* tester) {
     constexpr std::uintptr_t kMakeKey = 0x6D5004;
     constexpr std::uint32_t kCurrentUser = 0x80000001, kAllRights = 0xF003F;
-    constexpr int kRegistryKey = 0x7C;  // of the program
     OwnText path;
     {
         OwnText full, folder;
-        String_ConcatLetters(&full, GameText(0x6FD538), reinterpret_cast<const Text*>(reinterpret_cast<const char*>(g_newRecordsApp) + kRegistryKey));
+        String_ConcatLetters(&full, GameText(0x6FD538), &g_newRecordsApp->registryKey);
         File_RemoveTrailingSlash(&folder, &full);
         String_Concat(&path, &folder, GameText(0x6FD530));
     }

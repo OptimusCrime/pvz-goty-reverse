@@ -132,8 +132,8 @@ void WidgetManager_DrawOverlays(WidgetManager* manager, int upTo) {
             PaperCopy paper(manager->drawingOn);
             Graphics_Translate(&paper, -manager->canvas.x, -manager->canvas.y);
             Graphics_Translate(&paper, widget->place.x, widget->place.y);
-            Graphics_SetFastStretch(&paper, !paper.Flag(kDrawnByCard));
-            Graphics_SetLinearBlend(&paper, paper.Flag(kDrawnByCard));
+            Graphics_SetFastStretch(&paper, !paper.is3D);
+            Graphics_SetLinearBlend(&paper, paper.is3D);
             CallVirtual(widget, &WidgetTable::DrawOverlayWithPriority, &paper, order);
             manager->overlays.first[i].widget = nullptr;
         }

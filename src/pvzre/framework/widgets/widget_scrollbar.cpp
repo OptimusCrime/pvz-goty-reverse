@@ -40,10 +40,9 @@ void ScrollbarWidget_SetInvisIfNoScroll(Scrollbar* bar, bool hides) {
 REPLACE_VOID(0x552780, 4, ScrollbarWidget_SetInvisIfNoScroll, ecx, s0)
 
 void ScrollbarWidget_SetHorizontal(Scrollbar* bar, bool lying) {
-    constexpr int kButtonLying = 0x138;  // these buttons have one more field
     bar->lying = lying;
     ButtonWidget* const buttons[] = {bar->second, bar->first};
-    for (ButtonWidget* button : buttons) reinterpret_cast<bool*>(button)[kButtonLying] = lying;
+    for (ButtonWidget* button : buttons) static_cast<Scrollbutton*>(button)->lying = lying;
 }
 REPLACE_VOID(0x5527F0, 4, ScrollbarWidget_SetHorizontal, ecx, s0)
 
@@ -283,8 +282,7 @@ void ScrollbuttonWidget_Draw(Scrollbutton* button, Graphics* paper) {
     const int &width = button->place.width, &height = button->place.height;  // asking for a colour may change them
     const int arrow = button->arrow;
     if (button->picture || button->pictureDown) {
-        constexpr int kColumns = 0x30;  // of a picture
-        const auto hasFour = [=] { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(button->picture) + kColumns) > 2; };
+        const auto hasFour = [=] { return reinterpret_cast<const graphics::Image*>(button->picture)->columns > 2; };
         int cell = 0;
         if (arrow > 0) {
             cell = arrow - 1;

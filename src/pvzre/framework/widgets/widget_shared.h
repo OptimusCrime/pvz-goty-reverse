@@ -44,15 +44,12 @@ inline constexpr GameTextAt g_fallbackFont{0x6EBC74};  // name of a font of the 
 inline App*& g_program = GameVariable<App*>(0x731CDC);
 inline void Program_SetPointer(App* app, Pointer kind) { return Same<void>(SexyAppBase_SetCursor, app, kind); }
 struct PaperCopy : Graphics {  // drawing on it leaves the state of the first one alone
-    int rest[3];
     explicit PaperCopy(const Graphics* from) { Graphics_ConstructCopy(this, from); }
     PaperCopy() { Graphics_Construct(this, nullptr); }
     explicit PaperCopy(void* picture) { Graphics_Construct(this, static_cast<Picture*>(picture)); }
     ~PaperCopy() { Graphics_Destruct(this); }
     PaperCopy(const PaperCopy&) = delete; PaperCopy& operator=(const PaperCopy&) = delete;
-    bool& Flag(int at) { return reinterpret_cast<bool*>(this)[at]; }
 };
-inline constexpr int kDrawnByCard = 0x4C;
 
 inline bool Inside(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height; }
 Rect CommonPart(const Rect& a, const Rect& b);
@@ -137,7 +134,7 @@ void ButtonWidget_Draw(ButtonWidget* button, Graphics* paper);
 void WidgetContainer_InsertByLayer(Widget* container, const ChainPlace<Widget*>* at, Widget* widget);
 void WidgetContainer_RemovedForGood(Widget* widget);
 void WidgetContainer_Update(Widget* widget);
-Widget* Widgets_FindAt(Widget* container, int x, int y, int flags, bool* found, int* insideX, int* insideY);
+Widget* Widgets_FindAt(WidgetContainer* container, int x, int y, int flags, bool* found, int* insideX, int* insideY);
 int WidgetManager_ModalFlags(WidgetManager* manager);
 Widget* WidgetManager_FindAnyWidget(WidgetManager* manager, int x, int y, int* insideX, int* insideY);
 Widget* WidgetManager_FindWidget(WidgetManager* manager, int x, int y, int* insideX, int* insideY);

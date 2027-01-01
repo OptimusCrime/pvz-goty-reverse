@@ -1,5 +1,6 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
 #include "framework/tables/picture_tables.h"
+#include "framework/graphics/blit_surface.h"
 #include "framework/graphics/picture_record.h"
 #include "layout.h"
 #include "framework/graphics/graphics_functions.h"
@@ -36,11 +37,10 @@ void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
         Image_FillEdges(picture);
         picture->flags &= ~kEdgesToFill;
     }
-    const int smooth = reinterpret_cast<const unsigned char*>(g)[0x4B];
+    const int smooth = g->linearBlend;
     if (Image_IsOnScreen3D(g->target)) {
         static_cast<MemoryPicture*>(triangles->picture)->drawn = true;
-        void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
-        void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);
+        void* const card = CardOf(static_cast<SurfacePicture*>(g->target)->screen);
         D3DInterface_BltTriangles(card, triangles->corners, triangles->count, &g_white, triangles->mode, triangles->picture, 0, 0, smooth, nullptr);
     } else {
         const Rect page{0, 0, kPageWidth, kPageHeight};
@@ -52,7 +52,7 @@ void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
 REPLACE_VOID(0x44A8A0, 4, Triangles_DrawAll, esi, s0)
 
 // One cell of a picture as two triangles, its middle put in place by the matrix.
-void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part) {
+void Triangles_AddPicture(const Rect* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part) {
     if (triangles->count > 0 && (triangles->mode != mode || triangles->picture != picture)) Triangles_DrawAll(triangles, g);
     triangles->picture = picture;
     triangles->mode = mode;
@@ -72,7 +72,7 @@ void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, vo
     const float u1 = static_cast<float>(static_cast<double>(part->x + part->width) * perColumn), v1 = static_cast<float>(static_cast<double>(part->y + part->height) * perRow);
     const std::uint32_t tint = Color_ToInt(colour);
 
-    const Rect& page = *reinterpret_cast<const Rect*>(clip);
+    const Rect& page = *clip;
     const PageEdges edges{static_cast<float>(page.x), static_cast<float>(page.y), static_cast<float>(page.x + page.width), static_cast<float>(page.y + page.height)};
     const auto liesWithin = [&] {
         for (const CanvasPlace& p : at) if (!(edges.left <= p.x && p.x <= edges.right && edges.top <= p.y && p.y <= edges.bottom)) return false;

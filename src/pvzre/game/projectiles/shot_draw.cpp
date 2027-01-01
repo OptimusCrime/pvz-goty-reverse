@@ -45,8 +45,7 @@ void Projectile_Draw(Projectile* shot, Graphics* g) {
             const float y = static_cast<float>(static_cast<double>(shot->height) + shot->y + height * 0.5 + board->place.y);
             float matrix[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
             Matrix_FromScaleAngle(matrix, x, y, shot->angle, look.scale, look.scale);
-            constexpr int kClip = 0, kMode = 9;  // places in the page's settings
-            Image_DrawTransformed(picture, g, &part, matrix, &g->look[kClip], &g_colourPlain, g->look[kMode]);
+            Image_DrawTransformed(picture, g, &part, matrix, &g->clip, &g_colourPlain, g->mode);
         }
     }
     if (shot->attached) {

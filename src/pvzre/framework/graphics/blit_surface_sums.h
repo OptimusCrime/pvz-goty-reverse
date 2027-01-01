@@ -56,8 +56,8 @@ template <class Word> struct OverWhole { ColourMasks masks; WholeColour whole; W
 struct AddingTables {
     const std::uint32_t *red, *green, *blue;
     explicit AddingTables(const ScreenInterface* screen) {
-        const auto tables = reinterpret_cast<const std::uint32_t* const*>(reinterpret_cast<const char*>(screen) + 0xD0);
-        red = tables[0], green = tables[1], blue = tables[2];
+        const auto& limits = AllOf(screen).limits;
+        red = reinterpret_cast<const std::uint32_t*>(limits[0]), green = reinterpret_cast<const std::uint32_t*>(limits[1]), blue = reinterpret_cast<const std::uint32_t*>(limits[2]);
     }
 };
 template <class Word, bool isWhite> struct AddedBySums { ColourMasks masks; ScreenColours colours; AddingTables tables; WholeColour whole; Word operator()(Word ground, std::uint32_t pixel) const {

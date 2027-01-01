@@ -203,7 +203,7 @@ void OnTimer(Program* program, const WindowsMessage& message) {
     }
     Point first{0, 0}, last, mouse;
     Call<int>(kClientToScreen, message.window, &first);
-    last = {program->device->screenWidth, program->device->screenHeight};
+    last = {program->device->fullWidth, program->device->fullHeight};
     Call<int>(kClientToScreen, message.window, &last);
     Call<int>(kCursorPlace, &mouse);
     const bool inside = Call<void*>(kWindowAt, mouse.x, mouse.y) == message.window && mouse.x >= first.x && mouse.y >= first.y && mouse.x < last.x && mouse.y < last.y;

@@ -55,7 +55,7 @@ void DDImage_BltRotated(SurfacePicture* ground, Picture* source, float x, float 
     if (ground->isLockForbidden) return;
     CallVirtual(ground, &MemoryPictureTable::CommitBits);
     if (DDImage_CheckImage3D(ground)) return D3DInterface_BltRotated(CardOf(ground->screen), source, x, y, clip, colour, mode, angle, centreX, centreY, part);
-    const bool is3D = reinterpret_cast<const bool*>(ground->screen)[0x38];
+    const bool is3D = AllOf(ground->screen).usesCard;
     if (ground->staysInMemory || ground->isPartlyClear || (ground->hasClearPixels && !ground->hasKeyColour) || is3D) return MemoryImage_BltRotated(ground, source, x, y, part, clip, colour, mode, angle, centreX, centreY);
     RectDouble bounds{};
     if (!MemoryImage_GetRotatedBounds(ground, &x, &y, part, clip, angle, &bounds, centreX, centreY)) return;

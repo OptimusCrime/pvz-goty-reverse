@@ -59,7 +59,7 @@ bool D3DTester_HasNoErrorText(const Tester* tester);
 void D3DTester_TestOrReadResults(Tester* tester, void* window, void* directDraw);
 
 void DDInterface_AddImage(DDInterface* drawing, PixelImage* image);
-DDInterface* DDInterface_Construct(DDInterface* drawing, char* app);
+DDInterface* DDInterface_Construct(DDInterface* drawing, App* app);
 int DDInterface_CreateSurface(DDInterface* drawing, const SurfaceDescription* wanted, void** surface, void*);
 Image* DDInterface_GetScreenImage(const DDInterface* drawing);
 DrawingStart DDInterface_Init(DDInterface* drawing, void* window, bool inWindow);

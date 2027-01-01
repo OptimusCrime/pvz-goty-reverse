@@ -4,7 +4,6 @@
 
 namespace pvzre::graphics {
 namespace {
-constexpr int kHasUnusedImages = 0x4AC;  // of the program: it lets go of them later
 
 void Take(SharedImageRef* ref, SharedImage* shared) {
     ref->shared = shared;
@@ -46,7 +45,7 @@ REPLACE(0x5BC030, 4, SharedImageRef_ConstructFromImage, ecx, s0)
 void SharedImageRef_Release(SharedImageRef* ref) {
     if (ref->deletesOwn && ref->own) CallVirtual(ref->own, &PictureTable::Delete, 1);
     ref->own = nullptr;
-    if (ref->shared && --ref->shared->users == 0) reinterpret_cast<bool*>(g_program)[kHasUnusedImages] = true;
+    if (ref->shared && --ref->shared->users == 0) g_program->dropsShared = true;
     ref->shared = nullptr;
 }
 REPLACE_VOID(0x5BC0A0, 0, SharedImageRef_Release, ecx)

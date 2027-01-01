@@ -75,8 +75,8 @@ bool AskPassword(void* window) {
     constexpr int kFlipToWindows = 0x28;
     Saver& saver = TheSaver();
     Program* const program = TheProgram();
-    if (program->device && program->device->surface) {
-        CallLibrary<int>(*static_cast<void**>(program->device->surface), kFlipToWindows, program->device->surface);
+    if (program->device && program->device->oldDirectDraw) {
+        CallLibrary<int>(*static_cast<void**>(program->device->oldDirectDraw), kFlipToWindows, program->device->oldDirectDraw);
         program->boxOpen = true;
     }
     saver.asking = true;

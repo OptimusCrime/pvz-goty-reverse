@@ -135,8 +135,7 @@ void Beghouled_DrawCells(Challenge* challenge, Graphics* g) {
     float matrix[9];
     Matrix_FromScaleAngle(matrix, x, y, angle, 1, 1);
     constexpr Colour kHalf{kFull, kFull, kFull, 128};
-    constexpr int kClip = 0, kDrawMode = 9;  // in the state of the page
-    Image_DrawTransformed(g_pictureTurnRing, g, &whole, matrix, &g->look[kClip], &kHalf, g->look[kDrawMode]);
+    Image_DrawTransformed(g_pictureTurnRing, g, &whole, matrix, &g->clip, &kHalf, g->mode);
 }
 REPLACE_VOID(0x428B30, 8, Beghouled_DrawCells, s0, s1)
 

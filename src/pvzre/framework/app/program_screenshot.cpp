@@ -51,7 +51,7 @@ int LargestNumber(const Text& folder, const Text& start) {
 }  // namespace
 
 void SexyAppBase_TakeScreenshot(Program* program) {
-    if (!program->device || !program->device->shown) return;
+    if (!program->device || !program->device->drawSurface) return;
     LocalText folder([](Text* t) {
         LocalText start([](Text* s) { AppData_GetFolder(s); });
         String_Concat(t, &start, "_screenshots");
@@ -64,13 +64,13 @@ void SexyAppBase_TakeScreenshot(Program* program) {
         LocalText ending([number](Text* e) { Text_Format(e, kNumbered, number); }), withStart([&](Text* w) { String_ConcatText(w, &folder, &start); });
         String_ConcatText(t, &withStart, &ending);
     });
-    void* const shown = program->device->shown;
-    program->device->shown = nullptr;  // the device has none while the picture holds it
+    void* const shown = program->device->drawSurface;
+    program->device->drawSurface = nullptr;  // the device has none while the picture holds it
     LocalSurfacePicture picture(program->device);
     DDImage_SetSurface(&picture, shown);
     DDImage_GetBits(&picture);
     DDImage_DeleteSurface(&picture);
-    program->device->shown = shown;
+    program->device->drawSurface = shown;
     if (!picture.bits) return;
     LocalFilePicture file;
     file.bits = picture.bits;

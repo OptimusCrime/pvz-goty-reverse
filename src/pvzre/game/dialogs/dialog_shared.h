@@ -10,7 +10,6 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {
-constexpr int kPaperAlpha = (0x3C - offsetof(Graphics, look)) / 4;  // of the colour now set
 struct BaseDialog; struct DialogListener;
 
 constexpr int kYes = 1000, kNo = 1001;

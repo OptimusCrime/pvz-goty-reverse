@@ -83,7 +83,7 @@ void DrawSun(const Board& board, Graphics* g) {
     const Colour colour{board.sunBlinks > 0 && board.sunBlinks % 20 < 10 ? kFull : 0, 0, 0, kFull};
     Text_Lookup(&shown, &number);
     const int width = CallVirtual(g_fontMoney, &FontTable::StringWidth, &shown);
-    CallVirtual(g_fontMoney, &FontTable::DrawString, g, 38 - width / 2, 78, &shown, &colour, &g->look[0]);
+    CallVirtual(g_fontMoney, &FontTable::DrawString, g, 38 - width / 2, 78, &shown, &colour, &g->clip);
     String_Free(&shown);
     String_Free(&number);
 }

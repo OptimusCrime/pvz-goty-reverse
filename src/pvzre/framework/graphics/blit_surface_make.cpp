@@ -30,7 +30,7 @@ constexpr WindowsPlace g_leaveSection{0x6D50D4};
 // The interface's lock, shared with its other users.
 class InterfaceLock {
 public:
-    explicit InterfaceLock(ScreenInterface* screen) : section(reinterpret_cast<char*>(screen) + 0x3C) { Call(g_enterSection); }
+    explicit InterfaceLock(ScreenInterface* screen) : section(&AllOf(screen).busy) { Call(g_enterSection); }
     ~InterfaceLock() { Call(g_leaveSection); }
     InterfaceLock(const InterfaceLock&) = delete;
     InterfaceLock& operator=(const InterfaceLock&) = delete;

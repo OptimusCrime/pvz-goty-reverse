@@ -141,8 +141,8 @@ bool SexyAppBase_IsScreenSaver(Program* program) { return program->screenSaver; 
 // Not joined (0x5cd500): a check of the replay puts code of its own there.
 void SexyAppBase_BeginPopup(Program* program) {
     constexpr int kFlipToWindows = 0x28;
-    if (program->inWindow || !program->device || !program->device->surface) return;
-    CallLibrary<int>(*static_cast<void**>(program->device->surface), kFlipToWindows, program->device->surface);
+    if (program->inWindow || !program->device || !program->device->oldDirectDraw) return;
+    CallLibrary<int>(*static_cast<void**>(program->device->oldDirectDraw), kFlipToWindows, program->device->oldDirectDraw);
     program->boxOpen = true;
 }
 REPLACE_VOID(0x5D5DD0, 0, SexyAppBase_BeginPopup, ecx)

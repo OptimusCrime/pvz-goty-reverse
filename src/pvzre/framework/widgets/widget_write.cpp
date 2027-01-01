@@ -6,12 +6,11 @@
 
 namespace pvzre {
 namespace {
-void* FontOf(const Graphics* paper) { return *reinterpret_cast<void* const*>(reinterpret_cast<const char*>(paper) + 0x40); }
+void* FontOf(const Graphics* paper) { return paper->font; }
 // While something is written, the letters are cut (or not) as the program says it for all widgets.
-constexpr int kCutsLetters = 0x4A;
 const bool& g_widgetsCutLetters = GameVariable<const bool>(0x722B6E);
 template <class Write> int WithCutting(Graphics* paper, Write write) {
-    bool& cuts = reinterpret_cast<bool*>(paper)[kCutsLetters];
+    bool& cuts = paper->readsColourCodes;
     const bool before = cuts;
     cuts = g_widgetsCutLetters;
     const int result = write();

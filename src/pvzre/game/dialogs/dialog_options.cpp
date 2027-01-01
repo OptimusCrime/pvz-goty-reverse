@@ -64,7 +64,7 @@ void WriteLabel(Graphics* g, std::uint32_t name, int end, int y) {
     void* const font = g_optionsFont;
     FoundText text(&letters);
     const int width = TextWidth(font, &text);
-    CallVirtual(font, &FontTable::DrawString, g, end - width, y, &text, &colour, reinterpret_cast<char*>(g) + 0x20);
+    CallVirtual(font, &FontTable::DrawString, g, end - width, y, &text, &colour, &g->clip);
 }
 void SetOptionsTables(OptionsDialog* dialog) {
     SetTables(dialog, kOptionsDialogTable, kOptionsDialogButtonsTable);

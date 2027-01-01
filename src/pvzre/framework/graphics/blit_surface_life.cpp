@@ -33,9 +33,9 @@ struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool Surface_IsProgram3D(void* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 namespace {
-void* AppOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x2C); }
-void* CardSurfaceOf(ScreenInterface* screen) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(screen) + 0x68); }
-bool Is3D(ScreenInterface* screen) { return reinterpret_cast<const bool*>(screen)[0x38]; }
+void* AppOf(ScreenInterface* screen) { return AllOf(screen).app; }
+void* CardSurfaceOf(ScreenInterface* screen) { return AllOf(screen).drawSurface; }
+bool Is3D(ScreenInterface* screen) { return AllOf(screen).usesCard; }
 void Release(void*& surface) {
     if (surface) CallForeign<int>(surface, kCardRelease, surface);
     surface = nullptr;

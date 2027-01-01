@@ -80,7 +80,7 @@ void PictureButton_Draw(PictureButton* button, Graphics* g) {
     if (!button->disabled || !Shown(button->pictureDisabled, button->partDisabled)) {
         if (button->over > 0 && ButtonWidget_HaveButtonImage(button, button->pictureOver, &button->partOver)) {
             if (button->over < 1) Shown(button->picture, button->part);
-            g->look[kPaperAlpha] = Truncated(button->over * 255);
+            g->colour.alpha = Truncated(button->over * 255);
             CallVirtual(button, &ButtonTable::DrawButtonImage, g, button->pictureOver, &button->partOver, button->pictureX, button->pictureY);
         } else if (!((button->mouseOver || button->pressed) && Shown(button->pictureOver, button->partOver))) {
             Shown(button->picture, button->part);

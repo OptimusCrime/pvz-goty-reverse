@@ -50,7 +50,7 @@ template <class Object> void Destroy(Object*& object) {
 }
 }  // namespace
 
-DDInterface* DDInterface_Construct(DDInterface* drawing, char* app) {
+DDInterface* DDInterface_Construct(DDInterface* drawing, App* app) {
     NativeDisplay_Construct(reinterpret_cast<NativeDisplay*>(drawing));
     drawing->table = kDrawingTable;
     CriticalSection_Construct(&drawing->busy);
@@ -196,14 +196,12 @@ REPLACE_VOID(0x562930, 4, DDInterface_ClearSurface, ecx, s0)
 
 // Tests the card once and keeps whether the program may use it. The answer: was it tested now?
 bool DDInterface_TestDirect3D(DDInterface* drawing, void* window) {
-    constexpr int kUseCard = 0x667, kTestCard = 0x668, kLeastMemory = 0x66C, kWantedMemory = 0x670;  // of the program
-    const auto wish = [&](int at) { return *reinterpret_cast<const bool*>(drawing->app + at); };
-    const auto number = [&](int at) { return *reinterpret_cast<const int*>(drawing->app + at); };
-    if (drawing->tester || (!wish(kTestCard) && !wish(kUseCard))) return false;
+    const App& app = *drawing->app;
+    if (drawing->tester || (!app.chose3d && !app.asks3d)) return false;
     Tester* const tester = drawing->tester = D3DTester_Construct(static_cast<Tester*>(Library_New(sizeof(Tester))));
-    D3DTester_SetMemoryLimits(tester, number(kLeastMemory), number(kWantedMemory));
+    D3DTester_SetMemoryLimits(tester, app.leastCardMemory, app.wantedCardMemory);
     D3DTester_TestOrReadResults(tester, window, drawing->directDraw);
-    if (wish(kUseCard) && D3DTester_HasNoErrorText(tester)) drawing->usesCard = true;
+    if (app.asks3d && D3DTester_HasNoErrorText(tester)) drawing->usesCard = true;
     if (tester->error.size != 0) drawing->usesCard = false;
     if (tester->works && !D3DTester_HasNoErrorText(tester)) drawing->usesCard = false;
     return true;
@@ -246,8 +244,8 @@ void DDInterface_SetVideoOnlyDraw(DDInterface* drawing, bool inVideo) {
     if (drawing->screenImage) CallVirtual(drawing->screenImage, &DeletableTable::Delete, 1);
     drawing->screenImage = NewSurfaceImage(drawing);
     CallVirtual(drawing->screenImage, &SurfacePictureTable::SetSurface, drawing->drawsInVideo ? drawing->videoSurface : drawing->drawSurface);
-    constexpr int kNoLocking = 0x75, kInVideoOnly = 0x76;  // of a DirectDraw picture
-    for (const int at : {kNoLocking, kInVideoOnly}) reinterpret_cast<bool*>(drawing->screenImage)[at] = drawing->drawsInVideo;
+    auto* const image = static_cast<SurfacePicture*>(drawing->screenImage);
+    image->isLockForbidden = image->isInCardMemory = drawing->drawsInVideo;
     CallVirtual(drawing->screenImage, &MemoryPictureTable::SetImageMode, false, false);
 }
 REPLACE_VOID(0x564C90, 4, DDInterface_SetVideoOnlyDraw, ecx, s0)

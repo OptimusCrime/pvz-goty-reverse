@@ -8,7 +8,7 @@
 #include "game/drawing/draw_shared.h"
 
 namespace pvzre {
-void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
+void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const Rect* clip, const Colour* colour, int mode);
 struct TextMarks { const char* name; void** font; Colour colour; int lineChange, flags; };  // what the marks met so far have set
 void Text_ApplyMark(const char* name, TextMarks* marks);
 void Matrix_Multiply(float* out, const float* left, const float* right);
@@ -26,7 +26,7 @@ int Descent(void* font) { return CallVirtual(font, &FontTable::GetDescent); }
 int LineSpacing(void* font) { return CallVirtual(font, &FontTable::GetLineSpacing); }
 int WidthOf(void* font, const Text* text) { return CallVirtual(font, &FontTable::StringWidth, text); }
 int WidthOf(void* font, char letter, char before) { return CallVirtual(font, &FontTable::CharWidthKern, static_cast<int>(letter), static_cast<int>(before)); }
-void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) { CallVirtual(font, &FontTable::DrawString, g, x, y, text, colour, &g->look[kClipAt]); }
+void DrawWith(void* font, Graphics* g, int x, int y, const Text* text, const Colour* colour) { CallVirtual(font, &FontTable::DrawString, g, x, y, text, colour, &g->clip); }
 int TopOf(void* font) {
     const int padding = AscentPadding(font);
     return Ascent(font) - padding;

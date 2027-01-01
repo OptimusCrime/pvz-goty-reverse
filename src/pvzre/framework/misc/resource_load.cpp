@@ -4,6 +4,7 @@
 #include "framework/tables/picture_tables.h"
 #include "framework/tables/program_table.h"
 #include "framework/tables/sound_tables.h"
+#include "framework/graphics/blit_surface.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/graphics/picture_record.h"
 #include "framework/containers/container_functions.h"
@@ -84,18 +85,17 @@ bool ResourceManager_LoadAlphaImage(ResourceManager* manager, const PictureResou
 REPLACE(0x60DD70, 8, ResourceManager_LoadAlphaImage, ecx, s0, s1)
 
 namespace {
-enum PictureFlag : int { kOnCard = 0x52, kDropsBits = 0x54, kWantsPalette = 0x55, kKeepsSurface = 0x78, kPalette = 0x70 };  // places in the picture
 enum PictureOption : std::uint32_t { kDivides = 1, kBits4444 = 4, kBits8888 = 8 };
 // What the list asks for, put on the picture.
 void Apply(const PictureResource& resource, MemoryPicture* picture) {
-    At<bool>(picture, kDropsBits) = resource.dropsBits;
+    picture->dropsBits = resource.dropsBits;
     if (resource.onCard) {
         CallVirtual(picture, &MemoryPictureTable::CommitBits);
-        if (!At<bool>(picture, kOnCard)) At<bool>(picture, kKeepsSurface) = At<bool>(picture, kDropsBits) = true;
+        if (!picture->isPartlyClear) static_cast<SurfacePicture*>(picture)->wantsSurface = picture->dropsBits = true;
     }
     if (resource.palette) {
-        if (!At<void*>(picture, kPalette)) CallVirtual(picture, &MemoryPictureTable::Palletize);
-        else At<bool>(picture, kWantsPalette) = true;
+        if (!static_cast<SurfacePicture*>(picture)->surface) CallVirtual(picture, &MemoryPictureTable::Palletize);
+        else picture->wantsColours = true;
     }
     if (resource.bits4444) picture->flags |= kBits4444;
     if (resource.bits8888) picture->flags |= kBits8888;
@@ -105,7 +105,7 @@ void Apply(const PictureResource& resource, MemoryPicture* picture) {
     }
     picture->rows = resource.rows;
     picture->columns = resource.columns;
-    if (At<bool>(picture, kDropsBits)) CallVirtual(picture, &MemoryPictureTable::PurgeBits);
+    if (picture->dropsBits) CallVirtual(picture, &MemoryPictureTable::PurgeBits);
 }
 }  // namespace
 bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resource) {
@@ -153,7 +153,7 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
 REPLACE(0x60DFE0, 4, ResourceManager_LoadImage, ecx, s0)
 
 bool ResourceManager_LoadSound(ResourceManager* manager, SoundResource* resource) {
-    const auto sounds = [&] { return At<void*>(manager->program, kSounds); };
+    const auto sounds = [&] { return reinterpret_cast<App*>(manager->program)->soundOutput; };
     const int place = CallVirtual(sounds(), &SoundManagerTable::GetFreeSoundId);
     if (place < 0) return Fail(manager, kNoSoundPlace);
     if (!CallVirtual(sounds(), &SoundManagerTable::LoadSound, place, &resource->path)) return FailWith(manager, kSoundFailed, Letters(resource->path));
@@ -173,9 +173,8 @@ void* MakeWindowsFont(const FontResource& resource) {
         bold = false;
     }
     void* const made = WindowsFont_Construct(Library_New(sizeof(graphics::SysFont)), &resource.path, resource.size, bold, resource.italic, resource.underlined);
-    constexpr int kShadow = 0x1C, kTwice = 0x1D;
-    At<bool>(made, kShadow) = resource.shadow;
-    At<bool>(made, kTwice) = twice;
+    static_cast<graphics::SysFont*>(made)->shadowed = resource.shadow;
+    static_cast<graphics::SysFont*>(made)->twice = twice;
     return made;
 }
 void AddTags(void* made, const Text& tags) {
@@ -232,9 +231,8 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         CallVirtual(made, &ImageFontTable::WriteToCache, &path, &name);
     }
     if (void* const withPicture = FontOfPictures(made)) {
-        constexpr int kData = 0x14, kIsReady = 0x88;
-        void* const data = At<void*>(withPicture, kData);
-        if (!data || !At<bool>(data, kIsReady)) {
+        const graphics::FontData* const data = static_cast<graphics::ImageFont*>(withPicture)->data;
+        if (!data || !data->loaded) {
             Delete(made);
             return FailWith(manager, kFontFailed, Letters(resource->path));
         }

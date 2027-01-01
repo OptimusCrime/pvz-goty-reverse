@@ -15,7 +15,6 @@ namespace {
 const char *const g_keyYes = GameText(0x6FBF5C), *const g_keyNo = GameText(0x6FBF70), *const g_keyOk = GameText(0x6FBEE4), *const g_keyCancel = GameText(0x6FBEA4);
 const Text &g_usualYes = GameVariable<const Text>(0x7AAC3C), &g_usualNo = GameVariable<const Text>(0x7AAC04), &g_usualOk = GameVariable<const Text>(0x7AABE8), &g_usualCancel = GameVariable<const Text>(0x7AAC20);
 constexpr GamePlace<ColourRGB> g_dialogColours{0x723A78};
-constexpr int kPictureHeight = 0x28 / sizeof(int);
 }  // namespace
 
 // The buttons are 1000 and 1001; what is written on them stands in the program's texts, by name.
@@ -76,7 +75,7 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
     }
 
     String_AssignString(&dialog->lines, lines);
-    dialog->buttonHeight = maybeButtons ? reinterpret_cast<const int*>(maybeButtons)[kPictureHeight] : kUsualButtonHeight;
+    dialog->buttonHeight = maybeButtons ? reinterpret_cast<const graphics::Image*>(maybeButtons)->height : kUsualButtonHeight;
     dialog->partlySeeThrough = dialog->seeThrough = true;
     dialog->headerFont = dialog->linesFont = nullptr;
     dialog->pulled = false;

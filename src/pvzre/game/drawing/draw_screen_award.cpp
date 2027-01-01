@@ -46,7 +46,7 @@ void DrawPictures(const AchievementsPage* screen, Graphics* g) {
     Graphics_SetColorizeImages(g, true);
     for (int which = 0; which < kAchievements; ++which) {
         const Player* const player = screen->app->player;
-        Graphics_SetColor(g, player && reinterpret_cast<const bool*>(player)[0x24 + which] ? &g_white : &kNotReached);
+        Graphics_SetColor(g, player && player->achievements[which] ? &g_white : &kNotReached);
         const Place place = PlaceOf(which);
         const Rect part = PartOf(which), to{place.column ? 410 : 120, 178 + place.y, 56, 56};
         Graphics_DrawImagePartStretched(g, PictureAt(0x72F130), &to, &part);

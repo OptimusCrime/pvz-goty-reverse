@@ -14,7 +14,7 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, graphics::ImageFont* 
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void Reanim_InterpolateTrack(const AnimationFrame* frame, float* matrix);
 void Triangles_DrawAll(Triangles* triangles, Graphics* g);
-void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
+void Triangles_AddPicture(const Rect* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
 void* Filter_GetPicture(int kind, void* picture);
 
 namespace {
@@ -61,7 +61,7 @@ void Animation_DrawPicture(Animation* animation, const Rect* part, const float* 
     constexpr int kCopiedWhenPlain = 2;
     const FileOfKind& file = static_cast<const FileOfKind*>(g_animationFiles)[animation->kind];
     const bool plain = !App_Is3D(g_newRecordsApp) && (file.flags & kCopiedWhenPlain) && AlmostEqual(matrix[1], 0) && AlmostEqual(matrix[3], 0) && 0 < matrix[0] && 0 < matrix[4] && SameColour(*colour, g_white);
-    if (!plain) return Image_DrawTransformed(picture, g, part, matrix, reinterpret_cast<const int*>(clip), colour, mode);
+    if (!plain) return Image_DrawTransformed(picture, g, part, matrix, clip, colour, mode);
     const float scaleX = matrix[0], scaleY = matrix[4];
     const int x = Rounded(static_cast<float>(matrix[2] - static_cast<double>(part->width) * scaleX * kHalf));
     const int y = Rounded(static_cast<float>(matrix[5] - static_cast<double>(part->height) * scaleY * kHalf));
@@ -132,7 +132,7 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
     const int filter = static_cast<int>(animation->colour);
     if (cell) {
         const Rect part = *cell;
-        const int* const within = reinterpret_cast<const int*>(&clip);
+        const Rect* const within = &clip;
         void* whole = static_cast<AnimationAtlas*>(atlas)->picture;
         if (filter != kNoFilter) whole = Filter_GetPicture(filter, whole);
         Triangles_AddPicture(within, triangles, g, whole, matrix, &colour, ModeOf(*g), &part);
