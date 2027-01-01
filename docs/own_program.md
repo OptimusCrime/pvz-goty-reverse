@@ -56,7 +56,7 @@ Nothing is without a side of its own any more; the last was the page for the bro
 ## Checks
 - `python tools/check_own_program.py`: it reads the player's copy, recording and playing back can step in, every place of the original's code that our sources name leads to something of ours, and without Steam it refuses. On a hidden desktop, nothing is shown.
 - `python tools/play_both.py own`, `python tools/play_game.py own`: whole levels, and games from the main menu by a made-up player, in the emulator: on one side the original, on the other `pvz_game.dll` with the original's code area filled with `int 3`. All memory must be the same.
-  Result (2027-01-01): all 50 levels and 72 modes, 200 updates each, the same.
+  Result (2027-01-01): all 50 levels and 72 modes, 200 updates each, and 29 games from the main menu, 80 actions each, the same.
   Two addresses of the stack count as the same: they are left over in fields that nobody sets. zlib is the same stand-in on both sides, because today's takes other room in memory (what it unpacks: `check_unpacking.py`).
   Found that way: the comparison by which a level's things are put in order for drawing (0x419b50), missing in the list of functions.
 

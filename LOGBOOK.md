@@ -20,7 +20,7 @@
 - `pvz.exe` and `pvz_game.dll` (`src/own_program/`): reads texts, tables and the beginnings of variables from the player's copy; the original's code area holds only jumps to ours and `int 3`.
 - Emulator and hidden desktop only, nothing is `observed`. Steam was not running, so the program has only been seen to prepare itself and to refuse.
 - **All 50 levels and 72 modes, 200 updates each, the same as the original**, byte by byte, without one of its instructions (`play_both.py own 200`: 24,400 updates, 19,349,225 calls of 359 functions). That was the DLL of about 06:00; what came later is recording and the page for the browser.
-- The made-up player's first four games from the main menu, 12 actions each: the same.
+- **All 29 games of the made-up player from the main menu, 80 actions each, the same** (`play_game.py own 80`, the DLL of 07:26: 2,320 actions, 1,179 of our functions used). Before that four games of 12 actions.
 - Recording and playing back are one piece of code for both programs now (`replay/session.cpp`); `dllmain.cpp` only joins the game. In the program of its own every hook finds its place; no recording was played with it yet (needs Steam).
 - `check_pvzre.py`, "as fast as it can": under load the launcher sometimes comes too late for the stand-in, which the check counts as a note. Seen once in three runs of the new DLL, the other two were right.
 - `check_playing.py` is right again (25 of 25, `noted1` and `noted2`). The test was wrong, not our playing back: it moved files into the update although the recording has a mouse move after them at the same time, so the button had written them at once. Recordings of the made-up player do not fit this check (it expects loading to end as in `noted1`); they are judged by `play_made.py`.
