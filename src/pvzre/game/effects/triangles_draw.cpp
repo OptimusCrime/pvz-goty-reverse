@@ -1,4 +1,5 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
+#include "framework/graphics/picture_record.h"
 #include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
@@ -8,16 +9,6 @@
 #include "game/object_calls.h"
 
 namespace pvzre {
-struct PagePicture {
-    char unknown0[0x4];
-    bool drawnOnce;                           // 0x4
-    char unknown5[0x1f];
-    int width;                                // 0x24
-    int height;                               // 0x28
-    char unknown2C[0x18];
-    unsigned flags;                           // 0x44
-};
-static_assert(In32Bits(sizeof(PagePicture) == 0x48));
 struct CanvasPlace { float x, y; };
 struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
@@ -40,14 +31,14 @@ struct PageEdges { float left, top, right, bottom; };
 void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
     if (!triangles->picture || triangles->count == 0) return;
     if (!App_Is3D(g_newRecordsApp) && triangles->mode == kAdded) g_addingWithoutCard = true;
-    PagePicture* const picture = static_cast<PagePicture*>(triangles->picture);
+    MemoryPicture* const picture = static_cast<MemoryPicture*>(triangles->picture);
     if (picture->flags & kEdgesToFill) {
         Image_FillEdges(picture);
         picture->flags &= ~kEdgesToFill;
     }
     const int smooth = reinterpret_cast<const unsigned char*>(g)[0x4B];
     if (Image_IsOnScreen3D(g->target)) {
-        static_cast<PagePicture*>(triangles->picture)->drawnOnce = true;
+        static_cast<MemoryPicture*>(triangles->picture)->drawn = true;
         void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
         void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);
         D3DInterface_BltTriangles(card, triangles->corners, triangles->count, &g_white, triangles->mode, triangles->picture, 0, 0, smooth, nullptr);
@@ -75,7 +66,7 @@ void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, vo
         at[i].x = static_cast<float>(at[i].x - 0.5);
         at[i].y = static_cast<float>(at[i].y - 0.5);
     }
-    const PagePicture& whole = *static_cast<PagePicture*>(triangles->picture);
+    const MemoryPicture& whole = *static_cast<MemoryPicture*>(triangles->picture);
     const float perColumn = static_cast<float>(1.0 / whole.width), perRow = static_cast<float>(1.0 / whole.height);
     const float u0 = static_cast<float>(static_cast<double>(part->x) * perColumn), v0 = static_cast<float>(static_cast<double>(part->y) * perRow);
     const float u1 = static_cast<float>(static_cast<double>(part->x + part->width) * perColumn), v1 = static_cast<float>(static_cast<double>(part->y + part->height) * perRow);

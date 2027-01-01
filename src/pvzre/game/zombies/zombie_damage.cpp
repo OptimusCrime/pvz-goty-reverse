@@ -230,14 +230,9 @@ void Zombie_DieFromDamage(Zombie* zombie, int flags) {
 REPLACE_VOID(0x53EE70, 0, Zombie_DieFromDamage, eax, ebx)
 
 namespace {
-struct EmitterNode { std::uint32_t id; EmitterNode* next; };
-struct Emitter { char before[0x60]; int picture; char rest[0x4C]; };
-static_assert(sizeof(Emitter) == 0xB0);
 // Which picture out of the strip the particles of a system take.
 void SetPictureNumber(Particles* p, int number) {
-    char* raw = reinterpret_cast<char*>(p);
-    Emitter* block = *reinterpret_cast<Emitter**>(*reinterpret_cast<char**>(raw + 0x8) + 0x1C);
-    for (EmitterNode* n = *reinterpret_cast<EmitterNode**>(raw + 0xC); n; n = n->next) block[n->id & 0xFFFF].picture = number;
+    for (EffectLink* link = p->firstEmitter; link; link = link->next) p->pools->emitters.block[link->id & 0xFFFF].fixedFrame = number;
 }
 struct KindPicture { ZombieKind type; PictureName picture; };
 constexpr KindPicture kHeads[] = {

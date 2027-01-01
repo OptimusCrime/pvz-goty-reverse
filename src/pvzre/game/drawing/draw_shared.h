@@ -3,24 +3,11 @@
 // To be included after board_drawing.h or, for animations, mode_drawing.h: these two can not stand together.
 #include "layout.h"
 #include "framework/graphics/drawing.h"
+#include "framework/graphics/picture_record.h"
 #include "game/board/board_walk.h"
 
 namespace pvzre {
-// A picture of the framework's: several cells of one size beside and under each other.
-struct ImageCells {
-    char unknown0[0x4];
-    bool drawnOnce;                           // 0x4
-    char unknown5[0x1f];
-    int width;                                // 0x24
-    int height;                               // 0x28
-    char unknown2C[0x4];
-    int columns;                              // 0x30
-    int rows;                                 // 0x34
-    char unknown38[0xc];
-    unsigned flags;                           // 0x44
-};
-static_assert(In32Bits(sizeof(ImageCells) == 0x48));
-inline ImageCells& CellsOf(void* picture) { return *static_cast<ImageCells*>(picture); }
+inline MemoryPicture& CellsOf(void* picture) { return *static_cast<MemoryPicture*>(picture); }
 
 // The state of a page behind its place (re/drawing.md): the clip rectangle, the colour and its switch, how colours are laid over what is there.
 constexpr int kClipAt = 0, kColourAt = 4, kModeAt = 9;

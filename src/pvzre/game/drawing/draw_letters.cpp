@@ -3,6 +3,7 @@
 
 #include "layout.h"
 #include "framework/containers/container_functions.h"
+#include "framework/graphics/font_shared.h"
 #include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
@@ -12,55 +13,11 @@ namespace pvzre {
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
 void Matrix_Multiply(float* out, const float* left, const float* right);
 
-// Fonts of the framework: several layers of pictures over each other, each with places and distances of its letters (re/framework_fonts.md).
-struct LetterNode { LetterNode* sides[3]; char letter; int distance; };
-struct LetterMap { void* proxy; int unused[5]; LetterNode* end; };
-struct FoundLetter { void* proxy; LetterNode* node; };
-struct LetterShape {
-    char unknown0[0x10];
-    int x;                                    // 0x10
-    int y;                                    // 0x14
-    LetterMap distances;                      // 0x18: to the letter that follows
-    char unknown34[0x4];
-    int width;                                // 0x38
-    int order;                                // 0x3c
-};
-static_assert(In32Bits(sizeof(LetterShape) == 0x40));
-struct FontLayer {
-    char unknown0[0x90];
-    int times[4];                             // 0x90: of the colour
-    int plus[4];                              // 0xa0
-    char unknownB0[0x28];
-    int mode;                                 // 0xd8: -1: the page's
-    int x;                                    // 0xdc
-    int y;                                    // 0xe0
-    int spacing;                              // 0xe4
-    char unknownE8[0x8];
-    int pointSize;                            // 0xf0
-    int ascent;                               // 0xf4
-    char unknownF8[0x10];
-    int order;                                // 0x108
-    bool flag;                                // 0x10c
-};
-static_assert(In32Bits(sizeof(FontLayer) == 0x110));
-struct LayerNode { LayerNode* next; LayerNode* before; int unused; FontLayer* layer; void* picture; int number; char parts[0x20]; };
-struct ImageFont {
-    char unknown0[0x14];
-    bool* data;                               // 0x14
-    int pointSize;                            // 0x18
-    char unknown1C[0x30];
-    LayerNode* layers;                        // 0x4c: the head of a ring
-    char unknown50[0x8];
-    double scale;                             // 0x58
-};
-static_assert(In32Bits(sizeof(ImageFont) == 0x60));
+using graphics::ActiveFontLayer, graphics::CharData, graphics::FontLayer, graphics::ImageFont;
 struct LetterDrawing { void* picture; int x, y; Rect part; int mode; Colour colour; bool flag; LetterDrawing* next; };
 static_assert(In32Bits(sizeof(LetterDrawing) == 0x38));
 
-inline unsigned char ImageFont_GetMappedChar(ImageFont* font, unsigned char letter) { return Same<unsigned char>(static_cast<std::uint8_t (*)(const graphics::ImageFont*, char)>(pvzre::graphics::ImageFont_GetMappedChar), font, letter); }
-inline LetterShape* FontLayer_GetCharData(FontLayer* layer, unsigned char letter) { return Same<LetterShape*>(static_cast<graphics::CharData* (*)(graphics::FontLayer*, char)>(pvzre::graphics::FontLayer_GetCharData), layer, letter); }
-inline void LetterMap_Find521c90(LetterMap* map, FoundLetter* found, const char* letter) { return Same<void>(containers::GameKerningMap_Find, map, found, letter); }
-inline const Rect* Map_ValueOf521d20(void* map, const char* letter) { return Same<const Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
+inline const Rect* Places_ValueOf(graphics::Tree<char, Rect>* map, const char* letter) { return Same<const Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
 
 namespace {
 constexpr int kMostDrawings = 4096, kOrders = 256;
@@ -70,8 +27,8 @@ inline LetterDrawing* (&g_lastOfOrder)[kOrders] = GameVariable<LetterDrawing*[kO
 
 int CutAt255(int value) { return value < kFull ? value : kFull; }
 Colour ColourOfLayer(const FontLayer& layer, const Colour& colour) {
-    const auto part = [&](int value, int i) { return CutAt255(static_cast<int>(static_cast<unsigned>(layer.times[i]) * value) / kFull + layer.plus[i]); };
-    return {part(colour.red, 0), part(colour.green, 1), part(colour.blue, 2), part(colour.alpha, 3)};
+    const auto part = [&](int Colour::*which) { return CutAt255(static_cast<int>(static_cast<unsigned>(layer.factor.*which) * (colour.*which)) / kFull + layer.addition.*which); };
+    return {part(&Colour::red), part(&Colour::green), part(&Colour::blue), part(&Colour::alpha)};
 }
 void Append(LetterDrawing* drawing, int order) {
     constexpr int kMiddle = 128;
@@ -83,11 +40,11 @@ void Append(LetterDrawing* drawing, int order) {
 }  // namespace
 
 void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour) {
-    constexpr int kInitialised = 0x88, kPrepare = 0x58;
+    constexpr int kPrepare = 0x58;
     Words shown;
     Text_Lookup(&shown, text);
     for (int i = 0; i < kOrders; ++i) g_firstOfOrder[i] = g_lastOfOrder[i] = nullptr;
-    if (!font->data[kInitialised]) return;
+    if (!font->data->loaded) return;
     CallVirtual<void>(font, kPrepare);
 
     int x = 0, count = 0;
@@ -95,9 +52,10 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
         const char letter = static_cast<char>(ImageFont_GetMappedChar(font, LettersOf(shown)[i]));
         const char next = i < shown.size - 1 ? static_cast<char>(ImageFont_GetMappedChar(font, LettersOf(shown)[i + 1])) : 0;
         int end = x;
-        for (LayerNode* node = font->layers->next; node != font->layers; node = node->next) {
-            const FontLayer& layer = *node->layer;
-            LetterShape& shape = *FontLayer_GetCharData(node->layer, letter);
+        for (ChainNode<ActiveFontLayer>* node = font->active.First(); node != font->active.end; node = node->next) {
+            ActiveFontLayer& active = node->value;
+            const FontLayer& layer = *active.layer;
+            CharData& shape = *FontLayer_GetCharData(active.layer, letter);
             double scale = font->scale;
             if (layer.pointSize != 0) scale = static_cast<double>(font->pointSize) / layer.pointSize * scale;
             const bool scaled = scale != 1;
@@ -113,21 +71,21 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
             }
             if (next) {
                 spacing = layer.spacing;
-                FoundLetter found;
-                LetterMap_Find521c90(&shape.distances, &found, &next);
-                if (found.node != shape.distances.end) spacing += scaled ? Whole(found.node->distance * scale) : found.node->distance;
+                graphics::TreePlace<graphics::TreeNode<char, int>> found;
+                Same<void>(containers::GameKerningMap_Find, &shape.kerning, &found, &next);
+                if (found.node != shape.kerning.head) spacing += scaled ? Whole(found.node->value * scale) : found.node->value;
             }
             const Colour own = ColourOfLayer(layer, *colour);
             const int order = shape.order + layer.order;
             if (count >= kMostDrawings) break;
             LetterDrawing& drawing = g_letterDrawings[count++];
-            drawing.picture = node->picture;
+            drawing.picture = active.picture;
             drawing.colour = own;
             drawing.x = left;
             drawing.y = top;
-            drawing.part = *Map_ValueOf521d20(node->parts, &letter);
+            drawing.part = *Places_ValueOf(&active.places, &letter);
             drawing.mode = layer.mode;
-            drawing.flag = layer.flag;
+            drawing.flag = layer.alphaCorrection;
             drawing.next = nullptr;
             Append(&drawing, order);
             if (x + width + spacing > end) end = x + width + spacing;

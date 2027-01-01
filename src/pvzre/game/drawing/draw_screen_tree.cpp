@@ -5,11 +5,11 @@
 #include "game/object_calls.h"
 
 namespace pvzre {
-struct ImageFont;
+namespace graphics { struct ImageFont; }
 bool Board_HitTest(Board* board, int x, int y, struct Hit* hit);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 float Curve_Triangle(float at);
-void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
+void Text_DrawWithTransform(const Text* text, Graphics* g, graphics::ImageFont* font, const float* matrix, const Colour* colour);
 
 namespace {
 enum State { kGrows = 11, kSays = 12, kSaysAgain = 14 };
@@ -55,7 +55,7 @@ void DrawHeight(Graphics* g, int height, float size) {
     const float width = static_cast<float>(static_cast<double>(letters) * size), tall = static_cast<float>(static_cast<double>(size) * FieldAt<int>(PictureAt(kFigureFont), 4));
     const float matrix[9] = {size, 0, static_cast<float>(400.0 - width * 0.5), 0, size, static_cast<float>(tall * 0.5 + 20.0), 0, 0, 1};
     const Colour white{kFull, kFull, kFull, kFull};
-    Text_DrawWithTransform(&line, g, static_cast<ImageFont*>(PictureAt(kFigureFont)), matrix, &white);
+    Text_DrawWithTransform(&line, g, static_cast<graphics::ImageFont*>(PictureAt(kFigureFont)), matrix, &white);
 }
 }  // namespace
 

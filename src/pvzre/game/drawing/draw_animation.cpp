@@ -7,8 +7,8 @@
 
 namespace pvzre {
 struct Triangles;  // pieces of one picture, collected to be drawn at once
-struct ImageFont;
-void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
+namespace graphics { struct ImageFont; }
+void Text_DrawWithTransform(const Text* text, Graphics* g, graphics::ImageFont* font, const float* matrix, const Colour* colour);
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void Reanim_InterpolateTrack(const AnimationFrame* frame, float* matrix);
 void Triangles_DrawAll(Triangles* triangles, Graphics* g);
@@ -151,11 +151,11 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
         if (animation->hasAdded) Animation_DrawPicture(animation, &part, matrix, g, picture, &clip, &added, kAdded);
         if (animation->hasOverlay) Animation_DrawPicture(animation, &part, matrix, g, Filter_GetPicture(kWhitened, picture), &clip, &overlay, kLaidOver);
     } else if (HasText(frame)) {
-        { Words words(frame.text); Text_DrawWithTransform(&words, g, static_cast<ImageFont*>(frame.font), matrix, &colour); }
+        { Words words(frame.text); Text_DrawWithTransform(&words, g, static_cast<graphics::ImageFont*>(frame.font), matrix, &colour); }
         if (animation->hasAdded) {
             const int modeBefore = ModeOf(*g);
             Graphics_SetDrawMode(g, kAdded);
-            { Words words(frame.text); Text_DrawWithTransform(&words, g, static_cast<ImageFont*>(frame.font), matrix, &added); }
+            { Words words(frame.text); Text_DrawWithTransform(&words, g, static_cast<graphics::ImageFont*>(frame.font), matrix, &added); }
             Graphics_SetDrawMode(g, modeBefore);
         }
     } else if (wholeScreen) {

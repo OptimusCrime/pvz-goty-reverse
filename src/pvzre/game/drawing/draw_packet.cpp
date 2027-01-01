@@ -6,11 +6,11 @@
 #include "game/object_calls.h"
 
 namespace pvzre {
-struct ImageFont;
+namespace graphics { struct ImageFont; }
 int Plant_Cost(PlantKind type, PlantKind copied);
 int Board_PlantCostNow(Board* board, PlantKind type, PlantKind copied);
 bool Seed_IsUpgradeInEndless(PlantKind type, Board* board);
-void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
+void Text_DrawWithTransform(const Text* text, Graphics* g, graphics::ImageFont* font, const float* matrix, const Colour* colour);
 void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int column, int row, float scaleX, float scaleY);
 void* Filter_GetPicture(int kind, void* picture);
 
@@ -107,7 +107,7 @@ void DrawPrice(const Text& price, Graphics* g, float x, float y) {
     }
     const float matrix[9] = {scaleX, 0, static_cast<float>(static_cast<double>(left) * scaleX + x), 0, scaleY, static_cast<float>(static_cast<double>(top) * scaleY + y), 0, 0, 1};
     if (scaleX > kLarge) Graphics_SetLinearBlend(g, false);
-    Text_DrawWithTransform(&price, g, static_cast<ImageFont*>(g_fontPrice), matrix, &g_black);
+    Text_DrawWithTransform(&price, g, static_cast<graphics::ImageFont*>(g_fontPrice), matrix, &g_black);
     Graphics_SetLinearBlend(g, true);
 }
 }  // namespace

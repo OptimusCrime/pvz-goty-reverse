@@ -50,7 +50,7 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
     float shift = 0;
     if (App_Is3D(g_newRecordsApp)) shift = -0.5f;
     else if (mode == kAdded) g_addsInSoftware = true;
-    ImageCells& cells = CellsOf(picture);
+    MemoryPicture& cells = CellsOf(picture);
     if (cells.flags & kEdgesToFill) {
         Image_FillEdges(picture);
         cells.flags &= ~kEdgesToFill;
@@ -59,7 +59,7 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
     const auto draw = [&](const int* within) { CallVirtual<void>(g->target, kDrawMatrix, picture, shift, shift, matrix, within, colour, mode, part, smoothed); };
     if (clip[0] == 0 && clip[1] == 0 && clip[2] == kScreenWidth && clip[3] == kScreenHeight) {
         if (Image_IsOnScreen3D(g->target)) {
-            cells.drawnOnce = true;
+            cells.drawn = true;
             void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
             void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);
             D3DInterface_BltTransformed(card, picture, nullptr, colour, mode, part, matrix, smoothed, shift, shift, true);

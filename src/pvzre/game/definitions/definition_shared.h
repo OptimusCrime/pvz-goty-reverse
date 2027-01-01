@@ -4,6 +4,7 @@
 #include <cstring>
 #include <initializer_list>
 
+#include "framework/graphics/picture_record.h"
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -23,7 +24,7 @@ struct RecordLayout { const FieldLayout* fields; int size; void* (*construct)(vo
 struct NamedNumber { int number; const char* name; };  // the last one has no name
 struct RecordList { char* items; int count; };
 // How a picture is given to the graphics card.
-struct PictureUse { char before[0x44]; int flags; };
+using PictureUse = MemoryPicture;
 enum PictureUseFlag { kDrawnRepeated = 0x1, kNamedByDefinition = 0x1000 };
 struct DefinitionFile { int kind; const char* name; };
 using Stream = const char*;  // how far an unpacked file has been read

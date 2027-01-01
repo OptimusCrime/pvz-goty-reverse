@@ -15,8 +15,8 @@ void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell)
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_AttachMatrix(Animation* animation, float* matrix, int track);
 inline float* Matrix3_Multiply(const float* left, float* result, const float* right) { return Same<float*>(static_cast<graphics::Matrix3* (*)(const graphics::Matrix3*, graphics::Matrix3*, const graphics::Matrix3*)>(pvzre::graphics::Matrix3_Multiply), left, result, right); }
-struct ImageFont;
-void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
+namespace graphics { struct ImageFont; }
+void Text_DrawWithTransform(const Text* text, Graphics* g, graphics::ImageFont* font, const float* matrix, const Colour* colour);
 bool ZenGarden_AnyThirsty(Garden* garden);
 bool App_AdventureDone(App* app);
 int App_CountTrophies(App* app, int page);
@@ -145,7 +145,7 @@ void DrawName(MainMenu* menu, Animation* animation, Graphics* g) {
     const float move[9] = {1, 0, x, 0, 1, y, 0, 0, 1};
     const Colour colour{kFull, 245, 200, kFull};
     float both[9];
-    Text_DrawWithTransform(&name, g, static_cast<ImageFont*>(PictureAt(kFont)), Matrix3_Multiply(sign, both, move), &colour);
+    Text_DrawWithTransform(&name, g, static_cast<graphics::ImageFont*>(PictureAt(kFont)), Matrix3_Multiply(sign, both, move), &colour);
 }
 }  // namespace
 

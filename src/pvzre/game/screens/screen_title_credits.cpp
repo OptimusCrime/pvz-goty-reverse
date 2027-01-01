@@ -8,18 +8,7 @@
 #include "game/screens/title_shared.h"
 
 namespace pvzre {
-struct TitleButtons {
-    char unknown0[0x18];
-    bool chosen;                              // 0x18
-    char unknown19[0x23];
-    App* app;                                 // 0x3c
-};
-static_assert(In32Bits(sizeof(TitleButtons) == 0x40));  // the part that hears of buttons, 0xA0 into it
-struct CreditButtons {
-    char unknown0[0x8];
-    App* app;                                 // 0x8
-};
-static_assert(In32Bits(sizeof(CreditButtons) == 0xc));                           // the same of the credits
+struct TitleButtons; struct CreditButtons;  // the parts that hear of buttons
 void Widget_Destruct(Widget* widget);
 void App_LeaveToMenu(App* app);
 void GameApp_ShowCreditScreen(App* app);
@@ -31,6 +20,8 @@ constexpr int kAdd = 0xC, kRemove = 0x10, kTitleDone = 0x1A8, kSetVolume = 0xF0;
 constexpr int kReplay = 0, kMenu = 1, kReturn = 13, kEscape = 27, kSpace = 32;
 constexpr int kSingerZombie = 0x7B, kTongueEvery = 4, kNotDrawn = -1;
 
+TitleScreen* ScreenOf(TitleButtons* part) { return reinterpret_cast<TitleScreen*>(reinterpret_cast<char*>(part) - offsetof(TitleScreen, buttonListener)); }
+CreditScreen* ScreenOf(CreditButtons* part) { return reinterpret_cast<CreditScreen*>(reinterpret_cast<char*>(part) - offsetof(CreditScreen, buttonListener)); }
 const char* TrackName(const Animation* animation, int track) {
     return animation->data->tracks[track].name;
 }
@@ -74,10 +65,11 @@ void* TitleScreen_Delete(TitleScreen* title, int how) {
 }
 REPLACE(0x49C3E0, 4, TitleScreen_Delete, ecx, s0)
 
-void TitleScreen_ButtonPress(TitleButtons* title, int) { PlaySample(title->app, g_soundTap3); }
+void TitleScreen_ButtonPress(TitleButtons* part, int) { PlaySample(ScreenOf(part)->app, g_soundTap3); }
 REPLACE_VOID(0x49D470, 4, TitleScreen_ButtonPress, ecx, s0)
 
-void TitleScreen_ButtonReleased(TitleButtons* title, int button) {
+void TitleScreen_ButtonReleased(TitleButtons* part, int button) {
+    TitleScreen* const title = ScreenOf(part);
     if (button == 0) CallVirtual<void>(title->app, kTitleDone);
     else if (button == 1) title->chosen = true;
 }
@@ -108,13 +100,15 @@ REPLACE_VOID(0x438070, 4, CreditScreen_Removed, ecx, s0)
 void CreditScreen_KeyDown(CreditScreen* screen, int key) { if (!screen->halted && (key == kSpace || key == kReturn || key == kEscape)) Credits_Pause(screen); }
 REPLACE_VOID(0x43C320, 4, CreditScreen_KeyDown, ecx, s0)
 
-void CreditScreen_ButtonPress(CreditButtons* screen, int button) {
+void CreditScreen_ButtonPress(CreditButtons* part, int button) {
+    const CreditScreen* const screen = ScreenOf(part);
     if (button == kMenu) PlaySample(screen->app, g_soundGraveButton);
     else if (button == kReplay) PlaySample(screen->app, g_soundTap);
 }
 REPLACE_VOID(0x43C350, 4, CreditScreen_ButtonPress, ecx, s0)
 
-void CreditScreen_ButtonReleased(CreditButtons* screen, int button) {
+void CreditScreen_ButtonReleased(CreditButtons* part, int button) {
+    const CreditScreen* const screen = ScreenOf(part);
     if (button != kMenu && button != kReplay) return;
     Forget(screen->app);
     if (button == kMenu) App_LeaveToMenu(screen->app);

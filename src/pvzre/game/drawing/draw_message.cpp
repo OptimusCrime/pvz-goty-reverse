@@ -5,7 +5,7 @@
 #include "game/drawing/draw_shared.h"
 
 namespace pvzre {
-struct ImageFont;
+namespace graphics { struct ImageFont; }
 void Graphics_FillRectOf(Graphics* g, const Rect* rect);
 void* Message_Font(Message* message);
 int Board_WavesPerFlag(Board* board);
@@ -14,7 +14,7 @@ void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void Reanim_InterpolateTrack(const AnimationFrame* frame, float* matrix);
 void Text_DrawCentred(const Text* text, void* font, int x, Graphics* g, int y, int how, int red, int green, int blue, int alpha);
 int Text_DrawWrapped(const Text* text, const Rect* frame, const Colour* colour, Graphics* g, void* font, int how, bool all);
-void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
+void Text_DrawWithTransform(const Text* text, Graphics* g, graphics::ImageFont* font, const float* matrix, const Colour* colour);
 
 namespace {
 constexpr int kNotFlying = -1, kBlackPulse = 75;
@@ -68,7 +68,7 @@ void Message_DrawLetters(Message* message, Graphics* g, void* font, const Colour
         Reanim_InterpolateTrack(&frame, matrix);
         Words letter;
         String_AppendRepeated(&letter, 1, message->words[i]);
-        Text_DrawWithTransform(&letter, g, static_cast<ImageFont*>(font), matrix, &tint);
+        Text_DrawWithTransform(&letter, g, static_cast<graphics::ImageFont*>(font), matrix, &tint);
     }
 }
 REPLACE_VOID(0x45F920, 20, Message_DrawLetters, s0, s1, s2, s3, s4)
