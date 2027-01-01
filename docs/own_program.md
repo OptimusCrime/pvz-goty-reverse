@@ -52,10 +52,15 @@ Proof: the recordings of `tools/play_made.py`, played by the program of its own,
 Without a side of its own is only the page for the browser (`program_page.cpp`), which nothing is known to call.
 
 ## Checks
-- `python tools/check_own_program.py`: it reads the player's copy, every place of the original's code that our sources name leads to something of ours, and without Steam it refuses. On a hidden desktop, nothing is shown.
+- `python tools/check_own_program.py`: it reads the player's copy, recording and playing back can step in, every place of the original's code that our sources name leads to something of ours, and without Steam it refuses. On a hidden desktop, nothing is shown.
 - `python tools/play_both.py own`, `python tools/play_game.py own`: whole levels, and games from the main menu by a made-up player, in the emulator: on one side the original, on the other `pvz_game.dll` with the original's code area filled with `int 3`. All memory must be the same.
   Two addresses of the stack count as the same: they are left over in fields that nobody sets. zlib is the same stand-in on both sides, because today's takes other room in memory (what it unpacks: `check_unpacking.py`).
   Found that way: the comparison by which a level's things are put in order for drawing (0x419b50), missing in the list of functions.
+
+## Recordings
+`replay/session.h` records and plays back for both programs. Here `pvz.txt` beside `pvz.exe` holds the words (none: an ordinary game), the other files are named as for `pvzre.dll`, messages go to `pvz.log`.
+Where `pvzre.dll` uses Detours, here the jump at the original's address leads to the hook first (`own_program/hooks.cpp`). Steam's cloud, the registry and the data folder are kept apart as there.
+Checked so far: every hook finds its place, and our code reaches the registry, the cloud and the window only through the slots that are led elsewhere. No recording has been played with it yet: that needs Steam.
 
 ## Steam and the licence, decided by the user
 The licence check stays as it is, and the client's code is not analysed. The program of its own does not contain it.

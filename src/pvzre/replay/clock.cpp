@@ -1,5 +1,6 @@
 // See clock.h.
 #include "replay/clock.h"
+#include "replay/seams.h"
 
 #include <windows.h>
 #include <cstdint>
@@ -14,9 +15,12 @@ std::wstring g_file;
 const unsigned char* g_app = nullptr;
 bool g_note = false, g_follow = false;
 
-void WINAPI TimeByUpdates(FILETIME* out) {
+std::uint64_t Now() {
     constexpr unsigned kUpdates = 0x4E4;
-    const std::uint64_t now = g_begin.time + kPerUpdate * *reinterpret_cast<const std::uint32_t*>(g_app + kUpdates);
+    return g_begin.time + kPerUpdate * *reinterpret_cast<const std::uint32_t*>(g_app + kUpdates);
+}
+void WINAPI TimeByUpdates(FILETIME* out) {
+    const std::uint64_t now = Now();
     out->dwLowDateTime = static_cast<DWORD>(now); out->dwHighDateTime = static_cast<DWORD>(now >> 32);
 }
 }  // namespace
@@ -37,7 +41,7 @@ void Clock_BeforeUpdate(void* any) {
         FILETIME now; GetSystemTimeAsFileTime(&now); g_begin = {(std::uint64_t{now.dwHighDateTime} << 32) | now.dwLowDateTime, start, 0};
         if (FILE* f = nullptr; !_wfopen_s(&f, g_file.c_str(), L"wb") && f) { fwrite(&g_begin, sizeof g_begin, 1, f); fclose(f); }
     }
-    g_app = app; auto* slot = reinterpret_cast<void**>(kTimeSlot); DWORD before;
+    g_app = app; g_timeOfDay = Now; auto* slot = reinterpret_cast<void**>(kTimeSlot); DWORD before;
     if (VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &before)) { *slot = reinterpret_cast<void*>(TimeByUpdates); VirtualProtect(slot, sizeof *slot, before, &before); }
 }
 }  // namespace pvzre

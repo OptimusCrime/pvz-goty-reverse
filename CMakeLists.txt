@@ -53,9 +53,9 @@ if(PVZRE_LIBRARIES)
     target_compile_options(unpack_check PRIVATE /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /permissive-)
     target_link_libraries(unpack_check PRIVATE png_part jpeg_part tremor_part)
     # The program of its own (docs/own_program.md): all our functions without the original's code. It plays only when Steam says that the game is owned.
-    file(GLOB_RECURSE OWN_SOURCES CONFIGURE_DEPENDS src/pvzre/framework/*.cpp src/pvzre/framework/*.h src/pvzre/game/*.cpp src/pvzre/game/*.h)
+    file(GLOB_RECURSE OWN_SOURCES CONFIGURE_DEPENDS src/pvzre/framework/*.cpp src/pvzre/framework/*.h src/pvzre/game/*.cpp src/pvzre/game/*.h src/pvzre/replay/*.cpp src/pvzre/replay/*.h)
     add_library(pvz_game SHARED EXCLUDE_FROM_ALL ${OWN_SOURCES}
-        src/own_program/game.cpp src/own_program/game.h src/own_program/player_copy.cpp src/own_program/player_copy.h src/own_program/steam.cpp src/own_program/steam.h)
+        src/own_program/game.cpp src/own_program/game.h src/own_program/hooks.cpp src/own_program/player_copy.cpp src/own_program/player_copy.h src/own_program/steam.cpp src/own_program/steam.h)
     target_include_directories(pvz_game PRIVATE src src/pvzre)
     target_compile_definitions(pvz_game PRIVATE PVZRE_OWN_PROGRAM NOMINMAX _CRT_SECURE_NO_WARNINGS)
     target_compile_options(pvz_game PRIVATE /MP4 /W4 /wd4201 /wd4324 /arch:IA32 /fp:precise /GS- /permissive-)

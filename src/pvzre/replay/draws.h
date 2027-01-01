@@ -9,6 +9,6 @@ inline constexpr unsigned kDrawAt = 0x5D5660;  // draws what is marked; the main
 bool Draws_Note(const std::wstring& file);
 // Playing back: pictures after exactly the updates in this file; without it one after every update. Gives how many there are, or -1 without a file.
 int Draws_Follow(const std::wstring& file);
-void Draws_Attach();                   // within a Detours transaction
+void Draws_Attach();                   // before the game's start
 void Draws_BeforeUpdate(void* app);    // makes up for pictures of the last update that the main loop left out
 }  // namespace pvzre

@@ -3,7 +3,7 @@
 
   python tools/check_own_program.py     after `python tools/build.py pvz`; PVZRE_OWN_BUILD chooses the build
 """
-import re, subprocess, sys, time
+import pathlib, re, shutil, subprocess, sys, tempfile, time
 import own_dll
 from emutest import ROOT, SOURCES, functions
 from hidden_desktop import Program
@@ -13,6 +13,16 @@ LEFT = {"framework/app/program_page.cpp"}  # a page for the browser, written wit
 def prepares():
     """It reads the player's copy, connects Windows' functions and builds the global objects; another file it refuses."""
     return Program([PROGRAM, "--prepare", COPY]).wait(60) == 0 and Program([PROGRAM, "--prepare", ROOT]).wait(60) == 1
+def joins_sessions():
+    """Recording, playing back and the made-up player find all the places where they step in (replay/session.h). What went wrong, or nothing. In a folder of its own."""
+    wrong = []
+    for words, files, expected in (("trace", {}, ""), ("play trace", {}, "a data folder of its own"), ("trace made", {"pvzre.made": "level 1 100 1"}, "a data folder of its own"), ("made", {}, "what shall be played?")):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = pathlib.Path(folder); [shutil.copy(PROGRAM.with_name(n), folder) for n in ("pvz.exe", "pvz_game.dll")]
+            [(folder / n).write_text(t) for n, t in {"pvz.txt": words, **files}.items()]
+            code = Program([folder / "pvz.exe", "--prepare", COPY]).wait(60); log = (folder / "pvz.log").read_text() if (folder / "pvz.log").exists() else ""
+            if code != (1 if words == "made" else 0) or expected not in log: wrong.append(f"{words}: ended with {code}, {log.strip() or 'no log'}")
+    return wrong
 def unknown_places():
     """Places of the original's code that our sources name and that lead nowhere in this program."""
     known = set(functions()) | set(own_dll.empty_places()); out = []
@@ -39,6 +49,7 @@ def main():
     good = True
     def tell(ok, words): nonlocal good; good &= ok; print(f"{'ok  ' if ok else 'FAIL'} {words}")
     tell(prepares(), "reads the player's copy; refuses a folder without one")
+    wrong = joins_sessions(); tell(not wrong, f"records, plays back and lets a made-up player in: {'; '.join(wrong) or 'every hook finds its place'}")
     places = unknown_places(); tell(not places, f"places of the original's code without a function of ours: {', '.join(places) or 'none'}")
     answer = refuses_without_steam()
     if answer is None: print("note Steam is running, so how it refuses without Steam is not checked")

@@ -21,6 +21,8 @@
 - `pvz.exe` and `pvz_game.dll` (`src/own_program/`): reads texts, tables and the beginnings of variables from the player's copy; the original's code area holds only jumps to ours and `int 3`.
 - Emulator and hidden desktop only, nothing is `observed`. Steam was not running, so the program has only been seen to prepare itself and to refuse.
 - The made-up player's first four games from the main menu (12 actions each) and the first levels (200 updates each): all the same as the original.
+- Recording and playing back are one piece of code for both programs now (`replay/session.cpp`); `dllmain.cpp` only joins the game. In the program of its own every hook finds its place; no recording was played with it yet (needs Steam).
+- `check_pvzre.py`, "as fast as it can": under load the launcher sometimes comes too late for the stand-in, which the check counts as a note. Seen once in three runs of the new DLL, the other two were right.
 - Found: a comparison function (0x419b50) that the list of functions did not have. Two small getters of fonts are ours now.
 - `play_game.py` had been broken since the framework's update functions became ours: a few instructions that its tools write over a function count as a stand-in now.
 

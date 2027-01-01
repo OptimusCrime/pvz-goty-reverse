@@ -149,6 +149,20 @@ void PlaceOurFunctions() {
         if (row->address) WriteJump(row->address, reinterpret_cast<const void*>(row->entry));  // the linker may leave empty room between
 }
 
+void* LeadElsewhere(std::uint32_t address, const void* to) {
+    if (address < kCode.from || address >= kCode.to || *At<std::uint8_t>(address) != kJump) return nullptr;
+    std::uint32_t distance;
+    std::memcpy(&distance, At<std::uint8_t>(address + 1), sizeof distance);
+    void* const before = At<void>(address + 1 + sizeof distance + distance);
+    constexpr std::uint32_t kJumpSize = 5;
+    const Room place{address, address + kJumpSize};
+    Protect(place, PAGE_EXECUTE_READWRITE);
+    WriteJump(address, to);
+    Protect(place, PAGE_EXECUTE_READ);
+    FlushInstructionCache(GetCurrentProcess(), At<void>(address), kJumpSize);
+    return before;
+}
+
 void CloseCode() {
     Protect(kCode, PAGE_EXECUTE_READ);
     FlushInstructionCache(GetCurrentProcess(), At<void>(kCode.from), kCode.to - kCode.from);

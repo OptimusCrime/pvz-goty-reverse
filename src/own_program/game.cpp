@@ -1,11 +1,15 @@
 // pvz_game.dll: all our functions and what they need to run without the original program (docs/own_program.md). Started by pvz.exe, which keeps the original's addresses free for it.
 #include <windows.h>
+#include <cstdarg>
+#include <cstdio>
 #include <filesystem>
 #include <string>
 #include "own_program/game.h"
 #include "own_program/player_copy.h"
 #include "own_program/steam.h"
 #include "pvzre/framework/app/start_globals.h"
+#include "pvzre/replay/seams.h"
+#include "pvzre/replay/session.h"
 
 namespace pvzre { int Game_Main(void*, void*, char*, int); }
 
@@ -16,11 +20,25 @@ constexpr const wchar_t* kProgram = L"PlantsVsZombies.exe";
 
 void Tell(const wchar_t* words) { MessageBoxW(nullptr, words, kTitle, MB_ICONERROR); }
 
-// The folder of pvz.exe if the game's files are there, otherwise where Steam has installed them.
-std::filesystem::path FindGame() {
+std::filesystem::path OwnFolder() {
     wchar_t self[MAX_PATH];
     GetModuleFileNameW(nullptr, self, MAX_PATH);
-    const std::filesystem::path beside = std::filesystem::path(self).parent_path();
+    return std::filesystem::path(self).parent_path();
+}
+void Log(const char* format, ...) {
+    FILE* file = nullptr;
+    if (_wfopen_s(&file, (OwnFolder() / L"pvz.log").c_str(), L"ab") || !file) return;
+    std::va_list values;
+    va_start(values, format);
+    std::vfprintf(file, format, values);
+    va_end(values);
+    std::fputc('\n', file);
+    std::fclose(file);
+}
+
+// The folder of pvz.exe if the game's files are there, otherwise where Steam has installed them.
+std::filesystem::path FindGame() {
+    const std::filesystem::path beside = OwnFolder();
     std::error_code ignored;
     return std::filesystem::exists(beside / kProgram, ignored) ? beside : FindInstalledGame();
 }
@@ -41,6 +59,15 @@ void Prepare(const std::filesystem::path& folder) {
     CloseCode();
     pvzre::BuildGlobals();
 }
+
+// pvz.txt beside the program asks for a recording or for playing one back. False: then the game must not run.
+bool BeginSession() {
+    const pvzre::Words words = pvzre::Session_ReadWords(OwnFolder() / L"pvz.txt");
+    if (words.empty()) return true;
+    if (!pvzre::Session_Begin({OwnFolder(), Log}, words)) return false;
+    if (pvzre::Session_NeedsStart()) pvzre::g_atStart = [] { pvzre::Session_AtStart(GetCurrentThreadId(), true); };
+    return true;
+}
 }  // namespace
 }  // namespace own_program
 
@@ -60,6 +87,7 @@ int pvz_play() {
         MessageBoxA(nullptr, why.what(), "Plants vs. Zombies", MB_ICONERROR);
         return 1;
     }
+    if (!BeginSession()) return 1;
     std::filesystem::current_path(folder);  // the game names its files from there
     return pvzre::Game_Main(nullptr, nullptr, nullptr, 0);
 }
@@ -68,7 +96,7 @@ int pvz_play() {
 int pvz_prepare(const wchar_t* folder) {
     try {
         own_program::Prepare(folder);
-        return 0;
+        return own_program::BeginSession() ? 0 : 1;
     } catch (const own_program::NoCopy& why) {
         OutputDebugStringA(why.what());
         return 1;

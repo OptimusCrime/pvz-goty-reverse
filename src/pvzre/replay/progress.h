@@ -7,7 +7,7 @@ namespace pvzre {
 inline constexpr unsigned kProgressAt = 0x5D1EA0;  // answers 0 to 1
 bool Progress_Note(const std::wstring& file);     // recording
 int Progress_Follow(const std::wstring& file);    // playing back; number of answers. Without the file, -1: full after 200 updates
-void Progress_Attach();                           // within a Detours transaction
+void Progress_Attach();                           // before the game's start
 // The title also looks whether the loading thread has ended (app 0x56a), which can happen in the middle of an update. It gets a copy of its own, in our memory,
 // that changes only between updates: while recording as soon as the thread has ended, playing back at the same update.
 inline constexpr unsigned kTitleLooksAt = 0x49D0C1, kThreadEnded = 0x56A;

@@ -22,6 +22,10 @@ bool __fastcall OnlyWrittenMoves(void* windows, int, int x, int y) {
 }  // namespace
 
 bool Moves_Attach() {
+    g_moveMouse = [](void* windows, int x, int y) { return OnlyWrittenMoves(windows, 0, x, y); };
+#ifdef PVZRE_OWN_PROGRAM
+    return true;
+#else
     constexpr unsigned char kCall = 0xE8;
     auto* call = reinterpret_cast<unsigned char*>(kHandsMoveOn); std::int32_t distance; std::memcpy(&distance, call + 1, 4);
     if (*call != kCall || kHandsMoveOn + 5 + distance != kMouseMove) return false;
@@ -29,7 +33,7 @@ bool Moves_Attach() {
     if (!VirtualProtect(call, 5, PAGE_EXECUTE_READWRITE, &old)) return false;
     distance = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&OnlyWrittenMoves) - (kHandsMoveOn + 5)); std::memcpy(call + 1, &distance, 4);
     VirtualProtect(call, 5, old, &old); FlushInstructionCache(GetCurrentProcess(), call, 5);
-    g_moveMouse = [](void* windows, int x, int y) { return OnlyWrittenMoves(windows, 0, x, y); };
     return true;
+#endif
 }
 }  // namespace pvzre

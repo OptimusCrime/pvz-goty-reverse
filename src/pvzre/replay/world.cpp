@@ -3,7 +3,6 @@
 #include "replay/world.h"
 
 #include <windows.h>
-#include <detours.h>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>

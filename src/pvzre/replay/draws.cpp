@@ -3,7 +3,6 @@
 #include "replay/draws.h"
 
 #include <windows.h>
-#include <detours.h>
 #include <cstdint>
 #include <cstdio>
 #include <map>

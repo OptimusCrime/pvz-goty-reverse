@@ -15,6 +15,6 @@ inline constexpr unsigned kSetFolderAt = 0x6054C0, kWriteFileAt = 0x5D3390, kEra
 int World_Enter(const std::wstring& cloud, const std::string& data);
 inline constexpr unsigned kWindowOwnerAt = 0x731CDC, kWindowOf = 0x374;  // the app, and its window in there
 bool World_Lead(unsigned slot, void* to);  // another function in a place of the program's table of imports
-// Leads the three functions above to ours; within a Detours transaction.
+// Leads the three functions above to ours, before the game's start.
 void World_Attach();
 }  // namespace pvzre

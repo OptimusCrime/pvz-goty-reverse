@@ -17,12 +17,19 @@
 #include <direct.h>
 #include <process.h>
 #include "framework/containers/game_memory.h"
+#include "replay/seams.h"
 
 namespace pvzre {
 namespace {
 std::FILE* FileOf(void* file) { return static_cast<std::FILE*>(file); }
 // Only A to Z have a small letter, whatever language the computer speaks.
 int Small(char letter) { return letter >= 'A' && letter <= 'Z' ? letter - 'A' + 'a' : static_cast<unsigned char>(letter); }
+
+// Seconds since 1970. In a session that is recorded or played back the time goes by updates.
+std::int64_t Now() {
+    constexpr std::uint64_t kPerSecond = 10'000'000, kFrom1601To1970 = 11'644'473'600;
+    return g_timeOfDay ? static_cast<std::int64_t>(g_timeOfDay() / kPerSecond - kFrom1601To1970) : std::time(nullptr);
+}
 
 // One series for each thread, as in the original.
 thread_local std::uint32_t t_random = 1;
@@ -40,7 +47,7 @@ char* CopyOf(const char* words) {
 
 // Memory: everything from one place, because the game also frees with Library_Free what Library_New gave.
 void* Library_New(std::size_t size) {
-    void* const block = std::malloc(size);
+    void* const block = g_clearsMemory ? std::calloc(1, size) : std::malloc(size);
     if (!block) throw std::bad_alloc();
     return block;
 }
@@ -117,12 +124,12 @@ int Library_ScanTwo(const char* text, const char* pattern, int* first, int* seco
 
 // Time, random numbers, calculation
 int Library_Seconds(int* maybe) {
-    const int now = static_cast<int>(std::time(nullptr));
+    const int now = static_cast<int>(Now());
     if (maybe) *maybe = now;
     return now;
 }
 std::int64_t Library_LongSeconds(std::int64_t* maybe) {
-    const std::int64_t now = std::time(nullptr);
+    const std::int64_t now = Now();
     if (maybe) *maybe = now;
     return now;
 }

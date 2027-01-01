@@ -4,7 +4,6 @@
 #include "replay/seams.h"
 
 #include <windows.h>
-#include <detours.h>
 #include <intrin.h>
 #include <cstdint>
 #include <cstdio>

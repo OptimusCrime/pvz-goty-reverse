@@ -18,6 +18,8 @@ void PlaceData(const std::filesystem::path& program);
 // The functions of Windows and Steam that the game calls through its table. Ours take the place of some of them.
 void ConnectImports(const std::filesystem::path& gameFolder);
 void PlaceOurFunctions();
-// Nothing may be written there any more. From now on somebody who runs into a place without a function of ours is told which.
+// Leads the place of a function of ours to another one and gives back what stood there before; null if none of ours begins there.
+void* LeadElsewhere(std::uint32_t address, const void* to);
+// Nothing else may be written there any more. From now on somebody who runs into a place without a function of ours is told which.
 void CloseCode();
 }  // namespace own_program
