@@ -60,7 +60,7 @@ Without a side of its own is only the page for the browser (`program_page.cpp`),
 ## Recordings
 `replay/session.h` records and plays back for both programs. Here `pvz.txt` beside `pvz.exe` holds the words (none: an ordinary game), the other files are named as for `pvzre.dll`, messages go to `pvz.log`.
 Where `pvzre.dll` uses Detours, here the jump at the original's address leads to the hook first (`own_program/hooks.cpp`). Steam's cloud, the registry and the data folder are kept apart as there.
-Checked so far: every hook finds its place, and our code reaches the registry, the cloud and the window only through the slots that are led elsewhere. No recording has been played with it yet: that needs Steam.
+Checked so far: every hook finds its place, and our code reaches the registry, the cloud and the window only through the slots that are led elsewhere. `python tools/play_recording.py` plays all recordings of `play_made.py` with it, on a desktop that is not shown, and compares the checksums of every update. None has been played yet: that needs Steam.
 
 ## Steam and the licence, decided by the user
 The licence check stays as it is, and the client's code is not analysed. The program of its own does not contain it.
