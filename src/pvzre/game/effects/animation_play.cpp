@@ -160,7 +160,7 @@ void PassEnd(Animation& a, bool forwards) {
     if (!passed()) return;
     if (IsOneOf(a.loop, kRound, kRoundAll)) {
         do {
-            a.at = static_cast<float>(forwards ? a.at - 1.0 : a.at + 1.0);
+            a.at = static_cast<float>(forwards ? a.at - 1.0_r : a.at + 1.0_r);
             ++a.loops;
         } while (passed());
     } else if (a.loop >= kOnce && a.loop <= kStaysAll) {
@@ -171,14 +171,14 @@ void PassEnd(Animation& a, bool forwards) {
 }
 float ShakenBy(float reach) {
     const float lowest = -reach;
-    return static_cast<float>(static_cast<double>(RandomFloatBelow(static_cast<float>(static_cast<double>(reach) - lowest))) + lowest);
+    return static_cast<float>(static_cast<Real>(RandomFloatBelow(static_cast<float>(static_cast<Real>(reach) - lowest))) + lowest);
 }
 }  // namespace
 
 void Reanim_Update(Animation* animation) {
     if (animation->frameCount == 0 || animation->gone) return;
     animation->lastTime = animation->at;
-    animation->at = static_cast<float>(animation->rate * static_cast<double>(0.01f) / animation->frameCount + animation->at);
+    animation->at = static_cast<float>(animation->rate * static_cast<Real>(0.01f) / animation->frameCount + animation->at);
     PassEnd(*animation, animation->rate > 0);
     constexpr int kAttacherLetters = 10;
     for (int i = 0; i < animation->data->trackCount; ++i) {

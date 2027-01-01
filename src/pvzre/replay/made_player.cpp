@@ -6,6 +6,10 @@
 #include <cstring>
 #include <deque>
 #include <vector>
+#include "framework/app/program_record.h"
+#include "framework/tables/our_widget_tables.h"
+#include "framework/widgets/dialog_record.h"
+#include "game/tables/our_dialog_tables.h"
 #include "replay/world.h"
 
 namespace pvzre {
@@ -19,18 +23,20 @@ int g_step = 0, g_wait = 0, g_between = 3;  // of the present click; updates unt
 
 // ---- buttons: the window system's lists of widgets
 struct Found { Point middle; int number; };
-template <class T> T At(const void* p, unsigned place) { return *reinterpret_cast<const T*>(static_cast<const char*>(p) + place); }
-void Buttons(const char* parent, Point corner, std::vector<Found>& out) {
-    constexpr unsigned kChildren = 0x18, kX = 0x40, kY = 0x44, kWidth = 0x48, kHeight = 0x4C, kSeen = 0x64, kNumber = 0xA0;
-    const char* head = At<const char*>(parent, kChildren);
-    if (!head) return;
-    for (const char* node = At<const char*>(head, 0); node != head; node = At<const char*>(node, 0)) {
-        const char* w = At<const char*>(node, 8); const Point p{corner.x + At<int>(w, kX), corner.y + At<int>(w, kY)};
-        if (!At<bool>(w, kSeen)) continue;
-        const unsigned kind = At<unsigned>(w, 0);
-        for (unsigned button : {0x6EE680u, 0x6EE7A8u, 0x6EE8D0u, 0x6FCD8Cu})
-            if (kind == button) out.push_back({{p.x + At<int>(w, kWidth) / 2, p.y + At<int>(w, kHeight) / 2}, At<int>(w, kNumber)});
-        Buttons(w, p, out);
+bool IsButton(const Widget* widget) {
+#ifdef _M_IX86
+    if (widget->table == GameAddress(0x6EE8D0)) return true;  // another table of the original for the same kind
+#endif
+    return widget->table == kPictureButtonTable || widget->table == kGameButtonTable || widget->table == kCheckboxTable;
+}
+void Buttons(const WidgetContainer& parent, Point corner, std::vector<Found>& out) {
+    const ChainNode<Widget*>* const end = parent.children.end;
+    if (!end) return;
+    for (const ChainNode<Widget*>* node = end->next; node != end; node = node->next) {
+        const Widget& widget = *node->value; const Rect& place = widget.place; const Point p{corner.x + place.x, corner.y + place.y};
+        if (!widget.visible) continue;
+        if (IsButton(&widget)) out.push_back({{p.x + place.width / 2, p.y + place.height / 2}, static_cast<const ButtonWidget&>(widget).id});
+        Buttons(widget, p, out);
     }
 }
 bool Press(const std::vector<Found>& all, int number) {
@@ -79,7 +85,7 @@ void InLevel(const Board* board) {
 }
 void Idea(App* app) {
     constexpr int kYes = 1000;
-    g_between = 3; g_wait = 20; std::vector<Found> buttons; Buttons(reinterpret_cast<const char*>(app->windows), {0, 0}, buttons);
+    g_between = 3; g_wait = 20; std::vector<Found> buttons; Buttons(reinterpret_cast<const WidgetManager*>(app->windows)->root, {0, 0}, buttons);
     if (app->dialogRing.count > 0) {
         if (!(Chance(85) && Press(buttons, kYes)) && !buttons.empty()) g_clicks.push_back(buttons[Below(static_cast<int>(buttons.size()))].middle);
         g_wait = 30;
@@ -121,8 +127,8 @@ bool MadePlayer_Registry() {
     return World_Lead(kWrite, reinterpret_cast<void*>(WriteValue)) && World_Lead(kErase, reinterpret_cast<void*>(EraseValue)) && World_Lead(kRead, reinterpret_cast<void*>(ReadValue));
 }
 void MadePlayer_Update(App* app) {
-    constexpr unsigned kLoadingDone = 0x56B; const HWND window = At<HWND>(app, kWindowOf);
-    if (!At<bool>(app, kLoadingDone) || !window) return;
+    const auto& program = *reinterpret_cast<const Program*>(app); const HWND window = static_cast<HWND>(program.window);
+    if (!program.loaded || !window) return;
     if (app->updates >= g_updates) { if (g_updates) PostMessageA(window, WM_CLOSE, 0, 0); g_updates = 0; return; }
     if (!g_updates) return;
     if (g_clicks.empty()) { if (--g_wait <= 0) Idea(app); return; }

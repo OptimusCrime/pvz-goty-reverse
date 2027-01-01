@@ -9,8 +9,8 @@
 
 namespace pvzre {
 struct DataElement { void* table; bool isList; };
-struct SingleElement : DataElement { alignas(4) Text text; DataElement* value; };  // value: what follows an =
-struct ListElement : DataElement { alignas(4) misc::Row<DataElement*> items; };
+struct SingleElement : DataElement { Text text; DataElement* value; };  // value: what follows an =
+struct ListElement : DataElement { misc::Row<DataElement*> items; };
 static_assert(In32Bits(sizeof(SingleElement) == 0x28 && offsetof(SingleElement, text) == 8 && sizeof(ListElement) == 0x20));
 struct CommandParser : EncodingParser {
     int form;                       // what ends a command: CommandForm

@@ -268,7 +268,7 @@ REPLACE_VOID(0x49AFA0, 4, StoreScreen_ButtonPress, ecx, s0)
 
 // The arrows go round, past pages that are not shown yet.
 void StoreScreen_ButtonReleased(StoreButtons* buttons, int button) {
-    StoreScreen* const store = reinterpret_cast<StoreScreen*>(reinterpret_cast<char*>(buttons) - 0xA0);
+    StoreScreen* const store = reinterpret_cast<StoreScreen*>(reinterpret_cast<char*>(buttons) - offsetof(StoreScreen, buttonListener));
     if (button == kBack) { store->result = 1000; return; }
     if (button != kPrevious && button != kNext) return;
     store->shaking = kPageTurn;

@@ -140,7 +140,7 @@ void ZenGarden_AnimationSpeed(Garden* garden, Plant* plant) {
                      PlantKind::Threepeater, PlantKind::Marigold)) rate = static_cast<float>(RandomFloatBelow(5) + 15.0);
     else rate = Random_Between(10, 15);
     if (chocolate) {
-        rate = static_cast<float>(static_cast<double>(rate) + rate);
+        rate = static_cast<float>(static_cast<Real>(rate) + rate);
         if (rate < kFastFrom) rate = kFastFrom;
     }
     body.rate = rate;

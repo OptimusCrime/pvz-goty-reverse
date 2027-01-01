@@ -93,8 +93,8 @@ void Zombie_DropHeadItem(Zombie* zombie, int flags) {
     if (zombie->headItem == HeadItem::None) return;
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    float x = static_cast<float>(double(zombie->x) + place.x + place.headX + 14.0);
-    float y = static_cast<float>(double(zombie->y) + place.y + place.headY + place.bodyY + 18.0);
+    float x = static_cast<float>(Real(zombie->x) + place.x + place.headX + 14.0);
+    float y = static_cast<float>(Real(zombie->y) + place.y + place.headY + place.bodyY + 18.0);
     int particles = -1;
     const auto lose = [&](const char* track, int kind) {
         Zombie_TrackPosition(zombie, track, &x, &y);
@@ -272,8 +272,8 @@ void Zombie_DropHead(Zombie* zombie, int flags) {
     }
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    float x = static_cast<float>(double(zombie->x) + place.x + place.headX + 11.0);
-    float y = static_cast<float>(double(zombie->y) + place.y + place.headY + place.bodyY + 21.0);
+    float x = static_cast<float>(Real(zombie->x) + place.x + place.headX + 11.0);
+    float y = static_cast<float>(Real(zombie->y) + place.y + place.headY + place.bodyY + 21.0);
     if (zombie->animation) Zombie_TrackPosition(zombie, "anim_head1", &x, &y);
     const int order = zombie->drawOrder + (zombie->type == Z::Dancer ? -1 : 1);
     int kind = zombie->state == ZombieState::Mown ? 72 : zombie->inWater ? 74 : 6;
@@ -359,7 +359,7 @@ void Zombie_DropArm(Zombie* zombie, int flags) {
     HideLowerArm(zombie);
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    float x = static_cast<float>(double(zombie->x) + place.x + 45.0), y = static_cast<float>(double(zombie->y) + place.y + place.bodyY + 78.0);
+    float x = static_cast<float>(Real(zombie->x) + place.x + 45.0), y = static_cast<float>(Real(zombie->y) + place.y + place.bodyY + 78.0);
     if (Zombie_WalksRight(zombie)) x = static_cast<float>(x + 36.0);
     if (Animation* a = BodyOf(zombie)) {
         const ArmRow& row = StumpOf(zombie->type);

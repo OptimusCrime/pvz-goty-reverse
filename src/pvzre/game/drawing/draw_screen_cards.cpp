@@ -190,10 +190,10 @@ void AlmanacCard_FindCached(void* pictures, int copied, Graphics* g, float x, fl
     }
     const int left = IsWidePlant(type) ? -40 : -20, top = plant == PlantKind::TallNut ? -40 : -20;
     if (!App_Is3D(cards->app) && ScaleX(*g) == 1 && ScaleY(*g) == 1) {
-        Graphics_DrawImage(g, picture, Whole(static_cast<double>(left) + x), Whole(static_cast<double>(top) + y));
+        Graphics_DrawImage(g, picture, Whole(static_cast<Real>(left) + x), Whole(static_cast<Real>(top) + y));
         return;
     }
-    Image_DrawScaled(picture, g, static_cast<float>(static_cast<double>(left) * ScaleX(*g) + x), static_cast<float>(static_cast<double>(top) * ScaleY(*g) + y), ScaleX(*g), ScaleY(*g));
+    Image_DrawScaled(picture, g, static_cast<float>(static_cast<Real>(left) * ScaleX(*g) + x), static_cast<float>(static_cast<Real>(top) * ScaleY(*g) + y), ScaleX(*g), ScaleY(*g));
 }
 REPLACE_VOID(0x477F00, 16, AlmanacCard_FindCached, eax, edx, s0, s1, s2, s3)
 

@@ -55,8 +55,8 @@ void Challenge_DrawRain(Challenge* challenge, Graphics* g) {
     constexpr float kNear = 1.5f;
     const int nearX = Curve_WholeNumber(0, 161, time % 161, 0, -kSize, kLinear), nearY = Curve_WholeNumber(0, 33, time % 33, -kSize, 0, kLinear);
     for (int column = 0; column < kColumns; ++column) {
-        const float x = static_cast<float>((column * double{kSize} + nearX) * kNear + static_cast<float>(moved));
-        for (int row = 0; row < kRows; ++row) Image_DrawScaled(g_pictureRain, g, x, static_cast<float>((row * double{kSize} + nearY) * kNear), kNear, kNear);
+        const float x = static_cast<float>((column * Real{kSize} + nearX) * kNear + static_cast<float>(moved));
+        for (int row = 0; row < kRows; ++row) Image_DrawScaled(g_pictureRain, g, x, static_cast<float>((row * Real{kSize} + nearY) * kNear), kNear, kNear);
     }
 }
 REPLACE_VOID(0x42A690, 4, Challenge_DrawRain, s0, eax)
@@ -130,7 +130,7 @@ void Beghouled_DrawCells(Challenge* challenge, Graphics* g) {
     const float y = static_cast<float>(Board_ColumnToPixelY(board, challenge->column, challenge->row) + 100);
     const Image& ring = *static_cast<const Image*>(g_pictureTurnRing);
     const Rect whole{0, 0, ring.width, ring.height};
-    constexpr double kFullTurn = 6.2831854820251465, kTurnsEach = 0.0010000000474974513;
+    constexpr Real kFullTurn = 6.2831854820251465, kTurnsEach = 0.0010000000474974513;
     const float angle = static_cast<float>(-board->counter * kFullTurn * kTurnsEach);
     float matrix[9];
     Matrix_FromScaleAngle(matrix, x, y, angle, 1, 1);

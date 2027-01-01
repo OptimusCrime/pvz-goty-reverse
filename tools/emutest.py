@@ -36,7 +36,7 @@ def functions():
     """address -> (name, bytes taken off the stack, places, result type, [(type, name)], source file) from the sources."""
     out = {}
     for path in sorted(SOURCES.rglob("*.cpp")):
-        s = path.read_text(encoding="utf-8")
+        s = path.read_text(encoding="utf-8").replace("Real ", "double ")  # src/pvzre/real.h: in 32 bits the same
         for m in LINE.finditer(s):
             address, pops, name, places = int(m[1], 16), int(m[2]), m[3], m[4].replace(" ", "").split(",")
             d = re.search(rf"^((?:const )?[\w:]+\*?) {name}\(([^)]*)\)", s, re.M)

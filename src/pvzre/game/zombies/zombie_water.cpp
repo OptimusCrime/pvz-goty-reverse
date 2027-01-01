@@ -109,7 +109,7 @@ void Zombie_UpdateSnorkel(Zombie* zombie) {
             break;
         case ZombieState::SnorkelDives: {
             Animation* a = SurelyBodyOf(zombie);
-            const float way = static_cast<float>(Whole(a->at * 1000.0) / 1000.0);
+            const float way = static_cast<float>(Whole(a->at * 1000.0_r) / 1000.0_r);
             zombie->height = way <= 0 ? 0.0f : way >= 1 ? 10.0f : static_cast<float>(way * 10.0);
             if (Reanim_PassedTime(a, 0.83f)) {
                 SplashAt(zombie, -47, -10);
@@ -151,7 +151,7 @@ void Zombie_UpdateSnorkel(Zombie* zombie) {
 REPLACE_VOID(0x53AF10, 0, Zombie_UpdateSnorkel, eax)
 
 namespace {
-constexpr double kFullCircle = 6.2831854820251465;
+constexpr Real kFullCircle = 6.2831854820251465;
 bool TankOver(const Board* b) { return b->won || b->nextRoundIn > 0 || b->fadeOut >= 0; }
 }
 
@@ -165,8 +165,8 @@ bool Zombie_AquariumFindFood(Zombie* zombie) {
         if (item.type != ItemKind::AquariumFood || item.count < kSinksFirst) continue;
         const float x = static_cast<float>(item.x + 15.0), y = static_cast<float>(item.y + 15.0);
         const float mouthX = static_cast<float>(zombie->x + 50.0), mouthY = static_cast<float>(zombie->y + 40.0);
-        const double dx = mouthX - double(x), dy = mouthY - double(y);
-        const float distance = static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(dx * dx + dy * dy))));
+        const Real dx = mouthX - Real(x), dy = mouthY - Real(y);
+        const float distance = static_cast<float>(std::sqrt(static_cast<Real>(static_cast<float>(dx * dx + dy * dy))));
         if (!nearest || distance < least) { least = distance; nearest = &item; }
     }
     if (!nearest) return false;
@@ -179,7 +179,7 @@ bool Zombie_AquariumFindFood(Zombie* zombie) {
         zombie->stateTime = 200;
         return false;
     }
-    const float dx = static_cast<float>((nearest->x + 15.0) - (zombie->x + 50.0)), dy = static_cast<float>((nearest->y + 15.0) - (zombie->y + 40.0));
+    const float dx = static_cast<float>((nearest->x + 15.0_r) - (zombie->x + 50.0_r)), dy = static_cast<float>((nearest->y + 15.0_r) - (zombie->y + 40.0_r));
     zombie->angle = Math_Atan2(dy, dx);
     if (zombie->angle < 0) zombie->angle = static_cast<float>(zombie->angle + kFullCircle);
     zombie->state = ZombieState::TankSwims;
@@ -205,11 +205,11 @@ void Zombie_UpdateAquarium(Zombie* zombie) {
         zombie->stateTime = 300 + RandomBelow(701);
         a->rate = Random_Between(15, 20);
     }
-    const float right = static_cast<float>(std::cos(static_cast<double>(zombie->angle))), down = static_cast<float>(std::sin(static_cast<double>(zombie->angle)));
+    const float right = static_cast<float>(std::cos(static_cast<Real>(zombie->angle))), down = static_cast<float>(std::sin(static_cast<Real>(zombie->angle)));
     const bool atGlass = (zombie->x < 0 && right < 0) || (zombie->x > 680 && right > 0) || (zombie->y < 100 && down < 0) || (zombie->y > 400 && down > 0);
     float most = 0.5f;
     if (atGlass) {
-        most = static_cast<float>(zombie->speed * double(0.3f));
+        most = static_cast<float>(zombie->speed * Real(0.3f));
         if (zombie->stateTime > 100) zombie->stateTime = 100;
     } else if (zombie->state == ZombieState::TankAlong) {
         if (zombie->x < 200 && right < 0) zombie->angle = 0;
@@ -218,10 +218,10 @@ void Zombie_UpdateAquarium(Zombie* zombie) {
     } else if (zombie->state == ZombieState::TankTurns || zombie->state == ZombieState::TankSnaps) {
         most = 0.05f;
     }
-    const double faster = zombie->speed + double(0.01f);
-    zombie->speed = static_cast<float>(most < faster ? most : faster);
-    zombie->x = static_cast<float>(right * double(zombie->speed)) + zombie->x;
-    zombie->y = zombie->y + static_cast<float>(down * double(zombie->speed));
+    const Real faster = zombie->speed + Real(0.01f);
+    zombie->speed = static_cast<float>(most < faster ? Real(most) : faster);
+    zombie->x = static_cast<float>(right * Real(zombie->speed)) + zombie->x;
+    zombie->y = zombie->y + static_cast<float>(down * Real(zombie->speed));
     if (TankOver(zombie->board)) return;
     if (zombie->count > 0 && --zombie->count == 0) {  // a sun
         PlayVaried(zombie->app, 4);

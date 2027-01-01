@@ -11,6 +11,10 @@
 #include <iterator>
 #include <map>
 #include <vector>
+#include "framework/app/program_record.h"
+#include "framework/app/recorded.h"
+#include "framework/misc/text_shared.h"
+#include "game/tables.h"
 
 namespace pvzre {
 namespace {
@@ -37,41 +41,39 @@ Storage g_storage;
 Storage* __cdecl GetStorage() { return &g_storage; }
 void* __cdecl NoService() { return nullptr; }
 HWND __stdcall OwnWindow() {
-    auto* app = GameVariable<unsigned char*>(kWindowOwnerAt);
-    return app ? *reinterpret_cast<HWND*>(app + kWindowOf) : nullptr;
+    const auto* const program = reinterpret_cast<const Program*>(g_newRecordsApp);
+    return program ? static_cast<HWND>(program->window) : nullptr;
 }
 
-struct Text { std::uint32_t unknown0; union { char letters[16]; const char* far_; }; std::uint32_t length, room; const char* Get() const { return room > 15 ? far_ : letters; } };
-static_assert(sizeof(Text) == 0x1C);
 std::string g_data;
 bool IsOurs(const char* path) { return !g_data.empty() && !_strnicmp(path, g_data.c_str(), g_data.size()) && !strstr(path, ".."); }
 
-void(__cdecl* g_setFolder)(const Text*) = reinterpret_cast<void(__cdecl*)(const Text*)>(kSetFolderAt);
-bool(__thiscall* g_write)(unsigned char*, const Text*, const void*, std::uint32_t) = reinterpret_cast<bool(__thiscall*)(unsigned char*, const Text*, const void*, std::uint32_t)>(kWriteFileAt);
-bool(__thiscall* g_erase)(unsigned char*, const Text*) = reinterpret_cast<bool(__thiscall*)(unsigned char*, const Text*)>(kEraseFileAt);
+using SetFolder = FreeStep<kSetFolderAt, AppData_SetFolder>;
+using WriteFileStep = Step<kWriteFileAt, SexyAppBase_WriteBytesToFile>;
+using EraseFileStep = Step<kEraseFileAt, SexyAppBase_EraseFile>;
 
-void __cdecl SetFolder(const Text*) {
-    Text t{}; t.far_ = g_data.c_str(); t.length = t.room = static_cast<std::uint32_t>(g_data.size()); g_setFolder(&t);
+void SetOurFolder(const Text*) {
+    Text t{}; t.elsewhere = g_data.data(); t.size = t.capacity = static_cast<std::uint32_t>(g_data.size()); SetFolder::GoOn(&t);
 }
 // Playing back, the original only takes the answer from the recording. It looks at the file afterwards and ends the program if it is not there (0x47067c).
-bool __fastcall WriteFileToo(unsigned char* app, void*, const Text* name, const void* data, std::uint32_t size) {
-    const bool good = g_write(app, name, data, size);
-    if (good && IsOurs(name->Get())) {
-        const std::filesystem::path p(name->Get()); std::error_code e; std::filesystem::create_directories(p.parent_path(), e);
+bool WriteFileToo(Program* program, const Text* name, const void* data, int size) {
+    const bool good = WriteFileStep::GoOn(program, name, data, size);
+    if (good && IsOurs(misc::Letters(*name))) {
+        const std::filesystem::path p(misc::Letters(*name)); std::error_code e; std::filesystem::create_directories(p.parent_path(), e);
         std::ofstream(p, std::ios::binary).write(static_cast<const char*>(data), size);
     }
     return good;
 }
-bool __fastcall EraseFileToo(unsigned char* app, void*, const Text* name) {
-    const bool good = g_erase(app, name);
-    if (IsOurs(name->Get())) DeleteFileA(name->Get());
+bool EraseFileToo(Program* program, const Text* name) {
+    const bool good = EraseFileStep::GoOn(program, name);
+    if (IsOurs(misc::Letters(*name))) DeleteFileA(misc::Letters(*name));
     return good;
 }
 HINSTANCE __stdcall OpensNothing(HWND, const char*, const char*, const char*, const char*, int) { return reinterpret_cast<HINSTANCE>(33); }  // as if it had been opened
 }  // namespace
 
 bool World_Lead(unsigned slot, void* to) {
-    auto* p = reinterpret_cast<void**>(slot); DWORD old;
+    auto* p = static_cast<void**>(WindowsFunction(slot)); DWORD old;
     if (!VirtualProtect(p, sizeof *p, PAGE_READWRITE, &old)) return false;
     *p = to; VirtualProtect(p, sizeof *p, old, &old); return true;
 }
@@ -85,8 +87,8 @@ int World_Enter(const std::wstring& cloud, const std::string& data) {
     return World_Lead(kStorageSlot, reinterpret_cast<void*>(GetStorage)) && World_Lead(kStatsSlot, reinterpret_cast<void*>(NoService)) && World_Lead(kOpenSlot, reinterpret_cast<void*>(OpensNothing)) && World_Lead(kActiveWindowSlot, reinterpret_cast<void*>(OwnWindow)) ? g_storage.Count() : -1;
 }
 void World_Attach() {
-    Hook(reinterpret_cast<void**>(&g_setFolder), reinterpret_cast<void*>(SetFolder));
-    Hook(reinterpret_cast<void**>(&g_write), reinterpret_cast<void*>(WriteFileToo));
-    Hook(reinterpret_cast<void**>(&g_erase), reinterpret_cast<void*>(EraseFileToo));
+    SetFolder::In(SetOurFolder);
+    WriteFileStep::In(WriteFileToo);
+    EraseFileStep::In(EraseFileToo);
 }
 }  // namespace pvzre

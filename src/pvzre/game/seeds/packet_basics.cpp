@@ -254,8 +254,8 @@ namespace {
 void Turn(Packet& p) {
     --p.turning;
     const float part = static_cast<float>((p.turning - 400) / -400.0);
-    const float speed = part <= 0 ? 6.0f : part >= 1 ? 2.0f : static_cast<float>(part * -4.0 + 6.0);
-    p.turned = static_cast<float>(speed * static_cast<double>(0.01f) + p.turned);
+    const float speed = part <= 0 ? 6.0f : part >= 1 ? 2.0f : static_cast<float>(part * -4.0_r + 6.0_r);
+    p.turned = static_cast<float>(speed * static_cast<Real>(0.01f) + p.turned);
     if (p.turned < 1) {
         if (p.turning == 0) p.turning = 1;  // it stops on a whole plant only
         return;

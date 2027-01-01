@@ -22,7 +22,7 @@ enum class DrawingStart : int { Fine, Failed, NoDrawing, NoSurface, NoWholeScree
 
 // Functions of Windows, by the place where the program keeps their addresses.
 enum class WindowsCall : std::uintptr_t { Clock = 0x6D508C, MoveWindow = 0x6D52BC, Measure = 0x6D52C0, WithFrame = 0x6D52C4, Inside = 0x6D52D8, About = 0x6D52DC, ToScreen = 0x6D52E4 };
-template <class Result = int, class... Arguments> Result CallWindows(WindowsCall call, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(call), 0, arguments...); }
+template <class Result = int, class... Arguments> Result CallWindows(WindowsCall call, Arguments... arguments) { return CallLibrary<Result>(pvzre::WindowsFunction(static_cast<std::uintptr_t>(call)), 0, arguments...); }
 
 
 struct Edges {
@@ -31,8 +31,8 @@ struct Edges {
     Edges(int left, int top, int right, int bottom) : left(left), top(top), right(right), bottom(bottom) {}
     explicit Edges(const Rect& r) : left(r.x), top(r.y), right(r.x + r.width), bottom(r.y + r.height) {}
 };
-struct CopyEffects { int size, how, unused[23]; };
-static_assert(sizeof(CopyEffects) == 0x64);
+struct CopyEffects { int size, how, unused[sizeof(void*) == 8 ? 30 : 23]; };
+static_assert(In32Bits(sizeof(CopyEffects) == 0x64));
 constexpr int kStretchSmoothly = 1;
 
 inline int CopyEdges(void* to, const Edges& toPlace, void* from, const Edges& fromPlace, int how = 0) {

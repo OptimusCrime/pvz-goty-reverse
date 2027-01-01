@@ -14,7 +14,7 @@ inline void PerfTimer_Construct(void* timer) { return Same<void>(static_cast<Sto
 VARIABLE(Picture*, g_creditsPlay, 0x72ED80)
 enum CreditsButton { kAgain = 0, kToMenu = 1 };
 constexpr int kFirstBlink = 700;
-constexpr double kQuiet = 0.1, kSongVolume = 0.85;
+constexpr Real kQuiet = 0.1, kSongVolume = 0.85;
 
 void* ButtonPart(CreditScreen* screen) { return &screen->buttonListener; }
 

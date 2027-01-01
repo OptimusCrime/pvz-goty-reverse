@@ -16,16 +16,16 @@ struct Resource {
     bool madeByProgram;  // nothing to load
 };
 struct PictureResource : Resource {
-    alignas(4) PictureRef picture;
-    alignas(4) Text alphaPath, alphaGridPath, variant;
+    PictureRef picture;
+    Text alphaPath, alphaGridPath, variant;
     bool findsAlpha, palette, bits4444, bits8888, onCard, dropsBits, divides;
     int rows, columns;
     std::uint32_t alphaColor;
     graphics::AnimInfo animation;
 };
-struct SoundResource : Resource { alignas(4) int sound; double volume; int pan; };
+struct SoundResource : Resource { int sound; Real volume; int pan; };
 struct FontResource : Resource {
-    alignas(4) void* font; void* picture;
+    void* font; void* picture;
     Text picturePath, tags;
     bool ofWindows, bold, italic, underlined, shadow;
     int size;
@@ -39,7 +39,7 @@ struct ResourcePlace { void* owner; ResourceNode* node; };
 using ResourceMap = misc::Map<Resource*>;
 struct ResourceManager {
     void* table;
-    alignas(4) misc::AnyMap loadedGroups;  // names
+    misc::AnyMap loadedGroups;  // names
     ResourceMap pictures, sounds, fonts;
     XmlParser* xml;
     Text error;
@@ -47,7 +47,7 @@ struct ResourceManager {
     std::uint8_t* program;
     Text group, folder, prefix;  // for what is read now
     bool allowsMissing, replaces, wasThere;
-    alignas(4) misc::AnyMap groups;        // from names to ResourceList
+    misc::AnyMap groups;        // from names to ResourceList
     ResourceList* list;          // the group that is read or loaded
     ResourcePlace next;
 };

@@ -7,8 +7,8 @@ namespace effects {
 namespace {
 constexpr float kAnyAngle = 6.2831854820251465f;
 float Chance() { return RandomFloatBelow(1.0f); }
-float SineOf(float angle, float length) { return static_cast<float>(static_cast<double>(Math_Sin(angle)) * length); }
-float CosineOf(float angle, float length) { return static_cast<float>(static_cast<double>(Math_Cos(angle)) * length); }
+float SineOf(float angle, float length) { return static_cast<float>(static_cast<Real>(Math_Sin(angle)) * length); }
+float CosineOf(float angle, float length) { return static_cast<float>(static_cast<Real>(Math_Cos(angle)) * length); }
 
 // Which way it goes: 0 down, a quarter of the circle: to the right.
 float LaunchAngle(const Emitter& e, float chance, int number, int count) {
@@ -16,11 +16,11 @@ float LaunchAngle(const Emitter& e, float chance, int number, int count) {
     const auto given = [&] { return ValueOf(kind.launchAngle, e.time, chance) * kPerDegree; };
     if (kind.shape == kCirclePath) {
         const float onCircle = static_cast<float>(ValueOf(kind.path, e.time, e.pathChance) * kCircleOnce), own = static_cast<float>(given());
-        return static_cast<float>(static_cast<double>(own) + onCircle);
+        return static_cast<float>(static_cast<Real>(own) + onCircle);
     }
     if (kind.shape == kCircleEven) {
         const float own = static_cast<float>(given()), onCircle = static_cast<float>(number * kCircleOnce / count);
-        return static_cast<float>(static_cast<double>(own) + onCircle);
+        return static_cast<float>(static_cast<Real>(own) + onCircle);
     }
     const FloatTrack& angle = kind.launchAngle;
     if (angle.count == 0 || (angle.count == 1 && angle.nodes[0].low == 0 && angle.nodes[0].high == 0)) return RandomFloatBelow(kAnyAngle);
@@ -30,16 +30,16 @@ float LaunchAngle(const Emitter& e, float chance, int number, int count) {
 Point OnBox(const Emitter& e) {
     const EmitterKind& kind = KindOf(e);
     const float left = ValueOf(kind.boxX, e.time, 0), right = ValueOf(kind.boxX, e.time, 1), top = ValueOf(kind.boxY, e.time, 0), bottom = ValueOf(kind.boxY, e.time, 1);
-    const double exactWidth = static_cast<double>(right) - left, exactHeight = static_cast<double>(bottom) - top;
+    const Real exactWidth = static_cast<Real>(right) - left, exactHeight = static_cast<Real>(bottom) - top;
     const float width = static_cast<float>(exactWidth), height = static_cast<float>(exactHeight);
-    const double toCorner2 = static_cast<double>(height) + width, toCorner3 = toCorner2 + height;
+    const Real toCorner2 = static_cast<Real>(height) + width, toCorner3 = toCorner2 + height;
     const float path = ValueOf(kind.path, e.time, e.pathChance), whole = static_cast<float>(toCorner3 + width);
-    const float way = static_cast<float>(static_cast<double>(path) * whole);
-    if (height > way) return {left, static_cast<float>(static_cast<double>(way) / height * exactHeight + top)};
-    const double beyond = static_cast<double>(way) - height;
+    const float way = static_cast<float>(static_cast<Real>(path) * whole);
+    if (height > way) return {left, static_cast<float>(static_cast<Real>(way) / height * exactHeight + top)};
+    const Real beyond = static_cast<Real>(way) - height;
     if (way < toCorner2) return {static_cast<float>(beyond / width * exactWidth + left), bottom};
-    if (way < toCorner3) return {right, static_cast<float>((static_cast<double>(top) - bottom) * ((beyond - width) / height) + bottom)};
-    return {static_cast<float>((static_cast<double>(left) - right) * ((beyond - width - height) / width) + right), top};
+    if (way < toCorner3) return {right, static_cast<float>((static_cast<Real>(top) - bottom) * ((beyond - width) / height) + bottom)};
+    return {static_cast<float>((static_cast<Real>(left) - right) * ((beyond - width - height) / width) + right), top};
 }
 // Where it starts, seen from its emitter.
 Point StartPlace(const Emitter& e, float angle) {
@@ -78,13 +78,13 @@ Particle* Emitter_SpawnParticle(Emitter* emitter, int number, int count) {
     // boxes and circles can lean
     const float ofSkewX = Chance(), ofSkewY = Chance();
     const float skewY = ValueOf(kind.skewY, e.time, ofSkewY), skewX = ValueOf(kind.skewX, e.time, ofSkewX);
-    p.x = static_cast<float>(static_cast<double>(e.x) + start.x + static_cast<double>(skewX) * start.y);
-    p.y = static_cast<float>(static_cast<double>(start.y) + e.y + static_cast<double>(start.x) * skewY);
+    p.x = static_cast<float>(static_cast<Real>(e.x) + start.x + static_cast<Real>(skewX) * start.y);
+    p.y = static_cast<float>(static_cast<Real>(start.y) + e.y + static_cast<Real>(start.x) * skewY);
     p.speedX = SineOf(angle, speed);
     p.speedY = CosineOf(angle, speed);
     const float offsetY = ValueOf(kind.offsetY, e.time, ofOffsetY);
-    p.x = static_cast<float>(static_cast<double>(ValueOf(kind.offsetX, e.time, ofOffsetX)) + p.x);
-    p.y = static_cast<float>(static_cast<double>(p.y) + offsetY);
+    p.x = static_cast<float>(static_cast<Real>(ValueOf(kind.offsetX, e.time, ofOffsetX)) + p.x);
+    p.y = static_cast<float>(static_cast<Real>(p.y) + offsetY);
 
     p.frameShare = 0;
     p.frame = kind.animated == 0 && !IsGiven(kind.frameRate) ? RandomBelow(kind.frames) : 0;
@@ -110,7 +110,7 @@ bool OutlivesItsEnd(Particle& p, Emitter& e) {
 void NextPicture(Particle& p, const EmitterKind& kind) {
     if (!IsGiven(kind.frameRate)) return;
     const float step = static_cast<float>(ValueOf(kind.frameRate, p.time, p.frameRateChance) * kPerUpdate);
-    p.frameShare = static_cast<float>(static_cast<double>(step) + p.frameShare);
+    p.frameShare = static_cast<float>(static_cast<Real>(step) + p.frameShare);
     while (p.frameShare >= 1) p.frameShare = static_cast<float>(p.frameShare - 1.0);
     while (p.frameShare < 0) p.frameShare = p.frameShare + 0.0f;  // the original adds 0 here: it never ends, and no file has a rate below 0
 }
@@ -122,16 +122,16 @@ bool Particle_Update(Particle* particle, Emitter* emitter) {
     const EmitterKind& kind = KindOf(*emitter);
     if (p.age >= p.duration && !OutlivesItsEnd(p, *emitter)) return false;
     if (p.fadesFrom != 0 && !PoolsOf(*emitter).particles.Find(p.fadesFrom)) return false;
-    p.time = static_cast<float>(static_cast<double>(p.age) / (p.duration - 1));
+    p.time = static_cast<float>(static_cast<Real>(p.age) / (p.duration - 1));
     for (int i = 0; i < kind.fieldCount; ++i) Particle_ApplyField(&kind.fields[i], i, emitter, p.time, particle);
-    p.x = static_cast<float>(static_cast<double>(p.x) + p.speedX);
-    p.y = static_cast<float>(static_cast<double>(p.speedY) + p.y);
+    p.x = static_cast<float>(static_cast<Real>(p.x) + p.speedX);
+    p.y = static_cast<float>(static_cast<Real>(p.speedY) + p.y);
 
     // the angle: a speed, the change of a curve, and what the last bounce gave it
     const float speed = static_cast<float>(ValueOf(kind.spinSpeed, p.time, p.spinSpeedChance) * kPerUpdate), now = ValueOf(kind.spinAngle, p.time, p.spinAngleChance);
     const float before = Particle_TrackValue(&kind.spinAngle, p.timeBefore, p.spinAngleChance);
-    const float turn = static_cast<float>(static_cast<float>(static_cast<double>(now) + speed - before) * kPerDegree);
-    p.angle = static_cast<float>(static_cast<double>(static_cast<float>(static_cast<double>(turn) + p.angle)) + p.spin);
+    const float turn = static_cast<float>(static_cast<float>(static_cast<Real>(now) + speed - before) * kPerDegree);
+    p.angle = static_cast<float>(static_cast<Real>(static_cast<float>(static_cast<Real>(turn) + p.angle)) + p.spin);
     NextPicture(p, kind);
     ++p.age;
     p.timeBefore = p.time;

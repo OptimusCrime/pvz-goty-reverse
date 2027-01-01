@@ -35,7 +35,7 @@ def rewrite(text):
         if not told or "void" in told[1]: return line
         return line.split("//")[0].rstrip() + "".join(f" static_assert(sizeof(SeenVariable<{told[1]}, {a}>()) != 0);" for a in re.findall(r"\w+\{(0x\w+)\}", told[2].split("//")[0]))
     return "\n".join(map(constants, text.split("\n")))
-SET_AT_START = {0x723ACC, 0x7254D0, 0x725974, 0x725978, 0x72CB48}  # by HandOverTables and SetTextMarks, before anybody reads them
+SET_AT_START = {0x723A24, 0x723ACC, 0x7254D0, 0x725964, 0x725974, 0x725978, 0x72687C, 0x72CB48}  # by HandOverTables, SetTextMarks and the layouts of definition_layouts.cpp, before anybody reads them
 def filled():
     """The original's data as its file has it: a function from a place and a size to the bytes."""
     data = (two_views.ROOT / "analysis/game_image.bin").read_bytes(); head, = struct.unpack_from("<I", data, 0x3C); count, = struct.unpack_from("<H", data, head + 6); first = head + 24 + struct.unpack_from("<H", data, head + 20)[0]

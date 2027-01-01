@@ -344,7 +344,7 @@ void SetNextWave(Board& board) {
         board.hurryBelow = 0;
         board.nextWaveIn = 4500;
     } else {
-        board.hurryBelow = Whole(static_cast<double>(Random_Between(0.5f, 0.65f)) * board.waveHealth);
+        board.hurryBelow = Whole(static_cast<Real>(Random_Between(0.5f, 0.65f)) * board.waveHealth);
         const bool fast = IsSmallZombieLevel(app) || IsOneOf(app.mode, Mode::Columns, Mode::LastStand);
         board.nextWaveIn = fast ? 750 : RandomBelow(600) + 2500;
     }

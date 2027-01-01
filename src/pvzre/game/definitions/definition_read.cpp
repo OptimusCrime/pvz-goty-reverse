@@ -39,14 +39,33 @@ template <class Load> bool ReadNamed(Stream* stream, void** resource, const Load
 }
 }  // namespace
 
+// A record as it lay in the original's memory becomes one of ours. Where it held addresses, what belongs there follows in the file.
+void Compiled_TakeRecord(const char* picture, const RecordLayout& layout, char* record) {
+#ifdef PVZRE_OWN_PLACES
+    std::memset(record, 0, layout.room);
+    EachField(layout, [&](const FieldLayout& field) {
+        const char* const from = picture + field.offset;
+        switch (field.type) {
+            case FieldType::List: std::memcpy(&reinterpret_cast<RecordList*>(record + field.place)->count, from + sizeof(std::uint32_t), sizeof(int)); break;
+            case FieldType::Text: case FieldType::Curve: case FieldType::Picture: case FieldType::Font: break;
+            default: std::memcpy(record + field.place, from, sizeof(int));
+        }
+    });
+#else
+    std::memcpy(record, picture, layout.size);
+#endif
+}
+
 // The file says how large its records are: another size is of another version.
 bool Compiled_ReadList(Stream* stream, const RecordLayout* layout, RecordList* list) {
     if (TakeNumber(stream) != layout->size) return false;
     if (list->count == 0) return true;
-    const int size = list->count * layout->size;
-    list->items = NewEmpty(size);
-    Take(stream, list->items, size);
-    for (int i = 0; i < list->count; ++i) if (!Compiled_ReadFields(stream, layout, list->items + layout->size * i)) return false;
+    list->items = NewEmpty(list->count * layout->Room());
+    for (int i = 0; i < list->count; ++i) {
+        Compiled_TakeRecord(*stream, *layout, list->items + layout->Room() * i);
+        *stream += layout->size;
+    }
+    for (int i = 0; i < list->count; ++i) if (!Compiled_ReadFields(stream, layout, list->items + layout->Room() * i)) return false;
     return true;
 }
 REPLACE(0x4485E0, 0, Compiled_ReadList, s0, s1, esi)
@@ -83,7 +102,7 @@ REPLACE(0x4487E0, 0, Compiled_ReadFont, eax, s0)
 // Numbers, choices and flags are complete already.
 bool Compiled_ReadFields(Stream* stream, const RecordLayout* layout, char* record) {
     const auto read = [&](const FieldLayout& field) {
-        char* const at = record + field.offset;
+        char* const at = record + field.Place();
         switch (field.type) {
             case FieldType::Text: return Compiled_ReadText(stream, reinterpret_cast<const char**>(at));
             case FieldType::List: return Compiled_ReadList(stream, static_cast<const RecordLayout*>(field.more), reinterpret_cast<RecordList*>(at));

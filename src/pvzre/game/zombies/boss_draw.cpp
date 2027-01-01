@@ -5,8 +5,8 @@ namespace pvzre {
 // Its ball of ice or fire, with a glow. The page stays moved.
 void Boss_DrawFrozen(Zombie* boss, Graphics* g) {
     constexpr int kGlowGroup = 7, kCoverGroup = 8, kAdd = 1;
-    g->x = static_cast<float>(double(g->x) - boss->place.x);
-    g->y = static_cast<float>(double(g->y) - boss->place.y);
+    g->x = static_cast<float>(Real(g->x) - boss->place.x);
+    g->y = static_cast<float>(Real(g->y) - boss->place.y);
     Animation* ball = FindAnimation(*boss->app, boss->ballAnimation);
     if (!ball) return;
     Reanim_Draw(ball, g, 0);
@@ -21,10 +21,10 @@ REPLACE_VOID(0x5494E0, 0, Boss_DrawFrozen, eax, esi)
 void Boss_DrawVan(Zombie* boss, Graphics* g, const BodyPlace* place) {
     constexpr int kGroup = 6;
     float right = 0, down = 0;
-    const double column = boss->targetColumn;
+    const Real column = boss->targetColumn;
     if (boss->state == ZombieState::BossThrowsVan) {
         right = static_cast<float>(column * 80.0);
-        down = static_cast<float>((boss->targetRow - 1) * 85.0 - column * 20.0);
+        down = static_cast<float>((boss->targetRow - 1) * 85.0_r - column * 20.0_r);
     } else if (boss->state >= ZombieState::BossSendsBungees && boss->state <= ZombieState::BossBungeesLeave) {
         right = static_cast<float>(column * 80.0 - 23.0);
     }

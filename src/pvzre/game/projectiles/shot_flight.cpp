@@ -35,10 +35,10 @@ void HurtPlant(Plant* plant, const Projectile* shot) {
 }
 struct Direction { float x, y; };
 Direction Normalised(Direction d) {
-    const float squares = static_cast<float>(static_cast<double>(d.x) * d.x + static_cast<double>(d.y) * d.y);
-    const float length = static_cast<float>(std::sqrt(static_cast<double>(squares)));
+    const float squares = static_cast<float>(static_cast<Real>(d.x) * d.x + static_cast<Real>(d.y) * d.y);
+    const float length = static_cast<float>(std::sqrt(static_cast<Real>(squares)));
     if (length == 0) return d;
-    return {static_cast<float>(static_cast<double>(d.x) / length), static_cast<float>(static_cast<double>(d.y) / length)};
+    return {static_cast<float>(static_cast<Real>(d.x) / length), static_cast<float>(static_cast<Real>(d.y) / length)};
 }
 }  // namespace
 
@@ -68,8 +68,8 @@ void Projectile_Initialise(Projectile* shot, int x, int y, int order, int row, S
     shot->place.width = shot->place.height = 40;
     shot->age = shot->waiting = shot->frameLength = 0;
 
-    const auto tumble = [shot](float angle) { shot->angle = angle; shot->turning = static_cast<float>(RandomFloatBelow(0.06f) - static_cast<double>(0.08f)); };
-    const auto trail = [&](int kind, double dx) {
+    const auto tumble = [shot](float angle) { shot->angle = angle; shot->turning = static_cast<float>(RandomFloatBelow(0.06f) - static_cast<Real>(0.08f)); };
+    const auto trail = [&](int kind, Real dx) {
         Particles* system = App_AddParticles(shot->app, static_cast<float>(startX + dx), static_cast<float>(startY + 13.0), kFront, kind);
         Attachment_AddParticles(&shot->attached, system, static_cast<float>(dx), 13);
     };
@@ -170,7 +170,7 @@ REPLACE_VOID(0x476B70, 0, Projectile_Remove, eax)
 
 void Projectile_CheckHit(Projectile* shot) {
     Board* board = shot->board;
-    if ((shot->way == 5 && shot->age >= 75) || shot->x > 800 || static_cast<double>(shot->place.width) + shot->x < 0) { Projectile_Remove(shot); return; }
+    if ((shot->way == 5 && shot->age >= 75) || shot->x > 800 || static_cast<Real>(shot->place.width) + shot->x < 0) { Projectile_Remove(shot); return; }
     if (shot->way == kFollows) {
         Zombie* z = board->zombies.Find(shot->followed);
         if (!z || !Zombie_CanBeTarget(z, shot->targets)) return;
@@ -181,7 +181,7 @@ void Projectile_CheckHit(Projectile* shot) {
         return;
     }
     if (shot->type == ShotKind::Star && (shot->y > 600 || shot->y < 40)) { Projectile_Remove(shot); return; }
-    if (IsOneOf(shot->type, ShotKind::Pea, ShotKind::Star) && static_cast<double>(shot->shadowY) - shot->y > 90) return;  // too high
+    if (IsOneOf(shot->type, ShotKind::Pea, ShotKind::Star) && static_cast<Real>(shot->shadowY) - shot->y > 90) return;  // too high
     if (shot->way == 8) return;
     if (shot->type == ShotKind::ZombiePea) {
         Plant* plant = Projectile_FindPlant(shot);
@@ -198,7 +198,7 @@ void Projectile_CheckHit(Projectile* shot) {
 REPLACE_VOID(0x474E90, 4, Projectile_CheckHit, s0)
 
 void Projectile_CheckGround(Projectile* shot) {
-    const float above = static_cast<float>(static_cast<double>(shot->shadowY) - shot->y);
+    const float above = static_cast<float>(static_cast<Real>(shot->shadowY) - shot->y);
     if (IsOneOf(shot->type, ShotKind::Pea, ShotKind::SnowPea, ShotKind::FirePea, ShotKind::Spike, ShotKind::Cob) && above < 28) { Projectile_Hit(shot, nullptr); return; }
     if (shot->type == ShotKind::Puff && above < 0) { Projectile_Hit(shot, nullptr); return; }
     if (shot->type == ShotKind::Star && above < 23) { Projectile_Hit(shot, nullptr); return; }
@@ -252,11 +252,11 @@ void Projectile_MoveThrown(Projectile* shot) {
         shot->shadowY = static_cast<float>(shot->y + 67.0);
         shot->angle = -1.5707963705062866f;
     }
-    shot->speedHeight = static_cast<float>(static_cast<double>(shot->gravity) + shot->speedHeight);
-    if (app->mode == Mode::HeavyShots) shot->speedHeight = static_cast<float>(static_cast<double>(shot->speedHeight) + shot->gravity);
-    shot->x = static_cast<float>(static_cast<double>(shot->speedX) + shot->x);
-    shot->y = static_cast<float>(static_cast<double>(shot->speedY) + shot->y);
-    shot->height = static_cast<float>(static_cast<double>(shot->speedHeight) + shot->height);
+    shot->speedHeight = static_cast<float>(static_cast<Real>(shot->gravity) + shot->speedHeight);
+    if (app->mode == Mode::HeavyShots) shot->speedHeight = static_cast<float>(static_cast<Real>(shot->speedHeight) + shot->gravity);
+    shot->x = static_cast<float>(static_cast<Real>(shot->speedX) + shot->x);
+    shot->y = static_cast<float>(static_cast<Real>(shot->speedY) + shot->y);
+    shot->height = static_cast<float>(static_cast<Real>(shot->speedHeight) + shot->height);
     const bool up = shot->speedHeight < 0;
     if (up && (cob || shot->type == ShotKind::BossBall)) return;
     if (shot->age > 20) {
@@ -297,7 +297,7 @@ void Projectile_MoveThrown(Projectile* shot) {
     if (!z && !landed) return;
     if (!cob) { Projectile_Hit(shot, z); return; }
     const int before = Board_CountGargantuars(board);
-    Board_KillInRadius(board, shot->row, static_cast<int>(shot->x + 80.0), static_cast<int>(shot->y + 40.0), 115, 1, true, shot->targets);
+    Board_KillInRadius(board, shot->row, static_cast<int>(shot->x + 80.0_r), static_cast<int>(shot->y + 40.0_r), 115, 1, true, shot->targets);
     board->cobKills += before - Board_CountGargantuars(board);
     if (board->cobKills >= 2) Board_UnlockAchievement(board, 13);
     Projectile_Hit(shot, nullptr);
@@ -308,28 +308,28 @@ REPLACE_VOID(0x4754A0, 4, Projectile_MoveThrown, s0)
 void Projectile_MoveStraight(Projectile* shot) {
     Board* board = shot->board;
     constexpr float kSpeed = 3.33f;
-    const auto across = [shot](double by) { shot->x = static_cast<float>(shot->x + by); };
+    const auto across = [shot](Real by) { shot->x = static_cast<float>(shot->x + by); };
     const auto fly = [shot] {
-        shot->y = static_cast<float>(static_cast<double>(shot->y) + shot->speedY);
-        shot->x = static_cast<float>(static_cast<double>(shot->speedX) + shot->x);
-        shot->shadowY = static_cast<float>(static_cast<double>(shot->shadowY) + shot->speedY);
+        shot->y = static_cast<float>(static_cast<Real>(shot->y) + shot->speedY);
+        shot->x = static_cast<float>(static_cast<Real>(shot->speedX) + shot->x);
+        shot->shadowY = static_cast<float>(static_cast<Real>(shot->shadowY) + shot->speedY);
     };
     switch (shot->way) {
-        case 6: across(-static_cast<double>(kSpeed)); break;
+        case 6: across(-static_cast<Real>(kSpeed)); break;
         case kFollows: {
             Zombie* z = board->zombies.Find(shot->followed);
             if (z && Zombie_CanBeTarget(z, shot->targets)) {
                 Rect body;
                 Zombie_HitBox(&body, z);
                 const float goalX = Zombie_XAfter(z, 0), goalY = Whole(body.height / 2 + body.y);
-                const float x = static_cast<float>(static_cast<double>(shot->place.width / 2) + shot->x), y = static_cast<float>(static_cast<double>(shot->place.height / 2) + shot->y);
-                const Direction to = Normalised({static_cast<float>(static_cast<double>(goalX) - x), static_cast<float>(static_cast<double>(goalY) - y)});
-                const float turn = static_cast<float>(shot->age * static_cast<double>(0.001f));  // the longer it flies the better it steers
-                const float byX = static_cast<float>(static_cast<double>(to.x) * turn), byY = static_cast<float>(static_cast<double>(to.y) * turn);
-                const Direction now = Normalised({static_cast<float>(static_cast<double>(byX) + shot->speedX), static_cast<float>(static_cast<double>(byY) + shot->speedY)});
+                const float x = static_cast<float>(static_cast<Real>(shot->place.width / 2) + shot->x), y = static_cast<float>(static_cast<Real>(shot->place.height / 2) + shot->y);
+                const Direction to = Normalised({static_cast<float>(static_cast<Real>(goalX) - x), static_cast<float>(static_cast<Real>(goalY) - y)});
+                const float turn = static_cast<float>(shot->age * static_cast<Real>(0.001f));  // the longer it flies the better it steers
+                const float byX = static_cast<float>(static_cast<Real>(to.x) * turn), byY = static_cast<float>(static_cast<Real>(to.y) * turn);
+                const Direction now = Normalised({static_cast<float>(static_cast<Real>(byX) + shot->speedX), static_cast<float>(static_cast<Real>(byY) + shot->speedY)});
                 shot->speedX = static_cast<float>(now.x * 2.0);
                 shot->speedY = static_cast<float>(now.y * 2.0);
-                shot->angle = -static_cast<float>(std::atan2(static_cast<double>(shot->speedY), static_cast<double>(shot->speedX)));
+                shot->angle = -static_cast<float>(std::atan2(static_cast<Real>(shot->speedY), static_cast<Real>(shot->speedX)));
             }
             fly();
             shot->row = Board_PixelToRowOrFirst(board, static_cast<int>(shot->x), static_cast<int>(shot->y));
@@ -341,29 +341,29 @@ void Projectile_MoveStraight(Projectile* shot) {
             break;
         case 3: case 4:
             if (shot->age < 60) shot->y = static_cast<float>(shot->y - 0.5);
-            across(shot->way == 3 ? kSpeed : -static_cast<double>(kSpeed));
+            across(shot->way == 3 ? static_cast<Real>(kSpeed) : -static_cast<Real>(kSpeed));
             break;
         case 8:
             if (shot->speedHeight < 0) {
-                float speed = static_cast<float>(shot->speedHeight + static_cast<double>(0.002f));
+                float speed = static_cast<float>(shot->speedHeight + static_cast<Real>(0.002f));
                 if (!(speed < 0)) speed = 0;
                 shot->speedHeight = speed;
-                shot->y = static_cast<float>(static_cast<double>(shot->y) + speed);
-                shot->angle = static_cast<float>(static_cast<double>(speed) * static_cast<double>(-0.70000005f) * static_cast<double>(0.7853981852531433f) + static_cast<double>(0.3f));
+                shot->y = static_cast<float>(static_cast<Real>(shot->y) + speed);
+                shot->angle = static_cast<float>(static_cast<Real>(speed) * static_cast<Real>(-0.70000005f) * static_cast<Real>(0.7853981852531433f) + static_cast<Real>(0.3f));
             }
             across(0.4f);
             break;
         default:
             across(kSpeed);
             if (shot->way == kToNextRow) {
-                shot->y = static_cast<float>(static_cast<double>(shot->y) + shot->speedY);
-                shot->speedY = static_cast<float>(shot->speedY * static_cast<double>(0.97f));
-                shot->shadowY = static_cast<float>(static_cast<double>(shot->speedY) + shot->shadowY);
+                shot->y = static_cast<float>(static_cast<Real>(shot->y) + shot->speedY);
+                shot->speedY = static_cast<float>(shot->speedY * static_cast<Real>(0.97f));
+                shot->shadowY = static_cast<float>(static_cast<Real>(shot->speedY) + shot->shadowY);
             }
     }
     if (shot->app->mode == Mode::HeavyShots) {
-        shot->speedHeight = static_cast<float>(shot->speedHeight + static_cast<double>(shot->way == 8 ? 0.004f : 0.2f));
-        shot->y = static_cast<float>(static_cast<double>(shot->speedHeight) + shot->y);
+        shot->speedHeight = static_cast<float>(shot->speedHeight + static_cast<Real>(shot->way == 8 ? 0.004f : 0.2f));
+        shot->y = static_cast<float>(static_cast<Real>(shot->speedHeight) + shot->y);
     }
     Projectile_CheckHit(shot);
     Projectile_CheckGround(shot);
@@ -379,13 +379,13 @@ void Projectile_Move(Projectile* shot) {
     const int row = shot->row;
     const float before = Board_GroundHeight(shot->board, row, shot->x);
     if (shot->way == kThrown) Projectile_MoveThrown(shot); else Projectile_MoveStraight(shot);
-    float slope = static_cast<float>(static_cast<double>(Board_GroundHeight(shot->board, row, shot->x)) - before);
+    float slope = static_cast<float>(static_cast<Real>(Board_GroundHeight(shot->board, row, shot->x)) - before);
     if (shot->type == ShotKind::Cob) slope = 0;
-    if (IsOneOf(shot->way, 8, kThrown)) shot->y = static_cast<float>(static_cast<double>(shot->y) + slope);
-    if (shot->way == kThrown) shot->height = static_cast<float>(static_cast<double>(shot->height) - slope);
-    shot->shadowY = static_cast<float>(static_cast<double>(slope) + shot->shadowY);
+    if (IsOneOf(shot->way, 8, kThrown)) shot->y = static_cast<float>(static_cast<Real>(shot->y) + slope);
+    if (shot->way == kThrown) shot->height = static_cast<float>(static_cast<Real>(shot->height) - slope);
+    shot->shadowY = static_cast<float>(static_cast<Real>(slope) + shot->shadowY);
     shot->place.x = static_cast<int>(shot->x);
-    shot->place.y = static_cast<int>(static_cast<double>(shot->height) + shot->y);
+    shot->place.y = static_cast<int>(static_cast<Real>(shot->height) + shot->y);
 }
 REPLACE_VOID(0x475CA0, 0, Projectile_Move, esi)
 
@@ -416,8 +416,8 @@ void Projectile_Hit(Projectile* shot, Zombie* target) {
         Zombie_TakeDamage(target, Projectile_DamageFlags(shot, target), DamageOf(shot));
     }
 
-    const float lastX = static_cast<float>(static_cast<double>(shot->x) - shot->speedX);
-    const float lastY = static_cast<float>(static_cast<double>(shot->height) + shot->y - shot->speedY - shot->speedHeight);
+    const float lastX = static_cast<float>(static_cast<Real>(shot->x) - shot->speedX);
+    const float lastY = static_cast<float>(static_cast<Real>(shot->height) + shot->y - shot->speedY - shot->speedHeight);
     float x = static_cast<float>(shot->x + 12.0), y = static_cast<float>(shot->y + 12.0);
     const int order = shot->drawOrder + 1;
     const auto add = [app](float atX, float atY, int drawOrder, int kind) { Effects_AddParticles(app->effects->particles, atX, atY, drawOrder, kind); };
@@ -459,7 +459,7 @@ void Projectile_Hit(Projectile* shot, Zombie* target) {
         default: break;
     }
     if (splat >= 0 && target) {
-        float dx = static_cast<float>(x + 52.0 - target->place.x), dy = static_cast<float>(static_cast<double>(y) - target->place.y);
+        float dx = static_cast<float>(x + 52.0_r - target->place.x), dy = static_cast<float>(static_cast<Real>(y) - target->place.y);
         if (IsOneOf(target->state, ZombieState::SnorkelSwims, ZombieState::DolphinSwims)) dy = static_cast<float>(dy + 60.0);
         if (shot->way == 6) dx = static_cast<float>(dx - 80.0);
         else if (shot->x > target->place.x + 40 && shot->way != kThrown) dx = static_cast<float>(dx - 60.0);
@@ -481,9 +481,9 @@ void Projectile_Update(Projectile* shot) {
     const bool inFrontAtOnce = IsOneOf(shot->type, ShotKind::Pea, ShotKind::SnowPea, ShotKind::Cabbage, ShotKind::Melon, ShotKind::WinterMelon, ShotKind::Kernel, ShotKind::Butter, ShotKind::Cob, ShotKind::ZombiePea);
     if (shot->age > (inFrontAtOnce ? 0 : 20)) shot->drawOrder = 10000 * shot->row + 305000;
     if (shot->waiting > 0) --shot->waiting;
-    shot->angle = static_cast<float>(static_cast<double>(shot->turning) + shot->angle);
+    shot->angle = static_cast<float>(static_cast<Real>(shot->turning) + shot->angle);
     Projectile_Move(shot);
-    Attachment_UpdateAtPlace(&shot->attached, shot->x, static_cast<float>(static_cast<double>(shot->height) + shot->y));
+    Attachment_UpdateAtPlace(&shot->attached, shot->x, static_cast<float>(static_cast<Real>(shot->height) + shot->y));
 }
 REPLACE_VOID(0x476490, 0, Projectile_Update, eax)
 
@@ -497,7 +497,7 @@ void Projectile_TurnToFire(Projectile* shot, int column) {
     Animation* flame = App_AddReanim(shot->app, 0, 0, 0, 90);
     if (shot->way == 6) { flame->scaleX = -1; flame->scaleY = 1; dx = 55; }  // to the left
     flame->loop = kLoop;
-    flame->moveX = static_cast<float>(static_cast<double>(shot->x) + dx);
+    flame->moveX = static_cast<float>(static_cast<Real>(shot->x) + dx);
     flame->moveY = static_cast<float>(shot->y - 25.0);
     flame->rate = RandomRate(30, 50);
     Attachment_AddReanim(&shot->attached, flame, dx, -25);

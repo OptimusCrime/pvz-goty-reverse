@@ -115,7 +115,7 @@ void IZombie_BrainEaten(Challenge* challenge, GridItem* brain) {
     }
     Board* board = challenge->board;
     if (board->challenge->points == kBrains && Challenge_PresentIsDue(challenge)) return;
-    Board_DropReward(board, static_cast<int>(brain->x + 40.0), static_cast<int>(brain->y - 50.0), 12);
+    Board_DropReward(board, static_cast<int>(brain->x + 40.0_r), static_cast<int>(brain->y - 50.0_r), 12);
 }
 REPLACE_VOID(0x42F660, 0, IZombie_BrainEaten, esi, ebx)
 

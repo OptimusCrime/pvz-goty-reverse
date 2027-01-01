@@ -91,7 +91,7 @@ void PlanWave(Board* board, int wave, ZombieKind newKind, WavePlan* plan) {
     plan->points = WavePoints(*board, wave);
     if (big) {
         const int before = plan->points < 8 ? plan->points : 8;
-        plan->points = Whole(plan->points * 2.5);
+        plan->points = Whole(plan->points * 2.5_r);
         if (!IsOneOf(app.mode, Mode::PlantHeads, Mode::PlantHeads2)) {
             PlaceMany(board, ZombieKind::Ordinary, before, wave, plan);
             Board_PlaceInWave(board, ZombieKind::Flag, wave, plan);

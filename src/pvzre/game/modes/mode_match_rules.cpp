@@ -87,7 +87,7 @@ void Beghouled_MatchFound(Challenge* challenge, int column, int row, int length,
     Board* board = challenge->board;
     PlaySound(challenge->app, kSoundMatch);
     float x = static_cast<float>(Board_ColumnToPixelX(board, column, row)), y = static_cast<float>(Board_ColumnToPixelY(board, column, row));
-    const double toMiddle = length == 3 ? 80 : length == 4 ? 120 : 160;
+    const Real toMiddle = length == 3 ? 80 : length == 4 ? 120 : 160;
     (across ? x : y) += static_cast<float>(toMiddle);
     ++challenge->points;
     Bank& bank = *board->bank;
@@ -119,7 +119,7 @@ void Beghouled_MatchFound(Challenge* challenge, int column, int row, int length,
     } else {
         int suns = challenge->chain + length - 2 + (length >= 5 ? 2 : 0);
         suns = suns <= 1 ? 1 : suns >= 5 ? 5 : suns;
-        for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, static_cast<int>(x - 10.0 + i * 20.0), static_cast<int>(y), CoinKind::Sun, 3);
+        for (int i = 0; i < suns; ++i) Board_AddCoin(challenge->board, static_cast<int>(x - 10.0_r + i * 20.0_r), static_cast<int>(y), CoinKind::Sun, 3);
     }
     ++challenge->chain;
 }

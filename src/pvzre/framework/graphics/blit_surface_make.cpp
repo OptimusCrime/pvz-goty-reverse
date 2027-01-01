@@ -18,11 +18,13 @@ struct WantedSurface {
     std::uint32_t given;                      // 0x4
     int height;                               // 0x8
     int width;                                // 0xc
-    char unknown10[0x58];
+    char unknown10[0x14];
+    void* bits;                               // 0x24
+    char unknown28[0x40];
     std::uint32_t kind;                       // 0x68
     char unknown6C[0x10];
 };
-static_assert(sizeof(WantedSurface) == 0x7C);
+static_assert(In32Bits(sizeof(WantedSurface) == 0x7C));
 constexpr std::uint32_t kKindHeightWidth = 7, kInSystemMemory = 0x800, kInCardMemory = 0x4000, kKeyOfSource = 8;
 
 constexpr WindowsPlace g_enterSection{0x6D50E4};

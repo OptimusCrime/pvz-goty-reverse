@@ -19,9 +19,9 @@ inline bool IsSmoothed(const Graphics& g) { return g.linearBlend; }
 inline const Colour& TintOf(const Graphics& g) { return IsTinted(g) ? ColourOf(g) : g_white; }
 
 
-inline int Nearest(float value) { return Whole(value > 0 ? value + 0.5 : value - 0.5); }
+inline int Nearest(float value) { return Whole(value > 0 ? value + 0.5_r : value - 0.5_r); }
 inline bool AlmostEqual(float a, float b) {
-    const float apart = static_cast<float>(static_cast<double>(a) - b);
+    const float apart = static_cast<float>(static_cast<Real>(a) - b);
     return (apart < 0 ? -apart : apart) < 1e-6f;
 }
 inline bool SameColour(const Colour& a, const Colour& b) { return a.red == b.red && a.green == b.green && a.blue == b.blue && a.alpha == b.alpha; }
@@ -38,7 +38,7 @@ struct MadeWords : Words { MadeWords() { capacity = 0; } };  // to be made by th
 inline const char* LettersOf(const Text& text) { return text.capacity >= 16 ? text.elsewhere : text.inside; }
 // The page back from where MoveBy took it.
 inline void MoveBack(Graphics* g, int x, int y) {
-    g->x = static_cast<float>(static_cast<double>(g->x) - x);
-    g->y = static_cast<float>(static_cast<double>(g->y) - y);
+    g->x = static_cast<float>(static_cast<Real>(g->x) - x);
+    g->y = static_cast<float>(static_cast<Real>(g->y) - y);
 }
 }  // namespace pvzre

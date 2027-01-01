@@ -48,23 +48,23 @@ void DDImage_AdditiveFillRect(SurfacePicture* ground, const Rect* where, const C
 }
 REPLACE_VOID(0x57BA90, 8, DDImage_AdditiveFillRect, ecx, s0, s1)
 
-void DDImage_NormalDrawLine(SurfacePicture* ground, double startX, double startY, double endX, double endY, const Colour* colour) {
+void DDImage_NormalDrawLine(SurfacePicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour) {
     if (ground->isLockForbidden) return;
     OnLocked(ground, [&](const auto& pixels) { DrawLineOver(pixels, {startX, startY, endX, endY}, MasksOf(ground), *colour); });
 }
 REPLACE_VOID(0x573A10, 36, DDImage_NormalDrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
-void DDImage_AdditiveDrawLine(SurfacePicture* ground, double startX, double startY, double endX, double endY, const Colour* colour) {
+void DDImage_AdditiveDrawLine(SurfacePicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour) {
     if (ground->isLockForbidden) return;
     OnLocked(ground, [&](const auto& pixels) { AddLine(pixels, {startX, startY, endX, endY}, FlatAdded(ground, *colour)); });
 }
 REPLACE_VOID(0x575500, 36, DDImage_AdditiveDrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
-void DDImage_NormalDrawLineAA(SurfacePicture* ground, double startX, double startY, double endX, double endY, const Colour* colour) {
+void DDImage_NormalDrawLineAA(SurfacePicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour) {
     OnLocked(ground, [&](const auto& pixels) { DrawSmoothLine(pixels, ground->height, {startX, startY, endX, endY}, MasksOf(ground), *colour); });
 }
 REPLACE_VOID(0x576960, 36, DDImage_NormalDrawLineAA, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
 // Never written: smooth lines that add draw nothing.
-void DDImage_AdditiveDrawLineAA(SurfacePicture*, double, double, double, double, const Colour*) {}
+void DDImage_AdditiveDrawLineAA(SurfacePicture*, Real, Real, Real, Real, const Colour*) {}
 }  // namespace pvzre

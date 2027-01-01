@@ -55,14 +55,14 @@ void Message_DrawLetters(Message* message, Graphics* g, void* font, const Colour
         constexpr float kNotSet = -10000.0f;
         AnimationFrame frame{kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, nullptr, nullptr, g_nothing};
         Reanim_TrackState(animation, kLetterTrack, &frame);
-        const int alpha = Nearest(static_cast<float>(static_cast<double>(colour->alpha) * frame.alpha));
+        const int alpha = Nearest(static_cast<float>(static_cast<Real>(colour->alpha) * frame.alpha));
         if (alpha <= 0) return;
         const Colour tint{colour->red, colour->green, colour->blue, ToByte(alpha)};
-        frame.x = static_cast<float>(static_cast<double>(animation->moveX) + frame.x);
-        frame.y = static_cast<float>(static_cast<double>(animation->moveY) + y - 300.0 + frame.y);
+        frame.x = static_cast<float>(static_cast<Real>(animation->moveX) + frame.x);
+        frame.y = static_cast<float>(static_cast<Real>(animation->moveY) + y - 300.0 + frame.y);
         if (message->flyingLetters == kDrawnTogether && message->duration - message->timeLeft < message->letterTime) {
             const float left = static_cast<float>(1.0 - animation->at);
-            frame.x = static_cast<float>(static_cast<double>(animation->moveX) * left + frame.x);
+            frame.x = static_cast<float>(static_cast<Real>(animation->moveX) * left + frame.x);
         }
         float matrix[9];
         Reanim_InterpolateTrack(&frame, matrix);

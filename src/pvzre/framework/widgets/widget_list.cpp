@@ -25,7 +25,7 @@ REPLACE_VOID(0x553FA0, 4, ListWidget_RemovedFromManager, ecx, s0)
 void ListWidget_Resize(List* list, int x, int y, int width, int height) {
     Widget_Resize(list, x, y, width, height);
     const int line = LineHeight(*list);
-    const double seen = list->place.height > line + 2 * kEdge ? (list->place.height - 2.0 * kEdge) / line : 1.0;
+    const Real seen = list->place.height > line + 2 * kEdge ? (list->place.height - 2.0_r * kEdge) / line : 1.0_r;
     list->linesSeen = seen;
     if (list->bar) CallVirtual(list->bar, &ScrollbarTable::SetPageSize, seen);
 }
@@ -114,7 +114,7 @@ void ListWidget_Draw(List* list, Graphics* paper) {
 REPLACE_VOID(0x555230, 4, ListWidget_Draw, ecx, s0)
 
 // All columns go along.
-void ListWidget_ScrollPosition(ListListener* listPart, int id, double top) {
+void ListWidget_ScrollPosition(ListListener* listPart, int id, Real top) {
     List* list = reinterpret_cast<List*>(reinterpret_cast<char*>(listPart) - offsetof(List, scrollListener));
     if (list->next) CallVirtual(&list->next->scrollListener, &ScrollListenerTable::ScrollPosition, id, top);
     list->top = top;
@@ -131,7 +131,7 @@ REPLACE_VOID(0x5557E0, 8, ListWidget_SetHovered, ecx, s0, s1)
 
 void ListWidget_MouseMove(List* list, int, int y) {
     const int height = LineHeight(*list);
-    int line = static_cast<int>(static_cast<double>(y - kEdge) / height + list->top);
+    int line = static_cast<int>(static_cast<Real>(y - kEdge) / height + list->top);
     if (line < 0 || line >= list->lines.Count()) line = kNone;
     if (line == list->hovered) return;
     ForColumns(list, [=](List* column) {

@@ -129,7 +129,7 @@ bool Compiled_ReadFile(const Text* path, const RecordLayout* layout, char* recor
     std::memcpy(&sum, bytes.at, sizeof sum);
     if (sum != expected) return false;
     Stream stream = bytes.at + sizeof sum;
-    std::memcpy(record, stream, layout->size);
+    Compiled_TakeRecord(stream, *layout, record);
     stream += layout->size;
     return Compiled_ReadFields(&stream, layout, record) && stream == bytes.at + size;
 }
@@ -160,17 +160,17 @@ REPLACE(0x448DA0, 0, Definition_Load, s0, s1, s2)
 // Everything that reading has allocated. Texts and lists of nothing were never allocated.
 void Definition_Free(const RecordLayout* layout, char* record) {
     EachField(*layout, [&](const FieldLayout& field) {
-        void*& at = *reinterpret_cast<void**>(record + field.offset);
-        const int count = reinterpret_cast<const RecordList*>(&at)->count;
+        void*& at = *reinterpret_cast<void**>(record + field.Place());
+        const auto count = [&] { return reinterpret_cast<const RecordList*>(&at)->count; };  // only lists and curves have one
         switch (field.type) {
             case FieldType::Text: if (*static_cast<const char*>(at)) Library_DeleteArray(at); break;
             case FieldType::List: {
                 const RecordLayout& part = *static_cast<const RecordLayout*>(field.more);
-                for (int i = 0; i < count; ++i) Definition_Free(&part, static_cast<char*>(at) + part.size * i);
+                for (int i = 0; i < count(); ++i) Definition_Free(&part, static_cast<char*>(at) + part.Room() * i);
                 Library_DeleteArray(at);
                 break;
             }
-            case FieldType::Curve: if (count != 0) Library_DeleteArray(at); break;
+            case FieldType::Curve: if (count() != 0) Library_DeleteArray(at); break;
             default: return;
         }
         at = nullptr;

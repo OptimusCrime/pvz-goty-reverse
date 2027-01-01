@@ -31,7 +31,7 @@ enum FillOption : unsigned { kFillSmooth = 1, kFillWhole = 2, kFillCorners = 4, 
 using TriangleDrawer = void (*)(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
 
 // A number cut to a whole one; what is too large becomes the lowest there is, as on a processor with SSE2.
-inline std::int32_t CutToWhole(double value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<std::int32_t>(value) : INT32_MIN; }
+inline std::int32_t CutToWhole(Real value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<std::int32_t>(value) : INT32_MIN; }
 
 inline bool& g_fillAdds = GameVariable<bool>(0x731C86);  // light is added instead of covering
 }  // namespace pvzre

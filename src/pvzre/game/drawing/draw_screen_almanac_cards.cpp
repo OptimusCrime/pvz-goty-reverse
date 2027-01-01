@@ -50,8 +50,8 @@ int WidthOf(const Text& text) {
 
 // The slider stands beside the words if they are higher than their frame.
 void PlaceSlider(AlmanacScreen* almanac, AlmanacCardWords& card, const Rect& frame, const void* colours) {
-    constexpr double kWhole = 100;
-    const double kPart = GameVariable<const double>(0x72CF90);
+    constexpr Real kWhole = 100;
+    const Real kPart = GameVariable<const Real>(0x72CF90);
     CallVirtual(almanac->slider, &ScrollbarTable::SetValue, 0.0);
     card.scroll = 0;
     if (card.height <= card.words.height) {
@@ -63,7 +63,7 @@ void PlaceSlider(AlmanacScreen* almanac, AlmanacCardWords& card, const Rect& fra
     CallVirtual(almanac->slider, &WidgetTable::SetVisible, true);
     CallVirtual(almanac->slider, &ScrollbarTable::ResizeWithButtons, card.words.width + card.words.x - 6, card.words.y, 8, card.words.height);
     card.words.width -= 7;
-    CallVirtual(almanac->slider, &ScrollbarTable::SetPageSize, static_cast<double>(card.words.height) / card.height * kPart * kWhole);
+    CallVirtual(almanac->slider, &ScrollbarTable::SetPageSize, static_cast<Real>(card.words.height) / card.height * kPart * kWhole);
 }
 void SetRecharge(AlmanacCardWords& card, int recharge) {
     constexpr int kShort = 750, kLong = 3000;

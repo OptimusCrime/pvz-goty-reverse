@@ -128,14 +128,14 @@ void Board_UpdateMeter(Board* board) {
     const int length = kMeterFull - flagsWidth(board->waves), steps = board->waves - 1, oneWave = length / steps;
     const int flags = flagsWidth(started), from = (started - 1) * length / steps + flags, to = started * length / steps + flags;
 
-    float part = static_cast<float>(static_cast<double>(board->waveWait - board->nextWaveIn) / board->waveWait);
+    float part = static_cast<float>(static_cast<Real>(board->waveWait - board->nextWaveIn) / board->waveWait);
     if (board->hurryBelow != -1) {
         const int left = Board_WaveHealth(board, started - 1), range = board->waveHealth - board->hurryBelow <= 1 ? 1 : board->waveHealth - board->hurryBelow;
-        const float beaten = static_cast<float>(static_cast<double>(board->hurryBelow - left + range) / range);
+        const float beaten = static_cast<float>(static_cast<Real>(board->hurryBelow - left + range) / range);
         if (part < beaten) part = beaten;
     }
-    const float moved = static_cast<float>(static_cast<double>(to - from) * part);
-    const int goal = Within(Whole(moved > 0 ? moved + 0.5 : moved - 0.5) + from, 1, kMeterFull), missing = goal - board->meter;
+    const float moved = static_cast<float>(static_cast<Real>(to - from) * part);
+    const int goal = Within(Whole(moved > 0 ? moved + 0.5_r : moved - 0.5_r) + from, 1, kMeterFull), missing = goal - board->meter;
     if ((missing > oneWave && board->counter % 5 == 0) || (missing > 0 && board->counter % 20 == 0)) ++board->meter;
 }
 REPLACE_VOID(0x417760, 0, Board_UpdateMeter, eax)
@@ -178,7 +178,7 @@ void Board_BurnRow(Board* board, int row) {
     for (int i = 0; i < kFlames; ++i) {
         std::uint32_t& flame = board->flames[row][i];
         if (Animation* old = FindAnimation(*board->app, flame)) Reanim_Free(old);
-        const float x = static_cast<float>(i * 750.0 / 11.0 + 10.0), y = static_cast<float>(Board_GroundHeight(board, row, static_cast<float>(x + 10.0)) - 10.0);
+        const float x = static_cast<float>(i * 750.0_r / 11.0_r + 10.0_r), y = static_cast<float>(Board_GroundHeight(board, row, static_cast<float>(x + 10.0_r)) - 10.0_r);
         Animation* a = App_AddReanim(board->app, x, y, row * 10000 + 307001, kFlameAnimation);
         ShowPart(*a, g_partFlame);
         a->loop = 1;
@@ -216,18 +216,18 @@ namespace {
 void MoveFog(Board& board) {
     const App& app = *board.app;
     if (IsStormLevel(app) || app.mode == Mode::StormyNight || board.scene != Scene::Fog || board.fogBlownFor <= 0) return;
-    const float away = static_cast<float>(1065.0 - Board_FogColumns(&board) * 80.0);
+    const float away = static_cast<float>(1065.0_r - Board_FogColumns(&board) * 80.0_r);
     if (app.state == AppState::Intro) {
         const float part = static_cast<float>((board.fogBlownFor - 200) / -200.0);
         if (part <= 0) board.fogShift = away;
         else if (part >= 1) board.fogShift = 0;
         else {
-            const float slower = static_cast<float>(part * 2.0 - static_cast<double>(part) * part);
-            board.fogShift = static_cast<float>((0.0 - away) * slower + away);
+            const float slower = static_cast<float>(part * 2.0_r - static_cast<Real>(part) * part);
+            board.fogShift = static_cast<float>((0.0_r - away) * slower + away);
         }
     } else if (board.fogBlownFor < kLongBlow) board.fogShift = Curve_BetweenTimes(kLongBlow, 0, board.fogBlownFor, away, 0, 3);
     else if (board.fogShift < away) {
-        const int now = Whole(board.fogShift * 1.100000023841858);
+        const int now = Whole(board.fogShift * 1.100000023841858_r);
         board.fogShift = Curve_BetweenTimes(-5, Whole(away), now, 0, away, 1);
     }
 }

@@ -14,12 +14,12 @@ struct OverHalfClear { std::uint32_t colour; std::uint32_t operator()(std::uint3
 } };
 }  // namespace
 
-void MemoryImage_NormalDrawLine(MemoryPicture* ground, double startX, double startY, double endX, double endY, const Colour* colour) {
+void MemoryImage_NormalDrawLine(MemoryPicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour) {
     DrawLineOver(PixelsOf(ground), {startX, startY, endX, endY}, kMemoryMasks, *colour, kSolid);
 }
 REPLACE_VOID(0x5AC4D0, 36, MemoryImage_NormalDrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
-void MemoryImage_AdditiveDrawLine(MemoryPicture* ground, double startX, double startY, double endX, double endY, const Colour* colour) {
+void MemoryImage_AdditiveDrawLine(MemoryPicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour) {
     const std::uint8_t* const table = AddingTable(ground->app);
     const int red = colour->red * colour->alpha / 255, green = colour->green * colour->alpha / 255, blue = colour->blue * colour->alpha / 255;
     WalkLine<LineStart::ignored>(PixelsOf(ground), {startX, startY, endX, endY}, [&](std::uint32_t under) -> std::uint32_t {
@@ -28,7 +28,7 @@ void MemoryImage_AdditiveDrawLine(MemoryPicture* ground, double startX, double s
 }
 REPLACE_VOID(0x5AD1D0, 36, MemoryImage_AdditiveDrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
-void MemoryImage_NormalDrawLineAA(MemoryPicture* ground, double startX, double startY, double endX, double endY, const Colour* colour) {
+void MemoryImage_NormalDrawLineAA(MemoryPicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour) {
     WalkSmoothLine(PixelsOf(ground), ground->height, {startX, startY, endX, endY}, colour->alpha, OverHalfClear{AsPixel(*colour)});
     CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
@@ -37,8 +37,8 @@ REPLACE_VOID(0x5ADBB0, 36, MemoryImage_NormalDrawLineAA, ecx, s0, s1, s2, s3, s4
 namespace {
 // Level and upright lines are rectangles.
 bool DrawnAsRect(MemoryPicture* ground, const Line& line, const Colour* colour, BlitMode mode) {
-    const auto lower = [](double start, double end) { return Whole(end > start ? start : end); };
-    const auto upper = [](double start, double end) { return Whole(end < start ? start : end); };
+    const auto lower = [](Real start, Real end) { return Whole(end > start ? start : end); };
+    const auto upper = [](Real start, Real end) { return Whole(end < start ? start : end); };
     Rect where;
     if (line.endY == line.startY) {
         const int left = lower(line.startX, line.endX);
@@ -52,7 +52,7 @@ bool DrawnAsRect(MemoryPicture* ground, const Line& line, const Colour* colour, 
 }
 }  // namespace
 
-void MemoryImage_DrawLine(MemoryPicture* ground, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode) {
+void MemoryImage_DrawLine(MemoryPicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode) {
     if (DrawnAsRect(ground, {startX, startY, endX, endY}, colour, mode)) return;
     if (mode == BlitMode::over) MemoryImage_NormalDrawLine(ground, startX, startY, endX, endY, colour);
     else if (mode == BlitMode::added) MemoryImage_AdditiveDrawLine(ground, startX, startY, endX, endY, colour);
@@ -61,19 +61,19 @@ void MemoryImage_DrawLine(MemoryPicture* ground, double startX, double startY, d
 REPLACE_VOID(0x5AD9C0, 40, MemoryImage_DrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
 
 // Nothing is drawn by the smooth way that adds.
-void MemoryImage_DrawLineAA(MemoryPicture* ground, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode) {
+void MemoryImage_DrawLineAA(MemoryPicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode) {
     if (DrawnAsRect(ground, {startX, startY, endX, endY}, colour, mode)) return;
     if (mode == BlitMode::over) MemoryImage_NormalDrawLineAA(ground, startX, startY, endX, endY, colour);
     CallVirtual(ground, &MemoryPictureTable::BitsChanged);
 }
 REPLACE_VOID(0x5AF300, 40, MemoryImage_DrawLineAA, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
 
-inline void D3DInterface_DrawLine(void* card, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode) {
+inline void D3DInterface_DrawLine(void* card, Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode) {
     graphics::D3DInterface_DrawLine(static_cast<graphics::D3DInterface*>(card), startX, startY, endX, endY, colour, static_cast<graphics::DrawMode>(mode));
 }
 
 namespace {
-using LineEntry = Entry<void(double startX, double startY, double endX, double endY, const Colour* colour)> SurfacePictureTable::*;
+using LineEntry = Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour)> SurfacePictureTable::*;
 void DrawLineOnSurface(SurfacePicture* ground, const Line& line, const Colour* colour, BlitMode mode, LineEntry over, LineEntry added) {
     if (DDImage_CheckImage3D(ground)) return D3DInterface_DrawLine(CardOf(ground->screen), line.startX, line.startY, line.endX, line.endY, colour, mode);
     const bool is3D = AllOf(ground->screen).usesCard;
@@ -85,8 +85,8 @@ void DrawLineOnSurface(SurfacePicture* ground, const Line& line, const Colour* c
 }
 }  // namespace
 
-void DDImage_DrawLine(SurfacePicture* ground, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode) { DrawLineOnSurface(ground, {startX, startY, endX, endY}, colour, mode, &SurfacePictureTable::NormalDrawLine, &SurfacePictureTable::AdditiveDrawLine); }
+void DDImage_DrawLine(SurfacePicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode) { DrawLineOnSurface(ground, {startX, startY, endX, endY}, colour, mode, &SurfacePictureTable::NormalDrawLine, &SurfacePictureTable::AdditiveDrawLine); }
 REPLACE_VOID(0x5766A0, 40, DDImage_DrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
-void DDImage_DrawLineAA(SurfacePicture* ground, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode) { DrawLineOnSurface(ground, {startX, startY, endX, endY}, colour, mode, &SurfacePictureTable::NormalDrawLineAA, &SurfacePictureTable::AdditiveDrawLineAA); }
+void DDImage_DrawLineAA(SurfacePicture* ground, Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode) { DrawLineOnSurface(ground, {startX, startY, endX, endY}, colour, mode, &SurfacePictureTable::NormalDrawLineAA, &SurfacePictureTable::AdditiveDrawLineAA); }
 REPLACE_VOID(0x57AE20, 40, DDImage_DrawLineAA, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
 }  // namespace pvzre

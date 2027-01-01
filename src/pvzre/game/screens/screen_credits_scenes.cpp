@@ -36,17 +36,17 @@ VARIABLE(void*, g_headSings4, 0x72F2B4)
 VARIABLE(void*, g_headSings5, 0x72F620)
 VARIABLE(void*, g_headWinks, 0x72F2C8)
 const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
-constexpr float Narrow(double value) { return static_cast<float>(value); }
+constexpr float Narrow(Real value) { return static_cast<float>(value); }
 
 // The scene that is shown; frames are counted from its beginning.
 class Stage {
 public:
     explicit Stage(CreditScreen* screen) : screen_(screen), show(AnimationOf(screen)), step_(Narrow(1.0 / (FramesOf(show) - 1))) {}
-    double At(double frame) const { return step_ * frame; }
-    bool Passes(double frame) const { return Reanim_PassedTime(show, Narrow(At(frame))); }
+    Real At(Real frame) const { return step_ * frame; }
+    bool Passes(Real frame) const { return Reanim_PassedTime(show, Narrow(At(frame))); }
     // A beat of the song at each of these frames, the last one included.
-    bool PassesBeat(double first, double last, double every) const {
-        for (double frame = first; frame <= last; frame += every) if (Passes(frame)) return true;
+    bool PassesBeat(Real first, Real last, Real every) const {
+        for (Real frame = first; frame <= last; frame += every) if (Passes(frame)) return true;
         return false;
     }
     AnimationTrack& Track(Animation* of, const char* name) const { return of->tracks[Reanim_TrackNumber(of, name)]; }
@@ -141,11 +141,11 @@ struct Hop { float from, to; bool up; };
 bool HopBetween(const CreditEntry& from, const CreditEntry& to, Hop* hop) {
     enum { kFirstWord = 0, kEnters = 1, kLandsHard = 2, kRests = 3, kLeaves = 4 };
     const float fromX = static_cast<float>(from.x), toX = static_cast<float>(to.x);
-    if (to.hop == kFirstWord) *hop = {-50, Narrow(to.x - 15.0), false};
-    else if (to.hop == kEnters) *hop = {Narrow(toX - 50.0), Narrow(toX - 15.0), true};
-    else if (to.hop == kLeaves) *hop = {Narrow(from.x - 15.0), 850, false};
-    else if (to.hop == kRests) *hop = {Narrow(fromX - 15.0), Narrow(fromX + 25.0), false};
-    else if (from.hop == kFirstWord || from.hop == kEnters || from.hop == kLandsHard) *hop = {Narrow(from.x - 15.0), Narrow(to.x - 15.0), false};
+    if (to.hop == kFirstWord) *hop = {-50, Narrow(to.x - 15.0_r), false};
+    else if (to.hop == kEnters) *hop = {Narrow(toX - 50.0_r), Narrow(toX - 15.0_r), true};
+    else if (to.hop == kLeaves) *hop = {Narrow(from.x - 15.0_r), 850, false};
+    else if (to.hop == kRests) *hop = {Narrow(fromX - 15.0_r), Narrow(fromX + 25.0_r), false};
+    else if (from.hop == kFirstWord || from.hop == kEnters || from.hop == kLandsHard) *hop = {Narrow(from.x - 15.0_r), Narrow(to.x - 15.0_r), false};
     else return false;
     return true;
 }
@@ -160,8 +160,8 @@ void MoveBrain(CreditScreen* screen, const CreditEntry& from, const CreditEntry&
 }
 // Just after a word has begun and just before the next one the mouth is hardly open.
 Mouth MouthBetween(const CreditEntry& from, const CreditEntry& to, float share) {
-    const float length = Narrow(static_cast<double>(to.frame) - from.frame), left = Narrow((1.0 - share) * length);
-    if (from.mouth != kNoMouth && (Narrow(static_cast<double>(share) * length) < 0.2f || left < 0.4f)) return kSings1;
+    const float length = Narrow(static_cast<Real>(to.frame) - from.frame), left = Narrow((1.0_r - share) * length);
+    if (from.mouth != kNoMouth && (Narrow(static_cast<Real>(share) * length) < 0.2f || left < 0.4f)) return kSings1;
     constexpr Mouth kMouths[] = {kSings2, kSings3, kSings4, kSings5};
     return from.mouth >= 0 && from.mouth < 4 ? kMouths[from.mouth] : kShut;
 }
@@ -172,7 +172,7 @@ void Sing(const CreditScreen* screen, const Stage& stage, Mouth mouth) {
     if (screen->scene == kThird && stage.At(255) < stage.show->at) {  // the last picture: both stand still
         stage.Track(singer, head).picture = g_headWinks;
         Animation* const other = Reanim_FindInside(stage.show, kSecondSinger);
-        const auto goBack = [](Animation* animation) { animation->at = Narrow(animation->at - static_cast<double>(animation->rate) * 0.01f / animation->frameCount); };
+        const auto goBack = [](Animation* animation) { animation->at = Narrow(animation->at - static_cast<Real>(animation->rate) * 0.01f / animation->frameCount); };
         goBack(singer);
         goBack(other);
         return;

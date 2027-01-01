@@ -56,8 +56,8 @@ inline float& ScaleX(Graphics& g) { return g.scaleX; }
 inline float& ScaleY(Graphics& g) { return g.scaleY; }
 // The page moved to a place.
 inline void MoveBy(Graphics* g, int x, int y) {
-    g->x = static_cast<float>(static_cast<double>(x) + g->x);
-    g->y = static_cast<float>(static_cast<double>(y) + g->y);
+    g->x = static_cast<float>(static_cast<Real>(x) + g->x);
+    g->y = static_cast<float>(static_cast<Real>(y) + g->y);
 }
 inline void DrawAbout(Graphics* g, const Text* text, void* font, int x, int y, const Colour& colour) {
     Text_DrawCentred(text, font, x, g, y, kTextAbout, colour.red, colour.green, colour.blue, colour.alpha);

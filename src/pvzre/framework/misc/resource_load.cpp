@@ -1,4 +1,5 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "framework/app/program_record.h"
 #include "framework/tables/file_tables.h"
 #include "framework/tables/font_tables.h"
 #include "framework/tables/picture_tables.h"
@@ -29,7 +30,6 @@ namespace {
 constexpr std::uint32_t kPictureFailed = 0x701C9C, kGridSizeWrong = 0x701CB8, kAlphaSizeWrong = 0x701CE8, kCacheName = 0x701D14, kNoSoundPlace = 0x701D1C, kSoundFailed = 0x701D34,
                         kFontNotFound = 0x701D58, kFontFailed = 0x701D70, kBetweenTags = 0x701D88;
 constexpr std::uint32_t kWhite = 0xFFFFFF;
-constexpr int kSounds = 0x514, kLooksForAlpha = 0x574;                                 // in the program
 inline void* CachedPicture(const Text* path, const Text* name) { return Same<void*>(DDImage_ReadFromCache, path, name); }
 inline void* CachedFont(const Text* path, const Text* name) { return Same<void*>(graphics::ImageFont_ReadFromCache, path, name); }
 inline void* WindowsFont_Construct(void* font, const Text* name, int size, bool bold, bool italic, bool underlined) { return Same<void*>(graphics::SysFont_Construct, font, name, size, bold, italic, underlined); }
@@ -37,8 +37,7 @@ inline void* PictureFont_Construct(void* font, void* program, const Text* path) 
 inline void* PictureFont_ConstructOld(void* font, void* picture, const Text* path) { return Same<void*>(graphics::ImageFont_ConstructLegacy, font, picture, path); }
 inline void LoadedGroups_Add(void* set, void* result, const Text* name) { return Same<void>(containers::GameStringSet_Add, set, result, name); }
 
-template <class T> T& At(void* object, int offset) { return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(object) + offset); }
-std::uint8_t* TheProgram() { return GameVariable<std::uint8_t*>(0x731CDC); }
+Program* TheProgram() { return GameVariable<Program*>(0x731CDC); }
 
 struct LocalPicture : PictureRef {
     LocalPicture() = default;
@@ -126,12 +125,12 @@ bool ResourceManager_LoadImage(ResourceManager* manager, PictureResource* resour
     LocalPicture shared;
     std::uint32_t& alphaColor = GameVariable<std::uint32_t>(0x7230DC);
     alphaColor = resource->alphaColor;
-    bool& looks = At<bool>(TheProgram(), kLooksForAlpha);
+    bool& looks = TheProgram()->keepsPictures;
     const bool before = looks;
     looks = false;
     bool isNew;
     CallVirtual<void*>(TheProgram(), &ProgramTable::GetSharedImage, &shared, &resource->path, &resource->variant, &isNew);
-    At<bool>(TheProgram(), kLooksForAlpha) = before;
+    TheProgram()->keepsPictures = before;
     alphaColor = kWhite;
     auto* const picture = static_cast<MemoryPicture*>(PictureOf(shared));
     if (!picture) return FailWith(manager, kPictureFailed, Letters(resource->path));

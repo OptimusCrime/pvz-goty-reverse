@@ -26,7 +26,7 @@ void EndIfMissing(void* function, const char* name, const char* pattern) {
     EndWith(words);
 }
 struct LibraryFunction { int place; const char* name; bool needed = true; };
-void*& PlaceOf(MusicLibrary* library, int place) { return *reinterpret_cast<void**>(reinterpret_cast<char*>(library) + place); }
+void*& PlaceOf(MusicLibrary* library, int place) { return reinterpret_cast<void**>(library)[place / kOldAddress]; }
 void* Find(MusicLibrary* library, const char* name) { return CallLibrary<void*>(g_findFunction, 0, library->library, name); }
 bool Open(MusicLibrary* library, void* table, const char* file) {
     library->table = table;
@@ -83,7 +83,7 @@ MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file) {
         return bass;
     }
     for (const int old : {kBassOldOpen, kBassOldModule}) {  // they take other arguments now
-        PlaceOf(bass, old + sizeof(void*)) = PlaceOf(bass, old);
+        PlaceOf(bass, old + kOldAddress) = PlaceOf(bass, old);
         PlaceOf(bass, old) = nullptr;
     }
     for (const LibraryFunction& one : kBassNewFunctions) find(one);

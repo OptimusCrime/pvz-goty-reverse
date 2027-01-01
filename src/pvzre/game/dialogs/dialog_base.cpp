@@ -193,7 +193,7 @@ void BaseDialog_Resize(BaseDialog* dialog, int x, int y, int width, int height) 
         }
     }
     DialogCover* const cover = dialog->cover;
-    if (cover->animation) Put(cover, dialog->left->place.width / 2 - cover->place.width / 2, Truncated(cover->y + 45.0), cover->place.width, cover->place.height);
+    if (cover->animation) Put(cover, dialog->left->place.width / 2 - cover->place.width / 2, Truncated(cover->y + 45.0_r), cover->place.width, cover->place.height);
 }
 REPLACE_VOID(0x45D5B0, 16, BaseDialog_Resize, ecx, s0, s1, s2, s3)
 

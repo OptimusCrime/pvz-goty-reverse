@@ -90,7 +90,7 @@ void BeginBobsled(Zombie* z, Zombie* leader, int wave, Beginning* b) {
         while (place < 3 && leader->followers[place]) ++place;
         leader->followers[place] = z->id;
         z->leader = leader->id;
-        z->x = static_cast<float>((place + 1) * 50 + double(leader->x));
+        z->x = static_cast<float>((place + 1) * 50 + Real(leader->x));
         height = place == 1 ? -7.0f : 9.0f;
         b->layerInRow = place == 0 ? 1 : place == 1 ? 2 : 0;
     }
@@ -337,7 +337,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             z->frameLength = 6;
             int way = RandomBelow(300) + 450;  // pixels until it opens the box; one in twenty is early
             if (RandomBelow(20) == 0) way /= 3;
-            z->stateTime = Whole(way / double(z->speed)) * 2;
+            z->stateTime = Whole(way / Real(z->speed)) * 2;
             z->boxes[1] = kUsualBite;
             if (IsVaseLevel(*z->app)) z->stateTime = 10;
             if (Zombie_IsOnBoard(z)) z->state = ZombieState::BoxWinds;
@@ -411,7 +411,7 @@ bool BeginType(Zombie* z, Zombie* parent, int wave, Beginning* b) {
             GivePlant(z, 33, {55, -5, -1, 1});
             z->otherFace = false;
             z->health = 500;
-            z->stateTime = Whole((RandomBelow(175) + 275) / double(z->speed)) * 2;
+            z->stateTime = Whole((RandomBelow(175) + 275) / Real(z->speed)) * 2;
             break;
         default: break;
     }

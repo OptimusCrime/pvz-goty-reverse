@@ -8,8 +8,8 @@
 namespace pvzre {
 
 RectDouble* RectDouble_Intersection(const RectDouble* a, RectDouble* shared, const RectDouble* b);
-bool MemoryImage_GetRotatedBounds(MemoryPicture* ground, const float* x, const float* y, const Rect* part, const Rect* clip, double angle, RectDouble* bounds, float centreX, float centreY);
-void MemoryImage_BltRotated(MemoryPicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY);
+bool MemoryImage_GetRotatedBounds(MemoryPicture* ground, const float* x, const float* y, const Rect* part, const Rect* clip, Real angle, RectDouble* bounds, float centreX, float centreY);
+void MemoryImage_BltRotated(MemoryPicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, Real angle, float centreX, float centreY);
 
 // Four pixels as one: alpha 0 to 255, colours times alpha with 8 bits behind the point.
 struct FourMixed { std::uint32_t alpha, red, green, blue; };
@@ -18,7 +18,7 @@ struct Turn {
     float x, y;
     const Rect& part;
     RectDouble bounds;
-    double angle;
+    Real angle;
     float centreX, centreY;
 };
 
@@ -58,12 +58,12 @@ constexpr int kNoAlpha = -1;
 
 // `draw(pixel, mixed)` for every pixel that shows something of the source.
 template <class Word, class Pixels, class Draw> void EachTurned(const SurfaceGround<Word>& ground, Pixels from, int fromWidth, const Turn& t, int alpha, const Draw& draw) {
-    const double cosine = Library_Cos(t.angle), sine = Library_Sin(t.angle);
+    const Real cosine = Library_Cos(t.angle), sine = Library_Sin(t.angle);
     const int stepX = static_cast<int>(cosine * kTurnOne), stepY = static_cast<int>(sine * kTurnOne);
     const int left = static_cast<int>(t.bounds.x), top = static_cast<int>(t.bounds.y);
     Word* row = ground.At(left, top);
     for (int j = 0; j < t.bounds.height; ++j, row += ground.rowWords) {
-        const float across = static_cast<float>(static_cast<double>(left) - t.centreX - t.x), down = static_cast<float>(static_cast<double>(top + j) - t.centreY - t.y);
+        const float across = static_cast<float>(static_cast<Real>(left) - t.centreX - t.x), down = static_cast<float>(static_cast<Real>(top + j) - t.centreY - t.y);
         int x = static_cast<int>((across * cosine - down * sine + t.centreX) * kTurnOne), y = static_cast<int>((down * cosine + across * sine + t.centreY) * kTurnOne);
         int first = 0, last = static_cast<int>(t.bounds.width - 1.0);
         constexpr int kHighestAcross = 0x7FFF, kHighestDown = 0;  // the two ways differ here

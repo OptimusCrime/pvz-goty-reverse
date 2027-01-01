@@ -215,8 +215,8 @@ REPLACE(0x611530, 8, DescParser_DataToList, ecx, s0, s1)
 namespace {
 inline void Integers_Clear(Row<int>* row) { return Same<void>(containers::IntVector_Clear, row); }
 inline void Integers_Add(Row<int>* row, const int* number) { return Same<void>(containers::IntVector_AddLast, row, number); }
-inline void Doubles_Clear(Row<double>* row) { return Same<void>(containers::DoubleVector_Clear, row); }
-inline void Doubles_Add(Row<double>* row, const double* number) { return Same<void>(containers::DoubleVector_AddLast, row, number); }
+inline void Doubles_Clear(Row<Real>* row) { return Same<void>(containers::DoubleVector_Clear, row); }
+inline void Doubles_Add(Row<Real>* row, const Real* number) { return Same<void>(containers::DoubleVector_AddLast, row, number); }
 template <class Number, class Read, class Add> bool ToNumbers(CommandParser* parser, const DataElement* element, Read read, Add add) {
     LocalStrings texts;
     if (!DescParser_DataToStringVector(parser, element, &texts)) return false;
@@ -233,9 +233,9 @@ bool DescParser_DataToIntVector(CommandParser* parser, const DataElement* elemen
     return ToNumbers<int>(parser, element, String_ToInteger, [&](const int* number) { Integers_Add(numbers, number); });
 }
 REPLACE(0x6115A0, 8, DescParser_DataToIntVector, ecx, s0, s1)
-bool DescParser_DataToDoubleVector(CommandParser* parser, const DataElement* element, Row<double>* numbers) {
+bool DescParser_DataToDoubleVector(CommandParser* parser, const DataElement* element, Row<Real>* numbers) {
     Doubles_Clear(numbers);
-    return ToNumbers<double>(parser, element, String_ToDouble, [&](const double* number) { Doubles_Add(numbers, number); });
+    return ToNumbers<Real>(parser, element, String_ToDouble, [&](const Real* number) { Doubles_Add(numbers, number); });
 }
 REPLACE(0x6116D0, 8, DescParser_DataToDoubleVector, ecx, s0, s1)
 

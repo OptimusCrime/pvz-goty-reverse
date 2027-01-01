@@ -22,13 +22,13 @@ template <class Value> struct Added { void* owner; Node<Value>* node; bool isNew
 struct TextPair { Text name; WideText value; };
 struct SwitchPair { Text name; bool value; };
 struct NumberPair { Text name; std::intptr_t value; };
-struct RealPair { Text name; alignas(8) double value; };
+struct RealPair { Text name; alignas(8) Real value; };
 static_assert(containers::kSameNodes<Node<std::intptr_t>, containers::StringIntMap> && containers::kSameNodes<Node<bool>, containers::StringBoolMap>);
-static_assert(containers::kSameNodes<Node<double>, containers::StringDoubleMap> && containers::kSameNodes<Node<WideText>, containers::WideStringMap>);
+static_assert(containers::kSameNodes<Node<Real>, containers::StringDoubleMap> && containers::kSameNodes<Node<WideText>, containers::WideStringMap>);
 inline void Texts_Add(Map<WideText>* map, Added<WideText>* result, const TextPair* pair) { return Same<void>(containers::WideStringMap_Add, map, result, pair); }
 inline void Switches_Add(Map<bool>* map, Added<bool>* result, const SwitchPair* pair) { return Same<void>(containers::StringBoolMap_Add, map, result, pair); }
 inline void Numbers_Add(Map<std::intptr_t>* map, Added<std::intptr_t>* result, const NumberPair* pair) { return Same<void>(containers::GameStringIntMap_Add, map, result, pair); }
-inline void Reals_Add(Map<double>* map, Added<double>* result, const RealPair* pair) { return Same<void>(containers::StringDoubleMap_Add, map, result, pair); }
+inline void Reals_Add(Map<Real>* map, Added<Real>* result, const RealPair* pair) { return Same<void>(containers::StringDoubleMap_Add, map, result, pair); }
 
 template <class Value> Value* Find(const Map<Value>& map, const Text& name) {
     auto* const node = map.Find(name);
@@ -46,8 +46,8 @@ int SexyAppBase_GetInteger(Program* program, const Text* name, int otherwise) {
     return value ? static_cast<int>(*value) : otherwise;
 }
 REPLACE(0x5DDEC0, 8, SexyAppBase_GetInteger, ecx, s0, s1)
-double SexyAppBase_GetDouble(Program* program, const Text* name, double otherwise) {
-    const double* const value = Find(program->reals, *name);
+Real SexyAppBase_GetDouble(Program* program, const Text* name, Real otherwise) {
+    const Real* const value = Find(program->reals, *name);
     return value ? *value : otherwise;
 }
 REPLACE(0x5DDF20, 12, SexyAppBase_GetDouble, ecx, s0, s1, s2)
@@ -89,7 +89,7 @@ void SexyAppBase_SetBoolean(Program* program, const Text* name, bool value) { Se
 REPLACE_VOID(0x5DE160, 8, SexyAppBase_SetBoolean, ecx, s0, s1)
 void SexyAppBase_SetInteger(Program* program, const Text* name, int value) { Set<NumberPair>(&program->numbers, name, value, Numbers_Add); }
 REPLACE_VOID(0x5DE210, 8, SexyAppBase_SetInteger, ecx, s0, s1)
-void SexyAppBase_SetDouble(Program* program, const Text* name, double value) { Set<RealPair>(&program->reals, name, value, Reals_Add); }
+void SexyAppBase_SetDouble(Program* program, const Text* name, Real value) { Set<RealPair>(&program->reals, name, value, Reals_Add); }
 REPLACE_VOID(0x5DE2C0, 12, SexyAppBase_SetDouble, ecx, s0, s1, s2)
 
 void SexyAppBase_ResourceError(Program* program, bool ends) {

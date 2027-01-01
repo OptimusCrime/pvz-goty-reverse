@@ -22,13 +22,13 @@ struct PictureTable {
     Entry<void(const Rect* where, const Colour* colour, BlitMode)> FillRect;                                    // 0x8
     Entry<void(const Rect* where, const Colour* colour, BlitMode mode)> DrawRect;                               // 0xc
     Entry<void(const Rect* where)> ClearRect;                                                                   // 0x10
-    Entry<void(double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode)> DrawLine;  // 0x14
-    Entry<void(double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode)> DrawLineAA;  // 0x18
+    Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode)> DrawLine;  // 0x14
+    Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour, BlitMode mode)> DrawLineAA;  // 0x18
     Entry<void(const FillLine* lines, int count, const Colour* colour, BlitMode mode)> FillScanLines;           // 0x1c
     Entry<void(const CoveredRow* rows, int count, const Colour* colour, BlitMode, const std::uint8_t* covers, int coverX, int coverY, int coverWidth, int)> FillScanLinesWithCoverage;  // 0x20
     Entry<void(Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode)> Blt;      // 0x24
     Entry<void(Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode)> BltF;  // 0x28
-    Entry<void(Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY)> BltRotated;  // 0x2c
+    Entry<void(Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, Real angle, float centreX, float centreY)> BltRotated;  // 0x2c
     Entry<void(Picture* source, const Rect* where, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, bool isFast)> StretchBlt;  // 0x30
     Entry<void(Picture* source, float x, float y, const Matrix3* matrix, const Rect* clip, const Colour* colour, BlitMode mode, const Rect* part, bool isSmooth)> BltMatrix;  // 0x34
     Entry<void(Picture* source, const CornerTriangle* triangles, int count, const Rect* clip, const Colour* colour, BlitMode mode, float x, float y, bool isSmooth)> BltTrianglesTex;  // 0x38
@@ -64,10 +64,10 @@ struct SurfacePictureTable : MemoryPictureTable {
     Entry<void(const Rect* where, const Colour* colour)> AdditiveFillRect;                                      // 0x98
     Entry<void(Picture* source, int x, int y, const Rect* part, const Colour* colour)> NormalBlt;               // 0x9c
     Entry<void(Picture* source, int x, int y, const Rect* part, const Colour* colour)> AdditiveBlt;             // 0xa0
-    Entry<void(double startX, double startY, double endX, double endY, const Colour* colour)> NormalDrawLine;   // 0xa4
-    Entry<void(double startX, double startY, double endX, double endY, const Colour* colour)> AdditiveDrawLine;  // 0xa8
-    Entry<void(double startX, double startY, double endX, double endY, const Colour* colour)> NormalDrawLineAA;  // 0xac
-    Entry<void(double startX, double startY, double endX, double endY, const Colour* colour)> AdditiveDrawLineAA;  // 0xb0
+    Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour)> NormalDrawLine;   // 0xa4
+    Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour)> AdditiveDrawLine;  // 0xa8
+    Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour)> NormalDrawLineAA;  // 0xac
+    Entry<void(Real startX, Real startY, Real endX, Real endY, const Colour* colour)> AdditiveDrawLineAA;  // 0xb0
     Entry<void(Picture* source, int x, int y, const Rect* part, const Colour* colour)> NormalBltMirror;         // 0xb4
     Entry<void(Picture* source, int x, int y, const Rect* part, const Colour* colour)> AdditiveBltMirror;       // 0xb8
     Entry<bool()> LockSurface;                                                                                  // 0xbc

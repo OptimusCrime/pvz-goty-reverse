@@ -18,7 +18,7 @@ constexpr int kAddedToWhatIsBelow = 1, kNoFixedFrame = -1, kBrightest = 255;
 
 int& ModeOf(Graphics* g) { return g->mode; }
 int PartOfFrames(float part, int frames) {
-    const int frame = Whole(static_cast<double>(part) * frames);
+    const int frame = Whole(static_cast<Real>(part) * frames);
     return frame <= 0 ? 0 : frame < frames - 1 ? frame : frames - 1;
 }
 int FrameNow(const Particle& p, const Emitter& e) {
@@ -36,14 +36,14 @@ Rect PartToDraw(const Particle& p, const Emitter& e, const CellPicture& picture,
     if (row >= picture.rows) row = picture.rows - 1;
     const float top = ValueOf(kind.cutTop, p.time, p.cutTopChance), bottom = ValueOf(kind.cutBottom, p.time, p.cutBottomChance);
     const float left = ValueOf(kind.cutLeft, p.time, p.cutLeftChance), right = ValueOf(kind.cutRight, p.time, p.cutRightChance);
-    const double fromLeft = static_cast<double>(width) * left, fromTop = static_cast<double>(height) * top;
+    const Real fromLeft = static_cast<Real>(width) * left, fromTop = static_cast<Real>(height) * top;
     look->x = static_cast<float>(look->x + fromLeft);
     look->y = static_cast<float>(look->y + fromTop);
     Rect part;
     part.x = column * width + Rounded(static_cast<float>(fromLeft));
     part.y = row * height + Rounded(static_cast<float>(fromTop));
-    part.width = width - Rounded(static_cast<float>((static_cast<double>(left) + right) * width));
-    part.height = height - Rounded(static_cast<float>((static_cast<double>(top) + bottom) * height));
+    part.width = width - Rounded(static_cast<float>((static_cast<Real>(left) + right) * width));
+    part.height = height - Rounded(static_cast<float>((static_cast<Real>(top) + bottom) * height));
     return part;
 }
 // The whole page in the particle's colour, wherever the page has been moved to.
@@ -80,7 +80,7 @@ void Particle_DrawImage(ParticleLook* look, const Particle* particle, Graphics* 
     }
     float matrix[9];
     Matrix3_ConstructEmpty(matrix);
-    Matrix_FromScaleAngle(matrix, look->x, look->y, look->angle, look->scale, static_cast<float>(static_cast<double>(look->stretch) * look->scale));
+    Matrix_FromScaleAngle(matrix, look->x, look->y, look->angle, look->scale, static_cast<float>(static_cast<Real>(look->stretch) * look->scale));
     const auto add = [&](int how) { Triangles_AddPicture(&g->clip, triangles, g, const_cast<CellPicture*>(picture), matrix, colour, how, &part); };
     add(mode);
     if (e.extraLight) add(kAddedToWhatIsBelow);
@@ -93,8 +93,8 @@ void Particle_Draw(Emitter* emitter, Particle* particle, Graphics* g, Triangles*
     if (particle->fadeTime > 0 || !Particle_ValuesNow(particle, &look)) return;
     const Colour colour{ColourPart(look.colour[0]), ColourPart(look.colour[1]), ColourPart(look.colour[2]), ColourPart(look.colour[3])};
     if (colour.alpha == 0) return;
-    look.x = static_cast<float>(static_cast<double>(g->x) + look.x);
-    look.y = static_cast<float>(static_cast<double>(g->y) + look.y);
+    look.x = static_cast<float>(static_cast<Real>(g->x) + look.x);
+    look.y = static_cast<float>(static_cast<Real>(g->y) + look.y);
     const Particle* shown = particle;  // without a picture of its own it has that of the one it comes from
     if (!emitter->picture && !KindOf(*emitter).picture) shown = PoolsOf(*emitter).particles.Find(particle->fadesFrom);
     if (shown) Particle_DrawImage(&look, shown, g, &colour, triangles);

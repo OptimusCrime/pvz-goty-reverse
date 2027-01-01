@@ -94,7 +94,7 @@ bool ImageLib_WritePng(const Text* path, const FilePicture* picture, int dotsPer
     Png_BlueFirst(png);
     Png_GiveHeader(png, info, picture->width, picture->height, kBits, kColoursWithAlpha, 0, 0, 0);
     if (dotsPerInch != 0) {
-        const float dots = static_cast<float>(static_cast<double>(dotsPerInch) * kInchesInMetre);
+        const float dots = static_cast<float>(static_cast<Real>(dotsPerInch) * kInchesInMetre);
         const int perMetre = static_cast<int>(static_cast<std::int64_t>(dots));
         Png_GiveDots(png, info, perMetre, perMetre, kPerMetre);
     }

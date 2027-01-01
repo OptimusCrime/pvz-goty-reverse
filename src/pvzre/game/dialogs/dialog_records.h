@@ -36,7 +36,7 @@ struct Button {
     Picture* chosen;
     Rect part, partOver, partDown, partDisabled;
     bool turnedRound, hidden, unknown106, isChosen, held;
-    double over, fadeOut, fadeIn;    // how much of the picture for the mouse over it shows, and its change each update
+    Real over, fadeOut, fadeIn;    // how much of the picture for the mouse over it shows, and its change each update
     bool ofStone;
     int textX, textY, pictureX, pictureY;
 };

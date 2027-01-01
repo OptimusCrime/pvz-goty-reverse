@@ -19,8 +19,8 @@ inline void D3DInterface_BltTransformed(void* card, void* picture, const Rect* m
 inline bool& g_addsInSoftware = GameVariable<bool>(0x731C86);  // the triangles drawn without a graphics card are added (re/drawing.md)
 
 namespace {
-constexpr double kHalf = 0.5;
-float Placed(double place) { return static_cast<float>(place); }
+constexpr Real kHalf = 0.5;
+float Placed(Real place) { return static_cast<float>(place); }
 
 // Stretched about a middle.
 void DrawAbout(void* picture, Graphics* g, const Rect& part, float x, float y, float scaleX, float scaleY) {
@@ -33,7 +33,7 @@ void DrawAbout(void* picture, Graphics* g, const Rect& part, float x, float y, f
 void Image_DrawStretched(Graphics* g, int x, int y, float scaleX, float scaleY) {
     void* const picture = g_pictureShadow;
     const int width = Image_CellWidth(picture), height = Image_CellHeight(picture);
-    const int toHeight = Nearest(static_cast<float>(static_cast<double>(height) * scaleY)), toWidth = Nearest(static_cast<float>(static_cast<double>(width) * scaleX));
+    const int toHeight = Nearest(static_cast<float>(static_cast<Real>(height) * scaleY)), toWidth = Nearest(static_cast<float>(static_cast<Real>(width) * scaleX));
     const Rect to{x, y, toWidth, toHeight}, whole{0, 0, width, height};
     Graphics_DrawImagePartStretched(g, picture, &to, &whole);
 }

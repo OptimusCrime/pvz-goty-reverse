@@ -19,7 +19,7 @@ inline const Colour& g_black = GameVariable<const Colour>(0x7AACB8);
 inline const Colour& g_turnedColour = GameVariable<const Colour>(0x7AABD8);
 inline float& ScaleX(Graphics& g) { return g.scaleX; }
 inline float& ScaleY(Graphics& g) { return g.scaleY; }
-float Sum(float a, double b) { return static_cast<float>(a + b); }
+float Sum(float a, Real b) { return static_cast<float>(a + b); }
 
 void DrawSunsInVase(GridItem* vase, Graphics* g, float x, float y) {
     constexpr int kSun = 22;
@@ -88,7 +88,7 @@ REPLACE_VOID(0x4526D0, 8, GridItem_DrawVase, s0, s1)
 // A cell of a picture, cut off at the ground. The picture itself was lost when the zombies became animations: it is none.
 void Zombie_DrawClipped(Zombie* zombie, const BodyPlace* place, Graphics* g, int frame) {
     constexpr int kFadeTime = 10, kFlashStrength = 10;
-    constexpr double kNoClip = -100;
+    constexpr Real kNoClip = -100;
     void* const picture = nullptr;
     const int width = Image_CellWidth(picture), height = Image_CellHeight(picture);
     float x = place->x, y = Sum(place->y, place->bodyY);
@@ -101,7 +101,7 @@ void Zombie_DrawClipped(Zombie* zombie, const BodyPlace* place, Graphics* g, int
     const float whole = static_cast<float>(height);
     float seen = whole;
     if (place->clip > kNoClip) {
-        seen = Sum(whole, -static_cast<double>(place->clip));
+        seen = Sum(whole, -static_cast<Real>(place->clip));
         if (seen <= 0) seen = 0;
         else if (whole <= seen) seen = whole;
     }

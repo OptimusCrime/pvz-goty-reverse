@@ -161,7 +161,7 @@ REPLACE_VOID(0x5A1A10, 16, Image_FillScanLines, ecx, s0, s1, s2, s3)
 // Is it the screen's own picture, with a graphics card behind it?
 
 // What this kind of picture can not do.
-void Image_DrawLine(Image* /*image*/, double /*x1*/, double /*y1*/, double /*x2*/, double /*y2*/, const Colour* /*colour*/, DrawMode /*mode*/) {}
+void Image_DrawLine(Image* /*image*/, Real /*x1*/, Real /*y1*/, Real /*x2*/, Real /*y2*/, const Colour* /*colour*/, DrawMode /*mode*/) {}
 REPLACE_VOID(0x5A1A00, 40, Image_DrawLine, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
 
 bool Image_PolyFill3D(Image* /*image*/, const void* /*corners*/, int /*count*/, const Rect* /*clip*/, const Colour* /*colour*/, DrawMode /*mode*/, int /*x*/, int /*y*/, bool /*convex*/) { return false; }
@@ -170,7 +170,7 @@ REPLACE(0x5A1A80, 32, Image_PolyFill3D, ecx, s0, s1, s2, s3, s4, s5, s6, s7)
 void Image_StretchBltMirror(Image* /*image*/, Image* /*from*/, const Rect* /*to*/, const Rect* /*part*/, const Rect* /*clip*/, const Colour* /*colour*/, DrawMode /*mode*/, bool /*fast*/) {}
 REPLACE_VOID(0x5A1A90, 28, Image_StretchBltMirror, ecx, s0, s1, s2, s3, s4, s5, s6)
 
-void Image_BltRotated(Image* /*image*/, Image* /*from*/, float /*x*/, float /*y*/, const Rect* /*part*/, const Rect* /*clip*/, const Colour* /*colour*/, DrawMode /*mode*/, double /*angle*/, float /*centreX*/, float /*centreY*/) {}
+void Image_BltRotated(Image* /*image*/, Image* /*from*/, float /*x*/, float /*y*/, const Rect* /*part*/, const Rect* /*clip*/, const Colour* /*colour*/, DrawMode /*mode*/, Real /*angle*/, float /*centreX*/, float /*centreY*/) {}
 REPLACE_VOID(0x5A1AA0, 44, Image_BltRotated, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10)
 
 void Image_BltMirror(Image* /*image*/, Image* /*from*/, int /*x*/, int /*y*/, const Rect* /*part*/, const Colour* /*colour*/, DrawMode /*mode*/) {}

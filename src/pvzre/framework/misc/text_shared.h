@@ -77,7 +77,7 @@ Text* String_ToUpper(Text* result, const Text* text);
 Text* String_ToLower(Text* result, const Text* text);
 bool String_ToInteger(Text text, int* value);
 bool WideString_ToInteger(misc::WideText text, int* value);
-bool String_ToDouble(Text text, double* value);
+bool String_ToDouble(Text text, Real* value);
 Text* String_FromWide(Text* result, const misc::WideText* text, bool* fits);
 misc::WideText* String_ToWide(misc::WideText* result, const Text* text);
 Text* String_FormatWithList(Text* result, const char* pattern, const void* arguments);

@@ -10,6 +10,7 @@ namespace base {  // parts of the program
 using Measures = Rect;
 struct Shape { int across, down; bool operator==(const Shape&) const = default; };  // of a screen, as 4 to 3
 struct WindowsMessage { void* window; std::uint32_t kind; std::uintptr_t what, place; std::uint32_t time; int x, y; };
+static_assert(In32Bits(sizeof(WindowsMessage) == 0x1C));
 struct SharedPicture { void* picture; int users; };
 struct PictureName { Text name, variant; };
 struct SharedNode { SharedNode *left, *above, *right; PictureName name; SharedPicture shared; bool black, isEnd; };
@@ -18,6 +19,7 @@ template <class AnyNode> struct Tree { void* owner; int unused[5]; AnyNode* end;
 static_assert(In32Bits(offsetof(SharedNode, shared) == 0x44 && offsetof(SharedNode, isEnd) == 0x4D));
 template <class T> struct RingNode { RingNode *next, *before; T value; };
 template <class T> struct Ring { void* owner; int unused[4]; RingNode<T>* end; std::uint32_t count; };
+struct Mark { Text name; int update; };           // a place in a recording that has a name
 struct LateDelete { int depth; void* widget; };  // goes when the updates are no deeper than this
 }  // namespace base
 
@@ -37,10 +39,10 @@ struct Program {
     int width;                                // 0xc0
     int height;                               // 0xc4
     int colourBits;                           // 0xc8
-    double musicVolume;                       // 0xd0
-    double soundVolume;                       // 0xd8
-    double musicBefore;                       // 0xe0
-    double soundBefore;                       // 0xe8: while muted in a recording
+    Real musicVolume;                       // 0xd0
+    Real soundVolume;                       // 0xd8
+    Real musicBefore;                       // 0xe0
+    Real soundBefore;                       // 0xe8: while muted in a recording
     bool noMusic;                             // 0xf0
     bool otherMusic;                          // 0xf1
     bool commandLineRead;                     // 0xf2
@@ -103,8 +105,8 @@ struct Program {
     bool drawing;                             // 0x4b8
     bool drawsAlways;                         // 0x4b9
     bool wasUpdated;                          // 0x4ba
-    double part;                              // 0x4c0: of an update
-    double late;                              // 0x4c8
+    Real part;                              // 0x4c0: of an update
+    Real late;                              // 0x4c8
     std::uint32_t lastTime;                   // 0x4d0
     std::uint32_t lastDrawn;                  // 0x4d4
     std::uint32_t movedAt;                    // 0x4d8
@@ -113,7 +115,7 @@ struct Program {
     int updates;                              // 0x4e4
     int step;                                 // 0x4e8
     int depth;                                // 0x4ec
-    double speed;                             // 0x4f0
+    Real speed;                             // 0x4f0
     bool standsStill;                         // 0x4f8
     int skipTo;                               // 0x4fc
     bool skipsOn;                             // 0x500
@@ -175,11 +177,9 @@ struct Program {
     int commandAt;                            // 0x600
     bool recordedLoaded;                      // 0x604
     char unknown605[0x3];
-    char files;                               // 0x608
-    char unknown609[0x1f];
+    misc::AnyMap files;                       // 0x608: of numbers
     int fileCount;                            // 0x628
-    char marks;                               // 0x62c
-    char unknown62D[0x1b];
+    base::Ring<base::Mark> marks;             // 0x62c
     bool debugKeys;                           // 0x648
     bool mayGrow;                             // 0x649
     bool controlDown;                         // 0x64a
@@ -206,7 +206,7 @@ struct Program {
     misc::Map<WideText> texts;          // 0x694
     misc::Map<bool> switches;                 // 0x6b4
     misc::Map<std::intptr_t> numbers;         // 0x6d4
-    misc::Map<double> reals;                  // 0x6f4
+    misc::Map<Real> reals;                  // 0x6f4
     misc::AnyMap lists;                       // 0x714: of texts
     ResourceManager* resources;               // 0x734
     int unknown738;                           // 0x738
@@ -235,5 +235,5 @@ struct Program {
     bool unknown860;                          // 0x860
 };
 static_assert(In32Bits(sizeof(Program) == 0x868));
-static_assert(In32Bits(sizeof(misc::Map<int>) == 0x20 && offsetof(misc::Node<double>, value) == 0x30 && sizeof(base::Ring<int>) == 0x1C));
+static_assert(In32Bits(sizeof(misc::Map<int>) == 0x20 && offsetof(misc::Node<Real>, value) == 0x30 && sizeof(base::Ring<int>) == 0x1C));
 }  // namespace pvzre

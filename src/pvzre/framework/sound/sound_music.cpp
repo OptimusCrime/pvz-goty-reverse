@@ -136,7 +136,7 @@ void BassMusicInterface_ResumeMusic(BassPlayer* player, int number) {
 REPLACE_VOID(0x62D390, 4, BassMusicInterface_ResumeMusic, ecx, s0)
 
 // Starts with the volume it had and gets louder by a step at each update.
-void BassMusicInterface_FadeIn(BassPlayer* player, int number, int place, double step, bool once) {
+void BassMusicInterface_FadeIn(BassPlayer* player, int number, int place, Real step, bool once) {
     Piece* piece = Find(player, number);
     if (!piece) return;
     piece->change = step;
@@ -153,7 +153,7 @@ void BassMusicInterface_FadeIn(BassPlayer* player, int number, int place, double
 }
 REPLACE_VOID(0x62D420, 20, BassMusicInterface_FadeIn, ecx, s0, s1, s2, s3, s4)
 
-void BassMusicInterface_FadeOut(BassPlayer* player, int number, bool stops, double step) {
+void BassMusicInterface_FadeOut(BassPlayer* player, int number, bool stops, Real step) {
     Piece* piece = Find(player, number);
     if (!piece) return;
     if (piece->volume != 0) piece->change = -step;
@@ -161,7 +161,7 @@ void BassMusicInterface_FadeOut(BassPlayer* player, int number, bool stops, doub
 }
 REPLACE_VOID(0x62D5E0, 16, BassMusicInterface_FadeOut, ecx, s0, s1, s2, s3)
 
-void BassMusicInterface_FadeOutAll(BassPlayer* player, bool stops, double step) {
+void BassMusicInterface_FadeOutAll(BassPlayer* player, bool stops, Real step) {
     ForEachPiece(player->pieces, [=](PieceNode& node) {
         node.piece.change = -step;
         node.piece.stopsWhenSilent = stops;
@@ -170,7 +170,7 @@ void BassMusicInterface_FadeOutAll(BassPlayer* player, bool stops, double step) 
 REPLACE_VOID(0x62D670, 12, BassMusicInterface_FadeOutAll, ecx, s0, s1, s2)
 
 // All pieces together, 0 to 1.
-void BassMusicInterface_SetVolume(BassPlayer* player, double volume) {
+void BassMusicInterface_SetVolume(BassPlayer* player, Real volume) {
     const int old = static_cast<int>(player->loudest * volume);
     if (HasNewBass()) {
         CallBass(kBassSetting, kModulesSetting, static_cast<int>(volume * kPercent));
@@ -181,7 +181,7 @@ void BassMusicInterface_SetVolume(BassPlayer* player, double volume) {
 }
 REPLACE_VOID(0x62D6F0, 8, BassMusicInterface_SetVolume, ecx, s0, s1)
 
-void BassMusicInterface_SetSongVolume(BassPlayer* player, int number, double volume) {
+void BassMusicInterface_SetSongVolume(BassPlayer* player, int number, Real volume) {
     Piece* piece = Find(player, number);
     if (!piece) return;
     piece->volume = volume;
@@ -189,7 +189,7 @@ void BassMusicInterface_SetSongVolume(BassPlayer* player, int number, double vol
 }
 REPLACE_VOID(0x62D770, 12, BassMusicInterface_SetSongVolume, ecx, s0, s1, s2)
 
-void BassMusicInterface_SetSongMaxVolume(BassPlayer* player, int number, double highest) {
+void BassMusicInterface_SetSongMaxVolume(BassPlayer* player, int number, Real highest) {
     Piece* piece = Find(player, number);
     if (!piece) return;
     piece->highest = highest;
@@ -204,7 +204,7 @@ bool BassMusicInterface_IsPlaying(BassPlayer* player, int number) {
 }
 REPLACE(0x62D900, 4, BassMusicInterface_IsPlaying, ecx, s0)
 
-void BassMusicInterface_SetMusicAmplify(BassPlayer* player, int number, double amplify) {
+void BassMusicInterface_SetMusicAmplify(BassPlayer* player, int number, Real amplify) {
     if (Piece* piece = Find(player, number)) Bass_SetAmplify(TheBass(), piece->Handle(), static_cast<int>(amplify * kPercent));
 }
 REPLACE_VOID(0x62D9A0, 12, BassMusicInterface_SetMusicAmplify, ecx, s0, s1, s2)

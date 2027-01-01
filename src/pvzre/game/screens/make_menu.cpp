@@ -142,7 +142,7 @@ void MakeCloud(MainMenu* menu, int number) {
     pause = RandomBelow(kTogether) - kMoving;
     cloud->rate = 0;
     if (pause >= 0) return;
-    cloud->at = static_cast<float>(-pause / static_cast<double>(kMoving));
+    cloud->at = static_cast<float>(-pause / static_cast<Real>(kMoving));
     cloud->rate = 0.5f;
     pause = 0;
 }

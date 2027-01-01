@@ -76,7 +76,7 @@ template <class T> void Chain_Take(Chain<T>& chain, ChainNode<T>* node) {
 struct Hyperlink : ButtonWidget { Colour colour, colourOver; int lineHeight, lineBelow; };
 struct Slider : Widget {
     void* listener;
-    double value;
+    Real value;
     int id;
     Picture *track, *thumb;
     bool pulled;
@@ -98,7 +98,7 @@ struct Scrollbar : Widget {
     ButtonWidget *first, *second;        // up or left, down or right
     bool hides;                          // when there is nothing to scroll
     int id;
-    double value, most, page;
+    Real value, most, page;
     bool lying;
     int buttonLength;                    // 0: square
     bool pulled;

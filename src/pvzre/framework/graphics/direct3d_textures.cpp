@@ -141,8 +141,8 @@ void TextureData_SetDimensions(TextureData* data, const PixelImage* image) {
     }
     pieces[count - 1].width = cornerWidth;
     pieces[count - 1].height = cornerHeight;
-    data->scaleU = static_cast<float>(static_cast<double>(width) / data->pieceWidth);
-    data->scaleV = static_cast<float>(static_cast<double>(height) / data->pieceHeight);
+    data->scaleU = static_cast<float>(static_cast<Real>(width) / data->pieceWidth);
+    data->scaleV = static_cast<float>(static_cast<Real>(height) / data->pieceHeight);
 }
 REPLACE_VOID(0x569EA0, 4, TextureData_SetDimensions, ecx, s0)
 
@@ -215,7 +215,7 @@ void* TextureData_GetTexture(const TextureData* data, int x, int y, int* width, 
     const TexturePiece& piece = data->pieces.first[y / data->pieceHeight * data->across + x / data->pieceWidth];
     const int fromX = x % data->pieceWidth, fromY = y % data->pieceHeight;
     const int toX = fromX + *width > piece.width ? piece.width : fromX + *width, toY = fromY + *height > piece.height ? piece.height : fromY + *height;
-    const auto share = [](int part, int whole) { return static_cast<float>(static_cast<double>(part) / whole); };
+    const auto share = [](int part, int whole) { return static_cast<float>(static_cast<Real>(part) / whole); };
     *width = toX - fromX;
     *height = toY - fromY;
     *left = share(fromX, piece.width);

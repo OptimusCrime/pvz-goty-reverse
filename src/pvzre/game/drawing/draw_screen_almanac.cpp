@@ -34,7 +34,7 @@ bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::G
 
 // A piece of water behind the plant, which moves.
 void DrawPond(AlmanacScreen* almanac, Graphics* g, bool night) {
-    constexpr double kUp = 145;
+    constexpr Real kUp = 145;
     if (!App_Is3D(almanac->ownApp)) return;
     Graphics_SetClipRect(g, 475, 0, 397, 500);
     g->y = static_cast<float>(g->y - kUp);
@@ -65,7 +65,7 @@ template <class Draw> void DrawMoved(AlmanacScreen* almanac, Graphics* g, Draw d
 }
 
 // Where a zombie stands in its little window, in pixels.
-struct Moved { int kind; double x, y; };
+struct Moved { int kind; Real x, y; };
 constexpr Moved kInWindow[] = {{3, 2, -3}, {1, 2, 10}, {2, 0, 12}, {4, 0, 9}, {7, -15, -1}, {12, 0, 3}, {14, -2, -10}, {18, 0, -3}, {23, 15, 17}, {24, -8, -7}, {20, -4, 3}, {11, -10, 0}, {19, 0, 4}, {22, -24, -1}, {8, 0, 15}, {9, -5, 20}, {13, 0, -8}, {21, 0, -3}};
 constexpr Moved kOnCard[] = {{12, -30, 5}, {23, 0, 30}, {7, -10, 0}, {16, 0, -20}, {20, 15, 0}, {22, -10, 0}, {25, -540, -175}};
 template <int count> void MoveFor(const Moved (&places)[count], int kind, Graphics& page) {

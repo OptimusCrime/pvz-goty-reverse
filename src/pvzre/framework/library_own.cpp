@@ -3,6 +3,7 @@
 // Compared with the original's by tools/check_library.py, which also names the few differences that are left; none of them reaches the game.
 #include "framework/library.h"
 #ifdef PVZRE_OWN_PROGRAM
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdarg>
@@ -17,6 +18,7 @@
 #include <direct.h>
 #include <process.h>
 #include "framework/containers/game_memory.h"
+#include "framework/guarded_memory.h"
 #include "replay/seams.h"
 
 namespace pvzre {
@@ -47,17 +49,29 @@ char* CopyOf(const char* words) {
 
 // Memory: everything from one place, because the game also frees with Library_Free what Library_New gave.
 void* Library_New(std::size_t size) {
+    if (GuardedMemory_IsOn()) {
+        if (void* const block = GuardedMemory_New(size)) return g_clearsMemory ? std::memset(block, 0, size) : block;
+    }
     void* const block = g_clearsMemory ? std::calloc(1, size) : std::malloc(size);
     if (!block) throw std::bad_alloc();
     return block;
 }
-void Library_Delete(void* block) { std::free(block); }
+void Library_Delete(void* block) {
+    if (GuardedMemory_IsOn() && GuardedMemory_Free(block)) return;
+    std::free(block);
+}
 void* Library_NewArray(std::size_t size) { return Library_New(size); }
-void Library_DeleteArray(void* block) { std::free(block); }
-void Library_Free(void* block) { std::free(block); }
-void* Library_Resize(void* block, std::size_t size) { return std::realloc(block, size); }
+void Library_DeleteArray(void* block) { Library_Delete(block); }
+void Library_Free(void* block) { Library_Delete(block); }
+void* Library_Resize(void* block, std::size_t size) {
+    if (!GuardedMemory_IsOn()) return std::realloc(block, size);
+    void* const larger = Library_New(size);
+    if (block) std::memcpy(larger, block, std::min(size, GuardedMemory_Size(block)));
+    Library_Delete(block);
+    return larger;
+}
 void Library_DestroyEach(void* first, int size, int count, void* destroy) {
-    const auto end = reinterpret_cast<void(__thiscall*)(void*)>(destroy);
+    const auto end = reinterpret_cast<void (*)(void*)>(destroy);
     for (int i = count - 1; i >= 0; --i) end(static_cast<char*>(first) + i * size);  // the last one first
 }
 

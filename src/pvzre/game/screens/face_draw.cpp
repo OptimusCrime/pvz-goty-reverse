@@ -60,12 +60,12 @@ void DrawBody(Zombatar* screen, Graphics* g, const ItemPlace& at, bool bright) {
 void DrawPiece(Graphics* g, const ItemPlace& at) {
     const FacePart& part = *at.part;
     if (part.coloured) {
-        const float across = static_cast<float>(static_cast<double>(at.width) / Image_GetWidth(*part.picture));
-        const float down = static_cast<float>(static_cast<double>(at.height) / Image_GetHeight(*part.picture));
-        const int height = Truncated(static_cast<double>(Image_GetHeight(*part.coloured)) * down);
-        const int width = Truncated(static_cast<double>(Image_GetWidth(*part.coloured)) * across);
-        const int y = Truncated(static_cast<double>(part.colouredY) * down) + at.top + at.y;
-        const int x = Truncated(static_cast<double>(across) * part.colouredX) + at.left + at.x;
+        const float across = static_cast<float>(static_cast<Real>(at.width) / Image_GetWidth(*part.picture));
+        const float down = static_cast<float>(static_cast<Real>(at.height) / Image_GetHeight(*part.picture));
+        const int height = Truncated(static_cast<Real>(Image_GetHeight(*part.coloured)) * down);
+        const int width = Truncated(static_cast<Real>(Image_GetWidth(*part.coloured)) * across);
+        const int y = Truncated(static_cast<Real>(part.colouredY) * down) + at.top + at.y;
+        const int x = Truncated(static_cast<Real>(across) * part.colouredX) + at.left + at.x;
         Graphics_DrawImageStretched(g, *part.coloured, x, y, width, height);
     }
     Graphics_DrawImageStretched(g, *part.picture, at.x + at.left, at.y + at.top, at.width, at.height);

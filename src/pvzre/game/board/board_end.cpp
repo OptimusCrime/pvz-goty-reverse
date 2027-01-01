@@ -172,12 +172,12 @@ void PayMower(Board& board) {
     board.mowerPaysIn = 40;
     Mower* mower = Board_BottomLawnMower(&board);
     if (!mower) return;
-    const int y = Whole(mower->y + 40.0), x = Whole(mower->x + 40.0);
+    const int y = Whole(mower->y + 40.0_r), x = Whole(mower->x + 40.0_r);
     Board_AddCoin(&board, x, y, CoinKind::Gold, 4);
     if (void* sound = CallVirtual<void*>(board.app->soundOutput, &SoundManagerTable::GetSoundInstance, g_soundMowerPays)) {
         CallVirtual(sound, &VoiceTable::Play, false, true);
         const float paid = static_cast<float>(6.0 - Board_CountMowers(&board));
-        CallVirtual(sound, &VoiceTable::AdjustPitch, static_cast<double>(paid <= 0 ? 0.0f : paid >= 6 ? 6.0f : paid));  // half tones
+        CallVirtual(sound, &VoiceTable::AdjustPitch, static_cast<Real>(paid <= 0 ? 0.0f : paid >= 6 ? 6.0f : paid));  // half tones
     }
     LawnMower_Remove(mower);
 }

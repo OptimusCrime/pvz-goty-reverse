@@ -40,8 +40,8 @@ bool Contains(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.widt
 bool CanBePressed(const Button* b) { return b && b->pointed && !b->disabled && !b->hidden; }
 bool NeighbourTalks(const App& app, const Board& board) { return IsVaseLevel(app) && board.nextRoundIn > 0 && app.neighbour != 0; }
 float Distance(float dx, float dy) {
-    const float sum = static_cast<float>(static_cast<double>(dx) * dx + static_cast<double>(dy) * dy);
-    return static_cast<float>(std::sqrt(static_cast<double>(sum)));
+    const float sum = static_cast<float>(static_cast<Real>(dx) * dx + static_cast<Real>(dy) * dy);
+    return static_cast<float>(std::sqrt(static_cast<Real>(sum)));
 }
 Plant* TopOf(const PlantsOn& on) { return on.over ? on.over : on.around ? on.around : on.plant ? on.plant : on.under; }
 PlantsOn OnSquare(Board* board, int column, int row) {
@@ -61,7 +61,7 @@ Plant* Board_FindPlantNearPointer(Board* board, int x, int y) {
         if (p.type == PlantKind::Pumpkin) {
             const float least = OnSquare(board, p.column, p.row).plant ? 25.0f : 0.0f;
             const float away = Distance(static_cast<float>(p.place.x + 40.0) - static_cast<float>(x), static_cast<float>(p.place.y + 40.0) - static_cast<float>(y));
-            if (away >= least && away <= 50 && y > p.place.y + 25.0) return &p;
+            if (away >= least && away <= 50 && y > p.place.y + 25.0_r) return &p;
         }
         if (p.type == PlantKind::CoffeeBean) {
             const float away = Distance(static_cast<float>(p.place.x + 40.0) - static_cast<float>(x), static_cast<float>(p.place.y) - static_cast<float>(y));
@@ -130,7 +130,7 @@ bool IsOnSnail(Board* board, int x, int y) {
     }
     const GridItem* snail = ZenGarden_FindSnail(garden);
     if (!reachable || !snail) return false;
-    return Contains({Whole(snail->x - 6.0), Whole(snail->y - 10.0), 84, 90}, x, y);
+    return Contains({Whole(snail->x - 6.0_r), Whole(snail->y - 10.0_r), 84, 90}, x, y);
 }
 
 int GardenToolAt(Board* board, int x, int y) {

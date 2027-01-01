@@ -22,16 +22,16 @@ constexpr auto kPool = PictureAt<0x72EB54>, kPoolNight = PictureAt<0x72F198>, kB
 
 constexpr int kColumns = 15, kRows = 5, kLayers = 3, kCornersPerField = 6, kTrianglesPerLayer = kColumns * kRows * 2;
 enum Layer { kBottom = 0, kShade = 1, kLight = 2 };
-constexpr double kPerColumn = 1.0f / 15, kPerRow = 0.2f, kCircle = 6.2831854820251465;
+constexpr Real kPerColumn = 1.0f / 15, kPerRow = 0.2f, kCircle = 6.2831854820251465;
 constexpr std::uint32_t kWhite = 0xFFFFFFFF, kNothing = 0x00FFFFFF;
 
-float Narrow(double value) { return static_cast<float>(value); }
-float Wave(double at) { return Narrow(std::sin(static_cast<double>(Narrow(at)))); }
+float Narrow(Real value) { return static_cast<float>(value); }
+float Wave(Real at) { return Narrow(std::sin(static_cast<Real>(Narrow(at)))); }
 
 using Net = Point[kLayers][kColumns + 1][kRows + 1];
 // How far each knot's place in the picture is moved. The knots of the edge stay where they are.
 void MoveKnots(Net& net, int counter) {
-    const double time = counter * kCircle;
+    const Real time = counter * kCircle;
     const float slow = Narrow(time / 800), quick = Narrow(time / 150), slowest = Narrow(time / 900), quicker = Narrow(time / 110);
     for (int column = 0; column <= kColumns; ++column) {
         for (int row = 0; row <= kRows; ++row) {
@@ -42,17 +42,17 @@ void MoveKnots(Net& net, int counter) {
                 light = {ownX, ownY};
                 continue;
             }
-            const float across = Narrow(column * 3.0 * kCircle / kColumns), down = Narrow(row * 3.0 * kCircle / kRows);
-            const double acrossWide = across * kPerRow, downWide = down * kPerRow;  // waves five times as long
-            bottom.x = Narrow(Wave(static_cast<double>(down) + quick) * static_cast<double>(0.002f) + Wave(static_cast<double>(down) + slow) * static_cast<double>(0.005f));
-            bottom.y = Narrow(Wave(static_cast<double>(across) + quicker) * static_cast<double>(0.01f)
-                              + (Wave(static_cast<double>(across) + slowest) * static_cast<double>(0.015f) + Wave(static_cast<double>(across) + slow) * static_cast<double>(0.005f)));
-            shade.x = Narrow(Wave(quick + downWide) * static_cast<double>(0.015f) + Wave(downWide + slow) * static_cast<double>(0.012f));
-            shade.y = Narrow(Wave(quicker + acrossWide) * static_cast<double>(0.005f)
-                             + (Wave(slowest + acrossWide) * static_cast<double>(0.015f) + Wave(acrossWide + slow) * static_cast<double>(0.02f)));
-            light.x = Narrow(Wave(slow * 1.5 + down) * static_cast<double>(0.004f) + Wave(quick * 1.5 + down) * static_cast<double>(0.005f) + ownX);
-            light.y = Narrow(Wave(across * 4.0 + quicker * 2.5) * static_cast<double>(0.005f)
-                             + (Wave(static_cast<double>(across) + across + slowest * 2.5) * static_cast<double>(0.04f) + Wave(across * 3.0 + slow * 2.5) * static_cast<double>(0.02f)) + ownY);
+            const float across = Narrow(column * 3.0_r * kCircle / kColumns), down = Narrow(row * 3.0_r * kCircle / kRows);
+            const Real acrossWide = across * kPerRow, downWide = down * kPerRow;  // waves five times as long
+            bottom.x = Narrow(Wave(static_cast<Real>(down) + quick) * static_cast<Real>(0.002f) + Wave(static_cast<Real>(down) + slow) * static_cast<Real>(0.005f));
+            bottom.y = Narrow(Wave(static_cast<Real>(across) + quicker) * static_cast<Real>(0.01f)
+                              + (Wave(static_cast<Real>(across) + slowest) * static_cast<Real>(0.015f) + Wave(static_cast<Real>(across) + slow) * static_cast<Real>(0.005f)));
+            shade.x = Narrow(Wave(quick + downWide) * static_cast<Real>(0.015f) + Wave(downWide + slow) * static_cast<Real>(0.012f));
+            shade.y = Narrow(Wave(quicker + acrossWide) * static_cast<Real>(0.005f)
+                             + (Wave(slowest + acrossWide) * static_cast<Real>(0.015f) + Wave(acrossWide + slow) * static_cast<Real>(0.02f)));
+            light.x = Narrow(Wave(slow * 1.5_r + down) * static_cast<Real>(0.004f) + Wave(quick * 1.5_r + down) * static_cast<Real>(0.005f) + ownX);
+            light.y = Narrow(Wave(across * 4.0_r + quicker * 2.5_r) * static_cast<Real>(0.005f)
+                             + (Wave(static_cast<Real>(across) + across + slowest * 2.5_r) * static_cast<Real>(0.04f) + Wave(across * 3.0_r + slow * 2.5_r) * static_cast<Real>(0.02f)) + ownY);
         }
     }
 }
@@ -65,11 +65,11 @@ std::uint32_t LightAt(int column, int row, bool night) {
 }
 struct FieldSize { float width, height; };
 Corner CornerAt(const Net& net, int layer, int column, int row, const FieldSize& size, const Rect& clip, bool night) {
-    constexpr double kLightWidth = 704.0f / 15, kLightHeight = 30;
+    constexpr Real kLightWidth = 704.0f / 15, kLightHeight = 30;
     const Point& moved = net[layer][column][row];
     Corner corner;
-    corner.x = Narrow(layer == kLight ? column * kLightWidth + 45 : column * static_cast<double>(size.width) + 35);
-    corner.y = Narrow(layer == kLight ? row * kLightHeight + 288 : row * static_cast<double>(size.height) + 279);
+    corner.x = Narrow(layer == kLight ? column * kLightWidth + 45 : column * static_cast<Real>(size.width) + 35);
+    corner.y = Narrow(layer == kLight ? row * kLightHeight + 288 : row * static_cast<Real>(size.height) + 279);
     corner.u = Narrow(column * kPerColumn + moved.x);
     corner.v = Narrow(row * kPerRow + moved.y);
     const int x = Whole(corner.x), y = Whole(corner.y);
@@ -97,7 +97,7 @@ void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night) {
         Graphics_DrawImage(g, night ? kPoolNight() : kPool(), 34, 278);
         return;
     }
-    const FieldSize size{Narrow(Image_GetWidth(kPool()) / static_cast<double>(kColumns)), Narrow(Image_GetHeight(kPool()) / static_cast<double>(kRows))};
+    const FieldSize size{Narrow(Image_GetWidth(kPool()) / static_cast<Real>(kColumns)), Narrow(Image_GetHeight(kPool()) / static_cast<Real>(kRows))};
     Net net;
     MoveKnots(net, effect->counter);
 

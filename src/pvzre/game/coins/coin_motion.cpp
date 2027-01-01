@@ -46,24 +46,24 @@ void Rest(Coin& coin) {
         Coin_PlayLandSound(&coin);
     }
     coin.y = static_cast<float>(coin.rest);
-    coin.x = static_cast<float>(Whole(coin.x > 0 ? coin.x + 0.5 : coin.x - 0.5));
+    coin.x = static_cast<float>(Whole(coin.x > 0 ? coin.x + 0.5_r : coin.x - 0.5_r));
     if (coin.app->mode == Mode::LastStand && coin.board && coin.board->challenge->state != 10) return;  // the player builds
     if (Coin_IsShownInMiddle(&coin) || Coin_UnlocksMode(&coin)) return;
     if (++coin.lying >= Coin_LyingTime(&coin)) coin.fading = 15;
 }
 
-void Fall(Coin& coin, double y) {
+void Fall(Coin& coin, Real y) {
     coin.y = static_cast<float>(y);
-    if (coin.way == kFromPlant) coin.speedY = static_cast<float>(coin.speedY + static_cast<double>(0.09f));
-    else if (IsOneOf(coin.way, kJumpsOut, kFromTheRight)) coin.speedY = static_cast<float>(coin.speedY + static_cast<double>(0.15f));
+    if (coin.way == kFromPlant) coin.speedY = static_cast<float>(coin.speedY + static_cast<Real>(0.09f));
+    else if (IsOneOf(coin.way, kJumpsOut, kFromTheRight)) coin.speedY = static_cast<float>(coin.speedY + static_cast<Real>(0.15f));
     coin.x = coin.speedX + coin.x;
     const float right = static_cast<float>(800 - coin.place.width);
     if (coin.x > right && coin.way != kFromTheRight) {
         coin.x = right;
-        coin.speedX = static_cast<float>(-static_cast<double>(0.4f) - RandomFloatBelow(0.4f));
+        coin.speedX = static_cast<float>(-static_cast<Real>(0.4f) - RandomFloatBelow(0.4f));
     } else if (coin.x < 0) {
         coin.x = 0;
-        coin.speedX = static_cast<float>(RandomFloatBelow(0.4f) + static_cast<double>(0.4f));
+        coin.speedX = static_cast<float>(RandomFloatBelow(0.4f) + static_cast<Real>(0.4f));
     }
 }
 }  // namespace
@@ -72,17 +72,17 @@ void Coin_UpdateFall(Coin* coin) {
     if (coin->way == kFansOut) {
         coin->x = coin->speedX + coin->x;
         coin->y = coin->speedY + coin->y;
-        coin->speedX = static_cast<float>(coin->speedX * static_cast<double>(0.95f));
-        coin->speedY = static_cast<float>(coin->speedY * static_cast<double>(0.95f));
+        coin->speedX = static_cast<float>(coin->speedX * static_cast<Real>(0.95f));
+        coin->speedY = static_cast<float>(coin->speedY * static_cast<Real>(0.95f));
         if (coin->age >= 80) Coin_Collect(coin);
     } else {
-        const double y = static_cast<double>(coin->speedY) + coin->y;
+        const Real y = static_cast<Real>(coin->speedY) + coin->y;
         if (y < coin->rest) Fall(*coin, y);
         else Rest(*coin);
     }
     if (coin->way == kFromPlant) {  // it grows as it comes out
         const float size = SizeOf(*coin);
-        coin->scale = size > coin->scale ? static_cast<float>(coin->scale + static_cast<double>(0.02f)) : size;
+        coin->scale = size > coin->scale ? static_cast<float>(coin->scale + static_cast<Real>(0.02f)) : size;
     }
 }
 REPLACE_VOID(0x434850, 0, Coin_UpdateFall, edi)
@@ -100,8 +100,8 @@ Goal MoneyCounter(App* app) {
 float Between(float from, float to, float time) {
     if (time <= 0) return from;
     if (time >= 1) return to;
-    const float share = static_cast<float>(time * 2.0 - static_cast<double>(time) * time);
-    return static_cast<float>((static_cast<double>(to) - from) * share + from);
+    const float share = static_cast<float>(time * 2.0_r - static_cast<Real>(time) * time);
+    return static_cast<float>((static_cast<Real>(to) - from) * share + from);
 }
 
 // Prizes go to the middle of the screen and grow to twice their size there.
@@ -110,7 +110,7 @@ void GrowInTheMiddle(Coin& coin, Goal goal) {
     float scale;
     if (part <= 0) scale = 1.01f;
     else if (part >= 1) scale = 2;
-    else scale = static_cast<float>(Curve_SCurve(Curve_SCurve(part)) * static_cast<double>(0.99f) + static_cast<double>(1.01f));
+    else scale = static_cast<float>(Curve_SCurve(Curve_SCurve(part)) * static_cast<Real>(0.99f) + static_cast<Real>(1.01f));
     coin.scale = scale;
     const float way = static_cast<float>(time / 350.0);
     coin.x = Between(coin.fromX, static_cast<float>(goal.x), way);
@@ -118,8 +118,8 @@ void GrowInTheMiddle(Coin& coin, Goal goal) {
 }
 
 float Nearer(float at, float goal, float left) {
-    if (at > goal) return static_cast<float>(at - left / 21.0);
-    if (at < goal) return static_cast<float>(left / 21.0 + at);
+    if (at > goal) return static_cast<float>(at - left / 21.0_r);
+    if (at < goal) return static_cast<float>(left / 21.0_r + at);
     return at;
 }
 
@@ -144,14 +144,14 @@ void ArriveWithNews(Coin& coin) {
 
 void FlyToCounter(Coin& coin, Goal goal) {
     const float goalX = static_cast<float>(goal.x), goalY = static_cast<float>(goal.y);
-    const float leftX = std::fabs(static_cast<float>(static_cast<double>(coin.x) - goalX)), leftY = std::fabs(static_cast<float>(static_cast<double>(coin.y) - goalY));
+    const float leftX = std::fabs(static_cast<float>(static_cast<Real>(coin.x) - goalX)), leftY = std::fabs(static_cast<float>(static_cast<Real>(coin.y) - goalY));
     coin.x = Nearer(coin.x, goalX, leftX);
     coin.y = Nearer(coin.y, goalY, leftY);
-    const float square = static_cast<float>(static_cast<double>(leftY) * leftY + static_cast<double>(leftX) * leftX);
-    coin.distance = static_cast<float>(std::sqrt(static_cast<double>(square)));
+    const float square = static_cast<float>(static_cast<Real>(leftY) * leftY + static_cast<Real>(leftX) * leftX);
+    coin.distance = static_cast<float>(std::sqrt(static_cast<Real>(square)));
     if (Coin_UnlocksMode(&coin)) return ArriveWithNews(coin);
     if (coin.distance < (Coin_IsMoney(&coin) ? 12.0f : 8.0f)) Coin_AddWorth(&coin);
-    float scale = static_cast<float>(coin.distance * static_cast<double>(0.05f));
+    float scale = static_cast<float>(coin.distance * static_cast<Real>(0.05f));
     if (scale <= 0.5f) scale = 0.5f;
     else if (scale >= 1) scale = 1;
     coin.scale = SizeOf(coin) * scale;
@@ -181,10 +181,10 @@ REPLACE_VOID(0x434BD0, 0, Coin_UpdateCollected, ecx)
 Colour* Coin_Colour(Colour* colour, Coin* coin) {
     *colour = g_white;
     if ((Coin_IsSun(coin) || Coin_IsMoney(coin)) && coin->collected) {
-        float part = static_cast<float>(coin->distance * static_cast<double>(0.035f));
+        float part = static_cast<float>(coin->distance * static_cast<Real>(0.035f));
         if (part <= 0.35f) part = 0.35f;
         else if (part >= 1) part = 1;
-        *colour = {255, 255, 255, Whole(part * 255.0)};
+        *colour = {255, 255, 255, Whole(part * 255.0_r)};
     } else if (coin->fading > 0) *colour = {255, 255, 255, Curve_WholeNumber(15, 0, coin->fading, 255, 0, 1)};
     return colour;
 }
@@ -207,8 +207,8 @@ void Coin_Update(Coin* coin) {
     // The glow and the shine go with it.
     float x = 0, y = 0;
     if (coin->type == CoinKind::Diamond) {
-        x = static_cast<float>(18.0 - coin->scale * 18.0);
-        y = static_cast<float>(13.0 - coin->scale * 13.0);
+        x = static_cast<float>(18.0_r - coin->scale * 18.0_r);
+        y = static_cast<float>(13.0_r - coin->scale * 13.0_r);
     }
     Attachment_UpdateAtPlace(&coin->attachment, coin->x + x, coin->y + y);
     Colour colour;
@@ -226,11 +226,11 @@ REPLACE_VOID(0x435290, 0, Coin_Update, eax)
 void Coin_FanOut(Coin* coin, CoinKind type, int amount) {
     for (int i = 0; i < amount; ++i) {
         const float parts = static_cast<float>(amount + 1);
-        const float angle = static_cast<float>((i + 1) * static_cast<double>(3.14159274f) / parts + static_cast<double>(1.57079637f));
+        const float angle = static_cast<float>((i + 1) * static_cast<Real>(3.14159274f) / parts + static_cast<Real>(1.57079637f));
         const int y = Whole(coin->y), x = Whole(static_cast<float>(coin->x + 20.0));
         Coin* part = Board_AddCoin(coin->board, x, y, type, kFansOut);
-        part->speedX = static_cast<float>(static_cast<float>(std::sin(static_cast<double>(angle))) * 5.0);
-        part->speedY = static_cast<float>(static_cast<float>(std::cos(static_cast<double>(angle))) * 5.0);
+        part->speedX = static_cast<float>(static_cast<float>(std::sin(static_cast<Real>(angle))) * 5.0);
+        part->speedY = static_cast<float>(static_cast<float>(std::cos(static_cast<Real>(angle))) * 5.0);
     }
 }
 REPLACE_VOID(0x435C90, 8, Coin_FanOut, edi, s0, s1)

@@ -1,4 +1,4 @@
-// pvz.exe: keeps the addresses of the original program free before Windows puts anything there, then hands over to pvz_game.dll.
+// pvz.exe: hands over to pvz_game.dll. Where the game's data has to lie at the original's addresses (without PVZRE_OWN_PLACES), it keeps them free before Windows puts anything there.
 //
 //   pvz.exe                        play
 //   pvz.exe --prepare <folder>     only read the player's copy and say whether it can be used (tools/check_own_program.py)
@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cwchar>
 
+#if defined(_M_IX86) && !defined(PVZRE_OWN_PLACES)
 // This program lies at 0x300000 (CMakeLists.txt); this room behind it covers 0x400000 to 0x81E000, whatever the size of the program itself.
 #pragma bss_seg(".game")
 static std::uint8_t g_room[0x600000];
@@ -20,6 +21,9 @@ bool IsRoomRight() {
     return start <= kFrom && start + sizeof g_room >= kTo;
 }
 }  // namespace
+#else
+static bool IsRoomRight() { return true; }
+#endif
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, wchar_t*, int) {
     constexpr int kNoRoom = 2, kNoGame = 3;

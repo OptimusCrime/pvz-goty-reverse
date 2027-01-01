@@ -61,16 +61,16 @@ struct ProgramTable : ButtonListenerTable {
     Entry<bool(const char* folder)> ChangeFolderHook;                                                                             // 0xd0
     Entry<void(int number, int pan)> PlaySamplePanned;                                                          // 0xd4
     Entry<void(int sound)> PlaySample;                                                                          // 0xd8
-    Entry<double()> GetMasterVolume;                                                                            // 0xdc
-    Entry<double()> GetMusicVolume;                                                                             // 0xe0
-    Entry<double()> GetSfxVolume;                                                                               // 0xe4
+    Entry<Real()> GetMasterVolume;                                                                            // 0xdc
+    Entry<Real()> GetMusicVolume;                                                                             // 0xe0
+    Entry<Real()> GetSfxVolume;                                                                               // 0xe4
     Entry<bool()> IsMuted;                                                                                      // 0xe8
-    Entry<void(double volume)> SetMasterVolume;                                                                 // 0xec
-    Entry<void(double volume)> SetMusicVolume;                                                                  // 0xf0
-    Entry<void(double volume)> SetSfxVolume;                                                                    // 0xf4
+    Entry<void(Real volume)> SetMasterVolume;                                                                 // 0xec
+    Entry<void(Real volume)> SetMusicVolume;                                                                  // 0xf0
+    Entry<void(Real volume)> SetSfxVolume;                                                                    // 0xf4
     Entry<void(bool byItself)> Mute;                                                                            // 0xf8
     Entry<void(bool byItself)> Unmute;                                                                          // 0xfc
-    Entry<double()> GetLoadingThreadProgress;                                                                   // 0x100
+    Entry<Real()> GetLoadingThreadProgress;                                                                   // 0x100
     Entry<void*(const Text* path, bool keepsBits)> GetImage;                                                    // 0x104
     Entry<PictureRef*(PictureRef* result, const Text* name, const Text* variant, void* picture, bool* isNew)> SetSharedImage;  // 0x108
     Entry<PictureRef*(PictureRef* result, const Text* name, const Text* variant, bool* isNew)> GetSharedImage;  // 0x10c

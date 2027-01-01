@@ -12,7 +12,7 @@ void SyncPicture(void** picture, SavedFile* file);
 
 namespace {
 constexpr int kParticleKinds = 0x6A, kTrailKinds = 1, kAnimationKinds = 0x90, kNone = -1;
-constexpr int kEmitterRow = 0x164;
+constexpr int kEmitterRow = sizeof(EmitterKind);
 
 int BytesLeft(const SavedFile* file) { return (file->bits - file->readAt + 7) / 8; }
 // 0 once the file has failed.

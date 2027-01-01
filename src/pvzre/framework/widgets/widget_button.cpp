@@ -15,7 +15,7 @@ bool Differ(const Colour& a, const Colour& b) { return a.red != b.red || a.green
 bool LooksOtherUnderMouse(ButtonWidget* button) { return ButtonWidget_HaveButtonImage(button, button->pictureOver, &button->partOver) || Differ(button->colours.first[1], button->colours.first[0]); }
 bool IsDown(const Widget& w) { return w.pressed && w.mouseOver && !w.disabled; }
 void DrawPicture(ButtonWidget* button, Graphics* paper, Picture* picture, const Rect& part, int by) { CallVirtual(button, &ButtonTable::DrawButtonImage, paper, picture, &part, by, by); }
-Colour Seen(double part) { return {255, 255, 255, static_cast<int>(part * 255)}; }
+Colour Seen(Real part) { return {255, 255, 255, static_cast<int>(part * 255)}; }
 }  // namespace
 
 void ReplaceFont(void*& own, void* font) {

@@ -10,11 +10,11 @@ namespace {
 // A colour's byte between two others. The difference counts as a number without sign, so with a smaller second one the sum goes round 2^32.
 std::uint32_t Mix(std::uint32_t from, std::uint32_t to, int shift, float part) {
     const std::uint32_t start = from >> shift & 255;
-    const double apart = static_cast<double>((to >> shift & 255) - start);
+    const Real apart = static_cast<Real>((to >> shift & 255) - start);
     return static_cast<std::uint32_t>(static_cast<std::int64_t>(apart * part + static_cast<int>(start)));
 }
 void CutAt(const Corner* a, const Corner* b, Corner* out, float part) {
-    const auto between = [part](float from, float to) { return static_cast<float>((static_cast<double>(to) - from) * part + from); };
+    const auto between = [part](float from, float to) { return static_cast<float>((static_cast<Real>(to) - from) * part + from); };
     out->x = between(a->x, b->x);
     out->y = between(a->y, b->y);
     out->u = between(a->u, b->u);
@@ -49,12 +49,12 @@ template <class F> int Clip(Corner** out, Corner** in, float at, Cut cut, const 
 }  // namespace
 
 void Triangles_CutAtX(const Corner* a, const Corner* b, Corner* out, float at) {
-    CutAt(a, b, out, static_cast<float>((static_cast<double>(at) - a->x) / (static_cast<double>(b->x) - a->x)));
+    CutAt(a, b, out, static_cast<float>((static_cast<Real>(at) - a->x) / (static_cast<Real>(b->x) - a->x)));
 }
 REPLACE_VOID(0x44A060, 0, Triangles_CutAtX, eax, ecx, edx, s0)
 
 void Triangles_CutAtY(const Corner* a, const Corner* b, Corner* out, float at) {
-    CutAt(a, b, out, static_cast<float>((static_cast<double>(at) - a->y) / (static_cast<double>(b->y) - a->y)));
+    CutAt(a, b, out, static_cast<float>((static_cast<Real>(at) - a->y) / (static_cast<Real>(b->y) - a->y)));
 }
 REPLACE_VOID(0x44A200, 0, Triangles_CutAtY, eax, ecx, edx, s0)
 

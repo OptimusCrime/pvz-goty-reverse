@@ -185,7 +185,7 @@ void Board_StartLevel(Board* board) {
     board->sunBlinks = 0;
     if (!IsStormLevel(app) && app.mode != Mode::StormyNight && board->scene == Scene::Fog) {
         board->fogBlownFor = 200;
-        board->fogShift = static_cast<float>(1065.0 - Board_FogColumns(board) * 80.0);
+        board->fogShift = static_cast<float>(1065.0_r - Board_FogColumns(board) * 80.0_r);
     }
     Challenge_Start(board->challenge);
 }

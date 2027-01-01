@@ -99,12 +99,13 @@ void Png_WriteEnd(Png* png, PngInfo* info) { png_write_end(Own(png).library, Inf
 
 // JPEG. The same version as in the original, so our views of its records fit its own.
 namespace {
+
 static_assert(JPEG_LIB_VERSION == 62 && sizeof(jpeg_decompress_struct) == sizeof(JpegReader) && sizeof(jpeg_compress_struct) == sizeof(JpegWriter));
 static_assert(offsetof(jpeg_decompress_struct, output_width) == offsetof(JpegReader, width) && offsetof(jpeg_decompress_struct, output_components) == offsetof(JpegReader, parts) &&
               offsetof(jpeg_decompress_struct, output_scanline) == offsetof(JpegReader, row) && offsetof(jpeg_memory_mgr, alloc_sarray) == offsetof(JpegMemory, rows));
 static_assert(offsetof(jpeg_compress_struct, global_state) == offsetof(JpegWriter, state) && offsetof(jpeg_compress_struct, comp_info) == offsetof(JpegWriter, colourParts) &&
               offsetof(jpeg_compress_struct, quant_tbl_ptrs) == offsetof(JpegWriter, tables) && offsetof(jpeg_compress_struct, optimize_coding) == offsetof(JpegWriter, fitsCodes));
-static_assert(sizeof(jpeg_error_mgr) == offsetof(JpegErrorsWithWay, back) && sizeof(jpeg_error_mgr) == offsetof(WriterErrors, back) && offsetof(jpeg_error_mgr, output_message) == offsetof(JpegErrorsWithWay, tell));
+static_assert(sizeof(jpeg_error_mgr) <= offsetof(JpegErrorsWithWay, back) && sizeof(jpeg_error_mgr) <= offsetof(WriterErrors, back) && offsetof(jpeg_error_mgr, output_message) == offsetof(JpegErrorsWithWay, tell));
 static_assert(sizeof(jpeg_source_mgr) == offsetof(JpegSource, file) && sizeof(JQUANT_TBL) == sizeof(StepTable) && offsetof(jpeg_component_info, h_samp_factor) == offsetof(ColourPart, across));
 static_assert(sizeof(boolean) == sizeof(bool));  // our functions that the library calls answer with bool
 

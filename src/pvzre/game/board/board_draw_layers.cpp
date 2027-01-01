@@ -16,10 +16,10 @@ PlantKind Board_PointerSeed(Board* board);
 int Board_CanPlantAt(Board* board, int column, int row, PlantKind type);
 
 namespace {
-constexpr double kTwoPi = 6.2831854820251465;
+constexpr Real kTwoPi = 6.2831854820251465;
 constexpr int kAdd = 1, kFinalWords = 16;  // the last wave's words lie under the tools
-float Narrow(double value) { return static_cast<float>(value); }
-float Sine(double angle) { return Narrow(std::sin(angle)); }
+float Narrow(Real value) { return static_cast<float>(value); }
+float Sine(Real angle) { return Narrow(std::sin(angle)); }
 bool GardenOrTree(const App& app) { return IsOneOf(app.mode, Mode::Garden, Mode::Tree); }
 bool InDarkGarden(const Board& board) { return IsOneOf(static_cast<int>(board.scene), 6, 8); }
 int PictureWidth(void* picture) { return static_cast<int*>(picture)[9]; }
@@ -46,13 +46,13 @@ void Board_DrawFog(Board* board, Graphics* g) {
             const int thick = board->fog[column][row];
             if (thick == 0) continue;
             const int look = board->graveLook[column][row % 6];
-            float x = Narrow(static_cast<double>(column * 80) + board->fogShift - 15.0), y = Narrow(row * 85 + 20.0);
-            const double time = board->counter * kTwoPi;
-            const float down = Narrow(row * 3.0 * kTwoPi / 7.0), slow = Narrow(time / 900.0), first = Narrow(static_cast<double>(down) + slow);
-            const double swayDown = Sine(first) * 4.0 + 13.0;
-            const float across = Narrow(column * 3.0 * kTwoPi / 9.0), fast = Narrow(time / 500.0), second = Narrow(static_cast<double>(across) + fast);
-            const float sway = Narrow(Sine(second) * 8.0 + swayDown);
-            int grey = static_cast<int>(static_cast<int>(255.0 - look * 1.5) - sway * 1.5), blue = static_cast<int>(static_cast<double>(kFull - look) - sway), cell = look % kKinds;
+            float x = Narrow(static_cast<Real>(column * 80) + board->fogShift - 15.0), y = Narrow(row * 85 + 20.0);
+            const Real time = board->counter * kTwoPi;
+            const float down = Narrow(row * 3.0_r * kTwoPi / 7.0_r), slow = Narrow(time / 900.0_r), first = Narrow(static_cast<Real>(down) + slow);
+            const Real swayDown = Sine(first) * 4.0_r + 13.0_r;
+            const float across = Narrow(column * 3.0_r * kTwoPi / 9.0_r), fast = Narrow(time / 500.0_r), second = Narrow(static_cast<Real>(across) + fast);
+            const float sway = Narrow(Sine(second) * 8.0_r + swayDown);
+            int grey = static_cast<int>(static_cast<int>(255.0_r - look * 1.5_r) - sway * 1.5_r), blue = static_cast<int>(static_cast<Real>(kFull - look) - sway), cell = look % kKinds;
             if (!App_Is3D(board->app)) {
                 x = Narrow(x + 10.0);
                 y = Narrow(y + 23.0);
@@ -187,8 +187,8 @@ void Board_DrawTop(Board* board, Graphics* g) {
     if (app.mode == Mode::Credits) Intro_DrawPresents(board->intro, g);
     if (app.state == AppState::Intro || GardenOrTree(app) || Board_ShowsVaseNext(board)) {
         GraphicsCopy still(g);
-        still.x = Narrow(static_cast<double>(still.x) - board->place.x);
-        still.y = Narrow(static_cast<double>(still.y) - board->place.y);
+        still.x = Narrow(static_cast<Real>(still.x) - board->place.x);
+        still.y = Narrow(static_cast<Real>(still.y) - board->place.y);
         CrazyDave_DrawTalk(board->app, &still);
     }
     if (board->message->style != kFinalWords) Message_Draw(board->message, g);
@@ -209,19 +209,19 @@ void Board_DrawPlantPreview(Glow* glow, Graphics* g) {
     const PlantKind type = Board_PointerSeed(glow->board);
     if (type == PlantKind::None) return;
     DrawTinted(g, White(100));
-    const auto draw = [&](float x, double y) { PlantImage_Draw(g, glow->board->hand->type, x, Narrow(y), glow->board->hand->copied, 0); };
+    const auto draw = [&](float x, Real y) { PlantImage_Draw(g, glow->board->hand->type, x, Narrow(y), glow->board->hand->copied, 0); };
     PottedPlant* pot = nullptr;
     if (HeldPotOf(glow, &pot)) ZenGarden_DrawPottedPlant(glow->app->garden, g, 0, 0, pot, 1, !InDarkGarden(*glow->board));
     else if (IsZombiePuzzle(*glow->app)) {
         float down = Plant_DrawOffset(nullptr, type, glow->board, glow->column, glow->row);
         if (static_cast<int>(type) == kImpHead) down = Narrow(down - 30.0);
-        draw(-49, down - 78.0);
+        draw(-49, down - 78.0_r);
     } else draw(0, Plant_DrawOffset(nullptr, type, glow->board, glow->column, glow->row));
     if (glow->app->mode == Mode::Columns)
         for (int row = 0; row < 6; ++row) {
             if (row == glow->row || Board_CanPlantAt(glow->board, glow->column, row, type) != 0) continue;
             const float down = Plant_DrawOffset(nullptr, type, glow->board, glow->column, row);
-            draw(0, (row - glow->row) * 85.0 + down);
+            draw(0, (row - glow->row) * 85.0_r + down);
         }
     Graphics_SetColorizeImages(g, false);
 }

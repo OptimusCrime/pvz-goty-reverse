@@ -36,7 +36,7 @@ enum WindowsPointer : int {
 constexpr int kGamesArrow = 0x68;  // in the program's own resources
 enum WindowsFunction : std::uintptr_t { kModule = 0x6D5074, kLoadPointer = 0x6D52A0, kSetPointer = 0x6D53D8 };
 
-template <class Result, class... Arguments> Result Windows(WindowsFunction function, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...); }
+template <class Result, class... Arguments> Result Windows(WindowsFunction function, Arguments... arguments) { return CallLibrary<Result>(pvzre::WindowsFunction(function), 0, arguments...); }
 void* Load(int number, void* from = nullptr) { return Windows<void*>(kLoadPointer, from, number); }
 void* PointerFor(App* app) {
     if (app->crashed || !app->mouseInside) return Load(kWindowsArrow);

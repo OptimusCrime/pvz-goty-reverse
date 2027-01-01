@@ -7,7 +7,7 @@
 namespace pvzre {
 inline void Turn_CardBlt(void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth) { return Same<void>(graphics::D3DInterface_Blt, card, source, x, y, part, colour, mode, isSmooth); }
 inline void D3DInterface_BltClipF(void* card, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, graphics::PixelImage*, float, float, const Rect*, const Rect*, const Colour*, graphics::DrawMode)>(pvzre::graphics::D3DInterface_BltClipF), card, source, x, y, part, clip, colour, mode); }
-inline void D3DInterface_BltRotated(void* card, Picture* source, float x, float y, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY, const Rect* part) {
+inline void D3DInterface_BltRotated(void* card, Picture* source, float x, float y, const Rect* clip, const Colour* colour, BlitMode mode, Real angle, float centreX, float centreY, const Rect* part) {
     graphics::D3DInterface_BltRotated(static_cast<graphics::D3DInterface*>(card), reinterpret_cast<graphics::PixelImage*>(source), x, y, clip, colour, static_cast<graphics::DrawMode>(mode), angle, centreX, centreY, part);
 }
 
@@ -50,7 +50,7 @@ template <class Word, class Pixels> void DrawTurned(const SurfaceGround<Word>& p
 }
 }  // namespace
 
-void DDImage_BltRotated(SurfacePicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY) {
+void DDImage_BltRotated(SurfacePicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, Real angle, float centreX, float centreY) {
     source->isDrawn = true;
     if (ground->isLockForbidden) return;
     CallVirtual(ground, &MemoryPictureTable::CommitBits);
@@ -79,8 +79,8 @@ REPLACE_VOID(0x58A850, 44, DDImage_BltRotated, ecx, s0, s1, s2, s3, s4, s5, s6, 
 void DDImage_BltF(SurfacePicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode) {
     source->isDrawn = true;
     if (!DDImage_CheckImage3D(ground)) return CallVirtual(ground, &PictureTable::BltRotated, source, x, y, part, clip, colour, mode, 0.0, 0.0f, 0.0f);
-    const RectDouble seen{static_cast<double>(clip->x), static_cast<double>(clip->y), static_cast<double>(clip->width), static_cast<double>(clip->height)};
-    const RectDouble whole{x, y, static_cast<double>(part->width), static_cast<double>(part->height)};
+    const RectDouble seen{static_cast<Real>(clip->x), static_cast<Real>(clip->y), static_cast<Real>(clip->width), static_cast<Real>(clip->height)};
+    const RectDouble whole{x, y, static_cast<Real>(part->width), static_cast<Real>(part->height)};
     RectDouble shared;
     RectDouble_Intersection(&whole, &shared, &seen);
     void* const card = CardOf(ground->screen);

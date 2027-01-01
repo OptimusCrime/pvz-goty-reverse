@@ -1,5 +1,6 @@
 // How a dialog with its buttons is made, and how it goes.
 #include "game_data.h"
+#include "framework/app/program_record.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 #include "framework/tables/our_widget_tables.h"
@@ -37,7 +38,7 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
     dialog->belowHeader = 10;
     dialog->besideButtons = 0;
     dialog->betweenButtons = 8;
-    dialog->listener = g_program ? reinterpret_cast<char*>(g_program) + 4 : nullptr;  // the part of the program that dialogs tell
+    dialog->listener = g_program ? &reinterpret_cast<Program*>(g_program)->listenerTable : nullptr;  // the part of the program that dialogs tell
     String_AssignString(&dialog->header, header);
     String_AssignString(&dialog->footer, footer);
     dialog->kind = kind;

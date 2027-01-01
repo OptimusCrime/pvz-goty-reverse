@@ -14,7 +14,7 @@ struct ButtonWidget : Widget {
     Rect part, partOver, partDown, partDisabled;
     bool turnedRound, hidden, noFrame;
     void* listener;
-    double over, fadeOut, fadeIn;   // how much of the picture for the mouse over it shows, and its change each update
+    Real over, fadeOut, fadeIn;   // how much of the picture for the mouse over it shows, and its change each update
 };
 static_assert(In32Bits(offsetof(ButtonWidget, picture) == 0xC8 && offsetof(ButtonWidget, turnedRound) == 0x118 && offsetof(ButtonWidget, over) == 0x120 && sizeof(ButtonWidget) == 0x138));
 struct DialogButton : ButtonWidget { Picture* box; int pushedX, pushedY, textX, textY; };  // drawn from one picture stretched in the middle

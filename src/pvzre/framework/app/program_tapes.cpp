@@ -16,7 +16,7 @@ void Random_GlobalSeed(std::uint32_t seed);
 struct Text; int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes);
 namespace {
 inline int Program_RemoveOldDemos(const Text* start, int kept, bool removes) { return Same<int>(SexyAppBase_RemoveOldDemos, start, kept, removes); }
-struct Marker { Text name; int update; };  // a place in the recording with a name
+using Marker = base::Mark;
 inline void Markers_Insert(Ring<Marker>* markers, void* owner, RingNode<Marker>* before, const Marker* marker) { pvzre::containers::StringNumberList_Insert(reinterpret_cast<containers::StringNumberList*>(markers), containers::PlaceAt<containers::StringNumberList::Place>(owner, before), reinterpret_cast<const containers::StringNumberList::Value*>(marker)); }
 constexpr std::uint32_t kMark = 0x42BEEF78;
 constexpr int kVersion = 2, kWithMarkers = 2;
@@ -29,7 +29,7 @@ struct DiskFile {
     template <class T> void Write(const T& value) const { Library_WriteFile(&value, sizeof value, 1, file); }
     template <class T> void Read(T& value) const { Library_ReadFile(&value, sizeof value, 1, file); }
 };
-Ring<Marker>& MarkersOf(Program* program) { return *reinterpret_cast<Ring<Marker>*>(&program->marks); }
+Ring<Marker>& MarkersOf(Program* program) { return program->marks; }
 }  // namespace
 
 void SexyAppBase_WriteDemoBuffer(Program* program) {

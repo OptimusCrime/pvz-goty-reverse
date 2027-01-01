@@ -43,23 +43,23 @@ void SexyAppBase_Unmute(Program* program, bool byItself) {
 }
 REPLACE_VOID(0x5E0A00, 4, SexyAppBase_Unmute, ecx, s0)
 
-double SexyAppBase_GetMusicVolume(Program* program) { return program->musicVolume; }
+Real SexyAppBase_GetMusicVolume(Program* program) { return program->musicVolume; }
 REPLACE(0x5E0A90, 0, SexyAppBase_GetMusicVolume, ecx)
-void SexyAppBase_SetMusicVolume(Program* program, double volume) {
+void SexyAppBase_SetMusicVolume(Program* program, Real volume) {
     program->musicVolume = volume;
-    if (program->musicOutput) CallVirtual(program->musicOutput, &MusicTable::SetVolume, program->muted > 0 ? 0.0 : program->musicVolume);
+    if (program->musicOutput) CallVirtual(program->musicOutput, &MusicTable::SetVolume, program->muted > 0 ? 0.0_r : program->musicVolume);
 }
 REPLACE_VOID(0x5E0AB0, 8, SexyAppBase_SetMusicVolume, ecx, s0, s1)
-double SexyAppBase_GetSfxVolume(Program* program) { return program->soundVolume; }
+Real SexyAppBase_GetSfxVolume(Program* program) { return program->soundVolume; }
 REPLACE(0x5E0B20, 0, SexyAppBase_GetSfxVolume, ecx)
-void SexyAppBase_SetSfxVolume(Program* program, double volume) {
+void SexyAppBase_SetSfxVolume(Program* program, Real volume) {
     program->soundVolume = volume;
-    if (program->soundOutput) CallVirtual(program->soundOutput, &SoundManagerTable::SetVolume, program->muted > 0 ? 0.0 : program->soundVolume);
+    if (program->soundOutput) CallVirtual(program->soundOutput, &SoundManagerTable::SetVolume, program->muted > 0 ? 0.0_r : program->soundVolume);
 }
 REPLACE_VOID(0x5E0B40, 8, SexyAppBase_SetSfxVolume, ecx, s0, s1)
-double SexyAppBase_GetMasterVolume(Program* program) { return CallVirtual(program->soundOutput, &SoundManagerTable::GetMasterVolume); }
+Real SexyAppBase_GetMasterVolume(Program* program) { return CallVirtual(program->soundOutput, &SoundManagerTable::GetMasterVolume); }
 REPLACE(0x5E0BB0, 0, SexyAppBase_GetMasterVolume, ecx)
-void SexyAppBase_SetMasterVolume(Program* program, double volume) {
+void SexyAppBase_SetMasterVolume(Program* program, Real volume) {
     program->soundVolume = volume;  // slip of the original: it forgets the loudness of the sounds
     CallVirtual(program->soundOutput, &SoundManagerTable::SetMasterVolume, program->soundVolume);
 }

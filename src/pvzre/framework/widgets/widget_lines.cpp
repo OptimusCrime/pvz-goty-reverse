@@ -21,7 +21,7 @@ template <class Act> void ForColumns(List* list, Act act) {  // from the first o
     for (; list; list = list->next) act(list);
 }
 void TellBar(List* list) {
-    if (list->bar) CallVirtual(list->bar, &ScrollbarTable::SetMaxValue, static_cast<double>(list->lines.Count()));
+    if (list->bar) CallVirtual(list->bar, &ScrollbarTable::SetMaxValue, static_cast<Real>(list->lines.Count()));
 }
 void InsertText(Row<Text>& lines, int line, const Text* text) {
     TextPlace done;
@@ -113,12 +113,15 @@ Text* ListWidget_GetSortKey(List* list, Text* result, int line) {
 }
 REPLACE(0x553FF0, 8, ListWidget_GetSortKey, ecx, s0, s1)
 
+struct CountedTexts { int count; Text texts[1]; };  // an array as the compiler lays it out: its number in front
+constexpr int kTextsPlace = offsetof(CountedTexts, texts);
+
 // Takes away one text or a whole array of them, whose number stands in front of it.
 void* ListWidget_SortCleanUp(Text* text, int how) {
     constexpr int kWithMemory = 1, kArray = 2;
     if (how & kArray) {
-        int* block = reinterpret_cast<int*>(text) - 1;
-        for (int i = *block; i-- > 0;) String_Free(&text[i]);
+        auto* const block = reinterpret_cast<CountedTexts*>(reinterpret_cast<char*>(text) - kTextsPlace);
+        for (int i = block->count; i-- > 0;) String_Free(&text[i]);
         if (how & kWithMemory) Library_DeleteArray(block);
         return block;
     }
@@ -131,9 +134,9 @@ REPLACE(0x5546A0, 4, ListWidget_SortCleanUp, ecx, s0)
 void ListWidget_Sort(List* list, bool ascending) {
     const int count = list->lines.Count();
     int* order = static_cast<int*>(Library_NewArray(count * sizeof(int)));
-    int* block = static_cast<int*>(Library_NewArray(sizeof(int) + count * sizeof(Text)));
-    *block = count;
-    Text* keys = reinterpret_cast<Text*>(block + 1);
+    auto* const block = static_cast<CountedTexts*>(Library_NewArray(kTextsPlace + count * sizeof(Text)));
+    block->count = count;
+    Text* keys = block->texts;
     for (int i = 0; i < count; ++i) MakeEmpty(keys[i]);
     for (int i = 0; i < count; ++i) {
         order[i] = i;

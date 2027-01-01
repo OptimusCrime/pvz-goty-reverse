@@ -16,14 +16,14 @@ namespace {
 constexpr float kNothing = 1e-6f;
 constexpr int kBrightest = 255, kTrianglesPerPiece = 2;
 
-float Difference(float a, float b) { return static_cast<float>(static_cast<double>(a) - b); }
-float Sum(float a, float b) { return static_cast<float>(static_cast<double>(a) + b); }
-float Product(float a, float b) { return static_cast<float>(static_cast<double>(a) * b); }
+float Difference(float a, float b) { return static_cast<float>(static_cast<Real>(a) - b); }
+float Sum(float a, float b) { return static_cast<float>(static_cast<Real>(a) + b); }
+float Product(float a, float b) { return static_cast<float>(static_cast<Real>(a) * b); }
 Point Way(const Point& from, const Point& to) { return {Difference(to.x, from.x), Difference(to.y, from.y)}; }
 Point Across(const Point& way) { return {-way.y, way.x}; }
 float LengthOf(const Point& way) {
-    const float square = static_cast<float>(static_cast<double>(way.x) * way.x + static_cast<double>(way.y) * way.y);
-    return static_cast<float>(std::sqrt(static_cast<double>(square)));
+    const float square = static_cast<float>(static_cast<Real>(way.x) * way.x + static_cast<Real>(way.y) * way.y);
+    return static_cast<float>(std::sqrt(static_cast<Real>(square)));
 }
 }  // namespace
 
@@ -63,7 +63,7 @@ bool Trail_NormalAt(const Trail* trail, int number, Point* result) {
     }
     const float length = LengthOf(edge);
     if (std::fabs(length) < kNothing) return false;
-    *result = {static_cast<float>(static_cast<double>(edge.x) / length), static_cast<float>(static_cast<double>(edge.y) / length)};
+    *result = {static_cast<float>(static_cast<Real>(edge.x) / length), static_cast<float>(static_cast<Real>(edge.y) / length)};
     return true;
 }
 REPLACE(0x52A470, 0, Trail_NormalAt, ecx, eax, esi)
@@ -77,7 +77,7 @@ Edge EdgeAt(const Trail& trail, const Point& place, const Point& normal, float a
     const float alphaOfLength = FloatTrack_Value(&kind.alphaOverLength, along, trail.alphaOverLengthChance), alphaOfTime = FloatTrack_Value(&kind.alphaOverTime, time, trail.alphaOverTimeChance);
     const Point side{Product(Product(normal.x, ofLength), ofTime), Product(Product(normal.y, ofLength), ofTime)}, middle{Sum(trail.shift.x, place.x), Sum(trail.shift.y, place.y)};
     Colour colour = trail.colour;
-    colour.alpha = std::clamp(Rounded(static_cast<float>(static_cast<double>(alphaOfTime) * alphaOfLength * static_cast<float>(trail.colour.alpha))), 0, kBrightest);
+    colour.alpha = std::clamp(Rounded(static_cast<float>(static_cast<Real>(alphaOfTime) * alphaOfLength * static_cast<float>(trail.colour.alpha))), 0, kBrightest);
     return {{Sum(middle.x, side.x), Sum(middle.y, side.y)}, {Difference(middle.x, side.x), Difference(middle.y, side.y)}, along, Color_ToInt(&colour)};
 }
 }  // namespace
@@ -85,7 +85,7 @@ Edge EdgeAt(const Trail& trail, const Point& place, const Point& normal, float a
 // From two places on. The picture is stretched once over the whole length.
 void Trail_Draw(Trail* trail, Graphics* g) {
     if (trail->gone || trail->count < 2) return;
-    const float time = static_cast<float>(static_cast<double>(trail->age) / (trail->duration - 1));
+    const float time = static_cast<float>(static_cast<Real>(trail->age) / (trail->duration - 1));
     Corner triangles[kTrianglesPerPiece * (Trail::kMostPoints - 1)][3] = {};
     const int pieces = trail->count - 1;
     const float length = static_cast<float>(pieces);
@@ -99,7 +99,7 @@ void Trail_Draw(Trail* trail, Graphics* g) {
         const Point before = last;
         Point now{0, 0};
         if (Trail_NormalAt(trail, i + 1, &now)) last = now;  // on a straight line the direction before stays
-        const auto along = [&](int number) { return static_cast<float>(1.0 - number / static_cast<double>(length)); };
+        const auto along = [&](int number) { return static_cast<float>(1.0 - number / static_cast<Real>(length)); };
         const Edge from = EdgeAt(*trail, trail->points[i], before, along(i), time), to = EdgeAt(*trail, trail->points[i + 1], last, along(i + 1), time);
         const auto left = [](const Edge& e) { return Corner{e.left.x, e.left.y, e.along, 1, e.colour}; };
         const auto right = [](const Edge& e) { return Corner{e.right.x, e.right.y, e.along, 0, e.colour}; };

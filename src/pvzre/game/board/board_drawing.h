@@ -57,8 +57,8 @@ inline void DrawFlashing(Graphics* g, int now) {
 }
 // The page moved to a place, and back.
 inline void MoveBy(Graphics* g, int x, int y) {
-    g->x = static_cast<float>(static_cast<double>(x) + g->x);
-    g->y = static_cast<float>(static_cast<double>(y) + g->y);
+    g->x = static_cast<float>(static_cast<Real>(x) + g->x);
+    g->y = static_cast<float>(static_cast<Real>(y) + g->y);
 }
 int Board_ColumnToPixelX(Board* board, int column, int row);
 int Board_ColumnToPixelY(Board* board, int column, int row);

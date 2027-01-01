@@ -139,7 +139,7 @@ bool Particle_ValuesNow(Particle* particle, ParticleLook* look);
 void ParticleSystem_Construct(Particles* system, float x, float y, SystemKind* data, int drawOrder, int kind);
 void ParticleSystem_End(Particles* system);
 
-constexpr double kPerUpdate = 0.01f, kCircleOnce = 6.2831854820251465, kPerDegree = 0.01745329238474369;
+constexpr Real kPerUpdate = 0.01f, kCircleOnce = 6.2831854820251465, kPerDegree = 0.01745329238474369;
 inline int AtLeast(int value, int least) { return value < least ? least : value; }
 inline const EmitterKind& KindOf(const Emitter& e) { return *static_cast<const EmitterKind*>(e.kind); }
 inline ParticlePools& PoolsOf(const Emitter& e) { return *e.system->pools; }

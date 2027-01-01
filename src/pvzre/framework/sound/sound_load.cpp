@@ -145,10 +145,13 @@ REPLACE(0x629280, 8, DSoundManager_LoadAu, ecx, s0, s1)
 // The library that decodes ogg, with files out of the archive.
 namespace {
 constexpr int kWholeFile = -1;
+// As the library calls them; the original's take a place in the file as two halves, which is the same only in 32 bits.
+std::size_t ReadForOgg(void* room, std::size_t size, std::size_t count, SoundFile* file) { return static_cast<std::size_t>(PakFileSound_Read(room, static_cast<int>(size), static_cast<int>(count), file)); }
+int SeekForOgg(SoundFile* file, std::int64_t offset, int from) { return file ? PakFileSound_Seek(file, static_cast<int>(offset), from) : -1; }
 }  // namespace
 
 int DSoundManager_OpenVorbis(SoundFile* file, OggFile* ogg, const char* start, int startLength) {
-    return Ogg_OpenWith(file, ogg, start, startLength, PLACE_OF(0x6280A0, PakFileSound_Read), PLACE_OF(0x628F20, PakFileSound_SeekCallback),
+    return Ogg_OpenWith(file, ogg, start, startLength, PLACE_OF(0x6280A0, ReadForOgg), PLACE_OF(0x628F20, SeekForOgg),
                         PLACE_OF(0x627FB0, PakFileSound_Close), PLACE_OF(0x628060, PakFileSound_Tell));
 }
 REPLACE(0x628F50, 0, DSoundManager_OpenVorbis, s0, s1, s2, s3)

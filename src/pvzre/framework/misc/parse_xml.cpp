@@ -23,9 +23,9 @@ struct Place { TextMap* map; TextNode* node; bool added; };
 struct Pair { Text key, value; };
 inline Place* Attributes_Add(TextMap* map, Place* result, const Pair* pair) { return Same<Place*>(containers::StringMap_Add, map, result, pair); }
 inline Text* Attributes_Named(TextMap* map, const Text* key) { return Same<Text*>(containers::StringMap_FindOrAdd, map, key); }
-inline void Order_Add(void* list, const Place* place) { return Same<void>(containers::NumberPairList_AddLastAgain, list, place); }
+inline void Order_Add(containers::NumberPairList& list, const Place* place) { return Same<void>(containers::NumberPairList_AddLastAgain, &list, place); }
 inline void Attributes_Clear(TextMap* map) { return Same<void>(containers::GameStringMap_Clear, map); }
-inline void Order_Clear(void* list) { return Same<void>(containers::AddressList_ClearThird, list); }
+inline void Order_Clear(containers::NumberPairList& list) { return Same<void>(containers::AddressList_ClearThird, &list); }
 
 // What it complains about, as the original words it.
 constexpr std::uint32_t kUnableToOpen = 0x6FF430, kIllegalLetter = 0x6FF448, kInternalError = 0x6FF45C, kUnexpectedStart = 0x6FF46C, kUnexpectedEnd = 0x6FF488,
@@ -78,7 +78,7 @@ void XMLParser_Init(XmlParser* parser) {
 REPLACE_VOID(0x5F4D00, 0, XMLParser_Init, ecx)
 
 namespace {
-bool AddTo(TextMap& attributes, void* order, const Text* key, const Text* value) {
+bool AddTo(TextMap& attributes, containers::NumberPairList& order, const Text* key, const Text* value) {
     Pair pair;
     String_Copy(&pair.key, key);
     String_Copy(&pair.value, value);
@@ -92,7 +92,7 @@ bool AddTo(TextMap& attributes, void* order, const Text* key, const Text* value)
 }  // namespace
 bool XMLParser_AddAttribute(XmlParser*, XmlElement* element, const Text* key, const Text* value) { return AddTo(element->attributes, element->order, key, value); }
 REPLACE(0x5F4D40, 12, XMLParser_AddAttribute, ecx, s0, s1, s2)
-bool XMLParser_AddAttributeEncoded(XmlParser*, XmlElement* element, const Text* key, const Text* value) { return AddTo(element->attributesAsWritten, element->order + sizeof element->order / 2, key, value); }
+bool XMLParser_AddAttributeEncoded(XmlParser*, XmlElement* element, const Text* key, const Text* value) { return AddTo(element->attributesAsWritten, element->orderAsWritten, key, value); }
 REPLACE(0x5F4E50, 12, XMLParser_AddAttributeEncoded, ecx, s0, s1, s2)
 
 bool XMLParser_OpenFile(XmlParser* parser, const Text* path) {
@@ -366,7 +366,7 @@ bool XMLParser_NextElement(XmlParser* parser, XmlElement* element) {
         Attributes_Clear(&element->attributesAsWritten);
         String_Erase(&element->instruction, 0, kWhole);
         Order_Clear(element->order);
-        Order_Clear(element->order + sizeof element->order / 2);
+        Order_Clear(element->orderAsWritten);
         if (!ElementReader(*parser, *element).Read()) return false;
         if (element->kind != XmlKind::Comment || parser->givesComments) return true;
     }

@@ -150,7 +150,7 @@ struct Particles {
     union {
         struct {
             EffectLink* firstEmitter;         // 0xc
-            char unknown10[0x4];
+            EffectLink* lastEmitter;          // 0x10
             int emitterCount;                 // 0x14
         };
         EffectList emitters;                  // 0xc

@@ -12,7 +12,7 @@ constexpr std::uint32_t kClearEvery = 1000;  // milliseconds
 constexpr int kInaudible = -2000, kSilent = -10000;  // hundredths of a decibel
 constexpr GameTextAt kNoName{0x6EB2E8};
 constexpr WindowsPlace g_clock{0x6D508C};
-void* const g_textFree = reinterpret_cast<void*>(0x401AE0);
+void* const g_textFree = reinterpret_cast<void*>(PLACE_OF(0x401AE0, containers::String_Free));
 constexpr int kFmodClose = 0x14, kSharedPriority = 1;
 
 void Remove(Voice*& place) {
@@ -44,13 +44,13 @@ REPLACE(0x628570, 0, DSoundManager_FindFreeChannel, ecx)
 bool DSoundManager_IsInitialized(SoundManager* manager) { return manager->device != nullptr; }
 REPLACE(0x628660, 0, DSoundManager_IsInitialized, ecx)
 
-int DSoundManager_VolumeToDecibel(SoundManager*, double volume) {
-    const int loudness = static_cast<int>((Library_Logarithm10(volume * 9 + 1) - 1) * 2333);
+int DSoundManager_VolumeToDecibel(SoundManager*, Real volume) {
+    const int loudness = static_cast<int>((Real(Library_Logarithm10(volume * 9 + 1)) - 1) * 2333);
     return loudness < kInaudible ? kSilent : loudness;
 }
 REPLACE(0x628680, 8, DSoundManager_VolumeToDecibel, ecx, s0, s1)
 
-void DSoundManager_SetVolume(SoundManager* manager, double volume) {
+void DSoundManager_SetVolume(SoundManager* manager, Real volume) {
     manager->volume = volume;
     for (int i = 0; i < kVoices; i++)
         if (manager->voices[i]) DSoundInstance_RehupVolume(manager->voices[i]);
@@ -80,7 +80,7 @@ int DSoundManager_GetSoundCount(SoundManager* manager) {
 }
 REPLACE(0x62A050, 0, DSoundManager_GetSoundCount, ecx)
 
-bool DSoundManager_SetBaseVolume(SoundManager* manager, unsigned sound, double volume) {
+bool DSoundManager_SetBaseVolume(SoundManager* manager, unsigned sound, Real volume) {
     if (sound >= kSounds) return false;
     manager->baseVolumes[sound] = volume;
     return true;

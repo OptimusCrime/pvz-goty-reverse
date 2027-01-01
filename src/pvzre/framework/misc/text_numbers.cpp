@@ -48,9 +48,9 @@ REPLACE(0x605D30, 0, String_ToInteger, s0, s1, s2, s3, s4, s5, s6, s7)
 bool WideString_ToInteger(WideText text, int* value) { return ReadGivenInteger<WideText, WideString_Free>(text, value); }
 REPLACE(0x605F00, 0, WideString_ToInteger, s0, s1, s2, s3, s4, s5, s6, s7)
 
-bool String_ToDouble(Text text, double* value) {
-    constexpr double kTenth = 0.1;
-    double number = 0;
+bool String_ToDouble(Text text, Real* value) {
+    constexpr Real kTenth = 0.1;
+    Real number = 0;
     bool good = Length(text) != 0;
     if (good) {
         int i = 0;
@@ -61,7 +61,7 @@ bool String_ToDouble(Text text, double* value) {
         if (i < Length(text)) {
             good = Letters(text)[i] == '.';
             ++i;
-            double weight = kTenth;
+            Real weight = kTenth;
             for (; good && i < Length(text); ++i) {
                 good = isDigit();
                 if (good) number += (Letters(text)[i] - '0') * weight;
@@ -70,7 +70,7 @@ bool String_ToDouble(Text text, double* value) {
         }
         if (good && negative) number = -number;
     }
-    *value = good ? number : 0;
+    *value = good ? number : 0.0_r;
     String_Free(&text);
     return good;
 }

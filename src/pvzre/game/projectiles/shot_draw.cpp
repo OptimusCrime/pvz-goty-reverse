@@ -41,8 +41,8 @@ void Projectile_Draw(Projectile* shot, Graphics* g) {
             Graphics_DrawImageMirrorStretched(g, picture, &to, &part, shot->way == kFliesBack);
         } else {
             const Board* board = shot->board;
-            const float x = static_cast<float>(width * 0.5 + shot->x + board->place.x);
-            const float y = static_cast<float>(static_cast<double>(shot->height) + shot->y + height * 0.5 + board->place.y);
+            const float x = static_cast<float>(width * 0.5_r + shot->x + board->place.x);
+            const float y = static_cast<float>(static_cast<Real>(shot->height) + shot->y + height * 0.5_r + board->place.y);
             float matrix[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
             Matrix_FromScaleAngle(matrix, x, y, shot->angle, look.scale, look.scale);
             Image_DrawTransformed(picture, g, &part, matrix, &g->clip, &g_colourPlain, g->mode);
@@ -50,8 +50,8 @@ void Projectile_Draw(Projectile* shot, Graphics* g) {
     }
     if (shot->attached) {
         GraphicsCopy on(g);
-        on.x = static_cast<float>(static_cast<double>(on.x) - shot->place.x);
-        on.y = static_cast<float>(static_cast<double>(on.y) - shot->place.y);
+        on.x = static_cast<float>(static_cast<Real>(on.x) - shot->place.x);
+        on.y = static_cast<float>(static_cast<Real>(on.y) - shot->place.y);
         if (Attachment* attached = g_effects->attachments->Find(shot->attached)) Attachment_DrawAll(attached, &on, false);
     }
 }
@@ -60,7 +60,7 @@ REPLACE_VOID(0x476570, 4, Projectile_Draw, ecx, s0)
 // On the ground below it, larger and paler for large ones, smaller the higher one flies in an arc.
 void Projectile_DrawShadow(Projectile* shot, Graphics* g) {
     Board* board = shot->board;
-    float x = static_cast<float>(static_cast<double>(shot->x) - shot->place.x), y = static_cast<float>(static_cast<double>(shot->y) - shot->place.y);
+    float x = static_cast<float>(static_cast<Real>(shot->x) - shot->place.x), y = static_cast<float>(static_cast<Real>(shot->y) - shot->place.y);
     const int found = Board_PixelToColumn(board, shot->place.x, shot->place.y);
     const bool raised = board->squares[found > 0 ? found : 0][shot->row] == SquareKind::High;
     if (shot->startedHigh && !raised) y = static_cast<float>(y + 30.0);
@@ -85,10 +85,10 @@ void Projectile_DrawShadow(Projectile* shot, Graphics* g) {
     if (shot->way == 1) {
         const float height = -shot->height;
         const float most = height <= 0 ? 0 : height < 200 ? height : 200;
-        scale = static_cast<float>(static_cast<double>(static_cast<float>(200.0 / (most + 200.0))) * scale);
+        scale = static_cast<float>(static_cast<Real>(static_cast<float>(200.0_r / (most + 200.0_r))) * scale);
     }
-    Image_DrawCellScaled(g, PictureOf(PlantPicture::ShotShadows), x, static_cast<float>(static_cast<double>(shot->shadowY) - shot->y + y), cell, 0,
-                         static_cast<float>(static_cast<double>(scale) * stretch), scale);
+    Image_DrawCellScaled(g, PictureOf(PlantPicture::ShotShadows), x, static_cast<float>(static_cast<Real>(shot->shadowY) - shot->y + y), cell, 0,
+                         static_cast<float>(static_cast<Real>(scale) * stretch), scale);
 }
 REPLACE_VOID(0x476900, 4, Projectile_DrawShadow, eax, s0)
 }  // namespace pvzre

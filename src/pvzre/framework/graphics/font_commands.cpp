@@ -23,7 +23,7 @@ struct CommandParser; struct DataElement; struct ListElement; bool DescParser_Da
 struct CommandParser; struct DataElement;
 bool DescParser_DataToStringVector(CommandParser* parser, const DataElement* element, misc::Row<Text>* texts);
 bool DescParser_DataToIntVector(CommandParser* parser, const DataElement* element, misc::Row<int>* numbers);
-bool DescParser_DataToDoubleVector(CommandParser* parser, const DataElement* element, misc::Row<double>* numbers);
+bool DescParser_DataToDoubleVector(CommandParser* parser, const DataElement* element, misc::Row<Real>* numbers);
 struct CommandParser; struct SingleElement; bool DescParser_DataToInt(CommandParser* parser, const SingleElement* element, int* number);
 struct CommandParser; struct SingleElement; bool DescParser_DataToString(CommandParser* parser, const SingleElement* element, Text* text);
 struct CommandParser; struct ListElement; bool DescParser_Dereference(CommandParser* parser, const ListElement* from, ListElement* to);
@@ -48,7 +48,7 @@ inline bool Parser_DataToInt(FontData* data, const Element* element, int* number
 inline bool Parser_DataToTexts(FontData* data, const Element* element, Row<Text>* texts) { return Same<bool>(DescParser_DataToStringVector, data, element, texts); }
 inline bool Parser_DataToList(FontData* data, const Element* element, Element* list) { return Same<bool>(DescParser_DataToList, data, element, list); }
 inline bool Parser_DataToInts(FontData* data, const Element* element, Row<int>* numbers) { return Same<bool>(DescParser_DataToIntVector, data, element, numbers); }
-inline bool Parser_DataToDoubles(FontData* data, const Element* element, Row<double>* numbers) { return Same<bool>(DescParser_DataToDoubleVector, data, element, numbers); }
+inline bool Parser_DataToDoubles(FontData* data, const Element* element, Row<Real>* numbers) { return Same<bool>(DescParser_DataToDoubleVector, data, element, numbers); }
 
 inline Element* TextElement_Construct(void* room, const Text* text) { return Same<Element*>(SingleDataElement_ConstructText, room, text); }
 inline Element* ListElement_Construct(void* room) { return Same<Element*>(ListDataElement_Construct, room); }
@@ -56,8 +56,8 @@ inline void ListElement_Destruct(Element* element) { return Same<void>(ListDataE
 inline void Elements_AddLast(Row<Element*>* row, Element* const* element) { return Same<void>(containers::AddressVector_AddLast, row, element); }
 inline void Ints_Construct(Row<int>* row) { return Same<void>(containers::IntVector_Construct, row); }
 inline void Ints_Free(Row<int>* row) { return Same<void>(containers::AddressVector_FreeAll, row); }
-inline void Doubles_Construct(Row<double>* row) { return Same<void>(containers::OverlayVector_Construct, row); }
-inline void Doubles_Free(Row<double>* row) { return Same<void>(containers::DoubleVector_Destruct, row); }
+inline void Doubles_Construct(Row<Real>* row) { return Same<void>(containers::OverlayVector_Construct, row); }
+inline void Doubles_Free(Row<Real>* row) { return Same<void>(containers::DoubleVector_Destruct, row); }
 
 inline void Defines_Find(void* map, TreePlace<DefineMap::Node>* found, const Text* name) { return Same<void>(containers::StringIntMap_Find, map, found, name); }
 inline void Defines_Erase(void* map, TreePlace<DefineMap::Node>* after, void* owner, DefineMap::Node* node) { pvzre::containers::StringIntMap_Erase(reinterpret_cast<containers::StringIntMap*>(map), reinterpret_cast<containers::StringIntMap::Place*>(after), containers::PlaceAt<containers::StringIntMap::Place>(owner, node)); }
@@ -434,14 +434,14 @@ constexpr Command kCommands[] = {
 
 // A list of four shares, or a number with the four bytes.
 bool FontData_GetColorFromElement(FontData* data, const Element* element, Colour* colour) {
-    constexpr double kFull = 255;
+    constexpr Real kFull = 255;
     if (!element->isList) {
         int packed = 0;
         if (!ToInteger(element->text, &packed)) return false;
         Color_ConstructFromInt(colour, packed);
         return true;
     }
-    Row<double> shares;
+    Row<Real> shares;
     Doubles_Construct(&shares);
     const bool read = Parser_DataToDoubles(data, element, &shares);
     const bool good = read || shares.Count() != 4;  // a slip of the original: less than four would stop the program

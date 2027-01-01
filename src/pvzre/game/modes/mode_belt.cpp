@@ -54,7 +54,7 @@ float Slowness(const App& app) {
     return 1;
 }
 // The fuller the belt, the longer to the next one.
-double Pause(Bank* bank) {
+Real Pause(Bank* bank) {
     int full = 0;
     while (full < bank->count && bank->packets[full].type != K::None) ++full;
     if (full > 8) return 1000;

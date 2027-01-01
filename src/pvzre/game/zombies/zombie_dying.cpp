@@ -167,7 +167,7 @@ void LeaveAshes(Zombie* z) {
     enum { kOrdinary = 36, kImp, kDigger, kIceMachine, kCatapult, kGiant };  // animations
     float x = static_cast<float>(z->x + 22.0), y = static_cast<float>(z->y - 10.0);
     int kind = kOrdinary;
-    const auto move = [&](double dx, double dy) { x = static_cast<float>(x + dx); y = static_cast<float>(y + dy); };
+    const auto move = [&](Real dx, Real dy) { x = static_cast<float>(x + dx); y = static_cast<float>(y + dy); };
     switch (z->type) {
         case Z::Balloon: move(0, 31); break;
         case Z::Imp: move(-6, 0); kind = kImp; break;
@@ -178,7 +178,7 @@ void LeaveAshes(Zombie* z) {
         default: break;
     }
     Animation* a = App_AddReanim(z->app, x, y, z->drawOrder, kind);
-    a->rate = static_cast<float>(double(Random_Between(0.9f, 1.1f)) * a->rate);
+    a->rate = static_cast<float>(Real(Random_Between(0.9f, 1.1f)) * a->rate);
     if (z->state == ZombieState::DiggerWithoutAxe) Reanim_SetPart(a, "anim_crumble_noaxe");
     else if (z->type == Z::Digger) Reanim_SetPart(a, "anim_crumble");
     else if (IsGiant(z->type) && !z->facesRight) {  // it has thrown the small one
@@ -188,13 +188,13 @@ void LeaveAshes(Zombie* z) {
     if (z->type == Z::Dancer || z->type == Z::BackupDancer) z->size = 1;
     if (z->size != 1) {
         a->scaleX = a->scaleY = z->size;
-        a->moveX = static_cast<float>(20.0 - z->size * 20.0 + a->moveX);
-        a->moveY = static_cast<float>(120.0 - z->size * 120.0 + a->moveY);
+        a->moveX = static_cast<float>(20.0_r - z->size * 20.0_r + a->moveX);
+        a->moveY = static_cast<float>(120.0_r - z->size * 120.0_r + a->moveY);
     }
     if (Zombie_WalksRight(z)) {
         a->scaleX = -z->size;
         a->scaleY = z->size;
-        a->moveX = static_cast<float>(z->size * 60.0 + a->moveX);
+        a->moveX = static_cast<float>(z->size * 60.0_r + a->moveX);
     }
 }
 // Black and still for a while.
@@ -325,7 +325,7 @@ CoinKind PrizeOf(Zombie* z, int x, int y) {
     App& app = *z->app;
     Board* board = z->board;
     if (IsVaseLevel(app) && !VaseBreaker_LastRound(board)) {
-        const int atY = Whole(z->y), atX = Whole(z->x + 75.0);
+        const int atY = Whole(z->y), atX = Whole(z->x + 75.0_r);
         Challenge_RoundPresent(board->challenge, Board_PixelToColumnMin0(board, atX, atY), z->row);
         return CoinKind::None;
     }
@@ -426,7 +426,7 @@ REPLACE_VOID(0x544FB0, 0, Zombie_Remove, ecx)
 void Zombie_DropFlowers(Zombie* zombie) {
     if (Zombie_WalksRight(zombie) || zombie->board->rowKinds[zombie->row] == RowKind::Water) return;
     if (IsOneOf(zombie->type, Z::BobsledTeam, Z::IceMachine, Z::Catapult) || Board_HasRoof(zombie->board)) return;
-    double x = 20, y = 100;
+    Real x = 20, y = 100;
     if (IsOneOf(zombie->type, Z::Football, Z::Dancer, Z::BackupDancer)) x = 180;
     if (zombie->type == Z::Pogo) y = 120;
     if (zombie->type == Z::Balloon) { x += 110; y += 30; }

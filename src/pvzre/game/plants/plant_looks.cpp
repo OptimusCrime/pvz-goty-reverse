@@ -23,7 +23,7 @@ namespace {
 float Between(float from, float to, float time) {
     if (time <= 0) return from;
     if (!(time < 1)) return to;
-    return static_cast<float>((static_cast<double>(to) - from) * time + from);
+    return static_cast<float>((static_cast<Real>(to) - from) * time + from);
 }
 void SetColour(int (&to)[4], Colour colour) { to[0] = colour.red; to[1] = colour.green; to[2] = colour.blue; to[3] = colour.alpha; }
 }  // namespace
@@ -44,17 +44,17 @@ float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int
             if (rocks) time = board->counter;
         }
         if (rocks) {
-            const float place = static_cast<float>(row * 3.1415927410125732 + column * 0.7853981852531433);
-            const float turn = static_cast<float>(static_cast<float>(time * 6.2831854820251465 / 200.0) + static_cast<double>(place));
-            const float wave = static_cast<float>(std::sin(static_cast<double>(turn)));
+            const float place = static_cast<float>(row * 3.1415927410125732_r + column * 0.7853981852531433_r);
+            const float turn = static_cast<float>(static_cast<float>(time * 6.2831854820251465_r / 200.0_r) + static_cast<Real>(place));
+            const float wave = static_cast<float>(std::sin(static_cast<Real>(turn)));
             up = wave + wave;
         }
     }
     if (board && (!plant || !plant->flat)) {
         const Plant* pot = Board_PotAt(board, column, row);
-        if (pot && !pot->flat && type != PlantKind::FlowerPot) up = static_cast<float>(static_cast<double>(Plant_PotHeight(type, 1)) + up);
+        if (pot && !pot->flat && type != PlantKind::FlowerPot) up = static_cast<float>(static_cast<Real>(Plant_PotHeight(type, 1)) + up);
     }
-    const auto plus = [&up](double more) { return static_cast<float>(up + more); };
+    const auto plus = [&up](Real more) { return static_cast<float>(up + more); };
     switch (type) {
         case PlantKind::FlowerPot: return plus(26);
         case PlantKind::LilyPad: return plus(25);
@@ -128,9 +128,9 @@ void Plant_UpdateAnimation(Plant* plant) {
     Animation* body = FindAnimation(app, plant->animations[0]);
     if (!body) return;
     Plant_UpdateColour(plant);
-    float x = plant->shakeX, y = static_cast<float>(static_cast<double>(Plant_DrawOffset(plant, plant->type, plant->board, plant->column, plant->row)) + plant->shakeY);
+    float x = plant->shakeX, y = static_cast<float>(static_cast<Real>(Plant_DrawOffset(plant, plant->type, plant->board, plant->column, plant->row)) + plant->shakeY);
     float width = 1, height = 1;
-    const auto size = [&](float by, double dx, double dy) {
+    const auto size = [&](float by, Real dx, Real dy) {
         width = height = by;
         x = static_cast<float>(x + dx);
         y = static_cast<float>(y + dy);
@@ -139,19 +139,19 @@ void Plant_UpdateAnimation(Plant* plant) {
     if (plant->type == PlantKind::GiantNut) size(2, -76, -64);
     else if (plant->type == PlantKind::CoffeeBean) size(0.8f, 12, 10);
     else if (plant->type == PlantKind::PotatoMine) size(0.8f, 12, 12);
-    if (plant->state == PlantState::BusterEats) y = static_cast<float>(static_cast<double>(Between(0, 30, static_cast<float>((plant->stateTime - 400) / -400.0))) + y);  // eats its way down
+    if (plant->state == PlantState::BusterEats) y = static_cast<float>(static_cast<Real>(Between(0, 30, static_cast<float>((plant->stateTime - 400) / -400.0))) + y);  // eats its way down
     if (plant->wakeTime > 0) {  // stretches while it wakes up
         const float time = static_cast<float>((plant->wakeTime - 70) / -70.0);
         float stretch = 1;
         if (time > 0 && time < 1) {
             const float turn = static_cast<float>(Curve_SCurve(time) * 6.2831854820251465);
-            stretch = static_cast<float>(static_cast<float>(std::sin(static_cast<double>(turn))) * -0.19999998807907104 + 1.0);
+            stretch = static_cast<float>(static_cast<float>(std::sin(static_cast<Real>(turn))) * -0.19999998807907104_r + 1.0_r);
         }
-        height = static_cast<float>(static_cast<double>(stretch) * height);
-        y = static_cast<float>(80.0 - stretch * 80.0 + y);
+        height = static_cast<float>(static_cast<Real>(stretch) * height);
+        y = static_cast<float>(80.0_r - stretch * 80.0_r + y);
     }
     Reanim_Update(body);
-    const auto turnRound = [&] { x = static_cast<float>(width * 80.0 + x); width = -width; };
+    const auto turnRound = [&] { x = static_cast<float>(width * 80.0_r + x); width = -width; };
     if (plant->type == PlantKind::LeftRepeater) turnRound();
     if (plant->pot != -1) {  // in the garden it grows with its age
         const PottedPlant& pot = app->player->pots[plant->pot];
@@ -160,13 +160,13 @@ void Plant_UpdateAnimation(Plant* plant) {
         const float right = pot.age == 1 ? 20.0f : pot.age == 2 ? Between(20, 10, time) : Between(10, 0, time);
         const float down = pot.age == 1 ? 40.0f : pot.age == 2 ? Between(40, 20, time) : Between(20, 0, time);
         const float part = pot.age == 1 ? 0.5f : pot.age == 2 ? Between(0.5f, 0.75f, time) : Between(0.75f, 1, time);
-        x = static_cast<float>(static_cast<double>(right) * width + x);
-        y = static_cast<float>(static_cast<double>(down) * height + y);
-        width = static_cast<float>(static_cast<double>(part) * width);
-        height = static_cast<float>(static_cast<double>(part) * height);
+        x = static_cast<float>(static_cast<Real>(right) * width + x);
+        y = static_cast<float>(static_cast<Real>(down) * height + y);
+        width = static_cast<float>(static_cast<Real>(part) * width);
+        height = static_cast<float>(static_cast<Real>(part) * height);
         const int more = pot.facing == 1 && pot.type == PlantKind::PotatoMine ? -6 : 0;
-        x = static_cast<float>(static_cast<double>(more) + x);
-        y = static_cast<float>(static_cast<double>(ZenGarden_PlantOffset(plant->type, height)) + y);
+        x = static_cast<float>(static_cast<Real>(more) + x);
+        y = static_cast<float>(static_cast<Real>(ZenGarden_PlantOffset(plant->type, height)) + y);
     }
     body->moveX = x;
     body->moveY = y;

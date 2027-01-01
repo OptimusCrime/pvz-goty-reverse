@@ -40,7 +40,7 @@ constexpr int kSignAlone = 200, kSignBefore = 150, kTitleComes = 100;  // update
 constexpr int kDarkens = 50, kChanges = 35;
 constexpr int kFast = 100;  // when a letter leads elsewhere
 
-float Narrow(double value) { return static_cast<float>(value); }
+float Narrow(Real value) { return static_cast<float>(value); }
 
 struct Tinted {  // the pictures drawn meanwhile are as transparent as this
     explicit Tinted(Graphics* g) : g_(g) { Graphics_SetColorizeImages(g, true); }
@@ -92,15 +92,15 @@ void DrawSecondSign(const TitleScreen* title, Graphics* g) {
 // The grass is laid out by a roll that becomes thinner.
 void DrawGrowingBar(const TitleScreen* title, Graphics* g, int top) {
     constexpr float kTurnsFor = 0.94f, kWholeTurn = 6.2831855f;
-    constexpr double kRollHalf = 35;
+    constexpr Real kRollHalf = 35;
     GraphicsCopy page(g);
     Graphics_ClipRect(&page, kBarX, top, static_cast<int>(title->barNow), HeightOf(g_barGrass));
     Graphics_DrawImage(&page, g_barGrass, kBarX, top);
-    const float rolled = Narrow(static_cast<double>(title->barNow) * kTurnsFor);
-    const float angle = Narrow(-static_cast<double>(rolled) / 180.0 * kWholeTurn);
+    const float rolled = Narrow(static_cast<Real>(title->barNow) * kTurnsFor);
+    const float angle = Narrow(-static_cast<Real>(rolled) / 180.0 * kWholeTurn);
     const float scale = Curve_BetweenF(kLinear, 0, title->barFull, title->barNow, 1, 0.5f);
     float matrix[9];
-    Matrix_FromScaleAngle(matrix, Narrow(rolled + 251.0), Narrow(kRollHalf - scale * kRollHalf + (top - 3.0)), angle, scale, scale);
+    Matrix_FromScaleAngle(matrix, Narrow(rolled + 251.0_r), Narrow(kRollHalf - scale * kRollHalf + (top - 3.0_r)), angle, scale, scale);
     const Rect part{0, 0, WidthOf(g_rolledGrass), HeightOf(g_rolledGrass)};
     Image_DrawTransformed(g_rolledGrass, g, &part, matrix, &g->clip, &g_plainWhite, ModeOf(*g));
 }
@@ -147,19 +147,19 @@ void ShowBar(TitleScreen* title, float progress) {
     Put(start, kBarX, kBarWidth, static_cast<int>(title->barFull), kBarHeight);
     start->visible = true;
     float whole = kLongest;
-    if (progress > kNothing) whole = Narrow(static_cast<double>(title->updates) / progress);
-    float rest = Narrow((1.0 - progress) * whole);
+    if (progress > kNothing) whole = Narrow(static_cast<Real>(title->updates) / progress);
+    float rest = Narrow((1.0_r - progress) * whole);
     if (rest <= kShortest) rest = kShortest;
     else if (rest >= kLongest) rest = kLongest;
-    title->barSpeed = Narrow(static_cast<double>(title->barFull) / rest);
+    title->barSpeed = Narrow(static_cast<Real>(title->barFull) / rest);
     title->barFrom = progress < kMostBefore ? progress : kMostBefore;
 }
 // The bar never stands still and never jumps: it hurries after what is loaded.
 void SetSpeed(TitleScreen* title, float share) {
     float hurry = Curve_BetweenF(kLinear, 0, 1, share, 0.0001f, 0.00001f);
-    const float behind = Narrow(static_cast<double>(Curve_BetweenF(kEaseIn, 0, 1, share, 0, title->barFull)) - title->barNow);
+    const float behind = Narrow(static_cast<Real>(Curve_BetweenF(kEaseIn, 0, 1, share, 0, title->barFull)) - title->barNow);
     if (title->ready) hurry = 0.0001f;
-    float speed = Narrow(static_cast<double>(behind) * std::fabs(behind) * hurry + title->barSpeed);
+    float speed = Narrow(static_cast<Real>(behind) * std::fabs(behind) * hurry + title->barSpeed);
     float least = Curve_BetweenF(kLinear, 0, 1, share, 0.2f, 0.01f), most = 2;
     if (title->app->developer) {
         least = 0;
@@ -199,7 +199,7 @@ void AddGrowth(TitleScreen* title, float before) {
     enum { kScaleX = 0, kMoveX = 2, kScaleY = 4, kMoveY = 5 };
     App* const app = title->app;
     float marks[5];
-    for (int i = 0; i < 5; ++i) marks[i] = Narrow(static_cast<double>(title->barFull) * kPlaces[i]);
+    for (int i = 0; i < 5; ++i) marks[i] = Narrow(static_cast<Real>(title->barFull) * kPlaces[i]);
     for (int i = 0; i < 5; ++i) {
         if (!(before < marks[i]) || title->barNow < marks[i]) continue;
         const float x = Narrow(marks[i] + 225.0);
@@ -227,7 +227,7 @@ void UpdateBar(TitleScreen* title) {
     App* const app = title->app;
     const float progress = Narrow(CallVirtual(app, &ProgramTable::GetLoadingThreadProgress));
     if (title->needsWords) ShowBar(title, progress);
-    const float share = Narrow((static_cast<double>(progress) - title->barFrom) / (1.0 - title->barFrom));
+    const float share = Narrow((static_cast<Real>(progress) - title->barFrom) / (1.0_r - title->barFrom));
     Hyperlink* const start = title->start;
     const int left = title->timeLeft, y = left > 10 ? Curve_WholeNumber(60, 10, left, kBarWidth, 534, kEaseIn) : Curve_WholeNumber(10, 0, left, 534, 529, kBounce);
     Put(start, start->place.x, y, static_cast<int>(title->barFull), start->place.height);
@@ -235,15 +235,15 @@ void UpdateBar(TitleScreen* title) {
 
     Effects_Update(app->effects);
     const float before = title->barNow;
-    title->barNow = Narrow(static_cast<double>(before) + title->barSpeed);
+    title->barNow = Narrow(static_cast<Real>(before) + title->barSpeed);
     if (!title->ready) {
-        const double most = title->barFull * static_cast<double>(0.99f);  // the end only when everything is loaded
+        const Real most = title->barFull * static_cast<Real>(0.99f);  // the end only when everything is loaded
         if (title->barNow > most) title->barNow = Narrow(most);
     } else if (title->barNow > title->barFull) {
         Rename(start, GameText(0x6F9994));
         title->barNow = title->barFull;
     }
-    if (title->progress + static_cast<double>(0.01f) < share || title->ready) SetSpeed(title, share);
+    if (title->progress + static_cast<Real>(0.01f) < share || title->ready) SetSpeed(title, share);
     if (!title->ready && (g_loadingEnded ? *g_loadingEnded != 0 : app->loadingEnded)) GetReady(title);
     AddGrowth(title, before);
 }

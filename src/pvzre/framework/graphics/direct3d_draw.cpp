@@ -6,7 +6,7 @@ namespace {
 constexpr float kHalfPixel = 0.5f;  // the card counts from the middle of a pixel
 
 Vertex At(float x, float y, std::uint32_t colour, float u = 0, float v = 0) { return {x, y, 0, 1, colour, 0, u, v}; }
-float Sum(double a, double b) { return static_cast<float>(a + b); }
+float Sum(Real a, Real b) { return static_cast<float>(a + b); }
 }  // namespace
 
 // Piece by piece, unturned.
@@ -38,7 +38,7 @@ REPLACE_VOID(0x56A940, 20, D3DInterface_BltTexture, ecx, s0, s1, s2, s3, s4)
 void D3DInterface_BltTransformedTexture(const TextureData* data, void* device, const Matrix3* matrix, const Rect* part, const Colour* colour, const Rect* clip, float x, float y, bool aboutMiddle) {
     const int left = part->x, right = left + part->width, top = part->y, bottom = top + part->height;
     const float startX = aboutMiddle ? static_cast<float>(-part->width / 2.0) : 0.0f, startY = aboutMiddle ? static_cast<float>(-part->height / 2.0) : 0.0f;
-    const double half = aboutMiddle ? 0 : kHalfPixel;
+    const Real half = aboutMiddle ? 0 : kHalfPixel;
     const std::uint32_t packed = Packed(*colour);
     if (left >= right || top >= bottom) return;
     float toY = startY;
@@ -102,7 +102,7 @@ void D3DInterface_BltClipF(D3DInterface* card, PixelImage* image, float x, float
 REPLACE_VOID(0x56D4E0, 28, D3DInterface_BltClipF, ecx, s0, s1, s2, s3, s4, s5, s6)
 
 void D3DInterface_StretchBlt(D3DInterface* card, PixelImage* image, const Rect* to, const Rect* part, const Rect* clip, const Colour* colour, DrawMode mode, bool fast, bool mirrored) {
-    const float scaleX = static_cast<float>(static_cast<double>(to->width) / part->width), scaleY = static_cast<float>(static_cast<double>(to->height) / part->height);
+    const float scaleX = static_cast<float>(static_cast<Real>(to->width) / part->width), scaleY = static_cast<float>(static_cast<Real>(to->height) / part->height);
     Matrix3 matrix;
     Matrix3_Construct(&matrix);
     if (mirrored) Matrix3_Translate(&matrix, static_cast<float>(-part->width), 0);
@@ -112,7 +112,7 @@ void D3DInterface_StretchBlt(D3DInterface* card, PixelImage* image, const Rect* 
 }
 REPLACE_VOID(0x56D540, 32, D3DInterface_StretchBlt, ecx, s0, s1, s2, s3, s4, s5, s6, s7)
 
-void D3DInterface_BltRotated(D3DInterface* card, PixelImage* image, float x, float y, const Rect* clip, const Colour* colour, DrawMode mode, double angle, float middleX, float middleY, const Rect* part) {
+void D3DInterface_BltRotated(D3DInterface* card, PixelImage* image, float x, float y, const Rect* clip, const Colour* colour, DrawMode mode, Real angle, float middleX, float middleY, const Rect* part) {
     Matrix3 matrix;
     Matrix3_Construct(&matrix);
     Matrix3_Translate(&matrix, -middleX, -middleY);
@@ -147,7 +147,7 @@ void D3DInterface_BltTransformed(D3DInterface* card, PixelImage* image, const Re
 REPLACE_VOID(0x56D6D0, 40, D3DInterface_BltTransformed, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
 
 // The last pixel of a line is not drawn by the card: a third point half a pixel on brings it.
-void D3DInterface_DrawLine(D3DInterface* card, double x1, double y1, double x2, double y2, const Colour* colour, DrawMode mode) {
+void D3DInterface_DrawLine(D3DInterface* card, Real x1, Real y1, Real x2, Real y2, const Colour* colour, DrawMode mode) {
     if (!D3DInterface_BeginDraw(card)) return;
     D3DInterface_SetDrawMode(card, mode, nullptr, nullptr);
     const std::uint32_t packed = Packed(*colour);

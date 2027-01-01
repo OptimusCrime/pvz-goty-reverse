@@ -7,23 +7,23 @@
 
 namespace pvzre {
 struct Line {
-    double startX, startY, endX, endY;
-    double Across() const { return endX - startX; }
-    double Down() const { return endY - startY; }
+    Real startX, startY, endX, endY;
+    Real Across() const { return endX - startX; }
+    Real Down() const { return endY - startY; }
     void TurnRound() { std::swap(startX, endX), std::swap(startY, endY); }
 };
-inline int Whole(double v) { return static_cast<int>(v); }
+inline int Whole(Real v) { return static_cast<int>(v); }
 
 // Whether a start between two points counts in the steps. The original's copies differ: adding onto 32 bits forgot it, and half clear lines there take the wrong side.
 enum class LineStart { ignored, shortSide, alwaysAcross };
 
 // Walks the longer side point by point; a whole number tells when the shorter one is due. It ends where the box around the line ends.
 template <LineStart start, class Word, class Sum> void WalkLine(const SurfaceGround<Word>& ground, Line line, const Sum& sum) {
-    const double left = line.endX > line.startX ? line.startX : line.endX, right = line.endX < line.startX ? line.startX : line.endX;
-    const double top = line.endY > line.startY ? line.startY : line.endY, bottom = line.endY < line.startY ? line.startY : line.endY;
-    double across = line.Across(), down = line.Down();
+    const Real left = line.endX > line.startX ? line.startX : line.endX, right = line.endX < line.startX ? line.startX : line.endX;
+    const Real top = line.endY > line.startY ? line.startY : line.endY, bottom = line.endY < line.startY ? line.startY : line.endY;
+    Real across = line.Across(), down = line.Down();
     const bool isFlat = std::fabs(across) > std::fabs(down);
-    double &longSide = isFlat ? across : down, &shortSide = isFlat ? down : across;
+    Real &longSide = isFlat ? across : down, &shortSide = isFlat ? down : across;
     if (longSide < 0) {
         longSide = -longSide, shortSide = -shortSide;
         line.TurnRound();
@@ -34,11 +34,11 @@ template <LineStart start, class Word, class Sum> void WalkLine(const SurfaceGro
     Word* at = ground.At(Whole(line.startX), Whole(line.startY));
     *at = sum(*at);
     at += longStep;
-    const double longStart = isFlat ? line.startX : line.startY, shortStart = isFlat ? line.startY : line.startX, longEnd = isFlat ? line.endX : line.endY;
+    const Real longStart = isFlat ? line.startX : line.startY, shortStart = isFlat ? line.startY : line.startX, longEnd = isFlat ? line.endX : line.endY;
     int due = Whole(2.0 * shortSide - longSide);
     const int whenDue = Whole((shortSide - longSide) * 2.0), whenNot = Whole(2.0 * shortSide);
     if (start != LineStart::ignored) {
-        const double counted = start == LineStart::alwaysAcross ? line.startX : shortStart;
+        const Real counted = start == LineStart::alwaysAcross ? line.startX : shortStart;
         due = Whole((counted - Whole(counted)) * whenNot + due);
     }
     int across1 = Whole(longStart + 1.0), across2 = Whole(shortStart);
@@ -54,7 +54,7 @@ template <LineStart start, class Word, class Sum> void WalkLine(const SurfaceGro
     }
 }
 
-constexpr double kShareOne = 65536.0;  // shares and slopes are whole numbers with 16 bits behind the point
+constexpr Real kShareOne = 65536.0;  // shares and slopes are whole numbers with 16 bits behind the point
 
 // Downwards; each step along the longer side is shared by two neighbours. `mix(ground, share)`: share 0 to 255 of the line's colour.
 // Both ends in one pixel: the original does not end then, and nor does this. No caller draws such lines.
@@ -64,12 +64,12 @@ template <class Word, class Mix> void WalkSmoothLine(const SurfaceGround<Word>& 
     const int endX = Whole(line.endX), endY = Whole(line.endY);
     int across = endX - x;
     const int down = endY - y;
-    double slopeAcross = line.Across();
-    const double slopeDown = line.Down();
+    Real slopeAcross = line.Across();
+    const Real slopeDown = line.Down();
     int turn = 1;
     if (across < 0) across = -across, slopeAcross = -slopeAcross, turn = -1;
-    const auto cut = [](double v) { return static_cast<std::uint32_t>(static_cast<std::int64_t>(v)); };
-    std::uint32_t share = cut(std::fabs(line.startY - y) * std::fabs(line.startX - x) * kShareOne);
+    const auto cut = [](Real v) { return static_cast<std::uint32_t>(static_cast<std::int64_t>(v)); };
+    std::uint32_t share = cut(Real(std::fabs(line.startY - y)) * std::fabs(line.startX - x) * kShareOne);
     const auto put = [&](Word* at, std::uint32_t part) { *at = mix(*at, alpha == 255 ? part : part * (alpha + 1) >> 8); };
     const auto below = [&] { return share >> 8 & 0xFF; };
     const bool isFlat = across >= down;

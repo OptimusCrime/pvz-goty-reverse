@@ -52,7 +52,7 @@ void Throw(Projectile* shot, const Plant* plant, Zombie* target, int x, int y) {
     if (target) {
         Rect body;
         Zombie_HitBox(&body, target);
-        across = static_cast<float>(static_cast<double>(Zombie_XAfter(target, 50)) - x - 30.0);
+        across = static_cast<float>(static_cast<Real>(Zombie_XAfter(target, 50)) - x - 30.0);
         down = Whole(body.y - y);
         if (target->state == ZombieState::DolphinRides) across = static_cast<float>(across - 60.0);
         if (target->type == ZombieKind::Pogo && target->facesRight) across = static_cast<float>(across - 60.0);
@@ -65,7 +65,7 @@ void Throw(Projectile* shot, const Plant* plant, Zombie* target, int x, int y) {
     shot->way = 1;
     shot->speedX = static_cast<float>(across / 120.0);
     shot->speedY = 0;
-    shot->speedHeight = static_cast<float>(down / 120.0 - 7.0);
+    shot->speedHeight = static_cast<float>(down / 120.0_r - 7.0_r);
     shot->gravity = 0.115f;
 }
 }  // namespace
@@ -132,7 +132,7 @@ void Plant_LaunchCob(Plant* plant, int x, int y) {
     plant->state = PlantState::CannonFires;
     plant->shotTime = 206;
     Plant_PlayTrack(plant, "anim_shooting", kHold, 12, 20);
-    plant->targetX = static_cast<int>(x - 47.0);
+    plant->targetX = static_cast<int>(x - 47.0_r);
     plant->targetY = y;
     AnimationTrack& cob = TrackOf(BodyOf(plant), "CobCannon_cob");
     cob.colour[0] = g_colourPlain.red;

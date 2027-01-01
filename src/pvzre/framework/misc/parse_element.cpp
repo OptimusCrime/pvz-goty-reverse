@@ -9,10 +9,6 @@ using AttributeOrder = containers::NumberPairList;  // pairs of addresses: the m
 namespace {
 inline TextMap* Attributes_Construct(TextMap* map) { return Same<TextMap*>(containers::GameStringMap_ConstructAgain, map); }
 inline void Attributes_FreeAll(TextMap* map) { return Same<void>(containers::GameStringMap_FreeAll, map); }
-
-struct Orders { AttributeOrder asRead, asWritten; };
-static_assert(In32Bits(sizeof(Orders) == sizeof(XmlElement::order)));
-Orders& OrdersOf(XmlElement* element) { return *reinterpret_cast<Orders*>(element->order); }
 }  // namespace
 
 AttributeOrder* AttributeList_Construct(AttributeOrder* order) {
@@ -25,16 +21,16 @@ XmlElement* XmlElement_Construct(XmlElement* element) {
     for (Text* text : {&element->section, &element->value, &element->valueAsWritten, &element->instruction}) String_ConstructEmpty(text);
     Attributes_Construct(&element->attributes);
     Attributes_Construct(&element->attributesAsWritten);
-    AttributeList_Construct(&OrdersOf(element).asRead);
-    AttributeList_Construct(&OrdersOf(element).asWritten);
+    AttributeList_Construct(&element->order);
+    AttributeList_Construct(&element->orderAsWritten);
     return element;
 }
 REPLACE(0x447FF0, 4, XmlElement_Construct, s0)
 
 // Everything in the opposite order.
 void XmlElement_Destruct(XmlElement* element) {
-    OrdersOf(element).asWritten.Destruct();
-    OrdersOf(element).asRead.Destruct();
+    element->orderAsWritten.Destruct();
+    element->order.Destruct();
     for (TextMap* map : {&element->attributesAsWritten, &element->attributes}) {
         Attributes_FreeAll(map);
         Library_Delete(map->owner);

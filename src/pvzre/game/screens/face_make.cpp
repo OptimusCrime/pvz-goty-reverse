@@ -276,8 +276,8 @@ void ZombatarDialog_Draw(ZombatarDialog* dialog, Graphics* g) {
         Paper_ClearClip(g);
         PaperCopy own(g);
         const Zombie& zombie = *dialog->zombie;
-        own.x = static_cast<float>(static_cast<double>(zombie.place.x) + own.x);
-        own.y = static_cast<float>(static_cast<double>(zombie.place.y) + own.y);
+        own.x = static_cast<float>(static_cast<Real>(zombie.place.x) + own.x);
+        own.y = static_cast<float>(static_cast<Real>(zombie.place.y) + own.y);
         Zombie_Draw(dialog->zombie, &own);
     }
     if (!dialog->screen) return;

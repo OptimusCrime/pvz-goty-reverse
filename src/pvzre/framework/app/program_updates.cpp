@@ -7,6 +7,7 @@
 #include "framework/library.h"
 
 namespace pvzre {
+int SexyAppBase_EnumWindowsForMove(std::uint32_t window, int putsBack);
 using namespace misc;
 using namespace windows;
 struct WidgetManager; bool WidgetManager_UpdateFrame(WidgetManager* manager);
@@ -24,7 +25,7 @@ inline void WindowManager_GotFocus(WindowManager* windows) { return Same<void>(W
 inline void WindowManager_LostFocus(WindowManager* windows) { return Same<void>(WidgetManager_LostFocus, windows); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
 const bool& g_halted = GameVariable<const bool>(0x731CCB);  // while a recording is played: P
-constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0;
+const std::uintptr_t kPlacesOfWindows = CALLBACK_OF(0x5CD2B0, SexyAppBase_EnumWindowsForMove);
 struct WindowPlace { std::uint32_t size = sizeof(WindowPlace), flags, shown, rest[8]; };
 constexpr std::uint32_t kIsMinimized = 2;
 constexpr int kNormal = 1, kRestore = 9;
@@ -40,11 +41,11 @@ void SexyAppBase_ForgetLateTime(Program* program, bool alsoHoldBack) {
 REPLACE_VOID(0x5CD4C0, 4, SexyAppBase_ForgetLateTime, ecx, s0)
 // What went by since the last pass, for the updates; 200 ms are the most.
 void SexyAppBase_CountTime(Program* program) {
-    constexpr double kMost = 200;
+    constexpr Real kMost = 200;
     const std::uint32_t now = Call<std::uint32_t>(kTime);
     if (program->lastTime != 0) {
         const int passed = static_cast<int>(now - program->lastTime);
-        const double late = passed + program->late;
+        const Real late = passed + program->late;
         program->late = late < kMost ? late : kMost;
         if (program->holdBack > 0) program->holdBack = program->holdBack - passed > 0 ? program->holdBack - passed : 0;
     }
@@ -198,11 +199,11 @@ void SexyAppBase_WaitForLoadingThread(Program* program) {
     while (const_cast<volatile bool&>(program->loadingStarted) && !const_cast<volatile bool&>(program->loadingEnded)) Call<void>(kSleep, kPause);
 }
 REPLACE_VOID(0x5CEAB0, 0, SexyAppBase_WaitForLoadingThread, ecx)
-double SexyAppBase_GetLoadingThreadProgress(Program* program) {
+Real SexyAppBase_GetLoadingThreadProgress(Program* program) {
     if (program->loaded) return 1;
     if (!program->loadingStarted || program->loadingSteps == 0) return 0;
-    const double part = static_cast<double>(program->loadingDone) / program->loadingSteps;
-    return part < 1 ? part : 1;
+    const Real part = static_cast<Real>(program->loadingDone) / program->loadingSteps;
+    return part < 1 ? part : 1.0_r;
 }
 REPLACE(0x5D1EA0, 0, SexyAppBase_GetLoadingThreadProgress, ecx)
 

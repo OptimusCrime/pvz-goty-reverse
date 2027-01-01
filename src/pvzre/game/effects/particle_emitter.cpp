@@ -44,7 +44,7 @@ void Emitter_SpawnDue(Emitter* emitter) {
     const EmitterKind& kind = KindOf(by);
     const float due = static_cast<float>(ValueOf(kind.rate, by.time, by.rateChance) * kPerUpdate + e.spawnRest);
     int count = Whole(due);
-    e.spawnRest = static_cast<float>(static_cast<double>(due) - count);
+    e.spawnRest = static_cast<float>(static_cast<Real>(due) - count);
     const int alive = e.particles.count, least = WholeValueOf(kind.leastAlive, by.time, by.leastAliveChance);
     if (least >= 0 && count < least - alive) count = least - alive;
     const int most = WholeValueOf(kind.mostAlive, by.time, by.mostAliveChance);
@@ -75,7 +75,7 @@ void Emitter_Update(Emitter* emitter) {
         const Emitter* to = PoolsOf(e).emitters.Find(e.fadesTo);
         if (!to || to->gone) over = true;
     }
-    e.time = static_cast<float>(static_cast<double>(e.age) / (duration - 1));
+    e.time = static_cast<float>(static_cast<Real>(e.age) / (duration - 1));
     for (int i = 0; i < kind.systemFieldCount; ++i) Emitter_ApplyField(&kind.systemFields[i], emitter, i, e.time);
     EachParticle(emitter, [&](Particle& p) { if (!Particle_Update(&p, emitter)) Particle_Remove(&p, emitter); });
     Emitter_SpawnDue(emitter);
@@ -112,14 +112,14 @@ REPLACE_VOID(0x525A80, 0, Emitter_FreeParticles, edx)
 // Moves it, with its particles unless they shall stay behind.
 void Emitter_SetPosition(Emitter* emitter, float x, float y) {
     constexpr float kNothing = 1e-6f;
-    const float moveX = static_cast<float>(static_cast<double>(x) - emitter->x), moveY = static_cast<float>(static_cast<double>(y) - emitter->y);
+    const float moveX = static_cast<float>(static_cast<Real>(x) - emitter->x), moveY = static_cast<float>(static_cast<Real>(y) - emitter->y);
     if (std::fabs(moveX) < kNothing && std::fabs(moveY) < kNothing) return;
     emitter->x = x;
     emitter->y = y;
     if (KindOf(*emitter).flags & kParticlesStay) return;
     EachParticle(emitter, [&](Particle& p) {
-        p.x = static_cast<float>(static_cast<double>(p.x) + moveX);
-        p.y = static_cast<float>(static_cast<double>(p.y) + moveY);
+        p.x = static_cast<float>(static_cast<Real>(p.x) + moveX);
+        p.y = static_cast<float>(static_cast<Real>(p.y) + moveY);
     });
 }
 REPLACE_VOID(0x526C00, 8, Emitter_SetPosition, edx, s0, s1)

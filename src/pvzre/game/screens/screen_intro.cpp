@@ -153,27 +153,27 @@ void Intro_AddStreetZombie(Intro* intro, ZombieKind kind, int column, int row) {
     if (odd == 1) zombie->y = static_cast<float>(line + 30.0);
     if (ducky) Reanim_SetGroupByPrefix(&app->effects->animations->block[zombie->animation & 0xFFFF], g_groupOfRing, 0);
     if (IsOneOf(intro->board->scene, Scene::Roof, Scene::RoofNight)) {
-        zombie->y = static_cast<float>(static_cast<double>(zombie->y) - (2 * row + 30 - 7 * column));
+        zombie->y = static_cast<float>(static_cast<Real>(zombie->y) - (2 * row + 30 - 7 * column));
         zombie->x = static_cast<float>(zombie->x - 5.0);
     }
     if (shown == ZombieKind::IceMachine) {
         zombie->y = static_cast<float>(zombie->y - 10.0);
         zombie->x = static_cast<float>(zombie->x - 30.0);
     } else if (IsSmallZombieLevel(*app)) {
-        zombie->y = static_cast<float>(static_cast<double>(zombie->y) + (RandomBelow(50) - 25));
-        zombie->x = static_cast<float>(static_cast<double>(zombie->x) + (RandomBelow(50) - 25));
+        zombie->y = static_cast<float>(static_cast<Real>(zombie->y) + (RandomBelow(50) - 25));
+        zombie->x = static_cast<float>(static_cast<Real>(zombie->x) + (RandomBelow(50) - 25));
     } else if (IsBig(shown)) {
-        zombie->x = static_cast<float>(static_cast<double>(zombie->x) + (RandomBelow(15) - 20));
+        zombie->x = static_cast<float>(static_cast<Real>(zombie->x) + (RandomBelow(15) - 20));
     } else {
         // At the lower edge the buttons are to stay free, once there are any.
-        if (row != 4 || !(App_KnowsAlmanac(app) || App_KnowsStore(app))) zombie->y = static_cast<float>(static_cast<double>(zombie->y) + RandomBelow(15));
-        zombie->x = static_cast<float>(static_cast<double>(zombie->x) + RandomBelow(15));
+        if (row != 4 || !(App_KnowsAlmanac(app) || App_KnowsStore(app))) zombie->y = static_cast<float>(static_cast<Real>(zombie->y) + RandomBelow(15));
+        zombie->x = static_cast<float>(static_cast<Real>(zombie->x) + RandomBelow(15));
     }
     zombie->drawOrder = 2 * (odd + 2 * row + 150000);
     if (shown == ZombieKind::Bungee) {
         zombie->drawOrder = 200000;
         zombie->row = 0;
-        zombie->x = static_cast<float>(column * 50.0 + 950.0);
+        zombie->x = static_cast<float>(column * 50.0_r + 950.0_r);
         zombie->y = 50.0f;
     } else if (shown == ZombieKind::BobsledTeam) {
         zombie->x = 1105.0f;

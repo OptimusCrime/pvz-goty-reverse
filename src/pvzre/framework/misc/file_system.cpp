@@ -110,7 +110,7 @@ REPLACE(0x606870, 0, File_DeleteTree, s0)
 
 // Lets every user of the computer change this file or folder. Older versions of Windows do not have it: then nothing happens.
 bool File_AllowAllAccess(const Text* path) {
-    constexpr std::uint32_t kAllRights = 0x1FFFFF, kSetAccess = 2, kFilesAndFoldersInside = 3, kDescriptorVersion = 1, kDescriptorSize = 0x14, kAccessPart = 4;
+    constexpr std::uint32_t kAllRights = 0x1FFFFF, kSetAccess = 2, kFilesAndFoldersInside = 3, kDescriptorVersion = 1, kDescriptorSize = sizeof(void*) == 8 ? 0x28 : 0x14, kAccessPart = 4;
     struct Entry { std::uint32_t rights, mode, inheritance; void* several; int operation, form, type; void* who; };
     struct Authority { std::uint8_t value[6]; };
     enum : int { SetSecurity, SetList, InitDescriptor, MakeUser, MakeList, FreeUser, kFunctions };
@@ -121,7 +121,7 @@ bool File_AllowAllAccess(const Text* path) {
     bool all = true, good = false;
     for (int i = 0; i < kFunctions; ++i) all &= (functions[i] = windows::Call<void*>(windows::kFunctionOfLibrary, library, kNames[i])) != nullptr;
     if (all) {
-        const auto call = [&](int which, auto... arguments) { return CallLibrary<int>(functions, 4 * which, arguments...); };
+        const auto call = [&](int which, auto... arguments) { return CallLibrary<int>(functions, kOldAddress * which, arguments...); };
         void* everyone = nullptr;
         const Authority world{{0, 0, 0, 0, 0, 1}};
         if (call(MakeUser, &world, 1, 0, 0, 0, 0, 0, 0, 0, 0, &everyone)) {

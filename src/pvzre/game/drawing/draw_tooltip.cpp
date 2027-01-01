@@ -89,10 +89,10 @@ void ToolTip_Draw(ToolTip* tip, Graphics* g) {
     if (!texts.shown) return;
     int x = texts.x, y = texts.y;
     if (texts.centredOnX) x -= texts.width / 2;
-    if (static_cast<double>(texts.least) - g->x > x) x = texts.least - Whole(g->x);
-    else if (static_cast<double>(x + texts.width) + g->x > kScreenWidth) x = kScreenWidth - Whole(g->x) - texts.width;
+    if (static_cast<Real>(texts.least) - g->x > x) x = texts.least - Whole(g->x);
+    else if (static_cast<Real>(x + texts.width) + g->x > kScreenWidth) x = kScreenWidth - Whole(g->x) - texts.width;
     if (-g->y > y) y = Whole(-g->y);
-    else if (texts.most < static_cast<double>(y + texts.height) + g->y) y = texts.most - Whole(g->y) - texts.height;
+    else if (texts.most < static_cast<Real>(y + texts.height) + g->y) y = texts.most - Whole(g->y) - texts.height;
     const Colour paper{kFull, kFull, 200, kFull};
     Graphics_SetColor(g, &paper);
     Graphics_FillRect(g, x, y, texts.width, texts.height);

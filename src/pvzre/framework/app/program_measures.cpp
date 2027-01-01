@@ -14,7 +14,7 @@ std::int64_t PerfTimer_GetCPUSpeed();
 namespace {
 struct TimeMark { const char* name; int unused; std::int64_t at; bool begins; };  // in steps of the processor's clock
 struct MarkList { void* owner; TimeMark* first; TimeMark* behind; TimeMark* room; int Count() const { return static_cast<int>(behind - first); } };
-struct PartTimes { const char* name; int unused; std::int64_t begun, steps; double time, longest; int depth, calls; };
+struct PartTimes { const char* name; int unused; std::int64_t begun, steps; Real time, longest; int depth, calls; };
 static_assert(In32Bits(sizeof(TimeMark) == 0x18 && sizeof(PartTimes) == sizeof(containers::TimingRecord)));
 
 containers::TimingMap& g_parts = GameVariable<containers::TimingMap>(0x7E2D18);
@@ -23,17 +23,17 @@ int& g_markCount = GameVariable<int>(0x731D6C);
 int& g_markDepth = GameVariable<int>(0x731D68);
 std::uint64_t& g_begun = GameVariable<std::uint64_t>(0x731328);
 std::uint64_t& g_ownSteps = GameVariable<std::uint64_t>(0x731330);  // what measuring itself took
-double& g_timeOfAll = GameVariable<double>(0x731D60);
+Real& g_timeOfAll = GameVariable<Real>(0x731D60);
 bool& g_isMeasuring = GameVariable<bool>(0x731D4D);
 
 PartTimes& TimesAt(const containers::TimingMap::Place& place) { return reinterpret_cast<PartTimes&>(*place.Get()); }
-int DigitsFor(double time) {
-    constexpr double kShort = 0.01f;
+int DigitsFor(Real time) {
+    constexpr Real kShort = 0.01f;
     return time < kShort ? 6 : 3;
 }
-double Milliseconds(double steps, std::int64_t stepsInSecond) {
-    constexpr double kInSecond = 1000.0;
-    return steps * kInSecond / static_cast<double>(stepsInSecond);
+Real Milliseconds(Real steps, std::int64_t stepsInSecond) {
+    constexpr Real kInSecond = 1000.0;
+    return steps * kInSecond / static_cast<Real>(stepsInSecond);
 }
 }  // namespace
 
@@ -52,7 +52,7 @@ void Perf_AddRecord(const TimeMark* mark) {
     if (--part.depth != 0) return;
     const std::int64_t steps = mark->at - part.begun;
     part.steps += steps;
-    if (static_cast<double>(steps) > part.longest) part.longest = static_cast<double>(steps);
+    if (static_cast<Real>(steps) > part.longest) part.longest = static_cast<Real>(steps);
 }
 REPLACE_VOID(0x5FCE00, 0, Perf_AddRecord, s0)
 
@@ -83,10 +83,10 @@ void Perf_End() {
     Perf_CollateRecords();
     g_isMeasuring = false;
     const std::int64_t stepsInSecond = PerfTimer_GetCPUSpeed();
-    g_timeOfAll = Milliseconds(static_cast<double>(static_cast<std::int64_t>(now - g_begun - g_ownSteps)), stepsInSecond);
+    g_timeOfAll = Milliseconds(static_cast<Real>(static_cast<std::int64_t>(now - g_begun - g_ownSteps)), stepsInSecond);
     for (auto place = g_parts.Begin(); !place.IsAt(g_parts.End()); place.Next()) {
         PartTimes& part = TimesAt(place);
-        part.time = Milliseconds(static_cast<double>(part.steps), stepsInSecond);
+        part.time = Milliseconds(static_cast<Real>(part.steps), stepsInSecond);
         part.longest = Milliseconds(part.longest, stepsInSecond);
     }
 }
@@ -97,14 +97,14 @@ REPLACE(0x5FD120, 0, Perf_IsOn, ecx)
 
 Text* Perf_GetResults(Text* result) {
     constexpr int kRoom = 0x200;
-    constexpr double kPercent = 100.0;
+    constexpr Real kPercent = 100.0;
     char line[kRoom];
     LocalText words;
     Library_PrintReal(line, "Total Time: %.2f\n", g_timeOfAll);
     String_AppendC(&words, line);
     for (auto place = g_parts.Begin(); !place.IsAt(g_parts.End()); place.Next()) {
         const PartTimes& part = TimesAt(place);
-        const double mean = part.time / part.calls;
+        const Real mean = part.time / part.calls;
         Library_PrintPart(line, "%s (%d calls, %.2f%% time): %.*f (%.*f avg, %.*f longest)\n", part.name, part.calls, part.time / g_timeOfAll * kPercent, DigitsFor(part.time), part.time, DigitsFor(mean), mean, DigitsFor(part.longest), part.longest);
         String_AppendC(&words, line);
     }

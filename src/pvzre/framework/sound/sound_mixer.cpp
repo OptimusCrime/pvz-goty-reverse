@@ -12,15 +12,17 @@ constexpr GamePlace<void> g_mixerCalls{0x6D5410};
 enum MixerCall : int { kOpen = 0, kControls = 4, kRead = 8, kLine = 0xC, kClose = 0x10, kAbilities = 0x18, kWrite = 0x1C };
 constexpr std::uint32_t kWaveLine = 0x1008, kLoudness = 0x50030001;  // the line of the program's sound, the kind of control
 constexpr int kLineByKind = 3, kOneControlByKind = 2;
-constexpr double kFullLoudness = 65535;
+constexpr Real kFullLoudness = 65535;
 
-// The records of the mixer, as Windows wants them.
-struct Line { std::uint32_t size, unused[2], id, unused2[2], kind, unused3[35]; };
-static_assert(sizeof(Line) == 0xA8);
+// The records of the mixer, as Windows wants them: without room between the fields, also in 64 bits.
+#pragma pack(push, 1)
+struct Line { std::uint32_t size, unused[2], id, state; void* user; std::uint32_t kind, unused3[35]; };
+static_assert(In32Bits(sizeof(Line) == 0xA8));
 struct Control { std::uint32_t size, id, unused[35]; };
 static_assert(sizeof(Control) == 0x94);
 struct Controls { std::uint32_t size, line, kind, count, controlSize; Control* controls; };
-struct Details { std::uint32_t size, control, channels, items, itemSize; std::uint32_t* values; };
+struct Details { std::uint32_t size, control, channels; std::uintptr_t items; std::uint32_t itemSize; std::uint32_t* values; };
+#pragma pack(pop)
 
 // The control for the loudness of what the program plays.
 struct Mixer {
@@ -57,7 +59,7 @@ inline void Pieces_Destruct(PieceTree* pieces) { return Same<void>(containers::B
 inline void FmodPieces_Destruct(PieceTree* pieces) { return Same<void>(containers::FmodMusicMap_FreeAll, pieces); }
 MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file);
 
-double DSoundManager_GetMasterVolume(SoundManager*) {
+Real DSoundManager_GetMasterVolume(SoundManager*) {
     Mixer mixer;
     mixer.Read();
     mixer.Close();
@@ -65,7 +67,7 @@ double DSoundManager_GetMasterVolume(SoundManager*) {
 }
 REPLACE_VOID(0x62B110, 0, DSoundManager_GetMasterVolume, ecx)
 
-void DSoundManager_SetMasterVolume(SoundManager*, double volume) {
+void DSoundManager_SetMasterVolume(SoundManager*, Real volume) {
     Mixer mixer;
     mixer.value = static_cast<std::uint32_t>(static_cast<std::int64_t>(kFullLoudness * volume));
     mixer.Write();
@@ -97,7 +99,7 @@ void Take(void*& library, std::uintptr_t users, int size, Load load, int file, i
     constexpr int kStopSign = 0x10;
     CallLibrary<int>(countUp, 0, &GameVariable<int>(users));
     if (library) return;
-    void* block = Library_New(size);
+    void* block = Library_New(size / kOldAddress * sizeof(void*));  // almost all of it addresses of functions
     library = block ? load(static_cast<MusicLibrary*>(block), GameText(file)) : nullptr;
     if (static_cast<MusicLibrary*>(library)->library) return;
     ShowError(GameText(complaint), GameText(0x6EE648), kStopSign);

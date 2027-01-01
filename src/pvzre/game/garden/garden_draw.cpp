@@ -23,13 +23,13 @@ void ZenGarden_DrawPottedPlant(Garden* garden, Graphics* g, float x, float y, Po
     float right = 0, down = Plant_DrawOffset(nullptr, type, garden->board, kNowhere, kNowhere);
     if (withPot) {
         constexpr float kPotDown = 26;
-        PlantImage_Draw(&page, PlantKind::FlowerPot, x, static_cast<float>(static_cast<double>(scale) * kPotDown + y), PlantKind::None, GrowsInWater(type) ? kWaterPot : kPlainPot);
+        PlantImage_Draw(&page, PlantKind::FlowerPot, x, static_cast<float>(static_cast<Real>(scale) * kPotDown + y), PlantKind::None, GrowsInWater(type) ? kWaterPot : kPlainPot);
     }
     if (potted->facing == kFacesLeft) {
         ScaleX(page) = -scale;
         right = static_cast<float>(80.0 * scale);
     }
-    const auto smaller = [&](double toRight, double toDown, double part) {
+    const auto smaller = [&](Real toRight, Real toDown, Real part) {
         right = static_cast<float>(toRight * ScaleX(page) + right);
         down = static_cast<float>(toDown * ScaleY(page) + down);
         ScaleX(page) = static_cast<float>(ScaleX(page) * part);
@@ -37,9 +37,9 @@ void ZenGarden_DrawPottedPlant(Garden* garden, Graphics* g, float x, float y, Po
     };
     if (potted->age == 1) smaller(20, 40, 0.5);
     else if (potted->age == 2) smaller(10, 20, 0.75);
-    if (withPot) down = static_cast<float>(static_cast<double>(Plant_PotHeight(type, scale)) + down);
-    down = static_cast<float>(static_cast<double>(ZenGarden_PlantOffset(type, ScaleY(page))) + down);
-    PlantImage_Draw(&page, type, static_cast<float>(static_cast<double>(right) + x), static_cast<float>(static_cast<double>(down) + y), PlantKind::None, look);
+    if (withPot) down = static_cast<float>(static_cast<Real>(Plant_PotHeight(type, scale)) + down);
+    down = static_cast<float>(static_cast<Real>(ZenGarden_PlantOffset(type, ScaleY(page))) + down);
+    PlantImage_Draw(&page, type, static_cast<float>(static_cast<Real>(right) + x), static_cast<float>(static_cast<Real>(down) + y), PlantKind::None, look);
 }
 REPLACE_VOID(0x52B920, 28, ZenGarden_DrawPottedPlant, s0, s1, s2, s3, s4, s5, s6)
 
@@ -78,7 +78,7 @@ void ZenGarden_DrawSnailSpeech(GridItem* snail, Graphics* g) {
     if (snail->type != ItemKind::Snail || snail->board->hand->holds != Holds::Chocolate) return;
     if (Library_Seconds(nullptr) - snail->app->garden->app->player->snailFedAt < kHour) return;
     constexpr float kSmall = 0.44f;
-    Graphics_DrawImage(g, g_picturePlantSpeech, static_cast<int>(snail->x + 50.0), static_cast<int>(snail->y - 36.0));
+    Graphics_DrawImage(g, g_picturePlantSpeech, static_cast<int>(snail->x + 50.0_r), static_cast<int>(snail->y - 36.0_r));
     Image_DrawScaled(g_pictureChocolate, g, static_cast<float>(snail->x + 63.0), static_cast<float>(snail->y - 28.0), kSmall, kSmall);
 }
 REPLACE_VOID(0x451C40, 0, ZenGarden_DrawSnailSpeech, ecx, eax)

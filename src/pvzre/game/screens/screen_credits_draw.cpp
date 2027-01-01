@@ -23,8 +23,8 @@ namespace {
 inline void*& g_pictureRays = GameVariable<void*>(0x72F5A8);
 constexpr float kTurn = 6.2831855f, kHalfTurn = 3.1415927f, kQuarterTurn = 1.5707964f;
 constexpr int kMiddle = 380, kLeftEnds = 350, kRightWide = 400, kTall = 768, kLineGap = 8;
-float SineOf(float angle) { return static_cast<float>(std::sin(static_cast<double>(angle))); }
-float CosineOf(float angle) { return static_cast<float>(std::cos(static_cast<double>(angle))); }
+float SineOf(float angle) { return static_cast<float>(std::sin(static_cast<Real>(angle))); }
+float CosineOf(float angle) { return static_cast<float>(std::cos(static_cast<Real>(angle))); }
 int DrawColumn(Graphics* g, const Text* text, const Rect& frame, int how) {
     MadeWords words;
     Text_Lookup(&words, text);
@@ -89,13 +89,13 @@ REPLACE_VOID(0x439760, 4, CreditScreen_DrawFadeIn, ecx, s0)
 void Credits_DrawRays(Graphics* g, float x, float y, float angle) {
     if (!Credits_Is3D(g_newRecordsApp)) return;
     struct Corner { float x, y, u, v; std::uint32_t colour; };
-    const double turned[4] = {angle, angle + static_cast<double>(kQuarterTurn), angle + static_cast<double>(kHalfTurn), angle + static_cast<double>(kHalfTurn) + kQuarterTurn};
+    const Real turned[4] = {angle, angle + static_cast<Real>(kQuarterTurn), angle + static_cast<Real>(kHalfTurn), angle + static_cast<Real>(kHalfTurn) + kQuarterTurn};
     float atX[4], atY[4];
     for (int i = 0; i < 4; ++i) {
         const float now = static_cast<float>(turned[i]);
         const float wide = static_cast<float>(CosineOf(now) * 600.0), high = static_cast<float>(SineOf(now) * 200.0);
-        atX[i] = static_cast<float>(static_cast<double>(wide) + x);
-        atY[i] = static_cast<float>(static_cast<double>(high) + y);
+        atX[i] = static_cast<float>(static_cast<Real>(wide) + x);
+        atY[i] = static_cast<float>(static_cast<Real>(high) + y);
     }
     const Colour half{255, 255, 255, 128};
     void* const picture = g_pictureRays;
@@ -110,23 +110,23 @@ REPLACE_VOID(0x4391B0, 0, Credits_DrawRays, edi, s0, s1, s2)
 void Credits_DrawFog(CreditScreen* screen, Graphics* g, float strength) {
     const Animation* const stage = AnimationOf(screen);
     void* const picture = Credits_Is3D(screen->app) ? g_pictureFog : g_pictureFogPlain;
-    const int alpha = Whole(strength * 255.0);
+    const int alpha = Whole(strength * 255.0_r);
     constexpr int kColumns = 14, kRows = 7;
     for (int column = 0; column < kColumns; ++column) {
         int number = 13 * column;
-        const float left = static_cast<float>(column * 80 - 15.0), columnPhase = static_cast<float>(column * 3.0 * kTurn / 14.0);
+        const float left = static_cast<float>(column * 80 - 15.0_r), columnPhase = static_cast<float>(column * 3.0_r * kTurn / 14.0_r);
         for (int row = 0; row < kRows; ++row, number += column + 17) {
             int cell = number % 8;
             float x = left, y = static_cast<float>(row * 85 + 200.0);
-            const float time = static_cast<float>(static_cast<double>(FramesOf(stage)) * stage->at / stage->rate * 100.0);
-            const double turned = static_cast<double>(time) * kTurn;
-            const float rowPhase = static_cast<float>(row * 3.0 * kTurn / 7.0);
-            const float first = static_cast<float>(static_cast<double>(static_cast<float>(turned / 900.0)) + rowPhase);
-            const double slow = SineOf(first) * 4.0 + 13.0;
-            const float second = static_cast<float>(static_cast<double>(static_cast<float>(turned / 500.0)) + columnPhase);
-            const float sway = static_cast<float>(SineOf(second) * 8.0 + slow);
+            const float time = static_cast<float>(static_cast<Real>(FramesOf(stage)) * stage->at / stage->rate * 100.0);
+            const Real turned = static_cast<Real>(time) * kTurn;
+            const float rowPhase = static_cast<float>(row * 3.0_r * kTurn / 7.0_r);
+            const float first = static_cast<float>(static_cast<Real>(static_cast<float>(turned / 900.0)) + rowPhase);
+            const Real slow = SineOf(first) * 4.0_r + 13.0_r;
+            const float second = static_cast<float>(static_cast<Real>(static_cast<float>(turned / 500.0)) + columnPhase);
+            const float sway = static_cast<float>(SineOf(second) * 8.0_r + slow);
             const int own = number % 20;
-            int grey = Whole(Whole(255.0 - own * 1.5) - sway * 1.5), blue = Whole(static_cast<double>(255 - own) - sway);
+            int grey = Whole(Whole(255.0_r - own * 1.5_r) - sway * 1.5_r), blue = Whole(static_cast<Real>(255 - own) - sway);
             if (!Credits_Is3D(screen->app)) {
                 x = static_cast<float>(x + 10.0);
                 y = static_cast<float>(y + 23.0);

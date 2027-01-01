@@ -61,16 +61,21 @@ struct JpegBase;
 struct JpegErrors { void (*stop)(JpegBase*); void (*warn)(JpegBase*, int level); void* others[3]; int message; };
 struct JpegRoom { void* (*small)(JpegBase*, int pool, std::size_t size); };
 struct JpegSource {
-    const std::uint8_t* next; std::uint32_t left; void* functions[5];
+    const std::uint8_t* next; std::size_t left; void* functions[5];
     PackFile* file; std::uint8_t* room; bool atStart;
 };
-struct JpegBase { JpegErrors* errors; JpegRoom* rooms; int unused[4]; JpegSource* source; };
+struct JpegBase { JpegErrors* errors; JpegRoom* rooms; void* unused[2]; int unused10[2]; JpegSource* source; };
 static_assert(In32Bits(offsetof(JpegErrors, message) == 0x14 && offsetof(JpegBase, source) == 0x18 && offsetof(JpegSource, file) == 0x1C && sizeof(JpegSource) == 0x28));
 struct JpegErrorsWithWay {
     std::uintptr_t stop;                      // 0x0
-    char unknown4[0x4];
+    void* unused4;
     void* tell;                               // 0x8
-    char unknownC[0x78];
+    void* unusedC[2];
+    int message[23];                          // 0x14: its number, what stands in it, and how many there were
+    void* words;                              // 0x70: of all messages
+    int lastWords;
+    void* moreWords;
+    int placesOfMore[2];
     std::jmp_buf back;                        // 0x84
 };
 static_assert(In32Bits(sizeof(JpegErrorsWithWay) == 0xc4));
@@ -78,14 +83,20 @@ struct JpegMemory { void* small; void* large; std::uint8_t** (*rows)(void* jpeg,
 struct JpegReader {
     JpegErrorsWithWay* errors;                // 0x0
     JpegMemory* memory;                       // 0x4
-    char unknown8[0x54];
+    void* unused8[2];
+    int unused10[2];
+    JpegSource* source;                       // 0x18
+    int unused1C[7];
+    double brightness;                        // 0x38
+    char unused40[0x1C];
     std::uint32_t width;                      // 0x5c
     std::uint32_t height;                     // 0x60
-    char unknown64[0x4];
+    int unused64;
     int parts;                                // 0x68: of a pixel: grey or red, green, blue
-    char unknown6C[0xc];
+    int unused6C[2];
+    void* unused74;
     std::uint32_t row;                        // 0x78
-    char unknown7C[0x134];
+    char unused7C[sizeof(void*) == 4 ? 0x134 : 0x1BC];
 };
 static_assert(In32Bits(sizeof(JpegReader) == 0x1B0 && sizeof(std::jmp_buf) == 0x40));
 ORIGINAL(0x6586C0, JpegErrorsWithWay*, Jpeg_UsualErrors, (JpegErrorsWithWay* errors), STACK(0))
@@ -102,10 +113,14 @@ void Jpeg_NothingToDo(JpegBase* jpeg);
 struct JpegWriter;
 struct WriterErrors {
     void (*stop)(JpegWriter* jpeg);           // 0x0
-    char unknown4[0x10];
+    void* unused4[4];
     int message;                              // 0x14
     int number;                               // 0x18
-    char unknown1C[0x68];
+    int unused1C[21];
+    void* words;                              // 0x70: of all messages
+    int lastWords;
+    void* moreWords;
+    int placesOfMore[2];
     std::jmp_buf back;                        // 0x84
 };
 static_assert(In32Bits(sizeof(WriterErrors) == 0xc4));
@@ -114,19 +129,25 @@ struct ColourPart { int number, index, across, down; };  // how many samples a b
 static_assert(In32Bits(sizeof(std::jmp_buf) == 0x40 && offsetof(StepTable, isWritten) == 0x80));
 struct JpegWriter {
     WriterErrors* errors;                     // 0x0
-    char unknown4[0x10];
+    void* unused4[3];
+    int unused10;
     int state;                                // 0x14
-    char unknown18[0x4];
+    void* target;                             // 0x18
     std::uint32_t width;                      // 0x1c
     std::uint32_t height;                     // 0x20
     int parts;                                // 0x24
     int colours;                              // 0x28
-    char unknown2C[0x18];
+    double brightness;                        // 0x30
+    int unused38[3];
     ColourPart* colourParts;                  // 0x44
     StepTable* tables[4];                     // 0x48
-    char unknown58[0x5a];
+    void* unused58[8];
+    char unused78[0x30];
+    int unusedA8;
+    void* unusedAC;
+    bool unusedB0[2];
     bool fitsCodes;                           // 0xb2: to the picture, in two passes
-    char unknownB3[0xb5];
+    char unusedB3[sizeof(void*) == 4 ? 0xB5 : 0xF5];
 };
 static_assert(In32Bits(sizeof(JpegWriter) == 0x168));
 ORIGINAL(0x6586C0, WriterErrors*, Jpeg_UsualErrorsToWrite, (WriterErrors* errors), STACK(0))

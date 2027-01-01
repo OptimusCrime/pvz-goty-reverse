@@ -19,8 +19,25 @@ struct FieldLayout {  // a table ends with an empty name
     int offset;
     FieldType type;
     const void* more;  // List: the layout of its records; Choice and Flags: the names
+#ifdef PVZRE_OWN_PLACES
+    int place;  // in our record, where addresses may be wider than in the file (definition_layouts.cpp)
+    int Place() const { return place; }
+#else
+    int Place() const { return offset; }
+#endif
 };
-struct RecordLayout { const FieldLayout* fields; int size; void* (*construct)(void*); };
+// offset and size are those of the files, whose records are pictures of the original's memory.
+struct RecordLayout {
+    const FieldLayout* fields;
+    int size;
+#ifdef PVZRE_OWN_PLACES
+    int room;  // of one record in our memory
+    int Room() const { return room; }
+#else
+    void* (*construct)(void*);
+    int Room() const { return size; }
+#endif
+};
 struct NamedNumber { int number; const char* name; };  // the last one has no name
 struct RecordList { char* items; int count; };
 // How a picture is given to the graphics card.
@@ -52,6 +69,7 @@ template <class F> void EachField(const RecordLayout& layout, const F& act) { fo
 
 bool Definition_Load(const Text* name, const RecordLayout* layout, void* record);
 void Definition_DefaultCurve(FloatTrack* track, float value);
+void Compiled_TakeRecord(const char* picture, const RecordLayout& layout, char* record);
 bool Compiled_ReadFields(Stream* stream, const RecordLayout* layout, char* record);
 bool Compiled_ReadFile(const Text* path, const RecordLayout* layout, char* record);
 }  // namespace definitions

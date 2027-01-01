@@ -12,7 +12,7 @@ void MemoryImage_Destruct(MemoryPicture* picture);
 void MemoryImage_Create(MemoryPicture* picture, int width, int height);
 
 namespace {
-constexpr double kPlaceOne = 65536.0;
+constexpr Real kPlaceOne = 65536.0;
 
 // Unlike the straight ways a solid pixel is mixed like any other, and 565 and 555 are not mixed at once.
 template <class Word> struct StretchedOver { ColourMasks masks; Word operator()(Word ground, std::uint32_t pixel) const {

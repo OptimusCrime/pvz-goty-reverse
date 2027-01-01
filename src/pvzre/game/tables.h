@@ -420,15 +420,22 @@ inline constexpr GameTextAt g_askPictureNeedsNut{0x6F907C};
 inline constexpr GameTextAt g_askPictureNeedsThree{0x6F90A0};
 inline constexpr GameTextAt g_askNeedAgainstFlying{0x6F90C0};
 
-// A function out of a library's table, by its place in bytes.
+// What a function of somebody else takes: in 64 bits a whole number goes over as wide as an address, because there may stand one in its place (0 for none), and only its lower half would be set.
+template <class Value> auto AsWideAsAnAddress(Value value) {
+    if constexpr (sizeof(void*) > sizeof(int) && (std::is_integral_v<Value> || std::is_enum_v<Value>) && sizeof(Value) < sizeof(void*)) return static_cast<std::intptr_t>(value);
+    else return value;
+}
+template <class Value> using Wide = decltype(AsWideAsAnAddress(std::declval<Value>()));
+// A function out of a library's table, by its place in bytes where an address has 4.
+constexpr int kOldAddress = 4;
 template <class Result, class... Arguments> Result CallLibrary(void* table, int place, Arguments... arguments) {
-    using Function = Result(__stdcall*)(Arguments...);
-    return (*reinterpret_cast<Function*>(static_cast<char*>(table) + place))(arguments...);
+    using Function = Result(__stdcall*)(Wide<Arguments>...);
+    return static_cast<Function*>(table)[place / kOldAddress](AsWideAsAnAddress(arguments)...);
 }
 // A function out of the table of an object that somebody else's library made (Steam, DirectDraw), by its place in bytes. For our own kinds: CallVirtual (framework/tables/virtual_call.h).
 template <class Result, class... Arguments> Result CallForeign(void* object, int place, Arguments... arguments) {
-    using Function = Result(PVZRE_TABLE_CALL*)(void*, Arguments...);
-    return (*reinterpret_cast<Function**>(object))[place / 4](object, arguments...);
+    using Function = Result(PVZRE_TABLE_CALL*)(void*, Wide<Arguments>...);
+    return (*static_cast<Function**>(object))[place / kOldAddress](object, AsWideAsAnAddress(arguments)...);
 }
 inline void PlaySample(App* app, int sound) { CallVirtual(app, &ProgramTable::PlaySample, sound); }
 }  // namespace pvzre

@@ -19,7 +19,6 @@ public:
     }
     void Next(const char*& text) { const std::uint32_t place = Place(); text = place ? GameText(place) : nullptr; }
     template <class Value> void NextVariable(Value*& variable) { const std::uint32_t place = Place(); variable = place ? static_cast<Value*>(GameAddress(place)) : nullptr; }
-    template <class Value> void NextInFile(Value*& thing) { const std::uint32_t place = Place(); thing = reinterpret_cast<Value*>(static_cast<std::uintptr_t>(place)); }  // stays in the copied data
 private:
     std::uint32_t Place() { std::uint32_t place; Next(place); return place; }
     const char* at_;
@@ -41,13 +40,6 @@ void Read(FileWords& from, FacePart& part) {
     from.NextVariable(part.picture);
     from.NextVariable(part.coloured);
     All(from, part.x, part.y, part.colouredX, part.colouredY, part.colourKind, part.placing, part.track, part.order);
-}
-void Read(FileWords& from, definitions::RecordLayout& layout) {  // its fields are read where they lie
-    from.NextInFile(layout.fields);
-    from.Next(layout.size);
-    std::uint32_t construct;
-    from.Next(construct);
-    layout.construct = reinterpret_cast<void* (*)(void*)>(static_cast<std::uintptr_t>(construct));
 }
 void Read(FileWords& from, void**& variable) { from.NextVariable(variable); }
 void Read(FileWords& from, const char*& text) { from.Next(text); }
@@ -75,7 +67,7 @@ constexpr Numbers kNumbers[] = {
     {0x72AD80, 34 * sizeof(AllowedRow)},
     {0x72C970, sizeof(Rect)},
     {0x72CAB8, 4}, {0x72CABC, 4}, {0x72CAC0, 4}, {0x72CAC4, 4}, {0x72CAC8, 4},  // times of introductions
-    {0x72CF90, sizeof(double)},
+    {0x72CF90, sizeof(Real)},
 };
 }  // namespace
 
@@ -89,7 +81,7 @@ void ReadFirstValues() {
     ReadRows<definitions::DefinitionFile>(0x7290C8, 1);
     ReadRows<definitions::AnimationFile>(0x728A08, 144);
     ReadRows<definitions::PictureFolder>(0x729218, 4);
-    for (const std::uint32_t layout : {0x723A24, 0x725964, 0x72687C}) ReadRows<definitions::RecordLayout>(layout);
+    definitions::ReadLayouts();
     ReadRows<void**>(0x725990, 0x36F);  // the pictures in the order of their numbers
     ReadRows<const char*>(0x7230D0);    // the number of the build
     constexpr struct { std::uint32_t place; int count; } kFaceParts[] = {{0x723F00, 16}, {0x724180, 24}, {0x724540, 14}, {0x724770, 16}, {0x7249F0, 12}, {0x724BD0, 15}, {0x724E28, 14}, {0x725058, 5}};

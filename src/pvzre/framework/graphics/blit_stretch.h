@@ -3,7 +3,7 @@
 #include "framework/graphics/blit_surface.h"
 
 namespace pvzre {
-struct RectDouble { double x, y, width, height; };
+struct RectDouble { Real x, y, width, height; };
 
 bool MemoryImage_ClipStretch(MemoryPicture* ground, const Rect* part, const Rect* clip, const Rect* where, RectDouble* seenPart, Rect* seenWhere);
 bool MemoryImage_ClipStretchMirror(MemoryPicture* ground, const Rect* part, const Rect* clip, const Rect* where, RectDouble* seenPart, Rect* seenWhere);

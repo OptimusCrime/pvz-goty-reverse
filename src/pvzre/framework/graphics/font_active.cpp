@@ -26,15 +26,15 @@ inline void Places_Add(PlaceMap* map, const NamedPlace* place, PlaceAdded* added
 inline Rect* Places_ValueOf(PlaceMap* map, const char* letter) { return Same<Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
 inline Image* MemoryImage_ConstructForApp(void* picture, void* program) { return Same<Image*>(static_cast<MemoryPicture* (*)(MemoryPicture*, void*)>(pvzre::MemoryImage_ConstructForApp), picture, program); }
 
-int Rounded(double value) {
-    constexpr double kHalf = 0.501;
+int Rounded(Real value) {
+    constexpr Real kHalf = 0.501;
     return static_cast<int>(value < 0 ? value - kHalf : value + kHalf);
 }
 
 // From the size a layer was drawn for to the one that is wanted.
 struct Size {
-    double wanted, drawn;
-    double Of(int distance) const { return distance * wanted / drawn; }
+    Real wanted, drawn;
+    Real Of(int distance) const { return distance * wanted / drawn; }
     int Low(int distance) const { return static_cast<int>(std::floor(Of(distance))); }
     int High(int distance) const { return static_cast<int>(std::ceil(Of(distance))); }
     // Whole pixels something takes at least.
@@ -136,7 +136,7 @@ void ImageFont_GenerateActiveFontLayers(ImageFont* font) {
             active.ownsPicture = false;
             for (const auto& letter : layer.letters) AddPlace(active, letter.key, letter.value.image);
         } else {
-            if (layer.pointSize) size = {font->pointSize * font->scale, static_cast<double>(layer.pointSize)};
+            if (layer.pointSize) size = {font->pointSize * font->scale, static_cast<Real>(layer.pointSize)};
             MakeScaled(active, layer, *font, size);
         }
 

@@ -35,7 +35,7 @@ inline Animation& BodyOf(const Plant* plant) { return HeadOf(plant, 0); }
 inline AnimationTrack& TrackOf(Animation& animation, const char* track) { return animation.tracks[Reanim_TrackNumber(&animation, track)]; }
 
 // A speed for an animation, a little different each time.
-inline float RandomRate(float spread, double least) { return static_cast<float>(RandomFloatBelow(spread) + least); }
+inline float RandomRate(float spread, Real least) { return static_cast<float>(RandomFloatBelow(spread) + least); }
 inline float Whole(int number) { return static_cast<float>(number); }
 
 // By how much two boxes overlap across; negative: the gap between them.

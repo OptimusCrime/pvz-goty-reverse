@@ -4,6 +4,8 @@
 #include "layout.h"
 #include "framework/app/program_shared.h"
 #include "framework/containers/game_maps.h"
+#include "framework/graphics/direct3d_shared.h"
+#include "framework/graphics/picture_record.h"
 #include "framework/misc/text_print.h"
 
 namespace pvzre {
@@ -16,18 +18,6 @@ bool SexyAppBase_Is3DAccelerationSupported(Program* program);
 namespace {
 constexpr int kInKilobytes = 1024;
 
-struct Texture {
-    char unknown0[0x38];
-    int bytes;                                // 0x38
-    char unknown3C[0x8];
-    int layout;                               // 0x44
-};
-static_assert(In32Bits(sizeof(Texture) == 0x48));
-struct KnownPicture {
-    char unknown0[0x40];
-    Texture* texture;                         // 0x40
-};
-static_assert(In32Bits(sizeof(KnownPicture) == 0x44));
 struct LayoutSum { int count, bytes; };
 struct CardMemory { std::uint32_t all = 0, free = 0; };
 
@@ -48,9 +38,9 @@ public:
     Textures() { layouts_.Construct(); }
     Textures(const Textures&) = delete; Textures& operator=(const Textures&) = delete;
     ~Textures() { layouts_.Destruct(); }
-    void Add(const Texture& texture) {
+    void Add(const graphics::TextureData& texture) {
         bytes_ += texture.bytes;
-        LayoutSum& sum = Sum(texture.layout);
+        LayoutSum& sum = Sum(texture.format);
         ++sum.count;
         sum.bytes += texture.bytes;
     }
@@ -89,7 +79,7 @@ void SexyAppBase_ShowDisplayInfo(Program* program) {
     auto place = pictures.Begin();
     Textures textures;
     for (; !place.IsAt(pictures.End()); place.Next())
-        if (const Texture* const texture = reinterpret_cast<const KnownPicture*>(*place.Get())->texture) textures.Add(*texture);
+        if (const graphics::TextureData* const texture = reinterpret_cast<const MemoryPicture*>(*place.Get())->texture) textures.Add(*texture);
     LocalText words;
     AddCard(&words, program);
     AddLine(&words, [&](Text* t) { Text_Format(t, "Num Images: %d\r\n", program->pictures.count); });

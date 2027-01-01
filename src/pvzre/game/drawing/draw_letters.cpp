@@ -53,8 +53,8 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
             ActiveFontLayer& active = node->value;
             const FontLayer& layer = *active.layer;
             CharData& shape = *FontLayer_GetCharData(active.layer, letter);
-            double scale = font->scale;
-            if (layer.pointSize != 0) scale = static_cast<double>(font->pointSize) / layer.pointSize * scale;
+            Real scale = font->scale;
+            if (layer.pointSize != 0) scale = static_cast<Real>(font->pointSize) / layer.pointSize * scale;
             const bool scaled = scale != 1;
             int left, top, width, spacing = 0;
             if (!scaled) {
@@ -95,7 +95,7 @@ void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, cons
             const int mode = drawing->mode == -1 ? ModeOf(*g) : drawing->mode;
             if (!drawing->picture) continue;
             const Rect part = drawing->part;
-            const float toX = static_cast<float>(part.width * 0.5 + static_cast<float>(drawing->x)), toY = static_cast<float>(part.height * 0.5 + static_cast<float>(drawing->y));
+            const float toX = static_cast<float>(part.width * 0.5_r + static_cast<float>(drawing->x)), toY = static_cast<float>(part.height * 0.5_r + static_cast<float>(drawing->y));
             float place[9] = {1, 0, toX, 0, 1, toY, 0, 0, 1};
             Matrix_Multiply(place, matrix, place);
             Image_DrawTransformed(drawing->picture, g, &part, place, &g->clip, &drawing->colour, mode);

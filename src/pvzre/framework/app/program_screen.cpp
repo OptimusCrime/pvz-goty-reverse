@@ -7,6 +7,7 @@
 
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
+#include "framework/graphics/picture_record.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -31,15 +32,8 @@ inline bool WindowManager_Draw(WindowManager* windows) { return Same<bool>(Widge
 inline void* Device_ScreenPicture(DrawDevice* device) { return Same<void*>(graphics::DDInterface_GetScreenImage, device); }
 inline DrawDevice* Device_Construct(void* room, Program* program) { return Same<DrawDevice*>(graphics::DDInterface_Construct, room, program); }
 inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
-struct SmallPicture {
-    char unknown0[0x24];
-    int width;                                // 0x24
-    int height;                               // 0x28
-    char unknown2C[0x14];
-};
-static_assert(In32Bits(sizeof(SmallPicture) == 0x40));
-SmallPicture* SpeedPicture() { return GameVariable<SmallPicture*>(0x731CF0); }
-SmallPicture* RecordingPicture() { return GameVariable<SmallPicture*>(0x731CF8); }
+MemoryPicture* SpeedPicture() { return GameVariable<MemoryPicture*>(0x731CF0); }
+MemoryPicture* RecordingPicture() { return GameVariable<MemoryPicture*>(0x731CF8); }
 
 struct RandomForbidden {  // while a picture is drawn, random numbers would make a recording go astray
     RandomForbidden() { Random_CountForbidden(false); }
@@ -60,10 +54,10 @@ void DrawNumbers(Program* program) {
     if (!program->showsNumbers) return;
     LocalGraphics g;
     Graphics_Construct(&g, Device_ScreenPicture(program->device));
-    SmallPicture* const speed = SpeedPicture();
+    MemoryPicture* const speed = SpeedPicture();
     Graphics_DrawImage(&g, speed, program->width - speed->width - kEdge, program->height - speed->height - kEdge);
     if (program->replays) {
-        SmallPicture* const recording = RecordingPicture();
+        MemoryPicture* const recording = RecordingPicture();
         Graphics_DrawImage(&g, recording, program->width - recording->width - kEdge, program->height - speed->height - recording->height - kEdge - kBetween);
     }
     Graphics_Destruct(&g);
@@ -150,7 +144,7 @@ void MakeOnDesktop(Program* program) {
     }
     program->window = CreateWindowsWindow(program, 0, style, x, y, width, height);
     if (program->x == kNowhere) {
-        constexpr double kAboveMiddle = 0.382;
+        constexpr Real kAboveMiddle = 0.382;
         const int down = static_cast<int>((desktop.bottom - desktop.top - height) * kAboveMiddle);
         Call<int>(kMoveWindow, program->window, (desktop.right - desktop.left - width) / 2 + desktop.left, down + desktop.top, width, height, 0);
     }

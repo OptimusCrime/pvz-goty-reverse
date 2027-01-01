@@ -18,7 +18,7 @@ VARIABLE(Picture*, g_almanacIndex, 0x72EE84)
 VARIABLE(Picture*, g_almanacIndexLit, 0x72EE7C)
 enum AlmanacButton { kClose = 0, kPlants = 1, kZombies = 2, kIndex = 3, kSlider = 4 };
 constexpr int kNumber = 3, kCardTexts = 6;
-constexpr double kPagesOfSlider = 100, kSeenAtOnce = 50, kLineOfWheel = 5;
+constexpr Real kPagesOfSlider = 100, kSeenAtOnce = 50, kLineOfWheel = 5;
 
 BaseDialog* AsDialog(AlmanacScreen* almanac) { return reinterpret_cast<BaseDialog*>(almanac); }
 std::array<Text*, kCardTexts> CardTexts(AlmanacScreen* almanac) {
@@ -28,7 +28,7 @@ std::array<Text*, kCardTexts> CardTexts(AlmanacScreen* almanac) {
 void*& SliderPart(AlmanacScreen* almanac) { return almanac->sliderListener; }  // hears of the slider
 void SetAlmanacTables(AlmanacScreen* almanac) {
     SetScreenTables(almanac, kAlmanacTable, kGameDialogButtonsTable);
-    SetTable(almanac, kAlmanacScrollTable, 0x18C);
+    SliderPart(almanac) = kAlmanacScrollTable;
 }
 Button* Finished(AlmanacScreen* almanac, Button* button) {
     button->parent = AsDialog(almanac);

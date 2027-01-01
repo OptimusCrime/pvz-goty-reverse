@@ -11,8 +11,8 @@ bool Board_IsNight(Board* board);
 
 namespace {
 constexpr int kAdd = 1;
-constexpr double kPi = 3.1415927410125732;
-float Narrow(double value) { return static_cast<float>(value); }
+constexpr Real kPi = 3.1415927410125732;
+float Narrow(Real value) { return static_cast<float>(value); }
 
 // The earth over a grave gives way while the plant that eats it goes down.
 int SunkByPlant(const GridItem& grave) {
@@ -23,7 +23,7 @@ int SunkByPlant(const GridItem& grave) {
     Board_PlantsAt(&on, board, grave.column, grave.row);
     if (!on.plant || on.plant->state != PlantState::BusterEats) return 0;
     const float done = Narrow((on.plant->stateTime - kFrom) / -400.0);
-    const float sunk = done <= 0 ? 10.0f : done >= 1 ? 40.0f : Narrow(done * 30.0 + 10.0);
+    const float sunk = done <= 0 ? 10.0f : done >= 1 ? 40.0f : Narrow(done * 30.0_r + 10.0_r);
     return static_cast<int>(sunk);
 }
 }  // namespace
@@ -72,8 +72,8 @@ void GridItem_DrawSnail(GridItem* item, Graphics* g) {
         if (i % 2 == 0) continue;
         const TrailPoint& past = item->trail[i];
         const float right = past.x - item->x, below = past.y - item->y, back = Narrow(i / 11.0);
-        const float alpha = back >= 1 ? 16.0f : Narrow(back * -48.0 + 64.0);
-        const Colour pale = White(static_cast<int>(alpha + 0.5));
+        const float alpha = back >= 1 ? 16.0f : Narrow(back * -48.0_r + 64.0_r);
+        const Colour pale = White(static_cast<int>(alpha + 0.5_r));
         Graphics_SetColor(g, &pale);
         Graphics_SetColorizeImages(g, true);
         snail.at = past.at;
@@ -114,8 +114,8 @@ void GridItem_DrawCrater(GridItem* item, Graphics* g) {
     int cell = shallow;
     if (column >= 0 && row >= 0 && board->squares[column][row] == SquareKind::Water) {
         picture = Board_IsNight(board) ? g_pictureCraterPoolNight : g_pictureCraterPool;
-        const float place = Narrow(row * kPi + column * 0.7853981852531433), time = Narrow(board->counter * 6.2831854820251465 / 200.0);
-        const float angle = place + time, wave = Narrow(std::sin(static_cast<double>(angle))), rise = wave + wave;
+        const float place = Narrow(row * kPi + column * 0.7853981852531433_r), time = Narrow(board->counter * 6.2831854820251465_r / 200.0_r);
+        const float angle = place + time, wave = Narrow(std::sin(static_cast<Real>(angle))), rise = wave + wave;
         y = rise + y;
     } else if (IsOneOf(board->scene, Scene::Roof, Scene::RoofNight)) {
         picture = column < 5 ? g_pictureCraterRoofLeft : g_pictureCraterRoof;

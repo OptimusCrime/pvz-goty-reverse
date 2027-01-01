@@ -161,16 +161,16 @@ void Zombatar_OpenPage(Zombatar* screen, const int* count, const FacePart* parts
             const float pictureWidth = static_cast<float>(width), pictureHeight = static_cast<float>(height);
             const bool tooWide = roomWidth < pictureWidth, tooHigh = roomHeight < pictureHeight;
             if (tooWide && (!tooHigh || height <= width)) {
-                const float scale = static_cast<float>(static_cast<double>(roomWidth) / pictureWidth);
+                const float scale = static_cast<float>(static_cast<Real>(roomWidth) / pictureWidth);
                 place.width = Image_GetWidth(g_itemFrame) - 2 * inset;
                 place.left = inset;
-                place.height = Truncated(static_cast<double>(scale) * pictureHeight);
+                place.height = Truncated(static_cast<Real>(scale) * pictureHeight);
                 place.top = (Image_GetHeight(g_itemFrame) - place.height) / 2;
             } else if (tooHigh) {
-                const float scale = static_cast<float>(static_cast<double>(roomHeight) / pictureWidth);  // not by the height: it becomes as wide as high
+                const float scale = static_cast<float>(static_cast<Real>(roomHeight) / pictureWidth);  // not by the height: it becomes as wide as high
                 place.height = Image_GetHeight(g_itemFrame) - 2 * inset;
                 place.top = inset;
-                place.width = Truncated(static_cast<double>(pictureWidth) * scale);
+                place.width = Truncated(static_cast<Real>(pictureWidth) * scale);
                 place.left = (Image_GetWidth(g_itemFrame) - place.width) / 2;
             } else {
                 place.width = width;

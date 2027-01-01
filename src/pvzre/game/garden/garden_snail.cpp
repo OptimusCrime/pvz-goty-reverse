@@ -127,7 +127,7 @@ void ZenGarden_AddSnail(Garden* garden) {
         snail->y = 461;  // it sleeps on the floor
         ZenGarden_SnailSleep(garden, snail, 0);
     }
-    snail->drawOrder = Whole(snail->y - 30.0) + 302000;
+    snail->drawOrder = Whole(snail->y - 30.0_r) + 302000;
     body->moveX = snail->x;
     body->moveY = snail->y;
 }

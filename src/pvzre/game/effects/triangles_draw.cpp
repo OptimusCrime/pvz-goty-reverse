@@ -57,7 +57,7 @@ void Triangles_AddPicture(const Rect* clip, Triangles* triangles, Graphics* g, v
     triangles->picture = picture;
     triangles->mode = mode;
     const float x0 = static_cast<float>(-part->width * 0.5), y0 = static_cast<float>(-part->height * 0.5);
-    const float x1 = static_cast<float>(static_cast<double>(x0) + part->width), y1 = static_cast<float>(static_cast<double>(y0) + part->height);
+    const float x1 = static_cast<float>(static_cast<Real>(x0) + part->width), y1 = static_cast<float>(static_cast<Real>(y0) + part->height);
     const CanvasPlace corners[4] = {{x0, y0}, {x0, y1}, {x1, y0}, {x1, y1}};
     CanvasPlace at[4];
     for (int i = 0; i < 4; ++i) {
@@ -68,8 +68,8 @@ void Triangles_AddPicture(const Rect* clip, Triangles* triangles, Graphics* g, v
     }
     const MemoryPicture& whole = *static_cast<MemoryPicture*>(triangles->picture);
     const float perColumn = static_cast<float>(1.0 / whole.width), perRow = static_cast<float>(1.0 / whole.height);
-    const float u0 = static_cast<float>(static_cast<double>(part->x) * perColumn), v0 = static_cast<float>(static_cast<double>(part->y) * perRow);
-    const float u1 = static_cast<float>(static_cast<double>(part->x + part->width) * perColumn), v1 = static_cast<float>(static_cast<double>(part->y + part->height) * perRow);
+    const float u0 = static_cast<float>(static_cast<Real>(part->x) * perColumn), v0 = static_cast<float>(static_cast<Real>(part->y) * perRow);
+    const float u1 = static_cast<float>(static_cast<Real>(part->x + part->width) * perColumn), v1 = static_cast<float>(static_cast<Real>(part->y + part->height) * perRow);
     const std::uint32_t tint = Color_ToInt(colour);
 
     const Rect& page = *clip;

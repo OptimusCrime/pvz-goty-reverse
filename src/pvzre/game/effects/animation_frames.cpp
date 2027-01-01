@@ -6,12 +6,12 @@ float Curve_Value(CurveKind curve, float at, float from, float to);
 int Reanim_TrackNumber(Animation* animation, const char* track);
 
 namespace {
-float Between(float from, float to, float part) { return static_cast<float>((static_cast<double>(to) - from) * part + from); }
+float Between(float from, float to, float part) { return static_cast<float>((static_cast<Real>(to) - from) * part + from); }
 
 // A turn of more than half a circle is not made; the new angle comes at once.
 float NearAngle(float from, float to) {
-    if (to > from + 180.0) to = from;
-    return to < from - 180.0 ? from : to;
+    if (to > from + 180.0_r) to = from;
+    return to < from - 180.0_r ? from : to;
 }
 }  // namespace
 
@@ -37,9 +37,9 @@ REPLACE_VOID(0x479DA0, 0, Reanim_MixFrames, ecx, eax, edx, s0)
 
 void Reanim_FrameAt(Animation* animation, FrameTime* time) {
     const int count = animation->frameCount, steps = IsOneOf(animation->loop, 1, 4, 5) ? count : count - 1;
-    const float place = static_cast<float>(static_cast<double>(animation->at) * steps + animation->firstFrame);
-    const float whole = static_cast<float>(std::floor(static_cast<double>(place)));
-    time->part = static_cast<float>(static_cast<double>(place) - whole);
+    const float place = static_cast<float>(static_cast<Real>(animation->at) * steps + animation->firstFrame);
+    const float whole = static_cast<float>(std::floor(static_cast<Real>(place)));
+    time->part = static_cast<float>(static_cast<Real>(place) - whole);
     const int last = animation->firstFrame + count - 1;
     time->first = Rounded(whole);
     if (time->first < last) time->next = time->first + 1;
@@ -69,20 +69,20 @@ void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out) {
     Reanim_FrameAt(animation, &time);
     Reanim_FrameNow(animation, track, &time, out);
     const AnimationTrack& own = animation->tracks[track];
-    if (Rounded(out->shown) >= 0 && own.mixLeft > 0) Reanim_MixFrames(out, &own.before, out, static_cast<float>(static_cast<double>(own.mixLeft) / own.mixLength));
+    if (Rounded(out->shown) >= 0 && own.mixLeft > 0) Reanim_MixFrames(out, &own.before, out, static_cast<float>(static_cast<Real>(own.mixLeft) / own.mixLength));
 }
 REPLACE_VOID(0x479EE0, 4, Reanim_TrackState, s0, ebx, eax)
 
 void Reanim_InterpolateTrack(const AnimationFrame* frame, float* matrix) {
-    constexpr double kTurn = -0.01745329238474369;  // degrees, the other way round
+    constexpr Real kTurn = -0.01745329238474369;  // degrees, the other way round
     const float turnX = static_cast<float>(frame->skewX * kTurn), turnY = static_cast<float>(frame->skewY * kTurn);
-    const auto cosine = [](float angle) { return static_cast<float>(std::cos(static_cast<double>(angle))); };
-    const auto sine = [](float angle) { return static_cast<float>(std::sin(static_cast<double>(angle))); };
-    matrix[0] = static_cast<float>(static_cast<double>(cosine(turnX)) * frame->scaleX);
-    matrix[3] = static_cast<float>(-static_cast<double>(sine(turnX)) * frame->scaleX);
+    const auto cosine = [](float angle) { return static_cast<float>(std::cos(static_cast<Real>(angle))); };
+    const auto sine = [](float angle) { return static_cast<float>(std::sin(static_cast<Real>(angle))); };
+    matrix[0] = static_cast<float>(static_cast<Real>(cosine(turnX)) * frame->scaleX);
+    matrix[3] = static_cast<float>(-static_cast<Real>(sine(turnX)) * frame->scaleX);
     matrix[6] = 0;
-    matrix[1] = static_cast<float>(static_cast<double>(sine(turnY)) * frame->scaleY);
-    matrix[4] = static_cast<float>(static_cast<double>(cosine(turnY)) * frame->scaleY);
+    matrix[1] = static_cast<float>(static_cast<Real>(sine(turnY)) * frame->scaleY);
+    matrix[4] = static_cast<float>(static_cast<Real>(cosine(turnY)) * frame->scaleY);
     matrix[7] = 0;
     matrix[2] = frame->x;
     matrix[5] = frame->y;
@@ -124,7 +124,7 @@ float FloatTrack_Value(const FloatTrack* track, float at, float chance) {
         const FloatNode &from = nodes[i - 1], &to = nodes[i];
         if (to.time < at) continue;
         const float end = valueAt(to), start = valueAt(from);
-        return Curve_Value(from.onward, static_cast<float>((static_cast<double>(at) - from.time) / (static_cast<double>(to.time) - from.time)), start, end);
+        return Curve_Value(from.onward, static_cast<float>((static_cast<Real>(at) - from.time) / (static_cast<Real>(to.time) - from.time)), start, end);
     }
     return valueAt(nodes[track->count - 1]);
 }
@@ -134,7 +134,7 @@ float Reanim_GroundSpeed(Animation* animation) {
     FrameTime time;
     Reanim_FrameAt(animation, &time);
     const AnimationFrame* ground = TrackOf(animation, Reanim_TrackNumber(animation, names::partGround)).frames;
-    return static_cast<float>((static_cast<double>(ground[time.next].x) - ground[time.first].x) * static_cast<double>(0.01f) * animation->rate);
+    return static_cast<float>((static_cast<Real>(ground[time.next].x) - ground[time.first].x) * static_cast<Real>(0.01f) * animation->rate);
 }
 REPLACE_VOID(0x47B970, 0, Reanim_GroundSpeed, eax)
 

@@ -96,16 +96,16 @@ void Intro_DrawPresents(Intro* intro, Graphics* g) {
         DrawAbout(g, g_textPresents, PictureAt(0x72F834), 400 - board->place.x, 310 - board->place.y, {kFull, kFull, kFull, alpha});
     }
     if (time > g_logoFrom && time <= g_logoUntil) {
-        const float part = static_cast<float>(static_cast<double>(time - g_logoFrom) / (g_logoSmall - g_logoFrom));
+        const float part = static_cast<float>(static_cast<Real>(time - g_logoFrom) / (g_logoSmall - g_logoFrom));
         float size = 5;
         if (part >= 1) size = 1;
-        else if (part > 0) size = static_cast<float>(static_cast<float>(static_cast<double>(part) + part - static_cast<double>(part) * part) * -4.0 + 5.0);
-        const Rect shade{Whole(400.0 - board->place.x - 400.0 * size), Whole(300.0 - board->place.y - 75.0 * size), Whole(800.0 * size), Whole(size * 150.0)};
+        else if (part > 0) size = static_cast<float>(static_cast<float>(static_cast<Real>(part) + part - static_cast<Real>(part) * part) * -4.0_r + 5.0_r);
+        const Rect shade{Whole(400.0_r - board->place.x - 400.0_r * size), Whole(300.0_r - board->place.y - 75.0_r * size), Whole(800.0_r * size), Whole(size * 150.0_r)};
         const Colour dark{0, 0, 0, kDarkened};
         Graphics_SetColor(g, &dark);
         Graphics_FillRectOf(g, &shade);
         void* const logo = PictureAt(0x72F2F8);
-        const float y = static_cast<float>(300.0 - board->place.y - CellsOf(logo).height * 0.5 * size), x = static_cast<float>(400.0 - board->place.x - size * (CellsOf(logo).width * 0.5));
+        const float y = static_cast<float>(300.0_r - board->place.y - CellsOf(logo).height * 0.5_r * size), x = static_cast<float>(400.0_r - board->place.x - size * (CellsOf(logo).width * 0.5_r));
         Image_DrawScaled(logo, g, x, y, size, size);
     }
     if (time > g_fadeFrom && time <= g_fadeUntil) CoverWindow(g, board, {0, 0, 0, Curve_WholeNumber(g_fadeFrom, g_fadeUntil, time, 0, kFull, kLinear)});

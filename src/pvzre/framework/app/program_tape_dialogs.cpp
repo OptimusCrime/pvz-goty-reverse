@@ -11,13 +11,12 @@ using namespace windows;
 Text* File_RemoveTrailingSlash(Text* result, const Text* path);
 namespace {
 constexpr std::uint32_t kPartOfWindow = 0x6D5334, kGetCanvas = 0x6D52D0, kSend = 0x6D53D4, kSelect = 0x6D5040, kLetterMeasures = 0x6D5028, kTextSize = 0x6D5048, kLetCanvasGo = 0x6D52C8, kEndDialog = 0x6D5330, kSetWords = 0x6D5300, kGetWords = 0x6D5354, kFreeRoom = 0x6D511C, kRunDialog = 0x6D52F4;
-constexpr std::uint32_t kMarksAnswers = 0x5D6380, kTimeAnswers = 0x5D6A20;  // the two functions for the messages below
 enum WindowMessage : std::uint32_t { Closes = 0x10, Begins = 0x110, Command = 0x111, SelectLetters = 0xB1, GetFont = 0x31, AddLine = 0x180, GetChosen = 0x188, SetWidest = 0x194, GetNumber = 0x199, SetNumber = 0x19A };
 constexpr int kMain = 100;  // number of the list, or of the line to write in
 constexpr const char* kKept = "DemoJumpTime";
 constexpr int kSecond = 1000;
 
-struct Mark { Text name; int update; };
+using base::Mark;
 struct LetterMeasures {
     char unknown0[0x14];
     int average;                              // 0x14
@@ -44,7 +43,7 @@ void FillMarks(void* window) {
     WindowEdges area;
     Call<int>(kClientArea, window, &area);
     Call<int>(kMoveWindow, list, kEdge, kEdge, area.right - area.left - 2 * kEdge, area.bottom - area.top - 2 * kEdge, 0);
-    auto* const end = reinterpret_cast<Ring<Mark>*>(&TheProgram()->marks)->end;
+    auto* const end = TheProgram()->marks.end;
     for (auto* node = end->next; node != end; node = node->next) {
         const Program* const program = TheProgram();
         const Mark& mark = node->value;
@@ -200,7 +199,7 @@ private:
     }
     std::uint16_t* at_;
 };
-template <class Fill> int RunDialog(std::uint32_t answers, Fill fill) {
+template <class Fill> int RunDialog(std::uintptr_t answers, Fill fill) {
     constexpr int kMovableAndEmpty = 0x40, kRoom = 0x400;
     void* const room = Call<void*>(kNewRoom, kMovableAndEmpty, kRoom);
     if (!room) return -1;
@@ -214,7 +213,7 @@ template <class Fill> int RunDialog(std::uint32_t answers, Fill fill) {
 }  // namespace
 
 int SexyAppBase_ShowMarkerList() {
-    return RunDialog(kMarksAnswers, [](Description to) {
+    return RunDialog(CALLBACK_OF(0x5D6380, SexyAppBase_MarkerListDialogProc), [](Description to) {
         to.Window(1, {10, 10, 200, 200}, "Marker List");
         to.Part(Kind::List, kVisible | kListStyle, {5, 5, 190, 195}, kMain, true);
         to.NoWords();
@@ -223,7 +222,7 @@ int SexyAppBase_ShowMarkerList() {
 REPLACE(0x5D6800, 0, SexyAppBase_ShowMarkerList, ecx)
 int SexyAppBase_ShowJumpToTime() {
     constexpr int kGood = 1, kCancel = 2;
-    return RunDialog(kTimeAnswers, [](Description to) {
+    return RunDialog(CALLBACK_OF(0x5D6A20, SexyAppBase_JumpToTimeDialogProc), [](Description to) {
         to.Window(3, {10, 10, 200, 50}, "Jump To Time");
         to.Part(Kind::Line, kVisible, {5, 5, 190, 15}, kMain, true);
         to.NoWords();

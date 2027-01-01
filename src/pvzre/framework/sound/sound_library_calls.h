@@ -11,7 +11,7 @@ enum FmodCall : int {
     kFmodPlayModule = 0x3C, kFmodStopModule = 0x40, kFmodModuleVolume = 0x44, kFmodPauseModule = 0x48, kFmodRepeatModule = 0x4C, kFmodModulePlays = 0x50,
     kFmodPlayStream = 0x64, kFmodStopStream = 0x68, kFmodStreamMode = 0x6C, kFmodStreamPlace = 0x70, kFmodPauseStream = 0x74, kFmodStreamVolume = 0x78, kFmodStreamPlays = 0x7C,
 };
-constexpr double kPercent = 100;
+constexpr Real kPercent = 100;
 inline MusicLibrary* TheBass() { return static_cast<MusicLibrary*>(g_scorePlayer); }
 
 int Bass_SetAmplify(MusicLibrary* bass, std::uint32_t module, int amplify);

@@ -68,7 +68,7 @@ REPLACE_VOID(0x543A40, 4, Zombie_SetReanimSpeed, eax, s0)
 
 // Still while it is held; a speed of its own while it eats; walking so that the feet do not slip, from the way its ground track goes; else the kept rate.
 void Zombie_SetAnimationSpeed(Zombie* zombie) {
-    constexpr int kGarlicOver = 170; constexpr float kNoWay = 1e-6f; constexpr double kStep = 47;
+    constexpr int kGarlicOver = 170; constexpr float kNoWay = 1e-6f; constexpr Real kStep = 47;
     if (!Zombie_IsOnBoard(zombie)) return;
     Animation* a = BodyOf(zombie);
     if (!a) return;
@@ -82,10 +82,10 @@ void Zombie_SetAnimationSpeed(Zombie* zombie) {
     if (Zombie_SpeedNow(zombie) || Zombie_BobsledPosition(zombie) != -1 || zombie->type == Z::Catapult || IsOneOf(state, ZombieState::DolphinRides, ZombieState::SnorkelSwims)) return Zombie_SetSpeedOfAnimation(zombie, zombie->rate);
     if (!Reanim_HasTrack(a, "_ground")) return;
     const AnimationFrame* frames = a->data->tracks[Reanim_TrackNumber(a, "_ground")].frames + a->firstFrame;
-    const float way = static_cast<float>(static_cast<double>(frames[a->frameCount - 1].x) - frames[0].x);
+    const float way = static_cast<float>(static_cast<Real>(frames[a->frameCount - 1].x) - frames[0].x);
     if (way < kNoWay) return;
-    const float perPixel = static_cast<float>(a->frameCount / static_cast<double>(way));
-    Zombie_SetSpeedOfAnimation(zombie, static_cast<float>(static_cast<double>(perPixel) * zombie->speed * kStep / zombie->size));
+    const float perPixel = static_cast<float>(a->frameCount / static_cast<Real>(way));
+    Zombie_SetSpeedOfAnimation(zombie, static_cast<float>(static_cast<Real>(perPixel) * zombie->speed * kStep / zombie->size));
 }
 REPLACE_VOID(0x543AC0, 0, Zombie_SetAnimationSpeed, esi)
 

@@ -53,7 +53,7 @@ REPLACE(0x53CF50, 8, Zombie_SummonBackupDancer, eax, s0, s1)
 // Above, below, in front and behind, where none is left.
 void Zombie_SummonBackupDancers(Zombie* zombie) {
     if (!zombie->hasHead) return;
-    constexpr struct { int row; double x; } kPlaces[] = {{-1, 0}, {1, 0}, {0, -100}, {0, 100}};
+    constexpr struct { int row; Real x; } kPlaces[] = {{-1, 0}, {1, 0}, {0, -100}, {0, 100}};
     for (int i = 0; i < 4; ++i)
         if (!zombie->board->zombies.Find(zombie->followers[i])) zombie->followers[i] = Zombie_SummonBackupDancer(zombie, zombie->row + kPlaces[i].row, Whole(zombie->x + kPlaces[i].x));
 }

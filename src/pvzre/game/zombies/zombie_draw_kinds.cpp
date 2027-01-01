@@ -19,7 +19,7 @@ SledParts PartsToDraw(Zombie* z, int position, bool before) {
     if (0.5f > SurelyBodyOf(z)->at) return pushed();
     return {position == kLast && before, position == kFirst && !before};
 }
-float Part(int time, double whole) { return static_cast<float>((time - 150) / whole); }  // of the last 150 updates
+float Part(int time, Real whole) { return static_cast<float>((time - 150) / whole); }  // of the last 150 updates
 }
 
 void Zombie_DrawBobsled(Zombie* zombie, Graphics* g, const BodyPlace* place, bool before) {
@@ -31,18 +31,18 @@ void Zombie_DrawBobsled(Zombie* zombie, Graphics* g, const BodyPlace* place, boo
         if (position != 0) first = &zombie->board->zombies.block[zombie->leader & 0xFFFF];
     }
     const SledParts parts = PartsToDraw(zombie, position, before);
-    float x = static_cast<float>(double(first->x) + place->x - zombie->x - 76.0), y = 15;
+    float x = static_cast<float>(Real(first->x) + place->x - zombie->x - 76.0), y = 15;
     int stage = kGone;
     PictureName side = PictureName::Bobsled4;
     if (zombie->state == ZombieState::SledBreaks) {  // slides on, sinks and fades
         const int time = zombie->stateTime, alpha = Curve_WholeNumber(kFadeTime, 0, time, kFull, 0, kEven);
-        x = static_cast<float>((kLeft - time) * double(zombie->speed) * 0.5 + x);
+        x = static_cast<float>((kLeft - time) * Real(zombie->speed) * 0.5 + x);
         const float slid = Part(time, -150.0);
         float back = 0;
         if (slid >= 1) back = 50;
-        else if (slid > 0) back = static_cast<float>(50.0 * static_cast<float>(double(slid) + slid - double(slid) * slid));
+        else if (slid > 0) back = static_cast<float>(50.0 * static_cast<float>(Real(slid) + slid - Real(slid) * slid));
         x = x - back;
-        const float sunk = Part(time, -75.0), down = sunk <= 0 ? 5.0f : sunk < 1 ? static_cast<float>(sunk * 5.0 + 5.0) : 10.0f;
+        const float sunk = Part(time, -75.0_r), down = sunk <= 0 ? 5.0f : sunk < 1 ? static_cast<float>(sunk * 5.0_r + 5.0_r) : 10.0f;
         y = static_cast<float>(down + 15.0);
         if (alpha != kFull) DrawTinted(g, {kFull, kFull, kFull, alpha});
     } else {
@@ -68,7 +68,7 @@ REPLACE_VOID(0x5410C0, 8, Zombie_DrawBobsled, ecx, s0, s1, eax)
 // The rope, piece by piece up to the edge of the window. Behind the machine of the boss it ends below that.
 void Zombie_DrawBungeeCord(Zombie* zombie, int below, Graphics* g) {
     void* cord = PictureOf(PictureName::Bungeecord);
-    const int piece = Whole(Image_CellHeight(cord) * double(zombie->size));
+    const int piece = Whole(Image_CellHeight(cord) * Real(zombie->size));
     float x, y;
     Zombie_TrackPosition(zombie, "Zombie_bungi_body", &x, &y);
     bool cut = false;
@@ -77,14 +77,14 @@ void Zombie_DrawBungeeCord(Zombie* zombie, int below, Graphics* g) {
         int edge = 55;
         if (boss->state == ZombieState::BossBungeesLeave) edge = Whole(Curve_BetweenF(1, 0, 0.2f, SurelyBodyOf(boss)->at, 55, 0));
         if (zombie->targetColumn > boss->targetColumn) {
-            const Rect rest{Whole(0.0 - g->x), Whole(edge - double(g->y)), 800, 600};
+            const Rect rest{Whole(0.0_r - g->x), Whole(edge - Real(g->y)), 800, 600};
             Graphics_SetClipRectOf(g, &rest);
             cut = true;
         }
     }
     const float step = static_cast<float>(piece);
-    for (y = y - step; y > double(-piece); y = y - step)
-        Image_DrawScaled(cord, g, static_cast<float>(below + 61.0 - 4.0 / zombie->size), y - zombie->y, zombie->size, zombie->size);
+    for (y = y - step; y > Real(-piece); y = y - step)
+        Image_DrawScaled(cord, g, static_cast<float>(below + 61.0_r - 4.0_r / zombie->size), y - zombie->y, zombie->size, zombie->size);
     if (cut) Graphics_ClearClipRect(g);
 }
 REPLACE_VOID(0x542220, 8, Zombie_DrawBungeeCord, s0, s1, ebx)
@@ -99,13 +99,13 @@ void Zombie_DrawBungee(Zombie* zombie, Graphics* g) {
     if (Zombie* carried = board->zombies.Find(zombie->leader)) {
         GraphicsCopy copy(g);
         copy.y = copy.y - zombie->height;
-        copy.x = static_cast<float>(double(carried->x) - zombie->x + copy.x);
+        copy.x = static_cast<float>(Real(carried->x) - zombie->x + copy.x);
         BodyPlace place;
         Zombie_PlaceEffects(&place, carried);
         Zombie_DrawAnimation(carried, &copy, &place, 0);
     } else if (Plant* plant = board->plants.Find(zombie->targetPlant)) {
         GraphicsCopy copy(g);
-        copy.y = static_cast<float>(30.0 - zombie->height + copy.y);
+        copy.y = static_cast<float>(30.0_r - zombie->height + copy.y);
         if (zombie->state == ZombieState::BungeeRises && IsSpikes(plant->type)) copy.y = static_cast<float>(copy.y - 34.0);
         const int scene = static_cast<int>(board->scene);
         if (plant->column <= kFlatColumns && (scene == kRoofDay || scene == kRoofNight)) copy.y = static_cast<float>(copy.y + 10.0);
@@ -122,7 +122,7 @@ void Zombie_DrawBungeeTarget(Zombie* zombie, Graphics* g) {
     if (zombie->state == ZombieState::BungeeHit || zombie->state == ZombieState::BungeeRises || zombie->leader) return;
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    float x = static_cast<float>(zombie->place.x + 10.0), y = static_cast<float>(zombie->place.y + 60.0 + place.bodyY + place.y);
+    float x = static_cast<float>(zombie->place.x + 10.0_r), y = static_cast<float>(zombie->place.y + 60.0_r + place.bodyY + place.y);
     if (zombie->state == ZombieState::BungeeTarget || zombie->state == ZombieState::BungeeComes) {
         const int height = Whole(zombie->height);
         x = Curve_BetweenTimes(3000, 2600, height, 30, 0, kEaseIn) + x;

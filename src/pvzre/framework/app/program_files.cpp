@@ -151,7 +151,7 @@ void SexyAppBase_ReadRegistry(Program* program) {
         LocalText name([called](Text* t) { String_FromC(t, called); });
         return SexyAppBase_RegistryReadInteger(program, &name, to);
     };
-    constexpr double kPercent = 100;
+    constexpr Real kPercent = 100;
     if (read("MusicVolume", &value)) program->musicVolume = value / kPercent;
     if (read("SfxVolume", &value)) program->soundVolume = value / kPercent;
     if (read("Muted", &value)) program->muted = value;

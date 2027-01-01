@@ -30,7 +30,7 @@ inline void Rects_Clear(Chain<Rect>* list) { return Same<void>(containers::Addre
 inline void Rects_Insert(Chain<Rect>* list, void* owner, ChainNode<Rect>* before, const Rect* rect) { pvzre::containers::RectList_Insert(reinterpret_cast<containers::RectList*>(list), containers::PlaceAt<containers::RectList::Place>(owner, before), reinterpret_cast<const containers::RectList::Value*>(rect)); }
 inline const Rect* Places_ValueOf(Tree<char, Rect>* map, const char* letter) { return Same<const Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
 
-int Whole(double value) { return static_cast<int>(value); }
+int Whole(Real value) { return static_cast<int>(value); }
 int Mixed(int value, int factor, int addition) { return std::min(value * factor / kOpaque + addition, kOpaque); }
 Colour ColourOf(const FontLayer& layer, const Colour& colour) {
     return {Mixed(colour.red, layer.factor.red, layer.addition.red), Mixed(colour.green, layer.factor.green, layer.addition.green), Mixed(colour.blue, layer.factor.blue, layer.addition.blue),
@@ -45,8 +45,8 @@ void Append(LetterDrawing* drawing, int order) {
 
 struct Spot { int x, y, width, spacing; };  // where a letter goes and what it takes
 Spot SpotOf(const ImageFont& font, const FontLayer& layer, const CharData& data, int x, int y, char next) {
-    double scale = font.scale;
-    if (layer.pointSize) scale = static_cast<double>(font.pointSize) / layer.pointSize * scale;
+    Real scale = font.scale;
+    if (layer.pointSize) scale = static_cast<Real>(font.pointSize) / layer.pointSize * scale;
     const int above = layer.ascent - layer.y - data.y;
     const auto* pair = next ? data.kerning.Find(next) : nullptr;
     Spot spot;

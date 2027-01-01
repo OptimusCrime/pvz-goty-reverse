@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <cstdint>
 #include <cstdio>
+#include "game_data.h"
 
 namespace pvzre {
 namespace {
@@ -12,12 +13,11 @@ constexpr std::uint64_t kPerUpdate = 100000, kSomeTime = 133800000000000000ull; 
 struct Begin { std::uint64_t time; std::uint32_t programStart, unused; };
 Begin g_begin{kSomeTime, 1735000000, 0};
 std::wstring g_file;
-const unsigned char* g_app = nullptr;
+const App* g_app = nullptr;
 bool g_note = false, g_follow = false;
 
 std::uint64_t Now() {
-    constexpr unsigned kUpdates = 0x4E4;
-    return g_begin.time + kPerUpdate * *reinterpret_cast<const std::uint32_t*>(g_app + kUpdates);
+    return g_begin.time + kPerUpdate * static_cast<std::uint32_t>(g_app->updates);
 }
 void WINAPI TimeByUpdates(FILETIME* out) {
     const std::uint64_t now = Now();
@@ -33,15 +33,14 @@ bool Clock_Follow(const std::wstring& file) {
     if (good) g_begin = read;
     return good;
 }
-void Clock_BeforeUpdate(void* any) {
+void Clock_BeforeUpdate(App* app) {
     if (g_app || (!g_note && !g_follow)) return;
-    auto* app = static_cast<unsigned char*>(any); auto& start = *reinterpret_cast<std::uint32_t*>(app + kStartTimeOf);
-    if (g_follow) start = g_begin.programStart;
+    if (g_follow) app->startedSecond = static_cast<int>(g_begin.programStart);
     else {
-        FILETIME now; GetSystemTimeAsFileTime(&now); g_begin = {(std::uint64_t{now.dwHighDateTime} << 32) | now.dwLowDateTime, start, 0};
+        FILETIME now; GetSystemTimeAsFileTime(&now); g_begin = {(std::uint64_t{now.dwHighDateTime} << 32) | now.dwLowDateTime, static_cast<std::uint32_t>(app->startedSecond), 0};
         if (FILE* f = nullptr; !_wfopen_s(&f, g_file.c_str(), L"wb") && f) { fwrite(&g_begin, sizeof g_begin, 1, f); fclose(f); }
     }
-    g_app = app; g_timeOfDay = Now; auto* slot = reinterpret_cast<void**>(kTimeSlot); DWORD before;
+    g_app = app; g_timeOfDay = Now; auto* slot = static_cast<void**>(WindowsFunction(kTimeSlot)); DWORD before;
     if (VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &before)) { *slot = reinterpret_cast<void*>(TimeByUpdates); VirtualProtect(slot, sizeof *slot, before, &before); }
 }
 }  // namespace pvzre

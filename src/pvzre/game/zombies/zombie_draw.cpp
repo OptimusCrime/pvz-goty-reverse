@@ -45,7 +45,7 @@ Look LookFor(Zombie* z, int alpha) {
 // Its shield flashes on its own and trembles to the side.
 void DrawShield(const Zombie* z, Animation* body, Graphics* g, int alpha) {
     constexpr int kShieldGroup = 1, kLongest = 12;
-    constexpr double kReach = 3;
+    constexpr Real kReach = 3;
     Look look;
     look.tint.alpha = alpha;
     if (z->state == ZombieState::Burnt) look.tint = {0, 0, 0, alpha};
@@ -53,7 +53,7 @@ void DrawShield(const Zombie* z, Animation* body, Graphics* g, int alpha) {
     SetLook(body, look);
     float aside = 0;
     if (z->shieldShake > 0) {
-        const float over = static_cast<float>((z->shieldShake - kLongest) / double(-kLongest));
+        const float over = static_cast<float>((z->shieldShake - kLongest) / Real(-kLongest));
         aside = over <= 0 ? 3.0f : over >= 1 ? 0.0f : static_cast<float>((0 - kReach) * over + kReach);
     }
     g->x = g->x + aside;
@@ -67,8 +67,8 @@ void Zombie_DrawAnimation(Zombie* zombie, Graphics* g, const BodyPlace* place, i
     Animation* body = BodyOf(zombie);
     if (!body) return;
     if (place->clip > kNoCut) {
-        const int height = Whole(static_cast<float>(120.0 - place->clip + 71.0)), y = Whole(static_cast<float>(double(place->y) + place->bodyY - 78.0));
-        Graphics_SetClipRect(g, Whole(place->x - 200.0), y, 520, height);
+        const int height = Whole(static_cast<float>(120.0_r - place->clip + 71.0_r)), y = Whole(static_cast<float>(Real(place->y) + place->bodyY - 78.0_r));
+        Graphics_SetClipRect(g, Whole(place->x - 200.0_r), y, 520, height);
     }
     const int alpha = zombie->fade < 0 ? kFull : Within(zombie->fade * kFull / 10);
     const Look look = LookFor(zombie, alpha);
@@ -101,7 +101,7 @@ REPLACE_VOID(0x541A40, 12, Zombie_DrawAnimation, ecx, s0, s1, s2)
 void Zombie_DrawIceBlock(Zombie* zombie, Graphics* g, const BodyPlace* place, bool front) {
     if (zombie->inWater || zombie->type == Z::Boss) return;
     float x = 46, y = static_cast<float>(place->bodyY + 92.0), scale = 1;
-    const auto lower = [&](double by) { y = static_cast<float>(y + by); };
+    const auto lower = [&](Real by) { y = static_cast<float>(y + by); };
     switch (zombie->type) {
         case Z::Pogo: x = 36; lower(20); break;
         case Z::Giant: case Z::RedEyedGiant: x = 26; lower(-7); scale = 1.6f; break;
@@ -117,14 +117,14 @@ REPLACE_VOID(0x542A80, 4, Zombie_DrawIceBlock, eax, edx, ecx, s0)
 
 // The butter on its head.
 void Zombie_HeadPosition(Zombie* zombie, const BodyPlace* place, Graphics* g) {
-    float x = static_cast<float>(double(place->x) + zombie->x + place->headX + 11.0);
-    float y = static_cast<float>(double(place->y) + zombie->y + place->headY + place->bodyY + 21.0), scale = 1;
+    float x = static_cast<float>(Real(place->x) + zombie->x + place->headX + 11.0);
+    float y = static_cast<float>(Real(place->y) + zombie->y + place->headY + place->bodyY + 21.0), scale = 1;
     if (zombie->state == ZombieState::PaperLost) Zombie_TrackPosition(zombie, "anim_head_look", &x, &y);
     else if (zombie->type == Z::Catapult) Zombie_TrackPosition(zombie, "Zombie_catapult_driver_head", &x, &y);
     else if (zombie->animation) Zombie_TrackPosition(zombie, "anim_head1", &x, &y);
-    x = static_cast<float>(x - (zombie->x + 29.0));
-    y = static_cast<float>(y - (zombie->y + 36.0));
-    const auto move = [&](double right, double down) { x = static_cast<float>(x + right); y = static_cast<float>(y + down); };
+    x = static_cast<float>(x - (zombie->x + 29.0_r));
+    y = static_cast<float>(y - (zombie->y + 36.0_r));
+    const auto move = [&](Real right, Real down) { x = static_cast<float>(x + right); y = static_cast<float>(y + down); };
     switch (zombie->type) {
         case Z::Pogo: move(0, -5); break;
         case Z::Giant: case Z::RedEyedGiant: move(-5, -15); scale = 1.2f; break;
@@ -144,10 +144,10 @@ void DrawAttached(const Zombie* z, const BodyPlace& p, Graphics* g) {
     GraphicsCopy copy(g);
     const float left = static_cast<float>(z->place.x), top = static_cast<float>(z->place.y);
     copy.x = copy.x - left;
-    copy.y = static_cast<float>(static_cast<float>(double(copy.y) - top) + double(p.bodyY));
+    copy.y = static_cast<float>(static_cast<float>(Real(copy.y) - top) + Real(p.bodyY));
     if (p.clip > kNoCut) {
-        const int height = Whole(static_cast<float>(120.0 - p.clip + 21.0)), y = Whole(double(top) + static_cast<float>(p.y - 28.0));
-        Graphics_ClipRect(&copy, Whole(double(left) + p.x - 400.0), y, 920, height);
+        const int height = Whole(static_cast<float>(120.0_r - p.clip + 21.0_r)), y = Whole(Real(top) + static_cast<float>(p.y - 28.0_r));
+        Graphics_ClipRect(&copy, Whole(Real(left) + p.x - 400.0), y, 920, height);
     }
     Attachment_DrawById(z->attached, &copy, false);
 }
@@ -173,8 +173,8 @@ void Zombie_Draw(Zombie* zombie, Graphics* g) {
 REPLACE_VOID(0x542D60, 0, Zombie_Draw, edi, ebx)
 
 namespace {
-struct ShadowPlace { double right, left, down; };  // walking to the right, to the left
-ShadowPlace ShadowOf(const Zombie* z, double size) {
+struct ShadowPlace { Real right, left, down; };  // walking to the right, to the left
+ShadowPlace ShadowOf(const Zombie* z, Real size) {
     switch (z->type) {
         case Z::Football: return {-size * 11.0, size * 21.0 + 20.0, 16};
         case Z::Newspaper: return {5, 29, 0};
@@ -194,7 +194,7 @@ ShadowPlace ShadowOf(const Zombie* z, double size) {
 float BungeeShadow(float height) {
     const float down = static_cast<float>((Whole(height) - 2000) / -1900.0);
     if (down <= 0) return 0.1f;
-    return down >= 1 ? 1.5f : static_cast<float>(down * 1.3999999985098839 + 0.10000000149011612);
+    return down >= 1 ? 1.5f : static_cast<float>(down * 1.3999999985098839_r + 0.10000000149011612_r);
 }
 }
 
@@ -203,8 +203,8 @@ void Zombie_DrawShadow(Zombie* zombie, Graphics* g) {
     Zombie_PlaceEffects(&place, zombie);
     if (zombie->app->state == AppState::Lost && !Zombie_ClipAtDoor(zombie, g)) return;
     const Z type = zombie->type;
-    float y = static_cast<float>(double(place.bodyY) + place.y), scale = zombie->size, x = static_cast<float>(double(zombie->size) * 20.0 - 20.0 + place.x);
-    const auto lower = [&](double by) { y = static_cast<float>(y + by); };
+    float y = static_cast<float>(Real(place.bodyY) + place.y), scale = zombie->size, x = static_cast<float>(Real(zombie->size) * 20.0 - 20.0 + place.x);
+    const auto lower = [&](Real by) { y = static_cast<float>(y + by); };
     const bool dark = !IsOnlyShown(*zombie) && IsOneOf(zombie->board->scene, Scene::Night, Scene::Fog, Scene::RoofNight, static_cast<Scene>(6), static_cast<Scene>(8));
     const ShadowPlace at = ShadowOf(zombie, zombie->size);
     const bool isGiant = IsGiant(type);

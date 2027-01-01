@@ -26,8 +26,12 @@ extern "C" __declspec(dllexport) const Replacement* const pvzre_table[2] = {&g_f
 extern "C" __declspec(dllexport) void pvzre_build_globals() { pvzre::BuildGlobals(); }  // for tools/check_globals.py
 extern "C" __declspec(dllexport) void pvzre_trace(const pvzre::App* app, pvzre::TraceRow* row) { *row = pvzre::TraceNow(app); }  // for tools/trace.py
 // for tools/check_playing.py: the main thread's side
-extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Player* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt), reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest), nullptr); }
-extern "C" __declspec(dllexport) void __fastcall pvzre_player(pvzre::Player* app) { pvzre::Turns_Player(app, reinterpret_cast<pvzre::ProcessDemo>(pvzre::kPlayerAt), reinterpret_cast<pvzre::PrepareCommand>(pvzre::kPrepareAt)); }
+namespace {
+bool PrepareOfTheOriginal(pvzre::Program* program, bool required) { return reinterpret_cast<bool(__thiscall*)(pvzre::Program*, bool)>(pvzre::kPrepareAt)(program, required); }
+void PlayerOfTheOriginal(pvzre::Program* program) { reinterpret_cast<void(__thiscall*)(pvzre::Program*)>(pvzre::kPlayerAt)(program); }
+}  // namespace
+extern "C" __declspec(dllexport) bool __fastcall pvzre_next(pvzre::Program* app, void*, bool) { return pvzre::Turns_NextForPlayer(app, PrepareOfTheOriginal, reinterpret_cast<pvzre::Wait>(pvzre::kWaitInTest), nullptr); }
+extern "C" __declspec(dllexport) void __fastcall pvzre_player(pvzre::Program* app) { pvzre::Turns_Player(app, PlayerOfTheOriginal, PrepareOfTheOriginal); }
 
 namespace {
 wchar_t g_folder[MAX_PATH];

@@ -31,12 +31,12 @@ REPLACE(0x520F20, 0, Image_AverageNeighbours, s0, s1, s2, s3)
 
 struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
-struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
+struct Stopwatch; Real PerfTimer_GetDuration(Stopwatch* watch);
 namespace {
 struct StopWatch { char all[0x20]; };
 inline void StopWatch_Construct(StopWatch* watch) { return Same<void>(PerfTimer_Construct, watch); }
 inline void StopWatch_Start(StopWatch* watch) { return Same<void>(PerfTimer_Start, watch); }
-inline double StopWatch_Read(StopWatch* watch) { return Same<double>(PerfTimer_GetDuration, watch); }
+inline Real StopWatch_Read(StopWatch* watch) { return Same<Real>(PerfTimer_GetDuration, watch); }
 }  // namespace
 
 // Clear pixels take the colour of their neighbours, so that a picture drawn smaller or larger has no dark edge.

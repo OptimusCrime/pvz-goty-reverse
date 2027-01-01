@@ -112,14 +112,14 @@ bool Plant_AnyOnFiveWays(Plant* plant) {
         }
         if (z.type == ZombieKind::Digger) body.width += 10;
         const int halfWidth = body.width / 2, halfHeight = body.height / 2;
-        const double dx = static_cast<double>(Whole(halfWidth + body.x)) - Whole(x), dy = static_cast<double>(Whole(halfHeight + body.y)) - Whole(y);
-        const float away = static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(dx * dx + dy * dy))));
-        const float time = static_cast<float>(away / static_cast<double>(kStarSpeed));
-        const int left = static_cast<int>(static_cast<double>(Zombie_XAfter(&z, time)) - halfWidth);
+        const Real dx = static_cast<Real>(Whole(halfWidth + body.x)) - Whole(x), dy = static_cast<Real>(Whole(halfHeight + body.y)) - Whole(y);
+        const float away = static_cast<float>(std::sqrt(static_cast<Real>(static_cast<float>(dx * dx + dy * dy))));
+        const float time = static_cast<float>(away / static_cast<Real>(kStarSpeed));
+        const int left = static_cast<int>(static_cast<Real>(Zombie_XAfter(&z, time)) - halfWidth);
         if (left + body.width > x && left < x) return true;  // straight up or down
 
         const float up = Whole(halfHeight - y + body.y), across = Whole(halfWidth - x + left);
-        const float angle = static_cast<float>(static_cast<double>(static_cast<float>(std::atan2(static_cast<double>(up), static_cast<double>(across)))) * 57.2957763671875);
+        const float angle = static_cast<float>(static_cast<Real>(static_cast<float>(std::atan2(static_cast<Real>(up), static_cast<Real>(across)))) * 57.2957763671875);
         const int rows = z.row > plant->row ? z.row - plant->row : plant->row - z.row;
         if (rows < 2 ? (angle > 20 && angle < 40) || (angle < -25 && angle > -45) : (angle > 25 && angle < 35) || (angle < -28 && angle > -38)) return true;
     }
@@ -138,9 +138,9 @@ REPLACE_VOID(0x465A20, 0, Plant_StartGloom, esi)
 // Left, down, up, and to the right 30 degrees down and up.
 void Plant_FireStarfruit(Plant* plant) {
     App_PlaySoundGroup(plant->app, 3);
-    constexpr double kAngle = 0.5235987901687622;
-    const float across = static_cast<float>(static_cast<float>(std::cos(kAngle)) * static_cast<double>(kStarSpeed));
-    const float down = static_cast<float>(static_cast<float>(std::sin(kAngle)) * static_cast<double>(kStarSpeed));
+    constexpr Real kAngle = 0.5235987901687622;
+    const float across = static_cast<float>(static_cast<float>(std::cos(kAngle)) * static_cast<Real>(kStarSpeed));
+    const float down = static_cast<float>(static_cast<float>(std::sin(kAngle)) * static_cast<Real>(kStarSpeed));
     const struct { float x, y; } speeds[] = {{-kStarSpeed, 0}, {0, kStarSpeed}, {0, -kStarSpeed}, {across, down}, {across, -down}};
     for (const auto& speed : speeds) {
         Projectile* shot = ProjectilePool_Allocate(&plant->board->projectiles);

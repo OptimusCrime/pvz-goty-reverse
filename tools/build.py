@@ -13,7 +13,8 @@ def main():
     if part:
         committed = set(subprocess.run(["git", "ls-files", "src/pvzre"], cwd=ROOT, capture_output=True, text=True).stdout.split())
         files = ";".join(p for p in sorted(x.relative_to(ROOT).as_posix() for x in (ROOT / "src/pvzre").rglob("*.cpp")) if p in committed or any(p.split("/")[-1].startswith(q) for q in part.split(",")))
-    a = run("--preset", "x86", "-B", str(folder), f"-DPVZRE_FILES={files}", f"-DPVZRE_OWN_PLACES={'ON' if os.environ.get('PVZRE_OWN_PLACES') else 'OFF'}", *(["-DPVZRE_LIBRARIES=ON"] if {"unpack_check", "pvz"} & set(sys.argv) else [])); b = run("--build", str(folder), "--config", "Release", "--parallel", *(["--target", sys.argv[1]] if len(sys.argv) > 1 else [])) if a.returncode == 0 else a
+    bits = "x64" if os.environ.get("PVZRE_BITS") == "64" else "x86"
+    a = run("--preset", bits, "-B", str(folder), f"-DPVZRE_FILES={files}", f"-DPVZRE_OWN_PLACES={'ON' if os.environ.get('PVZRE_OWN_PLACES') else 'OFF'}", *([f"-DPVZRE_LOW={'ON' if os.environ.get('PVZRE_LOW') else 'OFF'}"] if bits == "x64" else []), *(["-DPVZRE_LIBRARIES=ON"] if {"unpack_check", "pvz"} & set(sys.argv) else [])); b = run("--build", str(folder), "--config", "Release", "--parallel", *(["--target", sys.argv[1]] if len(sys.argv) > 1 else [])) if a.returncode == 0 else a
     lines = list(dict.fromkeys(l.split(" [")[0].replace(str(ROOT) + "\\", "").strip() for l in (b.stdout + b.stderr).splitlines() if ": error" in l or ": warning" in l or b.returncode and "rror" in l))
     print("\n".join(l[:300] for l in lines[:25])); print("built" if b.returncode == 0 else "NOT BUILT"); return b.returncode
 if __name__ == "__main__": sys.exit(main())

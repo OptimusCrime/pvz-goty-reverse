@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include "framework/tables/virtual_call.h"
 #include "game_data.h"
+#include "step_in.h"
 
 namespace pvzre {
 template <class Result, class... Places> using EntryPointer = Result(PVZRE_TABLE_CALL*)(void* self, Places...);
@@ -46,13 +47,9 @@ template <auto function> struct OurFunction {
 };
 template <auto function> inline constexpr OurFunction<function> Ours{};
 
-// A function that recording steps in front of (framework/app/recorded.h): the entry leads to its place in the original, where the hook stands while something is recorded.
+// A function that recording steps in front of (framework/app/recorded.h): the entry leads to whoever has stepped in.
 template <std::uintptr_t place, auto function> struct HookedFunction {
-#ifdef _M_IX86
-    template <class Result, class... Places> operator EntryPointer<Result, Places...>() const { return reinterpret_cast<EntryPointer<Result, Places...>>(GameAddress(place)); }
-#else
-    template <class Result, class... Places> operator EntryPointer<Result, Places...>() const { return OurFunction<function>(); }
-#endif
+    template <class Result, class... Places> operator EntryPointer<Result, Places...>() const { return OurFunction<&ThroughFront<function>::Call>(); }
 };
 template <std::uintptr_t place, auto function> inline constexpr HookedFunction<place, function> Hooked{};
 
@@ -87,10 +84,11 @@ template <class Table, Table (*make)()> struct TablePlace {
         static const Table table = make();
         return table;
     }
-    void Fill() const { GameVariable<Table>(original) = Ours(); }
 #ifdef _M_IX86
+    void Fill() const { GameVariable<Table>(original) = Ours(); }
     operator void*() const { return GameAddress(original); }
 #else
+    void Fill() const {}  // it would be wider than its place there
     operator void*() const { return const_cast<Table*>(&Ours()); }
 #endif
 };

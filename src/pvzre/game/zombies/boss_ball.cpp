@@ -45,14 +45,14 @@ REPLACE_VOID(0x54A1A0, 0, Boss_MeltIceBall, eax)
 // Six clouds in a circle.
 void Boss_PutOutFireBall(Zombie* boss) {
     constexpr int kCloud = 34, kClouds = 6;
-    constexpr double kFullCircle = 6.2831854820251465, kQuarter = 1.5707963705062866;
+    constexpr Real kFullCircle = 6.2831854820251465, kQuarter = 1.5707963705062866;
     Animation* ball = BallOf(boss);
     if (!ball || !boss->ballIsFire) return;
     const float x = static_cast<float>(ball->moveX + 80.0), y = static_cast<float>(ball->moveY + 40.0);
     for (int i = 0; i < kClouds; ++i) {
         const float angle = static_cast<float>(i * kFullCircle / 6.0 + kQuarter);
-        const float right = static_cast<float>(std::sin(static_cast<double>(angle))), down = static_cast<float>(std::cos(static_cast<double>(angle)));
-        Animation* cloud = App_AddReanim(boss->app, static_cast<float>(right * 60.0 + x), static_cast<float>(down * 60.0 + y), kInFrontOfAll, kCloud);
+        const float right = static_cast<float>(std::sin(static_cast<Real>(angle))), down = static_cast<float>(std::cos(static_cast<Real>(angle)));
+        Animation* cloud = App_AddReanim(boss->app, static_cast<float>(right * 60.0_r + x), static_cast<float>(down * 60.0_r + y), kInFrontOfAll, kCloud);
         cloud->at = 0.2f;
         cloud->loop = 4;
         cloud->rate = static_cast<float>(RandomFloatBelow(5) + 20.0);
@@ -68,7 +68,7 @@ void Boss_BreathEffect(Zombie* boss) {
     Animation* a = SurelyBodyOf(boss);
     AnimationFrame jaw{kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, nullptr, nullptr, ""};
     Reanim_TrackState(a, Reanim_TrackNumber(a, "Boss_jaw"), &jaw);
-    Particles* breath = AddParticles(boss, static_cast<float>(double(boss->x) + jaw.x + 100.0), static_cast<float>(double(boss->y) + jaw.y + 50.0), boss->drawOrder + 2, kBreath);
+    Particles* breath = AddParticles(boss, static_cast<float>(Real(boss->x) + jaw.x + 100.0), static_cast<float>(Real(boss->y) + jaw.y + 50.0), boss->drawOrder + 2, kBreath);
     if (breath && !boss->ballIsFire) Particles_SetImage(breath, PictureOf(PictureName::BossIceballParticles));
     PlayVaried(boss->app, kSoundBreath);
 }
@@ -100,22 +100,22 @@ void Boss_RollBall(Zombie* boss) {
     Board* board = boss->board;
     const int row = boss->ballRow;
     const float speed = Reanim_GroundSpeed(ball);
-    const float x = static_cast<float>(ball->moveX - double(speed));
+    const float x = static_cast<float>(ball->moveX - Real(speed));
     ball->moveX = x;
-    const double middle = x + 75.0;
+    const Real middle = x + 75.0_r;
     const float y = static_cast<float>(Board_GroundHeight(board, row, static_cast<float>(middle)) - 90.0);
     ball->moveY = y;
     if (x < -180) EndBall(boss, ball);
     Zombie_SquishAt(boss, Board_PixelToColumn(board, Whole(middle), Whole(y)), row, kCrushes);
     for (Mower& mower : Each<Mower>(board))
-        if (mower.state != kMowerFlat && mower.row == row && mower.x > x && mower.x < x + 50.0) LawnMower_Crush(&mower);
+        if (mower.state != kMowerFlat && mower.row == row && mower.x > x && mower.x < x + 50.0_r) LawnMower_Crush(&mower);
     if (ball->loop == kOnce && ball->loops > 0) {
         Reanim_PlayAndStart(ball, "anim_role", 0, 0, 2);
         ball->drawOrder = RowOrder(row, kOverTheRow);
     }
     if (ball->loop == 0 && RandomBelow(10) == 0) {
-        const float trailX = static_cast<float>(Random_Between(0, 20) + (x + 100.0));
-        const double ground = Board_GroundHeight(board, row, static_cast<float>(trailX - 40.0)) + 90.0;
+        const float trailX = static_cast<float>(Random_Between(0, 20) + (x + 100.0_r));
+        const Real ground = Board_GroundHeight(board, row, static_cast<float>(trailX - 40.0_r)) + 90.0_r;
         const float trailY = static_cast<float>(Random_Between(-50, 0) + ground);
         App_AddParticles(boss->app, trailX, trailY, RowOrder(row, kTrailLayer), boss->ballIsFire ? kFireTrail : kIceTrail);
     }

@@ -10,9 +10,9 @@
 namespace pvzre {
 namespace {
 constexpr int kSilent = -10000;                         // hundredths of a decibel
-constexpr double kQuietest = 0.015f;                    // of the program's volume; below: silence
-constexpr double kHalfTone = 1.0594630943592953;        // the twelfth root of 2
-constexpr double kLowestRate = 100, kHighestRate = 100000;
+constexpr Real kQuietest = 0.015f;                    // of the program's volume; below: silence
+constexpr Real kHalfTone = 1.0594630943592953;        // the twelfth root of 2
+constexpr Real kLowestRate = 100, kHighestRate = 100000;
 constexpr std::uint32_t kUsualRate = 44100;
 
 // What DirectSound answers when it can not copy, and the original's words for it.
@@ -87,7 +87,7 @@ void DSoundInstance_Release(Voice* voice) {
 }
 REPLACE_VOID(0x62B730, 0, DSoundInstance_Release, ecx)
 
-void DSoundInstance_SetVolume(Voice* voice, double volume) {
+void DSoundInstance_SetVolume(Voice* voice, Real volume) {
     voice->volume = volume;
     DSoundInstance_RehupVolume(voice);
 }
@@ -99,7 +99,7 @@ void DSoundInstance_SetPan(Voice* voice, int pan) {
 }
 REPLACE_VOID(0x62B770, 4, DSoundInstance_SetPan, ecx, s0)
 
-void DSoundInstance_SetBaseVolume(Voice* voice, double volume) {
+void DSoundInstance_SetBaseVolume(Voice* voice, Real volume) {
     voice->baseVolume = volume;
     DSoundInstance_RehupVolume(voice);
 }
@@ -130,9 +130,9 @@ void DSoundInstance_Stop(Voice* voice) {
 REPLACE_VOID(0x62B860, 0, DSoundInstance_Stop, ecx)
 
 // Higher or lower by so many half tones than the file.
-void DSoundInstance_AdjustPitch(Voice* voice, double halfTones) {
+void DSoundInstance_AdjustPitch(Voice* voice, Real halfTones) {
     if (!voice->buffer) return;
-    double rate = voice->rate * Library_Power(kHalfTone, halfTones);
+    Real rate = voice->rate * Real(Library_Power(kHalfTone, halfTones));
     if (kLowestRate > rate) rate = kLowestRate;
     if (kHighestRate < rate) rate = kHighestRate;
     CallSound<int>(voice->buffer, kBufferSetRate, static_cast<std::uint32_t>(static_cast<std::int64_t>(rate)));
@@ -153,6 +153,6 @@ bool DSoundInstance_IsReleased(Voice* voice) {
 }
 REPLACE(0x62B9D0, 0, DSoundInstance_IsReleased, ecx)
 
-double DSoundInstance_GetVolume(Voice* voice) { return voice->volume; }
+Real DSoundInstance_GetVolume(Voice* voice) { return voice->volume; }
 REPLACE_VOID(0x62BA30, 0, DSoundInstance_GetVolume, ecx)
 }  // namespace pvzre

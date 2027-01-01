@@ -39,7 +39,7 @@ void Tell(const char* pattern, int number) {
     Call<void>(kDebugText, words);
 }
 void TellNumbers(const Program* program, std::uint32_t startedAt) {
-    const double seconds = static_cast<int>(Call<std::uint32_t>(kTime) - startedAt) / static_cast<double>(kMillisecondsInSecond);
+    const Real seconds = static_cast<int>(Call<std::uint32_t>(kTime) - startedAt) / static_cast<Real>(kMillisecondsInSecond);
     char words[0x100];
     Library_PrintReal(words, "Seconds       = %g\r\n", seconds);
     Call<void>(kDebugText, words);

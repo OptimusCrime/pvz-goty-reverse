@@ -1,6 +1,7 @@
 // The program itself: how it is made, how it is closed and how it ends (re/data_details.md).
 #include <iterator>
 #include <string_view>
+#include "framework/app/program_record.h"
 #include "framework/tables/file_tables.h"
 #include "framework/tables/program_table.h"
 #include "framework/tables/widget_tables.h"
@@ -13,6 +14,7 @@
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 #include "game/app/trial.h"
+#include "game/drawing/draw_screens.h"
 #include "game/screens/make_shared.h"
 #include "game/tables/our_app_tables.h"
 
@@ -44,10 +46,9 @@ inline UnusedList* List_Construct(UnusedList* list) { return Same<UnusedList*>(c
 inline void List_Clear(UnusedList* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 inline void SmallPictures_Clear(void* list) { containers::CardList_Clear(static_cast<EffectList*>(list)); }
 
-constexpr int kButtonsPart = 4;
+constexpr int kButtonsPart = offsetof(Program, listenerTable);
 // What only the start and the end of the program ask for; the framework's own fields come before 0x868.
 namespace at {
-constexpr int kKeptPictures = 0xD4;  // in the small pictures: the list of those not in use
 }
 constexpr int kColours = 32;
 constexpr WindowsPlace g_moduleOf{0x6D5074};     // the system's
@@ -202,7 +203,7 @@ void GameApp_Shutdown(App* app) {
     }
     if (app->smallPictures) {
         AlmanacCard_FreeAll(static_cast<CardPictures*>(app->smallPictures));
-        if (app->smallPictures) SmallPictures_Clear(static_cast<char*>(app->smallPictures) + at::kKeptPictures);
+        if (app->smallPictures) SmallPictures_Clear(&static_cast<CardPictures*>(app->smallPictures)->copied);
         FreePart(app->smallPictures);
     }
     Filter_FreeCopies();

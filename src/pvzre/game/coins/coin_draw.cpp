@@ -11,10 +11,10 @@ bool Coin_IsShownInMiddle(Coin* coin);
 bool Coin_UnlocksMode(Coin* coin);
 
 namespace {
-float Narrow(double value) { return static_cast<float>(value); }
+float Narrow(Real value) { return static_cast<float>(value); }
 bool IsCoin(const Coin& coin) { return IsOneOf(coin.type, CoinKind::Silver, CoinKind::Gold); }
 
-void DrawGlow(const Coin& coin, Graphics* g, double left, double up) {
+void DrawGlow(const Coin& coin, Graphics* g, Real left, Real up) {
     Graphics_SetColorizeImages(g, true);
     Graphics_DrawImage(g, g_picturePrizeGlow, static_cast<int>(coin.x - left), static_cast<int>(coin.y - up));
     Graphics_SetColorizeImages(g, false);
@@ -25,17 +25,17 @@ void DrawBehind(Coin& coin, Graphics* g) {
     if (IsOneOf(coin.type, CoinKind::Chocolate, CoinKind::PrizeChocolate)) DrawGlow(coin, g, 56, 50);
     if (coin.attachment == 0) return;
     GraphicsCopy still(g);
-    still.x = Narrow(static_cast<double>(still.x) - coin.place.x);
-    still.y = Narrow(static_cast<double>(still.y) - coin.place.y);
+    still.x = Narrow(static_cast<Real>(still.x) - coin.place.x);
+    still.y = Narrow(static_cast<Real>(still.y) - coin.place.y);
     if (Attachment* hanging = g_effects->attachments->Find(coin.attachment)) Attachment_DrawAll(hanging, &still, false);
 }
 
 void DrawPrizePacket(Coin& coin, Graphics* g) {
     const PlantKind type = Coin_AwardPlant(&coin);
     Graphics_SetScale(g, coin.scale, coin.scale, 0, 0);
-    const double width = coin.place.width, height = coin.place.height;
+    const Real width = coin.place.width, height = coin.place.height;
     const float right = Narrow((width - coin.scale * width) * 0.5), down = Narrow((height - coin.scale * height) * 0.5);
-    SeedPacket_Draw(g, Narrow(static_cast<double>(right) + coin.x), Narrow(static_cast<double>(down) + coin.y), type, PlantKind::None, 0, kFull, true, false);
+    SeedPacket_Draw(g, Narrow(static_cast<Real>(right) + coin.x), Narrow(static_cast<Real>(down) + coin.y), type, PlantKind::None, 0, kFull, true, false);
     Graphics_SetScale(g, 1, 1, 0, 0);
 }
 // It blinks before it goes, and is darker in the hand.
@@ -48,9 +48,9 @@ void DrawLyingPacket(Coin& coin, Graphics* g) {
     Graphics_SetColorizeImages(g, false);
 }
 
-struct Look { void* picture = nullptr; double right = 0, down = 0, scale = 1; int cell = 0; };
+struct Look { void* picture = nullptr; Real right = 0, down = 0, scale = 1; int cell = 0; };
 Look LookOf(Coin& coin) {
-    const double middleX = -(coin.place.width / 2), middleY = -(coin.place.height / 2);
+    const Real middleX = -(coin.place.width / 2), middleY = -(coin.place.height / 2);
     if (Coin_UnlocksMode(&coin)) return coin.collected ? Look{g_picturePresentOpen, -10, -10} : Look{g_picturePresent, 0, -20};
     switch (coin.type) {
     case CoinKind::Silver: return {g_pictureSilverCoin, 8, 10};

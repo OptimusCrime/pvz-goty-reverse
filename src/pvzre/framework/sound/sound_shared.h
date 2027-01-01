@@ -31,9 +31,9 @@ struct Voice {
     bool endsItself;        // is given up once it has played out
     bool played, givenUp;
     int basePan;            // of the list of sounds
-    double baseVolume;
+    Real baseVolume;
     int pan;
-    double volume;
+    Real volume;
     std::uint32_t rate;     // samples a second
 };
 static_assert(In32Bits(sizeof(Voice) == 0x38));
@@ -43,10 +43,10 @@ struct SoundManager {
     Text names[kSounds];
     void* mainBuffer;
     int fileTimes[kSounds];
-    double baseVolumes[kSounds];
+    Real baseVolumes[kSounds];
     int basePans[kSounds];
     Voice* voices[kVoices];
-    double volume;
+    Real volume;
     std::uint32_t lastCleared;  // when voices no longer needed were removed
     void* device;               // DirectSound; none: no sound
     bool hasFmod;
@@ -57,7 +57,7 @@ static_assert(In32Bits(offsetof(SoundManager, voices) == 0x3008 && offsetof(Soun
 // A piece of music of either library.
 struct Piece {
     std::uint32_t module, stream;
-    double volume, change, highest;  // change: added at each update
+    Real volume, change, highest;  // change: added at each update
     bool stopsWhenSilent;
     bool repeats;                    // only with FMOD
     std::uint32_t Handle() const { return module ? module : stream; }
@@ -67,9 +67,8 @@ static_assert(sizeof(Piece) == 0x28);
 // The pieces by number: a sorted tree, whose head stands for the end.
 struct PieceNode {
     PieceNode* left; PieceNode* up; PieceNode* right;
+    alignas(8) int number;
     int unused;
-    int number;
-    int unused2;
     Piece piece;
     bool red, isHead;
 };
@@ -80,7 +79,7 @@ struct PiecePlace { void* owner; PieceNode* node; };
 
 struct MusicPlayer { void* table; PieceTree pieces; };
 struct BassPlayer : MusicPlayer { int loudest; int moduleFlags; };
-struct FmodPlayer : MusicPlayer { int unused; double volume; int loudestStream, loudestModule; };
+struct FmodPlayer : MusicPlayer { int unused; Real volume; int loudestStream, loudestModule; };
 static_assert(In32Bits(sizeof(BassPlayer) == 0x2C && offsetof(FmodPlayer, volume) == 0x28 && offsetof(FmodPlayer, loudestModule) == 0x34));
 
 PieceNode* FindPiece(PieceTree& pieces, int number);  // the head if there is none
@@ -100,7 +99,7 @@ template <class... Arguments> int CallFmod(int place, Arguments... arguments) { 
 inline constexpr WindowsPlace g_messageBox{0x6D52A4};
 inline void ShowError(const char* words, const char* heading, int look) { CallLibrary<int>(g_messageBox, 0, static_cast<void*>(nullptr), words, heading, look); }
 
-int DSoundManager_VolumeToDecibel(SoundManager* manager, double volume);
+int DSoundManager_VolumeToDecibel(SoundManager* manager, Real volume);
 void DSoundInstance_RehupVolume(Voice* voice);
 void DSoundManager_ReleaseFreeChannels(SoundManager* manager);
 void DSoundManager_ReleaseChannels(SoundManager* manager);

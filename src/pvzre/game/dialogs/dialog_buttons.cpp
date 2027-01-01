@@ -49,8 +49,8 @@ void Button_DrawText(Graphics* g, int x, int y, int width, int height, bool pres
         ++x;
         ++textY;
     }
-    const float exact = static_cast<float>(static_cast<double>(width - WidthOf(right) - WidthOf(left)) / WidthOf(middle));
-    const int pieces = Truncated(exact > 0 ? exact + 0.5 : exact - 0.5);
+    const float exact = static_cast<float>(static_cast<Real>(width - WidthOf(right) - WidthOf(left)) / WidthOf(middle));
+    const int pieces = Truncated(exact > 0 ? exact + 0.5_r : exact - 0.5_r);
     Graphics_DrawImage(g, left, x, y);
     int at = x + WidthOf(left);
     for (int i = 0; i < pieces; ++i, at += WidthOf(middle)) Graphics_DrawImage(g, middle, at, y);
@@ -144,8 +144,8 @@ void Button_Draw(Button* button, Graphics* g) {
     if (button->hidden) return;
     const bool pressed = (button->pressed && button->pointed && !button->disabled) != button->turnedRound, over = button->pointed && !button->disabled;
     if (button->ofStone) return Button_DrawText(g, button->place.x, button->place.y, button->place.width, button->place.height, pressed, over, &button->label);
-    g->x = static_cast<float>(button->place.x + static_cast<double>(g->x));
-    g->y = static_cast<float>(button->place.y + static_cast<double>(g->y));
+    g->x = static_cast<float>(button->place.x + static_cast<Real>(g->x));
+    g->y = static_cast<float>(button->place.y + static_cast<Real>(g->y));
     if (!button->font && button->label.size) button->font = FallbackFont(button->app, 10, false);
     int x = button->textX, y = button->textY;
     if (button->font) {
@@ -186,8 +186,8 @@ void Button_Draw(Button* button, Graphics* g) {
         Show(button, g, button->bright, button->part, 0);
         Graphics_SetDrawMode(g, 0);
     }
-    g->x = static_cast<float>(static_cast<double>(g->x) - button->place.x);
-    g->y = static_cast<float>(static_cast<double>(g->y) - button->place.y);
+    g->x = static_cast<float>(static_cast<Real>(g->x) - button->place.x);
+    g->y = static_cast<float>(static_cast<Real>(g->y) - button->place.y);
 }
 REPLACE_VOID(0x44C3B0, 0, Button_Draw, esi, ecx)
 

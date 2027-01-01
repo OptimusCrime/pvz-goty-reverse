@@ -31,13 +31,13 @@ REPLACE(0x51F8B0, 0, WeightedPick_Grid, s0, edi)
 // The weight of a row grows with the turns since it was drawn last and since the time before that: up to a hundredfold, down to a hundredth.
 float WeightedRow_Smooth(float weight, float since, float sinceBefore) {
     constexpr float kNothing = 1e-6f, kLeast = 0.01f, kMost = 100;
-    constexpr double kShareOfLast = 0.75, kShareOfTheOneBefore = 0.25;
+    constexpr Real kShareOfLast = 0.75, kShareOfTheOneBefore = 0.25;
     if (weight < kNothing) return 0;
     const float every = static_cast<float>(1.0 / weight), everySecond = static_cast<float>(every * 2.0);  // so many turns lie between on average
-    const float lateBefore = static_cast<float>(sinceBefore + 1.0 - everySecond), late = static_cast<float>(since + 1.0 - every);
-    const float before = static_cast<float>(static_cast<double>(lateBefore) / everySecond * 2.0 + 1.0), last = static_cast<float>(static_cast<double>(late) / every * 2.0 + 1.0);
+    const float lateBefore = static_cast<float>(sinceBefore + 1.0_r - everySecond), late = static_cast<float>(since + 1.0_r - every);
+    const float before = static_cast<float>(static_cast<Real>(lateBefore) / everySecond * 2.0 + 1.0), last = static_cast<float>(static_cast<Real>(late) / every * 2.0 + 1.0);
     const float factor = static_cast<float>(last * kShareOfLast + before * kShareOfTheOneBefore);
-    return static_cast<float>(static_cast<double>(weight) * (factor <= kLeast ? kLeast : factor >= kMost ? kMost : factor));
+    return static_cast<float>(static_cast<Real>(weight) * (factor <= kLeast ? kLeast : factor >= kMost ? kMost : factor));
 }
 REPLACE_VOID(0x51F930, 0, WeightedRow_Smooth, s0, s1, s2)
 
@@ -55,16 +55,16 @@ REPLACE_VOID(0x51FB50, 0, WeightedRow_Taken, ecx, edx)
 
 int WeightedRow_Pick(RowPick* rows) {
     float all = 0;
-    for (int i = 0; i < kRowsDrawn; ++i) all = static_cast<float>(static_cast<double>(all) + rows[i].weight);
+    for (int i = 0; i < kRowsDrawn; ++i) all = static_cast<float>(static_cast<Real>(all) + rows[i].weight);
     const float part = static_cast<float>(1.0 / all);
-    const auto smoothed = [&](const RowPick& row) { return WeightedRow_Smooth(static_cast<float>(static_cast<double>(row.weight) * part), row.since, row.sinceBefore); };
+    const auto smoothed = [&](const RowPick& row) { return WeightedRow_Smooth(static_cast<float>(static_cast<Real>(row.weight) * part), row.since, row.sinceBefore); };
     float sum = 0;
-    for (int i = 0; i < kRowsDrawn; ++i) sum = static_cast<float>(static_cast<double>(smoothed(rows[i])) + sum);
+    for (int i = 0; i < kRowsDrawn; ++i) sum = static_cast<float>(static_cast<Real>(smoothed(rows[i])) + sum);
     const float drawn = RandomFloatBelow(sum);
     float upToHere = 0;
     int row = 0;
     for (; row < kRowsDrawn - 1; ++row) {
-        upToHere = static_cast<float>(static_cast<double>(smoothed(rows[row])) + upToHere);
+        upToHere = static_cast<float>(static_cast<Real>(smoothed(rows[row])) + upToHere);
         if (upToHere >= drawn) break;
     }
     WeightedRow_Taken(rows, row);

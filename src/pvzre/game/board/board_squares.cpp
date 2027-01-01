@@ -142,7 +142,7 @@ REPLACE(0x4114C0, 4, Board_IceAt, esi, s0, eax)
 float Board_GroundHeight(Board* board, int row, float x) {
     if (!Board_HasRoof(board)) return static_cast<float>(Board_ColumnToPixelY(board, 0, row));
     float below = 0;
-    if (x < 440.0) below = static_cast<float>((440.0 - x) * 0.25);
+    if (x < 440.0_r) below = static_cast<float>((440.0_r - x) * 0.25_r);
     return static_cast<float>(Board_ColumnToPixelY(board, 8, row)) + below;
 }
 REPLACE_VOID(0x420270, 4, Board_GroundHeight, eax, ecx, s0)

@@ -21,7 +21,7 @@ struct Graphics {
     void* font;
     int mode;
     bool colorizeImages, fastStretch, readsColourCodes, linearBlend, is3D;
-    int unused[3];
+    alignas(void*) int unused[3];
     struct { void* owner; int unused[4]; void* end; std::uint32_t count; } kept;
     int unusedEnd;
 };

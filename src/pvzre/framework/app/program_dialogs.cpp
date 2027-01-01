@@ -105,7 +105,7 @@ namespace {
 // The two buttons of a dialog, handed on to the listener for buttons that lies right before that for dialogs.
 void HandOn(void* listener, Entry<void(int button)> ButtonListenerTable::*entry, int dialog, int button) {
     constexpr int kYes = 1000, kNo = 1001, kYesFrom = 2000, kNoFrom = 3000;
-    void* const buttons = static_cast<char*>(listener) - 4;
+    void* const buttons = static_cast<void**>(listener) - 1;
     if (button == kYes) CallVirtual(buttons, entry, dialog + kYesFrom);
     else if (button == kNo) CallVirtual(buttons, entry, dialog + kNoFrom);
 }

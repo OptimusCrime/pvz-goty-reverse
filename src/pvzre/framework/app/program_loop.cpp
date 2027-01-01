@@ -48,7 +48,7 @@ void Draw(Program* program) { CallVirtual(program, &ProgramTable::DrawDirtyStuff
 bool UpdateOnce(Program* program) { return CallVirtual(program, &ProgramTable::UpdateFrames); }
 
 // The updates left over from the part of one, then that part.
-template <class Before> void MoreUpdates(Program* program, double step, Before before) {
+template <class Before> void MoreUpdates(Program* program, Real step, Before before) {
     program->part += step;
     program->part -= 1;
     SexyAppBase_ProcessSafeDeleteList(program);
@@ -65,7 +65,7 @@ template <class Before> void MoreUpdates(Program* program, double step, Before b
 bool Skips(const Program* program) { return program->updates < program->skipTo || program->skipsOn; }
 
 // A recording is wound forward without sound; a picture each second. True when this pass is over.
-bool SkipForward(Program* program, double step) {
+bool SkipForward(Program* program, Real step) {
     constexpr std::uint32_t kSecond = 1000;
     if (!program->mutedForSkipping && !program->showsSkipping) {
         program->mutedForSkipping = true;
@@ -111,9 +111,9 @@ bool SexyAppBase_RunUpdates(Program* program, bool mayWait) {
     enum Step : int { kUpdate = 1, kUpdateMore = 2, kDone = 3 };
     if (program->endsSoon) CallVirtual(program, &ProgramTable::Shutdown);
     const bool followsScreen = !program->replays && program->smooth && !program->drawsAlways && !program->tooSlow && (!program->inWindow || (program->waitsForScreen && !program->noWaiting));
-    double time, step = 1;
+    Real time, step = 1;
     if (program->smooth) {
-        time = 1000.0 / program->refreshRate / program->speed;
+        time = 1000.0_r / program->refreshRate / program->speed;
         step = static_cast<float>(1000.0 / (program->stepTime * program->refreshRate));
     } else time = program->stepTime / program->speed;
     if (program->replays) {
@@ -130,7 +130,7 @@ bool SexyAppBase_RunUpdates(Program* program, bool mayWait) {
         if (!followsScreen) SexyAppBase_CountTime(program);
         bool updated = false;
         if (program->step == kUpdate) {
-            constexpr double kMostUndrawn = 10, kNearly = 0.75;
+            constexpr Real kMostUndrawn = 10, kNearly = 0.75;
             ++program->updatesUndrawn;
             if (program->updatesUndrawn < static_cast<int>(std::ceil(kMostUndrawn * program->speed)) || !program->loaded) {
                 const bool due = followsScreen ? !program->wasUpdated || static_cast<int>(time * kNearly) <= program->late : time <= program->late;
@@ -142,12 +142,12 @@ bool SexyAppBase_RunUpdates(Program* program, bool mayWait) {
                 }
             }
         } else if (program->step == kUpdateMore) {
-            constexpr double kAllowance = static_cast<double>(0.2f);
+            constexpr Real kAllowance = static_cast<Real>(0.2f);
             program->step = kDone;
             MoreUpdates(program, step, [program] { ++program->updatesUndrawn; });
             if (followsScreen) {
-                const double left = program->late - time - kAllowance;
-                program->late = left > 0 ? left : 0;
+                const Real left = program->late - time - kAllowance;
+                program->late = left > 0 ? left : 0.0_r;
             } else program->late -= time;
             if (program->holdBack > 0) program->late = 0;
             updated = true;
@@ -187,7 +187,7 @@ bool SexyAppBase_LoopStep(Program* program, bool* updated) {
     if (program->step == kPassDone) program->step = kMessages;
     ++program->depth;
     if (program->step == kMessages) {
-        std::uint32_t message[7];
+        WindowsMessage given, *const message = &given;
         while (Call<int>(kPeek, message, 0, 0, 0, kTakeAway) && !program->ended) {
             Call<int>(kTranslate, message);
             Call<int>(kDispatch, message);

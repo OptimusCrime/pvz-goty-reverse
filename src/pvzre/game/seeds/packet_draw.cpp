@@ -13,14 +13,14 @@ int SeedBank_ExtraWidth(Board* board);
 
 namespace {
 constexpr int kDark = 128;
-float Narrow(double value) { return static_cast<float>(value); }
+float Narrow(Real value) { return static_cast<float>(value); }
 bool HasSlotMachine(const App& app) { return app.board && app.mode == Mode::SlotMachine; }
 int* SizeOf(void* picture) { return static_cast<int*>(picture) + 9; }  // width and height
 
 // The slot machine turns: the packet goes out below while the next one comes in above.
 void DrawTurning(const Packet& packet, Graphics* g) {
-    const float gone = Narrow(static_cast<double>(packet.turned) * -packet.place.height);
-    const int down = static_cast<int>(gone > 0 ? gone + 0.5 : gone - 0.5);
+    const float gone = Narrow(static_cast<Real>(packet.turned) * -packet.place.height);
+    const int down = static_cast<int>(gone > 0 ? gone + 0.5_r : gone - 0.5_r);
     GraphicsCopy inside(g);
     Graphics_ClipRect(&inside, 0, 0, packet.place.width, packet.place.height);
     SeedPacket_Draw(&inside, 0, static_cast<float>(down), packet.type, PlantKind::None, 0, kDark, false, false);
@@ -41,7 +41,7 @@ bool IsPointedOut(const Packet& packet) {
 void SeedPacket_DrawInBank(Packet* packet, Graphics* g) {
     constexpr int kVeryDark = 64, kFlashTime = 75;
     if (packet->turning > 0) return DrawTurning(*packet, g);
-    float notReady = packet->ready ? 0.0f : packet->wait == 0 ? 1.0f : Narrow((packet->wait - packet->waited) / static_cast<double>(packet->wait));
+    float notReady = packet->ready ? 0.0f : packet->wait == 0 ? 1.0f : Narrow((packet->wait - packet->waited) / static_cast<Real>(packet->wait));
     const App& app = *packet->app;
     Board* board = packet->board;
     const PlantKind plant = packet->type == PlantKind::Imitater && packet->copied != PlantKind::None ? packet->copied : packet->type;

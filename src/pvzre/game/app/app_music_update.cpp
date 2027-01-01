@@ -13,7 +13,7 @@ namespace {
 constexpr int kNight = 2, kMain = 0, kDrums = 1, kCymbals = 2, kLinear = 1;
 enum Burst { kQuiet = 0, kRising = 1, kLoud = 2, kFalling = 3 };
 enum DrumState { kSilent = 0, kWaitForBar = 1, kPlaying = 2, kWaitToEnd = 3, kFading = 4 };
-void SetVolume(Music* music, int copy, float volume) { CallVirtual(music->output, &MusicTable::SetSongVolume, music->copies[copy], static_cast<double>(volume)); }
+void SetVolume(Music* music, int copy, float volume) { CallVirtual(music->output, &MusicTable::SetSongVolume, music->copies[copy], static_cast<Real>(volume)); }
 float Slide(int length, int left, float from, float to) { return Curve_BetweenTimes(length, 0, left, from, to, kLinear); }
 // The number of the bar, a value that differs from bar to bar. The night's score has its patterns, whose last rows count for the next.
 int BarOf(std::uint32_t order, bool night) {
@@ -26,7 +26,7 @@ void Music_Update(Music* music) {
     if (music->fadeLeft > 0) {
         if (--music->fadeLeft == 0) Music_Stop(music);
         else {
-            const float gone = static_cast<float>(static_cast<double>(music->fadeLeft - music->fadeLength) / -music->fadeLength);
+            const float gone = static_cast<float>(static_cast<Real>(music->fadeLeft - music->fadeLength) / -music->fadeLength);
             SetVolume(music, kMain, gone <= 0 ? 1.0f : gone >= 1 ? 0.0f : static_cast<float>(1.0 - gone));
         }
     }

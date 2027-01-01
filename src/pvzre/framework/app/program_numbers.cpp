@@ -2,7 +2,9 @@
 #include "framework/tables/picture_tables.h"
 #include "layout.h"
 #include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/blit_surface.h"
 #include "framework/graphics/drawing.h"
+#include "framework/graphics/font_shared.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -10,7 +12,7 @@
 
 namespace pvzre {  // written elsewhere
 struct App; namespace graphics { struct SysFont; SysFont* SysFont_ConstructForApp(SysFont* font, App* program, const Text* name, int points, int letterSet, bool bold, bool slanted, bool underlined); }
-struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
+struct Stopwatch; Real PerfTimer_GetDuration(Stopwatch* watch);
 struct Stopwatch; void PerfTimer_Stop(Stopwatch* watch);
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 struct ScreenInterface; struct SurfacePicture; SurfacePicture* DDImage_Construct(SurfacePicture* picture, ScreenInterface* screen);
@@ -20,22 +22,8 @@ namespace pvzre {
 using namespace misc;
 using namespace windows;
 namespace {
-struct NumberPicture {
-    char unknown0[0x3c];
-    int changes;                              // 0x3c
-    char unknown40[0x14];
-    bool hasTransparent;                      // 0x54
-    char unknown55[0x23];
-    bool keepsBits;                           // 0x78
-    char unknown79[0x73];
-};
-static_assert(In32Bits(sizeof(NumberPicture) == 0xec));
-struct SystemFont {
-    char unknown0[0xc];
-    int height;                               // 0xc
-    char unknown10[0x10];
-};
-static_assert(In32Bits(sizeof(SystemFont) == 0x20));
+using NumberPicture = SurfacePicture;
+using SystemFont = graphics::SysFont;
 inline void SystemFont_Construct(SystemFont* font, Program* program, const Text* face, int points, int script, bool bold, bool italic, bool underlined) { return Same<void>(graphics::SysFont_ConstructForApp, font, program, face, points, script, bold, italic, underlined); }
 inline void SystemFont_Destruct(SystemFont* font) { return Same<void>(graphics::SysFont_Destruct, font); }
 inline int Font_GetAscent(SystemFont* font) { return Same<int>(static_cast<int (*)(const graphics::Font*)>(pvzre::graphics::Font_GetAscent), font); }
@@ -43,7 +31,7 @@ inline NumberPicture* DrawnPicture_Construct(void* room, DrawDevice* device) { r
 inline void Colour_FromNumber(Colour* colour, int number) { return Same<void>(graphics::Color_ConstructFromInt, colour, number); }
 inline void Timer_Start(void* timer) { return Same<void>(PerfTimer_Start, timer); }
 inline void Timer_Stop(void* timer) { return Same<void>(PerfTimer_Stop, timer); }
-inline double Timer_Duration(void* timer) { return Same<double>(PerfTimer_GetDuration, timer); }
+inline Real Timer_Duration(void* timer) { return Same<Real>(PerfTimer_GetDuration, timer); }
 constexpr int kBlack = 0, kWhite = 0xFFFFFF, kGreen = 0x00FF00, kRed = 0xFF0000;
 
 template <std::uintptr_t Font> void EndSmallFont() { SystemFont_Destruct(&GameVariable<SystemFont>(Font)); }
@@ -71,8 +59,8 @@ NumberPicture* PictureFor(NumberPicture*& kept, SystemFont* font) {
     CallVirtual(kept, &MemoryPictureTable::Create, kWidth, font->height + kRoomAround);
     CallVirtual(kept, &MemoryPictureTable::SetImageMode, false, false);
     CallVirtual(kept, &MemoryPictureTable::SetVolatile, true);
-    kept->hasTransparent = false;
-    kept->keepsBits = true;
+    kept->dropsBits = false;
+    kept->wantsSurface = true;
     CallVirtual<void*>(kept, &MemoryPictureTable::PurgeBits);
     return kept;
 }
@@ -135,7 +123,7 @@ void SexyAppBase_MakeFPSImage() {
             startsAgain = false;
             rate = 0;
         } else {
-            const double all = pictures * kMillisecondsInSecond;
+            const Real all = pictures * kMillisecondsInSecond;
             rate = static_cast<int>(all / Timer_Duration(timer) + 0.5);
         }
         Timer_Start(timer);
@@ -153,14 +141,14 @@ void SexyAppBase_MakeMousePosImage(int x, int y) {
 REPLACE_VOID(0x5D5000, 0, SexyAppBase_MakeMousePosImage, s0, s1)
 
 void SexyAppBase_MakeDemoTimeImage() {
-    constexpr double kEvery = 1000.0;
+    constexpr Real kEvery = 1000.0;
     constexpr int kMillisecondsInSecond = 1000, kInMinute = 60, kInHour = 3600;
     std::uint32_t& last = GameVariable<std::uint32_t>(0x7E3E98);
     SystemFont* const font = SmallFont<0x7E4F5C, 0x7E4F7C, 0x6D4B40>();
     NumberPicture* const picture = PictureFor(PictureOfTime(), font);
     const std::uint32_t now = Call<std::uint32_t>(kTickCount);
     const Program* const program = TheProgram();
-    if (kEvery / program->speed > static_cast<double>(now - last)) return;
+    if (kEvery / program->speed > static_cast<Real>(now - last)) return;
     last = now;
     const int seconds = (program->recordedLength - program->updates) * program->stepTime / kMillisecondsInSecond;
     WriteNumbers(picture, font, "%02d:%02d:%02d", seconds / kInHour, seconds / kInMinute % kInMinute, seconds % kInMinute);

@@ -8,9 +8,9 @@ int Plant_TargetFlags(Plant* plant, int way);
 
 namespace {
 // The place in the middle between two points, as the original rounds it.
-double Distance(float ax, float ay, float bx, float by) {
-    const double dx = static_cast<double>(bx) - ax, dy = static_cast<double>(by) - ay;
-    return static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(dx * dx + dy * dy))));
+Real Distance(float ax, float ay, float bx, float by) {
+    const Real dx = static_cast<Real>(bx) - ax, dy = static_cast<Real>(by) - ay;
+    return static_cast<float>(std::sqrt(static_cast<Real>(static_cast<float>(dx * dx + dy * dy))));
 }
 }  // namespace
 

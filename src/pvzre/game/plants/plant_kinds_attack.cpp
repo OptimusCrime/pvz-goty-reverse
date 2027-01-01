@@ -117,7 +117,7 @@ void Plant_UpdateSquash(Plant* plant) {
         board->shakeY = 4;
         App_PlaySoundGroup(plant->app, 40);
         const float down = Board_HasRoof(board) ? 69.0f : 80.0f;
-        App_AddParticles(plant->app, Whole(place.x + 40), static_cast<float>(static_cast<double>(place.y) + down), plant->drawOrder + 4, 97);
+        App_AddParticles(plant->app, Whole(place.x + 40), static_cast<float>(static_cast<Real>(place.y) + down), plant->drawOrder + 4, 97);
     } else if (plant->state == PlantState::SquashLies) {
         if (plant->stateTime == 0) Plant_Remove(plant);
     }

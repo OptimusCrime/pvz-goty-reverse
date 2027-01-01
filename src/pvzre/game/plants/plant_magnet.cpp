@@ -19,20 +19,20 @@ void Plant_PlayIdle(Plant* plant, float rate);
 
 namespace {
 constexpr int kSilverHeld = 18;  // what it holds, in the order of the coins: silver, gold, diamond
-double Length(double x, double y) { return static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(x * x + y * y)))); }
+Real Length(Real x, Real y) { return static_cast<float>(std::sqrt(static_cast<Real>(static_cast<float>(x * x + y * y)))); }
 int HalfWidth(const void* picture) { return static_cast<const graphics::Image*>(picture)->width / 2; }
 int HalfHeight(const void* picture) { return static_cast<const graphics::Image*>(picture)->height / 2; }
 // The middle of the picture where its corner was, moved by a little.
-void Centre(HeldMetal& held, const void* picture, double dx = 0, double dy = 0) {
+void Centre(HeldMetal& held, const void* picture, Real dx = 0, Real dy = 0) {
     held.x = static_cast<float>(dx - HalfWidth(picture) + held.x);
     held.y = static_cast<float>(dy - HalfHeight(picture) + held.y);
 }
 // Where it hangs in the end; the two ways of the original to get a random number around zero.
-void HangAt(HeldMetal& held, double x, double y) {
+void HangAt(HeldMetal& held, Real x, Real y) {
     held.toX = static_cast<float>(Random_Between(-10, 10) + x);
     held.toY = static_cast<float>(Random_Between(-10, 10) + y);
 }
-void HangAtWide(HeldMetal& held, double x, double y) {
+void HangAtWide(HeldMetal& held, Real x, Real y) {
     held.toX = static_cast<float>(static_cast<float>(RandomFloatBelow(20) - 10.0) + x);
     held.toY = static_cast<float>(static_cast<float>(RandomFloatBelow(20) - 10.0) + y);
 }
@@ -88,8 +88,8 @@ void Plant_MagnetPull(Plant* plant, Zombie* z) {
         Zombie_ClearShield(z);
         held.x = static_cast<float>(z->x + 31.0);
         held.y = static_cast<float>(z->y + 20.0);
-        held.x = static_cast<float>(static_cast<double>(held.x) - Image_CellWidth(g_pictureLadder) / 2);
-        held.y = static_cast<float>(static_cast<double>(held.y) - Image_CellHeight(g_pictureLadder) / 2);
+        held.x = static_cast<float>(static_cast<Real>(held.x) - Image_CellWidth(g_pictureLadder) / 2);
+        held.y = static_cast<float>(static_cast<Real>(held.y) - Image_CellHeight(g_pictureLadder) / 2);
         HangAt(held, 30, 0);
         held.kind = 14 + stage;
     } else if (z->type == ZombieKind::Pogo) {
@@ -124,10 +124,10 @@ void Plant_UpdateMagnet(Plant* plant) {
     Board* board = plant->board;
     for (HeldMetal& held : plant->metal) {
         if (!held.kind) continue;
-        const float dx = static_cast<float>(static_cast<double>(place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<double>(place.y) + held.toY - held.y);
+        const float dx = static_cast<float>(static_cast<Real>(place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<Real>(place.y) + held.toY - held.y);
         if (Length(dx, dy) < 20) continue;
-        held.x = static_cast<float>(dx * static_cast<double>(0.05f) + held.x);
-        held.y = static_cast<float>(static_cast<double>(0.05f) * dy + held.y);
+        held.x = static_cast<float>(dx * static_cast<Real>(0.05f) + held.x);
+        held.y = static_cast<float>(static_cast<Real>(0.05f) * dy + held.y);
     }
     const auto standStillInPuzzle = [plant] { if (App_IsZombiePuzzle(plant->app)) FindAnimation(plant->app, plant->animations[0])->rate = 0; };
     if (plant->state == PlantState::MagnetRests) {
@@ -154,8 +154,8 @@ void Plant_UpdateMagnet(Plant* plant) {
         const int rowsApart = z.row - plant->row;
         if (z.turned || !z.hasHead || z.heightKind != HeightKind::Ground || z.state == ZombieState::RisesFromGrave || z.gone || IsOneOf(z.state, ZombieState::Dying, ZombieState::Burnt, ZombieState::Mown) || body.x > 800 || rowsApart < -2 || rowsApart > 2 || !HasMetal(z)) continue;
         if (!Rect_NearCircle(&body, place.x, place.y + 20, z.eating ? 320 : 270)) continue;
-        const double away = Length(static_cast<double>(Whole(body.x)) - Whole(place.x), static_cast<double>(Whole(body.y)) - Whole(place.y));
-        const float worth = static_cast<float>((rowsApart < 0 ? -rowsApart : rowsApart) * 80.0 + away);
+        const Real away = Length(static_cast<Real>(Whole(body.x)) - Whole(place.x), static_cast<Real>(Whole(body.y)) - Whole(place.y));
+        const float worth = static_cast<float>((rowsApart < 0 ? -rowsApart : rowsApart) * 80.0_r + away);
         if (!nearest || worth < least) { nearest = &z; least = worth; }
     }
     if (nearest) { Plant_MagnetPull(plant, nearest); return; }
@@ -165,7 +165,7 @@ void Plant_UpdateMagnet(Plant* plant) {
         if (item.type != ItemKind::Ladder) continue;
         const int rows = std::abs(item.row - plant->row), columns = std::abs(item.column - plant->column), most = columns > rows ? columns : rows;
         if (most > 2) continue;
-        const float worth = static_cast<float>(rows * static_cast<double>(0.05f) + most);
+        const float worth = static_cast<float>(rows * static_cast<Real>(0.05f) + most);
         if (!ladder || worth < least) { ladder = &item; least = worth; }
     }
     if (!ladder) return;
@@ -194,8 +194,8 @@ Coin* Plant_FindCoinToPull(Plant* plant) {
     for (Coin& coin : Coins{plant->board}) {
         if (!Coin_IsMoney(&coin) || coin.way == 5 || coin.collected || coin.age < 50) continue;
         const float x = static_cast<float>(plant->place.x + 40.0), y = static_cast<float>(plant->place.y + 40.0);
-        const float coinX = static_cast<float>(static_cast<double>(coin.place.width / 2) + coin.x), coinY = static_cast<float>(static_cast<double>(coin.place.height / 2) + coin.y);
-        const float away = static_cast<float>(Length(static_cast<double>(coinX) - x, static_cast<double>(coinY) - y));
+        const float coinX = static_cast<float>(static_cast<Real>(coin.place.width / 2) + coin.x), coinY = static_cast<float>(static_cast<Real>(coin.place.height / 2) + coin.y);
+        const float away = static_cast<float>(Length(static_cast<Real>(coinX) - x, static_cast<Real>(coinY) - y));
         if (!best || away < bestAway) { best = &coin; bestAway = away; }
     }
     return best;
@@ -228,8 +228,8 @@ void Plant_UpdateGoldMagnet(Plant* plant) {
     CoinKind coin = CoinKind::None;  // kind of the last coin that arrived; anything else would count as another one like it, but it never holds anything else
     for (HeldMetal& held : plant->metal) {
         if (!held.kind) continue;
-        const float dx = static_cast<float>(static_cast<double>(plant->place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<double>(plant->place.y) + held.toY - held.y);
-        const double away = Length(dx, dy);
+        const float dx = static_cast<float>(static_cast<Real>(plant->place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<Real>(plant->place.y) + held.toY - held.y);
+        const Real away = Length(dx, dy);
         if (away < 20) {
             if (held.kind >= kSilverHeld && held.kind < kSilverHeld + 3) coin = static_cast<CoinKind>(held.kind - kSilverHeld + 1);
             const int worth = Coin_MoneyWorth(coin);
@@ -242,10 +242,10 @@ void Plant_UpdateGoldMagnet(Plant* plant) {
             held.kind = 0;
             continue;
         }
-        const float near = static_cast<float>(static_cast<double>(static_cast<float>(away - 300)) / -300.0f);  // 0 at 300 pixels, 1 at none
-        const float part = near <= 0 ? 0.02f : near >= 1 ? 0.05f : static_cast<float>(near * static_cast<double>(0.030000001f) + 0.02f);
-        held.x = static_cast<float>(static_cast<double>(part) * dx + held.x);
-        held.y = static_cast<float>(static_cast<double>(part) * dy + held.y);
+        const float near = static_cast<float>(static_cast<Real>(static_cast<float>(away - 300)) / -300.0f);  // 0 at 300 pixels, 1 at none
+        const float part = near <= 0 ? 0.02f : near >= 1 ? 0.05f : static_cast<float>(near * static_cast<Real>(0.030000001f) + 0.02f);
+        held.x = static_cast<float>(static_cast<Real>(part) * dx + held.x);
+        held.y = static_cast<float>(static_cast<Real>(part) * dy + held.y);
         onTheWay = true;
     }
     if (plant->state == PlantState::MagnetRests) {

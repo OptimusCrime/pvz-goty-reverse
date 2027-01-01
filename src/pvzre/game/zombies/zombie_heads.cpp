@@ -17,7 +17,7 @@ void Shoot(Zombie* z, float height) {
     Animation* a = SurelyBodyOf(z);
     AnimationFrame head{kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, nullptr, nullptr, ""};
     Reanim_TrackState(a, Reanim_TrackNumber(a, "anim_head1"), &head);
-    const float x = static_cast<float>(double(z->x) + head.x - 9.0), y = static_cast<float>(double(z->y) + head.y + 6.0 - height);
+    const float x = static_cast<float>(Real(z->x) + head.x - 9.0), y = static_cast<float>(Real(z->y) + head.y + 6.0 - height);
     Board_AddProjectile(z->board, Whole(x), Whole(y), z->drawOrder, z->row, ShotKind::ZombiePea)->way = kFliesLeft;
 }
 void Rest(Zombie* z) { Reanim_PlayAndStart(HeadOf(z), "anim_head_idle", 3, 20, 15); }
@@ -63,7 +63,7 @@ REPLACE_VOID(0x53BDB0, 0, Zombie_UpdateJalapenoHead, edi)
 
 // The head leaves the body when it eats, jumps up over the square and comes down on it.
 void Zombie_UpdateSquashHead(Zombie* zombie) {
-    constexpr double kLeft = 6, kUp = 21;
+    constexpr Real kLeft = 6, kUp = 21;
     Board* board = zombie->board;
     if (zombie->hasHead && zombie->eating && zombie->state == ZombieState::SquashSits) {
         Zombie_StopEating(zombie);
@@ -86,7 +86,7 @@ void Zombie_UpdateSquashHead(Zombie* zombie) {
         Animation* head = HeadOf(zombie);
         const int up = Curve_WholeNumber(50, 20, zombie->stateTime, 0, -20, 4);
         const float y = static_cast<float>(zombie->y - kUp + up);
-        const int along = Curve_WholeNumber(50, 20, zombie->stateTime, 0, Whole(toX - double(zombie->x)), 4);
+        const int along = Curve_WholeNumber(50, 20, zombie->stateTime, 0, Whole(toX - Real(zombie->x)), 4);
         head->moveX = static_cast<float>(zombie->x + kLeft + along);
         head->moveY = y;
         if (zombie->stateTime == 0) {

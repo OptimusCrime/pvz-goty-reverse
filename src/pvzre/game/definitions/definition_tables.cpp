@@ -59,7 +59,7 @@ REPLACE_VOID(0x52A190, 0, Trail_LoadAll, eax)
 
 void Trail_FreeAll() {
     for (int i = 0; i < g_trails.count; ++i) Definition_Free(&g_trailLayout, reinterpret_cast<char*>(&g_trails.kinds[i]));
-    if (g_trails.kinds) Library_DeleteArray(reinterpret_cast<int*>(g_trails.kinds) - 1);
+    if (g_trails.kinds) Library_DeleteArray(reinterpret_cast<char*>(g_trails.kinds) - offsetof(CountedTrails, kinds));
     g_trails.Forget();
 }
 REPLACE_VOID(0x52A2E0, 0, Trail_FreeAll, eax)
@@ -80,9 +80,9 @@ void Reanim_EnsureLoaded(int kind, bool ahead) {
     AnimationData& data = g_animationData[kind];
     if (data.tracks) return;
     if (ahead) {
-        if (TheApp().ended || GameVariable<bool (*)()>(0x725974)()) return;
+        if (TheApp().ended || GameVariable<bool (*)(void*)>(0x725974)(nullptr)) return;
     } else {
-        GameVariable<bool (*)()>(0x725978)();
+        GameVariable<bool (*)(void*)>(0x725978)(nullptr);
     }
     const OwnText name(static_cast<const AnimationFile*>(g_animationFiles)[kind].name);
     Reanim_LoadDefinition(&name, &data);

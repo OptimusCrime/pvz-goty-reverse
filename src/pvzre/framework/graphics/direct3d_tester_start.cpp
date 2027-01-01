@@ -16,6 +16,7 @@ Text* File_AddTrailingSlash(Text* result, const Text* path, bool backwards);
 }  // namespace pvzre
 
 namespace pvzre::graphics {
+int D3DTester_CollectTextureFormat(const SurfacePixels* pixels, int* formats);
 void D3DTestImage_Create(TestImage* image, int width, int height);
 void D3DTester_CleanUp(Tester* tester);
 bool D3DTester_ReadResults(Tester* tester);
@@ -24,7 +25,7 @@ bool D3DTester_CheckCardLists(Tester* tester, const char* card);
 namespace {
 constexpr int kKeep = 4;  // the second function of all objects of DirectX: one more user
 enum NewDrawingCall : int { kFreeMemory = 0x5C, kIdentifyCard = 0x6C };
-template <class Result = int, class... Arguments> Result AskWindows(std::uintptr_t function, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...); }
+template <class Result = int, class... Arguments> Result AskWindows(std::uintptr_t function, Arguments... arguments) { return CallLibrary<Result>(pvzre::WindowsFunction(function), 0, arguments...); }
 
 
 void OpenSettings(Tester* tester) {
@@ -124,7 +125,7 @@ void MakeDevice(Tester* tester, void* window) {
 // Which pixels the textures have; false if the card knows none of the two ways.
 bool ChooseFormat(Tester* tester) {
     constexpr std::uintptr_t kNo8888 = 0x6FD630, kNone = 0x6FD658;
-    void* const kCollectFormat = reinterpret_cast<void*>(0x5704C0);  // D3DTester_CollectTextureFormat, as DirectX calls it
+    const std::uintptr_t kCollectFormat = CALLBACK_OF(0x5704C0, D3DTester_CollectTextureFormat);
     int formats = kNoFormat;
     MustWork(CallDirectX(tester->device, kDeviceListFormats, kCollectFormat, &formats), 0x6FD61C);
     if (formats & k8888) return g_takes8888 = true;

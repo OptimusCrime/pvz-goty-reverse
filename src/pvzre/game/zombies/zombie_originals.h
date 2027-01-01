@@ -372,7 +372,7 @@ inline bool SameName(const char* a, const char* b) {
 enum DamageFlags { kPastShield = 1, kThroughShield = 2, kChills = 4, kNoFlash = 8, kNothingFlies = 16, kPunctures = 32 };
 inline bool IsGiant(ZombieKind type) { return type == ZombieKind::Giant || type == ZombieKind::RedEyedGiant; }
 // Particles at a spot seen from a zombie's place, drawn above it.
-inline Particles* ParticlesNear(Zombie* z, double x, double y, int kind) { return App_AddParticles(z->app, static_cast<float>(z->x + x), static_cast<float>(z->y + y), z->drawOrder + 1, kind); }
+inline Particles* ParticlesNear(Zombie* z, Real x, Real y, int kind) { return App_AddParticles(z->app, static_cast<float>(z->x + x), static_cast<float>(z->y + y), z->drawOrder + 1, kind); }
 inline float FramesPerSecond(const Animation* a) { return a->data->rate; }
 // A sound with its own small change of pitch.
 inline void PlayVaried(const App* app, int kind) {

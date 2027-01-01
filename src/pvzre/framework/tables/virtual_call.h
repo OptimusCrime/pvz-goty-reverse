@@ -8,6 +8,7 @@
 //
 // The result is the one of the entry. CallVirtual<Shift*>(...) hands a pointer on as another view of the same record, as Same<> does (replace.h).
 #include <type_traits>
+#include "real.h"
 
 #ifdef _M_IX86
 #define PVZRE_TABLE_CALL __thiscall
@@ -27,6 +28,7 @@ template <class Result, class... Places> struct EntryType<Result(Places...)> { u
 template <class Function> using Entry = typename EntryType<Function>::Type;
 
 // A value as the entry wants it. Numbers may not change their kind, and pointers stay pointers, perhaps to another view of the same record.
+template <class Number> inline constexpr bool kIsReal = std::is_floating_point_v<Number> || std::is_same_v<Number, Real>;
 template <class Place, class Value> Place HandOver(Value value) {
     if constexpr (std::is_same_v<Place, Value>) return value;
     else if constexpr (std::is_pointer_v<Place> && std::is_null_pointer_v<Value>) return nullptr;
@@ -35,7 +37,7 @@ template <class Place, class Value> Place HandOver(Value value) {
         return (Place)value;
     } else {
         static_assert(!std::is_pointer_v<Value>, "a pointer where the entry wants a number");
-        static_assert(std::is_floating_point_v<Place> == std::is_floating_point_v<Value>, "a whole number where the entry wants a real one, or the other way round");
+        static_assert(kIsReal<Place> == kIsReal<Value>, "a whole number where the entry wants a real one, or the other way round");
         return static_cast<Place>(value);
     }
 }

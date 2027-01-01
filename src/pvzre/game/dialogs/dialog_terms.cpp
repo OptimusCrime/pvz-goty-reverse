@@ -115,7 +115,7 @@ void AvatarTermsDialog_Draw(AvatarTermsDialog* dialog, Graphics* g) {
 }
 REPLACE_VOID(0x536640, 4, AvatarTermsDialog_Draw, ecx, s0)
 
-void AvatarTermsDialog_SliderMoved(TermsSliderListener* part, int slider, double value) {
+void AvatarTermsDialog_SliderMoved(TermsSliderListener* part, int slider, Real value) {
     if (slider != kSlider) return;
     AvatarTermsDialog* const dialog = From(part, offsetof(AvatarTermsDialog, sliderListener));
     dialog->scrolled = Truncated(dialog->textTop - (dialog->textTop - dialog->textEnd) * value);

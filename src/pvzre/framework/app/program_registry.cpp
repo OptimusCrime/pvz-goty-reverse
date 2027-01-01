@@ -68,7 +68,7 @@ void SexyAppBase_WriteRegistry(Program* program) {
         LocalText key(name);
         SexyAppBase_RegistryWriteInteger(program, &key, value);
     };
-    constexpr double kPercent = 100;
+    constexpr Real kPercent = 100;
     write("MusicVolume", static_cast<int>(program->musicVolume * kPercent));
     write("SfxVolume", static_cast<int>(program->soundVolume * kPercent));
     write("Muted", program->muted - program->mutedByItself > 0);

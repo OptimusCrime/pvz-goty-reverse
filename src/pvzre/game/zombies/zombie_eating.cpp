@@ -120,7 +120,7 @@ void Zombie_Splash(Zombie* zombie, bool goesIn) {
     constexpr int kAnimation = 32, kDrops = 22;
     const bool dives = zombie->state == ZombieState::SnorkelSwims;
     const float dx = dives ? -14.0f : 23.0f, dy = dives ? 70.0f : 78.0f;
-    const double x = zombie->place.x + double(dx), y = zombie->place.y + double(dy);
+    const Real x = zombie->place.x + Real(dx), y = zombie->place.y + Real(dy);
     Animation* splash = App_AddReanim(zombie->app, static_cast<float>(x), static_cast<float>(y), zombie->drawOrder + 1, kAnimation);
     splash->scaleX = splash->scaleY = 0.8f;
     App_AddParticles(zombie->app, static_cast<float>(x + 37.0), static_cast<float>(y + 42.0), zombie->drawOrder + 1, kDrops);
@@ -261,8 +261,8 @@ void Zombie_ShowBite(Zombie* zombie) {
     if (plant->type == P::WallNut || plant->type == P::TallNut) {
         BodyPlace place;
         Zombie_PlaceEffects(&place, zombie);
-        float x = static_cast<float>(zombie->x + 37.0), y = static_cast<float>(zombie->y + 40.0 + place.bodyY);
-        const auto move = [&](double dx, double dy) { x = static_cast<float>(x + dx); y = static_cast<float>(y + dy); };
+        float x = static_cast<float>(zombie->x + 37.0_r), y = static_cast<float>(zombie->y + 40.0_r + place.bodyY);
+        const auto move = [&](Real dx, Real dy) { x = static_cast<float>(x + dx); y = static_cast<float>(y + dy); };
         if (zombie->type == Z::Snorkel || zombie->type == Z::DolphinRider) move(-7, 70);
         else if (Zombie_WalksRight(zombie)) move(47, 0);
         else if (zombie->type == Z::Balloon) move(0, 47);

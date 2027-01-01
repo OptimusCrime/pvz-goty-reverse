@@ -67,8 +67,8 @@ void DrawOverPieces(void* device, const TextureData& data, const Corners& triang
                 Vertex& corner = cut.first[i];
                 corner.u -= column;
                 corner.v -= row;
-                if (row == data.down - 1) corner.v = static_cast<float>(static_cast<double>(full.height) / piece.height * corner.v);
-                if (column == data.across - 1) corner.u = static_cast<float>(static_cast<double>(full.width) / piece.width * corner.u);
+                if (row == data.down - 1) corner.v = static_cast<float>(static_cast<Real>(full.height) / piece.height * corner.v);
+                if (column == data.across - 1) corner.u = static_cast<float>(static_cast<Real>(full.width) / piece.width * corner.u);
             }
             D3DInterface_ClipTriangle(&cut);
             if (cut.count < kCorners) continue;

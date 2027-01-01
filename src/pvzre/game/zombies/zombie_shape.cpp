@@ -55,16 +55,16 @@ void FollowMown(const Zombie* z, Animation* body) {
 }
 
 void Zombie_UpdateAnimation(Zombie* zombie) {
-    constexpr double kMiddle = 30, kFeet = 120, kWidth = 90;  // of the body, from its corner
+    constexpr Real kMiddle = 30, kFeet = 120, kWidth = 90;  // of the body, from its corner
     Animation* body = BodyOf(zombie);
     if (!body || body->gone) return;
     if (zombie->type == Z::Catapult) ShowCatapultArm(zombie, body);
     BodyPlace place;
     Zombie_PlaceEffects(&place, zombie);
-    float x = static_cast<float>(place.x + 15.0), y = static_cast<float>(static_cast<float>(double(place.bodyY) + place.y - 28.0) + 20.0);
+    float x = static_cast<float>(place.x + 15.0), y = static_cast<float>(static_cast<float>(Real(place.bodyY) + place.y - 28.0) + 20.0);
     if (zombie->type == Z::IceMachine || zombie->type == Z::Catapult) Tremble(zombie, body->at, &x, &y);
     const float size = zombie->size;
-    if (zombie->type == Z::Football && size < 1) y = static_cast<float>(20.0 - size * 20.0 + y);
+    if (zombie->type == Z::Football && size < 1) y = static_cast<float>(20.0_r - size * 20.0_r + y);
     const bool mirrored = IsMirrored(zombie);
     if (mirrored) x = static_cast<float>(size * kWidth + x);
     float* matrix = &body->scaleX;  // three by three

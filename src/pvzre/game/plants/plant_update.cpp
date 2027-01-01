@@ -98,7 +98,7 @@ void Plant_UpdateRolling(Plant* plant) {
     if (Animation* body = FindAnimation(app, plant->animations[0]); body && Reanim_HasTrack(body, "_ground")) {
         float speed = Reanim_GroundSpeed(body);
         if (giant) speed += speed;
-        place.x = static_cast<int>(static_cast<double>(place.x) - speed);
+        place.x = static_cast<int>(static_cast<Real>(place.x) - speed);
         if (place.x > 800) Plant_Remove(plant);
     }
     if (plant->state == PlantState::BowlsUp) place.y -= 2;

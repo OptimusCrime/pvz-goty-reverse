@@ -15,8 +15,8 @@ struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
 inline void PerfTimer_Construct(PerfTimer* timer) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), timer); }
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 inline void PerfTimer_Start(PerfTimer* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
-struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
-inline double PerfTimer_GetDuration(PerfTimer* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
+struct Stopwatch; Real PerfTimer_GetDuration(Stopwatch* watch);
+inline Real PerfTimer_GetDuration(PerfTimer* timer) { return Same<Real>(static_cast<Real (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
 using definitions::Pictures_LoadGroup;
 
 namespace {

@@ -4,11 +4,12 @@
 #include <string>
 
 namespace pvzre {
+struct Program;
 inline constexpr unsigned kDrawAt = 0x5D5660;  // draws what is marked; the main loop calls it when an update is done
 // Recording: every picture goes to this file, the number of the update in four bytes.
 bool Draws_Note(const std::wstring& file);
 // Playing back: pictures after exactly the updates in this file; without it one after every update. Gives how many there are, or -1 without a file.
 int Draws_Follow(const std::wstring& file);
 void Draws_Attach();                   // before the game's start
-void Draws_BeforeUpdate(void* app);    // makes up for pictures of the last update that the main loop left out
+void Draws_BeforeUpdate(Program* program);    // makes up for pictures of the last update that the main loop left out
 }  // namespace pvzre

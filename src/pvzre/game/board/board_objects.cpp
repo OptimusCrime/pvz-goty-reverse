@@ -149,7 +149,7 @@ int Board_WaveHealth(Board* board, int wave) {
     for (const Zombie& z : Each<Zombie>(board)) {
         if (z.wave != wave || z.turned || z.gone || IsDying(z) || z.type == ZombieKind::Bungee || z.leader) continue;
         const int own = z.health + z.headItemHealth + sum;
-        sum = Whole(own + z.shieldHealth * static_cast<double>(0.2f)) + z.balloonHealth;
+        sum = Whole(own + z.shieldHealth * static_cast<Real>(0.2f)) + z.balloonHealth;
     }
     return sum;
 }

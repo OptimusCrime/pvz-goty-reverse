@@ -156,8 +156,8 @@ REPLACE(0x568480, 0, D3DInterface_UpdateViewport, ecx)
 bool D3DInterface_InitDirect3D(D3DInterface* card) {
     const void* const kDirect3D = GameAddress(0x6FCEEC);
     const void* const kHardware = GameAddress(0x6FCEFC);
-    void* const kCollectFormat = reinterpret_cast<void*>(0x568450);
-    void* const kKeepDepth = reinterpret_cast<void*>(0x568560);
+    const std::uintptr_t kCollectFormat = CALLBACK_OF(0x568450, D3DInterface_CollectPixelFormat);
+    const std::uintptr_t kKeepDepth = CALLBACK_OF(0x568560, D3DInterface_KeepDepthFormat);
     constexpr int kSquareOnly = 0x100, kPaletteAlpha = 0x80;
     struct { int before[23]; int textures; int unused[7]; int leastWidth, leastHeight, mostWidth, mostHeight, unused2, mostRatio, after[22]; } abilities;
     static_assert(offsetof(decltype(abilities), textures) == 0x5C && offsetof(decltype(abilities), leastWidth) == 0x7C && offsetof(decltype(abilities), mostRatio) == 0x90 && sizeof abilities == 0xEC);

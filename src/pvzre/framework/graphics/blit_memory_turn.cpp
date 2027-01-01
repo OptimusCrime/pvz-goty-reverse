@@ -7,8 +7,8 @@ float Math_Cos(float angle);
 float Math_Sin(float angle);
 
 RectDouble* RectDouble_Intersection(const RectDouble* a, RectDouble* shared, const RectDouble* b) {
-    const double left = b->x < a->x ? a->x : b->x, right = b->x + b->width > a->x + a->width ? a->x + a->width : b->x + b->width;
-    const double top = a->y > b->y ? a->y : b->y, bottom = b->y + b->height > a->y + a->height ? a->y + a->height : b->y + b->height;
+    const Real left = b->x < a->x ? a->x : b->x, right = b->x + b->width > a->x + a->width ? a->x + a->width : b->x + b->width;
+    const Real top = a->y > b->y ? a->y : b->y, bottom = b->y + b->height > a->y + a->height ? a->y + a->height : b->y + b->height;
     if (right - left < 0 || bottom - top < 0) *shared = {0, 0, 0, 0};
     else *shared = {left, top, right - left, bottom - top};
     return shared;
@@ -16,23 +16,23 @@ RectDouble* RectDouble_Intersection(const RectDouble* a, RectDouble* shared, con
 REPLACE(0x5BD0D0, 8, RectDouble_Intersection, ecx, s0, s1)
 
 // Where the turned part lies in the clip; the bounds stay as they were if it does not.
-bool MemoryImage_GetRotatedBounds(MemoryPicture*, const float* x, const float* y, const Rect* part, const Rect* clip, double angle, RectDouble* bounds, float centreX, float centreY) {
+bool MemoryImage_GetRotatedBounds(MemoryPicture*, const float* x, const float* y, const Rect* part, const Rect* clip, Real angle, RectDouble* bounds, float centreX, float centreY) {
     const float cosine = Math_Cos(static_cast<float>(angle)), sine = Math_Sin(static_cast<float>(angle));
     const float width = static_cast<float>(part->width), height = static_cast<float>(part->height);
     const float corners[4][2] = {{0, 0}, {width, 0}, {width, height}, {0, height}};
     constexpr float kFar = 10000000.0f;
     float left = kFar, right = -kFar, top = kFar, bottom = -kFar;
     for (const auto& corner : corners) {
-        const float across = static_cast<float>(static_cast<double>(corner[0]) - centreX), down = static_cast<float>(static_cast<double>(corner[1]) - centreY);
-        const float atX = static_cast<float>(static_cast<double>(across) * cosine + centreX + static_cast<double>(down) * sine + *x);
-        const float atY = static_cast<float>(static_cast<double>(down) * cosine + centreY - static_cast<double>(across) * sine + *y);
+        const float across = static_cast<float>(static_cast<Real>(corner[0]) - centreX), down = static_cast<float>(static_cast<Real>(corner[1]) - centreY);
+        const float atX = static_cast<float>(static_cast<Real>(across) * cosine + centreX + static_cast<Real>(down) * sine + *x);
+        const float atY = static_cast<float>(static_cast<Real>(down) * cosine + centreY - static_cast<Real>(across) * sine + *y);
         if (left > atX) left = atX;
         if (right < atX) right = atX;
         if (top > atY) top = atY;
         if (bottom < atY) bottom = atY;
     }
-    const RectDouble box{left, top, static_cast<double>(right) - left, static_cast<double>(bottom) - top};
-    const RectDouble seen{static_cast<double>(clip->x), static_cast<double>(clip->y), static_cast<double>(clip->width), static_cast<double>(clip->height)};
+    const RectDouble box{left, top, static_cast<Real>(right) - left, static_cast<Real>(bottom) - top};
+    const RectDouble seen{static_cast<Real>(clip->x), static_cast<Real>(clip->y), static_cast<Real>(clip->width), static_cast<Real>(clip->height)};
     RectDouble shared;
     RectDouble_Intersection(&box, &shared, &seen);
     if (!(shared.width > 0 && shared.height > 0)) return false;
@@ -74,7 +74,7 @@ template <class Pixels> void DrawTurned(const SurfaceGround<std::uint32_t>& grou
 }  // namespace
 
 // Part of a sheet: the first row is found with the part's width, not the sheet's, a slip of the original.
-void MemoryImage_BltRotated(MemoryPicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY) {
+void MemoryImage_BltRotated(MemoryPicture* ground, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, Real angle, float centreX, float centreY) {
     source->isDrawn = true;
     RectDouble bounds{};
     if (!MemoryImage_GetRotatedBounds(ground, &x, &y, part, clip, angle, &bounds, centreX, centreY)) return;

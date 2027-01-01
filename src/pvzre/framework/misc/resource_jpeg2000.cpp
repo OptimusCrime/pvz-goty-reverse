@@ -19,7 +19,7 @@ const bool& g_drawsOpaque = GameVariable<const bool>(0x722B65);
 enum Function : int { Version, Unlock, OpenOther, OpenFile, Close, Information, SizeAt, Decode, LastError, ErrorText, kFunctions };
 constexpr const char* kNames[kFunctions] = {"_J2K_getVersion@0", "_J2K_Unlock@4", "_J2K_OpenCustom@8", "_J2K_OpenFile@4", "_J2K_Close@4", "_J2K_GetInfo@16", "_J2K_GetResolutionDimensions@16", "_J2K_Decode@20", "_J2K_getLastError@0", "_J2K_getErrorStr@4"};
 constexpr GamePlace<void*> g_functions{0x7E3ECC};
-template <class Result, class... Arguments> Result Ask(Function function, Arguments... arguments) { return CallLibrary<Result>(g_functions, function * sizeof(void*), arguments...); }
+template <class Result, class... Arguments> Result Ask(Function function, Arguments... arguments) { return CallLibrary<Result>(g_functions, function * kOldAddress, arguments...); }
 
 // False when the library is too old or not whole.
 bool FindFunctions() {

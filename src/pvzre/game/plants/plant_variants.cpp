@@ -11,9 +11,9 @@ bool Plant_DrawBehind(Plant* plant) {
     } else if (plant->type == PlantKind::MagnetShroom) {
         for (const HeldMetal& held : plant->metal) {
             if (!held.kind) continue;
-            const float dx = static_cast<float>(static_cast<double>(plant->place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<double>(plant->place.y) + held.toY - held.y);
-            const float squares = static_cast<float>(static_cast<double>(dx) * dx + static_cast<double>(dy) * dy);
-            if (static_cast<float>(std::sqrt(static_cast<double>(squares))) > 20) return true;
+            const float dx = static_cast<float>(static_cast<Real>(plant->place.x) + held.toX - held.x), dy = static_cast<float>(static_cast<Real>(plant->place.y) + held.toY - held.y);
+            const float squares = static_cast<float>(static_cast<Real>(dx) * dx + static_cast<Real>(dy) * dy);
+            if (static_cast<float>(std::sqrt(static_cast<Real>(squares))) > 20) return true;
         }
     }
     return false;

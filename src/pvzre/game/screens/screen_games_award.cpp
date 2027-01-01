@@ -87,7 +87,7 @@ void ChallengeScreen_ButtonPress(ChallengeButtons* buttons, int button) {
 REPLACE_VOID(0x4334D0, 4, ChallengeScreen_ButtonPress, ecx, s0)
 
 void ChallengeScreen_ButtonReleased(ChallengeButtons* buttons, int button) {
-    ChallengeScreen* const screen = reinterpret_cast<ChallengeScreen*>(reinterpret_cast<char*>(buttons) - 0xA0);
+    ChallengeScreen* const screen = reinterpret_cast<ChallengeScreen*>(reinterpret_cast<char*>(buttons) - offsetof(ChallengeScreen, buttonListener));
     App* const app = screen->app;
     if (button == kBackButton) {
         App_CloseChallengeScreen(app);

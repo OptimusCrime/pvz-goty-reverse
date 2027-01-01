@@ -26,7 +26,7 @@ void CopyState(GraphicsState& to, const GraphicsState& from) {
     to.originY = from.originY;
     to.is3D = from.is3D;
 }
-int Shifted(float shift, int at) { return static_cast<int>(static_cast<double>(shift) + at); }
+int Shifted(float shift, int at) { return static_cast<int>(static_cast<Real>(shift) + at); }
 Rect WholePicture(const Graphics* g) { return {0, 0, g->now.target->width, g->now.target->height}; }
 }  // namespace
 
@@ -139,8 +139,8 @@ void Graphics_ClipRectOf(Graphics* g, const Rect* rect) { Graphics_ClipRect(g, r
 REPLACE_VOID(0x59FC60, 4, Graphics_ClipRectOf, ecx, s0)
 
 void Graphics_Translate(Graphics* g, int x, int y) {
-    g->now.x = static_cast<float>(static_cast<double>(g->now.x) + x);
-    g->now.y = static_cast<float>(static_cast<double>(g->now.y) + y);
+    g->now.x = static_cast<float>(static_cast<Real>(g->now.x) + x);
+    g->now.y = static_cast<float>(static_cast<Real>(g->now.y) + y);
 }
 REPLACE_VOID(0x59FC90, 8, Graphics_Translate, ecx, s0, s1)
 

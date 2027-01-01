@@ -47,6 +47,44 @@ std::vector<std::filesystem::path> SteamLibraries(const std::filesystem::path& s
 }
 }  // namespace
 
+#ifndef _M_IX86
+// The game's folder has steam_api.dll for 32 bits only. It does nothing else than ask the running Steam through Steam's own library, which is there for 64 bits too; so that is asked directly.
+namespace {
+// Valve's interface "SteamClient020"; as above only the order matters. The numbers stand for the connection and the user that is signed in.
+class SteamClient {
+public:
+    virtual int OpenConnection() = 0;
+    virtual bool CloseConnection(int connection) = 0;
+    virtual int SignedInUser(int connection) = 0;
+    virtual int OtherUser(int* connection, int kind) = 0;
+    virtual void LetUserGo(int connection, int user) = 0;
+    virtual void* UserService(int user, int connection, const char* version) = 0;
+    virtual void* ServerService(int user, int connection, const char* version) = 0;
+    virtual void SetAddress(const void* address, unsigned short port) = 0;
+    virtual void* FriendsService(int user, int connection, const char* version) = 0;
+    virtual void* UtilityService(int connection, const char* version) = 0;
+    virtual void* MatchService(int user, int connection, const char* version) = 0;
+    virtual void* MatchServersService(int user, int connection, const char* version) = 0;
+    virtual void* AnyService(int user, int connection, const char* version) = 0;
+};
+}  // namespace
+
+// No connection: Steam is not running, or nobody is signed in.
+Ownership AskSteam(const std::filesystem::path&) {
+    const HMODULE library = LoadLibraryExW((SteamFolder() / "steamclient64.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+    if (!library) return Ownership::NoSteam;
+    const auto make = FunctionOf<void*(__cdecl*)(const char*, int*)>(library, "CreateInterface");
+    auto* const client = make ? static_cast<SteamClient*>(make("SteamClient020", nullptr)) : nullptr;
+    const int connection = client ? client->OpenConnection() : 0;
+    const int user = connection ? client->SignedInUser(connection) : 0;
+    if (!user) return Ownership::NoSteam;
+    auto* const service = static_cast<SteamApps*>(client->AnyService(user, connection, "STEAMAPPS_INTERFACE_VERSION008"));
+    const bool isOwned = service && service->IsSubscribedTo(kGame);
+    client->LetUserGo(connection, user);
+    client->CloseConnection(connection);
+    return isOwned ? Ownership::Owned : Ownership::NotOwned;
+}
+#else
 Ownership AskSteam(const std::filesystem::path& gameFolder) {
     const HMODULE library = LoadLibraryExW((gameFolder / "steam_api.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (!library) return Ownership::NoSteam;
@@ -58,6 +96,7 @@ Ownership AskSteam(const std::filesystem::path& gameFolder) {
     SteamApps* const service = apps();
     return service && service->IsSubscribedTo(kGame) ? Ownership::Owned : Ownership::NotOwned;
 }
+#endif
 
 std::filesystem::path FindInstalledGame() {
     const std::filesystem::path steam = SteamFolder();

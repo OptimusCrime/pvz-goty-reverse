@@ -2,7 +2,11 @@
 #include "own_program/crash_log.h"
 
 #include <windows.h>
+#include <csignal>
 #include <cstdint>
+#include <cstdlib>
+#include <exception>
+#include <iterator>
 #include <span>
 #include <string>
 
@@ -23,6 +27,7 @@ OurCode FindOurCode() {
     return {start, start + head->OptionalHeader.BaseOfCode + head->OptionalHeader.SizeOfCode};
 }
 
+#ifdef _M_IX86
 // Everything on the stack that could be a way back into our code. Some of it is left over from earlier calls.
 std::string WaysBack(const OurCode& ours, std::uintptr_t stackTop) {
     constexpr int kMostNamed = 40;
@@ -40,25 +45,60 @@ std::string WaysBack(const OurCode& ours, std::uintptr_t stackTop) {
     }
     return ways;
 }
+#else
+// In 64 bits Windows knows the way back of every function.
+std::string WaysBack(const OurCode& ours, std::uintptr_t) {
+    void* places[62];
+    const int count = CaptureStackBackTrace(0, static_cast<DWORD>(std::size(places)), places, nullptr);
+    std::string ways;
+    for (void* const place : std::span(places, count)) {
+        const auto at = reinterpret_cast<std::uintptr_t>(place);
+        if (!ours.Has(at)) continue;
+        char text[16];
+        wsprintfA(text, " %X", static_cast<unsigned>(at - ours.start));
+        ways += text;
+    }
+    return ways;
+}
+#endif
+
+#ifdef _M_IX86
+std::uintptr_t StackOf(const CONTEXT& state) { return state.Esp; }
+std::string Registers(const CONTEXT& state) {
+    char text[128];
+    wsprintfA(text, "eax %X ebx %X ecx %X edx %X esi %X edi %X", state.Eax, state.Ebx, state.Ecx, state.Edx, state.Esi, state.Edi);
+    return text;
+}
+#else
+std::uintptr_t StackOf(const CONTEXT& state) { return state.Rsp; }
+std::string Registers(const CONTEXT& state) {
+    char text[256];
+    wsprintfA(text, "rax %IX rbx %IX rcx %IX rdx %IX rsi %IX rdi %IX r8 %IX r9 %IX", state.Rax, state.Rbx, state.Rcx, state.Rdx, state.Rsi, state.Rdi, state.R8, state.R9);
+    return text;
+}
+#endif
 
 LONG WINAPI TellCrash(EXCEPTION_POINTERS* stop) {
     static LONG told = 0;
     constexpr LONG kMostTold = 5;
     const EXCEPTION_RECORD& what = *stop->ExceptionRecord;
-    const bool isFailure = what.ExceptionCode == EXCEPTION_ACCESS_VIOLATION || what.ExceptionCode == EXCEPTION_ILLEGAL_INSTRUCTION || what.ExceptionCode == EXCEPTION_BREAKPOINT || what.ExceptionCode == EXCEPTION_INT_DIVIDE_BY_ZERO;
+    const bool isFailure = what.ExceptionCode == EXCEPTION_ACCESS_VIOLATION || what.ExceptionCode == EXCEPTION_STACK_OVERFLOW || what.ExceptionCode == EXCEPTION_ILLEGAL_INSTRUCTION || what.ExceptionCode == EXCEPTION_BREAKPOINT || what.ExceptionCode == EXCEPTION_INT_DIVIDE_BY_ZERO;
     if (!isFailure || InterlockedIncrement(&told) > kMostTold) return EXCEPTION_CONTINUE_SEARCH;
     const CONTEXT& state = *stop->ContextRecord;
     const OurCode ours = FindOurCode();
     const auto at = reinterpret_cast<std::uintptr_t>(what.ExceptionAddress);
     const auto touched = what.ExceptionCode == EXCEPTION_ACCESS_VIOLATION && what.NumberParameters > 1 ? what.ExceptionInformation[1] : 0;
-    g_log("stopped: %08X at %s%X, memory %X; eax %X ebx %X ecx %X edx %X esi %X edi %X; stack%s", what.ExceptionCode, ours.Has(at) ? "our " : "", ours.Has(at) ? at - ours.start : at, touched,
-        state.Eax, state.Ebx, state.Ecx, state.Edx, state.Esi, state.Edi, WaysBack(ours, state.Esp).c_str());
+    const std::string registers = Registers(state);
+    g_log("stopped: %08X at %s%zX, memory %zX; %s; stack%s", what.ExceptionCode, ours.Has(at) ? "our " : "", ours.Has(at) ? at - ours.start : at, touched, registers.c_str(),
+        WaysBack(ours, StackOf(state)).c_str());
     return EXCEPTION_CONTINUE_SEARCH;
 }
 }  // namespace
 
 void LogCrashes(LogLine log) {
     g_log = log;
+    std::set_terminate([] { __debugbreak(); std::abort(); });  // told by TellCrash, with the way to the throw that nobody caught
+    std::signal(SIGABRT, [](int) { __debugbreak(); });
     AddVectoredExceptionHandler(1, TellCrash);  // before the one that tells the player of a missing part; Windows' filter for failures the game replaces with its own
 }
 }  // namespace own_program

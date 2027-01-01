@@ -66,23 +66,23 @@ void Attacher_MatchGround(Animation* animation, int track, Animation* walker) {
     while (end < last && part.frames[end + 1].text == part.frames[end].text) ++end;
     const int length = end - begin;
     if (kAlmostNothing > std::fabs(animation->rate)) { walker->rate = 0; return; }
-    const float way = static_cast<float>(-(static_cast<double>(part.frames[end - 1].x) - part.frames[begin].x));
-    const float duration = static_cast<float>(length / static_cast<double>(animation->rate));
+    const float way = static_cast<float>(-(static_cast<Real>(part.frames[end - 1].x) - part.frames[begin].x));
+    const float duration = static_cast<float>(length / static_cast<Real>(animation->rate));
     if (kAlmostNothing > std::fabs(duration)) { walker->rate = 0; return; }
 
     const int ground = Reanim_TrackNumber(walker, names::partGround);
     const AnimationFrame* const steps = TrackOf(walker, ground).frames + walker->firstFrame;
-    const float step = static_cast<float>(static_cast<double>(steps[walker->frameCount - 1].x) - steps[0].x);
+    const float step = static_cast<float>(static_cast<Real>(steps[walker->frameCount - 1].x) - steps[0].x);
     if (step < kAlmostNothing || way < kAlmostNothing) { walker->rate = 0; return; }
-    const float rounds = static_cast<float>(static_cast<double>(way) / step);
+    const float rounds = static_cast<float>(static_cast<Real>(way) / step);
     AnimationFrame moment;
     Reanim_ConstructFrame(&moment);
     Reanim_TrackState(walker, ground, &moment);
     if (Attachment* const attachment = Attachment_FindUsed(&animation->tracks[track].attached)) {
-        const float even = static_cast<float>(static_cast<double>(walker->at) * step), gone = static_cast<float>(static_cast<double>(moment.x) - steps[0].x);
-        PartsOf(attachment)[0].matrix[2] = static_cast<float>(static_cast<double>(even) - gone);
+        const float even = static_cast<float>(static_cast<Real>(walker->at) * step), gone = static_cast<float>(static_cast<Real>(moment.x) - steps[0].x);
+        PartsOf(attachment)[0].matrix[2] = static_cast<float>(static_cast<Real>(even) - gone);
     }
-    walker->rate = static_cast<float>(static_cast<double>(walker->frameCount) * rounds / duration);
+    walker->rate = static_cast<float>(static_cast<Real>(walker->frameCount) * rounds / duration);
 }
 REPLACE_VOID(0x47BF30, 8, Attacher_MatchGround, esi, s0, s1)
 
@@ -127,7 +127,7 @@ void Attacher_Update(Animation* animation, int track) {
     }
     int colour[4];
     Colour_Multiply(reinterpret_cast<Colour*>(colour), reinterpret_cast<const Colour*>(own.colour), reinterpret_cast<const Colour*>(animation->tint));
-    const int alpha = Rounded(static_cast<float>(static_cast<double>(colour[3]) * moment.alpha));
+    const int alpha = Rounded(static_cast<float>(static_cast<Real>(colour[3]) * moment.alpha));
     colour[3] = alpha <= 0 ? 0 : alpha < 255 ? alpha : 255;
     const bool hasAdded = animation->hasAdded, hasOverlay = animation->hasOverlay;
     if (Attachment* const attachment = FindAttachment(own.attached)) Attachment_SetColours(attachment, colour, hasAdded, animation->added, hasOverlay, animation->overlay);

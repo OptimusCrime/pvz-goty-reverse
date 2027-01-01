@@ -7,14 +7,14 @@ namespace pvzre {
 using Direction = Point;
 
 float Vector_Length(const Direction* vector) {
-    const float square = static_cast<float>(static_cast<double>(vector->x) * vector->x + static_cast<double>(vector->y) * vector->y);
-    return static_cast<float>(std::sqrt(static_cast<double>(square)));
+    const float square = static_cast<float>(static_cast<Real>(vector->x) * vector->x + static_cast<Real>(vector->y) * vector->y);
+    return static_cast<float>(std::sqrt(static_cast<Real>(square)));
 }
 REPLACE(0x46E860, 0, Vector_Length, eax)
 
 // One without a length stays as it is.
 Direction* Vector_Normalise(Direction* result, const Direction* vector) {
-    const double length = Vector_Length(vector);
+    const Real length = Vector_Length(vector);
     if (length == 0) *result = *vector;
     else *result = {static_cast<float>(vector->x / length), static_cast<float>(vector->y / length)};
     return result;

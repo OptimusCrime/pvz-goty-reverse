@@ -30,7 +30,7 @@ struct ImageFontTable : FontTable {
     Entry<void(Graphics* g, int x, int y, const Text* text, const Colour* colour, const Rect*, RectList* places, int* width)> DrawStringEx;  // 0x34
     Entry<void(int pointSize)> SetPointSize;                                                                    // 0x38
     Entry<int()> GetPointSize;                                                                                  // 0x3c
-    Entry<void(double scale)> SetScale;                                                                         // 0x40
+    Entry<void(Real scale)> SetScale;                                                                         // 0x40
     Entry<int()> GetDefinedPointSize;                                                                           // 0x44
     Entry<bool(const Text* tag)> AddTag;                                                                        // 0x48
     Entry<bool(const Text* tag)> RemoveTag;                                                                     // 0x4c

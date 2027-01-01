@@ -83,8 +83,8 @@ void SeedChooser_Draw(SeedChooser* chooser, Graphics* g) {
     }
     for (Button* const* button : {&chooser->start, &chooser->random, &chooser->showLawn, &chooser->almanac, &chooser->store}) Button_Draw(*button, g);
     GraphicsCopy screen(g);
-    screen.x = static_cast<float>(static_cast<double>(screen.x) - chooser->place.x);
-    screen.y = static_cast<float>(static_cast<double>(screen.y) - chooser->place.y);
+    screen.x = static_cast<float>(static_cast<Real>(screen.x) - chooser->place.x);
+    screen.y = static_cast<float>(static_cast<Real>(screen.y) - chooser->place.y);
     Button_Draw(chooser->menu, &screen);
     ToolTip_Draw(chooser->toolTip, g);
 }

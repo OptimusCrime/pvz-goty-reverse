@@ -23,6 +23,8 @@ bool Windows_IsVistaOrLater();
 bool Windows_IsWindows9x();
 bool PakInterface_AddPakFile(PackInterface* archives, const Text* path);
 void Random_GlobalSeed(std::uint32_t seed);
+int SexyAppBase_WindowProc(void* window, std::uint32_t kind, std::uintptr_t what, std::uintptr_t where);
+int SexyAppBase_EnumWindowsForMove(std::uint32_t window, int putsBack);
 void WidgetManager_Resize(WidgetManager* manager, const Rect* canvas, const Rect* window);
 SoundManager* DSoundManager_Construct(SoundManager* manager, void* window, bool withFmod);
 void SexyAppBase_SetCursor(Program* program, int cursor);
@@ -32,7 +34,8 @@ constexpr const char* kHiddenWindow = "InvisWindow";
 void*& g_module = GameVariable<void*>(0x731320);
 
 struct WindowClass {
-    std::uint32_t style, answers;
+    std::uint32_t style;
+    std::uintptr_t answers;
     int moreOfClass, moreOfWindow;
     void *module, *icon, *cursor, *background;
     const char *menu, *name;
@@ -129,7 +132,8 @@ void SeedNumbers(Program* program) {
 }
 
 void NameWindows() {
-    constexpr std::uint32_t kAnswers = 0x5D78C0, kTakesDoubleClicks = 8;  // SexyAppBase_WindowProc
+    const std::uintptr_t kAnswers = CALLBACK_OF(0x5D78C0, SexyAppBase_WindowProc);
+    constexpr std::uint32_t kTakesDoubleClicks = 8;
     WindowClass shown{kTakesDoubleClicks, kAnswers, 0, 0, g_module, Call<void*>(kLoadIcon, g_module, "IDI_MAIN_ICON"), nullptr, nullptr, nullptr, "MainWindow"};
     Call<std::uint32_t>(kNameWindows, &shown);
     WindowClass hidden{0, kAnswers, 0, 0, g_module, nullptr, nullptr, nullptr, nullptr, kHiddenWindow};
@@ -161,9 +165,9 @@ void CheckDesktop(Program* program) {
 // The whole desktop in the game's size, when that was asked for.
 void ChangeDesktop(Program* program) {
     constexpr int kAsItIs = -1, kWholeScreen = 4;
-    constexpr std::uint32_t kGivesBits = 0x40000, kGivesSize = 0x180000, kGivesRate = 0x400000, kMinimizes = 0x5CD2B0;
+    constexpr std::uint32_t kGivesBits = 0x40000, kGivesSize = 0x180000, kGivesRate = 0x400000;
     if (!program->changedScreen) return;
-    Call<int>(kAllWindows, kMinimizes, 0);
+    Call<int>(kAllWindows, CALLBACK_OF(0x5CD2B0, SexyAppBase_EnumWindowsForMove), 0);
     ScreenMode mode;
     Call<int>(kReadScreen, 0, kAsItIs, &mode);
     const bool goodColours = mode.colourBits == 16 || mode.colourBits == 32;

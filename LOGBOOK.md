@@ -3,7 +3,7 @@
 ## Current focus
 1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,410 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
    Still the original's: the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
-   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. With a running Steam it plays all 44 recordings, every checksum the same. It has its own tables of functions. Its variables can lie in room of their own. Next: the tables of fields of the definitions, raw distances in records (`At<T>(object, number)`), then a first build with 64 bits.
+   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. With a running Steam it plays all 44 recordings, every checksum the same. It has its own tables of functions. Its variables can lie in room of their own. **In 64 bits it plays all 44 recordings too** (`docs/64bit_plan.md`). Next: music, drawing and window without what only Windows has, which 64 bits and macOS both need.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -15,6 +15,15 @@
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2027-01-01, late: detached, and 64 bits
+- **The 64-bit program plays all 44 recordings of 9,001 updates, every checksum the same as the original's**, with addresses above 4 GB (looked at from outside: nothing of ours lies below). On a hidden desktop; not yet seen on the screen. Steam is asked there too.
+- **Detached:** nothing lies at the original's addresses any more in 64 bits and with `PVZRE_OWN_PLACES`; the player's exe is only read as a file. All 44 recordings the same with the detached 32-bit build, before the arithmetic below; after it three of them, and three with the build at the original's places.
+- **Arithmetic:** the original rounds to 24 digits after every step, a 64-bit processor does not. New type `Real` (`src/pvzre/real.h`), new check `chains.py`. It did not change the 32-bit code: 0 of 6,296 functions differed by the type alone.
+- **The program's end** was wrong in 64 bits and no recording showed it: two lists in the program's record still had their 32-bit width and ran into the fields behind them, and the trails were given back at the wrong place. Found with the new guarded memory (`PVZRE_GUARD=1`) and the new `play_live.py`.
+- Half an address was taken for a small number when a part of an animation is drawn; it depends on where Windows puts the memory, so most runs did not show it. Cured; afterwards all 44 recordings and eight games of `play_live.py` in 64 bits with guarded memory.
+- `pvzre.dll`: 42 functions changed in their instructions by the records, all the same as the original in the emulator; whole levels 1, 45 and mode 26 the same for 4,000 updates (`play_both.py some`, the others were still running). Not run again in the real game.
+- Silent or missing in 64 bits: music (the game's `bass.dll` has 32 bits), Direct3D, Steam's cloud and achievements.
+
 ### 2027-01-01: the program of its own
 - **`pvz.exe` plays (evening, Steam running): all 44 recordings of the made-up player, 9,001 updates each, every checksum the same as the original's.** On a hidden desktop; six of them also on the screen.
 - **Step 7, seventh part: the program of its own has its own tables of functions**, 116 with 3,750 entries, each compared with the original's (`check_tables.py`, new). All 44 recordings the same with them. Found on the way: an ordinary end of the program would have stopped at the advert that the original shows every second time (`App_ShowAdvertAtEnd`); playing recordings never gets there.

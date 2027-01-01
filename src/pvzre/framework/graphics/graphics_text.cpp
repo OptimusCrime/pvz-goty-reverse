@@ -124,7 +124,7 @@ int Graphics_WriteWordWrapped(Graphics* g, const Rect* place, const Text* text, 
         }
         int lineWidth;
         if (lastBlank != kNoBreak) {
-            const int line = static_cast<int>(static_cast<double>(g->now.y) + (place->y + down));
+            const int line = static_cast<int>(static_cast<Real>(g->now.y) + (place->y + down));
             const Rect& clip = g->now.clip;
             if (line >= clip.y && line < clip.y + clip.height + lineHeight) write(lastBlank);
             lineWidth = width + indent;

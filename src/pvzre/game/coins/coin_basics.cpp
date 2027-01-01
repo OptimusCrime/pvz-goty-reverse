@@ -134,8 +134,8 @@ bool Coin_HitTest(Coin* coin, int x, int y, Hit* hit) {
     const int higher = IsOneOf(coin->type, CoinKind::Present, CoinKind::PrizePresent) || Coin_UnlocksMode(coin) ? -20 : 0;
     const int wider = hammer || coin->type == CoinKind::Sun ? 15 : 0, lower = hammer ? 30 : 0;
     const Rect& p = coin->place;
-    if (x < static_cast<double>(coin->x) - wider || x >= static_cast<double>(p.width) + coin->x + wider) return false;
-    if (y < static_cast<double>(higher) + coin->y - wider || y >= static_cast<double>(p.height) + coin->y + higher + wider + lower) return false;
+    if (x < static_cast<Real>(coin->x) - wider || x >= static_cast<Real>(p.width) + coin->x + wider) return false;
+    if (y < static_cast<Real>(higher) + coin->y - wider || y >= static_cast<Real>(p.height) + coin->y + higher + wider + lower) return false;
     *hit = {coin, 3};
     return true;
 }

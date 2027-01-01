@@ -60,9 +60,6 @@ constexpr GamePlace<SoundKind> g_firstSoundKind{0x727198};
 constexpr WindowsPlace g_askUser{0x6D52A4};  // the system's
 constexpr WindowsPlace g_startProgram{0x6D5070};
 
-namespace at {
-constexpr int kCardLists[] = {0xD4, 0xD8, 0xDC, 0xE0};
-}
 constexpr int kSoundKinds = 104, kSoundVoices = 110;
 
 // How far the title's bar moves for one thing of a group, and for what is loaded beside the groups.

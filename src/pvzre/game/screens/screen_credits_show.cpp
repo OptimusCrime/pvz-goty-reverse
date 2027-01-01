@@ -30,7 +30,7 @@ enum Scene { kFirst = 0, kSecond = 1, kThird = 2, kNames = 3 };
 enum Group { kActors = 0, kScenery = 1, kExtras = 2, kFront = 3 };  // what Credits_PlayScene sorted the parts into
 constexpr std::uintptr_t kPartScenery = 0x6EDF3C, kPartScenery2 = 0x6EDFA8, kPartScenery3 = 0x6EDFB4, kPartScenery4 = 0x6EDFC0;
 
-float Narrow(double value) { return static_cast<float>(value); }
+float Narrow(Real value) { return static_cast<float>(value); }
 
 // A part of the scenery in its present state.
 struct Scenery : AnimationFrame {
@@ -44,11 +44,11 @@ struct Scenery : AnimationFrame {
 };
 
 // The scenery's own picture has an opening; a lawn of the game is drawn into it.
-void DrawBehind(Graphics* page, const Scenery& scenery, void* lawn, double left, double top) {
+void DrawBehind(Graphics* page, const Scenery& scenery, void* lawn, Real left, Real top) {
     Graphics_ClipRect(page, static_cast<int>(scenery.x), static_cast<int>(scenery.y), scenery.Width(), scenery.Height());
     Graphics_DrawImageF(page, lawn, Narrow(scenery.x - left), Narrow(scenery.y - top));
 }
-void DrawBehindOnCopy(const Graphics* g, const Scenery& scenery, void* lawn, double left, double top) {
+void DrawBehindOnCopy(const Graphics* g, const Scenery& scenery, void* lawn, Real left, Real top) {
     if (!scenery.IsShown()) return;
     GraphicsCopy page(g);
     DrawBehind(&page, scenery, lawn, left, top);
@@ -67,8 +67,8 @@ void DrawThirdBeginning(Animation* stage, Graphics* g) {
     DrawBehindOnCopy(g, scenery, g_lawnByDay, 80, 360);
     if (scenery3.IsShown()) {
         GraphicsCopy page(g);
-        page.x = Narrow(scenery3.x - 20.0 + page.x);
-        page.y = Narrow(scenery3.y - 260.0 + page.y);
+        page.x = Narrow(scenery3.x - 20.0_r + page.x);
+        page.y = Narrow(scenery3.y - 260.0_r + page.y);
         Graphics_ClipRect(&page, 20, 260, scenery3.Width(), scenery3.Height());
         Graphics_DrawImageF(&page, g_poolByDay, -220, 0);
         Graphics_DrawImageF(&page, g_pool, 34, 278);
@@ -81,7 +81,7 @@ struct ShownNow {
     bool water = false, night = false, lost = false, rays = false, fog = false, onRoof = false;
 };
 template <class Between> ShownNow EffectsNow(int scene, Between&& between, bool first, bool second) {
-    constexpr double kEnd = 1e30;
+    constexpr Real kEnd = 1e30;
     ShownNow now;
     if (scene == kFirst) {
         now.water = between(203, 268);
@@ -115,7 +115,7 @@ void DrawSystems(const App* app, Graphics* g) {
     }
 }
 void DrawRaysAt(const Animation* stage, Graphics* g) {
-    for (const float x : {600.0f, 200.0f}) Credits_DrawRays(g, x, 450, Narrow(static_cast<double>(FramesOf(stage)) * stage->at / stage->rate));
+    for (const float x : {600.0f, 200.0f}) Credits_DrawRays(g, x, 450, Narrow(static_cast<Real>(FramesOf(stage)) * stage->at / stage->rate));
 }
 }  // namespace
 
@@ -131,8 +131,8 @@ void CreditScreen_Draw(CreditScreen* screen, Graphics* g) {
 
     Animation* const stage = AnimationOf(screen);
     const float frame = Narrow(1.0 / (FramesOf(stage) - 1));
-    const auto after = [&](double number) { return frame * number < stage->at; };
-    const auto before = [&](double number) { return frame * number > stage->at; };
+    const auto after = [&](Real number) { return frame * number < stage->at; };
+    const auto before = [&](Real number) { return frame * number > stage->at; };
     const Scenery scenery(stage, kPartScenery), scenery2(stage, kPartScenery2);
     GraphicsCopy paper(g);  // moves with the second scenery
     const bool begins = before(125);
@@ -141,9 +141,9 @@ void CreditScreen_Draw(CreditScreen* screen, Graphics* g) {
     if (screen->scene == kThird && begins) DrawThirdBeginning(stage, g);
     Reanim_Draw(stage, g, kScenery);
 
-    ShownNow now = EffectsNow(screen->scene, [&](double from, double to) { return after(from) && before(to); }, scenery.IsShown(), scenery2.IsShown());
+    ShownNow now = EffectsNow(screen->scene, [&](Real from, Real to) { return after(from) && before(to); }, scenery.IsShown(), scenery2.IsShown());
     if (scenery2.IsShown()) {
-        paper.x = Narrow(scenery2.x + 220.0 + paper.x);
+        paper.x = Narrow(scenery2.x + 220.0_r + paper.x);
         if (now.water) PoolEffect_Draw(screen->app->poolSurface, &paper, now.night);
         if (now.lost) Graphics_DrawImage(&paper, g_houseInside, -171, 241);
     } else now.lost = now.onRoof = false;
@@ -160,8 +160,8 @@ void CreditScreen_Draw(CreditScreen* screen, Graphics* g) {
     Reanim_Draw(stage, g, kFront);
     DrawSystems(screen->app, g);
     if (now.fog) {
-        const float from = Narrow(189.0 * frame), done = Narrow(static_cast<double>(stage->at) - from), all = Narrow(Narrow(249.0 * frame) - static_cast<double>(from));
-        const float share = Narrow(static_cast<double>(done) / all);
+        const float from = Narrow(189.0 * frame), done = Narrow(static_cast<Real>(stage->at) - from), all = Narrow(Narrow(249.0 * frame) - static_cast<Real>(from));
+        const float share = Narrow(static_cast<Real>(done) / all);
         Credits_DrawFog(screen, &paper, share <= 0 ? 0.0f : share >= 1 ? 1.0f : share);
     }
     Reanim_Draw(stage, g, kFront);

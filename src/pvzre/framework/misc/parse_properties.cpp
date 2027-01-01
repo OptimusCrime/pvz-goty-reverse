@@ -3,6 +3,7 @@
 
 #include "framework/tables/file_tables.h"
 #include "layout.h"
+#include "framework/app/program_record.h"
 #include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -12,7 +13,7 @@
 #include "framework/tables/our_file_tables.h"
 
 namespace pvzre {  // written elsewhere
-struct Program; void SexyAppBase_SetDouble(Program* program, const Text* name, double value);
+struct Program; void SexyAppBase_SetDouble(Program* program, const Text* name, Real value);
 struct Program; void SexyAppBase_SetInteger(Program* program, const Text* name, int value);
 struct Program; void SexyAppBase_SetBoolean(Program* program, const Text* name, bool value);
 struct Program; struct WideText; void SexyAppBase_SetString(Program* program, const Text* name, const WideText* value);
@@ -32,7 +33,6 @@ Text* XMLParser_GetFileName(XmlParser* parser, Text* result);
 void PropertiesParser_Fail(PropertiesParser* parser, const Text* error);
 bool PropertiesParser_DoParse(PropertiesParser* parser);
 namespace {
-constexpr int kStringLists = 0x714;                                 // in the program
 constexpr std::uint32_t kOnLine = 0x6FFD20, kInFile = 0x6FFD2C, kUnexpectedSection = 0x6FFD3C, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70,
                         kInvalidBoolean = 0x6FFDB4, kInvalidInteger = 0x6FFDD8, kInvalidDouble = 0x6FFDFC;
 struct StringsPair { Text name; Strings texts; };
@@ -42,7 +42,7 @@ inline void StringLists_Add(void* map, void* result, const StringsPair* pair) { 
 inline void Program_SetString(void* program, const Text* name, const WideText* text) { return Same<void>(SexyAppBase_SetString, program, name, text); }
 inline void Program_SetBoolean(void* program, const Text* name, bool value) { return Same<void>(SexyAppBase_SetBoolean, program, name, value); }
 inline void Program_SetInteger(void* program, const Text* name, int value) { return Same<void>(SexyAppBase_SetInteger, program, name, value); }
-inline void Program_SetDouble(void* program, const Text* name, double value) { SexyAppBase_SetDouble(static_cast<Program*>(program), name, value); }
+inline void Program_SetDouble(void* program, const Text* name, Real value) { SexyAppBase_SetDouble(static_cast<Program*>(program), name, value); }
 
 struct LocalElement : XmlElement {
     LocalElement() { XmlElement_Construct(this); }
@@ -153,7 +153,7 @@ bool ParseProperty(PropertiesParser* parser, XmlElement& element) {
         String_Copy(&pair.name, &name);
         Strings_ConstructCopy(&pair.texts, &texts);
         void* place[3];
-        StringLists_Add(parser->program + kStringLists, place, &pair);
+        StringLists_Add(&reinterpret_cast<Program*>(parser->program)->lists, place, &pair);
         Strings_Free(&pair.texts);
         String_Free(&pair.name);
         return true;
@@ -181,7 +181,7 @@ bool ParseProperty(PropertiesParser* parser, XmlElement& element) {
         LocalName name(element);
         Program_SetInteger(parser->program, &name, value);
     } else {
-        double value;
+        Real value;
         if (!String_ToDouble(GivenText(&text), &value)) return Refuse(parser, kInvalidDouble, text);
         LocalName name(element);
         Program_SetDouble(parser->program, &name, value);

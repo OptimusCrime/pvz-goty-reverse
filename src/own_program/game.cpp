@@ -97,6 +97,7 @@ int pvz_play() {
         return 1;
     }
     if (!MayPlay(folder)) return 1;
+    LogCrashes(Log);
     try {
         Prepare(folder);
     } catch (const NoCopy& why) {
@@ -104,13 +105,13 @@ int pvz_play() {
         return 1;
     }
     if (!BeginSession()) return 1;
-    LogCrashes(Log);
     std::filesystem::current_path(folder);  // the game names its files from there
     return pvzre::Game_Main(nullptr, nullptr, nullptr, 0);
 }
 
 // Everything up to the first step of the game, without playing: for tools/check_own_program.py.
 int pvz_prepare(const wchar_t* folder) {
+    own_program::LogCrashes(own_program::Log);
     try {
         own_program::Prepare(folder);
         constexpr int kNoPictures = 4;

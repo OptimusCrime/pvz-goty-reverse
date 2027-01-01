@@ -24,7 +24,7 @@ struct List : Widget {  // several beside each other are the columns of one tabl
     int align;                           // 0 left, 1 middle, else right
     Row<Text> lines;
     Row<Colour> lineColours;
-    double top, linesSeen;
+    Real top, linesSeen;
     int hovered, selected;               // -1: none
     void* listener;
     List *before, *next;

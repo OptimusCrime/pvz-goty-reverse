@@ -40,7 +40,7 @@ REPLACE_VOID(0x53A360, 4, Zombie_FlyingEnds, eax, s0)
 void Zombie_RiseStep(Zombie* zombie) {
     const bool wet = zombie->inWater;
     const int time = zombie->stateTime;
-    zombie->height = wet ? static_cast<float>(double(Curve_WholeNumber(50, 0, time, -150, -40, 1)) * zombie->size) : static_cast<float>(Curve_WholeNumber(50, 0, time, -200, 0, 1));
+    zombie->height = wet ? static_cast<float>(Real(Curve_WholeNumber(50, 0, time, -150, -40, 1)) * zombie->size) : static_cast<float>(Curve_WholeNumber(50, 0, time, -200, 0, 1));
     if (time != 0) return;
     switch (zombie->type) {
         case Z::PoleVaulter: zombie->state = ZombieState::PoleRuns; break;
@@ -87,7 +87,7 @@ REPLACE_VOID(0x53F330, 0, Zombie_UpdateLadder, ebx)
 
 void Zombie_UpdateBalloon(Zombie* zombie) {
     if (zombie->app->mode == Mode::HeavyShots && zombie->x < 720) {  // the storm: it sinks
-        zombie->height = static_cast<float>(zombie->height - double(0.1f));
+        zombie->height = static_cast<float>(zombie->height - Real(0.1f));
         if (zombie->height < -35) Zombie_FlyingEnds(zombie, 0);
     }
     if (zombie->state == ZombieState::BalloonPops && SurelyBodyOf(zombie)->loops > 0) Walk(zombie, ZombieState::BalloonWalks, 0);
@@ -123,7 +123,7 @@ REPLACE_VOID(0x53B2D0, 4, Zombie_UpdateJackInTheBox, s0)
 // Thrown by a giant: its angle is the speed upwards here.
 void Zombie_UpdateThrownImp(Zombie* zombie) {
     if (zombie->state == ZombieState::ImpFlies) {
-        zombie->angle = static_cast<float>(zombie->angle - double(0.05f));
+        zombie->angle = static_cast<float>(zombie->angle - Real(0.05f));
         zombie->height = zombie->angle + zombie->height;
         zombie->x = zombie->x - zombie->speed;
         const float down = Zombie_PosYForRow(zombie, zombie->row) - zombie->y;
@@ -169,7 +169,7 @@ bool ThrowImp(Zombie* z, float distance) {
     float least = 40;
     if (IsRoof(z->board)) { distance = static_cast<float>(distance - 180.0); least = -140; }
     if (distance < least) distance = least;
-    else if (distance > 140) distance = static_cast<float>(distance - double(Random_Between(0, 100)));
+    else if (distance > 140) distance = static_cast<float>(distance - Real(Random_Between(0, 100)));
     imp->x = static_cast<float>(z->x - 133.0);
     imp->y = Zombie_PosYForRow(z, z->row);
     imp->row = z->row;
@@ -180,7 +180,7 @@ bool ThrowImp(Zombie* z, float distance) {
     imp->speed = 3;
     imp->slowed = z->slowed;
     const float time = static_cast<float>(distance / 3.0);
-    imp->angle = static_cast<float>(time * 0.5 * double(0.05f));
+    imp->angle = static_cast<float>(time * 0.5_r * Real(0.05f));
     Zombie_PlayTrack(imp, "anim_thrown", 3, 0, 18);
     Zombie_UpdateAnimation(imp);
     PlayVaried(z->app, kSoundImp);
@@ -283,10 +283,10 @@ void Zombie_UpdatePoleVaulter(Zombie* zombie) {
             zombie->state = ZombieState::PoleLeaps;
             Zombie_PlayTrack(zombie, "anim_jump", 3, 20, 24);
             const Animation* a = SurelyBodyOf(zombie);
-            const float time = static_cast<float>(double(a->frameCount) / a->rate * 100.0);
+            const float time = static_cast<float>(Real(a->frameCount) / a->rate * 100.0);
             const int distance = IsNutLevel(*zombie->app) ? 0 : zombie->place.x - plant->place.x - 80;
             zombie->facesRight = false;  // has the pole no more
-            zombie->speed = static_cast<float>(double(distance) / time);
+            zombie->speed = static_cast<float>(Real(distance) / time);
         }
         if (IsZombiePuzzle(*zombie->app) && IZombie_ZombieAtBrain(zombie->board->challenge, zombie)) Walk(zombie, ZombieState::PoleWalks, 0);
         return;
@@ -314,7 +314,7 @@ void Zombie_UpdatePoleVaulter(Zombie* zombie) {
         return;
     }
     const float x = zombie->x;  // the height of the ground is that below the body
-    zombie->x = static_cast<float>(x - a->at * 150.0);
+    zombie->x = static_cast<float>(x - a->at * 150.0_r);
     zombie->y = Zombie_PosYForRow(zombie, zombie->row);
     zombie->x = x;
 }
@@ -326,11 +326,11 @@ void Zombie_UpdateType18(Zombie* zombie) {
     if (zombie->gone || IsDying(*zombie) || zombie->frozen > 0 || zombie->held > 0) return;
     if (zombie->state < ZombieState::PogoBounces || zombie->state > ZombieState::PogoLeapsFar || zombie->heightKind == HeightKind::StreetRoof) return;
     float top = 40;
-    if (zombie->state >= ZombieState::PogoHighFirst && zombie->state <= ZombieState::PogoHighLast) top = static_cast<float>((static_cast<int>(zombie->state) - static_cast<int>(ZombieState::PogoHighFirst)) * 20.0 + 50.0);
+    if (zombie->state >= ZombieState::PogoHighFirst && zombie->state <= ZombieState::PogoHighLast) top = static_cast<float>((static_cast<int>(zombie->state) - static_cast<int>(ZombieState::PogoHighFirst)) * 20.0_r + 50.0_r);
     else if (zombie->state == ZombieState::PogoLeapsOver) top = 90;
     else if (zombie->state == ZombieState::PogoLeapsFar) top = 170;
     zombie->height = Curve_BetweenTimes(kTime, 0, zombie->stateTime, 9, static_cast<float>(top + 9.0), 11);
-    const int frame = Whole(3.0 - zombie->height / 3.0);
+    const int frame = Whole(3.0_r - zombie->height / 3.0_r);
     zombie->frame = frame <= 0 ? 0 : frame >= 3 ? 3 : frame;
     if (zombie->stateTime == 7) {
         Animation* a = SurelyBodyOf(zombie);

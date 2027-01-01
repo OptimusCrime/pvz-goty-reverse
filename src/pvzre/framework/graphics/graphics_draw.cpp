@@ -6,8 +6,8 @@
 
 namespace pvzre::graphics {
 namespace {
-int ShiftedX(const Graphics* g, int x) { return static_cast<int>(static_cast<double>(g->now.x) + x); }
-int ShiftedY(const Graphics* g, int y) { return static_cast<int>(static_cast<double>(g->now.y) + y); }
+int ShiftedX(const Graphics* g, int x) { return static_cast<int>(static_cast<Real>(g->now.x) + x); }
+int ShiftedY(const Graphics* g, int y) { return static_cast<int>(static_cast<Real>(g->now.y) + y); }
 Rect Shifted(const Graphics* g, const Rect& r) { return {ShiftedX(g, r.x), ShiftedY(g, r.y), r.width, r.height}; }
 Rect WholeOf(const Image* image) { return {0, 0, image->width, image->height}; }
 Rect Common(const Rect& a, const Rect& b) { Rect shared; Rect_Intersection(&shared, &a, &b); return shared; }
@@ -16,8 +16,8 @@ bool Same(const Rect& a, const Rect& b) { return a.x == b.x && a.y == b.y && a.w
 bool IsScaled(const Graphics* g) { return g->now.scaleX != 1.0f || g->now.scaleY != 1.0f; }
 bool ReachesOut(const Rect& part, const Image* image) { return part.x + part.width > image->width || part.y + part.height > image->height; }
 const Colour* PictureColour(const Graphics* g) { return g->now.colorizeImages ? &g->now.colour : &g_white; }
-float Floor(float value) { return static_cast<float>(std::floor(static_cast<double>(value))); }
-float Ceiling(float value) { return static_cast<float>(std::ceil(static_cast<double>(value))); }
+float Floor(float value) { return static_cast<float>(std::floor(static_cast<Real>(value))); }
+float Ceiling(float value) { return static_cast<float>(std::ceil(static_cast<Real>(value))); }
 
 using StretchEntry = decltype(&PictureTable::StretchBlt);
 void Stretch(const Graphics* g, Image* image, const Rect& to, const Rect* part, StretchEntry entry) {
@@ -26,20 +26,20 @@ void Stretch(const Graphics* g, Image* image, const Rect& to, const Rect* part, 
 template <class T> void Swap(T& a, T& b) { const T kept = a; a = b; b = kept; }
 
 // Brings the lower end of a line to the clip's start and the upper one to its last pixel. False: nothing of it is inside.
-bool ClipAlong(double& from, double& fromAcross, double& to, double& toAcross, int start, int length) {
+bool ClipAlong(Real& from, Real& fromAcross, Real& to, Real& toAcross, int start, int length) {
     if (to < from) {
         Swap(from, to);
         Swap(fromAcross, toAcross);
     }
     if (start > from) {
         if (start > to) return false;
-        const double slope = (toAcross - fromAcross) / (to - from);
+        const Real slope = (toAcross - fromAcross) / (to - from);
         fromAcross += (start - from) * slope;
         from = start;
     }
     if (start + length <= to) {
         if (start + length <= from) return false;
-        const double slope = (toAcross - fromAcross) / (to - from);
+        const Real slope = (toAcross - fromAcross) / (to - from);
         toAcross += (start + length - 1 - to) * slope;
         to = start + length - 1;
     }
@@ -75,7 +75,7 @@ REPLACE_VOID(0x59EC40, 16, Graphics_DrawRect, ecx, s0, s1, s2, s3)
 void Graphics_DrawRectOf(Graphics* g, const Rect* rect) { Graphics_DrawRect(g, rect->x, rect->y, rect->width, rect->height); }
 REPLACE_VOID(0x59EDB0, 4, Graphics_DrawRectOf, ecx, s0)
 
-bool Graphics_ClipLine(const Graphics* g, double* x1, double* y1, double* x2, double* y2) {
+bool Graphics_ClipLine(const Graphics* g, Real* x1, Real* y1, Real* x2, Real* y2) {
     const Rect& clip = g->now.clip;
     PointD from{*x1, *y1}, to{*x2, *y2};
     if (!ClipAlong(from.x, from.y, to.x, to.y, clip.x, clip.width) || !ClipAlong(from.y, from.x, to.y, to.x, clip.y, clip.height)) return false;
@@ -88,7 +88,7 @@ bool Graphics_ClipLine(const Graphics* g, double* x1, double* y1, double* x2, do
 REPLACE(0x59EDE0, 16, Graphics_ClipLine, ecx, s0, s1, s2, s3)
 
 void Graphics_DrawLine(Graphics* g, int x1, int y1, int x2, int y2) {
-    PointD from{static_cast<double>(g->now.x) + x1, static_cast<double>(g->now.y) + y1}, to{static_cast<double>(g->now.x) + x2, static_cast<double>(g->now.y) + y2};
+    PointD from{static_cast<Real>(g->now.x) + x1, static_cast<Real>(g->now.y) + y1}, to{static_cast<Real>(g->now.x) + x2, static_cast<Real>(g->now.y) + y2};
     if (Graphics_ClipLine(g, &from.x, &from.y, &to.x, &to.y)) CallVirtual(g->now.target, &PictureTable::DrawLine, from.x, from.y, to.x, to.y, &g->now.colour, g->now.mode);
 }
 REPLACE_VOID(0x59F080, 16, Graphics_DrawLine, ecx, s0, s1, s2, s3)
@@ -107,9 +107,9 @@ void Graphics_DrawImagePart(Graphics* g, Image* image, int x, int y, const Rect*
     if (ReachesOut(*part, image)) return;
     const int left = ShiftedX(g, x), top = ShiftedY(g, y);
     if (IsScaled(g)) {
-        const float height = Ceiling(static_cast<float>(static_cast<double>(g->now.scaleY) * part->height)), width = Ceiling(static_cast<float>(static_cast<double>(g->now.scaleX) * part->width));
-        const float down = Floor(static_cast<float>((top - static_cast<double>(g->now.originY)) * g->now.scaleY)), across = Floor(static_cast<float>((left - static_cast<double>(g->now.originX)) * g->now.scaleX));
-        const Rect to{static_cast<int>(static_cast<double>(g->now.originX) + across), static_cast<int>(static_cast<double>(g->now.originY) + down), static_cast<int>(width), static_cast<int>(height)};
+        const float height = Ceiling(static_cast<float>(static_cast<Real>(g->now.scaleY) * part->height)), width = Ceiling(static_cast<float>(static_cast<Real>(g->now.scaleX) * part->width));
+        const float down = Floor(static_cast<float>((top - static_cast<Real>(g->now.originY)) * g->now.scaleY)), across = Floor(static_cast<float>((left - static_cast<Real>(g->now.originX)) * g->now.scaleX));
+        const Rect to{static_cast<int>(static_cast<Real>(g->now.originX) + across), static_cast<int>(static_cast<Real>(g->now.originY) + down), static_cast<int>(width), static_cast<int>(height)};
         Stretch(g, image, to, part, &PictureTable::StretchBlt);
         return;
     }

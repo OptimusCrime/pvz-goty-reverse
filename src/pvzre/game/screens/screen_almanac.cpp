@@ -26,7 +26,7 @@ Place ZombieCard(int kind) {
 bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::GatlingPea) ? app->player->bought[wares::kFirstPlant] > 0 : App_HasSeed(app, static_cast<PlantKind>(kind)); }
 bool Clicked(const Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 void Resize(void* widget, int x, int y, int width, int height) { CallVirtual(widget, &WidgetTable::Resize, x, y, width, height); }
-void SlideTo(AlmanacSlider* slider, double value) { CallVirtual(slider, &ScrollbarTable::SetValue, value); }
+void SlideTo(AlmanacSlider* slider, Real value) { CallVirtual(slider, &ScrollbarTable::SetValue, value); }
 constexpr int kLoosePlant = sizeof(Plant) - sizeof(int), kLooseZombie = sizeof(Zombie) - sizeof(int);  // without the number that only a record in a list has behind it
 void FreeZombie(Zombie*& zombie) {
     Zombie_Remove(zombie);
@@ -245,7 +245,7 @@ REPLACE_VOID(0x43D3F0, 16, AlmanacSlider_Resize, ecx, s0, s1, s2, s3)
 
 // Keeps the value in its range; the slider is off when everything is seen at once.
 void AlmanacSlider_ClampValue(AlmanacSlider* slider) {
-    const double before = slider->value;
+    const Real before = slider->value;
     if (slider->most - slider->seen < slider->value) slider->value = slider->most - slider->seen;
     if (slider->value < 0) slider->value = 0;
     const bool needed = slider->most > slider->seen;

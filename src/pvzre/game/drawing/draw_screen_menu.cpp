@@ -30,14 +30,14 @@ AnimationFrame PartNow(Animation* animation, const char* part) {
     Reanim_TrackState(animation, track, &frame);
     return frame;
 }
-void DrawFigure(Graphics* g, float x, float y, double addX, double addY, int figure) { Image_DrawCellPlain(PictureAt(0x72F84C), g, static_cast<float>(x + addX), static_cast<float>(y + addY), figure); }
+void DrawFigure(Graphics* g, float x, float y, Real addX, Real addY, int figure) { Image_DrawCellPlain(PictureAt(0x72F84C), g, static_cast<float>(x + addX), static_cast<float>(y + addY), figure); }
 
 // The next level on the stone of the adventure, as stage and number.
 void DrawLevel(MainMenu* menu, Graphics* g) {
     constexpr int kStages = 6, kTrialEnd = 25, kNumberColour = 5;
     const int pressed = menu->adventure->pressed && menu->adventure->mouseOver ? 1 : 0;
     const AnimationFrame stone = PartNow(AnimationOf(menu, menu->animation), GameText(0x6EE934));
-    float stageX = static_cast<float>(static_cast<double>(pressed) + stone.x), stageY = static_cast<float>(static_cast<double>(pressed) + stone.y);
+    float stageX = static_cast<float>(static_cast<Real>(pressed) + stone.x), stageY = static_cast<float>(static_cast<Real>(pressed) + stone.y);
     float numberX = stageX;
     const float numberY = stageY;
     int stage = (menu->level - 1) / 10 + 1;
@@ -124,11 +124,11 @@ namespace {
 // While the menu opens these three hang on the stone, moved by the pixel's part it is off.
 void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
     const AnimationFrame stone = PartNow(animation, GameText(0x6EE934));
-    const float restX = static_cast<float>(std::fmod(static_cast<double>(stone.x), 1.0)), restY = static_cast<float>(std::fmod(static_cast<double>(stone.y), 1.0));
+    const float restX = static_cast<float>(std::fmod(static_cast<Real>(stone.x), 1.0)), restY = static_cast<float>(std::fmod(static_cast<Real>(stone.y), 1.0));
     for (PictureButton* const* place : {&menu->options, &menu->quit, &menu->help}) {
         PictureButton* const button = *place;
-        const float y = static_cast<float>(static_cast<double>(button->pictureY) + button->place.y + restY);
-        const float x = static_cast<float>(button->place.x + 800.0 + button->pictureX + restX);
+        const float y = static_cast<float>(static_cast<Real>(button->pictureY) + button->place.y + restY);
+        const float x = static_cast<float>(button->place.x + 800.0_r + button->pictureX + restX);
         Graphics_DrawImageF(g, button->picture, x, y);
     }
 }
@@ -141,7 +141,7 @@ void DrawName(MainMenu* menu, Animation* animation, Graphics* g) {
     float sign[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     Reanim_AttachMatrix(animation, sign, track);
     const float width = static_cast<float>(CallVirtual(PictureAt(kFont), &FontTable::StringWidth, &name));
-    const float y = static_cast<float>(menu->place.y + 102.5), x = static_cast<float>(170.5 - static_cast<int>(width * 0.5) + 800.0 + menu->place.x);
+    const float y = static_cast<float>(menu->place.y + 102.5_r), x = static_cast<float>(170.5_r - static_cast<int>(width * 0.5_r) + 800.0_r + menu->place.x);
     const float move[9] = {1, 0, x, 0, 1, y, 0, 0, 1};
     const Colour colour{kFull, 245, 200, kFull};
     float both[9];

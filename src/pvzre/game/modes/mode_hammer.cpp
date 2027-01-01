@@ -20,9 +20,9 @@ bool IsBeingEaten(Board* board, const GridItem& grave) {
     return on.plant && on.plant->type == kEatsGraves;
 }
 // A pause that gets shorter as the level goes on.
-int Pause(float part, double first, double last) {
+int Pause(float part, Real first, Real last) {
     const float value = static_cast<float>(part <= 0 ? first : part >= 1 ? last : (last - first) * part + first);
-    return static_cast<int>(value > 0 ? value + 0.5 : value - 0.5);
+    return static_cast<int>(value > 0 ? value + 0.5_r : value - 0.5_r);
 }
 }  // namespace
 

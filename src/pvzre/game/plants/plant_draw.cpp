@@ -22,7 +22,7 @@ Shadow ShadowOf(const Plant* plant) {
         case PlantKind::PuffShroom: return {kUsualX, 42, 0.5f};
         case PlantKind::SunShroom:
             if (plant->state == PlantState::SunSmall) return {kUsualX, 42, 0.5f};
-            if (plant->state == PlantState::SunGrows) return {kUsualX, 42, static_cast<float>(BodyOf(plant).at * 0.5 + 0.5)};  // grows
+            if (plant->state == PlantState::SunGrows) return {kUsualX, 42, static_cast<float>(BodyOf(plant).at * 0.5_r + 0.5_r)};  // grows
             return {kUsualX, 42, 1};
         case PlantKind::UmbrellaLeaf: return {-7, 52, 0.5f};
         case PlantKind::FumeShroom: case PlantKind::GloomShroom: return {kUsualX, 47, 1.3f};
@@ -73,8 +73,8 @@ void Plant_DrawShadow(Plant* plant, Graphics* g, float x, float y) {
         const PlantsOn on = OnSquareOf(plant);
         if (on.plant || on.around) return;
     }
-    Image_DrawCellScaledCentre(g, PictureOf(dark ? PlantPicture::ShadowAtNight : PlantPicture::Shadow), static_cast<float>(static_cast<double>(shadow.x) + x),
-                               static_cast<float>(static_cast<double>(shadow.y) + y), 0, shadow.scale, shadow.scale);
+    Image_DrawCellScaledCentre(g, PictureOf(dark ? PlantPicture::ShadowAtNight : PlantPicture::Shadow), static_cast<float>(static_cast<Real>(shadow.x) + x),
+                               static_cast<float>(static_cast<Real>(shadow.y) + y), 0, shadow.scale, shadow.scale);
 }
 REPLACE_VOID(0x46BAB0, 16, Plant_DrawShadow, s0, s1, s2, s3)
 
@@ -84,7 +84,7 @@ void Plant_DrawSeedPacketFace(Plant* plant, Graphics* g) {
     constexpr float kSize = 0.8f;
     for (const HeldMetal& held : plant->metal) {
         if (!held.kind) continue;
-        const double x = static_cast<double>(held.x) - plant->place.x, y = static_cast<double>(held.y) - plant->place.y + down;
+        const Real x = static_cast<Real>(held.x) - plant->place.x, y = static_cast<Real>(held.y) - plant->place.y + down;
         void* picture = PictureOf(PictureOfHeld(held.kind));
         if (held.kind >= 18 && held.kind <= 20) Graphics_DrawImageCelAt(g, picture, static_cast<int>(x), static_cast<int>(y), 0, 0);  // money
         else Image_DrawCellScaled(g, picture, static_cast<float>(x), static_cast<float>(y), held.kind >= 10 && held.kind <= 12 ? held.kind - 10 : 0, 0, kSize, kSize);
@@ -100,7 +100,7 @@ void Plant_DrawIZombie(Challenge* challenge, Plant* plant, Graphics* g) {
     Plant_ApplyColourAll(challenge, plant, kFlat);
     const float x = g->x, y = g->y;
     Graphics_SetColorizeImages(g, true);
-    const auto draw = [=](double shift, Colour colour) {
+    const auto draw = [=](Real shift, Colour colour) {
         g->x = static_cast<float>(x + shift);
         g->y = static_cast<float>(y + shift);
         Graphics_SetColor(g, &colour);
@@ -129,8 +129,8 @@ void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind co
         look = kWithRoots;
     }
     const auto size = [&](float by) {
-        ScaleX(on) = static_cast<float>(static_cast<double>(ScaleX(on)) * by);
-        ScaleY(on) = static_cast<float>(static_cast<double>(ScaleY(on)) * by);
+        ScaleX(on) = static_cast<float>(static_cast<Real>(ScaleX(on)) * by);
+        ScaleY(on) = static_cast<float>(static_cast<Real>(ScaleY(on)) * by);
     };
     if (g_newRecordsApp->mode == Mode::BigPlants && IsOneOf(type, PlantKind::WallNut, PlantKind::Sunflower, PlantKind::Marigold)) {
         size(1.5f);
@@ -138,11 +138,11 @@ void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind co
         down = -40;
     }
     if (type == PlantKind::LeftRepeater) {
-        right = static_cast<float>(ScaleX(on) * 80.0 + right);
+        right = static_cast<float>(ScaleX(on) * 80.0_r + right);
         ScaleX(on) = -ScaleX(on);
     }
-    const auto atX = [&] { return static_cast<float>(static_cast<double>(right) + x); };
-    const auto atY = [&] { return static_cast<float>(static_cast<double>(down) + y); };
+    const auto atX = [&] { return static_cast<float>(static_cast<Real>(right) + x); };
+    const auto atY = [&] { return static_cast<float>(static_cast<Real>(down) + y); };
     if (Seed_IsZombiePacket(type)) {
         constexpr PlantKind kPacketGargantuar = static_cast<PlantKind>(72);
         if (type == kPacketGargantuar) {
@@ -205,7 +205,7 @@ void DrawAsPicture(Plant* plant, Graphics* g, void* picture, float x, float y) {
 void Plant_Draw(Plant* plant, Graphics* g) {
     App* app = plant->app;
     float x = 0, y = Plant_DrawOffset(plant, plant->type, plant->board, plant->column, plant->row);
-    const auto lower = [&](double by) { y = static_cast<float>(y + by); };
+    const auto lower = [&](Real by) { y = static_cast<float>(y + by); };
     if (plant->type == PlantKind::CoffeeBean && plant->flat) lower(30);
     void* row = g_plantRows[static_cast<int>(plant->type)].picture;
     void* picture = row ? *static_cast<void**>(row) : nullptr;
@@ -221,13 +221,13 @@ void Plant_Draw(Plant* plant, Graphics* g) {
     Plant_DrawShadow(plant, g, 0, y);
     if (plant->type == PlantKind::CoffeeBean) {  // floats up and down
         const int time = plant->row * 97 + plant->column * 61 + (plant->onBoard ? plant->board->counter : app->counter);
-        const float wave = static_cast<float>(std::sin(static_cast<double>(static_cast<float>(time * static_cast<double>(0.03f)))));
-        lower(static_cast<float>(static_cast<double>(wave) + wave));
+        const float wave = static_cast<float>(std::sin(static_cast<Real>(static_cast<float>(time * static_cast<Real>(0.03f)))));
+        lower(static_cast<float>(static_cast<Real>(wave) + wave));
     }
     if (pumpkin) {
         GraphicsCopy on(g);
-        on.x = static_cast<float>(static_cast<double>(pumpkin->place.x - plant->place.x) + on.x);
-        on.y = static_cast<float>(static_cast<double>(pumpkin->place.y - plant->place.y) + on.y);
+        on.x = static_cast<float>(static_cast<Real>(pumpkin->place.x - plant->place.x) + on.x);
+        on.y = static_cast<float>(static_cast<Real>(pumpkin->place.y - plant->place.y) + on.y);
         Reanim_Draw(&app->effects->animations->block[pumpkin->animations[0] & 0xFFFF], &on, 1);  // not BodyOf: the app is the drawn plant's
     }
     x = plant->shakeX;

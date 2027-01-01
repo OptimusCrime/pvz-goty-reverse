@@ -166,7 +166,7 @@ void* SexyAppBase_GetImage(Program* program, const Text* path, bool keepsBits) {
     auto* const file = ImageLib_FindImage(path, true);
     if (!file) return nullptr;
     void* const made = NewDrawnPicture(program);
-    Text* const madePath = reinterpret_cast<Text*>(static_cast<char*>(made) + 8);
+    Text* const madePath = &static_cast<MemoryPicture*>(made)->name;
     String_AssignString(madePath, path);
     CallVirtual(made, &MemoryPictureTable::SetBits, file->bits, file->width, file->height, keepsBits);
     String_AssignString(madePath, path);

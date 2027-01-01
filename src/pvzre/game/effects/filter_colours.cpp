@@ -21,7 +21,7 @@ inline void FilterMap_EraseBranch(FilterNode* node) { containers::GameNumberMap_
 
 namespace {
 enum Filters { kWashedOut = 0, kLessColourful = 1, kWhite = 2, kFilters = 3 };
-constexpr double kFull = 255.0, kSixths = 6.0;
+constexpr Real kFull = 255.0, kSixths = 6.0;
 float LargerOf(float a, float b) { return b < a ? a : b; }
 float SmallerOf(float a, float b) { return a < b ? a : b; }
 unsigned ByteOf(float part) {
@@ -44,33 +44,33 @@ FilterNode* NextOf(FilterNode* node) {
 // Hue, strength and lightness, each 0 to 1. Grey has no hue and black no strength either: these stay as they were.
 void Filter_ToHsl(float red, float green, float blue, float* hue, float* strength, float* lightness) {
     const float most = LargerOf(LargerOf(red, green), blue), least = SmallerOf(SmallerOf(red, green), blue);
-    const double sum = static_cast<double>(least) + most;
+    const Real sum = static_cast<Real>(least) + most;
     const float light = static_cast<float>(sum * 0.5);
     *lightness = light;
     if (light <= 0) return;
-    const float range = static_cast<float>(static_cast<double>(most) - least);
+    const float range = static_cast<float>(static_cast<Real>(most) - least);
     *strength = range;
     if (!(range > 0)) return;
-    *strength = static_cast<float>(range / (light > 0.5 ? 2.0 - most - least : sum));
-    const auto away = [&](float part) { return static_cast<float>((static_cast<double>(most) - part) / range); };
+    *strength = static_cast<float>(range / (light > 0.5 ? 2.0_r - most - least : Real(sum)));
+    const auto away = [&](float part) { return static_cast<float>((static_cast<Real>(most) - part) / range); };
     const float r = away(red), g = away(green), b = away(blue);
-    if (red == most) *hue = static_cast<float>(green == least ? 5.0 + b : 1.0 - g);
-    else if (green == most) *hue = static_cast<float>(blue == least ? 1.0 + r : 3.0 - b);
-    else *hue = static_cast<float>(red == least ? 3.0 + g : 5.0 - r);
+    if (red == most) *hue = static_cast<float>(green == least ? 5.0_r + b : 1.0_r - g);
+    else if (green == most) *hue = static_cast<float>(blue == least ? 1.0_r + r : 3.0_r - b);
+    else *hue = static_cast<float>(red == least ? 3.0_r + g : 5.0_r - r);
     *hue = static_cast<float>(*hue / kSixths);
 }
 REPLACE_VOID(0x44B270, 0, Filter_ToHsl, s0, s1, s2, ecx, edx, s3)
 
 void Filter_FromHsl(float hue, float strength, float lightness, float* red, float* green, float* blue) {
-    const float most = static_cast<float>(lightness <= 0.5 ? (strength + 1.0) * lightness : static_cast<double>(strength) + lightness - static_cast<double>(strength) * lightness);
+    const float most = static_cast<float>(lightness <= 0.5 ? (strength + 1.0_r) * lightness : static_cast<Real>(strength) + lightness - static_cast<Real>(strength) * lightness);
     if (most <= 0) { *red = *green = *blue = 0; return; }
-    const float least = static_cast<float>(static_cast<double>(lightness) + lightness - most);
-    const float range = static_cast<float>((static_cast<double>(most) - least) / most);
+    const float least = static_cast<float>(static_cast<Real>(lightness) + lightness - most);
+    const float range = static_cast<float>((static_cast<Real>(most) - least) / most);
     const float turned = static_cast<float>(hue * kSixths);
     const int whole = Whole(turned), sixth = whole <= 0 ? 0 : whole < 5 ? whole : 5;
-    const float rest = static_cast<float>(static_cast<double>(turned) - sixth);
-    const float step = static_cast<float>(static_cast<double>(range) * most * rest);
-    const float rising = static_cast<float>(static_cast<double>(step) + least), falling = static_cast<float>(static_cast<double>(most) - step);
+    const float rest = static_cast<float>(static_cast<Real>(turned) - sixth);
+    const float step = static_cast<float>(static_cast<Real>(range) * most * rest);
+    const float rising = static_cast<float>(static_cast<Real>(step) + least), falling = static_cast<float>(static_cast<Real>(most) - step);
     const auto set = [&](float r, float g, float b) { *red = r; *green = g; *blue = b; };
     switch (sixth) {
         case 0: return set(most, rising, least);
@@ -90,8 +90,8 @@ void Filter_ChangeHsl(MemoryPicture* picture, float lighter, float stronger) {
         for (int column = 0; column < picture->width; ++column, ++pixel) {
             const std::uint32_t old = *pixel;
             Filter_ToHsl(PartOf(old & 255), PartOf(old >> 8 & 255), PartOf(old >> 16 & 255), &hue, &strength, &lightness);
-            strength = static_cast<float>(static_cast<double>(strength) * stronger);
-            lightness = static_cast<float>(static_cast<double>(lightness) * lighter);
+            strength = static_cast<float>(static_cast<Real>(strength) * stronger);
+            lightness = static_cast<float>(static_cast<Real>(lightness) * lighter);
             float first, second, third;
             Filter_FromHsl(hue, strength, lightness, &first, &second, &third);
             *pixel = (old & 0xFF000000) | ByteOf(third) << 16 | ByteOf(second) << 8 | ByteOf(first);

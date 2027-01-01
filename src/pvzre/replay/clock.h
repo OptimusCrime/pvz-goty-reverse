@@ -2,11 +2,12 @@
 // the game's clock therefore goes by updates, a hundred to the second, while recording and while playing back alike; the recording keeps where it began.
 #pragma once
 #include <string>
+#include "game/records.h"
 
 namespace pvzre {
 inline constexpr unsigned kTimeSlot = 0x6D51AC;      // GetSystemTimeAsFileTime, behind all of the library's time functions
 inline constexpr unsigned kStartTimeOf = 0x990;      // place in the app: the time when the program started, seed of the graves
 void Clock_Note(const std::wstring& file);           // recording
 bool Clock_Follow(const std::wstring& file);         // playing back; without the file, false: some fixed time
-void Clock_BeforeUpdate(void* app);                  // the first call starts it
+void Clock_BeforeUpdate(App* app);                  // the first call starts it
 }  // namespace pvzre

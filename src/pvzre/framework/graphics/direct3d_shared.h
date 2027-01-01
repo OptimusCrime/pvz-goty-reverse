@@ -93,7 +93,7 @@ struct SurfaceDescription {
 };
 static_assert(In32Bits(offsetof(SurfaceDescription, bits) == 0x24 && offsetof(SurfaceDescription, pixels) == 0x48 && offsetof(SurfaceDescription, abilities) == 0x68 && sizeof(SurfaceDescription) == 0x7C));
 enum DescriptionField : int { kHasAbilities = 1, kHasHeight = 2, kHasWidth = 4, kHasBackSurfaces = 0x20, kHasPixels = 0x1000 };
-constexpr int kOldDescriptionSize = 0x6C;  // of the older surfaces: the same record without its last words
+constexpr int kOldDescriptionSize = sizeof(void*) == 8 ? 0x78 : 0x6C;  // of the older surfaces: the same record without its last words
 
 // A picture in the card's textures: cut into pieces, because textures have sides of a power of two.
 struct TexturePiece { void* texture; int width, height; };

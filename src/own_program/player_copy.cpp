@@ -1,5 +1,6 @@
 // See player_copy.h.
 #include "own_program/player_copy.h"
+#include "own_program/silent_music.h"
 
 #include <windows.h>
 #include <cstring>
@@ -7,12 +8,15 @@
 #include <iterator>
 #include <vector>
 #include "game_build.h"
+#include "pvzre/game_data.h"
 #include "pvzre/replace.h"
 
+#ifdef _M_IX86
 using pvzre::Replacement;
 __declspec(allocate(".repl$a")) extern const Replacement g_firstOfOurs{0, nullptr, nullptr};
 __declspec(allocate(".repl$z")) extern const Replacement g_lastOfOurs{0, nullptr, nullptr};
 extern "C" __declspec(dllexport) const Replacement* const pvzre_table[2] = {&g_firstOfOurs, &g_lastOfOurs};  // for tools/emutest.py
+#endif
 
 namespace own_program {
 namespace {
@@ -20,7 +24,7 @@ constexpr std::size_t kGameInWrapper = 0x1A71A2;  // the game is a second progra
 constexpr std::uint8_t kStop = 0xCC, kJump = 0xE9, kReturn = 0xC3, kReturnAndPop = 0xC2;
 std::string g_programPath;  // what the game takes for its own file
 
-template <class T> T* At(std::uint32_t address) { return reinterpret_cast<T*>(address); }
+template <class T> T* At(std::uint32_t address) { return reinterpret_cast<T*>(pvzre::InPlayerCopy(address)); }
 
 std::vector<std::uint8_t> ReadWhole(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
@@ -44,6 +48,7 @@ const IMAGE_NT_HEADERS32& HeadOf(std::span<const std::uint8_t> game) {
     return head;
 }
 
+#ifndef PVZRE_OWN_PLACES
 void WriteJump(std::uint32_t at, const void* to) {
     *At<std::uint8_t>(at) = kJump;
     const std::uint32_t distance = reinterpret_cast<std::uint32_t>(to) - (at + 1 + sizeof distance);
@@ -71,6 +76,8 @@ void WriteEmpty(const EmptyPlace& place) {
     }
 }
 
+#endif
+
 // The game asks Windows about "itself"; its own file and its pictures for the pointer are meant.
 HMODULE WINAPI ModuleOf(const char* name) { return name ? GetModuleHandleA(name) : At<std::remove_pointer_t<HMODULE>>(kWhole.from); }
 DWORD WINAPI PathOfModule(HMODULE module, char* room, DWORD size) {
@@ -82,7 +89,46 @@ DWORD WINAPI PathOfModule(HMODULE module, char* room, DWORD size) {
     return letters;
 }
 struct StandIn { const char* name; void* ours; };
-const StandIn kStandIns[] = {{"GetModuleHandleA", reinterpret_cast<void*>(ModuleOf)}, {"GetModuleFileNameA", reinterpret_cast<void*>(PathOfModule)}};
+#ifndef _M_IX86
+// In 64 bits kernel32 does not hand these out, the compiler writes them itself.
+LONG WINAPI CountUp(volatile LONG* number) { return InterlockedIncrement(number); }
+LONG WINAPI CountDown(volatile LONG* number) { return InterlockedDecrement(number); }
+LONG WINAPI Exchange(volatile LONG* number, LONG value) { return InterlockedExchange(number, value); }
+LONG WINAPI ExchangeIfSame(volatile LONG* number, LONG value, LONG expected) { return InterlockedCompareExchange(number, value, expected); }
+#endif
+const StandIn kStandIns[] = {
+    {"GetModuleHandleA", reinterpret_cast<void*>(ModuleOf)},
+    {"GetModuleFileNameA", reinterpret_cast<void*>(PathOfModule)},
+#ifndef _M_IX86
+    {"InterlockedIncrement", reinterpret_cast<void*>(CountUp)},
+    {"InterlockedDecrement", reinterpret_cast<void*>(CountDown)},
+    {"InterlockedExchange", reinterpret_cast<void*>(Exchange)},
+    {"InterlockedCompareExchange", reinterpret_cast<void*>(ExchangeIfSame)},
+    {"GetWindowLongA", reinterpret_cast<void*>(GetWindowLongPtrA)},  // the window keeps the address of the program
+    {"SetWindowLongA", reinterpret_cast<void*>(SetWindowLongPtrA)},
+    {"LoadLibraryA", reinterpret_cast<void*>(LoadLibraryOrSilentMusic)},
+    {"FreeLibrary", reinterpret_cast<void*>(FreeLibraryOrSilentMusic)},
+    {"GetProcAddress", reinterpret_cast<void*>(FunctionOrSilentMusic)},
+#endif
+};
+
+#ifndef _M_IX86
+// There is no steam_api.dll for 64 bits beside the game. Whether the game is owned the running Steam has said before (steam.cpp); its cloud and its achievements are not connected yet.
+bool SteamHasAgreed() { return true; }
+void* NoSteamService() { return nullptr; }
+// The game tells Steam's client where its warnings go, without asking whether there is one.
+void* SteamClientWithoutAnswers() {
+    constexpr int kFunctions = 32;
+    static void* table[kFunctions];
+    static void** object = table;
+    for (void*& function : table) function = reinterpret_cast<void*>(NoSteamService);
+    return &object;
+}
+void* SteamFunction(const char* name) {
+    if (std::strcmp(name, "SteamAPI_Init") == 0) return reinterpret_cast<void*>(SteamHasAgreed);
+    return std::strcmp(name, "SteamClient") == 0 ? reinterpret_cast<void*>(SteamClientWithoutAnswers) : reinterpret_cast<void*>(NoSteamService);
+}
+#endif
 
 void* FindFunction(HMODULE library, const IMAGE_THUNK_DATA32& wanted) {
     if (IMAGE_SNAP_BY_ORDINAL32(wanted.u1.Ordinal)) return reinterpret_cast<void*>(GetProcAddress(library, MAKEINTRESOURCEA(IMAGE_ORDINAL32(wanted.u1.Ordinal))));
@@ -92,11 +138,23 @@ void* FindFunction(HMODULE library, const IMAGE_THUNK_DATA32& wanted) {
     return reinterpret_cast<void*>(GetProcAddress(library, name));
 }
 
+#ifndef PVZRE_OWN_PLACES
 void Protect(Room room, DWORD how) {
     DWORD before;
     if (!VirtualProtect(At<void>(room.from), room.to - room.from, how, &before)) throw NoCopy("Windows does not give the memory that the game needs.");
 }
+#endif
 
+// Memory of `kWhole`'s size, to write into.
+void MakeRoom() {
+#ifdef PVZRE_OWN_PLACES
+    static_assert(kWhole.from == pvzre::kFirstPlace && kWhole.to <= pvzre::kBehindPlaces);
+#else
+    Protect(kWhole, PAGE_READWRITE);
+#endif
+}
+
+#ifndef PVZRE_OWN_PLACES
 LONG CALLBACK TellMissingPlace(EXCEPTION_POINTERS* stop) {
     const auto at = reinterpret_cast<std::uint32_t>(stop->ExceptionRecord->ExceptionAddress);
     if (stop->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT || at < kCode.from || at >= kCode.to) return EXCEPTION_CONTINUE_SEARCH;
@@ -106,6 +164,7 @@ LONG CALLBACK TellMissingPlace(EXCEPTION_POINTERS* stop) {
     TerminateProcess(GetCurrentProcess(), 1);
     return EXCEPTION_CONTINUE_SEARCH;
 }
+#endif
 }  // namespace
 
 void PlaceData(const std::filesystem::path& program) {
@@ -114,7 +173,7 @@ void PlaceData(const std::filesystem::path& program) {
     const IMAGE_NT_HEADERS32& head = HeadOf(game);
     g_programPath = program.string();
 
-    Protect(kWhole, PAGE_READWRITE);
+    MakeRoom();
     const auto header = Part(game, 0, head.OptionalHeader.SizeOfHeaders);  // Windows finds the pictures for the pointer through it
     std::copy(header.begin(), header.end(), At<std::uint8_t>(kWhole.from));
     const IMAGE_SECTION_HEADER* const sections = IMAGE_FIRST_SECTION(&head);
@@ -126,7 +185,9 @@ void PlaceData(const std::filesystem::path& program) {
         if (to < kCode.to || to > kWhole.to || bytes.size() > kWhole.to - to) throw NoCopy("PlantsVsZombies.exe is not as expected.");
         std::copy(bytes.begin(), bytes.end(), At<std::uint8_t>(to));
     }
+#ifndef PVZRE_OWN_PLACES
     std::memset(At<void>(kCode.from), kStop, kCode.to - kCode.from);
+#endif
 }
 
 void ConnectImports(const std::filesystem::path& gameFolder) {
@@ -134,18 +195,31 @@ void ConnectImports(const std::filesystem::path& gameFolder) {
     const std::uint32_t list = head.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
     for (const auto* from = At<IMAGE_IMPORT_DESCRIPTOR>(kWhole.from + list); from->Name; ++from) {
         const char* const name = At<char>(kWhole.from + from->Name);
+        const auto* wanted = At<IMAGE_THUNK_DATA32>(kWhole.from + from->OriginalFirstThunk);
+        auto* slot = static_cast<void**>(pvzre::WindowsFunction(kWhole.from + from->FirstThunk));
+#ifndef _M_IX86
+        if (_stricmp(name, "steam_api.dll") == 0) {
+            for (; wanted->u1.AddressOfData; ++wanted, ++slot) {
+                *slot = SteamFunction(At<IMAGE_IMPORT_BY_NAME>(kWhole.from + wanted->u1.AddressOfData)->Name);
+            }
+            continue;
+        }
+#endif
         const std::filesystem::path beside = gameFolder / name;
         std::error_code ignored;
         const HMODULE library = std::filesystem::exists(beside, ignored) ? LoadLibraryExW(beside.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH) : LoadLibraryA(name);
         if (!library) throw NoCopy(std::string(name) + " is missing.");
-        const auto* wanted = At<IMAGE_THUNK_DATA32>(kWhole.from + from->OriginalFirstThunk);
-        for (auto* slot = At<void*>(kWhole.from + from->FirstThunk); wanted->u1.AddressOfData; ++wanted, ++slot) {
+        for (; wanted->u1.AddressOfData; ++wanted, ++slot) {
             *slot = FindFunction(library, *wanted);
             if (!*slot) throw NoCopy(std::string(name) + " does not have everything that the game needs.");
         }
     }
 }
 
+#ifdef PVZRE_OWN_PLACES  // nobody looks for a function at the original's addresses
+void PlaceOurFunctions() {}
+void CloseCode() {}
+#else
 void PlaceOurFunctions() {
     for (const EmptyPlace& place : kEmptyPlaces) WriteEmpty(place);
     for (const auto& [from, to] : kPassedOn) WriteJump(from, At<void>(to));
@@ -153,29 +227,16 @@ void PlaceOurFunctions() {
         if (row->address) WriteJump(row->address, reinterpret_cast<const void*>(row->entry));  // the linker may leave empty room between
 }
 
-bool WindowsFindsPictures() {
-    constexpr int kGamesPointer = 104;
-    const HINSTANCE game = ModuleOf(nullptr);
-    return LoadIconA(game, "IDI_MAIN_ICON") && LoadCursorA(game, MAKEINTRESOURCEA(kGamesPointer));
-}
-
-void* LeadElsewhere(std::uint32_t address, const void* to) {
-    if (address < kCode.from || address >= kCode.to || *At<std::uint8_t>(address) != kJump) return nullptr;
-    std::uint32_t distance;
-    std::memcpy(&distance, At<std::uint8_t>(address + 1), sizeof distance);
-    void* const before = At<void>(address + 1 + sizeof distance + distance);
-    constexpr std::uint32_t kJumpSize = 5;
-    const Room place{address, address + kJumpSize};
-    Protect(place, PAGE_EXECUTE_READWRITE);
-    WriteJump(address, to);
-    Protect(place, PAGE_EXECUTE_READ);
-    FlushInstructionCache(GetCurrentProcess(), At<void>(address), kJumpSize);
-    return before;
-}
-
 void CloseCode() {
     Protect(kCode, PAGE_EXECUTE_READ);
     FlushInstructionCache(GetCurrentProcess(), At<void>(kCode.from), kCode.to - kCode.from);
     AddVectoredExceptionHandler(1, TellMissingPlace);
+}
+#endif
+
+bool WindowsFindsPictures() {
+    constexpr int kGamesPointer = 104;
+    const HINSTANCE game = ModuleOf(nullptr);
+    return LoadIconA(game, "IDI_MAIN_ICON") && LoadCursorA(game, MAKEINTRESOURCEA(kGamesPointer));
 }
 }  // namespace own_program

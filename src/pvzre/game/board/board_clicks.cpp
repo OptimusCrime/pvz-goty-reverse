@@ -35,8 +35,8 @@ void Board_FireCannon(Board* board, int x, int y, int button) {
     if (button >= 0 && y >= 80) {
         if (board->cannonAimTime > 0) {
             const float dx = static_cast<float>(board->cannonAimX) - static_cast<float>(x), dy = static_cast<float>(board->cannonAimY) - static_cast<float>(y);
-            const float sum = static_cast<float>(static_cast<double>(dx) * dx + static_cast<double>(dy) * dy);
-            if (static_cast<float>(std::sqrt(static_cast<double>(sum))) < 100) return;
+            const float sum = static_cast<float>(static_cast<Real>(dx) * dx + static_cast<Real>(dy) * dy);
+            if (static_cast<float>(std::sqrt(static_cast<Real>(sum))) < 100) return;
         }
         if (board->hand->holds != Holds::UsablePacket) {
             if (Plant* cannon = board->plants.Find(board->hand->cannon)) Plant_LaunchCob(cannon, x, y);

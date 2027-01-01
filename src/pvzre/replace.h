@@ -25,10 +25,19 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 }
 }
 // The address of a function of ours that others call: its place in the original, which leads to ours; in the program of its own the function itself.
+// CALLBACK_OF is the same for a function that Windows calls, which wants its arguments and its answer in its own way.
 #ifdef PVZRE_OWN_PROGRAM
+namespace pvzre {
+template <auto ours> struct ForWindows;
+template <class... Places, int (*ours)(Places...)> struct ForWindows<ours> {
+    static std::intptr_t __stdcall Call(Places... arguments) { return ours(arguments...); }
+};
+}
 #define PLACE_OF(address, ours) reinterpret_cast<std::uintptr_t>(&ours)
+#define CALLBACK_OF(address, ours) reinterpret_cast<std::uintptr_t>(&pvzre::ForWindows<&ours>::Call)
 #else
 #define PLACE_OF(address, ours) std::uintptr_t{address}
+#define CALLBACK_OF(address, ours) std::uintptr_t{address}
 #endif
 #ifndef _M_IX86  // the standalone program on other systems: the functions alone, no bridges
 #define REPLACE(...)

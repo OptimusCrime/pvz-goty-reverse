@@ -19,7 +19,7 @@ void MemoryImage_BltMatrixHelper(MemoryPicture*, Picture* source, float x, float
     MemoryPicture* const picture = AsMemoryPicture(source);
     if (!picture) return;
     const float across = static_cast<float>(part->width / 2.0), down = static_cast<float>(part->height / 2.0);
-    const auto place = [](int at, int size) { return static_cast<float>(static_cast<double>(at) / size); };
+    const auto place = [](int at, int size) { return static_cast<float>(static_cast<Real>(at) / size); };
     const float left = place(part->x, picture->width), right = place(part->x + part->width, picture->width), top = place(part->y, picture->height), bottom = place(part->y + part->height, picture->height);
     constexpr std::uint32_t kWhole = 0xFFFFFFFF;
     Corner corners[4] = {{-across, -down, left, top, kWhole}, {across, -down, right, top, kWhole}, {-across, down, left, bottom, kWhole}, {across, down, right, bottom, kWhole}};
@@ -27,8 +27,8 @@ void MemoryImage_BltMatrixHelper(MemoryPicture*, Picture* source, float x, float
         const Vector3 from{corner.x, corner.y, 1.0f};
         Vector3 to;
         Matrix3_TransformVector(matrix, &to, &from);
-        corner.x = static_cast<float>(static_cast<double>(to.x) + x - 0.5);
-        corner.y = static_cast<float>(static_cast<double>(to.y) + y - 0.5);
+        corner.x = static_cast<float>(static_cast<Real>(to.x) + x - 0.5);
+        corner.y = static_cast<float>(static_cast<Real>(to.y) + y - 0.5);
     }
     Software_DrawTriangles(corners, 4, picture, colour, static_cast<int>(mode), clip, surface, pitch, layout, isSmooth, false);
 }

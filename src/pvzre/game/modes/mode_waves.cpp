@@ -160,13 +160,13 @@ void Challenge_UpdateRain(Challenge* challenge) {
     if (--challenge->untilDrops >= 0) return;
     const Intro& intro = *challenge->board->intro;
     if (intro.app->state == AppState::Intro && !intro.loaded) return;
-    static constexpr struct { int kind; float down; double top; int faintest; float more; } kDrops[] = {
+    static constexpr struct { int kind; float down; Real top; int faintest; float more; } kDrops[] = {
         {kAnimationDrop, 150, 90, 100, 0.5000000596046448f}, {kAnimationRing, 120, 290, 50, 0.4000000357627869f}, {kAnimationDrop, 130, 450, 100, 0.5000000596046448f}};
     for (const auto& d : kDrops) {
         const float x = static_cast<float>(RandomFloatBelow(700) + 40.0), y = static_cast<float>(RandomFloatBelow(d.down) + d.top);
         Animation* drop = App_AddReanim(challenge->app, x, y, kOrder, d.kind);
         const int strength = RandomBelow(101) + d.faintest;
-        const float size = static_cast<float>(RandomFloatBelow(d.more) + static_cast<double>(0.7f));
+        const float size = static_cast<float>(RandomFloatBelow(d.more) + static_cast<Real>(0.7f));
         drop->tint[0] = drop->tint[1] = drop->tint[2] = 255;
         drop->tint[3] = strength;
         drop->scaleX = drop->scaleY = size;

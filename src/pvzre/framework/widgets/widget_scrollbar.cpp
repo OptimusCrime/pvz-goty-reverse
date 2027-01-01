@@ -10,11 +10,11 @@ namespace {
 enum Paging : int { kNotPaging = 0, kPagingBack = 1, kPagingOn = 2 };
 constexpr int kHeldUpdates = 25, kNextPage = 20, kNextStep = 24;  // held so long, the value goes on; then again after 5 updates or after one
 constexpr int kShortestThumb = 8;
-constexpr double kStep = 1.0;
+constexpr Real kStep = 1.0;
 
 Scrollbar& OfPart(BarListener* part) { return *reinterpret_cast<Scrollbar*>(reinterpret_cast<char*>(part) - offsetof(Scrollbar, buttonListener)); }
 int Ask(Scrollbar& bar, Entry<int()> ScrollbarTable::*entry) { return CallVirtual(&bar, entry); }
-void SetValue(Scrollbar& bar, double value) { CallVirtual(&bar, &ScrollbarTable::SetValue, value); }
+void SetValue(Scrollbar& bar, Real value) { CallVirtual(&bar, &ScrollbarTable::SetValue, value); }
 void TellValue(Scrollbar& bar) { CallVirtual(bar.listener, &ScrollListenerTable::ScrollPosition, bar.id, bar.value); }
 int Length(const Scrollbar& bar) { return bar.lying ? bar.place.width : bar.place.height; }
 int TrackStart(Scrollbar& bar) {
@@ -87,21 +87,21 @@ void ScrollbarWidget_ResizeWithButtons(Scrollbar* bar, int x, int y, int width, 
 }
 REPLACE_VOID(0x552A30, 16, ScrollbarWidget_ResizeWithButtons, ecx, s0, s1, s2, s3)
 
-void ScrollbarWidget_SetMaxValue(Scrollbar* bar, double most) {
+void ScrollbarWidget_SetMaxValue(Scrollbar* bar, Real most) {
     bar->most = most;
     Tell(bar, &ScrollbarTable::ClampValue);
     Tell(bar, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x552B90, 8, ScrollbarWidget_SetMaxValue, ecx, s0, s1)
 
-void ScrollbarWidget_SetPageSize(Scrollbar* bar, double page) {
+void ScrollbarWidget_SetPageSize(Scrollbar* bar, Real page) {
     bar->page = page;
     Tell(bar, &ScrollbarTable::ClampValue);
     Tell(bar, &ContainerTable::MarkDirty);
 }
 REPLACE_VOID(0x552BD0, 8, ScrollbarWidget_SetPageSize, ecx, s0, s1)
 
-void ScrollbarWidget_SetValue(Scrollbar* bar, double value) {
+void ScrollbarWidget_SetValue(Scrollbar* bar, Real value) {
     bar->value = value;
     Tell(bar, &ScrollbarTable::ClampValue);
     TellValue(*bar);
@@ -180,7 +180,7 @@ REPLACE_VOID(0x5530A0, 4, ScrollbarWidget_Draw, ecx, s0)
 
 // Between 0 and the last page. With nothing to scroll the bar can not be used, or is not seen at all.
 void ScrollbarWidget_ClampValue(Scrollbar* bar) {
-    const double before = bar->value;
+    const Real before = bar->value;
     if (bar->value > bar->most - bar->page) bar->value = bar->most - bar->page;
     if (bar->value < 0) bar->value = 0;
     const int scrolls = bar->most > bar->page;
@@ -192,7 +192,7 @@ void ScrollbarWidget_ClampValue(Scrollbar* bar) {
 REPLACE_VOID(0x5534E0, 0, ScrollbarWidget_ClampValue, ecx)
 
 void ScrollbarWidget_SetThumbPosition(Scrollbar* bar, int position) {
-    const double part = position * (bar->most - bar->page);
+    const Real part = position * (bar->most - bar->page);
     const int track = Ask(*bar, &ScrollbarTable::GetTrackSize);
     SetValue(*bar, part / (track - Ask(*bar, &ScrollbarTable::GetThumbSize)));
 }

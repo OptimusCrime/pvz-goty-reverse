@@ -82,7 +82,7 @@ void OptionsDialog_KeyDown(OptionsDialog* dialog, int key);
 int OptionsDialog_GetPreferredHeight(OptionsDialog*, int);
 void OptionsDialog_ButtonPress(DialogListener* listenerPart, int);
 void OptionsDialog_ButtonReleased(DialogListener* listenerPart, int button);
-void OptionsDialog_SliderMoved(SliderListener* sliderPart, int slider, double value);
+void OptionsDialog_SliderMoved(SliderListener* sliderPart, int slider, Real value);
 void OptionsDialog_BoxChecked(BoxListener* boxPart, int box, bool checked);
 ContinueDialog* ContinueDialog_Delete(ContinueDialog* object, int how);
 void ContinueDialog_Added(ContinueDialog* dialog, WidgetManager* manager);
@@ -100,7 +100,7 @@ void AvatarTermsDialog_BoxChecked(AvatarTermsDialog* dialog, int box, bool check
 void AvatarTermsDialog_ButtonPress(DialogListener* listenerPart, int);
 void AvatarTermsDialog_ButtonReleased(DialogListener* listenerPart, int button);
 void AvatarTermsDialog_BoxCheckedThunk(TermsBoxListener* part, int box, bool checked);
-void AvatarTermsDialog_SliderMoved(TermsSliderListener* part, int slider, double value);
+void AvatarTermsDialog_SliderMoved(TermsSliderListener* part, int slider, Real value);
 UserDialog* UserDialog_Delete(UserDialog* object, int how);
 void UserDialog_Added(UserDialog* dialog, WidgetManager* manager);
 void UserDialog_Removed(UserDialog* dialog, WidgetManager* manager);

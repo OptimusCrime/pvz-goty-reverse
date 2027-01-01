@@ -97,7 +97,7 @@ void Collect(DrawList& list, Board* board) {
     for (Animation* a = nullptr; Board_NextTrailEffect420740(board, &a);) if (!a->hanging) list.Add(kAnimation, a->drawOrder, a);
     for (GridItem& i : Each<GridItem>(board)) {
         list.Add(kGridItem, i.drawOrder, &i);
-        if (app.mode == Mode::Garden && i.type == ItemKind::Snail) list.Add(kSnailSpeech, Whole(i.y - 30.0) + kGardenOrder, &i);
+        if (app.mode == Mode::Garden && i.type == ItemKind::Snail) list.Add(kSnailSpeech, Whole(i.y - 30.0_r) + kGardenOrder, &i);
     }
     for (int row = 0; row < 6; ++row) if (board->iceTime[row] != 0) list.Add(kIce, kPerRow * row + kIceOrder, row);
     const int frontOrder = OrderOfFrontLayer(board);
@@ -209,7 +209,7 @@ void Board_Draw(Board* board, Graphics* g) {
         board->drawStarted = board->drawMeasured = now;
         board->drawCount = board->drawnTillThen = 1;
     } else if (const int passed = now - board->drawMeasured; passed > kMeasured) {
-        const float rate = static_cast<float>((static_cast<double>(board->drawCount - board->drawnTillThen) * 1000.0 + 500.0) / passed);
+        const float rate = static_cast<float>((static_cast<Real>(board->drawCount - board->drawnTillThen) * 1000.0 + 500.0) / passed);
         if (board->slowestRate > rate) board->slowestRate = rate;
         board->drawnTillThen = board->drawCount;
         board->drawMeasured = now;
@@ -281,7 +281,7 @@ void Hand_Draw(Hand* hand, Graphics* g) {
             return;
         }
         case Holds::Packet: case Holds::LyingPacket: case Holds::UsablePacket: {
-            float x = -10, y = static_cast<float>(static_cast<double>(Plant_DrawOffset(nullptr, hand->type, board, -1, -1)) - 10.0);
+            float x = -10, y = static_cast<float>(static_cast<Real>(Plant_DrawOffset(nullptr, hand->type, board, -1, -1)) - 10.0);
             if (hand->type == PlantKind::CoffeeBean || hand->type == PlantKind::GraveBuster) y = static_cast<float>(y + 30.0);
             y = static_cast<float>(y - 15.0);
             if (IsZombiePuzzle(*app)) {

@@ -56,8 +56,8 @@ private:
     }
     OwnText text_;
 };
-float ShareOf(int part, int whole) { return static_cast<float>(static_cast<double>(part) / whole); }
-Fraction PerCent(float share) { return {share * 100.0}; }
+float ShareOf(int part, int whole) { return static_cast<float>(static_cast<Real>(part) / whole); }
+Fraction PerCent(float share) { return {share * 100.0_r}; }
 
 void WriteWaves(Page& page, Board* board) {
     constexpr int kSoonest = 400;  // no wave comes earlier

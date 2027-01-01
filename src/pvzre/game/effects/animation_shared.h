@@ -19,7 +19,7 @@ inline Pool<Trail>& Trails() { return *static_cast<Pool<Trail>*>(g_effects->trai
 inline Particles* FindParticles(std::uint32_t id) { return g_effects->particles->systems.Find(id); }
 inline Animation* FindHanging(std::uint32_t id) { return g_effects->animations->Find(id); }
 inline Attachment* FindAttachment(std::uint32_t id) { return g_effects->attachments->Find(id); }
-inline int Rounded(float value) { return Whole(value > 0 ? value + 0.5 : value - 0.5); }
+inline int Rounded(float value) { return Whole(value > 0 ? value + 0.5_r : value - 0.5_r); }
 
 // Names of parts are the same in small and capital letters. With a length only that many letters count.
 inline bool SameName(const char* a, const char* b, int length = -1) {
@@ -36,13 +36,13 @@ inline void MultiplyStepwise(float* out, const float* left, const float* right) 
     for (int row = 0; row < 3; ++row)
         for (int column = 0; column < 3; ++column) {
             float sum = 0;
-            for (int i = 0; i < 3; ++i) sum = static_cast<float>(static_cast<double>(left[3 * row + i]) * right[3 * i + column] + sum);
+            for (int i = 0; i < 3; ++i) sum = static_cast<float>(static_cast<Real>(left[3 * row + i]) * right[3 * i + column] + sum);
             m[3 * row + column] = sum;
         }
     for (int i = 0; i < 9; ++i) out[i] = m[i];
 }
 inline Point Transformed(const float* m, float x, float y) {
-    return {static_cast<float>(static_cast<double>(m[0]) * x + static_cast<double>(m[1]) * y + m[2]), static_cast<float>(static_cast<double>(m[3]) * x + static_cast<double>(m[4]) * y + m[5])};
+    return {static_cast<float>(static_cast<Real>(m[0]) * x + static_cast<Real>(m[1]) * y + m[2]), static_cast<float>(static_cast<Real>(m[3]) * x + static_cast<Real>(m[4]) * y + m[5])};
 }
 // Gives a pool of records and its block back; the number for the next id stays.
 template <class T> void DissolvePool(Pool<T>* pool, void (*freeAll)(Pool<T>*)) {

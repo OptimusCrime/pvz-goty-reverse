@@ -1,6 +1,8 @@
 // See session.h.
 #include "replay/session.h"
-#include "game_data.h"
+#include "framework/app/program_record.h"
+#include "framework/app/recorded.h"
+#include "game/tables.h"
 
 #include <windows.h>
 #include <cfloat>
@@ -20,6 +22,9 @@
 #include "replay/world.h"
 
 namespace pvzre {
+void App_UpdateFrame(App* app);
+void Random_GlobalSeed(std::uint32_t seed);
+
 namespace {
 constexpr DWORD kPatience = 60000;  // ms that one thread waits for the other
 
@@ -35,15 +40,15 @@ FILE* g_trace = nullptr;
 FILE* g_look = nullptr;
 bool g_fast = false, g_made = false;
 bool g_follows = false;  // a recording is played back with its notes
-void(__thiscall* g_updateFrame)(App*) = reinterpret_cast<void(__thiscall*)(App*)>(0x4577A0);
+using Update = Step<0x4577A0, App_UpdateFrame>;
+Program* ProgramOf(App* app) { return reinterpret_cast<Program*>(app); }
 
 // The original's own factor for the speed of playing back (its keys + and -), and no waiting for the screen. Only once loading is over.
-void HurryUp(unsigned char* app) {
-    constexpr int kLoadingDone = 0x56B, kSpeed = 0x4F0, kWaitForScreen = 0x664;
-    constexpr double kFactor = 20;
-    if (!g_fast || !app[kLoadingDone]) return;
-    *reinterpret_cast<double*>(app + kSpeed) = kFactor;
-    app[kWaitForScreen] = 0;
+void HurryUp(Program* program) {
+    constexpr Real kFactor = 20;
+    if (!g_fast || !program->loaded) return;
+    program->speed = kFactor;
+    program->waitsForScreen = false;
 }
 
 // The whole record of the level, raw, to see which field differs in two runs.
@@ -74,38 +79,46 @@ void WriteBoard(const App* app, unsigned update) {
     fclose(file);
 }
 // Update, the level, its mode's part, then zombies, plants, mowers: number, size of one, all of them. Now and then, and always in the range.
-template <class Records> void WritePool(const Records& records) {
-    const std::uint32_t head[] = {records.used, sizeof records.block[0]};
+// All as it lies in the original, so that playbacks of 32 and 64 bits can be compared: the addresses at a record's beginning are left empty.
+void WriteRecord(const void* record, std::size_t addresses, unsigned inOriginal, unsigned size) {
+    static const char kEmpty[0x200] = {};
+    fwrite(kEmpty, inOriginal, 1, g_look);
+    fwrite(static_cast<const char*>(record) + addresses, size - inOriginal, 1, g_look);
+}
+template <unsigned size, class Records> void WritePool(const Records& records) {
+    const std::uint32_t head[] = {records.used, size};
     fwrite(head, sizeof head, 1, g_look);
-    fwrite(records.block, sizeof records.block[0], records.used, g_look);
+    for (std::uint32_t i = 0; i < records.used; ++i) WriteRecord(&records.block[i], 2 * sizeof(void*), 2 * sizeof(std::uint32_t), size);
 }
 void WriteLook(const App* app, unsigned update) {
     constexpr unsigned kEvery = 300;
     if (!app->board->challenge || (update % kEvery != 0 && !WantedRange().Has(update))) return;
     fwrite(&update, sizeof update, 1, g_look);
-    fwrite(app->board, sizeof(Board), 1, g_look);
-    fwrite(app->board->challenge, sizeof(Challenge), 1, g_look);
-    WritePool(app->board->zombies);
-    WritePool(app->board->plants);
-    WritePool(app->board->mowers);
+    WriteRecord(app->board, offsetof(Board, paused), 0x17C, 0x57D8);
+    WriteRecord(app->board->challenge, offsetof(Challenge, dragging), 2 * sizeof(std::uint32_t), 0xBC);
+    WritePool<0x168>(app->board->zombies);
+    WritePool<0x14C>(app->board->plants);
+    WritePool<0x48>(app->board->mowers);
     fflush(g_look);
 }
 
 // Direct3D leaves the main thread calculating with 24 binary digits, and so the recordings were made. On a desktop nobody sees there is no Direct3D: the numbers would end differently.
 void CalculateAsWithDirect3D() {
+#ifdef _M_IX86  // the other processors calculate every number by its own kind
     unsigned was;
     _controlfp_s(&was, _PC_24, _MCW_PC);
+#endif
 }
 
-void __fastcall TracedUpdateFrame(App* app) {
+void TracedUpdateFrame(App* app) {
     constexpr unsigned kFewUpdates = 500, kLostAtMost = 100;  // a crash loses a second at most
     Clock_BeforeUpdate(app);
-    Progress_BeforeUpdate(app);
-    Draws_BeforeUpdate(app);
-    HurryUp(reinterpret_cast<unsigned char*>(app));
+    Progress_BeforeUpdate(ProgramOf(app));
+    Draws_BeforeUpdate(ProgramOf(app));
+    HurryUp(ProgramOf(app));
     if (g_follows) CalculateAsWithDirect3D();
     if (g_made) MadePlayer_Update(app);
-    g_updateFrame(app);
+    Update::GoOn(app);
     const TraceRow row = TraceNow(app);
     fwrite(&row, sizeof row, 1, g_trace);
     if (g_everyFewUpdates && row.update % kFewUpdates == 0) g_everyFewUpdates();
@@ -117,27 +130,25 @@ void __fastcall TracedUpdateFrame(App* app) {
 }
 
 // ---- The recording is loaded once, before the game's start; when the game asks for it itself, only the start of the random numbers is set again.
-struct ErrorText { char letters[16] = {}; std::uint32_t head = 0, length = 0, room = 15; };  // room for the game's text record
-bool(__thiscall* g_readDemo)(unsigned char*, void*) = reinterpret_cast<bool(__thiscall*)(unsigned char*, void*)>(kReadDemoAt);
+using ReadDemo = Step<kReadDemoAt, SexyAppBase_ReadDemoBuffer>;
 bool g_demoLoaded = false;
 std::uint32_t g_demoSeed = 0;
-std::uint32_t& SeedOf(unsigned char* app) { return *reinterpret_cast<std::uint32_t*>(app + 8); }
-bool __fastcall ReadDemoOnce(unsigned char* app, void*, void* error) {
-    if (!g_demoLoaded) return g_readDemo(app, error);
-    SeedOf(app) = g_demoSeed;
-    reinterpret_cast<void(__cdecl*)(std::uint32_t)>(kSeedAt)(g_demoSeed);
+bool ReadDemoOnce(Program* program, Text* error) {
+    if (!g_demoLoaded) return ReadDemo::GoOn(program, error);
+    program->seed = g_demoSeed;
+    reinterpret_cast<void (*)(std::uint32_t)>(PLACE_OF(kSeedAt, Random_GlobalSeed))(g_demoSeed);
     return true;
 }
 
 // ---- Main thread and loading thread take turns with the recording (turns.h).
-PrepareCommand g_prepare = reinterpret_cast<PrepareCommand>(kPrepareAt);
-ProcessDemo g_player = reinterpret_cast<ProcessDemo>(kPlayerAt);
+using Prepare = Step<kPrepareAt, SexyAppBase_PrepareDemoCommand>;
+using PlayEntries = Step<kPlayerAt, SexyAppBase_ProcessDemo>;
 DWORD g_mainThread = 0;
 volatile bool g_playing = false;
-void __fastcall PlayerInTurn(Player* app) { Turns_Player(app, g_player, g_prepare); }
+void PlayerInTurn(Program* app) { Turns_Player(app, PlayEntries::GoOn, Prepare::GoOn); }
 
 // Looking at the messages without taking one keeps Windows from calling the game dead.
-bool __cdecl WaitForLoading() {
+bool WaitForLoading() {
     static const ULONGLONG first = GetTickCount64();
     static bool said = false;
     MSG message;
@@ -148,34 +159,31 @@ bool __cdecl WaitForLoading() {
     said = true;
     return false;
 }
-void __cdecl OrdinaryPriority() {
+void OrdinaryPriority() {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
     g_place.log("play: loading completed");
 }
 // For finding where the game and its recording part: every entry that is taken by a question of the game, and who asked (tools/crash.py names the places).
 bool g_logsEntries = false;
-void LogEntry(Player* app) {
-    constexpr int kUpdates = 0x4E4, kKind = 0x5F8, kReadAt = 0x5DC, kFrames = 12;
-    const auto* const at = reinterpret_cast<const char*>(app);
-    const auto number = [at](int place) { return *reinterpret_cast<const int*>(at + place); };
+void LogEntry(const Program* program) {
+    constexpr int kFrames = 12;
     void* callers[kFrames];
     const int count = RtlCaptureStackBackTrace(1, kFrames, callers, nullptr);
     const auto ours = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(L"pvz_game.dll"));
     char text[16 * kFrames] = {};
     for (int i = 0; i < count; ++i) std::snprintf(text + std::strlen(text), sizeof text - std::strlen(text), " %zX", reinterpret_cast<std::uintptr_t>(callers[i]) - ours);
-    g_place.log("entry: update %d, kind %d, bit %d; stack%s", number(kUpdates), number(kKind), number(kReadAt), text);
+    g_place.log("entry: update %d, kind %d, bit %d; stack%s", program->updates, program->command, program->recording.readAt, text);
 }
-bool __fastcall PrepareInTurn(Player* app, void*, bool required) {
-    constexpr int kUpdates = 0x4E4;
-    if (!required) return Turns_NextForPlayer(app, g_prepare, WaitForLoading, OrdinaryPriority);
+bool PrepareInTurn(Program* app, bool required) {
+    if (!required) return Turns_NextForPlayer(app, Prepare::GoOn, WaitForLoading, OrdinaryPriority);
     if (g_demoLoaded && g_playing && GetCurrentThreadId() != g_mainThread) {
         const ULONGLONG from = GetTickCount64();
         while (!Turns_LoadingMayTake(app) && GetTickCount64() - from < kPatience) Sleep(1);
         const bool given = GetTickCount64() - from < kPatience;
-        g_place.log("play: update %d, the loading thread reads its entry%s", *reinterpret_cast<int*>(reinterpret_cast<char*>(app) + kUpdates), given ? "" : " without having been offered one");
+        g_place.log("play: update %d, the loading thread reads its entry%s", app->updates, given ? "" : " without having been offered one");
     }
     if (GetCurrentThreadId() == g_mainThread) Turns_GameAsks(app);
-    const bool prepared = g_prepare(app, true);
+    const bool prepared = Prepare::GoOn(app, true);
     if (g_logsEntries) LogEntry(app);
     return prepared;
 }
@@ -215,7 +223,6 @@ bool BeginMadePlayer() {
     }
     return true;
 }
-template <class Function, class Ours> void HookIn(Function*& original, Ours* ours) { Hook(reinterpret_cast<void**>(&original), reinterpret_cast<void*>(ours)); }
 }  // namespace
 
 Words Session_ReadWords(const std::wstring& path) {
@@ -235,7 +242,7 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
     g_fast = (play || g_made) && words.count("fast") != 0;
     if (words.count("trace")) g_trace = Open(L"pvzre.trace", L"wb");
     if (words.count("look")) g_look = Open(L"pvzre.look", L"wb");
-    if (g_trace) HookIn(g_updateFrame, TracedUpdateFrame);
+    if (g_trace) Update::In(TracedUpdateFrame);
     g_logsEntries = play && words.count("entries") != 0;
     if (play || g_trace) ClearNewMemory();
     if (g_made && !BeginMadePlayer()) return false;
@@ -253,9 +260,9 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
     if (aside && !MadePlayer_Registry()) return false;
     if ((play || g_made || aside) && !EnterOwnWorld()) return false;
     if (play) {
-        HookIn(g_readDemo, ReadDemoOnce);
-        HookIn(g_prepare, PrepareInTurn);
-        HookIn(g_player, PlayerInTurn);
+        ReadDemo::In(ReadDemoOnce);
+        Prepare::In(PrepareInTurn);
+        PlayEntries::In(PlayerInTurn);
     }
     g_playing = play;
     return true;
@@ -263,19 +270,18 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
 bool Session_NeedsStart() { return g_playing || g_made; }
 
 void Session_AtStart(std::uint32_t mainThread, bool inTime) {
-    constexpr int kPlaysBack = 0x581;
     g_mainThread = mainThread;
-    auto* const app = GameVariable<unsigned char*>(kAppAt);
+    Program* const program = ProgramOf(g_app);
     if (g_made) {
         g_place.log(inTime ? "made: the game starts" : "made: too late, the game had started already");
-    } else if (!inTime || !app) {
+    } else if (!inTime || !program) {
         g_place.log("play: too late, the game had started already");
-    } else if (!app[kPlaysBack]) {
+    } else if (!program->replays) {
         g_place.log("play: the game was not started with -play");
     } else {
-        static ErrorText error;
-        g_demoLoaded = g_readDemo(app, &error);
-        g_demoSeed = SeedOf(app);
+        static Text error{.inside = {}, .size = 0, .capacity = sizeof error.inside - 1};
+        g_demoLoaded = ReadDemo::GoOn(program, &error);
+        g_demoSeed = program->seed;
         g_place.log("play: recording %s", g_demoLoaded ? "loaded" : "not accepted by the game");
     }
 }

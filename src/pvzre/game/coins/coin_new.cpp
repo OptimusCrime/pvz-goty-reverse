@@ -24,7 +24,7 @@ void Hang(Coin& coin, Animation* a, float x, float y) {
     a->moveX = coin.x + x;
     a->moveY = coin.y + y;
 }
-void Shift(Coin& coin, double left, double up) {
+void Shift(Coin& coin, Real left, Real up) {
     coin.x = static_cast<float>(coin.x - left);
     coin.y = static_cast<float>(coin.y - up);
 }
@@ -41,8 +41,8 @@ void AddAnimation(Coin& coin) {
         Animation* spin = App_AddReanim(coin.app, 0, 0, 0, coin.type == CoinKind::Silver ? kSilverAnimation : kGoldAnimation);
         Hang(coin, spin, 9, 9);
         spin->at = RandomFloatBelow(0.99f);
-        const float pace = static_cast<float>(RandomFloatBelow(1.0f - 0.6f) + static_cast<double>(0.6f));
-        spin->rate = static_cast<float>(static_cast<double>(pace) * spin->rate);
+        const float pace = static_cast<float>(RandomFloatBelow(1.0f - 0.6f) + static_cast<Real>(0.6f));
+        spin->rate = static_cast<float>(static_cast<Real>(pace) * spin->rate);
         Attachment_AddReanim(&coin.attachment, spin, 9, 9);
     } else if (coin.type == CoinKind::Diamond) {
         Shift(coin, 15, 15);
@@ -99,12 +99,12 @@ void JumpOut(Coin& coin) {
     coin.speedY = static_cast<float>(-3.0 - RandomFloatBelow(2));
     coin.speedX = static_cast<float>(RandomFloatBelow(1) - 0.5);
     const int more = RandomBelow(20);
-    coin.rest = Whole(coin.y + 45.0 + more);
+    coin.rest = Whole(coin.y + 45.0_r + more);
     if (coin.rest > 521) coin.rest = 521;
     if (coin.rest < 80) coin.rest = 80;
     if (IsOneOf(coin.type, CoinKind::PrizeSilverFlower, CoinKind::PrizeGoldFlower)) {
         coin.y = static_cast<float>(coin.y - 100.0);
-        coin.rest = Whole(coin.y + 45.0);
+        coin.rest = Whole(coin.y + 45.0_r);
         if (coin.rest > 400) coin.rest = 400;
     }
     if (coin.type >= CoinKind::PrizePacket && coin.type <= CoinKind::LyingPacket) coin.rest -= 30;
@@ -118,10 +118,10 @@ void StartMoving(Coin& coin) {
         coin.rest = RandomBelow(250) + 300;
         break;
     case kFromPlant:
-        coin.speedY = static_cast<float>(-static_cast<double>(1.7f) - RandomFloatBelow(1.7f));
-        coin.speedX = static_cast<float>(RandomFloatBelow(0.8f) - static_cast<double>(0.4f));
+        coin.speedY = static_cast<float>(-static_cast<Real>(1.7f) - RandomFloatBelow(1.7f));
+        coin.speedX = static_cast<float>(RandomFloatBelow(0.8f) - static_cast<Real>(0.4f));
         coin.rest = RandomBelow(20);
-        coin.rest = Whole(coin.y + 15.0 + coin.rest);
+        coin.rest = Whole(coin.y + 15.0_r + coin.rest);
         coin.scale = 0.4f;
         break;
     case kJumpsOut: JumpOut(coin); break;
@@ -130,7 +130,7 @@ void StartMoving(Coin& coin) {
         coin.speedX = -3;
         coin.x = 750;
         coin.y = coin.type == CoinKind::PrizeSilverFlower ? 130.0f : 245.0f;
-        coin.rest = Whole(coin.y + 40.0);
+        coin.rest = Whole(coin.y + 40.0_r);
         break;
     case kTakenAtOnce: case kFansOut:
         coin.speedX = coin.speedY = 0;

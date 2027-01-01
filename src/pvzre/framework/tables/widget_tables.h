@@ -108,9 +108,9 @@ struct ButtonTable : WidgetTable {
 
 struct ScrollbarTable : WidgetTable {
     Entry<void(bool hides)> SetInvisIfNoScroll;                                          // 0x118
-    Entry<void(double most)> SetMaxValue;                                                // 0x11c
-    Entry<void(double page)> SetPageSize;                                                // 0x120
-    Entry<void(double value)> SetValue;                                                  // 0x124
+    Entry<void(Real most)> SetMaxValue;                                                // 0x11c
+    Entry<void(Real page)> SetPageSize;                                                // 0x120
+    Entry<void(Real value)> SetValue;                                                  // 0x124
     Entry<void(bool lying)> SetHorizontal;                                               // 0x128
     Entry<void(Picture* normal, Picture* down, Picture* disabled)> SetButtonPictures;    // 0x12c
     Entry<void(Picture* picture)> SetThumbPicture;                                       // 0x130
@@ -132,7 +132,7 @@ struct ScrollbarTable : WidgetTable {
 };
 
 struct SliderTable : WidgetTable {
-    Entry<void(double value)> SetValue;  // 0x118
+    Entry<void(Real value)> SetValue;  // 0x118
     Entry<bool()> HasTransparencies;     // 0x11c
 };
 
@@ -184,11 +184,11 @@ struct DialogListenerTable {
 };
 
 struct ScrollListenerTable {
-    Entry<void(int bar, double value)> ScrollPosition;  // 0x0
+    Entry<void(int bar, Real value)> ScrollPosition;  // 0x0
 };
 
 struct SliderListenerTable {
-    Entry<void(int slider, double value)> SliderMoved;  // 0x0
+    Entry<void(int slider, Real value)> SliderMoved;  // 0x0
 };
 
 struct CheckboxListenerTable {

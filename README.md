@@ -93,7 +93,8 @@ Dark grey: library or runtime code of which only the origin is known. Light grey
 | Milestone | State | |
 |---|---|---|
 | Standalone program | **in progress** | Plays all 44 recorded levels and modes exactly like the original, without one of its instructions; needs your own copy of the game and a running Steam that says you own it. |
-| macOS and 64 bits | planned | Without the parts that only work on 32-bit Windows. |
+| 64 bits, detached from the original exe | **in progress** | A 64-bit program plays the recorded levels and modes exactly like the original; its music is still silent and Direct3D is missing (`docs/64bit_plan.md`). |
+| macOS | planned | Window, drawing and sound without the parts that only Windows has. |
 
 **Something new**
 

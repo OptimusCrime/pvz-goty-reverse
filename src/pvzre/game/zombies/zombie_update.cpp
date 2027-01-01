@@ -5,7 +5,7 @@ namespace pvzre {
 using Z = ZombieKind;
 namespace {
 constexpr float kSlowedPart = 0.4f;
-float OwnSpeed(Zombie* zombie) { return Zombie_IsSlowed(zombie) ? static_cast<float>(static_cast<double>(zombie->speed) * kSlowedPart) : zombie->speed; }
+float OwnSpeed(Zombie* zombie) { return Zombie_IsSlowed(zombie) ? static_cast<float>(static_cast<Real>(zombie->speed) * kSlowedPart) : zombie->speed; }
 // Dust behind its feet at two moments of a round.
 void Dust(Zombie* zombie, Animation* a, float first, float second) {
     const auto puff = [&](float at, int x, int y) {
@@ -25,16 +25,16 @@ void Zombie_Walk(Zombie* zombie) {
         const int frame = zombie->frame;
         if (!glides && !(frame >= 0 && frame <= 2) && !(frame >= 6 && frame <= 8)) return;
         const float speed = OwnSpeed(zombie);
-        zombie->x = static_cast<float>(Zombie_WalksRight(zombie) ? static_cast<double>(zombie->x) + speed : static_cast<double>(zombie->x) - speed);
+        zombie->x = static_cast<float>(Zombie_WalksRight(zombie) ? static_cast<Real>(zombie->x) + speed : static_cast<Real>(zombie->x) - speed);
         return;
     }
     float speed;
     if (Zombie_IsBouncing(zombie) || IsOneOf(state, ZombieState::BalloonFlies, ZombieState::DolphinRides, ZombieState::SnorkelSwims) || type == Z::Catapult) speed = OwnSpeed(zombie);
     else if (type == Z::IceMachine || IsOneOf(state, ZombieState::DiggerTunnels, ZombieState::DolphinLeaps, ZombieState::PoleLeaps, ZombieState::SnorkelDives) || Zombie_BobsledPosition(zombie) != -1) speed = zombie->speed;
-    else if (Reanim_HasTrack(a, "_ground")) speed = static_cast<float>(static_cast<double>(Reanim_GroundSpeed(a)) * zombie->size);
+    else if (Reanim_HasTrack(a, "_ground")) speed = static_cast<float>(static_cast<Real>(Reanim_GroundSpeed(a)) * zombie->size);
     else speed = OwnSpeed(zombie);
     const bool right = Zombie_WalksRight(zombie) || state == ZombieState::DancerComesIn;
-    zombie->x = static_cast<float>(right ? static_cast<double>(zombie->x) + speed : static_cast<double>(zombie->x) - speed);
+    zombie->x = static_cast<float>(right ? static_cast<Real>(zombie->x) + speed : static_cast<Real>(zombie->x) - speed);
     if (type == Z::Football && zombie->wave != -4) Dust(zombie, a, 0.03f, 0.61f);
     if (state == ZombieState::PoleRuns) Dust(zombie, a, 0.16f, 0.67f);
 }
@@ -51,9 +51,9 @@ void Zombie_UpdateWalk(Zombie* zombie) {
     if (zombie->heightKind != HeightKind::Ground) return;
     // up or down to its row by at most 1
     const float target = Zombie_PosYForRow(zombie, zombie->row);
-    const double way = static_cast<double>(target) - zombie->y;
-    if (way > 0) zombie->y = static_cast<float>(zombie->y + (way > 1 ? 1 : way));
-    else if (way < 0) zombie->y = static_cast<float>(zombie->y - (-way > 1 ? 1 : -way));
+    const Real way = static_cast<Real>(target) - zombie->y;
+    if (way > 0) zombie->y = static_cast<float>(zombie->y + (way > 1 ? 1.0_r : Real(way)));
+    else if (way < 0) zombie->y = static_cast<float>(zombie->y - (-way > 1 ? 1.0_r : Real(-way)));
 }
 REPLACE_VOID(0x53F730, 0, Zombie_UpdateWalk, eax)
 

@@ -12,7 +12,7 @@ namespace {
 // What of the picture lands in the clip. A mirrored one is seen from its other end.
 template <bool isMirrored> bool Clip(const Rect& part, const Rect& clip, const Rect& where, RectDouble& seenPart, Rect& seen) {
     Rect_Intersection(&seen, &where, &clip);
-    const double across = static_cast<double>(part.width) / where.width, down = static_cast<double>(part.height) / where.height;
+    const Real across = static_cast<Real>(part.width) / where.width, down = static_cast<Real>(part.height) / where.height;
     const int cutLeft = seen.x - where.x;
     const int first = isMirrored ? where.width - seen.width - cutLeft : cutLeft;
     seenPart = {first * across + part.x, (seen.y - where.y) * down + part.y, (seen.width - where.width) * across + part.width, (seen.height - where.height) * down + part.height};
@@ -38,11 +38,11 @@ void MemoryImage_FastStretchBlt(MemoryPicture* ground, Picture* source, const Re
     if (MemoryPicture* const picture = AsMemoryPicture(source)) {
         std::uint32_t* row = CallVirtual(ground, &MemoryPictureTable::GetBits) + where->y * ground->width + where->x;
         const std::uint32_t* const from = CallVirtual<const std::uint32_t*>(picture, &MemoryPictureTable::GetBits);
-        const double across = part->width / where->width, down = part->height / where->height;
+        const Real across = part->width / where->width, down = part->height / where->height;
         if (IsSame(*colour, g_white)) {
-            double y = part->y;
+            Real y = part->y;
             for (int j = 0; j < where->height; ++j, y += down, row += ground->width) {
-                double x = part->x;
+                Real x = part->x;
                 for (int i = 0; i < where->width; ++i, x += across) {
                     const std::uint32_t pixel = from[static_cast<int>(x) + static_cast<int>(y) * picture->width], under = row[i];
                     if (pixel >> 24 == 0) continue;
@@ -64,23 +64,23 @@ constexpr int kAcrossOne = 257, kDownOne = 256;  // 255 times both is a colour i
 
 // One point of the smaller picture and where it lands in the bigger one: in one or two neighbours, with what share.
 struct Landing { int first, second, firstShare, secondShare; };
-Landing Shrunk(int i, double ratio, double start, int one) {
-    const double from = i * ratio + start, to = from + ratio;
+Landing Shrunk(int i, Real ratio, Real start, int one) {
+    const Real from = i * ratio + start, to = from + ratio;
     const int first = static_cast<int>(std::floor(from)), second = static_cast<int>(std::floor(to));
     if (first == second) return {first, second, static_cast<int>(one * ratio), 0};
     return {first, second, static_cast<int>((second - from) * one), static_cast<int>((to - second) * one)};
 }
 // The other way round: which two points make one of the bigger picture.
-Landing Grown(double at, int one) {
+Landing Grown(Real at, int one) {
     const int first = static_cast<int>(at), share = static_cast<int>((1.0 - (at - first)) * one);
     return {first, first + 1, share, one - share};
 }
-double GrowStep(double size, int points) { return points == 1 ? size / points : (size - 1.0) / (points - 1); }
+Real GrowStep(Real size, int points) { return points == 1 ? size / points : (size - 1.0) / (points - 1); }
 
-template <class Pixels> void StretchAcross(Pixels from, int fromWidth, int x, int columns, int rows, double at0, double width, std::uint32_t* sums, int points, int to) {
+template <class Pixels> void StretchAcross(Pixels from, int fromWidth, int x, int columns, int rows, Real at0, Real width, std::uint32_t* sums, int points, int to) {
     const auto channel = [](std::uint32_t pixel, int k) { return pixel >> 8 * k & 0xFF; };
     if (to <= width) {
-        const double ratio = to / width, first = (x - at0) * ratio + 1.0;
+        const Real ratio = to / width, first = (x - at0) * ratio + 1.0;
         for (int i = 0; i < columns; ++i) {
             const Landing at = Shrunk(i, ratio, first, kAcrossOne);
             for (int j = 0; j < rows; ++j)
@@ -93,17 +93,17 @@ template <class Pixels> void StretchAcross(Pixels from, int fromWidth, int x, in
         }
         return;
     }
-    const double step = GrowStep(width, to);
+    const Real step = GrowStep(width, to);
     for (int i = 1; i < points - 1; ++i) {
         const Landing at = Grown((i - 1) * step + at0, kAcrossOne);
         for (int j = 0; j < rows; ++j)
             for (int k = 0; k < kChannels; ++k) sums[(j * points + i) * kChannels + k] = channel(from[j * fromWidth + at.first], k) * at.firstShare + channel(from[j * fromWidth + at.second], k) * at.secondShare;
     }
 }
-void StretchDown(const std::uint32_t* from, int rows, double at0, int y, double height, std::uint32_t* sums, int points, int to) {
+void StretchDown(const std::uint32_t* from, int rows, Real at0, int y, Real height, std::uint32_t* sums, int points, int to) {
     const int rowSize = points * kChannels;
     if (to <= height) {
-        const double ratio = to / height, first = (y - at0) * ratio + 1.0;
+        const Real ratio = to / height, first = (y - at0) * ratio + 1.0;
         for (int j = 0; j < rows; ++j, from += rowSize) {
             const Landing at = Shrunk(j, ratio, first, kDownOne);
             for (int k = 0; k < rowSize; ++k) {
@@ -113,7 +113,7 @@ void StretchDown(const std::uint32_t* from, int rows, double at0, int y, double 
         }
         return;
     }
-    const double step = GrowStep(height, to);
+    const Real step = GrowStep(height, to);
     for (int j = 1; j < to + 1; ++j) {
         const Landing at = Grown((j - 1) * step + (at0 - static_cast<int>(at0)), kDownOne);
         const std::uint32_t *const upper = from + at.first * rowSize, *const lower = at.first == rows - 1 ? upper : upper + rowSize;

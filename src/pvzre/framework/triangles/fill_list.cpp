@@ -6,19 +6,151 @@
 #include "replace.h"
 
 namespace pvzre {
+// fill_8888.cpp, fill_888.cpp, fill_565.cpp, fill_555.cpp
+void DrawTriangle_8888Plain(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888Smooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888Whole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888WholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888Corners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888CornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888CornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888CornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888Alpha(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaCorners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaCornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaCornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_8888AlphaCornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888Whole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888WholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888Corners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888CornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888CornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888CornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888Alpha(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaCorners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaCornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaCornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_888AlphaCornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565Plain(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565Smooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565Whole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565WholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565Corners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565CornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565CornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565CornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565Alpha(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaCorners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaCornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaCornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_565AlphaCornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555Plain(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555Smooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555Whole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555WholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555Corners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555CornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555CornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555CornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555Alpha(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaCorners(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaCornersSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaCornersWhole(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+void DrawTriangle_555AlphaCornersWholeSmooth(FillCorner* corners, void* surface, std::uint32_t pitch, const FillPicture* picture, const FillTint* whole);
+
 inline constexpr GamePlace<TriangleDrawer> g_triangleDrawers{0x731DB0};  // 32 of each layout, by options
 
 namespace {
-constexpr double kOneIn65536ths = 65536.0;
+constexpr Real kOneIn65536ths = 65536.0;
 constexpr unsigned kOptionSets = 16;
 
 // The original's drawers; the first two of the layout with alpha also serve the one without.
 struct LayoutDrawers { FillLayout layout; std::uintptr_t drawers[kOptionSets]; };
-constexpr LayoutDrawers kDrawers[] = {
-    {FillLayout::k8888, {0x4B4720, 0x49D560, 0x49E800, 0x49F770, 0x4A0FE0, 0x4A27B0, 0x4A49C0, 0x4A6290, 0x4A8590, 0x4A93F0, 0x4AAA50, 0x4AB970, 0x4AD190, 0x4AE9A0, 0x4B0B70, 0x4B2490}},
-    {FillLayout::k888, {0x4B4720, 0x49D560, 0x4B5120, 0x4B6AB0, 0x4B9760, 0x4BC230, 0x4C01B0, 0x4C2EE0, 0x4C7090, 0x4C88D0, 0x4CB1B0, 0x4CCB70, 0x4CF820, 0x4D2370, 0x4D6210, 0x4D8FA0}},
-    {FillLayout::k565, {0x4DD0C0, 0x4DDB20, 0x4DEE70, 0x4E09F0, 0x4E3800, 0x4E64B0, 0x4EA600, 0x4ED520, 0x4F18C0, 0x4F32D0, 0x4F5D70, 0x4F7940, 0x4FA790, 0x4FD470, 0x501510, 0x5044C0}},
-    {FillLayout::k555, {0x508740, 0x5091A0, 0x50A4F0, 0x50B2A0, 0x50C970, 0x50DF80, 0x510050, 0x511740, 0x513850, 0x514550, 0x515A40, 0x5167E0, 0x517ED0, 0x519520, 0x51B5B0, 0x51CCC0}}};
+const LayoutDrawers kDrawers[] = {
+    {FillLayout::k8888, {
+        PLACE_OF(0x4B4720, DrawTriangle_8888Plain),
+        PLACE_OF(0x49D560, DrawTriangle_8888Smooth),
+        PLACE_OF(0x49E800, DrawTriangle_8888Whole),
+        PLACE_OF(0x49F770, DrawTriangle_8888WholeSmooth),
+        PLACE_OF(0x4A0FE0, DrawTriangle_8888Corners),
+        PLACE_OF(0x4A27B0, DrawTriangle_8888CornersSmooth),
+        PLACE_OF(0x4A49C0, DrawTriangle_8888CornersWhole),
+        PLACE_OF(0x4A6290, DrawTriangle_8888CornersWholeSmooth),
+        PLACE_OF(0x4A8590, DrawTriangle_8888Alpha),
+        PLACE_OF(0x4A93F0, DrawTriangle_8888AlphaSmooth),
+        PLACE_OF(0x4AAA50, DrawTriangle_8888AlphaWhole),
+        PLACE_OF(0x4AB970, DrawTriangle_8888AlphaWholeSmooth),
+        PLACE_OF(0x4AD190, DrawTriangle_8888AlphaCorners),
+        PLACE_OF(0x4AE9A0, DrawTriangle_8888AlphaCornersSmooth),
+        PLACE_OF(0x4B0B70, DrawTriangle_8888AlphaCornersWhole),
+        PLACE_OF(0x4B2490, DrawTriangle_8888AlphaCornersWholeSmooth),
+    }},
+    {FillLayout::k888, {
+        PLACE_OF(0x4B4720, DrawTriangle_8888Plain),
+        PLACE_OF(0x49D560, DrawTriangle_8888Smooth),
+        PLACE_OF(0x4B5120, DrawTriangle_888Whole),
+        PLACE_OF(0x4B6AB0, DrawTriangle_888WholeSmooth),
+        PLACE_OF(0x4B9760, DrawTriangle_888Corners),
+        PLACE_OF(0x4BC230, DrawTriangle_888CornersSmooth),
+        PLACE_OF(0x4C01B0, DrawTriangle_888CornersWhole),
+        PLACE_OF(0x4C2EE0, DrawTriangle_888CornersWholeSmooth),
+        PLACE_OF(0x4C7090, DrawTriangle_888Alpha),
+        PLACE_OF(0x4C88D0, DrawTriangle_888AlphaSmooth),
+        PLACE_OF(0x4CB1B0, DrawTriangle_888AlphaWhole),
+        PLACE_OF(0x4CCB70, DrawTriangle_888AlphaWholeSmooth),
+        PLACE_OF(0x4CF820, DrawTriangle_888AlphaCorners),
+        PLACE_OF(0x4D2370, DrawTriangle_888AlphaCornersSmooth),
+        PLACE_OF(0x4D6210, DrawTriangle_888AlphaCornersWhole),
+        PLACE_OF(0x4D8FA0, DrawTriangle_888AlphaCornersWholeSmooth),
+    }},
+    {FillLayout::k565, {
+        PLACE_OF(0x4DD0C0, DrawTriangle_565Plain),
+        PLACE_OF(0x4DDB20, DrawTriangle_565Smooth),
+        PLACE_OF(0x4DEE70, DrawTriangle_565Whole),
+        PLACE_OF(0x4E09F0, DrawTriangle_565WholeSmooth),
+        PLACE_OF(0x4E3800, DrawTriangle_565Corners),
+        PLACE_OF(0x4E64B0, DrawTriangle_565CornersSmooth),
+        PLACE_OF(0x4EA600, DrawTriangle_565CornersWhole),
+        PLACE_OF(0x4ED520, DrawTriangle_565CornersWholeSmooth),
+        PLACE_OF(0x4F18C0, DrawTriangle_565Alpha),
+        PLACE_OF(0x4F32D0, DrawTriangle_565AlphaSmooth),
+        PLACE_OF(0x4F5D70, DrawTriangle_565AlphaWhole),
+        PLACE_OF(0x4F7940, DrawTriangle_565AlphaWholeSmooth),
+        PLACE_OF(0x4FA790, DrawTriangle_565AlphaCorners),
+        PLACE_OF(0x4FD470, DrawTriangle_565AlphaCornersSmooth),
+        PLACE_OF(0x501510, DrawTriangle_565AlphaCornersWhole),
+        PLACE_OF(0x5044C0, DrawTriangle_565AlphaCornersWholeSmooth),
+    }},
+    {FillLayout::k555, {
+        PLACE_OF(0x508740, DrawTriangle_555Plain),
+        PLACE_OF(0x5091A0, DrawTriangle_555Smooth),
+        PLACE_OF(0x50A4F0, DrawTriangle_555Whole),
+        PLACE_OF(0x50B2A0, DrawTriangle_555WholeSmooth),
+        PLACE_OF(0x50C970, DrawTriangle_555Corners),
+        PLACE_OF(0x50DF80, DrawTriangle_555CornersSmooth),
+        PLACE_OF(0x510050, DrawTriangle_555CornersWhole),
+        PLACE_OF(0x511740, DrawTriangle_555CornersWholeSmooth),
+        PLACE_OF(0x513850, DrawTriangle_555Alpha),
+        PLACE_OF(0x514550, DrawTriangle_555AlphaSmooth),
+        PLACE_OF(0x515A40, DrawTriangle_555AlphaWhole),
+        PLACE_OF(0x5167E0, DrawTriangle_555AlphaWholeSmooth),
+        PLACE_OF(0x517ED0, DrawTriangle_555AlphaCorners),
+        PLACE_OF(0x519520, DrawTriangle_555AlphaCornersSmooth),
+        PLACE_OF(0x51B5B0, DrawTriangle_555AlphaCornersWhole),
+        PLACE_OF(0x51CCC0, DrawTriangle_555AlphaCornersWholeSmooth),
+    }}};
 
 unsigned PlaceOf(bool textured, bool alpha, bool corners, bool whole, bool smooth, FillLayout layout) {
     const unsigned options = (textured ? kFillTextured : 0) | (alpha ? kFillAlpha : 0) | (corners ? kFillCorners : 0) | (whole ? kFillWhole : 0) | (smooth ? kFillSmooth : 0);
@@ -29,7 +161,7 @@ unsigned PlaceOf(bool textured, bool alpha, bool corners, bool whole, bool smoot
         default: return options;
     }
 }
-std::int32_t In65536ths(double value) { return CutToWhole(value * kOneIn65536ths); }
+std::int32_t In65536ths(Real value) { return CutToWhole(value * kOneIn65536ths); }
 
 FillPicture PictureFor(MemoryPicture* picture) {
     FillPicture out;
@@ -85,8 +217,8 @@ void Software_DrawTriangles(Corner* corners, int count, MemoryPicture* picture, 
             fill[k].x = In65536ths(c.x);
             fill[k].y = In65536ths(c.y);
             if (picture) {
-                fill[k].u = In65536ths(static_cast<double>(picture->width) * c.u);
-                fill[k].v = In65536ths(static_cast<double>(picture->height) * c.v);
+                fill[k].u = In65536ths(static_cast<Real>(picture->width) * c.u);
+                fill[k].v = In65536ths(static_cast<Real>(picture->height) * c.v);
             }
             if (cornerColours) {
                 fill[k].alpha = static_cast<std::int32_t>(c.colour >> 8 & 0xFF0000);

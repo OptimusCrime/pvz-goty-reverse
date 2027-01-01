@@ -21,12 +21,12 @@ namespace {
 enum State { kGoesLeft = 0x13, kTurnsLeft = 0x14, kGoesRight = 0x15, kTurnsRight = 0x16, kSleeps = 0x17, kGoesIn = 0x18, kComesOut = 0x19 };
 constexpr int kStays = 3, kAgain = 0, kMixing = 10, kStraight = 1;
 constexpr float kPace = 6, kSize = 0.8f;
-constexpr double kCoinMiddle = 30;
+constexpr Real kCoinMiddle = 30;
 
 float Distance(float x, float y, float toX, float toY) {
-    const double right = x - static_cast<double>(toX), down = y - static_cast<double>(toY);
+    const Real right = x - static_cast<Real>(toX), down = y - static_cast<Real>(toY);
     const float square = static_cast<float>(right * right + down * down);
-    return static_cast<float>(std::sqrt(static_cast<double>(square)));
+    return static_cast<float>(std::sqrt(static_cast<Real>(square)));
 }
 struct Places { const PotPlace* first; int count; };
 Places PlacesOf(const Board& board) {
@@ -56,7 +56,7 @@ void ZenGarden_SnailThink(Garden* garden, GridItem* snail) {
         else if (c.type == CoinKind::Diamond) cost = static_cast<float>(cost - 80.0);
         if (Distance(snail->goalX, snail->goalY, x, y) < 5) {  // it is already on the way there
             cost = static_cast<float>(cost - 20.0);
-            cost = static_cast<float>(static_cast<double>(Curve_WholeNumber(kFirstGoes, kLastGoes, c.lying, 0, -40, kStraight)) + cost);
+            cost = static_cast<float>(static_cast<Real>(Curve_WholeNumber(kFirstGoes, kLastGoes, c.lying, 0, -40, kStraight)) + cost);
         }
         if (!best || least > cost) { least = cost; best = &c; }
     }
@@ -72,8 +72,8 @@ void ZenGarden_SnailThink(Garden* garden, GridItem* snail) {
             const bool taken = TopPlantOrNone(garden->board, p.column, p.row) != nullptr;
             choice[i] = {p.x + 15, p.y + 80, 1};
             if (taken) {
-                const float up = static_cast<float>(choice[i].row - static_cast<double>(snail->y)), far = std::fabs(up);
-                choice[i].weight = static_cast<int>(2000.0 - far);
+                const float up = static_cast<float>(choice[i].row - static_cast<Real>(snail->y)), far = std::fabs(up);
+                choice[i].weight = static_cast<int>(2000.0_r - far);
             }
         }
         const WeightedSquare* goal = WeightedPick_Grid(choice, places.count);
@@ -89,23 +89,23 @@ REPLACE_VOID(0x52E730, 8, ZenGarden_SnailThink, s0, s1)
 namespace {
 // Its steps left or right, and up or down by at most half a point, or a whole with chocolate.
 void Crawl(Garden* garden, GridItem* snail, Animation* body, bool chocolate) {
-    const float right = static_cast<float>(static_cast<double>(snail->x) - snail->goalX), down = static_cast<float>(static_cast<double>(snail->y) - snail->goalY);
+    const float right = static_cast<float>(static_cast<Real>(snail->x) - snail->goalX), down = static_cast<float>(static_cast<Real>(snail->y) - snail->goalY);
     float rise = 0.5f, step = static_cast<float>(Reanim_GroundSpeed(body) * 15.0);
     if (chocolate) {
         rise = 1;
         if (step <= 0.5f) step = 0.5f;
     } else if (IsHeldOut(*garden)) rise = step = 0;
     const float up = std::fabs(down);
-    rise = static_cast<float>(static_cast<double>(Curve_BetweenF(kStraight, 20, 5, up, 1, 0.2f)) * rise);
+    rise = static_cast<float>(static_cast<Real>(Curve_BetweenF(kStraight, 20, 5, up, 1, 0.2f)) * rise);
     if (snail->look == kGoesLeft) {
-        snail->x = static_cast<float>(static_cast<double>(snail->x) - step);
+        snail->x = static_cast<float>(static_cast<Real>(snail->x) - step);
         if (snail->goalX > snail->x) snail->x = snail->goalX;
     } else if (snail->look == kGoesRight) {
-        snail->x = static_cast<float>(static_cast<double>(snail->x) + step);
+        snail->x = static_cast<float>(static_cast<Real>(snail->x) + step);
         if (snail->goalX < snail->x) snail->x = snail->goalX;
     } else return;
     if (rise > up) snail->y = snail->goalY;
-    else snail->y = static_cast<float>(down > 0 ? static_cast<double>(snail->y) - rise : static_cast<double>(snail->y) + rise);
+    else snail->y = static_cast<float>(down > 0 ? static_cast<Real>(snail->y) - rise : static_cast<Real>(snail->y) + rise);
     if ((std::fabs(right) < 5 && up < 5) || snail->count == 0) ZenGarden_SnailThink(garden, snail);
 }
 void ShowUnlessShown(Animation* body, const char* part) { if (!Reanim_ShowsTrack(body, part)) Reanim_PlayAndStart(body, part, kAgain, kMixing, kPace); }
@@ -177,7 +177,7 @@ void ZenGarden_UpdateSnail(Garden* garden, GridItem* snail) {
     body->scaleY = kSize;
     body->moveX = facesRight ? static_cast<float>(snail->x + 69.0) : snail->x;  // turned round at its middle
     body->moveY = snail->y;
-    snail->drawOrder = Whole(snail->y - 30.0) + 302000;
+    snail->drawOrder = Whole(snail->y - 30.0_r) + 302000;
 }
 REPLACE_VOID(0x52EF60, 8, ZenGarden_UpdateSnail, s0, s1)
 }  // namespace pvzre

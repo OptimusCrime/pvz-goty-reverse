@@ -81,7 +81,7 @@ void FModMusicInterface_StopAllMusic(FmodPlayer* player) {
 REPLACE_VOID(0x62F420, 0, FModMusicInterface_StopAllMusic, ecx)
 
 // What plays already goes on. "Stop when faded" is not touched here, unlike with BASS.
-void FModMusicInterface_FadeIn(FmodPlayer* player, int number, int place, double step, bool once) {
+void FModMusicInterface_FadeIn(FmodPlayer* player, int number, int place, Real step, bool once) {
     PieceNode* node = Find(player, number);
     if (!node) return;
     Piece& piece = node->piece;
@@ -98,7 +98,7 @@ void FModMusicInterface_FadeIn(FmodPlayer* player, int number, int place, double
 }
 REPLACE_VOID(0x62F4F0, 20, FModMusicInterface_FadeIn, ecx, s0, s1, s2, s3, s4)
 
-void FModMusicInterface_FadeOut(FmodPlayer* player, int number, bool stops, double step) {
+void FModMusicInterface_FadeOut(FmodPlayer* player, int number, bool stops, Real step) {
     PieceNode* node = Find(player, number);
     if (!node) return;
     node->piece.change = -step;
@@ -106,7 +106,7 @@ void FModMusicInterface_FadeOut(FmodPlayer* player, int number, bool stops, doub
 }
 REPLACE_VOID(0x62F6B0, 16, FModMusicInterface_FadeOut, ecx, s0, s1, s2, s3)
 
-void FModMusicInterface_FadeOutAll(FmodPlayer* player, bool stops, double step) {
+void FModMusicInterface_FadeOutAll(FmodPlayer* player, bool stops, Real step) {
     ForEachPiece(player->pieces, [=](PieceNode& node) {
         node.piece.change = -step;
         node.piece.stopsWhenSilent = stops;
@@ -114,13 +114,13 @@ void FModMusicInterface_FadeOutAll(FmodPlayer* player, bool stops, double step) 
 }
 REPLACE_VOID(0x62F750, 12, FModMusicInterface_FadeOutAll, ecx, s0, s1, s2)
 
-void FModMusicInterface_SetVolume(FmodPlayer* player, double volume) {
+void FModMusicInterface_SetVolume(FmodPlayer* player, Real volume) {
     player->volume = volume;
     ForEachPiece(player->pieces, [=](PieceNode& node) { PassVolume(player, node); });
 }
 REPLACE_VOID(0x62F800, 8, FModMusicInterface_SetVolume, ecx, s0, s1)
 
-void FModMusicInterface_SetSongVolume(FmodPlayer* player, int number, double volume) {
+void FModMusicInterface_SetSongVolume(FmodPlayer* player, int number, Real volume) {
     PieceNode* node = Find(player, number);
     if (!node) return;
     node->piece.volume = volume;

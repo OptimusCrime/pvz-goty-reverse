@@ -33,9 +33,9 @@ enum class Align : int { Left = -1, Middle = 0, Right = 1 };
 constexpr int kOpaque = 0xFF;
 
 struct PointF { float x, y; };
-struct PointD { double x, y; };
+struct PointD { Real x, y; };
 struct Matrix3 { float at[3][3]; };
-struct RectDouble { double x, y, width, height; };
+struct RectDouble { Real x, y, width, height; };
 
 
 struct Font {

@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "framework/tables/font_tables.h"
+#include "framework/graphics/blit_surface.h"
 #include "framework/graphics/font_shared.h"
 #include "layout.h"
 #include "game_data.h"
@@ -31,7 +32,7 @@ enum Windows : std::uintptr_t {
     kSelectObject = 0x6D5040, kGetTextMetrics = 0x6D5028, kGetObject = 0x6D5030, kDeleteObject = 0x6D503C, kDrawText = 0x6D52D4,
     kCreateCompatibleDC = 0x6D5020, kDeleteDC = 0x6D5050, kSetBkMode = 0x6D5024, kSetTextColor = 0x6D504C, kTextOut = 0x6D5038, kIntersectClipRect = 0x6D502C, kCreateDIBSection = 0x6D5054, kGetStockObject = 0x6D5034, kFillRect = 0x6D52E0
 };
-template <class Result, class... Arguments> Result Call(Windows function, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...); }
+template <class Result, class... Arguments> Result Call(Windows function, Arguments... arguments) { return CallLibrary<Result>(pvzre::WindowsFunction(function), 0, arguments...); }
 
 // The window's drawing tools for a while, with the font chosen.
 class WindowTools {
@@ -122,20 +123,9 @@ int SysFont_StringWidth(const SysFont* font, const Text* text) {
 REPLACE(0x5BB150, 4, SysFont_StringWidth, ecx, s0)
 
 namespace {
-// A picture that lies in a surface of DirectDraw.
-struct SurfaceImage {
-    void* table;                              // 0x0
-    char unknown4[0x6c];
-    void* surface;                            // 0x70
-    char unknown74[0x8];
-    int locks;                                // 0x7c
-    SurfaceDescription locked;                // 0x80
-};
-static_assert(In32Bits(sizeof(SurfaceImage) == 0xfc));
+using SurfaceImage = SurfacePicture;
 enum SurfaceToolsCall : int { kSurfaceGetTools = 0x44, kSurfaceGiveToolsBack = 0x68 };
 
-inline void* DDImage_GetSurface(SurfaceImage* image) { return Same<void*>(static_cast<void* (*)(SurfacePicture*)>(pvzre::DDImage_GetSurface), image); }
-inline void DDImage_DeleteAllNonSurfaceData(SurfaceImage* image) { return Same<void>(static_cast<void (*)(SurfacePicture*)>(pvzre::DDImage_DeleteAllNonSurfaceData), image); }
 inline pvzre::MemoryPicture* InMemory(void* image) { return static_cast<pvzre::MemoryPicture*>(image); }
 
 struct MemoryPicture {  // given back at the end of its block of code
@@ -180,14 +170,14 @@ void WriteIntoSurface(const SysFont* font, const Graphics* g, SurfaceImage* targ
         Call<int>(kIntersectClipRect, tools, clip->x, clip->y, clip->x + clip->width, clip->y + clip->height);
         const int top = y - font->ascent + 1;
         WriteText(font, tools, colour, [&](int right, int down) {
-            const int toX = static_cast<int>(static_cast<double>(x) + g->now.x + right), toY = static_cast<int>(static_cast<double>(top) + g->now.y + down);
+            const int toX = static_cast<int>(static_cast<Real>(x) + g->now.x + right), toY = static_cast<int>(static_cast<Real>(top) + g->now.y + down);
             Call<int>(kTextOut, tools, toX, toY, LettersOf(*text), static_cast<int>(text->size));
         });
         Call<void*>(kSelectObject, tools, before);
         CallDirectX(surface, kSurfaceGiveToolsBack, tools);
         DDImage_DeleteAllNonSurfaceData(target);
     }
-    if (target->locks > 0) CallDirectX(target->surface, kSurfaceLock, 0, &target->locked, 1, 0);
+    if (target->locks > 0) CallDirectX(target->surface, kSurfaceLock, 0, &target->description, 1, 0);
 }
 
 // How much of a pixel the text covers, from what it looks like on white and on black.

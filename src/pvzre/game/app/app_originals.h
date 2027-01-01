@@ -56,14 +56,14 @@ struct AwardScreen : Widget {
 static_assert(In32Bits(sizeof(AwardScreen) == 0xdc));
 
 struct AlmanacSlider : Widget {
-    char unknownA0[0x4];
+    void* buttonListener;                     // 0xa0
     Widget* less;                             // 0xa4: the buttons at its ends
     Widget* more;                             // 0xa8
     bool hidesUnneeded;                       // 0xac
     int number;                               // 0xb0
-    double value;                             // 0xb8
-    double most;                              // 0xc0
-    double seen;                              // 0xc8: so much is seen at once
+    Real value;                             // 0xb8
+    Real most;                              // 0xc0
+    Real seen;                              // 0xc8: so much is seen at once
     bool lying;                               // 0xd0
     int buttonLength;                         // 0xd4: 0: as the picture
     char unknownD8[0x24];
@@ -96,7 +96,7 @@ struct AlmanacScreen : BaseDialog {
     Zombie* shownZombie;                      // 0x1c8
     Zombie* moreZombies[400];                 // 0x1cc
     AlmanacCardWords card;                    // 0x80c
-    double linesOfWheel;                      // 0x908: so far one step of it moves the words
+    Real linesOfWheel;                      // 0x908: so far one step of it moves the words
 };
 static_assert(In32Bits(sizeof(AlmanacScreen) == 0x910));
 constexpr ZombieKind kNoZombie = static_cast<ZombieKind>(-1);

@@ -43,7 +43,7 @@ VARIABLE(void*, g_pictureButtonFont, 0x72F440)
 VARIABLE(int, g_soundGrave, 0x72F258)
 VARIABLE(int, g_soundButton, 0x72F0E8)
 
-inline int Truncated(double value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<int>(value) : -2147483647 - 1; }
+inline int Truncated(Real value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<int>(value) : -2147483647 - 1; }
 inline void SetTable(void* object, void* table, int part = 0) { FieldAt<void*>(object, part) = table; }
 inline void Delete(void* object) { if (object) CallVirtual(object, &DeletableTable::Delete, 1); }
 // The first of an object's virtual functions: ends it and, if asked, frees its memory.

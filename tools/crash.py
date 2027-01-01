@@ -9,7 +9,7 @@ import bisect, pathlib, re, sys
 def places(linker_map):
     """Start and name of every function in the linker's map, as distances from the DLL's start."""
     lines = linker_map.read_text(errors="replace").splitlines(); base = next(int(l.split()[-1], 16) for l in lines if "Preferred load address" in l)
-    return sorted((int(m[2], 16) - base, m[1]) for l in lines if (m := re.match(r"\s*0001:\w+\s+(\S+)\s+([0-9a-f]{8})\s", l)))
+    return sorted((int(m[2], 16) - base, m[1]) for l in lines if (m := re.match(r"\s*0001:\w+\s+(\S+)\s+([0-9a-f]{8,16})\s", l)))
 def readable(name): return name if not name.startswith("?") else "::".join(reversed([p for p in name.lstrip("?").split("@@")[0].split("@") if p not in ("pvzre",) and not p.startswith("?")]))
 def name_of(known, at): i = bisect.bisect(known, at, key=lambda k: k[0]) - 1; return f"{at:X}" if i < 0 else f"{readable(known[i][1])}+{at - known[i][0]:x}"
 def named(line, linker_map):

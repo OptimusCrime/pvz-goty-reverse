@@ -29,7 +29,7 @@ void ShowPart(Animation& a, const char* part) {
     Reanim_SetTrackRange(&a, part, &a.firstFrame, &a.frameCount);
 }
 
-void Splash(Mower& m, double dropsX, double dropsY) {
+void Splash(Mower& m, Real dropsX, Real dropsY) {
     Animation* splash = App_AddReanim(m.app, m.x, static_cast<float>(m.y + 25.0), m.order + 1, kSplash);
     splash->scaleX = 1.2f;
     splash->scaleY = 0.8f;
@@ -188,7 +188,7 @@ void ComeIn(Mower& m) {
     const float part = static_cast<float>(m.comingTime / 100.0);
     if (part <= 0) m.x = kStartX;
     else if (part >= 1) m.x = -21;
-    else m.x = static_cast<float>(Curve_SCurve(Curve_SCurve(part)) * 139.0 - 160.0);
+    else m.x = static_cast<float>(Curve_SCurve(Curve_SCurve(part)) * 139.0_r - 160.0_r);
     if (m.comingTime == 100) m.state = kWaiting;
 }
 

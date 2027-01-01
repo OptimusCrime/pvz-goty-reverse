@@ -23,7 +23,7 @@ struct GraphicsCopy : Graphics {
 };
 constexpr int kFull = 255;
 constexpr Colour kNothingAdded{0, 0, 0, kFull};
-constexpr double kNoCut = -100;  // a height to cut at is above this
+constexpr Real kNoCut = -100;  // a height to cut at is above this
 inline Colour Glow(int strength) { return {strength * 10, strength * 10, strength * 10, kFull}; }
 inline void DrawTinted(Graphics* g, const Colour& colour) {
     Graphics_SetColorizeImages(g, true);

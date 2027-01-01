@@ -4,6 +4,7 @@
 #pragma once
 
 namespace pvzre {
-inline constexpr unsigned kHandsMoveOn = 0x5DA79A;  // the call of WidgetManager_MouseMove (0x54fb90) in ProcessMessage, behind the part that writes
+inline constexpr unsigned kHandsMoveOn = 0x5DA79A;  // the call of WidgetManager_MouseMove in ProcessMessage, behind the part that writes
+inline constexpr unsigned kMouseMove = 0x54FB90;    // that function
 bool Moves_Attach();  // recording only; false if something else stands there
 }  // namespace pvzre

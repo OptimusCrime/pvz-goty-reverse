@@ -33,7 +33,7 @@ Rectangle ClientRectangle(void* window) {
 
 // Keys that steer a recording while it plays.
 void SteerRecording(Program* program, std::uintptr_t letter) {
-    constexpr double kFaster = 1.5;
+    constexpr Real kFaster = 1.5;
     const auto toBeforeEnd = [program](int milliseconds) { program->skipTo = program->recordedLength - milliseconds / program->stepTime; };
     switch (letter) {
         case '+': program->speed *= kFaster; break;
@@ -191,7 +191,7 @@ MessageAnswer AnswerAtOnce(Program* program, void* window, std::uint32_t kind, s
         case kPaint: {
             const bool noPainting = GameVariable<const bool>(0x731D4E);
             if (!program->initialized || noPainting || program->crashed) return kGoOn;
-            char paint[0x40];
+            alignas(void*) char paint[sizeof(void*) == 8 ? 0x48 : 0x40];  // what Windows tells of the painting
             ClientRectangle(window);
             Call<void*>(kBeginPaint, window, paint);
             if (program->running) CallVirtual(program, &ProgramTable::Redraw, nullptr);

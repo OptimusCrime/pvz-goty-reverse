@@ -28,7 +28,7 @@ int ByteOf(std::uint32_t colour, int shift) { return colour >> shift & kOpaque; 
 // A smaller end makes the difference wrap around, as in the original: the part then is too large for an int, and
 // the processor answers with the smallest one. The colour comes out as noise.
 int Between(std::uint32_t from, std::uint32_t to, float share) {
-    const double part = static_cast<double>(to - from) * share + from;
+    const Real part = static_cast<Real>(to - from) * share + from;
     const bool fits = part > -2147483649.0 && part < 2147483648.0;
     return fits ? static_cast<int>(part) : std::numeric_limits<int>::min();
 }
@@ -77,7 +77,7 @@ REPLACE_VOID(0x56AE30, 0, D3DInterface_GetCoord, s0, s1)
 
 // The point between two corners; depth and shine stay those of the first.
 Vertex* D3DInterface_ClipPoint(Vertex* point, const Vertex* from, const Vertex* to, float share) {
-    const auto between = [share](float a, float b) { return static_cast<float>((static_cast<double>(b) - a) * share + a); };
+    const auto between = [share](float a, float b) { return static_cast<float>((static_cast<Real>(b) - a) * share + a); };
     Vertex result = *from;
     result.x = between(from->x, to->x);
     result.y = between(from->y, to->y);
@@ -94,7 +94,7 @@ REPLACE(0x56AE90, 0, D3DInterface_ClipPoint, s0, s1, s2, s3)
 
 namespace {
 template <class IsInside> void ClipEdge(int coordinate, float limit, const Vertex* from, const Vertex* to, VertexList* list, IsInside inside) {
-    const double start = Of(*from, coordinate), end = Of(*to, coordinate);
+    const Real start = Of(*from, coordinate), end = Of(*to, coordinate);
     const bool wasOut = !inside(start), isIn = inside(end);
     if (wasOut && !isIn) return;
     if (wasOut == isIn) {  // it crosses the limit
@@ -113,12 +113,12 @@ template <class Clip> void ClipAll(int coordinate, float limit, const VertexList
 
 // Lower: what is below the limit goes. The corners of the edge's end are taken over, and the point where it crosses.
 void D3DInterface_ClipEdgeLower(int coordinate, float limit, const Vertex* from, const Vertex* to, VertexList* list) {
-    ClipEdge(coordinate, limit, from, to, list, [limit](double value) { return limit <= value; });
+    ClipEdge(coordinate, limit, from, to, list, [limit](Real value) { return limit <= value; });
 }
 REPLACE_VOID(0x5C8D20, 20, D3DInterface_ClipEdgeLower, s0, s1, s2, s3, s4)
 
 void D3DInterface_ClipEdgeUpper(int coordinate, float limit, const Vertex* from, const Vertex* to, VertexList* list) {
-    ClipEdge(coordinate, limit, from, to, list, [limit](double value) { return limit > value; });
+    ClipEdge(coordinate, limit, from, to, list, [limit](Real value) { return limit > value; });
 }
 REPLACE_VOID(0x5C9260, 20, D3DInterface_ClipEdgeUpper, s0, s1, s2, s3, s4)
 

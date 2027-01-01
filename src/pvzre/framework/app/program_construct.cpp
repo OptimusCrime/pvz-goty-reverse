@@ -163,7 +163,7 @@ void SetStates(Program* program) {
     for (void*& picture : program->cursorPictures) picture = nullptr;
 }
 void SetSound(Program* program) {
-    constexpr double kUsualVolume = 0.85;
+    constexpr Real kUsualVolume = 0.85;
     program->musicVolume = program->soundVolume = kUsualVolume;
     program->soundBefore = program->musicBefore = 0.0;
     program->muted = program->mutedByItself = 0;

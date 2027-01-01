@@ -86,7 +86,7 @@ void Zombiquarium_Update(Challenge* challenge) {
 
     for (GridItem& g : Each<GridItem>(challenge->board)) {
         if (g.type != ItemKind::AquariumFood) continue;
-        constexpr double kSinks = 0.15000000596046448, kGround = 500;
+        constexpr Real kSinks = 0.15000000596046448, kGround = 500;
         ++g.count;
         g.y = static_cast<float>(g.y + kSinks);
         if (g.y >= kGround) GridItem_Remove(&g);

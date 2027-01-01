@@ -88,7 +88,7 @@ REPLACE(0x42B4A0, 8, Portal_TargetInReach, s0, eax, s1)
 // Opens a gate where it stands now.
 void Portal_MakeOne(GridItem* gate) {
     constexpr int kRound = 0x66, kSquare = 0x67, kSoundOpens = 0x52;
-    float x = static_cast<float>(gate->column * 80.0 - 6.0), y = static_cast<float>(Board_ColumnToPixelY(gate->board, 0, gate->row) - 65.0);
+    float x = static_cast<float>(gate->column * 80.0_r - 6.0_r), y = static_cast<float>(Board_ColumnToPixelY(gate->board, 0, gate->row) - 65.0_r);
     Animation* animation = FindAnimation(*gate->app, gate->animation);
     if (animation) {
         animation->moveX = x;
@@ -175,14 +175,14 @@ void Portal_MoveThings(Challenge* challenge, GridItem* gate) {
         shot.row = to->row;
         shot.place.y += down;
         shot.y = static_cast<float>(shot.place.y);
-        shot.shadowY = static_cast<float>(static_cast<double>(down) + shot.shadowY);
+        shot.shadowY = static_cast<float>(static_cast<Real>(down) + shot.shadowY);
         shot.lastPortal = to->column;
         shot.drawOrder = OrderInRow(shot.row, 305000);
     }
     constexpr int kRuns = 2;
     for (Mower& mower : Each<Mower>(challenge->board)) {
         if (mower.state != kRuns || mower.row != gate->row || mower.lastPortal == gate->column) continue;
-        if (!isNear(Whole(mower.x + 45.0), 25, 20)) continue;
+        if (!isNear(Whole(mower.x + 45.0_r), 25, 20)) continue;
         const GridItem* to = Portal_Partner(challenge, gate);
         if (!to) continue;
         mower.x = static_cast<float>(to->column * 80 + 25);

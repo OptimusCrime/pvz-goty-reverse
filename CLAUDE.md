@@ -46,6 +46,9 @@
 | `python tools/play_both.py own`, `tools/play_game.py own` | the same levels and games with that program, none of the original's code left |
 | `python tools/play_recording.py [name]` | the original's recordings played back by that program, all checksums compared; needs Steam, shows nothing without `--show` |
 | `python tools/check_places.py [--read]` | every variable at the original's places: size in 32 and 64 bits, overlaps, and whether its first value is read; for the program built with `PVZRE_OWN_PLACES=1` (`docs/own_program.md`, step 7) |
+| `PVZRE_BITS=64 python tools/build.py pvz` | the program of its own in 64 bits (`docs/64bit_plan.md`: all builds, `PVZRE_LOW`, `PVZRE_GUARD`, what is missing); `PVZRE_OWN_BUILD=<build>` chooses what `play_recording.py` plays |
+| `python tools/play_live.py [level:3 ...]` | that program playing by itself until it ends, on a hidden desktop: finds what only happens at the end; with `PVZRE_GUARD=1` every write behind a block |
+| `python tools/chains.py` | calculations of several steps in plain `double`, which 64 bits would round differently: write them with `Real` and `0.5_r` (`src/pvzre/real.h`) |
 | `python tools/check_tables.py` | our tables of virtual functions against the original's, entry by entry |
 | `python tools/show_game.py <folder> [steps]` | that program on the screen with real mouse and keys, pictures of it, and saves of its own |
 | `python tools/crash.py`, `tools/where.py`, `tools/looks.py` | that program when it goes wrong: names for the places in its `stopped:` lines; where a running one is; the records of two playbacks field by field |

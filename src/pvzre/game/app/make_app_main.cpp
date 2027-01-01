@@ -6,6 +6,11 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {
+Text* App_DescribeState(Text* result);
+bool App_WantsToClose(void* unused);
+bool App_RakeTestSwitch(void* unused);
+struct ResourceManager;
+namespace definitions { bool Resources_LoadGroupByName(ResourceManager* manager, const char* group); }
 using namespace misc;
 bool File_Exists(const Text* path, bool* maybeIsFolder);
 App* GameApp_Construct(App* app);
@@ -23,13 +28,13 @@ constexpr const char* kResourceListAbove = "..\\properties\\resources.xml";
 void HandOverTables() {
     constexpr std::uint32_t kTextMarks = 0x72CB48;
     constexpr int kTextMarkCount = 12;
-    const auto set = [](std::uint32_t place, std::uint32_t value) { GameVariable<std::uint32_t>(place) = value; };
+    const auto set = [](std::uint32_t place, std::uintptr_t value) { GameVariable<std::uintptr_t>(place) = value; };
     GameVariable<void*>(0x723ACC) = GameAddress(kTextMarks);
-    set(0x7254D0, kTextMarkCount);
-    set(0x725970, 0x45B9C0);  // App_DescribeState
-    set(0x725974, 0x4534A0);  // App_WantsToClose
-    set(0x725978, 0x4534C0);  // App_RakeTestSwitch
-    set(0x731C88, 0x47C7D0);  // Resources_LoadGroupByName
+    GameVariable<int>(0x7254D0) = kTextMarkCount;
+    set(0x725970, PLACE_OF(0x45B9C0, App_DescribeState));
+    set(0x725974, PLACE_OF(0x4534A0, App_WantsToClose));
+    set(0x725978, PLACE_OF(0x4534C0, App_RakeTestSwitch));
+    set(0x731C88, PLACE_OF(0x47C7D0, definitions::Resources_LoadGroupByName));
 }
 bool IsThere(const LocalText& path) { return File_Exists(&path, nullptr); }
 }  // namespace

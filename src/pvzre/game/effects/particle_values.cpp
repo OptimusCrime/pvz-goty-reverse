@@ -16,7 +16,7 @@ namespace {
 float Between(float before, bool hasBefore, float now, bool hasNow, float part) {
     if (!hasBefore) return now;
     if (!hasNow) return before;
-    return static_cast<float>((static_cast<double>(now) - before) * part + before);
+    return static_cast<float>((static_cast<Real>(now) - before) * part + before);
 }
 }  // namespace
 
@@ -31,22 +31,22 @@ bool Particle_ValuesNow(Particle* particle, ParticleLook* look) {
     look->hasPlace = kind.fieldCount > 0 || IsGiven(kind.radius) || IsGiven(kind.offsetX) || IsGiven(kind.offsetY) || IsGiven(kind.boxX) || IsGiven(kind.boxY);
 
     const float systemBrightness = ValueOf(kind.systemBrightness, e.time, e.brightnessChance);
-    const float brightness = static_cast<float>(static_cast<double>(ValueOf(kind.particleBrightness, time, particle->brightnessChance)) * systemBrightness);
+    const float brightness = static_cast<float>(static_cast<Real>(ValueOf(kind.particleBrightness, time, particle->brightnessChance)) * systemBrightness);
     for (int i = 0; i < 4; ++i) {
         const float ofSystem = ValueOf(kind.systemColour[i], e.time, e.colourChance[i]), own = ValueOf(kind.particleColour[i], time, particle->colourChance[i]);
-        const double value = static_cast<double>(ofSystem) * own * static_cast<float>(e.colour[i]);
+        const Real value = static_cast<Real>(ofSystem) * own * static_cast<float>(e.colour[i]);
         look->colour[i] = static_cast<float>(i < 3 ? value * brightness : value);  // brightness is not for alpha
     }
     look->x = particle->x;
     look->y = particle->y;
-    look->scale = static_cast<float>(static_cast<double>(ValueOf(kind.scale, time, particle->scaleChance)) * e.scale);
+    look->scale = static_cast<float>(static_cast<Real>(ValueOf(kind.scale, time, particle->scaleChance)) * e.scale);
     look->stretch = ValueOf(kind.stretch, time, particle->stretchChance);
     look->angle = particle->angle;
 
     Particle* old = PoolsOf(e).particles.Find(particle->fadesFrom);
     ParticleLook was;
     if (!old || !Particle_ValuesNow(old, &was)) return true;
-    const float part = static_cast<float>(static_cast<double>(particle->age) / (old->fadeTime - 1));
+    const float part = static_cast<float>(static_cast<Real>(particle->age) / (old->fadeTime - 1));
     for (int i = 0; i < 4; ++i) look->colour[i] = Between(was.colour[i], was.hasColour[i], look->colour[i], look->hasColour[i], part);
     look->scale = Between(was.scale, was.hasScale, look->scale, look->hasScale, part);
     look->stretch = Between(was.stretch, was.hasStretch, look->stretch, look->hasStretch, part);

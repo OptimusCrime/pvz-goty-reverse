@@ -82,7 +82,7 @@ struct ImageFont : Font {
     bool allLayers;                // whatever tags they ask for
     bool activeValid;
     Chain<ActiveFontLayer> active;
-    double scale;
+    Real scale;
     bool whitePictures;            // scaled pictures keep only their alpha
 };
 static_assert(In32Bits(offsetof(ImageFont, active) == 0x38 && offsetof(ImageFont, scale) == 0x58 && sizeof(ImageFont) == 0x68));

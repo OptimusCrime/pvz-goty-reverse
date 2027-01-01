@@ -23,8 +23,8 @@ void Reanim_AttachTo(Animation* child, Animation* owner, const char* track);
 Animation* Reanim_FindInside(Animation* animation, int kind);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
-struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
-inline double CreditTimer_GetDuration(void* timer) { return Same<double>(PerfTimer_GetDuration, timer); }
+struct Stopwatch; Real PerfTimer_GetDuration(Stopwatch* watch);
+inline Real CreditTimer_GetDuration(void* timer) { return Same<Real>(PerfTimer_GetDuration, timer); }
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 inline void CreditTimer_Start(void* timer) { return Same<void>(PerfTimer_Start, timer); }
 void Credits_LoadStep(CreditScreen* screen);
@@ -42,8 +42,8 @@ constexpr float kSinceFirst[] = {2, 400, 785};  // the first frames of the scene
 int SongTimeOf(int scene) { return scene == kSecond ? kSecondBegins : scene == kThird ? kThirdBegins : 0; }
 
 // Where in the song's file a frame of a scene lies: from the last of these on, one frame is so many samples further.
-constexpr double kPerFrame = 12142.0;
-struct SongPart { double from, place; };
+constexpr Real kPerFrame = 12142.0;
+struct SongPart { Real from, place; };
 constexpr SongPart kFirstParts[] = {{368, 4634474}, {340, 4280738}, {304, 3825710}, {272, 3421764}, {144, 1805688}, {128, 1603662}, {0, 0}};
 constexpr SongPart kSecondParts[] = {{320, 9069118}, {248, 8159850}, {188, 7401454}, {124, 6593548}, {0, 5026370}};
 constexpr SongPart kThirdParts[] = {{240, 12897822}, {216, 12594510}, {124, 11434414}, {0, 9864866}};
@@ -87,25 +87,25 @@ REPLACE_VOID(0x43C210, 4, Credits_Pause, s0)
 // The entry the song is at, the next one, and how far it is between them. In scene 3 none.
 void Credits_FindEntry(CreditScreen* screen, const CreditEntry** from, const CreditEntry** to, float* share) {
     const Animation* const stage = AnimationOf(screen);
-    float frame = static_cast<float>(static_cast<double>(FramesOf(stage)) * stage->at - 1.0);
+    float frame = static_cast<float>(static_cast<Real>(FramesOf(stage)) * stage->at - 1.0);
     if (screen->scene < kFirst || screen->scene > kThird) {
         *to = nullptr;
         *share = 0;
         *from = nullptr;
         return;
     }
-    frame = static_cast<float>(static_cast<double>(frame) + kSinceFirst[screen->scene]);
+    frame = static_cast<float>(static_cast<Real>(frame) + kSinceFirst[screen->scene]);
     if (g_creditEntries[0].frame > frame) {
         *to = g_creditEntries;
         *from = nullptr;
-        *share = static_cast<float>(static_cast<double>(frame) / g_creditEntries[0].frame);
+        *share = static_cast<float>(static_cast<Real>(frame) / g_creditEntries[0].frame);
         return;
     }
     for (const CreditEntry* next = g_creditEntries + 1; next < g_creditEntries + kEntries; ++next) {
         if (!(next->frame > frame)) continue;
         *from = next - 1;
         *to = next;
-        *share = static_cast<float>((static_cast<double>(frame) - next[-1].frame) / (static_cast<double>(next->frame) - next[-1].frame));
+        *share = static_cast<float>((static_cast<Real>(frame) - next[-1].frame) / (static_cast<Real>(next->frame) - next[-1].frame));
         return;
     }
     *from = g_creditEntries + kEntries - 1;
@@ -165,7 +165,7 @@ void Credits_StartBlink(CreditScreen* screen) {
     if (!singer) return;
     if (screen->scene == kThird) {
         const float step = static_cast<float>(1.0 / (FramesOf(stage) - 1));
-        if (step * 200.0 < stage->at) return;
+        if (step * 200.0_r < stage->at) return;
     }
     Animation* const blink = Reanim_AddToPool(app->effects->animations, kSinger, 0, 0, 0);
     Reanim_SetPart(blink, "anim_blink");
@@ -183,14 +183,14 @@ void Credits_UpdateMusicTime(CreditScreen* screen, int scene, float frame) {
     Effects_FreeAll(screen->app->effects);
     Animation* const stage = Credits_PlayScene(scene == kNames ? 3 : scene + 1, screen);
     const float step = static_cast<float>(1.0 / (FramesOf(stage) - 1));
-    int place = Whole(frame * kPerFrame), time = Whole(frame * 1000.0 / 7.0);
+    int place = Whole(frame * kPerFrame), time = Whole(frame * 1000.0_r / 7.0_r);
     if (scene == kFirst) place = PlaceIn(kFirstParts, frame);
     else if (scene == kSecond) { place = PlaceIn(kSecondParts, frame); time += kSecondBegins; }
     else if (scene == kThird) { place = PlaceIn(kThirdParts, frame); time += kThirdBegins; }
     else if (scene == kNames) { place = kNamesPlace; time += kNamesBegin; }
     constexpr std::uint32_t kFullLow = 0, kFullHigh = 0x3FF00000;  // 1.0
     Tune_Start(screen->app->music, 4, place - kSamplesEarly, kFullLow, kFullHigh);
-    stage->at = scene == kNames ? 1 : static_cast<float>(static_cast<double>(step) * frame);
+    stage->at = scene == kNames ? 1 : static_cast<float>(static_cast<Real>(step) * frame);
     screen->scene = scene;
     Credits_SetClock(screen->timer, time);
 }
@@ -215,11 +215,11 @@ void CreditScreen_Update(CreditScreen* screen) {
     else if (screen->scene == kNames) {
         Credits_Update(screen);
         screen->scroll = static_cast<float>(screen->scroll - 0.25);
-        if (-(screen->length + 120.0) > screen->scroll) screen->scroll = static_cast<float>(screen->toMenu->place.y - 50);
+        if (-(screen->length + 120.0_r) > screen->scroll) screen->scroll = static_cast<float>(screen->toMenu->place.y - 50);
     } else if (screen->updates > 1) {
         const Animation* const stage = AnimationOf(screen);
         const int played = Whole(CreditTimer_GetDuration(screen->timer));
-        const int shown = Whole(static_cast<double>(FramesOf(stage)) * stage->at / stage->rate * 1000.0) + SongTimeOf(screen->scene);
+        const int shown = Whole(static_cast<Real>(FramesOf(stage)) * stage->at / stage->rate * 1000.0) + SongTimeOf(screen->scene);
         const int behind = played - shown;
         int steps = (behind + kPerStep / 2) / kPerStep;
         if (behind > kTooLate) {

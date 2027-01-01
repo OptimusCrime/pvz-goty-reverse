@@ -30,7 +30,7 @@ struct CreditScreen : Widget {
     int timer[6];                             // 0xe0
     bool everyUpdate;                         // 0xf8: one step an update, whatever the song says
     bool halted;                              // 0xf9
-    double volumeBefore;                      // 0x100: of the music, put back at the end
+    Real volumeBefore;                      // 0x100: of the music, put back at the end
     bool loadingBegun;                        // 0x108
     int loadedBefore;                         // 0x10c
     float scroll;                             // 0x110

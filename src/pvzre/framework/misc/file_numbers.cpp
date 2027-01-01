@@ -17,7 +17,7 @@ struct Random {
 namespace {
 constexpr int kShift = 397, kUsualSeed = 4357;
 constexpr std::uint32_t kUpperBit = 0x80000000, kLowerBits = 0x7FFFFFFF, kTurn = 0x9908B0DF;
-constexpr double kHighest = 2147483647.0;
+constexpr Real kHighest = 2147483647.0;
 constexpr GamePlace<Random> g_random{0x7E2E00};
 int& g_randomForbidden = GameVariable<int>(0x731D70);  // counted, never asked for
 
@@ -133,7 +133,7 @@ std::int64_t PerfTimer_MeasureCPUSpeed() {
 REPLACE(0x5FCBC0, 0, PerfTimer_MeasureCPUSpeed, eax)
 
 // Time between two moments in milliseconds.
-struct Stopwatch { std::int64_t started; double duration; bool runs; };
+struct Stopwatch { std::int64_t started; Real duration; bool runs; };
 namespace {
 std::int64_t& g_processorSpeed = GameVariable<std::int64_t>(0x731D58);
 }  // namespace
@@ -148,7 +148,7 @@ void PerfTimer_CalcDuration(Stopwatch* watch) {
     std::int64_t now, perSecond;
     windows::Call<int>(windows::kCounter, &now);
     windows::Call<int>(windows::kCounterRate, &perSecond);
-    watch->duration = static_cast<double>((now - watch->started) * 1000) / static_cast<double>(perSecond);
+    watch->duration = static_cast<Real>((now - watch->started) * 1000) / static_cast<Real>(perSecond);
 }
 REPLACE_VOID(0x5FCCC0, 0, PerfTimer_CalcDuration, ecx)
 void PerfTimer_Start(Stopwatch* watch) { watch->runs = true; windows::Call<int>(windows::kCounter, &watch->started); }
@@ -159,7 +159,7 @@ void PerfTimer_Stop(Stopwatch* watch) {
     watch->runs = false;
 }
 REPLACE_VOID(0x5FCD40, 0, PerfTimer_Stop, ecx)
-double PerfTimer_GetDuration(Stopwatch* watch) {
+Real PerfTimer_GetDuration(Stopwatch* watch) {
     if (watch->runs) PerfTimer_CalcDuration(watch);
     return watch->duration;
 }

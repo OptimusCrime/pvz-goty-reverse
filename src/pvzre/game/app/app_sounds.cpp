@@ -1,5 +1,6 @@
 // The sounds: eight places for each kind (re/music.md).
 #include "framework/tables/sound_tables.h"
+#include "framework/sound/sound_shared.h"
 #include "game/app/app_originals.h"
 #include "replay/seams.h"
 
@@ -15,12 +16,12 @@ bool StillPlays(const SoundPlace& place) {
     return CallVirtual(place.playing, &VoiceTable::IsPlaying);
 }
 // The system's own buffer of a sound, which knows the place where it plays; null when there is none.
-void* BufferOf(const SoundPlace& place) { return FieldAt<void*>(place.playing, 0xC); }
+void* BufferOf(const SoundPlace& place) { return static_cast<const Voice*>(place.playing)->buffer; }
 void PlayNow(void* sound, const SoundKind& kind) { CallVirtual(sound, &VoiceTable::Play, static_cast<int>(static_cast<bool>(kind.flags & kRepeats)), false); }
 // As loud as the player's setting; the setting is relative to the loudest the program can be.
 void SetVolume(void* sound) {
     const App* const app = g_newRecordsApp;
-    CallVirtual(sound, &VoiceTable::SetVolume, app->soundVolume < static_cast<double>(1e-6f) ? 0.0 : app->musicVolume / app->soundVolume);
+    CallVirtual(sound, &VoiceTable::SetVolume, app->soundVolume < static_cast<Real>(1e-6f) ? 0.0_r : Real(app->musicVolume) / app->soundVolume);
 }
 }  // namespace
 
@@ -125,7 +126,7 @@ void Sound_Play(SoundVoices* sounds, int kind, float pitch) {
     free->playing = sound;
     free->uses = 1;
     free->startedAt = g_newRecordsApp->updates;
-    if (pitch != 0) CallVirtual(sound, &VoiceTable::AdjustPitch, static_cast<double>(pitch));
+    if (pitch != 0) CallVirtual(sound, &VoiceTable::AdjustPitch, static_cast<Real>(pitch));
     if (how.flags & kFollowsVolume) SetVolume(sound);
     PlayNow(sound, how);
 }

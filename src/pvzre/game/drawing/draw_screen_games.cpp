@@ -63,7 +63,7 @@ void DrawName(ChallengeScreen* screen, Graphics* g, const Text& name, bool disab
     line(*String_Part(&lower, &name, first + 1, second), 102);
 }
 
-void DrawLock(Graphics* g, void* picture, double x, double y) {
+void DrawLock(Graphics* g, void* picture, Real x, Real y) {
     constexpr float kSize = 0.7f;
     Image_DrawScaled(picture, g, static_cast<float>(x), static_cast<float>(y), kSize, kSize);
 }
@@ -75,7 +75,7 @@ void DrawOpeningLock(ChallengeScreen* screen, Graphics* g, int x, int y) {
         Graphics_SetColorizeImages(g, true);
         picture = g_openLockPicture;
     }
-    DrawLock(g, picture, x + 24.0 + screen->shakeX, y + 9.0 + screen->shakeY);
+    DrawLock(g, picture, x + 24.0_r + screen->shakeX, y + 9.0_r + screen->shakeY);
     Graphics_SetColorizeImages(g, false);
 }
 
@@ -137,7 +137,7 @@ void ChallengeScreen_DrawButton(ChallengeScreen* screen, Graphics* g, int row) {
     const int record = screen->app->player->best[row + 1];
     if (row == screen->unlocked) DrawOpeningLock(screen, g, x, y);
     else if (record > 0) DrawRecord(screen, g, row, record, x, y);
-    else if (button->disabled) DrawLock(g, g_lockPicture, x + 24.0, y + 9.0);
+    else if (button->disabled) DrawLock(g, g_lockPicture, x + 24.0_r, y + 9.0_r);
 }
 REPLACE_VOID(0x432650, 12, ChallengeScreen_DrawButton, s0, s1, s2)
 

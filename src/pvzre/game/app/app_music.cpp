@@ -38,7 +38,7 @@ PieceNode& FileOf(Music* music, int number) {
     return found == end || number < found->number ? *end : *found;
 }
 // Starts one copy of a tune at a place of the score with the channels that belong to it; a recording is started as it is.
-void StartCopy(Music* music, int copy, int order, double volume) {
+void StartCopy(Music* music, int copy, int order, Real volume) {
     PieceNode& node = FileOf(music, copy);
     if (node.isHead) return;
     Piece& file = node.piece;
@@ -60,10 +60,10 @@ void Silence(Music* music, int copy) { CallVirtual(music->output, &MusicTable::S
 int Tune_Handle(Music* music, int copy) { return FileOf(music, copy).piece.module; }
 REPLACE(0x460E80, 4, Tune_Handle, s0, eax)
 
-// The volume comes as the two halves of a double.
+// The volume comes as the two halves of a Real.
 void Tune_Start(Music* music, int copy, int order, std::uint32_t volumeLow, std::uint32_t volumeHigh) {
     const std::uint64_t both = static_cast<std::uint64_t>(volumeHigh) << 32 | volumeLow;
-    StartCopy(music, copy, order, *reinterpret_cast<const double*>(&both));
+    StartCopy(music, copy, order, *reinterpret_cast<const Real*>(&both));
 }
 REPLACE_VOID(0x460EE0, 16, Tune_Start, s0, ebx, s1, s2, s3)
 

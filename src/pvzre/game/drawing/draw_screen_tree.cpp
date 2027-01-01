@@ -2,6 +2,7 @@
 #include "framework/tables/font_tables.h"
 #include "framework/widgets/widget_records.h"
 #include "framework/misc/text_print.h"
+#include "framework/graphics/graphics_shared.h"
 #include "game/drawing/draw_screens.h"
 
 namespace pvzre {
@@ -43,7 +44,7 @@ void DrawWords(Challenge* tree, Graphics* g, int height) {
 float NumberSize(int time) {
     const float part = static_cast<float>((time - 55) / -35.0);
     if (part <= 0 || part >= 1) return 1;
-    return static_cast<float>(Curve_Triangle(part) * 0.20000004768371582 + 1.0);
+    return static_cast<float>(Curve_Triangle(part) * 0.20000004768371582_r + 1.0_r);
 }
 void DrawHeight(Graphics* g, int height, float size) {
     MadeText line;
@@ -52,8 +53,8 @@ void DrawHeight(Graphics* g, int height, float size) {
         Text_ReplaceNumber(&line, &pattern, GameText(0x6ED2C0), height);
     }
     const int letters = CallVirtual(PictureAt(kFigureFont), &FontTable::StringWidth, &line);
-    const float width = static_cast<float>(static_cast<double>(letters) * size), tall = static_cast<float>(static_cast<double>(size) * FieldAt<int>(PictureAt(kFigureFont), 4));
-    const float matrix[9] = {size, 0, static_cast<float>(400.0 - width * 0.5), 0, size, static_cast<float>(tall * 0.5 + 20.0), 0, 0, 1};
+    const float width = static_cast<float>(static_cast<Real>(letters) * size), tall = static_cast<float>(static_cast<Real>(size) * static_cast<const graphics::Font*>(PictureAt(kFigureFont))->ascent);
+    const float matrix[9] = {size, 0, static_cast<float>(400.0_r - width * 0.5_r), 0, size, static_cast<float>(tall * 0.5_r + 20.0_r), 0, 0, 1};
     const Colour white{kFull, kFull, kFull, kFull};
     Text_DrawWithTransform(&line, g, static_cast<graphics::ImageFont*>(PictureAt(kFigureFont)), matrix, &white);
 }

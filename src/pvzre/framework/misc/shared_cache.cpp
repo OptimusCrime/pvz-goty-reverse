@@ -43,7 +43,7 @@ enum WindowsFunction : std::uintptr_t {
     kEnter = 0x6D50E4, kLeave = 0x6D50D4, kNameMessage = 0x6D5368
 };
 template <class Result, class... Arguments> Result Windows(WindowsFunction function, Arguments... arguments) {
-    return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...);
+    return CallLibrary<Result>(pvzre::WindowsFunction(function), 0, arguments...);
 }
 constexpr int kEverything = 0xF001F;
 void* MakeShared(const char* name, int size) {

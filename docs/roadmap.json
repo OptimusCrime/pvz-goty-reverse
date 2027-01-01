@@ -29,6 +29,7 @@
   {"title":"Replay it exactly","status":"done","detail":"With the original's functions and with ours, every checksum after every update is the same (`docs/replaying.md`)."}]},
  {"name":"A program of its own","milestones":[
   {"title":"Standalone program","status":"current","detail":"Plays all 44 recorded levels and modes exactly like the original, without one of its instructions; needs your own copy of the game and a running Steam that says you own it."},
-  {"title":"macOS and 64 bits","status":"planned","detail":"Without the parts that only work on 32-bit Windows."}]},
+  {"title":"64 bits, detached from the original exe","status":"current","detail":"A 64-bit program plays the recorded levels and modes exactly like the original; its music is still silent and Direct3D is missing (`docs/64bit_plan.md`)."},
+  {"title":"macOS","status":"planned","detail":"Window, drawing and sound without the parts that only Windows has."}]},
  {"name":"Something new","milestones":[
   {"title":"New modes and new plants","status":"planned","detail":"Only after the whole game is rewritten and stands on its own."}]}]}

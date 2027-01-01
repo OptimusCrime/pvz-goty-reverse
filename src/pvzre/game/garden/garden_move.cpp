@@ -38,7 +38,7 @@ float ZenGarden_PlantOffset(PlantKind type, float size) {
         case K::Plantern: low = -1; break;
         default: break;
     }
-    return static_cast<float>(static_cast<double>(low) * size - low + fixed);
+    return static_cast<float>(static_cast<Real>(low) * size - low + fixed);
 }
 REPLACE_VOID(0x52E3B0, 4, ZenGarden_PlantOffset, eax, s0)
 
@@ -104,7 +104,7 @@ void ZenGarden_MovePlant(Garden* garden, Plant* plant, int column, int row) {
     Particles* own = garden->app->effects->particles->systems.Find(plant->particles);
     if (own && own->emitterCount != 0) {
         const Emitter& first = own->pools->emitters.block[own->firstEmitter->id & 0xFFFF];
-        ParticleSystem_SetPosition(own, static_cast<float>(static_cast<double>(first.x) + right), static_cast<float>(static_cast<double>(first.y) + down));
+        ParticleSystem_SetPosition(own, static_cast<float>(static_cast<Real>(first.x) + right), static_cast<float>(static_cast<Real>(first.y) + down));
     }
     PottedPlant& pot = PotOf(garden, plant);
     pot.column = column;

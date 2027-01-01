@@ -108,7 +108,7 @@ void MoveGrass(MainMenu* menu, Animation* body) {
     Animation* const grass = AnimationOf(menu, menu->grass);
     Reanim_Update(grass);
     const AnimationFrame ground = PlaceOf(body, g_menuRight);
-    grass->moveX = static_cast<float>(menu->place.x + 800 + static_cast<double>(ground.x) - 71.0);
+    grass->moveX = static_cast<float>(menu->place.x + 800 + static_cast<Real>(ground.x) - 71.0);
     grass->moveY = static_cast<float>(ground.y - 41.0);
     if (--menu->grassPause != 0) return;
     const float rate = RandomFloatBelow(9) + 3.0f;
@@ -261,7 +261,7 @@ void MainMenu_MouseDown(MainMenu* menu, int x, int y, int clicks) {
         if (animation->rate > 0) continue;
         const float fromX = static_cast<float>(x), fromY = static_cast<float>(y);
         const float square = (fromX - g_menuFlowers[flower].x) * (fromX - g_menuFlowers[flower].x) + (fromY - g_menuFlowers[flower].y) * (fromY - g_menuFlowers[flower].y);
-        if (static_cast<float>(std::sqrt(static_cast<double>(square))) >= 20) continue;
+        if (static_cast<float>(std::sqrt(static_cast<Real>(square))) >= 20) continue;
         animation->rate = 24;
         PlayGroup(*app, 25);
     }
@@ -271,8 +271,7 @@ REPLACE_VOID(0x450960, 12, MainMenu_MouseDown, ecx, s0, s1, s2)
 
 // The buttons tell another part of the menu.
 namespace {
-constexpr int kListener = 0xA0;
-MainMenu* MenuOf(void* listener) { return reinterpret_cast<MainMenu*>(static_cast<char*>(listener) - kListener); }
+MainMenu* MenuOf(void* listener) { return reinterpret_cast<MainMenu*>(static_cast<char*>(listener) - offsetof(MainMenu, buttonListener)); }
 bool IsLocked(const MainMenu* menu, int button) {
     return (button == kGames && menu->gamesLocked) || (button == kPuzzles && menu->puzzlesLocked) || (button == kSurvival && menu->survivalLocked);
 }

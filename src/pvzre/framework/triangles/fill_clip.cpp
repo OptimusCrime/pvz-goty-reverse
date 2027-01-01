@@ -10,10 +10,10 @@ inline constexpr GamePlace<Corner> g_fillMadeCorners{0x731738};
 namespace {
 std::uint32_t Between(std::uint32_t from, std::uint32_t to, int shift, float part) {
     const int start = from >> shift & 255;
-    return static_cast<std::uint32_t>(CutToWhole(static_cast<double>(static_cast<int>(to >> shift & 255) - start) * part + start));
+    return static_cast<std::uint32_t>(CutToWhole(static_cast<Real>(static_cast<int>(to >> shift & 255) - start) * part + start));
 }
 void CutAt(Corner* out, const Corner* to, const Corner* from, float part) {
-    const auto between = [part](float a, float b) { return static_cast<float>((static_cast<double>(b) - a) * part + a); };
+    const auto between = [part](float a, float b) { return static_cast<float>((static_cast<Real>(b) - a) * part + a); };
     out->x = between(from->x, to->x);
     out->y = between(from->y, to->y);
     out->u = between(from->u, to->u);
@@ -44,12 +44,12 @@ template <class Outside> int Clip(Corner** in, Corner** out, float at, Cut cut, 
 }  // namespace
 
 void Software_CutAtX(Corner* out, const Corner* to, const Corner* from, float at) {
-    CutAt(out, to, from, static_cast<float>((static_cast<double>(at) - from->x) / (static_cast<double>(to->x) - from->x)));
+    CutAt(out, to, from, static_cast<float>((static_cast<Real>(at) - from->x) / (static_cast<Real>(to->x) - from->x)));
 }
 REPLACE_VOID(0x63E670, 0, Software_CutAtX, s0, s1, s2, s3)
 
 void Software_CutAtY(Corner* out, const Corner* to, const Corner* from, float at) {
-    CutAt(out, to, from, static_cast<float>((static_cast<double>(at) - from->y) / (static_cast<double>(to->y) - from->y)));
+    CutAt(out, to, from, static_cast<float>((static_cast<Real>(at) - from->y) / (static_cast<Real>(to->y) - from->y)));
 }
 REPLACE_VOID(0x63E820, 0, Software_CutAtY, s0, s1, s2, s3)
 

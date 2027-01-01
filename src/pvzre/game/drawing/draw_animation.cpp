@@ -18,17 +18,17 @@ void Triangles_AddPicture(const Rect* clip, Triangles* triangles, Graphics* g, v
 void* Filter_GetPicture(int kind, void* picture);
 
 namespace {
-constexpr double kHalf = 0.5;
+constexpr Real kHalf = 0.5;
 constexpr int kWhitened = 2, kNoFilter = -1;
 struct FileOfKind { const char* name; int unused; int flags; };
 
 AtlasEntry* CellOfNumber(void* atlas, void* number) {
     constexpr int kHighestNumber = 1000;
-    const int n = static_cast<int>(reinterpret_cast<std::intptr_t>(number));
+    const auto n = reinterpret_cast<std::intptr_t>(number);  // whole: half an address may look like a small number
     return atlas && n != 0 && n <= kHighestNumber ? &static_cast<AnimationAtlas*>(atlas)->entries[n - 1] : nullptr;
 }
 AnimationFrame NothingSet() { return {kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, nullptr, nullptr, names::emptyText}; }
-void AddTo(float& to, double value) { to = static_cast<float>(value + to); }
+void AddTo(float& to, Real value) { to = static_cast<float>(value + to); }
 int AscentOf(void* font) { return static_cast<const int*>(font)[1]; }
 bool HasText(const AnimationFrame& frame) { return frame.font && *frame.text; }
 }  // namespace
@@ -63,15 +63,15 @@ void Animation_DrawPicture(Animation* animation, const Rect* part, const float* 
     const bool plain = !App_Is3D(g_newRecordsApp) && (file.flags & kCopiedWhenPlain) && AlmostEqual(matrix[1], 0) && AlmostEqual(matrix[3], 0) && 0 < matrix[0] && 0 < matrix[4] && SameColour(*colour, g_white);
     if (!plain) return Image_DrawTransformed(picture, g, part, matrix, clip, colour, mode);
     const float scaleX = matrix[0], scaleY = matrix[4];
-    const int x = Rounded(static_cast<float>(matrix[2] - static_cast<double>(part->width) * scaleX * kHalf));
-    const int y = Rounded(static_cast<float>(matrix[5] - static_cast<double>(part->height) * scaleY * kHalf));
+    const int x = Rounded(static_cast<float>(matrix[2] - static_cast<Real>(part->width) * scaleX * kHalf));
+    const int y = Rounded(static_cast<float>(matrix[5] - static_cast<Real>(part->height) * scaleY * kHalf));
     const int modeBefore = Graphics_GetDrawMode(g);
     Graphics_SetDrawMode(g, mode);
     const Rect clipBefore = ClipOf(*g);
     Graphics_SetClipRectOf(g, clip);
     if (AlmostEqual(scaleX, 1) && AlmostEqual(scaleY, 1)) Graphics_DrawImagePart(g, picture, x, y, part);
     else {
-        const Rect to{x, y, Rounded(static_cast<float>(static_cast<double>(part->width) * scaleX)), Rounded(static_cast<float>(static_cast<double>(part->height) * scaleY))};
+        const Rect to{x, y, Rounded(static_cast<float>(static_cast<Real>(part->width) * scaleX)), Rounded(static_cast<float>(static_cast<Real>(part->height) * scaleY))};
         Graphics_DrawImagePartStretched(g, picture, &to, part);
     }
     Graphics_SetDrawMode(g, modeBefore);
@@ -90,7 +90,7 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
     Colour colour{track.colour[0], track.colour[1], track.colour[2], track.colour[3]};
     if (!track.ownColour) colour = Mixed(*reinterpret_cast<const Colour*>(animation->tint), colour);
     if (IsTinted(*g)) colour = Mixed(ColourOf(*g), colour);
-    const int alpha = ToByte(Rounded(static_cast<float>(static_cast<double>(colour.alpha) * frame.alpha)));
+    const int alpha = ToByte(Rounded(static_cast<float>(static_cast<Real>(colour.alpha) * frame.alpha)));
     if (alpha <= 0) return false;
     colour.alpha = alpha;
     Colour added{0, 0, 0, kFull}, overlay{0, 0, 0, kFull};
@@ -125,7 +125,7 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
     Reanim_InterpolateTrack(&frame, now);
     Matrix_Multiply(matrix, now, matrix);
     Matrix_Multiply(matrix, animation->matrix, matrix);
-    const float moveX = static_cast<float>(static_cast<double>(track.shakenX) + g->x - kHalf), moveY = static_cast<float>(static_cast<double>(track.shakenY) + g->y - kHalf);
+    const float moveX = static_cast<float>(static_cast<Real>(track.shakenX) + g->x - kHalf), moveY = static_cast<float>(static_cast<Real>(track.shakenY) + g->y - kHalf);
     AddTo(matrix[2], moveX);
     AddTo(matrix[5], moveY);
 

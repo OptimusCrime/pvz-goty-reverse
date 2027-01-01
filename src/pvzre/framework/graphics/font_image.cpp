@@ -40,8 +40,8 @@ void Finish(ImageFont* font) {
 }
 
 // By the size of a letter's width; half and a bit more is rounded away from nothing.
-int Rounded(double value) {
-    constexpr double kHalf = 0.501;
+int Rounded(Real value) {
+    constexpr Real kHalf = 0.501;
     return static_cast<int>(value < 0 ? value - kHalf : value + kHalf);
 }
 }  // namespace
@@ -123,7 +123,7 @@ REPLACE(0x5A93E0, 4, ImageFont_StringWidth, ecx, s0)
 // The widest of its layers, with the distance to the letter before.
 int ImageFont_CharWidthKern(ImageFont* font, char letter, char before) {
     CallVirtual(font, &ImageFontTable::Prepare);
-    const double size = font->pointSize * font->scale;
+    const Real size = font->pointSize * font->scale;
     letter = static_cast<char>(ImageFont_GetMappedChar(font, letter));
     if (before) before = static_cast<char>(ImageFont_GetMappedChar(font, before));
     int widest = 0;
@@ -151,7 +151,7 @@ void ImageFont_SetPointSize(ImageFont* font, int pointSize) {
 }
 REPLACE_VOID(0x5AA300, 4, ImageFont_SetPointSize, ecx, s0)
 
-void ImageFont_SetScale(ImageFont* font, double scale) {
+void ImageFont_SetScale(ImageFont* font, Real scale) {
     font->scale = scale;
     font->activeValid = false;
 }

@@ -45,7 +45,7 @@ void Zombie_UpdateFalling(Zombie* zombie) {
         if (height >= 0) { height = 0; zombie->heightKind = HeightKind::Ground; zombie->inWater = false; }
     } else if (zombie->heightKind == HeightKind::Sinks) {
         height = static_cast<float>(height - 1.0);
-        const float deepest = static_cast<float>(static_cast<int>(static_cast<double>(zombie->size) * -40.0));
+        const float deepest = static_cast<float>(static_cast<int>(static_cast<Real>(zombie->size) * -40.0));
         if (height <= deepest) { height = deepest; zombie->heightKind = HeightKind::Ground; Zombie_ChooseWalkAnimation(zombie, 0); }
     } else if (zombie->heightKind == HeightKind::PulledUnder) height = static_cast<float>(height - 1.0);
 }
@@ -62,7 +62,7 @@ REPLACE_VOID(0x53E020, 0, Zombie_UpdateFallingBodies, esi)
 // Up as long as there is a ladder on its square, then it falls on the other side.
 void Zombie_ClimbLadder(Zombie* zombie) {
     const float climbed = zombie->raised ? static_cast<float>(zombie->height - 30.0) : zombie->height;
-    const int column = Board_PixelToColumnMin0(zombie->board, static_cast<int>(zombie->place.x + 5 + climbed * 0.5), zombie->place.y);
+    const int column = Board_PixelToColumnMin0(zombie->board, static_cast<int>(zombie->place.x + 5 + climbed * 0.5_r), zombie->place.y);
     if (!Board_GridItemAt(zombie->board, ItemKind::Ladder, column, zombie->row)) { zombie->heightKind = HeightKind::Falls; return; }
     zombie->height = static_cast<float>(zombie->height + 0.800000011920929);
     if (zombie->speed < 0.5) zombie->x = static_cast<float>(zombie->x - 0.5);
@@ -83,8 +83,8 @@ Rect* Zombie_HitBox(Rect* box, Zombie* zombie) {
     BodyPlace at;
     Zombie_PlaceEffects(&at, zombie);
     box->x += zombie->place.x;
-    box->y += static_cast<int>(static_cast<double>(zombie->place.y) + at.bodyY);
-    if (at.clip > -100) box->height = static_cast<int>(static_cast<double>(box->height) - at.clip);
+    box->y += static_cast<int>(static_cast<Real>(zombie->place.y) + at.bodyY);
+    if (at.clip > -100) box->height = static_cast<int>(static_cast<Real>(box->height) - at.clip);
     return box;
 }
 REPLACE(0x546B80, 0, Zombie_HitBox, edi, ebx)
@@ -96,8 +96,8 @@ Rect* Zombie_BiteBox(Rect* box, Zombie* zombie) {
     BodyPlace at;
     Zombie_PlaceEffects(&at, zombie);
     box->x += zombie->place.x;
-    box->y += static_cast<int>(static_cast<double>(zombie->place.y) + at.bodyY);
-    if (at.clip > -100) box->height = static_cast<int>(static_cast<double>(box->height) - at.clip);
+    box->y += static_cast<int>(static_cast<Real>(zombie->place.y) + at.bodyY);
+    if (at.clip > -100) box->height = static_cast<int>(static_cast<Real>(box->height) - at.clip);
     return box;
 }
 REPLACE(0x546C10, 0, Zombie_BiteBox, edi, ebx)
@@ -139,8 +139,8 @@ float Zombie_XAfter(Zombie* zombie, float updates) {
     if (Zombie_SpeedNow(zombie)) speed = 0;
     Rect box;
     Zombie_HitBox(&box, zombie);
-    const float way = static_cast<float>(static_cast<double>(speed) * updates);
-    return static_cast<float>(static_cast<double>(box.x + box.width / 2) - way);
+    const float way = static_cast<float>(static_cast<Real>(speed) * updates);
+    return static_cast<float>(static_cast<Real>(box.x + box.width / 2) - way);
 }
 REPLACE_VOID(0x53EF80, 4, Zombie_XAfter, eax, s0)
 

@@ -74,7 +74,7 @@ void GridItem_UpdatePortal(GridItem* gate) {
     if (a.loop != 3 || a.loops <= 0) return;
     Play(a, "anim_pulse", 0, 12);
     const bool square = gate->type == ItemKind::SquareGate;
-    float x = static_cast<float>(gate->column * 80.0 + 13.0), y = static_cast<float>(Board_ColumnToPixelY(gate->board, 0, gate->row) - 39.0);
+    float x = static_cast<float>(gate->column * 80.0_r + 13.0_r), y = static_cast<float>(Board_ColumnToPixelY(gate->board, 0, gate->row) - 39.0_r);
     if (square) {
         x = static_cast<float>(x - 8.0);
         y = static_cast<float>(y + 15.0);

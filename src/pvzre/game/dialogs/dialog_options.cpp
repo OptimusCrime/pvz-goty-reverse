@@ -11,7 +11,7 @@
 #include "game/tables/our_dialog_tables.h"
 
 namespace pvzre {  // written elsewhere
-struct Program; double SexyAppBase_GetDouble(Program* program, const Text* name, double otherwise);
+struct Program; Real SexyAppBase_GetDouble(Program* program, const Text* name, Real otherwise);
 }  // namespace pvzre
 
 namespace pvzre {
@@ -19,7 +19,7 @@ struct SliderListener; struct BoxListener;
 Checkbox* Checkbox_Make(int id, void* listener, bool checked);
 Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener);
 PictureButton* PictureButton_Make(int id, void* listener, const Text* text, void* font, Picture* over, Picture* picture, Picture* down);
-inline double App_GetNumber(App* app, const Text* name, double otherwise) { return SexyAppBase_GetDouble(reinterpret_cast<Program*>(app), name, otherwise); }
+inline Real App_GetNumber(App* app, const Text* name, Real otherwise) { return SexyAppBase_GetDouble(reinterpret_cast<Program*>(app), name, otherwise); }
 bool App_LevelRuns(Board* board);
 bool Intro_IsNextRound(Intro* intro);
 bool App_ApplyOptions(App* app);
@@ -37,7 +37,7 @@ namespace {
 static_assert(In32Bits(offsetof(OptionsDialog, music) == 0x178 && offsetof(OptionsDialog, back) == 0x194 && offsetof(OptionsDialog, lower) == 0x1A0));
 constexpr int kAlmanac = 0, kMenu = 1, kRestart = 2, kMusic = 4, kSounds = 5, kWholeScreen = 6, kByCard = 7;
 constexpr int kNoWindow = 10, kNoCard = 16, kAskRestart = 23;
-constexpr double kLoudest = 0.65f;   // for sounds
+constexpr Real kLoudest = 0.65f;   // for sounds
 VARIABLE(Picture*, g_optionsFrame, 0x72ED7C)
 VARIABLE(void*, g_optionsFont, 0x72ED50)
 VARIABLE(Picture*, g_sliderSlot, 0x72F4C4)
@@ -132,7 +132,7 @@ void* OptionsDialog_Construct(void* place, App* app, bool fromMenu) {
     dialog->back = NewBack(dialog);
     dialog->music = NewSlider(dialog, kMusic);
     const float volume = static_cast<float>(CallVirtual(app, &ProgramTable::GetMusicVolume));
-    CallVirtual(dialog->music, &SliderTable::SetValue, static_cast<double>(volume > 1 ? 1 : volume < 0 ? 0 : volume));
+    CallVirtual(dialog->music, &SliderTable::SetValue, static_cast<Real>(volume > 1 ? 1 : volume < 0 ? 0 : volume));
     dialog->sounds = NewSlider(dialog, kSounds);
     CallVirtual(dialog->sounds, &SliderTable::SetValue, CallVirtual(app, &ProgramTable::GetSfxVolume) / kLoudest);
     dialog->wholeScreen = Checkbox_Make(kWholeScreen, &dialog->boxListener, !app->windowed);
@@ -203,7 +203,7 @@ void OptionsDialog_Draw(OptionsDialog* dialog, Graphics* g) {
 }
 REPLACE_VOID(0x462E30, 4, OptionsDialog_Draw, ecx, s0)
 
-void OptionsDialog_SliderMoved(SliderListener* sliderPart, int slider, double value) {
+void OptionsDialog_SliderMoved(SliderListener* sliderPart, int slider, Real value) {
     OptionsDialog* const dialog = From(sliderPart, offsetof(OptionsDialog, sliderListener));
     if (slider == kMusic) {
         CallVirtual(dialog->app, &ProgramTable::SetMusicVolume, value);

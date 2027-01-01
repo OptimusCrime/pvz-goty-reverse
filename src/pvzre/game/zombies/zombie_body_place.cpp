@@ -4,7 +4,7 @@
 namespace pvzre {
 using Z = ZombieKind;
 namespace {
-float Sum(double a, double b) { return static_cast<float>(a + b); }
+float Sum(Real a, Real b) { return static_cast<float>(a + b); }
 
 // The head nods with the steps of the old pictures.
 void PlaceHead(BodyPlace* place, const Zombie& z) {
@@ -14,7 +14,7 @@ void PlaceHead(BodyPlace* place, const Zombie& z) {
     place->headX = nod.x; place->headY = nod.y; place->neckY = nod.y / 2;
 }
 void ShiftByType(BodyPlace* place, Z type) {
-    double x = 0, y = 0;
+    Real x = 0, y = 0;
     switch (type) {
         case Z::Football: y = -16; break;
         case Z::Yeti: y = -20; break;
@@ -31,7 +31,7 @@ void ShiftByType(BodyPlace* place, Z type) {
 }
 // With its dolphin: as it leaps in, rides, leaps over a plant, swims.
 void PlaceDolphinRider(BodyPlace* place, const Zombie& z) {
-    const double up = -static_cast<double>(z.height);
+    const Real up = -static_cast<Real>(z.height);
     if (z.state == ZombieState::DolphinDives) {
         const float at = SurelyBodyOf(&z)->at;
         if (at >= 0.56f && at <= 0.65f) place->clip = 0;
@@ -40,7 +40,7 @@ void PlaceDolphinRider(BodyPlace* place, const Zombie& z) {
         place->x = Sum(place->x, 70);
         place->clip = Sum(up, z.heightKind == HeightKind::PulledUnder ? -15 : -10);
     } else if (z.state == ZombieState::DolphinLeaps) {
-        place->x = static_cast<float>(z.height + 70.0 + place->x);
+        place->x = static_cast<float>(z.height + 70.0_r + place->x);
         const float at = SurelyBodyOf(&z)->at;
         if (at <= 0.05999999865889549) place->clip = Sum(up, -10);
         else if (at >= 0.5f && at <= 0.76f) place->clip = -13;
@@ -54,8 +54,8 @@ void PlaceDolphinRider(BodyPlace* place, const Zombie& z) {
 
 void Zombie_PlaceEffects(BodyPlace* place, Zombie* zombie) {
     const Zombie& z = *zombie;
-    place->x = static_cast<float>(static_cast<double>(z.x) - z.place.x);
-    place->y = static_cast<float>(static_cast<double>(z.y) - z.place.y);
+    place->x = static_cast<float>(static_cast<Real>(z.x) - z.place.x);
+    place->y = static_cast<float>(static_cast<Real>(z.y) - z.place.y);
     PlaceHead(place, z);
     if (z.type != Z::DolphinRider) ShiftByType(place, z.type);
     place->bodyY = -z.height;
@@ -69,9 +69,9 @@ void Zombie_PlaceEffects(BodyPlace* place, Zombie* zombie) {
     if (z.type == Z::DolphinRider) PlaceDolphinRider(place, z);
     else if (z.type == Z::Snorkel) {
         if (z.state == ZombieState::SnorkelDives) { if (SurelyBodyOf(zombie)->at >= 0.800000011920929) place->clip = -10; }
-        else if (z.inWater) place->clip = Sum(Sum(-static_cast<double>(z.height), -5), 20 - 20.0 * z.size);
+        else if (z.inWater) place->clip = Sum(Sum(-static_cast<Real>(z.height), -5), 20 - 20.0_r * z.size);
     } else if (z.inWater) {
-        place->clip = Sum(Sum(-static_cast<double>(z.height), -7), 10 - 10.0 * z.size);
+        place->clip = Sum(Sum(-static_cast<Real>(z.height), -7), 10 - 10.0_r * z.size);
         if (z.eating) place->clip = Sum(place->clip, 7);
     } else if (z.state == ZombieState::DancerRises) { place->clip = -z.height; onRaisedGround(); }
     else if (IsOneOf(z.state, ZombieState::DiggerComesUp, ZombieState::DiggerComesUpLate)) { if (z.stateTime > 20) place->clip = -z.height; }

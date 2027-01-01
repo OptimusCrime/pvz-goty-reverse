@@ -102,10 +102,10 @@ void DrawPrice(const Text& price, Graphics* g, float x, float y) {
         Words shown;
         String_Free(&shown);
         Text_Lookup(&shown, &price);
-        CallVirtual(g_fontPrice, &FontTable::DrawString, g, Whole(static_cast<double>(left) + x), Whole(static_cast<double>(top) + y), &shown, &colour, &g->clip);
+        CallVirtual(g_fontPrice, &FontTable::DrawString, g, Whole(static_cast<Real>(left) + x), Whole(static_cast<Real>(top) + y), &shown, &colour, &g->clip);
         return;
     }
-    const float matrix[9] = {scaleX, 0, static_cast<float>(static_cast<double>(left) * scaleX + x), 0, scaleY, static_cast<float>(static_cast<double>(top) * scaleY + y), 0, 0, 1};
+    const float matrix[9] = {scaleX, 0, static_cast<float>(static_cast<Real>(left) * scaleX + x), 0, scaleY, static_cast<float>(static_cast<Real>(top) * scaleY + y), 0, 0, 1};
     if (scaleX > kLarge) Graphics_SetLinearBlend(g, false);
     Text_DrawWithTransform(&price, g, static_cast<graphics::ImageFont*>(g_fontPrice), matrix, &g_black);
     Graphics_SetLinearBlend(g, true);
@@ -125,15 +125,15 @@ void SeedPacket_DrawPlant(Graphics* g, PlantKind copied, float x, float y, Plant
     const int column = ColumnOfSmallPlant(Number(kind));
     if (column >= 0 && ScaleX(*g) <= 1) return Image_DrawCellScaled(g, picture, x, y, column, 0, ScaleX(*g), ScaleY(*g));
     GraphicsCopy page(g);
-    SetScale(page, static_cast<float>(static_cast<double>(size) * ScaleX(*g)), static_cast<float>(static_cast<double>(size) * ScaleY(*g)));
-    PlantImage_Draw(&page, type, static_cast<float>(static_cast<double>(x) + right), static_cast<float>(static_cast<double>(y) + down), copied, 0);
+    SetScale(page, static_cast<float>(static_cast<Real>(size) * ScaleX(*g)), static_cast<float>(static_cast<Real>(size) * ScaleY(*g)));
+    PlantImage_Draw(&page, type, static_cast<float>(static_cast<Real>(x) + right), static_cast<float>(static_cast<Real>(y) + down), copied, 0);
 }
 REPLACE_VOID(0x4959B0, 0, SeedPacket_DrawPlant, ecx, ebx, s0, s1, s2, s3, s4, s5)
 
 // The packet, dark from above as long as it is not ready, and its price.
 void SeedPacket_Draw(Graphics* g, float x, float y, PlantKind type, PlantKind copied, float notReady, int brightness, bool showsCost, bool dimmed) {
     constexpr int kHalfBright = 128, kDark = 64, kWidth = 50;
-    constexpr double kHeight = 68;
+    constexpr Real kHeight = 68;
     constexpr int kGiantNut = 50, kGiant = 72;
     const PlantKind kind = type == PlantKind::Imitater && copied != PlantKind::None ? copied : type;
     const int number = Number(kind);
@@ -153,7 +153,7 @@ void SeedPacket_Draw(Graphics* g, float x, float y, PlantKind type, PlantKind co
     }
     if (number == kGiantNut) place = {52, 58, static_cast<float>(place.size * 0.75)};
     else if (number == kGiant) place = {-18, -38, 0.37f};
-    const float right = static_cast<float>(static_cast<double>(scaleX) * place.x), down = static_cast<float>(static_cast<double>(static_cast<float>(place.y + 1.0)) * scaleY);
+    const float right = static_cast<float>(static_cast<Real>(scaleX) * place.x), down = static_cast<float>(static_cast<Real>(static_cast<float>(place.y + 1.0)) * scaleY);
     if (hasPlant) SeedPacket_DrawPlant(g, copied, x, y, type, right, down, place.size);
 
     if (notReady > 0) {
