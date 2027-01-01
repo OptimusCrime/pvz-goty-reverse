@@ -30,6 +30,7 @@ def outside(text, known):
 # Recording and playing back step in front of these (src/pvzre/replay/hook.h): our functions too call them by their address, or the hook would be passed by.
 HOOKED = {0x4577A0, 0x5CD540, 0x5D1EA0, 0x5D3390, 0x5D3FC0, 0x5D5660, 0x5D89A0, 0x5D8AA0, 0x6054C0, 0x62ACE0, 0x62B970, 0x62B9D0}
 def main():
+    if set(sys.argv[1:]) - {"--check"}: print(__doc__); return 2  # it rewrites the sources: nothing by mistake
     files = sorted(GAME.rglob("*.cpp")) + sorted(GAME.rglob("*.h")); texts = {p: p.read_text(encoding="utf-8") for p in files}
     rows = [(int(a, 16), n, re.findall(r"\w+", w)) for t in texts.values() for a, n, w in re.findall(r"^REPLACE\w*\((0x[0-9A-Fa-f]+),\s*\d+,\s*(\w+)([^)]*)\)", t, re.M)]
     ours = {a: n for a, n, w in rows}; known = set(ours.values()); taken = {a: w for a, n, w in rows}; count = 0; other = []; structs = set(re.findall(r"^struct (\w+)", "\n".join(texts.values()), re.M)); whole = "\n".join(texts[p] for p in files if p.suffix == ".cpp")

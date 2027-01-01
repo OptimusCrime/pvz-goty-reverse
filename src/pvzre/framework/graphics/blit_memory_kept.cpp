@@ -1,10 +1,11 @@
 // What a picture in memory works out from its pixels and keeps: marks for clear pixels, pixels in the screen's layout, runs of alike pixels, numbers of colours (re/framework_drawing.md).
 #include <algorithm>
 
+#include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_memory.h"
 
 namespace pvzre {
-ORIGINAL(0x56CCF0, bool, D3DInterface_RecoverBits, (void* card, MemoryPicture* picture), STACK(1) REG(ecx, 0))
+inline bool D3DInterface_RecoverBits(void* card, MemoryPicture* picture) { return Same<bool>(static_cast<bool (*)(graphics::D3DInterface*, graphics::PixelImage*)>(pvzre::graphics::D3DInterface_RecoverBits), card, picture); }
 bool Palette_Quantize(const std::uint32_t* bits, int width, int height, std::uint8_t* numbers, std::uint32_t* colours);
 
 namespace {

@@ -1,11 +1,12 @@
 // Which way a drawing order goes: by the card with 3D, straight onto the surface, or as a picture in memory (re/framework_pixels.md, "Who draws").
+#include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_surface.h"
 
 namespace pvzre {
-ORIGINAL(0x56D360, void, D3DInterface_Blt, (void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56D440, void, D3DInterface_BltMirror, (void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56DBB0, void, D3DInterface_FillRect, (void* card, const Rect* where, const Colour* colour, BlitMode mode), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56DF70, void, D3DInterface_FillPoly, (void* card, const Shift* corners, int count, const Rect* clip, const Colour* colour, BlitMode mode, int x, int y), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void D3DInterface_Blt(void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, graphics::PixelImage*, float, float, const Rect*, const Colour*, graphics::DrawMode, bool)>(pvzre::graphics::D3DInterface_Blt), card, source, x, y, part, colour, mode, isSmooth); }
+inline void D3DInterface_BltMirror(void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, graphics::PixelImage*, float, float, const Rect*, const Colour*, graphics::DrawMode, bool)>(pvzre::graphics::D3DInterface_BltMirror), card, source, x, y, part, colour, mode, isSmooth); }
+inline void D3DInterface_FillRect(void* card, const Rect* where, const Colour* colour, BlitMode mode) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, const Rect*, const Colour*, graphics::DrawMode)>(pvzre::graphics::D3DInterface_FillRect), card, where, colour, mode); }
+inline void D3DInterface_FillPoly(void* card, const Shift* corners, int count, const Rect* clip, const Colour* colour, BlitMode mode, int x, int y) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, const graphics::Point*, int, const Rect*, const Colour*, graphics::DrawMode, int, int)>(pvzre::graphics::D3DInterface_FillPoly), card, corners, count, clip, colour, mode, x, y); }
 struct Colour; struct MemoryPicture; struct Rect; void MemoryImage_FillRect(MemoryPicture* ground, const Rect* where, const Colour* colour, BlitMode);
 inline void Choose_FillInMemory(SurfacePicture* ground, const Rect* where, const Colour* colour, BlitMode mode) { return Same<void>(MemoryImage_FillRect, ground, where, colour, mode); }
 struct Colour; struct MemoryPicture; struct Picture; struct Rect; void MemoryImage_Blt(MemoryPicture* ground, Picture* source, int x, int y, const Rect* part, const Colour* colour, BlitMode mode);

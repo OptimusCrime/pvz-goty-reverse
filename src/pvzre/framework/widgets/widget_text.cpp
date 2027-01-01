@@ -9,7 +9,7 @@ static_assert(sizeof(Chain<WidthFont>) == sizeof(Edit::widthFonts));
 namespace {
 constexpr int kBesideText = 8, kGrabsLate = 5, kBigJump = 10;
 Chain<WidthFont>& WidthFonts(Edit* edit) { return reinterpret_cast<Chain<WidthFont>&>(edit->widthFonts); }
-void CutLast(Text& text) { Label_Assign(&text, &static_cast<const Text&>(OwnText(&text, 0, LengthOf(text) - 1))); }
+void CutLast(Text& text) { String_AssignString(&text, &static_cast<const Text&>(OwnText(&text, 0, LengthOf(text) - 1))); }
 }  // namespace
 
 void EditWidget_ClearWidthCheckFonts(Edit* edit) {
@@ -37,7 +37,7 @@ void EditWidget_SetFont(Edit* edit, void* font, void* maybeWidthFont) {
 REPLACE_VOID(0x556430, 8, EditWidget_SetFont, ecx, s0, s1)
 
 void EditWidget_SetText(Edit* edit, const Text* text, bool fromStart) {
-    Label_Assign(&edit->text, text);
+    String_AssignString(&edit->text, text);
     edit->caret = LengthOf(edit->text);
     edit->otherEnd = 0;
     if (fromStart) edit->firstSeen = 0;
@@ -50,8 +50,8 @@ Text* EditWidget_GetDisplayString(Edit* edit) {
     if (!edit->dot) return &edit->text;
     if (edit->dots.size != edit->text.size) {
         OwnText dots;
-        Label_Repeat(&dots, LengthOf(edit->text), static_cast<unsigned char>(edit->dot));
-        Label_Assign(&edit->dots, &dots);
+        String_ConstructRepeated(&dots, LengthOf(edit->text), static_cast<unsigned char>(edit->dot));
+        String_AssignString(&edit->dots, &dots);
     }
     return &edit->dots;
 }
@@ -114,7 +114,7 @@ void EditWidget_Draw(Edit* edit, Graphics* paper) {
     if (!edit->font) edit->font = FallbackFont(edit->manager->app, kFontSize, false);
     const Text* seen = EditWidget_GetDisplayString(edit);
     const Rect& place = edit->place;
-    const auto colour = [=](Graphics* on, Colours which) { Paper_SetColour(on, &edit->colours.first[which]); };
+    const auto colour = [=](Graphics* on, Colours which) { Graphics_SetColor(on, &edit->colours.first[which]); };
     const auto height = [=] { return FontSays(edit->font, font_slot::Height); };
     const auto placeOf = [=](int letter) {
         const OwnText before(seen, 0, letter), hidden(seen, 0, edit->firstSeen);
@@ -122,10 +122,10 @@ void EditWidget_Draw(Edit* edit, Graphics* paper) {
         return TextWidth(edit->font, &before) - left;
     };
     colour(paper, kGround);
-    Paper_Fill(paper, 0, 0, place.width, place.height);
+    Graphics_FillRect(paper, 0, 0, place.width, place.height);
     for (const bool marked : {false, true}) {
-        Graphics* sheet = Paper_New(paper);
-        Paper_SetFont(sheet, edit->font);
+        Graphics* sheet = Graphics_Create(paper);
+        Graphics_SetFont(sheet, edit->font);
         if (marked) {
             int from = placeOf(edit->caret), to = from + kCaretWidth;
             if (edit->otherEnd != -1 && edit->caret != edit->otherEnd) to = placeOf(edit->otherEnd);
@@ -134,23 +134,23 @@ void EditWidget_Draw(Edit* edit, Graphics* paper) {
             from = std::min(std::max(from, 0), room);
             to = std::min(std::max(to, 0), room);
             const int tall = height(), y = (place.height - height()) / 2;
-            Paper_Cut(sheet, std::min(from, to) + kEdge, y, std::abs(to - from), tall);
-        } else Paper_Cut(sheet, kEdge, 0, place.width - kBesideText, place.height);
+            Graphics_ClipRect(sheet, std::min(from, to) + kEdge, y, std::abs(to - from), tall);
+        } else Graphics_ClipRect(sheet, kEdge, 0, place.width - kBesideText, place.height);
         const bool active = edit->focused || edit->unused;
         if (marked && active) {
             colour(sheet, kMarked);
-            Paper_Fill(sheet, 0, 0, place.width, place.height);
+            Graphics_FillRect(sheet, 0, 0, place.width, place.height);
         }
         colour(sheet, marked && active ? kMarkedText : kText);
         {
             const OwnText shown(seen, edit->firstSeen, kToTheEnd);
             const int ascent = FontSays(edit->font, font_slot::Ascent);
-            Paper_Write(sheet, &shown, kEdge, (place.height - height()) / 2 + ascent);
+            Graphics_DrawString(sheet, &shown, kEdge, (place.height - height()) / 2 + ascent);
         }
         DeleteObject(sheet);
     }
     colour(paper, kFrame);
-    Paper_Frame(paper, 0, 0, place.width - 1, place.height - 1);
+    Graphics_DrawRect(paper, 0, 0, place.width - 1, place.height - 1);
 }
 REPLACE_VOID(0x5564B0, 4, EditWidget_Draw, ecx, s0)
 }  // namespace pvzre

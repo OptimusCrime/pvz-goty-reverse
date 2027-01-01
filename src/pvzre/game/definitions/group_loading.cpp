@@ -1,13 +1,20 @@
 // Loading a group of the list, one entry after another (re/resources.md, "Groups").
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "game/definitions/group_shared.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; void SexyAppBase_ResourceError(Program* program, bool ends);
+struct ResourceManager; bool ResourceManager_HadError(ResourceManager* manager);
+struct ResourceManager; bool ResourceManager_IsGroupLoaded(ResourceManager* manager, const Text* group);
+}  // namespace pvzre
+
 namespace pvzre {
 namespace definitions {
-ORIGINAL(0x60A750, bool, ResourceManager_IsGroupLoaded, (ResourceManager* manager, const Text* group), STACK(1) REG(ecx, 0))
-ORIGINAL(0x60A9B0, bool, ResourceManager_HadError, (ResourceManager* manager), REG(ecx, 0))
-ORIGINAL(0x5DDDA0, void, SexyAppBase_ResourceError, (App* app, int ends), STACK(1) REG(ecx, 0))
-ORIGINAL(0x521E00, void*, GroupSet_FindOrInsert, (void* result, void* set, const Text* name), STACK(2) STACK(1) REG(ebx, 0))
+inline bool ResourceManager_IsGroupLoaded(ResourceManager* manager, const Text* group) { return pvzre::ResourceManager_IsGroupLoaded(reinterpret_cast<pvzre::ResourceManager*>(manager), group); }
+inline bool ResourceManager_HadError(ResourceManager* manager) { return pvzre::ResourceManager_HadError(reinterpret_cast<pvzre::ResourceManager*>(manager)); }
+inline void SexyAppBase_ResourceError(App* app, bool ends) { return Same<void>(static_cast<void (*)(Program*, bool)>(pvzre::SexyAppBase_ResourceError), app, ends); }
+inline void* GroupSet_FindOrInsert(void* result, void* set, const Text* name) { return Same<void*>(containers::GameStringSet_Add, set, result, name); }
 
 namespace {
 enum ManagerCall { kManagerLoadNext = 0x30, kManagerBegin = 0x38 };

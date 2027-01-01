@@ -13,7 +13,7 @@ Text* String_CopyForPath(Text* result, const Text* from);
 
 namespace {
 struct LettersCopy : Text {
-    explicit LettersCopy(const char* letters) { String_FromLetters(this, letters); }
+    explicit LettersCopy(const char* letters) { String_FromC(this, letters); }
     ~LettersCopy() { if (capacity >= 16) Library_Delete(elsewhere); }
 };
 void EraseList(App* app) {
@@ -29,7 +29,7 @@ bool Cloud_Write(const Text* name, const int* size, const void* data) {
         MadeText folder;
         AppData_GetFolder(&folder);
         MadeText copies;
-        String_JoinLetters(&copies, &folder, g_copiesFolder);
+        String_Concat(&copies, &folder, g_copiesFolder);
         File_MakeFolders(&copies);
     }
     MadeText path;
@@ -38,7 +38,7 @@ bool Cloud_Write(const Text* name, const int* size, const void* data) {
         Text_Format(&copy, g_copyPattern, Letters(name));
         MadeText folder;
         AppData_GetFolder(&folder);
-        String_Join(&path, &folder, &copy);
+        String_ConcatText(&path, &folder, &copy);
     }
     App_WriteBytes(g_newRecordsApp, &path, data, *size);
     return taken;
@@ -55,7 +55,7 @@ bool Cloud_Read(const Text* name, void* cloud) {
         OwnBuffer buffer;
         Buffer_SetData(&buffer, data, size);
         MadeText path;
-        String_Join(&path, &static_cast<CloudRoom*>(cloud)->folder, name);
+        String_ConcatText(&path, &static_cast<CloudRoom*>(cloud)->folder, name);
         if (!Windows_IsVistaOrLater()) {
             MadeText unused;
             File_GetFolder(&unused, &path, false);
@@ -72,13 +72,13 @@ REPLACE(0x498620, 4, Cloud_Read, edi, s0)
 Text* Cloud_FileName(Text* result, const int* number) {
     int size = 0;
     if (!Storage()) {
-        String_FromLetters(result, g_noLetters);
+        String_FromC(result, g_noLetters);
         return result;
     }
     const LettersCopy name(CallVirtual<const char*>(Storage(), kStorageName, *number, &size));
     MadeText copy;
     String_CopyForPath(&copy, &name);
-    String_FromLetters(result, Letters(&copy));
+    String_FromC(result, Letters(&copy));
     return result;
 }
 REPLACE(0x4987E0, 4, Cloud_FileName, edi, s0)

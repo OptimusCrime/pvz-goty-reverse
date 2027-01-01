@@ -210,3 +210,17 @@ def effect_that_was_never(b, pokes, mine, give, rng, exact):
 def bank_picture(b, pokes, mine, give, rng, exact):
     """The bank measures its picture, which the emulator does not load."""
     pokes[0x72F618, 4] = b.scratch + 0x40; pokes[b.scratch + 0x64, 4] = rng.choice((446, 600)); pokes[b.scratch + 0x68, 4] = 87
+@hint("PlantImage_Draw")
+def much_larger(b, pokes, mine, give, rng, exact):
+    """The mode with large plants makes only three kinds larger."""
+    if rng.random() < .1: pokes[b.m.app + 0x918, 4] = 0x27; give("type", rng.choice((1, 3, 0x26, 0))); give("copied", 0xFFFFFFFF)
+@hint("Zombie_Initialise")
+def throws_of_the_dice(b, pokes, mine, give, rng, exact):
+    """On the lawn a jack goes off early once in twenty times, a giant carries one of three things, and a sled's team may have any number already."""
+    if rng.random() > .35: return
+    m = b.m
+    if rng.random() < .3:
+        leader, *team = b.places["Zombie*"][:4]; give("type", 13); give("parent", leader); pokes.update({(leader + 0xF4 + 4 * i, 4): m.u32(z + 0x164) for i, z in enumerate(team[:rng.randrange(4)])}); return
+    if rng.random() < .4: give("type", rng.randrange(33)); give("wave", rng.choice((0xFFFFFFFE, 0xFFFFFFFD))); return  # one that only stands there to be seen
+    at = 0x7E2E00 + 0x9C0; i = pokes.get((at, 4), m.u32(at)); give("type", rng.choice((15, 15, 23, 32))); give("wave", 0); give("parent", 0); pokes[m.app + 0x918, 4] = 0; pokes[m.board + 0x5568, 4] = 5
+    pokes.update({(0x7E2E00 + 4 * n, 4): rng.getrandbits(32) for n in range(i, min(i + 12, 624))})

@@ -1,7 +1,17 @@
 // Pictures the program keeps: all of them, the shared ones by name, and the switches of 3D and full screen (re/framework_app.md).
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
+#include "framework/misc/resource_files.h"
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+
+namespace pvzre {  // written elsewhere
+struct WidgetManager; void WidgetManager_Resize(WidgetManager* manager, const Rect* canvas, const Rect* window);
+struct ScreenInterface; struct SurfacePicture; SurfacePicture* DDImage_Construct(SurfacePicture* picture, ScreenInterface* screen);
+struct SurfacePicture; SurfacePicture* DDImage_ReadFromCache(const Text* path, const Text* name);
+}  // namespace pvzre
 
 namespace pvzre {
 using namespace misc;
@@ -17,32 +27,26 @@ struct KeyAndPicture { PictureName name; SharedPicture shared; };
 struct AddedShared { void* owner; SharedNode* node; bool isNew; };
 struct AddedPicture { void* owner; PictureNode* node; bool isNew; };
 struct PictureHere { void* owner; void* node; };
-ORIGINAL(0x5E2C10, void, Shared_Add, (Tree<SharedNode>* map, AddedShared* result, const KeyAndPicture* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E2E30, void, Shared_Erase, (Tree<SharedNode>* map, PictureHere* result, void* owner, void* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BCBF0, void, Pictures_Add, (Tree<PictureNode>* set, AddedPicture* result, void* const* picture), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E2B30, void, Pictures_Find, (Tree<PictureNode>* set, PictureHere* result, void* const* picture), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC3D0, void, Pictures_Erase, (Tree<PictureNode>* set, PictureHere* result, void* owner, void* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC000, void, PictureRef_ConstructEmpty, (PictureRef* ref), REG(ecx, 0))
-ORIGINAL(0x5BC170, void, PictureRef_AssignShared, (PictureRef* ref, SharedPicture* shared), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BBFB0, PictureRef*, PictureRef_ConstructCopy, (PictureRef* ref, const PictureRef* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC0A0, void, PictureRef_Release, (PictureRef* ref), REG(ecx, 0))
-ORIGINAL(0x59D9B0, void*, CachedPicture, (const Text* path, const Text* name), STACK(1) STACK(0))
-ORIGINAL(0x6370E0, void*, ImageLib_FindImage, (const Text* path, bool withAlpha), STACK(1) STACK(0))
-ORIGINAL(0x571BD0, void*, DrawnPicture_Construct, (void* room, DrawDevice* device), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E760, void, Graphics_Construct, (LocalGraphics* g, void* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (LocalGraphics* g), REG(ecx, 0))
-ORIGINAL(0x59F180, void, Graphics_DrawImage, (LocalGraphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A12C0, int, Image_GetWidth, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A1800, void, Image_CopyAttributes, (void* picture, const void* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x562B40, int, Device_Init, (DrawDevice* device, void* window, bool inWindow), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5625E0, void*, Device_ScreenPicture, (DrawDevice* device), REG(ecx, 0))
-ORIGINAL(0x564C90, void, Device_SetVideoOnly, (DrawDevice* device, bool on), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5650A0, void, Device_Remove3DData, (DrawDevice* device, void* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x565400, bool, Device_Redraw, (DrawDevice* device, const void* clip), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5623E0, Text*, Device_ResultToText, (Text* result, int answer), STACK(1) STACK(0))
-ORIGINAL(0x561DC0, bool, CardCheck_IsGood, (struct CardCheck* card), REG(ecx, 0))
-ORIGINAL(0x54EF60, void, WindowManager_Resize, (WindowManager* windows, const void* mouse, const void* screen), STACK(2) STACK(1) REG(ecx, 0))
+inline void Shared_Add(Tree<SharedNode>* map, AddedShared* result, const KeyAndPicture* pair) { return Same<void>(containers::SharedImageMap_Add, map, result, pair); }
+inline void Shared_Erase(Tree<SharedNode>* map, PictureHere* result, void* owner, void* node) { pvzre::containers::SharedImageMap_Erase(reinterpret_cast<containers::SharedImageMap*>(map), reinterpret_cast<containers::SharedImageMap::Place*>(result), containers::PlaceAt<containers::SharedImageMap::Place>(owner, node)); }
+inline void Pictures_Add(Tree<PictureNode>* set, AddedPicture* result, void* const* picture) { return Same<void>(containers::NumberSet_Add, set, result, picture); }
+inline void Pictures_Find(Tree<PictureNode>* set, PictureHere* result, void* const* picture) { return Same<void>(containers::NumberSet_Find, set, result, picture); }
+inline void Pictures_Erase(Tree<PictureNode>* set, PictureHere* result, void* owner, void* node) { pvzre::containers::NumberSet_Erase(reinterpret_cast<containers::NumberSet*>(set), reinterpret_cast<containers::NumberSet::Place*>(result), containers::PlaceAt<containers::NumberSet::Place>(owner, node)); }
+inline void PictureRef_ConstructEmpty(PictureRef* ref) { return Same<void>(graphics::SharedImageRef_ConstructEmpty, ref); }
+inline void PictureRef_AssignShared(PictureRef* ref, SharedPicture* shared) { return Same<void>(graphics::SharedImageRef_AssignShared, ref, shared); }
+inline PictureRef* PictureRef_ConstructCopy(PictureRef* ref, const PictureRef* from) { return Same<PictureRef*>(graphics::SharedImageRef_ConstructCopy, ref, from); }
+inline void PictureRef_Release(PictureRef* ref) { return Same<void>(graphics::SharedImageRef_Release, ref); }
+inline void* CachedPicture(const Text* path, const Text* name) { return Same<void*>(DDImage_ReadFromCache, path, name); }
+inline void* DrawnPicture_Construct(void* room, DrawDevice* device) { return Same<void*>(DDImage_Construct, room, device); }
+inline void Image_CopyAttributes(void* picture, const void* from) { return Same<void>(static_cast<void (*)(graphics::Image*, const graphics::Image*)>(pvzre::graphics::Image_CopyAttributes), picture, from); }
+inline int Device_Init(DrawDevice* device, void* window, bool inWindow) { return Same<int>(graphics::DDInterface_Init, device, window, inWindow); }
+inline void* Device_ScreenPicture(DrawDevice* device) { return Same<void*>(graphics::DDInterface_GetScreenImage, device); }
+inline void Device_SetVideoOnly(DrawDevice* device, bool on) { return Same<void>(graphics::DDInterface_SetVideoOnlyDraw, device, on); }
+inline void Device_Remove3DData(DrawDevice* device, void* picture) { return Same<void>(graphics::DDInterface_Remove3DData, device, picture); }
+inline bool Device_Redraw(DrawDevice* device, const void* clip) { return Same<bool>(graphics::DDInterface_Redraw, device, clip); }
+inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
+inline bool CardCheck_IsGood(struct CardCheck* card) { return Same<bool>(graphics::D3DTester_HasNoErrorText, card); }
+inline void WindowManager_Resize(WindowManager* windows, const void* mouse, const void* screen) { return Same<void>(WidgetManager_Resize, windows, mouse, screen); }
 constexpr int kDrawnPictureSize = 0xEC, kMarkAllDirty = 0x28;
 namespace picture { constexpr int ForgetData = 0x5C, MakeAgain = 0x60, ForgetSurface = 0x6C, SetBits = 0x74, Create = 0x78, Store = 0xC8; }
 
@@ -147,9 +151,6 @@ void SexyAppBase_CleanSharedImages(Program* program) {
 }
 REPLACE_VOID(0x5E17C0, 0, SexyAppBase_CleanSharedImages, ecx)
 
-namespace {
-struct FilePicture { void* table; int width, height; std::uint32_t* bits; };
-}  // namespace
 void* SexyAppBase_GetImage(Program* program, const Text* path, bool keepsBits) {
     constexpr const char* kName = "GetImage";
     void* cached;
@@ -159,7 +160,7 @@ void* SexyAppBase_GetImage(Program* program, const Text* path, bool keepsBits) {
         cached = CachedPicture(&full, &name);
     }
     if (cached) return cached;
-    auto* const file = static_cast<FilePicture*>(ImageLib_FindImage(path, true));
+    auto* const file = ImageLib_FindImage(path, true);
     if (!file) return nullptr;
     void* const made = NewDrawnPicture(program);
     Text* const madePath = reinterpret_cast<Text*>(static_cast<char*>(made) + 8);

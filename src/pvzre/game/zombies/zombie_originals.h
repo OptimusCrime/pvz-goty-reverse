@@ -1,18 +1,26 @@
 #pragma once
 // What the files about zombies share: functions of the original that they call and that are not rewritten yet (in a namespace of their own),
 // our own ones by name, and small helpers.
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "game/board/board_walk.h"
 #include "game/tables.h"
 #include "replace.h"
 #include <initializer_list>
 
+namespace pvzre {  // written elsewhere
+float Random_GlobalFloatBelow(float limit);
+int Random_GlobalBelow(std::uint32_t limit);
+}  // namespace pvzre
+
 namespace pvzre {
 // Where the parts of a zombie are drawn, seen from its place.
 struct BodyPlace { int headX, headY, neckY; float bodyY, x, y, clip; };  // clip: below this it is cut off, kNoClip nowhere
 constexpr float kNoClip = -200;
 struct FacePart;      // zombie_face.cpp
-struct WeightedSpot { int column, row, weight; };
 struct SoundRow { int sound; float pitch; int rest[11]; };
 static_assert(sizeof(SoundRow) == 0x34);
 inline SoundRow*& g_soundRows = GameVariable<SoundRow*>(0x731C90);
@@ -24,22 +32,10 @@ float Math_Atan2(float y, float x);
 void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float scaleX, float scaleY);
 namespace zombies {
 // Random numbers, sound, particles
-ORIGINAL(0x6052F0, int, RandomBelow, (int limit), STACK(0))
-ORIGINAL(0x605310, float, RandomFloatBelow, (float limit), STACK(0))
-ORIGINAL(0x5271E0, Particles*, Effects_AddParticles, (void* particles, float x, float y, int drawOrder, int kind), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x526DB0, void, Particles_ScaleAll, (Particles* particles, float size), STACK(1) REG(edx, 0))
-ORIGINAL(0x526CE0, void, ParticleSystem_SetColour, (Particles* particles, const int* colour, const char* emitter), STACK(1) STACK(0) REG(ebx, 2))
-ORIGINAL(0x526D50, void, Particles_SetExtraDraw, (Particles* particles, int on), REG(esi, 0) REG(edx, 1))
+inline float RandomFloatBelow(float limit) { return pvzre::Random_GlobalFloatBelow(limit); }
+inline int RandomBelow(int limit) { return Same<int>(Random_GlobalBelow, limit); }
 // Animations
-ORIGINAL(0x526D80, void, Particles_SetImage, (Particles* particles, void* picture), REG(edx, 0) REG(esi, 1))
 // Board and other areas
-ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
-ORIGINAL(0x59FBE0, void, Graphics_ClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
-ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x422000, void, String_AppendLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x51F8B0, WeightedSpot*, WeightedPick_Grid, (WeightedSpot* list, int count), REG(edi, 1) STACK(0))
 }  // namespace zombies
 void Reanim_TrackPictureMatrix(Animation* animation, int number, float* out);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);

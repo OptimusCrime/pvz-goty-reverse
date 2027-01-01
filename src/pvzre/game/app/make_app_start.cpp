@@ -1,10 +1,18 @@
 // How the game starts: what is made before the title is shown, and what the loading thread does behind it (re/app_life.md).
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/misc/number_style.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 #include "game/tables.h"
 #include "replay/seams.h"
+
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct Program; void SexyApp_Init(Program* program);
+}  // namespace pvzre
 
 namespace pvzre {
 struct ResourceManager;
@@ -31,19 +39,14 @@ void Music_LoadAll(Music* music);
 struct SoundVoices; SoundVoices* Sound_Construct(SoundVoices* voices);
 struct Music; Music* Music_Construct(Music* music);
 struct PoolEffect; void PoolEffect_Load(PoolEffect* effect);
-ORIGINAL(0x4499F0, void, Effects_Construct, (Effects* effects), REG(eax, 0))
-ORIGINAL(0x47B7F0, void, Reanim_PrepareTable, (), )
-ORIGINAL(0x52A190, void, Trail_LoadAll, (), )
-ORIGINAL(0x524470, void, Particle_LoadAll, (), )
 namespace {
-ORIGINAL(0x421E90, Text*, String_ConcatC, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x5215C0, bool, Pictures_LoadWholeGroup, (void* resources, const Text* group), REG(eax, 0) REG(edi, 1))
+inline bool Pictures_LoadWholeGroup(void* resources, const Text* group) { return Same<bool>(definitions::Pictures_LoadGroup, resources, group); }
 inline int ResourceManager_CountAll(void* resources, const Text* group) { return Same<int>(static_cast<int (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_CountAll), resources, group); }
 inline bool ResourceManager_ParseList(void* resources, const Text* path) { return Same<bool>(static_cast<bool (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_ParseList), resources, path); }
 inline int SexyAppBase_GetInteger(App* app, const Text* name, int otherwise) { return Same<int>(static_cast<int (*)(Program*, const Text*, int)>(pvzre::SexyAppBase_GetInteger), app, name, otherwise); }
 inline bool SexyAppBase_LoadProperties(App* app, const Text* path, bool needed, bool checksSignature) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, bool, bool)>(pvzre::SexyAppBase_LoadProperties), app, path, needed, checksSignature); }
 inline bool SexyAppBase_ReadProperties(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_ReadProperties), app); }
-THIS_AND(0x63BA60, void, SexyApp_Init, (App* app), )
+inline void SexyApp_Init(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyApp_Init), app); }
 inline void* Sound_Construct(void* sound) { return Same<void*>(static_cast<SoundVoices* (*)(SoundVoices*)>(pvzre::Sound_Construct), sound); }
 inline Music* Music_Construct(void* place) { return Same<Music*>(static_cast<Music* (*)(Music*)>(pvzre::Music_Construct), place); }
 inline void PoolEffect_Load(PoolSurface* surface) { return Same<void>(static_cast<void (*)(PoolEffect*)>(pvzre::PoolEffect_Load), surface); }
@@ -84,7 +87,7 @@ void OfferSharedCache() {
 void SetPlayerFolder() {
     MadeText folder, whole;
     AppData_GetFolder(&folder);
-    String_ConcatC(&whole, &folder, GameText(0x6F141C));
+    String_Concat(&whole, &folder, GameText(0x6F141C));
     SetText(FieldAt<Text>(g_newRecordsApp, at::kPlayerFolder), &whole);
 }
 

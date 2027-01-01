@@ -1,17 +1,18 @@
 // Readers and writers of the players' files: from memory, as the game uses them, or from an open file (re/user_file.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
-ORIGINAL(0x405980, void, String_CutFrom, (Text* text, int from, int count), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x4468B0, void, FileMap_ConstructFirst, (FileMap* map), STACK(0))
-ORIGINAL(0x446D30, void, FileMap_ConstructSecond, (FileMap* map), STACK(0))
-ORIGINAL(0x40A6B0, void, NumberList_Construct, (NumberList* list), STACK(0))
-ORIGINAL(0x446CE0, void, IntMap_Free, (FileMap* map), REG(esi, 0))
-ORIGINAL(0x44BC70, void, FileMap_EraseSubtree, (FileMap* map, void* node), STACK(1) REG(ecx, 0))
-ORIGINAL(0x4465D0, int*, FileMap_FirstValue, (FileMap* map, const int* number), STACK(1) REG(ebx, 0))
-ORIGINAL(0x446780, int*, FileMap_SecondValue, (FileMap* map, const int* number), STACK(1) REG(ebx, 0))
+inline void FileMap_ConstructFirst(FileMap* map) { return Same<void>(containers::GameNumberMap_ConstructAgain, map); }
+inline void FileMap_ConstructSecond(FileMap* map) { return Same<void>(containers::GameIntMap_Construct, map); }
+inline void NumberList_Construct(NumberList* list) { return Same<void>(containers::AddressVector_ConstructEmpty, list); }
+inline void IntMap_Free(FileMap* map) { return Same<void>(containers::GameNumberMap_FreeAll, map); }
+inline void FileMap_EraseSubtree(void* node) { containers::GameNumberMap_FreeBelow(static_cast<containers::NumberMap::Node*>(node)); }
+inline int* FileMap_FirstValue(FileMap* map, const int* number) { return Same<int*>(containers::GameNumberMap_FindOrAdd, map, number); }
+inline int* FileMap_SecondValue(FileMap* map, const int* number) { return Same<int*>(containers::GameIntMap_FindOrAdd, map, number); }
 
 using ReadError = LibraryError;  // what a reader throws when there is nothing more
 inline constexpr GamePlace<void> g_readErrorTable{0x6EE4F8};
@@ -60,7 +61,7 @@ REPLACE_VOID(0x446000, 0, DataReader_Read, eax, edx, edi)
 void DataReader_ReadString(DataReader* reader, Text* text) {
     std::uint16_t length;
     DataReader_Read(reader, &length, sizeof(length));
-    if (length <= text->size) String_CutFrom(text, length, -1);
+    if (length <= text->size) String_Erase(text, length, -1);
     else String_AppendRepeated(text, length - text->size, 0);
     DataReader_Read(reader, const_cast<char*>(Letters(text)), length);
 }
@@ -139,7 +140,7 @@ void SavedFileMaps_Reset(PlayerFile* file) {
     struct Node { Node* left; Node* parent; Node* right; };
     for (FileMap* map : {&file->numbers, &file->records}) {
         Node* const head = static_cast<Node*>(map->head);
-        FileMap_EraseSubtree(map, head->parent);
+        FileMap_EraseSubtree(head->parent);
         head->parent = head->left = head->right = head;
         map->size = 0;
     }

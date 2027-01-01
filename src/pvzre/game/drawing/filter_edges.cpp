@@ -33,9 +33,9 @@ struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
 namespace {
 struct StopWatch { char all[0x20]; };
-inline void StopWatch_Construct(StopWatch* watch) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), watch); }
-inline void StopWatch_Start(StopWatch* watch) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), watch); }
-inline double StopWatch_Read(StopWatch* watch) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), watch); }
+inline void StopWatch_Construct(StopWatch* watch) { return Same<void>(PerfTimer_Construct, watch); }
+inline void StopWatch_Start(StopWatch* watch) { return Same<void>(PerfTimer_Start, watch); }
+inline double StopWatch_Read(StopWatch* watch) { return Same<double>(PerfTimer_GetDuration, watch); }
 constexpr int kReadPixels = 0x68;
 }  // namespace
 

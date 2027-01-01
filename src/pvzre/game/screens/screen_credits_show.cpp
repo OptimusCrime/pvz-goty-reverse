@@ -1,4 +1,5 @@
 // The credits' stage as it is drawn (re/credits_and_board_details.md).
+#include "game/effects/effects.h"
 #include "game/drawing/draw_screens.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/make_shared.h"
@@ -10,7 +11,6 @@ void Credits_WarmUpAnimation(int kind, Graphics* g);
 void Credits_DrawNames(CreditScreen* screen, Graphics* g);
 void Credits_DrawRays(Graphics* g, float x, float y, float angle);
 void Credits_DrawFog(CreditScreen* screen, Graphics* g, float strength);
-void ParticleSystem_Draw(Particles* system, Graphics* g);
 struct Graphics; struct PoolEffect; void PoolEffect_Draw(PoolEffect* effect, Graphics* g, bool night);
 inline void PoolEffect_Draw(PoolSurface* pool, Graphics* g, bool night) { return Same<void>(static_cast<void (*)(PoolEffect*, Graphics*, bool)>(pvzre::PoolEffect_Draw), pool, g, night); }
 

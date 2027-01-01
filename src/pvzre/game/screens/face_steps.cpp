@@ -21,8 +21,8 @@ void ToStep(Zombatar* screen, int step) {
     Zombatar_SetStep(screen, step);
 }
 void PlaceFinish(Zombatar* screen, int x, int y) {
-    const int height = Picture_Height(g_finishPicture);
-    Place(screen->finish, x, y, Picture_Width(g_finishPicture), height);
+    const int height = Image_GetHeight(g_finishPicture);
+    Place(screen->finish, x, y, Image_GetWidth(g_finishPicture), height);
 }
 void SlideFinish(Zombatar* screen, const Point& from, const Point& to) {
     const int now = --screen->stepTime;
@@ -137,7 +137,7 @@ void Zombatar_OpenPage(Zombatar* screen, const int* count, const FacePart* parts
         return;
     }
     const int gap = screen->gap, inset = screen->inset;
-    const int left = (screen->place.width - kInRow * (Picture_Width(g_itemFrame) + gap)) / 2 + 50, top = 2 * gap + 120;
+    const int left = (screen->place.width - kInRow * (Image_GetWidth(g_itemFrame) + gap)) / 2 + 50, top = 2 * gap + 120;
     int x = left, y = top, column = 0, row = 0;
     bool firstPageFull = false, isEmpty = false;
     const FacePart* part = parts;
@@ -155,42 +155,42 @@ void Zombatar_OpenPage(Zombatar* screen, const int* count, const FacePart* parts
             }
             place.part = part;
             Picture* const picture = *part->picture;
-            const int width = Picture_Width(picture), height = Picture_Height(picture);
-            const float roomWidth = static_cast<float>(Picture_Width(g_itemFrame) - 2 * inset), roomHeight = static_cast<float>(Picture_Height(g_itemFrame) - 2 * inset);
+            const int width = Image_GetWidth(picture), height = Image_GetHeight(picture);
+            const float roomWidth = static_cast<float>(Image_GetWidth(g_itemFrame) - 2 * inset), roomHeight = static_cast<float>(Image_GetHeight(g_itemFrame) - 2 * inset);
             const float pictureWidth = static_cast<float>(width), pictureHeight = static_cast<float>(height);
             const bool tooWide = roomWidth < pictureWidth, tooHigh = roomHeight < pictureHeight;
             if (tooWide && (!tooHigh || height <= width)) {
                 const float scale = static_cast<float>(static_cast<double>(roomWidth) / pictureWidth);
-                place.width = Picture_Width(g_itemFrame) - 2 * inset;
+                place.width = Image_GetWidth(g_itemFrame) - 2 * inset;
                 place.left = inset;
                 place.height = Truncated(static_cast<double>(scale) * pictureHeight);
-                place.top = (Picture_Height(g_itemFrame) - place.height) / 2;
+                place.top = (Image_GetHeight(g_itemFrame) - place.height) / 2;
             } else if (tooHigh) {
                 const float scale = static_cast<float>(static_cast<double>(roomHeight) / pictureWidth);  // not by the height: it becomes as wide as high
-                place.height = Picture_Height(g_itemFrame) - 2 * inset;
+                place.height = Image_GetHeight(g_itemFrame) - 2 * inset;
                 place.top = inset;
                 place.width = Truncated(static_cast<double>(pictureWidth) * scale);
-                place.left = (Picture_Width(g_itemFrame) - place.width) / 2;
+                place.left = (Image_GetWidth(g_itemFrame) - place.width) / 2;
             } else {
                 place.width = width;
-                place.left = (Picture_Width(g_itemFrame) - width) / 2;
+                place.left = (Image_GetWidth(g_itemFrame) - width) / 2;
                 place.height = height;
-                place.top = (Picture_Height(g_itemFrame) - height) / 2;
+                place.top = (Image_GetHeight(g_itemFrame) - height) / 2;
             }
             // Counted with the empty places: behind the first of them this is another piece's.
             const int placing = parts[i].placing;
             if (placing & kAtTop) place.top = inset;
-            else if (placing & kAtBottom) place.top = Picture_Height(g_itemFrame) - inset - place.height;
+            else if (placing & kAtBottom) place.top = Image_GetHeight(g_itemFrame) - inset - place.height;
             if (placing & kAtLeft) place.left = inset;
-            else if (placing & kAtRight) place.left = Picture_Width(g_itemFrame) - inset - place.width;
+            else if (placing & kAtRight) place.left = Image_GetWidth(g_itemFrame) - inset - place.width;
             ++part;
         }
         if (++column < kInRow) {
-            x += Picture_Width(g_itemFrame) + gap;
+            x += Image_GetWidth(g_itemFrame) + gap;
             continue;
         }
         x = left;
-        y += Picture_Height(g_itemFrame) + gap + 3;
+        y += Image_GetHeight(g_itemFrame) + gap + 3;
         column = 0;
         if (++row < kRows || i >= screen->items - 1) continue;
         ++screen->pages;

@@ -1,4 +1,6 @@
 // The game's texts: reading the list, finding one by its name, and what a mark inside of one sets (re/text.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include <cstring>
 
 #include "game_data.h"
@@ -7,15 +9,17 @@
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; void SexyAppBase_SetString(Program* program, const Text* name, const WideText* value);
+}  // namespace pvzre
+
 namespace pvzre {
 Text* String_Trim(Text* result, const Text* text);
 Text* String_ToUpper(Text* result, const Text* text);
 void Text_RemoveReturns(Text* text);
-struct WideText { int unused; union { wchar_t inside[8]; wchar_t* elsewhere; }; std::uint32_t size, capacity; };
-static_assert(sizeof(WideText) == sizeof(Text));
-ORIGINAL(0x605980, WideText*, String_ToWide, (WideText* result, const Text* text), STACK(1) STACK(0))
-ORIGINAL(0x605BC0, Text*, String_FromWideUnchecked, (Text* result, const WideText* text), STACK(1) STACK(0))
-THIS_AND(0x5DE050, void, SexyAppBase_SetString, (App* app, const Text* name, const WideText* text), STACK(2) STACK(1))
+WideText* String_ToWide(WideText* result, const Text* text);
+Text* String_FromWideUnchecked(Text* result, const WideText* text);
+inline void SexyAppBase_SetString(App* app, const Text* name, const WideText* text) { return Same<void>(static_cast<void (*)(Program*, const Text*, const WideText*)>(pvzre::SexyAppBase_SetString), app, name, text); }
 
 namespace {
 using TextArchive = Archive<0x731CA8>;
@@ -23,7 +27,7 @@ constexpr GameTextAt kAsText{0x6F9FC0};
 constexpr char kNameStart = '[', kNameEnd = ']';
 struct MadeWideText : WideText {
     explicit MadeWideText(const Text* text) { String_ToWide(this, text); }
-    ~MadeWideText() { if (capacity >= sizeof inside / sizeof(wchar_t)) Library_Delete(elsewhere); }
+    ~MadeWideText() { WideString_Free(this); }
 };
 void AssignTrimmed(Text* text, const char* letters, int length) {
     String_AssignLetters(text, letters, length);
@@ -39,7 +43,7 @@ struct TextMap { void* owner; char unused[0x14]; TextEntry* end; };
 struct TextPlace { void* owner; TextEntry* entry; };
 TextMap& AllTexts() { return FieldAt<TextMap>(g_newRecordsApp, 0x694); }
 }  // namespace
-ORIGINAL(0x5288E0, TextPlace*, Map_Find5288e0, (TextMap* map, TextPlace* result, const Text* name), STACK(2) STACK(1) REG(esi, 0))
+inline TextPlace* Map_Find5288e0(TextMap* map, TextPlace* result, const Text* name) { return Same<TextPlace*>(containers::GameStringMap_Find, map, result, name); }
 namespace {
 const TextEntry* EntryOf(const Text* name) {
     TextPlace place;

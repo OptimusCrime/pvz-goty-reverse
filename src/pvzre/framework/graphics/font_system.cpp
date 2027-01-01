@@ -6,11 +6,16 @@
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
 
-namespace pvzre::graphics {
-void D3DInterface_EndDraw(D3DInterface* card);
-void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);
+namespace pvzre {  // written elsewhere
+struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
+void MemoryImage_Destruct(MemoryPicture* picture);
+void MemoryImage_Create(MemoryPicture* picture, int width, int height);
+std::uint32_t* MemoryImage_GetBits(MemoryPicture* picture);
+struct SurfacePicture; void DDImage_DeleteAllNonSurfaceData(SurfacePicture* picture);
+struct SurfacePicture; void* DDImage_GetSurface(SurfacePicture* picture);
+}  // namespace pvzre
 
-namespace {
+namespace pvzre::graphics {
 struct SysFont : Font {
     void* handle;
     App* program;
@@ -18,6 +23,11 @@ struct SysFont : Font {
     bool twice;  // drawn again one pixel to the right: a bold look
 };
 static_assert(sizeof(SysFont) == 0x20);
+
+void D3DInterface_EndDraw(D3DInterface* card);
+void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);
+
+namespace {
 constexpr GamePlace<void> kSysFontTable{0x6FDE8C};
 
 // Functions of Windows, by the place where the program keeps their addresses.
@@ -126,20 +136,17 @@ struct SurfaceImage { union { void* table;
 }; };
 enum SurfaceToolsCall : int { kSurfaceGetTools = 0x44, kSurfaceGiveToolsBack = 0x68 };
 
-THIS_AND(0x573890, void*, DDImage_GetSurface, (SurfaceImage* image), )
-THIS_AND(0x573530, void, DDImage_DeleteAllNonSurfaceData, (SurfaceImage* image), )
-THIS_AND(0x5ABDC0, void, MemoryImage_Construct, (void* image), )
-THIS_AND(0x5AC2B0, void, MemoryImage_Destruct, (void* image), )
-THIS_AND(0x5B0490, void, MemoryImage_Create, (void* image, int width, int height), STACK(2) STACK(1))
-THIS_AND(0x5B04F0, std::uint32_t*, MemoryImage_GetBits, (void* image), )
+inline void* DDImage_GetSurface(SurfaceImage* image) { return Same<void*>(static_cast<void* (*)(SurfacePicture*)>(pvzre::DDImage_GetSurface), image); }
+inline void DDImage_DeleteAllNonSurfaceData(SurfaceImage* image) { return Same<void>(static_cast<void (*)(SurfacePicture*)>(pvzre::DDImage_DeleteAllNonSurfaceData), image); }
+inline pvzre::MemoryPicture* InMemory(void* image) { return static_cast<pvzre::MemoryPicture*>(image); }
 
 struct MemoryPicture {  // given back at the end of its block of code
     alignas(8) char room[0x74];
     MemoryPicture(int width, int height) {
-        MemoryImage_Construct(room);
-        MemoryImage_Create(room, width, height);
+        MemoryImage_ConstructForThisApp(InMemory(room));
+        MemoryImage_Create(InMemory(room), width, height);
     }
-    ~MemoryPicture() { MemoryImage_Destruct(room); }
+    ~MemoryPicture() { MemoryImage_Destruct(InMemory(room)); }
     MemoryPicture(const MemoryPicture&) = delete;
     MemoryPicture& operator=(const MemoryPicture&) = delete;
     Image* AsImage() { return reinterpret_cast<Image*>(room); }
@@ -224,7 +231,7 @@ void WriteAsPicture(const SysFont* font, Graphics* g, int x, int y, const Text* 
     MemoryPicture picture(width, height);
     std::uint32_t* const pixels = sides[0].pixels;
     for (int i = 0; i < width * height; ++i) pixels[i] = WithCover(pixels[i], sides[1].pixels[i]);
-    std::memcpy(MemoryImage_GetBits(picture.room), pixels, width * height * sizeof *pixels);
+    std::memcpy(MemoryImage_GetBits(InMemory(picture.room)), pixels, width * height * sizeof *pixels);
     Graphics_DrawImage(g, picture.AsImage(), x, y - font->ascent);
     for (const Side& side : sides) Call<int>(kDeleteObject, side.picture);
     Call<int>(kDeleteDC, tools);

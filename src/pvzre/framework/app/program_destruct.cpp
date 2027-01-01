@@ -1,4 +1,5 @@
 // The end of the program's record: asks whether the graphics card worked, then deletes all it holds (re/framework_app.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -15,22 +16,22 @@ bool SexyAppBase_Is3DAccelerationRecommended(Program* program);
 bool SexyAppBase_Is3D(Program* program);
 void CriticalSection_Destruct(void* section);
 namespace {
-ORIGINAL(0x5E2760, void, Dialogs_Empty, (void* map), REG(ecx, 0))
-ORIGINAL(0x6250A0, void, DialogRing_Empty, (void* ring), REG(ecx, 0))
-ORIGINAL(0x5E2E30, void, Shared_Erase, (Tree<SharedNode>* map, void* result, void* owner, void* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E7AF0, void, Lists_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x5E7940, void, Reals_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x47CF50, void, Numbers_Destruct, (void* map), STACK(0))
-ORIGINAL(0x61BCD0, void, Switches_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x5E6FB0, void, Texts_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x5E6A60, void, Marks_Clear, (void* ring), REG(ecx, 0))
-ORIGINAL(0x4462A0, void, Files_Destruct, (void* map), STACK(0))
-ORIGINAL(0x5E68A0, void, LateDeletes_Clear, (void* ring), REG(ecx, 0))
-ORIGINAL(0x5E6730, void, SharedPictures_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x5BEE80, void, Pictures_Clear, (void* map), REG(ecx, 0))
-ORIGINAL(0x5E6120, void, Messages_Clear, (void* ring), REG(ecx, 0))
-ORIGINAL(0x620610, void, DialogRing_Clear, (void* ring), REG(ecx, 0))
-ORIGINAL(0x61C010, void, Dialogs_Clear, (void* map), REG(ecx, 0))
+inline void Dialogs_Empty(void* map) { return Same<void>(containers::IntMap_Clear, map); }
+inline void DialogRing_Empty(void* ring) { return Same<void>(containers::AddressList_ClearAgain, ring); }
+inline void Shared_Erase(Tree<SharedNode>* map, void* result, void* owner, void* node) { pvzre::containers::SharedImageMap_Erase(reinterpret_cast<containers::SharedImageMap*>(map), reinterpret_cast<containers::SharedImageMap::Place*>(result), containers::PlaceAt<containers::SharedImageMap::Place>(owner, node)); }
+inline void Lists_Clear(void* map) { return Same<void>(containers::StringArrayMap_FreeAll, map); }
+inline void Reals_Clear(void* map) { return Same<void>(containers::StringDoubleMap_FreeAll, map); }
+inline void Numbers_Destruct(void* map) { return Same<void>(containers::GameStringIntMap_Destruct, map); }
+inline void Switches_Clear(void* map) { return Same<void>(containers::StringIntMap_FreeAll, map); }
+inline void Texts_Clear(void* map) { return Same<void>(containers::WideStringMap_FreeAll, map); }
+inline void Marks_Clear(void* ring) { return Same<void>(containers::StringNumberList_FreeAll, ring); }
+inline void Files_Destruct(void* map) { return Same<void>(containers::GameNumberMap_Destruct, map); }
+inline void LateDeletes_Clear(void* ring) { return Same<void>(containers::AddressList_FreeAll, ring); }
+inline void SharedPictures_Clear(void* map) { return Same<void>(containers::SharedImageMap_FreeAll, map); }
+inline void Pictures_Clear(void* map) { return Same<void>(containers::NumberSet_FreeAll, map); }
+inline void Messages_Clear(void* ring) { return Same<void>(containers::MessageList_FreeAll, ring); }
+inline void DialogRing_Clear(void* ring) { return Same<void>(containers::AddressList_FreeAllAgain, ring); }
+inline void Dialogs_Clear(void* map) { return Same<void>(containers::IntMap_FreeAll, map); }
 constexpr const char* kRegistryName = "Is3D";
 constexpr std::uint32_t kListsAt = 0x714;
 

@@ -30,7 +30,7 @@ struct Generator { char state[2500]; };  // a generator of random numbers with a
 struct Random; Random* Random_ConstructSeeded(Random* random, std::uint32_t seed);
 inline void Random_ConstructSeeded(Generator* generator, int seed) { return Same<void>(static_cast<Random* (*)(Random*, std::uint32_t)>(pvzre::Random_ConstructSeeded), generator, seed); }
 struct Random; int Random_NextBelowPublic(Random* random, std::uint32_t limit);
-inline int Random_Below(Generator* generator, int limit) { return Same<int>(static_cast<int (*)(Random*, std::uint32_t)>(pvzre::Random_NextBelowPublic), generator, limit); }
+inline int Random_Below(Generator* generator, int limit) { return Same<int>(Random_NextBelowPublic, generator, limit); }
 void* CopySeedDialog_Construct(void* place);
 void Widget_MouseDownCounted(Widget* widget, int x, int y, int clicks);
 

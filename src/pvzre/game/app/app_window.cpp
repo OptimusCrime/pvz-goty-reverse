@@ -3,6 +3,11 @@
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Resources_LoadGroupByName(ResourceManager* manager, const char* group); }
+namespace definitions { struct ResourceManager; bool Pictures_LoadNext(ResourceManager* manager); }
+}  // namespace pvzre
+
 namespace pvzre {
 struct ResourceManager;
 struct Program; struct Text; void SexyAppBase_URLOpenFailed(Program* program, const Text*);
@@ -11,10 +16,10 @@ struct Program; struct Text; bool SexyAppBase_OpenURL(Program* program, const Te
 inline bool SexyAppBase_OpenURL(App* app, const Text* page, bool ends) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, bool)>(pvzre::SexyAppBase_OpenURL), app, page, ends); }
 struct Program; struct Text; void SexyAppBase_CopyToClipboard(Program* program, const Text* text);
 inline void SexyAppBase_CopyToClipboard(App* app, const Text* text) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyAppBase_CopyToClipboard), app, text); }
-ORIGINAL(0x521790, bool, Pictures_LoadNext, (ResourceManager* manager), REG(esi, 0))
+inline bool Pictures_LoadNext(ResourceManager* manager) { return Same<bool>(static_cast<bool (*)(definitions::ResourceManager*)>(pvzre::definitions::Pictures_LoadNext), manager); }
 bool ResourceManager_HadError(ResourceManager* manager);
 int ResourceManager_CountAll(ResourceManager* manager, const Text* group);
-ORIGINAL(0x47C7D0, bool, Resources_LoadGroupByName, (ResourceManager* manager, const char* group), STACK(1) STACK(0))
+inline bool Resources_LoadGroupByName(ResourceManager* manager, const char* group) { return Same<bool>(static_cast<bool (*)(definitions::ResourceManager*, const char*)>(pvzre::definitions::Resources_LoadGroupByName), manager, group); }
 // The page's address goes over as the whole text object, not its letters.
 
 namespace {

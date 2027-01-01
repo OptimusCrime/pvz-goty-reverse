@@ -2,8 +2,14 @@
 // Fonts of pictures: a description read from a file (FontData), its layers, and what one size of it draws (re/framework_fonts.md).
 #include <cstring>
 
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/graphics/graphics_trees.h"
+
+namespace pvzre {  // written elsewhere
+Text* String_ToUpper(Text* result, const Text* text);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 // One letter of a layer.
@@ -87,15 +93,12 @@ enum ParserSlot : int { kParserError = 0x24, kParserDereference = 0x28 };
 
 // Lists and texts of the original's that stay calls.
 
-THIS_AND(0x40AEE0, Text*, String_Copy, (Text* text, const Text* from), STACK(1))
-THIS_AND(0x405F00, Text*, String_FromC, (Text* text, const char* letters), STACK(1))
-ORIGINAL(0x6057E0, Text*, String_ToUpper, (Text* text, const Text* from), STACK(1) STACK(0))
-ORIGINAL(0x40A6B0, void, Texts_Construct, (Row<Text>* row), STACK(0))
-THIS_AND(0x55DF20, void, Texts_ConstructCopy, (Row<Text>* row, const Row<Text>* from), STACK(1))
-ORIGINAL(0x529580, void, Texts_Free, (Row<Text>* row), REG(esi, 0))
-ORIGINAL(0x529630, void, Texts_AddLast, (Row<Text>* row, const Text* text), STACK(1) REG(ebx, 0))
+inline void Texts_Construct(Row<Text>* row) { return Same<void>(containers::AddressVector_ConstructEmpty, row); }
+inline void Texts_ConstructCopy(Row<Text>* row, const Row<Text>* from) { return Same<void>(containers::StringVector_ConstructCopy, row, from); }
+inline void Texts_Free(Row<Text>* row) { return Same<void>(containers::StringVector_Destruct, row); }
+inline void Texts_AddLast(Row<Text>* row, const Text* text) { return Same<void>(containers::StringVector_AddLast, row, text); }
 struct TextPlace { void* owner; Text* text; };
-THIS_AND(0x55E2E0, void, Texts_Remove, (Row<Text>* row, TextPlace* after, void* owner, Text* text), STACK(3) STACK(2) STACK(1))
+inline void Texts_Remove(Row<Text>* row, TextPlace* after, void* owner, Text* text) { pvzre::containers::StringVector_EraseOne(reinterpret_cast<containers::StringVector*>(row), reinterpret_cast<containers::StringVectorPlace*>(after), containers::PlaceAt<containers::StringVectorPlace>(owner, text)); }
 
 inline bool IsSame(const Text& a, const Text& b) { return a.size == b.size && std::memcmp(LettersOf(a), LettersOf(b), a.size) == 0; }
 inline const Text* FindText(const Row<Text>& row, const Text& text) {  // or the end

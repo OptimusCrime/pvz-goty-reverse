@@ -1,4 +1,5 @@
 // Letters read one by one from files of different encodings, with letters put back in front (re/framework_app.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/file_shared.h"
@@ -23,10 +24,10 @@ bool Reads(const EncodingParser* parser, std::uint32_t reader) { return parser->
 
 constexpr char16_t kMark = 0xFEFF, kMarkTurned = 0xFFFE;
 constexpr int kHalfMask = 0xFC00, kFirstHalf = 0xD800, kSecondHalf = 0xDC00, kHalfBits = 0x3FF;
-ORIGINAL(0x613EA0, void, Letters_Construct, (Row<char16_t>* row), REG(ecx, 0))
-ORIGINAL(0x617A00, void, Letters_Free, (Row<char16_t>* row), REG(ecx, 0))
-ORIGINAL(0x6177B0, void, Letters_Resize, (Row<char16_t>* row, int count, int fill), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x613FB0, void, Letters_Add, (Row<char16_t>* row, const char16_t* letter), STACK(1) REG(ecx, 0))
+inline void Letters_Construct(Row<char16_t>* row) { return Same<void>(containers::LetterVector_Construct, row); }
+inline void Letters_Free(Row<char16_t>* row) { return Same<void>(containers::LetterVector_Free, row); }
+inline void Letters_Resize(Row<char16_t>* row, int count, char16_t fill) { return Same<void>(containers::LetterVector_Resize, row, count, fill); }
+inline void Letters_Add(Row<char16_t>* row, const char16_t* letter) { return Same<void>(containers::LetterVector_AddLast, row, letter); }
 
 char16_t Turned(char16_t letter) { return static_cast<char16_t>(letter << 8 | letter >> 8); }
 bool ReadWord(EncodingParser* parser, char16_t* word) {

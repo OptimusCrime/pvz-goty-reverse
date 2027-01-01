@@ -1,4 +1,5 @@
 // What the maker's own kind of program adds to the start and to the settings; what belongs to the licence is only handed on (re/framework_base.md).
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
@@ -19,7 +20,6 @@ void SexyAppBase_CommandLineArgument(Program* program, const Text* name, const T
 void SexyAppBase_URLOpenSucceeded(Program* program, const Text* page);
 void SexyAppBase_Update(Program* program);
 namespace {
-ORIGINAL(0x4465A0, void, WideString_Assign, (WideText* text, const WideText* from), STACK(1) REG(ecx, 0))
 }  // namespace
 
 // Sentences for the window that shows a crash; the long English ones stay in the original's data.
@@ -103,7 +103,7 @@ void ShowVersion(Program* program) {
     constexpr const char* kNewLine = "\r\n";
     const LocalText words([&](Text* result) {
         LocalText number([&](Text* t) { Text_Format(t, "%d", program->buildNumber); }), build([&](Text* t) { String_CopyForPath(t, &number); });
-        LocalText product([&](Text* t) { String_ConcatCText(t, "Product: ", &program->product); }), line1([&](Text* t) { String_Concat(t, &product, kNewLine); });
+        LocalText product([&](Text* t) { String_ConcatLetters(t, "Product: ", &program->product); }), line1([&](Text* t) { String_Concat(t, &product, kNewLine); });
         LocalText toVersion([&](Text* t) { String_Concat(t, &line1, "Version: "); }), version([&](Text* t) { String_ConcatText(t, &toVersion, &program->version); }), line2([&](Text* t) { String_Concat(t, &version, kNewLine); });
         LocalText toBuild([&](Text* t) { String_Concat(t, &line2, "Build Num: "); }), withBuild([&](Text* t) { String_ConcatText(t, &toBuild, &build); }), line3([&](Text* t) { String_Concat(t, &withBuild, kNewLine); });
         LocalText toDate([&](Text* t) { String_Concat(t, &line3, "Build Date: "); });

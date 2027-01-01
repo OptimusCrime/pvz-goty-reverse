@@ -1,15 +1,17 @@
 // What the list keeps of each picture, sound and font: made empty, freed, entered (re/resources.md, re/data_details.md).
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/definitions/group_shared.h"
 
 namespace pvzre {
 namespace definitions {
-ORIGINAL(0x4490F0, void*, AttributeMap_Construct, (void* map), STACK(0))
-ORIGINAL(0x449160, void, AttributeMap_Free, (void* map), REG(esi, 0))
-ORIGINAL(0x5A1340, void, AnimInfo_Construct, (void* cells), REG(ecx, 0))
-ORIGINAL(0x521F30, void*, PictureMap_FindOrAdd, (void* map, void* result, const void* entry), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void* AttributeMap_Construct(void* map) { return Same<void*>(containers::GameStringMap_ConstructAgain, map); }
+inline void AttributeMap_Free(void* map) { return Same<void>(containers::GameStringMap_FreeAll, map); }
+inline void AnimInfo_Construct(void* cells) { return Same<void>(static_cast<graphics::AnimInfo* (*)(graphics::AnimInfo*)>(pvzre::graphics::AnimInfo_Construct), cells); }
+inline void* PictureMap_FindOrAdd(void* map, void* result, const void* entry) { return Same<void*>(containers::GameStringIntMap_AddAgain, map, result, entry); }
 
 namespace {
 inline constexpr GamePlace<const void> g_recordTable{0x701FF8};
@@ -99,9 +101,9 @@ REPLACE(0x51F640, 4, PictureRecord_Delete, ecx, s0)
 void Resources_EnterPicture(ResourceManager* manager, const Text* name, const SharedPicture* picture) {
     PictureRecord* const record = PictureRecord_Construct(static_cast<PictureRecord*>(Library_New(sizeof(PictureRecord))));
     SharedImageRef_Assign(&record->picture, picture);
-    definitions::String_AssignPart(&record->path, name, 0, kToTheEnd);
+    String_AssignPart(&record->path, name, 0, kToTheEnd);
     struct Entry { OwnText name; ResourceRecord* record; } entry;
-    definitions::String_AssignPart(&entry.name, name, 0, kToTheEnd);
+    String_AssignPart(&entry.name, name, 0, kToTheEnd);
     entry.record = record;
     char added[12];
     PictureMap_FindOrAdd(&manager->pictures, added, &entry);

@@ -3,9 +3,17 @@
 // Not built here: the HTTP transfer and the crash report, which are not rewritten; the list of lost memory, which only a report at the end reads; the library's record of the
 // player's language (0x7E3848), which goes away together with the original's C library; the numbers of the licence client, which nobody looked at.
 // The original also notes for each object how it ends. A program that closes gives its memory and its files back without that.
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/app/start_globals.h"
 #include "framework/misc/text_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct PackInterface; PackInterface* PakInterface_Construct(PackInterface* archives);
+struct Random; Random* Random_Construct(Random* random);
+}  // namespace pvzre
 
 namespace pvzre {
 using namespace misc;
@@ -14,13 +22,12 @@ struct SharedCache;
 void* CriticalSection_Construct(void* section);
 Stopwatch* PerfTimer_Construct(Stopwatch* watch);
 SharedCache* SharedCache_Construct(SharedCache* cache);
-ORIGINAL(0x5E24F0, WideText*, WideString_FromC, (WideText* text, const char16_t* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A1030, void*, Global_Picture, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5FD550, void*, Global_Random, (void* random), REG(ecx, 0))
-ORIGINAL(0x63F900, void*, Global_Archives, (void* archives), REG(ecx, 0))
-ORIGINAL(0x619870, void*, Global_Measurements, (void* map, const void* order, const void* room), STACK(2) STACK(1) REG(ecx, 0))  // order and room are records without content
-ORIGINAL(0x614EC0, void*, Global_Marks, (void* list), REG(ecx, 0))
-ORIGINAL(0x48E240, void*, Global_NumbersByText, (void* map), REG(esi, 0))
+inline void* Global_Picture(void* picture) { return Same<void*>(graphics::Image_Construct, picture); }
+inline void* Global_Random(void* random) { return Same<void*>(Random_Construct, random); }
+inline void* Global_Archives(void* archives) { return Same<void*>(PakInterface_Construct, archives); }
+inline void* Global_Measurements(void* map, const void* order, const void* room) { return Same<void*>(containers::MusicMap_Construct, map, order, room); }
+inline void* Global_Marks(void* list) { return Same<void*>(containers::EntryVector_Construct, list); }
+inline void* Global_NumbersByText(void* map) { return Same<void*>(containers::GameStringIntMap_Construct, map); }
 
 namespace {
 template <class T> T* At(std::uint32_t place) { return static_cast<T*>(GameAddress(place)); }

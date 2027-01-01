@@ -1,13 +1,13 @@
 // One element of an XML file: its texts, its attributes and the order in which they came (re/framework_app.md).
-#include "framework/containers/game_lists.h"
+#include "framework/containers/container_functions.h"
 #include "framework/misc/parse_shared.h"
 
 namespace pvzre {
 using namespace misc;
 using AttributeOrder = containers::NumberPairList;  // pairs of addresses: the map and the attribute's place in it
 namespace {
-ORIGINAL(0x4490F0, TextMap*, Attributes_Construct, (TextMap* map), STACK(0))
-ORIGINAL(0x449160, void, Attributes_FreeAll, (TextMap* map), REG(esi, 0))
+inline TextMap* Attributes_Construct(TextMap* map) { return Same<TextMap*>(containers::GameStringMap_ConstructAgain, map); }
+inline void Attributes_FreeAll(TextMap* map) { return Same<void>(containers::GameStringMap_FreeAll, map); }
 
 struct Orders { AttributeOrder asRead, asWritten; };
 static_assert(sizeof(Orders) == sizeof(XmlElement::order));

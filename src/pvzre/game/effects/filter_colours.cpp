@@ -1,4 +1,5 @@
 // Pictures in other colours, made once and kept: washed out, less colourful, white (re/drawing.md, "Colours and filters").
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/board/board_walk.h"
@@ -13,8 +14,8 @@ struct FilterMap { void* owner; int unused[5]; FilterNode* head; int count; };
 struct FilterPair { PixelImage* from; PixelImage* copy; };
 static_assert(sizeof(FilterMap) == 0x20);
 inline constexpr GamePlace<FilterMap> g_filterCopies{0x732640};  // one for each kind
-ORIGINAL(0x44BAE0, void*, FilterMap_Insert, (FilterMap* map, void* result, const FilterPair* pair), STACK(2) STACK(1) REG(ebx, 0))
-ORIGINAL(0x44BC70, void, FilterMap_EraseBranch, (FilterMap* map, FilterNode* node), STACK(1) REG(ecx, 0))
+inline void* FilterMap_Insert(FilterMap* map, void* result, const FilterPair* pair) { return Same<void*>(containers::GameNumberMap_AddAgain, map, result, pair); }
+inline void FilterMap_EraseBranch(FilterNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }
 
 namespace {
 enum Filters { kWashedOut = 0, kLessColourful = 1, kWhite = 2, kFilters = 3 };
@@ -141,7 +142,7 @@ void Filter_FreeCopies() {
         for (FilterNode* node = map->head->left; node != map->head; node = NextOf(node))
             if (node->copy) CallVirtual<void>(node->copy, kDelete, 1);
         for (FilterNode* node = map->head->parent; !node->isHead;) {
-            FilterMap_EraseBranch(map, node->right);
+            FilterMap_EraseBranch(node->right);
             FilterNode* const left = node->left;
             Library_Delete(node);
             node = left;

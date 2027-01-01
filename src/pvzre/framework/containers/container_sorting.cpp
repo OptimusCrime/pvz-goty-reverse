@@ -1,13 +1,9 @@
 // Sorting of the rows in which the board draws what is on it (the rest: game/drawing/draw_level.cpp).
 #include "game_memory.h"
-#include "game_sort.h"
+#include "game/drawing/draw_rows.h"
 
 namespace pvzre::containers {
-struct DrawRow { int kind, order; void* what; };
-using RowRange = SortRange<DrawRow>;
-using DrawnBefore = Before<DrawRow>;
-
-RowRange* Rows_Part(RowRange* result, DrawRow* first, DrawRow* last, DrawnBefore before) { *result = PartRecords(first, last, before); return result; }
+DrawRange* Rows_Part(DrawRange* result, DrawRow* first, DrawRow* last, DrawnBefore before) { *result = PartRecords(first, last, before); return result; }
 REPLACE(0x4225D0, 0, Rows_Part, s0, s1, s2, s3)
 void Rows_ChooseMiddle(DrawRow* first, DrawRow* middle, DrawRow* last, DrawnBefore before) { ChooseMiddle(first, middle, last, before); }
 REPLACE_VOID(0x4228B0, 0, Rows_ChooseMiddle, eax, s0, s1, s2)

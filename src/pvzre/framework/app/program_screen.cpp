@@ -1,6 +1,8 @@
 // The window, and what is drawn into it once the updates are done (re/framework_app.md).
 #include <cstdlib>
 
+#include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -16,19 +18,15 @@ void SexyAppBase_RegistryEraseValue(Program* program, const Text* name);
 void SexyAppBase_RehupFocus(Program* program);
 void SexyAppBase_CountTime(Program* program);
 bool SexyAppBase_Is3D(Program* program);
-struct Graphics; void Graphics_Destruct(Graphics* g);
 struct WidgetManager; bool WidgetManager_Draw(WidgetManager* manager);
 void SexyAppBase_MakeFPSImage();
 void SexyAppBase_MakeMousePosImage(int x, int y);
 void SexyAppBase_MakeDemoTimeImage();
 namespace {
-ORIGINAL(0x59E760, void, Graphics_Construct, (LocalGraphics* g, void* picture), STACK(1) REG(ecx, 0))
-inline void Graphics_Destruct(LocalGraphics* g) { return Same<void>(static_cast<void (*)(Graphics*)>(pvzre::Graphics_Destruct), g); }
-ORIGINAL(0x59F180, void, Graphics_DrawImage, (LocalGraphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-inline bool WindowManager_Draw(WindowManager* windows) { return Same<bool>(static_cast<bool (*)(WidgetManager*)>(pvzre::WidgetManager_Draw), windows); }
-ORIGINAL(0x5625E0, void*, Device_ScreenPicture, (DrawDevice* device), REG(ecx, 0))
-ORIGINAL(0x561EA0, DrawDevice*, Device_Construct, (void* room, Program* program), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5623E0, Text*, Device_ResultToText, (Text* result, int answer), STACK(1) STACK(0))
+inline bool WindowManager_Draw(WindowManager* windows) { return Same<bool>(WidgetManager_Draw, windows); }
+inline void* Device_ScreenPicture(DrawDevice* device) { return Same<void*>(graphics::DDInterface_GetScreenImage, device); }
+inline DrawDevice* Device_Construct(void* room, Program* program) { return Same<DrawDevice*>(graphics::DDInterface_Construct, room, program); }
+inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
 constexpr int kReleaseEverything = 0x28;  // in the table of the windows
 constexpr int kShowFrame = 0x170;         // in that of the program
 struct SmallPicture { union { char all[0x40]; AT(0x24, int, width); AT(0x28, int, height); }; };

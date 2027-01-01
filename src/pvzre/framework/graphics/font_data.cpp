@@ -1,7 +1,13 @@
 // What a font's description says: counted by the fonts that use it (re/framework_fonts.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "game/object_calls.h"
+
+namespace pvzre {  // written elsewhere
+struct CommandParser; void DescParser_Destruct(CommandParser* parser);
+struct CommandParser; CommandParser* DescParser_Construct(CommandParser* parser);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -13,18 +19,18 @@ using LayerMap = Tree<Text, FontLayer*>;
 using LetterMap = Tree<char, char>;
 static_assert(offsetof(LayerMap::Node, value) == 0x28);
 
-THIS_AND(0x6101C0, void, DescParser_Construct, (void* parser), )
-THIS_AND(0x6102A0, void, DescParser_Destruct, (void* parser), )
-THIS_AND(0x5C0D90, void, Mapped_Construct, (LetterMap* map, const char* order, const char* room), STACK(2) STACK(1))
-THIS_AND(0x5C11F0, void, Mapped_Destruct, (LetterMap* map), )
-THIS_AND(0x5E7080, void, LayersByName_Construct, (LayerMap* map, const char* order, const char* room), STACK(2) STACK(1))
-THIS_AND(0x61BCD0, void, LayersByName_Destruct, (LayerMap* map), )
-THIS_AND(0x5BE4D0, void, Layers_Construct, (Chain<FontLayer>* list), )
-THIS_AND(0x5BE550, void, Layers_Destruct, (Chain<FontLayer>* list), )
-THIS_AND(0x5E3970, void, LayersByName_Find, (LayerMap* map, TreePlace<LayerMap::Node>* found, const Text* name), STACK(2) STACK(1))
+inline void DescParser_Construct(void* parser) { return Same<void>(static_cast<CommandParser* (*)(CommandParser*)>(pvzre::DescParser_Construct), parser); }
+inline void DescParser_Destruct(void* parser) { return Same<void>(static_cast<void (*)(CommandParser*)>(pvzre::DescParser_Destruct), parser); }
+inline void Mapped_Construct(LetterMap* map, const char* order, const char* room) { return Same<void>(containers::LetterMap_Construct, map, order, room); }
+inline void Mapped_Destruct(LetterMap* map) { return Same<void>(containers::LetterMap_FreeAll, map); }
+inline void LayersByName_Construct(LayerMap* map, const char* order, const char* room) { return Same<void>(containers::StringBoolMap_Construct, map, order, room); }
+inline void LayersByName_Destruct(LayerMap* map) { return Same<void>(containers::StringIntMap_FreeAll, map); }
+inline void Layers_Construct(Chain<FontLayer>* list) { return Same<void>(containers::FontLayerList_Construct, list); }
+inline void Layers_Destruct(Chain<FontLayer>* list) { return Same<void>(containers::FontLayerList_Destruct, list); }
+inline void LayersByName_Find(LayerMap* map, TreePlace<LayerMap::Node>* found, const Text* name) { return Same<void>(containers::StringIntMap_Find, map, found, name); }
 struct NamedLayer { Text name; FontLayer* layer; };
-THIS_AND(0x5BE640, void, LayersByName_Add, (LayerMap* map, TreeAdded<LayerMap::Node>* added, const NamedLayer* layer), STACK(2) STACK(1))
-THIS_AND(0x5C1300, void, Layers_Insert, (Chain<FontLayer>* list, void* owner, ChainNode<FontLayer>* place, const FontLayer* layer), STACK(3) STACK(2) STACK(1))
+inline void LayersByName_Add(LayerMap* map, TreeAdded<LayerMap::Node>* added, const NamedLayer* layer) { return Same<void>(containers::StringIntMap_Add, map, added, layer); }
+inline void Layers_Insert(Chain<FontLayer>* list, void* owner, ChainNode<FontLayer>* place, const FontLayer* layer) { pvzre::containers::FontLayerList_Insert(reinterpret_cast<containers::FontLayerList*>(list), containers::PlaceAt<containers::FontLayerList::Place>(owner, place), reinterpret_cast<const containers::FontLayerList::Value*>(layer)); }
 }  // namespace
 
 FontData* FontData_Construct(FontData* data) {

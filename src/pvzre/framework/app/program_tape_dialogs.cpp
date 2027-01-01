@@ -72,7 +72,7 @@ struct KeptTimes {
     void* key;
     bool isOpen;
     KeptTimes() : path([](Text* t) {
-        LocalText whole([](Text* w) { String_ConcatCText(w, "SOFTWARE\\", &TheProgram()->registryKey); });
+        LocalText whole([](Text* w) { String_ConcatLetters(w, "SOFTWARE\\", &TheProgram()->registryKey); });
         File_RemoveTrailingSlash(t, &whole);
     }), isOpen(Call<int>(kRegistryOpen, kOfUser, Letters(path), 0, kReadAndWrite, &key) == 0) {}
     void Close() { Call<int>(kRegistryClose, key); }

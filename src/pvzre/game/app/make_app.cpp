@@ -1,11 +1,19 @@
 // The program itself: how it is made, how it is closed and how it ends (re/data_details.md).
 #include <iterator>
 #include <string_view>
+#include "framework/containers/container_functions.h"
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
 #include "game/app/trial.h"
 #include "game/screens/make_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct Program; Program* SexyApp_Construct(Program* program);
+void SexyApp_Destruct(Program* program);
+}  // namespace pvzre
 
 namespace pvzre {
 void Board_TrySave(Board* board);
@@ -15,8 +23,8 @@ struct CardPictures;
 void AlmanacCard_FreeAll(CardPictures* cards);
 void Filter_FreeCopies();
 void Reanim_FreeAllDefinitions();
-THIS_AND(0x637CE0, App*, SexyApp_Construct, (App* app), )
-THIS_AND(0x637FE0, void, SexyApp_Destruct, (App* app), )
+inline App* SexyApp_Construct(App* app) { return Same<App*>(static_cast<Program* (*)(Program*)>(pvzre::SexyApp_Construct), app); }
+inline void SexyApp_Destruct(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyApp_Destruct), app); }
 struct Program; void SexyAppBase_ShutDown(Program* program);
 inline void SexyAppBase_ShutDown(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_ShutDown), app); }
 struct Program; void SexyAppBase_ProcessSafeDeleteList(Program* program);
@@ -24,17 +32,13 @@ inline void SexyAppBase_ProcessSafeDeleteList(App* app) { return Same<void>(stat
 
 struct PlayerList; PlayerList* PlayerList_Construct(PlayerList* list);
 void RegisterTriangleDrawers();
-ORIGINAL(0x449B50, void, Effects_Destruct, (Effects* effects), STACK(0))
-ORIGINAL(0x5245B0, void, Particle_FreeAllDefinitions, (), )
-ORIGINAL(0x52A2E0, void, Trail_FreeAll, (), )
-ORIGINAL(0x5219E0, void, Pools_FreeAll, (), )
 namespace {
 struct TextList { void* proxy; int unused[4]; void* head; int count; };
 static_assert(offsetof(TextList, head) == 0x14 && sizeof(TextList) == 0x1C);
-ORIGINAL(0x45C0F0, TextList*, Texts_Construct, (TextList* list), STACK(0))
-ORIGINAL(0x45C300, void, Texts_Clear, (TextList* list), REG(esi, 0))
+inline TextList* Texts_Construct(TextList* list) { return Same<TextList*>(containers::AddressList_ConstructThird, list); }
+inline void Texts_Clear(TextList* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 inline void* PlayerList_Construct(void* list) { return Same<void*>(static_cast<PlayerList* (*)(PlayerList*)>(pvzre::PlayerList_Construct), list); }
-ORIGINAL(0x45C5B0, void, SmallPictures_Clear, (void* list), REG(esi, 0))
+inline void SmallPictures_Clear(void* list) { containers::CardList_Clear(static_cast<EffectList*>(list)); }
 
 constexpr std::uint32_t kAppTable = 0x6F19E0, kAppButtonsTable = 0x6F1B90;
 constexpr int kButtonsPart = 4;

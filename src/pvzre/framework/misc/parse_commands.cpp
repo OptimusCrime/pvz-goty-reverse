@@ -1,4 +1,6 @@
 // The reader of descriptions made of commands, such as those of the fonts: Name first, second=(a, b); (re/framework_input.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
@@ -13,10 +15,8 @@ namespace {
 namespace slot { constexpr int Close = 0xC, AtEnd = 0x10, GetLetter = 0x18, PutLetter = 0x1C, Error = 0x24, Meaning = 0x28, Command = 0x2C; }
 constexpr std::uint32_t kUnableToOpen = 0x701E9C, kInvalidLetter = 0x701EB4, kInternalError = 0x6FF45C, kMissingCommand = 0x701E8C, kUnexpectedListEnd = 0x701E14,
                         kUnexpectedListStart = 0x701E28, kOpenSingleQuotes = 0x701E40, kOpenDoubleQuotes = 0x701E5C, kOpenList = 0x701E78;
-ORIGINAL(0x5E7080, void, Names_Construct, (Map<DataElement*>* map, const void* order, const void* room), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x61BCD0, void, Names_Destruct, (Map<DataElement*>* map), REG(ecx, 0))
-ORIGINAL(0x447B30, void, WideString_Erase, (WideText* text, int start, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16_t* from, int length), STACK(2) STACK(1) REG(ecx, 0))
+inline void Names_Construct(Map<DataElement*>* map, const void* order, const void* room) { return Same<void>(containers::StringBoolMap_Construct, map, order, room); }
+inline void Names_Destruct(Map<DataElement*>* map) { return Same<void>(containers::StringIntMap_FreeAll, map); }
 
 bool Fail(CommandParser* parser, const Text& error) { return CallVirtual<bool>(parser, slot::Error, &error); }
 bool Fail(CommandParser* parser, std::uint32_t message) {
@@ -100,7 +100,7 @@ REPLACE(0x610520, 8, DescParser_Unquote, ecx, s0, s1)
 
 namespace {
 bool FailUnknown(CommandParser* parser, const Text& word) {
-    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(0x701DF0), &word); });
+    LocalText start([&](Text* t) { String_ConcatLetters(t, GameText(0x701DF0), &word); });
     LocalText error([&](Text* t) { String_Concat(t, &start, "\""); });
     Fail(parser, error);
     return false;
@@ -213,10 +213,10 @@ bool DescParser_DataToList(CommandParser* parser, const DataElement* element, Li
 }
 REPLACE(0x611530, 8, DescParser_DataToList, ecx, s0, s1)
 namespace {
-ORIGINAL(0x55D730, void, Integers_Clear, (Row<int>* row), REG(ecx, 0))
-ORIGINAL(0x55D5C0, void, Integers_Add, (Row<int>* row, const int* number), STACK(1) REG(ecx, 0))
-ORIGINAL(0x6162E0, void, Doubles_Clear, (Row<double>* row), REG(ecx, 0))
-ORIGINAL(0x616200, void, Doubles_Add, (Row<double>* row, const double* number), STACK(1) REG(ecx, 0))
+inline void Integers_Clear(Row<int>* row) { return Same<void>(containers::IntVector_Clear, row); }
+inline void Integers_Add(Row<int>* row, const int* number) { return Same<void>(containers::IntVector_AddLast, row, number); }
+inline void Doubles_Clear(Row<double>* row) { return Same<void>(containers::DoubleVector_Clear, row); }
+inline void Doubles_Add(Row<double>* row, const double* number) { return Same<void>(containers::DoubleVector_AddLast, row, number); }
 template <class Number, class Read, class Add> bool ToNumbers(CommandParser* parser, const DataElement* element, Read read, Add add) {
     LocalStrings texts;
     if (!DescParser_DataToStringVector(parser, element, &texts)) return false;
@@ -327,7 +327,7 @@ bool DescParser_LoadDescriptor(CommandParser* parser, const Text* path) {
     String_Erase(&parser->error, 0, kWhole);
     WideString_AssignLetters(&command, u"", 0);
     if (!EncodingParser_OpenFile(parser, path)) {
-        LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kUnableToOpen), path); });
+        LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kUnableToOpen), path); });
         return Fail(parser, error);
     }
     while (good && !CallVirtual<bool>(parser, slot::AtEnd)) {

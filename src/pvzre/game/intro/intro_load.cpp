@@ -1,6 +1,10 @@
 // Before the introduction of a level: the movements and pictures it will need are loaded, and the enemies put into the street (re/credits_and_board_details.md).
 #include "game/intro/intro_shared.h"
 
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+}  // namespace pvzre
+
 namespace pvzre {
 bool App_HasSeed(App* app, PlantKind plant);
 void Intro_PlaceStreetZombies(Intro* intro);
@@ -13,7 +17,7 @@ struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 inline void PerfTimer_Start(PerfTimer* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
 struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
 inline double PerfTimer_GetDuration(PerfTimer* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
-ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
+inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
 
 namespace {
 constexpr int kWaveSize = 50, kPlants = 53, kLoadTime = 0x57B4;

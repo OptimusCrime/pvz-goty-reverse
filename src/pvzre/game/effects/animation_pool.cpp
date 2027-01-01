@@ -58,7 +58,7 @@ void Reanim_Initialise(Animation* animation, AnimationData* data, float x, float
     if (data->trackCount == 0) { animation->frameCount = 0; return; }
     animation->frameCount = static_cast<TrackData*>(data->tracks)[0].frameCount;
     const int size = data->trackCount * static_cast<int>(sizeof(AnimationTrack));
-    BlockPool* blocks = Pool_521950(size);
+    BlockPool* blocks = BlockPool_OfSize(size);
     ++blocks->used;
     if (!blocks->free) Pool_Grow(blocks);
     void* block = blocks->free;
@@ -96,7 +96,7 @@ REPLACE_VOID(0x47B470, 0, Reanim_Free, ecx)
 void Reanim_FreeWithSlot(Animation* animation) {
     Reanim_Free(animation);
     if (!animation->tracks) return;
-    BlockPool* blocks = Pool_521950(animation->data->trackCount * static_cast<int>(sizeof(AnimationTrack)));
+    BlockPool* blocks = BlockPool_OfSize(animation->data->trackCount * static_cast<int>(sizeof(AnimationTrack)));
     *reinterpret_cast<void**>(animation->tracks) = blocks->free;
     blocks->free = animation->tracks;
     --blocks->used;

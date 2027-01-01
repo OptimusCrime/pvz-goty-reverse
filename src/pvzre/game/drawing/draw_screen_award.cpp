@@ -1,4 +1,5 @@
 // What was won: the page of a new plant or present, the new achievements that come up, and the list of all of them (re/screens_detail.md).
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/drawing/draw_screens.h"
 
@@ -6,8 +7,6 @@ namespace pvzre {
 Text* Achievements_Name(Text* result, int row);
 Text* Achievements_Description(Text* result, int row);
 Text* Plant_ToolTipText(Text* result, PlantKind type);
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
-ORIGINAL(0x59F790, void, Graphics_DrawImageStretched, (Graphics* g, void* picture, int x, int y, int width, int height), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Image_DrawCellScaledCentre(Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
 bool App_AllTrophies(App* app);

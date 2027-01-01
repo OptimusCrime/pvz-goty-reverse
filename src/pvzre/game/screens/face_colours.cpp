@@ -7,8 +7,8 @@ namespace {
 constexpr std::uint32_t kTable = 0x6FA490;
 constexpr GamePlace<const Colour> g_faceColours{0x7AA898};
 constexpr int kNone = -1;
-int StepAcross(const ZombatarColours* colours) { return Picture_Width(g_colourPicture) + colours->gap; }
-int StepDown(const ZombatarColours* colours) { return Picture_Height(g_colourPicture) + colours->gap; }
+int StepAcross(const ZombatarColours* colours) { return Image_GetWidth(g_colourPicture) + colours->gap; }
+int StepDown(const ZombatarColours* colours) { return Image_GetHeight(g_colourPicture) + colours->gap; }
 }  // namespace
 
 ZombatarColours* ZombatarColours_Construct(ZombatarColours* colours, App* app) {
@@ -18,8 +18,8 @@ ZombatarColours* ZombatarColours_Construct(ZombatarColours* colours, App* app) {
     colours->gap = 4;
     colours->inRow = 9;
     colours->chosen = colours->pointed = kNone;
-    const int height = Picture_Height(g_coloursPicture);
-    Widget_Resize(colours, 190, 310, Picture_Width(g_coloursPicture), height);
+    const int height = Image_GetHeight(g_coloursPicture);
+    Widget_Resize(colours, 190, 310, Image_GetWidth(g_coloursPicture), height);
     colours->fromLeft = 23;
     colours->fromTop = 32;
     colours->left = colours->place.x + 23;
@@ -71,7 +71,7 @@ int ZombatarColours_ColourAt(ZombatarColours* colours, const int* x, const int* 
             column = 0;
             top += StepDown(colours);
         }
-        if (*x >= left && *x <= left + Picture_Width(g_colourPicture) && *y >= top && *y <= top + Picture_Height(g_colourPicture)) return i;
+        if (*x >= left && *x <= left + Image_GetWidth(g_colourPicture) && *y >= top && *y <= top + Image_GetHeight(g_colourPicture)) return i;
         left += StepAcross(colours);
     }
     return kNone;
@@ -94,7 +94,7 @@ void ZombatarColours_MouseMove(ZombatarColours* colours, int x, int y) { colours
 REPLACE_VOID(0x5314E0, 8, ZombatarColours_MouseMove, ecx, s0, s1)
 
 void ZombatarColours_Draw(ZombatarColours* colours, Graphics* g) {
-    Paper_Picture(g, g_coloursPicture, colours->place.x + 6, colours->place.y);
+    Graphics_DrawImage(g, g_coloursPicture, colours->place.x + 6, colours->place.y);
     if (colours->kind == 3 || colours->kind == 4) {
         const Rect room{colours->place.x + 25, colours->place.y + 45, colours->place.width - 40, colours->place.height};
         OwnText text(GameText(colours->kind == 3 ? 0x6FA46C : 0x6FA44C));
@@ -104,7 +104,7 @@ void ZombatarColours_Draw(ZombatarColours* colours, Graphics* g) {
     }
     if (colours->kind < 0 || colours->kind > 4) return;
     int x = colours->left, y = colours->top, column = 0;
-    Paper_SetColoured(g, 1);
+    Graphics_SetColorizeImages(g, 1);
     constexpr int kPlainSkin = 29, kPlain = 47;  // these two leave the part as it is
     for (int i = colours->first; i < colours->first + colours->count; ++i, ++column) {
         if (column >= colours->inRow) {
@@ -114,11 +114,11 @@ void ZombatarColours_Draw(ZombatarColours* colours, Graphics* g) {
         }
         Colour colour = g_faceColours[i];
         colour.alpha = i == colours->chosen ? colours->chosenAlpha : i == colours->pointed ? colours->pointedAlpha : colours->plainAlpha;
-        Paper_SetColour(g, &colour);
-        Paper_Picture(g, i == kPlainSkin || i == kPlain ? g_noColourPicture : g_colourPicture, x, y);
+        Graphics_SetColor(g, &colour);
+        Graphics_DrawImage(g, i == kPlainSkin || i == kPlain ? g_noColourPicture : g_colourPicture, x, y);
         x += StepAcross(colours);
     }
-    Paper_SetColoured(g, 0);
+    Graphics_SetColorizeImages(g, 0);
 }
 REPLACE_VOID(0x531190, 4, ZombatarColours_Draw, ecx, s0)
 

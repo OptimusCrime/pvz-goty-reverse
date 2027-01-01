@@ -59,11 +59,18 @@ class Dll:
             at = entry - AT + 3
             while self.image[at] == 0xFF: at += 3 if self.image[at + 1] == 0x75 else 6
             if self.image[at] == 0xE8: self.bodies[address] = AT + at + 5 + struct.unpack_from("<i", self.image, at + 1)[0]
+    # Functions whose answer the emulated level changes below them: a number out of the settings (emumake.py) and the clip of a canvas without a picture, whose size comes from stand-ins.
+    # When another function of ours calls them, the original's are run. The program of its own has none to run.
+    ANSWERED = (0x5DDF20, 0x59FB10, 0x59FAC0)
+    def function_at(self, place):
+        """In words, in which of our functions a place of the DLL probably lies."""
+        before = [(body, address) for address, body in self.bodies.items() if body <= place]
+        return f", behind the start of {max(before)[1]:#x}" if before and place < AT + self.size else ""
     def load(self, m): m.u.mem_map(AT, self.size + 0x8000); m.write(AT, self.image); self.detours = {}; self.spare = AT + self.size
     def stand_ins(self, m, but=()):
         """Where the emulator has something of its own in place of one of the original's functions, ours is not run either when another one of ours calls it:
         it goes to the original's address, as it does as long as that function is not rewritten. Not for the functions under test (but)."""
-        for address in m.stand_ins:
+        for address in (*m.stand_ins, *(a for a in self.ANSWERED if a not in m.stand_ins)):
             if address not in self.bodies or address not in SPECS or "ebp" in SPECS[address][2]: continue  # the way back hangs on ebp
             if address not in self.detours:
                 places = SPECS[address][2]; stack = [i for _, i in sorted((int(p[1:]), i) for i, p in enumerate(places) if p.startswith("s"))]; code_ = b"\x55\x8b\xec\x53\x56\x57" + b"".join(b"\xff\x75" + bytes([8 + 4 * i]) for i in reversed(stack))
@@ -179,7 +186,8 @@ class Bench:
         self.pages = set(); self.read = {}
         self.base = {p: m.read(p << 12, 4096) for a, n in ((0, 0x1000), (0x71F000, 0xC8000), (self.low, self.end - self.low)) for p in range(a >> 12, (a + n + 4095) >> 12)}
         def wrote(u, kind, address, size, value, data): self.pages.add(address >> 12); self.pages.add(address + size - 1 >> 12)
-        def nothing(u, kind, address, size, value, data): self.null |= u.mem_read(u.reg_read(UC_X86_REG_EIP), 1) != b"\x64"  # address 0 is also the head of the exception list, which only the original keeps (fs:[0])
+        def nothing(u, kind, address, size, value, data):
+            if not self.null and u.mem_read(u.reg_read(UC_X86_REG_EIP), 1) != b"\x64": self.null = u.reg_read(UC_X86_REG_EIP)  # address 0 is also the head of the exception list, which only the original keeps (fs:[0])
         self.cpu = m.u.context_save(); self.null = False; m.u.hook_add(UC_HOOK_MEM_WRITE | UC_HOOK_MEM_READ, nothing, begin=0, end=0xFFF)  # the first page is there in the emulator; in the game reading a field of a missing record ends the program
         m.u.hook_add(UC_HOOK_MEM_WRITE, wrote); write = m.write
         def noted(a, data): self.pages.update(range(a >> 12, (a + len(data) + 4095) >> 12)); write(a, data)  # the parts done in Python write past the emulator's eyes
@@ -218,7 +226,7 @@ class Bench:
         self.null = False
         try: m.call(at, *stack, limit=limit, **regs)
         except Exception as e: self.restore(); m.u.context_restore(self.cpu); return None, str(e)  # a jump through a null pointer runs whatever lies there, which may set segment registers: every later case would fail
-        if self.null: self.restore(); return None, "goes through a null pointer"
+        if self.null: self.restore(); return None, f"goes through a null pointer (at {self.null:#x}{self.dll.function_at(self.null)})"
         if any(0x401000 <= p << 12 < 0x6EA000 for p in self.pages): self.restore(); return None, "writes into the program"
         if any(self.end <= p << 12 < self.low + 0x8000000 for p in self.pages): why = f"writes behind the level, at {max(self.pages) << 12:#x} and the end is {self.end:#x}"; self.restore(); return None, why  # a slot that no pool has: nothing would put that back
         top = (m.u.reg_read(UC_X86_REG_FPSW) >> 11) & 7; st0 = m.u.reg_read(UC_X86_REG_FP0 + top) if top else None  # FP0 is the first place of the unit, not the top of its stack

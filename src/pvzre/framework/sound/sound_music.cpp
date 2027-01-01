@@ -1,4 +1,5 @@
 // Music through BASS: pieces by number, each a module or a stream; start, stop, halt, fading, volumes (re/framework_sound.md).
+#include "framework/containers/container_functions.h"
 #include "framework/sound/sound_library_calls.h"
 
 namespace pvzre {
@@ -89,8 +90,8 @@ void BassMusicInterface_StopAllMusic(BassPlayer* player) {
 }
 REPLACE_VOID(0x62CF20, 0, BassMusicInterface_StopAllMusic, ecx)
 
-ORIGINAL(0x62FD30, void, Pieces_Erase, (PieceTree* pieces, PiecePlace* next, void* owner, PieceNode* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x630420, void, Pieces_EraseAll, (PieceTree* pieces), REG(ecx, 0))
+inline void Pieces_Erase(PieceTree* pieces, PiecePlace* next, void* owner, PieceNode* node) { pvzre::containers::BassMusicMap_Erase(reinterpret_cast<containers::MusicMap*>(pieces), reinterpret_cast<containers::MusicMap::Place*>(next), containers::PlaceAt<containers::MusicMap::Place>(owner, node)); }
+inline void Pieces_EraseAll(PieceTree* pieces) { return Same<void>(containers::BassMusicMap_Clear, pieces); }
 
 void BassMusicInterface_UnloadMusic(BassPlayer* player, int number) {
     constexpr int kStopOne = 0xC;

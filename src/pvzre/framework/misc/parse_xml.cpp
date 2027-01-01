@@ -1,4 +1,6 @@
 // The XML reader: one element after the other (re/framework_app.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_shared.h"
@@ -17,12 +19,11 @@ Text* String_FromWideUnchecked(Text* result, const WideText* text);
 namespace {
 struct Place { TextMap* map; TextNode* node; bool added; };
 struct Pair { Text key, value; };
-ORIGINAL(0x5BDBE0, Place*, Attributes_Add, (TextMap* map, Place* result, const Pair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x6140E0, Text*, Attributes_Named, (TextMap* map, const Text* key), STACK(1) REG(ecx, 0))
-ORIGINAL(0x614400, void, Order_Add, (void* list, const Place* place), STACK(1) REG(ecx, 0))
-ORIGINAL(0x449620, void, Attributes_Clear, (TextMap* map), REG(eax, 0))
-ORIGINAL(0x45C300, void, Order_Clear, (void* list), REG(esi, 0))
-ORIGINAL(0x5C1E10, void, WideString_AssignLetters, (WideText* text, const char16_t* from, int length), STACK(2) STACK(1) REG(ecx, 0))
+inline Place* Attributes_Add(TextMap* map, Place* result, const Pair* pair) { return Same<Place*>(containers::StringMap_Add, map, result, pair); }
+inline Text* Attributes_Named(TextMap* map, const Text* key) { return Same<Text*>(containers::StringMap_FindOrAdd, map, key); }
+inline void Order_Add(void* list, const Place* place) { return Same<void>(containers::NumberPairList_AddLastAgain, list, place); }
+inline void Attributes_Clear(TextMap* map) { return Same<void>(containers::GameStringMap_Clear, map); }
+inline void Order_Clear(void* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 constexpr GamePlace<void> g_xmlTable{0x701F48};
 constexpr int kGetLetter = 0x18, kPutLetter = 0x1C, kPutText = 0x20;  // places in it
 
@@ -101,7 +102,7 @@ bool XMLParser_OpenFile(XmlParser* parser, const Text* path) {
         return true;
     }
     parser->line = 0;
-    LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kUnableToOpen), path); });
+    LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kUnableToOpen), path); });
     LocalText narrow([&](Text* t) { String_CopyForPath(t, &error); });
     XMLParser_Fail(parser, &narrow);
     return false;
@@ -240,7 +241,7 @@ private:
         if (slash == kNotFound && Length(section) == 0) return Refuse(kUnexpectedEnd);
         LocalText innermost([&](Text* t) { String_Part(t, &section, slash + 1, kWhole); });
         if (String_Compare(&innermost, 0, Length(innermost), Letters(element.value), Length(element.value)) != 0) {
-            LocalText first([&](Text* t) { String_ConcatCText(t, GameText(kEnd), &element.value); });
+            LocalText first([&](Text* t) { String_ConcatLetters(t, GameText(kEnd), &element.value); });
             LocalText second([&](Text* t) { String_Concat(t, &first, GameText(kNotTheStart)); });
             LocalText third([&](Text* t) { String_ConcatText(t, &second, &innermost); });
             LocalText error([&](Text* t) { String_Concat(t, &third, "'"); });
@@ -273,7 +274,7 @@ private:
         if (alone) {
             Text end;
             {
-                LocalText start([&](Text* t) { String_ConcatCText(t, "</", &element.value); });
+                LocalText start([&](Text* t) { String_ConcatLetters(t, "</", &element.value); });
                 String_Concat(&end, &start, ">");
             }
             {

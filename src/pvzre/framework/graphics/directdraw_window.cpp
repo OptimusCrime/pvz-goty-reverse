@@ -2,10 +2,18 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+
+namespace pvzre {  // written elsewhere
+void CriticalSection_Destruct(void* section);
+void* CriticalSection_Construct(void* section);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 struct NativeDisplay;
@@ -26,13 +34,12 @@ constexpr GamePlace<void> kDrawingTable{0x6FDE7C};
 constexpr int kDestroy = 0;           // the first function of our own objects
 constexpr int kUsualFrequency = 60, kMillisecondsPerSecond = 1000, kUsualCursorSide = 64;
 
-THIS_AND(0x6052A0, void, CriticalSection_Construct, (CriticalSection* section), )
-THIS_AND(0x6052C0, void, CriticalSection_Destruct, (CriticalSection* section), )
-THIS_AND(0x405F00, Text*, String_FromLetters, (Text* text, const char* letters), STACK(1))
-THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
-THIS_AND(0x571AD0, bool, D3DTester_TestOrReadResults, (Tester* tester, void* window, void* directDraw), STACK(2) STACK(1))
-THIS_AND(0x5E2B30, void, Images_Find, (ImageSet* images, TreePlace<ImageSet::Node>* place, PixelImage* const* image), STACK(2) STACK(1))
-THIS_AND(0x5BC3D0, void, Images_Erase, (ImageSet* images, TreePlace<ImageSet::Node>* next, TreePlace<ImageSet::Node> place), STACK(3) STACK(2) STACK(1))
+inline void CriticalSection_Construct(CriticalSection* section) { return Same<void>(static_cast<void* (*)(void*)>(pvzre::CriticalSection_Construct), section); }
+inline void CriticalSection_Destruct(CriticalSection* section) { return Same<void>(static_cast<void (*)(void*)>(pvzre::CriticalSection_Destruct), section); }
+inline void Images_Find(ImageSet* images, TreePlace<ImageSet::Node>* place, PixelImage* const* image) { return Same<void>(containers::NumberSet_Find, images, place, image); }
+inline void Images_Erase(ImageSet* images, TreePlace<ImageSet::Node>* next, TreePlace<ImageSet::Node> place) {
+    containers::NumberSet_Erase(reinterpret_cast<containers::NumberSet*>(images), reinterpret_cast<containers::NumberSet::Place*>(next), containers::PlaceAt<containers::NumberSet::Place>(place.owner, place.node));
+}
 
 constexpr int kLockToWrite = 0x21;
 
@@ -119,7 +126,7 @@ REPLACE(0x5621B0, 4, DDInterface_Delete, ecx, s0)
 // What starting DirectDraw came to, in the original's words.
 Text* DDInterface_ResultToText(Text* text, unsigned result) {
     constexpr std::uintptr_t kWords[] = {0x6FCF34, 0x6FCF40, 0x6FCF4C, 0x6FCF64, 0x6FCF78, 0x6FCF90, 0x6FCFA8}, kUnknown = 0x6FCFC4;
-    String_FromLetters(text, GameText(result < std::size(kWords) ? kWords[result] : kUnknown));
+    String_FromC(text, GameText(result < std::size(kWords) ? kWords[result] : kUnknown));
     return text;
 }
 REPLACE(0x5623E0, 0, DDInterface_ResultToText, s0, s1)

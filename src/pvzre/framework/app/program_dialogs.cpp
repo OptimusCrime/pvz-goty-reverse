@@ -1,4 +1,5 @@
 // Dialogs by number, windows deleted later, message boxes, the clipboard (re/framework_app.md).
+#include "framework/containers/container_functions.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 
@@ -18,16 +19,16 @@ struct DialogPair { int number; FrameworkDialog* dialog; };
 struct MapPlace { void* owner; Node<FrameworkDialog*, int>* node; };
 struct RingPlace { void* owner; RingNode<FrameworkDialog*>* node; };
 struct AddedDialog { MapPlace place; bool isNew; };
-ORIGINAL(0x5E2540, void, Dialogs_Add, (DialogMap* map, AddedDialog* result, const DialogPair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x616560, void, Dialogs_Erase, (DialogMap* map, MapPlace* result, void* owner, void* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x61BAB0, void, DialogRing_Insert, (Ring<FrameworkDialog*>* ring, void* owner, void* before, FrameworkDialog* const* dialog), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E28A0, void, DialogRing_Erase, (Ring<FrameworkDialog*>* ring, RingPlace* result, void* owner, void* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E33E0, void, LateDeletes_Add, (Ring<LateDelete>* ring, const LateDelete* widget), STACK(1) REG(ecx, 0))
-ORIGINAL(0x55D2C0, RingPlace*, LateDeletes_Erase, (Ring<LateDelete>* ring, RingPlace* result, void* owner, void* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-inline FrameworkDialog* Dialog_Make(void* room, void* picture, void* buttonPicture, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<FrameworkDialog*>(static_cast<Dialog* (*)(Dialog*, Picture*, Picture*, int, bool, const Text*, const Text*, const Text*, int)>(pvzre::Dialog_Construct), room, picture, buttonPicture, number, modal, heading, words, foot, buttons); }
-inline void WindowManager_AddModal(WindowManager* windows, FrameworkDialog* dialog) { return Same<void>(static_cast<void (*)(WidgetManager*, Widget*)>(pvzre::WidgetManager_AddModal), windows, dialog); }
-inline void WindowManager_PopModal(WindowManager* windows, FrameworkDialog* dialog) { return Same<void>(static_cast<void (*)(WidgetManager*, Widget*)>(pvzre::WidgetManager_PopModal), windows, dialog); }
-inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(static_cast<void (*)(WidgetManager*)>(pvzre::WidgetManager_ReleaseAll), windows); }
+inline void Dialogs_Add(DialogMap* map, AddedDialog* result, const DialogPair* pair) { return Same<void>(containers::IntMap_Add, map, result, pair); }
+inline void Dialogs_Erase(DialogMap* map, MapPlace* result, void* owner, void* node) { pvzre::containers::IntMap_Erase(reinterpret_cast<containers::IntMap*>(map), reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(owner, node)); }
+inline void DialogRing_Insert(Ring<FrameworkDialog*>* ring, void* owner, void* before, FrameworkDialog* const* dialog) { pvzre::containers::AddressList_InsertAgain(reinterpret_cast<containers::AddressList*>(ring), containers::PlaceAt<containers::AddressList::Place>(owner, before), reinterpret_cast<const containers::AddressList::Value*>(dialog)); }
+inline void DialogRing_Erase(Ring<FrameworkDialog*>* ring, RingPlace* result, void* owner, void* node) { pvzre::containers::AddressList_EraseAgain(reinterpret_cast<containers::AddressList*>(ring), reinterpret_cast<containers::AddressList::Place*>(result), containers::PlaceAt<containers::AddressList::Place>(owner, node)); }
+inline void LateDeletes_Add(Ring<LateDelete>* ring, const LateDelete* widget) { return Same<void>(containers::NumberPairList_AddLast, ring, widget); }
+inline RingPlace* LateDeletes_Erase(Ring<LateDelete>* ring, RingPlace* result, void* owner, void* node) { return reinterpret_cast<RingPlace*>(pvzre::containers::AddressList_Erase(reinterpret_cast<containers::AddressList*>(ring), reinterpret_cast<containers::AddressList::Place*>(result), containers::PlaceAt<containers::AddressList::Place>(owner, node))); }
+inline FrameworkDialog* Dialog_Make(void* room, void* picture, void* buttonPicture, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<FrameworkDialog*>(Dialog_Construct, room, picture, buttonPicture, number, modal, heading, words, foot, buttons); }
+inline void WindowManager_AddModal(WindowManager* windows, FrameworkDialog* dialog) { return Same<void>(WidgetManager_AddModal, windows, dialog); }
+inline void WindowManager_PopModal(WindowManager* windows, FrameworkDialog* dialog) { return Same<void>(WidgetManager_PopModal, windows, dialog); }
+inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
 namespace place { constexpr int Add = 0xC, Remove = 0x10; }                                          // in the table of the windows
 namespace dialogPlace { constexpr int SetFrame = 0xA0, HeightFor = 0x124, IsModal = 0x128; }          // in a dialog's table
 constexpr int kNoResult = -1;

@@ -18,7 +18,7 @@ void* const kCurrentUser = reinterpret_cast<void*>(0x80000001);
 struct RegistryPlace {
     LocalText folder, name;
     RegistryPlace(const Program* program, const Text* full) : folder([program](Text* t) {
-        LocalText start([program](Text* s) { String_ConcatCText(s, "SOFTWARE\\", &program->registryKey); });
+        LocalText start([program](Text* s) { String_ConcatLetters(s, "SOFTWARE\\", &program->registryKey); });
         File_RemoveTrailingSlash(t, &start);
     }) {
         const int slash = LastIndexOf(*full, '\\');
@@ -28,7 +28,7 @@ struct RegistryPlace {
         }
         {
             LocalText below([&](Text* t) { String_Part(t, full, 0, slash); });
-            LocalText more([&](Text* t) { String_ConcatCText(t, "\\", &below); });
+            LocalText more([&](Text* t) { String_ConcatLetters(t, "\\", &below); });
             String_AppendString(&folder, &more);
         }
         LocalText last([&](Text* t) { String_Part(t, full, slash + 1, kWhole); });

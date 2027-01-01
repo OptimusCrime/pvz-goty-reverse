@@ -1,11 +1,19 @@
 #pragma once
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
 #include <initializer_list>
+#include "framework/containers/container_functions.h"
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
+#include "framework/texts.h"
 #include "framework/library.h"
 #include "game/app/trial.h"
 #include "game/object_calls.h"
 #include "game/tables.h"
 #include "replace.h"
+
+namespace pvzre {  // written elsewhere
+struct Program; void SexyApp_CommandLineArgument(Program* program, const Text* name, const Text* value);
+}  // namespace pvzre
 
 namespace pvzre {
 // The choice of plants before a level (re/seed_choice.md).
@@ -36,7 +44,6 @@ struct SeedChooser { union { char all[0xD58];
     AT(0xD50, int, state);         // 1: looks at the lawn
     AT(0xD54, int, stateTime);
 }; };
-struct WeightedSquare { int column, row, weight; };
 struct StoreButtons;               // the part of the shop that hears of its buttons, 0xA0 into it
 struct ChallengeButtons;           // the same of the choice of games
 struct ChallengeScreen { union { char all[0x1FC];
@@ -103,25 +110,15 @@ struct AlmanacScreen { union { char all[0x910];
 constexpr ZombieKind kNoZombie = static_cast<ZombieKind>(-1);
 // A text that the original makes in place; it is given back at the end.
 struct MadeText : Text { MadeText() { capacity = 0; } ~MadeText() { if (capacity >= 16) Library_Delete(elsewhere); } };
-ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 inline const char* Letters(const Text* text) { return text->capacity >= 16 ? text->elsewhere : text->inside; }
 struct OwnText : MadeText {
     explicit OwnText(const char* letters) { inside[0] = 0; size = 0; capacity = 15; int length = 0; while (letters[length]) ++length; String_AssignLetters(this, letters, length); }
 };
-ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 struct Text; Text* String_WithThousands(Text* result, int number);
-inline Text* Text_WithThousands(Text* result, int number) { return Same<Text*>(static_cast<Text* (*)(Text*, int)>(pvzre::String_WithThousands), result, number); }
-ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x45C050, void, String_Clear, (Text* text), REG(eax, 0))
-ORIGINAL(0x445E30, int, String_IndexOf, (const Text* text, const char* what, int length, int from), STACK(2) STACK(1) STACK(0) REG(eax, 3))
+inline Text* Text_WithThousands(Text* result, int number) { return Same<Text*>(String_WithThousands, result, number); }
 bool Text_Exists(const Text* name);
 Text* Text_Find(Text* result, const Text* name);  // from the table of texts
-ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
-ORIGINAL(0x522170, void, String_ReplacePart, (Text* text, int at, int length, const Text* by, int from, int most), STACK(4) STACK(3) STACK(2) STACK(0) REG(esi, 1) REG(eax, 5))
-ORIGINAL(0x528970, void, String_ReplaceChars, (Text* text, int at, int count), STACK(2) REG(edi, 0) REG(eax, 1))  // one letter by so many others
-ORIGINAL(0x421F40, void, String_Join, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 Text* AppData_GetFolder(Text* result);
-ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void ToolTip_CalculateSize(ToolTip* tip);
 Text* Text_Lookup(Text* result, const Text* text);
 Text* Text_Translate(Text* result, const char* name);
@@ -134,22 +131,22 @@ Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 bool App_StartLevelOrLoad(App* app);
 void PauseDialog_Show(App* app);
 struct Program; void SexyAppBase_ForgetLateTime(Program* program, bool alsoHoldBack);
-inline void App_ForgetLateTime(App* app, bool time) { return Same<void>(static_cast<void (*)(Program*, bool)>(pvzre::SexyAppBase_ForgetLateTime), app, time); }
+inline void App_ForgetLateTime(App* app, bool time) { return Same<void>(SexyAppBase_ForgetLateTime, app, time); }
 ORIGINAL(0x5D3FC0, bool, App_EraseFile, (App* app, void* name), STACK(1) REG(ecx, 0))
 struct Program; struct Text; bool SexyAppBase_FileExists(Program* program, const Text* path);
-inline bool App_FileExists(App* app, void* name) { return Same<bool>(static_cast<bool (*)(Program*, const Text*)>(pvzre::SexyAppBase_FileExists), app, name); }
+inline bool App_FileExists(App* app, void* name) { return Same<bool>(SexyAppBase_FileExists, app, name); }
 struct Program; void SexyAppBase_SetCursor(Program* program, int cursor);
-inline void App_SetCursor(App* app, int kind) { return Same<void>(static_cast<void (*)(Program*, int)>(pvzre::SexyAppBase_SetCursor), app, kind); }
+inline void App_SetCursor(App* app, int kind) { return Same<void>(SexyAppBase_SetCursor, app, kind); }
 struct Program; bool SexyAppBase_UpdateApp(Program* program);
-inline bool App_UpdateOnce(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_UpdateApp), app); }
+inline bool App_UpdateOnce(App* app) { return Same<bool>(SexyAppBase_UpdateApp, app); }
 struct Program; void SexyAppBase_Start(Program* program);
-inline void App_RunLoop(App* app) { return Same<void>(static_cast<void (*)(Program*)>(pvzre::SexyAppBase_Start), app); }
+inline void App_RunLoop(App* app) { return Same<void>(SexyAppBase_Start, app); }
 struct Program; bool SexyAppBase_DebugKey(Program* program, int key);
-inline bool App_FrameworkDebugKey(App* app, int key) { return Same<bool>(static_cast<bool (*)(Program*, int)>(pvzre::SexyAppBase_DebugKey), app, key); }
+inline bool App_FrameworkDebugKey(App* app, int key) { return Same<bool>(SexyAppBase_DebugKey, app, key); }
 struct Program; void SexyAppBase_SwitchScreenMode(Program* program, bool windowed, bool is3d, bool evenIfSame);
-inline void App_SwitchScreenMode(App* app, bool window, bool in3D, bool force) { return Same<void>(static_cast<void (*)(Program*, bool, bool, bool)>(pvzre::SexyAppBase_SwitchScreenMode), app, window, in3D, force); }
-ORIGINAL(0x63AB80, void, App_FrameworkArgument, (App* app, void* name, void* value), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x45C300, void, TextList_Clear, (void* list), REG(esi, 0))
+inline void App_SwitchScreenMode(App* app, bool window, bool in3D, bool force) { return Same<void>(SexyAppBase_SwitchScreenMode, app, window, in3D, force); }
+inline void App_FrameworkArgument(App* app, void* name, void* value) { return Same<void>(SexyApp_CommandLineArgument, app, name, value); }
+inline void TextList_Clear(void* list) { return Same<void>(containers::AddressList_ClearThird, list); }
 void Zombatar_DeleteShown(void* faces);
 void Player_Save(Player* player);
 int App_AskDialog(App* app, int number, const char* heading, const char* words, const char* yes, const char* no, int buttons);
@@ -206,7 +203,7 @@ void BaseDialog_Removed(void* place, void* manager);
 void Widget_Resize(Widget* widget, int x, int y, int width, int height);
 void ChallengeScreen_LayOutButtons(ChallengeScreen* screen);
 struct ResourceManager; struct Text; bool ResourceManager_DeleteImage(ResourceManager* manager, const Text* id);
-inline void Resources_DeletePicture(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(ResourceManager*, const Text*)>(pvzre::ResourceManager_DeleteImage), resources, name); }
+inline void Resources_DeletePicture(void* resources, const Text* name) { return Same<void>(ResourceManager_DeleteImage, resources, name); }
 bool Board_CheckAchievements(Board* board);
 bool Board_SurvivalGoalReached(Board* board);
 void Board_NextRound(Board* board);
@@ -241,17 +238,15 @@ void GameSelector_SyncPlayer(void* screen, bool changed);
 void WidgetContainer_AddedToManager(Widget* widget, WidgetManager* manager);
 void WidgetContainer_RemovedFromManager(Widget* widget, WidgetManager* manager);
 struct FrameworkDialog; struct Program; struct Text; FrameworkDialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
-inline void* App_FrameworkDialog(App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<void*>(static_cast<FrameworkDialog* (*)(Program*, int, bool, const Text*, const Text*, const Text*, int)>(pvzre::SexyAppBase_DoDialog), app, number, modal, heading, words, foot, buttons); }
+inline void* App_FrameworkDialog(App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<void*>(SexyAppBase_DoDialog, app, number, modal, heading, words, foot, buttons); }
 struct Program; bool SexyAppBase_KillDialog(Program* program, int number);
-inline bool App_FrameworkCloseDialog(App* app, int number) { return Same<bool>(static_cast<bool (*)(Program*, int)>(pvzre::SexyAppBase_KillDialog), app, number); }
+inline bool App_FrameworkCloseDialog(App* app, int number) { return Same<bool>(SexyAppBase_KillDialog, app, number); }
 void Board_PauseSet(Board* board, bool paused);
-ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* system), STACK(0))
 // Screens
 bool Board_ShovelLesson(Intro* intro);
 int Board_CanPlantAt(Board* board, int column, int row, PlantKind type);
 Zombie* Board_AddZombie(Board* board, ZombieKind type, int row, int wave);
 void Board_PlaceRake(Board* board);
-ORIGINAL(0x51F8B0, WeightedSquare*, WeightedPick_Grid, (WeightedSquare* list, int count), REG(edi, 1) STACK(0))
 void Intro_LoadStep(Intro* intro);
 void Intro_UpdateLawn(Intro* intro);
 void Intro_UpdateZombiesWon(Intro* intro);
@@ -268,21 +263,18 @@ void Reanim_SetGroupByPrefix(Animation* animation, const char* prefix, int group
 void Intro_Start(Intro* intro);
 // Sound and music
 struct Program; void SexyAppBase_PlaySample(Program* program, int number);
-inline void App_FrameworkPlaySample(App* app, int sound) { return Same<void>(static_cast<void (*)(Program*, int)>(pvzre::SexyAppBase_PlaySample), app, sound); }
+inline void App_FrameworkPlaySample(App* app, int sound) { return Same<void>(SexyAppBase_PlaySample, app, sound); }
 int Random_GlobalBelow(std::uint32_t limit);
-inline int RandomBelow(int limit) { return Same<int>(static_cast<int (*)(std::uint32_t)>(pvzre::Random_GlobalBelow), limit); }
+inline int RandomBelow(int limit) { return Same<int>(Random_GlobalBelow, limit); }
 float Random_GlobalFloatBelow(float limit);
-inline float RandomFloatBelow(float limit) { return Same<float>(static_cast<float (*)(float)>(pvzre::Random_GlobalFloatBelow), limit); }
+inline float RandomFloatBelow(float limit) { return Same<float>(Random_GlobalFloatBelow, limit); }
 struct BassPlayer;
 int BassMusicInterface_GetMusicOrder(BassPlayer* player, int number);
 inline std::uint32_t MusicOutput_Order(void* player, int copy) { return static_cast<std::uint32_t>(BassMusicInterface_GetMusicOrder(static_cast<BassPlayer*>(player), copy)); }  // the row above, the place in the order below
 float Curve_BetweenTimes(int start, int end, int now, float from, float to, CurveKind curve);
 // Effects
-ORIGINAL(0x47C750, Animation*, Effects_AddReanim, (Pool<Animation>* animations), REG(edi, 0))
-ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
 void Reanim_Initialise(Animation* animation, AnimationData* data, float x, float y);
 void Reanim_Free(Animation* animation);
-ORIGINAL(0x5271E0, Particles*, Effects_AddParticles, (ParticlePools* pools, float x, float y, int drawOrder, int kind), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 
 // The program's own virtual functions
 inline void* OpenDialog(App* app, int number) { return CallVirtual<void*>(app, kAppFindDialog, number); }

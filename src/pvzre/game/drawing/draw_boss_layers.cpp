@@ -1,10 +1,10 @@
 // The boss stands behind and before the lawn at once: his parts enter the list of what is drawn one by one (re/board_life.md).
+#include "game/drawing/draw_rows.h"
 #include "game/board/board_walk.h"
 #include "game/records.h"
 #include "replace.h"
 
 namespace pvzre {
-struct DrawRow { int kind; int order; void* what; };
 
 void DrawList_AddBoss(DrawRow* rows, Board* board, int* count, Zombie* boss) {
     constexpr int kBossPart = 22, kPerRow = 10000, kPartOrder = 307002;

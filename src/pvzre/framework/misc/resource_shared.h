@@ -1,5 +1,7 @@
 #pragma once
 // The list of pictures, sounds and fonts and its groups (re/resources.md).
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
 
@@ -63,13 +65,13 @@ namespace misc {
 namespace manage { constexpr int Common = 0, Sound = 4, Picture = 8, Font = 0xC, Defaults = 0x10, Group = 0x14, FreeMap = 0x1C, LoadPicture = 0x20, LoadFont = 0x24, LoadSound = 0x28, LoadNext = 0x30, Loaded = 0x34, Start = 0x38; }
 constexpr int kDeleteIt = 0, kFreeIt = 4;  // in the tables of the records; deleting is first for most things
 constexpr int kNoSound = -1;
-ORIGINAL(0x6140E0, Text*, Attributes_Named, (TextMap* map, const Text* key), STACK(1) REG(ecx, 0))
-ORIGINAL(0x615EF0, ResourceList*, Groups_Named, (void* groups, const Text* name), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC030, PictureRef*, PictureRef_Construct, (PictureRef* ref, void* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BBFB0, PictureRef*, PictureRef_ConstructCopy, (PictureRef* ref, const PictureRef* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC130, void, PictureRef_Assign, (PictureRef* ref, const PictureRef* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC1B0, void, PictureRef_AssignOwn, (PictureRef* ref, void* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC0A0, void, PictureRef_Release, (PictureRef* ref), REG(ecx, 0))
+inline Text* Attributes_Named(TextMap* map, const Text* key) { return Same<Text*>(containers::StringMap_FindOrAdd, map, key); }
+inline ResourceList* Groups_Named(void* groups, const Text* name) { return Same<ResourceList*>(containers::StringListMap_FindOrAdd, groups, name); }
+inline PictureRef* PictureRef_Construct(PictureRef* ref, void* picture) { return Same<PictureRef*>(graphics::SharedImageRef_ConstructFromImage, ref, picture); }
+inline PictureRef* PictureRef_ConstructCopy(PictureRef* ref, const PictureRef* from) { return Same<PictureRef*>(graphics::SharedImageRef_ConstructCopy, ref, from); }
+inline void PictureRef_Assign(PictureRef* ref, const PictureRef* from) { return Same<void>(graphics::SharedImageRef_Assign, ref, from); }
+inline void PictureRef_AssignOwn(PictureRef* ref, void* picture) { return Same<void>(graphics::SharedImageRef_AssignImage, ref, picture); }
+inline void PictureRef_Release(PictureRef* ref) { return Same<void>(graphics::SharedImageRef_Release, ref); }
 inline void* PictureOf(const PictureRef& ref) { return ref.shared ? *static_cast<void**>(ref.shared) : nullptr; }
 
 template <class T> void Delete(T* object) { if (object) CallVirtual<void*>(object, kDeleteIt, 1); }
@@ -85,7 +87,7 @@ inline bool Fail(ResourceManager* manager, std::uint32_t message) {
 }
 // A complaint about a word in quotes.
 inline bool Refuse(ResourceManager* manager, std::uint32_t message, const Text& word) {
-    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(message), &word); });
+    LocalText start([&](Text* t) { String_ConcatLetters(t, GameText(message), &word); });
     LocalText error([&](Text* t) { String_Concat(t, &start, "'"); });
     return ResourceManager_Fail(manager, &error);
 }

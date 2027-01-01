@@ -14,10 +14,10 @@ bool ShowIfThere(PictureButton* button, Graphics* g, Picture* picture, const Rec
     return true;
 }
 void WriteLabel(PictureButton* button, Graphics* g, void* font, int colour, int x, int y) {
-    Paper_SetColoured(g, 0);
-    Paper_SetFont(g, font);
-    Paper_SetColour(g, &button->colours.first[colour]);
-    Paper_Write(g, &button->label, x, y);
+    Graphics_SetColorizeImages(g, 0);
+    Graphics_SetFont(g, font);
+    Graphics_SetColor(g, &button->colours.first[colour]);
+    Graphics_DrawString(g, &button->label, x, y);
 }
 }  // namespace
 
@@ -66,8 +66,8 @@ void PictureButton_Draw(PictureButton* button, Graphics* g) {
         const int above = button->place.height - FontSays(button->font, font_slot::Ascent) / 6 - 1;
         y += (FontSays(button->font, font_slot::Ascent) + above) / 2;
     }
-    Paper_SetColoured(g, 1);
-    Paper_SetColour(g, &button->colours.first[kPicture]);
+    Graphics_SetColorizeImages(g, 1);
+    Graphics_SetColor(g, &button->colours.first[kPicture]);
     if (down) {
         const int by = button->pictureX + button->pushedX, below = button->pictureY + button->pushedY;
         ShowIfThere(button, g, button->pictureDown, button->partDown, by, below) || ShowIfThere(button, g, button->pictureOver, button->partOver, by, below) ||

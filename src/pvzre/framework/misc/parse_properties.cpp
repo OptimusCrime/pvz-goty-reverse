@@ -1,10 +1,18 @@
 // The file of properties: named texts, numbers and switches for the program (re/framework_app.md).
 #include <bit>
 
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct Program; void SexyAppBase_SetDouble(Program* program, const Text* name, double value);
+struct Program; void SexyAppBase_SetInteger(Program* program, const Text* name, int value);
+struct Program; void SexyAppBase_SetBoolean(Program* program, const Text* name, bool value);
+struct Program; struct WideText; void SexyAppBase_SetString(Program* program, const Text* name, const WideText* value);
+}  // namespace pvzre
 
 namespace pvzre {
 using namespace misc;
@@ -34,13 +42,13 @@ constexpr int kStringLists = 0x714;                                 // in the pr
 constexpr std::uint32_t kOnLine = 0x6FFD20, kInFile = 0x6FFD2C, kUnexpectedSection = 0x6FFD3C, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70,
                         kInvalidBoolean = 0x6FFDB4, kInvalidInteger = 0x6FFDD8, kInvalidDouble = 0x6FFDFC;
 struct StringsPair { Text name; Strings texts; };
-ORIGINAL(0x6140E0, Text*, Attributes_Named, (TextMap* map, const Text* key), STACK(1) REG(ecx, 0))
-ORIGINAL(0x55DF20, void, Strings_ConstructCopy, (Strings* row, const Strings* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x614470, void, StringLists_Add, (void* map, void* result, const StringsPair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5DE050, void, Program_SetString, (void* program, const Text* name, const WideText* text), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5DE160, void, Program_SetBoolean, (void* program, const Text* name, bool value), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5DE210, void, Program_SetInteger, (void* program, const Text* name, int value), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5DE2C0, void, Program_SetDouble, (void* program, const Text* name, std::uint32_t lower, std::uint32_t upper), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline Text* Attributes_Named(TextMap* map, const Text* key) { return Same<Text*>(containers::StringMap_FindOrAdd, map, key); }
+inline void Strings_ConstructCopy(Strings* row, const Strings* from) { return Same<void>(containers::StringVector_ConstructCopy, row, from); }
+inline void StringLists_Add(void* map, void* result, const StringsPair* pair) { return Same<void>(containers::StringArrayMap_Add, map, result, pair); }
+inline void Program_SetString(void* program, const Text* name, const WideText* text) { return Same<void>(SexyAppBase_SetString, program, name, text); }
+inline void Program_SetBoolean(void* program, const Text* name, bool value) { return Same<void>(SexyAppBase_SetBoolean, program, name, value); }
+inline void Program_SetInteger(void* program, const Text* name, int value) { return Same<void>(SexyAppBase_SetInteger, program, name, value); }
+inline void Program_SetDouble(void* program, const Text* name, double value) { SexyAppBase_SetDouble(static_cast<Program*>(program), name, value); }
 
 struct LocalElement : XmlElement {
     LocalElement() { XmlElement_Construct(this); }
@@ -50,7 +58,7 @@ struct LocalElement : XmlElement {
 bool Next(PropertiesParser* parser, XmlElement& element) { return CallVirtual<bool>(parser->xml, kNextElement, &element); }
 // Complains about a word in quotes.
 bool Refuse(PropertiesParser* parser, std::uint32_t message, const Text& word) {
-    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(message), &word); });
+    LocalText start([&](Text* t) { String_ConcatLetters(t, GameText(message), &word); });
     LocalText error([&](Text* t) { String_Concat(t, &start, "'"); });
     PropertiesParser_Fail(parser, &error);
     return false;
@@ -182,8 +190,7 @@ bool ParseProperty(PropertiesParser* parser, XmlElement& element) {
         double value;
         if (!String_ToDouble(GivenText(&text), &value)) return Refuse(parser, kInvalidDouble, text);
         LocalName name(element);
-        const auto halves = std::bit_cast<std::uint64_t>(value);
-        Program_SetDouble(parser->program, &name, static_cast<std::uint32_t>(halves), static_cast<std::uint32_t>(halves >> 32));
+        Program_SetDouble(parser->program, &name, value);
     }
     return true;
 }

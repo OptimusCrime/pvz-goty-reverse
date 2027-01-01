@@ -2,8 +2,13 @@
 #include <algorithm>
 #include <cmath>
 
+#include "framework/containers/container_functions.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
+
+namespace pvzre {  // written elsewhere
+struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForApp(MemoryPicture* picture, void* app);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -14,11 +19,11 @@ struct PlaceAdded { TreePlace<PlaceMap::Node> place; bool isNew; };
 constexpr int kPictureSize = 0x6C, kGap = 2;  // of the memory a picture takes; free columns between two letters
 constexpr int kWhiteBits = 0xFFFFFF;
 
-THIS_AND(0x5BEAF0, void, Active_Clear, (ActiveList* list), )
-THIS_AND(0x5C1AB0, void, Active_Insert, (ActiveList* list, void* owner, ChainNode<ActiveFontLayer>* before, const ActiveFontLayer* active), STACK(3) STACK(2) STACK(1))
-ORIGINAL(0x522BC0, void, Places_Add, (PlaceMap* map, const NamedPlace* place, PlaceAdded* added), STACK(1) STACK(0) REG(ebx, 2))
-ORIGINAL(0x521D20, Rect*, Places_ValueOf, (PlaceMap* map, const char* letter), STACK(1) STACK(0))
-THIS_AND(0x5ABE60, Image*, MemoryImage_ConstructForApp, (void* picture, void* program), STACK(1))
+inline void Active_Clear(ActiveList* list) { return Same<void>(containers::ActiveLayerList_Clear, list); }
+inline void Active_Insert(ActiveList* list, void* owner, ChainNode<ActiveFontLayer>* before, const ActiveFontLayer* active) { pvzre::containers::ActiveLayerList_Insert(reinterpret_cast<containers::ActiveLayerList*>(list), containers::PlaceAt<containers::ActiveLayerList::Place>(owner, before), reinterpret_cast<const containers::ActiveLayerList::Value*>(active)); }
+inline void Places_Add(PlaceMap* map, const NamedPlace* place, PlaceAdded* added) { return Same<void>(containers::GameLetterRectMap_Add, map, added, place); }
+inline Rect* Places_ValueOf(PlaceMap* map, const char* letter) { return Same<Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
+inline Image* MemoryImage_ConstructForApp(void* picture, void* program) { return Same<Image*>(static_cast<MemoryPicture* (*)(MemoryPicture*, void*)>(pvzre::MemoryImage_ConstructForApp), picture, program); }
 
 int Rounded(double value) {
     constexpr double kHalf = 0.501;

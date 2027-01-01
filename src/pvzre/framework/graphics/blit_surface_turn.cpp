@@ -1,11 +1,14 @@
 // Turned pictures on a surface, and one drawn between whole points (re/framework_blits.md, "Turned").
+#include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_surface_sums.h"
 #include "framework/graphics/blit_turn.h"
 
 namespace pvzre {
-ORIGINAL(0x56D360, void, Turn_CardBlt, (void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56D4E0, void, D3DInterface_BltClipF, (void* card, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56D630, void, D3DInterface_BltRotated, (void* card, Picture* source, float x, float y, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY, const Rect* part), STACK(11) STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void Turn_CardBlt(void* card, Picture* source, float x, float y, const Rect* part, const Colour* colour, BlitMode mode, bool isSmooth) { return Same<void>(graphics::D3DInterface_Blt, card, source, x, y, part, colour, mode, isSmooth); }
+inline void D3DInterface_BltClipF(void* card, Picture* source, float x, float y, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, graphics::PixelImage*, float, float, const Rect*, const Rect*, const Colour*, graphics::DrawMode)>(pvzre::graphics::D3DInterface_BltClipF), card, source, x, y, part, clip, colour, mode); }
+inline void D3DInterface_BltRotated(void* card, Picture* source, float x, float y, const Rect* clip, const Colour* colour, BlitMode mode, double angle, float centreX, float centreY, const Rect* part) {
+    graphics::D3DInterface_BltRotated(static_cast<graphics::D3DInterface*>(card), reinterpret_cast<graphics::PixelImage*>(source), x, y, clip, colour, static_cast<graphics::DrawMode>(mode), angle, centreX, centreY, part);
+}
 
 namespace {
 // The mixed colours to the size of the ground's.

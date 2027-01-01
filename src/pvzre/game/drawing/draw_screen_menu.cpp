@@ -1,5 +1,8 @@
 // The main menu (re/screens_detail.md).
 #include <cmath>
+#include "framework/graphics/graphics_functions.h"
+#include "game/effects/effects.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
@@ -7,13 +10,11 @@
 
 namespace pvzre {
 
-void ParticleSystem_Draw(Particles* system, Graphics* g);
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_AttachMatrix(Animation* animation, float* matrix, int track);
-ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const char* first, const Text* then), STACK(2) REG(esi, 0) REG(edi, 1))
-ORIGINAL(0x5F6BB0, float*, Matrix3_Multiply, (const float* left, float* result, const float* right), STACK(2) STACK(1) REG(ecx, 0))
+inline float* Matrix3_Multiply(const float* left, float* result, const float* right) { return Same<float*>(static_cast<graphics::Matrix3* (*)(const graphics::Matrix3*, graphics::Matrix3*, const graphics::Matrix3*)>(pvzre::graphics::Matrix3_Multiply), left, result, right); }
 struct ImageFont;
 void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
 bool ZenGarden_AnyThirsty(Garden* garden);
@@ -135,7 +136,7 @@ void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
 void DrawName(MainMenu* menu, Animation* animation, Graphics* g) {
     constexpr std::uintptr_t kFont = 0x72EC00;
     MadeText name;
-    String_Concat(&name, GameText(0x6EEC78), reinterpret_cast<const Text*>(menu->app->player));
+    String_ConcatLetters(&name, GameText(0x6EEC78), reinterpret_cast<const Text*>(menu->app->player));
     const int track = Reanim_TrackNumber(animation, GameText(0x6EEC7C));
     float sign[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     Reanim_AttachMatrix(animation, sign, track);

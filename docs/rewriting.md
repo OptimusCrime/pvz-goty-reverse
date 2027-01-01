@@ -14,6 +14,7 @@ function does, as somebody would who knows the rules of the game, not a transcri
    - png, jpeg, zlib and Ogg the same way through `framework/misc/file_libraries.h`.
    - The address of a function of ours that others call back: `PLACE_OF(0x633450, ImageLib_ErrorExit)`, not the bare address. The DLL hands over the original's place, the program of its own the function itself.
    - No Windows, no assembler, no `long`, no addresses outside the macros and `tables.h`.
+   - Look first for a header that declares it for everybody: `framework/texts.h` (texts), `framework/containers/container_functions.h` (lists, maps, sets, rows; `PlaceAt` makes a place of its two halves), `framework/graphics/drawing.h` (drawing on a canvas), `framework/graphics/graphics_functions.h` (cards, windows, pictures, fonts), `game/effects/effects.h`, `game/definitions/definitions.h`. No private `ORIGINAL` line for a function that is ours.
    - Recording and playing back hook some functions of the original (`HOOKED` in `tools/settle.py`). Call those by their address (`ORIGINAL`), ours too: a direct call would pass the hook by, and the playback goes wrong far away from the cause.
      Where ours takes the place of instructions that recording changes, it asks a seam of `replay/seams.h`, which is empty without a recording.
    - Texts from a pattern: `Text_Format(&text, pattern, values...)` (`framework/misc/text_print.h`), as many values as wanted; a fraction as `Fraction{x}`.
@@ -41,7 +42,7 @@ Helpers that work at the same time: a scratch folder and a `PVZRE_BUILD` each.
 ## Several areas at once
 - What a new area needs in the tester is one row of `AREAS` in `tools/emutest.py`: its files, its outfit (written before the level is remembered; in a case only through pokes), ways that can not happen, and how long and how often to look.
 - `python tools/emutest.py --names=<file> --note` tests a list and renews only its rows in `re/verified.csv`.
-- After joining: no address twice, then `python tools/settle.py`. It turns `ORIGINAL` lines into direct calls where both sides are written with the same types; `Same<...>` (`replace.h`) stands between two views of one record
+- After joining: no address twice, then `python tools/settle.py`. It turns `ORIGINAL` lines into direct calls where both sides are written with the same types; `Same<...>` (`replace.h`) stands between two views of one record (name the function with its namespace; a wrapper with the function's own name finds itself first and calls itself for ever, so there the cast with its types stays; `same_program.py` shows that as `jmp 0x0`)
   and refuses arguments of another size or a float for a whole number. Functions in a namespace of their own keep the way through the address.
 - Then `python tools/play_made.py --all some`: a mistake that needs two functions shows only there. `tools/find_wrong.py` halves the list down to the one.
 

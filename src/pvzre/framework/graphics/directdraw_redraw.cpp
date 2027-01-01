@@ -1,6 +1,7 @@
 // The finished picture goes to the screen: into the window, there following the ray of the screen, or by changing the surface shown (re/framework_pixels.md).
 #include <climits>
 
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
 
@@ -10,7 +11,6 @@ void DDInterface_RestoreCursorArea(DDInterface* drawing, void* surface, bool onS
 void DDInterface_DrawCursor(DDInterface* drawing, void* surface, bool onScreen);
 
 namespace {
-THIS_AND(0x445DF0, bool, String_IsEmpty, (const Text* text), )
 constexpr int kLockToRead = 0x11;
 constexpr std::uintptr_t kInWindowName = 0x6FD260, kToBackName = 0x6FD270, kFlipName = 0x6FD28C, kOnScreenName = 0x6FD2A8;  // for error messages
 

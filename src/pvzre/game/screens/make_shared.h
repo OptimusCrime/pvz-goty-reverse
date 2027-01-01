@@ -4,6 +4,10 @@
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+}  // namespace pvzre
+
 namespace pvzre {
 // Where the original keeps the virtual functions of its screens. The second ones are those of the part that hears of buttons.
 // They become ordinary classes when all functions in them are ours.
@@ -35,7 +39,7 @@ constexpr Colour Rgb(int red, int green, int blue) { return {red, green, blue, 2
 constexpr Colour kSlate = Rgb(42, 42, 90), kGold = Rgb(213, 159, 43), kYellow = Rgb(255, 240, 0), kPale = Rgb(200, 200, 255), kWhite = Rgb(255, 255, 255);
 inline const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);  // the framework's
 
-ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
+inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
 void Music_Stop(Music* music);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
 void ToolTip_FreeTexts(ToolTip* tip);

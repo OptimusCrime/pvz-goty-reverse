@@ -1,6 +1,8 @@
 // The letters of a text one by one through a matrix, for texts in animations (re/drawing_details.md).
 #include <cmath>
 
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -42,10 +44,10 @@ struct ImageFont { union { char all[0x60];
 struct LetterDrawing { void* picture; int x, y; Rect part; int mode; Colour colour; bool flag; LetterDrawing* next; };
 static_assert(sizeof(LetterDrawing) == 0x38);
 
-ORIGINAL(0x5A9340, unsigned char, ImageFont_GetMappedChar, (ImageFont* font, unsigned char letter), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A1FE0, LetterShape*, FontLayer_GetCharData, (FontLayer* layer, unsigned char letter), STACK(1) REG(ecx, 0))
-ORIGINAL(0x521C90, void, LetterMap_Find521c90, (LetterMap* map, FoundLetter* found, const char* letter), STACK(2) STACK(1) REG(edi, 0))
-ORIGINAL(0x521D20, const Rect*, Map_ValueOf521d20, (void* map, const char* letter), STACK(1) STACK(0))
+inline unsigned char ImageFont_GetMappedChar(ImageFont* font, unsigned char letter) { return Same<unsigned char>(static_cast<std::uint8_t (*)(const graphics::ImageFont*, char)>(pvzre::graphics::ImageFont_GetMappedChar), font, letter); }
+inline LetterShape* FontLayer_GetCharData(FontLayer* layer, unsigned char letter) { return Same<LetterShape*>(static_cast<graphics::CharData* (*)(graphics::FontLayer*, char)>(pvzre::graphics::FontLayer_GetCharData), layer, letter); }
+inline void LetterMap_Find521c90(LetterMap* map, FoundLetter* found, const char* letter) { return Same<void>(containers::GameKerningMap_Find, map, found, letter); }
+inline const Rect* Map_ValueOf521d20(void* map, const char* letter) { return Same<const Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
 
 namespace {
 constexpr int kMostDrawings = 4096, kOrders = 256;

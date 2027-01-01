@@ -1,36 +1,37 @@
 // Small pictures with numbers for those who made the game: pictures a second, the place of the pointer, the time left of a recording (re/framework_app.md).
+#include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 
+namespace pvzre {  // written elsewhere
+struct App; namespace graphics { struct SysFont; SysFont* SysFont_ConstructForApp(SysFont* font, App* program, const Text* name, int points, int letterSet, bool bold, bool slanted, bool underlined); }
+struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
+struct Stopwatch; void PerfTimer_Stop(Stopwatch* watch);
+struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
+struct ScreenInterface; struct SurfacePicture; SurfacePicture* DDImage_Construct(SurfacePicture* picture, ScreenInterface* screen);
+}  // namespace pvzre
+
 namespace pvzre {
 using namespace misc;
 using namespace windows;
 namespace {
-struct Colour { int red, green, blue, alpha; };
 struct NumberPicture { union { char all[0xEC];
     AT(0x3C, int, changes);  AT(0x54, bool, hasTransparent);  AT(0x78, bool, keepsBits);
 }; };
 struct SystemFont { union { char all[0x20];
     AT(0xC, int, height);
 }; };
-ORIGINAL(0x5BAF20, void, SystemFont_Construct, (SystemFont* font, Program* program, const Text* face, int points, int script, bool bold, bool italic, bool underlined), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BB120, void, SystemFont_Destruct, (SystemFont* font), REG(ecx, 0))
-ORIGINAL(0x567E20, int, Font_GetAscent, (SystemFont* font), REG(ecx, 0))
-ORIGINAL(0x571BD0, NumberPicture*, DrawnPicture_Construct, (void* room, DrawDevice* device), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A12C0, int, Image_GetWidth, (NumberPicture* picture), REG(ecx, 0))
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (NumberPicture* picture), REG(ecx, 0))
-ORIGINAL(0x59E760, void, Graphics_Construct, (LocalGraphics* g, NumberPicture* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (LocalGraphics* g), REG(ecx, 0))
-ORIGINAL(0x59EA50, void, Graphics_SetFont, (LocalGraphics* g, SystemFont* font), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA70, void, Graphics_SetColor, (LocalGraphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EB80, void, Graphics_FillRect, (LocalGraphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F130, void, Graphics_DrawString, (LocalGraphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x567CD0, void, Colour_FromNumber, (Colour* colour, int number), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5FCD20, void, Timer_Start, (void* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD40, void, Timer_Stop, (void* timer), REG(ecx, 0))
-ORIGINAL(0x5FCD70, double, Timer_Duration, (void* timer), REG(ecx, 0))
+inline void SystemFont_Construct(SystemFont* font, Program* program, const Text* face, int points, int script, bool bold, bool italic, bool underlined) { return Same<void>(graphics::SysFont_ConstructForApp, font, program, face, points, script, bold, italic, underlined); }
+inline void SystemFont_Destruct(SystemFont* font) { return Same<void>(graphics::SysFont_Destruct, font); }
+inline int Font_GetAscent(SystemFont* font) { return Same<int>(static_cast<int (*)(const graphics::Font*)>(pvzre::graphics::Font_GetAscent), font); }
+inline NumberPicture* DrawnPicture_Construct(void* room, DrawDevice* device) { return Same<NumberPicture*>(DDImage_Construct, room, device); }
+inline void Colour_FromNumber(Colour* colour, int number) { return Same<void>(graphics::Color_ConstructFromInt, colour, number); }
+inline void Timer_Start(void* timer) { return Same<void>(PerfTimer_Start, timer); }
+inline void Timer_Stop(void* timer) { return Same<void>(PerfTimer_Stop, timer); }
+inline double Timer_Duration(void* timer) { return Same<double>(PerfTimer_GetDuration, timer); }
 constexpr int kBlack = 0, kWhite = 0xFFFFFF, kGreen = 0x00FF00, kRed = 0xFF0000;
 
 template <std::uintptr_t Font> void EndSmallFont() { SystemFont_Destruct(reinterpret_cast<SystemFont*>(Font)); }

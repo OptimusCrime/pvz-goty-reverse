@@ -2,6 +2,7 @@
 // A picture that lies in memory as pixels, and what making one needs (re/framework_pixels.md).
 #include <cstring>
 
+#include "framework/graphics/drawing.h"
 #include "framework/library.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -22,9 +23,7 @@ static_assert(sizeof(PixelImage) == 0x6C);
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }
 void Image_FillEdges(void* picture);
-ORIGINAL(0x59E760, void, Graphics_Construct, (Graphics* g, void* target), STACK(1) REG(ecx, 0))
 void Graphics_Destruct(Graphics* g);
-ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 // A picture of this size without anything on it.
 inline PixelImage* NewEmptyPicture(int width, int height) {

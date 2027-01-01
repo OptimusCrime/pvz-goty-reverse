@@ -24,8 +24,8 @@ bool DirectX8_TestVersion(int* number, Text* driver, Text* card) {
     CardFacts facts = {};
     if (CallDirectX(g_direct3D, kIdentify, kFirstCard, kWithoutCertificate, &facts) < 0) return false;
     std::copy(std::begin(facts.number), std::end(facts.number), number);
-    String_AssignLetters(driver, facts.driver);
-    String_AssignLetters(card, facts.card);
+    String_AssignC(driver, facts.driver);
+    String_AssignC(card, facts.card);
     return true;
 }
 REPLACE(0x5BC250, 0, DirectX8_TestVersion, s0, s1, s2)

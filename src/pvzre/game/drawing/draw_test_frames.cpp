@@ -1,4 +1,5 @@
 // The fourth test view of the original: frames around everything that can be hit or reached (re/board_life.md).
+#include "framework/graphics/drawing.h"
 #include "game/board/board_drawing.h"
 #include "game/board/board_walk.h"
 
@@ -8,7 +9,6 @@ Rect* Plant_HitBox(Rect* box, Plant* plant);
 Rect* Zombie_HitBox(Rect* box, Zombie* zombie);
 Rect* Zombie_BiteBox(Rect* box, Zombie* zombie);
 Rect* Projectile_HitBox(Rect* box, Projectile* shot);
-ORIGINAL(0x59EDB0, void, Graphics_DrawRectOf, (Graphics* g, const Rect* rect), STACK(1) REG(ecx, 0))
 
 namespace {
 constexpr int kFramesView = 4, kWholeLawn = 800, kDrawnShot = 11, kMowerWidth = 50, kMowerHeight = 80;

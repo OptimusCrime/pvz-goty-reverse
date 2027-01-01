@@ -41,7 +41,7 @@ int Zombatar_ItemAt(Zombatar* screen, const int* x, const int* y) {
     const int inset = screen->inset;
     for (int i = 0; i < screen->onPage && first + i < screen->items; ++i) {
         const ItemPlace& place = screen->places[first + i];
-        if (*x >= place.x + inset && *x <= place.x - inset + Picture_Width(g_itemFrame) && *y >= place.y + inset && *y <= place.y - inset + Picture_Height(g_itemFrame)) return first + i;
+        if (*x >= place.x + inset && *x <= place.x - inset + Image_GetWidth(g_itemFrame) && *y >= place.y + inset && *y <= place.y - inset + Image_GetHeight(g_itemFrame)) return first + i;
     }
     return kNothing;
 }
@@ -60,10 +60,10 @@ void Zombatar_NewFace(Zombatar* screen) {
         screen->face[i] = i == kBackdrop ? kPlainColour : i ? kNothing : 0;
     }
     ShowColours(screen, 0, screen->face[0]);
-    const int height = Picture_Height(g_finishPicture);
+    const int height = Image_GetHeight(g_finishPicture);
     StoneButton* const finish = screen->finish;
     constexpr int kResize = 0xC;
-    CallVirtual<void>(finish, kResize, 420, 447, Picture_Width(g_finishPicture), height);
+    CallVirtual<void>(finish, kResize, 420, 447, Image_GetWidth(g_finishPicture), height);
     screen->changed = true;
 }
 REPLACE_VOID(0x5349D0, 0, Zombatar_NewFace, esi)
@@ -105,7 +105,7 @@ void Zombatar_DrawTabs(Zombatar* screen, Graphics* g) {
     if (screen->choice < 0 || screen->choice >= kChoices) return;
     const int tab = kTabOf[screen->choice];
     const StoneButton* const button = screen->tabs[tab];
-    Paper_Picture(g, TabPicture(tab), FieldAt<int>(const_cast<StoneButton*>(button), 0x10), FieldAt<int>(const_cast<StoneButton*>(button), 0x14));
+    Graphics_DrawImage(g, TabPicture(tab), FieldAt<int>(const_cast<StoneButton*>(button), 0x10), FieldAt<int>(const_cast<StoneButton*>(button), 0x14));
 }
 REPLACE_VOID(0x533BB0, 0, Zombatar_DrawTabs, eax, ecx)
 }  // namespace pvzre

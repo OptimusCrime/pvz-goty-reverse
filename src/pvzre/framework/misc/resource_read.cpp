@@ -1,7 +1,14 @@
 // Reading the list of resources: its groups and their pictures, sounds and fonts (re/resources.md).
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
+
+namespace pvzre {  // written elsewhere
+namespace definitions { struct PictureRecord; PictureRecord* PictureRecord_Construct(PictureRecord* record); }
+namespace definitions { struct ResourceRecord; ResourceRecord* ResourceRecord_Construct(ResourceRecord* record); }
+}  // namespace pvzre
 
 namespace pvzre {
 using namespace misc;
@@ -22,16 +29,16 @@ constexpr std::uint32_t kOnLine = 0x6FBF90, kInFile = 0x701A20, kNoPath = 0x701A
                         kUnexpectedElement = 0x701C00, kInvalidSection = 0x6FFD5C, kElementNotExpected = 0x6FFD70, kNoGroupName = 0x701C38, kFileNotFound = 0x701C4C, kNoManifest = 0x701C7C;
 struct NewResource { Text id; Resource* resource; };
 struct AddedPlace { void* map; void* node; bool added; };
-ORIGINAL(0x614240, void, Attributes_Assign, (TextMap* map, const TextMap* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x615CF0, Resource**, Resources_Named, (ResourceMap* map, const Text* id), STACK(1) REG(ecx, 0))
-ORIGINAL(0x521F30, void, Resources_Add, (ResourceMap* map, AddedPlace* result, const NewResource* pair), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x61BAB0, void, ResourceList_Insert, (ResourceList* list, void* owner, ResourceNode* before, Resource* const* resource), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x51F660, void, Resource_Construct, (Resource* resource), STACK(0))
-ORIGINAL(0x51F580, void, PictureResource_Construct, (PictureResource* picture), STACK(0))
-ORIGINAL(0x5A1460, void, Animation_Compute, (void* animation, int cells, int firstDelay, int lastDelay), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-inline bool Program_Is3D(void* program) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), program); }
-ORIGINAL(0x55D730, void, Integers_Clear, (Row<int>* row), REG(ecx, 0))
-ORIGINAL(0x55D5C0, void, Integers_Add, (Row<int>* row, const int* number), STACK(1) REG(ecx, 0))
+inline void Attributes_Assign(TextMap* map, const TextMap* from) { return Same<void>(containers::StringMap_Assign, map, from); }
+inline Resource** Resources_Named(ResourceMap* map, const Text* id) { return Same<Resource**>(containers::ResourceMap_FindOrAdd, map, id); }
+inline void Resources_Add(ResourceMap* map, AddedPlace* result, const NewResource* pair) { return Same<void>(containers::GameStringIntMap_AddAgain, map, result, pair); }
+inline void ResourceList_Insert(ResourceList* list, void* owner, ResourceNode* before, Resource* const* resource) { pvzre::containers::AddressList_InsertAgain(reinterpret_cast<containers::AddressList*>(list), containers::PlaceAt<containers::AddressList::Place>(owner, before), reinterpret_cast<const containers::AddressList::Value*>(resource)); }
+inline void Resource_Construct(Resource* resource) { return Same<void>(definitions::ResourceRecord_Construct, resource); }
+inline void PictureResource_Construct(PictureResource* picture) { return Same<void>(definitions::PictureRecord_Construct, picture); }
+inline void Animation_Compute(void* animation, int cells, int firstDelay, int lastDelay) { return Same<void>(graphics::AnimInfo_Compute, animation, cells, firstDelay, lastDelay); }
+inline bool Program_Is3D(void* program) { return Same<bool>(SexyAppBase_Is3D, program); }
+inline void Integers_Clear(Row<int>* row) { return Same<void>(containers::IntVector_Clear, row); }
+inline void Integers_Add(Row<int>* row, const int* number) { return Same<void>(containers::IntVector_AddLast, row, number); }
 
 struct LocalElement : XmlElement {
     LocalElement() { XmlElement_Construct(this); }
@@ -93,7 +100,7 @@ bool ResourceManager_Fail(ResourceManager* manager, const Text* error) {
     }
     if (Length(LocalText([&](Text* t) { XMLParser_GetFileName(manager->xml, t); })) == 0) return false;
     LocalText file([&](Text* t) { XMLParser_GetFileName(manager->xml, t); });
-    LocalText start([&](Text* t) { String_ConcatCText(t, GameText(kInFile), &file); });
+    LocalText start([&](Text* t) { String_ConcatLetters(t, GameText(kInFile), &file); });
     LocalText whole([&](Text* t) { String_Concat(t, &start, "'"); });
     String_AppendString(&manager->error, &whole);
     return false;
@@ -254,7 +261,7 @@ REPLACE(0x60C3B0, 4, ResourceManager_ParseFont, ecx, s0)
 bool ResourceManager_ParseSetDefaults(ResourceManager* manager, XmlElement* element) {
     if (const Text* const path = Attribute(*element, "path")) {
         LocalText folder([&](Text* t) { File_RemoveTrailingSlash(t, path); });
-        LocalText whole([&](Text* t) { String_ConcatLetter(t, &folder, '/'); });
+        LocalText whole([&](Text* t) { String_ConcatChar(t, &folder, '/'); });
         String_AssignString(&manager->folder, &whole);
     }
     if (const Text* const prefix = Attribute(*element, "idprefix")) {
@@ -326,7 +333,7 @@ REPLACE(0x60D330, 0, ResourceManager_DoParseResources, ecx)
 bool ResourceManager_ParseList(ResourceManager* manager, const Text* path) {
     manager->xml = XMLParser_Construct(static_cast<XmlParser*>(Library_New(sizeof(XmlParser))));
     if (!CallVirtual<bool>(manager->xml, kOpenFile, path)) {
-        LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kFileNotFound), path); });
+        LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kFileNotFound), path); });
         ResourceManager_Fail(manager, &error);
     }
     LocalElement element;

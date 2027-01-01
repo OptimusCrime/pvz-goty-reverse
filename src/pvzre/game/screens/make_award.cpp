@@ -1,4 +1,5 @@
 // The screen after a level, with what was won or a note from the zombies: made and ended (re/screens.md).
+#include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
 
@@ -10,8 +11,8 @@ bool AwardScreen_IsNote(AwardScreen* screen);
 void Sound_PlayByNumber(SoundVoices* sounds, int kind);
 namespace {
 struct RisingParts { void* proxy; int unused[2]; RisingPart *first, *end, *room; };  // the original's growing list
-ORIGINAL(0x40A6B0, void, RisingParts_Construct, (RisingParts* parts), STACK(0))
-ORIGINAL(0x40A700, void, RisingParts_Add, (RisingParts* parts, const RisingPart* part), STACK(1) REG(edi, 0))
+inline void RisingParts_Construct(RisingParts* parts) { return Same<void>(containers::AddressVector_ConstructEmpty, parts); }
+inline void RisingParts_Add(RisingParts* parts, const RisingPart* part) { return Same<void>(containers::EntryVector_AddLast, parts, part); }
 VARIABLE(Picture*, g_creditsPlay, 0x72ED80)
 
 enum AwardKind { kUsual = 0, kCreditsNote = 1, kHelpNote = 2 };

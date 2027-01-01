@@ -1,4 +1,5 @@
 // Which textures a picture gets: their sizes, their format, when they are made anew (re/framework_textures.md, "The texture record").
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 
@@ -8,11 +9,11 @@ constexpr int kUsualPiece = 64, kMostSide = 1024, kColours = 256, kPaletteBytes 
 inline bool& g_bestSidesKnown = GameVariable<bool>(0x7E3E80);
 inline int (&g_bestSides)[kMostSide] = GameVariable<int[kMostSide]>(0x7E3F18);
 
-THIS_AND(0x5BCAE0, void, Pieces_Construct, (Row<TexturePiece>* row), )
-THIS_AND(0x5BF340, void, Pieces_Free, (Row<TexturePiece>* row), )
-THIS_AND(0x5BF0B0, void, Pieces_Resize, (Row<TexturePiece>* row, int count, void* texture, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1))
+inline void Pieces_Construct(Row<TexturePiece>* row) { return Same<void>(containers::PieceVector_Construct, row); }
+inline void Pieces_Free(Row<TexturePiece>* row) { return Same<void>(containers::PieceVector_Free, row); }
+inline void Pieces_Resize(Row<TexturePiece>* row, int count) { containers::PieceVector_Resize(reinterpret_cast<containers::PieceVector*>(row), static_cast<containers::Size>(count), {nullptr, 0, 0}); }
 struct PiecePlace { void* owner; TexturePiece* piece; };
-THIS_AND(0x5BF1E0, void, Pieces_Erase, (Row<TexturePiece>* row, PiecePlace* after, void* owner, TexturePiece* from, void* owner2, TexturePiece* to), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
+inline void Pieces_Erase(Row<TexturePiece>* row, PiecePlace* after, void* owner, TexturePiece* from, void* owner2, TexturePiece* to) { pvzre::containers::PieceVector_Erase(reinterpret_cast<containers::PieceVector*>(row), reinterpret_cast<containers::PiecePlace*>(after), containers::PlaceAt<containers::PiecePlace>(owner, from), containers::PlaceAt<containers::PiecePlace>(owner2, to)); }
 
 int BytesOf(int format) { return format == kNumbered ? 1 : format == k565 || format == k4444 ? 2 : 4; }
 }  // namespace
@@ -125,7 +126,7 @@ void TextureData_SetDimensions(TextureData* data, const PixelImage* image) {
 
     data->across = (width + data->pieceWidth - 1) / data->pieceWidth;
     data->down = (height + data->pieceHeight - 1) / data->pieceHeight;
-    Pieces_Resize(&data->pieces, data->across * data->down, nullptr, 0, 0);
+    Pieces_Resize(&data->pieces, data->across * data->down);
     const int count = data->pieces.Count();
     TexturePiece* pieces = data->pieces.first;
     for (int i = 0; i < count; ++i) pieces[i] = {nullptr, data->pieceWidth, data->pieceHeight};

@@ -191,7 +191,7 @@ Text* App_SavedLevelName(Text* result, int player, Mode mode) {
     MadeText file, folder;
     Text_Format(&file, g_nameOfLevelFile, player, static_cast<int>(mode));
     AppData_GetFolder(&folder);
-    String_Join(result, &folder, &file);
+    String_ConcatText(result, &folder, &file);
     return result;
 }
 REPLACE(0x45C970, 0, App_SavedLevelName, edx, ecx, s0)

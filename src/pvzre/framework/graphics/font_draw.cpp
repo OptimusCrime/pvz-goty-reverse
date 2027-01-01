@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
 
@@ -27,9 +28,9 @@ public:
     OneAtATime& operator=(const OneAtATime&) = delete;
 };
 
-THIS_AND(0x55F7B0, void, Rects_Clear, (Chain<Rect>* list), )
-THIS_AND(0x5C1DB0, void, Rects_Insert, (Chain<Rect>* list, void* owner, ChainNode<Rect>* before, const Rect* rect), STACK(3) STACK(2) STACK(1))
-ORIGINAL(0x521D20, const Rect*, Places_ValueOf, (Tree<char, Rect>* map, const char* letter), STACK(1) STACK(0))
+inline void Rects_Clear(Chain<Rect>* list) { return Same<void>(containers::AddressList_Clear, list); }
+inline void Rects_Insert(Chain<Rect>* list, void* owner, ChainNode<Rect>* before, const Rect* rect) { pvzre::containers::RectList_Insert(reinterpret_cast<containers::RectList*>(list), containers::PlaceAt<containers::RectList::Place>(owner, before), reinterpret_cast<const containers::RectList::Value*>(rect)); }
+inline const Rect* Places_ValueOf(Tree<char, Rect>* map, const char* letter) { return Same<const Rect*>(containers::GameLetterRectMap_FindOrAdd, map, letter); }
 
 int Whole(double value) { return static_cast<int>(value); }
 int Mixed(int value, int factor, int addition) { return std::min(value * factor / kOpaque + addition, kOpaque); }

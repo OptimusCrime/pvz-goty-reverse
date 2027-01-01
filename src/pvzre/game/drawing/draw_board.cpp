@@ -1,4 +1,5 @@
 // Under and over the lawn: how far the level is, its name, and the tools of the garden (re/board_life.md).
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/board/board_drawing.h"
@@ -20,10 +21,7 @@ bool App_IsSlotMachine(App* app);
 bool App_IsFinalBoss(App* app);
 Text* Text_Translate(Text* result, const char* name);
 Text* Text_ReplaceNumber(Text* result, const Text* in, const char* name, int number);
-ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 Text* Level_FormatName(Text* result, int level);
-ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
 
 namespace {
 constexpr int kLinear = 1, kFlagLesson = 8;  // state of a mode while the first flag of the tutorial moves

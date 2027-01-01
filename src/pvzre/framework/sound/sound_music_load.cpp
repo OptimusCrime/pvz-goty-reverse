@@ -3,6 +3,7 @@
 #include <cstring>
 #include <string_view>
 
+#include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/sound/sound_files.h"
 #include "framework/sound/sound_library_calls.h"
@@ -17,8 +18,8 @@ static_assert(offsetof(NumberedPiece, piece) == 8);
 struct AddedPiece { PiecePlace place; bool isNew; };
 }  // namespace
 // An entry that is there already stays as it is.
-ORIGINAL(0x461C50, AddedPiece*, BassPieces_Add, (AddedPiece* result, PieceTree* pieces, const NumberedPiece* piece), STACK(2) STACK(1) REG(ebx, 0))
-THIS_AND(0x6304D0, AddedPiece*, FmodPieces_Add, (PieceTree* pieces, AddedPiece* result, const NumberedPiece* piece), STACK(2) STACK(1))
+inline AddedPiece* BassPieces_Add(AddedPiece* result, PieceTree* pieces, const NumberedPiece* piece) { return Same<AddedPiece*>(containers::GameMusicMap_Add, pieces, result, piece); }
+inline AddedPiece* FmodPieces_Add(PieceTree* pieces, AddedPiece* result, const NumberedPiece* piece) { return Same<AddedPiece*>(containers::MusicMap_Add, pieces, result, piece); }
 
 namespace {
 constexpr int kStreamFromFile = 0x94, kModuleOld = 0x88, kModuleNew = 0x8C;
@@ -76,8 +77,8 @@ int FModMusicInterface_LoadStream(FmodPlayer*, const Text* givenName) {
         AppData_GetFolder(&folder);
         NameWith cached(&folder, GameText(0x7020E0));
         MadeText whole;
-        Text_Join(&whole, &cached, &file);
-        Text_JoinLetters(&path, &whole, kWavEnding);
+        String_ConcatText(&whole, &cached, &file);
+        String_Concat(&path, &whole, kWavEnding);
     }
     {
         MadeText folder;

@@ -3,11 +3,18 @@
 #include "game_list.h"
 #include "game_maps.h"
 
+namespace pvzre {  // written elsewhere
+namespace graphics { struct ActiveFontLayer; void ActiveFontLayer_Destruct(ActiveFontLayer* active); }
+namespace graphics { struct ActiveFontLayer; ActiveFontLayer* ActiveFontLayer_ConstructCopy(ActiveFontLayer* active, const ActiveFontLayer* from); }
+namespace graphics { struct FontLayer; void FontLayer_Destruct(FontLayer* layer); }
+namespace graphics { struct FontLayer; FontLayer* FontLayer_ConstructCopy(FontLayer* layer, const FontLayer* from); }
+}  // namespace pvzre
+
 namespace pvzre::containers {
-ORIGINAL(0x5A1D90, void*, FontLayer_ConstructCopy, (void* layer, const void* other), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A7000, void, FontLayer_Destruct, (void* layer), REG(ecx, 0))
-ORIGINAL(0x5A77D0, void*, ActiveFontLayer_ConstructCopy, (void* layer, const void* other), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A7890, void, ActiveFontLayer_Destruct, (void* layer), REG(ecx, 0))
+inline void* FontLayer_ConstructCopy(void* layer, const void* other) { return Same<void*>(static_cast<graphics::FontLayer* (*)(graphics::FontLayer*, const graphics::FontLayer*)>(pvzre::graphics::FontLayer_ConstructCopy), layer, other); }
+inline void FontLayer_Destruct(void* layer) { return Same<void>(static_cast<void (*)(graphics::FontLayer*)>(pvzre::graphics::FontLayer_Destruct), layer); }
+inline void* ActiveFontLayer_ConstructCopy(void* layer, const void* other) { return Same<void*>(static_cast<graphics::ActiveFontLayer* (*)(graphics::ActiveFontLayer*, const graphics::ActiveFontLayer*)>(pvzre::graphics::ActiveFontLayer_ConstructCopy), layer, other); }
+inline void ActiveFontLayer_Destruct(void* layer) { return Same<void>(static_cast<void (*)(graphics::ActiveFontLayer*)>(pvzre::graphics::ActiveFontLayer_Destruct), layer); }
 
 struct ModalWindow { int words[5]; };                            // what was in front before a window took all input
 struct Message { int words[7]; };                                // of Windows, put aside

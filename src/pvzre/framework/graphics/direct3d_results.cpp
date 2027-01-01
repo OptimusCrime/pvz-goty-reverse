@@ -6,6 +6,13 @@
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/library.h"
 
+namespace pvzre {  // written elsewhere
+Text* String_Trim(Text* result, const Text* text);
+struct Program; void SexyAppBase_DemoSyncString(Program* program, Text* text);
+struct Program; void SexyAppBase_DemoSyncBoolean(Program* program, bool* value);
+int String_FindNoCase(const char* letters, const char* wanted);
+}  // namespace pvzre
+
 namespace pvzre::graphics {
 void D3DTester_CleanUp(Tester* tester);
 bool D3DTester_Init(Tester* tester, void* window, void* directDraw);
@@ -35,7 +42,7 @@ bool HasNumber(const Tester* tester, const char* name, int expected) {
 bool ReadText(const Tester* tester, const char* name, Text* text) {
     char letters[kMostLetters];
     if (!Read(tester, name, Kind::Letters, letters, sizeof letters)) return false;
-    String_AssignLetters(text, letters);
+    String_AssignC(text, letters);
     return true;
 }
 
@@ -43,10 +50,8 @@ void Write(const Tester* tester, const char* name, Kind kind, const void* value,
 void WriteNumber(const Tester* tester, const char* name, int value) { Write(tester, name, Kind::Number, &value, sizeof value); }
 void WriteText(const Tester* tester, const char* name, const Text& text) { Write(tester, name, Kind::Letters, LettersOf(text), static_cast<std::uint32_t>(text.size) + 1); }
 
-ORIGINAL(0x605C80, Text*, String_Trim, (Text* result, const Text* text), STACK(1) STACK(0))
-ORIGINAL(0x607D80, int, String_FindNoCase, (const char* letters, const char* wanted), STACK(1) STACK(0))
-THIS_AND(0x5CE040, void, SexyAppBase_DemoSyncString, (void* app, Text* text), STACK(1))
-THIS_AND(0x5CE0E0, void, SexyAppBase_DemoSyncBoolean, (void* app, bool* value), STACK(1))
+inline void SexyAppBase_DemoSyncString(void* app, Text* text) { return Same<void>(static_cast<void (*)(Program*, Text*)>(pvzre::SexyAppBase_DemoSyncString), app, text); }
+inline void SexyAppBase_DemoSyncBoolean(void* app, bool* value) { return Same<void>(static_cast<void (*)(Program*, bool*)>(pvzre::SexyAppBase_DemoSyncBoolean), app, value); }
 }  // namespace
 
 // Whether the results of an earlier test hold: the same version of it, the same limits, the same card.
@@ -78,7 +83,7 @@ bool D3DTester_IsCardListed(Tester* tester, void* file, const char* card) {
     char letters[4000];
     while (!Library_FileAtEnd(file) && Library_ReadLine(letters, sizeof letters, file)) {
         OwnText line, trimmed;
-        String_AssignLetters(&line, letters);
+        String_AssignC(&line, letters);
         String_Trim(&trimmed, &line);
         if (trimmed.size != 0 && String_FindNoCase(card, LettersOf(trimmed)) >= 0) return true;
     }

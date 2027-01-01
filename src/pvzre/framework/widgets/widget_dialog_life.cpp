@@ -7,7 +7,7 @@ namespace pvzre {
 void Widget_Destruct(Widget* widget);
 DialogButton* DialogButton_ConstructBase(DialogButton* button, Picture* box, int id, void* listener);
 struct Program; struct Text; Text* SexyAppBase_GetString(Program* program, Text* result, const Text* name, const Text* otherwise);
-inline Text* Program_TextNamed(App* app, Text* room, const Text* name, const Text* otherwise) { return Same<Text*>(static_cast<Text* (*)(Program*, Text*, const Text*, const Text*)>(pvzre::SexyAppBase_GetString), app, room, name, otherwise); }
+inline Text* Program_TextNamed(App* app, Text* room, const Text* name, const Text* otherwise) { return Same<Text*>(SexyAppBase_GetString, app, room, name, otherwise); }
 
 namespace {
 // Names of the program's texts, and what is written when it has none of that name.
@@ -38,17 +38,17 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
     dialog->besideButtons = 0;
     dialog->betweenButtons = 8;
     dialog->listener = g_program ? reinterpret_cast<char*>(g_program) + 4 : nullptr;  // the part of the program that dialogs tell
-    Label_Assign(&dialog->header, header);
-    Label_Assign(&dialog->footer, footer);
+    String_AssignString(&dialog->header, header);
+    String_AssignString(&dialog->footer, footer);
     dialog->kind = kind;
 
     const auto button = [=](int number) { return DialogButton_ConstructBase(static_cast<DialogButton*>(Library_New(sizeof(DialogButton))), maybeButtons, number, &dialog->buttonListener); };
     const auto name = [](ButtonWidget* named, const char* key, const Text& otherwise) {
         OwnText label;
-        Label_FromLetters(&label, key);
+        String_FromC(&label, key);
         OwnText text;
         Program_TextNamed(g_program, &text, &label, &otherwise);
-        Label_Assign(&named->label, &text);
+        String_AssignString(&named->label, &text);
     };
     if (kind == kYesNo || kind == kOkCancel || kind == kThree) {
         dialog->yes = button(kFirstButton);
@@ -69,12 +69,12 @@ Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, in
         dialog->yes = nullptr;
         if (kind == kFooterOnly) {
             dialog->yes = button(kFirstButton);
-            Label_Assign(&dialog->yes->label, &dialog->footer);
+            String_AssignString(&dialog->yes->label, &dialog->footer);
         } else dialog->unused = 0;
         dialog->no = dialog->third = nullptr;
     }
 
-    Label_Assign(&dialog->lines, lines);
+    String_AssignString(&dialog->lines, lines);
     dialog->buttonHeight = maybeButtons ? reinterpret_cast<const int*>(maybeButtons)[kPictureHeight] : kUsualButtonHeight;
     dialog->partlySeeThrough = dialog->seeThrough = true;
     dialog->headerFont = dialog->linesFont = nullptr;
@@ -94,9 +94,9 @@ void Dialog_Destruct(Dialog* dialog) {
     DeleteObject(dialog->third);
     DeleteObject(dialog->headerFont);
     DeleteObject(dialog->linesFont);
-    Label_Free(&dialog->lines);
-    Label_Free(&dialog->footer);
-    Label_Free(&dialog->header);
+    String_Free(&dialog->lines);
+    String_Free(&dialog->footer);
+    String_Free(&dialog->header);
     Widget_Destruct(dialog);
 }
 REPLACE_VOID(0x55B4F0, 0, Dialog_Destruct, ecx)

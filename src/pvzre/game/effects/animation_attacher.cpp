@@ -2,9 +2,14 @@
 #include <cmath>
 #include <initializer_list>
 
+#include "framework/texts.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/effects/animation_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct AnimationFrame; namespace definitions { struct AttacherWish; void Animation_ParseAttacher(const AnimationFrame* frame, AttacherWish* wish); }
+}  // namespace pvzre
 
 namespace pvzre {
 struct AttacherWish { Text file, track; float rate; int loop; };
@@ -21,8 +26,7 @@ Attachment* Attachment_FindUsed(std::uint32_t* attached);
 Animation* Attachment_FirstReanim(std::uint32_t* attached);
 AttachedPart* Attachment_Create(std::uint32_t* attached, int kind, std::uint32_t id, float x, float y);
 void Attachment_SetColours(Attachment* attachment, const int* colour, bool hasAdded, const int* added, bool hasOverlay, const int* overlay);
-ORIGINAL(0x47BCE0, void, Animation_ParseAttacher, (const AnimationFrame* frame, AttacherWish* wish), STACK(1) REG(ecx, 0))
-ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void Animation_ParseAttacher(const AnimationFrame* frame, AttacherWish* wish) { return Same<void>(static_cast<void (*)(const AnimationFrame*, definitions::AttacherWish*)>(pvzre::definitions::Animation_ParseAttacher), frame, wish); }
 Colour* Colour_Multiply(Colour* result, const Colour* a, const Colour* b);
 
 namespace {

@@ -2,6 +2,8 @@
 // The files of single players and the list of them (re/user_file.md, re/data_details.md): readers, writers and the sorted tree of records.
 #include <cstring>
 
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -11,8 +13,6 @@
 namespace pvzre {
 // The program's library
 struct LibraryError { void* table; int rest[2]; };
-ORIGINAL(0x421E90, Text*, String_JoinLetters, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x405F00, void, String_FromLetters, (Text* text, const char* letters), STACK(1) REG(ecx, 0))
 // Files of the program
 ORIGINAL(0x5D3390, bool, App_WriteBytes, (App* app, const Text* name, const void* bytes, int size), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void File_MakeFolders(const Text* name);
@@ -91,21 +91,21 @@ struct DataPath : MadeText {
     explicit DataPath(const char* name) {
         MadeText folder;
         AppData_GetFolder(&folder);
-        String_JoinLetters(this, &folder, name);
+        String_Concat(this, &folder, name);
     }
     DataPath(const char* pattern, int number) {
         MadeText name;
         Text_Format(&name, pattern, number);
         MadeText folder;
         AppData_GetFolder(&folder);
-        String_Join(this, &folder, &name);
+        String_ConcatText(this, &folder, &name);
     }
 };
 inline void MakePlayersFolder() {
     MadeText folder;
     AppData_GetFolder(&folder);
     MadeText players;
-    String_JoinLetters(&players, &folder, g_playersFolder);
+    String_Concat(&players, &folder, g_playersFolder);
     File_MakeFolders(&players);
 }
 inline void EraseFile(App* app, const Text* name) { App_EraseFile(app, const_cast<Text*>(name)); }
@@ -144,15 +144,14 @@ struct NewPlayer : Player {  // without a name
 static_assert(sizeof(PlayerMap) == 0x20 && sizeof(PlayerList) == 0x2C);
 inline constexpr GamePlace<void> g_playerListTable{0x6F2E84};
 
-ORIGINAL(0x473CD0, PlayerMap*, PlayerMap_Construct, (PlayerMap* map), STACK(0))
-ORIGINAL(0x4742E0, PlayerPlace*, PlayerMap_EraseRange, (PlayerMap* map, PlayerPlace* after, void* own, PlayerNode* from, void* sameOwn, PlayerNode* to), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(eax, 0))
-ORIGINAL(0x4743C0, PlayerNode*, PlayerMap_LowerBound, (PlayerMap* map, const Text* name), STACK(1) REG(eax, 0))
-ORIGINAL(0x4744D0, void, PlayerMap_Next, (PlayerPlace* place), REG(esi, 0))
-ORIGINAL(0x473A20, PlayerPair*, PlayerPair_Construct, (PlayerPair* pair, const Text* name, const Player* player), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x473490, PlayerPut*, PlayerMap_Put, (PlayerMap* map, PlayerPut* result, const PlayerPair* pair), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x473D50, PlayerPlace*, PlayerMap_PutNear, (PlayerMap* map, PlayerPlace* result, const PlayerPair* pair, void* own, PlayerNode* guess), STACK(4) STACK(3) STACK(2) STACK(1) REG(ebx, 0))
-ORIGINAL(0x474240, void, PlayerTree_RotateRight, (PlayerNode* node, PlayerMap* map), STACK(1) REG(ecx, 0))
-ORIGINAL(0x4746C0, bool, String_LessNoCase, (const Text* first, const Text* second), REG(ecx, 0) REG(eax, 1))
+inline PlayerMap* PlayerMap_Construct(PlayerMap* map) { return Same<PlayerMap*>(containers::GamePlayerMap_Construct, map); }
+inline PlayerPlace* PlayerMap_EraseRange(PlayerMap* map, PlayerPlace* after, void* own, PlayerNode* from, void* sameOwn, PlayerNode* to) { return reinterpret_cast<PlayerPlace*>(pvzre::containers::GamePlayerMap_EraseRange(reinterpret_cast<containers::PlayerMap*>(map), reinterpret_cast<containers::PlayerMap::Place*>(after), containers::PlaceAt<containers::PlayerMap::Place>(own, from), containers::PlaceAt<containers::PlayerMap::Place>(sameOwn, to))); }
+inline PlayerNode* PlayerMap_LowerBound(PlayerMap* map, const Text* name) { return Same<PlayerNode*>(containers::GamePlayerMap_LowerBound, map, name); }
+inline void PlayerMap_Next(PlayerPlace* place) { return Same<void>(containers::GamePlayerMap_Next, place); }
+inline PlayerPair* PlayerPair_Construct(PlayerPair* pair, const Text* name, const Player* player) { return Same<PlayerPair*>(pvzre::containers::PlayerEntry_Make, pair, name, player); }
+inline PlayerPut* PlayerMap_Put(PlayerMap* map, PlayerPut* result, const PlayerPair* pair) { return Same<PlayerPut*>(containers::GamePlayerMap_Add, map, result, pair); }
+inline PlayerPlace* PlayerMap_PutNear(PlayerMap* map, PlayerPlace* result, const PlayerPair* pair, void* own, PlayerNode* guess) { return reinterpret_cast<PlayerPlace*>(pvzre::containers::GamePlayerMap_AddNear(reinterpret_cast<containers::PlayerMap*>(map), reinterpret_cast<containers::PlayerMap::Place*>(result), containers::PlaceAt<containers::PlayerMap::Place>(own, guess), reinterpret_cast<const containers::PlayerMap::Value*>(pair))); }
+inline void PlayerTree_RotateRight(PlayerNode* node, PlayerMap* map) { return Same<void>(containers::GamePlayerMap_RotateRight, map, node); }
 void PlayerTree_EraseSubtree(PlayerMap* map, PlayerNode* node);
 void PlayerTree_RotateLeft(PlayerNode* node, PlayerMap* map);
 void PlayerMap_Free(PlayerMap* map);

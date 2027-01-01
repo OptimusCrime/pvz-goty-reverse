@@ -1,4 +1,5 @@
 // A vase on the lawn with what is in it, when it is lit up (re/objects_life.md), and the pictures of zombies cut off at the ground (re/zombie_life.md).
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -10,7 +11,6 @@ Animation* Reanim_SetDefaults(Animation* animation);
 void Reanim_LoadAndInitialise(Animation* animation, int kind, float x, float y);
 void Reanim_FreeWithSlot(Animation* animation);
 void AlmanacCard_DrawZombieCached(void* pictures, Graphics* g, int kind, float x, float y);
-ORIGINAL(0x59F6C0, void, Graphics_DrawImageMirrorStretched, (Graphics* g, void* picture, const Rect* to, const Rect* from, bool mirrored), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 namespace {
 inline void*& g_pictureVaseShadow = GameVariable<void*>(0x72EDB0);

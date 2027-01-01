@@ -1,4 +1,5 @@
 // The loudness of the computer through the mixer of Windows, and making and deleting the players of music (re/framework_app.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_library_calls.h"
@@ -51,11 +52,11 @@ constexpr int kLoudest = 40, kLoudestFmod = 100;
 constexpr int kRepeat = 4, kRamping = 0x200;
 }  // namespace
 
-ORIGINAL(0x6307E0, void, Pieces_Construct, (PieceTree* pieces, void* order, void* memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x619870, void, FmodPieces_Construct, (PieceTree* pieces, void* order, void* memory), STACK(2) STACK(1) REG(ecx, 0))
+inline void Pieces_Construct(PieceTree* pieces, void* order, void* memory) { return Same<void>(containers::BassMusicMap_Construct, pieces, order, memory); }
+inline void FmodPieces_Construct(PieceTree* pieces, void* order, void* memory) { return Same<void>(containers::MusicMap_Construct, pieces, order, memory); }
 MusicLibrary* FMod_LoadLibrary(MusicLibrary* fmod, const char* file);
-ORIGINAL(0x6308E0, void, Pieces_Destruct, (PieceTree* pieces), REG(ecx, 0))
-ORIGINAL(0x630D50, void, FmodPieces_Destruct, (PieceTree* pieces), REG(ecx, 0))
+inline void Pieces_Destruct(PieceTree* pieces) { return Same<void>(containers::BassMusicMap_FreeAll, pieces); }
+inline void FmodPieces_Destruct(PieceTree* pieces) { return Same<void>(containers::FmodMusicMap_FreeAll, pieces); }
 MusicLibrary* Bass_LoadLibrary(MusicLibrary* bass, const char* file);
 
 double DSoundManager_GetMasterVolume(SoundManager*) {

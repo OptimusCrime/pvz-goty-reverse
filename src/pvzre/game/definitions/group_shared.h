@@ -1,5 +1,6 @@
 #pragma once
 // The list of pictures, sounds and fonts, and its groups (re/resources.md).
+#include "framework/graphics/graphics_functions.h"
 #include "game/definitions/definition_shared.h"
 
 namespace pvzre {
@@ -10,11 +11,11 @@ struct SharedPicture {
     void* own;
     bool owned;
 };
-ORIGINAL(0x5BC000, void, SharedImageRef_ConstructEmpty, (SharedPicture* shared), REG(ecx, 0))
-ORIGINAL(0x5BC080, void, SharedImageRef_Destruct, (SharedPicture* shared), REG(ecx, 0))
-ORIGINAL(0x5BC130, void, SharedImageRef_Assign, (SharedPicture* shared, const SharedPicture* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BC1E0, PictureUse*, SharedImageRef_GetAsMemoryImage, (const SharedPicture* shared), REG(ecx, 0))
-ORIGINAL(0x5BC230, void*, SharedImageRef_GetImage, (const SharedPicture* shared), REG(ecx, 0))
+inline void SharedImageRef_ConstructEmpty(SharedPicture* shared) { return Same<void>(static_cast<graphics::SharedImageRef* (*)(graphics::SharedImageRef*)>(pvzre::graphics::SharedImageRef_ConstructEmpty), shared); }
+inline void SharedImageRef_Destruct(SharedPicture* shared) { return Same<void>(static_cast<void (*)(graphics::SharedImageRef*)>(pvzre::graphics::SharedImageRef_Destruct), shared); }
+inline void SharedImageRef_Assign(SharedPicture* shared, const SharedPicture* from) { return Same<void>(static_cast<graphics::SharedImageRef* (*)(graphics::SharedImageRef*, const graphics::SharedImageRef*)>(pvzre::graphics::SharedImageRef_Assign), shared, from); }
+inline PictureUse* SharedImageRef_GetAsMemoryImage(const SharedPicture* shared) { return Same<PictureUse*>(static_cast<graphics::Image* (*)(const graphics::SharedImageRef*)>(pvzre::graphics::SharedImageRef_GetAsMemoryImage), shared); }
+inline void* SharedImageRef_GetImage(const SharedPicture* shared) { return Same<void*>(static_cast<graphics::Image* (*)(const graphics::SharedImageRef*)>(pvzre::graphics::SharedImageRef_GetImage), shared); }
 // A place for one: whoever fills it makes it, it lets go at the end.
 struct PictureHold {
     PictureHold() {}

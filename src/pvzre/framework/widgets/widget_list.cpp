@@ -86,31 +86,31 @@ REPLACE_VOID(0x5551A0, 0, ListWidget_OrderInManagerChanged, ecx)
 void ListWidget_Draw(List* list, Graphics* paper) {
     const Colour* colours = list->colours.first;
     const int width = list->place.width, height = list->place.height;
-    Paper_SetColour(paper, &colours[0]);
-    Paper_Fill(paper, 0, 0, width, height);
+    Graphics_SetColor(paper, &colours[0]);
+    Graphics_FillRect(paper, 0, 0, width, height);
     PaperCopy texts(paper);
-    Paper_Cut(&texts, kEdge, kEdge, width - 2 * kEdge, height - 2 * kEdge);
+    Graphics_ClipRect(&texts, kEdge, kEdge, width - 2 * kEdge, height - 2 * kEdge);
     PaperCopy bars(paper);  // behind a line, over the whole width
-    Paper_Cut(&bars, 0, kEdge, width, height - 2 * kEdge);
-    Paper_SetFont(&texts, list->font);
+    Graphics_ClipRect(&bars, 0, kEdge, width, height - 2 * kEdge);
+    Graphics_SetFont(&texts, list->font);
     const int first = static_cast<int>(list->top), full = first + static_cast<int>(list->linesSeen) + 1, count = list->lines.Count();
     const int last = count - 1 < full ? count - 1 : full;
     const int line = LineHeight(*list), down = list->lineHeight != kNone ? (line - FontSays(list->font, font_slot::Height)) / 2 : 0;
     for (int i = first; i <= last; ++i) {
         const int y = static_cast<int>((i - list->top) * line) + kEdge;
         if (i == list->selected || (i == list->hovered && list->fillsHovered)) {
-            Paper_SetColour(&bars, &colours[4]);
-            Paper_Fill(&bars, 0, y, width, line);
+            Graphics_SetColor(&bars, &colours[4]);
+            Graphics_FillRect(&bars, 0, y, width, line);
         }
         const bool special = i == list->selected && list->colours.Count() > 5;
-        Paper_SetColour(&texts, i == list->hovered ? &colours[3] : special ? &colours[5] : &list->lineColours.first[i]);
+        Graphics_SetColor(&texts, i == list->hovered ? &colours[3] : special ? &colours[5] : &list->lineColours.first[i]);
         const Text* text = &list->lines.first[i];
         const int x = list->align == 0 ? kEdge : list->align == 1 ? (width - TextWidth(list->font, text)) / 2 : width - TextWidth(list->font, text) - kEdge;
-        Paper_Write(&texts, text, x, FontSays(list->font, font_slot::Ascent) + y + down);
+        Graphics_DrawString(&texts, text, x, FontSays(list->font, font_slot::Ascent) + y + down);
     }
     if (list->framed) {
-        Paper_SetColour(paper, &colours[1]);
-        Paper_Frame(paper, 0, 0, width - 1, height - 1);
+        Graphics_SetColor(paper, &colours[1]);
+        Graphics_DrawRect(paper, 0, 0, width - 1, height - 1);
     }
 }
 REPLACE_VOID(0x555230, 4, ListWidget_Draw, ecx, s0)

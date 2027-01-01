@@ -1,5 +1,8 @@
 #pragma once
 // Functions of the original that the plants and shots need and that are not rewritten yet. When one is, its line goes and ours is declared instead.
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
+#include "framework/graphics/drawing.h"
 #include "game/originals.h"
 #include "game/tables.h"
 
@@ -23,9 +26,7 @@ Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 void App_FreeReanim(App* app, std::uint32_t id);
 
 // Particles and what hangs on something.
-ORIGINAL(0x5271E0, Particles*, Effects_AddParticles, (ParticlePools* particles, float x, float y, int order, int kind), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 Particles* App_AddParticles(App* app, float x, float y, int order, int kind);
-ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* system), STACK(0))
 void Attachment_Free(Attachment* attachment);
 
 // Sounds and curves.
@@ -49,7 +50,6 @@ void IZombie_SunForPlant(Challenge* challenge, Plant* plant);
 bool Seed_IsZombiePacket(PlantKind type);
 bool Rect_NearCircle(const Rect* rect, int x, int y, int radius);
 
-ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int withPictures), STACK(1) STACK(0))
 Plant* Board_PotAt(Board* board, int column, int row);
 Plant* Board_AddPlantWithEffects(Board* board, int column, int row, PlantKind type, PlantKind copied);
 Colour* Colour_Flash(Colour* result, int period, int now);
@@ -68,8 +68,6 @@ void Attachment_UpdateAtPlace(std::uint32_t* attached, float x, float y);
 void Attachment_Detach(Attachment* attachment);
 void Attachment_FadeOutParticles(Attachment* attachment);
 float Reanim_GroundSpeed(Animation* animation);
-ORIGINAL(0x5A12C0, int, Image_GetWidth, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
 void Reanim_Update(Animation* animation);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 void Reanim_PlayAndStart(Animation* animation, const char* track, int loop, int mixing, float rate);
@@ -78,8 +76,6 @@ Animation* Attachment_FirstReanim(std::uint32_t* attached);
 float ZenGarden_PlantOffset(PlantKind type, float size);
 PlantKind Board_PointerSeed(Board* board);
 int Board_CanPlantAt(Board* board, int column, int row, PlantKind type);
-ORIGINAL(0x5A1320, int, Image_CellWidth, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
 
 // Zombies.
 Rect* Zombie_HitBox(Rect* box, Zombie* zombie);

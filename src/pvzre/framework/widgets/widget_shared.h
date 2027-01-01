@@ -2,11 +2,20 @@
 // The widgets of the framework: their fields, their table of functions, the lists they hang in (re/framework.md, re/framework_widgets.md).
 #include <cstddef>
 
+#include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
+
+namespace pvzre {  // written elsewhere
+struct App; namespace graphics { struct SysFont; SysFont* SysFont_ConstructForApp(SysFont* font, App* program, const Text* name, int points, int letterSet, bool bold, bool slanted, bool underlined); }
+struct Program; void SexyAppBase_SetCursor(Program* program, int cursor);
+struct Program; bool SexyAppBase_Is3D(Program* program);
+}  // namespace pvzre
 
 namespace pvzre {
 struct Widget; struct WidgetManager;
@@ -107,49 +116,21 @@ struct Picture;
 enum class Pointer : int { Arrow = 0, Hand = 1, Pulling = 2, Text = 3 };
 // The framework's drawing and the program's pointer, not rewritten yet.
 #define THIS_AND(address, result, name, parameters, places) ORIGINAL(address, result, name, parameters, places REG(ecx, 0))
-THIS_AND(0x59E6C0, Graphics*, Paper_Copy, (Graphics* copy, const Graphics* from), STACK(1))
-THIS_AND(0x59E8C0, void, Paper_Destruct, (Graphics* paper), )
-THIS_AND(0x59E8F0, void, Paper_Push, (Graphics* paper), )
-THIS_AND(0x59E970, void, Paper_Pop, (Graphics* paper), )
-THIS_AND(0x59EB40, void, Paper_SetFastStretch, (Graphics* paper, int fast), STACK(1))
-THIS_AND(0x59EB60, void, Paper_SetSmooth, (Graphics* paper, int smooth), STACK(1))
-THIS_AND(0x59FBE0, void, Paper_Cut, (Graphics* paper, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59FC90, void, Paper_Move, (Graphics* paper, int x, int y), STACK(2) STACK(1))
-THIS_AND(0x59EA70, void, Paper_SetColour, (Graphics* paper, const Colour* colour), STACK(1))
-THIS_AND(0x59EA50, void, Paper_SetFont, (Graphics* paper, void* font), STACK(1))
-THIS_AND(0x59F130, void, Paper_Write, (Graphics* paper, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x5A0470, int, Paper_WriteString, (Graphics* paper, const Text* text, int x, int y, int width, int align, int draws, int from, int letters, int firstWidth), STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x5A08F0, int, Paper_WriteWrapped, (Graphics* paper, const Rect* place, const Text* text, int lineHeight, int align, int* widest, int rest, int* letters, int* lastWidth), STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x5A0E90, int, Paper_WrappedHeight, (Graphics* paper, int width, const Text* text, int lineHeight, int* widest), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59E9B0, Graphics*, Paper_New, (Graphics* paper), )
-THIS_AND(0x59F180, void, Paper_Picture, (Graphics* paper, Picture* picture, int x, int y), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59F2C0, void, Paper_PicturePart, (Graphics* paper, Picture* picture, int x, int y, const Rect* part), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x5A12C0, int, Picture_Width, (Picture* picture), )
-THIS_AND(0x5A12E0, int, Picture_Height, (Picture* picture), )
-THIS_AND(0x59EB00, void, Paper_SetColoured, (Graphics* paper, int coloured), STACK(1))
-THIS_AND(0x59EB80, void, Paper_Fill, (Graphics* paper, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59EC40, void, Paper_Frame, (Graphics* paper, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59EC10, void, Paper_FillRect, (Graphics* paper, const Rect* place), STACK(1))
-THIS_AND(0x5A03A0, void, Paper_PictureCell, (Graphics* paper, Picture* picture, int x, int y, int cell), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59F080, void, Paper_Line, (Graphics* paper, int x, int y, int toX, int toY), STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59FD00, void, Paper_Box, (Graphics* paper, const Rect* place, Picture* picture), STACK(2) STACK(1))
-THIS_AND(0x59FD40, void, Paper_BoxPart, (Graphics* paper, const Rect* part, const Rect* place, Picture* picture), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x59E760, Graphics*, Paper_Construct, (Graphics* paper, Picture* picture), STACK(1))
+inline void Paper_Box(Graphics* paper, const Rect* place, Picture* picture) { return Same<void>(graphics::Graphics_DrawImageBox, paper, place, picture); }
+inline void Paper_BoxPart(Graphics* paper, const Rect* part, const Rect* place, Picture* picture) { return Same<void>(graphics::Graphics_DrawImageBoxPart, paper, part, place, picture); }
 inline constexpr GamePlace<const void> g_pictureKind{0x72D2B4}, g_cardPictureKind{0x72D2D4};
-THIS_AND(0x5E0E00, bool, Program_DrawsByCard, (App* app), )
+inline bool Program_DrawsByCard(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 Widget* Widget_Construct(Widget* widget);
-THIS_AND(0x5BAF20, void*, SystemFont_Construct, (void* room, App* app, const Text* name, int size, int bold, int script, int slanted, int underlined), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
-THIS_AND(0x405F00, void, Label_FromLetters, (Text* text, const char* from), STACK(1))
-THIS_AND(0x401AE0, void, Label_Free, (Text* text), )
+inline void* SystemFont_Construct(void* room, App* app, const Text* name, int size, int bold, bool script, bool slanted, bool underlined) { return Same<void*>(graphics::SysFont_ConstructForApp, room, app, name, size, bold, script, slanted, underlined); }
 inline constexpr GameTextAt g_fallbackFont{0x6EBC74};  // name of a font of the system
 inline App*& g_program = GameVariable<App*>(0x731CDC);
-THIS_AND(0x5E0480, void, Program_SetPointer, (App* app, Pointer kind), STACK(1))
+inline void Program_SetPointer(App* app, Pointer kind) { return Same<void>(SexyAppBase_SetCursor, app, kind); }
 struct PaperCopy : Graphics {  // drawing on it leaves the state of the first one alone
     int rest[3];
-    explicit PaperCopy(const Graphics* from) { Paper_Copy(this, from); }
-    PaperCopy() { Paper_Construct(this, nullptr); }
-    explicit PaperCopy(void* picture) { Paper_Construct(this, static_cast<Picture*>(picture)); }
-    ~PaperCopy() { Paper_Destruct(this); }
+    explicit PaperCopy(const Graphics* from) { Graphics_ConstructCopy(this, from); }
+    PaperCopy() { Graphics_Construct(this, nullptr); }
+    explicit PaperCopy(void* picture) { Graphics_Construct(this, static_cast<Picture*>(picture)); }
+    ~PaperCopy() { Graphics_Destruct(this); }
     PaperCopy(const PaperCopy&) = delete; PaperCopy& operator=(const PaperCopy&) = delete;
     bool& Flag(int at) { return reinterpret_cast<bool*>(this)[at]; }
 };

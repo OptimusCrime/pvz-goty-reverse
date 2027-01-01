@@ -5,7 +5,7 @@
 
 namespace pvzre {
 namespace {
-int ThumbLength(const Slider& s) { return s.lying ? Picture_Width(s.thumb) : Picture_Height(s.thumb); }
+int ThumbLength(const Slider& s) { return s.lying ? Image_GetWidth(s.thumb) : Image_GetHeight(s.thumb); }
 int Length(const Slider& s) { return s.lying ? s.place.width : s.place.height; }
 int ThumbPlace(const Slider& s) { return static_cast<int>((Length(s) - ThumbLength(s)) * s.value); }
 bool IsOnThumb(const Slider& s, int at) { const int start = ThumbPlace(s); return at >= start && at < start + ThumbLength(s); }
@@ -29,25 +29,25 @@ void Slider_Draw(Slider* slider, Graphics* paper) {
     const Rect& place = slider->place;
     const bool lying = slider->lying;
     if (slider->track) {
-        int width = Picture_Width(slider->track), height = Picture_Height(slider->track);
+        int width = Image_GetWidth(slider->track), height = Image_GetHeight(slider->track);
         (lying ? width : height) /= 3;
         const int step = lying ? width : height, length = Length(*slider), across = lying ? (place.height - height) / 2 : 0;
         const auto draw = [&](Graphics* on, int at, int part) {
             const Rect piece{lying ? part * step : 0, lying ? 0 : part * step, width, height};
-            Paper_PicturePart(on, slider->track, lying ? at : 0, lying ? across : at, &piece);
+            Graphics_DrawImagePart(on, slider->track, lying ? at : 0, lying ? across : at, &piece);
         };
         draw(paper, 0, 0);
         {
             PaperCopy middle(paper);
-            if (lying) Paper_Cut(&middle, step, across, length - 2 * step, height);
-            else Paper_Cut(&middle, 0, step, width, length - 2 * step);
+            if (lying) Graphics_ClipRect(&middle, step, across, length - 2 * step, height);
+            else Graphics_ClipRect(&middle, 0, step, width, length - 2 * step);
             for (int i = 0; i < (length - 2 * step + step - 1) / step; ++i) draw(&middle, step + i * step, 1);
             draw(paper, length - step, 2);
         }
     }
     if (!slider->thumb) return;
-    if (lying) Paper_Picture(paper, slider->thumb, ThumbPlace(*slider), (place.height - Picture_Height(slider->thumb)) / 2);
-    else Paper_Picture(paper, slider->thumb, (place.width - Picture_Width(slider->thumb)) / 2, ThumbPlace(*slider));
+    if (lying) Graphics_DrawImage(paper, slider->thumb, ThumbPlace(*slider), (place.height - Image_GetHeight(slider->thumb)) / 2);
+    else Graphics_DrawImage(paper, slider->thumb, (place.width - Image_GetWidth(slider->thumb)) / 2, ThumbPlace(*slider));
 }
 REPLACE_VOID(0x551550, 4, Slider_Draw, ecx, s0)
 

@@ -14,7 +14,6 @@ FilePicture* ImageLib_ReadJpeg(const Text* path);
 FilePicture* ImageLib_ReadJpeg2000(const Text* path);
 FilePicture* ImageLib_ReadGif(const Text* path);
 FilePicture* ImageLib_ReadTga(const Text* path);
-FilePicture* ImageLib_FindImage(const Text* path, bool withAlpha);
 namespace {
 Text& g_pathRead = GameVariable<Text>(0x7E39F8);       // the file read last
 Text& g_alphaPathRead = GameVariable<Text>(0x7E39C0);  // and the one with its transparency

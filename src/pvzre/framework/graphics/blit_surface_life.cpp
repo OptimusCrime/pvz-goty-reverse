@@ -1,4 +1,5 @@
 // Pictures on a surface from beginning to end, and their pixels read back (re/framework_drawing.md).
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/graphics/blit_surface.h"
 #include "framework/library.h"
@@ -24,10 +25,10 @@ struct MemoryPicture; std::uint32_t* MemoryImage_GetBits(MemoryPicture* picture)
 inline std::uint32_t* Blit_MemoryGetBits(SurfacePicture* picture) { return Same<std::uint32_t*>(MemoryImage_GetBits, picture); }
 struct MemoryPicture; bool MemoryImage_Palletize(MemoryPicture* picture);
 inline bool Blit_MemoryPalletize(SurfacePicture* picture) { return Same<bool>(MemoryImage_Palletize, picture); }
-ORIGINAL(0x564F20, void, DDInterface_AddImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x564FA0, void, DDInterface_RemoveImage, (ScreenInterface* screen, SurfacePicture* picture), STACK(1) REG(ecx, 0))
+inline void DDInterface_AddImage(ScreenInterface* screen, SurfacePicture* picture) { return Same<void>(static_cast<void (*)(graphics::DDInterface*, graphics::PixelImage*)>(pvzre::graphics::DDInterface_AddImage), screen, picture); }
+inline void DDInterface_RemoveImage(ScreenInterface* screen, SurfacePicture* picture) { return Same<void>(static_cast<void (*)(graphics::DDInterface*, graphics::PixelImage*)>(pvzre::graphics::DDInterface_RemoveImage), screen, picture); }
 struct Program; bool SexyAppBase_Is3D(Program* program);
-inline bool Surface_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
+inline bool Surface_IsProgram3D(void* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 namespace {
 constexpr GamePlace<void> kSurfacePictureTable{0x6FDCC4};

@@ -1,4 +1,5 @@
 // The file of a recording, and what the command line says about recordings (re/framework_app.md).
+#include "framework/containers/container_functions.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
@@ -13,9 +14,9 @@ void Buffer_SeekFront(Buffer* buffer);
 void Random_GlobalSeed(std::uint32_t seed);
 struct Text; int SexyAppBase_RemoveOldDemos(const Text* start, int kept, bool removes);
 namespace {
-inline int Program_RemoveOldDemos(const Text* start, int kept, bool removes) { return Same<int>(static_cast<int (*)(const Text*, int, bool)>(pvzre::SexyAppBase_RemoveOldDemos), start, kept, removes); }
+inline int Program_RemoveOldDemos(const Text* start, int kept, bool removes) { return Same<int>(SexyAppBase_RemoveOldDemos, start, kept, removes); }
 struct Marker { Text name; int update; };  // a place in the recording with a name
-ORIGINAL(0x5E68E0, void*, Markers_Insert, (Ring<Marker>* markers, void* owner, RingNode<Marker>* before, const Marker* marker), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void Markers_Insert(Ring<Marker>* markers, void* owner, RingNode<Marker>* before, const Marker* marker) { pvzre::containers::StringNumberList_Insert(reinterpret_cast<containers::StringNumberList*>(markers), containers::PlaceAt<containers::StringNumberList::Place>(owner, before), reinterpret_cast<const containers::StringNumberList::Value*>(marker)); }
 constexpr std::uint32_t kMark = 0x42BEEF78;
 constexpr int kVersion = 2, kWithMarkers = 2;
 constexpr const char* kInvalid = "Invalid demo file.";
@@ -61,7 +62,7 @@ REPLACE_VOID(0x5CDCA0, 0, SexyAppBase_WriteDemoBuffer, ecx)
 bool SexyAppBase_ReadDemoBuffer(Program* program, Text* error) {
     const DiskFile from{Library_OpenFile(Letters(program->recordingPath), "rb")};
     if (!from.file) {
-        LocalText said([program](Text* t) { String_ConcatCText(t, "Demo file not found: ", &program->recordingPath); });
+        LocalText said([program](Text* t) { String_ConcatLetters(t, "Demo file not found: ", &program->recordingPath); });
         String_AssignString(error, &said);
         return false;
     }
@@ -84,7 +85,7 @@ bool SexyAppBase_ReadDemoBuffer(Program* program, Text* error) {
     name[length] = 0;
     if (!Equal(program->version, name)) {
         LocalText other(static_cast<const char*>(name));
-        LocalText start([&](Text* t) { String_ConcatCText(t, "This demo file appears to be for '", &other); });
+        LocalText start([&](Text* t) { String_ConcatLetters(t, "This demo file appears to be for '", &other); });
         LocalText whole([&](Text* t) { String_Concat(t, &start, "'"); });
         String_AssignString(error, &whole);
         return false;

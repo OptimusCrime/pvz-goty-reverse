@@ -1,13 +1,14 @@
 // A surface for a picture: asked of the card, then filled with the picture's pixels in its layout (re/framework_pixels.md, "On a surface"). DirectDraw knows no half clear pixels, only one colour that is not drawn.
 #include <cstring>
 
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/graphics/blit_surface_sums.h"
 #include "framework/library.h"
 #include "game/tables.h"
 
 namespace pvzre {
-ORIGINAL(0x562600, int, DDInterface_CreateSurface, (ScreenInterface* screen, void* description, void** surface, void* outer), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline int DDInterface_CreateSurface(ScreenInterface* screen, void* description, void** surface, void* outer) { return Same<int>(static_cast<int (*)(graphics::DDInterface*, const graphics::SurfaceDescription*, void**, void*)>(pvzre::graphics::DDInterface_CreateSurface), screen, description, surface, outer); }
 
 namespace {
 // What DirectDraw is asked for, in its larger form.

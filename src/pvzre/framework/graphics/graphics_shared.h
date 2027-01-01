@@ -4,12 +4,19 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"  // lists, rows, memory of the original
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
+
+namespace pvzre {  // written elsewhere
+namespace definitions { struct CellMovement; void Picture_FreeAnimData(CellMovement* cells); }
+struct SurfacePicture; bool DDImage_CheckImage3D(SurfacePicture* picture);
+}  // namespace pvzre
 
 namespace pvzre {
 bool Image_IsOnScreen3D(void* image);
@@ -95,22 +102,19 @@ inline Image& g_noImage = GameVariable<Image>(0x7AAC70);  // what a canvas witho
 inline constexpr GamePlace<const void> g_imageKind{0x72D494};
 
 // Parts of the library and of other areas that stay calls.
-THIS_AND(0x401AE0, void, String_Free, (Text* text), )
-THIS_AND(0x405ED0, void, String_AssignLetters, (Text* text, const char* letters), STACK(1))
-THIS_AND(0x460390, void, String_AddChar, (Text* text, int letter), STACK(1))
-THIS_AND(0x55D530, Row<int>*, Numbers_Construct, (Row<int>* row), )
-THIS_AND(0x5BC970, Row<int>*, Numbers_ConstructCopy, (Row<int>* row, const Row<int>* from), STACK(1))
-THIS_AND(0x5BEF90, void, Numbers_Resize, (Row<int>* row, int count, int value), STACK(2) STACK(1))
-THIS_AND(0x5BCF70, void, States_Construct, (Chain<GraphicsState>* list), )
-THIS_AND(0x55E470, void, States_Destruct, (Chain<GraphicsState>* list), )
-THIS_AND(0x5BCFF0, void, States_AddLast, (Chain<GraphicsState>* list, const GraphicsState* state), STACK(1))
-THIS_AND(0x5BE5E0, GraphicsState*, States_Last, (Chain<GraphicsState>* list), )
-THIS_AND(0x5BD060, void, States_RemoveLast, (Chain<GraphicsState>* list), )
-ORIGINAL(0x51F6D0, void, AnimInfo_Destruct, (AnimInfo* animation), REG(esi, 0))
+inline Row<int>* Numbers_Construct(Row<int>* row) { return Same<Row<int>*>(containers::IntVector_Construct, row); }
+inline Row<int>* Numbers_ConstructCopy(Row<int>* row, const Row<int>* from) { return Same<Row<int>*>(containers::IntVector_ConstructCopy, row, from); }
+inline void Numbers_Resize(Row<int>* row, int count, int value) { return Same<void>(containers::IntVector_Resize, row, count, value); }
+inline void States_Construct(Chain<GraphicsState>* list) { return Same<void>(containers::GraphicsList_Construct, list); }
+inline void States_Destruct(Chain<GraphicsState>* list) { return Same<void>(containers::AddressList_Destruct, list); }
+inline void States_AddLast(Chain<GraphicsState>* list, const GraphicsState* state) { return Same<void>(containers::GraphicsList_AddLast, list, state); }
+inline GraphicsState* States_Last(Chain<GraphicsState>* list) { return Same<GraphicsState*>(containers::AddressList_LastValue, list); }
+inline void States_RemoveLast(Chain<GraphicsState>* list) { return Same<void>(containers::AddressList_RemoveLast, list); }
+inline void AnimInfo_Destruct(AnimInfo* animation) { return Same<void>(definitions::Picture_FreeAnimData, animation); }
 
 // The object if it is a picture of the graphics card's side, else nothing.
 inline Image* AsCardImage(const Image* image) { return static_cast<Image*>(Library_CastTo(const_cast<Image*>(image), 0, g_imageKind, g_cardPictureKind, 0)); }
-ORIGINAL(0x571E20, bool, DDImage_CheckImage3D, (Image* image), STACK(0))
+inline bool DDImage_CheckImage3D(Image* image) { return Same<bool>(static_cast<bool (*)(SurfacePicture*)>(pvzre::DDImage_CheckImage3D), image); }
 inline const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
 inline void MakeEmpty(Text& text) {
     text.capacity = sizeof text.inside - 1;

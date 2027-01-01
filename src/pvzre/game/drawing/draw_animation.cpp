@@ -1,4 +1,5 @@
 // One part of a running animation: where its picture lies, and drawing it (re/animation.md, re/drawing_details.md).
+#include "framework/graphics/drawing.h"
 #include "game/effects/animation_shared.h"
 #include "game/modes/mode_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -9,11 +10,6 @@ struct ImageFont;
 void Text_DrawWithTransform(const Text* text, Graphics* g, ImageFont* font, const float* matrix, const Colour* colour);
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void Reanim_InterpolateTrack(const AnimationFrame* frame, float* matrix);
-ORIGINAL(0x59EAC0, void, Graphics_SetDrawMode, (Graphics* g, int mode), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F2C0, void, Graphics_DrawImagePart, (Graphics* g, void* picture, int x, int y, const Rect* part), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F850, void, Graphics_DrawImagePartStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A1320, int, Image_CellWidth, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
 void Triangles_DrawAll(Triangles* triangles, Graphics* g);
 void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
 void* Filter_GetPicture(int kind, void* picture);

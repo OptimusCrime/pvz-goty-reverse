@@ -26,7 +26,7 @@ void Zombie_BungeePickTarget(Zombie* zombie, int onlyColumn) {
     Board* board = zombie->board;
     const int taken = Zombie_BungeeSquareTaken(zombie);
     const bool sunToo = taken != Board_CountSunPlants(board) - 1;
-    WeightedSpot spots[54];
+    WeightedSquare spots[54];
     int count = 0;
     for (int column = 0; column < 9; ++column) {
         if (onlyColumn != -1 && onlyColumn != column) continue;
@@ -41,7 +41,7 @@ void Zombie_BungeePickTarget(Zombie* zombie, int onlyColumn) {
         }
     }
     if (count == 0) { Zombie_Remove(zombie); return; }
-    const WeightedSpot* spot = WeightedPick_Grid(spots, count);
+    const WeightedSquare* spot = WeightedPick_Grid(spots, count);
     zombie->targetColumn = spot->column;
     zombie->row = spot->row;
     zombie->drawOrder = RowOrder(zombie->row, kLayerZombies);

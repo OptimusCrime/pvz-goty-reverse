@@ -4,10 +4,16 @@
 #include <iterator>
 #include <string_view>
 
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/direct3d_tester.h"
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/misc/text_print.h"
+
+namespace pvzre {  // written elsewhere
+Text* File_RemoveTrailingSlash(Text* result, const Text* path);
+Text* File_AddTrailingSlash(Text* result, const Text* path, bool backwards);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 void D3DTestImage_Create(TestImage* image, int width, int height);
@@ -20,11 +26,6 @@ constexpr int kKeep = 4;  // the second function of all objects of DirectX: one 
 enum NewDrawingCall : int { kFreeMemory = 0x5C, kIdentifyCard = 0x6C };
 template <class Result = int, class... Arguments> Result AskWindows(std::uintptr_t function, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...); }
 
-ORIGINAL(0x606CD0, Text*, File_RemoveTrailingSlash, (Text* result, const Text* path), STACK(1) STACK(0))
-ORIGINAL(0x606D60, Text*, File_AddTrailingSlash, (Text* result, const Text* path, bool backwards), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x4498A0, Text*, String_ConcatCText, (Text* result, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
 
 void OpenSettings(Tester* tester) {
     constexpr std::uintptr_t kMakeKey = 0x6D5004;
@@ -33,7 +34,7 @@ void OpenSettings(Tester* tester) {
     OwnText path;
     {
         OwnText full, folder;
-        String_ConcatCText(&full, GameText(0x6FD538), reinterpret_cast<const Text*>(reinterpret_cast<const char*>(g_newRecordsApp) + kRegistryKey));
+        String_ConcatLetters(&full, GameText(0x6FD538), reinterpret_cast<const Text*>(reinterpret_cast<const char*>(g_newRecordsApp) + kRegistryKey));
         File_RemoveTrailingSlash(&folder, &full);
         String_Concat(&path, &folder, GameText(0x6FD530));
     }
@@ -59,8 +60,8 @@ void Identify(Tester* tester) {
     CardFacts facts;
     MustWork(CallDirectX(tester->directDraw, kIdentifyCard, &facts, 0), 0x6FD55C);
     std::copy(std::begin(facts.number), std::end(facts.number), tester->card);
-    String_AssignLetters(&tester->driver, facts.driver);
-    String_AssignLetters(&tester->cardName, facts.card);
+    String_AssignC(&tester->driver, facts.driver);
+    String_AssignC(&tester->cardName, facts.card);
 }
 
 // The card's memory with what the screen shows of it; false if that is too little.
@@ -95,7 +96,7 @@ void ReadDriverYear(Tester* tester, Text& path) {
     char folder[kLongestPath];
     if (letters.find_first_of("/\\") == letters.npos && AskWindows(kFindSystemFolder, folder, kLongestPath) != 0) {
         OwnText start, full, joined;
-        String_AssignLetters(&start, folder);
+        String_AssignC(&start, folder);
         File_AddTrailingSlash(&full, &start, true);
         String_ConcatText(&joined, &full, &path);
         String_AssignString(&path, &joined);
@@ -152,8 +153,8 @@ bool Prepare(Tester* tester, void* window, void* directDraw) {
         if (D3DTester_ReadResults(tester)) return false;  // no test is needed
         tester->hasNewResults = true;
     }
-    String_AssignLetters(&tester->error, &kEmpty);
-    String_AssignLetters(&tester->notice, &kEmpty);
+    String_AssignC(&tester->error, &kEmpty);
+    String_AssignC(&tester->notice, &kEmpty);
     OwnText driver;
     ReadDriverYear(tester, driver);
     if (!D3DTester_CheckCardLists(tester, LettersOf(tester->cardName))) {

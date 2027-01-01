@@ -1,5 +1,6 @@
 #pragma once
 // The game's own dialogs and buttons (re/dialogs.md, re/zombatar.md).
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
@@ -112,7 +113,6 @@ inline int WholePieces(int length, int piece) {
 Dialog* Dialog_Construct(Dialog* dialog, Picture* box, Picture* maybeButtons, int id, bool modal, const Text* header, const Text* lines, const Text* footer, int kind);
 void Dialog_Destruct(Dialog* dialog);
 void Widget_Destruct(Widget* widget);
-THIS_AND(0x59EAC0, void, Paper_SetMode, (Graphics* paper, int mode), STACK(1))
 void Dialog_SetHeaderFont(Dialog* dialog, void* font);
 void Dialog_SetLinesFont(Dialog* dialog, void* font);
 void Dialog_SetColor(Dialog* dialog, int index, const Colour* colour);

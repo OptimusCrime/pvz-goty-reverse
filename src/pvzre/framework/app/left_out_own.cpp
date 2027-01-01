@@ -19,8 +19,8 @@ void* TestLogin_Construct(void* room, Program*) {
 void DumpProgramInfo(Program*) {}
 
 void Licence_Keep(Program*, Text name, Text code, int, int) {
-    misc::String_Free(&code);
-    misc::String_Free(&name);
+    String_Free(&code);
+    String_Free(&name);
 }
 
 // Three places in the app's table of functions that lead to the licence client or the test login.

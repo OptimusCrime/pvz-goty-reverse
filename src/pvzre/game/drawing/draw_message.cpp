@@ -1,4 +1,5 @@
 // The message over the lawn: on a dark band, with an outline, or as letters that fly in (re/text.md).
+#include "framework/texts.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -6,7 +7,6 @@
 namespace pvzre {
 struct ImageFont;
 void Graphics_FillRectOf(Graphics* g, const Rect* rect);
-ORIGINAL(0x446170, void, String_AppendRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
 void* Message_Font(Message* message);
 int Board_WavesPerFlag(Board* board);
 int Board_WavesPerFlagRound(Board* board);

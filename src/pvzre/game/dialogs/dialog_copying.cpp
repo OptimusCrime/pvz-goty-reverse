@@ -87,7 +87,7 @@ REPLACE_VOID(0x491620, 0, CopySeedDialog_Update, ecx)
 
 void CopySeedDialog_Draw(CopySeedDialog* dialog, Graphics* g) {
     BaseDialog_Draw(dialog, g);
-    Paper_SetSmooth(g, 1);
+    Graphics_SetLinearBlend(g, 1);
     constexpr int kInRow = 8, kRow = 71, kColumn = 51, kTop = 114, kFromMiddle = -210, kDark = 115, kBright = 255;
     for (int i = 0; i < kPlants; ++i) {
         const PlantKind plant = static_cast<PlantKind>(i);

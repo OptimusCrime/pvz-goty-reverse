@@ -1,5 +1,7 @@
 // Memory shared with other games of the maker's: pictures and sounds once decoded (re/framework_app.md).
 // Another program with a window for it must run; this game never finds one, so nothing here does anything but say no.
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include <cstdio>
 #include <cstring>
@@ -26,12 +28,11 @@ struct SharedCache {
 static_assert(offsetof(SharedCache, window) == 0x1C && offsetof(SharedCache, message) == 0x28 && offsetof(SharedCache, open) == 0x2C);
 void* CriticalSection_Construct(void* section);
 void CriticalSection_Destruct(void* section);
-THIS_AND(0x61BF70, void, Map_Construct_61bf70, (EntryMap* map, const void* order, const void* allocator), STACK(2) STACK(1))
-THIS_AND(0x61C010, void, Map_Destruct_61c010, (EntryMap* map), )
-THIS_AND(0x616B00, EntryPlace*, Map_Find_616b00, (EntryMap* map, EntryPlace* result, std::uint8_t* const* entry), STACK(2) STACK(1))
-THIS_AND(0x616340, AddedEntry*, Map_Add_616340, (EntryMap* map, AddedEntry* result, const OpenEntry* entry), STACK(2) STACK(1))
-THIS_AND(0x616560, EntryPlace*, Map_Erase_616560, (EntryMap* map, EntryPlace* result, void* owner, EntryNode* node), STACK(3) STACK(2) STACK(1))
-ORIGINAL(0x446250, void, String_ResizeZero, (Text* text, int length), STACK(1) REG(ecx, 0))
+inline void Map_Construct_61bf70(EntryMap* map, const void* order, const void* allocator) { return Same<void>(containers::IntMap_Construct, map, order, allocator); }
+inline void Map_Destruct_61c010(EntryMap* map) { return Same<void>(containers::IntMap_FreeAll, map); }
+inline EntryPlace* Map_Find_616b00(EntryMap* map, EntryPlace* result, std::uint8_t* const* entry) { return Same<EntryPlace*>(containers::NumberMap_Find, map, result, entry); }
+inline AddedEntry* Map_Add_616340(EntryMap* map, AddedEntry* result, const OpenEntry* entry) { return Same<AddedEntry*>(containers::NumberMap_Add, map, result, entry); }
+inline EntryPlace* Map_Erase_616560(EntryMap* map, EntryPlace* result, void* owner, EntryNode* node) { return reinterpret_cast<EntryPlace*>(pvzre::containers::IntMap_Erase(reinterpret_cast<containers::IntMap*>(map), reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(owner, node))); }
 
 namespace {
 // Functions of Windows, by the places the original keeps them in.

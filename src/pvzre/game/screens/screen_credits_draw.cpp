@@ -1,19 +1,22 @@
 // Names, rays, fog and the dark of the credits (re/credits_and_board_details.md).
 #include <cmath>
 
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
 #include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; bool SexyAppBase_Is3D(Program* program);
+}  // namespace pvzre
+
 namespace pvzre {
 Text* Text_Lookup(Text* result, const Text* text);
 int Text_DrawLines(Graphics* g, const Text* text, const Rect* frame, void* font, int how, bool draws, bool all, int red, int green, int blue, int alpha);
 int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind curve);
-ORIGINAL(0x59E760, void, Graphics_Construct, (Graphics* g, void* target), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E0E00, bool, Credits_Is3D, (App* app), REG(ecx, 0))
-ORIGINAL(0x567E40, std::uint32_t, Credits_ColourNumber, (const Colour* colour), REG(ecx, 0))
+inline bool Credits_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 namespace {
 inline void*& g_pictureRays = GameVariable<void*>(0x72F5A8);
@@ -95,7 +98,7 @@ void Credits_DrawRays(Graphics* g, float x, float y, float angle) {
     }
     const Colour half{255, 255, 255, 128};
     void* const picture = g_pictureRays;
-    const std::uint32_t colour = Credits_ColourNumber(&half);
+    const std::uint32_t colour = Color_ToInt(&half);
     const auto corner = [&](int i, float u, float v) { return Corner{atX[i], atY[i], u, v, colour}; };
     const Corner corners[6] = {corner(0, 0, 0), corner(1, 1, 0), corner(3, 0, 1), corner(3, 0, 1), corner(1, 1, 0), corner(2, 1, 1)};
     const Rect page{0, 0, 800, 600};

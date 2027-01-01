@@ -1,14 +1,15 @@
 // The lines of a list: added, changed, taken out, sorted. Lists beside each other are the columns of one table and always change together (re/framework_input.md).
+#include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 
 namespace pvzre {
 struct TextPlace { void* owner; Text* text; };  // a place in a row of texts
-ORIGINAL(0x529630, void, Lines_AddLast, (Row<Text>* lines, const Text* text), STACK(1) REG(ebx, 0))
-ORIGINAL(0x529730, TextPlace*, Lines_Insert, (Row<Text>* lines, TextPlace* result, void* owner, Text* at, const Text* text), STACK(4) STACK(3) STACK(2) STACK(1) REG(eax, 0))
-ORIGINAL(0x529580, void, Lines_Destruct, (Row<Text>* lines), REG(esi, 0))
-THIS_AND(0x55E0E0, void, Lines_Assign, (Row<Text>* lines, const Row<Text>* from), STACK(1))
-THIS_AND(0x55D850, void, LineColours_Assign, (Row<Colour>* colours, const Row<Colour>* from), STACK(1))
+inline void Lines_AddLast(Row<Text>* lines, const Text* text) { return Same<void>(containers::StringVector_AddLast, lines, text); }
+inline TextPlace* Lines_Insert(Row<Text>* lines, TextPlace* result, void* owner, Text* at, const Text* text) { return reinterpret_cast<TextPlace*>(pvzre::containers::StringVector_InsertOne(reinterpret_cast<containers::StringVector*>(lines), reinterpret_cast<containers::StringVectorPlace*>(result), containers::PlaceAt<containers::StringVectorPlace>(owner, at), reinterpret_cast<const containers::String*>(text))); }
+inline void Lines_Destruct(Row<Text>* lines) { return Same<void>(containers::StringVector_Destruct, lines); }
+inline void Lines_Assign(Row<Text>* lines, const Row<Text>* from) { return Same<void>(containers::StringVector_Assign, lines, from); }
+inline void LineColours_Assign(Row<Colour>* colours, const Row<Colour>* from) { return Same<void>(containers::ColourVector_Assign, colours, from); }
 
 namespace {
 constexpr int kNone = -1, kTextColour = 2;
@@ -26,18 +27,18 @@ void InsertText(Row<Text>& lines, int line, const Text* text) {
     TextPlace done;
     Lines_Insert(&lines, &done, lines.owner, lines.first + line, text);
 }
-struct EmptyLine : OwnText { EmptyLine() { Label_FromLetters(this, g_noText); } };
+struct EmptyLine : OwnText { EmptyLine() { String_FromC(this, g_noText); } };
 int Compare(const Text& a, const Text& b) {
     const int order = std::memcmp(LettersOf(a), LettersOf(b), std::min(a.size, b.size));
     return order ? order : a.size < b.size ? -1 : a.size > b.size;
 }
 }  // namespace
 
-Text* ListWidget_GetStringAt(List* list, Text* result, int line) { return Label_Copy(result, &list->lines.first[line]); }
+Text* ListWidget_GetStringAt(List* list, Text* result, int line) { return String_Copy(result, &list->lines.first[line]); }
 REPLACE(0x554710, 8, ListWidget_GetStringAt, ecx, s0, s1)
 
 void ListWidget_SetLine(List* list, int line, const Text* text) {
-    Label_Assign(&list->lines.first[line], text);
+    String_AssignString(&list->lines.first[line], text);
     Tell(list, slot::Mark);
 }
 REPLACE_VOID(0x554C00, 8, ListWidget_SetLine, ecx, s0, s1)
@@ -75,8 +76,8 @@ void ListWidget_RemoveLine(List* list, int line) {
     if (line != kNone)
         ForColumns(list, [=](List* column) {
             Row<Text>& lines = column->lines;
-            for (Text* text = lines.first + line; text + 1 != lines.behind; ++text) Label_Assign(text, text + 1);
-            Label_Free(lines.behind - 1);
+            for (Text* text = lines.first + line; text + 1 != lines.behind; ++text) String_AssignString(text, text + 1);
+            String_Free(lines.behind - 1);
             --lines.behind;
             Row_Erase(column->lineColours, line);
             Tell(column, slot::Mark);
@@ -87,7 +88,7 @@ REPLACE_VOID(0x554DD0, 4, ListWidget_RemoveLine, ecx, s0)
 
 void ListWidget_RemoveAll(List* list) {
     ForColumns(list, [](List* column) {
-        for (Text* text = column->lines.first; text != column->lines.behind; ++text) Label_Free(text);
+        for (Text* text = column->lines.first; text != column->lines.behind; ++text) String_Free(text);
         column->lines.behind = column->lines.first;
         column->lineColours.behind = column->lineColours.first;
         column->selected = column->hovered = kNone;
@@ -102,13 +103,13 @@ Text* ListWidget_GetSortKey(List* list, Text* result, int line) {
     OwnText key(&list->lines.first[line]);
     while (key.size < static_cast<std::uint32_t>(list->keyLength)) {
         OwnText longer;
-        Label_JoinLetters(&longer, g_fillLetter, &key);
-        Label_Assign(&key, &longer);
+        String_ConcatLetters(&longer, g_fillLetter, &key);
+        String_AssignString(&key, &longer);
     }
-    if (!list->sortsBackwards && !list->next) return Label_Copy(result, &key);
+    if (!list->sortsBackwards && !list->next) return String_Copy(result, &key);
     OwnText others;
     CallVirtual<Text*>(list->next, kSortKey, static_cast<Text*>(&others), line);
-    return list->sortsBackwards ? Label_Join(result, &others, &key) : Label_Join(result, &key, &others);
+    return list->sortsBackwards ? String_ConcatText(result, &others, &key) : String_ConcatText(result, &key, &others);
 }
 REPLACE(0x553FF0, 8, ListWidget_GetSortKey, ecx, s0, s1)
 
@@ -117,11 +118,11 @@ void* ListWidget_SortCleanUp(Text* text, int how) {
     constexpr int kWithMemory = 1, kArray = 2;
     if (how & kArray) {
         int* block = reinterpret_cast<int*>(text) - 1;
-        for (int i = *block; i-- > 0;) Label_Free(&text[i]);
+        for (int i = *block; i-- > 0;) String_Free(&text[i]);
         if (how & kWithMemory) Library_DeleteArray(block);
         return block;
     }
-    Label_Free(text);
+    String_Free(text);
     if (how & kWithMemory) Library_Delete(text);
     return text;
 }
@@ -138,7 +139,7 @@ void ListWidget_Sort(List* list, bool ascending) {
         order[i] = i;
         OwnText key;
         CallVirtual<Text*>(list, kSortKey, static_cast<Text*>(&key), i);
-        Label_Assign(&keys[i], &key);
+        String_AssignString(&keys[i], &key);
     }
     for (int round = 1; round < count; ++round)
         for (int i = 0; i < count - round; ++i) {
@@ -146,8 +147,8 @@ void ListWidget_Sort(List* list, bool ascending) {
             if (ascending ? earlier <= 0 : earlier >= 0) continue;
             std::swap(order[i], order[i + 1]);
             OwnText kept(&keys[i]);
-            Label_Assign(&keys[i], &keys[i + 1]);
-            Label_Assign(&keys[i + 1], &kept);
+            String_AssignString(&keys[i], &keys[i + 1]);
+            String_AssignString(&keys[i + 1], &kept);
         }
     ForColumns(list, [=](List* column) {
         Row<Text> lines;

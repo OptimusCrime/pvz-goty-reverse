@@ -33,7 +33,7 @@ REPLACE_VOID(0x59F130, 12, Graphics_DrawString, ecx, s0, s1, s2)
 
 // Gives the width. The colour of a code stays with the canvas after the line; a code that is cut off ends the text.
 int Graphics_WriteString(Graphics* g, const Text* text, int x, int y, int width, Align align, bool draws, int from, int length, int firstColour) {
-    if (firstColour == kOwnColour) firstColour = Color_ToInt(&g->now.colour);
+    if (firstColour == kOwnColour) firstColour = graphics::Color_ToInt(&g->now.colour);
     if (draws && (align == Align::Middle || align == Align::Right)) {
         const int left = width - Graphics_WriteString(g, text, x, y, width, Align::Left, false, from, length, firstColour);
         x += align == Align::Middle ? left / 2 : left;
@@ -61,7 +61,7 @@ int Graphics_WriteString(Graphics* g, const Text* text, int x, int y, int width,
         }
         i += kCodeLength - 1;
         written += WidthOf(g->now.font, &piece);
-        String_AssignLetters(&piece, "");
+        String_AssignC(&piece, "");
     }
     if (draws) Graphics_DrawString(g, &piece, x + written, y);
     return written + WidthOf(g->now.font, &piece);
@@ -81,7 +81,7 @@ REPLACE(0x5A0890, 0, Graphics_WriteStringHelper, s0, s1, s2, s3, s4, s5, s6, s7,
 // Broken at the last blank that fits, else in the middle of the word. Gives the height. lastWidth: where the first line begins, and then the width of the last one.
 int Graphics_WriteWordWrapped(Graphics* g, const Rect* place, const Text* text, int lineHeight, Align align, int* widest, int end, int* lastWidth, Colour* lastColour) {
     const Colour before = g->now.colour;
-    int firstColour = Color_ToInt(&before);
+    int firstColour = graphics::Color_ToInt(&before);
     if (before.alpha << 24 == static_cast<int>(0xFF000000)) firstColour &= 0xFFFFFF;
     const std::uint32_t size = text->size;
     if (end < 0) end = static_cast<int>(size);

@@ -1,4 +1,6 @@
 // The water of the pool: three layers on a net of 15 by 5 fields whose knots drift in waves; the third is the light (re/drawing.md).
+#include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include <cmath>
 #include <initializer_list>
@@ -11,10 +13,7 @@ struct PoolEffect { void* noise; void* light; App* app; int counter; };
 void PoolEffect_MakeCaustics(PoolEffect* effect);
 
 namespace drawing {
-ORIGINAL(0x5A12C0, int, Image_GetWidth, (const void* picture), REG(ecx, 0))
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (const void* picture), REG(ecx, 0))
-ORIGINAL(0x59FA30, void, Graphics_DrawTrianglesTex, (Graphics* g, void* picture, const Corner (*triangles)[3], int count), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x567F30, void, D3DInterface_CheckResult, (int result, const char* where), STACK(1) STACK(0))
+inline void D3DInterface_CheckResult(int result, const char* where) { return Same<void>(static_cast<bool (*)(int, const char*)>(pvzre::graphics::D3DInterface_CheckResult), result, where); }
 
 namespace {
 template <std::uint32_t address> void* PictureAt() { return GameVariable<void*>(address); }

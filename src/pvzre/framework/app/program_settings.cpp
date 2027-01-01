@@ -1,4 +1,6 @@
 // What the file of properties says, by name, and reading that file (re/framework_app.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
@@ -19,11 +21,10 @@ struct TextPair { Text name; WideText value; };
 struct SwitchPair { Text name; bool value; };
 struct NumberPair { Text name; int value; };
 struct RealPair { Text name; alignas(8) double value; };
-ORIGINAL(0x5E3520, void, Texts_Add, (Map<WideText>* map, Added<WideText>* result, const TextPair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E3750, void, Switches_Add, (Map<bool>* map, Added<bool>* result, const SwitchPair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x48E860, void, Numbers_Add, (Map<int>* map, Added<int>* result, const NumberPair* pair), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x5E3A50, void, Reals_Add, (Map<double>* map, Added<double>* result, const RealPair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x4465A0, void, WideString_Assign, (WideText* text, const WideText* from), STACK(1) REG(ecx, 0))
+inline void Texts_Add(Map<WideText>* map, Added<WideText>* result, const TextPair* pair) { return Same<void>(containers::WideStringMap_Add, map, result, pair); }
+inline void Switches_Add(Map<bool>* map, Added<bool>* result, const SwitchPair* pair) { return Same<void>(containers::StringBoolMap_Add, map, result, pair); }
+inline void Numbers_Add(Map<int>* map, Added<int>* result, const NumberPair* pair) { return Same<void>(containers::GameStringIntMap_Add, map, result, pair); }
+inline void Reals_Add(Map<double>* map, Added<double>* result, const RealPair* pair) { return Same<void>(containers::StringDoubleMap_Add, map, result, pair); }
 
 template <class Value> Value* Find(const Map<Value>& map, const Text& name) {
     auto* const node = map.Find(name);

@@ -2,14 +2,15 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/graphics/blit_memory.h"
 #include "framework/library.h"
 
 namespace pvzre {
-ORIGINAL(0x5A1030, void, Image_Construct, (MemoryPicture* picture), REG(ecx, 0))
-ORIGINAL(0x5A10C0, void, Image_ConstructCopy, (MemoryPicture* picture, const MemoryPicture* other), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A1250, void, Image_Destruct, (MemoryPicture* picture), REG(ecx, 0))
+inline void Image_Construct(MemoryPicture* picture) { return Same<void>(static_cast<graphics::Image* (*)(graphics::Image*)>(pvzre::graphics::Image_Construct), picture); }
+inline void Image_ConstructCopy(MemoryPicture* picture, const MemoryPicture* other) { return Same<void>(static_cast<graphics::Image* (*)(graphics::Image*, const graphics::Image*)>(pvzre::graphics::Image_ConstructCopy), picture, other); }
+inline void Image_Destruct(MemoryPicture* picture) { return Same<void>(static_cast<void (*)(graphics::Image*)>(pvzre::graphics::Image_Destruct), picture); }
 struct Program; void SexyAppBase_AddMemoryImage(Program* program, void* picture);
 inline void SexyAppBase_AddMemoryImage(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_AddMemoryImage), app, picture); }
 struct Program; void SexyAppBase_RemoveMemoryImage(Program* program, void* picture);
@@ -17,7 +18,7 @@ inline void SexyAppBase_RemoveMemoryImage(void* app, MemoryPicture* picture) { r
 struct Program; void SexyAppBase_Remove3DData(Program* program, void* picture);
 inline void SexyAppBase_Remove3DData(void* app, MemoryPicture* picture) { return Same<void>(static_cast<void (*)(Program*, void*)>(pvzre::SexyAppBase_Remove3DData), app, picture); }
 struct Program; bool SexyAppBase_Is3D(Program* program);
-inline bool Blit_IsProgram3D(void* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
+inline bool Blit_IsProgram3D(void* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 namespace {
 constexpr GamePlace<void> kMemoryPictureTable{0x6FDDDC};

@@ -1,36 +1,17 @@
 #pragma once
 // What the drawing of the board calls that is still the original's (re/drawing.md, re/framework_drawing.md).
+#include "game/effects/effects.h"
+#include "framework/graphics/drawing.h"
 #include "game/board/board_originals.h"
 
 namespace pvzre {
-ORIGINAL(0x59EB00, void, Graphics_SetColorizeImages, (Graphics* g, bool colorize), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA70, void, Graphics_SetColor, (Graphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EAC0, void, Graphics_SetDrawMode, (Graphics* g, int mode), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FB10, void, Graphics_SetClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59EB80, void, Graphics_FillRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F900, void, Graphics_DrawImageF, (Graphics* g, void* picture, float x, float y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F2C0, void, Graphics_DrawImagePart, (Graphics* g, void* picture, int x, int y, const Rect* part), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F850, void, Graphics_DrawImagePartStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Image_DrawCellScaledCentre(Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY);
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
-ORIGINAL(0x526AE0, void, ParticleSystem_Draw, (Particles* system, Graphics* g), REG(edi, 0) REG(ebx, 1))
 void AlmanacCard_DrawMowerCached(void* pictures, Graphics* g, int kind, float x, float y);
 Colour* Colour_Flash(Colour* result, int period, int now);
 void Image_DrawScaledCentre(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
-ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A03A0, void, Graphics_DrawImageCel, (Graphics* g, void* picture, int x, int y, int cell), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F560, void, Graphics_DrawImageMirror, (Graphics* g, void* picture, int x, int y, const Rect* part, bool mirrored), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FBE0, void, Graphics_ClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FAC0, void, Graphics_ClearClipRect, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59EA50, void, Graphics_SetFont, (Graphics* g, void* font), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EB60, void, Graphics_SetLinearBlend, (Graphics* g, bool blend), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F130, void, Graphics_DrawString, (Graphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Button_Draw(Button* button, Graphics* g);
 void Message_Draw(Message* message, Graphics* g);
 void ToolTip_Draw(ToolTip* tip, Graphics* g);

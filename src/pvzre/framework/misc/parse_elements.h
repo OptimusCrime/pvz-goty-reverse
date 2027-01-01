@@ -1,5 +1,6 @@
 #pragma once
 // Words and lists as the reader of commands makes them, and the reader itself (re/framework_input.md).
+#include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/text_maps.h"
@@ -28,14 +29,14 @@ SingleElement* SingleDataElement_ConstructText(SingleElement* element, const Tex
 
 namespace misc {
 using Strings = Row<Text>;
-ORIGINAL(0x616090, void, Elements_Construct, (Row<DataElement*>* row), REG(ecx, 0))
-ORIGINAL(0x61BC50, void, Elements_Free, (Row<DataElement*>* row), REG(ecx, 0))
-ORIGINAL(0x616150, void, Elements_Clear, (Row<DataElement*>* row), REG(ecx, 0))
-ORIGINAL(0x5BD240, void, Elements_Add, (Row<DataElement*>* row, DataElement* const* element), STACK(1) REG(ecx, 0))
-ORIGINAL(0x55E350, void, Strings_Erase, (Strings* row, void* result, void* owner, Text* from, void* sameOwner, Text* to), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x40A6B0, void, Strings_Construct, (Strings* row), STACK(0))
-ORIGINAL(0x529580, void, Strings_Free, (Strings* row), REG(esi, 0))
-ORIGINAL(0x529630, void, Strings_Add, (Strings* row, const Text* text), STACK(1) REG(ebx, 0))
+inline void Elements_Construct(Row<DataElement*>* row) { return Same<void>(containers::AddressVector_Construct, row); }
+inline void Elements_Free(Row<DataElement*>* row) { return Same<void>(containers::AddressVector_Free, row); }
+inline void Elements_Clear(Row<DataElement*>* row) { return Same<void>(containers::AddressVector_Clear, row); }
+inline void Elements_Add(Row<DataElement*>* row, DataElement* const* element) { return Same<void>(containers::AddressVector_AddLast, row, element); }
+inline void Strings_Erase(Strings* row, void* result, void* owner, Text* from, void* sameOwner, Text* to) { pvzre::containers::StringVector_Erase(reinterpret_cast<containers::StringVector*>(row), reinterpret_cast<containers::StringVectorPlace*>(result), containers::PlaceAt<containers::StringVectorPlace>(owner, from), containers::PlaceAt<containers::StringVectorPlace>(sameOwner, to)); }
+inline void Strings_Construct(Strings* row) { return Same<void>(containers::AddressVector_ConstructEmpty, row); }
+inline void Strings_Free(Strings* row) { return Same<void>(containers::StringVector_Destruct, row); }
+inline void Strings_Add(Strings* row, const Text* text) { return Same<void>(containers::StringVector_AddLast, row, text); }
 inline void Strings_Clear(Strings* row) { void* place[2]; Strings_Erase(row, place, row->owner, row->first, row->owner, row->behind); }
 struct LocalStrings : Strings {
     LocalStrings() { Strings_Construct(this); }

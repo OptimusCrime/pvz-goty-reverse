@@ -5,9 +5,13 @@
 #include "game_elements.h"
 #include "game_tree.h"
 
+namespace pvzre {  // written elsewhere
+struct Player; Player* Player_CopyFrom(Player* player, const Player* from);
+}  // namespace pvzre
+
 namespace pvzre::containers {
 
-ORIGINAL(0x473A80, void, Player_CopyFrom, (void* player, const void* other), STACK(1) REG(ebx, 0))
+inline void Player_CopyFrom(void* player, const void* other) { return Same<void>(static_cast<Player* (*)(Player*, const Player*)>(pvzre::Player_CopyFrom), player, other); }
 
 // How keys are put in order.
 struct Smaller { template <class T> bool operator()(const T& a, const T& b) const { return a < b; } };

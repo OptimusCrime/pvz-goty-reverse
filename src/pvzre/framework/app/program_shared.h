@@ -161,7 +161,7 @@ void SexyAppBase_CleanSharedImages(Program* program);
 bool SexyAppBase_IsScreenSaver(Program* program);
 
 namespace misc {
-struct LocalGraphics { alignas(4) char room[0x7C]; };
+using LocalGraphics = Graphics;
 struct LocalBuffer : Buffer {
     LocalBuffer() { Buffer_Construct(this); }
     LocalBuffer(const LocalBuffer&) = delete; LocalBuffer& operator=(const LocalBuffer&) = delete;

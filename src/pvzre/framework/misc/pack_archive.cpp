@@ -1,4 +1,5 @@
 // The archive: adding one, reading files out of it (re/framework_base.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/pack_shared.h"
@@ -13,13 +14,13 @@ constexpr std::uint8_t kLastEntry = 0x80;
 constexpr int kLongestPath = 256;
 struct EntryPlace { misc::Map<PackEntry>* map; Node<PackEntry>* node; bool added; };
 struct ArchivePlace { void* list; ArchiveNode* node; };
-ORIGINAL(0x641180, void, Archives_Construct, (void* list), REG(ecx, 0))
-ORIGINAL(0x55E470, void, Archives_Destruct, (void* list), REG(ecx, 0))
-ORIGINAL(0x641560, void, Archives_Insert, (void* list, void* owner, ArchiveNode* before, const Archive* archive), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x641720, void, Entries_Construct, (Map<PackEntry>* map, const void* order, const void* room), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x641B80, void, Entries_Destruct, (Map<PackEntry>* map), REG(ecx, 0))
-ORIGINAL(0x641200, void, Entries_Add, (Map<PackEntry>* map, EntryPlace* result, const PackPair* pair), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x641500, void, Entry_Copy, (PackEntry* entry, const PackEntry* from), STACK(1) REG(ecx, 0))
+inline void Archives_Construct(void* list) { return Same<void>(containers::PakList_Construct, list); }
+inline void Archives_Destruct(void* list) { return Same<void>(containers::AddressList_Destruct, list); }
+inline void Archives_Insert(void* list, void* owner, ArchiveNode* before, const Archive* archive) { pvzre::containers::PakList_Insert(reinterpret_cast<containers::PakList*>(list), containers::PlaceAt<containers::PakList::Place>(owner, before), reinterpret_cast<const containers::PakList::Value*>(archive)); }
+inline void Entries_Construct(Map<PackEntry>* map, const void* order, const void* room) { return Same<void>(containers::PakMap_Construct, map, order, room); }
+inline void Entries_Destruct(Map<PackEntry>* map) { return Same<void>(containers::PakMap_FreeAll, map); }
+inline void Entries_Add(Map<PackEntry>* map, EntryPlace* result, const PackPair* pair) { return Same<void>(containers::PakMap_Add, map, result, pair); }
+inline void Entry_Copy(PackEntry* entry, const PackEntry* from) { return Same<void>(containers::PakFile_Copy, entry, from); }
 
 const std::uint8_t* BytesOf(const PackFile& file) { return file.entry->archive->bytes + file.entry->start + file.place; }
 

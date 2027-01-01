@@ -32,7 +32,7 @@ void SendFilesToWatch(const Text* path, const Text* name) {
     const LocalText line([&](Text* t) { String_Concat(t, &inFolder, "_"); });
     const LocalText before([&](Text* t) { String_ConcatText(t, &line, &file); });
     const LocalText all([&](Text* t) { String_Concat(t, &before, ".*"); });
-    const LocalText kind([=](Text* t) { String_ConcatCText(t, kKind, name); });
+    const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKind, name); });
     SharedCache_SendRequest(g_sharedCache, path, &kind, &all);
 }
 }  // namespace
@@ -42,7 +42,7 @@ SurfacePicture* DDImage_ReadFromCache(const Text* path, const Text* name) {
     std::uint8_t* entry;
     int size;
     {
-        const LocalText kind([=](Text* t) { String_ConcatCText(t, kKind, name); });
+        const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKind, name); });
         if (!SharedCache_OpenRead(g_sharedCache, path, &kind, &entry, &size)) return nullptr;
     }
     auto* const picture = DDImage_ConstructForInterface(static_cast<SurfacePicture*>(Library_New(sizeof(SurfacePicture))));
@@ -72,7 +72,7 @@ void DDImage_WriteToCache(SurfacePicture* picture, const Text* path, const Text*
     if (!SharedCache_IsConnected(g_sharedCache)) return;
     std::uint8_t* entry;
     {
-        const LocalText kind([=](Text* t) { String_ConcatCText(t, kKind, name); });
+        const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKind, name); });
         entry = SharedCache_OpenWrite(g_sharedCache, path, &kind, SizeOfEntry(picture));
     }
     if (!entry) return;
@@ -93,7 +93,7 @@ void DDImage_WriteToCache(SurfacePicture* picture, const Text* path, const Text*
     SharedCache_Announce(g_sharedCache, entry);
     SharedCache_CloseWrite(g_sharedCache, entry);
     if (LastIndexOf(*path, '.') == kNotFound) return SendFilesToWatch(path, name);
-    const LocalText kind([=](Text* t) { String_ConcatCText(t, kKind, name); });
+    const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKind, name); });
     SharedCache_SendRequest(g_sharedCache, path, &kind, path);
 }
 REPLACE_VOID(0x59DC90, 8, DDImage_WriteToCache, ecx, s0, s1)

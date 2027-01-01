@@ -22,7 +22,7 @@ int RoomAcross(const Dialog& d, int width) { return width - Across(d.inside) - A
 const Rect& WindowOf(const Dialog& d) { return reinterpret_cast<const Widget*>(d.manager)->place; }
 void SetTo(Graphics* paper, Dialog* dialog, int index, const Colour& otherwise) {
     Colour room;
-    Paper_SetColour(paper, CallVirtual<const Colour*>(dialog, slot::GetColour, &room, index, &otherwise));
+    Graphics_SetColor(paper, CallVirtual<const Colour*>(dialog, slot::GetColour, &room, index, &otherwise));
 }
 int Between(int value, int least, int most) { return value < least ? least : value > most ? most : value; }
 }  // namespace
@@ -61,7 +61,7 @@ int Dialog_GetPreferredHeight(Dialog* dialog, int width) {
     if (dialog->lines.size) {
         if (any) height += dialog->belowHeader;
         PaperCopy paper;
-        Paper_SetFont(&paper, dialog->linesFont);
+        Graphics_SetFont(&paper, dialog->linesFont);
         const int lineHeight = FontSays(dialog->linesFont, font_slot::LineHeight) + dialog->lineSpacing;
         height += CallVirtual<int>(dialog, slot::WrappedHeight, static_cast<Graphics*>(&paper), RoomAcross(*dialog, width) - 4, &dialog->lines, lineHeight);
         any = true;
@@ -87,12 +87,12 @@ void Dialog_Draw(Dialog* dialog, Graphics* paper) {
         Paper_Box(paper, &box, dialog->box);
     } else {
         SetTo(paper, dialog, colour_index::Frame, kFrame);
-        Paper_Frame(paper, 12, 12, width - 25, height - 25);
+        Graphics_DrawRect(paper, 12, 12, width - 25, height - 25);
         SetTo(paper, dialog, colour_index::Ground, kGround);
-        Paper_Fill(paper, 13, 13, width - 26, height - 26);
-        Paper_SetColour(paper, &kShadow);
-        Paper_Fill(paper, width - 12, 24, 12, height - 36);
-        Paper_Fill(paper, 24, height - 12, width - 24, 12);
+        Graphics_FillRect(paper, 13, 13, width - 26, height - 26);
+        Graphics_SetColor(paper, &kShadow);
+        Graphics_FillRect(paper, width - 12, 24, 12, height - 36);
+        Graphics_FillRect(paper, 24, height - 12, width - 24, 12);
     }
     const auto colour = [dialog](int index) { return &dialog->colours.first[index]; };
     int y = dialog->inside.top + dialog->border.top;
@@ -101,22 +101,22 @@ void Dialog_Draw(Dialog* dialog, Graphics* paper) {
         void* const& font = dialog->headerFont;
         y += FontSays(font, font_slot::Ascent);
         y -= FontSays(font, font_slot::AboveLetters);
-        Paper_SetFont(paper, font);
-        Paper_SetColour(paper, colour(0));
+        Graphics_SetFont(paper, font);
+        Graphics_SetColor(paper, colour(0));
         CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, paper, y, &dialog->header);
         y += FontSays(font, font_slot::Height);
         y -= FontSays(font, font_slot::Ascent);
         y += dialog->belowHeader;
     }
-    Paper_SetFont(paper, dialog->linesFont);
-    Paper_SetColour(paper, colour(colour_index::Lines));
+    Graphics_SetFont(paper, dialog->linesFont);
+    Graphics_SetColor(paper, colour(colour_index::Lines));
     const Rect room{dialog->border.left + dialog->inside.left + 2, y, RoomAcross(*dialog, width) - 4, 0};
     const int lineHeight = FontSays(dialog->linesFont, font_slot::LineHeight) + dialog->lineSpacing;
     y += CallVirtual<int>(dialog, slot::WriteWrapped, paper, &room, &dialog->lines, lineHeight, dialog->linesAlign);
     if (dialog->footer.size && dialog->kind != kNoFooterText) {
         y += kBetweenTexts + FontSays(dialog->headerFont, font_slot::LineHeight);
-        Paper_SetFont(paper, dialog->headerFont);
-        Paper_SetColour(paper, colour(colour_index::Footer));
+        Graphics_SetFont(paper, dialog->headerFont);
+        Graphics_SetColor(paper, colour(colour_index::Footer));
         CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, paper, y, &dialog->footer);
     }
 }

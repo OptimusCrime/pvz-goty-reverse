@@ -6,7 +6,7 @@
 namespace pvzre {
 // The game's one source of random numbers (Mersenne twister, re/framework.md). Order and number of the calls are part of the behaviour.
 int Random_GlobalBelow(std::uint32_t limit);
-inline int RandomBelow(int limit) { return Same<int>(static_cast<int (*)(std::uint32_t)>(pvzre::Random_GlobalBelow), limit); }
+inline int RandomBelow(int limit) { return Same<int>(Random_GlobalBelow, limit); }
 float Random_GlobalFloatBelow(float limit);
-inline float RandomFloatBelow(float limit) { return Same<float>(static_cast<float (*)(float)>(pvzre::Random_GlobalFloatBelow), limit); }
+inline float RandomFloatBelow(float limit) { return Same<float>(Random_GlobalFloatBelow, limit); }
 }  // namespace pvzre

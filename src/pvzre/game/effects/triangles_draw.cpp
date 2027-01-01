@@ -1,4 +1,6 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
+#include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/board/board_walk.h"
 #include "game/effects/triangles_shared.h"
@@ -13,15 +15,15 @@ struct PagePicture { union { char all[0x48];
 }; };
 struct CanvasPlace { float x, y; };
 struct Program; bool SexyAppBase_Is3D(Program* program);
-inline bool App_Is3D(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
+inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 void Image_FillEdges(void* picture);
 bool Image_IsOnScreen3D(void* image);
 bool Image_IsOnScreen3D(void* image);
-inline bool Image_IsScreen3D(void* target) { return Same<bool>(static_cast<bool (*)(void*)>(pvzre::Image_IsOnScreen3D), target); }
-ORIGINAL(0x567E40, std::uint32_t, Color_ToInt, (const Colour* colour), REG(ecx, 0))
-ORIGINAL(0x5F6C70, const CanvasPlace*, Matrix3_TransformPoint, (const float* matrix, CanvasPlace* result, const CanvasPlace* place), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56E240, void, D3DInterface_BltTriangles, (void* card, const Corner* corners, int count, const Colour* colour, int mode, void* picture, float x, float y, int smooth, int repeats),
-    STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline bool Image_IsScreen3D(void* target) { return Same<bool>(Image_IsOnScreen3D, target); }
+inline const CanvasPlace* Matrix3_TransformPoint(const float* matrix, CanvasPlace* result, const CanvasPlace* place) { return Same<const CanvasPlace*>(static_cast<graphics::PointF* (*)(const graphics::Matrix3*, graphics::PointF*, const graphics::PointF*)>(pvzre::graphics::Matrix3_TransformPoint), matrix, result, place); }
+inline void D3DInterface_BltTriangles(void* card, const Corner* corners, int count, const Colour* colour, int mode, void* picture, float x, float y, bool smooth, const Rect* maybeClip) {
+    graphics::D3DInterface_BltTriangles(static_cast<graphics::D3DInterface*>(card), reinterpret_cast<const graphics::Triangle*>(corners), count, colour, static_cast<graphics::DrawMode>(mode), static_cast<graphics::PixelImage*>(picture), x, y, smooth, maybeClip);
+}
 inline bool& g_addingWithoutCard = GameVariable<bool>(0x731C86);  // the program's own drawing asks for it
 
 namespace {
@@ -43,7 +45,7 @@ void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
         static_cast<PagePicture*>(triangles->picture)->drawnOnce = true;
         void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
         void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);
-        D3DInterface_BltTriangles(card, triangles->corners, triangles->count, &g_white, triangles->mode, triangles->picture, 0, 0, smooth, 0);
+        D3DInterface_BltTriangles(card, triangles->corners, triangles->count, &g_white, triangles->mode, triangles->picture, 0, 0, smooth, nullptr);
     } else {
         const Rect page{0, 0, kPageWidth, kPageHeight};
         CallVirtual<void>(g->target, kTargetTriangles, triangles->picture, triangles->corners, triangles->count, &page, &g_white, triangles->mode, 0.0f, 0.0f, smooth);

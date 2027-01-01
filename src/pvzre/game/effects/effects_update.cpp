@@ -1,4 +1,5 @@
 // All effects of the level: particle systems, trails, animations and what hangs on something (re/board.md, re/data_details.md).
+#include "game/effects/effects.h"
 #include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
@@ -13,9 +14,6 @@ void Attachment_Free(Attachment* attachment);
 void Attachments_FreeAll(Pool<Attachment>* pool);
 void Reanims_FreeAll(Pool<Animation>* pool);
 void Pool_422410(Pool<GridItem>* pool);  // the same for every kind: only forgets what is there
-ORIGINAL(0x44AFB0, void, ParticleSystems_Empty, (Pool<Particles>* systems), REG(edi, 0))
-ORIGINAL(0x44B040, void, Emitters_Empty, (Pool<Emitter>* emitters), REG(edi, 0))
-ORIGINAL(0x44B0F0, void, Particles_Empty, (Pool<Particle>* particles), REG(eax, 0))
 
 namespace {
 constexpr int kStartsAgain = 1;
@@ -68,7 +66,7 @@ void Effects_FreeFinished(Effects* effects) {
     FreeGone(effects->animations, [](Animation& animation) {
         Reanim_Free(&animation);
         if (!animation.tracks) return;
-        ReturnPiece(Pool_521950(animation.data->trackCount * static_cast<int>(sizeof(AnimationTrack))), animation.tracks);
+        ReturnPiece(BlockPool_OfSize(animation.data->trackCount * static_cast<int>(sizeof(AnimationTrack))), animation.tracks);
         animation.tracks = nullptr;
     });
     FreeGone(static_cast<Pool<Trail>*>(effects->trails), [](Trail&) {});

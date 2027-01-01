@@ -1,4 +1,5 @@
 // Saved levels: a picture's number in the program's list, by a search tree that is made when it is first needed (re/saved_level.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_shared.h"
@@ -13,15 +14,15 @@ inline std::uint8_t& g_pictureNumbersMade = GameVariable<std::uint8_t>(0x7E4F58)
 inline bool& g_picturesChanged = GameVariable<bool>(0x731C84);  // other pictures are loaded: the numbers are found anew
 constexpr int kPictures = 0x36F;                                      // also the number of no picture
 
-ORIGINAL(0x48E5B0, void, PictureMap_Construct, (), )
-ORIGINAL(0x44BC70, void, PictureTree_EraseSubtree, (PictureTree* tree, PictureNode* node), STACK(1) REG(ecx, 0))
-ORIGINAL(0x48E310, int*, PictureMap_ValueOf, (void** picture), REG(eax, 0))  // made if it is not there
-ORIGINAL(0x48E3E0, void, PictureMap_Find, (PicturePlace* result, void** picture), REG(ebx, 0) REG(edi, 1))
-ORIGINAL(0x48EE30, void, PictureMap_EraseRange, (PicturePlace* result, void* tree, PictureNode* from, void* sameTree, PictureNode* to), STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
+inline void PictureMap_Construct() { containers::PictureNumbers_Construct(); }
+inline void PictureTree_EraseSubtree(PictureNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }
+inline int* PictureMap_ValueOf(void** picture) { return Same<int*>(containers::PictureNumbers_FindOrAdd, picture); }
+inline void PictureMap_Find(PicturePlace* result, void** picture) { return Same<void>(containers::PictureNumbers_Find, result, picture); }
+inline void PictureMap_EraseRange(PicturePlace* result, void* tree, PictureNode* from, void* sameTree, PictureNode* to) { pvzre::containers::PictureNumbers_EraseRange(reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(tree, from), containers::PlaceAt<containers::IntMap::Place>(sameTree, to)); }
 
 void SyncPictureMap_Clear() {
     PictureNode* const head = g_pictureNumbers.head;
-    PictureTree_EraseSubtree(&g_pictureNumbers, head->parent);
+    PictureTree_EraseSubtree(head->parent);
     head->parent = head->left = head->right = head;
     g_pictureNumbers.size = 0;
 }

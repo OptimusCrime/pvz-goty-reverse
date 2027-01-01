@@ -1,4 +1,5 @@
 // The manager of the sounds: 256 places for files, 32 voices at once (re/framework_sound.md).
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/sound/sound_shared.h"
@@ -21,8 +22,6 @@ void Remove(Voice*& place) {
 bool IsFree(Voice* voice) { return CallVirtual<bool>(voice, kVoiceGivenUp); }
 }  // namespace
 
-ORIGINAL(0x405ED0, void, Sound_SetName, (Text* name, const char* words), STACK(1) REG(ecx, 0))
-ORIGINAL(0x45C4C0, bool, Sound_SameName, (Text* one, Text* other), REG(ecx, 0) REG(eax, 1))
 
 // The first place without a voice or with one that was given up; -1: none.
 int DSoundManager_FindFreeChannel(SoundManager* manager) {
@@ -62,7 +61,7 @@ void DSoundManager_ReleaseSound(SoundManager* manager, int sound) {
     if (!manager->sounds[sound]) return;
     CallSound<int>(manager->sounds[sound], kBufferRelease);
     manager->sounds[sound] = nullptr;
-    Sound_SetName(&manager->names[sound], kNoName);
+    String_AssignC(&manager->names[sound], kNoName);
 }
 REPLACE_VOID(0x629FB0, 4, DSoundManager_ReleaseSound, ecx, s0)
 
@@ -123,7 +122,7 @@ REPLACE(0x62ACE0, 4, DSoundManager_GetSoundInstance, ecx, s0)
 int DSoundManager_LoadSoundByName(SoundManager* manager, Text* name) {
     constexpr int kLoadInto = 0xC;
     for (int i = 0; i < kSounds; i++)
-        if (Sound_SameName(&manager->names[i], name)) return i;
+        if (String_Equal(&manager->names[i], name)) return i;
     for (int i = kSounds - 1; i >= 0; i--)
         if (!manager->sounds[i]) return CallVirtual<bool>(manager, kLoadInto, i, name) ? i : -1;
     return -1;

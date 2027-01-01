@@ -23,10 +23,10 @@ void Perf_End();
 Text* Perf_GetResults(Text* result);
 void SexyAppBase_TakeScreenshot(Program* program);
 namespace {
-inline void* NoMusic_Construct(void* music) { return Same<void*>(static_cast<MusicPlayer* (*)(MusicPlayer*)>(pvzre::MusicInterface_Construct), music); }
-inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<FmodPlayer* (*)(FmodPlayer*, void*)>(pvzre::FModMusicInterface_Construct), music, window); }
-inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(static_cast<BassPlayer* (*)(BassPlayer*, void*)>(pvzre::BassMusicInterface_Construct), music, window); }
-inline void Timer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
+inline void* NoMusic_Construct(void* music) { return Same<void*>(MusicInterface_Construct, music); }
+inline void* FmodMusic_Construct(void* music, void* window) { return Same<void*>(FModMusicInterface_Construct, music, window); }
+inline void* BassMusic_Construct(void* music, void* window) { return Same<void*>(BassMusicInterface_Construct, music, window); }
+inline void Timer_Start(void* timer) { return Same<void>(PerfTimer_Start, timer); }
 
 namespace place { constexpr int Message = 0x78, WholeLoop = 0x178, AfterLoop = 0x54, WindowsDirty = 0x28; }
 constexpr int kMillisecondsInSecond = 1000;

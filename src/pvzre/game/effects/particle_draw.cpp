@@ -1,4 +1,6 @@
 // Drawing particle systems: emitters in their order, in each the newest particle first (re/particles.md, "Drawing").
+#include "framework/graphics/graphics_functions.h"
+#include "framework/graphics/drawing.h"
 #include "game/modes/mode_drawing.h"
 #include "game/effects/particle_shared.h"
 #include "game/effects/triangles_shared.h"
@@ -9,10 +11,7 @@ void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, vo
 namespace effects {
 // A picture as far as cells matter.
 struct CellPicture { char head[0x2C]; int rows, columns; };
-ORIGINAL(0x5A1320, int, Image_CellWidth, (const CellPicture* picture), REG(ecx, 0))
-ORIGINAL(0x5A1300, int, Image_CellHeight, (const CellPicture* picture), REG(ecx, 0))
-ORIGINAL(0x59EAA0, const Colour*, Graphics_GetColor, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x5F6B40, void, Matrix3_ConstructEmpty, (float* matrix), REG(ecx, 0))
+inline void Matrix3_ConstructEmpty(float* matrix) { return Same<void>(static_cast<graphics::Matrix3* (*)(graphics::Matrix3*)>(pvzre::graphics::Matrix3_ConstructEmpty), matrix); }
 void TriangleGroup_Clear(Triangles* triangles);
 
 namespace {

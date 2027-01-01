@@ -1,4 +1,5 @@
 // The version of a program file, old recordings, what a screen saver says about its errors, and the end of the program's own memory (re/framework_app.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -14,10 +15,10 @@ void Random_CountForbidden(bool leaves);
 namespace {
 struct NumberNode { NumberNode *left, *above, *right; int value; bool black, isEnd; };
 using NumberSet = Tree<NumberNode>;
-ORIGINAL(0x5E96D0, void, Numbers_Construct, (NumberSet* set, const void* order, const void* memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E52B0, void, Numbers_Add, (NumberSet* set, void* result, const int* number), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BEE80, void, Numbers_Clear, (NumberSet* set), REG(ecx, 0))
-ORIGINAL(0x40A7A0, void, Numbers_FreeOwner, (NumberSet* set), REG(eax, 0))
+inline void Numbers_Construct(NumberSet* set, const void* order, const void* memory) { return Same<void>(containers::IdSet_Construct, set, order, memory); }
+inline void Numbers_Add(NumberSet* set, void* result, const int* number) { return Same<void>(containers::IdSet_Add, set, result, number); }
+inline void Numbers_Clear(NumberSet* set) { return Same<void>(containers::NumberSet_FreeAll, set); }
+inline void Numbers_FreeOwner(NumberSet* set) { return Same<void>(containers::Block_FreePointed, set); }
 
 struct LocalNumbers : NumberSet {
     LocalNumbers() { char order, memory; Numbers_Construct(this, &order, &memory); }

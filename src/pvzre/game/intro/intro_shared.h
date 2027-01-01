@@ -1,5 +1,6 @@
 #pragma once
 // What the introduction of a level, the neighbour and the lessons share.
+#include "framework/graphics/drawing.h"
 #include "game/app/app_originals.h"
 #include "game/board/board_walk.h"
 #include "game/object_calls.h"
@@ -8,7 +9,6 @@ namespace pvzre {
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
 void Sound_Release(SoundVoices* sounds, int kind);
 
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
 
 // One of the sounds of a group, a little higher or lower each time.
 inline void PlayGroup(const App& app, int group) {

@@ -1,6 +1,8 @@
 // What Windows calls for every message: most are kept for the next update, some are answered at once (re/framework_input.md).
 #include <algorithm>
 
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -13,8 +15,8 @@ void SexyAppBase_ToggleMusicMute();
 int SexyAppBase_ShowMarkerList();
 int SexyAppBase_ShowJumpToTime();
 namespace {
-ORIGINAL(0x5E2AC0, void, Queue_Add, (Ring<WindowsMessage>* queue, const WindowsMessage* message), STACK(1) REG(ecx, 0))
-ORIGINAL(0x564A00, void, Device_MakeDrawSurface, (DrawDevice* device, int width, int height), STACK(2) STACK(1) REG(ecx, 0))
+inline void Queue_Add(Ring<WindowsMessage>* queue, const WindowsMessage* message) { return Same<void>(containers::MessageList_AddLast, queue, message); }
+inline void Device_MakeDrawSurface(DrawDevice* device, int width, int height) { return Same<void>(graphics::DDInterface_MakeDrawSurface, device, width, height); }
 
 enum Kind : std::uint32_t { kDestroyed = 2, kSized = 5, kEnabled = 0xA, kPaint = 0xF, kClose = 0x10, kOpens = 0x13, kEraseBack = 0x14, kColors = 0x15, kWindowsEnds = 0x16, kActivated = 0x1C, kSetsCursor = 0x20, kScreenChanged = 0x7E, kFramePressed = 0xA1,
     kKeyDown = 0x100, kKeyUp = 0x101, kLetter = 0x102, kKeyDownWithAlt = 0x104, kKeyUpWithAlt = 0x105, kLetterWithAlt = 0x106, kCommand = 0x112, kTimer = 0x113, kMouseFirst = 0x200, kMouseLast = 0x208, kWheel = 0x20A, kSizing = 0x214, kPower = 0x218 };

@@ -1,9 +1,14 @@
 // The font of pictures: its life, size, tags and the widths of its letters (re/framework_fonts.md).
 #include <algorithm>
 
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
+
+namespace pvzre {  // written elsewhere
+struct CommandParser; struct DataElement; Text* DescParser_DataElementToText(CommandParser* parser, Text* result, const DataElement* element, bool inner);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -11,10 +16,10 @@ constexpr GamePlace<void> kImageFontTable{0x6FDF4C};
 constexpr GameTextAt kNoText{0x6EB2E8};
 
 using ActiveList = Chain<ActiveFontLayer>;
-THIS_AND(0x5BE950, void, Active_Construct, (ActiveList* list), )
-THIS_AND(0x5BEA30, void, Active_ConstructCopy, (ActiveList* list, const ActiveList* from), STACK(1))
-THIS_AND(0x5C1C40, void, Active_Destruct, (ActiveList* list), )
-THIS_AND(0x610C00, void, DescParser_DataElementToText, (void* parser, Text* text, void* element, int quoted), STACK(3) STACK(2) STACK(1))
+inline void Active_Construct(ActiveList* list) { return Same<void>(containers::ActiveLayerList_Construct, list); }
+inline void Active_ConstructCopy(ActiveList* list, const ActiveList* from) { return Same<void>(containers::ActiveLayerList_Assign, list, from); }
+inline void Active_Destruct(ActiveList* list) { return Same<void>(containers::ActiveLayerList_FreeAll, list); }
+inline void DescParser_DataElementToText(void* parser, Text* text, void* element, bool quoted) { return Same<void>(static_cast<Text* (*)(CommandParser*, Text*, const DataElement*, bool)>(pvzre::DescParser_DataElementToText), parser, text, element, quoted); }
 
 // What all kinds of construction begin with.
 void Begin(ImageFont* font) {

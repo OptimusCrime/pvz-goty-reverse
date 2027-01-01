@@ -1,6 +1,7 @@
 // Texts from patterns: numbers put in as in C, %names% from a list of properties (re/framework_app.md).
 #include <cstdarg>
 
+#include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/misc/text_maps.h"
 #include "framework/misc/text_shared.h"
@@ -10,7 +11,11 @@ namespace pvzre {
 using namespace misc;
 namespace {
 constexpr int kUsualLetters = 160, kMostLetters = 1'000'000;
-ORIGINAL(0x627A50, Text*, String_FromPlaces, (Text* text, const Text* owner, const char* from, const Text* sameOwner, const char* to), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline Text* String_FromPlaces(Text* text, const Text* owner, const char* from, const char* to) {
+    auto* const in = const_cast<containers::String*>(containers::Inner(owner));
+    containers::String_ConstructPlaces(containers::Inner(text), {in, const_cast<char*>(from)}, {in, const_cast<char*>(to)});
+    return text;
+}
 }  // namespace
 
 Text* String_FormatWithList(Text* result, const char* pattern, const void* arguments) {
@@ -56,7 +61,7 @@ Text* String_Evaluate(Text* result, const Text* text, const TextMap* values) {
         else String_AssignC(&value, "");
         String_Erase(&made, start, end + 1 - start);
         Text put;  // the library makes a text of the letters first
-        String_FromPlaces(&put, &value, Letters(value), &value, Letters(value) + Length(value));
+        String_FromPlaces(&put, &value, Letters(value), Letters(value) + Length(value));
         String_ReplaceAll(&made, start, 0, &put);
         String_Free(&put);
     }

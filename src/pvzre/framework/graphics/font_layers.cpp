@@ -1,6 +1,11 @@
 // The layers of a font and their letters (re/framework_fonts.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct Program; void* SexyAppBase_CopyImage(Program* program, void* picture);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -11,20 +16,20 @@ using KerningMap = Tree<char, int>;
 using PlaceMap = Tree<char, Rect>;
 using LetterAdded = TreeAdded<CharMap::Node>;
 // Order and room are the empty objects of the library that sort and give memory.
-THIS_AND(0x5BFBE0, void, Kerning_Construct, (KerningMap* map, const char* order, const char* room), STACK(2) STACK(1))
-THIS_AND(0x5C01C0, void, Kerning_Destruct, (KerningMap* map), )
-THIS_AND(0x5BFC80, void, Kerning_ConstructCopy, (KerningMap* map, const KerningMap* from), STACK(1))
-THIS_AND(0x5C0710, void, Letters_Construct, (CharMap* map, const char* order, const char* room), STACK(2) STACK(1))
-THIS_AND(0x5BDDE0, void, Letters_ConstructCopy, (CharMap* map, const CharMap* from), STACK(1))
-THIS_AND(0x5C0C80, void, Letters_Destruct, (CharMap* map), )
-THIS_AND(0x5BDED0, void, Letters_Add, (CharMap* map, LetterAdded* added, const NamedChar* letter), STACK(2) STACK(1))
-THIS_AND(0x5C1840, void, Places_Construct, (PlaceMap* map, const char* order, const char* room), STACK(2) STACK(1))
-THIS_AND(0x5BE860, void, Places_ConstructCopy, (PlaceMap* map, const PlaceMap* from), STACK(1))
-THIS_AND(0x5C1A10, void, Places_Destruct, (PlaceMap* map), )
-ORIGINAL(0x449080, void, Settings_Construct, (void* map), REG(esi, 0))
-THIS_AND(0x5BDB10, void, Settings_ConstructCopy, (void* map, const void* from), STACK(1))
-ORIGINAL(0x447ED0, void, Settings_Destruct, (void* map), STACK(0))
-THIS_AND(0x5E0850, Image*, Program_CopyImage, (void* program, const Image* image), STACK(1))
+inline void Kerning_Construct(KerningMap* map, const char* order, const char* room) { return Same<void>(containers::KerningMap_Construct, map, order, room); }
+inline void Kerning_Destruct(KerningMap* map) { return Same<void>(containers::KerningMap_FreeAll, map); }
+inline void Kerning_ConstructCopy(KerningMap* map, const KerningMap* from) { return Same<void>(containers::KerningMap_ConstructCopy, map, from); }
+inline void Letters_Construct(CharMap* map, const char* order, const char* room) { return Same<void>(containers::CharDataMap_Construct, map, order, room); }
+inline void Letters_ConstructCopy(CharMap* map, const CharMap* from) { return Same<void>(containers::CharDataMap_ConstructCopy, map, from); }
+inline void Letters_Destruct(CharMap* map) { return Same<void>(containers::CharDataMap_FreeAll, map); }
+inline void Letters_Add(CharMap* map, LetterAdded* added, const NamedChar* letter) { return Same<void>(containers::CharDataMap_Add, map, added, letter); }
+inline void Places_Construct(PlaceMap* map, const char* order, const char* room) { return Same<void>(containers::LetterRectMap_Construct, map, order, room); }
+inline void Places_ConstructCopy(PlaceMap* map, const PlaceMap* from) { return Same<void>(containers::LetterRectMap_ConstructCopy, map, from); }
+inline void Places_Destruct(PlaceMap* map) { return Same<void>(containers::LetterRectMap_FreeAll, map); }
+inline void Settings_Construct(void* map) { return Same<void>(containers::GameStringMap_Construct, map); }
+inline void Settings_ConstructCopy(void* map, const void* from) { return Same<void>(containers::StringMap_ConstructCopy, map, from); }
+inline void Settings_Destruct(void* map) { return Same<void>(containers::GameStringMap_Destruct, map); }
+inline Image* Program_CopyImage(void* program, const Image* image) { return Same<Image*>(SexyAppBase_CopyImage, program, image); }
 
 void Copy(CharData* data, const CharData& from) {
     data->image = from.image;

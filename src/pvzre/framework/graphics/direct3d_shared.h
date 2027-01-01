@@ -3,9 +3,15 @@
 #include <cstdint>
 #include <iterator>
 
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/graphics/graphics_trees.h"
+
+namespace pvzre {  // written elsewhere
+Text* DirectX_GetErrorName(Text* name, std::uint32_t answer);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 using Byte = unsigned char;
@@ -170,11 +176,11 @@ static_assert(sizeof(Tester) == 0xC0);
 
 // The functions of a set of pictures.
 using ImageSet = D3DInterface::ImageSet;
-THIS_AND(0x5BF3F0, void, Images_Construct, (ImageSet* images, const char* order, const char* room), STACK(2) STACK(1))
-THIS_AND(0x5BEE80, void, Images_Destruct, (ImageSet* images), )
-THIS_AND(0x5F1CE0, void, Images_Empty, (ImageSet* images), )
-THIS_AND(0x5BCBF0, void, Images_Add, (ImageSet* images, TreeAdded<ImageSet::Node>* added, PixelImage* const* image), STACK(2) STACK(1))
-THIS_AND(0x5BCE10, int, Images_Remove, (ImageSet* images, PixelImage* const* image), STACK(1))
+inline void Images_Construct(ImageSet* images, const char* order, const char* room) { return Same<void>(containers::NumberSet_Construct, images, order, room); }
+inline void Images_Destruct(ImageSet* images) { return Same<void>(containers::NumberSet_FreeAll, images); }
+inline void Images_Empty(ImageSet* images) { return Same<void>(containers::NumberSet_Clear, images); }
+inline void Images_Add(ImageSet* images, TreeAdded<ImageSet::Node>* added, PixelImage* const* image) { return Same<void>(containers::NumberSet_Add, images, added, image); }
+inline int Images_Remove(ImageSet* images, PixelImage* const* image) { return Same<int>(containers::NumberSet_EraseKey, images, image); }
 
 // The DirectDraw side of the program: the window's surfaces, the screen's picture and the pointer.
 struct Proportion {  // of a screen's sides, as 4 to 3
@@ -255,8 +261,7 @@ constexpr std::uintptr_t MakeDirect3D = 0x6FD2D8, MakeDevice = 0x6FD2F8, Abiliti
 
 inline std::uint32_t Packed(const Colour& colour) { return static_cast<std::uint32_t>(colour.alpha << 24 | colour.red << 16 | colour.green << 8 | colour.blue); }
 inline std::uint32_t SwappedRedBlue(std::uint32_t pixel) { return (pixel & 0xFF00FF00) | (pixel >> 16 & 0xFF) | (pixel << 16 & 0xFF0000); }
-ORIGINAL(0x602EA0, void, DirectX_GetErrorName, (Text* name, int answer), STACK(1) STACK(0))
-THIS_AND(0x405980, void, String_Erase, (Text* text, int from, int count), STACK(2) STACK(1))
+inline void DirectX_GetErrorName(Text* name, int answer) { return Same<void>(static_cast<Text* (*)(Text*, std::uint32_t)>(pvzre::DirectX_GetErrorName), name, answer); }
 constexpr int kToTheEnd = -1;
 inline Text& g_lastError = GameVariable<Text>(0x7E2CC8);  // of a call to DirectX
 

@@ -122,7 +122,7 @@ Text* String_FromWide(Text* result, const WideText* text, bool* maybeFits) {
     for (int i = 0; i < Length(*text); ++i) {
         const char16_t letter = Letters(*text)[i];
         if (maybeFits && *maybeFits) *maybeFits = letter < 0x100;
-        String_InsertLetters(&made, Length(made), 1, static_cast<char>(letter));
+        String_InsertRepeated(&made, Length(made), 1, static_cast<char>(letter));
     }
     return String_Copy(result, &made);
 }

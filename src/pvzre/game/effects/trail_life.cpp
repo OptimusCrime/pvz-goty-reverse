@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "framework/graphics/drawing.h"
 #include "game/effects/trail_shared.h"
 #include "game/effects/triangles_shared.h"
 
@@ -10,8 +11,6 @@ float FloatTrack_Value(const FloatTrack* track, float at, float chance);
 Point* Vector_Normalise(Point* result, const Point* vector);
 
 namespace effects {
-ORIGINAL(0x567E40, std::uint32_t, Color_ToInt, (const Colour* colour), REG(ecx, 0))
-ORIGINAL(0x59FA30, void, Graphics_DrawTrianglesTex, (Graphics* g, void* picture, const Corner (*triangles)[3], int count), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 namespace {
 constexpr float kNothing = 1e-6f;

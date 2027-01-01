@@ -1,20 +1,17 @@
 #pragma once
 // What the drawing of plants and shots calls that is still the original's (re/drawing.md), and where the original keeps their pictures.
+#include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/plants/plant_parts.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; bool SexyAppBase_Is3D(Program* program);
+}  // namespace pvzre
+
 namespace pvzre {
-ORIGINAL(0x59EB00, void, Graphics_SetColorizeImages, (Graphics* g, bool colorize), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA70, void, Graphics_SetColor, (Graphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EAC0, void, Graphics_SetDrawMode, (Graphics* g, int mode), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Image_DrawCellScaledCentre(Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY);
 void Image_DrawCellScaled(Graphics* g, void* picture, float x, float y, int column, int row, float scaleX, float scaleY);
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
-ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59F6C0, void, Graphics_DrawImageMirrorStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part, bool mirrored), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Image_DrawCellPlain(void* picture, Graphics* g, float x, float y, int cell);
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
@@ -25,7 +22,7 @@ void AlmanacCard_DrawZombieCached(void* pictures, Graphics* g, int kind, float x
 int IZombie_PacketToZombie(int packet);
 Plant* Board_IsPumpkinAt(Board* board, int column, int row);
 bool Reanim_ShowsTrack(Animation* animation, const char* track);
-ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
+inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 
 struct GraphicsCopy : Graphics {
     explicit GraphicsCopy(const Graphics* from) { Graphics_ConstructCopy(this, from); }

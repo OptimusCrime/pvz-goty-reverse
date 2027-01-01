@@ -44,7 +44,7 @@ REPLACE(0x606CD0, 0, File_RemoveTrailingSlash, s0, s1)
 
 Text* File_AddTrailingSlash(Text* result, const Text* path, bool backwards) {
     if (Length(*path) == 0) return String_FromC(result, "");
-    return EndsWithSlash(*path) ? String_Copy(result, path) : String_ConcatLetter(result, path, backwards ? '\\' : '/');
+    return EndsWithSlash(*path) ? String_Copy(result, path) : String_ConcatChar(result, path, backwards ? '\\' : '/');
 }
 REPLACE(0x606D60, 0, File_AddTrailingSlash, s0, s1, s2)
 
@@ -78,7 +78,7 @@ Text* File_GetPathFromHelper(Text* result, const Text* path, const Text* folder)
             String_SetRepeated(&from, 1, slash);
             break;
         } else if (!Equal(step, ".")) {
-            LocalText joined([&](Text* t) { String_ConcatLetter(t, &step, slash); });
+            LocalText joined([&](Text* t) { String_ConcatChar(t, &step, slash); });
             String_AppendString(&from, &joined);
             break;
         }

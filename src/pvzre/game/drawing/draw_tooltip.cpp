@@ -1,4 +1,7 @@
 // The little window beside the pointer: a heading, a warning and a text in lines (re/dialogs.md).
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/board/board_drawing.h"
@@ -7,11 +10,9 @@
 
 namespace pvzre {
 struct TextList { void* proxy; int unused[2]; Text* first; Text* last; Text* end; };  // the original's list of texts
-ORIGINAL(0x40A6B0, void, Vector_Construct40a6b0, (TextList* list), STACK(0))
-ORIGINAL(0x529630, void, Strings_PushBack, (TextList* list, const Text* text), STACK(1) REG(ebx, 0))
-ORIGINAL(0x529E10, void, Strings_Free529e10, (Text* first, Text* last, int unused), STACK(2) REG(eax, 0) REG(edi, 1))
-ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
-ORIGINAL(0x59EC40, void, Graphics_DrawRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void Vector_Construct40a6b0(TextList* list) { return Same<void>(containers::AddressVector_ConstructEmpty, list); }
+inline void Strings_PushBack(TextList* list, const Text* text) { return Same<void>(containers::StringVector_AddLast, list, text); }
+inline void Strings_Free529e10(Text* first, Text* last) { containers::StringRange_Destroy(containers::Inner(first), containers::Inner(last)); }
 
 // Its texts, its place, whether it is shown and whether its place is its middle, the limits for it, the width of a line.
 struct TipTexts { Text heading, body, warning; int x, y, width, height; bool shown, centredOnX; int least, most, lineWidth, blinks; };
@@ -31,7 +32,7 @@ struct Lines : TextList {
     Lines(const Lines&) = delete;
     ~Lines() {
         if (first) {
-            Strings_Free529e10(first, last, 0);
+            Strings_Free529e10(first, last);
             Library_Delete(first);
         }
         Library_Delete(proxy);

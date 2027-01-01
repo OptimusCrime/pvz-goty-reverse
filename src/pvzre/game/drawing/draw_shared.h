@@ -1,6 +1,7 @@
 #pragma once
 // What the drawing of the level and of the screens shares (re/drawing.md, re/board_life.md).
 // To be included after board_drawing.h or, for animations, mode_drawing.h: these two can not stand together.
+#include "framework/graphics/drawing.h"
 #include "game/board/board_walk.h"
 
 namespace pvzre {
@@ -25,10 +26,6 @@ inline bool IsTinted(const Graphics& g) { return reinterpret_cast<const char*>(&
 inline bool IsSmoothed(const Graphics& g) { return reinterpret_cast<const char*>(&g)[0x4B] != 0; }
 inline const Colour& TintOf(const Graphics& g) { return IsTinted(g) ? ColourOf(g) : g_white; }
 
-ORIGINAL(0x59FBB0, void, Graphics_SetClipRectOf, (Graphics* g, const Rect* rect), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EAE0, int, Graphics_GetDrawMode, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59EAA0, const Colour*, Graphics_GetColor, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59F9A0, void, Graphics_DrawImagePartF, (Graphics* g, void* picture, float x, float y, const Rect* part), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 inline int Nearest(float value) { return Whole(value > 0 ? value + 0.5 : value - 0.5); }
 inline bool AlmostEqual(float a, float b) {

@@ -1,5 +1,9 @@
 #pragma once
 // Functions of the original that the board's files call and that are not rewritten yet.
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "game/app/trial.h"
 #include "game/tables.h"
 #include "game/originals.h"
@@ -7,16 +11,12 @@
 namespace pvzre {
 struct Random;  // a generator of random numbers with a start of its own
 struct WavePlan { int placed, points; int counts[34], total[34]; };  // what has been put into a wave, and by kind into this one and all
-struct WeightedSquare { int column, row, weight; };
-struct Weighted { std::uintptr_t value; int weight; };
 struct Hit { void* what; int kind; };  // what is under the pointer (re/playing.md)
 
 // memory
 struct Random; int Random_NextBelowPublic(Random* random, std::uint32_t limit);
-inline int Random_Below(Random* random, int limit) { return Same<int>(static_cast<int (*)(Random*, std::uint32_t)>(pvzre::Random_NextBelowPublic), random, limit); }
+inline int Random_Below(Random* random, int limit) { return Same<int>(Random_NextBelowPublic, random, limit); }
 // texts, sounds, music
-ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
 void Message_Show(Message* message, const Text* text, int style);
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
 void App_PlaySoundGroup(App* app, int kind);
@@ -27,20 +27,14 @@ void Music_Play(Music* music, int tune, int place, int drumPlace);
 void Tutorial_SetState(Board* board, Lesson state);
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
 // effects and animations
-ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* system), STACK(0))
-ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
-ORIGINAL(0x5271E0, Particles*, Effects_AddParticles, (ParticlePools* pools, float x, float y, int order, int kind), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
 void Attachment_Free(Attachment* attachment);
 void Reanim_Free(Animation* animation);
 void Reanim_Update(Animation* animation);
 bool Reanim_PassedTime(Animation* animation, float time);
 void Reanim_SetTrackRange(Animation* animation, const char* name, int* first, int* count);
 void Effects_FreeAll(Effects* effects);
-ORIGINAL(0x5A12C0, int, Image_GetWidth, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A1320, int, Image_CellWidth, (void* picture), REG(ecx, 0))
-ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
 struct Program; bool SexyAppBase_Is3D(Program* program);
-inline bool App_Is3D(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
+inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 Particles* App_AddParticles(App* app, float x, float y, int order, int kind);
 AttachedPart* Attachment_AddReanim(std::uint32_t* attached, Animation* animation, float x, float y);
@@ -53,9 +47,6 @@ int Curve_WholeNumber(int start, int end, int now, int from, int to, CurveKind c
 float Curve_SCurve(float at);
 float Random_Between(float from, float to);
 Coin* Board_AddCoin(Board* board, int x, int y, CoinKind type, int way);
-ORIGINAL(0x51F8B0, WeightedSquare*, WeightedPick_Grid, (WeightedSquare* list, int count), REG(edi, 1) STACK(0))
-ORIGINAL(0x51FB50, void, WeightedRow_Taken, (RowPick* rows, int row), REG(ecx, 0) REG(edx, 1))
-ORIGINAL(0x51FA20, int, WeightedRow_Pick, (RowPick* rows), REG(edi, 0))
 void Music_StartBurst(Music* music);
 void Reanim_PlayAndStart(Animation* animation, const char* track, int loop, int mixing, float rate);
 void Reanim_SetPart(Animation* animation, const char* track);
@@ -63,8 +54,6 @@ void Reanim_PlayTrack(Animation* animation, int mixing);
 float Curve_BetweenTimes(int start, int end, int now, float from, float to, CurveKind curve);
 Text* Text_ReplaceNumber(Text* result, const Text* in, const char* name, int number);
 void Music_Stop(Music* music);
-ORIGINAL(0x526BC0, void, ParticleSystem_SetPosition, (Particles* system, float x, float y), STACK(2) STACK(1) REG(edi, 0))
-ORIGINAL(0x526CE0, void, ParticleSystem_SetColour, (Particles* system, const char* emitter, const Colour* colour), STACK(2) STACK(0) REG(ebx, 1))
 void Music_PlayForLevel(Music* music);
 void GameApp_ShowSeedChooser(App* app);
 void Intro_Start(Intro* intro);
@@ -106,7 +95,6 @@ Rect* Zombie_HitBox(Rect* box, Zombie* zombie);
 bool Zombie_CanBeTarget(Zombie* zombie, int flags);
 void Zombie_TakeDamage(Zombie* zombie, int flags, int damage);
 bool Plant_IsUpgradeOver(Plant* plant, PlantKind type);
-ORIGINAL(0x51F840, Weighted*, WeightedPick, (Weighted* list, int count), REG(edi, 1) STACK(0))
 void Board_UpdateToolTip(Board* board);
 void Board_ClearPointer(Board* board);
 // garden, tree, neighbour, modes
@@ -123,7 +111,7 @@ void Board_LevelWon(Board* board);
 void Board_TrySave(Board* board);
 bool App_AfterLevelDone(App* app);
 struct Program; void SexyAppBase_SetCursor(Program* program, int cursor);
-inline void App_SetCursor(App* app, int kind) { return Same<void>(static_cast<void (*)(Program*, int)>(pvzre::SexyAppBase_SetCursor), app, kind); }
+inline void App_SetCursor(App* app, int kind) { return Same<void>(SexyAppBase_SetCursor, app, kind); }
 int App_CountTrophies(App* app, int page);
 void CrazyDave_Enter(App* app);
 void CrazyDave_Say(App* app, int line);
@@ -195,11 +183,9 @@ void Zombiquarium_ClickPacket(Challenge* challenge, Packet* packet);
 void Beghouled_ClickUpgrade(Challenge* challenge, Packet* packet);
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 Text* Text_ReplaceName(Text* result, const Text* in, const char* name, const Text* by);
-ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void ZenGarden_MovePlant(Garden* garden, Plant* plant, int column, int row);
 void ZenGarden_PlacePottedPlant(Garden* garden, int x, int y);
 void Plant_SetAsleep(Plant* plant, bool asleep);
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
 bool Input_TypedMatches(TypedWord* word, char key);
 bool App_Tree1000(App* app);
 bool App_Tree500(App* app);
@@ -209,7 +195,6 @@ void Intro_StartLosing(Intro* intro);
 void Player_Save(Player* player);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
 void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode);
-ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
 int Reanim_TrackNumber(Animation* animation, const char* track);
 void ToolTip_SetBody(ToolTip* tip, const Text* text);
 void ToolTip_SetHeading(ToolTip* tip, const Text* text);

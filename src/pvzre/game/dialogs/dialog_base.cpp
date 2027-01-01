@@ -99,7 +99,7 @@ void Dialog_LayOut(BaseDialog* dialog, int moreWidth, int moreHeight, bool wider
     if (dialog->lines.size) {
         if (wider) width += WidthOf(g_dialogTop);
         PaperCopy paper(static_cast<void*>(nullptr));
-        Paper_SetFont(&paper, dialog->linesFont);
+        Graphics_SetFont(&paper, dialog->linesFont);
         const int lineHeight = LineHeight(*dialog);
         constexpr int kBelowLines = 30;
         height += CallVirtual<int>(dialog, slot::WrappedHeight, static_cast<Graphics*>(&paper), width - AcrossEdges(*dialog) - 4, &dialog->lines, lineHeight) + kBelowLines;
@@ -207,30 +207,30 @@ void BaseDialog_Draw(BaseDialog* dialog, Graphics* g) {
     const int across = (dialog->place.width - WidthOf(g_dialogTopRight) - WidthOf(g_dialogTopLeft)) / WidthOf(g_dialogTop);
     const int down = (dialog->place.height - HeightOf(g_dialogTopLeft) - HeightOf(bottomLeft) - kHeadRoom) / HeightOf(g_dialogLeft);
     const auto Row = [&](Picture* left, Picture* middle, Picture* right, int y) {
-        Paper_Picture(g, left, 0, y);
+        Graphics_DrawImage(g, left, 0, y);
         int x = WidthOf(left);
-        for (int i = 0; i < across; ++i, x += WidthOf(middle)) Paper_Picture(g, middle, x, y);
-        Paper_Picture(g, right, x, y);
+        for (int i = 0; i < across; ++i, x += WidthOf(middle)) Graphics_DrawImage(g, middle, x, y);
+        Graphics_DrawImage(g, right, x, y);
     };
     Row(g_dialogTopLeft, g_dialogTop, g_dialogTopRight, kHeadRoom);
     int y = HeightOf(g_dialogTopRight) + kHeadRoom;
     for (int i = 0; i < down; ++i, y += HeightOf(g_dialogLeft)) Row(g_dialogLeft, g_dialogMiddle, g_dialogRight, y);
     Row(bottomLeft, bottom, bottomRight, y);
-    Paper_Picture(g, g_dialogHead, (dialog->place.width - WidthOf(g_dialogHead)) / 2 - 5, 0);
+    Graphics_DrawImage(g, g_dialogHead, (dialog->place.width - WidthOf(g_dialogHead)) / 2 - 5, 0);
 
     int top = dialog->inside.top + dialog->border.top + kHeadRoom;
     if (dialog->header.size) {
         top -= FontSays(dialog->headerFont, font_slot::AboveLetters);
         const int line = top + FontSays(dialog->headerFont, font_slot::Ascent);
-        Paper_SetFont(g, dialog->headerFont);
-        Paper_SetColour(g, &dialog->colours.first[0]);
+        Graphics_SetFont(g, dialog->headerFont);
+        Graphics_SetColor(g, &dialog->colours.first[0]);
         Rect written;
         CallVirtual<Rect*>(dialog, slot::WriteCentred, &written, g, line, &dialog->header);
         top = line - FontSays(dialog->headerFont, font_slot::Ascent);
         top += FontSays(dialog->headerFont, font_slot::Height) + dialog->belowHeader;
     }
-    Paper_SetFont(g, dialog->linesFont);
-    Paper_SetColour(g, &dialog->colours.first[1]);
+    Graphics_SetFont(g, dialog->linesFont);
+    Graphics_SetColor(g, &dialog->colours.first[1]);
     Rect room{dialog->border.left + dialog->inside.left + 2, top, dialog->place.width - AcrossEdges(*dialog) - 4, 0};
     if (dialog->centred) {
         const int lines = CallVirtual<int>(dialog, slot::WrappedHeight, g, room.width, &dialog->lines, LineHeight(*dialog));

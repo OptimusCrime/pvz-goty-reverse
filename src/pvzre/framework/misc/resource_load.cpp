@@ -1,13 +1,19 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "framework/containers/container_functions.h"
+#include "framework/graphics/graphics_functions.h"
+#include "framework/misc/resource_files.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct SurfacePicture; SurfacePicture* DDImage_ReadFromCache(const Text* path, const Text* name);
+}  // namespace pvzre
 
 namespace pvzre {
 using namespace misc;
 Text* File_GetFullPath(Text* result, const Text* path);
 bool Windows_IsWindows9x();
-struct FilePicture { void* table; int width, height; const std::uint32_t* bits; };    // as it comes from a file
 struct MemoryPicture {                                                                 // as the program draws with it
     void* table; int unused[8]; int width, height; int rows, columns; void* animation; std::uint32_t* bits;
     int more[2]; std::uint32_t options; int more2[2]; char flags[8];
@@ -23,14 +29,13 @@ namespace program { constexpr int ReadPicture = 0x104, SetShared = 0x108, GetSha
 namespace picture { constexpr int DropBits = 0x50, BitsChanged = 0x64, Finish = 0x68, MakePalette = 0x88, Store = 0xC8; }
 namespace sound { constexpr int Load = 0xC, SetVolume = 0x18, SetPan = 0x1C, FreePlace = 0x40; }
 namespace font { constexpr int Copy = 0x2C, AddTag = 0x48, Update = 0x58, Store = 0x5C; }
-ORIGINAL(0x6370E0, FilePicture*, ImageLib_FindImage, (const Text* path, bool withAlpha), STACK(1) STACK(0))
-ORIGINAL(0x59D9B0, void*, CachedPicture, (const Text* path, const Text* name), STACK(1) STACK(0))
-ORIGINAL(0x5AA750, void*, CachedFont, (const Text* path, const Text* name), STACK(1) STACK(0))
-ORIGINAL(0x5A11B0, void*, Animation_ConstructCopy, (void* animation, const void* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BAEA0, void*, WindowsFont_Construct, (void* font, const Text* name, int size, bool bold, bool italic, bool underlined), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A7AA0, void*, PictureFont_Construct, (void* font, void* program, const Text* path), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A7D20, void*, PictureFont_ConstructOld, (void* font, void* picture, const Text* path), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x521E00, void, LoadedGroups_Add, (void* set, void* result, const Text* name), STACK(2) STACK(0) REG(ebx, 1))
+inline void* CachedPicture(const Text* path, const Text* name) { return Same<void*>(DDImage_ReadFromCache, path, name); }
+inline void* CachedFont(const Text* path, const Text* name) { return Same<void*>(graphics::ImageFont_ReadFromCache, path, name); }
+inline void* Animation_ConstructCopy(void* animation, const void* from) { return Same<void*>(graphics::AnimInfo_Copy, animation, from); }
+inline void* WindowsFont_Construct(void* font, const Text* name, int size, bool bold, bool italic, bool underlined) { return Same<void*>(graphics::SysFont_Construct, font, name, size, bold, italic, underlined); }
+inline void* PictureFont_Construct(void* font, void* program, const Text* path) { return Same<void*>(graphics::ImageFont_ConstructFromFile, font, program, path); }
+inline void* PictureFont_ConstructOld(void* font, void* picture, const Text* path) { return Same<void*>(graphics::ImageFont_ConstructLegacy, font, picture, path); }
+inline void LoadedGroups_Add(void* set, void* result, const Text* name) { return Same<void>(containers::GameStringSet_Add, set, result, name); }
 
 template <class T> T& At(void* object, int offset) { return *reinterpret_cast<T*>(static_cast<std::uint8_t*>(object) + offset); }
 std::uint8_t* TheProgram() { return GameVariable<std::uint8_t*>(0x731CDC); }
@@ -209,7 +214,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         LocalText name([&](Text* t) { String_Part(t, &resource->path, kLetters, kWhole); });
         void* const other = ResourceManager_GetFont(manager, &name);
         if (!other) {
-            LocalText error([&](Text* t) { String_ConcatCText(t, GameText(kFontNotFound), &name); });
+            LocalText error([&](Text* t) { String_ConcatLetters(t, GameText(kFontNotFound), &name); });
             return ResourceManager_Fail(manager, &error);
         }
         made = CallVirtual<void*>(other, font::Copy);

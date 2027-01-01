@@ -1,6 +1,7 @@
 // What happens in the scenes of the credits' song, step by step (re/credits_and_board_details.md).
 #include <cstring>
 
+#include "game/effects/effects.h"
 #include "game_data.h"
 #include "game/screens/credits_shared.h"
 #include "game/screens/make_shared.h"
@@ -17,7 +18,6 @@ bool Reanim_PassedTime(Animation* animation, float time);
 void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 float Curve_BetweenF(CurveKind curve, float start, float end, float now, float from, float to);
 void Reanim_Update(Animation* animation);
-ORIGINAL(0x526BC0, void, ParticleSystem_SetPosition, (Particles* system, float x, float y), STACK(2) STACK(1) REG(edi, 0))
 
 namespace {
 enum Scene { kFirst = 0, kSecond = 1, kThird = 2, kNames = 3 };

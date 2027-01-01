@@ -1,37 +1,18 @@
 #pragma once
 // What the drawing of the screens (draw_screen_*.cpp) shares: almanac, shop, choice of games, awards, menus (re/screens_detail.md, re/almanac.md).
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "game/app/app_originals.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; bool SexyAppBase_Is3D(Program* program);
+}  // namespace pvzre
+
 namespace pvzre {
-ORIGINAL(0x59EB00, void, Graphics_SetColorizeImages, (Graphics* g, bool colorize), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA70, void, Graphics_SetColor, (Graphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EAC0, void, Graphics_SetDrawMode, (Graphics* g, int mode), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA50, void, Graphics_SetFont, (Graphics* g, void* font), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EB60, void, Graphics_SetLinearBlend, (Graphics* g, bool blend), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FB10, void, Graphics_SetClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FBE0, void, Graphics_ClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FC60, void, Graphics_ClipRectOf, (Graphics* g, const Rect* rect), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FAC0, void, Graphics_ClearClipRect, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59E760, void, Graphics_Construct, (Graphics* g, void* picture), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59EB80, void, Graphics_FillRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EC10, void, Graphics_FillRectOf, (Graphics* g, const Rect* rect), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F900, void, Graphics_DrawImageF, (Graphics* g, void* picture, float x, float y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F2C0, void, Graphics_DrawImagePart, (Graphics* g, void* picture, int x, int y, const Rect* part), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59F130, void, Graphics_DrawString, (Graphics* g, const Text* text, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Button_Draw(Button* record, Graphics* g);
 Colour* Colour_Flash(Colour* result, int period, int now);
-ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
-ORIGINAL(0x5E0E00, bool, App_Is3D, (App* app), REG(ecx, 0))
-ORIGINAL(0x59F850, void, Graphics_DrawImagePartStretched, (Graphics* g, void* picture, const Rect* to, const Rect* part), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FCC0, void, Graphics_SetScale, (Graphics* g, float x, float y, float centreX, float centreY), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FC90, void, Graphics_Translate, (Graphics* g, int x, int y), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A08F0, int, Graphics_WriteWordWrapped, (Graphics* g, const Rect* frame, const Text* text, int lineHeight, int align, int* widest, int rest, int* letters, int* lastWidth), STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 constexpr int kFull = 255;
 inline int ToByte(int value) { return value <= 0 ? 0 : value >= kFull ? kFull : value; }
 }  // namespace pvzre

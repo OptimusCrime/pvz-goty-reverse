@@ -1,4 +1,5 @@
 // The dialog with the list of players (re/dialogs.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -32,7 +33,7 @@ struct PlayerNode { PlayerNode *left, *parent, *right; char before[0x24]; Text n
 static_assert(offsetof(PlayerNode, name) == 0x30);
 struct PlayerTree { void* proxy; int unused[5]; PlayerNode* end; };
 struct PlayerPlace { void* proxy; PlayerNode* node; };
-ORIGINAL(0x4744D0, void, PlayerPlace_Next, (PlayerPlace* place), REG(esi, 0))
+inline void PlayerPlace_Next(PlayerPlace* place) { return Same<void>(containers::GamePlayerMap_Next, place); }
 const Text* NameOf(const Player* player) { return reinterpret_cast<const Text*>(player); }
 bool Same(const Text* a, const Text* b) { return String_Compare(a, 0, static_cast<int>(a->size), Letters(b), static_cast<int>(b->size)) == 0; }
 

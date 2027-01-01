@@ -2,6 +2,10 @@
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
 
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+}  // namespace pvzre
+
 namespace pvzre {
 struct TermsBoxListener; struct TermsSliderListener;
 struct MainMenu;
@@ -37,10 +41,10 @@ VARIABLE(Picture*, g_arrow, 0x72ECCC)
 VARIABLE(Picture*, g_track, 0x72F6CC)
 VARIABLE(Picture*, g_thumb, 0x72F6B8)
 VARIABLE(void*, g_termsFont, 0x72EF74)
-ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
+inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
 void Place(StoneButton* button, int x, const Picture* picture) {
     constexpr int kResize = 0xC;
-    CallVirtual<void>(button, kResize, x, 344, Picture_Width(const_cast<Picture*>(picture)), Picture_Height(const_cast<Picture*>(picture)));
+    CallVirtual<void>(button, kResize, x, 344, Image_GetWidth(const_cast<Picture*>(picture)), Image_GetHeight(const_cast<Picture*>(picture)));
 }
 StoneButton* NewStone(AvatarTermsDialog* dialog, int id, Picture* picture, Picture* lit) {
     StoneButton* const button = Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id);
@@ -85,7 +89,7 @@ void* AvatarTermsDialog_Construct(void* place, App* app) {
     dialog->slider = Slider_Construct(static_cast<Slider*>(Library_New(sizeof(Slider))), g_track, g_thumb, kSlider, &dialog->sliderListener);
     CallVirtual<void>(dialog->slider, slot::SetValue, 0.0);
     dialog->slider->lying = false;
-    Put(dialog->slider, 500, 140, Picture_Width(g_thumb), Picture_Height(g_track));
+    Put(dialog->slider, 500, 140, Image_GetWidth(g_thumb), Image_GetHeight(g_track));
     dialog->textTop = dialog->scrolled = kFrame.y;
     dialog->arrowShown = false;
     dialog->arrowAlpha = 0;
@@ -107,10 +111,10 @@ void AvatarTermsDialog_Draw(AvatarTermsDialog* dialog, Graphics* g) {
     Button_Draw(reinterpret_cast<Button*>(dialog->refuse), g);
     if (dialog->arrowShown) {
         const Colour fading{255, 255, 255, dialog->arrowAlpha};
-        Paper_SetColour(g, &fading);
-        Paper_SetColoured(g, true);
-        Paper_Picture(g, g_arrow, 420, 290);
-        Paper_SetColoured(g, false);
+        Graphics_SetColor(g, &fading);
+        Graphics_SetColorizeImages(g, true);
+        Graphics_DrawImage(g, g_arrow, 420, 290);
+        Graphics_SetColorizeImages(g, false);
     }
     Graphics_SetClipRectOf(g, &kFrame);
     constexpr int kEndsAt = 260, kWhite = 255;

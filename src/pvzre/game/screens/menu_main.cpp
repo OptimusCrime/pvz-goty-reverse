@@ -1,5 +1,6 @@
 // The main menu lives: what moves by itself, keys, clicks and buttons (re/screens.md, re/screens_detail.md).
 #include <cmath>
+#include "game/effects/effects.h"
 #include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 
@@ -28,7 +29,6 @@ void Reanim_TrackState(Animation* animation, int track, AnimationFrame* out);
 void StoreScreen_StartWithLine(StoreScreen* store, int line);
 void ZenGarden_NewDay(Garden* garden);
 void ZenGarden_StartLesson(Garden* garden);
-ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
 void WidgetManager_RefreshMouse(WidgetManager* manager);
 void App_ShowCreateUserDialog(App* app);
 void Player_MakeReadyPlayers(MainMenu* menu);

@@ -1,4 +1,5 @@
 // The level itself: made and ended (re/board.md).
+#include "framework/graphics/graphics_functions.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
 
@@ -19,7 +20,7 @@ void Pool_422410(Pool<GridItem>* pool);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 int Random_GlobalNext();
 namespace {
-THIS_AND(0x5BAEA0, void*, SystemFont_Make, (void* room, const Text* name, int size, bool bold, bool slanted, bool underlined), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1))
+inline void* SystemFont_Make(void* room, const Text* name, int size, bool bold, bool slanted, bool underlined) { return Same<void*>(graphics::SysFont_Construct, room, name, size, bold, slanted, underlined); }
 VARIABLE(Picture*, g_gardenShop, 0x72F80C)
 VARIABLE(Picture*, g_gardenShopLit, 0x72F780)
 VARIABLE(Picture*, g_storeKey, 0x72ECF8)

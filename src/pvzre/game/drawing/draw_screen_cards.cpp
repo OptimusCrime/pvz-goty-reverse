@@ -1,12 +1,13 @@
 // The pictures of plants, zombies and mowers on cards and packets: each drawn once and kept (re/almanac.md).
+#include "framework/containers/container_functions.h"
+#include "game/effects/effects.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
 
 namespace pvzre {
 struct PixelImage;
 PixelImage* Atlas_NewPicture(int width, int height);
-ORIGINAL(0x521950, BlockPool*, Pool_521950, (int size), REG(edi, 0))
-ORIGINAL(0x447E90, void, Pool_Grow, (BlockPool* pool), REG(esi, 0))
+inline void Pool_Grow(BlockPool* pool) { containers::BlockPool_Grow(pool); }
 void PlantImage_Create(Animation* body, int variant);
 void Zombie_HideParts(Animation* animation, ZombieKind type);
 
@@ -154,7 +155,7 @@ REPLACE_VOID(0x477E30, 0, AlmanacCard_FreeAll, eax)
 
 // The newest first.
 CopiedCard* AlmanacCard_AddCached(CopiedCards* list, const CopiedCard* values) {
-    if (!list->store) list->store = Pool_521950(sizeof(CopiedCard));
+    if (!list->store) list->store = BlockPool_OfSize(sizeof(CopiedCard));
     BlockPool* const store = list->store;
     ++store->used;
     if (!store->free) Pool_Grow(store);

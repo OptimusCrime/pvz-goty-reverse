@@ -1,4 +1,5 @@
 // Pictures and single cells of them, moved, stretched or through a matrix (re/drawing.md), and a line of text about a place (re/text.md).
+#include "framework/graphics/graphics_functions.h"
 #include "game_data.h"
 #include "game/board/board_drawing.h"
 #include "game/drawing/draw_shared.h"
@@ -8,9 +9,10 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
 void Image_FillEdges(void* picture);
 bool Image_IsOnScreen3D(void* image);
 bool Image_IsOnScreen3D(void* image);
-inline bool Image_IsScreen3D(void* target) { return Same<bool>(static_cast<bool (*)(void*)>(pvzre::Image_IsOnScreen3D), target); }
-ORIGINAL(0x56D6D0, void, D3DInterface_BltTransformed, (void* card, void* picture, const Rect* maybeClip, const Colour* colour, int mode, const Rect* part, const float* matrix, int smoothed, float x, float y, int centred),
-    STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline bool Image_IsScreen3D(void* target) { return Same<bool>(Image_IsOnScreen3D, target); }
+inline void D3DInterface_BltTransformed(void* card, void* picture, const Rect* maybeClip, const Colour* colour, int mode, const Rect* part, const float* matrix, bool smooth, float x, float y, bool centred) {
+    graphics::D3DInterface_BltTransformed(static_cast<graphics::D3DInterface*>(card), static_cast<graphics::PixelImage*>(picture), maybeClip, colour, static_cast<graphics::DrawMode>(mode), part, reinterpret_cast<const graphics::Matrix3*>(matrix), smooth, x, y, centred);
+}
 inline bool& g_addsInSoftware = GameVariable<bool>(0x731C86);  // the triangles drawn without a graphics card are added (re/drawing.md)
 
 namespace {
@@ -60,7 +62,7 @@ void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const f
             cells.drawnOnce = true;
             void* const screen = *reinterpret_cast<void**>(static_cast<char*>(g->target) + 0x6C);
             void* const card = *reinterpret_cast<void**>(static_cast<char*>(screen) + 0x30);
-            D3DInterface_BltTransformed(card, picture, nullptr, colour, mode, part, matrix, smoothed, shift, shift, 1);
+            D3DInterface_BltTransformed(card, picture, nullptr, colour, mode, part, matrix, smoothed, shift, shift, true);
         } else {
             const int whole[4] = {0, 0, kScreenWidth + 1, kScreenHeight + 1};
             draw(whole);

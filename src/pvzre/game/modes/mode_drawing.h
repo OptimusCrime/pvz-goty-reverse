@@ -1,16 +1,19 @@
 #pragma once
 // What the drawing of the modes, the garden and the animations calls that is still the original's (re/drawing.md, re/framework_drawing.md).
+#include "game/effects/effects.h"
+#include "framework/graphics/drawing.h"
 #include "game/modes/mode_shared.h"
+
+namespace pvzre {  // written elsewhere
+struct Graphics; namespace effects { struct TrailRecord; void Trail_Draw(TrailRecord* trail, Graphics* g); }
+}  // namespace pvzre
 
 namespace pvzre {
 struct Image { char head[0x24]; int width, height; };
 void Graphics_SetColorizeImages(Graphics* g, bool colorize);
 void Graphics_SetColor(Graphics* g, const Colour* colour);
-ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
 void Graphics_Destruct(Graphics* g);
 void Graphics_FillRect(Graphics* g, int x, int y, int width, int height);
-ORIGINAL(0x59F180, void, Graphics_DrawImage, (Graphics* g, void* picture, int x, int y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A03E0, void, Graphics_DrawImageCelAt, (Graphics* g, void* picture, int x, int y, int column, int row), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 void Image_DrawScaled(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawStretched(Graphics* g, int x, int y, float scaleX, float scaleY);
 void Image_DrawTransformed(void* picture, Graphics* g, const Rect* part, const float* matrix, const int* clip, const Colour* colour, int mode);
@@ -18,8 +21,7 @@ void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float s
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
-struct Particles; void ParticleSystem_Draw(Particles* system, Graphics* g);
-ORIGINAL(0x52A600, void, Trail_Draw, (Trail* trail, Graphics* g), STACK(1) REG(edi, 0))
+inline void Trail_Draw(Trail* trail, Graphics* g) { return Same<void>(static_cast<void (*)(effects::TrailRecord*, Graphics*)>(pvzre::effects::Trail_Draw), trail, g); }
 Colour* Colour_Flash(Colour* result, int period, int now);
 void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind copied, int look);
 float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int column, int row);
@@ -28,7 +30,7 @@ void ZenGarden_DrawPottedPlant(Garden* garden, Graphics* g, float x, float y, Po
 void TreeOfWisdom_Draw(Challenge* tree, Graphics* g);
 
 struct Program; bool SexyAppBase_Is3D(Program* program);
-inline bool App_Is3D(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3D), app); }
+inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }
 bool Board_IsEnding(Board* board);
 void Board_DrawModeButton(Board* board, Graphics* g);
 void Board_DrawFrontLayer(Board* board, Graphics* g);

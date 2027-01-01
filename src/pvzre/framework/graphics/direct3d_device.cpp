@@ -1,9 +1,15 @@
 // The way to the graphics card: made with the window's surfaces, begin and end of a picture, which pictures have textures (re/framework_drawing.md).
 #include <cstring>
 
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
+
+namespace pvzre {  // written elsewhere
+struct Program; bool SexyAppBase_RegistryWriteString(Program* program, const Text* name, const Text* value);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -12,13 +18,9 @@ constexpr int kUsualWidth = 640, kUsualHeight = 480, kUsualSide = 64, kLargestSi
 constexpr GameTextAt kErrorSetting{0x6FD2C4};
 constexpr GameTextAt kBetweenErrors{0x6FD2C0};
 
-THIS_AND(0x5BCEF0, void, Transforms_Construct, (Chain<Matrix3>* list), )
-THIS_AND(0x55E470, void, Transforms_Destruct, (Chain<Matrix3>* list), )
-ORIGINAL(0x421FE0, void, String_AppendLetters, (Text* text, const char* letters), STACK(0) REG(edx, 1))
-THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
-THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
-THIS_AND(0x405F00, void, String_FromLetters, (Text* text, const char* letters), STACK(1))
-THIS_AND(0x5D2300, bool, Program_WriteSetting, (void* program, const Text* name, const Text* value), STACK(2) STACK(1))
+inline void Transforms_Construct(Chain<Matrix3>* list) { return Same<void>(containers::TransformList_Construct, list); }
+inline void Transforms_Destruct(Chain<Matrix3>* list) { return Same<void>(containers::AddressList_Destruct, list); }
+inline bool Program_WriteSetting(void* program, const Text* name, const Text* value) { return Same<bool>(SexyAppBase_RegistryWriteString, program, name, value); }
 
 // States of the device and of its texture unit, by the numbers of Direct3D 7.
 enum StageState : int { kAlphaHow = 4, kAcrossOver = 0xD, kDownOver = 0xE, kEnlarge = 0x10, kReduce = 0x11, kSmallerCopies = 0x12 };
@@ -46,11 +48,11 @@ bool D3DInterface_CheckResult(int answer, const char* what) {
     Text error, name, setting;
     MakeEmpty(error);
     DirectX_GetErrorName(&name, answer);
-    String_AssignLetters(&error, what);
-    String_AppendLetters(&error, kBetweenErrors);
+    String_AssignC(&error, what);
+    String_AppendC(&error, kBetweenErrors);
     String_AppendString(&error, &name);
     String_AssignString(&g_lastError, &error);
-    String_FromLetters(&setting, kErrorSetting);
+    String_FromC(&setting, kErrorSetting);
     Program_WriteSetting(g_newRecordsApp, &setting, &error);
     String_Free(&setting);
     String_Free(&name);

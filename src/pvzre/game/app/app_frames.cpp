@@ -5,6 +5,10 @@
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; void SexyApp_UpdateFrames(Program* program);
+}  // namespace pvzre
+
 namespace pvzre {
 void Board_FreeFinished(Board* board);
 void Effects_FreeFinished(Effects* effects);
@@ -23,7 +27,7 @@ bool App_AdventureDone(App* app);
 void Plant_PreloadReanim(PlantKind type);
 void Zombie_PreloadReanim(ZombieKind type);
 bool Cloud_Read(const Text* name, void* cloud);
-ORIGINAL(0x63BE00, void, Program_UpdateFrames, (App* app), REG(ecx, 0))
+inline void Program_UpdateFrames(App* app) { return Same<void>(SexyApp_UpdateFrames, app); }
 
 namespace {
 inline bool& g_playsSlowly = GameVariable<bool>(0x731C3A);  // the makers' keys: every fourth update, or twenty at once

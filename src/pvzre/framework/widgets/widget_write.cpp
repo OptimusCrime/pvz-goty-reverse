@@ -27,7 +27,7 @@ int Digits(int number, int* power) {  // power: the first of ten, a hundred ... 
 Rect* Widget_WriteCenteredLine(Widget* widget, Rect* result, Graphics* paper, int y, const Text* text) {
     void* font = FontOf(paper);
     const int width = TextWidth(font, text), x = (widget->place.width - width) / 2;
-    Paper_Write(paper, text, x, y);
+    Graphics_DrawString(paper, text, x, y);
     const int height = FontSays(font, font_slot::Height);
     *result = {x, y - FontSays(font, font_slot::Ascent), width, height};
     return result;
@@ -41,10 +41,10 @@ Rect* Widget_WriteCenteredLineShadow(Widget* widget, Rect* result, Graphics* pap
     const auto left = [=] { return (widget->place.width - width) / 2; };
     const int x = left();
     const Colour colour{red, green, blue, alpha}, below{shadowRed, shadowGreen, shadowBlue, shadowAlpha};
-    Paper_SetColour(paper, &below);
-    Paper_Write(paper, text, left() + shadow->x, y + shadow->y);
-    Paper_SetColour(paper, &colour);
-    Paper_Write(paper, text, left(), y);
+    Graphics_SetColor(paper, &below);
+    Graphics_DrawString(paper, text, left() + shadow->x, y + shadow->y);
+    Graphics_SetColor(paper, &colour);
+    Graphics_DrawString(paper, text, left(), y);
     const int up = shadow->y > 0 ? 0 : shadow->y, aside = shadow->x > 0 ? 0 : shadow->x;
     const int height = FontSays(font, font_slot::Height) + std::abs(shadow->y), whole = width + std::abs(shadow->x);
     *result = {x + aside, y - FontSays(font, font_slot::Ascent) + up, whole, height};
@@ -53,16 +53,16 @@ Rect* Widget_WriteCenteredLineShadow(Widget* widget, Rect* result, Graphics* pap
 REPLACE(0x550C30, 52, Widget_WriteCenteredLineShadow, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12)
 
 int Widget_WriteString(Widget*, Graphics* paper, const Text* text, int x, int y, int width, int align, bool draws, int from, int letters) {
-    return WithCutting(paper, [=] { return Paper_WriteString(paper, text, x, y, width, align, draws, from, letters, -1); });
+    return WithCutting(paper, [=] { return Graphics_WriteString(paper, text, x, y, width, align, draws, from, letters, -1); });
 }
 REPLACE(0x550D60, 36, Widget_WriteString, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8)
 
 int Widget_WriteWordWrapped(Widget*, Graphics* paper, const Rect* place, const Text* text, int lineHeight, int align) {
-    return WithCutting(paper, [=] { return Paper_WriteWrapped(paper, place, text, lineHeight, align, nullptr, -1, nullptr, nullptr); });
+    return WithCutting(paper, [=] { return Graphics_WriteWordWrapped(paper, place, text, lineHeight, align, nullptr, -1, nullptr, nullptr); });
 }
 REPLACE(0x550DC0, 20, Widget_WriteWordWrapped, ecx, s0, s1, s2, s3, s4)
 
-int Widget_GetWordWrappedHeight(Widget*, Graphics* paper, int width, const Text* text, int lineHeight) { return Paper_WrappedHeight(paper, width, text, lineHeight, nullptr); }
+int Widget_GetWordWrappedHeight(Widget*, Graphics* paper, int width, const Text* text, int lineHeight) { return Graphics_GetWordWrappedHeight(paper, width, text, lineHeight, nullptr); }
 REPLACE(0x550E20, 16, Widget_GetWordWrappedHeight, ecx, s0, s1, s2, s3)
 
 int Widget_GetDigitCount(Widget*, int number) {
@@ -74,13 +74,13 @@ REPLACE(0x550E50, 4, Widget_GetDigitCount, ecx, s0)
 // The picture has the ten digits side by side.
 void Widget_WriteNumberFromStrip(Widget*, Graphics* paper, int number, int x, int y, Picture* digits, int gap) {
     int power;
-    const int count = Digits(number, &power), width = Picture_Width(digits) / 10;
+    const int count = Digits(number, &power), width = Image_GetWidth(digits) / 10;
     for (int i = 0; i < count; ++i) {
         power /= 10;
         const int digit = number / power % 10, at = x + (width + gap) * i;
-        Graphics* cut = Paper_New(paper);
-        Paper_Cut(cut, at, y, width, Picture_Height(digits));
-        Paper_Picture(cut, digits, at - digit * width, y);
+        Graphics* cut = Graphics_Create(paper);
+        Graphics_ClipRect(cut, at, y, width, Image_GetHeight(digits));
+        Graphics_DrawImage(cut, digits, at - digit * width, y);
         if (cut) CallVirtual<void>(cut, slot::Delete, 1);
     }
 }

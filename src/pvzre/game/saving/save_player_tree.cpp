@@ -1,12 +1,13 @@
 // The players in memory: a red and black tree sorted by name, as the original's library builds it (re/containers.md).
 #include <utility>
 
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/saving/save_players.h"
 
 namespace pvzre {
-ORIGINAL(0x40AF10, void, LogicError_Construct, (void* error, const Text* words), STACK(1) REG(ecx, 0))
+inline void LogicError_Construct(void* error, const Text* words) { return Same<void>(static_cast<containers::LogicError* (*)(containers::LogicError*, const containers::String*)>(pvzre::containers::LogicError_Construct), error, words); }
 
 namespace {
 constexpr int kInsideRoom = 15;

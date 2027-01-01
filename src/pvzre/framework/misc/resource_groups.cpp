@@ -1,7 +1,13 @@
 // The manager of pictures, sounds and fonts: making, emptying, counting, looking up (re/resources.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/resource_shared.h"
+
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceRecord; ResourceRecord* ResourceRecord_Construct(ResourceRecord* record); }
+namespace definitions { struct ResourceRecord; void ResourceRecord_Destruct(ResourceRecord* record); }
+}  // namespace pvzre
 
 namespace pvzre {
 using namespace misc;
@@ -11,17 +17,17 @@ bool ResourceManager_ReplaceImage(ResourceManager* manager, const Text* id, void
 namespace {
 constexpr GamePlace<void> g_managerTable{0x701F84};
 struct LoadedPlace { void* owner; void* node; };
-ORIGINAL(0x6154F0, void, LoadedGroups_Construct, (void* set), REG(ecx, 0))
-ORIGINAL(0x61A4B0, void, LoadedGroups_Destruct, (void* set), REG(ecx, 0))
-ORIGINAL(0x615600, LoadedPlace*, LoadedGroups_Find, (void* set, LoadedPlace* result, const Text* name), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x615520, void, LoadedGroups_Erase, (void* set, const Text* name), STACK(1) REG(ecx, 0))
-ORIGINAL(0x615CD0, void, Resources_Construct, (ResourceMap* map), REG(ecx, 0))
-ORIGINAL(0x61B0A0, void, Resources_Destruct, (ResourceMap* map), REG(ecx, 0))
-ORIGINAL(0x615DF0, void, Resources_Clear, (ResourceMap* map), REG(ecx, 0))
-ORIGINAL(0x61B140, void, Groups_Construct, (void* map, const void* order, const void* room), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x61B8F0, void, Groups_Destruct, (void* map), REG(ecx, 0))
-ORIGINAL(0x51F4C0, void, Resource_Destruct, (Resource* resource), REG(ecx, 0))
-ORIGINAL(0x51F660, void, Resource_Construct, (Resource* resource), STACK(0))
+inline void LoadedGroups_Construct(void* set) { return Same<void>(containers::StringSet_ConstructAlone, set); }
+inline void LoadedGroups_Destruct(void* set) { return Same<void>(containers::StringSet_FreeAll, set); }
+inline LoadedPlace* LoadedGroups_Find(void* set, LoadedPlace* result, const Text* name) { return Same<LoadedPlace*>(containers::StringSet_Find, set, result, name); }
+inline void LoadedGroups_Erase(void* set, const Text* name) { return Same<void>(containers::StringSet_EraseKey, set, name); }
+inline void Resources_Construct(ResourceMap* map) { return Same<void>(containers::ResourceMap_ConstructAlone, map); }
+inline void Resources_Destruct(ResourceMap* map) { return Same<void>(containers::ResourceMap_FreeAll, map); }
+inline void Resources_Clear(ResourceMap* map) { return Same<void>(containers::ResourceMap_Clear, map); }
+inline void Groups_Construct(void* map, const void* order, const void* room) { return Same<void>(containers::StringListMap_Construct, map, order, room); }
+inline void Groups_Destruct(void* map) { return Same<void>(containers::StringListMap_FreeAll, map); }
+inline void Resource_Destruct(Resource* resource) { return Same<void>(definitions::ResourceRecord_Destruct, resource); }
+inline void Resource_Construct(Resource* resource) { return Same<void>(definitions::ResourceRecord_Construct, resource); }
 
 template <class T> T* FindIn(const ResourceMap& map, const Text& id) {
     const auto* const node = map.Find(id);

@@ -6,6 +6,14 @@
 #include "game/screens/face_shared.h"
 #include "game/screens/face_screen.h"
 
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct FilePicture; bool ImageLib_WriteJpeg(const Text* path, const FilePicture* picture, int quality);
+struct Program; Text* SexyAppBase_GetDesktopFolder(Program*, Text* result);
+struct FilePicture; void ImageLib_DestructImage(FilePicture* picture);
+struct FilePicture; FilePicture* ImageLib_ConstructImage(FilePicture* picture);
+}  // namespace pvzre
+
 namespace pvzre {
 ZombatarColours* ZombatarColours_Construct(ZombatarColours* colours, App* app);
 StoneButton* Button_Construct(StoneButton* button, int id);
@@ -15,7 +23,7 @@ void Zombie_ApplyZombatar(Zombie* zombie, App* app, const int* face);
 void Zombie_Draw(Zombie* zombie, Graphics* g);
 
 namespace {
-ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, const Text* name), REG(eax, 0) REG(edi, 1))
+inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
 VARIABLE(Picture*, g_facesGround, 0x72F4EC)
 VARIABLE(Picture*, g_before, 0x72ED34)
 VARIABLE(Picture*, g_beforeOver, 0x72F6E8)
@@ -47,8 +55,8 @@ StoneButton* NewButton(int id, Picture* usual, Picture* over, Picture* down) {
     return button;
 }
 void PutAt(Zombatar* screen, StoneButton* button, int x, int y, Picture* size) {
-    const int height = Picture_Height(size);
-    Place(button, x, y, Picture_Width(size), height);
+    const int height = Image_GetHeight(size);
+    Place(button, x, y, Image_GetWidth(size), height);
     button->parent = screen;
 }
 // The arrows for pages and those for faces: the pictures are the same, the places not.
@@ -57,11 +65,11 @@ StoneButton* NewArrow(int id, Picture* usual, Picture* over) {
     arrow->pictureDisabled = usual;
     return arrow;
 }
-int Above(const Zombatar* screen, Picture* arrow, int away) { return screen->place.height - Picture_Height(arrow) - away; }
-int LeftOfEdge(const Zombatar* screen, int away) { return screen->place.width - Picture_Width(g_after) - away; }
+int Above(const Zombatar* screen, Picture* arrow, int away) { return screen->place.height - Image_GetHeight(arrow) - away; }
+int LeftOfEdge(const Zombatar* screen, int away) { return screen->place.width - Image_GetWidth(g_after) - away; }
 void MakeTabs(Zombatar* screen) {
     constexpr int kLeft = 33, kTop = 103, kOverlap = 3;
-    const int width = Picture_Width(PictureAt(kTabPictures[0].usual)), height = Picture_Height(PictureAt(kTabPictures[0].usual));
+    const int width = Image_GetWidth(PictureAt(kTabPictures[0].usual)), height = Image_GetHeight(PictureAt(kTabPictures[0].usual));
     for (int i = 0; i < kChoices; ++i) {
         const TabPictures& pictures = kTabPictures[i];
         StoneButton* const tab = screen->tabs[i] = NewButton(kFirstTab + i, PictureAt(pictures.usual), PictureAt(pictures.over), PictureAt(pictures.chosen));
@@ -79,7 +87,7 @@ Zombatar* Zombatar_Construct(Zombatar* screen, App* app) {
     SetTable(screen, kScreenTable);
     screen->app = app;
     screen->nameHeld = false;
-    Widget_Resize(screen, 25, 25, Picture_Width(g_facesGround), app->height);
+    Widget_Resize(screen, 25, 25, Image_GetWidth(g_facesGround), app->height);
 
     screen->pageBefore = NewArrow(kPageBefore, g_before, g_beforeOver);
     PutAt(screen, screen->pageBefore, 150, Above(screen, g_before, kAbovePageArrows), g_before);
@@ -143,10 +151,10 @@ REPLACE(0x532360, 4, Zombatar_Delete, ecx, s0)
 
 namespace {
 struct FileImage { void* table; int width, height; std::uint32_t* pixels; };  // of the library that reads and writes pictures
-THIS_AND(0x631FD0, void, ImageLib_ConstructImage, (FileImage* image), )
-THIS_AND(0x632040, void, ImageLib_DestructImage, (FileImage* image), )
-ORIGINAL(0x633640, bool, ImageLib_WriteJpeg, (const Text* path, const FileImage* image, int quality), STACK(2) STACK(1) STACK(0))
-THIS_AND(0x5E1970, Text*, Program_DesktopFolder, (App* app, Text* result), STACK(1))
+inline void ImageLib_ConstructImage(FileImage* image) { return Same<void>(static_cast<FilePicture* (*)(FilePicture*)>(pvzre::ImageLib_ConstructImage), image); }
+inline void ImageLib_DestructImage(FileImage* image) { return Same<void>(static_cast<void (*)(FilePicture*)>(pvzre::ImageLib_DestructImage), image); }
+inline bool ImageLib_WriteJpeg(const Text* path, const FileImage* image, int quality) { return Same<bool>(static_cast<bool (*)(const Text*, const FilePicture*, int)>(pvzre::ImageLib_WriteJpeg), path, image, quality); }
+inline Text* Program_DesktopFolder(App* app, Text* result) { return Same<Text*>(SexyAppBase_GetDesktopFolder, app, result); }
 struct WrittenImage : FileImage {
     WrittenImage() { ImageLib_ConstructImage(this); }
     WrittenImage(const WrittenImage&) = delete;
@@ -157,14 +165,14 @@ struct WrittenImage : FileImage {
 // Under the number of faces the player has made so far.
 void Zombatar_SavePicture(Zombatar* screen) {
     constexpr int kQuality = 40, kGetPixels = 0x7C;
-    const int width = Picture_Width(g_faceSize);
-    PixelImage* const picture = NewEmptyPicture(width, Picture_Height(g_faceSize));
+    const int width = Image_GetWidth(g_faceSize);
+    PixelImage* const picture = NewEmptyPicture(width, Image_GetHeight(g_faceSize));
     PageOn page(picture);
     const int x = 0, y = 0;
     Zombatar_DrawParts(&page, screen->face, &x, &y);
     WrittenImage file;
-    file.width = Picture_Width(reinterpret_cast<Picture*>(picture));
-    file.height = Picture_Height(reinterpret_cast<Picture*>(picture));
+    file.width = Image_GetWidth(reinterpret_cast<Picture*>(picture));
+    file.height = Image_GetHeight(reinterpret_cast<Picture*>(picture));
     file.pixels = CallVirtual<std::uint32_t*>(picture, kGetPixels);
     MadeText folder, path;
     Program_DesktopFolder(g_program, &folder);
@@ -263,12 +271,12 @@ void ZombatarDialog_Update(ZombatarDialog* dialog) {
 REPLACE_VOID(0x535D30, 0, ZombatarDialog_Update, ecx)
 
 void ZombatarDialog_Draw(ZombatarDialog* dialog, Graphics* g) {
-    Paper_Picture(g, g_dialogGround, 0, 0);
+    Graphics_DrawImage(g, g_dialogGround, 0, 0);
     if (dialog->zombie) {
-        const int height = Picture_Height(g_lawnBehind) - 20;
-        const Rect lawn{600, 310, Picture_Width(g_lawnBehind) - 40, height};
+        const int height = Image_GetHeight(g_lawnBehind) - 20;
+        const Rect lawn{600, 310, Image_GetWidth(g_lawnBehind) - 40, height};
         Paper_SetClipRect(g, &lawn);
-        Paper_Picture(g, g_lawnBehind, 600, 300);
+        Graphics_DrawImage(g, g_lawnBehind, 600, 300);
         Paper_ClearClip(g);
         PaperCopy own(g);
         const Zombie& zombie = *dialog->zombie;
@@ -278,12 +286,12 @@ void ZombatarDialog_Draw(ZombatarDialog* dialog, Graphics* g) {
     }
     if (!dialog->screen) return;
     const int x = dialog->screen->place.width + 32, y = dialog->screen->place.y + 90;
-    const int height = Picture_Height(g_faceSize);
-    const Rect room{x + 5, y, Picture_Width(g_faceSize), height};
+    const int height = Image_GetHeight(g_faceSize);
+    const Rect room{x + 5, y, Image_GetWidth(g_faceSize), height};
     Paper_SetClipRect(g, &room);
     Zombatar_DrawParts(g, dialog->screen->face, &x, &y);
     Paper_ClearClip(g);
-    Paper_Picture(g, g_dialogFront, 5, 0);
+    Graphics_DrawImage(g, g_dialogFront, 5, 0);
 }
 REPLACE_VOID(0x535DA0, 4, ZombatarDialog_Draw, ecx, s0)
 

@@ -1,9 +1,10 @@
 // Stretched pictures on a surface, also mirrored: always the nearest pixel, places counted with 16 bits behind the point (re/framework_blits.md, "Stretched"; re/framework_textures.md).
+#include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_stretch.h"
 #include "framework/graphics/blit_surface_sums.h"
 
 namespace pvzre {
-ORIGINAL(0x56D540, void, D3DInterface_StretchBlt, (void* card, Picture* source, const Rect* where, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, bool isFast, bool isMirrored), STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void D3DInterface_StretchBlt(void* card, Picture* source, const Rect* where, const Rect* part, const Rect* clip, const Colour* colour, BlitMode mode, bool isFast, bool isMirrored) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, graphics::PixelImage*, const Rect*, const Rect*, const Rect*, const Colour*, graphics::DrawMode, bool, bool)>(pvzre::graphics::D3DInterface_StretchBlt), card, source, where, part, clip, colour, mode, isFast, isMirrored); }
 bool Card_CopyStretched(SurfacePicture* ground, SurfacePicture* source, const Rect& where, const RectDouble& part);
 MemoryPicture* MemoryImage_ConstructForApp(MemoryPicture* picture, void* app);
 void MemoryImage_Destruct(MemoryPicture* picture);

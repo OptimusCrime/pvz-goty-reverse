@@ -48,16 +48,16 @@ void Button_DrawText(Graphics* g, int x, int y, int width, int height, bool pres
     }
     const float exact = static_cast<float>(static_cast<double>(width - WidthOf(right) - WidthOf(left)) / WidthOf(middle));
     const int pieces = Truncated(exact > 0 ? exact + 0.5 : exact - 0.5);
-    Paper_Picture(g, left, x, y);
+    Graphics_DrawImage(g, left, x, y);
     int at = x + WidthOf(left);
-    for (int i = 0; i < pieces; ++i, at += WidthOf(middle)) Paper_Picture(g, middle, at, y);
-    Paper_Picture(g, right, at, y);
+    for (int i = 0; i < pieces; ++i, at += WidthOf(middle)) Graphics_DrawImage(g, middle, at, y);
+    Graphics_DrawImage(g, right, at, y);
 
-    Paper_SetFont(g, over ? g_stoneFontOver : g_stoneFont);
+    Graphics_SetFont(g, over ? g_stoneFontOver : g_stoneFont);
     const int textX = (width - TextWidth(g_stoneFont, text)) / 2 + x + 1;
     textY += LineIn(g_stoneFont, height) - 4;
-    Paper_SetColour(g, &g_plainWhite);
-    Paper_Write(g, text, textX, textY);
+    Graphics_SetColor(g, &g_plainWhite);
+    Graphics_DrawString(g, text, textX, textY);
 }
 REPLACE_VOID(0x44BF50, 0, Button_DrawText, edi, ecx, eax, s0, s1, s2, s3, s4)
 
@@ -152,7 +152,7 @@ void Button_Draw(Button* record, Graphics* g) {
         else if (button->align == 1) x += button->place.width - TextWidth(button->font, &button->label);
         y += LineIn(button->font, button->place.height);
     }
-    Paper_SetFont(g, button->font);
+    Graphics_SetFont(g, button->font);
     if (!pressed) {
         if (button->isChosen && button->chosen) {
             Show(button, g, button->chosen, button->partDown, 0);
@@ -160,30 +160,30 @@ void Button_Draw(Button* record, Graphics* g) {
             Show(button, g, button->pictureDisabled, button->partDisabled, 0);
         } else if (button->over > 0 && Has(button->pictureOver, button->partOver)) {
             if (Has(button->picture, button->part) && button->over < 1) Show(button, g, button->picture, button->part, 0);
-            Paper_SetColoured(g, 1);
+            Graphics_SetColorizeImages(g, 1);
             const Colour seen{255, 255, 255, Truncated(button->over * 255)};
-            Paper_SetColour(g, &seen);
+            Graphics_SetColor(g, &seen);
             Show(button, g, button->pictureOver, button->partOver, 0);
-            Paper_SetColoured(g, 0);
+            Graphics_SetColorizeImages(g, 0);
         } else if (over && Has(button->pictureOver, button->partOver)) {
             Show(button, g, button->pictureOver, button->partOver, 0);
         } else if (Has(button->picture, button->part)) {
             Show(button, g, button->picture, button->part, 0);
         }
-        Paper_SetColour(g, &button->colours[over ? 1 : 0]);
+        Graphics_SetColor(g, &button->colours[over ? 1 : 0]);
     } else {
         if (Has(button->pictureDown, button->partDown)) Show(button, g, button->pictureDown, button->partDown, 0);
         else if (Has(button->pictureOver, button->partOver)) Show(button, g, button->pictureOver, button->partOver, 1);
         else Show(button, g, button->picture, button->part, 1);
-        Paper_SetColour(g, &button->colours[1]);
+        Graphics_SetColor(g, &button->colours[1]);
         ++x;
         ++y;
     }
-    Paper_Write(g, &button->label, x, y);
+    Graphics_DrawString(g, &button->label, x, y);
     if (over && button->bright) {
-        Paper_SetMode(g, 1);  // added
+        Graphics_SetDrawMode(g, 1);  // added
         Show(button, g, button->bright, button->part, 0);
-        Paper_SetMode(g, 0);
+        Graphics_SetDrawMode(g, 0);
     }
     g->x = static_cast<float>(static_cast<double>(g->x) - button->place.x);
     g->y = static_cast<float>(static_cast<double>(g->y) - button->place.y);
@@ -217,8 +217,8 @@ REPLACE_VOID(0x44C320, 4, ButtonFont_SetFont, ecx, s0)
 void ButtonFont_DrawText(StoneButton* button, Graphics* g, Picture* picture, const Rect* part, int x, int y) {
     x += button->pictureX;
     y += button->pictureY;
-    if (part->width != 0) Paper_PicturePart(g, button->picture, x, y, part);
-    else Paper_Picture(g, picture, x, y);
+    if (part->width != 0) Graphics_DrawImagePart(g, button->picture, x, y, part);
+    else Graphics_DrawImage(g, picture, x, y);
 }
 REPLACE_VOID(0x44C350, 20, ButtonFont_DrawText, ecx, s0, s1, s2, s3, s4)
 

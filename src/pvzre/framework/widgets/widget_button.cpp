@@ -27,9 +27,9 @@ void* FallbackFont(App* app, int size, bool bold) {
     void* room = Library_New(kSystemFont);
     if (!room) return nullptr;
     Text name;
-    Label_FromLetters(&name, g_fallbackFont);
+    String_FromC(&name, g_fallbackFont);
     void* font = SystemFont_Construct(room, app, &name, size, bold, 0, 0, 0);
-    Label_Free(&name);
+    String_Free(&name);
     return font;
 }
 
@@ -44,8 +44,8 @@ REPLACE(0x559D70, 8, ButtonWidget_HaveButtonImage, ecx, s0, s1)
 
 // Either a picture of its own or a part of the normal one.
 void ButtonWidget_DrawButtonImage(ButtonWidget* button, Graphics* paper, Picture* picture, const Rect* part, int x, int y) {
-    if (part->width) Paper_PicturePart(paper, button->picture ? button->picture : picture, x, y, part);
-    else Paper_Picture(paper, picture, x, y);
+    if (part->width) Graphics_DrawImagePart(paper, button->picture ? button->picture : picture, x, y, part);
+    else Graphics_DrawImage(paper, picture, x, y);
 }
 REPLACE_VOID(0x559DB0, 20, ButtonWidget_DrawButtonImage, ecx, s0, s1, s2, s3, s4)
 
@@ -116,51 +116,51 @@ void ButtonWidget_Draw(ButtonWidget* button, Graphics* paper) {
         const int ascent = FontSays(button->font, font_slot::Ascent);
         y = (height + ascent - FontSays(button->font, font_slot::Ascent) / 6 - 1) / 2;
     }
-    Paper_SetFont(paper, button->font);
+    Graphics_SetFont(paper, button->font);
     const auto colour = [button](int index) { return &button->colours.first[index]; };
     if (!button->picture && !button->pictureDown) {
         if (!button->noFrame) {
             const Colour &topLeft = *colour(down ? 2 : 3), &bottomRight = *colour(down ? 3 : 2);
-            Paper_SetColour(paper, colour(5));
-            Paper_Fill(paper, 0, 0, width, height);
-            Paper_SetColour(paper, &topLeft);
-            Paper_Fill(paper, 0, 0, width - 1, 1);
-            Paper_Fill(paper, 0, 0, 1, height - 1);
-            Paper_SetColour(paper, &bottomRight);
-            Paper_Fill(paper, 0, height - 1, width, 1);
-            Paper_Fill(paper, width - 1, 0, 1, height);
-            Paper_SetColour(paper, colour(4));
+            Graphics_SetColor(paper, colour(5));
+            Graphics_FillRect(paper, 0, 0, width, height);
+            Graphics_SetColor(paper, &topLeft);
+            Graphics_FillRect(paper, 0, 0, width - 1, 1);
+            Graphics_FillRect(paper, 0, 0, 1, height - 1);
+            Graphics_SetColor(paper, &bottomRight);
+            Graphics_FillRect(paper, 0, height - 1, width, 1);
+            Graphics_FillRect(paper, width - 1, 0, 1, height);
+            Graphics_SetColor(paper, colour(4));
             if (down) {
-                Paper_Fill(paper, 1, 1, width - 3, 1);
-                Paper_Fill(paper, 1, 1, 1, height - 3);
+                Graphics_FillRect(paper, 1, 1, width - 3, 1);
+                Graphics_FillRect(paper, 1, 1, 1, height - 3);
             } else {
-                Paper_Fill(paper, 1, height - 2, width - 2, 1);
-                Paper_Fill(paper, width - 2, 1, 1, height - 2);
+                Graphics_FillRect(paper, 1, height - 2, width - 2, 1);
+                Graphics_FillRect(paper, width - 2, 1, 1, height - 2);
             }
         }
-        Paper_SetColour(paper, colour(button->mouseOver ? 1 : 0));
-        return Paper_Write(paper, &button->label, x + down, y + down);
+        Graphics_SetColor(paper, colour(button->mouseOver ? 1 : 0));
+        return Graphics_DrawString(paper, &button->label, x + down, y + down);
     }
     const auto have = [button](Picture* picture, const Rect& part) { return ButtonWidget_HaveButtonImage(button, picture, &part); };
     if (down) {
         if (have(button->pictureDown, button->partDown)) DrawPicture(button, paper, button->pictureDown, button->partDown, 0);
         else if (have(button->pictureOver, button->partOver)) DrawPicture(button, paper, button->pictureOver, button->partOver, 1);
         else DrawPicture(button, paper, button->picture, button->part, 1);
-        Paper_SetColour(paper, colour(1));
-        return Paper_Write(paper, &button->label, x + 1, y + 1);
+        Graphics_SetColor(paper, colour(1));
+        return Graphics_DrawString(paper, &button->label, x + 1, y + 1);
     }
     if (button->disabled && have(button->pictureDisabled, button->partDisabled)) DrawPicture(button, paper, button->pictureDisabled, button->partDisabled, 0);
     else if (button->over > 0 && have(button->pictureOver, button->partOver)) {
         if (have(button->picture, button->part) && button->over < 1) DrawPicture(button, paper, button->picture, button->part, 0);
         const Colour seen = Seen(button->over);
-        Paper_SetColoured(paper, true);
-        Paper_SetColour(paper, &seen);
+        Graphics_SetColorizeImages(paper, true);
+        Graphics_SetColor(paper, &seen);
         DrawPicture(button, paper, button->pictureOver, button->partOver, 0);
-        Paper_SetColoured(paper, false);
+        Graphics_SetColorizeImages(paper, false);
     } else if ((button->mouseOver || button->pressed) && have(button->pictureOver, button->partOver)) DrawPicture(button, paper, button->pictureOver, button->partOver, 0);
     else if (have(button->picture, button->part)) DrawPicture(button, paper, button->picture, button->part, 0);
-    Paper_SetColour(paper, colour(button->mouseOver ? 1 : 0));
-    Paper_Write(paper, &button->label, x, y);
+    Graphics_SetColor(paper, colour(button->mouseOver ? 1 : 0));
+    Graphics_DrawString(paper, &button->label, x, y);
 }
 REPLACE_VOID(0x559E20, 4, ButtonWidget_Draw, ecx, s0)
 
@@ -175,7 +175,7 @@ void DialogButton_Draw(DialogButton* button, Graphics* paper) {
         const Rect place = whole();
         Paper_BoxPart(paper, &part, &place, button->box);
     };
-    const auto push = [&](int way) { if (down) Paper_Move(paper, way * button->pushedX, way * button->pushedY); };
+    const auto push = [&](int way) { if (down) Graphics_Translate(paper, way * button->pushedX, way * button->pushedY); };
     if (!button->part.width) {
         push(1);
         const Rect place = whole();
@@ -186,20 +186,20 @@ void DialogButton_Draw(DialogButton* button, Graphics* paper) {
         else if (button->over > 0) {
             if (button->over < 1) box(button->part);
             const Colour colour = Seen(button->over);
-            Paper_SetColoured(paper, true);
-            Paper_SetColour(paper, &colour);
+            Graphics_SetColorizeImages(paper, true);
+            Graphics_SetColor(paper, &colour);
             box(button->partOver);
-            Paper_SetColoured(paper, false);
+            Graphics_SetColorizeImages(paper, false);
         } else box(button->mouseOver ? button->partOver : button->part);
         push(1);
     }
     if (button->font) {
-        Paper_SetFont(paper, button->font);
-        Paper_SetColour(paper, &button->colours.first[button->mouseOver ? 1 : 0]);
+        Graphics_SetFont(paper, button->font);
+        Graphics_SetColor(paper, &button->colours.first[button->mouseOver ? 1 : 0]);
         const int x = (whole().width - TextWidth(button->font, &button->label)) / 2;
         const int ascent = FontSays(button->font, font_slot::Ascent), above = FontSays(button->font, font_slot::AboveLetters);
         const int y = (whole().height + ascent - above - FontSays(button->font, font_slot::Ascent) / 6 - 1) / 2;
-        Paper_Write(paper, &button->label, x + button->textX, y + button->textY);
+        Graphics_DrawString(paper, &button->label, x + button->textX, y + button->textY);
     }
     push(-1);
 }
@@ -208,10 +208,10 @@ REPLACE_VOID(0x55CC20, 4, DialogButton_Draw, ecx, s0)
 void HyperlinkWidget_Draw(Hyperlink* link, Graphics* paper) {
     if (!link->font) link->font = FallbackFont(link->manager->app, 10, false);
     const int x = (link->place.width - TextWidth(link->font, &link->label)) / 2, y = (FontSays(link->font, font_slot::Ascent) + link->place.height) / 2 - 1;
-    Paper_SetColour(paper, link->mouseOver ? &link->colourOver : &link->colour);
-    Paper_SetFont(paper, link->font);
-    Paper_Write(paper, &link->label, x, y);
-    for (int i = 0; i < link->lineHeight; ++i) Paper_Fill(paper, x, y + link->lineBelow + i, TextWidth(link->font, &link->label), 1);
+    Graphics_SetColor(paper, link->mouseOver ? &link->colourOver : &link->colour);
+    Graphics_SetFont(paper, link->font);
+    Graphics_DrawString(paper, &link->label, x, y);
+    for (int i = 0; i < link->lineHeight; ++i) Graphics_FillRect(paper, x, y + link->lineBelow + i, TextWidth(link->font, &link->label), 1);
 }
 REPLACE_VOID(0x555C70, 4, HyperlinkWidget_Draw, ecx, s0)
 
@@ -243,18 +243,18 @@ REPLACE_VOID(0x559A00, 16, Checkbox_MouseDown, ecx, s0, s1, s2, s3)
 // Two pictures, two parts of one, or none: then a cross in a box.
 void Checkbox_Draw(Checkbox* box, Graphics* paper) {
     const bool checked = box->checked;
-    if (!box->partChecked.width && box->picture && box->pictureChecked) return Paper_Picture(paper, checked ? box->pictureChecked : box->picture, 0, 0);
-    if (box->partChecked.width && box->picture) return Paper_PicturePart(paper, box->picture, 0, 0, checked ? &box->partChecked : &box->partFree);
+    if (!box->partChecked.width && box->picture && box->pictureChecked) return Graphics_DrawImage(paper, checked ? box->pictureChecked : box->picture, 0, 0);
+    if (box->partChecked.width && box->picture) return Graphics_DrawImagePart(paper, box->picture, 0, 0, checked ? &box->partChecked : &box->partFree);
     if (box->picture || box->pictureChecked) return;
     const int width = box->place.width, height = box->place.height;
-    Paper_SetColour(paper, &box->frame);
-    Paper_Fill(paper, 0, 0, width, height);
-    Paper_SetColour(paper, &box->ground);
-    Paper_Fill(paper, 1, 1, width - 2, height - 2);
+    Graphics_SetColor(paper, &box->frame);
+    Graphics_FillRect(paper, 0, 0, width, height);
+    Graphics_SetColor(paper, &box->ground);
+    Graphics_FillRect(paper, 1, 1, width - 2, height - 2);
     if (!checked) return;
-    Paper_SetColour(paper, &box->tick);
-    Paper_Line(paper, 1, 1, width - 2, height - 2);
-    Paper_Line(paper, width - 1, 1, 1, height - 2);
+    Graphics_SetColor(paper, &box->tick);
+    Graphics_DrawLine(paper, 1, 1, width - 2, height - 2);
+    Graphics_DrawLine(paper, width - 1, 1, 1, height - 2);
 }
 REPLACE_VOID(0x559830, 4, Checkbox_Draw, ecx, s0)
 }  // namespace pvzre

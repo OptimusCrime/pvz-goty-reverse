@@ -61,11 +61,11 @@ Text* String_EncodeUrl(Text* result, const Text* text) {
         const char letter = Letters(*text)[i];
         switch (letter) {
             case '\t': case '\n': case '\r': case ' ': case '%': case '&': case '+': case '?':
-                String_InsertLetters(&made, Length(made), 1, '%');
-                String_InsertLetters(&made, Length(made), 1, kDigits[letter >> 4 & 0xF]);
-                String_InsertLetters(&made, Length(made), 1, kDigits[letter & 0xF]);
+                String_InsertRepeated(&made, Length(made), 1, '%');
+                String_InsertRepeated(&made, Length(made), 1, kDigits[letter >> 4 & 0xF]);
+                String_InsertRepeated(&made, Length(made), 1, kDigits[letter & 0xF]);
                 break;
-            default: String_InsertLetters(&made, Length(made), 1, letter);
+            default: String_InsertRepeated(&made, Length(made), 1, letter);
         }
     }
     return String_Copy(result, &made);
@@ -89,7 +89,7 @@ Text* String_DecodeXml(Text* result, const Text* text) {
                 int number = letter;
                 if (Letters(name)[1] == 'x') {
                     LocalText digits([&](Text* t) { String_Part(t, &name, 2, kWhole); });
-                    String_ToInteger(GivenText([&](Text* t) { String_ConcatCText(t, "0x", &digits); }), &number);
+                    String_ToInteger(GivenText([&](Text* t) { String_ConcatLetters(t, "0x", &digits); }), &number);
                 } else String_ToInteger(GivenText([&](Text* t) { String_Part(t, &name, 1, kWhole); }), &number);
                 letter = static_cast<char>(number);
             }
@@ -117,7 +117,7 @@ WideText* WideString_DecodeXml(WideText* result, const WideText* text) {
                 WideText digits;  // handed over: freed by the reader of the number
                 if (Letters(name)[1] == u'x') {
                     LocalWideText part([&](WideText* t) { WideString_Part(&name, t, 2, kWhole); });
-                    WideString_ConcatCText(&digits, u"0x", &part);
+                    WideString_ConcatText(&digits, u"0x", &part);
                     WideString_ToInteger(digits, &number);
                 } else {
                     WideString_Part(&name, &digits, 1, kWhole);

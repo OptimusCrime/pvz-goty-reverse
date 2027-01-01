@@ -4,10 +4,15 @@
 #include <climits>
 #include <cstring>
 
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/directdraw_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+
+namespace pvzre {  // written elsewhere
+struct Ratio; void Ratio_Set(Ratio* ratio, int over, int under);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 void DDInterface_CleanUp(DDInterface* drawing);
@@ -27,8 +32,7 @@ enum class Words : std::uintptr_t {
 };
 const char* Letters(Words words) { return GameText(static_cast<std::uint32_t>(words)); }
 
-THIS_AND(0x612320, void, Ratio_Set, (Proportion* proportion, int across, int down), STACK(2) STACK(1))
-THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
+inline void Ratio_Set(Proportion* proportion, int across, int down) { return Same<void>(static_cast<void (*)(Ratio*, int, int)>(pvzre::Ratio_Set), proportion, across, down); }
 void Tell(Words words, int width, int height, const Proportion& proportion) { Debug_Print(Letters(words), width, height, proportion.across, proportion.down); }
 
 bool Fails(DDInterface* drawing, int answer, Words what) { return DDInterface_SetErrorText(drawing, answer, Letters(what)); }
@@ -256,7 +260,7 @@ DrawingStart DDInterface_Init(DDInterface* drawing, void* window, bool inWindow)
     if (drawing->primary && !ReadColours(drawing)) return DrawingStart::WrongColours;
     DDInterface_SetVideoOnlyDraw(drawing, drawing->drawsInVideo);
     if (drawing->usesCard && !D3DInterface_InitFromDirectDraw(drawing->card, drawing)) {
-        String_AssignLetters(&drawing->error, Letters(Words::NoCard));
+        String_AssignC(&drawing->error, Letters(Words::NoCard));
         String_AppendString(&drawing->error, &g_lastError);
         return DrawingStart::NoCard;
     }

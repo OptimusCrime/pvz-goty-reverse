@@ -58,22 +58,22 @@ REPLACE_VOID(0x54DCA0, 8, WidgetContainer_UpdateAllF, ecx, s0, s1)
 void WidgetContainer_DrawAll(Widget* widget, RoundFlags* flags, Graphics* paper) {
     if (widget->overlayOrder > widget->manager->firstOverlay) WidgetManager_DrawOverlays(widget->manager, widget->overlayOrder);
     const OwnFlags own(flags, widget->flagChange);
-    if (widget->cutsToSize && flags->Now() & kFlagCut) Paper_Cut(paper, 0, 0, widget->place.width, widget->place.height);
+    if (widget->cutsToSize && flags->Now() & kFlagCut) Graphics_ClipRect(paper, 0, 0, widget->place.width, widget->place.height);
     if (!widget->children.count) {
         if (flags->Now() & kFlagDraw) CallVirtual<void>(widget, slot::Draw, paper);
         return;
     }
     if (flags->Now() & kFlagDraw) {
-        Paper_Push(paper);
+        Graphics_PushState(paper);
         CallVirtual<void>(widget, slot::Draw, paper);
-        Paper_Pop(paper);
+        Graphics_PopState(paper);
     }
     for (Node* node = widget->children.First(); node != widget->children.end; node = node->next) {
         Widget* child = node->value;
         if (!child->visible) continue;
         if (child == widget->manager->modal) flags->reachedModal = true;
         PaperCopy moved(paper);
-        Paper_Move(&moved, child->place.x, child->place.y);
+        Graphics_Translate(&moved, child->place.x, child->place.y);
         CallVirtual<void>(child, slot::DrawAll, flags, static_cast<Graphics*>(&moved));
         child->marked = false;
     }
@@ -127,10 +127,10 @@ void WidgetManager_DrawOverlays(WidgetManager* manager, int upTo) {
                 continue;
             }
             PaperCopy paper(manager->drawingOn);
-            Paper_Move(&paper, -manager->canvas.x, -manager->canvas.y);
-            Paper_Move(&paper, widget->place.x, widget->place.y);
-            Paper_SetFastStretch(&paper, !paper.Flag(kDrawnByCard));
-            Paper_SetSmooth(&paper, paper.Flag(kDrawnByCard));
+            Graphics_Translate(&paper, -manager->canvas.x, -manager->canvas.y);
+            Graphics_Translate(&paper, widget->place.x, widget->place.y);
+            Graphics_SetFastStretch(&paper, !paper.Flag(kDrawnByCard));
+            Graphics_SetLinearBlend(&paper, paper.Flag(kDrawnByCard));
             CallVirtual<void>(widget, slot::DrawOverlayOf, static_cast<Graphics*>(&paper), order);
             manager->overlays.first[i].widget = nullptr;
         }
@@ -161,16 +161,16 @@ bool WidgetManager_Draw(WidgetManager* manager) {
     const bool locked = picture && CallVirtual<bool>(picture, kLock);
     if (marked > 0) {
         PaperCopy moved(static_cast<const Graphics*>(&screen));
-        Paper_Move(&moved, -manager->canvas.x, -manager->canvas.y);
+        Graphics_Translate(&moved, -manager->canvas.x, -manager->canvas.y);
         const bool byCard = Program_DrawsByCard(manager->app);
         for (auto* node = children.First(); node != children.end; node = node->next) {
             Widget* widget = node->value;
             if (widget == manager->root.manager->modal) flags.reachedModal = true;
             if (!widget->marked || !widget->visible) continue;
             PaperCopy paper(static_cast<const Graphics*>(&moved));
-            Paper_SetFastStretch(&paper, !byCard);
-            Paper_SetSmooth(&paper, byCard);
-            Paper_Move(&paper, widget->place.x, widget->place.y);
+            Graphics_SetFastStretch(&paper, !byCard);
+            Graphics_SetLinearBlend(&paper, byCard);
+            Graphics_Translate(&paper, widget->place.x, widget->place.y);
             CallVirtual<void>(widget, slot::DrawAll, &flags, static_cast<Graphics*>(&paper));
             drawn = true;
             widget->marked = false;

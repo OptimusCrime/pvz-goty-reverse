@@ -1,4 +1,5 @@
 // What all widgets have in common when they are made, and how each kind goes: its own things first, then those of the kind below it.
+#include "framework/containers/container_functions.h"
 #include "framework/library.h"
 #include "framework/widgets/widget_rows.h"
 
@@ -7,7 +8,7 @@ void EditWidget_ClearWidthCheckFonts(Edit* edit);
 void WidgetContainer_AddWidget(Widget* container, Widget* child);
 void WidgetContainer_RemoveWidget(Widget* container, Widget* child);
 Scrollbutton* ScrollbuttonWidget_Construct(Scrollbutton* button, int id, void* listener, int arrow);
-ORIGINAL(0x529580, void, ListLines_Destruct, (Row<Text>* lines), REG(esi, 0))
+inline void ListLines_Destruct(Row<Text>* lines) { return Same<void>(containers::StringVector_Destruct, lines); }
 
 namespace {
 struct WidthFont { void* font; int width; };
@@ -115,7 +116,7 @@ REPLACE(0x5514B0, 4, Slider_Delete, ecx, s0)
 void ButtonWidget_Destruct(ButtonWidget* button) {
     SetTable(button, 0x6FC38C);
     DeleteObject(button->font);
-    Label_Free(&button->label);
+    String_Free(&button->label);
     Widget_Destruct(button);
 }
 REPLACE_VOID(0x559C20, 0, ButtonWidget_Destruct, ecx)
@@ -238,10 +239,10 @@ void EditWidget_Destruct(Edit* edit) {
     SetTable(edit, 0x6FCC54);
     DeleteObject(edit->font);
     EditWidget_ClearWidthCheckFonts(edit);
-    Label_Free(&whole->textBefore);
+    String_Free(&whole->textBefore);
     Chain_Destruct(WidthFonts(edit));
-    Label_Free(&edit->dots);
-    Label_Free(&edit->text);
+    String_Free(&edit->dots);
+    String_Free(&edit->text);
     Widget_Destruct(edit);
 }
 REPLACE_VOID(0x556070, 0, EditWidget_Destruct, ecx)

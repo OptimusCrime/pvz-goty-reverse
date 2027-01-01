@@ -1,13 +1,10 @@
 // The picture of the level: everything on the board by its order (re/board.md, re/board_life.md), what the hand holds, the button of the wheelbarrow.
 #include "game_data.h"
 #include "game/board/board_drawing.h"
+#include "game/drawing/draw_rows.h"
 #include "game/drawing/draw_shared.h"
 
 namespace pvzre {
-struct DrawRow { int kind; int order; void* what; };
-using DrawnBefore = bool (*)(const DrawRow*, const DrawRow*);
-struct DrawRange { DrawRow* first; DrawRow* last; };
-
 bool Board_HitTest(Board* board, int x, int y, Hit* hit);
 bool Board_NextParticleSystem(Board* board, Particles** at);
 bool Board_NextTrailEffect420740(Board* board, Animation** at);
@@ -40,9 +37,6 @@ void Zombie_DrawBungeeTarget(Zombie* zombie, Graphics* g);
 void Zombie_DrawShadow(Zombie* zombie, Graphics* g);
 void ZenGarden_DrawSnailSpeech(GridItem* snail, Graphics* g);
 void DrawList_AddBoss(DrawRow* rows, Board* board, int* count, Zombie* boss);
-ORIGINAL(0x4225D0, void, DrawList_Part, (DrawRange* middle, DrawRow* first, DrawRow* last, DrawnBefore before), STACK(3) STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x422960, void, DrawList_MakeHeap, (DrawRow* first, DrawRow* last, DrawnBefore before), STACK(2) REG(eax, 1) REG(ecx, 0))
-ORIGINAL(0x4229D0, void, DrawList_SortHeap, (DrawRow* first, DrawRow* last, DrawnBefore before), STACK(2) REG(eax, 0) REG(ecx, 1))
 // By order, then by where the thing lies in memory.
 bool DrawRow_IsBefore(const DrawRow* row, const DrawRow* other) {
     if (row->order != other->order) return row->order < other->order;
@@ -177,12 +171,12 @@ REPLACE_VOID(0x422A60, 0, Board_SortDrawList2, s0, s1, s2)
 void Board_SortDrawList(DrawRow* first, DrawRow* last, int patience, DrawnBefore before) {
     while (last - first > kFewRows) {
         if (patience <= 0) {
-            DrawList_MakeHeap(first, last, before);
-            DrawList_SortHeap(first, last, before);
+            containers::Rows_MakeHeap(first, last, before);
+            containers::Rows_SortHeap(first, last, before);
             return;
         }
         DrawRange middle;
-        DrawList_Part(&middle, first, last, before);
+        containers::Rows_Part(&middle, first, last, before);
         patience = patience / 2 + patience / 2 / 2;
         if (middle.first - first < last - middle.last) {
             Board_SortDrawList(first, middle.first, patience, before);

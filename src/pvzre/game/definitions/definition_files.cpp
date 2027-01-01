@@ -1,4 +1,5 @@
 // Compiled files: found, read whole, unpacked and checked. A number over all tables of fields tells whether file and program are of the same version (re/file_formats.md, "Compiled files").
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/file_libraries.h"
@@ -6,12 +7,14 @@
 #include "game/definitions/definition_shared.h"
 #include "game/effects/particle_shared.h"
 
+namespace pvzre {  // written elsewhere
+struct ArchiveFile; ArchiveFile* Pak_FileOpen447f90(const char* name);
+void* Pak_Interface();
+}  // namespace pvzre
+
 namespace pvzre {
 namespace definitions {
-ORIGINAL(0x447F20, void*, Pak_Interface, (), REG(eax, 0))
-ORIGINAL(0x447F90, struct PackedFile*, Pak_FileOpen, (const char* path), REG(eax, 0))
-ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x4498A0, Text*, String_ConcatBehind, (Text* result, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
+inline struct PackedFile* Pak_FileOpen(const char* path) { return Same<struct PackedFile*>(Pak_FileOpen447f90, path); }
 
 struct PackedFile { void* archive; int place; void* own; };  // own: a file beside the archive
 namespace {
@@ -135,7 +138,7 @@ REPLACE(0x448B10, 0, Compiled_ReadFile, eax, s0, s1)
 
 Text* Compiled_FileName(Text* result, const Text* name) {
     OwnText path;
-    String_ConcatBehind(&path, "compiled\\", name);
+    String_ConcatLetters(&path, "compiled\\", name);
     return String_Concat(result, &path, ".compiled");
 }
 REPLACE(0x448D20, 0, Compiled_FileName, ebx, s0)

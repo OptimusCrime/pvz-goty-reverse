@@ -3,15 +3,19 @@
 #include "game/saving/save_players.h"
 #include "game/screens/menu_shared.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; void SexyApp_WriteToRegistry(Program* program);
+}  // namespace pvzre
+
 namespace pvzre {
 bool App_IsFirstAdventure(App* app);
 Text* Level_FormatName(Text* result, int level);
 Player* Player_New(PlayerList* list, const Text* name);
 struct Program; struct Text; bool SexyAppBase_RegistryWriteString(Program* program, const Text* name, const Text* value);
-inline bool App_RegistryWriteText(App* app, const Text* name, const Text* value) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, const Text*)>(pvzre::SexyAppBase_RegistryWriteString), app, name, value); }
+inline bool App_RegistryWriteText(App* app, const Text* name, const Text* value) { return Same<bool>(SexyAppBase_RegistryWriteString, app, name, value); }
 struct Program; struct Text; bool SexyAppBase_RegistryReadString(Program* program, const Text* name, Text* value);
-inline bool App_RegistryReadText(App* app, const Text* name, Text* value) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, Text*)>(pvzre::SexyAppBase_RegistryReadString), app, name, value); }
-ORIGINAL(0x6395C0, void, App_FrameworkWriteRegistry, (App* app), REG(ecx, 0))
+inline bool App_RegistryReadText(App* app, const Text* name, Text* value) { return Same<bool>(SexyAppBase_RegistryReadString, app, name, value); }
+inline void App_FrameworkWriteRegistry(App* app) { return Same<void>(SexyApp_WriteToRegistry, app); }
 
 namespace {
 const char* const kLastPlayer = "CurUser";
@@ -45,7 +49,7 @@ void GameApp_ReadRegistry(App* app) {
 REPLACE_VOID(0x457FF0, 0, GameApp_ReadRegistry, ecx)
 
 Text* App_DescribeState(Text* result) {
-    const auto say = [result](const char* words) { String_FromLetters(result, words); return result; };
+    const auto say = [result](const char* words) { String_FromC(result, words); return result; };
     App* const app = g_app;
     if (!app) return say(GameText(0x6F1950));
     switch (app->state) {

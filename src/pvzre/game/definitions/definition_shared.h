@@ -4,6 +4,7 @@
 #include <cstring>
 #include <initializer_list>
 
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/effects/animation_shared.h"
@@ -27,7 +28,6 @@ enum PictureUseFlag { kDrawnRepeated = 0x1, kNamedByDefinition = 0x1000 };
 struct DefinitionFile { int kind; const char* name; };
 using Stream = const char*;  // how far an unpacked file has been read
 
-ORIGINAL(0x405DD0, void, String_AssignLetters, (Text* text, const char* letters, int length), STACK(2) STACK(1) REG(ecx, 0))
 
 inline const RecordLayout& g_particleLayout = GameVariable<const RecordLayout>(0x725964);
 inline const RecordLayout& g_trailLayout = GameVariable<const RecordLayout>(0x723A24);

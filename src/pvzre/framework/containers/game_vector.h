@@ -171,4 +171,11 @@ private:
     };
     void Cut(T* end) { DestroyRange(end, behind); behind = end; }
 };
+// A place in a list, map or row from its two halves, as callers outside of containers/ hold them with types of their own.
+template <class Place> Place PlaceAt(const void* owner, const void* at) {
+    Place place;
+    place.proxy = static_cast<decltype(place.proxy)>(const_cast<void*>(owner));
+    place.at = static_cast<decltype(place.at)>(const_cast<void*>(at));
+    return place;
+}
 }  // namespace pvzre::containers

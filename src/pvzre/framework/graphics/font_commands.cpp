@@ -1,9 +1,31 @@
 // The commands a font's description is made of (re/framework_fonts.md, "Commands").
 #include <iterator>
 
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+
+namespace pvzre {  // written elsewhere
+bool String_ToInteger(Text text, int* value);
+Text* String_CopyForPath(Text* result, const Text* text);
+Text* File_GetPathFrom(Text* result, const Text* path, const Text* folder);
+Text* File_GetFolder(Text* result, const Text* path, bool withSlash);
+struct ListElement; void ListDataElement_Destruct(ListElement* list);
+struct ListElement; ListElement* ListDataElement_Construct(ListElement* list);
+struct SingleElement; SingleElement* SingleDataElement_ConstructText(SingleElement* element, const Text* text);
+struct CommandParser; struct DataElement; struct ListElement; bool DescParser_DataToList(CommandParser* parser, const DataElement* element, ListElement* list);
+struct CommandParser; struct DataElement; namespace misc { template <class T> struct Row; }
+bool DescParser_DataToStringVector(CommandParser* parser, const DataElement* element, misc::Row<Text>* texts);
+bool DescParser_DataToIntVector(CommandParser* parser, const DataElement* element, misc::Row<int>* numbers);
+bool DescParser_DataToDoubleVector(CommandParser* parser, const DataElement* element, misc::Row<double>* numbers);
+struct CommandParser; struct SingleElement; bool DescParser_DataToInt(CommandParser* parser, const SingleElement* element, int* number);
+struct CommandParser; struct SingleElement; bool DescParser_DataToString(CommandParser* parser, const SingleElement* element, Text* text);
+struct CommandParser; struct ListElement; bool DescParser_Dereference(CommandParser* parser, const ListElement* from, ListElement* to);
+struct CommandParser; bool DescParser_IsImmediate(CommandParser*, const Text* word);
+Text* File_GetFullPath(Text* result, const Text* path);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -13,37 +35,31 @@ struct LetterPair { char from, to; };
 struct LetterNumber { char letter; int number; };
 
 // The text is given up: the function frees it.
-ORIGINAL(0x605D30, bool, String_ToInteger, (Text text, int* number), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) STACK(0))
-THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
-ORIGINAL(0x606CA0, Text*, File_GetFolder, (Text* folder, const Text* file, bool withStroke), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x605BF0, Text*, String_CopyForPath, (Text* path, const Text* from), STACK(1) STACK(0))
-ORIGINAL(0x606670, Text*, File_GetPathFrom, (Text* path, const Text* file, const Text* folder), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x6065E0, Text*, File_GetFullPath, (Text* path, const Text* file), STACK(1) STACK(0))
 
-ORIGINAL(0x610490, bool, Parser_IsImmediate, (FontData* data, const Text* text), STACK(1) REG(ecx, 0))
-THIS_AND(0x6106C0, bool, Parser_Dereference, (FontData* data, const Element* element, Element* result), STACK(2) STACK(1))
-THIS_AND(0x610EF0, bool, Parser_DataToText, (FontData* data, const Element* element, Text* text), STACK(2) STACK(1))
-THIS_AND(0x611070, bool, Parser_DataToInt, (FontData* data, const Element* element, int* number), STACK(2) STACK(1))
-THIS_AND(0x611160, bool, Parser_DataToTexts, (FontData* data, const Element* element, Row<Text>* texts), STACK(2) STACK(1))
-THIS_AND(0x611530, bool, Parser_DataToList, (FontData* data, const Element* element, Element* list), STACK(2) STACK(1))
-THIS_AND(0x6115A0, bool, Parser_DataToInts, (FontData* data, const Element* element, Row<int>* numbers), STACK(2) STACK(1))
-THIS_AND(0x6116D0, bool, Parser_DataToDoubles, (FontData* data, const Element* element, Row<double>* numbers), STACK(2) STACK(1))
+inline bool Parser_IsImmediate(FontData* data, const Text* text) { return Same<bool>(DescParser_IsImmediate, data, text); }
+inline bool Parser_Dereference(FontData* data, const Element* element, Element* result) { return Same<bool>(DescParser_Dereference, data, element, result); }
+inline bool Parser_DataToText(FontData* data, const Element* element, Text* text) { return Same<bool>(DescParser_DataToString, data, element, text); }
+inline bool Parser_DataToInt(FontData* data, const Element* element, int* number) { return Same<bool>(DescParser_DataToInt, data, element, number); }
+inline bool Parser_DataToTexts(FontData* data, const Element* element, Row<Text>* texts) { return Same<bool>(DescParser_DataToStringVector, data, element, texts); }
+inline bool Parser_DataToList(FontData* data, const Element* element, Element* list) { return Same<bool>(DescParser_DataToList, data, element, list); }
+inline bool Parser_DataToInts(FontData* data, const Element* element, Row<int>* numbers) { return Same<bool>(DescParser_DataToIntVector, data, element, numbers); }
+inline bool Parser_DataToDoubles(FontData* data, const Element* element, Row<double>* numbers) { return Same<bool>(DescParser_DataToDoubleVector, data, element, numbers); }
 
-THIS_AND(0x60FB10, Element*, TextElement_Construct, (void* room, const Text* text), STACK(1))
-THIS_AND(0x60FD10, Element*, ListElement_Construct, (void* room), )
-THIS_AND(0x60FDC0, void, ListElement_Destruct, (Element* element), )
-THIS_AND(0x5BD240, void, Elements_AddLast, (Row<Element*>* row, Element* const* element), STACK(1))
-THIS_AND(0x55D530, void, Ints_Construct, (Row<int>* row), )
-ORIGINAL(0x446830, void, Ints_Free, (Row<int>* row), REG(esi, 0))
-THIS_AND(0x55D380, void, Doubles_Construct, (Row<double>* row), )
-THIS_AND(0x5BEC00, void, Doubles_Free, (Row<double>* row), )
+inline Element* TextElement_Construct(void* room, const Text* text) { return Same<Element*>(SingleDataElement_ConstructText, room, text); }
+inline Element* ListElement_Construct(void* room) { return Same<Element*>(ListDataElement_Construct, room); }
+inline void ListElement_Destruct(Element* element) { return Same<void>(ListDataElement_Destruct, element); }
+inline void Elements_AddLast(Row<Element*>* row, Element* const* element) { return Same<void>(containers::AddressVector_AddLast, row, element); }
+inline void Ints_Construct(Row<int>* row) { return Same<void>(containers::IntVector_Construct, row); }
+inline void Ints_Free(Row<int>* row) { return Same<void>(containers::AddressVector_FreeAll, row); }
+inline void Doubles_Construct(Row<double>* row) { return Same<void>(containers::OverlayVector_Construct, row); }
+inline void Doubles_Free(Row<double>* row) { return Same<void>(containers::DoubleVector_Destruct, row); }
 
-THIS_AND(0x5E3970, void, Defines_Find, (void* map, TreePlace<DefineMap::Node>* found, const Text* name), STACK(2) STACK(1))
-THIS_AND(0x5BD320, void, Defines_Erase, (void* map, TreePlace<DefineMap::Node>* after, void* owner, DefineMap::Node* node), STACK(3) STACK(2) STACK(1))
-THIS_AND(0x5BE640, void, Defines_Add, (void* map, TreeAdded<DefineMap::Node>* added, const NamedElement* element), STACK(2) STACK(1))
-THIS_AND(0x5BE1D0, void, Mapped_Add, (FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair), STACK(2) STACK(1))
-THIS_AND(0x5BD8E0, void, Kerning_Add, (Tree<char, int>* map, TreeAdded<Tree<char, int>::Node>* added, const LetterNumber* distance), STACK(2) STACK(1))
-THIS_AND(0x5BDBE0, void, Settings_Add, (Tree<int, int>* map, TreeAdded<Tree<int, int>::Node>* added, const NamedText* setting), STACK(2) STACK(1))
+inline void Defines_Find(void* map, TreePlace<DefineMap::Node>* found, const Text* name) { return Same<void>(containers::StringIntMap_Find, map, found, name); }
+inline void Defines_Erase(void* map, TreePlace<DefineMap::Node>* after, void* owner, DefineMap::Node* node) { pvzre::containers::StringIntMap_Erase(reinterpret_cast<containers::StringIntMap*>(map), reinterpret_cast<containers::StringIntMap::Place*>(after), containers::PlaceAt<containers::StringIntMap::Place>(owner, node)); }
+inline void Defines_Add(void* map, TreeAdded<DefineMap::Node>* added, const NamedElement* element) { return Same<void>(containers::StringIntMap_Add, map, added, element); }
+inline void Mapped_Add(FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair) { return Same<void>(containers::LetterMap_Add, map, added, pair); }
+inline void Kerning_Add(Tree<char, int>* map, TreeAdded<Tree<char, int>::Node>* added, const LetterNumber* distance) { return Same<void>(containers::KerningMap_Add, map, added, distance); }
+inline void Settings_Add(Tree<int, int>* map, TreeAdded<Tree<int, int>::Node>* added, const NamedText* setting) { return Same<void>(containers::StringMap_Add, map, added, setting); }
 
 struct OwnTexts : Row<Text> {
     OwnTexts() { Texts_Construct(this); }

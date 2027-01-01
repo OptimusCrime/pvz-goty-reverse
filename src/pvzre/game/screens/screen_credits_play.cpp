@@ -24,9 +24,9 @@ Animation* Reanim_FindInside(Animation* animation, int kind);
 Animation* Reanim_AddToPool(Pool<Animation>* pool, int kind, float x, float y, int drawOrder);
 Animation* App_AddReanim(App* app, float x, float y, int order, int kind);
 struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
-inline double CreditTimer_GetDuration(void* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
+inline double CreditTimer_GetDuration(void* timer) { return Same<double>(PerfTimer_GetDuration, timer); }
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
-inline void CreditTimer_Start(void* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
+inline void CreditTimer_Start(void* timer) { return Same<void>(PerfTimer_Start, timer); }
 void Credits_LoadStep(CreditScreen* screen);
 void Credits_Update(CreditScreen* screen);
 

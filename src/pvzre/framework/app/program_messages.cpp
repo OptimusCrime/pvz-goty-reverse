@@ -1,4 +1,5 @@
 // The messages Windows has sent, one after the other: written down in a recording and passed on to the windows of the game (re/framework_input.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "replay/seams.h"
 #include "framework/app/program_shared.h"
@@ -19,16 +20,16 @@ struct WidgetManager; bool WidgetManager_KeyChar(WidgetManager* manager, char le
 struct WidgetManager; void WidgetManager_RemapPointer(WidgetManager* manager, int* x, int* y);
 namespace {
 using Queue = Ring<WindowsMessage>;
-ORIGINAL(0x5E5F10, void*, Queue_Remove, (Queue* queue, void* result, void* owner, RingNode<WindowsMessage>* node), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-inline bool Mouse_Down(WindowManager* windows, int x, int y, int button) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int, int)>(pvzre::WidgetManager_MouseDown), windows, x, y, button); }
-inline bool Mouse_Up(WindowManager* windows, int x, int y, int button) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int, int)>(pvzre::WidgetManager_MouseUp), windows, x, y, button); }
-inline bool Mouse_Move(WindowManager* windows, int x, int y) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int)>(pvzre::WidgetManager_MouseMove), windows, x, y); }
-inline bool Mouse_Leaves(WindowManager* windows, int x, int y) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int, int)>(pvzre::WidgetManager_PointerLeft), windows, x, y); }
-inline void Mouse_Wheel(WindowManager* windows, int steps) { return Same<void>(static_cast<void (*)(WidgetManager*, int)>(pvzre::WidgetManager_MouseWheel), windows, steps); }
-inline bool Key_Down(WindowManager* windows, int key) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int)>(pvzre::WidgetManager_KeyDown), windows, key); }
-inline bool Key_Up(WindowManager* windows, int key) { return Same<bool>(static_cast<bool (*)(WidgetManager*, int)>(pvzre::WidgetManager_KeyUp), windows, key); }
-inline bool Key_Letter(WindowManager* windows, char letter) { return Same<bool>(static_cast<bool (*)(WidgetManager*, char)>(pvzre::WidgetManager_KeyChar), windows, letter); }
-inline void Mouse_IntoPicture(WindowManager* windows, int* x, int* y) { return Same<void>(static_cast<void (*)(WidgetManager*, int*, int*)>(pvzre::WidgetManager_RemapPointer), windows, x, y); }
+inline void* Queue_Remove(Queue* queue, void* result, void* owner, RingNode<WindowsMessage>* node) { return reinterpret_cast<void*>(pvzre::containers::MessageList_Erase(reinterpret_cast<containers::MessageList*>(queue), reinterpret_cast<containers::MessageList::Place*>(result), containers::PlaceAt<containers::MessageList::Place>(owner, node))); }
+inline bool Mouse_Down(WindowManager* windows, int x, int y, int button) { return Same<bool>(WidgetManager_MouseDown, windows, x, y, button); }
+inline bool Mouse_Up(WindowManager* windows, int x, int y, int button) { return Same<bool>(WidgetManager_MouseUp, windows, x, y, button); }
+inline bool Mouse_Move(WindowManager* windows, int x, int y) { return Same<bool>(WidgetManager_MouseMove, windows, x, y); }
+inline bool Mouse_Leaves(WindowManager* windows, int x, int y) { return Same<bool>(WidgetManager_PointerLeft, windows, x, y); }
+inline void Mouse_Wheel(WindowManager* windows, int steps) { return Same<void>(WidgetManager_MouseWheel, windows, steps); }
+inline bool Key_Down(WindowManager* windows, int key) { return Same<bool>(WidgetManager_KeyDown, windows, key); }
+inline bool Key_Up(WindowManager* windows, int key) { return Same<bool>(WidgetManager_KeyUp, windows, key); }
+inline bool Key_Letter(WindowManager* windows, char letter) { return Same<bool>(WidgetManager_KeyChar, windows, letter); }
+inline void Mouse_IntoPicture(WindowManager* windows, int* x, int* y) { return Same<void>(WidgetManager_RemapPointer, windows, x, y); }
 constexpr int kReleaseEverything = 0x28, kColorsChanged = 0x70;  // in the table of the windows
 
 enum Kind : std::uint32_t { kMoved = 3, kSized = 5, kClosed = 0x10, kColors = 0x15, kActivated = 0x1C, kScreenChanged = 0x7E, kKeyDown = 0x100, kKeyUp = 0x101, kLetter = 0x102, kKeyDownWithAlt = 0x104, kKeyUpWithAlt = 0x105, kTimer = 0x113,

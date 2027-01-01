@@ -5,9 +5,9 @@ namespace pvzre {
 void EditWidget_EnforceMaxPixels(Edit* edit);
 Text* String_CopyForPath(Text* result, const Text* text);
 struct Program; struct Text; void SexyAppBase_CopyToClipboard(Program* program, const Text* text);
-inline void Program_CopyToClipboard(App* app, const Text* text) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyAppBase_CopyToClipboard), app, text); }
+inline void Program_CopyToClipboard(App* app, const Text* text) { return Same<void>(SexyAppBase_CopyToClipboard, app, text); }
 struct Program; struct Text; Text* SexyAppBase_GetClipboard(Program* program, Text* result);
-inline Text* Program_GetClipboard(App* app, Text* room) { return Same<Text*>(static_cast<Text* (*)(Program*, Text*)>(pvzre::SexyAppBase_GetClipboard), app, room); }
+inline Text* Program_GetClipboard(App* app, Text* room) { return Same<Text*>(SexyAppBase_GetClipboard, app, room); }
 
 namespace {
 constexpr int kNothingMarked = -1, kToTheEnd = -1;
@@ -26,12 +26,12 @@ void Replace(Edit* edit, int from, int to, const Text* by) {  // the letters fro
     OwnText whole;
     if (by) {
         OwnText start;
-        Label_Join(&start, &head, by);
-        Label_Join(&whole, &start, &tail);
-        Label_Assign(&edit->text, &whole);
+        String_ConcatText(&start, &head, by);
+        String_ConcatText(&whole, &start, &tail);
+        String_AssignString(&edit->text, &whole);
     } else {
-        Label_Join(&whole, &head, &tail);
-        Label_Assign(&edit->text, &whole);
+        String_ConcatText(&whole, &head, &tail);
+        String_AssignString(&edit->text, &whole);
     }
 }
 void ReplaceMarked(Edit* edit, const Text* by) {
@@ -58,7 +58,7 @@ bool Paste(Edit* edit) {  // only the first line, without the letters that are n
     for (std::uint32_t i = 0; i < lines.size; ++i) {
         const char letter = LettersOf(lines)[i];
         if (letter == '\r' || letter == '\n') break;
-        if (CallVirtual<int>(edit->font, kLetterWidth, static_cast<int>(static_cast<unsigned char>(letter))) && AllowsLetter(edit, letter)) Label_AddLetter(&line, letter);
+        if (CallVirtual<int>(edit->font, kLetterWidth, static_cast<int>(static_cast<unsigned char>(letter))) && AllowsLetter(edit, letter)) String_AddChar(&line, letter);
     }
     if (edit->otherEnd == kNothingMarked) Replace(edit, edit->caret, edit->caret, &line);
     else ReplaceMarked(edit, &line);
@@ -69,10 +69,10 @@ void StepBack(EditWhole* edit) {  // and forward again the next time
     edit->lastEdit = -1;
     const OwnText text(&edit->text);
     const int caret = edit->caret, otherEnd = edit->otherEnd;
-    Label_Assign(&edit->text, &edit->textBefore);
+    String_AssignString(&edit->text, &edit->textBefore);
     edit->caret = edit->caretBefore;
     edit->otherEnd = edit->otherEndBefore;
-    Label_Assign(&edit->textBefore, &text);
+    String_AssignString(&edit->textBefore, &text);
     edit->caretBefore = caret;
     edit->otherEndBefore = otherEnd;
 }
@@ -96,7 +96,7 @@ bool DeleteBefore(EditWhole* edit) {
     if (edit->text.size == 0) return false;
     if (IsMarked(*edit)) return ReplaceMarked(edit, nullptr), true;
     if (edit->caret > 0) Replace(edit, edit->caret - 1, edit->caret, nullptr);
-    else Label_Assign(&edit->text, &static_cast<const Text&>(OwnText(&edit->text, edit->caret, kToTheEnd)));
+    else String_AssignString(&edit->text, &static_cast<const Text&>(OwnText(&edit->text, edit->caret, kToTheEnd)));
     --edit->caret;
     edit->otherEnd = kNothingMarked;
     const bool newStep = edit->caret != edit->lastEdit;
@@ -156,12 +156,12 @@ void EditWidget_ProcessKey(Edit* field, int key, char letter) {
     else if (key == kEnter) CallVirtual<void>(edit->listener, asks::Entered, edit->id, &edit->text);
     else {
         OwnText written;
-        Label_Repeat(&written, 1, static_cast<unsigned char>(letter));
+        String_ConstructRepeated(&written, 1, static_cast<unsigned char>(letter));
         if (CanBeWritten(edit, &written, letter)) newStep = Write(edit, &written);
         else unmarks = false;
     }
 
-    if (edit->mostLetters != -1 && LengthOf(edit->text) > edit->mostLetters) Label_Assign(&edit->text, &static_cast<const Text&>(OwnText(&edit->text, 0, edit->mostLetters)));
+    if (edit->mostLetters != -1 && LengthOf(edit->text) > edit->mostLetters) String_AssignString(&edit->text, &static_cast<const Text&>(OwnText(&edit->text, 0, edit->mostLetters)));
     EditWidget_EnforceMaxPixels(edit);
     edit->caret = edit->caret < 0 ? 0 : std::min(edit->caret, LengthOf(edit->text));
     if (caret != edit->caret) {
@@ -171,11 +171,11 @@ void EditWidget_ProcessKey(Edit* field, int key, char letter) {
     CallVirtual<void>(edit, slot::EditShowCaret, 1);
     if (unmarks || edit->otherEnd == edit->caret) edit->otherEnd = kNothingMarked;
     if (!CallVirtual<bool>(edit->listener, asks::AllowsText, edit->id, &edit->text)) {
-        Label_Assign(&edit->text, &text);
+        String_AssignString(&edit->text, &text);
         edit->caret = caret;
         edit->otherEnd = otherEnd;
     } else if (newStep) {
-        Label_Assign(&edit->textBefore, &text);
+        String_AssignString(&edit->textBefore, &text);
         edit->caretBefore = caret;
         edit->otherEndBefore = otherEnd;
     }

@@ -36,6 +36,7 @@ class OwnDll(Dll):
         m.u.hook_add(UC_HOOK_CODE, m._import, None, WINDOWS_AT, WINDOWS_AT + 0x1FFF)  # answered as the original's calls are
         tls = self.pe.DIRECTORY_ENTRY_TLS.struct; raw = self.pe.get_data(tls.StartAddressOfRawData - base, tls.EndAddressOfRawData - tls.StartAddressOfRawData)
         block, blocks = self.spare, self.spare + len(raw) + tls.SizeOfZeroFill + 16; m.write(block, raw); m.put(blocks, block); m.put(0x2C, blocks); self.spare = (blocks + 31) & ~15  # the thread's own variables
+    ANSWERED = ()
     def stand_ins(self, m, but=()):
         super().stand_ins(m, but)
         for address, name in self.shared.items():

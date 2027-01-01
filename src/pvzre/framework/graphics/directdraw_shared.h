@@ -3,6 +3,10 @@
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
 
+namespace pvzre {  // written elsewhere
+struct ScreenInterface; struct SurfacePicture; SurfacePicture* DDImage_Construct(SurfacePicture* picture, ScreenInterface* screen);
+}  // namespace pvzre
+
 namespace pvzre::graphics {
 enum DrawingCall : int { kMakeClipper = 0x10, kShowOrdinarySurface = 0x28, kAskFrequency = 0x3C, kAskRayLine = 0x40, kSetCooperation = 0x50, kSetScreenMode = 0x54, kWaitForScreen = 0x58 };
 enum WindowSurfaceCall : int { kSurfaceFlip = 0x2C, kSurfaceNext = 0x30, kSurfaceSetClipper = 0x70 };
@@ -58,7 +62,7 @@ inline SurfaceDescription Describe(int width, int height, int abilities) {
 // Pictures are drawn into it: near the card if that draws, else in the program's own memory.
 inline int DrawingAbilities(const DDInterface* drawing) { return drawing->usesCard ? kInVideoMemory | kFor3D | kOffScreen : kOffScreen | kInMainMemory; }
 
-THIS_AND(0x571BD0, Image*, DDImage_Construct, (void* image, DDInterface* drawing), STACK(1))
+inline Image* DDImage_Construct(void* image, DDInterface* drawing) { return Same<Image*>(static_cast<SurfacePicture* (*)(SurfacePicture*, ScreenInterface*)>(pvzre::DDImage_Construct), image, drawing); }
 inline Image* NewSurfaceImage(DDInterface* drawing) {
     constexpr int kSize = 0xEC;
     return DDImage_Construct(Library_New(kSize), drawing);

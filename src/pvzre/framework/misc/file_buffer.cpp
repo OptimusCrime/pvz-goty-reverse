@@ -1,4 +1,5 @@
 // A row of bytes that is written and read bit by bit: saved levels, players, recordings, lists (re/framework_base.md).
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_shared.h"
@@ -8,11 +9,11 @@ namespace pvzre {
 using namespace misc;
 namespace {
 constexpr int kByteOrderMark = 0xFEFF;
-ORIGINAL(0x63CEC0, void, Bytes_Construct, (Bytes* bytes), REG(ecx, 0))
-ORIGINAL(0x61CEA0, void, Bytes_Free, (Bytes* bytes), REG(ecx, 0))
-ORIGINAL(0x618110, void, Bytes_Clear, (Bytes* bytes), REG(ecx, 0))
-ORIGINAL(0x63CF50, void, Bytes_Add, (Bytes* bytes, const std::uint8_t* value), STACK(1) REG(ecx, 0))
-ORIGINAL(0x63D8B0, void, Bytes_InsertRange, (Bytes* bytes, void* owner, std::uint8_t* at, const void* from, const void* to, int kind), STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void Bytes_Construct(Bytes* bytes) { return Same<void>(containers::ByteVector_Construct, bytes); }
+inline void Bytes_Free(Bytes* bytes) { return Same<void>(containers::ByteVector_Free, bytes); }
+inline void Bytes_Clear(Bytes* bytes) { return Same<void>(containers::ByteVector_Clear, bytes); }
+inline void Bytes_Add(Bytes* bytes, const std::uint8_t* value) { return Same<void>(containers::ByteVector_AddLast, bytes, value); }
+inline void Bytes_InsertRange(Bytes* bytes, void* owner, std::uint8_t* at, const void* from, const void* to, int /*kind*/) { pvzre::containers::ByteVector_InsertRange(reinterpret_cast<containers::ByteVector*>(bytes), containers::PlaceAt<containers::BytePlace>(owner, at), reinterpret_cast<const containers::Byte*>(from), reinterpret_cast<const containers::Byte*>(to)); }
 constexpr GamePlace<void> g_bufferTable{0x701F7C};
 
 void NoteLength(Buffer* buffer) { if (buffer->writeAt > buffer->bits) buffer->bits = buffer->writeAt; }

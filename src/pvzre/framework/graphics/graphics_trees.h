@@ -1,5 +1,6 @@
 #pragma once
 // Sorted trees of the original's, for maps and sets (re/framework_containers.md).
+#include "framework/containers/container_functions.h"
 #include "replace.h"
 
 namespace pvzre::graphics {
@@ -54,7 +55,7 @@ template <class Node> struct TreeAdded { TreePlace<Node> place; bool isNew; };
 
 inline constexpr char kEmpty = 0;  // stands for an object without fields: the library's for sorting and for memory
 
-ORIGINAL(0x40A8A0, void, Free_Block, (void* block), REG(eax, 0))
+inline void Free_Block(void* block) { return Same<void>(containers::Block_Free, block); }
 // The tree's nodes are given back by its own function, then what tells places in it who owns them.
 template <class Map> void FreeMap(Map* map, void (*destruct)(Map*)) {
     destruct(map);

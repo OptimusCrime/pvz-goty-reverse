@@ -53,7 +53,7 @@ void Particle_LoadAll() {
 REPLACE_VOID(0x524470, 0, Particle_LoadAll, eax)
 
 void Particle_FreeAllDefinitions() {
-    for (int i = 0; i < g_particles.count; ++i) Definition_Free(&g_particleLayout, &g_particles.kinds[i]);
+    for (int i = 0; i < g_particles.count; ++i) Definition_Free(&g_particleLayout, reinterpret_cast<char*>(&g_particles.kinds[i]));
     Library_DeleteArray(g_particles.kinds);
     g_particles.Forget();
 }
@@ -71,7 +71,7 @@ void Trail_LoadAll() {
 REPLACE_VOID(0x52A190, 0, Trail_LoadAll, eax)
 
 void Trail_FreeAll() {
-    for (int i = 0; i < g_trails.count; ++i) Definition_Free(&g_trailLayout, &g_trails.kinds[i]);
+    for (int i = 0; i < g_trails.count; ++i) Definition_Free(&g_trailLayout, reinterpret_cast<char*>(&g_trails.kinds[i]));
     if (g_trails.kinds) Library_DeleteArray(reinterpret_cast<int*>(g_trails.kinds) - 1);
     g_trails.Forget();
 }

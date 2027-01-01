@@ -1,13 +1,17 @@
 // The pictures and fonts that definitions name: from the list, or else a file that is found by the beginning of its name (re/resources.md, "Pictures outside the list").
+#include "framework/texts.h"
 #include "game_data.h"
 #include "game/definitions/group_shared.h"
 
+namespace pvzre {  // written elsewhere
+struct PictureRef; struct ResourceManager; PictureRef* ResourceManager_GetImage(ResourceManager* manager, PictureRef* result, const Text* id);
+struct ResourceManager; void* ResourceManager_GetOrLoadFont(ResourceManager* manager, const Text* id);
+}  // namespace pvzre
+
 namespace pvzre {
 namespace definitions {
-ORIGINAL(0x60E570, SharedPicture*, ResourceManager_GetImage, (ResourceManager* manager, SharedPicture* result, const Text* name), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x60EF40, void*, ResourceManager_GetOrLoadFont, (ResourceManager* manager, const Text* name), STACK(1) REG(ecx, 0))
-ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
-ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
+inline void* ResourceManager_GetOrLoadFont(ResourceManager* manager, const Text* name) { return pvzre::ResourceManager_GetOrLoadFont(reinterpret_cast<pvzre::ResourceManager*>(manager), name); }
+inline SharedPicture* ResourceManager_GetImage(ResourceManager* manager, SharedPicture* result, const Text* name) { return Same<SharedPicture*>(static_cast<PictureRef* (*)(pvzre::ResourceManager*, PictureRef*, const Text*)>(pvzre::ResourceManager_GetImage), manager, result, name); }
 
 namespace {
 struct PictureFolder { const char* start; const char* folder; };

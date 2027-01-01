@@ -29,12 +29,12 @@ struct SharedCache; bool SharedCache_Announce(SharedCache* cache, std::uint8_t* 
 struct SharedCache; void SharedCache_CloseWrite(SharedCache* cache, std::uint8_t* entry);
 struct SharedCache; struct Text; void SharedCache_SendRequest(SharedCache* cache, const Text* name, const Text* kind, const Text* words);
 namespace {
-inline bool Shared_OpenRead(void* cache, const Text* path, const Text* kind, std::uint8_t** room, int* size) { return Same<bool>(static_cast<bool (*)(SharedCache*, const Text*, const Text*, std::uint8_t**, int*)>(pvzre::SharedCache_OpenRead), cache, path, kind, room, size); }
-inline void Shared_CloseRead(void* cache, std::uint8_t* room) { return Same<void>(static_cast<void (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_CloseRead), cache, room); }
-inline std::uint8_t* Shared_OpenWrite(void* cache, const Text* path, const Text* kind, int size) { return Same<std::uint8_t*>(static_cast<std::uint8_t* (*)(SharedCache*, const Text*, const Text*, int)>(pvzre::SharedCache_OpenWrite), cache, path, kind, size); }
-inline void Shared_Announce(void* cache, std::uint8_t* room) { return Same<void>(static_cast<bool (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_Announce), cache, room); }
-inline void Shared_CloseWrite(void* cache, std::uint8_t* room) { return Same<void>(static_cast<void (*)(SharedCache*, std::uint8_t*)>(pvzre::SharedCache_CloseWrite), cache, room); }
-inline void Shared_SendRequest(void* cache, const Text* path, const Text* kind, const Text* other) { return Same<void>(static_cast<void (*)(SharedCache*, const Text*, const Text*, const Text*)>(pvzre::SharedCache_SendRequest), cache, path, kind, other); }
+inline bool Shared_OpenRead(void* cache, const Text* path, const Text* kind, std::uint8_t** room, int* size) { return Same<bool>(SharedCache_OpenRead, cache, path, kind, room, size); }
+inline void Shared_CloseRead(void* cache, std::uint8_t* room) { return Same<void>(SharedCache_CloseRead, cache, room); }
+inline std::uint8_t* Shared_OpenWrite(void* cache, const Text* path, const Text* kind, int size) { return Same<std::uint8_t*>(SharedCache_OpenWrite, cache, path, kind, size); }
+inline void Shared_Announce(void* cache, std::uint8_t* room) { return Same<void>(SharedCache_Announce, cache, room); }
+inline void Shared_CloseWrite(void* cache, std::uint8_t* room) { return Same<void>(SharedCache_CloseWrite, cache, room); }
+inline void Shared_SendRequest(void* cache, const Text* path, const Text* kind, const Text* other) { return Same<void>(SharedCache_SendRequest, cache, path, kind, other); }
 constexpr GamePlace<void> kCache{0x7E37E0};
 constexpr const char* kKind = "Buffer";
 

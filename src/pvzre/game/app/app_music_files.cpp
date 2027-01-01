@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <string_view>
 
+#include "framework/containers/container_functions.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
@@ -20,7 +21,7 @@ int Pak_Read(void* room, int count, ArchiveFile* file);
 namespace {
 struct NumberedPiece { int number; int unused; Piece piece; };
 struct Inserted { PiecePlace place; bool isNew; };
-ORIGINAL(0x461C50, Inserted*, Pieces_Insert, (Inserted* result, PieceTree* pieces, const NumberedPiece* piece), STACK(2) STACK(1) REG(ebx, 0))
+inline Inserted* Pieces_Insert(Inserted* result, PieceTree* pieces, const NumberedPiece* piece) { return Same<Inserted*>(containers::GameMusicMap_Add, pieces, result, piece); }
 
 enum Copy { kMainCopy = 2, kDrumsCopy = 3, kCreditsCopy = 4 };
 enum BassCall : int { kLoadModuleOld = 0x88, kLoadModule = 0x8C, kLoadStream = 0x94, kSetAttribute = 0xA8 };

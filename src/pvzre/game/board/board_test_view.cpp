@@ -2,6 +2,8 @@
 #include <cstdlib>
 #include <initializer_list>
 
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "framework/misc/text_print.h"
 #include "game/app/app_originals.h"
 #include "game/drawing/draw_screens.h"
@@ -13,8 +15,6 @@ Zombie* Board_FindBoss(Board* board);
 int Tune_Handle(Music* music, int copy);
 
 namespace {
-ORIGINAL(0x4218A0, void, String_AppendPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A0E10, int, Graphics_DrawStringWordWrapped, (Graphics* g, const Text* text, int x, int y, int width, int lineHeight, int align, int* widest), STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 
 enum class TestView { None, Waves, Music, Memory, Frames };
 enum Copy { kMain = 0, kDrums = 1, kCymbals = 2 };

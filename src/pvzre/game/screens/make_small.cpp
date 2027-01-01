@@ -29,7 +29,7 @@ void* AchievementsScreen_Construct(void* place, App* app) {
     SetTable(page, table::kAchievements);
     page->app = app;
     page->place.width = kScreenWidth;
-    page->place.height = Picture_Height(g_achievementsChina) + Picture_Height(g_achievementsTop) + kGround;
+    page->place.height = Image_GetHeight(g_achievementsChina) + Image_GetHeight(g_achievementsTop) + kGround;
     page->message = nullptr;
     page->unusedA4 = 0;
     page->direction = -1;
@@ -37,7 +37,7 @@ void* AchievementsScreen_Construct(void* place, App* app) {
     page->fastest = 30;
     page->slowing = 1;
     page->goesUp = 0;
-    page->button = {710, 470, Picture_Width(g_achievementsRock) - 25, Picture_Height(g_achievementsRock) - 50};
+    page->button = {710, 470, Image_GetWidth(g_achievementsRock) - 25, Image_GetHeight(g_achievementsRock) - 50};
     return page;
 }
 REPLACE(0x401000, 4, AchievementsScreen_Construct, esi, s0)

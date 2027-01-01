@@ -6,8 +6,6 @@
 
 namespace pvzre {
 namespace effects {
-struct Weighted { std::uintptr_t value; int weight; };
-struct WeightedSquare { int column, row, weight; };
 
 namespace {
 constexpr int kRowsDrawn = 6;

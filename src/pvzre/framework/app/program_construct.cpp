@@ -1,4 +1,6 @@
 // The program's record: what is in it before anything has been read (re/framework_app.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -18,23 +20,22 @@ struct ResourceManager; ResourceManager* ResourceManager_Construct(ResourceManag
 void ImageLib_FindJ2KLibrary();
 namespace {
 using Order = const char*;  // an empty record that says how a map is ordered
-inline void Shape_Construct(Shape* shape) { return Same<void>(static_cast<Ratio* (*)(Ratio*)>(pvzre::Ratio_Construct), shape); }
-ORIGINAL(0x61BF70, void, Dialogs_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5BF3F0, void, Pictures_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E6170, void, SharedPictures_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E6AC0, void, Texts_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E7080, void, Switches_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E74E0, void, Reals_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5E7A50, void, Lists_Construct, (void* map, Order order, Order memory), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x4465C0, void, Files_Construct, (void* map), REG(esi, 0))
-ORIGINAL(0x48E240, void, Numbers_Construct, (void* map), REG(esi, 0))
-ORIGINAL(0x61BA00, void, DialogRing_Construct, (void* ring), REG(ecx, 0))
-ORIGINAL(0x5E2950, void, Messages_Construct, (void* ring), REG(ecx, 0))
-ORIGINAL(0x55E3F0, void, LateDeletes_Construct, (void* ring), REG(ecx, 0))
-ORIGINAL(0x5E3450, void, Marks_Construct, (void* ring), REG(ecx, 0))
-inline WindowManager* WindowManager_Construct(void* room, Program* program) { return Same<WindowManager*>(static_cast<WidgetManager* (*)(WidgetManager*, App*)>(pvzre::WidgetManager_Construct), room, program); }
+inline void Shape_Construct(Shape* shape) { return Same<void>(Ratio_Construct, shape); }
+inline void Dialogs_Construct(void* map, Order order, Order memory) { return Same<void>(containers::IntMap_Construct, map, order, memory); }
+inline void Pictures_Construct(void* map, Order order, Order memory) { return Same<void>(containers::NumberSet_Construct, map, order, memory); }
+inline void SharedPictures_Construct(void* map, Order order, Order memory) { return Same<void>(containers::SharedImageMap_Construct, map, order, memory); }
+inline void Texts_Construct(void* map, Order order, Order memory) { return Same<void>(containers::WideStringMap_Construct, map, order, memory); }
+inline void Switches_Construct(void* map, Order order, Order memory) { return Same<void>(containers::StringBoolMap_Construct, map, order, memory); }
+inline void Reals_Construct(void* map, Order order, Order memory) { return Same<void>(containers::StringDoubleMap_Construct, map, order, memory); }
+inline void Lists_Construct(void* map, Order order, Order memory) { return Same<void>(containers::StringArrayMap_Construct, map, order, memory); }
+inline void Files_Construct(void* map) { return Same<void>(containers::GameNumberMap_Construct, map); }
+inline void Numbers_Construct(void* map) { return Same<void>(containers::GameStringIntMap_Construct, map); }
+inline void DialogRing_Construct(void* ring) { return Same<void>(containers::AddressList_ConstructAgain, ring); }
+inline void Messages_Construct(void* ring) { return Same<void>(containers::MessageList_Construct, ring); }
+inline void LateDeletes_Construct(void* ring) { return Same<void>(containers::NumberPairList_Construct, ring); }
+inline void Marks_Construct(void* ring) { return Same<void>(containers::StringNumberList_Construct, ring); }
+inline WindowManager* WindowManager_Construct(void* room, Program* program) { return Same<WindowManager*>(WidgetManager_Construct, room, program); }
 inline ResourceManager* ResourceManager_Construct(void* room, Program* program) { return Same<ResourceManager*>(static_cast<ResourceManager* (*)(ResourceManager*, void*)>(pvzre::ResourceManager_Construct), room, program); }
-ORIGINAL(0x5E24F0, WideText*, WideString_FromC, (WideText* text, const char16_t* from), STACK(1) REG(ecx, 0))
 constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kListsAt = 0x714;
 
 void MakeParts(Program* program) {

@@ -1,8 +1,14 @@
 // Reading a font's description, and what is said about its mistakes (re/framework_fonts.md).
+#include "framework/containers/container_functions.h"
+#include "framework/texts.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+
+namespace pvzre {  // written elsewhere
+struct WideText; Text* String_FromWide(Text* result, const WideText* text, bool* maybeFits);
+}  // namespace pvzre
 
 namespace pvzre::graphics {
 namespace {
@@ -13,17 +19,9 @@ constexpr GameTextAt kDescriptor{0x6FDC48};
 constexpr GameTextAt kLineEnd{0x6FBF44};
 constexpr int kParserLoad = 0x30;
 
-struct WideText { int unused; char16_t inside[8]; std::uint32_t size, capacity; };  // letters of two bytes
-THIS_AND(0x5C1E10, void, Wide_AssignLetters, (WideText* text, const char16_t* letters, int count), STACK(2) STACK(1))
-ORIGINAL(0x605A80, Text*, String_FromWide, (Text* text, const WideText* wide, bool* lost), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x421F40, Text*, String_Joined, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x4498A0, Text*, String_LettersAndText, (Text* result, const char* letters, const Text* text), STACK(2) REG(edi, 1) REG(esi, 0))
-ORIGINAL(0x421E90, Text*, String_TextAndLetters, (Text* result, const Text* text, const char* letters), STACK(1) REG(edi, 2) REG(esi, 0))
-THIS_AND(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1))
-THIS_AND(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1))
 
 struct LetterPair { char from, to; };
-THIS_AND(0x5BE1D0, void, Mapped_Add, (FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair), STACK(2) STACK(1))
+inline void Mapped_Add(FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair) { return Same<void>(containers::LetterMap_Add, map, added, pair); }
 
 // A letter without a width is drawn as its small or big one, if that has a width.
 void MapMissing(FontData* data, FontLayer* layer, char first, char last, int toOther) {
@@ -42,14 +40,14 @@ void MapMissing(FontData* data, FontLayer* layer, char first, char last, int toO
 bool FontData_Error(FontData* data, const Text* message) {
     void* const kShowMessage = WindowsFunction(0x6D52A4);  // of Windows
     OwnText whole;
-    String_Joined(&whole, &data->errorHeading, message);
+    String_ConcatText(&whole, &data->errorHeading, message);
     const WideText& line = reinterpret_cast<const WideText&>(data->lineText);
     if (line.size > 0) {
         OwnText letters, number, numbered, place;
         String_FromWide(&letters, &line, nullptr);
         Text_Format(&number, kNumber, data->lineNumber);
-        String_LettersAndText(&numbered, kOnLine, &number);
-        String_Joined(&place, &numbered, &letters);
+        String_ConcatLetters(&numbered, kOnLine, &number);
+        String_ConcatText(&place, &numbered, &letters);
         String_AppendString(&whole, &place);
     }
     CallLibrary<int>(kShowMessage, 0, 0, LettersOf(whole), kFontError.Letters(), 0);
@@ -62,11 +60,11 @@ bool FontData_Load(FontData* data, void* program, const Text* file) {
     const char16_t* const kNothing = GameWideText(0x6FBF84);
     if (data->loaded) return false;
     data->program = program;
-    Wide_AssignLetters(reinterpret_cast<WideText*>(&data->lineText), kNothing, Library_WideLength(kNothing));
+    WideString_AssignLetters(reinterpret_cast<WideText*>(&data->lineText), kNothing, Library_WideLength(kNothing));
     {
         OwnText named, heading;
-        String_LettersAndText(&named, kDescriptor, file);
-        String_TextAndLetters(&heading, &named, kLineEnd);
+        String_ConcatLetters(&named, kDescriptor, file);
+        String_Concat(&heading, &named, kLineEnd);
         String_AssignString(&data->errorHeading, &heading);
     }
     String_AssignString(&data->file, file);

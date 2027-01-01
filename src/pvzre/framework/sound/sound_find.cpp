@@ -33,7 +33,7 @@ bool DSoundManager_LoadSound(SoundManager* manager, int sound, const Text* name)
             AppData_GetFolder(&folder);
             NameWith cached(&folder, GameText(0x7020E0));
             MadeText path;
-            Text_Join(&path, &cached, &file);
+            String_ConcatText(&path, &cached, &file);
             NameWith wav(&path, kWavEnding);
             String_Assign(&own, &wav);
         }

@@ -1,4 +1,5 @@
 // Fonts in the memory shared with other games (re/framework_fonts.md). The game switches that off at its start.
+#include "framework/containers/container_functions.h"
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
 #include "framework/misc/shared_cache.h"
@@ -13,10 +14,10 @@ using misc::LocalText;
 namespace {
 struct LetterPair { char from, to; };
 struct LetterNumber { char letter; int number; };
-THIS_AND(0x5BE1D0, void, Mapped_Add, (FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair), STACK(2) STACK(1))
-THIS_AND(0x5BD8E0, void, Kerning_Add, (Tree<char, int>* map, TreeAdded<Tree<char, int>::Node>* added, const LetterNumber* distance), STACK(2) STACK(1))
-THIS_AND(0x5BECD0, void, CharData_ConstructCopy, (CharData* data, const CharData* from), STACK(1))
-THIS_AND(0x5BDED0, void, Letters_Add, (CharMap* map, TreeAdded<CharMap::Node>* added, const NamedChar* letter), STACK(2) STACK(1))
+inline void Mapped_Add(FontData::LetterMap* map, TreeAdded<FontData::LetterMap::Node>* added, const LetterPair* pair) { return Same<void>(containers::LetterMap_Add, map, added, pair); }
+inline void Kerning_Add(Tree<char, int>* map, TreeAdded<Tree<char, int>::Node>* added, const LetterNumber* distance) { return Same<void>(containers::KerningMap_Add, map, added, distance); }
+inline void CharData_ConstructCopy(CharData* data, const CharData* from) { return Same<void>(containers::CharData_Copy, data, from); }
+inline void Letters_Add(CharMap* map, TreeAdded<CharMap::Node>* added, const NamedChar* letter) { return Same<void>(containers::CharDataMap_Add, map, added, letter); }
 
 constexpr const char* kKind = "ImageFontAscii:";
 constexpr const char* kKindOfRequest = "ImageFont2:";
@@ -103,13 +104,13 @@ void ReadLetter(EntryReader& from, CharMap* letters) {
     from.Read(data.image, data.x, data.y);
     const int pairs = from.Number();
     for (int i = 0; i < pairs; ++i) {
-        LetterNumber distance;
+        LetterNumber distance{};  // the bytes behind the letter are copied, too
         from.Read(distance.letter, distance.number);
         TreeAdded<Tree<char, int>::Node> added;
         Kerning_Add(&data.kerning, &added, &distance);
     }
     from.Read(data.width, data.order);
-    NamedChar named;
+    NamedChar named{};
     named.letter = letter;
     CharData_ConstructCopy(&named.data, &data);
     TreeAdded<CharMap::Node> added;
@@ -145,7 +146,7 @@ ImageFont* ImageFont_ReadFromCache(const Text* path, const Text* name) {
     std::uint8_t* entry;
     int size;
     {
-        const LocalText kind([=](Text* t) { misc::String_ConcatCText(t, kKind, name); });
+        const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKind, name); });
         if (!SharedCache_OpenRead(g_sharedCache, path, &kind, &entry, &size)) return nullptr;
     }
     ImageFont* const font = ImageFont_Construct(static_cast<ImageFont*>(Library_New(sizeof(ImageFont))));
@@ -185,7 +186,7 @@ void ImageFont_WriteToCache(const ImageFont* font, const Text* path, const Text*
     PutFont(size, *font);
     std::uint8_t* entry;
     {
-        const LocalText kind([=](Text* t) { misc::String_ConcatCText(t, kKind, name); });
+        const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKind, name); });
         entry = SharedCache_OpenWrite(g_sharedCache, path, &kind, size.Bytes());
     }
     if (!entry) return;
@@ -193,7 +194,7 @@ void ImageFont_WriteToCache(const ImageFont* font, const Text* path, const Text*
     PutFont(to, *font);
     SharedCache_Announce(g_sharedCache, entry);
     SharedCache_CloseWrite(g_sharedCache, entry);
-    const LocalText kind([=](Text* t) { misc::String_ConcatCText(t, kKindOfRequest, name); });
+    const LocalText kind([=](Text* t) { String_ConcatLetters(t, kKindOfRequest, name); });
     SharedCache_SendRequest(g_sharedCache, path, &kind, path);
 }
 REPLACE_VOID(0x5AB190, 8, ImageFont_WriteToCache, ecx, s0, s1)

@@ -6,12 +6,16 @@
 #include "game/dialogs/dialog_shared.h"
 #include "game/object_calls.h"
 
+namespace pvzre {  // written elsewhere
+struct Program; double SexyAppBase_GetDouble(Program* program, const Text* name, double otherwise);
+}  // namespace pvzre
+
 namespace pvzre {
 struct SliderListener; struct BoxListener;
 Checkbox* Checkbox_Make(int id, void* listener, bool checked);
 Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener);
 PictureButton* PictureButton_Make(int id, void* listener, const Text* text, void* font, Picture* over, Picture* picture, Picture* down);
-THIS_AND(0x5DDF20, double, App_GetNumber, (App* app, const Text* name, double otherwise), STACK(3) STACK(2) STACK(1))
+inline double App_GetNumber(App* app, const Text* name, double otherwise) { return SexyAppBase_GetDouble(reinterpret_cast<Program*>(app), name, otherwise); }
 bool App_LevelRuns(Board* board);
 bool Intro_IsNextRound(Intro* intro);
 bool App_ApplyOptions(App* app);
@@ -49,8 +53,8 @@ VARIABLE(Picture*, g_backDown, 0x72F4F8)
 VARIABLE(void*, g_backFont, 0x72F3F0)
 VARIABLE(void*, g_backFontLit, 0x72F150)
 const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
-inline bool Program_CanUseCard(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3DAccelerationSupported), app); }
-inline bool Program_ShouldUseCard(App* app) { return Same<bool>(static_cast<bool (*)(Program*)>(pvzre::SexyAppBase_Is3DAccelerationRecommended), app); }
+inline bool Program_CanUseCard(App* app) { return Same<bool>(SexyAppBase_Is3DAccelerationSupported, app); }
+inline bool Program_ShouldUseCard(App* app) { return Same<bool>(SexyAppBase_Is3DAccelerationRecommended, app); }
 
 template <class Part> OptionsDialog* From(Part* part, int place) { return reinterpret_cast<OptionsDialog*>(reinterpret_cast<char*>(part) - place); }
 OptionsDialog* From(DialogListener* part) { return From(part, offsetof(Dialog, buttonListener)); }
@@ -194,7 +198,7 @@ void OptionsDialog_Resize(OptionsDialog* dialog, int x, int y, int width, int he
 REPLACE_VOID(0x462CB0, 16, OptionsDialog_Resize, ecx, s0, s1, s2, s3)
 
 void OptionsDialog_Draw(OptionsDialog* dialog, Graphics* g) {
-    Paper_Picture(g, g_optionsFrame, 0, 0);
+    Graphics_DrawImage(g, g_optionsFrame, 0, 0);
     int* const lower = dialog->lower;
     if (dialog->fromMenu)
         for (int i = 0; i < 4; ++i) lower[i] = 5 * (i + 1);

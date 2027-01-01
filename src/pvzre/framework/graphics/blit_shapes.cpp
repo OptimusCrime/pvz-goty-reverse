@@ -1,4 +1,5 @@
 // Pictures drawn as triangles: through a matrix, and triangles with places in the picture; on pictures in memory and on surfaces (re/framework_pixels.md).
+#include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_surface.h"
 #include "framework/triangles/fill_list.h"
 
@@ -7,9 +8,9 @@ struct Matrix3 { float cells[9]; };
 struct Vector3 { float x, y, z; };
 struct CornerTriangle { Corner corners[3]; };
 
-ORIGINAL(0x5F6CE0, Vector3*, Matrix3_TransformVector, (const Matrix3* matrix, Vector3* out, const Vector3* v), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56D6D0, void, D3DInterface_BltTransformed, (void* card, Picture* source, const Rect* clip, const Colour* colour, BlitMode mode, const Rect* part, const Matrix3* matrix, bool isSmooth, float x, float y, bool isCentred), STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x56E240, void, D3DInterface_BltTriangles, (void* card, const CornerTriangle* triangles, int count, const Colour* colour, BlitMode mode, Picture* source, float x, float y, bool isSmooth, const Rect* clip), STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline Vector3* Matrix3_TransformVector(const Matrix3* matrix, Vector3* out, const Vector3* v) { return Same<Vector3*>(static_cast<graphics::Vector3* (*)(const graphics::Matrix3*, graphics::Vector3*, const graphics::Vector3*)>(pvzre::graphics::Matrix3_TransformVector), matrix, out, v); }
+inline void D3DInterface_BltTransformed(void* card, Picture* source, const Rect* clip, const Colour* colour, BlitMode mode, const Rect* part, const Matrix3* matrix, bool isSmooth, float x, float y, bool isCentred) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, graphics::PixelImage*, const Rect*, const Colour*, graphics::DrawMode, const Rect*, const graphics::Matrix3*, bool, float, float, bool)>(pvzre::graphics::D3DInterface_BltTransformed), card, source, clip, colour, mode, part, matrix, isSmooth, x, y, isCentred); }
+inline void D3DInterface_BltTriangles(void* card, const CornerTriangle* triangles, int count, const Colour* colour, BlitMode mode, Picture* source, float x, float y, bool isSmooth, const Rect* clip) { return Same<void>(static_cast<void (*)(graphics::D3DInterface*, const graphics::Triangle*, int, const Colour*, graphics::DrawMode, graphics::PixelImage*, float, float, bool, const Rect*)>(pvzre::graphics::D3DInterface_BltTriangles), card, triangles, count, colour, mode, source, x, y, isSmooth, clip); }
 void Software_DrawTriangles(Corner* corners, int count, MemoryPicture* picture, const Colour* colour, int mode, const Rect* clip, void* surface, std::uint32_t pitch, FillLayout layout, bool smooth, bool cornerColours);
 
 // The part's middle goes to x, y; its corners make a strip of two triangles.

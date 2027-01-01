@@ -1,12 +1,22 @@
 #pragma once
 // Functions of the original that the special modes and the garden call and that are not rewritten yet, or are being rewritten elsewhere.
 // When all areas are together, tools/settle.py makes plain declarations of those that somebody has written.
+#include "framework/containers/container_functions.h"
+#include "game/definitions/definitions.h"
+#include "game/effects/effects.h"
+#include "framework/graphics/drawing.h"
+#include "framework/texts.h"
 #include "game/tables.h"
 #include "replace.h"
 
+namespace pvzre {  // written elsewhere
+namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+namespace effects { struct TrailRecord; void Trail_AddPoint(TrailRecord* trail, float x, float y); }
+namespace effects { struct TrailRecord; void Trail_Update(TrailRecord* trail); }
+namespace definitions { struct RecordLayout; void Definition_Free(const RecordLayout* layout, char* record); }
+}  // namespace pvzre
+
 namespace pvzre {
-struct Weighted { std::uintptr_t value; int weight; };
-struct WeightedSquare { int column, row, weight; };
 struct Hit { void* what; int kind; };
 
 // The original's own names of texts and of parts of animations.
@@ -65,16 +75,10 @@ void Board_PlantingEffects(Board* board, int column, int row, Plant* plant);
 void Tutorial_SetState(Board* board, Lesson state);
 void Player_Save(Player* player);
 void Sound_Play(SoundVoices* sounds, int kind, float pitch);
-ORIGINAL(0x51F840, Weighted*, WeightedPick, (Weighted* list, int count), REG(edi, 1) STACK(0))
-ORIGINAL(0x51F8B0, WeightedSquare*, WeightedPick_Grid, (WeightedSquare* list, int count), REG(edi, 1) STACK(0))
-ORIGINAL(0x5271E0, void*, Effects_AddParticles, (void* particles, float x, float y, int drawOrder, int kind), STACK(4) STACK(3) STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x524840, void, ParticleSystem_End, (Particles* particles), STACK(0))
 void Music_PlayForLevel(Music* music);
 bool Plant_SleepsByDay(PlantKind type);
 bool Plant_FloatsOnWater(PlantKind type);
 // texts and messages
-ORIGINAL(0x405F00, void, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
 void Message_Show(Message* message, const Text* text, int style);
 Text* Text_ReplaceNumber(Text* result, const Text* in, const char* name, int number);
 Text* Text_FormatCount(Text* result, int count, const char* one, const char* many);
@@ -159,7 +163,6 @@ void SeedPacket_RollSlot(Packet* packet);
 int Board_RowUnderTool(Board* board, PlantKind type, int x, int y);
 void SeedPacket_WasPlanted(Packet* packet);
 bool Board_HasBelt(Board* board);
-ORIGINAL(0x5A12E0, int, Image_GetHeight, (void* picture), REG(ecx, 0))
 void Board_UpdateLevel(Board* board);
 void SeedBank_AddToBelt(Bank* bank, PlantKind type);
 bool Board_TopPlantAt(Board* board, Plant* plant, int x, int y);
@@ -174,24 +177,15 @@ struct Trail { union { char all[0xEC];
     AT(0xD4, bool, hanging);
     AT(0xE8, std::uint32_t, id);
 }; };
-ORIGINAL(0x521950, BlockPool*, Pool_521950, (int size), REG(edi, 0))
 void Matrix_Multiply(float* out, const float* left, const float* right);
 void Matrix_Invert(float* out, const float* matrix);
-ORIGINAL(0x447E90, void, Pool_Grow, (BlockPool* pool), REG(esi, 0))
-ORIGINAL(0x448FF0, void, Definition_Free, (const void* layout, void* definition), STACK(1) STACK(0))
-ORIGINAL(0x47C750, Animation*, Effects_AddReanim, (Pool<Animation>* animations), REG(edi, 0))
+inline void Pool_Grow(BlockPool* pool) { containers::BlockPool_Grow(pool); }
+inline void Definition_Free(const void* layout, void* definition) { return Same<void>(static_cast<void (*)(const definitions::RecordLayout*, char*)>(pvzre::definitions::Definition_Free), layout, definition); }
 Attachment* Pool_AddAttachment(Pool<Attachment>* pool);
 void Animation_EnsureAtlas(int kind, AnimationData* data);
 void Attacher_Update(Animation* animation, int track);
-ORIGINAL(0x526F00, void, Particles_CrossFadeSystem, (Particles* system, const char* emitter), STACK(0) REG(eax, 1))
-ORIGINAL(0x526DB0, void, Particles_ScaleAll, (Particles* particles, float size), STACK(1) REG(edx, 0))
-ORIGINAL(0x526CE0, void, ParticleSystem_SetColour, (Particles* particles, const int* colour, const char* emitter), STACK(1) STACK(0) REG(ebx, 2))
-ORIGINAL(0x526BC0, void, ParticleSystem_SetPosition, (Particles* system, float x, float y), STACK(2) STACK(1) REG(edi, 0))
-ORIGINAL(0x526D50, void, Particles_SetExtraDraw, (Particles* particles, int on), REG(esi, 0) REG(edx, 1))
-ORIGINAL(0x525AF0, void, Particles_UpdateSystem, (Particles* system), STACK(0))
-ORIGINAL(0x52A430, void, Trail_Update, (Trail* trail), REG(eax, 0))
-ORIGINAL(0x52A360, void, Trail_AddPoint, (Trail* trail, float x, float y), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x47B660, void, Reanim_EnsureLoaded, (int kind, int early), STACK(1) STACK(0))
+inline void Trail_Update(Trail* trail) { return Same<void>(static_cast<void (*)(effects::TrailRecord*)>(pvzre::effects::Trail_Update), trail); }
+inline void Trail_AddPoint(Trail* trail, float x, float y) { return Same<void>(static_cast<void (*)(effects::TrailRecord*, float, float)>(pvzre::effects::Trail_AddPoint), trail, x, y); }
 void Challenge_UpdateConveyor(Challenge* challenge);
 void Challenge_UpdateSlotMachine(Challenge* challenge);
 void Challenge_UpdateRain(Challenge* challenge);
@@ -215,14 +209,13 @@ void Zombie_SetAnimationSpeed(Zombie* zombie);
 void PlantPool_Clear(Pool<Plant>* pool);
 void CoinPool_Clear(Pool<Coin>* pool);
 void Effects_FreeAll(Effects* effects);
-ORIGINAL(0x5215C0, void, Pictures_LoadGroup, (void* resources, Text* name), REG(eax, 0) REG(edi, 1))
+inline void Pictures_LoadGroup(void* resources, Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
 int SeedBank_PacketsUsed(Bank* bank);
 void SeedBank_MoveBelt(Bank* bank);
 int Board_CountPlants(Board* board, PlantKind type);
 int Board_CountUpgradeable(Board* board, PlantKind type);
 Zombie* Board_FindBoss(Board* board);
 Text* Text_Translate(Text* result, const char* name);
-ORIGINAL(0x405A10, void, String_AssignPart, (Text* text, const Text* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
 Text* String_WithThousands(Text* result, int number);
 Text* Plant_Name(Text* result, PlantKind type, PlantKind copied);
 Text* CrazyDave_StartLine(App* app, Text* words, int line);

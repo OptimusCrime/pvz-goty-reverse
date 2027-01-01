@@ -99,7 +99,7 @@ void OpenArchive(Program* program) {
 void LookForFirstStart(Program* program) {
     constexpr int kAlreadyThere = 0xB7;
     {
-        LocalText product([&](Text* t) { String_CopyForPath(t, &program->product); }), name([&](Text* t) { String_ConcatCText(t, "Notify", &product); });
+        LocalText product([&](Text* t) { String_CopyForPath(t, &program->product); }), name([&](Text* t) { String_ConcatLetters(t, "Notify", &product); });
         program->alreadyRunning = Call<std::uint32_t>(kNameMessage, Letters(name));
     }
     {

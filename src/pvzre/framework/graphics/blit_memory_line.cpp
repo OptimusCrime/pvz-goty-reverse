@@ -1,4 +1,5 @@
 // Lines on pictures in memory, and which of the ways a line takes (re/framework_pixels.md).
+#include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/blit_flat.h"
 
 namespace pvzre {
@@ -66,7 +67,9 @@ void MemoryImage_DrawLineAA(MemoryPicture* ground, double startX, double startY,
 }
 REPLACE_VOID(0x5AF300, 40, MemoryImage_DrawLineAA, ecx, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9)
 
-ORIGINAL(0x56D940, void, D3DInterface_DrawLine, (void* card, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode), STACK(10) STACK(9) STACK(8) STACK(7) STACK(6) STACK(5) STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
+inline void D3DInterface_DrawLine(void* card, double startX, double startY, double endX, double endY, const Colour* colour, BlitMode mode) {
+    graphics::D3DInterface_DrawLine(static_cast<graphics::D3DInterface*>(card), startX, startY, endX, endY, colour, static_cast<graphics::DrawMode>(mode));
+}
 
 namespace {
 void DrawLineOnSurface(SurfacePicture* ground, const Line& line, const Colour* colour, BlitMode mode, SurfaceSlot over, SurfaceSlot added) {

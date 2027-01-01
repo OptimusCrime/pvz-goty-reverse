@@ -76,7 +76,7 @@ MenuButton* NewThing(MainMenu* menu, int id, Picture* picture, Picture* lit, int
 }
 MenuButton* NewPedestal(MainMenu* menu) {
     PictureButton* const button = Asleep(NewButton(menu, kAchievements, g_pedestal, g_pedestalDown));
-    Put(button, 820, menu->app->height - Picture_Height(g_pedestal) - 35, Picture_Width(g_pedestal), Picture_Height(g_pedestal));
+    Put(button, 820, menu->app->height - Image_GetHeight(g_pedestal) - 35, Image_GetWidth(g_pedestal), Image_GetHeight(g_pedestal));
     button->cutsToSize = false;
     button->hidden = false;
     return AsMenuButton(button);
@@ -88,7 +88,7 @@ void MakeButtons(MainMenu* menu) {
     menu->puzzles = NewStone(menu, kPuzzles, g_puzzlesStone, g_puzzlesStoneLit, 121, {{2, 0}, {281, 55}, {268, 121}, {3, 60}});
     menu->survival = NewStone(menu, kSurvival, g_survivalStone, g_survivalStoneLit, 124, {{7, 1}, {267, 62}, {257, 124}, {7, 57}});
     PictureButton* const faces = Asleep(NewButton(menu, kFaces, g_blank, g_blank));
-    Put(faces, 0, 0, Picture_Width(g_facesSign), Picture_Height(g_facesSign));
+    Put(faces, 0, 0, Image_GetWidth(g_facesSign), Image_GetHeight(g_facesSign));
     faces->cutsToSize = false;
     faces->hidden = true;
     menu->faces = AsMenuButton(faces);

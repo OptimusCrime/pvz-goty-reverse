@@ -130,18 +130,18 @@ void ScrollbarWidget_DrawThumb(Scrollbar* bar, Graphics* paper, int x, int y, in
         const Rect place{x, y, width, height};
         return Paper_Box(paper, &place, bar->thumb);
     }
-    const auto use = [=](int index) { Paper_SetColour(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, index)); };
+    const auto use = [=](int index) { Graphics_SetColor(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, index)); };
     use(2);
-    Paper_Fill(paper, x, y, width, height);
+    Graphics_FillRect(paper, x, y, width, height);
     use(5);  // light edges above and on the left
-    Paper_Fill(paper, x + 1, y + 1, width - 2, 1);
-    Paper_Fill(paper, x + 1, y + 1, 1, height - 2);
+    Graphics_FillRect(paper, x + 1, y + 1, width - 2, 1);
+    Graphics_FillRect(paper, x + 1, y + 1, 1, height - 2);
     use(3);  // dark ones below and on the right, two wide
-    Paper_Fill(paper, x, y + height - 1, width, 1);
-    Paper_Fill(paper, x + width - 1, y, 1, height);
+    Graphics_FillRect(paper, x, y + height - 1, width, 1);
+    Graphics_FillRect(paper, x + width - 1, y, 1, height);
     use(4);
-    Paper_Fill(paper, x + 1, y + height - 2, width - 2, 1);
-    Paper_Fill(paper, x + width - 2, y + 1, 1, height - 2);
+    Graphics_FillRect(paper, x + 1, y + height - 2, width - 2, 1);
+    Graphics_FillRect(paper, x + width - 2, y + 1, 1, height - 2);
 }
 REPLACE_VOID(0x552D30, 20, ScrollbarWidget_DrawThumb, ecx, s0, s1, s2, s3, s4)
 
@@ -175,8 +175,8 @@ void ScrollbarWidget_Draw(Scrollbar* bar, Graphics* paper) {
     const Rect on = stretch(start + thumbPlace, thumb);
     const auto draw = [=](const Rect& part, bool held) {
         if (Picture* picture = held ? bar->trackHeld : bar->track) return Paper_Box(paper, &part, picture);
-        Paper_SetColour(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, held ? 1 : 0));
-        Paper_FillRect(paper, &part);
+        Graphics_SetColor(paper, CallVirtual<const Colour*>(bar, slot::ColourOr, held ? 1 : 0));
+        Graphics_FillRectOf(paper, &part);
     };
     draw(before, bar->paging == kPagingBack);
     draw(behind, bar->paging == kPagingOn);
@@ -299,32 +299,32 @@ void ScrollbuttonWidget_Draw(Scrollbutton* button, Graphics* paper) {
             if (button->id == 1) ++cell;
         }
         Picture* picture = down ? button->pictureDown : button->disabled && button->pictureDisabled ? button->pictureDisabled : button->picture;
-        return Paper_PictureCell(paper, picture, 0, 0, cell);
+        return Graphics_DrawImageCel(paper, picture, 0, 0, cell);
     }
-    const auto use = [=](int index) { Paper_SetColour(paper, CallVirtual<const Colour*>(button, slot::ColourOr, index)); };
+    const auto use = [=](int index) { Graphics_SetColor(paper, CallVirtual<const Colour*>(button, slot::ColourOr, index)); };
     use(5);
-    Paper_Fill(paper, 0, 0, width, height);
+    Graphics_FillRect(paper, 0, 0, width, height);
     if (down) {
         use(4);
-        Paper_Frame(paper, 0, 0, width - 1, height - 1);
+        Graphics_DrawRect(paper, 0, 0, width - 1, height - 1);
     } else {
         use(3);  // light above and on the left, dark below and on the right
-        Paper_Fill(paper, 1, 1, width - 2, 1);
-        Paper_Fill(paper, 1, 1, 1, height - 2);
+        Graphics_FillRect(paper, 1, 1, width - 2, 1);
+        Graphics_FillRect(paper, 1, 1, 1, height - 2);
         use(2);
-        Paper_Fill(paper, 0, height - 1, width, 1);
-        Paper_Fill(paper, width - 1, 0, 1, height);
+        Graphics_FillRect(paper, 0, height - 1, width, 1);
+        Graphics_FillRect(paper, width - 1, 0, 1, height);
         use(4);
-        Paper_Fill(paper, 1, height - 2, width - 2, 1);
-        Paper_Fill(paper, width - 2, 1, 1, height - 2);
+        Graphics_FillRect(paper, 1, height - 2, width - 2, 1);
+        Graphics_FillRect(paper, width - 2, 1, 1, height - 2);
     }
     use(button->disabled ? 4 : 2);
     const bool lying = button->lying || arrow == 3 || arrow == 4, back = button->id == 0 || arrow == (lying ? 3 : 1);
     constexpr int kSteps = 4;
     for (int i = 0; i < kSteps; ++i) {  // each step two points longer than the one before
         const int along = back ? i : kSteps - 1 - i;
-        if (lying) Paper_Fill(paper, (width - kSteps) / 2 + along + down, height / 2 - i + down - 1, 1, 2 * i + 1);
-        else Paper_Fill(paper, width / 2 - i + down - 1, (height - kSteps) / 2 + along + down, 2 * i + 1, 1);
+        if (lying) Graphics_FillRect(paper, (width - kSteps) / 2 + along + down, height / 2 - i + down - 1, 1, 2 * i + 1);
+        else Graphics_FillRect(paper, width / 2 - i + down - 1, (height - kSteps) / 2 + along + down, 2 * i + 1, 1);
     }
 }
 REPLACE_VOID(0x551F00, 4, ScrollbuttonWidget_Draw, ecx, s0)

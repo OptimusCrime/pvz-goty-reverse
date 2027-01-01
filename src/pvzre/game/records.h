@@ -697,6 +697,8 @@ struct StoreScreen { union { char all[0x24C];
     AT(0x248, bool, goesOn);       // to the next line by itself
 }; };
 struct RowPick { int row; float weight, since, sinceBefore; };  // one row, for the smoothed draw
+struct Weighted { std::uintptr_t value; int weight; };     // something to choose, and how likely it is
+struct WeightedSquare { int column, row, weight; };  // the same for a square of the lawn
 struct DialogNode { DialogNode* next; DialogNode* before; void* dialog; };
 struct PoolSurface { void* unused[3]; int counter; };
 struct Glow { App* app; Board* board; Rect place; bool visible; int unused[2]; int column, row; };  // the square where the held plant would stand

@@ -2,9 +2,13 @@
 #include "game_data.h"
 #include "game/app/app_originals.h"
 
+namespace pvzre {  // written elsewhere
+void SexyApp_URLOpenSucceeded(Program* program, const Text* page);
+}  // namespace pvzre
+
 namespace pvzre {
 struct Program; void SexyAppBase_ResourceError(Program* program, bool ends);
-ORIGINAL(0x63A610, void, SexyApp_URLOpenSucceeded, (App* app, const Text* address), REG(ecx, 0) STACK(1))
+inline void SexyApp_URLOpenSucceeded(App* app, const Text* address) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyApp_URLOpenSucceeded), app, address); }
 
 void GameApp_ResourceError(App* app, bool ends) { SexyAppBase_ResourceError(reinterpret_cast<Program*>(app), ends); }
 REPLACE_VOID(0x456940, 4, GameApp_ResourceError, ecx, s0)

@@ -1,13 +1,13 @@
 // Saved levels: numbers, bytes and the links of running effects. Pointers go into the file as numbers (re/saved_level.md). Every function goes both ways.
 #include <cstring>
 
+#include "game/effects/effects.h"
 #include "game/effects/animation_shared.h"
 #include "game/effects/particle_shared.h"
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
 void SyncPicture(void** picture, SavedFile* file);
-ORIGINAL(0x5272C0, void, List_AddLast, (EffectList* list, const std::uint32_t* id), STACK(1) REG(ebx, 0))
 
 namespace {
 constexpr int kNoPicture = 0x36F, kParticleKinds = 0x6A, kTrailKinds = 1, kAnimationKinds = 0x90, kNone = -1;
@@ -123,7 +123,7 @@ void SyncAnimation(Board* board, Animation* animation, SavedFile* file) {
     if (animation->data->trackCount == 0) return;
     const int size = animation->data->trackCount * static_cast<int>(sizeof(AnimationTrack));
     if (file->reading) {
-        BlockPool* blocks = Pool_521950(size);
+        BlockPool* blocks = BlockPool_OfSize(size);
         ++blocks->used;
         if (!blocks->free) Pool_Grow(blocks);
         void* block = blocks->free;

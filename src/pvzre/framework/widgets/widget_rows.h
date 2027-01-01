@@ -1,5 +1,6 @@
 #pragma once
 // Texts, growing rows and rings of the original's, as the widgets fill and empty them.
+#include "framework/texts.h"
 #include "game_data.h"
 #include <algorithm>
 #include <cstring>
@@ -9,13 +10,6 @@
 #include "game/object_calls.h"
 
 namespace pvzre {
-THIS_AND(0x405880, void, Label_Assign, (Text* text, const Text* from), STACK(1))
-THIS_AND(0x40AEE0, Text*, Label_Copy, (Text* room, const Text* from), STACK(1))
-THIS_AND(0x52AF00, Text*, Label_Repeat, (Text* room, int count, int letter), STACK(2) STACK(1))
-ORIGINAL(0x433900, Text*, Label_Part, (Text* room, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
-ORIGINAL(0x421F40, Text*, Label_Join, (Text* room, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x4498A0, Text*, Label_JoinLetters, (Text* room, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
-THIS_AND(0x460390, void, Label_AddLetter, (Text* text, int letter), STACK(1))
 
 inline const char* LettersOf(const Text& text) { return text.capacity < sizeof text.inside ? text.inside : text.elsewhere; }
 inline int LengthOf(const Text& text) { return static_cast<int>(text.size); }
@@ -26,9 +20,9 @@ inline void MakeEmpty(Text& text) {
 }
 struct OwnText : Text {  // one that goes with its block of code
     OwnText() { MakeEmpty(*this); }
-    explicit OwnText(const Text* from) { Label_Copy(this, from); }
-    OwnText(const Text* from, int start, int length) { Label_Part(this, from, start, length); }
-    ~OwnText() { Label_Free(this); }
+    explicit OwnText(const Text* from) { String_Copy(this, from); }
+    OwnText(const Text* from, int start, int length) { String_Part(this, from, start, length); }
+    ~OwnText() { String_Free(this); }
     OwnText(const OwnText&) = delete; OwnText& operator=(const OwnText&) = delete;
 };
 

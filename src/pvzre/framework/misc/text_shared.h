@@ -5,43 +5,16 @@
 #include <initializer_list>
 #include <new>
 
+#include "framework/texts.h"
 #include "game/records.h"
 #include "replace.h"
 
 namespace pvzre::misc {
-struct WideText { int unused; union { char16_t inside[8]; char16_t* elsewhere; }; std::uint32_t size, capacity; };  // below 8 letters of room they are inside
-static_assert(sizeof(WideText) == 0x1C && offsetof(WideText, size) == 0x14);
+using pvzre::WideText;
 struct TextPlace { const Text* text; char* at; };  // a place in a text, as the library's functions take it
 inline constexpr int kNotFound = -1, kWhole = -1;
 
-ORIGINAL(0x4058C0, Text*, String_ConstructEmpty, (Text* text), REG(ecx, 0))
-ORIGINAL(0x40AEE0, Text*, String_Copy, (Text* text, const Text* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x405F00, Text*, String_FromC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x460360, Text*, String_ConstructLetters, (Text* text, const char* from, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x401AE0, void, String_Free, (Text* text), REG(ecx, 0))
-ORIGINAL(0x405880, void, String_AssignString, (Text* text, const Text* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x405ED0, void, String_AssignC, (Text* text, const char* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x460390, void, String_AddChar, (Text* text, char letter), STACK(1) REG(ecx, 0))
-ORIGINAL(0x421FE0, void, String_AppendC, (Text* text, const char* more), STACK(0) REG(edx, 1))
-ORIGINAL(0x421880, void, String_AppendString, (Text* text, const Text* more), STACK(1) REG(ecx, 0))
-ORIGINAL(0x433900, Text*, String_Part, (Text* result, const Text* from, int start, int length), STACK(3) REG(esi, 0) REG(edx, 1) REG(ecx, 2))
-ORIGINAL(0x421E90, Text*, String_Concat, (Text* result, const Text* first, const char* second), STACK(1) REG(esi, 0) REG(edi, 2))
-ORIGINAL(0x421F40, Text*, String_ConcatText, (Text* result, const Text* first, const Text* second), STACK(2) STACK(1) REG(esi, 0))
-ORIGINAL(0x4498A0, Text*, String_ConcatCText, (Text* result, const char* first, const Text* second), STACK(2) REG(esi, 0) REG(edi, 1))
-ORIGINAL(0x626480, Text*, String_ConcatLetter, (Text* result, const Text* first, char last), STACK(2) STACK(1) STACK(0))
-ORIGINAL(0x405980, void, String_Erase, (Text* text, int start, int length), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x52AF30, void, String_SetRepeated, (Text* text, int count, char letter), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x43C890, int, String_Compare, (const Text* text, int start, int length, const char* with, int withLength), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5EE490, void, String_InsertLetters, (Text* text, int at, int count, char letter), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x521C80, void, String_ReplaceAll, (Text* text, int at, int length, const Text* by), REG(edx, 0) REG(esi, 1) REG(ecx, 2) REG(eax, 3))
 
-ORIGINAL(0x446860, void, WideString_Tidy, (WideText* text, bool built, int keep), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x446570, void, WideString_Free, (WideText* text), REG(ecx, 0))
-ORIGINAL(0x447010, void, WideString_AssignPart, (WideText* text, const WideText* from, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x613DC0, void, WideString_Reserve, (WideText* text, int letters), STACK(1) REG(ecx, 0))
-ORIGINAL(0x6175C0, void, WideString_AppendRepeated, (WideText* text, int count, char16_t letter), STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x613E10, WideText*, WideString_Part, (const WideText* text, WideText* result, int start, int length), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x626510, WideText*, WideString_ConcatCText, (WideText* result, const char16_t* first, const WideText* second), STACK(2) STACK(1) STACK(0))
 
 
 inline const char* Letters(const Text& text) { return text.capacity >= 16 ? text.elsewhere : text.inside; }

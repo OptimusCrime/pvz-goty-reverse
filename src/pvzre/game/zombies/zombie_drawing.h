@@ -1,21 +1,12 @@
 #pragma once
 // What the drawing of zombies calls that is still the original's (re/drawing.md, re/framework_drawing.md).
+#include "framework/graphics/drawing.h"
 #include "game/zombies/zombie_originals.h"
 #include "game/zombies/zombie_pictures.h"
 
 namespace pvzre {
 void Zombie_DrawFlag540860(Zombie* zombie, Graphics* g, const BodyPlace* place);
 namespace zombies {
-ORIGINAL(0x59EB00, void, Graphics_SetColorizeImages, (Graphics* g, bool colorize), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EA70, void, Graphics_SetColor, (Graphics* g, const Colour* colour), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59EAC0, void, Graphics_SetDrawMode, (Graphics* g, int mode), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FB10, void, Graphics_SetClipRect, (Graphics* g, int x, int y, int width, int height), STACK(4) STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FBB0, void, Graphics_SetClipRectOf, (Graphics* g, const Rect* rect), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59FAC0, void, Graphics_ClearClipRect, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59E6C0, void, Graphics_ConstructCopy, (Graphics* g, const Graphics* from), STACK(1) REG(ecx, 0))
-ORIGINAL(0x59E8C0, void, Graphics_Destruct, (Graphics* g), REG(ecx, 0))
-ORIGINAL(0x59F900, void, Graphics_DrawImageF, (Graphics* g, void* picture, float x, float y), STACK(3) STACK(2) STACK(1) REG(ecx, 0))
-ORIGINAL(0x5A1300, int, Image_CellHeight, (void* picture), REG(ecx, 0))
 }  // namespace zombies
 void Image_DrawScaledCentre(void* picture, Graphics* g, float x, float y, float scaleX, float scaleY);
 void Image_DrawCellScaledCentre(Graphics* g, void* picture, float x, float y, int cell, float scaleX, float scaleY);

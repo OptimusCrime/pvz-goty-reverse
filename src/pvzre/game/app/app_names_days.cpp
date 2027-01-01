@@ -1,10 +1,10 @@
 // A player's name as it was typed, and the number of today (re/app_life.md, re/shop.md).
+#include "framework/texts.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
 
 namespace pvzre {
 namespace {
-ORIGINAL(0x405980, void, String_CutFrom, (Text* text, int from, int count), STACK(2) STACK(1) REG(ecx, 0))
 }  // namespace
 
 // The name in the field of a dialog: no spaces at its ends, single ones within.
@@ -21,7 +21,7 @@ Text* Text_TrimName(void* dialog, Text* result) {
         if (letter != ' ' || before != ' ') String_AppendRepeated(result, 1, letter);
         before = letter;
     }
-    if (result->size && Letters(result)[result->size - 1] == ' ') String_CutFrom(result, result->size - 1, -1);
+    if (result->size && Letters(result)[result->size - 1] == ' ') String_Erase(result, result->size - 1, -1);
     return result;
 }
 REPLACE(0x463D20, 8, Text_TrimName, s0, s1)
