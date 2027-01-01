@@ -8,13 +8,12 @@
 #include "game/modes/mode_shared.h"
 
 namespace pvzre {
-struct TrackData { const char* name; AnimationFrame* frames; int frameCount; };
 struct FrameTime { float part; int first, next; };  // between two frames
 static_assert(In32Bits(sizeof(AnimationFrame) == 0x2C && sizeof(AnimationTrack) == 0x60));
 enum AttachedKind { kParticles = 0, kTrail = 1, kAnimation = 2, kAttachment = 3 };
 constexpr float kNotSet = -10000.0f, kJustBelowOne = 0.9999998807907104f;
 
-inline TrackData& TrackOf(const Animation* animation, int number) { return static_cast<TrackData*>(animation->data->tracks)[number]; }
+inline TrackData& TrackOf(const Animation* animation, int number) { return animation->data->tracks[number]; }
 inline AttachedPart* PartsOf(Attachment* attachment) { return attachment->parts; }
 inline Pool<Trail>& Trails() { return *static_cast<Pool<Trail>*>(g_effects->trails); }
 inline Particles* FindParticles(std::uint32_t id) { return g_effects->particles->systems.Find(id); }

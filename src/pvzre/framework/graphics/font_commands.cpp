@@ -16,7 +16,7 @@ struct ListElement; void ListDataElement_Destruct(ListElement* list);
 struct ListElement; ListElement* ListDataElement_Construct(ListElement* list);
 struct SingleElement; SingleElement* SingleDataElement_ConstructText(SingleElement* element, const Text* text);
 struct CommandParser; struct DataElement; struct ListElement; bool DescParser_DataToList(CommandParser* parser, const DataElement* element, ListElement* list);
-struct CommandParser; struct DataElement; namespace misc { template <class T> struct Row; }
+struct CommandParser; struct DataElement;
 bool DescParser_DataToStringVector(CommandParser* parser, const DataElement* element, misc::Row<Text>* texts);
 bool DescParser_DataToIntVector(CommandParser* parser, const DataElement* element, misc::Row<int>* numbers);
 bool DescParser_DataToDoubleVector(CommandParser* parser, const DataElement* element, misc::Row<double>* numbers);

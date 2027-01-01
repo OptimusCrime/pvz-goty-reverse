@@ -10,8 +10,6 @@ void Music_PlayIfOther(Music* music, int tune);
 int Tune_Handle(Music* music, int copy);
 bool Music_LoadFile(const Text* file, Music* music, int copy);
 
-// One of the achievements on the award screen: comes up from below between two times.
-struct RisingPart { int which, from, until, stops, starts, now; };
 
 namespace {
 constexpr int kNone = -1, kAchievements = 21, kStyleAchieved = 18, kAllGames = 16, kGames = 20, kFirstGameRow = 15, kTuneShop = 7, kMainMusic = 1;
@@ -86,9 +84,9 @@ void AwardScreen_Update(AwardScreen* screen) {
     App* const app = screen->app;
     if (screen->showsAchievements) {
         ++screen->time;
-        for (RisingPart* part = screen->parts; part < screen->partsEnd; ++part)
+        for (RisingPart* part = screen->parts.first; part < screen->parts.end; ++part)
             if (screen->time >= part->from) part->now = Curve_WholeNumber(part->from, part->until, screen->time, part->starts, part->stops, kSmoothCurve);
-        const RisingPart& last = screen->partsEnd[-1];
+        const RisingPart& last = screen->parts.end[-1];
         if (last.now == last.stops) {
             screen->next->hidden = false;
             screen->next->disabled = false;

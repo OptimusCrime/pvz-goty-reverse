@@ -111,7 +111,7 @@ void Zombie_DrawIceBlock(Zombie* zombie, Graphics* g, const BodyPlace* place, bo
         case Z::Balloon: x = 37; lower(27); break;
         default: break;
     }
-    Image_DrawScaled(PictureOf(front ? Picture::Icetrap : Picture::Icetrap2), g, x, y, scale, scale);
+    Image_DrawScaled(PictureOf(front ? PictureName::Icetrap : PictureName::Icetrap2), g, x, y, scale, scale);
 }
 REPLACE_VOID(0x542A80, 4, Zombie_DrawIceBlock, eax, edx, ecx, s0)
 
@@ -134,7 +134,7 @@ void Zombie_HeadPosition(Zombie* zombie, const BodyPlace* place, Graphics* g) {
         case Z::TallNutHead: move(-24, -39); break;
         default: break;
     }
-    Image_DrawScaled(PictureOf(Picture::CornpultButterSplat), g, x, y, scale, scale);
+    Image_DrawScaled(PictureOf(PictureName::CornpultButterSplat), g, x, y, scale, scale);
 }
 REPLACE_VOID(0x542BC0, 4, Zombie_HeadPosition, ecx, eax, s0)
 
@@ -224,9 +224,9 @@ void Zombie_DrawShadow(Zombie* zombie, Graphics* g) {
         if (zombie->raised) lower(-30);
     }
     if (zombie->inWater) {
-        Image_DrawScaledCentre(PictureOf(Picture::WhitewaterShadow), g, x, static_cast<float>(y + 67.0), scale, scale);
+        Image_DrawScaledCentre(PictureOf(PictureName::WhitewaterShadow), g, x, static_cast<float>(y + 67.0), scale, scale);
     } else {
-        Image_DrawCellScaledCentre(g, PictureOf(dark ? Picture::Plantshadow2 : Picture::Plantshadow), x, static_cast<float>(y + 92.0), 0, scale, scale);
+        Image_DrawCellScaledCentre(g, PictureOf(dark ? PictureName::Plantshadow2 : PictureName::Plantshadow), x, static_cast<float>(y + 92.0), 0, scale, scale);
     }
     Graphics_ClearClipRect(g);
 }

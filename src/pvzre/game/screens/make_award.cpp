@@ -4,13 +4,11 @@
 #include "game/screens/make_shared.h"
 
 namespace pvzre {
-struct RisingPart { int which, from, until, stops, starts, now; };  // an achievement comes up from below between two times
 bool Achievements_Unlock(const int* which, App* app, const bool* show);
 bool App_AllTrophies(App* app);
 bool AwardScreen_IsNote(AwardScreen* screen);
 void Sound_PlayByNumber(SoundVoices* sounds, int kind);
 namespace {
-struct RisingParts { void* proxy; int unused[2]; RisingPart *first, *end, *room; };  // the original's growing list
 inline void RisingParts_Construct(RisingParts* parts) { return Same<void>(containers::AddressVector_ConstructEmpty, parts); }
 inline void RisingParts_Add(RisingParts* parts, const RisingPart* part) { return Same<void>(containers::EntryVector_AddLast, parts, part); }
 VARIABLE(Picture*, g_creditsPlay, 0x72ED80)
@@ -19,13 +17,11 @@ enum AwardKind { kUsual = 0, kCreditsNote = 1, kHelpNote = 2 };
 enum AwardButton { kGoOn = 100, kToMenu = 101 };
 constexpr int kAchievements = 21, kFadeIn = 180, kSoundPaper = 0x56, kAdventureWon = 0, kAllTrophies = 1;  // the last two: achievements
 
-StoneButton* Stone(Button* button) { return reinterpret_cast<StoneButton*>(button); }
-RisingParts& PartsOf(AwardScreen* screen) { return FieldAt<RisingParts>(screen, 0xC0); }
 
 // Those not seen yet come up one after the other and stop below each other around the middle.
 void AddAchievements(AwardScreen* screen) {
     Player* const player = screen->app->player;
-    RisingParts& parts = PartsOf(screen);
+    RisingParts& parts = screen->parts;
     const auto count = [&] { return static_cast<int>(parts.end - parts.first); };
     constexpr int kFirstStarts = 150, kEachTakes = 100, kBelow = 750, kMiddle = 284, kApart = 76;
     bool* const reached = player->achievements;
@@ -69,16 +65,16 @@ void LoadGroups(const AwardScreen* screen, int level) {
     }
 }
 
-StoneButton* NewLarge(AwardScreen* screen, int y) {
-    StoneButton* const button = NewStoneButton(kGoOn);
+Button* NewLarge(AwardScreen* screen, int y) {
+    Button* const button = NewStoneButton(kGoOn);
     DressAsStart(button, g_fontStone15, kGold, kGold);
     Put(button, 324, y, 156, 42);
     button->textY = -1;
     button->parent = AsWidget(screen);
     return button;
 }
-StoneButton* NewToMenu(AwardScreen* screen) {
-    StoneButton* const button = NewStoneButton(kToMenu);
+Button* NewToMenu(AwardScreen* screen) {
+    Button* const button = NewStoneButton(kToMenu);
     SetLabel(button, GameText(0x6EB780));
     DressAsSmall(button);
     Put(button, 677, 16, 111, 26);
@@ -86,7 +82,7 @@ StoneButton* NewToMenu(AwardScreen* screen) {
     button->textY = 1;
     return button;
 }
-void DressForCredits(StoneButton* button) {
+void DressForCredits(Button* button) {
     SetLabel(button, GameText(0x6EB79C));
     button->pictureDisabled = button->bright = nullptr;
     Dress(button, {g_creditsPlay, nullptr, nullptr}, g_fontHouse20, kWhite, kGold);
@@ -98,18 +94,18 @@ void DressForCredits(StoneButton* button) {
 // What the large button says; the small one goes where the large one leads to the menu anyway.
 void NameButtons(AwardScreen* screen, int level, bool achievements) {
     constexpr std::uint32_t kMenu = 0x6EB7AC, kContinue = 0x6EB7C0, kSeeAlmanac = 0x6EB7D4, kNextLevel = 0x6EB7EC;
-    StoneButton* const goOn = Stone(screen->start);
+    Button* const goOn = screen->start;
     App* const app = screen->app;
     if (screen->kind == kCreditsNote) return DressForCredits(goOn);
     if (screen->kind == kHelpNote || app->mode != Mode::Adventure) {
         SetLabel(goOn, GameText(kMenu));
-        return Hide(Stone(screen->menu));
+        return Hide(screen->menu);
     }
     if (level == 1 && HasFinished(app->player)) {
         const int which = kAdventureWon;
         Achievements_Unlock(&which, app, &achievements);
         SetLabel(goOn, GameText(kContinue));
-        return Hide(Stone(screen->menu));
+        return Hide(screen->menu);
     }
     SetLabel(goOn, GameText(level == 15 ? kSeeAlmanac : IsOneOf(level, 25, 35, 45) ? kContinue : kNextLevel));
 }
@@ -119,7 +115,7 @@ void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) 
     AwardScreen* const screen = static_cast<AwardScreen*>(place);
     Widget_Construct(AsWidget(screen));
     SetTable(screen, table::kAward);
-    RisingParts_Construct(&PartsOf(screen));
+    RisingParts_Construct(&screen->parts);
     screen->app = app;
     AsWidget(screen)->cutsToSize = false;
     screen->fade = kFadeIn;
@@ -133,12 +129,12 @@ void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) 
     const int level = app->player->level;
     LoadGroups(screen, level);
 
-    screen->start = reinterpret_cast<Button*>(NewLarge(screen, 500));
-    StoneButton* const next = NewLarge(screen, 515);  // under the achievements
-    screen->next = reinterpret_cast<Button*>(next);
+    screen->start = NewLarge(screen, 500);
+    Button* const next = NewLarge(screen, 515);  // under the achievements
+    screen->next = next;
     Hide(next);
-    StoneButton* const toMenu = NewToMenu(screen);
-    screen->menu = reinterpret_cast<Button*>(toMenu);
+    Button* const toMenu = NewToMenu(screen);
+    screen->menu = toMenu;
     const bool firstAdventure = app->mode == Mode::Adventure && !HasFinished(app->player);
     if (firstAdventure && level <= 3) Hide(toMenu);
     NameButtons(screen, level, achievements);
@@ -146,15 +142,15 @@ void* AwardScreen_Construct(void* place, App* app, int kind, bool achievements) 
     if (firstAdventure && level == 25 && App_IsTrial(app) && !app->player->storeKnown) Hide(toMenu);
 
     if (screen->showsAchievements) {
-        screen->hasStart = !Stone(screen->start)->hidden;
+        screen->hasStart = !screen->start->hidden;
         screen->hasMenu = !toMenu->hidden;
-        Hide(Stone(screen->start));
+        Hide(screen->start);
         Hide(toMenu);
         SetLabel(next, GameText(0x6EB7C0));
     }
     if (AwardScreen_IsNote(screen)) {
         Music_Stop(app->music);
-        Stone(screen->start)->place.y += 20;
+        screen->start->place.y += 20;
         if (!app->mute) Sound_PlayByNumber(app->sounds, kSoundPaper);
     } else PlayUnlessOn(app->music, Tune::Garden);
     return screen;
@@ -164,7 +160,7 @@ REPLACE(0x407290, 16, AwardScreen_Construct, s0, s1, s2, s3)
 void AwardScreen_Destruct(AwardScreen* screen) {
     SetTable(screen, table::kAward);
     for (Button* button : {screen->start, screen->menu, screen->next}) Delete(button);
-    RisingParts& parts = PartsOf(screen);
+    RisingParts& parts = screen->parts;
     if (parts.first) Library_Delete(parts.first);
     parts.first = parts.end = parts.room = nullptr;
     Library_Delete(parts.proxy);

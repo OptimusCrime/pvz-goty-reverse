@@ -44,7 +44,7 @@ void GivePlantHead(Zombie* z, int kind, const char* part, const HeadPlace& at) {
     Animation* body = SurelyBodyOf(z);
     if (Zombie_IsOnBoard(z)) Reanim_SetPart(body, "anim_walk2");
     AnimationTrack& track = TrackOf(body, "anim_head1");
-    track.picture = PictureOf(Picture::Blank);
+    track.picture = PictureOf(PictureName::Blank);
     Animation* head = AddLooping(z, kind, part);
     z->extraAnimation = head->id;
     HangHead(body, track, head, at);
@@ -67,7 +67,7 @@ void GiveOwnFace(Zombie* z) {
     Animation* body = SurelyBodyOf(z);
     if (Zombie_IsOnBoard(z)) Reanim_SetPart(body, "anim_walk2");
     AnimationTrack& track = TrackOf(body, "anim_head1");
-    track.picture = PictureOf(Picture::Blank);
+    track.picture = PictureOf(PictureName::Blank);
     Animation* head = AddLooping(z, kHead, "anim_head_idle");
     Reanim_SetTrackGroup(head, "anim_hair", kHidden);
     z->secondAnimation = head->id;
@@ -140,11 +140,11 @@ void BeginGiant(Zombie* z) {
     const int chance = RandomBelow(100);
     Animation* body = SurelyBodyOf(z);
     if (Zombie_IsOnBoard(z) && z->board->level != 48) {  // now and then something else than the pole
-        if (chance < 10) Reanim_SetPictureOfTrack(body, kPole, PictureOf(Picture::GargantuarZombie));
-        else if (chance < 35) Reanim_SetPictureOfTrack(body, kPole, PictureOf(Picture::GargantuarDuckxing));
+        if (chance < 10) Reanim_SetPictureOfTrack(body, kPole, PictureOf(PictureName::GargantuarZombie));
+        else if (chance < 35) Reanim_SetPictureOfTrack(body, kPole, PictureOf(PictureName::GargantuarDuckxing));
     }
     if (z->type != Z::RedEyedGiant) return;
-    Reanim_SetPictureOfTrack(body, "anim_head1", PictureOf(Picture::GargantuarHeadRedeye));
+    Reanim_SetPictureOfTrack(body, "anim_head1", PictureOf(PictureName::GargantuarHeadRedeye));
     z->health = 6000;
 }
 void BeginDigger(Zombie* z, Beginning* b) {

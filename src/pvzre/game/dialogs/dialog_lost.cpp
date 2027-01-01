@@ -36,7 +36,7 @@ void* GameOverDialog_Construct(void* place, const Text* words, bool namesMode) {
     dialog->menu = NamedButton(dialog, kMenu, GameText(0x6EB7AC));
     PlaceMenuButton(dialog);
     g_app->board->shovelShown = false;
-    reinterpret_cast<StoneButton*>(g_app->board->menuButton)->hidden = true;
+    g_app->board->menuButton->hidden = true;
     return dialog;
 }
 REPLACE(0x45DDF0, 12, GameOverDialog_Construct, s0, s1, s2)

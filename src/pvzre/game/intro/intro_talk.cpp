@@ -46,8 +46,8 @@ void OfferSlot(Intro* intro) {
         const OwnText nothing(g_textNothing);
         dialog = CallVirtual<void*>(app, kAppAsk, 50, 1, static_cast<const Text*>(&money), static_cast<const Text*>(&words), static_cast<const Text*>(&nothing), 1);
     }
-    FieldAt<int>(dialog, 0x40) += 120;
-    FieldAt<int>(dialog, 0x44) += 130;
+    static_cast<Widget*>(dialog)->place.x += 120;
+    static_cast<Widget*>(dialog)->place.y += 130;
     board->moneyShown = 100;
     const bool taken = CallVirtual<int>(dialog, kDialogWait, 1) == kYes;
     if (taken) {

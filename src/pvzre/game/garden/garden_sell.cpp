@@ -9,12 +9,6 @@ int ZenGarden_PlantPrice(Garden* garden, Plant* plant);
 void ZenGarden_RemovePlant(Garden* garden, Plant* plant);
 
 namespace {
-struct Question {
-    char unknown0[0x40];
-    int x;                                    // 0x40
-    int y;                                    // 0x44
-};
-static_assert(In32Bits(sizeof(Question) == 0x48));
 constexpr int kYes = 1000;
 
 void Take(Text* text, Text* made) {
@@ -31,13 +25,13 @@ void Fill(Text* text, const char* place, Text* value) {
 }
 bool AskWhetherToSell(Garden* garden, Text* title, Text* question) {
     constexpr int kAsk = 0x120, kWaitForResult = 0x12C, kSellDialog = 0x2F, kYesAndNo = 1, kMoneyShownFor = 1000;
-    Question* dialog;
+    Widget* dialog;
     {
         NamedText nothing(names::emptyText);
-        dialog = CallVirtual<Question*>(garden->app, kAsk, kSellDialog, 1, title, question, &nothing, kYesAndNo);
+        dialog = CallVirtual<Widget*>(garden->app, kAsk, kSellDialog, 1, title, question, &nothing, kYesAndNo);
     }
-    dialog->x += 120;
-    dialog->y += 60;
+    dialog->place.x += 120;
+    dialog->place.y += 60;
     garden->board->moneyShown = kMoneyShownFor;
     const bool yes = CallVirtual<int>(dialog, kWaitForResult, 1) == kYes;
     CrazyDave_Leave(garden->app);

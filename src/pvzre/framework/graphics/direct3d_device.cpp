@@ -284,7 +284,7 @@ bool D3DInterface_CreateImageTexture(D3DInterface* card, PixelImage* image) {
     bool dropsPixels = false;
     if (!image->texture) {
         image->texture = TextureData_Construct(static_cast<TextureData*>(Library_New(sizeof(TextureData))));
-        dropsPixels = image->dropsPixels;
+        dropsPixels = image->dropsBits;
         const HeldImages held;
         TreeAdded<ImageSet::Node> added;
         Images_Add(&card->images, &added, &image);

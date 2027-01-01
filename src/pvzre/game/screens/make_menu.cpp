@@ -41,11 +41,10 @@ enum MenuButtonNumber { kStart = 100, kGames, kPuzzles, kOptions, kHelp, kQuit, 
 constexpr int kSelectorScreen = 0x65;  // the animation of the whole menu; clouds, flowers and grass are parts of it
 constexpr int kRepeat = 0, kHold = 3, kBesideX = kScreenWidth;  // the menu waits beside the window and slides in
 
-MenuButton* AsMenuButton(PictureButton* button) { return reinterpret_cast<MenuButton*>(button); }
 
 PictureButton* NewButton(MainMenu* menu, int id, Picture* picture, Picture* lit) {
     OwnText noText(g_textNothing);
-    PictureButton* const button = PictureButton_Make(id, &FieldAt<char>(menu, table::kButtonPart), &noText, nullptr, lit, picture, lit);
+    PictureButton* const button = PictureButton_Make(id, &menu->buttonListener, &noText, nullptr, lit, picture, lit);
     return button;
 }
 // Until the menu has opened no button hears of the mouse.
@@ -53,37 +52,37 @@ PictureButton* Asleep(PictureButton* button) {
     button->takesMouse = false;
     return button;
 }
-MenuButton* NewStone(MainMenu* menu, int id, Picture* picture, Picture* lit, int height, const Spot (&corners)[4]) {
+PictureButton* NewStone(MainMenu* menu, int id, Picture* picture, Picture* lit, int height, const Spot (&corners)[4]) {
     PictureButton* const button = Asleep(NewButton(menu, id, picture, lit));
     Put(button, kBesideX, 0, WidthOf(picture), height);
     button->cutsToSize = false;
     for (int i = 0; i < 4; ++i) button->corners[i] = corners[i];
     button->hasCorners = true;
-    return AsMenuButton(button);
+    return button;
 }
-MenuButton* NewPot(MainMenu* menu, int id, Picture* picture, Picture* lit, int widerBy, int higherBy, int pictureX, int pictureY) {
+PictureButton* NewPot(MainMenu* menu, int id, Picture* picture, Picture* lit, int widerBy, int higherBy, int pictureX, int pictureY) {
     PictureButton* const button = Asleep(NewButton(menu, id, picture, lit));
     Put(button, kBesideX, 0, WidthOf(picture) + widerBy, HeightOf(picture) + higherBy);
     button->hidden = true;
     button->pictureX = pictureX;
     button->pictureY = pictureY;
-    return AsMenuButton(button);
+    return button;
 }
-MenuButton* NewThing(MainMenu* menu, int id, Picture* picture, Picture* lit, int x, int y) {
+PictureButton* NewThing(MainMenu* menu, int id, Picture* picture, Picture* lit, int x, int y) {
     PictureButton* const button = Asleep(NewButton(menu, id, picture, lit));
     Put(button, x, y, WidthOf(picture), HeightOf(picture));
-    return AsMenuButton(button);
+    return button;
 }
-MenuButton* NewPedestal(MainMenu* menu) {
+PictureButton* NewPedestal(MainMenu* menu) {
     PictureButton* const button = Asleep(NewButton(menu, kAchievements, g_pedestal, g_pedestalDown));
     Put(button, 820, menu->app->height - Image_GetHeight(g_pedestal) - 35, Image_GetWidth(g_pedestal), Image_GetHeight(g_pedestal));
     button->cutsToSize = false;
     button->hidden = false;
-    return AsMenuButton(button);
+    return button;
 }
 void MakeButtons(MainMenu* menu) {
     menu->adventure = NewStone(menu, kStart, g_adventureStone, g_adventureStoneLit, 125, {{7, 1}, {328, 30}, {314, 125}, {1, 78}});
-    menu->adventure->locked = true;
+    menu->adventure->hidden = true;
     menu->games = NewStone(menu, kGames, g_gamesStone, g_gamesStoneLit, 130, {{4, 2}, {312, 51}, {296, 130}, {7, 77}});
     menu->puzzles = NewStone(menu, kPuzzles, g_puzzlesStone, g_puzzlesStoneLit, 121, {{2, 0}, {281, 55}, {268, 121}, {3, 60}});
     menu->survival = NewStone(menu, kSurvival, g_survivalStone, g_survivalStoneLit, 124, {{7, 1}, {267, 62}, {257, 124}, {7, 57}});
@@ -91,26 +90,26 @@ void MakeButtons(MainMenu* menu) {
     Put(faces, 0, 0, Image_GetWidth(g_facesSign), Image_GetHeight(g_facesSign));
     faces->cutsToSize = false;
     faces->hidden = true;
-    menu->faces = AsMenuButton(faces);
+    menu->faces = faces;
     menu->achievements = NewPedestal(menu);
     PictureButton* const garden = Asleep(NewButton(menu, kGarden, g_garden, g_gardenLit));
     Put(garden, kBesideX, 0, 130, 130);
     garden->cutsToSize = false;
-    menu->garden = AsMenuButton(garden);
+    menu->garden = garden;
     menu->options = NewPot(menu, kOptions, g_optionsPot, g_optionsPotLit, 0, 23, 0, 15);
     menu->help = NewPot(menu, kHelp, g_helpPot, g_helpPotLit, 0, 33, 0, 30);
     menu->quit = NewPot(menu, kQuit, g_quitPot, g_quitPotLit, 10, 10, 5, 5);
     PictureButton* const player = Asleep(NewButton(menu, kPlayer, g_blank, g_blank));
     Put(player, kBesideX, 0, 250, 30);
     player->hidden = true;
-    menu->changePlayer = AsMenuButton(player);
+    menu->changePlayer = player;
     menu->overlay = NewOverlay(menu);
     Put(menu->overlay, kBesideX, 0, kScreenWidth, kScreenHeight);
     menu->store = NewThing(menu, kStore, g_storeKey, g_storeKeyLit, 1205, 484);
     menu->almanac = NewThing(menu, kAlmanac, g_almanacBook, g_almanacBookLit, 1127, 428);
     PictureButton* const back = NewButton(menu, kFromAchievements, g_pageBack, g_pageBackLit);
     Put(back, menu->app->width - 150, 455, WidthOf(g_pageBack), HeightOf(g_pageBack));
-    menu->fromAchievements = AsMenuButton(back);
+    menu->fromAchievements = back;
 }
 
 // The same animation again and again, each time another part of it.
@@ -186,8 +185,8 @@ void* MainMenu_Construct(void* place, App* app) {
     menu->slideTime = menu->slideFromX = menu->slideFromY = menu->slideToX = menu->slideToY = 0;
 
     const int height = app->height;
-    constexpr std::size_t kFacesSize = 0x1A0, kAchievementsSize = 0xD0;
-    Widget* const faces = reinterpret_cast<Widget*>(ZombatarDialog_Construct(static_cast<ZombatarDialog*>(Library_New(kFacesSize)), app));
+    constexpr std::size_t kAchievementsSize = 0xD0;
+    ZombatarDialog* const faces = ZombatarDialog_Construct(static_cast<ZombatarDialog*>(Library_New(sizeof(ZombatarDialog))), app);
     menu->faceMaker = faces;
     Put(faces, 2 * kScreenWidth, 0, app->width, height);
     Widget* const achievements = static_cast<Widget*>(AchievementsScreen_Construct(Library_New(kAchievementsSize), app));

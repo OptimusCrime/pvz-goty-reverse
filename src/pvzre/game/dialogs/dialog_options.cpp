@@ -31,15 +31,6 @@ void App_AskLeaveGame(App* app);
 struct Program; bool SexyAppBase_Is3DAccelerationSupported(Program* program);
 struct Program; bool SexyAppBase_Is3DAccelerationRecommended(Program* program);
 namespace {
-struct OptionsDialog : Dialog {
-    void *sliderListener, *boxListener;
-    App* app;
-    Slider *music, *sounds;
-    Checkbox *wholeScreen, *byCard;
-    ButtonWidget *almanac, *menu, *restart, *back;
-    bool fromMenu;
-    void* labelFont; int lower[4];       // so much the labels lie lower when there are fewer buttons
-};
 static_assert(In32Bits(offsetof(OptionsDialog, music) == 0x178 && offsetof(OptionsDialog, back) == 0x194 && offsetof(OptionsDialog, lower) == 0x1A0));
 constexpr std::uint32_t kTable = 0x6F2388, kListenerTable = 0x6F24B8, kSliderTable = 0x6F24D4, kBoxTable = 0x6F24D8;
 constexpr int kAlmanac = 0, kMenu = 1, kRestart = 2, kMusic = 4, kSounds = 5, kWholeScreen = 6, kByCard = 7;
@@ -231,7 +222,7 @@ void OptionsDialog_BoxChecked(BoxListener* boxPart, int box, bool checked) {
     OptionsDialog* const dialog = From(boxPart, offsetof(OptionsDialog, boxListener));
     PlaySample(dialog->app, g_soundButton);
     if (box == kWholeScreen) {
-        if (checked || !FieldAt<bool>(dialog->app, 0x36A)) return;  // it must be the whole screen
+        if (checked || !dialog->app->onlyFullScreen) return;  // it must be the whole screen
         Tell(dialog->app, kNoWindow, 0x6F2244, 0x6F222C);
         SetChecked(dialog->wholeScreen, true);
     } else if (box == kByCard && checked) {

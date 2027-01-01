@@ -68,7 +68,7 @@ REPLACE(0x43C430, 4, Credits_MeasureScroll, s0)
 
 void Credits_DrawNames(CreditScreen* screen, Graphics* g) {
     Graphics_ClearClipRect(g);
-    Graphics_SetClipRect(g, 0, 0, screen->width, *reinterpret_cast<const int*>(static_cast<const char*>(screen->again) + 0x44) - 10);  // not over the button
+    Graphics_SetClipRect(g, 0, 0, screen->place.width, screen->again->place.y - 10);  // not over the button
     int y = Whole(screen->scroll);
     for (int i = 0; i < screen->names; ++i) y = Credits_DrawLinePair(&screen->whats[i], y, g, &screen->whos[i]) - kLineGap;
 }
@@ -80,7 +80,7 @@ void CreditScreen_DrawFadeIn(CreditScreen* screen, Graphics* g) {
     if (dark <= 0) return;
     const Colour black{0, 0, 0, dark};
     Graphics_SetColor(g, &black);
-    Graphics_FillRect(g, 0, 0, screen->width, screen->height);
+    Graphics_FillRect(g, 0, 0, screen->place.width, screen->place.height);
 }
 REPLACE_VOID(0x439760, 4, CreditScreen_DrawFadeIn, ecx, s0)
 

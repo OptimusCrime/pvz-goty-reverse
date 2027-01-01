@@ -280,7 +280,7 @@ void Intro_Update(Intro* intro) {
     if (!stands) {
         intro->time += kStep;
         if (intro->time == intro->extraTime + g_introChoice && Board_PlantsAreChosen(intro->board)) {
-            app->seedChooser->works = true;
+            app->seedChooser->takesMouse = true;
             intro->choosing = true;
             GiveFocus(app, app->seedChooser);
         }

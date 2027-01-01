@@ -79,8 +79,8 @@ void InLevel(const Board* board) {
 }
 void Idea(App* app) {
     constexpr int kYes = 1000;
-    g_between = 3; g_wait = 20; std::vector<Found> buttons; Buttons(reinterpret_cast<const char*>(app->keys), {0, 0}, buttons);
-    if (app->dialogCount > 0) {
+    g_between = 3; g_wait = 20; std::vector<Found> buttons; Buttons(reinterpret_cast<const char*>(app->windows), {0, 0}, buttons);
+    if (app->dialogRing.count > 0) {
         if (!(Chance(85) && Press(buttons, kYes)) && !buttons.empty()) g_clicks.push_back(buttons[Below(static_cast<int>(buttons.size()))].middle);
         g_wait = 30;
     } else if (app->title) { g_clicks.push_back({400, 560}); g_wait = 50; }

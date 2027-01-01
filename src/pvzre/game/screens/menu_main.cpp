@@ -70,8 +70,8 @@ void SignFalls(MainMenu* menu, Animation* body) {
 void EndOpening(MainMenu* menu, Animation* body) {
     App* const app = menu->app;
     for (const char* const track : std::initializer_list<const char*>{g_menuAdventure, g_menuStart, g_menuGames, g_menuPuzzles, g_menuSurvival}) Reanim_SetTrackGroup(body, track, -1);
-    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->faces, menu->achievements}) button->locked = false;
-    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->store, menu->almanac, menu->changePlayer, menu->faces, menu->achievements}) button->takesPointer = true;
+    for (PictureButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->faces, menu->achievements}) button->hidden = false;
+    for (PictureButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->survival, menu->garden, menu->help, menu->options, menu->quit, menu->store, menu->almanac, menu->changePlayer, menu->faces, menu->achievements}) button->takesMouse = true;
     if (!app->player) {
         App_ShowCreateUserDialog(app);
         if (g_developer) Player_MakeReadyPlayers(menu);
@@ -107,7 +107,7 @@ void MoveGrass(MainMenu* menu, Animation* body) {
     Animation* const grass = AnimationOf(menu, menu->grass);
     Reanim_Update(grass);
     const AnimationFrame ground = PlaceOf(body, g_menuRight);
-    grass->moveX = static_cast<float>(menu->x + 800 + static_cast<double>(ground.x) - 71.0);
+    grass->moveX = static_cast<float>(menu->place.x + 800 + static_cast<double>(ground.x) - 71.0);
     grass->moveY = static_cast<float>(ground.y - 41.0);
     if (--menu->grassPause != 0) return;
     const float rate = RandomFloatBelow(9) + 3.0f;
@@ -117,10 +117,10 @@ void MoveGrass(MainMenu* menu, Animation* body) {
 }  // namespace
 
 // Puts a button where a part of the movement is.
-void MainMenu_TrackOffset(MainMenu* menu, MenuButton* button, const char* track, float x, float y) {
+void MainMenu_TrackOffset(MainMenu* menu, PictureButton* button, const char* track, float x, float y) {
     const AnimationFrame frame = PlaceOf(AnimationOf(menu, menu->animation), track);
-    button->x = static_cast<int>(frame.x + x);
-    button->y = static_cast<int>(frame.y + y);
+    button->place.x = static_cast<int>(frame.x + x);
+    button->place.y = static_cast<int>(frame.y + y);
 }
 REPLACE_VOID(0x450360, 12, MainMenu_TrackOffset, eax, edi, s0, s1, s2)
 
@@ -155,7 +155,7 @@ void MainMenu_Update(MainMenu* menu) {
     for (const std::uint32_t cloud : menu->clouds) Reanim_Update(AnimationOf(menu, cloud));
     if (Animation* const hand = app->effects ? app->effects->animations->Find(menu->hand) : nullptr) Reanim_Update(hand);
 
-    const auto place = [&](MenuButton* button, const char* track, float x, float y) { MainMenu_TrackOffset(menu, button, track, x, y); };
+    const auto place = [&](PictureButton* button, const char* track, float x, float y) { MainMenu_TrackOffset(menu, button, track, x, y); };
     place(menu->adventure, menu->neverPlayed ? g_menuStart : g_menuAdventure, 800, 0);
     place(menu->games, g_menuGames, 800, 0);
     place(menu->survival, g_menuSurvival, 800, 0);
@@ -169,7 +169,7 @@ void MainMenu_Update(MainMenu* menu) {
     place(menu->changePlayer, g_menuSignPlayer, 824, 10);
     place(menu->faces, g_menuSignMaker, 800, 0);
     place(menu->achievements, g_menuLeft, 820, 480);
-    const auto lit = [&](MenuButton* button, const char* track, void* picture) { TrackOf(body, track).picture = button->over || button->down ? picture : nullptr; };
+    const auto lit = [&](PictureButton* button, const char* track, void* picture) { TrackOf(body, track).picture = button->mouseOver || button->pressed ? picture : nullptr; };
     lit(menu->changePlayer, g_menuSignPlayer, g_menuSignPlayerDown);
     lit(menu->faces, g_menuSignMaker, g_menuSignMakerDown);
 }
@@ -302,14 +302,13 @@ void GameSelector_StartAdventure(MainMenu* menu) {
     Music_Stop(app->music);
     PlaySample(app, g_soundLost);
     menu->starting = true;
-    for (MenuButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->options, menu->quit, menu->help, menu->changePlayer, menu->store, menu->almanac, menu->survival, menu->garden, menu->faces, menu->achievements})
+    for (PictureButton* const button : {menu->adventure, menu->games, menu->puzzles, menu->options, menu->quit, menu->help, menu->changePlayer, menu->store, menu->almanac, menu->survival, menu->garden, menu->faces, menu->achievements})
         CallVirtual<void>(button, kWidgetDisable, 1);  // does nothing any more
     Animation* const hand = App_AddReanim(app, -70, 10, 0, kHand);
     hand->loop = kOnce;
     menu->hand = hand->id;
     PlayGroup(*app, 80);
-    struct NamedTrack { const char* name; void* frames; int count; };
-    const NamedTrack* const tracks = static_cast<const NamedTrack*>(hand->data->tracks);
+    const TrackData* const tracks = hand->data->tracks;
     for (int track = 0; track < hand->data->trackCount; ++track) {
         bool rock = true;
         for (int at = 0; at < 4 && rock; ++at) rock = (tracks[track].name[at] | ' ') == g_partRock[at];

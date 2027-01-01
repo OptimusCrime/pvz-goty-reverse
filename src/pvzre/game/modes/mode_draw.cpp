@@ -1,4 +1,5 @@
 // What the special modes draw on the lawn: rain and lightning, pictures to be planted, craters, lines (re/minigames.md, re/credits_and_board_details.md).
+#include "framework/widgets/widget_records.h"
 #include "game/modes/mode_drawing.h"
 
 namespace pvzre {
@@ -47,7 +48,7 @@ void Challenge_DrawRain(Challenge* challenge, Graphics* g) {
     if (board.intro && board.intro->app->state == AppState::Intro && !board.intro->loaded) return;
     if (!App_Is3D(challenge->app)) return;
     const int time = board.animationCounter;
-    const int moved = -kSize * ((board.drawnX > 0 ? board.drawnX + kSize : board.drawnX) / kSize);  // covers the window where the lawn is moved
+    const int moved = -kSize * ((board.place.x > 0 ? board.place.x + kSize : board.place.x) / kSize);  // covers the window where the lawn is moved
     const int farX = Curve_WholeNumber(0, 100, time % 100, 0, -kSize, kLinear) + moved, farY = Curve_WholeNumber(0, 20, time % 20, -kSize, 0, kLinear);
     for (int column = 0; column < kColumns; ++column)
         for (int row = 0; row < kRows; ++row) Graphics_DrawImage(g, g_pictureRain, farX + kSize * column, farY + kSize * row);
@@ -79,8 +80,8 @@ void Challenge_DrawSlotMachine(Challenge* challenge, Graphics* g) {
         Graphics_SetColorizeImages(&page, true);
         Graphics_SetColor(&page, &flash);
     }
-    page.x = static_cast<float>(board.bank->place.x - board.drawnX);
-    page.y = static_cast<float>(board.bank->place.y - board.drawnY);
+    page.x = static_cast<float>(board.bank->place.x - board.place.x);
+    page.y = static_cast<float>(board.bank->place.y - board.place.y);
     Reanim_DrawAll(&AnimationOf(challenge->app, challenge->animation), &page);
 }
 REPLACE_VOID(0x428D60, 0, Challenge_DrawSlotMachine, edx, ecx)
@@ -122,8 +123,8 @@ void Beghouled_DrawCells(Challenge* challenge, Graphics* g) {
         }
     if (challenge->app->mode != Mode::BeghouledTwist) return;
     Hit hit;
-    const Keys& pointer = *challenge->app->keys;
-    Board_HitTest(board, pointer.pointerX - board->drawnX, pointer.pointerY - board->drawnY, &hit);
+    const WidgetManager& pointer = *challenge->app->windows;
+    Board_HitTest(board, pointer.mouseX - board->place.x, pointer.mouseY - board->place.y, &hit);
     if (challenge->column == -1 || challenge->row == -1 || hit.kind == kOnPacket) return;
     const float x = static_cast<float>(Board_ColumnToPixelX(board, challenge->column, challenge->row) + 80);
     const float y = static_cast<float>(Board_ColumnToPixelY(board, challenge->column, challenge->row) + 100);

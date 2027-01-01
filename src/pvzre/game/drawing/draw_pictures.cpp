@@ -11,7 +11,7 @@ bool Image_IsOnScreen3D(void* image);
 bool Image_IsOnScreen3D(void* image);
 inline bool Image_IsScreen3D(void* target) { return Same<bool>(Image_IsOnScreen3D, target); }
 inline void D3DInterface_BltTransformed(void* card, void* picture, const Rect* maybeClip, const Colour* colour, int mode, const Rect* part, const float* matrix, bool smooth, float x, float y, bool centred) {
-    graphics::D3DInterface_BltTransformed(static_cast<graphics::D3DInterface*>(card), static_cast<graphics::PixelImage*>(picture), maybeClip, colour, static_cast<graphics::DrawMode>(mode), part, reinterpret_cast<const graphics::Matrix3*>(matrix), smooth, x, y, centred);
+    graphics::D3DInterface_BltTransformed(static_cast<graphics::D3DInterface*>(card), static_cast<MemoryPicture*>(picture), maybeClip, colour, static_cast<graphics::DrawMode>(mode), part, reinterpret_cast<const graphics::Matrix3*>(matrix), smooth, x, y, centred);
 }
 inline bool& g_addsInSoftware = GameVariable<bool>(0x731C86);  // the triangles drawn without a graphics card are added (re/drawing.md)
 

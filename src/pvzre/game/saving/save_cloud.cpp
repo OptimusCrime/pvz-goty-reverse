@@ -115,7 +115,7 @@ REPLACE_VOID(0x455260, 0, App_KeepCloudUsers, ebx)
 
 // Files on both sides: which shall stay? Until that is answered with one of them the cloud is not used.
 void App_AskCloudConflict(App* app) {
-    constexpr int kCloudConflict = 57, kThreeButtons = 3, kKeepDisk = 1000, kKeepCloud = 1001, kFirstButton = 0x17C, kButtonWords = 0xA4;
+    constexpr int kCloudConflict = 57, kThreeButtons = 3, kKeepDisk = 1000, kKeepCloud = 1001;
     NoCloud(app) = true;
     void* dialog;
     {
@@ -125,12 +125,11 @@ void App_AskCloudConflict(App* app) {
         Text_Translate(&heading, "[STEAM_CLOUD_UPLOAD_HEADER]");
         dialog = CallVirtual<void*>(app, kAppAsk, kCloudConflict, 1, static_cast<const Text*>(&heading), static_cast<const Text*>(&words), static_cast<const Text*>(&foot), kThreeButtons);
     }
-    int button = kFirstButton;
-    for (const char* name : {"[STEAM_CLOUD_CONFLICT_LOCAL_BUTTON]", "[STEAM_CLOUD_CONFLICT_CLOUD_BUTTON]", "[STEAM_CLOUD_CONFLICT_CANCEL_BUTTON]"}) {
+    struct Named { ButtonWidget* BaseDialog::*button; const char* name; };
+    for (const auto& [button, name] : {Named{&BaseDialog::left, "[STEAM_CLOUD_CONFLICT_LOCAL_BUTTON]"}, Named{&BaseDialog::right, "[STEAM_CLOUD_CONFLICT_CLOUD_BUTTON]"}, Named{&BaseDialog::last, "[STEAM_CLOUD_CONFLICT_CANCEL_BUTTON]"}}) {
         MadeText words;
         Text_Translate(&words, name);
-        String_AssignPart(&FieldAt<Text>(FieldAt<void*>(dialog, button), kButtonWords), &words, 0, -1);
-        button += sizeof(std::uint32_t);
+        String_AssignPart(&(static_cast<BaseDialog*>(dialog)->*button)->label, &words, 0, -1);
     }
     const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
     if (answer == kKeepDisk) {

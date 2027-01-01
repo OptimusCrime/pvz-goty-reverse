@@ -36,7 +36,7 @@ void AnswerYes(App* app, int dialog) {
         case kNewGame: CloseDialog(app, dialog); GameApp_ShowMainMenu(app); return;
         case kOptions: App_ApplyOptions(app); return;
         case kFive: case kSix: return;
-        case kQuit: CloseDialog(app, dialog); CallLibrary<int>(g_postMessage, 0, FieldAt<void*>(app, 0x374), kCloseMessage, 0, 0); return;
+        case kQuit: CloseDialog(app, dialog); CallLibrary<int>(g_postMessage, 0, app->window, kCloseMessage, 0, 0); return;
         case kLessSun: CloseDialog(app, dialog); Board_AddSun(app->board, kSunGiven); return;
         case kLeaveLevel:
             CloseDialog(app, dialog);
@@ -74,7 +74,7 @@ void AnswerNo(App* app, int dialog) {
         case kNewUser: App_FinishUserDialog(app, false); return;
         case kDeleteUser: App_DeleteUser(app, false); return;
         case kRenameUser: App_RenameUser(app, false); return;
-        case kCloudUpload: FieldAt<bool>(app, 0xA14) = true; CloseDialog(app, dialog); return;
+        case kCloudUpload: app->staysOnDisk = true; CloseDialog(app, dialog); return;
         case kNoticeNo: CloseDialog(app, dialog); CloseDialog(app, kEight); return;
         default: CloseDialog(app, dialog); return;
     }

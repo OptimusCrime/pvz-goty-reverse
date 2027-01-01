@@ -95,7 +95,7 @@ void ShowName(Intro* intro, OwnText& name) {
     }
     {
         MadeText whole;
-        take(Text_ReplaceName(&whole, &name, g_wordThePlayer, reinterpret_cast<const Text*>(app->player)));  // its name comes first
+        take(Text_ReplaceName(&whole, &name, g_wordThePlayer, &app->player->name));  // its name comes first
     }
     if (name.size == 0) return;
     Board* const board = intro->board;
@@ -123,7 +123,7 @@ void Intro_Start(Intro* intro) {
     board->bank->place.x = g_bankStartX;
     board->bank->place.y = above;
     board->menuButton->hidden = true;
-    app->seedChooser->works = false;
+    app->seedChooser->takesMouse = false;
     MoveTo(app->seedChooser, 0, kChoiceBelow);
     app->seedChooser->menu->hidden = true;
     board->shovelShown = false;

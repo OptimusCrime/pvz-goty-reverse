@@ -42,7 +42,7 @@ AtlasEntry* Atlas_SortMoveBack(AtlasEntry* first, AtlasEntry* end, AtlasEntry* n
 REPLACE(0x4793C0, 0, Atlas_SortMoveBack, esi, ecx, eax)
 
 // Lets an entry rise from a place of the heap, not above top.
-void Atlas_SortSiftUp(int place, AtlasEntry* heap, int top, int x, int y, int width, int height, PixelImage* picture, AtlasOrder before) {
+void Atlas_SortSiftUp(int place, AtlasEntry* heap, int top, int x, int y, int width, int height, MemoryPicture* picture, AtlasOrder before) {
     const AtlasEntry entry{x, y, width, height, picture};
     while (top < place) {
         const int parent = (place - 1) / 2;
@@ -55,7 +55,7 @@ void Atlas_SortSiftUp(int place, AtlasEntry* heap, int top, int x, int y, int wi
 REPLACE_VOID(0x479320, 0, Atlas_SortSiftUp, eax, s0, s1, s2, s3, s4, s5, s6, s7)
 
 // Fills a hole in the heap from below and puts an entry in where the hole ends.
-void Atlas_SortSiftDown(int hole, AtlasEntry* heap, int count, int x, int y, int width, int height, PixelImage* picture, AtlasOrder before) {
+void Atlas_SortSiftDown(int hole, AtlasEntry* heap, int count, int x, int y, int width, int height, MemoryPicture* picture, AtlasOrder before) {
     const int top = hole;
     int child = 2 * hole + 2;
     for (; child < count; child = 2 * child + 2) {
@@ -72,7 +72,7 @@ void Atlas_SortSiftDown(int hole, AtlasEntry* heap, int count, int x, int y, int
 REPLACE_VOID(0x479250, 0, Atlas_SortSiftDown, eax, ebx, s0, s1, s2, s3, s4, s5, s6)
 
 // The first of the heap goes to its end, and what lay there into the heap.
-void Atlas_SortPopHeap(AtlasEntry* first, AtlasEntry* end, AtlasEntry* result, int x, int y, int width, int height, PixelImage* picture, AtlasOrder before) {
+void Atlas_SortPopHeap(AtlasEntry* first, AtlasEntry* end, AtlasEntry* result, int x, int y, int width, int height, MemoryPicture* picture, AtlasOrder before) {
     *result = *first;
     Atlas_SortSiftDown(0, first, Between(first, end), x, y, width, height, picture, before);
 }

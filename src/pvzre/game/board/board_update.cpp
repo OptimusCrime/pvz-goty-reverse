@@ -1,6 +1,7 @@
 // What the board does at every update, besides its waves (re/board.md, re/board_life.md, re/levels.md, re/level_end.md).
 #include <cstdlib>
 
+#include "framework/widgets/widget_records.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
 #include "game/object_calls.h"
@@ -44,14 +45,14 @@ int Within(int value, int least, int most) { return value <= least ? least : val
 // The hand's picture follows the pointer.
 void Pointer_Update(Hand* hand) {
     App& app = *hand->app;
-    if ((app.state != AppState::Playing && !IsOneOf(hand->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn)) || !app.keys->pointerInside) {
+    if ((app.state != AppState::Playing && !IsOneOf(hand->board->intro->board->lesson, Lesson::TakeShovel, Lesson::ShovelTaken, Lesson::DigOn)) || !app.windows->mouseInside) {
         hand->visible = false;
         return;
     }
     if (Animation* a = FindAnimation(app, hand->animation)) Reanim_Update(a);
     hand->visible = true;
-    hand->x = hand->app->keys->pointerX - 25;
-    hand->y = hand->app->keys->pointerY - 35;
+    hand->x = hand->app->windows->mouseX - 25;
+    hand->y = hand->app->windows->mouseY - 35;
 }
 REPLACE_VOID(0x43CA70, 0, Pointer_Update, esi)
 
@@ -59,10 +60,10 @@ REPLACE_VOID(0x43CA70, 0, Pointer_Update, esi)
 void Board_UpdateHeldPacketGlow(Glow* glow) {
     App& app = *glow->app;
     glow->visible = false;
-    if (app.state != AppState::Playing || !app.keys->pointerInside) return;
+    if (app.state != AppState::Playing || !app.windows->mouseInside) return;
     Board* board = glow->board;
     const PlantKind type = Board_PointerSeed(board);
-    const int x = app.keys->pointerX, y = app.keys->pointerY;
+    const int x = app.windows->mouseX, y = app.windows->mouseY;
     glow->column = Board_PlantingColumn(board, type, x, y);
     glow->row = Board_RowUnderTool(board, type, x, y);
     if (glow->column < 0 || glow->column >= 9 || glow->row < 0 || glow->row >= 6) return;
@@ -282,12 +283,12 @@ void UpdateButtons(Board& board) {
 void Shake(Board& board) {
     if (board.shakeTime <= 0) return;
     if (--board.shakeTime == 0) {
-        board.drawnX = board.drawnY = 0;
+        board.place.x = board.place.y = 0;
         return;
     }
     if (RandomBelow(2) == 0) board.shakeX = -board.shakeX;
-    board.drawnX = Curve_WholeNumber(12, 0, board.shakeTime, 0, board.shakeX, 9);
-    board.drawnY = Curve_WholeNumber(12, 0, board.shakeTime, 0, board.shakeY, 9);
+    board.place.x = Curve_WholeNumber(12, 0, board.shakeTime, 0, board.shakeX, 9);
+    board.place.y = Curve_WholeNumber(12, 0, board.shakeTime, 0, board.shakeY, 9);
 }
 
 void UpdatePool(Board& board) {
@@ -299,10 +300,10 @@ void UpdatePool(Board& board) {
 
 // Against its name: puts the open dialogs before everything else, one after the other.
 void Board_ApplyCheatLooks(Board* board) {
-    if (board->widgets) CallVirtual<void>(board->widgets, kWindowMarkAll);
-    for (DialogNode* node = board->app->dialogs->next; node != board->app->dialogs; node = node->next) {
-        CallVirtual<void>(board->widgets, kWindowToFront, node->dialog);
-        CallVirtual<void>(node->dialog, kWidgetMark);
+    if (board->manager) CallVirtual<void>(board->manager, kWindowMarkAll);
+    for (const auto* node = board->app->dialogRing.end->next; node != board->app->dialogRing.end; node = node->next) {
+        CallVirtual<void>(board->manager, kWindowToFront, node->value);
+        CallVirtual<void>(node->value, kWidgetMark);
     }
 }
 REPLACE_VOID(0x4194D0, 0, Board_ApplyCheatLooks, ebx)
@@ -340,8 +341,8 @@ void Board_Update(Board* board) {
     Board_UpdateFogAll(board);
     Challenge_Update(board->challenge);
     Board_UpdateFinish(board);
-    board->pointerX = app.keys->pointerX;
-    board->pointerY = app.keys->pointerY;
+    board->pointerX = app.windows->mouseX;
+    board->pointerY = app.windows->mouseY;
 }
 REPLACE_VOID(0x419190, 0, Board_Update, ecx)
 }  // namespace pvzre

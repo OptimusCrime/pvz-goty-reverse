@@ -28,8 +28,8 @@ void CopyRows(Byte* to, int pitch, const Source* from, int step, int width, int 
 }
 template <class Pixel, class Convert>
 void CopyImage(Byte* to, int pitch, PixelImage* image, int x, int y, int width, int height, bool repeatsLast, Convert convert) {
-    if (image->palette) {
-        const std::uint32_t* palette = image->palette;
+    if (image->colours) {
+        const std::uint32_t* palette = image->colours;
         CopyRows<Pixel>(to, pitch, image->numbers + image->width * y + x, image->width, width, height, repeatsLast, [&](Byte number) { return convert(palette[number]); });
     } else CopyRows<Pixel>(to, pitch, PixelsAt(image, x, y), image->width, width, height, repeatsLast, convert);
 }

@@ -82,7 +82,7 @@ REPLACE(0x432430, 0, ChallengeScreen_PagesSwitchable, eax)
 
 void ChallengeScreen_ButtonPress(ChallengeButtons* buttons, int button) {
     static_cast<void>(button);
-    PlaySample(FieldAt<App*>(buttons, 0x138), g_soundTap3);
+    PlaySample(reinterpret_cast<ChallengeScreen*>(reinterpret_cast<char*>(buttons) - offsetof(ChallengeScreen, buttonListener))->app, g_soundTap3);
 }
 REPLACE_VOID(0x4334D0, 4, ChallengeScreen_ButtonPress, ecx, s0)
 
@@ -134,7 +134,7 @@ void ChallengeScreen_Added(ChallengeScreen* screen, void* manager) {
     WidgetContainer_AddedToManager(AsWidget(screen), AsManager(manager));
     CallVirtual<void>(screen, kWidgetAdd, screen->back);
     for (void* const button : screen->games) CallVirtual<void>(screen, kWidgetAdd, button);
-    for (void* const button : screen->pageButtons) CallVirtual<void>(screen, kWidgetAdd, button);
+    for (ButtonWidget* const button : screen->pageButtons) CallVirtual<void>(screen, kWidgetAdd, button);
 }
 REPLACE_VOID(0x4333F0, 4, ChallengeScreen_Added, ecx, s0)
 
@@ -142,7 +142,7 @@ void ChallengeScreen_Removed(ChallengeScreen* screen, void* manager) {
     WidgetContainer_RemovedFromManager(AsWidget(screen), AsManager(manager));
     CallVirtual<void>(screen, kWidgetRemove, screen->back);
     for (void* const button : screen->games) CallVirtual<void>(screen, kWidgetRemove, button);
-    for (void* const button : screen->pageButtons) CallVirtual<void>(screen, kWidgetRemove, button);
+    for (ButtonWidget* const button : screen->pageButtons) CallVirtual<void>(screen, kWidgetRemove, button);
 }
 REPLACE_VOID(0x433460, 4, ChallengeScreen_Removed, ecx, s0)
 
@@ -215,7 +215,7 @@ void AwardScreen_NextPage(AwardScreen* screen) {
         App_StartMode(app, Mode::Adventure, false);
         return;
     }
-    CallVirtual<void>(screen, kWidgetPlace, 0, 0, FieldAt<int>(app, 0xC0), FieldAt<int>(app, 0xC4));
+    CallVirtual<void>(screen, kWidgetPlace, 0, 0, app->width, app->height);
     HideButton(screen->start, !screen->hasStart);
     HideButton(screen->menu, !screen->hasMenu);
     HideButton(screen->next, true);

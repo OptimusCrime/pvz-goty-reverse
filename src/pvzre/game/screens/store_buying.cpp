@@ -1,4 +1,5 @@
 // The shop: what lies under the pointer, and buying it (re/shop.md, re/garden.md).
+#include "framework/widgets/widget_records.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/intro/intro_shared.h"
@@ -35,12 +36,12 @@ void* Ask(App* app, int number, const char* heading, const char* words, const ch
     return CallVirtual<void*>(app, kAppAsk, number, 1, static_cast<const Text*>(&first), static_cast<const Text*>(&middle), static_cast<const Text*>(&last), buttons);
 }
 void NameButtons(void* dialog) {
-    const auto name = [&](int button, const char* words) {
+    const auto name = [&](ButtonWidget* button, const char* words) {
         MadeText translated;
-        String_AssignPart(&FieldAt<Text>(FieldAt<void*>(dialog, button), 0xA4), Text_Translate(&translated, words), 0, -1);
+        String_AssignPart(&button->label, Text_Translate(&translated, words), 0, -1);
     };
-    name(0x17C, g_textYes);
-    name(0x180, g_textNo);
+    name(static_cast<BaseDialog*>(dialog)->left, g_textYes);
+    name(static_cast<BaseDialog*>(dialog)->right, g_textNo);
 }
 // The shop stands still until it is answered.
 int Answer(StoreScreen* store, void* dialog) {
@@ -80,7 +81,7 @@ void BuyTree(StoreScreen* store) {
     NameButtons(dialog);
     if (Answer(store, dialog) != kYes) return;
     store->toTree = true;
-    store->answer = kYes;
+    store->result = kYes;
 }
 // The one shown goes into the garden, and another one is shown.
 void BuyMarigold(StoreScreen* store, int item) {
@@ -157,7 +158,7 @@ void Store_PointerOver(StoreScreen* store) {
     store->pointed = kNothing;
     if (store->time < kShakes || store->lineWaits || store->goesOn || store->shaking > 0 || store->halted) return;
     App* const app = store->app;
-    const int x = app->keys->pointerX - FieldAt<int>(store, 0x40), y = app->keys->pointerY - FieldAt<int>(store, 0x44);
+    const int x = app->windows->mouseX - store->place.x, y = app->windows->mouseY - store->place.y;
     bool canBuy = false;
     for (int place = 0; place < kPlaces; ++place) {
         const int item = Store_ItemOnPage(store, place);
@@ -175,7 +176,7 @@ void Store_PointerOver(StoreScreen* store) {
         canBuy = Store_HiddenInTrial(store, item) || !(Store_ItemSoldOut(store, item) || Store_ItemNotOffered(store, item) || Store_ItemComingSoon(store, item));
         break;
     }
-    const auto over = [](void* button) { return FieldAt<bool>(button, 0x69); };
+    const auto over = [](const Widget* button) { return button->mouseOver; };
     App_SetCursor(app, over(store->back) || over(store->pageBefore) || over(store->pageAfter) || canBuy);
 }
 REPLACE_VOID(0x49A650, 4, Store_PointerOver, s0)

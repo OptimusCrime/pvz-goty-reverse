@@ -23,11 +23,11 @@ constexpr Mode kThirdVases = static_cast<Mode>(53), kThirdZombiePuzzle = static_
 enum Dialogs { kOptions = 2, kAlmanac = 3, kStore = 4, kUser = 29, kContinue = 37, kRestart = 39 };
 
 void PlaceWidget(void* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, kWidgetPlace, x, y, width, height); }
-void PutBehind(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowToBack, widget); }
-void FillWindow(App* app, void* screen) { PlaceWidget(screen, 0, 0, FieldAt<int>(app, 0xC0), FieldAt<int>(app, 0xC4)); }
+void PutBehind(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowToBack, widget); }
+void FillWindow(App* app, void* screen) { PlaceWidget(screen, 0, 0, app->width, app->height); }
 void AddDialog(App* app, int number, void* dialog) { CallVirtual<void>(app, kAppAddDialog, number, dialog); }
 void PlaceInMiddle(void* dialog, int width, int height) { PlaceWidget(dialog, (kWindowWidth - width) / 2, (kWindowHeight - height) / 2, width, height); }
-void PlaceInMiddle(void* dialog) { PlaceInMiddle(dialog, FieldAt<int>(dialog, 0x48), FieldAt<int>(dialog, 0x4C)); }
+void PlaceInMiddle(void* dialog) { const Rect& place = static_cast<Widget*>(dialog)->place; PlaceInMiddle(dialog, place.width, place.height); }
 void CloseTitle(App* app) {
     TakeFromWindow(app, app->title);
     DeleteLater(app, app->title);
@@ -48,7 +48,7 @@ void GameApp_ShowMainMenu(App* app) {
         DeleteLater(app, app->mainMenu);
     }
     app->state = AppState::Menu;
-    app->mainMenu = MainMenu_Construct(Library_New(0x170), app);
+    app->mainMenu = static_cast<MainMenu*>(MainMenu_Construct(Library_New(0x170), app));
     PlaceWidget(app->mainMenu, 0, 0, kMenuWidth, kMenuHeight);
     AddToWindow(app, app->mainMenu);
     PutBehind(app, app->mainMenu);
@@ -76,7 +76,7 @@ REPLACE_VOID(0x454B00, 0, GameApp_ShowSeedChooser, esi)
 
 void GameApp_ShowAwardScreen(App* app, int kind, bool achievements) {
     app->state = AppState::Award;
-    app->awardScreen = AwardScreen_Construct(Library_New(0xDC), app, kind, achievements);
+    app->awardScreen = static_cast<AwardScreen*>(AwardScreen_Construct(Library_New(0xDC), app, kind, achievements));
     FillWindow(app, app->awardScreen);
     AddToWindow(app, app->awardScreen);
     PutBehind(app, app->awardScreen);
@@ -86,7 +86,7 @@ REPLACE_VOID(0x454760, 8, GameApp_ShowAwardScreen, esi, s0, s1)
 
 void GameApp_ShowCreditScreen(App* app) {
     app->state = AppState::Credits;
-    app->credits = CreditScreen_Construct(Library_New(0x1B60), app);
+    app->credits = static_cast<CreditScreen*>(CreditScreen_Construct(Library_New(0x1B60), app));
     FillWindow(app, app->credits);
     AddToWindow(app, app->credits);
     PutBehind(app, app->credits);
@@ -96,7 +96,7 @@ REPLACE_VOID(0x454870, 0, GameApp_ShowCreditScreen, esi)
 
 void GameApp_ShowChallengeScreen(App* app, int page) {
     app->state = AppState::GameChoice;
-    app->challengeScreen = ChallengeScreen_Construct(Library_New(0x1FC), app, page);
+    app->challengeScreen = static_cast<ChallengeScreen*>(ChallengeScreen_Construct(Library_New(0x1FC), app, page));
     FillWindow(app, app->challengeScreen);
     AddToWindow(app, app->challengeScreen);
     PutBehind(app, app->challengeScreen);
@@ -127,7 +127,7 @@ REPLACE(0x454A80, 0, GameApp_ShowStoreScreen, edi)
 
 void GameApp_ShowOptionsDialog(App* app, bool fromMenu) {
     void* const options = OptionsDialog_Construct(Library_New(0x1B0), app, fromMenu);
-    PlaceInMiddle(options, FieldAt<int>(g_optionsPicture, 0x24), FieldAt<int>(g_optionsPicture, 0x28));
+    PlaceInMiddle(options, WidthOf(static_cast<Picture*>(g_optionsPicture)), HeightOf(static_cast<Picture*>(g_optionsPicture)));
     AddDialog(app, kOptions, options);
     GiveFocus(app, options);
 }
@@ -158,8 +158,8 @@ REPLACE(0x456650, 24, GameApp_NewDialog, ecx, s0, s1, s2, s3, s4, s5)
 
 // Whether a dialog stops the game under it. Not a few single ones, nor any in the garden and at the tree.
 bool App_DialogHoldsBoard(App* app) {
-    if (app->dialogCount == 0) return false;
-    if (app->dialogCount == 1 && IsOneOf(FieldAt<int>(app->dialogs->next->dialog, 0x158), 28, 50, 49)) return false;
+    if (app->dialogRing.count == 0) return false;
+    if (app->dialogRing.count == 1 && IsOneOf(app->dialogRing.end->next->value->id, 28, 50, 49)) return false;
     return !app->board || !IsOneOf(app->mode, Mode::Garden, Mode::Tree);
 }
 REPLACE(0x4567C0, 0, App_DialogHoldsBoard, ebx)
@@ -178,7 +178,7 @@ REPLACE_VOID(0x456850, 0, GameApp_DialogAdded, ecx)
 
 bool GameApp_CloseDialog(App* app, int number) {
     if (!App_FrameworkCloseDialog(app, number)) return false;
-    if (FieldAt<int>(app, 0x340) == 0) {  // no other one waits for an answer
+    if (static_cast<int>(app->dialogs.count) == 0) {  // no other one waits for an answer
         if (app->board) GiveFocus(app, app->board);
         else if (app->mainMenu) GiveFocus(app, app->mainMenu);
     }

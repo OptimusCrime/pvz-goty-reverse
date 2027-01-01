@@ -18,11 +18,11 @@ struct ItemPlace { const FacePart* part; int x, y, left, top, width, height; };
 static_assert(In32Bits(sizeof(ItemPlace) == 0x1C));
 struct Zombatar : Widget {
     App* app;
-    StoneButton *pageBefore, *pageAfter;
-    StoneButton* tabs[kChoices];
-    StoneButton *back, *finish, *newFace;
-    StoneButton *faceAfter, *faceBefore;
-    StoneButton *menu, *look;        // look: at the faces made before
+    Button *pageBefore, *pageAfter;
+    Button* tabs[kChoices];
+    Button *back, *finish, *newFace;
+    Button *faceAfter, *faceBefore;
+    Button *menu, *look;        // look: at the faces made before
     ZombatarColours* colours;
     int page, pages, gap, items, onPage;
     ItemPlace places[128];
@@ -59,8 +59,8 @@ void Zombatar_SetStep(Zombatar* screen, int step);
 void Zombatar_DrawTabs(Zombatar* screen, Graphics* g);
 void Zombatar_DrawParts(Graphics* g, const int* face, const int* x, const int* y);
 void Zombatar_SavePicture(Zombatar* screen);
-inline void Disable(StoneButton* button, bool disabled) { button->disabled = disabled; }
-inline void Place(StoneButton* button, int x, int y, int width, int height) {
+inline void Disable(Button* button, bool disabled) { button->disabled = disabled; }
+inline void Place(Button* button, int x, int y, int width, int height) {
     constexpr int kResize = 0xC;
     CallVirtual<void>(button, kResize, x, y, width, height);
 }

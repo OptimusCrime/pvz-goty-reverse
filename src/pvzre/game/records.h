@@ -1,9 +1,13 @@
 #pragma once
-// The original's records, as far as our functions use them. Offsets and meanings: re/records.md, re/board.md. AT puts a field at its offset;
-// once every field of a record is known it becomes an ordinary struct.
+// The original's records, as far as our functions use them. Offsets and meanings: re/records.md, re/board.md. Beside a field stands its offset
+// in the original; gaps are called unknown with the offset where they begin.
 #include <cstdint>
 
 #include "layout.h"
+#include "framework/app/program_record.h"
+#include "framework/basic_records.h"
+#include "framework/widgets/widget_records.h"
+#include "game/dialogs/dialog_records.h"
 #include "game/kinds.h"
 
 namespace pvzre {
@@ -23,13 +27,6 @@ enum class Scene : int { Day = 0, Night = 1, Pool = 2, Fog = 3, Roof = 4, RoofNi
 
 struct Plant; struct Board; struct Garden; struct Challenge; struct App; struct Music; struct SeedChooser; struct StoreScreen; struct SoundVoices; struct TypedWord;
 
-struct Rect { int x, y, width, height; };
-struct Shift { int x, y; };
-struct Colour { int red, green, blue, alpha; };
-struct Text { int unused; union { char inside[16]; char* elsewhere; }; std::uint32_t size, capacity; };  // a string of the original's: below 16 letters of room they are inside
-// Where and how something is drawn. A copy may move without the others noticing.
-struct Graphics { void* table; void* target; float x, y; int clip[4], look[23]; };
-static_assert(In32Bits(sizeof(Text) == 0x1C && sizeof(Graphics) == 0x7C));
 struct PlantsOn { Plant* under; Plant* around; Plant* over; Plant* plant; };  // on one square: pot or leaf, cover, bean, the plant itself
 struct AttachedPart { std::uint32_t id; int kind; float matrix[9]; bool followsTrack, keepsColour; };  // one of the things in an Attachment (re/animation.md)
 static_assert(sizeof(AttachedPart) == 0x30);
@@ -63,7 +60,8 @@ struct AnimationTrack {
     bool plain;                               // 0x5f: no added colour
 };
 static_assert(In32Bits(sizeof(AnimationTrack) == 0x60));
-struct AnimationData { void* tracks; int trackCount; float rate; void* atlas; };
+struct TrackData { const char* name; AnimationFrame* frames; int frameCount; };  // a part as its file describes it
+struct AnimationData { TrackData* tracks; int trackCount; float rate; void* atlas; };
 struct Animation {
     int kind;                                 // 0x0
     float at;                                 // 0x4: place in the part, 0 to 1
@@ -190,21 +188,11 @@ struct PottedPlant {
     char unknown50[0x8];
 };
 static_assert(In32Bits(sizeof(PottedPlant) == 0x58));
-struct Keys {
-    char unknown0[0x104];
-    bool pointerInside;                       // 0x104
-    int pointerX;                             // 0x108
-    int pointerY;                             // 0x10c
-    char unknown110[0x1c];
-    bool control;                             // 0x12c
-};
-static_assert(In32Bits(sizeof(Keys) == 0x130));
 struct Player {
-    char unknown0[0x1c];
+    Text name;                                // 0x0
     int lastUse;                              // 0x1c: higher is later
     int number;                               // 0x20
-    bool achievements[20];                    // 0x24
-    char unknown38[0x1];
+    bool achievements[21];                    // 0x24
     bool achievementsNew[21];                 // 0x39: not yet shown on their page
     int level;                                // 0x50
     int money;                                // 0x54: in tens
@@ -252,61 +240,31 @@ struct Player {
     int madeFace[100][18];                    // 0x484c
     bool gamesWon[20];                        // 0x646c: the small games, for an achievement
     bool achievementsTaken;                   // 0x6480: from the service, once
-    char unknown6481[0x7f];
+    char unknown6481[0x7];
 };
-static_assert(In32Bits(sizeof(Player) == 0x6500));
-struct PlayerList;
-struct App {
-    char unknown0[0xc0];
-    int width;                                // 0xc0: of the window
-    int height;                               // 0xc4
-    char unknownC8[0x8];
-    double soundVolume;                       // 0xd0
-    double masterVolume;                      // 0xd8
-    char unknownE0[0x240];
-    Keys* keys;                               // 0x320
-    char unknown324[0x34];
-    struct DialogNode* dialogs;               // 0x358: the head of a ring
-    int dialogCount;                          // 0x35c
-    char unknown360[0x5];
-    bool ended;                               // 0x365
-    bool endAsked;                            // 0x366
-    bool windowed;                            // 0x367
-    char unknown368[0xc];
-    void* window;                             // 0x374
-    char unknown378[0x30];
-    void* musicOutput;                        // 0x3a8
-    char unknown3AC[0x138];
-    int updates;                              // 0x4e4
-    char unknown4E8[0x2c];
-    union {
-        void* soundOutput;                    // 0x514
-        void* soundManager;                   // 0x514
-    };
-    char unknown518[0x26];
-    bool focus;                               // 0x53e
-    char unknown53F[0x2e];
-    bool noLoop;                              // 0x56d
-    char unknown56E[0xe];
-    int loadedSoFar;                          // 0x57c: what the bar of the title counts
-    char unknown580[0x1b4];
-    void* resources;                          // 0x734: loads groups of pictures
-    char unknown738[0x130];
+static_assert(In32Bits(sizeof(Player) == 0x6488));
+struct PlayerList; struct TitleScreen; struct MainMenu; struct AwardScreen; struct CreditScreen; struct ChallengeScreen;
+struct App : Program {
     Board* board;                             // 0x868
-    void* title;                              // 0x86c: the screens, null when not there
-    void* mainMenu;                           // 0x870
+    TitleScreen* title;                       // 0x86c: the screens, null when not there
+    MainMenu* mainMenu;                       // 0x870
     SeedChooser* seedChooser;                 // 0x874
-    void* awardScreen;                        // 0x878
-    void* credits;                            // 0x87c
-    void* challengeScreen;                    // 0x880
+    AwardScreen* awardScreen;                 // 0x878
+    CreditScreen* credits;                    // 0x87c
+    ChallengeScreen* challengeScreen;         // 0x880
     SoundVoices* sounds;                      // 0x884
-    char unknown888[0x8d];
+    base::Ring<void*> unusedLists[2];         // 0x888: never filled
+    Text unusedTexts[3];                      // 0x8c0
+    bool unknown914;                          // 0x914
     bool developer;                           // 0x915: nothing sets it
     Mode mode;                                // 0x918
     AppState state;                           // 0x91c
-    char unknown920[0x1];
+    bool unknown920;                          // 0x920
     bool fromSavedLevel;                      // 0x921
-    char unknown922[0x12];
+    int unknown924;                           // 0x924
+    int mostStarts;                           // 0x928: settings of the trial, 0: no limit
+    int mostPlays;                            // 0x92c
+    int mostSeconds;                          // 0x930
     bool freePlanting;                        // 0x934
     struct PoolSurface* poolSurface;          // 0x938
     Garden* garden;                           // 0x93c
@@ -320,9 +278,15 @@ struct App {
     Music* music;                             // 0x95c
     std::uint32_t neighbourAnimation;         // 0x960
     int neighbour;                            // 0x964: state of the neighbour, 0: not there
-    char unknown968[0x8];
+    int blinkTime;                            // 0x968: of the neighbour
+    std::uint32_t blinkAnimation;             // 0x96c
     int neighbourLine;                        // 0x970: -1: he says nothing
-    char unknown974[0x34];
+    Text neighbourWords;                      // 0x974
+    int startedSecond;                        // 0x990: also the seed of a level
+    void* pointerPicture;                     // 0x994: a cursor of the system
+    void* service;                            // 0x998
+    int sessionStart;                         // 0x99c
+    int sessionCounts[2];                     // 0x9a0
     int levelEnded;                           // 0x9a8
     bool yetiMet;                             // 0x9ac
     TypedWord* typedWords[10];                // 0x9b0
@@ -333,11 +297,14 @@ struct App {
     bool dance;                               // 0x9dc
     bool flowers;                             // 0x9dd
     bool otherGroans;                         // 0x9de: a typed word
-    char unknown9DF[0x6];
+    int unknown9E0;                           // 0x9e0
+    bool trial;                               // 0x9e4
     bool mute;                                // 0x9e5
     char unknown9E6[0x2];
     bool keepsAchievements;                   // 0x9e8: with the service
-    char unknown9E9[0x2f];
+    char unknown9E9[0xf];
+    Text playerFolder;                        // 0x9f8
+    bool staysOnDisk;                         // 0xa14: the files do not go to the cloud
 };
 static_assert(In32Bits(sizeof(App) == 0xa18));
 struct TypedWord { Text word, typed; };  // a word that does something, and the letters typed last
@@ -639,9 +606,11 @@ struct Hand {
     Board* board;                             // 0x4
     int x;                                    // 0x8
     int y;                                    // 0xc
-    char unknown10[0x8];
+    int unknown10;                            // 0x10
+    int unknown14;                            // 0x14
     bool visible;                             // 0x18
-    char unknown19[0xb];
+    int unknown1C;                            // 0x1c
+    int unknown20;                            // 0x20
     int slot;                                 // 0x24
     PlantKind type;                           // 0x28
     PlantKind copied;                         // 0x2c
@@ -717,20 +686,6 @@ struct Packet {
     bool waiting;                             // 0x49
     int used;                                 // 0x4c
 };
-struct Button {
-    char unknown0[0x10];
-    int x;                                    // 0x10
-    int y;                                    // 0x14
-    char unknown18[0x8];
-    bool pointed;                             // 0x20: the pointer is on it
-    bool pressed;                             // 0x21
-    bool disabled;                            // 0x22
-    Colour textColour;                        // 0x24
-    char unknown34[0xd1];
-    bool hidden;                              // 0x105
-    char unknown106[0x1a];
-};
-static_assert(In32Bits(sizeof(Button) == 0x120));
 struct Bank {
     App* app;                                 // 0x0
     Board* board;                             // 0x4
@@ -770,7 +725,9 @@ struct SoundPlace { void* playing; int uses; bool halted; int startedAt; int hal
 struct SoundVoices { SoundPlace places[8]; int lastSample; };
 static_assert(In32Bits(sizeof(SoundVoices) == 0xA4));
 struct ToolTip {
-    char unknown0[0x54];
+    Text heading;                             // 0x0
+    Text body;                                // 0x1c
+    Text warning;                             // 0x38
     int x;                                    // 0x54
     int y;                                    // 0x58
     int width;                                // 0x5c
@@ -785,22 +742,19 @@ struct ToolTip {
     };
     int least;                                // 0x68: it stays between these two
     int most;                                 // 0x6c
-    char unknown70[0x4];
+    int unknown70;                            // 0x70
     int blinks;                               // 0x74
 };
 static_assert(In32Bits(sizeof(ToolTip) == 0x78));
 // The shop (re/shop.md). Its buttons are widgets of the window system, not the game's own Button.
-struct StoreScreen {
-    char unknown0[0x160];
-    int answer;                               // 0x160
-    char unknown164[0x8];
+struct StoreScreen : Dialog {
     App* app;                                 // 0x16c
-    void* back;                               // 0x170: the buttons
-    void* pageBefore;                         // 0x174
-    void* pageAfter;                          // 0x178
-    void* overlay;                            // 0x17c
+    PictureButton* back;                      // 0x170: the buttons
+    PictureButton* pageBefore;                // 0x174
+    PictureButton* pageAfter;                 // 0x178
+    Widget* overlay;                          // 0x17c
     int time;                                 // 0x180
-    char unknown184[0x1c];
+    Text line;                                // 0x184: what the neighbour says
     int lineTime;                             // 0x1a0
     bool lineWaits;                           // 0x1a4: until a click
     int idleTime;                             // 0x1a8: until he says something by himself
@@ -826,16 +780,10 @@ static_assert(In32Bits(sizeof(StoreScreen) == 0x250));
 struct RowPick { int row; float weight, since, sinceBefore; };  // one row, for the smoothed draw
 struct Weighted { std::uintptr_t value; int weight; };     // something to choose, and how likely it is
 struct WeightedSquare { int column, row, weight; };  // the same for a square of the lawn
-struct DialogNode { DialogNode* next; DialogNode* before; void* dialog; };
 struct PoolSurface { void* unused[3]; int counter; };
 struct Glow { App* app; Board* board; Rect place; bool visible; int unused[2]; int column, row; };  // the square where the held plant would stand
-struct Board {
-    char unknown0[0x20];
-    void* widgets;                            // 0x20: the window system's list it stands in
-    char unknown24[0x1c];
-    int drawnX;                               // 0x40
-    int drawnY;                               // 0x44
-    char unknown48[0x5c];
+struct Board : Widget {
+    void* buttonListener;                     // 0xa0: the table for what its buttons tell it
     App* app;                                 // 0xa4
     Pool<Zombie> zombies;                     // 0xa8
     Pool<Plant> plants;                       // 0xc4
@@ -860,7 +808,8 @@ struct Board {
     Shift squareShift[9][6];                  // 0x330: graves and craters do not stand quite in line
     int fog[9][7];                            // 0x4e0: how thick, by column
     bool gravesRise;                          // 0x5dc
-    char unknown5DD[0xb];
+    int unknown5E0;                           // 0x5e0
+    int unknown5E4;                           // 0x5e4
     float fogShift;                           // 0x5e8
     int fogBlownFor;                          // 0x5ec
     RowKind rowKinds[6];                      // 0x5f0
@@ -903,7 +852,7 @@ struct Board {
     int bigWaveIn;                            // 0x55bc
     bool adviceShown[68];                     // 0x55c0
     int advice;                               // 0x5604: number of the message shown, -1 for none
-    char unknown5608[0x1];
+    bool unknown5608;                         // 0x5608
     bool shovelShown;                         // 0x5609
     int moneyShown;                           // 0x560c
     int testView;                             // 0x5610: 0 none, 1 waves, 2 music, 3 memory, 4 frames
@@ -941,13 +890,14 @@ struct Board {
     bool onlyMushrooms;                       // 0x5790
     bool mushroomPlanted;                     // 0x5791
     int mowersUsed;                           // 0x5794
-    char unknown5798[0x8];
+    int unknown5798[2];                       // 0x5798
     int mostSunPlants;                        // 0x57a0
     int drawStarted;                          // 0x57a4: for the frame rate: the clock at the first picture
     int drawMeasured;                         // 0x57a8: and at the last measurement, 57AC: the pictures till then
     int drawnTillThen;                        // 0x57ac
     float slowestRate;                        // 0x57b0
-    char unknown57B4[0x8];
+    int loadTime;                             // 0x57b4
+    int startedSecond;                        // 0x57b8
     int gravesCleared;                        // 0x57bc
     int plantsCrushed;                        // 0x57c0
     int plantsDug;                            // 0x57c4: with the shovel

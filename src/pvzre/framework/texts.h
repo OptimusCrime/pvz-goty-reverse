@@ -8,8 +8,6 @@
 #include "game/records.h"
 
 namespace pvzre {
-struct WideText { int unused; union { char16_t inside[8]; char16_t* elsewhere; }; std::uint32_t size, capacity; };  // below 8 letters of room they are inside
-static_assert(In32Bits(sizeof(WideText) == 0x1C && offsetof(WideText, size) == 0x14));
 inline constexpr int kWholeText = -1;
 
 namespace containers {  // the same texts, as the library's own code sees them

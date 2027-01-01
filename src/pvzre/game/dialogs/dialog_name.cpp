@@ -9,8 +9,6 @@ struct EditListener;
 Edit* NameField_Construct(BaseDialog* dialog, void* listener);
 void EditWidget_AddWidthCheckFont(Edit* edit, void* font, int width);
 namespace {
-struct NameDialog : BaseDialog { void* editListener; App* hears; Edit* edit; };
-static_assert(In32Bits(offsetof(NameDialog, edit) == 0x194));
 constexpr std::uint32_t kTable = 0x6F2510, kListenerTable = 0x6F93D8, kEditTable = 0x6F2648;
 constexpr int kNewPlayer = 30, kRename = 32;
 VARIABLE(Picture*, g_editPicture, 0x72F510)

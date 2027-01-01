@@ -11,8 +11,6 @@ struct ResourceManager; bool ResourceManager_IsGroupLoaded(ResourceManager* mana
 
 namespace pvzre {
 namespace definitions {
-inline bool ResourceManager_IsGroupLoaded(ResourceManager* manager, const Text* group) { return pvzre::ResourceManager_IsGroupLoaded(reinterpret_cast<pvzre::ResourceManager*>(manager), group); }
-inline bool ResourceManager_HadError(ResourceManager* manager) { return pvzre::ResourceManager_HadError(reinterpret_cast<pvzre::ResourceManager*>(manager)); }
 inline void SexyAppBase_ResourceError(App* app, bool ends) { return Same<void>(static_cast<void (*)(Program*, bool)>(pvzre::SexyAppBase_ResourceError), app, ends); }
 inline void* GroupSet_FindOrInsert(void* result, void* set, const Text* name) { return Same<void*>(containers::GameStringSet_Add, set, result, name); }
 
@@ -21,16 +19,16 @@ enum ManagerCall { kManagerLoadNext = 0x30, kManagerBegin = 0x38 };
 constexpr int kNoSound = -1;
 
 // Is it there already? The program's own pictures have no file at all.
-bool IsThere(ResourceRecord* record) {
-    if (record->fromProgram) return true;
+bool IsThere(Resource* record) {
+    if (record->madeByProgram) return true;
     switch (record->kind) {
         case ResourceKind::Picture: {
-            PictureRecord* const picture = static_cast<PictureRecord*>(record);
-            picture->purgesBits = false;
+            PictureResource* const picture = static_cast<PictureResource*>(record);
+            picture->palette = false;
             return SharedImageRef_GetImage(&picture->picture) != nullptr;
         }
-        case ResourceKind::Sound: return static_cast<SoundRecord*>(record)->sound != kNoSound;
-        case ResourceKind::Font: return static_cast<FontRecord*>(record)->font != nullptr;
+        case ResourceKind::Sound: return static_cast<SoundResource*>(record)->sound != kNoSound;
+        case ResourceKind::Font: return static_cast<FontResource*>(record)->font != nullptr;
     }
     return false;
 }
@@ -38,12 +36,13 @@ bool IsThere(ResourceRecord* record) {
 
 // Fetches the next entry of the group that is not there yet. False at its end or after a fault.
 bool Pictures_LoadNext(ResourceManager* manager) {
-    while (manager->next != manager->group->end && IsThere(manager->next->record)) manager->next = manager->next->next;
-    if (manager->next == manager->group->end) return false;
-    ResourceRecord* const record = manager->next->record;
+    ResourceNode*& next = manager->next.node;
+    while (next != manager->list->end && IsThere(next->resource)) next = next->next;
+    if (next == manager->list->end) return false;
+    Resource* const record = next->resource;
     if (!CallVirtual<bool>(manager, kManagerLoadNext)) return false;
     if (record->kind == ResourceKind::Picture) {
-        if (PictureUse* picture = SharedImageRef_GetAsMemoryImage(&static_cast<PictureRecord*>(record)->picture)) picture->flags |= kNamedByDefinition;
+        if (PictureUse* picture = SharedImageRef_GetAsMemoryImage(&static_cast<PictureResource*>(record)->picture)) picture->flags |= kNamedByDefinition;
     }
     return true;
 }

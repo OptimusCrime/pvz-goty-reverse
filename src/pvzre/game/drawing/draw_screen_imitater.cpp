@@ -1,4 +1,5 @@
 // The window in which the imitater's plant is chosen (re/seed_choice.md): which packet the pointer is on, and what is said about it.
+#include "framework/widgets/widget_records.h"
 #include "layout.h"
 #include "game/drawing/draw_screens.h"
 
@@ -11,14 +12,7 @@ void ToolTip_SetBody(ToolTip* tip, const Text* text);
 void ToolTip_SetHeading(ToolTip* tip, const Text* text);
 void ToolTip_SetWarning(ToolTip* tip, const Text* text);
 
-struct ImitaterScreen {
-    char unknown0[0x40];
-    int x;                                    // 0x40
-    int y;                                    // 0x44
-    int width;                                // 0x48
-    char unknown4C[0x120];
-    App* app;                                 // 0x16c
-    char unknown170[0x1c];
+struct ImitaterScreen : BaseDialog {
     ToolTip* tip;                             // 0x18c
     int pointed;                              // 0x190: the plant the hint is about, -1 none
 };
@@ -26,7 +20,7 @@ static_assert(In32Bits(sizeof(ImitaterScreen) == 0x194));
 
 namespace {
 constexpr int kPlants = 40, kNone = -1, kPacketWidth = 50, kPacketHeight = 70;
-Shift PlaceOf(const ImitaterScreen* screen, int plant) { return {plant % 8 * 51 + screen->width / 2 - 210, plant / 8 * 71 + 114}; }
+Shift PlaceOf(const ImitaterScreen* screen, int plant) { return {plant % 8 * 51 + screen->place.width / 2 - 210, plant / 8 * 71 + 114}; }
 Mode ModeOf(const ImitaterScreen* screen) { return screen->app->seedChooser->app->mode; }
 }  // namespace
 
@@ -42,8 +36,8 @@ REPLACE(0x491500, 8, ImitaterScreen_PlantAt, ebx, s0, s1)
 
 void ImitaterScreen_Pointer(ImitaterScreen* screen) {
     enum { kArrow = 0, kHand = 1 };
-    const Keys* const keys = screen->app->keys;
-    const int plant = ImitaterScreen_PlantAt(screen, keys->pointerX - screen->x, keys->pointerY - screen->y);
+    const WidgetManager* const keys = screen->app->windows;
+    const int plant = ImitaterScreen_PlantAt(screen, keys->mouseX - screen->place.x, keys->mouseY - screen->place.y);
     const bool choosable = plant != kNone && !(ModeOf(screen) == Mode::LastStand && Seed_NotForNow(static_cast<PlantKind>(plant)));
     App_SetCursor(screen->app, choosable ? kHand : kArrow);
 }
@@ -57,11 +51,11 @@ void ImitaterScreen_SlotPlace(ImitaterScreen* screen, int plant, int* x, int* y)
 REPLACE_VOID(0x491640, 8, ImitaterScreen_SlotPlace, eax, ecx, s0, s1)
 
 void ImitaterScreen_UpdateToolTip(ImitaterScreen* screen) {
-    constexpr int kPointerInside = 0x104, kUnwise = 1;
-    const Keys* const keys = screen->app->keys;
+    constexpr int kUnwise = 1;
+    const WidgetManager* const keys = screen->app->windows;
     int plant = kNone;
-    if (FieldAt<bool>(screen->app->keys, kPointerInside) && screen->app->focus) {
-        plant = ImitaterScreen_PlantAt(screen, keys->pointerX - screen->x, keys->pointerY - screen->y);
+    if (screen->app->windows->mouseInside && screen->app->active) {
+        plant = ImitaterScreen_PlantAt(screen, keys->mouseX - screen->place.x, keys->mouseY - screen->place.y);
         if (plant != kNone && plant == screen->pointed) return;
     }
     screen->tip->shown = false;

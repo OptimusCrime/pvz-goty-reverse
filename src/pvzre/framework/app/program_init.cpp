@@ -182,12 +182,12 @@ void ChangeDesktop(Program* program) {
 
 void MakeSound(Program* program) {
     constexpr std::size_t kSoundsSize = 0x30A0;
-    if (!program->sounds) {
+    if (!program->soundOutput) {
         void* const room = Library_New(kSoundsSize);
-        program->sounds = room ? DSoundManager_Construct(static_cast<SoundManager*>(room), program->noMusic ? nullptr : program->window, program->otherMusic) : nullptr;
+        program->soundOutput = room ? DSoundManager_Construct(static_cast<SoundManager*>(room), program->noMusic ? nullptr : program->window, program->otherMusic) : nullptr;
     }
     CallVirtual<void>(program, slot::SetSoundVolume, program->soundVolume);
-    program->music = CallVirtual<void*>(program, place::MakeMusic, program->otherWindow);
+    program->musicOutput = CallVirtual<void*>(program, place::MakeMusic, program->otherWindow);
     CallVirtual<void>(program, slot::SetMusicVolume, program->musicVolume);
 }
 void ChooseLanguage(Program* program) {

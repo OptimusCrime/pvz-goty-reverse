@@ -14,7 +14,7 @@
 
 namespace pvzre {
 struct EntryNode { EntryNode *left, *parent, *right; std::uint8_t* entry; void* handle; char colour; bool isEnd; };
-struct EntryMap { char unused[0x18]; EntryNode* end; std::uint32_t count; };
+struct EntryMap { void* owner; int unused[5]; EntryNode* end; std::uint32_t count; };
 struct EntryPlace { void* owner; EntryNode* node; };
 struct AddedEntry { EntryPlace place; bool isNew; };
 struct OpenEntry { std::uint8_t* entry; void* handle; };

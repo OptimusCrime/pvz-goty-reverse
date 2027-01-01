@@ -118,7 +118,7 @@ bool SexyAppBase_RunUpdates(Program* program, bool mayWait) {
         if (Skips(program) && SkipForward(program, step)) return true;
         if (program->mutedForSkipping) {
             program->mutedForSkipping = false;
-            CallVirtual<void>(program->sounds, kResumeSounds);
+            CallVirtual<void>(program->soundOutput, kResumeSounds);
             CallVirtual<void>(program, slot::Unmute, 1);
         }
     }
@@ -396,7 +396,7 @@ void SexyAppBase_ShutDown(Program* program) {
         CallVirtual<void>(program, slot::SetSoundVolume, program->soundBefore);
     }
     while (program->cursorThread) Sleep(10);
-    if (program->music) CallVirtual<void>(program->music, kStopAll);
+    if (program->musicOutput) CallVirtual<void>(program->musicOutput, kStopAll);
     if (!program->inWindow && program->device && program->device->surface) CallLibrary<int>(*static_cast<void**>(program->device->surface), kBackToDesktop, program->device->surface);
     if (program->window) Call<int>(kShowWindow, program->window, 0);
     SexyAppBase_RestoreResolution(program);

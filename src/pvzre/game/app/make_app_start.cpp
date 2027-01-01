@@ -8,9 +8,11 @@
 #include "game/dialogs/dialog_shared.h"
 #include "game/tables.h"
 #include "replay/seams.h"
+#include "game/screens/title_shared.h"
+#include "game/drawing/draw_screens.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
 struct Program; void SexyApp_Init(Program* program);
 }  // namespace pvzre
 
@@ -60,9 +62,6 @@ namespace start_slot { constexpr int kPrepareProperties = 0xAC, kResourceError =
 namespace screen_slot { constexpr int kResize = 0xA0; }
 namespace screens_slot { constexpr int kAdd = 0xC, kFocus = 0x20; }
 namespace at {
-constexpr int kChecksProperties = 0xFC, kLayoutRead = 0xD9;  // the second one in the title
-constexpr int kWorkToDo = 0x578, kMaxExecutions = 0x928, kMaxPlays = 0x92C, kMaxTime = 0x930;
-constexpr int kSessionStart = 0x99C, kSessionCounts[] = {0x9A0, 0x9A4}, kPlayerFolder = 0x9F8;
 constexpr int kCardLists[] = {0xD4, 0xD8, 0xDC, 0xE0};
 }
 constexpr int kSoundKinds = 104, kSoundVoices = 110, kSoundVoiceSize = 0xA4;
@@ -88,7 +87,7 @@ void SetPlayerFolder() {
     MadeText folder, whole;
     AppData_GetFolder(&folder);
     String_Concat(&whole, &folder, GameText(0x6F141C));
-    SetText(FieldAt<Text>(g_newRecordsApp, at::kPlayerFolder), &whole);
+    SetText(g_newRecordsApp->playerFolder, &whole);
 }
 
 bool LoadWholeGroup(std::uintptr_t name) {
@@ -102,11 +101,11 @@ int Setting(App* app, std::uintptr_t name, int otherwise) {
 }
 
 void ShowTitle(App* app) {
-    void* const title = TitleScreen_Construct(Library_New(kTitleSize), app);
+    auto* const title = static_cast<TitleScreen*>(TitleScreen_Construct(Library_New(kTitleSize), app));
     app->title = title;
     CallVirtual<void>(title, screen_slot::kResize, 0, 0, app->width, app->height);
-    CallVirtual<void>(app->keys, screens_slot::kAdd, app->title);
-    CallVirtual<void>(app->keys, screens_slot::kFocus, app->title);
+    CallVirtual<void>(app->windows, screens_slot::kAdd, app->title);
+    CallVirtual<void>(app->windows, screens_slot::kFocus, app->title);
 }
 
 // The first one is no word but the cursor keys and two letters.
@@ -133,17 +132,17 @@ void MakeTypedWords(App* app) {
 
 bool Stops(const App* app) {
     const volatile App& now = *app;  // the main thread sets them
-    return now.noLoop || now.ended || now.closing;
+    return now.endsSoon || now.ended || now.closing;
 }
 }  // namespace
 
 void GameApp_Init(App* app) {
     CallVirtual<void>(app, start_slot::kPrepareProperties);
     if (g_atStart) g_atStart();
-    if (!app->developer) FieldAt<bool>(app, at::kChecksProperties) = true;
+    if (!app->developer) app->onlyOne = true;
     OfferSharedCache();
-    FieldAt<int>(app, at::kSessionStart) = Library_Seconds(nullptr);
-    for (const int count : at::kSessionCounts) FieldAt<int>(app, count) = 0;
+    app->sessionStart = Library_Seconds(nullptr);
+    for (int& count : app->sessionCounts) count = 0;
     app->levelEnded = 0;
     app->yetiMet = false;
     SexyAppBase_ReadProperties(app);
@@ -162,9 +161,9 @@ void GameApp_Init(App* app) {
     if (!LoadWholeGroup(kInit)) return;
 
     constexpr int kSeconds = 60;
-    FieldAt<int>(app, at::kMaxExecutions) = Setting(app, 0x6F1430, 0);
-    FieldAt<int>(app, at::kMaxPlays) = Setting(app, 0x6F1440, 0);
-    FieldAt<int>(app, at::kMaxTime) = Setting(app, 0x6F144C, kSeconds);
+    app->mostStarts = Setting(app, 0x6F1430, 0);
+    app->mostPlays = Setting(app, 0x6F1440, 0);
+    app->mostSeconds = Setting(app, 0x6F144C, kSeconds);
     ShowTitle(app);
 
     app->music = Music_Construct(Library_New(kMusicSize));
@@ -198,9 +197,9 @@ void GameApp_LoadingThread(App* app) {
         Text_Translate(&locale, "[LOCALE]");
         Language_Set(&locale);
     }
-    if (app->title) FieldAt<bool>(app->title, at::kLayoutRead) = true;
+    if (app->title) app->title->picturesLoaded = true;
 
-    int& work = FieldAt<int>(app, at::kWorkToDo);
+    int& work = app->loadingSteps;
     for (const LoadGroup& group : {kFonts, kImages, kSounds}) {
         const OwnText name(GameText(group.name));
         work += ResourceManager_CountAll(app->resources, &name) * group.step;
@@ -219,7 +218,7 @@ void GameApp_LoadingThread(App* app) {
     app->garden = static_cast<Garden*>(Library_New(sizeof(Garden)));
     *app->garden = {g_newRecordsApp, nullptr, 0};
     void* const cards = Library_New(kCardPicturesSize);
-    for (const int list : at::kCardLists) FieldAt<int>(cards, list) = 0;
+    static_cast<CardPictures*>(cards)->copied = {};
     app->smallPictures = cards;
     AlmanacCard_Construct477d20(static_cast<CardPictures*>(cards));
 

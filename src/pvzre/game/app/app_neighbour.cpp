@@ -11,9 +11,9 @@ namespace {
 enum { kAway = 0, kComes = 1, kLeaves = 2, kStands = 3, kTalks = 4, kTalksHolding = 5, kHolds = 6 };
 constexpr int kNoLine = -1, kLooksHead = 0x5F, kMixing = 20, kLoopEnds = 3, kLoopBlink = 5;
 
-std::uint32_t& AnimationId(App* app) { return FieldAt<std::uint32_t>(app, 0x960); }
-std::uint32_t& BlinkId(App* app) { return FieldAt<std::uint32_t>(app, 0x96C); }
-int& BlinkTime(App* app) { return FieldAt<int>(app, 0x968); }
+std::uint32_t& AnimationId(App* app) { return app->neighbourAnimation; }
+std::uint32_t& BlinkId(App* app) { return app->blinkAnimation; }
+int& BlinkTime(App* app) { return app->blinkTime; }
 Animation* Body(App* app) { return app->effects ? app->effects->animations->Find(AnimationId(app)) : nullptr; }
 AnimationTrack& TrackOf(Animation* body, const char* name) { return body->tracks[Reanim_TrackNumber(body, name)]; }
 int NextBlink() { return RandomBelow(401) + 400; }
@@ -109,7 +109,7 @@ Text* CrazyDave_StartLine(App* app, Text* words, int line) {
         MadeText whole;
         String_AssignPart(words, Text_ReplaceName(&whole, words, name, by), 0, -1);
     };
-    put(g_wordPlayer, reinterpret_cast<const Text*>(app->player));  // its name comes first
+    put(g_wordPlayer, &app->player->name);  // its name comes first
     const auto putAmount = [&](const char* name, int amount) {
         MadeText made;
         Text_FormatMoney(&made, amount);

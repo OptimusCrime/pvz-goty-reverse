@@ -6,8 +6,8 @@
 #include "framework/misc/resource_shared.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct PictureRecord; PictureRecord* PictureRecord_Construct(PictureRecord* record); }
-namespace definitions { struct ResourceRecord; ResourceRecord* ResourceRecord_Construct(ResourceRecord* record); }
+struct PictureResource; namespace definitions { PictureResource* PictureRecord_Construct(PictureResource* record); }
+struct Resource; namespace definitions { Resource* ResourceRecord_Construct(Resource* record); }
 }  // namespace pvzre
 
 namespace pvzre {
@@ -179,30 +179,29 @@ void ResourceManager_ReadIntegerList(const Text* text, Row<int>* numbers) {
 REPLACE_VOID(0x60B400, 0, ResourceManager_ReadIntegerList, s0, s1)
 
 namespace {
-enum AnimationKind : int { kNoAnimation = 0, kOnce = 1, kPingPong = 2, kLoop = 3 };
-enum AnimationPart : int { kKind = 0, kDelay = 1, kDelays = 3, kFrames = 9 };  // among the animation's numbers
+using graphics::CellOrder;
 bool ReadAnimation(ResourceManager* manager, const XmlElement& element, PictureResource* picture) {
-    int kind = kNoAnimation;
+    CellOrder kind = CellOrder::None;
     if (const Text* const name = Attribute(element, "anim")) {
         const auto is = [letters = Letters(*name)](const char* word) { return Library_CompareNoCase(letters, word) == 0; };
-        if (is("none")) kind = kNoAnimation;
-        else if (is("once")) kind = kOnce;
-        else if (is("loop")) kind = kLoop;
-        else if (is("pingpong")) kind = kPingPong;
+        if (is("none")) kind = CellOrder::None;
+        else if (is("once")) kind = CellOrder::Once;
+        else if (is("loop")) kind = CellOrder::Loop;
+        else if (is("pingpong")) kind = CellOrder::ForthAndBack;
         else {
             Fail(manager, kInvalidAnimation);
             return false;
         }
     }
-    int* const animation = picture->animation;
-    animation[kKind] = kind;
-    if (kind == kNoAnimation) return true;
+    graphics::AnimInfo& animation = picture->animation;
+    animation.order = kind;
+    if (kind == CellOrder::None) return true;
     const int cells = picture->rows > picture->columns ? picture->rows : picture->columns;
-    animation[kDelay] = NumberOf(element, "framedelay", animation[kDelay]);
+    animation.usualDelay = NumberOf(element, "framedelay", animation.usualDelay);
     const int first = NumberOf(element, "begindelay", 0), last = NumberOf(element, "enddelay", 0);
-    if (const Text* const delays = Attribute(element, "perframedelay")) ResourceManager_ReadIntegerList(delays, reinterpret_cast<Row<int>*>(animation + kDelays));
-    if (const Text* const frames = Attribute(element, "framemap")) ResourceManager_ReadIntegerList(frames, reinterpret_cast<Row<int>*>(animation + kFrames));
-    Animation_Compute(animation, cells, first, last);
+    if (const Text* const delays = Attribute(element, "perframedelay")) ResourceManager_ReadIntegerList(delays, &animation.delays);
+    if (const Text* const frames = Attribute(element, "framemap")) ResourceManager_ReadIntegerList(frames, &animation.cells);
+    Animation_Compute(&animation, cells, first, last);
     return true;
 }
 }  // namespace

@@ -16,12 +16,12 @@ enum ChoiceButton { kStart = 100, kRandom, kShowLawn, kAlmanac, kMenu, kStore, k
 constexpr int kAlmanacLevel = 15, kStoreLevel = 25, kPlants = 49;
 
 template <class T> T* As(void* thing) { return reinterpret_cast<T*>(thing); }
-Button* Finished(SeedChooser* chooser, StoneButton* button) {
+Button* Finished(SeedChooser* chooser, Button* button) {
     button->parent = AsWidget(chooser);
-    return As<Button>(button);
+    return button;
 }
 Button* NewSmall(SeedChooser* chooser, int id, const char* name, int x, int y) {
-    StoneButton* const button = NewStoneButton(id);
+    Button* const button = NewStoneButton(id);
     SetLabel(button, name);
     DressAsSmall(button);
     Put(button, x, y, 111, 26);
@@ -29,37 +29,36 @@ Button* NewSmall(SeedChooser* chooser, int id, const char* name, int x, int y) {
     return Finished(chooser, button);
 }
 Button* NewStart() {
-    StoneButton* const button = NewStoneButton(kStart);
+    Button* const button = NewStoneButton(kStart);
     SetLabel(button, GameText(0x6F8EE4));
     DressAsStart(button, g_fontStoneYellow, Rgb(64, 64, 64), g_plainWhite);
     Put(button, 154, 545, 156, 42);
     button->textY = -1;
     button->disabled = true;
-    return As<Button>(button);
+    return button;
 }
 Button* NewMenuButton() {
-    StoneButton* const button = NewStoneButton(kMenu);
+    Button* const button = NewStoneButton(kMenu);
     SetLabel(button, GameText(0x6EBC88));
     Put(button, 681, -10, 117, 46);
     button->ofStone = true;
-    return As<Button>(button);
+    return button;
 }
 Button* NewRandomButton(const App* app) {
-    StoneButton* const button = NewStoneButton(kRandom);
+    Button* const button = NewStoneButton(kRandom);
     SetLabel(button, GameText(0x6F8EF8));
     Dress(button, {g_blank, g_blank, g_blank}, g_fontSmall, kYellow, kPale);
     Put(button, 332, 546, 100, 30);
     if (!app->developer) Hide(button);
-    return As<Button>(button);
+    return button;
 }
 Button* NewCopyingButton(SeedChooser* chooser) {
-    StoneButton* const button = NewStoneButton(kCopying);
+    Button* const button = NewStoneButton(kCopying);
     button->picture = button->pictureOver = button->pictureDown = g_copyingSeed;
     button->pictureDisabled = g_copyingSeedOff;
     Put(button, 464, 515, WidthOf(g_copyingSeed), HeightOf(g_copyingSeed));
     return Finished(chooser, button);
 }
-void Hide(Button* button) { Hide(As<StoneButton>(button)); }
 
 void PlacePackets(SeedChooser* chooser) {
     std::memset(chooser->packets, 0, sizeof chooser->packets);

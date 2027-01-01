@@ -38,11 +38,10 @@ void AssignTrimmed(Text* text, const char* letters, int length) {
 }
 
 // The map from names to texts in the framework's application.
-struct TextEntry { TextEntry *left, *parent, *right; Text name; WideText text; };
-static_assert(In32Bits(offsetof(TextEntry, text) == 0x28));
-struct TextMap { void* owner; char unused[0x14]; TextEntry* end; };
+using TextMap = misc::Map<WideText>;
+using TextEntry = misc::Node<WideText>;
 struct TextPlace { void* owner; TextEntry* entry; };
-TextMap& AllTexts() { return FieldAt<TextMap>(g_newRecordsApp, 0x694); }
+TextMap& AllTexts() { return g_newRecordsApp->texts; }
 }  // namespace
 inline TextPlace* Map_Find5288e0(TextMap* map, TextPlace* result, const Text* name) { return Same<TextPlace*>(containers::GameStringMap_Find, map, result, name); }
 namespace {
@@ -121,11 +120,11 @@ bool Text_LoadFile(const char* name) {
 REPLACE(0x5279C0, 0, Text_LoadFile, eax)
 
 void Text_LoadListOrStop(const char* name) {
-    constexpr int kWindowOf = 0x374, kExclamation = 0x30;
+    constexpr int kExclamation = 0x30;
     if (Text_LoadFile(name)) return;
     MadeText words;
     Text_Format(&words, GameText(0x6F9FC4), name);
-    void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kWindowOf) : nullptr;
+    void* window = g_newRecordsApp ? g_newRecordsApp->window : nullptr;
     if (!window) window = CallLibrary<void*>(WindowsFunction(0x6D53DC), 0);
     CallLibrary<int>(WindowsFunction(0x6D52A4), 0, window, Letters(&words), GameText(0x6EE648), kExclamation);
 }
@@ -135,7 +134,7 @@ REPLACE_VOID(0x527B00, 0, Text_LoadListOrStop, eax)
 Text* Text_Find(Text* result, const Text* name) {
     OwnText copy("");
     String_AssignPart(&copy, name, 0, -1);
-    if (const TextEntry* const entry = EntryOf(&copy)) String_FromWideUnchecked(result, &entry->text);
+    if (const TextEntry* const entry = EntryOf(&copy)) String_FromWideUnchecked(result, &entry->value);
     else Text_Format(result, GameText(0x6F9FEC), Letters(name));
     return result;
 }

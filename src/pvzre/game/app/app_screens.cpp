@@ -1,6 +1,7 @@
 // The program's screens: closing them, leaving a level, starting the next (re/app_life.md, re/screens.md, re/dialogs.md).
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
+#include "game/screens/menu_shared.h"
 
 namespace pvzre {
 void Music_Stop(Music* music);
@@ -63,7 +64,7 @@ REPLACE(0x4541B0, 0, App_SaveNow, eax)
 bool App_ApplyOptions(App* app) {
     void* const options = OpenDialog(app, kOptions);
     if (!options) return false;
-    const bool wholeScreen = CallVirtual<bool>(FieldAt<void*>(options, 0x180), kCheckboxIsOn), in3D = CallVirtual<bool>(FieldAt<void*>(options, 0x184), kCheckboxIsOn);
+    const bool wholeScreen = CallVirtual<bool>(static_cast<OptionsDialog*>(options)->wholeScreen, kCheckboxIsOn), in3D = CallVirtual<bool>(static_cast<OptionsDialog*>(options)->byCard, kCheckboxIsOn);
     CallVirtual<void>(app, kAppSwitchMode, static_cast<int>(!wholeScreen), static_cast<int>(in3D), 0);
     CloseDialog(app, kOptions);
     App_ForgetLateTime(app, 0);
@@ -96,8 +97,8 @@ void App_FacesNoticeRead(App* app) {
 REPLACE_VOID(0x455120, 0, App_FacesNoticeRead, esi)
 
 void App_DeleteFaceConfirmed(App* app) {
-    void* const maker = app->mainMenu ? FieldAt<void*>(app->mainMenu, 0x168) : nullptr;
-    void* const faces = maker ? FieldAt<void*>(maker, 0x19C) : nullptr;
+    ZombatarDialog* const maker = app->mainMenu ? app->mainMenu->faceMaker : nullptr;
+    void* const faces = maker ? maker->screen : nullptr;
     if (faces) Zombatar_DeleteShown(faces);
     CloseDialog(app, kDeleteFace);
 }
@@ -107,13 +108,13 @@ REPLACE_VOID(0x4550E0, 0, App_DeleteFaceConfirmed, esi)
 void App_BackToNameField(App* app, int complaint) {
     CloseDialog(app, complaint);
     void* const naming = OpenDialog(app, complaint == kNameTaken ? kNewName : kRenamed);
-    if (naming) GiveFocus(app, FieldAt<void*>(naming, 0x194));
+    if (naming) GiveFocus(app, static_cast<NameDialog*>(naming)->edit);
 }
 REPLACE_VOID(0x456560, 0, App_BackToNameField, esi, edi)
 
 // Can the game be halted by itself, when its window is left?
 bool App_CanPause(App* app) {
-    const bool choosing = app->seedChooser && app->seedChooser->works;
+    const bool choosing = app->seedChooser && app->seedChooser->takesMouse;
     if (!app->board || choosing || app->board->fadeOut >= 0 || app->neighbour || IsOneOf(app->mode, Mode::Garden, Mode::Tree)) return false;
     return CallVirtual<int>(app, kAppDialogCount) <= 0;  // dialogs open
 }
@@ -131,13 +132,13 @@ bool GameApp_LoopStep(App* app) {
 REPLACE(0x4592A0, 0, GameApp_LoopStep, ecx)
 
 bool GameApp_CloseAsked(App* app) {
-    TextList_Clear(&FieldAt<int>(app, 0x380));
-    app->endAsked = app->closing = true;
+    TextList_Clear(&app->messages);
+    app->leavesLoop = app->closing = true;
     return true;
 }
 REPLACE(0x4592C0, 0, GameApp_CloseAsked, ecx)
 
-void GameApp_Start(App* app) { if (!app->noLoop) App_RunLoop(app); }
+void GameApp_Start(App* app) { if (!app->endsSoon) App_RunLoop(app); }
 REPLACE_VOID(0x457380, 0, GameApp_Start, ecx)
 
 bool GameApp_DebugKey(App* app, int key) { return App_FrameworkDebugKey(app, key); }
@@ -149,7 +150,7 @@ REPLACE(0x457370, 4, GameApp_Slot52, ecx, s0)
 // Between window and whole screen; the box of the options follows if they are open.
 void GameApp_SwitchWindowMode(App* app, bool window, bool in3D, bool force) {
     App_SwitchScreenMode(app, window, in3D, force);
-    if (void* const options = OpenDialog(app, kOptions)) CallVirtual<void>(FieldAt<void*>(options, 0x180), kCheckboxSet, static_cast<int>(!app->windowed), 1);
+    if (void* const options = OpenDialog(app, kOptions)) CallVirtual<void>(static_cast<OptionsDialog*>(options)->wholeScreen, kCheckboxSet, static_cast<int>(!app->windowed), 1);
 }
 REPLACE_VOID(0x45BBB0, 12, GameApp_SwitchWindowMode, ecx, s0, s1, s2)
 

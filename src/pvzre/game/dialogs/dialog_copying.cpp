@@ -38,13 +38,13 @@ void MakeEmpty(Text& text) {
 }
 ToolTip* NewToolTip() {
     ToolTip* const tip = static_cast<ToolTip*>(Library_New(sizeof(ToolTip)));
-    for (int i = 0; i < 3; ++i) MakeEmpty(FieldAt<Text>(tip, i * static_cast<int>(sizeof(Text))));
+    for (Text* const text : {&tip->heading, &tip->body, &tip->warning}) MakeEmpty(*text);
     tip->x = tip->y = tip->width = tip->height = 0;
     tip->shown = true;
     tip->centredOnX = false;
     tip->least = 0;
     tip->most = kScreenHeight;
-    FieldAt<int>(tip, 0x70) = tip->blinks = 0;
+    tip->unknown70 = tip->blinks = 0;
     return tip;
 }
 }  // namespace
@@ -115,8 +115,8 @@ void CopySeedDialog_MouseDown(CopySeedDialog* dialog, int x, int y, int clicks) 
     SeedPacket& packet = chooser->packets[static_cast<int>(PlantKind::Imitater)];
     packet.state = static_cast<int>(PacketPlace::InChoice);
     packet.copied = plant;
-    packet.x = dialog->app->seedChooser->copying->x;
-    packet.y = dialog->app->seedChooser->copying->y;
+    packet.x = dialog->app->seedChooser->copying->place.x;
+    packet.y = dialog->app->seedChooser->copying->place.y;
     SeedChooser_TakePacket(dialog->app->seedChooser, &packet);
     SeedChooser_ImitaterButton(dialog->app->seedChooser);
     CloseDialog(dialog->app, dialog->id);

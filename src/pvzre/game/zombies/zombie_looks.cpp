@@ -17,13 +17,13 @@ void Zombie_ShowMustache(Zombie* zombie, bool on) {
     Reanim_SetGroupByPrefix(a, kPart, on ? kShown : kHidden);
     if (!on) return;
     const int which = RandomBelow(3);
-    TrackOf(a, kPart).picture = which == 0 ? nullptr : PictureOf(which == 1 ? Picture::Mustache2 : Picture::Mustache3);
+    TrackOf(a, kPart).picture = which == 0 ? nullptr : PictureOf(which == 1 ? PictureName::Mustache2 : PictureName::Mustache3);
 }
 REPLACE_VOID(0x54B7F0, 4, Zombie_ShowMustache, eax, s0)
 
 void Zombie_ShowGlasses(Zombie* zombie, bool on) {
     constexpr int kUsualBody = 21;  // kind of animation
-    constexpr Picture kGlasses[] = {Picture::HeadSunglasses1, Picture::HeadSunglasses2, Picture::HeadSunglasses3, Picture::HeadSunglasses4};
+    constexpr PictureName kGlasses[] = {PictureName::HeadSunglasses1, PictureName::HeadSunglasses2, PictureName::HeadSunglasses3, PictureName::HeadSunglasses4};
     if (zombie->wave == kStreet || HasPlantHead(zombie)) return;
     Animation* a = BodyOf(zombie);
     if (!a || a->kind != kUsualBody) return;

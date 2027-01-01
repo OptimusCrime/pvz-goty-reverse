@@ -1,4 +1,5 @@
 // What was won: the page of a new plant or present, the new achievements that come up, and the list of all of them (re/screens_detail.md).
+#include "framework/widgets/widget_records.h"
 #include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
@@ -16,14 +17,9 @@ bool App_IsSurvival(App* app);
 bool App_IsVasePuzzle(App* app);
 bool App_IsPuzzle(App* app);
 int App_CountTrophies(App* app, int page);
-struct RisingPart { int which, from, until, stops, starts, now; };
 
-struct AchievementsScreen {
-    char unknown0[0x20];
-    Keys* manager;                            // 0x20
-    char unknown24[0x28];
-    int height;                               // 0x4c
-    char unknown50[0x58];
+struct AchievementsScreen : Widget {
+    char unknownA0[0x8];
     App* app;                                 // 0xa8
     char unknownAC[0x10];
     int atBottom;                             // 0xbc: the round button leads up again
@@ -35,7 +31,7 @@ namespace {
 constexpr int kAchievements = 21, kInRow = 7, kPictureSize = 70;
 Rect PartOf(int which) { return {which % kInRow * kPictureSize, which / kInRow * kPictureSize, kPictureSize, kPictureSize}; }
 bool Holds(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height; }
-bool IsPointed(const AchievementsScreen* screen, const Rect& r) { return Holds(r, screen->manager->pointerX, screen->manager->pointerY); }
+bool IsPointed(const AchievementsScreen* screen, const Rect& r) { return Holds(r, screen->manager->mouseX, screen->manager->mouseY); }
 void SetColour(Graphics* g, const Colour& colour) { Graphics_SetColor(g, &colour); }
 
 // Two columns.
@@ -51,7 +47,7 @@ void DrawRock(const AchievementsScreen* screen, Graphics* g) {
     for (int piece = 0; piece < kPieces; ++piece, y += kPieceHeight) Graphics_DrawImage(g, PictureAt(0x72EE3C), 0, y);
     for (const auto& find : kFinds) Graphics_DrawImage(g, PictureAt(find.picture), 0, find.y);
     const int bottom = Image_GetHeight(PictureAt(0x72F33C));
-    Graphics_DrawImage(g, PictureAt(0x72F33C), 0, screen->height - bottom - 50);
+    Graphics_DrawImage(g, PictureAt(0x72F33C), 0, screen->place.height - bottom - 50);
 }
 void DrawPictures(const AchievementsScreen* screen, Graphics* g) {
     constexpr Colour kNotReached{kFull, kFull, kFull, 32};
@@ -132,25 +128,25 @@ void AwardScreen_DrawAchievements(AwardScreen* screen, Graphics* g) {
     constexpr int kMiddle = 5;
     Graphics_SetColorizeImages(g, true);
     SetColour(g, {0, 0, 0, 77});
-    Graphics_FillRect(g, 0, 0, FieldAt<int>(screen, 0x48), FieldAt<int>(screen, 0x4C));
+    Graphics_FillRect(g, 0, 0, screen->place.width, screen->place.height);
     Graphics_SetColorizeImages(g, false);
     Graphics_DrawImage(g, PictureAt(0x72F454), 0, 0);
     DrawAbout(g, GameText(0x6EB828), PictureAt(0x72F2EC), 400, 58, {220, 220, 220, kFull});
-    for (int i = 0; i < screen->partsEnd - screen->parts; ++i) {
-        const Rect part = PartOf(screen->parts[i].which), to{220, screen->parts[i].now + 10, kPictureSize, kPictureSize};
+    for (int i = 0; i < screen->parts.end - screen->parts.first; ++i) {
+        const Rect part = PartOf(screen->parts.first[i].which), to{220, screen->parts.first[i].now + 10, kPictureSize, kPictureSize};
         Graphics_DrawImagePartStretched(g, PictureAt(0x72F130), &to, &part);
         MadeText line;
         {
             MadeText name;
-            Achievements_Name(&name, screen->parts[i].which);
+            Achievements_Name(&name, screen->parts.first[i].which);
             MadeText pattern;
             Text_Translate(&pattern, GameText(0x6EB850));
             Text_ReplaceName(&line, &pattern, GameText(0x6EB840), &name);
         }
-        DrawAbout(g, &line, PictureAt(0x72ED08), 450, screen->parts[i].now + 25, {224, 187, 98, kFull});
-        const Rect frame{300, screen->parts[i].now + 20, 300, 60};
+        DrawAbout(g, &line, PictureAt(0x72ED08), 450, screen->parts.first[i].now + 25, {224, 187, 98, kFull});
+        const Rect frame{300, screen->parts.first[i].now + 20, 300, 60};
         MadeText description;
-        Achievements_Description(&description, screen->parts[i].which);
+        Achievements_Description(&description, screen->parts.first[i].which);
         const Colour white{kFull, kFull, kFull, kFull};
         Text_DrawWrapped(&description, &frame, &white, g, PictureAt(0x72F1C8), kMiddle, false);
     }
@@ -173,7 +169,7 @@ void DrawPageOf(Graphics* g, const Words& page) {
 }
 void DrawInMiddle(Graphics* g, std::uintptr_t which, int y) {
     void* const picture = PictureAt(which);
-    Graphics_DrawImage(g, picture, 400 - FieldAt<int>(picture, 0x24) / 2, y);
+    Graphics_DrawImage(g, picture, 400 - WidthOf(static_cast<const Picture*>(picture)) / 2, y);
 }
 void DrawSunflower(Graphics* g, int cell, float size) { Image_DrawCellScaledCentre(g, PictureAt(0x72EF4C), 325, 65, cell, size, size); }
 void DrawPaper(Graphics* g, std::uintptr_t back, std::uintptr_t picture, int x, int y) {

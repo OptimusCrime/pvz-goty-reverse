@@ -1,4 +1,5 @@
 // Fixed items of the lawn: graves, craters, ladders, gates, vases, the rake, brains (re/objects_life.md).
+#include "framework/widgets/widget_records.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
 
@@ -116,7 +117,7 @@ REPLACE_VOID(0x453380, 0, GridItem_UpdateRake, eax)
 // A lantern plant within one square lets see what is in a vase.
 void GridItem_UpdateVaseLight(GridItem* vase) {
     const App& app = *vase->app;
-    bool shine = app.developer && app.keys->control;
+    bool shine = app.developer && app.windows->keys[kKeyShift];
     if (!shine) {
         for (const Plant& p : Each<Plant>(vase->board)) {
             if (p.type != PlantKind::Plantern || IsAbsent(p)) continue;

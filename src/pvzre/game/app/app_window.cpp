@@ -4,8 +4,8 @@
 #include "game/app/app_originals.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Resources_LoadGroupByName(ResourceManager* manager, const char* group); }
-namespace definitions { struct ResourceManager; bool Pictures_LoadNext(ResourceManager* manager); }
+struct ResourceManager; namespace definitions { bool Resources_LoadGroupByName(ResourceManager* manager, const char* group); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadNext(ResourceManager* manager); }
 }  // namespace pvzre
 
 namespace pvzre {
@@ -16,17 +16,15 @@ struct Program; struct Text; bool SexyAppBase_OpenURL(Program* program, const Te
 inline bool SexyAppBase_OpenURL(App* app, const Text* page, bool ends) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, bool)>(pvzre::SexyAppBase_OpenURL), app, page, ends); }
 struct Program; struct Text; void SexyAppBase_CopyToClipboard(Program* program, const Text* text);
 inline void SexyAppBase_CopyToClipboard(App* app, const Text* text) { return Same<void>(static_cast<void (*)(Program*, const Text*)>(pvzre::SexyAppBase_CopyToClipboard), app, text); }
-inline bool Pictures_LoadNext(ResourceManager* manager) { return Same<bool>(static_cast<bool (*)(definitions::ResourceManager*)>(pvzre::definitions::Pictures_LoadNext), manager); }
+using definitions::Pictures_LoadNext;
 bool ResourceManager_HadError(ResourceManager* manager);
 int ResourceManager_CountAll(ResourceManager* manager, const Text* group);
-inline bool Resources_LoadGroupByName(ResourceManager* manager, const char* group) { return Same<bool>(static_cast<bool (*)(definitions::ResourceManager*, const char*)>(pvzre::definitions::Resources_LoadGroupByName), manager, group); }
+using definitions::Resources_LoadGroupByName;
 // The page's address goes over as the whole text object, not its letters.
 
 namespace {
 constexpr int kBrowserNotice = 11, kAlways = 1, kNoButton = 0, kOneButton = 4;
 constexpr int kAsk = 0x120, kEndDialog = 0x134, kDrawMarked = 0x16C, kResourceError = 0x1AC, kStartGroup = 0x38;  // places in the tables of functions
-constexpr int kClosed = 0x365, kMouseInWindow = 0x53C, kPlaying = 0x364, kOwnPointer = 0x41C, kPointerKind = 0x510, kPointers = 0x514;
-constexpr int kLoadingFailed = 0x56D, kProgress = 0x57C, kResources = 0x734, kStops = 0x954;
 
 enum class Pointer : int { Arrow = 0, Hand = 1, Dragging = 2, Words = 3, Forbidden = 4, SizeAll = 5, SizeRising = 6, SizeUpDown = 7, SizeFalling = 8, SizeSideways = 9, Wait = 10, None = 11, Own = 12 };
 // Windows' own pointers, by its numbers.
@@ -40,12 +38,12 @@ enum WindowsFunction : std::uintptr_t { kModule = 0x6D5074, kLoadPointer = 0x6D5
 template <class Result, class... Arguments> Result Windows(WindowsFunction function, Arguments... arguments) { return CallLibrary<Result>(reinterpret_cast<void*>(function), 0, arguments...); }
 void* Load(int number, void* from = nullptr) { return Windows<void*>(kLoadPointer, from, number); }
 void* PointerFor(App* app) {
-    if (FieldAt<bool>(app, kPlaying) || !FieldAt<bool>(app, kMouseInWindow)) return Load(kWindowsArrow);
-    if (void* const own = FieldAt<void*>(app, kOwnPointer)) return own;
-    const auto kind = FieldAt<Pointer>(app, kPointerKind);
+    if (app->crashed || !app->mouseInside) return Load(kWindowsArrow);
+    if (void* const own = app->forcedCursor) return own;
+    const auto kind = static_cast<Pointer>(app->cursor);
     switch (kind) {
     case Pointer::Arrow: return Load(kGamesArrow, Windows<void*>(kModule, 0));
-    case Pointer::Hand: case Pointer::Dragging: return FieldAt<void*>(app, kPointers + 4 * static_cast<int>(kind));
+    case Pointer::Hand: case Pointer::Dragging: return kind == Pointer::Hand ? app->handCursor : app->dragCursor;
     case Pointer::Words: return Load(kWindowsWords);
     case Pointer::Forbidden: return Load(kWindowsForbidden);
     case Pointer::SizeAll: return Load(kWindowsAll);
@@ -96,14 +94,16 @@ REPLACE(0x4582B0, 8, GameApp_ShowOpeningBrowser, ecx, s0, s1)
 
 // Runs in the loading thread. For each thing loaded the title's bar gets so many steps; closing the game ends it.
 void App_LoadGroupWithProgress(App* app, const char* group, int step) {
-    const auto resources = [app] { return FieldAt<ResourceManager*>(app, kResources); };
-    const auto closed = [app] { return FieldAt<volatile bool>(app, kClosed); };
-    const auto stops = [app] { return FieldAt<volatile bool>(app, kStops); };
+    const auto resources = [app] { return app->resources; };
+    // The other thread may set these at any time.
+    const auto now = [](const bool& flag) { return *const_cast<const volatile bool*>(&flag); };
+    const auto closed = [app, now] { return now(app->ended); };
+    const auto stops = [app, now] { return now(app->closing); };
     {
         const OwnText name(group);
         CallVirtual<void>(resources(), kStartGroup, static_cast<const Text*>(&name));
     }
-    while (!closed() && !stops() && !FieldAt<volatile bool>(app, kLoadingFailed) && Pictures_LoadNext(FieldAt<ResourceManager*>(g_newRecordsApp, kResources))) FieldAt<int>(app, kProgress) += step;
+    while (!closed() && !stops() && !now(app->endsSoon) && Pictures_LoadNext(g_newRecordsApp->resources)) app->loadingDone += step;
     if (closed() || stops()) return;
     if (!ResourceManager_HadError(resources()) && Resources_LoadGroupByName(resources(), group)) {
         const OwnText name(group);
@@ -111,7 +111,7 @@ void App_LoadGroupWithProgress(App* app, const char* group, int step) {
         return;
     }
     CallVirtual<void>(app, kResourceError, 0);
-    FieldAt<bool>(app, kLoadingFailed) = true;
+    app->endsSoon = true;
 }
 REPLACE_VOID(0x4578F0, 8, App_LoadGroupWithProgress, edi, s0, s1)
 }  // namespace pvzre

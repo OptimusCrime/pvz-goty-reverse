@@ -14,7 +14,7 @@ enum CreditsButton { kAgain = 0, kToMenu = 1 };
 constexpr int kFirstBlink = 700;
 constexpr double kQuiet = 0.1, kSongVolume = 0.85;
 
-void* ButtonPart(CreditScreen* screen) { return &FieldAt<char>(screen, table::kButtonPart); }
+void* ButtonPart(CreditScreen* screen) { return &screen->buttonListener; }
 
 DialogButton* NewToMenu(CreditScreen* screen) {
     OwnText name(GameText(0x6EDECC));
@@ -62,17 +62,17 @@ void* CreditScreen_Construct(void* place, App* app) {
     screen->app = app;
     AsWidget(screen)->cutsToSize = false;
     screen->animation = 0;
-    FieldAt<int>(screen, 0xB8) = 0;
+    screen->underBrain = 0;
     screen->updates = screen->loaded = screen->loadedBefore = 0;
     screen->blinkIn = kFirstBlink;
     screen->everyUpdate = screen->halted = false;
-    FieldAt<bool>(screen, 0x108) = false;
+    screen->loadingBegun = false;
     Effects_FreeAll(app->effects);
     Music_Stop(app->music);
     LoadPictures(GameText(0x6EB6A4));
-    FieldAt<float>(screen, 0xD0) = FieldAt<float>(screen, 0xD4) = 0;
+    screen->brainX = screen->brainY = 0;
     screen->scene = screen->sceneTime = 0;
-    FieldAt<bool>(screen, 0xCC) = false;
+    screen->brainShown = false;
 
     DialogButton* const toMenu = NewToMenu(screen);
     screen->toMenu = toMenu;
@@ -89,8 +89,8 @@ void* CreditScreen_Construct(void* place, App* app) {
     screen->parts[2] = overlay;
     Put(overlay, 0, 0, kScreenWidth, kScreenHeight);
 
-    screen->volumeBefore = app->soundVolume;
-    if (app->soundVolume < kQuiet) CallVirtual<void>(app, app_slot::SetMusicVolume, kSongVolume);  // the song is to be heard in any case
+    screen->volumeBefore = app->musicVolume;
+    if (app->musicVolume < kQuiet) CallVirtual<void>(app, app_slot::SetMusicVolume, kSongVolume);  // the song is to be heard in any case
     TakeNames(screen);
     screen->length = Credits_MeasureScroll(screen);
     screen->scroll = static_cast<float>(toMenu->place.y - 50);

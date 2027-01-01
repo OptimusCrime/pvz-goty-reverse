@@ -149,8 +149,8 @@ void SexyAppBase_Destruct(Program* program) {
     if (program->resources) CallVirtual<void*>(program->resources, kDeleteResources, 1);
     DeletePictures(program);
     Delete(program->device);
-    Delete(program->music);
-    Delete(program->sounds);
+    Delete(program->musicOutput);
+    Delete(program->soundOutput);
     EndWindow(program->window);
     SexyAppBase_WaitForLoadingThread(program);
     Call<int>(kDestroyCursor, program->handCursor);

@@ -10,8 +10,8 @@ namespace {
 enum Page { kSurvival, kSmallGames, kHidden, kPuzzles, kPages };
 constexpr int kBack = 100, kFirstGame = 200, kFirstPage = 300, kGames = 72;
 
-void* ButtonPart(ChallengeScreen* screen) { return &FieldAt<char>(screen, table::kButtonPart); }
-ToolTip*& TipOf(ChallengeScreen* screen) { return FieldAt<ToolTip*>(screen, 0x1DC); }
+void* ButtonPart(ChallengeScreen* screen) { return &screen->buttonListener; }
+ToolTip*& TipOf(ChallengeScreen* screen) { return screen->toolTip; }
 ButtonWidget* NewButton(ChallengeScreen* screen, int id) {
     ButtonWidget* const button = ButtonWidget_Construct(static_cast<ButtonWidget*>(Library_New(sizeof(ButtonWidget))), id, ButtonPart(screen));
     button->hand = true;
@@ -96,7 +96,7 @@ void ChallengeScreen_Destruct(ChallengeScreen* screen) {
     SetScreenTables(screen, table::kChallenge, table::kChallengeButtons);
     Delete(screen->back);
     for (void* game : screen->games) Delete(game);
-    for (void* page : screen->pageButtons) Delete(page);
+    for (ButtonWidget* page : screen->pageButtons) Delete(page);
     DeleteToolTip(TipOf(screen));
     Widget_Destruct(AsWidget(screen));
 }

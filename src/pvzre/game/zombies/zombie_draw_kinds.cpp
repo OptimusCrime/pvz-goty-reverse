@@ -33,7 +33,7 @@ void Zombie_DrawBobsled(Zombie* zombie, Graphics* g, const BodyPlace* place, boo
     const SledParts parts = PartsToDraw(zombie, position, before);
     float x = static_cast<float>(double(first->x) + place->x - zombie->x - 76.0), y = 15;
     int stage = kGone;
-    Picture side = Picture::Bobsled4;
+    PictureName side = PictureName::Bobsled4;
     if (zombie->state == ZombieState::SledBreaks) {  // slides on, sinks and fades
         const int time = zombie->stateTime, alpha = Curve_WholeNumber(kFadeTime, 0, time, kFull, 0, kEven);
         x = static_cast<float>((kLeft - time) * double(zombie->speed) * 0.5 + x);
@@ -47,10 +47,10 @@ void Zombie_DrawBobsled(Zombie* zombie, Graphics* g, const BodyPlace* place, boo
         if (alpha != kFull) DrawTinted(g, {kFull, kFull, kFull, alpha});
     } else {
         stage = Zombie_HeadItemStage(first);
-        side = stage == 0 ? Picture::Bobsled1 : stage == 1 ? Picture::Bobsled2 : stage == 2 ? Picture::Bobsled3 : Picture::Bobsled4;
+        side = stage == 0 ? PictureName::Bobsled1 : stage == 1 ? PictureName::Bobsled2 : stage == 2 ? PictureName::Bobsled3 : PictureName::Bobsled4;
     }
     const auto draw = [&] {
-        if (parts.inside && stage != kGone) Graphics_DrawImageF(g, PictureOf(Picture::BobsledInside), x, y);
+        if (parts.inside && stage != kGone) Graphics_DrawImageF(g, PictureOf(PictureName::BobsledInside), x, y);
         if (parts.side) Graphics_DrawImageF(g, PictureOf(side), x, y);
     };
     if (zombie->state == ZombieState::Burnt) DrawTinted(g, kNothingAdded);
@@ -67,7 +67,7 @@ REPLACE_VOID(0x5410C0, 8, Zombie_DrawBobsled, ecx, s0, s1, eax)
 
 // The rope, piece by piece up to the edge of the window. Behind the machine of the boss it ends below that.
 void Zombie_DrawBungeeCord(Zombie* zombie, int below, Graphics* g) {
-    void* cord = PictureOf(Picture::Bungeecord);
+    void* cord = PictureOf(PictureName::Bungeecord);
     const int piece = Whole(Image_CellHeight(cord) * double(zombie->size));
     float x, y;
     Zombie_TrackPosition(zombie, "Zombie_bungi_body", &x, &y);
@@ -128,7 +128,7 @@ void Zombie_DrawBungeeTarget(Zombie* zombie, Graphics* g) {
         x = Curve_BetweenTimes(3000, 2600, height, 30, 0, kEaseIn) + x;
         y = Curve_BetweenTimes(3000, 2600, height, -600, 0, kEaseIn) + y;
     }
-    Graphics_DrawImageF(g, PictureOf(Picture::Bungeetarget), x, zombie->height + y);
+    Graphics_DrawImageF(g, PictureOf(PictureName::Bungeetarget), x, zombie->height + y);
 }
 REPLACE_VOID(0x5416B0, 4, Zombie_DrawBungeeTarget, edi, s0)
 
@@ -138,15 +138,15 @@ void Zombie_DrawDancerLight(Graphics* g, Zombie* zombie) {
     constexpr int kFirstLight = 700;
     const bool lit = !IsOneOf(zombie->state, ZombieState::DancerComesIn, ZombieState::DancerPointsFirst, ZombieState::Walks, ZombieState::Dying) && zombie->app->state != AppState::Lost;
     const int number = zombie->age < kFirstLight ? 0 : zombie->age / 100 * 7 % 5;
-    const auto shine = [&](Picture picture, float y) {
+    const auto shine = [&](PictureName picture, float y) {
         if (!lit) return;
         DrawTinted(g, kLights[number]);
         Image_DrawScaled(PictureOf(picture), g, -30, y, 4, 4);
         Graphics_SetColorizeImages(g, false);
     };
-    shine(Picture::Spotlight2, 60);
+    shine(PictureName::Spotlight2, 60);
     Reanim_Draw(BodyOf(zombie), g, 0);
-    shine(Picture::Spotlight, -480);
+    shine(PictureName::Spotlight, -480);
 }
 REPLACE_VOID(0x541800, 4, Zombie_DrawDancerLight, eax, s0)
 }  // namespace pvzre

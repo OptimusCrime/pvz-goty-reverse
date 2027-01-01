@@ -4,7 +4,7 @@
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
 }  // namespace pvzre
 
 namespace pvzre {
@@ -12,7 +12,7 @@ struct TermsBoxListener; struct TermsSliderListener;
 struct MainMenu;
 void Player_Save(Player* player);
 void Button_Draw(Button* record, Graphics* g);
-StoneButton* Button_Construct(StoneButton* button, int id);
+Button* Button_Construct(Button* button, int id);
 Checkbox* Checkbox_Make(int id, void* listener, bool checked);
 Slider* Slider_Construct(Slider* slider, Picture* track, Picture* thumb, int id, void* listener);
 int Dialog_GetPreferredHeight(Dialog* dialog, int width);
@@ -24,7 +24,7 @@ struct AvatarTermsDialog : BaseDialog {
     void *boxListener, *sliderListener;
     App* app;
     Checkbox* agreed;
-    StoneButton *accept, *refuse;
+    Button *accept, *refuse;
     bool arrowShown, arrowBrighter;  // an arrow to the box, after accepting without it
     int arrowAlpha;
     Slider* slider;
@@ -42,13 +42,13 @@ VARIABLE(Picture*, g_arrow, 0x72ECCC)
 VARIABLE(Picture*, g_track, 0x72F6CC)
 VARIABLE(Picture*, g_thumb, 0x72F6B8)
 VARIABLE(void*, g_termsFont, 0x72EF74)
-inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
-void Place(StoneButton* button, int x, const Picture* picture) {
+using definitions::Pictures_LoadGroup;
+void Place(Button* button, int x, const Picture* picture) {
     constexpr int kResize = 0xC;
     CallVirtual<void>(button, kResize, x, 344, Image_GetWidth(const_cast<Picture*>(picture)), Image_GetHeight(const_cast<Picture*>(picture)));
 }
-StoneButton* NewStone(AvatarTermsDialog* dialog, int id, Picture* picture, Picture* lit) {
-    StoneButton* const button = Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id);
+Button* NewStone(AvatarTermsDialog* dialog, int id, Picture* picture, Picture* lit) {
+    Button* const button = Button_Construct(static_cast<Button*>(Library_New(sizeof(Button))), id);
     button->picture = picture;
     button->pictureOver = lit;
     button->pictureDown = nullptr;
@@ -67,7 +67,7 @@ void Close(App* app) {
     constexpr int kFind = 0x124, kKill = 0x134;
     if (CallVirtual<Dialog*>(app, kFind, kNumber)) CallVirtual<bool>(app, kKill, kNumber);
 }
-bool Hit(StoneButton* button) { return FieldAt<bool>(button, 0x20) && !FieldAt<bool>(button, 0x22) && !button->hidden; }
+bool Hit(Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 }  // namespace
 
 void* AvatarTermsDialog_Construct(void* place, App* app) {
@@ -108,8 +108,8 @@ REPLACE(0x5365B0, 4, TextDialog_GetPreferredHeight, ecx, s0)
 void AvatarTermsDialog_Draw(AvatarTermsDialog* dialog, Graphics* g) {
     BaseDialog_Draw(dialog, g);
     Place(dialog->refuse, 40, g_refuse);
-    Button_Draw(reinterpret_cast<Button*>(dialog->accept), g);
-    Button_Draw(reinterpret_cast<Button*>(dialog->refuse), g);
+    Button_Draw(dialog->accept, g);
+    Button_Draw(dialog->refuse, g);
     if (dialog->arrowShown) {
         const Colour fading{255, 255, 255, dialog->arrowAlpha};
         Graphics_SetColor(g, &fading);
@@ -164,8 +164,8 @@ REPLACE_VOID(0x536600, 4, AvatarTermsDialog_Removed, ecx, s0)
 
 void AvatarTermsDialog_Update(AvatarTermsDialog* dialog) {
     constexpr int kFull = 255, kStep = 3;
-    Button_UpdateMouse(reinterpret_cast<Button*>(dialog->accept));
-    Button_UpdateMouse(reinterpret_cast<Button*>(dialog->refuse));
+    Button_UpdateMouse(dialog->accept);
+    Button_UpdateMouse(dialog->refuse);
     if (!dialog->arrowShown) return;
     if (dialog->arrowBrighter) {
         dialog->arrowAlpha += kStep;
@@ -181,7 +181,7 @@ void AvatarTermsDialog_Update(AvatarTermsDialog* dialog) {
 }
 REPLACE_VOID(0x536860, 0, AvatarTermsDialog_Update, ecx)
 
-void AvatarTermsDialog_ButtonPress(DialogListener* listenerPart, int) { PlaySample(FieldAt<App*>(From(listenerPart), 0x16C), g_soundButton); }
+void AvatarTermsDialog_ButtonPress(DialogListener* listenerPart, int) { PlaySample(From(listenerPart)->BaseDialog::app, g_soundButton); }
 REPLACE_VOID(0x5368E0, 4, AvatarTermsDialog_ButtonPress, ecx, s0)
 
 void AvatarTermsDialog_ButtonReleased(DialogListener* listenerPart, int button) {
@@ -196,7 +196,7 @@ void AvatarTermsDialog_ButtonReleased(DialogListener* listenerPart, int button) 
     dialog->app->player->unused381 = true;
     Player_Save(dialog->app->player);
     Close(dialog->app);
-    GameSelector_SlideZombatar(FieldAt<MainMenu*>(dialog->app, 0x870));
+    GameSelector_SlideZombatar(dialog->app->mainMenu);
 }
 REPLACE_VOID(0x536900, 4, AvatarTermsDialog_ButtonReleased, ecx, s0)
 

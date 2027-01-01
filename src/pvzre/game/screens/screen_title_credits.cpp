@@ -5,20 +5,9 @@
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 #include "game/screens/credits_shared.h"
+#include "game/screens/title_shared.h"
 
 namespace pvzre {
-struct TitleScreen {
-    char unknown0[0xa4];
-    void* start;                              // 0xa4: the button over the bar
-    char unknownA8[0x11];
-    bool loaded;                              // 0xb9: a click or a key goes on
-    char unknownBA[0x6];
-    int lastKey;                              // 0xc0: letters while a player is there already
-    char unknownC4[0x18];
-    App* app;                                 // 0xdc
-    char unknownE0[0x10];
-};
-static_assert(In32Bits(sizeof(TitleScreen) == 0xf0));
 struct TitleButtons {
     char unknown0[0x18];
     bool chosen;                              // 0x18
@@ -43,17 +32,16 @@ constexpr int kReplay = 0, kMenu = 1, kReturn = 13, kEscape = 27, kSpace = 32;
 constexpr int kSingerZombie = 0x7B, kTongueEvery = 4, kNotDrawn = -1;
 
 const char* TrackName(const Animation* animation, int track) {
-    struct Named { const char* name; void* frames; int count; };
-    return static_cast<const Named*>(animation->data->tracks)[track].name;
+    return animation->data->tracks[track].name;
 }
 void GoOn(TitleScreen* title) {
     PlaySample(title->app, g_soundTap3);
     CallVirtual<void>(title->app, kTitleDone);
 }
 void Forget(App* app) {
-    void*& credits = FieldAt<void*>(app, 0x87C);
+    CreditScreen*& credits = app->credits;
     if (!credits) return;
-    CallVirtual<void>(app->keys, kRemove, credits);
+    CallVirtual<void>(app->windows, kRemove, credits);
     CallVirtual<void>(app, kAppDeleteLater, credits);  // deleted later
     credits = nullptr;
 }
@@ -73,7 +61,7 @@ REPLACE_VOID(0x49D440, 4, TitleScreen_Removed, ecx, s0)
 
 void TitleScreen_Destruct(TitleScreen* title) {
     *reinterpret_cast<const void**>(title) = GameAddress(0x6F99A8);  // its own functions, and those that hear of its button
-    FieldAt<const void*>(title, 0xA0) = GameAddress(0x6F9AC0);
+    title->buttonListener = const_cast<void*>(static_cast<const void*>(GameAddress(0x6F9AC0)));
     if (title->start) CallVirtual<void>(title->start, kDelete, 1);
     Widget_Destruct(AsWidget(title));
 }
@@ -95,12 +83,12 @@ void TitleScreen_ButtonReleased(TitleButtons* title, int button) {
 }
 REPLACE_VOID(0x49D490, 4, TitleScreen_ButtonReleased, ecx, s0)
 
-void TitleScreen_MouseDown(TitleScreen* title, int, int, int) { if (title->loaded) GoOn(title); }
+void TitleScreen_MouseDown(TitleScreen* title, int, int, int) { if (title->ready) GoOn(title); }
 REPLACE_VOID(0x49D4C0, 12, TitleScreen_MouseDown, ecx, s0, s1, s2)
 
 void TitleScreen_KeyDown(TitleScreen* title, int key) {
-    if (title->loaded) GoOn(title);
-    else if (FieldAt<bool>(title->app, 0x915) && title->app->player) title->lastKey = key;
+    if (title->ready) GoOn(title);
+    else if (title->app->developer && title->app->player) title->key = key;
 }
 REPLACE_VOID(0x49D500, 4, TitleScreen_KeyDown, ecx, s0)
 

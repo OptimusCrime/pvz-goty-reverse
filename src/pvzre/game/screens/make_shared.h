@@ -5,7 +5,7 @@
 #include "game/dialogs/dialog_shared.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
 }  // namespace pvzre
 
 namespace pvzre {
@@ -39,11 +39,11 @@ constexpr Colour Rgb(int red, int green, int blue) { return {red, green, blue, 2
 constexpr Colour kSlate = Rgb(42, 42, 90), kGold = Rgb(213, 159, 43), kYellow = Rgb(255, 240, 0), kPale = Rgb(200, 200, 255), kWhite = Rgb(255, 255, 255);
 inline const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);  // the framework's
 
-inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
+using definitions::Pictures_LoadGroup;
 void Music_Stop(Music* music);
 void Music_Play(Music* music, int tune, int place, int drumPlace);
 void ToolTip_FreeTexts(ToolTip* tip);
-StoneButton* Button_Construct(StoneButton* button, int id);
+Button* Button_Construct(Button* button, int id);
 PictureButton* PictureButton_Construct(PictureButton* button, int id, void* listener);
 PictureButton* PictureButton_Make(int id, void* listener, const Text* text, void* font, Picture* over, Picture* picture, Picture* down);
 ButtonWidget* ButtonWidget_Construct(ButtonWidget* button, int id, void* listener);
@@ -62,14 +62,14 @@ inline void PlayUnlessOn(Music* music, Tune tune) {
 
 // Buttons of stone, which are no widgets
 namespace stone_slot { constexpr int SetFont = 8, Resize = 0xC, SetLabel = 0x10; }
-inline StoneButton* NewStoneButton(int id) { return Button_Construct(static_cast<StoneButton*>(Library_New(sizeof(StoneButton))), id); }
-inline void SetLabel(StoneButton* button, const char* name) {
+inline Button* NewStoneButton(int id) { return Button_Construct(static_cast<Button*>(Library_New(sizeof(Button))), id); }
+inline void SetLabel(Button* button, const char* name) {
     OwnText label(name);
     CallVirtual<void>(button, stone_slot::SetLabel, &label);
 }
-inline void Put(StoneButton* button, int x, int y, int width, int height) { CallVirtual<void>(button, stone_slot::Resize, x, y, width, height); }
+inline void Put(Button* button, int x, int y, int width, int height) { CallVirtual<void>(button, stone_slot::Resize, x, y, width, height); }
 struct ButtonLook { Picture *picture, *over, *down; };
-inline void Dress(StoneButton* button, const ButtonLook& look, void* font, const Colour& text, const Colour& textOver) {
+inline void Dress(Button* button, const ButtonLook& look, void* font, const Colour& text, const Colour& textOver) {
     button->picture = look.picture;
     button->pictureOver = look.over;
     button->pictureDown = look.down;
@@ -78,13 +78,13 @@ inline void Dress(StoneButton* button, const ButtonLook& look, void* font, const
     button->colours[1] = textOver;
 }
 // The large one with a glow, the same everywhere.
-inline void DressAsStart(StoneButton* button, void* font, const Colour& text, const Colour& textOver) {
+inline void DressAsStart(Button* button, void* font, const Colour& text, const Colour& textOver) {
     button->pictureDisabled = g_seedButtonOff;
     button->bright = g_seedButtonGlow;
     Dress(button, {g_seedButton, nullptr, nullptr}, font, text, textOver);
 }
-inline void DressAsSmall(StoneButton* button) { Dress(button, {g_smallButton, g_smallButtonGlow, nullptr}, g_fontSmall, kSlate, kSlate); }
-inline void Hide(StoneButton* button) {
+inline void DressAsSmall(Button* button) { Dress(button, {g_smallButton, g_smallButtonGlow, nullptr}, g_fontSmall, kSlate, kSlate); }
+inline void Hide(Button* button) {
     button->hidden = true;
     button->disabled = true;
 }
@@ -124,13 +124,13 @@ inline void EndText(Text& text) {
 constexpr int kToolTipTexts = 3;
 inline ToolTip* NewToolTip() {
     ToolTip* const tip = static_cast<ToolTip*>(Library_New(sizeof(ToolTip)));
-    for (int i = 0; i < kToolTipTexts; ++i) MakeEmpty(FieldAt<Text>(tip, i * static_cast<int>(sizeof(Text))));
+    for (Text* const text : {&tip->heading, &tip->body, &tip->warning}) MakeEmpty(*text);
     tip->x = tip->y = tip->width = tip->height = 0;
     tip->shown = true;
     tip->centredOnX = false;
     tip->least = 0;
     tip->most = kScreenHeight;
-    FieldAt<int>(tip, 0x70) = tip->blinks = 0;
+    tip->unknown70 = tip->blinks = 0;
     return tip;
 }
 inline void DeleteToolTip(ToolTip* tip) {

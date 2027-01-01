@@ -4,48 +4,23 @@
 #include "game/intro/intro_shared.h"
 
 namespace pvzre {
-struct MenuButton {
-    char unknown0[0x40];
-    int x;                                    // 0x40
-    int y;                                    // 0x44
-    char unknown48[0x1c];
-    bool visible;                             // 0x64
-    bool takesPointer;                        // 0x65
-    bool disabled;                            // 0x66
-    char unknown67[0x1];
-    bool down;                                // 0x68
-    bool over;                                // 0x69
-    char unknown6A[0x5e];
-    void* picture;                            // 0xc8
-    void* pictureOver;                        // 0xcc
-    void* pictureDown;                        // 0xd0
-    char unknownD4[0x45];
-    bool locked;                              // 0x119: while the menu opens
-    char unknown11A[0x6];
-};
-static_assert(In32Bits(sizeof(MenuButton) == 0x120));
-struct MainMenu {
-    char unknown0[0x20];
-    void* manager;                            // 0x20
-    char unknown24[0x1c];
-    int x;                                    // 0x40
-    int y;                                    // 0x44
-    char unknown48[0x5c];
+struct MainMenu : Widget {
+    void* buttonListener;                     // 0xa0: the table for what its buttons tell it
     App* app;                                 // 0xa4
-    MenuButton* adventure;                    // 0xa8
-    MenuButton* games;                        // 0xac
-    MenuButton* puzzles;                      // 0xb0
-    MenuButton* options;                      // 0xb4
-    MenuButton* quit;                         // 0xb8
-    MenuButton* help;                         // 0xbc
-    MenuButton* faces;                        // 0xc0
-    MenuButton* achievements;                 // 0xc4
-    MenuButton* fromAchievements;             // 0xc8
-    MenuButton* store;                        // 0xcc
-    MenuButton* almanac;                      // 0xd0
-    MenuButton* garden;                       // 0xd4
-    MenuButton* survival;                     // 0xd8
-    MenuButton* changePlayer;                 // 0xdc
+    PictureButton* adventure;                    // 0xa8
+    PictureButton* games;                        // 0xac
+    PictureButton* puzzles;                      // 0xb0
+    PictureButton* options;                      // 0xb4
+    PictureButton* quit;                         // 0xb8
+    PictureButton* help;                         // 0xbc
+    PictureButton* faces;                        // 0xc0
+    PictureButton* achievements;                 // 0xc4
+    PictureButton* fromAchievements;             // 0xc8
+    PictureButton* store;                        // 0xcc
+    PictureButton* almanac;                      // 0xd0
+    PictureButton* garden;                       // 0xd4
+    PictureButton* survival;                     // 0xd8
+    PictureButton* changePlayer;                 // 0xdc
     struct ScreenOverlay* overlay;            // 0xe0
     bool starting;                            // 0xe4: the hand has come out of the grave
     int startTime;                            // 0xe8
@@ -72,7 +47,7 @@ struct MainMenu {
     int slideFromY;                           // 0x15c
     int slideToX;                             // 0x160
     int slideToY;                             // 0x164
-    void* faceMaker;                          // 0x168
+    ZombatarDialog* faceMaker;                // 0x168
     void* achievementsPage;                   // 0x16c
 };
 static_assert(In32Bits(sizeof(MainMenu) == 0x170));

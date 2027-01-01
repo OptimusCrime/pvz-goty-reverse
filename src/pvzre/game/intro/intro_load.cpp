@@ -2,7 +2,7 @@
 #include "game/intro/intro_shared.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
 }  // namespace pvzre
 
 namespace pvzre {
@@ -17,10 +17,10 @@ struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 inline void PerfTimer_Start(PerfTimer* timer) { return Same<void>(static_cast<void (*)(Stopwatch*)>(pvzre::PerfTimer_Start), timer); }
 struct Stopwatch; double PerfTimer_GetDuration(Stopwatch* watch);
 inline double PerfTimer_GetDuration(PerfTimer* timer) { return Same<double>(static_cast<double (*)(Stopwatch*)>(pvzre::PerfTimer_GetDuration), timer); }
-inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
+using definitions::Pictures_LoadGroup;
 
 namespace {
-constexpr int kWaveSize = 50, kPlants = 53, kLoadTime = 0x57B4;
+constexpr int kWaveSize = 50, kPlants = 53;
 inline constexpr GameTextAt g_groupPool{0x6EBCE0};
 inline constexpr GameTextAt g_groupFog{0x6EBCF8};
 inline constexpr GameTextAt g_groupRoof{0x6EBD10};
@@ -95,7 +95,7 @@ void Intro_LoadStep(Intro* intro) {
     if (intro->app->mode == Mode::Credits) LoadForCredits();
     Intro_PlaceStreetZombies(intro);
     const int took = static_cast<int>(PerfTimer_GetDuration(&timer));
-    FieldAt<int>(board, kLoadTime) = took > 0 ? static_cast<int>(PerfTimer_GetDuration(&timer)) : 0;
+    board->loadTime = took > 0 ? static_cast<int>(PerfTimer_GetDuration(&timer)) : 0;
 }
 REPLACE_VOID(0x43DB80, 4, Intro_LoadStep, s0)
 }  // namespace pvzre

@@ -1,21 +1,18 @@
 #pragma once
 // Files of players and of saved levels (re/user_file.md, re/saved_level.md): what is written, byte by byte, and where it goes.
 #include "layout.h"
+#include "framework/misc/file_shared.h"
 #include "game_data.h"
 #include "game/tables.h"
 #include "replace.h"
 
 namespace pvzre {
 // A run of bits that grows; saved levels are written into one. The two flags behind it are the game's own.
-struct SavedFile {
-    char unknown0[0x1c];
-    int bitsThere;                            // 0x1c
-    int bitsRead;                             // 0x20
-    char unknown24[0x4];
-    bool failed;                              // 0x28
-    bool reading;                             // 0x29: else it is written
+struct SavedFile : Buffer {
+    bool failed;
+    bool reading;  // else it is written
 };
-static_assert(sizeof(SavedFile) == 0x2C);
+static_assert(In32Bits(offsetof(SavedFile, failed) == 0x28 && sizeof(SavedFile) == 0x2C));
 constexpr std::uint32_t kLevelMark = 0xFEEDDEAD;
 constexpr int kLevelVersion = 2;
 struct LevelHeader { std::uint32_t mark; int version; std::uint32_t build; };
@@ -52,32 +49,27 @@ inline constexpr GamePlace<void> g_readerTable{0x6EE4F4};
 inline constexpr GamePlace<void> g_writerTable{0x6EE538};
 inline constexpr GamePlace<void> g_playerFileTable{0x6EE530};
 
-struct Buffer; Buffer* Buffer_Construct(Buffer* buffer);
-inline void Buffer_Construct(SavedFile* file) { return Same<void>(static_cast<Buffer* (*)(Buffer*)>(pvzre::Buffer_Construct), file); }
-struct Buffer; void Buffer_Destruct(Buffer* buffer);
-inline void Buffer_Destruct(SavedFile* file) { return Same<void>(static_cast<void (*)(Buffer*)>(pvzre::Buffer_Destruct), file); }
-struct Buffer; int Buffer_ReadLong(Buffer* buffer);
-inline int Buffer_ReadLong(SavedFile* file) { return Same<int>(static_cast<int (*)(Buffer*)>(pvzre::Buffer_ReadLong), file); }
-struct Buffer; void Buffer_WriteLong(Buffer* buffer, std::uint32_t value);
-inline void Buffer_WriteLong(SavedFile* file, int number) { return Same<void>(static_cast<void (*)(Buffer*, std::uint32_t)>(pvzre::Buffer_WriteLong), file, number); }
-struct Buffer; void Buffer_ReadBytes(Buffer* buffer, std::uint8_t* to, int count);
+Buffer* Buffer_Construct(Buffer* buffer);
+void Buffer_Destruct(Buffer* buffer);
+int Buffer_ReadLong(Buffer* buffer);
+void Buffer_WriteLong(Buffer* buffer, std::uint32_t value);
+void Buffer_ReadBytes(Buffer* buffer, std::uint8_t* to, int count);
 inline void Buffer_ReadBytes(SavedFile* file, void* to, int count) { return Same<void>(static_cast<void (*)(Buffer*, std::uint8_t*, int)>(pvzre::Buffer_ReadBytes), file, to, count); }
-struct Buffer; void Buffer_WriteBytes(Buffer* buffer, const std::uint8_t* from, int count);
+void Buffer_WriteBytes(Buffer* buffer, const std::uint8_t* from, int count);
 inline void Buffer_WriteBytes(SavedFile* file, const void* from, int count) { return Same<void>(static_cast<void (*)(Buffer*, const std::uint8_t*, int)>(pvzre::Buffer_WriteBytes), file, from, count); }
-struct Buffer; int Buffer_GetLength(Buffer* buffer);
-inline int Buffer_GetLength(SavedFile* file) { return Same<int>(static_cast<int (*)(Buffer*)>(pvzre::Buffer_GetLength), file); }
-struct Buffer; std::uint8_t* Buffer_GetData(Buffer* buffer);
+int Buffer_GetLength(Buffer* buffer);
+std::uint8_t* Buffer_GetData(Buffer* buffer);
 inline char* Buffer_GetData(SavedFile* file) { return Same<char*>(static_cast<std::uint8_t* (*)(Buffer*)>(pvzre::Buffer_GetData), file); }
-struct Buffer; struct Program; struct Text; bool App_WriteBuffer(Program* program, const Text* path, Buffer* buffer);
+struct Program; struct Text; bool App_WriteBuffer(Program* program, const Text* path, Buffer* buffer);
 inline bool App_WriteBuffer(App* app, const Text* name, SavedFile* file) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, Buffer*)>(pvzre::App_WriteBuffer), app, name, file); }
-struct Buffer; struct Program; struct Text; bool App_ReadBuffer(Program* program, const Text* path, Buffer* buffer, bool unrecorded);
+struct Program; struct Text; bool App_ReadBuffer(Program* program, const Text* path, Buffer* buffer, bool unrecorded);
 inline bool App_ReadBuffer(App* app, const Text* name, SavedFile* file, bool fromArchive) { return Same<bool>(static_cast<bool (*)(Program*, const Text*, Buffer*, bool)>(pvzre::App_ReadBuffer), app, name, file, fromArchive); }
 bool Cloud_Write(const Text* name, const int* size, const void* data);
 bool Cloud_Read(const Text* name, void* cloud);  // leaves the file on the disk
 void App_AskCloudUpload(App* app);
 
-inline bool& NoCloud(App* app) { return *reinterpret_cast<bool*>(reinterpret_cast<char*>(app) + 0xA14); }
-inline void* CloudOf(App* app) { return reinterpret_cast<char*>(app) + 0x9E8; }
+inline bool& NoCloud(App* app) { return app->staysOnDisk; }
+inline void* CloudOf(App* app) { return &app->keepsAchievements; }
 inline void* Storage() { return (GameVariable<void* (*)()>(0x6D548C))(); }  // Steam's files; none without Steam
 // The storage's functions by their places
 constexpr int kStorageWrite = 0x0, kStorageSize = 0x4, kStorageRead = 0x8, kStorageHas = 0xC, kStorageCount = 0x10, kStorageName = 0x14, kStorageRoom = 0x18;

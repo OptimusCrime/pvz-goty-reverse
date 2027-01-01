@@ -85,9 +85,9 @@ void LoadCopy(Music* music, const char* name, int copy) {
 void Music_LoadAll(Music* music) {
     constexpr std::uintptr_t kMainFile = 0x6F2138, kDrumsFile = 0x6F2150;
     LoadCopy(music, GameText(kMainFile), kMainCopy);
-    FieldAt<int>(music->app, 0x57C) += kWork;
+    music->app->loadingDone += kWork;
     LoadCopy(music, GameText(kDrumsFile), kDrumsCopy);
-    FieldAt<int>(music->app, 0x57C) += kWork;
+    music->app->loadingDone += kWork;
 }
 REPLACE_VOID(0x460BF0, 0, Music_LoadAll, ecx)
 

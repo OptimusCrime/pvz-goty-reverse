@@ -1,4 +1,5 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "framework/graphics/picture_record.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/misc/resource_files.h"
@@ -14,10 +15,6 @@ namespace pvzre {
 using namespace misc;
 Text* File_GetFullPath(Text* result, const Text* path);
 bool Windows_IsWindows9x();
-struct MemoryPicture {                                                                 // as the program draws with it
-    void* table; int unused[8]; int width, height; int rows, columns; void* animation; std::uint32_t* bits;
-    int more[2]; std::uint32_t options; int more2[2]; char flags[8];
-};
 bool ResourceManager_LoadAlphaImage(ResourceManager* manager, const PictureResource* resource, MemoryPicture* picture);
 bool ResourceManager_LoadAlphaGrid(ResourceManager* manager, const PictureResource* resource, MemoryPicture* picture);
 namespace {
@@ -31,7 +28,6 @@ namespace sound { constexpr int Load = 0xC, SetVolume = 0x18, SetPan = 0x1C, Fre
 namespace font { constexpr int Copy = 0x2C, AddTag = 0x48, Update = 0x58, Store = 0x5C; }
 inline void* CachedPicture(const Text* path, const Text* name) { return Same<void*>(DDImage_ReadFromCache, path, name); }
 inline void* CachedFont(const Text* path, const Text* name) { return Same<void*>(graphics::ImageFont_ReadFromCache, path, name); }
-inline void* Animation_ConstructCopy(void* animation, const void* from) { return Same<void*>(graphics::AnimInfo_Copy, animation, from); }
 inline void* WindowsFont_Construct(void* font, const Text* name, int size, bool bold, bool italic, bool underlined) { return Same<void*>(graphics::SysFont_Construct, font, name, size, bold, italic, underlined); }
 inline void* PictureFont_Construct(void* font, void* program, const Text* path) { return Same<void*>(graphics::ImageFont_ConstructFromFile, font, program, path); }
 inline void* PictureFont_ConstructOld(void* font, void* picture, const Text* path) { return Same<void*>(graphics::ImageFont_ConstructLegacy, font, picture, path); }
@@ -98,12 +94,11 @@ void Apply(const PictureResource& resource, MemoryPicture* picture) {
         if (!At<void*>(picture, kPalette)) CallVirtual<bool>(picture, picture::MakePalette);
         else At<bool>(picture, kWantsPalette) = true;
     }
-    if (resource.bits4444) picture->options |= kBits4444;
-    if (resource.bits8888) picture->options |= kBits8888;
-    if (resource.divides) picture->options |= kDivides;
-    if (resource.animation[0] != 0) {
-        constexpr int kAnimationSize = 0x40;
-        picture->animation = Animation_ConstructCopy(Library_New(kAnimationSize), resource.animation);
+    if (resource.bits4444) picture->flags |= kBits4444;
+    if (resource.bits8888) picture->flags |= kBits8888;
+    if (resource.divides) picture->flags |= kDivides;
+    if (resource.animation.order != graphics::CellOrder::None) {
+        picture->animation = graphics::AnimInfo_Copy(static_cast<graphics::AnimInfo*>(Library_New(sizeof(graphics::AnimInfo))), &resource.animation);
     }
     picture->rows = resource.rows;
     picture->columns = resource.columns;

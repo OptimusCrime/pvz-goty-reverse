@@ -33,7 +33,7 @@ void DrawPacketPlaces(StoreScreen* store, Graphics* g, const Shift& at, bool poi
         Graphics_SetDrawMode(g, kLaidOver);
         Graphics_SetColorizeImages(g, false);
     }
-    const int places = FieldAt<int>(store->app->player, 0x240) + 7;
+    const int places = store->app->player->bought[21] + 7;
     MadeText words;
     {
         const OwnText pattern(GameText(0x6F95B0));
@@ -134,7 +134,7 @@ void StoreScreen_Draw(StoreScreen* store, Graphics* g) {
     Text_FormatMoney(&money, store->app->player->money);
     const int width = CallVirtual<int>(PictureAt(0x72EDE4), kFontWidth, static_cast<const Text*>(&money));
     Graphics_DrawString(g, &money, 766 - width, 583);
-    if (FieldAt<bool>(store->pageBefore, 0x66)) return;
+    if (store->pageBefore->disabled) return;
     int pages = 0;
     for (int i = 0; i < kPages; ++i) pages += Store_PageShown(store, i);
     OwnText line(g_noText);

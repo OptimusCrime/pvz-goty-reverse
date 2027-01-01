@@ -42,7 +42,7 @@ struct SymbolLine { String name; int line; };
 struct SharedImage { void* image; int users; };
 struct PakFile { void* collection; String name; int numbers[4]; };
 struct alignas(8) PlayerRecord {                                            // starts with the name; the game copies the rest itself (game/records.h: Player)
-    char fields[0x6488];
+    char fields[sizeof(Player)];
     PlayerRecord(const PlayerRecord& other) { Player_CopyFrom(this, &other); }
     ~PlayerRecord() { std::destroy_at(reinterpret_cast<String*>(this)); }
 };

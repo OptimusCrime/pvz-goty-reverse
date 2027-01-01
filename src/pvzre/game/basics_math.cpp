@@ -6,7 +6,6 @@
 #include "replace.h"
 
 namespace pvzre {
-struct Spot { float x, y; };
 namespace {
 constexpr int kFull = 255;
 constexpr int Channel(int value) { return value <= 0 ? 0 : value >= kFull ? kFull : value; }

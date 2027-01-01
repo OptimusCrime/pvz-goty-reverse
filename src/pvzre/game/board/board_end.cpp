@@ -174,7 +174,7 @@ void PayMower(Board& board) {
     if (!mower) return;
     const int y = Whole(mower->y + 40.0), x = Whole(mower->x + 40.0);
     Board_AddCoin(&board, x, y, CoinKind::Gold, 4);
-    if (void* sound = CallVirtual<void*>(board.app->soundManager, kSoundOutputVoice, g_soundMowerPays)) {
+    if (void* sound = CallVirtual<void*>(board.app->soundOutput, kSoundOutputVoice, g_soundMowerPays)) {
         CallVirtual<void>(sound, kPlayingStart, 0, 1);
         const float paid = static_cast<float>(6.0 - Board_CountMowers(&board));
         CallVirtual<void>(sound, kPlayingPitch, static_cast<double>(paid <= 0 ? 0.0f : paid >= 6 ? 6.0f : paid));  // half tones

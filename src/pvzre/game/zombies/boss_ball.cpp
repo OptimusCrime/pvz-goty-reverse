@@ -26,8 +26,8 @@ void Boss_ShootHead(Zombie* boss) {
     boss->ballIsFire = RandomBelow(2) == 0;
     Zombie_PlayTrack(boss, kParts[boss->ballRow], 3, 20, 12);
     Animation* a = SurelyBodyOf(boss);
-    TrackOf(a, "Boss_eyeglow_red").picture = boss->ballIsFire ? nullptr : PictureOf(Picture::BossEyeglowBlue);
-    TrackOf(a, "Boss_mouthglow_red").picture = boss->ballIsFire ? nullptr : PictureOf(Picture::BossMouthglowBlue);
+    TrackOf(a, "Boss_eyeglow_red").picture = boss->ballIsFire ? nullptr : PictureOf(PictureName::BossEyeglowBlue);
+    TrackOf(a, "Boss_mouthglow_red").picture = boss->ballIsFire ? nullptr : PictureOf(PictureName::BossMouthglowBlue);
     DriverPlays(boss, "anim_drive", 36);
 }
 REPLACE_VOID(0x549FA0, 0, Boss_ShootHead, eax)
@@ -69,7 +69,7 @@ void Boss_BreathEffect(Zombie* boss) {
     AnimationFrame jaw{kNone, kNone, kNone, kNone, kNone, kNone, kNone, kNone, nullptr, nullptr, ""};
     Reanim_TrackState(a, Reanim_TrackNumber(a, "Boss_jaw"), &jaw);
     Particles* breath = AddParticles(boss, static_cast<float>(double(boss->x) + jaw.x + 100.0), static_cast<float>(double(boss->y) + jaw.y + 50.0), boss->drawOrder + 2, kBreath);
-    if (breath && !boss->ballIsFire) Particles_SetImage(breath, PictureOf(Picture::BossIceballParticles));
+    if (breath && !boss->ballIsFire) Particles_SetImage(breath, PictureOf(PictureName::BossIceballParticles));
     PlayVaried(boss->app, kSoundBreath);
 }
 REPLACE_VOID(0x54A3F0, 0, Boss_BreathEffect, eax)

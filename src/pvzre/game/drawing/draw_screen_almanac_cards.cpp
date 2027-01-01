@@ -105,7 +105,7 @@ void Almanac_DrawZombieCard(AlmanacScreen* almanac, Graphics* g) {
         String_AssignLetters(&card.description, GameText(0x6EB45C), 33);
         card.how = kMiddle;
     }
-    if (almanac->zombie == ZombieKind::Yeti && IsYetiSecret(almanac->app->player)) String_AssignLetters(&card.name, GameText(0x6EB480), 21);
+    if (almanac->zombie == ZombieKind::Yeti && IsYetiSecret(almanac->ownApp->player)) String_AssignLetters(&card.name, GameText(0x6EB480), 21);
     else Become(card.name, [&](Text* made) { return Text_Format(made, g_patternName, row.name); });
     TakeHeading(g, card, card.words);
     GraphicsCopy page(g);

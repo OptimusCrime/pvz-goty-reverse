@@ -10,49 +10,6 @@
 namespace pvzre {
 constexpr int kPaperAlpha = (0x3C - offsetof(Graphics, look)) / 4;  // of the colour now set
 struct BaseDialog; struct DialogListener;
-// Lies over a dialog and shows an animation above its upper edge.
-struct DialogCover : Widget { App* app; Animation* animation; Dialog* owner; float x, y; };
-struct BaseDialog : Dialog {
-    App* app;
-    int enabledAt;                   // the buttons work from this update on; -1: always
-    DialogCover* cover;
-    bool draws;
-    ButtonWidget *left, *right, *last;
-    bool tall, centred;              // a higher lower edge; the lines in the middle of their room
-};
-static_assert(In32Bits(offsetof(BaseDialog, cover) == 0x174 && offsetof(BaseDialog, left) == 0x17C && offsetof(BaseDialog, centred) == 0x189 && sizeof(BaseDialog) == 0x18C));
-// A button drawn from stone, or from pictures. It is no widget: its screen draws it and asks it where the mouse is.
-struct StoneButton {
-    void* table; int unused;
-    App* app;
-    Widget* parent;
-    Rect place;
-    bool pointed, pressed, disabled;
-    Colour colours[6];
-    int id;
-    Text label;
-    int align;                       // 0 middle, 1 right, else left
-    void* font;
-    Picture *picture, *pictureOver, *pictureDown, *pictureDisabled;
-    Picture* bright;                 // added on top while the mouse is over it
-    Picture* chosen;
-    Rect part, partOver, partDown, partDisabled;
-    bool turnedRound, hidden, unknown106, isChosen, held;
-    double over, fadeOut, fadeIn;    // how much of the picture for the mouse over it shows, and its change each update
-    bool ofStone;
-    int textX, textY, pictureX, pictureY;
-};
-static_assert(In32Bits(offsetof(StoneButton, colours) == 0x24 && offsetof(StoneButton, label) == 0x88 && offsetof(StoneButton, part) == 0xC4 && offsetof(StoneButton, over) == 0x110 && offsetof(StoneButton, textX) == 0x12C && sizeof(StoneButton) == 0x140));
-// A button with a picture and a text on it, which may have any four corners.
-struct Spot { float x, y; };
-struct PictureButton : DialogButton {
-    void* fontOver;
-    int textDownX, textDownY, pictureX, pictureY;
-    bool hasCorners;
-    Spot corners[4];
-    int unknown188, unknown18C;
-};
-static_assert(In32Bits(offsetof(DialogButton, box) == 0x138 && offsetof(PictureButton, fontOver) == 0x150 && offsetof(PictureButton, corners) == 0x168));
 
 constexpr int kYes = 1000, kNo = 1001;
 namespace app_slot { constexpr int AskDialog = 0x120, Dialogs = 0x13C, SetMusicVolume = 0xF0, SetSoundVolume = 0xF4; }
@@ -86,8 +43,6 @@ VARIABLE(void*, g_pictureButtonFont, 0x72F440)
 VARIABLE(int, g_soundGrave, 0x72F258)
 VARIABLE(int, g_soundButton, 0x72F0E8)
 
-inline int WidthOf(const Picture* picture) { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(picture) + 0x24); }
-inline int HeightOf(const Picture* picture) { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(picture) + 0x28); }
 inline int Truncated(double value) { return value > -2147483649.0 && value < 2147483648.0 ? static_cast<int>(value) : -2147483647 - 1; }
 inline void SetTable(void* object, std::uint32_t table, int part = 0) { FieldAt<std::uint32_t>(object, part) = table; }
 inline void Delete(void* object) { if (object) CallVirtual<void*>(object, slot::Delete, 1); }

@@ -1,4 +1,5 @@
 // The small sign at the pointer (re/board_life.md, re/playing.md). Keys are addresses of the names of texts in the original.
+#include "framework/widgets/widget_records.h"
 #include "framework/misc/text_print.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
@@ -41,7 +42,7 @@ void ShowZombie(Board* board, int x, int y) {
     ToolTip* tip = board->toolTip;
     SeedChooser* chooser = app->seedChooser;
     Zombie* zombie = nullptr;
-    if (board->intro->choosing && !(SeedBank_Under(board->bank, board->drawnX + x, board->drawnY + y) & 0xFF) && !Button_IsUsable(ButtonOf(chooser, kAlmanacButton))
+    if (board->intro->choosing && !(SeedBank_Under(board->bank, board->place.x + x, board->place.y + y) & 0xFF) && !Button_IsUsable(ButtonOf(chooser, kAlmanacButton))
         && !Button_IsUsable(ButtonOf(chooser, kStoreButton)) && !Button_IsUsable(ButtonOf(chooser, kCopyButton))) zombie = Board_ZombieUnderMouse(board, x, y);
     if (!zombie || zombie->wave != -2) {
         tip->shown = false;
@@ -61,7 +62,7 @@ void ShowZombie(Board* board, int x, int y) {
     tip->most = ButtonOf(chooser, kAlmanacButton)->hidden && ButtonOf(chooser, kStoreButton)->hidden ? 600 : 570;
     if (!ButtonOf(chooser, kCopyButton)->hidden) {
         ToolTip_CalculateSize(tip);
-        if (tip->x - tip->width / 2 + board->drawnX < 524) tip->most = 503;
+        if (tip->x - tip->width / 2 + board->place.x < 524) tip->most = 503;
     }
     String_Free(&name);
 }
@@ -170,9 +171,9 @@ void ShowInPlay(Board* board, int x, int y) {
 
 void Board_UpdateToolTip(Board* board) {
     App& app = *board->app;
-    const Keys& keys = *app.keys;
-    if (keys.pointerInside && app.focus && board->frozenFor <= 0 && CallVirtual<int>(&app, kAppDialogCount) <= 0 && app.state != AppState::Lost) {
-        const int x = keys.pointerX - board->drawnX, y = keys.pointerY - board->drawnY;
+    const WidgetManager& keys = *app.windows;
+    if (keys.mouseInside && app.active && board->frozenFor <= 0 && CallVirtual<int>(&app, kAppDialogCount) <= 0 && app.state != AppState::Lost) {
+        const int x = keys.mouseX - board->place.x, y = keys.mouseY - board->place.y;
         if (app.state == AppState::Intro) return ShowZombie(board, x, y);
         if (Board_CanInteract(board)) return ShowInPlay(board, x, y);
     }

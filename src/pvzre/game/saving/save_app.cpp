@@ -26,7 +26,7 @@ void GameApp_WriteRegistry(App* app) {
     if (app->player) {
         {
             const OwnText name(kLastPlayer);
-            App_RegistryWriteText(app, &name, reinterpret_cast<const Text*>(app->player));
+            App_RegistryWriteText(app, &name, &app->player->name);
         }
         Player_Save(app->player);
     }

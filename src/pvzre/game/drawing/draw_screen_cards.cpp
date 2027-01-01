@@ -1,12 +1,12 @@
 // The pictures of plants, zombies and mowers on cards and packets: each drawn once and kept (re/almanac.md).
+#include "framework/graphics/picture_record.h"
 #include "framework/containers/container_functions.h"
 #include "game/effects/effects.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
 
 namespace pvzre {
-struct PixelImage;
-PixelImage* Atlas_NewPicture(int width, int height);
+MemoryPicture* Atlas_NewPicture(int width, int height);
 inline void Pool_Grow(BlockPool* pool) { containers::BlockPool_Grow(pool); }
 void PlantImage_Create(Animation* body, int variant);
 void Zombie_HideParts(Animation* animation, ZombieKind type);
@@ -41,7 +41,7 @@ void AlmanacCard_DrawReanim(int kind, Graphics* g, float x, float y, const char*
     if (kind == kCornThrower) Reanim_SetTrackGroup(&body, g_partButter, -1);
     else if (kind == kLaterMoment) body.at = 0.15f;
     Reanim_SetTrackGroup(&body, g_partWaterline, -1);
-    if (IsTinted(*g)) FieldAt<Colour>(&body, 0x48) = ColourOf(*g);
+    if (IsTinted(*g)) *reinterpret_cast<Colour*>(body.tint) = ColourOf(*g);
     body.scaleX = ScaleX(*g);
     body.scaleY = ScaleY(*g);
     if (variant != 0) PlantImage_Create(&body, variant);

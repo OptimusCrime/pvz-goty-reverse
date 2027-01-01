@@ -2,6 +2,7 @@
 // The files of single players and the list of them (re/user_file.md, re/data_details.md): readers, writers and the sorted tree of records.
 #include <cstring>
 
+#include "game/saving/player_list_records.h"
 #include "layout.h"
 #include "framework/app/recorded.h"
 #include "framework/containers/container_functions.h"
@@ -35,8 +36,8 @@ inline constexpr GameTextAt g_notTheSame{0x6F2E10};
 
 // A message; the program ends after it.
 inline void Fail(const char* words, const char* heading) {
-    constexpr int kWarningSign = 0x30, kMainWindow = 0x374;
-    void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kMainWindow) : nullptr;
+    constexpr int kWarningSign = 0x30;
+    void* window = g_newRecordsApp ? g_newRecordsApp->window : nullptr;
     if (!window) window = (GameVariable<void*(__stdcall*)()>(0x6D53DC))();
     (GameVariable<int(__stdcall*)(void*, const char*, const char*, int)>(0x6D52A4))(window, words, heading, kWarningSign);
     Library_Exit(0);
@@ -116,45 +117,15 @@ inline void WriteToCloud(const Text* name, const DataWriter* writer) {
     Cloud_Write(name, &size, writer->memory);
 }
 
-// The list: a sorted tree of whole records, by name without looking at case.
-enum class NodeColour : std::uint8_t { Red = 0, Black = 1 };
-struct PlayerNode {
-    PlayerNode* left;                         // 0x0
-    PlayerNode* parent;                       // 0x4
-    PlayerNode* right;                        // 0x8
-    char unknownC[0x4];
-    Text name;                                // 0x10: the record itself lies at 0x30: PlayerOf
-    char unknown2C[0x4];
-    char record[0x6488];                      // 0x30: a Player
-    NodeColour colour;                        // 0x64b8
-    bool end;                                 // 0x64b9
-    char unknown64BA[0x6];
-};
-static_assert(In32Bits(sizeof(PlayerNode) == 0x64C0));
-inline Player* PlayerOf(PlayerNode* node) { return reinterpret_cast<Player*>(node->record); }
-struct PlayerMap { void* own; int unused[5]; PlayerNode* head; std::uint32_t size; };  // head: left the first, right the last, parent the top
-struct PlayerPlace { void* own; PlayerNode* node; };                              // a place in it, as the original's library hands it on
-struct PlayerPut { PlayerPlace place; bool isNew; };
-struct PlayerPair {
-    Text name;                                // 0x0
-    char unknown1C[0x4];
-    Text playersName;                         // 0x20: begins the record
-    char unknown3C[0x646c];
-};
-static_assert(In32Bits(sizeof(PlayerPair) == 0x64a8));
-struct PlayerList { void* table; PlayerMap map; int nextNumber, nextUse; };
 struct NewPlayer : Player {  // without a name
-    NewPlayer() { Name()->capacity = 15; Name()->size = 0; Name()->inside[0] = 0; Player_Reset(this); }
-    ~NewPlayer() { if (Name()->capacity >= 16) Library_Delete(Name()->elsewhere); }
-    Text* Name() { return reinterpret_cast<Text*>(this); }
+    NewPlayer() { name.capacity = 15; name.size = 0; name.inside[0] = 0; Player_Reset(this); }
+    ~NewPlayer() { if (name.capacity >= 16) Library_Delete(name.elsewhere); }
 };
-static_assert(In32Bits(sizeof(PlayerMap) == 0x20 && sizeof(PlayerList) == 0x2C));
 inline constexpr GamePlace<void> g_playerListTable{0x6F2E84};
 
 inline PlayerMap* PlayerMap_Construct(PlayerMap* map) { return Same<PlayerMap*>(containers::GamePlayerMap_Construct, map); }
 inline PlayerPlace* PlayerMap_EraseRange(PlayerMap* map, PlayerPlace* after, void* own, PlayerNode* from, void* sameOwn, PlayerNode* to) { return reinterpret_cast<PlayerPlace*>(pvzre::containers::GamePlayerMap_EraseRange(reinterpret_cast<containers::PlayerMap*>(map), reinterpret_cast<containers::PlayerMap::Place*>(after), containers::PlaceAt<containers::PlayerMap::Place>(own, from), containers::PlaceAt<containers::PlayerMap::Place>(sameOwn, to))); }
 inline PlayerNode* PlayerMap_LowerBound(PlayerMap* map, const Text* name) { return Same<PlayerNode*>(containers::GamePlayerMap_LowerBound, map, name); }
-inline void PlayerMap_Next(PlayerPlace* place) { return Same<void>(containers::GamePlayerMap_Next, place); }
 inline PlayerPair* PlayerPair_Construct(PlayerPair* pair, const Text* name, const Player* player) { return Same<PlayerPair*>(pvzre::containers::PlayerEntry_Make, pair, name, player); }
 inline PlayerPut* PlayerMap_Put(PlayerMap* map, PlayerPut* result, const PlayerPair* pair) { return Same<PlayerPut*>(containers::GamePlayerMap_Add, map, result, pair); }
 inline PlayerPlace* PlayerMap_PutNear(PlayerMap* map, PlayerPlace* result, const PlayerPair* pair, void* own, PlayerNode* guess) { return reinterpret_cast<PlayerPlace*>(pvzre::containers::GamePlayerMap_AddNear(reinterpret_cast<containers::PlayerMap*>(map), reinterpret_cast<containers::PlayerMap::Place*>(result), containers::PlaceAt<containers::PlayerMap::Place>(own, guess), reinterpret_cast<const containers::PlayerMap::Value*>(pair))); }

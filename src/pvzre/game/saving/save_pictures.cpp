@@ -6,23 +6,23 @@
 #include "game/saving/save_shared.h"
 
 namespace pvzre {
-struct PictureNode { PictureNode* left; PictureNode* parent; PictureNode* right; void* picture; int number; bool black, end; };
-static_assert(In32Bits(sizeof(PictureNode) == 0x18));
-struct PicturePlace { void* tree; PictureNode* node; };  // a place in the tree, as the original's library hands it on
-struct PictureTree { void* own; int unused[5]; PictureNode* head; int size; };
+struct PictureNumberNode { PictureNumberNode* left; PictureNumberNode* parent; PictureNumberNode* right; void* picture; int number; bool black, end; };
+static_assert(In32Bits(sizeof(PictureNumberNode) == 0x18));
+struct PicturePlace { void* tree; PictureNumberNode* node; };  // a place in the tree, as the original's library hands it on
+struct PictureTree { void* own; int unused[5]; PictureNumberNode* head; int size; };
 inline PictureTree& g_pictureNumbers = GameVariable<PictureTree>(0x7E3EF4);
 inline std::uint8_t& g_pictureNumbersMade = GameVariable<std::uint8_t>(0x7E4F58);
 inline bool& g_picturesChanged = GameVariable<bool>(0x731C84);  // other pictures are loaded: the numbers are found anew
 constexpr int kPictures = 0x36F;                                      // also the number of no picture
 
 inline void PictureMap_Construct() { containers::PictureNumbers_Construct(); }
-inline void PictureTree_EraseSubtree(PictureNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }
+inline void PictureTree_EraseSubtree(PictureNumberNode* node) { containers::GameNumberMap_FreeBelow(reinterpret_cast<containers::NumberMap::Node*>(node)); }
 inline int* PictureMap_ValueOf(void** picture) { return Same<int*>(containers::PictureNumbers_FindOrAdd, picture); }
 inline void PictureMap_Find(PicturePlace* result, void** picture) { return Same<void>(containers::PictureNumbers_Find, result, picture); }
-inline void PictureMap_EraseRange(PicturePlace* result, void* tree, PictureNode* from, void* sameTree, PictureNode* to) { pvzre::containers::PictureNumbers_EraseRange(reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(tree, from), containers::PlaceAt<containers::IntMap::Place>(sameTree, to)); }
+inline void PictureMap_EraseRange(PicturePlace* result, void* tree, PictureNumberNode* from, void* sameTree, PictureNumberNode* to) { pvzre::containers::PictureNumbers_EraseRange(reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(tree, from), containers::PlaceAt<containers::IntMap::Place>(sameTree, to)); }
 
 void SyncPictureMap_Clear() {
-    PictureNode* const head = g_pictureNumbers.head;
+    PictureNumberNode* const head = g_pictureNumbers.head;
     PictureTree_EraseSubtree(head->parent);
     head->parent = head->left = head->right = head;
     g_pictureNumbers.size = 0;
@@ -55,7 +55,7 @@ REPLACE(0x48E100, 0, SyncPicture_NumberOf, s0)
 
 void SyncPicture(void** picture, SavedFile* file) {
     if (!file->reading) return Buffer_WriteLong(file, *picture ? SyncPicture_NumberOf(*picture) : kPictures);
-    if (static_cast<std::uint32_t>((file->bitsThere - file->bitsRead + 7) / 8) < sizeof(int)) file->failed = true;
+    if (static_cast<std::uint32_t>((file->bits - file->readAt + 7) / 8) < sizeof(int)) file->failed = true;
     const int number = file->failed ? 0 : Buffer_ReadLong(file);
     *picture = number == kPictures ? nullptr : *g_picturesByNumber[number];
 }
@@ -63,9 +63,9 @@ REPLACE_VOID(0x48FC30, 0, SyncPicture, edi, esi)
 
 // The first whose picture is not smaller.
 PicturePlace* SyncPictureMap_LowerBound(PicturePlace* result, void** picture) {
-    PictureNode* found = g_pictureNumbers.head;
+    PictureNumberNode* found = g_pictureNumbers.head;
     const auto wanted = reinterpret_cast<std::intptr_t>(*picture);
-    for (PictureNode* node = found->parent; !node->end;) {
+    for (PictureNumberNode* node = found->parent; !node->end;) {
         if (reinterpret_cast<std::intptr_t>(node->picture) < wanted) node = node->right;
         else {
             found = node;
@@ -80,7 +80,7 @@ REPLACE(0x48E7D0, 4, SyncPictureMap_LowerBound, eax, s0)
 
 void SyncPictureMap_Free() {
     PicturePlace after;
-    PictureNode* const head = g_pictureNumbers.head;
+    PictureNumberNode* const head = g_pictureNumbers.head;
     PictureMap_EraseRange(&after, g_pictureNumbers.own, head->left, g_pictureNumbers.own, head);
     Library_Delete(g_pictureNumbers.head);
     g_pictureNumbers.head = nullptr;
@@ -93,7 +93,7 @@ REPLACE_VOID(0x48E490, 0, SyncPictureMap_FreeProxy, eax)
 
 namespace {
 // The child takes the node's place under its parent.
-void TakePlace(PictureNode* node, PictureNode* child, PictureNode* PictureNode::*here, PictureNode* PictureNode::*there) {
+void TakePlace(PictureNumberNode* node, PictureNumberNode* child, PictureNumberNode* PictureNumberNode::*here, PictureNumberNode* PictureNumberNode::*there) {
     child->parent = node->parent;
     if (g_pictureNumbers.head->parent == node) g_pictureNumbers.head->parent = child;
     else if (node->parent->*here == node) node->parent->*here = child;
@@ -101,21 +101,21 @@ void TakePlace(PictureNode* node, PictureNode* child, PictureNode* PictureNode::
 }
 }  // namespace
 
-void SyncPictureTree_RotateLeft(PictureNode* node) {
-    PictureNode* const child = node->right;
+void SyncPictureTree_RotateLeft(PictureNumberNode* node) {
+    PictureNumberNode* const child = node->right;
     node->right = child->left;
     if (!child->left->end) child->left->parent = node;
-    TakePlace(node, child, &PictureNode::left, &PictureNode::right);
+    TakePlace(node, child, &PictureNumberNode::left, &PictureNumberNode::right);
     child->left = node;
     node->parent = child;
 }
 REPLACE_VOID(0x48F890, 0, SyncPictureTree_RotateLeft, ecx)
 
-void SyncPictureTree_RotateRight(PictureNode* node) {
-    PictureNode* const child = node->left;
+void SyncPictureTree_RotateRight(PictureNumberNode* node) {
+    PictureNumberNode* const child = node->left;
     node->left = child->right;
     if (!child->right->end) child->right->parent = node;
-    TakePlace(node, child, &PictureNode::right, &PictureNode::left);
+    TakePlace(node, child, &PictureNumberNode::right, &PictureNumberNode::left);
     child->right = node;
     node->parent = child;
 }

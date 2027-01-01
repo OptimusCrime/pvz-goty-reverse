@@ -19,7 +19,7 @@ struct FileName : Text { FileName() { capacity = 0; } ~FileName() { if (capacity
 
 void SyncNumber(std::uint32_t* number, SavedFile* file) {
     if (!file->reading) return Buffer_WriteLong(file, *number);
-    if (static_cast<std::uint32_t>((file->bitsThere - file->bitsRead + 7) / 8) < sizeof(int)) file->failed = true;
+    if (static_cast<std::uint32_t>((file->bits - file->readAt + 7) / 8) < sizeof(int)) file->failed = true;
     *number = file->failed ? 0 : Buffer_ReadLong(file);
 }
 // The next id is not kept.
@@ -83,9 +83,8 @@ void SavedLevel_Sync(Board* board, SavedFile* file) {
     for (Particles* system = nullptr; (system = NextLive(&particles->systems, system)) != nullptr;) SyncParticleSystem(board, system, file);
     for (Animation* animation = nullptr; (animation = NextLive(effects->animations, animation)) != nullptr;) SyncAnimation(board, animation, file);
     for (Trail* trail = nullptr; (trail = NextLive(trails, trail)) != nullptr;) {
-        void** const kindAndPool = trail->kindAndPool;
-        SyncTrailType(kindAndPool, file);
-        if (file->reading) kindAndPool[1] = trails;
+        SyncTrailType(reinterpret_cast<void**>(const_cast<TrailKind**>(&trail->kind)), file);
+        if (file->reading) trail->pool = trails;
     }
 
     constexpr int kGlowSize = 0x2C, kMessageSize = 0x31C, kChallengeSize = 0xBC;  // the last two have more behind that

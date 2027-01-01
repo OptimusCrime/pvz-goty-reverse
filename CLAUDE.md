@@ -39,6 +39,7 @@
 | `python tools/play_game.py [some] [actions] [seed]` | a made-up player at the mouse, from the main menu on, twice: original and ours |
 | `python tools/ties.py [functions]`, `tools/left_running.py <level> <updates>` | what our code still needs of the original (`docs/own_program.md`); which of its functions still run in a level |
 | `python tools/wide.py [part of a file name] [--show kind]` | what a 64-bit compiler says to our sources (`docs/own_program.md`, step 7) |
+| `python tools/two_views.py [--show type]`, `offsets` | objects that our sources describe twice: do they drift apart in 64 bits; `offsets`: do the offsets in the comments agree with the compiler |
 | `python tools/check_library.py [questions] [seed]`, `files` | the C library of the program of its own against the original's; `files`: every number in the text files of `main.pak` |
 | `python tools/check_globals.py` | our global objects against those of the original's start list |
 | `python tools/build.py pvz`, `tools/check_own_program.py` | the program of its own (`docs/own_program.md`) and its checks without playing; it needs a running Steam that says the game is owned |

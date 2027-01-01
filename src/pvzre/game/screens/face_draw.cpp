@@ -23,14 +23,14 @@ VARIABLE(Colour, g_white, 0x7AACA8)
 constexpr int kCentred = 2;
 constexpr Colour kGold{254, 227, 0, 255};
 
-void Draw(StoneButton* button, Graphics* g) { Button_Draw(reinterpret_cast<Button*>(button), g); }
-void DrawIfUsable(StoneButton* button, Graphics* g) { if (!button->disabled) Draw(button, g); }
+void Draw(Button* button, Graphics* g) { Button_Draw(button, g); }
+void DrawIfUsable(Button* button, Graphics* g) { if (!button->disabled) Draw(button, g); }
 void Colouring(Graphics* g, const Colour& colour) {
     Graphics_SetColor(g, &colour);
     Graphics_SetColorizeImages(g, 1);
 }
 // The arrow to a page there is not is only a shade.
-void DrawArrow(StoneButton* arrow, Graphics* g) {
+void DrawArrow(Button* arrow, Graphics* g) {
     if (!arrow->disabled) return Draw(arrow, g);
     constexpr Colour kShade{108, 109, 140, 40};
     Graphics_SetColorizeImages(g, 1);
@@ -149,8 +149,7 @@ void DrawFaces(Zombatar* screen, Graphics* g) {
         const int left = middle - screen->faceGap - Image_GetWidth(g_faceSize);
         const int right = Image_GetWidth(g_faceSize) + screen->faceGap + middle;
         const auto draw = [&](int number, const int& x) {
-            constexpr int kFirstFace = 0x484C, kFaceSize = 2 * kChoices * sizeof(int);
-            Zombatar_DrawParts(g, &FieldAt<int>(screen->app->player, kFirstFace + number * kFaceSize), &x, &y);
+            Zombatar_DrawParts(g, screen->app->player->madeFace[number], &x, &y);
         };
         draw(screen->shown, middle);
         if (screen->shown < screen->app->player->madeFaces - 1) draw(screen->shown + 1, right);
@@ -176,7 +175,7 @@ void DrawFaceNumber(Zombatar* screen, Graphics* g) {
 
 void Zombatar_DrawControls(Zombatar* screen, Graphics* g) {
     Graphics_DrawImage(g, g_itemsGround, 127, 100);
-    for (StoneButton* tab : screen->tabs) Draw(tab, g);
+    for (Button* tab : screen->tabs) Draw(tab, g);
     if (screen->items) {
         DrawPage(screen, g);
         if (screen->pages >= 2) DrawPageNumber(screen, g);

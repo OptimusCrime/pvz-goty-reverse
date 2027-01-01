@@ -112,7 +112,7 @@ template <class Do> void EachSystem(const App* app, Do&& act) {
 // The effect below the brain stays with the scenery it stands on.
 void MoveUnderBrain(CreditScreen* screen, const Stage& stage) {
     constexpr float kUnset = -10000, kRowY = 230;
-    std::uint32_t& below = FieldAt<std::uint32_t>(screen, 0xB8);
+    std::uint32_t& below = screen->underBrain;
     AnimationFrame scenery{kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, kUnset, nullptr, nullptr, g_textNothing};
     Reanim_TrackState(stage.show, Reanim_TrackNumber(stage.show, GameText(0x6EDFA8)), &scenery);
     const float x = Narrow(scenery.x + 856.0);
@@ -154,9 +154,9 @@ void MoveBrain(CreditScreen* screen, const CreditEntry& from, const CreditEntry&
     Hop hop;
     if (!HopBetween(from, to, &hop)) return;
     const bool level = to.hop == 3;
-    FieldAt<float>(screen, 0xD0) = Curve_BetweenF(kEaseOut, 0, 1, share, hop.from, hop.to);
-    FieldAt<float>(screen, 0xD4) = hop.up ? Curve_BetweenF(kEaseOut, 0, 1, share, kHigh, kLow) : Curve_BetweenF(level ? kEaseOut : kBounce, 0, 1, share, kLow, kHigh);
-    FieldAt<bool>(screen, 0xCC) = true;
+    screen->brainX = Curve_BetweenF(kEaseOut, 0, 1, share, hop.from, hop.to);
+    screen->brainY = hop.up ? Curve_BetweenF(kEaseOut, 0, 1, share, kHigh, kLow) : Curve_BetweenF(level ? kEaseOut : kBounce, 0, 1, share, kLow, kHigh);
+    screen->brainShown = true;
 }
 // Just after a word has begun and just before the next one the mouth is hardly open.
 Mouth MouthBetween(const CreditEntry& from, const CreditEntry& to, float share) {
@@ -188,7 +188,7 @@ void Credits_Update(CreditScreen* screen) {
     App* const app = screen->app;
     Reanim_Update(stage.show);
     Effects_Update(app->effects);
-    ++FieldAt<int>(app->poolSurface, 0xC);  // the water moves
+    ++app->poolSurface->counter;  // the water moves
     Credits_UpdateTongue(screen, stage.show, 0);
     GoOn(screen, stage);
     if (screen->scene == kFirst) UpdateFirst(screen, stage);
@@ -199,7 +199,7 @@ void Credits_Update(CreditScreen* screen) {
     const CreditEntry *from, *to;
     float share;
     Credits_FindEntry(screen, &from, &to, &share);
-    FieldAt<bool>(screen, 0xCC) = false;
+    screen->brainShown = false;
     Mouth mouth = kShut;
     if (from && to) {
         MoveBrain(screen, *from, *to, share);

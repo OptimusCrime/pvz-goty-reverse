@@ -36,8 +36,8 @@ void DrawSlots(SeedChooser* chooser, Graphics* g) {
     for (int slot = 0; slot < slots; ++slot) {
         if (SeedChooser_SeedInSlot(chooser, slot) != PlantKind::None) continue;
         Board* const board = chooser->board;
-        const int x = Board_SeedSlotX(board, slot) + board->bank->place.x - chooser->x;
-        Graphics_DrawImage(g, PictureAt(kEmptyPlace), x, board->bank->place.y - chooser->y + 8);
+        const int x = Board_SeedSlotX(board, slot) + board->bank->place.x - chooser->place.x;
+        Graphics_DrawImage(g, PictureAt(kEmptyPlace), x, board->bank->place.y - chooser->place.y + 8);
     }
 }
 bool IsUselessHere(const SeedChooser* chooser, PlantKind type) {
@@ -58,7 +58,7 @@ void DrawLying(SeedChooser* chooser, Graphics* g) {
         if (Flies(packet) || IsAt(packet, PacketPlace::UnderButton)) continue;
         if (!IsAt(packet, PacketPlace::InChoice) && !chooser->board->intro->choosing) continue;
         const bool notNow = IsNotNow(chooser, packet), inBank = IsAt(packet, PacketPlace::InBank);
-        DrawPacket(g, packet.x - (inBank ? chooser->x : 0), packet.y - (inBank ? chooser->y : 0), packet.type, packet.copied, notNow ? kNotNow : kFull);
+        DrawPacket(g, packet.x - (inBank ? chooser->place.x : 0), packet.y - (inBank ? chooser->place.y : 0), packet.type, packet.copied, notNow ? kNotNow : kFull);
     }
 }
 }  // namespace
@@ -83,8 +83,8 @@ void SeedChooser_Draw(SeedChooser* chooser, Graphics* g) {
     }
     for (Button* const* button : {&chooser->start, &chooser->random, &chooser->showLawn, &chooser->almanac, &chooser->store}) Button_Draw(*button, g);
     GraphicsCopy screen(g);
-    screen.x = static_cast<float>(static_cast<double>(screen.x) - chooser->x);
-    screen.y = static_cast<float>(static_cast<double>(screen.y) - chooser->y);
+    screen.x = static_cast<float>(static_cast<double>(screen.x) - chooser->place.x);
+    screen.y = static_cast<float>(static_cast<double>(screen.y) - chooser->place.y);
     Button_Draw(chooser->menu, &screen);
     ToolTip_Draw(chooser->toolTip, g);
 }

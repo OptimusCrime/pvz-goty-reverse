@@ -26,7 +26,7 @@ const bool& g_halted = GameVariable<const bool>(0x731CCB);  // while a recording
 constexpr std::uint32_t kPlacesOfWindows = 0x5CD2B0;
 struct WindowPlace { std::uint32_t size = sizeof(WindowPlace), flags, shown, rest[8]; };
 constexpr std::uint32_t kIsMinimized = 2;
-constexpr int kNormal = 1, kWithoutFocus = 4, kRestore = 9;
+constexpr int kNormal = 1, kRestore = 9;
 void SetPriority(int priority) { Call<int>(kSetThreadPriority, Call<void*>(kCurrentThread), priority); }
 }  // namespace
 
@@ -53,7 +53,7 @@ REPLACE_VOID(0x5DC950, 0, SexyAppBase_CountTime, ecx)
 void SexyAppBase_Update(Program* program) {
     ++program->updates;
     if (!program->minimized && WindowManager_Update(program->windows)) ++program->changed;
-    CallVirtual<void>(program->music, kUpdateMusic);
+    CallVirtual<void>(program->musicOutput, kUpdateMusic);
     SexyAppBase_CleanSharedImages(program);
 }
 REPLACE_VOID(0x5D4720, 0, SexyAppBase_Update, ecx)
@@ -121,7 +121,7 @@ void SexyAppBase_RehupFocus(Program* program) {
 REPLACE_VOID(0x5D8760, 0, SexyAppBase_RehupFocus, ecx)
 void SexyAppBase_ReleaseAllKeys(Program* program) {
     if (program->windows)
-        for (bool& down : program->windows->keysDown) down = false;
+        for (bool& down : program->windows->keys) down = false;
     program->controlDown = program->altDown = false;
 }
 REPLACE_VOID(0x5D8870, 0, SexyAppBase_ReleaseAllKeys, ecx)

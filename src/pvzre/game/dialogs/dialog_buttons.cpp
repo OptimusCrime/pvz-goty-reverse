@@ -12,7 +12,7 @@ constexpr std::uint32_t kStoneTable = 0x6EE668, kDialogTable = 0x6EE7A8;
 constexpr GamePlace<const ColourRGB> g_buttonColours{0x7291D0};
 const Colour& g_plainWhite = GameVariable<const Colour>(0x7AACA8);
 bool Has(const Picture* picture, const Rect& part) { return picture || part.width; }
-void Show(StoneButton* button, Graphics* g, Picture* picture, const Rect& part, int by) { CallVirtual<void>(button, kStoneShow, g, picture, &part, by, by); }
+void Show(Button* button, Graphics* g, Picture* picture, const Rect& part, int by) { CallVirtual<void>(button, kStoneShow, g, picture, &part, by, by); }
 // The upper edge of a line of letters in the middle of this height.
 int LineIn(void* font, int height) {
     const int above = height - FontSays(font, font_slot::Ascent) / 6 - 1;
@@ -24,7 +24,7 @@ int LineIn(void* font, int height) {
 void Button_ZeroPair(int* pair) { pair[0] = pair[1] = 0; }
 REPLACE_VOID(0x44CA40, 12, Button_ZeroPair, s0)
 
-void Button_SetLabel(StoneButton* button, const Text* text) {
+void Button_SetLabel(Button* button, const Text* text) {
     FoundText found(text);
     SetText(button->label, &found);
 }
@@ -62,7 +62,7 @@ void Button_DrawText(Graphics* g, int x, int y, int width, int height, bool pres
 }
 REPLACE_VOID(0x44BF50, 0, Button_DrawText, edi, ecx, eax, s0, s1, s2, s3, s4)
 
-StoneButton* Button_Construct(StoneButton* button, int id) {
+Button* Button_Construct(Button* button, int id) {
     SetTable(button, kStoneTable);
     button->label.capacity = sizeof button->label.inside - 1;
     button->label.size = 0;
@@ -86,7 +86,7 @@ StoneButton* Button_Construct(StoneButton* button, int id) {
 }
 REPLACE(0x44C0E0, 4, Button_Construct, esi, s0)
 
-void Button_Destruct(StoneButton* button) {
+void Button_Destruct(Button* button) {
     SetTable(button, kStoneTable);
     Delete(button->font);
     Text& label = button->label;
@@ -97,10 +97,9 @@ void Button_Destruct(StoneButton* button) {
 }
 REPLACE_VOID(0x44C2A0, 0, Button_Destruct, ecx)
 
-void Button_UpdateMouse(Button* record) {
-    StoneButton* const button = reinterpret_cast<StoneButton*>(record);
+void Button_UpdateMouse(Button* button) {
     App* const app = button->app;
-    const WidgetManager* manager = reinterpret_cast<WidgetManager*>(app->keys);
+    const WidgetManager* manager = reinterpret_cast<WidgetManager*>(app->windows);
     int x = manager->mouseX, y = manager->mouseY;
     Widget* const parent = button->parent;
     if (parent) {
@@ -138,8 +137,7 @@ void Button_UpdateMouse(Button* record) {
 }
 REPLACE_VOID(0x44C830, 0, Button_UpdateMouse, esi)
 
-void Button_Draw(Button* record, Graphics* g) {
-    StoneButton* const button = reinterpret_cast<StoneButton*>(record);
+void Button_Draw(Button* button, Graphics* g) {
     button->app = g_program;
     if (button->hidden) return;
     const bool pressed = (button->pressed && button->pointed && !button->disabled) != button->turnedRound, over = button->pointed && !button->disabled;
@@ -205,17 +203,17 @@ DialogButton* DialogButton_Construct(int id, void* listener, const Text* text) {
 }
 REPLACE(0x44CB30, 0, DialogButton_Construct, s0, s1, s2)
 
-StoneButton* Button_Delete(StoneButton* object, int how) { return EndAndFree(object, how, Button_Destruct); }
+Button* Button_Delete(Button* object, int how) { return EndAndFree(object, how, Button_Destruct); }
 REPLACE(0x44C280, 4, Button_Delete, ecx, s0)
 
 // Three of the stone button's virtual functions
-void ButtonFont_SetFont(StoneButton* button, void* font) {
+void ButtonFont_SetFont(Button* button, void* font) {
     Delete(button->font);
     button->font = CallVirtual<void*>(font, font_slot::Copy);
 }
 REPLACE_VOID(0x44C320, 4, ButtonFont_SetFont, ecx, s0)
 
-void ButtonFont_DrawText(StoneButton* button, Graphics* g, Picture* picture, const Rect* part, int x, int y) {
+void ButtonFont_DrawText(Button* button, Graphics* g, Picture* picture, const Rect* part, int x, int y) {
     x += button->pictureX;
     y += button->pictureY;
     if (part->width != 0) Graphics_DrawImagePart(g, button->picture, x, y, part);
@@ -223,7 +221,7 @@ void ButtonFont_DrawText(StoneButton* button, Graphics* g, Picture* picture, con
 }
 REPLACE_VOID(0x44C350, 20, ButtonFont_DrawText, ecx, s0, s1, s2, s3, s4)
 
-void ButtonFont_SetArea(StoneButton* button, int x, int y, int width, int height) { button->place = {x, y, width, height}; }
+void ButtonFont_SetArea(Button* button, int x, int y, int width, int height) { button->place = {x, y, width, height}; }
 REPLACE_VOID(0x44C9B0, 16, ButtonFont_SetArea, ecx, s0, s1, s2, s3)
 
 // The stone button that is a widget

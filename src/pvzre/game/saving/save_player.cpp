@@ -6,14 +6,14 @@ void Achievements_TakeFromService(Player* player);
 namespace {
 constexpr int kFileVersion = 12, kAchievements = 21, kFaceParts = 9, kSmallFlags = 20;
 constexpr std::uint32_t kShortestFile = 0x334;  // everything up to the plants of the garden
-constexpr int kModes = 0x5C, kBought = 0x1EC, kMarks = 0x32C, kPlantCount = 0x37C, kPlantsAt = 0x388, kFaceCount = 0x4848, kFaceColours = 0x484C, kFaceChoices = 0x4870, kFlags = 0x646C;
-constexpr int kEarned = 0x24, kShown = 0x39, kFirstFlag = 0x380, kTermsAccepted = 0x381, kAskedService = 0x6480;
+// Rows of numbers go into the file as they lie in the record; the marks begin two numbers before the first that has a name.
+constexpr int kModes = offsetof(Player, best) + 4, kBought = offsetof(Player, bought), kMarks = offsetof(Player, rakeSwitch) - 8, kPlantCount = offsetof(Player, potCount);
 void SyncNumber(PlayerFile* file, void* place) {
     if (file->reader) DataReader_Read(file->reader, place, sizeof(int));
     else DataWriter_WriteBytes(file->writer, place, sizeof(int));
 }
-void SyncFlag(PlayerFile* file, char* place) {
-    char flag = *place != 0;
+void SyncFlag(PlayerFile* file, bool* place) {
+    char flag = *reinterpret_cast<const char*>(place) != 0;
     if (file->reader) {
         DataReader_Read(file->reader, &flag, 1);
         *place = flag != 0;
@@ -40,34 +40,33 @@ void Player_Sync(Player* player, PlayerFile* file) {
     for (int at = kModes; at < kBought; at += 4) SyncNumber(file, all + at);
     for (int at = kBought; at < kMarks; at += 4) SyncNumber(file, all + at);
     for (int at = kMarks; at <= kPlantCount; at += 4) SyncNumber(file, all + at);
-    for (int i = 0; i < FieldAt<int>(player, kPlantCount); ++i) {
-        char* const plant = all + kPlantsAt + i * static_cast<int>(sizeof(PottedPlant));
+    for (int i = 0; i < player->potCount; ++i) {
+        PottedPlant* const plant = &player->pots[i];
         if (file->reader) DataReader_Read(file->reader, plant, sizeof(PottedPlant));
         else DataWriter_WriteBytes(file->writer, plant, sizeof(PottedPlant));
     }
     try {
         for (int i = 0; i < kAchievements; ++i) {
-            SyncFlag(file, all + kEarned + i);
-            SyncFlag(file, all + kShown + i);
+            SyncFlag(file, &player->achievements[i]);
+            SyncFlag(file, &player->achievementsNew[i]);
         }
-        SyncFlag(file, all + kTermsAccepted);
-        SyncNumber(file, all + kFaceCount);
-        for (int face = 0; face < FieldAt<int>(player, kFaceCount); ++face)
+        SyncFlag(file, &player->unused381);
+        SyncNumber(file, &player->madeFaces);
+        for (int face = 0; face < player->madeFaces; ++face)
             for (int part = 0; part < kFaceParts; ++part) {
-                const int at = 4 * (18 * face + part);
-                SyncNumber(file, all + kFaceChoices + at);
-                SyncNumber(file, all + kFaceColours + at);
+                SyncNumber(file, &player->madeFace[face][kFaceParts + part]);  // what was chosen, then its colour
+                SyncNumber(file, &player->madeFace[face][part]);
             }
-        for (int i = 0; i < kSmallFlags; ++i) SyncFlag(file, all + kFlags + i);
-        SyncFlag(file, all + kFirstFlag);
+        for (int i = 0; i < kSmallFlags; ++i) SyncFlag(file, &player->gamesWon[i]);
+        SyncFlag(file, &player->facesNoticeRead);
     } catch (...) {
     }
-    if (!all[kAskedService]) Achievements_TakeFromService(player);
+    if (!player->achievementsTaken) Achievements_TakeFromService(player);
 }
 REPLACE_VOID(0x46E930, 8, Player_Sync, s0, s1)
 
 void Player_SyncSummary(Player* player, PlayerFile* file) {
-    Text* const name = reinterpret_cast<Text*>(player);
+    Text* const name = &player->name;
     if (file->reader) DataReader_ReadString(file->reader, name);
     else DataWriter_WriteString(file->writer, name);
     SyncNumber(file, &player->lastUse);  // when it was last used
@@ -77,15 +76,15 @@ REPLACE_VOID(0x46E8B0, 4, Player_SyncSummary, eax, s0)
 
 namespace {
 struct Span { int from, to; };
-constexpr Span kKept[] = {{0x1C, 0x4E}, {0x50, 0x382}, {0x388, 0x6481}};  // all but the name and the gaps between
+constexpr Span kKept[] = {{offsetof(Player, lastUse), offsetof(Player, achievementsNew) + 21}, {offsetof(Player, level), offsetof(Player, unused381) + 1}, {offsetof(Player, pots), offsetof(Player, achievementsTaken) + 1}};  // all but the name and the gaps between
 void CopyAll(Player* to, const Player* from) {
-    String_AssignPart(reinterpret_cast<Text*>(to), reinterpret_cast<const Text*>(from), 0, -1);
+    String_AssignPart(&to->name, &from->name, 0, -1);
     for (const Span& span : kKept) std::memcpy(reinterpret_cast<char*>(to) + span.from, reinterpret_cast<const char*>(from) + span.from, span.to - span.from);
 }
 }  // namespace
 
 Player* Player_CopyFrom(Player* player, const Player* from) {
-    Text* const name = reinterpret_cast<Text*>(player);
+    Text* const name = &player->name;
     name->capacity = 15;
     name->size = 0;
     name->inside[0] = 0;

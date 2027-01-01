@@ -3,15 +3,10 @@
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "framework/app/program_shared.h"
+#include "framework/misc/properties_parser.h"
 
 namespace pvzre {
 using namespace misc;
-struct PropertiesParser {
-    char unknown0[0x24];
-    int unknown;                              // 0x24
-    char unknown28[0x4];
-};
-static_assert(In32Bits(sizeof(PropertiesParser) == 0x2c));
 PropertiesParser* PropertiesParser_Construct(PropertiesParser* parser, void* program);
 void PropertiesParser_Destruct(PropertiesParser* parser);
 bool PropertiesParser_ParseBuffer(PropertiesParser* parser, Buffer* buffer);

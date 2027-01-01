@@ -182,8 +182,8 @@ void LeaveAshes(Zombie* z) {
     if (z->state == ZombieState::DiggerWithoutAxe) Reanim_SetPart(a, "anim_crumble_noaxe");
     else if (z->type == Z::Digger) Reanim_SetPart(a, "anim_crumble");
     else if (IsGiant(z->type) && !z->facesRight) {  // it has thrown the small one
-        TrackOf(a, "impblink").picture = PictureOf(Picture::Blank);
-        TrackOf(a, "imphead").picture = PictureOf(Picture::Blank);
+        TrackOf(a, "impblink").picture = PictureOf(PictureName::Blank);
+        TrackOf(a, "imphead").picture = PictureOf(PictureName::Blank);
     }
     if (z->type == Z::Dancer || z->type == Z::BackupDancer) z->size = 1;
     if (z->size != 1) {

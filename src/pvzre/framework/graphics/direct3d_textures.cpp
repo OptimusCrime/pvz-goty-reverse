@@ -150,7 +150,7 @@ namespace {
 bool MakePalette(const PixelImage& image, void* directDraw, void** palette) {
     constexpr int kWithAlpha = 0x444;
     std::uint32_t colours[kColours];
-    for (int i = 0; i < kColours; ++i) colours[i] = SwappedRedBlue(image.palette[i]);
+    for (int i = 0; i < kColours; ++i) colours[i] = SwappedRedBlue(image.colours[i]);
     const int answer = CallDirectX(directDraw, kDrawMakePalette, kWithAlpha, colours, palette, 0);
     if (answer >= 0) return true;
     Text error;
@@ -165,17 +165,17 @@ void TextureData_CreateTextures(TextureData* data, PixelImage* image, void* devi
     CallVirtual<void>(image, kPixelsLeaveSurface);
     CallVirtual<void>(image, kPixelsLookForClear);
     int format = k8888;
-    if (!image->hasHalfClear && !image->hasClear && g_textureFormats & k565 && !(image->switches & kWant8888)) format = k565;
+    if (!image->isPartlyClear && !image->hasClearPixels && g_textureFormats & k565 && !(image->flags & kWant8888)) format = k565;
     void* palette = nullptr;
     if (image->numbers && g_textureFormats & kNumbered && MakePalette(*image, directDraw, &palette)) format = kNumbered;
-    if (image->switches & kWant4444 && format == k8888 && g_textureFormats & k4444) format = k4444;
+    if (image->flags & kWant4444 && format == k8888 && g_textureFormats & k4444) format = k4444;
     if (format == k8888 && !(g_textureFormats & k8888)) format = k4444;
 
-    const bool anew = data->width != image->width || data->height != image->height || format != data->format || image->switches != data->switches;
+    const bool anew = data->width != image->width || data->height != image->height || format != data->format || image->flags != data->switches;
     if (anew) {
         TextureData_ReleaseTextures(data);
         data->format = format;
-        data->switches = image->switches;
+        data->switches = image->flags;
         TextureData_SetDimensions(data, image);
     }
     data->palette = palette;  // the one before is not given back
@@ -204,7 +204,7 @@ void TextureData_CreateTextures(TextureData* data, PixelImage* image, void* devi
 REPLACE_VOID(0x56A270, 12, TextureData_CreateTextures, ecx, s0, s1, s2)
 
 void TextureData_CheckCreateTextures(TextureData* data, PixelImage* image, void* device, void* directDraw) {
-    const bool isSame = data->format != kNoFormat && image->width == data->width && image->height == data->height && image->changes == data->changes && image->switches == data->switches;
+    const bool isSame = data->format != kNoFormat && image->width == data->width && image->height == data->height && image->changes == data->changes && image->flags == data->switches;
     if (!isSame) TextureData_CreateTextures(data, image, device, directDraw);
 }
 REPLACE_VOID(0x56A6E0, 12, TextureData_CheckCreateTextures, ecx, s0, s1, s2)

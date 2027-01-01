@@ -11,10 +11,10 @@ bool HasPool(const Board* board) { return board->scene == Scene::Pool || board->
 // The arm of the catapult: whole or damaged, with or without a ball.
 void ShowCatapultArm(const Zombie* z, Animation* body) {
     const bool empty = z->count == 0;
-    Picture picture;
+    PictureName picture;
     if (Zombie_BodyStage(const_cast<Zombie*>(z)) == 2 || z->state == ZombieState::Dying)
-        picture = Zombie_CatapultPole(body) == PictureOf(Picture::CatapultPoleWithball) && !empty ? Picture::CatapultPoleDamageWithball : Picture::CatapultPoleDamage;
-    else if (empty) picture = Picture::CatapultPole;
+        picture = Zombie_CatapultPole(body) == PictureOf(PictureName::CatapultPoleWithball) && !empty ? PictureName::CatapultPoleDamageWithball : PictureName::CatapultPoleDamage;
+    else if (empty) picture = PictureName::CatapultPole;
     else return;
     TrackOf(body, "Zombie_catapult_pole").picture = PictureOf(picture);
 }

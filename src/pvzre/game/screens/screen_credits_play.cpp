@@ -198,7 +198,7 @@ REPLACE_VOID(0x43BDF0, 4, Credits_UpdateMusicTime, eax, edi, s0)
 
 void CreditScreen_Update(CreditScreen* screen) {
     Widget_Update(screen);
-    if (!screen->halted && !FieldAt<bool>(screen->toMenu, 0x69) && !FieldAt<bool>(screen->again, 0x69)) App_SetCursor(screen->app, 0);
+    if (!screen->halted && !screen->toMenu->mouseOver && !screen->again->mouseOver) App_SetCursor(screen->app, 0);
     if (!screen->loaded || screen->halted) return;
     ++screen->updates;
     if (screen->updates == 1) {
@@ -215,7 +215,7 @@ void CreditScreen_Update(CreditScreen* screen) {
     else if (screen->scene == kNames) {
         Credits_Update(screen);
         screen->scroll = static_cast<float>(screen->scroll - 0.25);
-        if (-(screen->length + 120.0) > screen->scroll) screen->scroll = static_cast<float>(FieldAt<int>(screen->toMenu, 0x44) - 50);
+        if (-(screen->length + 120.0) > screen->scroll) screen->scroll = static_cast<float>(screen->toMenu->place.y - 50);
     } else if (screen->updates > 1) {
         const Animation* const stage = AnimationOf(screen);
         const int played = Whole(CreditTimer_GetDuration(screen->timer));

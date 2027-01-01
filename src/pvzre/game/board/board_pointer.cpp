@@ -2,6 +2,7 @@
 #include <cmath>
 #include <initializer_list>
 
+#include "framework/widgets/widget_records.h"
 #include "game/board/board_originals.h"
 #include "game/board/board_walk.h"
 #include "game/object_calls.h"
@@ -213,8 +214,8 @@ int CursorHere(Board* board, int x, int y) {
 // The shape of the pointer. The choice of the plants and open windows have their own.
 void Board_UpdatePointer(Board* board) {
     App& app = *board->app;
-    const int x = app.keys->pointerX - board->drawnX, y = app.keys->pointerY - board->drawnY;
-    if (app.seedChooser && CallVirtual<bool>(app.seedChooser, kWidgetContains, board->drawnX + x, board->drawnY + y)) return;
+    const int x = app.windows->mouseX - board->place.x, y = app.windows->mouseY - board->place.y;
+    if (app.seedChooser && CallVirtual<bool>(app.seedChooser, kWidgetContains, board->place.x + x, board->place.y + y)) return;
     if (CallVirtual<int>(&app, kAppDialogCount) > 0) return;
     App_SetCursor(&app, CursorHere(board, x, y));
 }
@@ -265,8 +266,8 @@ bool IsForPlants(const Board& board) {
 // A nut or a cover repairs one of its kind, coffee wakes who sleeps.
 void HighlightRepaired(Board* board, PlantKind seed) {
     if (!IsOneOf(seed, PlantKind::CoffeeBean, PlantKind::WallNut, PlantKind::TallNut, PlantKind::Pumpkin)) return;
-    const Keys& keys = *board->app->keys;
-    const int column = Board_PlantingColumn(board, seed, keys.pointerX, keys.pointerY), row = Board_RowUnderTool(board, seed, keys.pointerX, keys.pointerY);
+    const WidgetManager& keys = *board->app->windows;
+    const int column = Board_PlantingColumn(board, seed, keys.mouseX, keys.mouseY), row = Board_RowUnderTool(board, seed, keys.mouseX, keys.mouseY);
     const PlantsOn on = OnSquare(board, column, row);
     Plant* plant = seed == PlantKind::Pumpkin ? on.around : on.plant;
     if (!plant || (seed == PlantKind::CoffeeBean ? !plant->asleep : plant->type != seed)) return;
@@ -280,7 +281,7 @@ void Board_UpdateMouse(Board* board) {
     for (Plant& p : Each<Plant>(board)) p.highlighted = false;
     const PlantKind seed = Board_PointerSeed(board);
     const App& app = *board->app;
-    const int x = app.keys->pointerX - board->drawnX, y = app.keys->pointerY - board->drawnY;
+    const int x = app.windows->mouseX - board->place.x, y = app.windows->mouseY - board->place.y;
     Hit hit;
     if (IsVaseLevel(app)) {
         for (GridItem& item : Each<GridItem>(board)) if (item.type == ItemKind::Vase) item.lit = false;

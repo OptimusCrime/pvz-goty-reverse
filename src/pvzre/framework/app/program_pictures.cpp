@@ -263,7 +263,7 @@ void SexyAppBase_SwitchScreenMode(Program* program, bool windowed, bool is3d, bo
         Call<int>(kShowWindow, program->window, kShown);
         Call<int>(kToFront, program->window);
     }
-    if (program->sounds) CallVirtual<void>(program->sounds, kSetWindow, program->window, program->windowed);
+    if (program->soundOutput) CallVirtual<void>(program->soundOutput, kSetWindow, program->window, program->windowed);
     program->lastDrawn = Call<std::uint32_t>(kTime);
 }
 REPLACE_VOID(0x5DC200, 12, SexyAppBase_SwitchScreenMode, ecx, s0, s1, s2)

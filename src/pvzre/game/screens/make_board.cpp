@@ -28,7 +28,7 @@ enum BoardButton { kMenu = 0, kSecond = 1 };
 constexpr int kMostThings = 1024, kMostMowers = 32, kMostGridItems = 128;
 constexpr std::size_t kMessageSize = 0x31C, kIntroSize = 0x4C, kChallengeSize = 0xBC, kBankSize = 0x350, kFontSize = 0x20;
 
-void*& FontOf(Board* board) { return FieldAt<void*>(board, 0x170); }
+void*& FontOf(Board* board) { return board->testFont; }
 template <class T> T* NewOf(std::size_t size) { return static_cast<T*>(Library_New(static_cast<int>(size))); }
 
 void MakePools(Board* board) {
@@ -72,7 +72,7 @@ void TakeOverTypedWords(Board* board, const App* app) {
     board->otherGroans = app->otherGroans;
 }
 void SetStart(Board* board) {
-    FieldAt<int>(board, 0x5E0) = FieldAt<int>(board, 0x5E4) = -1;
+    board->unknown5E0 = board->unknown5E4 = -1;
     board->fogShift = 0;
     board->sunIn = board->shakeTime = board->shakeX = board->shakeY = 0;
     board->paused = board->won = board->finished = false;
@@ -90,14 +90,14 @@ void SetStart(Board* board) {
     board->coinsInARow = board->cobKills = 0;
     board->onlyMushrooms = true;
     for (auto& row : board->flames) for (std::uint32_t& flame : row) flame = 0;
-    FieldAt<bool>(board, 0x5608) = board->shovelShown = false;
+    board->unknown5608 = board->shovelShown = false;
     board->pointerX = board->pointerY = -1;
 }
 // What the page of statistics and the test views count.
 void SetCounts(Board* board) {
-    for (int at = 0x5794; at <= 0x57AC; at += 4) FieldAt<int>(board, at) = 0;
-    FieldAt<int>(board, 0x57B4) = 0;
-    FieldAt<int>(board, 0x57B8) = Library_Seconds(nullptr);
+    board->mowersUsed = board->unknown5798[0] = board->unknown5798[1] = board->mostSunPlants = board->drawStarted = board->drawMeasured = board->drawnTillThen = 0;
+    board->loadTime = 0;
+    board->startedSecond = Library_Seconds(nullptr);
     board->slowestRate = 1000;
     board->gravesCleared = board->plantsCrushed = board->plantsDug = board->coinsCollected = 0;
     board->diamondsEarned = board->gardenPlantsFound = board->chocolateFound = 0;
@@ -112,24 +112,24 @@ Message* NewMessage(App* app) {
     return message;
 }
 
-StoneButton* NewSecondButton(Board* board) {
-    StoneButton* const button = NewStoneButton(kSecond);
-    board->startButton = reinterpret_cast<Button*>(button);
+Button* NewSecondButton(Board* board) {
+    Button* const button = NewStoneButton(kSecond);
+    board->startButton = button;
     return button;
 }
-void NameAsWayOut(StoneButton* menu) {
+void NameAsWayOut(Button* menu) {
     SetLabel(menu, GameText(0x6EB7AC));
     Put(menu, 628, -10, 163, 46);
 }
 void MakeButtons(Board* board, Mode mode) {
-    StoneButton* const menu = NewStoneButton(kMenu);
-    board->menuButton = reinterpret_cast<Button*>(menu);
+    Button* const menu = NewStoneButton(kMenu);
+    board->menuButton = menu;
     menu->ofStone = true;
     board->startButton = nullptr;
     board->startButtonPressed = false;
     if (IsOneOf(mode, Mode::Garden, Mode::Tree)) {
         NameAsWayOut(menu);
-        StoneButton* const shop = NewSecondButton(board);
+        Button* const shop = NewSecondButton(board);
         shop->picture = g_gardenShop;
         shop->pictureOver = shop->pictureDown = g_gardenShopLit;
         shop->parent = AsWidget(board);
@@ -139,12 +139,12 @@ void MakeButtons(Board* board, Mode mode) {
         Put(menu, 681, -10, 117, 46);
     }
     if (mode == Mode::LastStand) {
-        StoneButton* const start = NewSecondButton(board);
+        Button* const start = NewSecondButton(board);
         start->ofStone = true;
         Hide(start);
     } else if (mode == Mode::Advert) {
         NameAsWayOut(menu);
-        StoneButton* const buy = NewSecondButton(board);
+        Button* const buy = NewSecondButton(board);
         buy->ofStone = true;
         buy->hidden = true;
         SetLabel(buy, GameText(0x6EBC98));
@@ -173,7 +173,7 @@ Board* Board_Construct(void* place, App* app) {
     app->board = board;
     MakePools(board);
     Effects_FreeAll(app->effects);
-    board->seed = Between(app->mode, Mode::SurvivalFirst, Mode::SurvivalLast) ? Random_GlobalNext() : FieldAt<int>(app, 0x990);
+    board->seed = Between(app->mode, Mode::SurvivalFirst, Mode::SurvivalLast) ? Random_GlobalNext() : app->startedSecond;
     board->moneyShown = board->level = 0;
     board->hand = Pointer_Construct(NewOf<Hand>(sizeof(Hand)));
     board->glow = reinterpret_cast<Glow*>(HeldPacket_Construct(NewOf<Hand>(sizeof(Glow))));
@@ -235,10 +235,10 @@ Hand* Pointer_Construct(Hand* hand) {
     hand->app = app;
     hand->board = app->board;
     hand->x = hand->y = 0;
-    FieldAt<int>(hand, 0x10) = FieldAt<int>(hand, 0x14) = 0;
+    hand->unknown10 = hand->unknown14 = 0;
     hand->visible = true;
-    FieldAt<int>(hand, 0x1C) = -1;
-    FieldAt<int>(hand, 0x20) = 400000;
+    hand->unknown1C = -1;
+    hand->unknown20 = 400000;
     hand->slot = -1;
     hand->type = hand->copied = PlantKind::None;
     hand->holds = Holds::Nothing;
@@ -251,7 +251,7 @@ Hand* Pointer_Construct(Hand* hand) {
         hammer->at = 1;
         hand->hammer = hammer->id;
     }
-    FieldAt<int>(hand, 0x10) = FieldAt<int>(hand, 0x14) = kFromTop;
+    hand->unknown10 = hand->unknown14 = kFromTop;
     return hand;
 }
 REPLACE(0x43C930, 0, Pointer_Construct, esi)

@@ -99,8 +99,8 @@ void SetWindow(Program* program) {
     program->screenMayRest = true;
     program->window = program->otherWindow = nullptr;
     program->device = nullptr;
-    program->music = nullptr;
-    program->sounds = nullptr;
+    program->musicOutput = nullptr;
+    program->soundOutput = nullptr;
     program->boxOpen = false;
     program->hasBorder = true;
     program->onlyFullScreen = program->onlyWindowed = false;

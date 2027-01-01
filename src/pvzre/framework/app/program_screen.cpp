@@ -1,4 +1,5 @@
 // The window, and what is drawn into it once the updates are done (re/framework_app.md).
+#include "framework/widgets/dialog_record.h"
 #include "layout.h"
 #include <cstdlib>
 
@@ -121,7 +122,6 @@ bool SexyAppBase_DrawDirtyStuff(Program* program) {
 REPLACE(0x5D5660, 0, SexyAppBase_DrawDirtyStuff, ecx)
 
 namespace {
-struct Edges { int left, top, right, bottom; };
 constexpr int kNowhere = -1;
 void* CreateWindowsWindow(Program* program, std::uint32_t above, std::uint32_t style, int x, int y, int width, int height) {
     Windows_IsWindows9x();  // once with letters of two bytes, once without

@@ -73,11 +73,11 @@ void Board_DrawModeButton(Board* board, Graphics* g) {
     if (board->app->mode == Mode::Garden) {
         const Challenge& c = *board->challenge;
         if (c.state == kLeaving) {
-            board->menuButton->y = Curve_WholeNumber(50, 0, c.stateTime, kUp, -50, 4);
-            board->startButton->x = Curve_WholeNumber(50, 0, board->challenge->stateTime, kRight, 800, 4);
+            board->menuButton->place.y = Curve_WholeNumber(50, 0, c.stateTime, kUp, -50, 4);
+            board->startButton->place.x = Curve_WholeNumber(50, 0, board->challenge->stateTime, kRight, 800, 4);
         } else {
-            board->menuButton->y = kUp;
-            board->startButton->x = kRight;
+            board->menuButton->place.y = kUp;
+            board->startButton->place.x = kRight;
         }
     }
     if (board->lesson == Lesson::LeaveGarden) DrawFlashing(g, board->counter);
@@ -149,7 +149,7 @@ void Board_DrawMoney(Board* board, Graphics* g) {
     const App& app = *board->app;
     if ((app.state != AppState::Playing && app.neighbour == 0) || board->moneyShown <= 0) return;
     const int y = 599 - PictureHeight(g_pictureMoneyBank);
-    const int x = app.mode == Mode::Garden || app.neighbour != 0 ? 450 - board->drawnX : 57;
+    const int x = app.mode == Mode::Garden || app.neighbour != 0 ? 450 - board->place.x : 57;
     Graphics_SetColorizeImages(g, true);
     const int alpha = ToByte(board->moneyShown * kFull / kShownFor);
     const Colour white = White(alpha), green{180, 255, 90, alpha};
@@ -186,8 +186,8 @@ void Board_DrawTop(Board* board, Graphics* g) {
     if (app.mode == Mode::Credits) Intro_DrawPresents(board->intro, g);
     if (app.state == AppState::Intro || GardenOrTree(app) || Board_ShowsVaseNext(board)) {
         GraphicsCopy still(g);
-        still.x = Narrow(static_cast<double>(still.x) - board->drawnX);
-        still.y = Narrow(static_cast<double>(still.y) - board->drawnY);
+        still.x = Narrow(static_cast<double>(still.x) - board->place.x);
+        still.y = Narrow(static_cast<double>(still.y) - board->place.y);
         CrazyDave_DrawTalk(board->app, &still);
     }
     if (board->message->style != kFinalWords) Message_Draw(board->message, g);

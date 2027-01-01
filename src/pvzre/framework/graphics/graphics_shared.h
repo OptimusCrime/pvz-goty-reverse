@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "framework/graphics/picture_record.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
@@ -15,7 +16,7 @@
 #include "replace.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct CellMovement; void Picture_FreeAnimData(CellMovement* cells); }
+namespace definitions { void Picture_FreeAnimData(graphics::AnimInfo* cells); }
 struct SurfacePicture; bool DDImage_CheckImage3D(SurfacePicture* picture);
 }  // namespace pvzre
 
@@ -35,27 +36,7 @@ struct PointD { double x, y; };
 struct Matrix3 { float at[3][3]; };
 struct RectDouble { double x, y, width, height; };
 
-// How the cells of a picture follow each other.
-enum class CellOrder : int { None = 0, Once = 1, ForthAndBack = 2, Loop = 3 };
-struct AnimInfo {
-    CellOrder order;
-    int usualDelay;    // of a cell without a time of its own
-    int count;         // cells, forth and back
-    Row<int> delays;
-    Row<int> cells;    // which one is shown when
-    int total;
-};
-static_assert(In32Bits(offsetof(AnimInfo, delays) == 0xC && offsetof(AnimInfo, cells) == 0x24 && sizeof(AnimInfo) == 0x40));
 
-struct Image {
-    void* table;
-    bool drawn;
-    Text name;
-    int width, height;
-    int rows, columns;  // of its cells
-    AnimInfo* animation;
-};
-static_assert(In32Bits(offsetof(Image, name) == 8 && offsetof(Image, width) == 0x24 && sizeof(Image) == 0x38));
 // Its table of functions, places in bytes.
 enum ImageSlot : int {
     kImageDelete = 0, kImagePolyFill3D = 4, kImageFillRect = 8, kImageDrawRect = 0xC, kImageClearRect = 0x10, kImageDrawLine = 0x14, kImageDrawLineSmooth = 0x18, kImageFillScanLines = 0x1C, kImageBlt = 0x24, kImageBltF = 0x28,

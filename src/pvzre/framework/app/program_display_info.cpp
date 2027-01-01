@@ -92,7 +92,7 @@ void SexyAppBase_ShowDisplayInfo(Program* program) {
     LocalText words;
     AddCard(&words, program);
     AddLine(&words, [&](Text* t) { Text_Format(t, "Num Images: %d\r\n", program->pictures.count); });
-    const int sounds = CallVirtual<int>(program->sounds, kCountSounds);
+    const int sounds = CallVirtual<int>(program->soundOutput, kCountSounds);
     AddLine(&words, [&](Text* t) { Text_Format(t, "Num Sounds: %d\r\n", sounds); });
     AddMemory(&words, memory);
     {

@@ -6,7 +6,6 @@
 #include "game/board/board_walk.h"
 
 namespace pvzre {
-struct AtlasTrack { const char* name; AnimationFrame* frames; int frameCount; };
 struct AtlasTimer { char all[0x20]; };
 struct Stopwatch; Stopwatch* PerfTimer_Construct(Stopwatch* watch);
 inline void PerfTimer_Construct(AtlasTimer* timer) { return Same<void>(static_cast<Stopwatch* (*)(Stopwatch*)>(pvzre::PerfTimer_Construct), timer); }
@@ -22,13 +21,13 @@ int NextPowerOfTwo(int size) {
     while (power < size) power *= 2;
     return power;
 }
-bool IsSmall(const PixelImage* picture) { return picture->width <= kLargestTaken && picture->height <= kLargestTaken; }
-int NumberOf(const AnimationAtlas* atlas, const PixelImage* picture) {
+bool IsSmall(const MemoryPicture* picture) { return picture->width <= kLargestTaken && picture->height <= kLargestTaken; }
+int NumberOf(const AnimationAtlas* atlas, const MemoryPicture* picture) {
     for (int i = 0; i < atlas->count; ++i) if (atlas->entries[i].picture == picture) return i;
     return -1;
 }
 template <class F> void EachFrame(AnimationData* data, const F& act) {
-    AtlasTrack* const tracks = static_cast<AtlasTrack*>(data->tracks);
+    TrackData* const tracks = data->tracks;
     for (int t = 0; t < data->trackCount; ++t)
         for (int i = 0; i < tracks[t].frameCount; ++i) act(tracks[t].frames[i]);
 }
@@ -40,7 +39,7 @@ AnimationAtlas* Atlas_Clear(AnimationAtlas* atlas) {
 }
 REPLACE(0x4781B0, 0, Atlas_Clear, eax)
 
-PixelImage* Atlas_NewPicture(int width, int height) { return NewEmptyPicture(width, height); }
+MemoryPicture* Atlas_NewPicture(int width, int height) { return NewEmptyPicture(width, height); }
 REPLACE(0x4781F0, 0, Atlas_NewPicture, ecx, ebx)
 
 int Atlas_ChooseWidth(const AnimationAtlas* atlas) {
@@ -107,7 +106,7 @@ void AnimationAtlas_Build(AnimationAtlas* atlas, AnimationData* data) {
     PerfTimer_Construct(&timer);
     PerfTimer_Start(&timer);
     EachFrame(data, [&](AnimationFrame& frame) {
-        PixelImage* const picture = static_cast<PixelImage*>(frame.picture);
+        MemoryPicture* const picture = static_cast<MemoryPicture*>(frame.picture);
         if (!picture || !IsSmall(picture) || NumberOf(atlas, picture) >= 0 || picture->columns != 1 || picture->rows != 1) return;
         AtlasEntry& entry = atlas->entries[atlas->count++];
         entry.height = picture->height;
@@ -117,10 +116,10 @@ void AnimationAtlas_Build(AnimationAtlas* atlas, AnimationData* data) {
     int width, height;
     Atlas_Arrange(atlas, &width, &height);
     EachFrame(data, [&](AnimationFrame& frame) {
-        PixelImage* const picture = static_cast<PixelImage*>(frame.picture);
+        MemoryPicture* const picture = static_cast<MemoryPicture*>(frame.picture);
         if (reinterpret_cast<std::intptr_t>(picture) >= kNumbersBelow && IsSmall(picture)) frame.picture = reinterpret_cast<void*>(std::intptr_t{NumberOf(atlas, picture) + 1});
     });
-    PixelImage* const all = Atlas_NewPicture(width, height);
+    MemoryPicture* const all = Atlas_NewPicture(width, height);
     atlas->picture = all;
     PageOn page(all);
     for (int i = 0; i < atlas->count; ++i) Graphics_DrawImage(&page, atlas->entries[i].picture, atlas->entries[i].x, atlas->entries[i].y);

@@ -1,4 +1,5 @@
 // The packets of the choice of plants: where they lie and how they fly (re/seed_choice.md).
+#include "framework/widgets/widget_records.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
 
@@ -17,7 +18,7 @@ bool Owns(App* app, PlantKind plant) { return plant == PlantKind::GatlingPea ? a
 Shift PlaceOfSlot(const SeedChooser* chooser, int slot) {
     Board* const board = chooser->board;
     const int x = Board_SeedSlotX(board, slot);
-    return {x + board->bank->place.x - chooser->x, board->bank->place.y - chooser->y + 8};
+    return {x + board->bank->place.x - chooser->place.x, board->bank->place.y - chooser->place.y + 8};
 }
 void PutAt(SeedPacket& packet, Shift place) { packet.x = packet.fromX = packet.toX = place.x; packet.y = packet.fromY = packet.toY = place.y; }
 void SetOff(const SeedChooser* chooser, SeedPacket& packet, int time) {
@@ -28,7 +29,7 @@ void SetOff(const SeedChooser* chooser, SeedPacket& packet, int time) {
 }
 void AllowStart(SeedChooser* chooser, bool allowed) {
     chooser->start->disabled = !allowed;
-    chooser->start->textColour = allowed ? g_white : Colour{64, 64, 64, 255};
+    chooser->start->colours[0] = allowed ? g_white : Colour{64, 64, 64, 255};
 }
 }  // namespace
 
@@ -41,7 +42,7 @@ REPLACE_VOID(0x492B90, 8, SeedChooser_SlotPlace, esi, edi, s0, s1)
 
 // Eight across; closer together when the upgrades have a row of their own. The copying plant lies under its button.
 void SeedChooser_PlaceInChoice(SeedChooser* chooser, PlantKind plant, int* x, int* y) {
-    if (plant == PlantKind::Imitater) { *x = chooser->copying->x; *y = chooser->copying->y; return; }
+    if (plant == PlantKind::Imitater) { *x = chooser->copying->place.x; *y = chooser->copying->place.y; return; }
     const int column = static_cast<int>(plant) % 8, row = static_cast<int>(plant) / 8;
     *x = 22 + 53 * column;
     *y = SeedChooser_ShowsUpgradeRow(chooser) ? 123 + 70 * row : 128 + 73 * row;
@@ -78,7 +79,7 @@ PlantKind SeedChooser_SeedInSlot(SeedChooser* chooser, int slot) {
 REPLACE(0x494490, 4, SeedChooser_SeedInSlot, ebx, s0)
 
 PlantKind SeedChooser_SeedAt(SeedChooser* chooser, int x, int y) {
-    if (!chooser->works) return PlantKind::None;
+    if (!chooser->takesMouse) return PlantKind::None;
     for (int kind = 0; kind < kKinds; ++kind) {
         const SeedPacket& packet = chooser->packets[kind];
         if (!Owns(chooser->app, static_cast<PlantKind>(kind)) || packet.state == static_cast<int>(PacketPlace::UnderButton)) continue;
@@ -187,7 +188,7 @@ void SeedChooser_FillSeedBank(SeedChooser* chooser) {
         packet.ready = false;
     }
     Intro* const intro = chooser->board->intro;
-    intro->app->seedChooser->works = false;
+    intro->app->seedChooser->takesMouse = false;
     intro->choosing = false;
     intro->time = intro->extraTime + g_introChoice + 10;
     GiveFocus(intro->app, intro->board);
@@ -196,9 +197,9 @@ REPLACE_VOID(0x495370, 4, SeedChooser_FillSeedBank, s0)
 
 void SeedChooser_Update(SeedChooser* chooser) {
     Widget_Update(chooser);
-    chooser->pointerX = chooser->app->keys->pointerX;
+    chooser->pointerX = chooser->app->windows->mouseX;
     ++chooser->clock;
-    chooser->pointerY = chooser->app->keys->pointerY;
+    chooser->pointerY = chooser->app->windows->mouseY;
     if (chooser->toolTip->blinks > 0) --chooser->toolTip->blinks;
     for (int kind = 0; kind < kKinds; ++kind) {
         if (!Owns(chooser->app, static_cast<PlantKind>(kind))) continue;

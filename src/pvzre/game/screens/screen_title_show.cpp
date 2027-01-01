@@ -244,8 +244,7 @@ void UpdateBar(TitleScreen* title) {
         title->barNow = title->barFull;
     }
     if (title->progress + static_cast<double>(0.01f) < share || title->ready) SetSpeed(title, share);
-    constexpr int kLoadingEnded = 0x56A;
-    if (!title->ready && (g_loadingEnded ? *g_loadingEnded != 0 : FieldAt<bool>(app, kLoadingEnded))) GetReady(title);
+    if (!title->ready && (g_loadingEnded ? *g_loadingEnded != 0 : app->loadingEnded)) GetReady(title);
     AddGrowth(title, before);
 }
 }  // namespace
@@ -253,7 +252,7 @@ void UpdateBar(TitleScreen* title) {
 void TitleScreen_Update(TitleScreen* title) {
     Widget_Update(title);
     App* const app = title->app;
-    if (FieldAt<bool>(app, 0x365)) return;  // the program ends
+    if (app->ended) return;  // the program ends
     CallVirtual<void>(title, slot::Mark);
     if (!title->drawn) return;
     if (title->state == TitleState::Black) {

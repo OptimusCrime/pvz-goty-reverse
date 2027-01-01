@@ -10,8 +10,6 @@ struct ResourceManager; void* ResourceManager_GetOrLoadFont(ResourceManager* man
 
 namespace pvzre {
 namespace definitions {
-inline void* ResourceManager_GetOrLoadFont(ResourceManager* manager, const Text* name) { return pvzre::ResourceManager_GetOrLoadFont(reinterpret_cast<pvzre::ResourceManager*>(manager), name); }
-inline SharedPicture* ResourceManager_GetImage(ResourceManager* manager, SharedPicture* result, const Text* name) { return Same<SharedPicture*>(static_cast<PictureRef* (*)(pvzre::ResourceManager*, PictureRef*, const Text*)>(pvzre::ResourceManager_GetImage), manager, result, name); }
 
 namespace {
 struct PictureFolder { const char* start; const char* folder; };

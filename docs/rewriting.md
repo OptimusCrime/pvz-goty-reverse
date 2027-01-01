@@ -46,5 +46,12 @@ Helpers that work at the same time: a scratch folder and a `PVZRE_BUILD` each.
   and refuses arguments of another size or a float for a whole number. Functions in a namespace of their own keep the way through the address.
 - Then `python tools/play_made.py --all some`: a mistake that needs two functions shows only there. `tools/find_wrong.py` halves the list down to the one.
 
+## Records
+- One record for each object (`game/records.h`, `framework/**/…_record(s).h`). Before describing one, look for it there: a screen or button begins with `Widget`, a dialog with `Dialog` or `BaseDialog`, the game's `App` with `Program`.
+- Behind each field stands the original's offset; `python tools/two_views.py offsets` compares these comments with the compiler, and `tools/two_views.py` tells whether two views of one object drift apart in 64 bits. Sizes and offsets of records with pointers are asserted with `In32Bits(...)`.
+- A member of a derived record hides one of the same name below it: `App::title` is the title screen, `Program::title` the window's words; the almanac has its own pointer to the app besides that of `BaseDialog`.
+- A record with unused bytes between its fields that is compared or copied whole starts with `{}`.
+- What recording hooks is called through `framework/app/recorded.h`, not through an address of one's own. When a call by address becomes one by name, compare the order of the arguments: the name's may be another (that is how the sign in the main menu lost its name for a while).
+
 ## Changing the shape of finished code
 Names, enums, folders: build before and after, then `python tools/same_program.py <old dll>`: every function must be the same, instruction by instruction. What differs is looked at and tested again.

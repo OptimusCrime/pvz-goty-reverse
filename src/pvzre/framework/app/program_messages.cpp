@@ -142,7 +142,7 @@ void OnMouse(Program* program, const WindowsMessage& message) {
         Call<void*>(kKeepMouse, message.window);
         Mouse_Down(program->windows, x, y, button.number);
     } else {
-        if (!(program->windows->buttonsDown & ~button.bit)) Call<int>(kReleaseMouse);
+        if (!(program->windows->buttonsOnPressed & ~button.bit)) Call<int>(kReleaseMouse);
         Mouse_Up(program->windows, x, y, button.number);
     }
 }
@@ -155,7 +155,7 @@ void OnKeyDown(Program* program, const WindowsMessage& message) {
         SexyAppBase_ReleaseAllKeys(program);
         return;
     }
-    if (message.what == kD && program->windows && program->windows->keysDown[kControl] && program->windows->keysDown[kAlt]) {
+    if (message.what == kD && program->windows && program->windows->keys[kControl] && program->windows->keys[kAlt]) {
         Call<int>(kPlayFile, "c:\\windows\\media\\Windows XP Menu Command.wav", 0, kInBackground);
         program->debugKeys = !program->debugKeys;
     }

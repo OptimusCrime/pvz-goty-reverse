@@ -27,14 +27,14 @@ bool Image_IsOnScreen3D(void* image);
 inline bool Image_IsScreen3D(void* target) { return Same<bool>(Image_IsOnScreen3D, target); }
 inline const CanvasPlace* Matrix3_TransformPoint(const float* matrix, CanvasPlace* result, const CanvasPlace* place) { return Same<const CanvasPlace*>(static_cast<graphics::PointF* (*)(const graphics::Matrix3*, graphics::PointF*, const graphics::PointF*)>(pvzre::graphics::Matrix3_TransformPoint), matrix, result, place); }
 inline void D3DInterface_BltTriangles(void* card, const Corner* corners, int count, const Colour* colour, int mode, void* picture, float x, float y, bool smooth, const Rect* maybeClip) {
-    graphics::D3DInterface_BltTriangles(static_cast<graphics::D3DInterface*>(card), reinterpret_cast<const graphics::Triangle*>(corners), count, colour, static_cast<graphics::DrawMode>(mode), static_cast<graphics::PixelImage*>(picture), x, y, smooth, maybeClip);
+    graphics::D3DInterface_BltTriangles(static_cast<graphics::D3DInterface*>(card), reinterpret_cast<const graphics::Triangle*>(corners), count, colour, static_cast<graphics::DrawMode>(mode), static_cast<MemoryPicture*>(picture), x, y, smooth, maybeClip);
 }
 inline bool& g_addingWithoutCard = GameVariable<bool>(0x731C86);  // the program's own drawing asks for it
 
 namespace {
 constexpr unsigned kEdgesToFill = 0x1000;
 constexpr int kAdded = 1;
-struct Edges { float left, top, right, bottom; };
+struct PageEdges { float left, top, right, bottom; };
 }  // namespace
 
 void Triangles_DrawAll(Triangles* triangles, Graphics* g) {
@@ -82,7 +82,7 @@ void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, vo
     const std::uint32_t tint = Color_ToInt(colour);
 
     const Rect& page = *reinterpret_cast<const Rect*>(clip);
-    const Edges edges{static_cast<float>(page.x), static_cast<float>(page.y), static_cast<float>(page.x + page.width), static_cast<float>(page.y + page.height)};
+    const PageEdges edges{static_cast<float>(page.x), static_cast<float>(page.y), static_cast<float>(page.x + page.width), static_cast<float>(page.y + page.height)};
     const auto liesWithin = [&] {
         for (const CanvasPlace& p : at) if (!(edges.left <= p.x && p.x <= edges.right && edges.top <= p.y && p.y <= edges.bottom)) return false;
         return true;

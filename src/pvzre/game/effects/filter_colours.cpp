@@ -9,10 +9,10 @@
 
 namespace pvzre {
 // The library's map from a picture to its copy: a search tree whose head node is at once its end.
-struct FilterNode { FilterNode* left; FilterNode* parent; FilterNode* right; PixelImage* from; PixelImage* copy; bool black, isHead; };
+struct FilterNode { FilterNode* left; FilterNode* parent; FilterNode* right; MemoryPicture* from; MemoryPicture* copy; bool black, isHead; };
 struct FilterPlace { void* owner; FilterNode* node; };
 struct FilterMap { void* owner; int unused[5]; FilterNode* head; int count; };
-struct FilterPair { PixelImage* from; PixelImage* copy; };
+struct FilterPair { MemoryPicture* from; MemoryPicture* copy; };
 static_assert(In32Bits(sizeof(FilterMap) == 0x20));
 inline constexpr GamePlace<FilterMap> g_filterCopies{0x732640};  // one for each kind
 inline void* FilterMap_Insert(FilterMap* map, void* result, const FilterPair* pair) { return Same<void*>(containers::GameNumberMap_AddAgain, map, result, pair); }
@@ -82,8 +82,8 @@ void Filter_FromHsl(float hue, float strength, float lightness, float* red, floa
 }
 REPLACE_VOID(0x44B470, 0, Filter_FromHsl, s0, s1, s2, ebx, edi, esi)
 
-void Filter_ChangeHsl(PixelImage* picture, float lighter, float stronger) {
-    std::uint32_t* pixel = picture->pixels;
+void Filter_ChangeHsl(MemoryPicture* picture, float lighter, float stronger) {
+    std::uint32_t* pixel = picture->bits;
     float hue = 0, strength = 0, lightness = 0;
     for (int row = 0; row < picture->height; ++row)
         for (int column = 0; column < picture->width; ++column, ++pixel) {
@@ -98,15 +98,15 @@ void Filter_ChangeHsl(PixelImage* picture, float lighter, float stronger) {
 }
 REPLACE_VOID(0x44B6D0, 0, Filter_ChangeHsl, s0, s1, s2)
 
-void Filter_AllWhite(PixelImage* picture) {
-    std::uint32_t* pixel = picture->pixels;
+void Filter_AllWhite(MemoryPicture* picture) {
+    std::uint32_t* pixel = picture->bits;
     for (int row = 0; row < picture->height; ++row)
         for (int column = 0; column < picture->width; ++column) *pixel++ |= 0xFFFFFF;
 }
 REPLACE_VOID(0x44B880, 0, Filter_AllWhite, esi)
 
-PixelImage* Filter_MakeImage(PixelImage* from, int kind) {
-    PixelImage* const copy = NewEmptyPicture(from->width, from->height);
+MemoryPicture* Filter_MakeImage(MemoryPicture* from, int kind) {
+    MemoryPicture* const copy = NewEmptyPicture(from->width, from->height);
     PageOn page(copy);
     Graphics_DrawImage(&page, from, 0, 0);
     Image_FillEdges(copy);
@@ -121,7 +121,7 @@ PixelImage* Filter_MakeImage(PixelImage* from, int kind) {
 REPLACE(0x44B8C0, 0, Filter_MakeImage, s0, s1)
 
 void* Filter_GetPicture(int kind, void* picture) {
-    PixelImage* const from = static_cast<PixelImage*>(picture);
+    MemoryPicture* const from = static_cast<MemoryPicture*>(picture);
     FilterMap* const map = &g_filterCopies[kind];
     FilterNode* found = map->head;
     for (FilterNode* node = found->parent; !node->isHead;) {
@@ -129,7 +129,7 @@ void* Filter_GetPicture(int kind, void* picture) {
         else { found = node; node = node->left; }
     }
     if (found != map->head && found->from == from) return found->copy;
-    PixelImage* const copy = Filter_MakeImage(from, kind);
+    MemoryPicture* const copy = Filter_MakeImage(from, kind);
     const FilterPair pair{from, copy};
     int result[3];  // where it was put in, and whether it was new
     FilterMap_Insert(map, result, &pair);

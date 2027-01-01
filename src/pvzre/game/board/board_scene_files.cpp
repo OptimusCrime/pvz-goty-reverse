@@ -5,7 +5,7 @@
 #include "game/board/board_walk.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
 }  // namespace pvzre
 
 namespace pvzre {
@@ -17,7 +17,7 @@ Text* App_SavedLevelName(Text* result, int player, Mode mode);
 void Music_Pause(Music* music, bool pause);
 bool SavedLevel_Save(Board* board, const Text* name);
 bool SavedLevel_Load(Board* board, const Text* name);
-inline void Pictures_LoadGroup(void* resources, const Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
+using definitions::Pictures_LoadGroup;
 
 
 namespace {

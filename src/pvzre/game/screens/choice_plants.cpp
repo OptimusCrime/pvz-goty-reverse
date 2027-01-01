@@ -1,4 +1,5 @@
 // The choice of plants before a level: what the neighbour chooses, the look at the lawn, clicks and the words at the pointer (re/seed_choice.md, re/intro.md).
+#include "framework/widgets/widget_records.h"
 #include "framework/library.h"
 #include "game/intro/intro_shared.h"
 #include "game/object_calls.h"
@@ -58,8 +59,8 @@ void OpenCopying(SeedChooser* chooser) {
     Tap(chooser);
     void* const place = Library_New(0x194);
     void* const dialog = place ? CopySeedDialog_Construct(place) : nullptr;
-    CallVirtual<void>(app, kAppAddDialog, FieldAt<int>(dialog, 0x158), dialog);
-    const int width = FieldAt<int>(dialog, 0x48), height = FieldAt<int>(dialog, 0x4C);
+    CallVirtual<void>(app, kAppAddDialog, static_cast<Dialog*>(dialog)->id, dialog);
+    const int width = static_cast<Dialog*>(dialog)->place.width, height = static_cast<Dialog*>(dialog)->place.height;
     CallVirtual<void>(dialog, kWidgetPlace, (kScreenWidth - width) / 2, (kScreenHeight - height) / 2, width, height);
     GiveFocus(app, dialog);
 }
@@ -71,7 +72,7 @@ bool ClickStreet(SeedChooser* chooser, int x, int y) {
     const Rect& bank = board->bank->place;
     if (x >= bank.x && x < bank.x + bank.width && y >= bank.y && y < bank.y + bank.height) return false;
     if (Button_IsUsable(app->seedChooser->almanac) || Button_IsUsable(app->seedChooser->store) || !App_KnowsAlmanac(app)) return false;
-    const Zombie* const zombie = Board_ZombieUnderMouse(board, x - board->drawnX, y - board->drawnY);
+    const Zombie* const zombie = Board_ZombieUnderMouse(board, x - board->place.x, y - board->place.y);
     if (!zombie || zombie->wave != kOnlyShown || zombie->type == ZombieKind::RedEyedGiant) return false;
     Tap(chooser);
     ShowDialog(GameApp_ShowAlmanacScreen(app, zombie->type));
@@ -167,7 +168,7 @@ void SeedChooser_UpdateViewLawn(SeedChooser* chooser) {
         board->advice = kAdviceClick;
     } else if (time == kLookBack + 1) chooser->stateTime = kLookBack;  // waits for a click
     const int now = chooser->stateTime;
-    const auto above = [] { return kBelow - FieldAt<int>(g_pictureChooser, 0x28); };
+    const auto above = [] { return kBelow - HeightOf(static_cast<const Picture*>(g_pictureChooser)); };
     if (now <= kLookThere) {
         MoveTo(board, -Curve_WholeNumber(0, kLookThere, now, street(), 0, kSmoothCurve), 0);
         MoveTo(chooser, 0, Curve_WholeNumber(0, 40, now, above(), kBelow, kSmoothCurve));
@@ -213,14 +214,14 @@ REPLACE_VOID(0x494DC0, 12, SeedChooser_MouseDown, ecx, s0, s1, s2)
 void SeedChooser_UpdateToolTip(SeedChooser* chooser) {
     App* const app = chooser->app;
     ToolTip* const tip = chooser->toolTip;
-    if (!app->keys->pointerInside || !app->focus || CallVirtual<int>(app, kAppDialogCount) > 0 || chooser->state == kLooksAtLawn) return HideTip(chooser);
+    if (!app->windows->mouseInside || !app->active || CallVirtual<int>(app, kAppDialogCount) > 0 || chooser->state == kLooksAtLawn) return HideTip(chooser);
     if (chooser->inFlight > 0) return;
-    if (Button_IsUsable(chooser->copying) && chooser->works) {
+    if (Button_IsUsable(chooser->copying) && chooser->takesMouse) {
         { MadeText words; ToolTip_SetBody(tip, Plant_ToolTipText(&words, PlantKind::Imitater)); }
         { MadeText name; ToolTip_SetHeading(tip, Plant_Name(&name, PlantKind::Imitater, PlantKind::None)); }
         { const OwnText nothing(g_textNothing); ToolTip_SetWarning(tip, &nothing); }
-        tip->x = (kPacketWidth - tip->width) / 2 + chooser->copying->x;
-        tip->y = chooser->copying->y - tip->height;
+        tip->x = (kPacketWidth - tip->width) / 2 + chooser->copying->place.x;
+        tip->y = chooser->copying->place.y - tip->height;
         tip->shown = true;
         return;
     }

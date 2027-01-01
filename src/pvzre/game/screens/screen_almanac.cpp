@@ -1,4 +1,5 @@
 // The almanac: which cards are there, what the pointer is over, the plant and zombie shown (re/almanac.md).
+#include "framework/widgets/widget_records.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
@@ -53,7 +54,7 @@ bool SeenEnough(const Player* player, ZombieKind kind) { return player->level > 
 
 // Whether a zombie's card has its name and words.
 bool Almanac_ZombieReadable(AlmanacScreen* almanac, ZombieKind kind) {
-    const Player* const player = almanac->app->player;
+    const Player* const player = almanac->ownApp->player;
     const int from = g_zombieRows[static_cast<int>(kind)].firstLevel;
     if (kind == ZombieKind::Yeti) {
         if (!HasFinished(player) || (player->finished < 2 && player->level < g_zombieRows[static_cast<int>(ZombieKind::Yeti)].firstLevel)) return false;
@@ -65,7 +66,7 @@ REPLACE(0x4054C0, 0, Almanac_ZombieReadable, eax, ecx)
 
 // Whether a zombie has a card at all.
 bool Almanac_ZombieKnown(AlmanacScreen* almanac, ZombieKind kind) {
-    App* const app = almanac->app;
+    App* const app = almanac->ownApp;
     const Player* const player = app->player;
     if (App_IsTrial(app) && kind > ZombieKind::Snorkel) return false;
     if (kind == ZombieKind::Yeti) return HasFinished(player) || SeenEnough(player, kind);
@@ -77,14 +78,14 @@ bool Almanac_ZombieKnown(AlmanacScreen* almanac, ZombieKind kind) {
 REPLACE(0x4053C0, 0, Almanac_ZombieKnown, eax, edi)
 
 int Almanac_PlantAt(AlmanacScreen* almanac, int x, int y) {
-    if (!almanac->works || almanac->page != kPlants) return kNone;
-    for (int kind = 0; kind < kPlantCards; ++kind) if (HasPlant(almanac->app, kind) && Inside(PlantCard(kind), x, y)) return kind;
+    if (!almanac->takesMouse || almanac->page != kPlants) return kNone;
+    for (int kind = 0; kind < kPlantCards; ++kind) if (HasPlant(almanac->ownApp, kind) && Inside(PlantCard(kind), x, y)) return kind;
     return kNone;
 }
 REPLACE(0x4052F0, 8, Almanac_PlantAt, ebx, s0, s1)
 
 int Almanac_ZombieAt(AlmanacScreen* almanac, int x, int y) {
-    if (!almanac->works || almanac->page != kZombies) return kNone;
+    if (!almanac->takesMouse || almanac->page != kZombies) return kNone;
     for (int kind = 0; kind < kZombieCards; ++kind) if (Almanac_ZombieKnown(almanac, static_cast<ZombieKind>(kind)) && Inside(ZombieCard(kind), x, y)) return kind;
     return kNone;
 }
@@ -113,14 +114,14 @@ void Almanac_MakePlantPicture(AlmanacScreen* almanac) {
     if (kind == PlantKind::CoffeeBean) y += 20;
     if (kind == PlantKind::GraveBuster) y += 55;
     NewPlant(almanac, kind, kind == PlantKind::CobCannon ? 538 : 578, y);
-    almanac->wordsPlaced = false;
+    almanac->card.placed = false;
 }
 REPLACE_VOID(0x4027E0, 0, Almanac_MakePlantPicture, esi)
 
 void Almanac_MakeZombiePicture(AlmanacScreen* almanac) {
     Almanac_FreePictures(almanac);
     NewZombie(almanac, almanac->zombie, 559, 175);
-    almanac->wordsPlaced = false;
+    almanac->card.placed = false;
 }
 REPLACE_VOID(0x4035A0, 0, Almanac_MakeZombiePicture, esi)
 
@@ -136,7 +137,7 @@ void Almanac_MakePictures(AlmanacScreen* almanac, int page) {
         almanac->zombies->hidden = false;
         CallVirtual<void>(almanac->slider, kWidgetShow, 0);  // not shown
         SlideTo(almanac->slider, 0);
-        almanac->scroll = 0;
+        almanac->card.scroll = 0;
         return;
     }
     if (almanac->page == kPlants) Almanac_MakePlantPicture(almanac);
@@ -167,42 +168,42 @@ void AlmanacScreen_MouseUp(AlmanacScreen* almanac, int x, int y, int clicks) {
     static_cast<void>(clicks);
     if (Clicked(almanac->plants)) Almanac_MakePictures(almanac, kPlants);
     else if (Clicked(almanac->zombies)) Almanac_MakePictures(almanac, kZombies);
-    else if (Clicked(almanac->close)) App_CloseAlmanac(almanac->app);
+    else if (Clicked(almanac->close)) App_CloseAlmanac(almanac->ownApp);
     else if (Clicked(almanac->index)) Almanac_MakePictures(almanac, kIndex);
 }
 REPLACE_VOID(0x4055E0, 12, AlmanacScreen_MouseUp, ecx, s0, s1, s2)
 
 void AlmanacScreen_MouseDown(AlmanacScreen* almanac, int x, int y, int clicks) {
     static_cast<void>(clicks);
-    if (Clicked(almanac->plants) || Clicked(almanac->close) || Clicked(almanac->index)) PlaySample(almanac->app, g_soundTap);
-    if (Clicked(almanac->zombies)) PlaySample(almanac->app, g_soundAlmanacZombies);
+    if (Clicked(almanac->plants) || Clicked(almanac->close) || Clicked(almanac->index)) PlaySample(almanac->ownApp, g_soundTap);
+    if (Clicked(almanac->zombies)) PlaySample(almanac->ownApp, g_soundAlmanacZombies);
     const int plant = Almanac_PlantAt(almanac, x, y);
     if (plant != kNone && plant != static_cast<int>(almanac->plant)) {
         almanac->plant = static_cast<PlantKind>(plant);
         Almanac_MakePlantPicture(almanac);
-        PlaySample(almanac->app, g_soundTap);
+        PlaySample(almanac->ownApp, g_soundTap);
     }
     const int zombie = Almanac_ZombieAt(almanac, x, y);
     if (zombie != kNone && zombie != static_cast<int>(almanac->zombie)) {
         almanac->zombie = static_cast<ZombieKind>(zombie);
         Almanac_MakeZombiePicture(almanac);
-        PlaySample(almanac->app, g_soundTap);
+        PlaySample(almanac->ownApp, g_soundTap);
     }
 }
 REPLACE_VOID(0x4056A0, 12, AlmanacScreen_MouseDown, ecx, s0, s1, s2)
 
 void AlmanacScreen_MouseWheel(AlmanacScreen* almanac, int turned) {
-    const Keys* const keys = almanac->app->keys;
+    const WidgetManager* const keys = almanac->ownApp->windows;
     AlmanacSlider* const slider = almanac->slider;
-    const Rect& words = almanac->words;
-    if (!slider->shown || !Inside({words.x, words.y, words.width, words.height}, keys->pointerX, keys->pointerY)) return;
+    const Rect& words = almanac->card.words;
+    if (!slider->visible || !Inside({words.x, words.y, words.width, words.height}, keys->mouseX, keys->mouseY)) return;
     if (turned > 0) SlideTo(slider, slider->value - 5);
     else if (turned < 0) SlideTo(slider, slider->value + 5);
 }
 REPLACE_VOID(0x4057D0, 4, AlmanacScreen_MouseWheel, ecx, s0)
 
 void AlmanacScreen_Update(AlmanacScreen* almanac) {
-    App* const app = almanac->app;
+    App* const app = almanac->ownApp;
     Button* const buttons[] = {almanac->close, almanac->index, almanac->plants, almanac->zombies};
     for (Button* const button : buttons) Button_UpdateMouse(button);
     if (almanac->shownPlant) Plant_Update(almanac->shownPlant);
@@ -211,7 +212,7 @@ void AlmanacScreen_Update(AlmanacScreen* almanac) {
         if (!zombie) break;
         Zombie_Update(zombie);
     }
-    const int x = app->keys->pointerX, y = app->keys->pointerY;
+    const int x = app->windows->mouseX, y = app->windows->mouseY;
     const int plant = Almanac_PlantAt(almanac, x, y), zombie = Almanac_ZombieAt(almanac, x, y);
     bool hand = plant != kNone || zombie != kNone;
     for (Button* const button : buttons) hand = hand || Clicked(button);
@@ -222,9 +223,9 @@ void AlmanacScreen_Update(AlmanacScreen* almanac) {
 REPLACE_VOID(0x403C50, 0, AlmanacScreen_Update, ecx)
 
 int AlmanacSlider_TrackLength(AlmanacSlider* slider) {
-    const int length = slider->lying ? slider->width : slider->height;
+    const int length = slider->lying ? slider->place.width : slider->place.height;
     if (slider->buttonLength > 0) return length - 2 * slider->buttonLength;
-    return slider->less ? length - 2 * FieldAt<int>(slider->less, 0x48) : length;
+    return slider->less ? length - 2 * slider->less->place.width : length;
 }
 REPLACE(0x43D5D0, 0, AlmanacSlider_TrackLength, ecx)
 

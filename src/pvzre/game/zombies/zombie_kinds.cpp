@@ -62,7 +62,7 @@ void Zombie_UpdateNewspaper(Zombie* zombie) {
     zombie->state = ZombieState::PaperAngry;
     if (Board_CountZombies(zombie->board) <= 10 && zombie->hasHead) PlayVaried(zombie->app, kSoundPaperRarrgh);
     Zombie_ChooseWalkAnimation(zombie, 20);
-    TrackOf(a, "anim_head1").picture = PictureOf(Picture::PaperMadhead);
+    TrackOf(a, "anim_head1").picture = PictureOf(PictureName::PaperMadhead);
 }
 REPLACE_VOID(0x53A4E0, 4, Zombie_UpdateNewspaper, s0)
 

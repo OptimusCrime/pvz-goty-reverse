@@ -56,7 +56,7 @@ void Reanim_Initialise(Animation* animation, AnimationData* data, float x, float
     animation->rate = data->rate;
     animation->lastTime = -1;
     if (data->trackCount == 0) { animation->frameCount = 0; return; }
-    animation->frameCount = static_cast<TrackData*>(data->tracks)[0].frameCount;
+    animation->frameCount = data->tracks[0].frameCount;
     const int size = data->trackCount * static_cast<int>(sizeof(AnimationTrack));
     BlockPool* blocks = BlockPool_OfSize(size);
     ++blocks->used;
@@ -133,7 +133,7 @@ void Reanim_FreeDefinition(AnimationData* data) {
         data->atlas = nullptr;
     }
     for (int i = 0; i < data->trackCount; ++i) {  // frames after one another share their text: only the first gives it back
-        const TrackData& track = static_cast<TrackData*>(data->tracks)[i];
+        const TrackData& track = data->tracks[i];
         const char* last = nullptr;
         for (int n = 0; n < track.frameCount; ++n) {
             const char*& text = track.frames[n].text;

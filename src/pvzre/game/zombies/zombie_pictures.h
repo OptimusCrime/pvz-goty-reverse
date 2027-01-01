@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace pvzre {
-enum class Picture : std::uint32_t {
+enum class PictureName : std::uint32_t {
     BackupInnerarmHand = 0x72F3AC, BackupOuterarmUpper2 = 0x72F8E0, Backupdancerhead = 0x72F438, BalloonOuterarmUpper2 = 0x72F78C, Blank = 0x72F3F4, Bobsled1 = 0x72EED8,
     Bobsled2 = 0x72F678, Bobsled3 = 0x72F7A4, Bobsled4 = 0x72F5D4, BobsledInside = 0x72F4BC, BobsledOuterarmHand = 0x72F628, BobsledOuterarmUpper2 = 0x72F76C,
     Bobsledhead = 0x72F3DC, BossEyeglowBlue = 0x72F540, BossFootDamage1 = 0x72F7A8, BossFootDamage2 = 0x72EF14, BossHeadDamage1 = 0x72F7C0, BossHeadDamage2 = 0x72EBBC,
@@ -27,5 +27,5 @@ enum class Picture : std::uint32_t {
     WallnutCracked2 = 0x72F078, WhitewaterShadow = 0x72EF60, YetiOuterarmHand = 0x72F2E4, YetiOuterarmUpper2 = 0x72ED48, Yetihead = 0x72EE08, Zamboni1Damage1 = 0x72EDA4,
     Zamboni1Damage2 = 0x72F494, Zamboni2Damage1 = 0x72EDF4, Zamboni2Damage2 = 0x72EC34,
 };
-inline void* PictureOf(Picture picture) { return GameVariable<void*>(static_cast<std::uint32_t>(picture)); }
+inline void* PictureOf(PictureName picture) { return GameVariable<void*>(static_cast<std::uint32_t>(picture)); }
 }  // namespace pvzre

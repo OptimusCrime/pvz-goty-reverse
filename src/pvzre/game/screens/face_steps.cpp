@@ -15,7 +15,7 @@ constexpr Point kFinishAt{420, 447}, kFinishSlidFrom{420, 445}, kFinishSlidTo{13
 constexpr int kMostFaces = 100;
 constexpr GameTextAt g_nothing{0x6EB2E8};
 
-void Update(StoneButton* button) { Button_UpdateMouse(reinterpret_cast<Button*>(button)); }
+void Update(Button* button) { Button_UpdateMouse(button); }
 void ToStep(Zombatar* screen, int step) {
     screen->step = step;
     Zombatar_SetStep(screen, step);
@@ -33,9 +33,9 @@ void SlideFinish(Zombatar* screen, const Point& from, const Point& to) {
 void DisableMaking(Zombatar* screen, bool disabled) {
     Disable(screen->pageBefore, disabled);
     Disable(screen->pageAfter, disabled);
-    for (StoneButton* tab : screen->tabs) Disable(tab, disabled);
+    for (Button* tab : screen->tabs) Disable(tab, disabled);
 }
-bool Hit(const StoneButton* button) { return button->pointed && !button->disabled && !button->hidden; }
+bool Hit(const Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 void Press(Zombatar* screen, int button) {
     constexpr int kButtonReleased = 0x118;
     CallVirtual<void>(screen, kButtonReleased, button);
@@ -52,7 +52,7 @@ void Zombatar_Update(Zombatar* screen) {
         case kMakeFace:
             Update(screen->pageBefore);
             Update(screen->pageAfter);
-            for (StoneButton* tab : screen->tabs) Update(tab);
+            for (Button* tab : screen->tabs) Update(tab);
             Tell(screen->colours, slot::Update);
             Update(screen->finish);
             Update(screen->look);
@@ -91,7 +91,7 @@ void Zombatar_SetStep(Zombatar* screen, int step) {
     switch (step) {
         case kMakeFace:
             DisableMaking(screen, false);
-            for (StoneButton* button : {screen->back, screen->newFace, screen->faceAfter, screen->faceBefore}) Disable(button, true);
+            for (Button* button : {screen->back, screen->newFace, screen->faceAfter, screen->faceBefore}) Disable(button, true);
             Disable(screen->finish, false);
             Disable(screen->look, FacesMade(screen->app) <= 0);
             return Add(screen, screen->colours);
@@ -120,8 +120,8 @@ void Zombatar_SetStep(Zombatar* screen, int step) {
 REPLACE_VOID(0x534690, 0, Zombatar_SetStep, esi, eax)
 
 void Zombatar_ShowFirstPage(void* faces) {
-    Zombatar* const screen = FieldAt<Zombatar*>(faces, 0x19C);
-    ToStep(screen, FacesMade(FieldAt<App*>(faces, 0x18C)) > 0 ? kShowFaces : kMakeFace);
+    Zombatar* const screen = static_cast<ZombatarDialog*>(faces)->screen;
+    ToStep(screen, FacesMade(static_cast<ZombatarDialog*>(faces)->app) > 0 ? kShowFaces : kMakeFace);
 }
 REPLACE_VOID(0x535FF0, 0, Zombatar_ShowFirstPage, eax)
 
@@ -275,7 +275,7 @@ void Zombatar_ButtonReleased(Zombatar* screen, int button) {
 REPLACE_VOID(0x532F30, 4, Zombatar_ButtonReleased, ecx, s0)
 
 namespace {
-struct Pressed { StoneButton* button; int says; };
+struct Pressed { Button* button; int says; };
 bool PressFirstHit(Zombatar* screen, std::initializer_list<Pressed> buttons) {
     for (const Pressed& one : buttons) {
         if (!Hit(one.button)) continue;
@@ -297,7 +297,7 @@ void AskToDelete(App* app) {
 }  // namespace
 
 void Zombatar_MouseUp(Zombatar* screen, int x, int y, int) {
-    StoneButton* const* const tabs = screen->tabs;
+    Button* const* const tabs = screen->tabs;
     if (screen->step == kShowFaces) {
         if (!PressFirstHit(screen, {{screen->newFace, kNewFace}, {screen->faceAfter, kFaceAfter}, {screen->faceBefore, kFaceBefore}}) && screen->nameHeld) AskToDelete(screen->app);
     } else if (screen->step == kQuestion) {

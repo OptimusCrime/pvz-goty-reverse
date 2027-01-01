@@ -134,7 +134,7 @@ REPLACE(0x5DF120, 4, SexyAppBase_CreateMusicInterface, ecx, s0)
 // True when the key was one of these.
 bool SexyAppBase_DebugKey(Program* program, int key) {
     enum Key : int { kShift = 0x10, kF2 = 0x71, kF3 = 0x72, kF8 = 0x77, kF10 = 0x79, kF11 = 0x7A };
-    const bool shift = program->windows->keysDown[kShift];
+    const bool shift = program->windows->keys[kShift];
     switch (key) {
         case kF3: SwitchNumbers(program, shift); return false;
         case kF8:

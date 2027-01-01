@@ -16,7 +16,7 @@ void Empty(PlayerMap* map) {
     head->parent = head->left = head->right = head;
     map->size = 0;
 }
-void SetName(Player* player, const Text* name) { String_AssignPart(reinterpret_cast<Text*>(player), name, 0, -1); }
+void SetName(Player* player, const Text* name) { String_AssignPart(&player->name, name, 0, -1); }
 PlayerPut Put(PlayerMap* map, const Text* name, const Player* player) {
     PlayerPut result;
     const OwnPair pair(name, player);
@@ -189,7 +189,7 @@ void PlayerList_Sync(PlayerList* list, PlayerFile* file) {
         Player_SyncSummary(&player, file);
         if (static_cast<std::uint32_t>(player.lastUse) > lastUse) lastUse = player.lastUse;
         if (static_cast<std::uint32_t>(player.number) > lastNumber) lastNumber = player.number;
-        Player_Assign(PlayerList_FindOrAdd(&list->map, player.Name()), &player);
+        Player_Assign(PlayerList_FindOrAdd(&list->map, &player.name), &player);
     }
     list->nextNumber = lastNumber + 1;
     list->nextUse = lastUse + 1;

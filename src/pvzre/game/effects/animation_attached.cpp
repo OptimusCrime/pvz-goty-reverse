@@ -164,7 +164,7 @@ void Attachment_SetMatrix(Attachment* attachment, const float* matrix) {
     const auto of = [&](const AttachedPart& part) { MultiplyStepwise(m, matrix, part.matrix); };
     EachPart(attachment,
         [&](Particles& p, AttachedPart& part) { of(part); ParticleSystem_SetPosition(&p, m[2], m[5]); },
-        [&](Trail& t, AttachedPart& part) { of(part); t.shiftX = m[2]; t.shiftY = m[5]; },
+        [&](Trail& t, AttachedPart& part) { of(part); t.shift = {m[2], m[5]}; },
         [&](Animation& a, AttachedPart& part) { of(part); std::memcpy(a.matrix, m, sizeof m); },
         [&](Attachment& n, AttachedPart& part) { of(part); Attachment_SetMatrix(&n, m); });
 }

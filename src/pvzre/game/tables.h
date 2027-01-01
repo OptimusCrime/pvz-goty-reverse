@@ -6,6 +6,7 @@
 #include "game/records.h"
 
 namespace pvzre {
+struct Picture;
 struct ZombieRow { ZombieKind type; int animation; int points; int firstLevel; int firstWave; int weight; const char* name; };
 struct PlantRow { PlantKind type; void* picture; int animation; int packet; int cost; int recharge; int shoots; int interval; const char* name; };
 struct ShotRow { ShotKind type; int pictureRow; int damage; };
@@ -319,15 +320,15 @@ inline constexpr GameTextAt g_headingLocked{0x6EEBFC};
 inline constexpr GameTextAt g_textPuzzlesLocked{0x6EEC0C};
 inline constexpr GameTextAt g_textGamesLocked{0x6EEBE0};
 inline constexpr GameTextAt g_textSurvivalLocked{0x6EEC24};
-inline void*& g_menuGamesLit = GameVariable<void*>(0x72F284);
-inline void*& g_menuPuzzlesLit = GameVariable<void*>(0x72EBE0);
-inline void*& g_menuSurvivalLit = GameVariable<void*>(0x72ED90);
+inline Picture*& g_menuGamesLit = GameVariable<Picture*>(0x72F284);
+inline Picture*& g_menuPuzzlesLit = GameVariable<Picture*>(0x72EBE0);
+inline Picture*& g_menuSurvivalLit = GameVariable<Picture*>(0x72ED90);
 inline void*& g_menuAlmanacShadow = GameVariable<void*>(0x72F75C);
 inline void*& g_menuKeyShadow = GameVariable<void*>(0x72EE98);
-inline void*& g_menuStartPicture = GameVariable<void*>(0x72F8C0);
-inline void*& g_menuStartLit = GameVariable<void*>(0x72EF64);
-inline void*& g_menuAdventurePicture = GameVariable<void*>(0x72F814);
-inline void*& g_menuAdventureLit = GameVariable<void*>(0x72F744);
+inline Picture*& g_menuStartPicture = GameVariable<Picture*>(0x72F8C0);
+inline Picture*& g_menuStartLit = GameVariable<Picture*>(0x72EF64);
+inline Picture*& g_menuAdventurePicture = GameVariable<Picture*>(0x72F814);
+inline Picture*& g_menuAdventureLit = GameVariable<Picture*>(0x72F744);
 inline void*& g_menuSignPlayerDown = GameVariable<void*>(0x72F348);
 inline void*& g_menuSignMakerDown = GameVariable<void*>(0x72EFCC);
 inline int& g_soundLaugh = GameVariable<int>(0x72ECE8);

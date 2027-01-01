@@ -28,9 +28,9 @@ float LengthOf(const Point& way) {
 }  // namespace
 
 // A new place counts only when it is far enough from the last one. The newest stay.
-void Trail_AddPoint(TrailRecord* trail, float x, float y) {
+void Trail_AddPoint(Trail* trail, float x, float y) {
     const TrailKind& kind = *trail->kind;
-    const int most = std::clamp(kind.mostPoints, kFewestPoints, kMostPoints);
+    const int most = std::clamp(kind.mostPoints, kFewestPoints, Trail::kMostPoints);
     if (trail->count > 0 && kind.leastDistance > LengthOf(Way({x, y}, trail->points[trail->count - 1]))) return;
     if (trail->count == most) {
         std::copy(trail->points + 1, trail->points + most, trail->points);
@@ -41,7 +41,7 @@ void Trail_AddPoint(TrailRecord* trail, float x, float y) {
 }
 REPLACE_VOID(0x52A360, 8, Trail_AddPoint, esi, s0, s1)
 
-void Trail_Update(TrailRecord* trail) {
+void Trail_Update(Trail* trail) {
     if (++trail->age < trail->duration) return;
     if (trail->kind->flags & kTrailLoops) trail->age = 0;
     else trail->gone = true;
@@ -49,7 +49,7 @@ void Trail_Update(TrailRecord* trail) {
 REPLACE_VOID(0x52A430, 0, Trail_Update, eax)
 
 // Which way the edge lies from a place: across the way at both ends, half between the two directions elsewhere. False where that is no direction.
-bool Trail_NormalAt(const TrailRecord* trail, int number, Point* result) {
+bool Trail_NormalAt(const Trail* trail, int number, Point* result) {
     const Point* const at = &trail->points[number];
     Point edge;
     if (number == 0) edge = Across(Way(at[0], at[1]));
@@ -71,7 +71,7 @@ REPLACE(0x52A470, 0, Trail_NormalAt, ecx, eax, esi)
 namespace {
 // Both edges of the band at one place, and how it looks there.
 struct Edge { Point left, right; float along; std::uint32_t colour; };
-Edge EdgeAt(const TrailRecord& trail, const Point& place, const Point& normal, float along, float time) {
+Edge EdgeAt(const Trail& trail, const Point& place, const Point& normal, float along, float time) {
     const TrailKind& kind = *trail.kind;
     const float ofLength = FloatTrack_Value(&kind.widthOverLength, along, trail.widthOverLengthChance), ofTime = FloatTrack_Value(&kind.widthOverTime, time, trail.widthOverTimeChance);
     const float alphaOfLength = FloatTrack_Value(&kind.alphaOverLength, along, trail.alphaOverLengthChance), alphaOfTime = FloatTrack_Value(&kind.alphaOverTime, time, trail.alphaOverTimeChance);
@@ -83,10 +83,10 @@ Edge EdgeAt(const TrailRecord& trail, const Point& place, const Point& normal, f
 }  // namespace
 
 // From two places on. The picture is stretched once over the whole length.
-void Trail_Draw(TrailRecord* trail, Graphics* g) {
+void Trail_Draw(Trail* trail, Graphics* g) {
     if (trail->gone || trail->count < 2) return;
     const float time = static_cast<float>(static_cast<double>(trail->age) / (trail->duration - 1));
-    Corner triangles[kTrianglesPerPiece * (kMostPoints - 1)][3] = {};
+    Corner triangles[kTrianglesPerPiece * (Trail::kMostPoints - 1)][3] = {};
     const int pieces = trail->count - 1;
     const float length = static_cast<float>(pieces);
     Point last{0, 0};

@@ -3,6 +3,7 @@
 #pragma once
 #include <cstdint>
 
+#include "framework/graphics/picture_record.h"
 #include "framework/texts.h"
 #include "game/records.h"
 
@@ -24,7 +25,7 @@ struct Graphics;
 struct Image;
 struct ImageFont;
 struct Matrix3;
-struct PixelImage;
+using PixelImage = MemoryPicture;
 struct Point;
 struct PointF;
 struct SharedImage;

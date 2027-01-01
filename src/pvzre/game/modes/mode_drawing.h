@@ -1,15 +1,16 @@
 #pragma once
 // What the drawing of the modes, the garden and the animations calls that is still the original's (re/drawing.md, re/framework_drawing.md).
+#include "framework/graphics/picture_record.h"
 #include "game/effects/effects.h"
 #include "framework/graphics/drawing.h"
 #include "game/modes/mode_shared.h"
 
 namespace pvzre {  // written elsewhere
-struct Graphics; namespace effects { struct TrailRecord; void Trail_Draw(TrailRecord* trail, Graphics* g); }
+struct Graphics; struct Trail; namespace effects { void Trail_Draw(Trail* trail, Graphics* g); }
 }  // namespace pvzre
 
 namespace pvzre {
-struct Image { char head[0x24]; int width, height; };
+using graphics::Image;
 void Graphics_SetColorizeImages(Graphics* g, bool colorize);
 void Graphics_SetColor(Graphics* g, const Colour* colour);
 void Graphics_Destruct(Graphics* g);
@@ -21,7 +22,7 @@ void Matrix_FromScaleAngle(float* matrix, float x, float y, float angle, float s
 void Reanim_Draw(Animation* animation, Graphics* g, int group);
 void Reanim_DrawAll(Animation* animation, Graphics* g);
 void Attachment_DrawAll(Attachment* attachment, Graphics* g, bool partHidden);
-inline void Trail_Draw(Trail* trail, Graphics* g) { return Same<void>(static_cast<void (*)(effects::TrailRecord*, Graphics*)>(pvzre::effects::Trail_Draw), trail, g); }
+using effects::Trail_Draw;
 Colour* Colour_Flash(Colour* result, int period, int now);
 void PlantImage_Draw(Graphics* g, PlantKind type, float x, float y, PlantKind copied, int look);
 float Plant_DrawOffset(Plant* maybePlant, PlantKind type, Board* maybeBoard, int column, int row);

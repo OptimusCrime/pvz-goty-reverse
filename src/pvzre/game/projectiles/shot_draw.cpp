@@ -41,8 +41,8 @@ void Projectile_Draw(Projectile* shot, Graphics* g) {
             Graphics_DrawImageMirrorStretched(g, picture, &to, &part, shot->way == kFliesBack);
         } else {
             const Board* board = shot->board;
-            const float x = static_cast<float>(width * 0.5 + shot->x + board->drawnX);
-            const float y = static_cast<float>(static_cast<double>(shot->height) + shot->y + height * 0.5 + board->drawnY);
+            const float x = static_cast<float>(width * 0.5 + shot->x + board->place.x);
+            const float y = static_cast<float>(static_cast<double>(shot->height) + shot->y + height * 0.5 + board->place.y);
             float matrix[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
             Matrix_FromScaleAngle(matrix, x, y, shot->angle, look.scale, look.scale);
             constexpr int kClip = 0, kMode = 9;  // places in the page's settings

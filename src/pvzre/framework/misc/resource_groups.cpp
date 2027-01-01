@@ -5,8 +5,8 @@
 #include "framework/misc/resource_shared.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceRecord; ResourceRecord* ResourceRecord_Construct(ResourceRecord* record); }
-namespace definitions { struct ResourceRecord; void ResourceRecord_Destruct(ResourceRecord* record); }
+struct Resource; namespace definitions { Resource* ResourceRecord_Construct(Resource* record); }
+struct Resource; namespace definitions { void ResourceRecord_Destruct(Resource* record); }
 }  // namespace pvzre
 
 namespace pvzre {

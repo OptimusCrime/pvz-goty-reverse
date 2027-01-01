@@ -37,10 +37,10 @@ REPLACE_VOID(0x470AC0, 0, Player_DeleteZombatar, esi, eax)
 // As a new player; the name and number stay.
 void Player_Reset(Player* player) {
     player->level = 1;
-    Zero(player, 0x24, 0x4E);      // achievements
-    Zero(player, 0x54, 0x382);     // money, what was won, bought, seen
-    Zero(player, 0x388, 0x484C);   // the garden, the number of made faces
-    Zero(player, 0x646C, 0x6481);  // the small games
+    Zero(player, offsetof(Player, achievements), offsetof(Player, achievementsNew) + 21);  // achievements
+    Zero(player, offsetof(Player, money), offsetof(Player, unused381) + 1);  // money, what was won, bought, seen
+    Zero(player, offsetof(Player, pots), offsetof(Player, madeFace));  // the garden, the number of made faces
+    Zero(player, offsetof(Player, gamesWon), offsetof(Player, achievementsTaken) + 1);  // the small games
 }
 REPLACE_VOID(0x470980, 0, Player_Reset, esi)
 
@@ -75,7 +75,7 @@ void App_SelectUser(App* app, bool chosen) {
         }
         if (player) {
             app->player = player;
-            CallVirtual<void>(app->keys, kWindowMarkAll);
+            CallVirtual<void>(app->windows, kWindowMarkAll);
             if (app->mainMenu) GameSelector_SyncPlayer(app->mainMenu, true);
         }
     }

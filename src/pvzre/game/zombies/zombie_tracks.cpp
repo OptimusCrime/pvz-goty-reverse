@@ -51,7 +51,7 @@ REPLACE_VOID(0x538A50, 4, Zombie_RestoreArm, esi, s0)
 void Zombie_ShowWater(Zombie* zombie, const char* track, bool on) {
     Animation* a = BodyOf(zombie);
     if (!a) return;
-    for (int i = 0; i < a->data->trackCount; ++i) if (SameName(static_cast<const TrackData*>(a->data->tracks)[i].name, track)) a->tracks[i].drawnAsWater = on;
+    for (int i = 0; i < a->data->trackCount; ++i) if (SameName(a->data->tracks[i].name, track)) a->tracks[i].drawnAsWater = on;
 }
 REPLACE_VOID(0x538AC0, 8, Zombie_ShowWater, ecx, s0, s1)
 
@@ -81,7 +81,7 @@ void Zombie_SetAnimationSpeed(Zombie* zombie) {
     }
     if (Zombie_SpeedNow(zombie) || Zombie_BobsledPosition(zombie) != -1 || zombie->type == Z::Catapult || IsOneOf(state, ZombieState::DolphinRides, ZombieState::SnorkelSwims)) return Zombie_SetSpeedOfAnimation(zombie, zombie->rate);
     if (!Reanim_HasTrack(a, "_ground")) return;
-    const TrackFrame* frames = static_cast<const TrackData*>(a->data->tracks)[Reanim_TrackNumber(a, "_ground")].frames + a->firstFrame;
+    const AnimationFrame* frames = a->data->tracks[Reanim_TrackNumber(a, "_ground")].frames + a->firstFrame;
     const float way = static_cast<float>(static_cast<double>(frames[a->frameCount - 1].x) - frames[0].x);
     if (way < kNoWay) return;
     const float perPixel = static_cast<float>(a->frameCount / static_cast<double>(way));

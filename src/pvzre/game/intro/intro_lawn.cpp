@@ -77,7 +77,7 @@ void MoveView(Intro* intro) {
         const Span up{intro->extraTime + g_introChoiceUp, intro->extraTime + g_introChoice};
         if (up.Has(intro->time)) {
             MoveTo(app->seedChooser, 0, up.At(intro->time, kChoiceBelow, 0));
-            app->seedChooser->menu->y = up.At(intro->time, -50, -10);
+            app->seedChooser->menu->place.y = up.At(intro->time, -50, -10);
             app->seedChooser->menu->hidden = false;
         }
         const Span down{intro->extraTime + g_introChoiceDown, intro->extraTime + g_introChoiceGone};
@@ -179,7 +179,7 @@ void Intro_UpdateLawn(Intro* intro) {
             if (!IsBossLevel(*app)) FadeMusic(app, 150);
         }
     } else if (lasting[kWords] == 0 && intro->time == words - 2000 && !IsBossLevel(*app)) FadeMusic(app, 200);
-    CallVirtual<void>(FieldAt<void*>(app->seedChooser, 0x24), kWindowToFront, app->seedChooser);  // the choice stays in front of everything
+    CallVirtual<void>(app->seedChooser->parent, kWindowToFront, app->seedChooser);  // the choice stays in front of everything
 }
 REPLACE_VOID(0x43FD50, 4, Intro_UpdateLawn, s0)
 

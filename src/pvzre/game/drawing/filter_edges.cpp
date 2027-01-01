@@ -5,7 +5,7 @@
 
 namespace pvzre {
 // The mean colour, without opacity, of those around a pixel that are not clear.
-std::uint32_t Image_AverageNeighbours(PixelImage* image, const std::uint32_t* pixel, int x, int y) {
+std::uint32_t Image_AverageNeighbours(MemoryPicture* image, const std::uint32_t* pixel, int x, int y) {
     constexpr std::uint32_t kOpacity = 0xFF000000;
     int red = 0, green = 0, blue = 0, count = 0;
     const auto take = [&](int right, int down) {
@@ -41,14 +41,14 @@ constexpr int kReadPixels = 0x68;
 
 // Clear pixels take the colour of their neighbours, so that a picture drawn smaller or larger has no dark edge.
 void Image_FillEdges(void* picture) {
-    PixelImage* const image = static_cast<PixelImage*>(picture);
-    if (!image->pixels) return;
+    MemoryPicture* const image = static_cast<MemoryPicture*>(picture);
+    if (!image->bits) return;
     CallVirtual<void>(image, kReadPixels);
-    if (!image->hasAlpha) return;
+    if (!image->hasClearPixels) return;
     StopWatch watch;
     StopWatch_Construct(&watch);
     StopWatch_Start(&watch);
-    std::uint32_t* pixel = image->pixels;
+    std::uint32_t* pixel = image->bits;
     for (int y = 0; y < image->height; ++y)
         for (int x = 0; x < image->width; ++x, ++pixel)
             if (!(*pixel & 0xFF000000)) *pixel = Image_AverageNeighbours(image, pixel, x, y);

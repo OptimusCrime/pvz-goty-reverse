@@ -143,7 +143,7 @@ void SeedChooser_UpdatePointer(SeedChooser* chooser) {
         if (packet.state == static_cast<int>(PacketPlace::InBank) && packet.davesChoice) plant = PlantKind::None;
     }
     bool hand = false;
-    if (chooser->works && chooser->state != kLooksAtLawn) {
+    if (chooser->takesMouse && chooser->state != kLooksAtLawn) {
         if (plant != PlantKind::None) hand = app->mode != Mode::LastStand || !Seed_NotForNow(plant);
         else for (const Button* const button : {chooser->random, chooser->showLawn, chooser->almanac, chooser->copying, chooser->store, chooser->menu, chooser->start}) hand = hand || Usable(button);
     }

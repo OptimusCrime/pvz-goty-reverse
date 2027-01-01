@@ -1,4 +1,5 @@
 // The main menu for the present player: what is open, the trophy, and the achievements that follow from the record (re/screens_detail.md).
+#include "framework/widgets/widget_records.h"
 #include "game/object_calls.h"
 #include "game/screens/menu_shared.h"
 
@@ -16,22 +17,22 @@ enum { kPictureColour = 5, kLeaves = 82, kLeavesOrder = 400000, kAlmanacLevel = 
 enum Achieved { kAdventure = 0, kAllTrophies = 1, kAllUpgrades = 6, kSecondAdventure = 10, kTallTree = 18 };
 const Colour kDark = {128, 128, 128, 255};
 
-void Open(MenuButton* button, bool open) {
+void Open(PictureButton* button, bool open) {
     button->disabled = !open;
     button->visible = open;
 }
-void ShowStone(MenuButton* button, void* lit, bool locked) {
+void ShowStone(PictureButton* button, Picture* lit, bool locked) {
     button->pictureOver = button->pictureDown = lit;
     CallVirtual<void>(button, kWidgetSetColour, kPictureColour, locked ? &kDark : &g_white);
 }
-void ColourTrack(AnimationTrack& track, MenuButton* button) {
+void ColourTrack(AnimationTrack& track, PictureButton* button) {
     const int* const colour = CallVirtual<const int*>(button, kWidgetColour, kPictureColour);
     for (int part = 0; part < 4; ++part) track.colour[part] = colour[part];
 }
 void Slide(MainMenu* menu, int x, int y) {
     menu->slideTime = kMenuSlide;
-    menu->slideFromX = menu->x;
-    menu->slideFromY = menu->y;
+    menu->slideFromX = menu->place.x;
+    menu->slideFromY = menu->place.y;
     menu->slideToX = x;
     menu->slideToY = y;
 }
@@ -134,7 +135,7 @@ void GameSelector_ShowTrophyToolTip(MainMenu* menu) {
         tip->y = y;
     };
     const auto overTrophy = [&] {
-        const int x = app->keys->pointerX, y = app->keys->pointerY;
+        const int x = app->windows->mouseX, y = app->windows->mouseY;
         return x >= 50 && x < 135 && y >= 250 && y < 475;
     };
     if (menu->hasTrophy && overTrophy()) {
@@ -179,7 +180,7 @@ REPLACE_VOID(0x451AE0, 0, GameSelector_SlideRight, eax)
 
 // Down to the achievements.
 void GameSelector_SlideBack(MainMenu* menu) {
-    Slide(menu, -800, -FieldAt<int>(menu->app, 0xC4));
+    Slide(menu, -800, -menu->app->height);
     ToFront(menu, menu->achievementsPage);
 }
 REPLACE_VOID(0x451B20, 0, GameSelector_SlideBack, eax)

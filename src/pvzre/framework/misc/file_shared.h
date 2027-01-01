@@ -4,13 +4,11 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "framework/basic_records.h"
+
 namespace pvzre {
 namespace misc {
-// A growing row of the library.
-template <class T> struct Row {
-    void* owner; int unused[2]; T* first; T* behind; T* room;
-    int Count() const { return static_cast<int>(behind - first); }
-};
+using pvzre::Row;
 using Bytes = Row<std::uint8_t>;
 
 // A letter of UTF-8 put together byte by byte.

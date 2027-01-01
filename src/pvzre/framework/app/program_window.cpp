@@ -101,7 +101,7 @@ void SizeChanged(Program* program, void* window, std::uintptr_t how) {
     if (how != kRestored || !program->keepsShape) return;
     const Rectangle inner = ClientRectangle(window);
     Device_MakeDrawSurface(program->device, inner.right, inner.bottom);
-    program->windows->area = program->device->area;
+    program->windows->window = program->device->area;
     Call<int>(kPaintAgain, window, 0, 0);
 }
 

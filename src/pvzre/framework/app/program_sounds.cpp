@@ -14,13 +14,13 @@ void SetBothAgain(Program* program) {
 }  // namespace
 
 void SexyAppBase_PlaySample(Program* program, int number) {
-    if (!program->sounds) return;
-    if (void* const played = CallVirtual<void*>(program->sounds, sounds::Voice, number)) CallVirtual<bool>(played, voice::Play, 0, 1);
+    if (!program->soundOutput) return;
+    if (void* const played = CallVirtual<void*>(program->soundOutput, sounds::Voice, number)) CallVirtual<bool>(played, voice::Play, 0, 1);
 }
 REPLACE_VOID(0x5E0890, 4, SexyAppBase_PlaySample, ecx, s0)
 void SexyAppBase_PlaySamplePanned(Program* program, int number, int pan) {
-    if (!program->sounds) return;
-    void* const played = CallVirtual<void*>(program->sounds, sounds::Voice, number);
+    if (!program->soundOutput) return;
+    void* const played = CallVirtual<void*>(program->soundOutput, sounds::Voice, number);
     if (!played) return;
     CallVirtual<void>(played, voice::SetPan, pan);
     CallVirtual<bool>(played, voice::Play, 0, 1);
@@ -48,21 +48,21 @@ double SexyAppBase_GetMusicVolume(Program* program) { return program->musicVolum
 REPLACE(0x5E0A90, 0, SexyAppBase_GetMusicVolume, ecx)
 void SexyAppBase_SetMusicVolume(Program* program, double volume) {
     program->musicVolume = volume;
-    if (program->music) CallVirtual<void>(program->music, kSetMusicVolume, program->muted > 0 ? 0.0 : program->musicVolume);
+    if (program->musicOutput) CallVirtual<void>(program->musicOutput, kSetMusicVolume, program->muted > 0 ? 0.0 : program->musicVolume);
 }
 REPLACE_VOID(0x5E0AB0, 8, SexyAppBase_SetMusicVolume, ecx, s0, s1)
 double SexyAppBase_GetSfxVolume(Program* program) { return program->soundVolume; }
 REPLACE(0x5E0B20, 0, SexyAppBase_GetSfxVolume, ecx)
 void SexyAppBase_SetSfxVolume(Program* program, double volume) {
     program->soundVolume = volume;
-    if (program->sounds) CallVirtual<void>(program->sounds, sounds::SetVolume, program->muted > 0 ? 0.0 : program->soundVolume);
+    if (program->soundOutput) CallVirtual<void>(program->soundOutput, sounds::SetVolume, program->muted > 0 ? 0.0 : program->soundVolume);
 }
 REPLACE_VOID(0x5E0B40, 8, SexyAppBase_SetSfxVolume, ecx, s0, s1)
-double SexyAppBase_GetMasterVolume(Program* program) { return CallVirtual<double>(program->sounds, sounds::MasterVolume); }
+double SexyAppBase_GetMasterVolume(Program* program) { return CallVirtual<double>(program->soundOutput, sounds::MasterVolume); }
 REPLACE(0x5E0BB0, 0, SexyAppBase_GetMasterVolume, ecx)
 void SexyAppBase_SetMasterVolume(Program* program, double volume) {
     program->soundVolume = volume;  // slip of the original: it forgets the loudness of the sounds
-    CallVirtual<void>(program->sounds, sounds::SetMasterVolume, program->soundVolume);
+    CallVirtual<void>(program->soundOutput, sounds::SetMasterVolume, program->soundVolume);
 }
 REPLACE_VOID(0x5E0BE0, 8, SexyAppBase_SetMasterVolume, ecx, s0, s1)
 }  // namespace pvzre

@@ -7,6 +7,7 @@
 #include "framework/library.h"
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
+#include "framework/misc/properties_parser.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; void SexyAppBase_SetDouble(Program* program, const Text* name, double value);
@@ -26,14 +27,6 @@ bool XMLParser_HasFailed(XmlParser* parser);
 int XMLParser_GetLineNumber(XmlParser* parser);
 Text* XMLParser_GetErrorText(XmlParser* parser, Text* result);
 Text* XMLParser_GetFileName(XmlParser* parser, Text* result);
-struct PropertiesParser {
-    void* table;
-    std::uint8_t* program;
-    XmlParser* xml;
-    Text error;
-    bool failed;
-};
-static_assert(In32Bits(offsetof(PropertiesParser, failed) == 0x28));
 void PropertiesParser_Fail(PropertiesParser* parser, const Text* error);
 bool PropertiesParser_DoParse(PropertiesParser* parser);
 namespace {

@@ -10,10 +10,10 @@ namespace pvzre {
 void SyncPicture(void** picture, SavedFile* file);
 
 namespace {
-constexpr int kNoPicture = 0x36F, kParticleKinds = 0x6A, kTrailKinds = 1, kAnimationKinds = 0x90, kNone = -1;
+constexpr int kParticleKinds = 0x6A, kTrailKinds = 1, kAnimationKinds = 0x90, kNone = -1;
 constexpr int kParticleRow = 8, kTrailRow = 0x38, kEmitterRow = 0x164;
 
-int BytesLeft(const SavedFile* file) { return (file->bitsThere - file->bitsRead + 7) / 8; }
+int BytesLeft(const SavedFile* file) { return (file->bits - file->readAt + 7) / 8; }
 // 0 once the file has failed.
 int ReadNumber(SavedFile* file) {
     if (static_cast<std::uint32_t>(BytesLeft(file)) < sizeof(int)) file->failed = true;

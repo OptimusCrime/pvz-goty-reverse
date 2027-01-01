@@ -1,4 +1,5 @@
 // The choice of mini-games, puzzles and survival levels (re/screens_detail.md).
+#include "framework/widgets/widget_records.h"
 #include "game_data.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_screens.h"
@@ -23,9 +24,9 @@ constexpr int kRows = 72, kDark = 92, kEven = 1;
 constexpr GameTextAt g_unknownName{0x6ED8C8}, g_needsAdventure{0x6ED940};
 void* const& g_lockPicture = GameVariable<void* const>(0x72F374), * const& g_openLockPicture = GameVariable<void* const>(0x72EF98);
 
-MenuButton* ButtonOf(ChallengeScreen* screen, int row) { return static_cast<MenuButton*>(screen->games[row]); }
-ToolTip* TipOf(ChallengeScreen* screen) { return FieldAt<ToolTip*>(screen, 0x1DC); }
-bool& IsShown(ToolTip* tip) { return FieldAt<bool>(tip, 0x64); }
+PictureButton* ButtonOf(ChallengeScreen* screen, int row) { return static_cast<PictureButton*>(screen->games[row]); }
+ToolTip* TipOf(ChallengeScreen* screen) { return screen->toolTip; }
+bool& IsShown(ToolTip* tip) { return tip->shown; }
 
 void DrawGamePicture(ChallengeScreen* screen, Graphics* g, int row, bool disabled, int x, int y) {
     const auto shade = [&](int light) {
@@ -112,23 +113,22 @@ const char* HintFor(ChallengeScreen* screen, Mode mode) {
 
 void ChallengeScreen_LayOutButtons(ChallengeScreen* screen) {
     constexpr Colour kChosen{64, 64, 64, kFull}, kOther{kFull, 240, 0, kFull};
-    constexpr int kFirstColour = 0x78;  // of the button's list of colours
     for (int row = 0; row < kRows; ++row) ButtonOf(screen, row)->visible = g_modeRows[row].page == screen->page;
     for (int page = 0; page < 4; ++page) {
         const bool chosen = page == screen->page;
-        *FieldAt<Colour*>(screen->pageButtons[page], kFirstColour) = chosen ? kChosen : kOther;
-        static_cast<MenuButton*>(screen->pageButtons[page])->disabled = chosen;
+        *screen->pageButtons[page]->colours.first = chosen ? kChosen : kOther;
+        static_cast<PictureButton*>(screen->pageButtons[page])->disabled = chosen;
     }
 }
 REPLACE_VOID(0x432460, 4, ChallengeScreen_LayOutButtons, s0)
 
 void ChallengeScreen_DrawButton(ChallengeScreen* screen, Graphics* g, int row) {
-    MenuButton* const button = ButtonOf(screen, row);
+    PictureButton* const button = ButtonOf(screen, row);
     if (!button->visible) return;
-    const int x = button->x + button->down, y = button->y + button->down;
+    const int x = button->place.x + button->pressed, y = button->place.y + button->pressed;
     if (ChallengeScreen_IsLocked(screen, row) > 1) return Graphics_DrawImage(g, PictureAt(0x72F31C), x, y);
     DrawGamePicture(screen, g, row, button->disabled, x, y);
-    const bool pointed = button->over && row != screen->unlocked;
+    const bool pointed = button->mouseOver && row != screen->unlocked;
     Graphics_DrawImage(g, PictureAt(pointed ? 0x72F108 : 0x72ECDC), x - 6, y - 2);
     MadeText name;
     Text_Translate(&name, g_modeRows[row].name);
@@ -163,15 +163,14 @@ REPLACE_VOID(0x432EA0, 4, ChallengeScreen_Draw, ecx, s0)
 
 // Why the game under the pointer can not be played yet.
 void ChallengeScreen_UpdateToolTip(ChallengeScreen* screen) {
-    constexpr int kPointerInside = 0x104, kWindowActive = 0x53E;
-    if (FieldAt<bool>(screen->app->keys, kPointerInside) && FieldAt<bool>(screen->app, kWindowActive)) {
+    if (screen->app->windows->mouseInside && screen->app->active) {
         for (int row = 0; row < kRows; ++row) {
-            MenuButton* const button = ButtonOf(screen, row);
-            const int width = FieldAt<int>(button, 0x48), height = FieldAt<int>(button, 0x4C), x = screen->app->keys->pointerX, y = screen->app->keys->pointerY;
-            if (!button->visible || !button->disabled || x < button->x || x > button->x + width || y < button->y || y > button->y + height) continue;
+            PictureButton* const button = ButtonOf(screen, row);
+            const int width = button->place.width, height = button->place.height, x = screen->app->windows->mouseX, y = screen->app->windows->mouseY;
+            if (!button->visible || !button->disabled || x < button->place.x || x > button->place.x + width || y < button->place.y || y > button->place.y + height) continue;
             if (ChallengeScreen_IsLocked(screen, row) > 1) continue;
-            TipOf(screen)->x = button->x + width / 2;
-            TipOf(screen)->y = button->y;
+            TipOf(screen)->x = button->place.x + width / 2;
+            TipOf(screen)->y = button->place.y;
             if (ChallengeScreen_LockReason(screen, row) <= 0) continue;
             const char* const hint = HintFor(screen, g_modeRows[row].mode);
             if (!hint) continue;

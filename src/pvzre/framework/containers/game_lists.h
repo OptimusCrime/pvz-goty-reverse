@@ -3,6 +3,7 @@
 #include "layout.h"
 #include "game_list.h"
 #include "game_maps.h"
+#include "framework/widgets/widget_records.h"
 
 namespace pvzre {  // written elsewhere
 namespace graphics { struct ActiveFontLayer; void ActiveFontLayer_Destruct(ActiveFontLayer* active); }
@@ -17,11 +18,11 @@ inline void FontLayer_Destruct(void* layer) { return Same<void>(static_cast<void
 inline void* ActiveFontLayer_ConstructCopy(void* layer, const void* other) { return Same<void*>(static_cast<graphics::ActiveFontLayer* (*)(graphics::ActiveFontLayer*, const graphics::ActiveFontLayer*)>(pvzre::graphics::ActiveFontLayer_ConstructCopy), layer, other); }
 inline void ActiveFontLayer_Destruct(void* layer) { return Same<void>(static_cast<void (*)(graphics::ActiveFontLayer*)>(pvzre::graphics::ActiveFontLayer_Destruct), layer); }
 
-struct ModalWindow { int words[5]; };                            // what was in front before a window took all input
-struct Message { int words[7]; };                                // of Windows, put aside
-struct PakCollection { int words[3]; };
+using ModalWindow = ModalEntry;                                  // what was in front before a window took all input
+using Message = base::WindowsMessage;                            // of Windows, put aside
+struct PakCollection { void* words[3]; };
 struct GraphicsState {                                           // put aside by a drawing function that changes it
-    void* target; float numbers[6]; Rect clip; int colour[4]; int font, mode; bool flags[5];
+    void* target; float numbers[6]; Rect clip; int colour[4]; void* font; int mode; bool flags[5];
     GraphicsState(const GraphicsState& other) : target(other.target), clip(other.clip), font(other.font), mode(other.mode) {
         std::copy_n(other.numbers, 6, numbers); std::copy_n(other.colour, 4, colour); std::copy_n(other.flags, 5, flags);
     }

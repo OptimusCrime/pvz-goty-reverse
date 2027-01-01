@@ -8,8 +8,8 @@ namespace {
 enum { kSoundClang = 46, kSoundFlat = 22, kSoundExplosion = 23, kSoundGroup25 = 25, kSoundGroupPaper = 67, kSoundGroupBossHit = 46, kSoundGroupBossHurt = 45 };
 constexpr int kSmoke = 59;  // particles
 
-void Show(Animation* a, const char* track, Picture picture) { TrackOf(a, track).picture = PictureOf(picture); }
-void ShowBoth(Animation* a, const char* one, Picture first, const char* two, Picture second) { Show(a, one, first); Show(a, two, second); }
+void Show(Animation* a, const char* track, PictureName picture) { TrackOf(a, track).picture = PictureOf(picture); }
+void ShowBoth(Animation* a, const char* one, PictureName first, const char* two, PictureName second) { Show(a, one, first); Show(a, two, second); }
 
 // Zombies that never lose an arm or their head on the way.
 bool StaysWhole(Zombie* z) {
@@ -81,9 +81,9 @@ int Zombie_DamageShield(Zombie* zombie, int damage, int flags) {
     if (now != before && now) {
         Animation* a = BodyOf(zombie);
         const bool worse = now == 2;
-        if (zombie->shield == ShieldKind::Door) Show(a, "anim_screendoor", worse ? Picture::Screendoor3 : Picture::Screendoor2);
-        if (zombie->shield == ShieldKind::Newspaper) Show(a, "Zombie_paper_paper", worse ? Picture::PaperPaper3 : Picture::PaperPaper2);
-        if (zombie->shield == ShieldKind::Ladder) Show(a, "Zombie_ladder_1", worse ? Picture::Ladder1Damage2 : Picture::Ladder1Damage1);
+        if (zombie->shield == ShieldKind::Door) Show(a, "anim_screendoor", worse ? PictureName::Screendoor3 : PictureName::Screendoor2);
+        if (zombie->shield == ShieldKind::Newspaper) Show(a, "Zombie_paper_paper", worse ? PictureName::PaperPaper3 : PictureName::PaperPaper2);
+        if (zombie->shield == ShieldKind::Ladder) Show(a, "Zombie_ladder_1", worse ? PictureName::Ladder1Damage2 : PictureName::Ladder1Damage1);
     }
     return damage - taken;
 }
@@ -130,12 +130,12 @@ int Zombie_DamageHeadItem(Zombie* zombie, int damage, int flags) {
     Animation* a = BodyOf(zombie);
     const bool worse = now == 2;
     switch (zombie->headItem) {
-        case HeadItem::Cone: if (a) Show(a, "anim_cone", worse ? Picture::Cone3 : Picture::Cone2); break;
-        case HeadItem::Bucket: Show(a, "anim_bucket", worse ? Picture::Bucket3 : Picture::Bucket2); break;
-        case HeadItem::Helmet: Show(a, "zombie_football_helmet", worse ? Picture::FootballHelmet3 : Picture::FootballHelmet2); break;
-        case HeadItem::MinersHat: Show(a, "Zombie_digger_hardhat", worse ? Picture::DiggerHardhat3 : Picture::DiggerHardhat2); break;
-        case HeadItem::Nut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_face", worse ? Picture::WallnutCracked2 : Picture::WallnutCracked1); break;
-        case HeadItem::TallNut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_idle", worse ? Picture::TallnutCracked2 : Picture::TallnutCracked1); break;
+        case HeadItem::Cone: if (a) Show(a, "anim_cone", worse ? PictureName::Cone3 : PictureName::Cone2); break;
+        case HeadItem::Bucket: Show(a, "anim_bucket", worse ? PictureName::Bucket3 : PictureName::Bucket2); break;
+        case HeadItem::Helmet: Show(a, "zombie_football_helmet", worse ? PictureName::FootballHelmet3 : PictureName::FootballHelmet2); break;
+        case HeadItem::MinersHat: Show(a, "Zombie_digger_hardhat", worse ? PictureName::DiggerHardhat3 : PictureName::DiggerHardhat2); break;
+        case HeadItem::Nut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_face", worse ? PictureName::WallnutCracked2 : PictureName::WallnutCracked1); break;
+        case HeadItem::TallNut: Show(SurelyAnimation(zombie->app, zombie->extraAnimation), "anim_idle", worse ? PictureName::TallnutCracked2 : PictureName::TallnutCracked1); break;
         default: break;
     }
     return damage - taken;
@@ -145,31 +145,31 @@ REPLACE(0x545AB0, 4, Zombie_DamageHeadItem, s0, eax, ebx)
 namespace {
 void DamageIceMachine(Zombie* z, int before, int now, int flags) {
     Animation* a = SurelyBodyOf(z);
-    const auto broken = [&] { ShowBoth(a, "Zombie_zamboni_1", Picture::Zamboni1Damage2, "Zombie_zamboni_2", Picture::Zamboni2Damage2); };
+    const auto broken = [&] { ShowBoth(a, "Zombie_zamboni_1", PictureName::Zamboni1Damage2, "Zombie_zamboni_2", PictureName::Zamboni2Damage2); };
     if (!(flags & kNoFlash)) PlayVaried(z->app, kSoundClang);
     if (flags & kPunctures) broken();
     if (flags & kPunctures || z->health <= 0) { Zombie_DestroyZamboni(z, flags); return; }
     if (before == now) return;
-    if (now == 1) ShowBoth(a, "Zombie_zamboni_1", Picture::Zamboni1Damage1, "Zombie_zamboni_2", Picture::Zamboni2Damage1);
+    if (now == 1) ShowBoth(a, "Zombie_zamboni_1", PictureName::Zamboni1Damage1, "Zombie_zamboni_2", PictureName::Zamboni2Damage1);
     if (now == 2) { broken(); Zombie_AttachParticles(z, 27, 72, kSmoke); }
 }
 void DamageCatapult(Zombie* z, int before, int now, int flags) {
     Animation* a = SurelyBodyOf(z);
     if (flags & kPunctures || z->health <= 0) {
-        Show(a, "Zombie_catapult_siding", Picture::CatapultSidingDamage);
+        Show(a, "Zombie_catapult_siding", PictureName::CatapultSidingDamage);
         Zombie_DestroyCatapult(z, flags);
     } else if (before != now) {
-        if (now == 1) Show(a, "Zombie_catapult_siding", Picture::CatapultSidingDamage);
+        if (now == 1) Show(a, "Zombie_catapult_siding", PictureName::CatapultSidingDamage);
         if (now == 2) Zombie_AttachParticles(z, 47, 77, kSmoke);
     }
 }
 void DamageGiant(Zombie* z, int before, int now) {
     if (before == now) return;
     Animation* a = SurelyBodyOf(z);
-    if (now == 1) ShowBoth(a, "Zombie_gargantua_body1", Picture::GargantuarBody12, "Zombie_gargantuar_outerarm_lower", Picture::GargantuarOuterarmLower2);
+    if (now == 1) ShowBoth(a, "Zombie_gargantua_body1", PictureName::GargantuarBody12, "Zombie_gargantuar_outerarm_lower", PictureName::GargantuarOuterarmLower2);
     if (now == 2) {
-        ShowBoth(a, "Zombie_gargantua_body1", Picture::GargantuarBody13, "Zombie_gargantuar_outerleg_foot", Picture::GargantuarFoot2);
-        ShowBoth(a, "Zombie_gargantuar_outerarm_lower", Picture::GargantuarOuterarmLower2, "anim_head1", z->type == Z::RedEyedGiant ? Picture::GargantuarHead2Redeye : Picture::GargantuarHead2);
+        ShowBoth(a, "Zombie_gargantua_body1", PictureName::GargantuarBody13, "Zombie_gargantuar_outerleg_foot", PictureName::GargantuarFoot2);
+        ShowBoth(a, "Zombie_gargantuar_outerarm_lower", PictureName::GargantuarOuterarmLower2, "anim_head1", z->type == Z::RedEyedGiant ? PictureName::GargantuarHead2Redeye : PictureName::GargantuarHead2);
     }
 }
 // It can not die here: that is decided where its end is played.
@@ -177,13 +177,13 @@ void DamageBoss(Zombie* z, int healthBefore, int before, int now, int flags) {
     if (!(flags & kNoFlash)) App_PlaySoundGroup(z->app, kSoundGroupBossHit);
     Animation* a = SurelyBodyOf(z);
     if (before != now && now == 1) {
-        ShowBoth(a, "Boss_head", Picture::BossHeadDamage1, "Boss_jaw", Picture::BossJawDamage1);
-        ShowBoth(a, "Boss_outerarm_hand", Picture::BossOuterarmHandDamage1, "Boss_outerarm_thumb2", Picture::BossOuterarmThumbDamage1);
-        Show(a, "Boss_innerleg_foot", Picture::BossFootDamage1);
+        ShowBoth(a, "Boss_head", PictureName::BossHeadDamage1, "Boss_jaw", PictureName::BossJawDamage1);
+        ShowBoth(a, "Boss_outerarm_hand", PictureName::BossOuterarmHandDamage1, "Boss_outerarm_thumb2", PictureName::BossOuterarmThumbDamage1);
+        Show(a, "Boss_innerleg_foot", PictureName::BossFootDamage1);
     } else if (before != now && now == 2) {
-        ShowBoth(a, "Boss_head", Picture::BossHeadDamage2, "Boss_jaw", Picture::BossJawDamage2);
-        ShowBoth(a, "Boss_outerarm_hand", Picture::BossOuterarmHandDamage2, "Boss_outerarm_thumb2", Picture::BossOuterarmThumbDamage2);
-        Show(a, "Boss_outerleg_foot", Picture::BossFootDamage2);
+        ShowBoth(a, "Boss_head", PictureName::BossHeadDamage2, "Boss_jaw", PictureName::BossJawDamage2);
+        ShowBoth(a, "Boss_outerarm_hand", PictureName::BossOuterarmHandDamage2, "Boss_outerarm_thumb2", PictureName::BossOuterarmThumbDamage2);
+        Show(a, "Boss_outerleg_foot", PictureName::BossFootDamage2);
         Boss_ShowDamage(z, 1);
     }
     const int tenth = z->fullHealth / 10;
@@ -239,17 +239,17 @@ void SetPictureNumber(Particles* p, int number) {
     Emitter* block = *reinterpret_cast<Emitter**>(*reinterpret_cast<char**>(raw + 0x8) + 0x1C);
     for (EmitterNode* n = *reinterpret_cast<EmitterNode**>(raw + 0xC); n; n = n->next) block[n->id & 0xFFFF].picture = number;
 }
-struct KindPicture { ZombieKind type; Picture picture; };
+struct KindPicture { ZombieKind type; PictureName picture; };
 constexpr KindPicture kHeads[] = {
-    {Z::Dancer, Picture::Dancerhead}, {Z::BobsledTeam, Picture::Bobsledhead}, {Z::Ladder, Picture::Ladderhead}, {Z::Imp, Picture::Imphead},
-    {Z::Football, Picture::Footballhead}, {Z::PoleVaulter, Picture::Polevaulterhead}, {Z::Snorkel, Picture::SnorkleHead}, {Z::Digger, Picture::Diggerhead},
-    {Z::DolphinRider, Picture::Dolphinriderhead}, {Z::Yeti, Picture::Yetihead}, {Z::BackupDancer, Picture::Backupdancerhead},
+    {Z::Dancer, PictureName::Dancerhead}, {Z::BobsledTeam, PictureName::Bobsledhead}, {Z::Ladder, PictureName::Ladderhead}, {Z::Imp, PictureName::Imphead},
+    {Z::Football, PictureName::Footballhead}, {Z::PoleVaulter, PictureName::Polevaulterhead}, {Z::Snorkel, PictureName::SnorkleHead}, {Z::Digger, PictureName::Diggerhead},
+    {Z::DolphinRider, PictureName::Dolphinriderhead}, {Z::Yeti, PictureName::Yetihead}, {Z::BackupDancer, PictureName::Backupdancerhead},
 };
 constexpr KindPicture kArms[] = {
-    {Z::Football, Picture::FootballLeftarmHand}, {Z::Newspaper, Picture::PaperLeftarmLower}, {Z::Dancer, Picture::DiscoOuterarmHand}, {Z::BackupDancer, Picture::BackupInnerarmHand},
-    {Z::BobsledTeam, Picture::BobsledOuterarmHand}, {Z::Imp, Picture::ImpArm2}, {Z::Yeti, Picture::YetiOuterarmHand}, {Z::JackInTheBox, Picture::Jackboxarm},
-    {Z::Digger, Picture::Diggerarm}, {Z::PoleVaulter, Picture::OuterarmHand}, {Z::Balloon, Picture::OuterarmHand}, {Z::DolphinRider, Picture::OuterarmHand},
-    {Z::Pogo, Picture::OuterarmHand}, {Z::Ladder, Picture::OuterarmHand},
+    {Z::Football, PictureName::FootballLeftarmHand}, {Z::Newspaper, PictureName::PaperLeftarmLower}, {Z::Dancer, PictureName::DiscoOuterarmHand}, {Z::BackupDancer, PictureName::BackupInnerarmHand},
+    {Z::BobsledTeam, PictureName::BobsledOuterarmHand}, {Z::Imp, PictureName::ImpArm2}, {Z::Yeti, PictureName::YetiOuterarmHand}, {Z::JackInTheBox, PictureName::Jackboxarm},
+    {Z::Digger, PictureName::Diggerarm}, {Z::PoleVaulter, PictureName::OuterarmHand}, {Z::Balloon, PictureName::OuterarmHand}, {Z::DolphinRider, PictureName::OuterarmHand},
+    {Z::Pogo, PictureName::OuterarmHand}, {Z::Ladder, PictureName::OuterarmHand},
 };
 template <int N> void TakePictureOf(Particles* p, const KindPicture (&rows)[N], ZombieKind type) {
     for (const KindPicture& row : rows) if (row.type == type) Particles_SetImage(p, PictureOf(row.picture));
@@ -304,7 +304,7 @@ void Zombie_DropHead(Zombie* zombie, int flags) {
         if (moustache && picture) Particles_SetImage(moustache, picture);
     }
     if (zombie->board->sunglasses) {
-        constexpr Picture kGlasses[] = {Picture::HeadSunglasses1, Picture::HeadSunglasses2, Picture::HeadSunglasses3, Picture::HeadSunglasses4};
+        constexpr PictureName kGlasses[] = {PictureName::HeadSunglasses1, PictureName::HeadSunglasses2, PictureName::HeadSunglasses3, PictureName::HeadSunglasses4};
         if (const void* worn = TrackOf(a, "anim_head1").picture)
             for (int i = 0; i < 4; ++i) {
                 if (worn != PictureOf(kGlasses[i])) continue;
@@ -319,24 +319,24 @@ REPLACE_VOID(0x53E330, 4, Zombie_DropHead, eax, s0)
 
 namespace {
 // Where the arm comes off, and what the stump looks like.
-struct ArmRow { ZombieKind type; const char* lower; const char* upper; Picture stump; };
+struct ArmRow { ZombieKind type; const char* lower; const char* upper; PictureName stump; };
 constexpr ArmRow kStumps[] = {
-    {Z::Football, "zombie_football_leftarm_hand", "zombie_football_leftarm_upper", Picture::FootballLeftarmUpper2},
-    {Z::Newspaper, "Zombie_paper_leftarm_lower", "Zombie_paper_leftarm_upper", Picture::PaperLeftarmUpper2},
-    {Z::PoleVaulter, "Zombie_polevaulter_outerarm_lower", "Zombie_polevaulter_outerarm_upper", Picture::PolevaulterOuterarmUpper2},
-    {Z::Balloon, "zombie_outerarm_lower", "Zombie_outerarm_upper", Picture::BalloonOuterarmUpper2},
-    {Z::Imp, "zombie_outerarm_lower", "Zombie_imp_outerarm_upper", Picture::ImpArm1Bone},
-    {Z::Digger, "zombie_outerarm_lower", "Zombie_digger_outerarm_upper", Picture::DiggerOuterarmUpper2},
-    {Z::BobsledTeam, "zombie_outerarm_lower", "Zombie_dolphinrider_outerarm_upper", Picture::BobsledOuterarmUpper2},
-    {Z::JackInTheBox, "Zombie_jackbox_outerarm_lower", "Zombie_jackbox_outerarm_lower", Picture::JackboxOuterarmLower2},
-    {Z::Snorkel, "Zombie_outerarm_lower", "Zombie_snorkle_outerarm_upper", Picture::SnorkleOuterarmUpper2},
-    {Z::DolphinRider, "zombie_outerarm_lower", "Zombie_dolphinrider_outerarm_upper", Picture::DolphinriderOuterarmUpper2},
-    {Z::Pogo, "zombie_outerarm_lower", "Zombie_outerarm_upper", Picture::PogoOuterarmUpper2},
-    {Z::Dancer, "Zombie_disco_outerarm_lower", "Zombie_disco_outerarm_upper", Picture::DiscoOuterarmUpper2},
-    {Z::BackupDancer, "Zombie_disco_outerarm_lower", "Zombie_disco_outerarm_upper", Picture::BackupOuterarmUpper2},
-    {Z::Ladder, "Zombie_outerarm_hand", "Zombie_ladder_outerarm_upper", Picture::LadderOuterarmUpper2},
-    {Z::Yeti, "Zombie_outerarm_hand", "Zombie_yeti_outerarm_upper", Picture::YetiOuterarmUpper2},
-    {Z::Ordinary, "zombie_outerarm_lower", "Zombie_outerarm_upper", Picture::OuterarmUpper2},  // the last one is for all others
+    {Z::Football, "zombie_football_leftarm_hand", "zombie_football_leftarm_upper", PictureName::FootballLeftarmUpper2},
+    {Z::Newspaper, "Zombie_paper_leftarm_lower", "Zombie_paper_leftarm_upper", PictureName::PaperLeftarmUpper2},
+    {Z::PoleVaulter, "Zombie_polevaulter_outerarm_lower", "Zombie_polevaulter_outerarm_upper", PictureName::PolevaulterOuterarmUpper2},
+    {Z::Balloon, "zombie_outerarm_lower", "Zombie_outerarm_upper", PictureName::BalloonOuterarmUpper2},
+    {Z::Imp, "zombie_outerarm_lower", "Zombie_imp_outerarm_upper", PictureName::ImpArm1Bone},
+    {Z::Digger, "zombie_outerarm_lower", "Zombie_digger_outerarm_upper", PictureName::DiggerOuterarmUpper2},
+    {Z::BobsledTeam, "zombie_outerarm_lower", "Zombie_dolphinrider_outerarm_upper", PictureName::BobsledOuterarmUpper2},
+    {Z::JackInTheBox, "Zombie_jackbox_outerarm_lower", "Zombie_jackbox_outerarm_lower", PictureName::JackboxOuterarmLower2},
+    {Z::Snorkel, "Zombie_outerarm_lower", "Zombie_snorkle_outerarm_upper", PictureName::SnorkleOuterarmUpper2},
+    {Z::DolphinRider, "zombie_outerarm_lower", "Zombie_dolphinrider_outerarm_upper", PictureName::DolphinriderOuterarmUpper2},
+    {Z::Pogo, "zombie_outerarm_lower", "Zombie_outerarm_upper", PictureName::PogoOuterarmUpper2},
+    {Z::Dancer, "Zombie_disco_outerarm_lower", "Zombie_disco_outerarm_upper", PictureName::DiscoOuterarmUpper2},
+    {Z::BackupDancer, "Zombie_disco_outerarm_lower", "Zombie_disco_outerarm_upper", PictureName::BackupOuterarmUpper2},
+    {Z::Ladder, "Zombie_outerarm_hand", "Zombie_ladder_outerarm_upper", PictureName::LadderOuterarmUpper2},
+    {Z::Yeti, "Zombie_outerarm_hand", "Zombie_yeti_outerarm_upper", PictureName::YetiOuterarmUpper2},
+    {Z::Ordinary, "zombie_outerarm_lower", "Zombie_outerarm_upper", PictureName::OuterarmUpper2},  // the last one is for all others
 };
 const ArmRow& StumpOf(ZombieKind type) {
     const ArmRow* row = kStumps;
@@ -371,11 +371,11 @@ void Zombie_DropArm(Zombie* zombie, int flags) {
         Zombie_TrackPosition(zombie, row.lower, &x, &y);
         Show(a, row.upper, row.stump);
         if (zombie->type == Z::Pogo) {
-            Show(a, "Zombie_pogo_stickhands", Picture::PogoStickhands2);
-            ShowBoth(a, "Zombie_pogo_stick", Picture::PogoStickDamage2A, "Zombie_pogo_stick2", Picture::PogoStickDamage2B);
+            Show(a, "Zombie_pogo_stickhands", PictureName::PogoStickhands2);
+            ShowBoth(a, "Zombie_pogo_stick", PictureName::PogoStickDamage2A, "Zombie_pogo_stick2", PictureName::PogoStickDamage2B);
         }
         if (zombie->type == Z::Flag || zombie->type == Z::OwnFace)
-            if (Animation* flag = FindAnimation(*zombie->app, zombie->extraAnimation)) Show(flag, "Zombie_flag", Picture::Flag3);
+            if (Animation* flag = FindAnimation(*zombie->app, zombie->extraAnimation)) Show(flag, "Zombie_flag", PictureName::Flag3);
     }
     if (!zombie->inWater && !(flags & kNothingFlies))
         if (Particles* arm = Throw(zombie, x, y, zombie->drawOrder + 1, zombie->state == ZombieState::Mown ? 73 : 7)) TakePictureOf(arm, kArms, zombie->type);

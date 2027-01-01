@@ -121,7 +121,7 @@ bool Challenge_MouseMove(Challenge* challenge, int x, int y) {
         Board_HitTest(challenge->board, x, y, &hit);
         if (hit.kind == kOnPlant) return true;
     }
-    if (challenge->app->mode == Mode::Garden && challenge->app->focus) {
+    if (challenge->app->mode == Mode::Garden && challenge->app->active) {
         if (challenge->state == kNeighbourAsleep) challenge->state = 0;
         challenge->stateTime = 3000;
     }

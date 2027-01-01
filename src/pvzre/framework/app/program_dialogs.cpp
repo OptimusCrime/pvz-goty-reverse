@@ -1,6 +1,7 @@
 // Dialogs by number, windows deleted later, message boxes, the clipboard (re/framework_app.md).
 #include "framework/containers/container_functions.h"
 #include "framework/app/program_shared.h"
+#include "framework/widgets/dialog_record.h"
 #include "framework/library.h"
 
 namespace pvzre {
@@ -15,37 +16,37 @@ struct Widget; struct WidgetManager; void WidgetManager_AddModal(WidgetManager* 
 struct Widget; struct WidgetManager; void WidgetManager_PopModal(WidgetManager* manager, Widget* widget);
 struct WidgetManager; void WidgetManager_ReleaseAll(WidgetManager* manager);
 namespace {
-struct DialogPair { int number; FrameworkDialog* dialog; };
-struct MapPlace { void* owner; Node<FrameworkDialog*, int>* node; };
-struct RingPlace { void* owner; RingNode<FrameworkDialog*>* node; };
+struct DialogPair { int number; Dialog* dialog; };
+struct MapPlace { void* owner; Node<Dialog*, int>* node; };
+struct RingPlace { void* owner; RingNode<Dialog*>* node; };
 struct AddedDialog { MapPlace place; bool isNew; };
 inline void Dialogs_Add(DialogMap* map, AddedDialog* result, const DialogPair* pair) { return Same<void>(containers::IntMap_Add, map, result, pair); }
 inline void Dialogs_Erase(DialogMap* map, MapPlace* result, void* owner, void* node) { pvzre::containers::IntMap_Erase(reinterpret_cast<containers::IntMap*>(map), reinterpret_cast<containers::IntMap::Place*>(result), containers::PlaceAt<containers::IntMap::Place>(owner, node)); }
-inline void DialogRing_Insert(Ring<FrameworkDialog*>* ring, void* owner, void* before, FrameworkDialog* const* dialog) { pvzre::containers::AddressList_InsertAgain(reinterpret_cast<containers::AddressList*>(ring), containers::PlaceAt<containers::AddressList::Place>(owner, before), reinterpret_cast<const containers::AddressList::Value*>(dialog)); }
-inline void DialogRing_Erase(Ring<FrameworkDialog*>* ring, RingPlace* result, void* owner, void* node) { pvzre::containers::AddressList_EraseAgain(reinterpret_cast<containers::AddressList*>(ring), reinterpret_cast<containers::AddressList::Place*>(result), containers::PlaceAt<containers::AddressList::Place>(owner, node)); }
+inline void DialogRing_Insert(Ring<Dialog*>* ring, void* owner, void* before, Dialog* const* dialog) { pvzre::containers::AddressList_InsertAgain(reinterpret_cast<containers::AddressList*>(ring), containers::PlaceAt<containers::AddressList::Place>(owner, before), reinterpret_cast<const containers::AddressList::Value*>(dialog)); }
+inline void DialogRing_Erase(Ring<Dialog*>* ring, RingPlace* result, void* owner, void* node) { pvzre::containers::AddressList_EraseAgain(reinterpret_cast<containers::AddressList*>(ring), reinterpret_cast<containers::AddressList::Place*>(result), containers::PlaceAt<containers::AddressList::Place>(owner, node)); }
 inline void LateDeletes_Add(Ring<LateDelete>* ring, const LateDelete* widget) { return Same<void>(containers::NumberPairList_AddLast, ring, widget); }
 inline RingPlace* LateDeletes_Erase(Ring<LateDelete>* ring, RingPlace* result, void* owner, void* node) { return reinterpret_cast<RingPlace*>(pvzre::containers::AddressList_Erase(reinterpret_cast<containers::AddressList*>(ring), reinterpret_cast<containers::AddressList::Place*>(result), containers::PlaceAt<containers::AddressList::Place>(owner, node))); }
-inline FrameworkDialog* Dialog_Make(void* room, void* picture, void* buttonPicture, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<FrameworkDialog*>(Dialog_Construct, room, picture, buttonPicture, number, modal, heading, words, foot, buttons); }
-inline void WindowManager_AddModal(WindowManager* windows, FrameworkDialog* dialog) { return Same<void>(WidgetManager_AddModal, windows, dialog); }
-inline void WindowManager_PopModal(WindowManager* windows, FrameworkDialog* dialog) { return Same<void>(WidgetManager_PopModal, windows, dialog); }
+inline Dialog* Dialog_Make(void* room, void* picture, void* buttonPicture, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<Dialog*>(Dialog_Construct, room, picture, buttonPicture, number, modal, heading, words, foot, buttons); }
+inline void WindowManager_AddModal(WindowManager* windows, Dialog* dialog) { return Same<void>(WidgetManager_AddModal, windows, dialog); }
+inline void WindowManager_PopModal(WindowManager* windows, Dialog* dialog) { return Same<void>(WidgetManager_PopModal, windows, dialog); }
 inline void WindowManager_ReleaseAll(WindowManager* windows) { return Same<void>(WidgetManager_ReleaseAll, windows); }
 namespace place { constexpr int Add = 0xC, Remove = 0x10; }                                          // in the table of the windows
 namespace dialogPlace { constexpr int SetFrame = 0xA0, HeightFor = 0x124, IsModal = 0x128; }          // in a dialog's table
 constexpr int kNoResult = -1;
 }  // namespace
 
-FrameworkDialog* SexyAppBase_NewDialog(Program*, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
-    return Dialog_Make(Library_New(sizeof(FrameworkDialog)), nullptr, nullptr, number, modal, heading, words, foot, buttons);
+Dialog* SexyAppBase_NewDialog(Program*, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
+    return Dialog_Make(Library_New(sizeof(Dialog)), nullptr, nullptr, number, modal, heading, words, foot, buttons);
 }
 REPLACE(0x5CE160, 24, SexyAppBase_NewDialog, ecx, s0, s1, s2, s3, s4, s5)
-FrameworkDialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
+Dialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) {
     CallVirtual<void>(program, slot::KillDialog, number);
-    auto* const dialog = CallVirtual<FrameworkDialog*>(program, slot::NewDialog, number, modal, heading, words, foot, buttons);
+    auto* const dialog = CallVirtual<Dialog*>(program, slot::NewDialog, number, modal, heading, words, foot, buttons);
     CallVirtual<void>(program, slot::AddDialog, number, dialog);
     return dialog;
 }
 REPLACE(0x5CE200, 24, SexyAppBase_DoDialog, ecx, s0, s1, s2, s3, s4, s5)
-FrameworkDialog* SexyAppBase_GetDialog(Program* program, int number) {
+Dialog* SexyAppBase_GetDialog(Program* program, int number) {
     const auto* const node = program->dialogs.Find(number);
     return node ? node->value : nullptr;
 }
@@ -53,7 +54,7 @@ REPLACE(0x5CE270, 4, SexyAppBase_GetDialog, ecx, s0)
 bool SexyAppBase_KillDialogDelete(Program* program, int number, bool removes, bool deletes) {
     auto* const node = program->dialogs.Find(number);
     if (!node) return false;
-    FrameworkDialog* const dialog = node->value;
+    Dialog* const dialog = node->value;
     if (dialog->result == kNoResult) dialog->result = 0;
     auto* const end = program->dialogRing.end;
     auto* at = end->next;
@@ -75,14 +76,14 @@ bool SexyAppBase_KillDialogDelete(Program* program, int number, bool removes, bo
 REPLACE(0x5CE300, 12, SexyAppBase_KillDialogDelete, ecx, s0, s1, s2)
 bool SexyAppBase_KillDialog(Program* program, int number) { return CallVirtual<bool>(program, slot::KillAndDelete, number, 1, 1); }
 REPLACE(0x5CE530, 4, SexyAppBase_KillDialog, ecx, s0)
-bool SexyAppBase_KillDialogRemove(Program* program, const FrameworkDialog* dialog) { return CallVirtual<bool>(program, slot::KillDialog, dialog->number); }
+bool SexyAppBase_KillDialogRemove(Program* program, const Dialog* dialog) { return CallVirtual<bool>(program, slot::KillDialog, dialog->id); }
 REPLACE(0x5CE560, 4, SexyAppBase_KillDialogRemove, ecx, s0)
 int SexyAppBase_GetDialogCount(Program* program) { return static_cast<int>(program->dialogs.count); }
 REPLACE(0x5CE590, 0, SexyAppBase_GetDialogCount, ecx)
 // A dialog without a size gets half the width of the program, in the middle.
-void SexyAppBase_AddDialogWithId(Program* program, int number, FrameworkDialog* dialog) {
+void SexyAppBase_AddDialogWithId(Program* program, int number, Dialog* dialog) {
     CallVirtual<void>(program, slot::KillDialog, number);
-    if (dialog->width == 0) {
+    if (dialog->place.width == 0) {
         const int width = program->width / 2, height = CallVirtual<int>(dialog, dialogPlace::HeightFor, width);
         CallVirtual<void>(dialog, dialogPlace::SetFrame, (program->width - width) / 2, program->height / 5, width, height);
     }
@@ -96,7 +97,7 @@ void SexyAppBase_AddDialogWithId(Program* program, int number, FrameworkDialog* 
     CallVirtual<void>(program, slot::ModalOpened);
 }
 REPLACE_VOID(0x5CE5B0, 8, SexyAppBase_AddDialogWithId, ecx, s0, s1)
-void SexyAppBase_AddDialog(Program* program, FrameworkDialog* dialog) { CallVirtual<void>(program, slot::AddDialog, dialog->number, dialog); }
+void SexyAppBase_AddDialog(Program* program, Dialog* dialog) { CallVirtual<void>(program, slot::AddDialog, dialog->id, dialog); }
 REPLACE_VOID(0x5CE720, 4, SexyAppBase_AddDialog, ecx, s0)
 
 namespace {
@@ -148,7 +149,7 @@ void SexyAppBase_EndPopup(Program* program) {
     if (!program->inWindow) program->boxOpen = false;
     SexyAppBase_ForgetLateTime(program, false);
     SexyAppBase_ReleaseAllKeys(program);
-    if (program->windows->buttonsDown == 0) return;
+    if (program->windows->buttonsOnPressed == 0) return;
     WindowManager_ReleaseAll(program->windows);
     Call<int>(kReleaseMouse);
 }

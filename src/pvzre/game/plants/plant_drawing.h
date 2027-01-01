@@ -1,5 +1,6 @@
 #pragma once
 // What the drawing of plants and shots calls that is still the original's (re/drawing.md), and where the original keeps their pictures.
+#include "framework/graphics/picture_record.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/plants/plant_parts.h"
@@ -31,7 +32,7 @@ struct GraphicsCopy : Graphics {
 };
 inline float& ScaleX(Graphics& g) { return reinterpret_cast<float&>(g.clip[0]); }
 inline float& ScaleY(Graphics& g) { return reinterpret_cast<float&>(g.clip[1]); }
-struct Image { char head[0x2C]; int rows, columns; };
+using graphics::Image;
 
 float Curve_BetweenTimes(int start, int end, int now, float from, float to, CurveKind curve);
 void Plant_ApplyColourAll(Challenge* owner, Plant* plant, unsigned colour);

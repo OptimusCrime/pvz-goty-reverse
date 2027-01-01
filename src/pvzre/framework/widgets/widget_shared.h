@@ -8,6 +8,9 @@
 #include "framework/texts.h"
 #include "game_data.h"
 #include "framework/library.h"
+#include "framework/widgets/dialog_record.h"
+#include "framework/widgets/edit_list_records.h"
+#include "framework/widgets/widget_records.h"
 #include "game/records.h"
 #include "game/tables.h"
 #include "replace.h"
@@ -21,94 +24,6 @@ struct Program; bool SexyAppBase_Is3D(Program* program);
 namespace pvzre {
 struct Widget; struct WidgetManager;
 
-// A list of the original's: a ring through a node that stands for the end.
-template <class T> struct ChainNode { ChainNode* next; ChainNode* before; T value; };
-template <class T> struct Chain {
-    void* owner; int unused[4]; ChainNode<T>* end; std::uint32_t count;
-    ChainNode<T>* First() const { return end->next; }
-};
-template <class T> struct ChainPlace { void* owner; ChainNode<T>* node; };  // a place in a list; owner is the list's
-
-// Growing lists of the original's.
-template <class T> struct Row {
-    void* owner; int unused[2]; T* first; T* behind; T* room;
-    int Count() const { return static_cast<int>(behind - first); }
-};
-
-struct FlagChange { int add, remove; int On(int flags) const { return (flags | add) & ~remove; } };
-enum WidgetFlag : int { kFlagUpdate = 1, kFlagMark = 2, kFlagDraw = 4, kFlagCut = 8, kFlagMouse = 0x10, kFlagKeys = 0x20 };
-// What the widgets of a round may do: those behind the modal one and, from it on, all others.
-struct RoundFlags {
-    int inFront, behind; bool reachedModal;
-    int Now() const { return reachedModal ? inFront : behind; }
-};
-struct KeptFlags { RoundFlags* flags; int inFront, behind; };  // what they were before a widget changed them
-
-struct Widget {
-    void* table;
-    Chain<Widget*> children;         // from back to front, by layer
-    WidgetManager* manager;
-    Widget* parent;
-    bool childrenChanged;            // while they are updated
-    ChainPlace<Widget*> updating;    // the child whose turn it is
-    int updateSeen, updates;         // the manager's count at the last update; own count
-    bool marked;                     // has to be drawn
-    Rect place;
-    bool seeThrough, cutsToSize;
-    FlagChange flagChange;
-    int overlayOrder, layer;
-    bool visible, takesMouse, disabled, focused, pressed, mouseOver, partlySeeThrough;
-    Row<Colour> colours;
-    int insetLeft, insetTop, insetRight, insetBottom;
-    bool hand, wantsFocus;
-    Widget* tabBefore; Widget* tabNext;
-};
-static_assert(In32Bits(offsetof(Widget, manager) == 0x20 && offsetof(Widget, updating) == 0x2C && offsetof(Widget, place) == 0x40 && offsetof(Widget, layer) == 0x60));
-static_assert(In32Bits(offsetof(Widget, colours) == 0x6C && offsetof(Widget, insetLeft) == 0x84 && offsetof(Widget, tabBefore) == 0x98 && sizeof(Widget) == 0xA0));
-
-struct ColourRGB { int red, green, blue; };
-struct ModalEntry { Widget* widget; Widget* modalBefore; Widget* focusBefore; FlagChange flagsBefore; };
-struct Overlay { Widget* widget; int order; };
-constexpr int kKeys = 0xFF, kKeyTab = 9, kKeyShift = 0x10, kKeyControl = 0x11;
-constexpr int kNoOverlay = 0x7FFFFFFF;
-
-struct WidgetManager {
-    union {
-        Widget root;                          // 0x0: only the fields before 0x64 are the same
-        struct {
-            char unknown0[0x64];
-            Widget* tabWidget;                // 0x64
-            Graphics* drawingOn;              // 0x68
-            App* app;                         // 0x6c
-            void* picture;                    // 0x70
-            char unknown74[0x8];
-            Widget* popup;                    // 0x7c
-            Row<Overlay> overlays;            // 0x80
-            int firstOverlay;                 // 0x98
-            bool windowActive;                // 0x9c
-        };
-    };
-    Widget* focus;                            // 0xa0
-    Widget* pressed;                          // 0xa4
-    Widget* under;                            // 0xa8
-    Widget* modal;                            // 0xac
-    FlagChange inactiveFlags;                 // 0xb0
-    FlagChange behindModal;                   // 0xb8
-    FlagChange usualModal;                    // 0xc0
-    Chain<ModalEntry> modals;                 // 0xc8
-    Rect canvas;                              // 0xe4
-    Rect window;                              // 0xf4
-    bool mouseInside;                         // 0x104
-    int mouseX;                               // 0x108
-    int mouseY;                               // 0x10c
-    int buttonsOnPressed;                     // 0x110
-    int buttons;                              // 0x114
-    int lastInput;                            // 0x118
-    bool keys[kKeys];                         // 0x11c
-    int lastClicks;                           // 0x21c
-    int flags;                                // 0x220
-};
-static_assert(In32Bits(sizeof(WidgetManager) == 0x224));
 
 // Places in the table of functions, in bytes.
 namespace slot {
@@ -167,19 +82,6 @@ template <class T> void Chain_Take(Chain<T>& chain, ChainNode<T>* node) {
 }
 
 // The kinds of widgets
-struct ButtonWidget : Widget {
-    int id;
-    Text label;
-    int align;                      // 0 middle, 1 right, else left
-    void* font;
-    Picture *picture, *pictureOver, *pictureDown, *pictureDisabled;
-    Rect part, partOver, partDown, partDisabled;
-    bool turnedRound, hidden, noFrame;
-    void* listener;
-    double over, fadeOut, fadeIn;   // how much of the picture for the mouse over it shows, and its change each update
-};
-static_assert(In32Bits(offsetof(ButtonWidget, picture) == 0xC8 && offsetof(ButtonWidget, turnedRound) == 0x118 && offsetof(ButtonWidget, over) == 0x120 && sizeof(ButtonWidget) == 0x138));
-struct DialogButton : ButtonWidget { Picture* box; int pushedX, pushedY, textX, textY; };  // drawn from one picture stretched in the middle
 struct Hyperlink : ButtonWidget { Colour colour, colourOver; int lineHeight, lineBelow; };
 struct Slider : Widget {
     void* listener;
@@ -200,24 +102,6 @@ struct Checkbox : Widget {
     Colour frame, ground, tick;
 };
 static_assert(In32Bits(offsetof(Checkbox, partChecked) == 0xB4 && offsetof(Checkbox, tick) == 0xF4));
-struct Edges { int left, top, right, bottom; };
-struct Dialog : Widget {
-    void *buttonListener, *listener;  // the first is the table for what its buttons tell it
-    Picture* box;
-    ButtonWidget *yes, *no, *third;
-    int unused;
-    Text header, footer, lines;
-    int kind;                        // which buttons it has
-    void *headerFont, *linesFont;
-    int linesAlign, lineSpacing, buttonHeight;
-    Edges border, inside;
-    int belowHeader;
-    bool pulled;
-    int gripX, gripY, id;
-    bool modal;
-    int result, betweenButtons, besideButtons;
-};
-static_assert(In32Bits(offsetof(Dialog, box) == 0xA8 && offsetof(Dialog, header) == 0xBC && offsetof(Dialog, kind) == 0x110 && offsetof(Dialog, border) == 0x128 && offsetof(Dialog, id) == 0x158 && offsetof(Dialog, besideButtons) == 0x168));
 struct Scrollbar : Widget {
     void* buttonListener;                // the table for what its buttons tell it
     ButtonWidget *first, *second;        // up or left, down or right
@@ -236,35 +120,6 @@ struct Scrollbar : Widget {
 static_assert(In32Bits(offsetof(Scrollbar, value) == 0xB8 && offsetof(Scrollbar, lying) == 0xD0 && offsetof(Scrollbar, mouseX) == 0xF4 && offsetof(Scrollbar, trackHeld) == 0x108));
 struct Scrollbutton : ButtonWidget { bool lying; int arrow; };  // arrow: 1 up, 2 down, 3 left, 4 right, 0 as its number says
 static_assert(In32Bits(offsetof(Scrollbutton, arrow) == 0x13C));
-struct Edit : Widget {
-    int id;
-    Text text, dots;                     // dots: what is seen instead when the text is secret
-    void* font;
-    int widthFonts[7];                   // a list of fonts the text has to fit in
-    void* listener;
-    bool caretSeen, unused, twiceClicked;
-    int caret, otherEnd;                 // of the marked part; -1: nothing is marked
-    int blink, blinkTime, firstSeen, mostLetters, widest;
-    char dot;
-};
-static_assert(In32Bits(offsetof(Edit, font) == 0xDC && offsetof(Edit, listener) == 0xFC && offsetof(Edit, caret) == 0x104 && offsetof(Edit, dot) == 0x120));
-struct List : Widget {  // several beside each other are the columns of one table
-    void* scrollListener;                // the table for what its bar tells it
-    int id;
-    void* font;
-    Scrollbar* bar;
-    int align;                           // 0 left, 1 middle, else right
-    Row<Text> lines;
-    Row<Colour> lineColours;
-    double top, linesSeen;
-    int hovered, selected;               // -1: none
-    void* listener;
-    List *before, *next;
-    bool sortsBackwards, framed;
-    int keyLength, lineHeight;           // -1: that of the font
-    bool fillsHovered, handOnLines;
-};
-static_assert(In32Bits(offsetof(List, lines) == 0xB4 && offsetof(List, lineColours) == 0xCC && offsetof(List, top) == 0xE8 && offsetof(List, before) == 0x104 && offsetof(List, lineHeight) == 0x114));
 namespace slot {
 constexpr int EditIsPartOfWord = 0x128, EditKey = 0x118, EditMarkWord = 0x11C, EditLetterAt = 0x12C, EditShowCaret = 0x130;
 constexpr int BarSetPage = 0x120, ListFind = 0x130, ListSetLineColour = 0x138;

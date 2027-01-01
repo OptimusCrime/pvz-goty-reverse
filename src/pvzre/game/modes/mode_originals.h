@@ -6,15 +6,16 @@
 #include "framework/containers/container_functions.h"
 #include "game/definitions/definitions.h"
 #include "game/effects/effects.h"
+#include "game/effects/trail_record.h"
 #include "framework/graphics/drawing.h"
 #include "framework/texts.h"
 #include "game/tables.h"
 #include "replace.h"
 
 namespace pvzre {  // written elsewhere
-namespace definitions { struct ResourceManager; bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
-namespace effects { struct TrailRecord; void Trail_AddPoint(TrailRecord* trail, float x, float y); }
-namespace effects { struct TrailRecord; void Trail_Update(TrailRecord* trail); }
+struct ResourceManager; namespace definitions { bool Pictures_LoadGroup(ResourceManager* manager, const Text* group); }
+struct Trail; namespace effects { void Trail_AddPoint(Trail* trail, float x, float y); }
+struct Trail; namespace effects { void Trail_Update(Trail* trail); }
 namespace definitions { struct RecordLayout; void Definition_Free(const RecordLayout* layout, char* record); }
 }  // namespace pvzre
 
@@ -168,22 +169,6 @@ void Board_UpdateLevel(Board* board);
 void SeedBank_AddToBelt(Bank* bank, PlantKind type);
 bool Board_TopPlantAt(Board* board, Plant* plant, int x, int y);
 // animations and what hangs on them
-struct FloatNode { float time, low, high; CurveKind onward, spread; };
-struct FloatTrack { FloatNode* nodes; int count; };
-struct Point { float x, y; };
-struct Trail {
-    char unknown0[0xa4];
-    bool gone;                                // 0xa4
-    char unknownA5[0xf];
-    void* kindAndPool[2];                     // 0xb4
-    char unknownBC[0x10];
-    float shiftX;                             // 0xcc
-    float shiftY;                             // 0xd0
-    bool hanging;                             // 0xd4
-    char unknownD5[0x13];
-    std::uint32_t id;                         // 0xe8
-};
-static_assert(In32Bits(sizeof(Trail) == 0xec));
 void Matrix_Multiply(float* out, const float* left, const float* right);
 void Matrix_Invert(float* out, const float* matrix);
 inline void Pool_Grow(BlockPool* pool) { containers::BlockPool_Grow(pool); }
@@ -191,8 +176,8 @@ inline void Definition_Free(const void* layout, void* definition) { return Same<
 Attachment* Pool_AddAttachment(Pool<Attachment>* pool);
 void Animation_EnsureAtlas(int kind, AnimationData* data);
 void Attacher_Update(Animation* animation, int track);
-inline void Trail_Update(Trail* trail) { return Same<void>(static_cast<void (*)(effects::TrailRecord*)>(pvzre::effects::Trail_Update), trail); }
-inline void Trail_AddPoint(Trail* trail, float x, float y) { return Same<void>(static_cast<void (*)(effects::TrailRecord*, float, float)>(pvzre::effects::Trail_AddPoint), trail, x, y); }
+using effects::Trail_Update;
+using effects::Trail_AddPoint;
 void Challenge_UpdateConveyor(Challenge* challenge);
 void Challenge_UpdateSlotMachine(Challenge* challenge);
 void Challenge_UpdateRain(Challenge* challenge);
@@ -216,7 +201,7 @@ void Zombie_SetAnimationSpeed(Zombie* zombie);
 void PlantPool_Clear(Pool<Plant>* pool);
 void CoinPool_Clear(Pool<Coin>* pool);
 void Effects_FreeAll(Effects* effects);
-inline void Pictures_LoadGroup(void* resources, Text* name) { return Same<void>(static_cast<bool (*)(definitions::ResourceManager*, const Text*)>(pvzre::definitions::Pictures_LoadGroup), resources, name); }
+using definitions::Pictures_LoadGroup;
 int SeedBank_PacketsUsed(Bank* bank);
 void SeedBank_MoveBelt(Bank* bank);
 int Board_CountPlants(Board* board, PlantKind type);

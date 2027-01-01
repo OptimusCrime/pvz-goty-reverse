@@ -77,21 +77,19 @@ REPLACE(0x45B6F0, 8, Text_FormatMoney, s0, s1)
 
 // Asks and waits for the answer: 1000 the first button, 1001 the second.
 int App_AskDialog(App* app, int number, const char* heading, const char* words, const char* yes, const char* no, int buttons) {
-    constexpr int kFirstButton = 0x17C, kSecondButton = 0x180, kButtonWords = 0xA4;
-    void* const focus = FieldAt<void*>(app->keys, 0xA0);
+    void* const focus = app->windows->focus;
     void* dialog;
     {
         const OwnText first(yes), body(words), head(heading);
         dialog = CallVirtual<void*>(app, kAppAsk, number, 1, &head, &body, &first, buttons);
     }
-    const auto name = [&](int place, const char* with) {
-        void* const button = FieldAt<void*>(dialog, place);
+    const auto name = [&](ButtonWidget* button, const char* with) {
         if (!button) return;
         MadeText text;
-        String_AssignPart(&FieldAt<Text>(button, kButtonWords), Text_Translate(&text, with), 0, -1);
+        String_AssignPart(&button->label, Text_Translate(&text, with), 0, -1);
     };
-    name(kFirstButton, yes);
-    name(kSecondButton, no);
+    name(static_cast<BaseDialog*>(dialog)->left, yes);
+    name(static_cast<BaseDialog*>(dialog)->right, no);
     GiveFocus(app, dialog);
     const int answer = CallVirtual<int>(dialog, kDialogWait, 1);
     GiveFocus(app, focus);
@@ -106,8 +104,8 @@ void* GameApp_ShowDialogText(App* app, int number, bool modal, const Text* headi
     Text_Lookup(&wordsFound, words);
     Text_Lookup(&footFound, foot);
     void* const dialog = App_FrameworkDialog(app, number, modal, &headingFound, &wordsFound, &footFound, buttons);
-    void*& focus = FieldAt<void*>(app->keys, 0xA0);
-    if (!focus) focus = dialog;
+    Widget*& focus = app->windows->focus;
+    if (!focus) focus = static_cast<Widget*>(dialog);
     return dialog;
 }
 REPLACE(0x4557E0, 24, GameApp_ShowDialogText, ecx, s0, s1, s2, s3, s4, s5)

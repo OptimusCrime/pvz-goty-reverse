@@ -35,7 +35,7 @@ void DrawFigure(Graphics* g, float x, float y, double addX, double addY, int fig
 // The next level on the stone of the adventure, as stage and number.
 void DrawLevel(MainMenu* menu, Graphics* g) {
     constexpr int kStages = 6, kTrialEnd = 25, kNumberColour = 5;
-    const int pressed = menu->adventure->down && menu->adventure->over ? 1 : 0;
+    const int pressed = menu->adventure->pressed && menu->adventure->mouseOver ? 1 : 0;
     const AnimationFrame stone = PartNow(AnimationOf(menu, menu->animation), GameText(0x6EE934));
     float stageX = static_cast<float>(static_cast<double>(pressed) + stone.x), stageY = static_cast<float>(static_cast<double>(pressed) + stone.y);
     float numberX = stageX;
@@ -52,7 +52,7 @@ void DrawLevel(MainMenu* menu, Graphics* g) {
         if (number == 3) numberX = static_cast<float>(numberX - 1.0);
     }
     Graphics_SetColorizeImages(g, true);
-    Graphics_SetColor(g, FieldAt<const Colour*>(menu->adventure, 0x78) + kNumberColour);
+    Graphics_SetColor(g, menu->adventure->colours.first + kNumberColour);
     DrawFigure(g, stageX, stageY, 486, 47, stage);
     if (number < 10) DrawFigure(g, numberX, numberY, 509, 50, number);
     else if (number == 10) {
@@ -63,7 +63,7 @@ void DrawLevel(MainMenu* menu, Graphics* g) {
 }
 void DrawThirst(MainMenu* menu, Graphics* g) {
     if (!menu->garden->visible || !ZenGarden_AnyThirsty(menu->app->garden)) return;
-    const int x = menu->garden->x - 694, y = menu->garden->y + 36;
+    const int x = menu->garden->place.x - 694, y = menu->garden->place.y + 36;
     Graphics_DrawImage(g, PictureAt(0x72F7F4), x, y);
     Graphics_DrawImage(g, PictureAt(0x72F5A0), x + 17, y + 9);
 }
@@ -76,7 +76,7 @@ void DrawVersion(Graphics* g) {
 }
 bool HasEveryTrophy(App* app) {
     constexpr int kTrophies = 48;
-    if (!app->player || FieldAt<int>(app->player, 0x58) <= 0) return false;
+    if (!app->player || app->player->finished <= 0) return false;
     const int survival = App_CountTrophies(app, 0), games = App_CountTrophies(app, 1);
     return kTrophies - survival - games - App_CountTrophies(app, 3) <= 0;
 }
@@ -100,11 +100,11 @@ void MainMenu_DrawOverlay(MainMenu* menu, Graphics* g) {
         Reanim_DrawAll(hand, g);
         Graphics_ClearClipRect(g);
     }
-    Graphics_Translate(g, -800 - menu->x, 0);
+    Graphics_Translate(g, -800 - menu->place.x, 0);
     Reanim_DrawAll(AnimationOf(menu, menu->grass), g);
-    Graphics_Translate(g, menu->x + 800, 0);
+    Graphics_Translate(g, menu->place.x + 800, 0);
     for (const std::uint32_t& flower : menu->flowers) Reanim_DrawAll(AnimationOf(menu, flower), g);
-    if (FieldAt<bool>(menu->app, 0x11C)) DrawVersion(g);
+    if (menu->app->hasInternet) DrawVersion(g);
     const AnimationFrame trophy = PartNow(AnimationOf(menu, menu->animation), GameText(0x6EEA68));
     if (menu->hasTrophy) DrawSunflower(menu, g, trophy);
     ToolTip_Draw(menu->toolTip, g);
@@ -125,10 +125,10 @@ namespace {
 void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
     const AnimationFrame stone = PartNow(animation, GameText(0x6EE934));
     const float restX = static_cast<float>(std::fmod(static_cast<double>(stone.x), 1.0)), restY = static_cast<float>(std::fmod(static_cast<double>(stone.y), 1.0));
-    for (MenuButton* const* place : {&menu->options, &menu->quit, &menu->help}) {
-        MenuButton* const button = *place;
-        const float y = static_cast<float>(static_cast<double>(FieldAt<int>(button, 0x160)) + button->y + restY);
-        const float x = static_cast<float>(button->x + 800.0 + FieldAt<int>(button, 0x15C) + restX);
+    for (PictureButton* const* place : {&menu->options, &menu->quit, &menu->help}) {
+        PictureButton* const button = *place;
+        const float y = static_cast<float>(static_cast<double>(button->pictureY) + button->place.y + restY);
+        const float x = static_cast<float>(button->place.x + 800.0 + button->pictureX + restX);
         Graphics_DrawImageF(g, button->picture, x, y);
     }
 }
@@ -136,12 +136,12 @@ void DrawHanging(MainMenu* menu, Animation* animation, Graphics* g) {
 void DrawName(MainMenu* menu, Animation* animation, Graphics* g) {
     constexpr std::uintptr_t kFont = 0x72EC00;
     MadeText name;
-    String_ConcatLetters(&name, GameText(0x6EEC78), reinterpret_cast<const Text*>(menu->app->player));
+    String_Concat(&name, &menu->app->player->name, GameText(0x6EEC78));
     const int track = Reanim_TrackNumber(animation, GameText(0x6EEC7C));
     float sign[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     Reanim_AttachMatrix(animation, sign, track);
     const float width = static_cast<float>(CallVirtual<int>(PictureAt(kFont), kFontWidth, static_cast<const Text*>(&name)));
-    const float y = static_cast<float>(menu->y + 102.5), x = static_cast<float>(170.5 - static_cast<int>(width * 0.5) + 800.0 + menu->x);
+    const float y = static_cast<float>(menu->place.y + 102.5), x = static_cast<float>(170.5 - static_cast<int>(width * 0.5) + 800.0 + menu->place.x);
     const float move[9] = {1, 0, x, 0, 1, y, 0, 0, 1};
     const Colour colour{kFull, 245, 200, kFull};
     float both[9];
@@ -161,7 +161,7 @@ void GameSelector_DrawSign(MainMenu* menu, Graphics* g) {
     Graphics_Translate(g, -800, 0);
     if (menu->sign == kSignOpens) DrawHanging(menu, animation, g);
     const Player* const player = menu->app->player;
-    if (player && reinterpret_cast<const Text*>(player)->size && menu->sign != kSignOpens && menu->sign != kSignWaits) DrawName(menu, animation, g);
+    if (player && player->name.size && menu->sign != kSignOpens && menu->sign != kSignWaits) DrawName(menu, animation, g);
 }
 REPLACE_VOID(0x451640, 8, GameSelector_DrawSign, s0, s1)
 

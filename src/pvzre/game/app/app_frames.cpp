@@ -1,4 +1,6 @@
 // One update of the program, a level begun or loaded, what is loaded for a player, the makers' jump to a level (re/app_life.md, re/board.md, re/screens.md).
+#include "framework/widgets/edit_list_records.h"
+#include "game/screens/title_shared.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
@@ -40,8 +42,8 @@ inline void (*&g_runServiceCalls)() = GameVariable<void (*)()>(0x6D5488);
 inline constexpr GameTextAt g_jumpWrong{0x6EDB58};
 inline constexpr GameTextAt g_jumpHeading{0x6EDBA8};
 inline constexpr GameTextAt g_jumpOk{0x6EDB54};
-constexpr int kSlowEvery = 4, kFastRounds = 20, kProgress = 0x57C, kPieceOfProgress = 68, kLastMode = 72, kLevelsPerArea = 10;
-constexpr int kJumpWrong = 36, kOkOnly = 4, kServiceAsked = 0x9E8;
+constexpr int kSlowEvery = 4, kFastRounds = 20, kPieceOfProgress = 68, kLastMode = 72, kLevelsPerArea = 10;
+constexpr int kJumpWrong = 36, kOkOnly = 4;
 constexpr PlantKind kMarigold = static_cast<PlantKind>(40);
 constexpr int kPlantsLoaded = 53;
 
@@ -60,7 +62,7 @@ int RoundsNow() {
 }
 // Steam's achievements are asked for once, as soon as somebody is there to answer.
 void AskService(App* app) {
-    bool& asked = FieldAt<bool>(app, kServiceAsked);
+    bool& asked = app->keepsAchievements;
     if (!asked) {
         void* const user = g_userService();
         void* const achievements = g_achievementService();
@@ -70,9 +72,9 @@ void AskService(App* app) {
     }
     g_runServiceCalls();
 }
-bool TitleGoesOn(App* app) { return app->title && FieldAt<int>(app->title, 0xC0) != 0; }  // a key was pressed there
-bool Closes(App* app) { return FieldAt<bool>(app, 0x365) || FieldAt<bool>(app, 0x954); }
-int& ProgressOf(App* app) { return FieldAt<int>(app, kProgress); }
+bool TitleGoesOn(App* app) { return app->title && app->title->key != 0; }  // a key was pressed there
+bool Closes(App* app) { return app->ended || app->closing; }
+int& ProgressOf(App* app) { return app->loadingDone; }
 void Early(App* app, std::initializer_list<int> kinds, int pieces) {
     for (const int kind : kinds) Reanim_EnsureLoaded(kind, 1);
     ProgressOf(app) += pieces * kPieceOfProgress;
@@ -80,7 +82,7 @@ void Early(App* app, std::initializer_list<int> kinds, int pieces) {
 }  // namespace
 
 void App_UpdateFrame(App* app) {
-    if (!FieldAt<bool>(app, 0x53E) || FieldAt<bool>(app, 0x53F)) {
+    if (!app->active || app->minimized) {
         if (app->board) DrawingCountsAnew(app->board);
     }
     for (int round = RoundsNow(); round > 0; --round) {
@@ -89,27 +91,27 @@ void App_UpdateFrame(App* app) {
         if (board) Board_FreeFinished(board);
         Program_UpdateFrames(app);
         Music_Update(app->music);
-        if (FieldAt<bool>(app, 0x56A) && app->effects) Effects_FreeFinished(app->effects);
+        if (app->loadingEnded && app->effects) Effects_FreeFinished(app->effects);
         App_CheckLevelDone(app);
     }
     if (g_serviceRuns) AskService(app);
     Player* const player = app->player;
-    if (player && !FieldAt<bool>(player, 0x6480)) Achievements_TakeFromService(player);
+    if (player && !player->achievementsTaken) Achievements_TakeFromService(player);
 }
 REPLACE_VOID(0x4577A0, 0, App_UpdateFrame, ecx)
 
 // Goes on with the saved level if there is one, which is gone after that. From Steam's storage it is written to the disk first.
 bool App_StartLevelOrLoad(App* app) {
-    const int player = FieldAt<int>(app->player, 0x20);
+    const int player = app->player->number;
     MadeText path;
     App_SavedLevelName(&path, player, app->mode);
     Music_Stop(app->music);
     MadeText name;
-    Text_Format(&name, "game%d_%d.dat", FieldAt<int>(app->player, 0x20), static_cast<int>(app->mode));
+    Text_Format(&name, "game%d_%d.dat", app->player->number, static_cast<int>(app->mode));
     App* const program = g_newRecordsApp;
     bool loaded;
-    if (g_storageService() && CallVirtual<int>(g_storageService(), kStorageFiles) > 0 && !FieldAt<bool>(program, 0xA14)) {
-        Cloud_Read(&name, &FieldAt<char>(app, kServiceAsked));
+    if (g_storageService() && CallVirtual<int>(g_storageService(), kStorageFiles) > 0 && !program->staysOnDisk) {
+        Cloud_Read(&name, &app->keepsAchievements);
         GameApp_ShowBoard(app);
         loaded = Board_TryLoad(app->board, &path);
         App_EraseFile(app, &path);
@@ -119,7 +121,7 @@ bool App_StartLevelOrLoad(App* app) {
         loaded = Board_TryLoad(app->board, &path);
     }
     if (!loaded) { App_RemoveBoard(app); return false; }
-    FieldAt<bool>(app, 0x921) = false;
+    app->fromSavedLevel = false;
     GameApp_ShowContinueDialog(app);
     return true;
 }
@@ -144,7 +146,7 @@ void App_PreloadForPlayer(App* app) {
     if (app->player) {
         for (int i = 0; i < kPlantsLoaded; ++i) {
             const PlantKind plant = static_cast<PlantKind>(i);
-            const bool has = plant == kMarigold ? FieldAt<int>(app->player, 0x1EC) > 0 : App_HasSeed(app, plant);
+            const bool has = plant == kMarigold ? app->player->bought[0] > 0 : App_HasSeed(app, plant);
             if (!has && !App_AdventureDone(app)) continue;
             Plant_PreloadReanim(plant);
             if (!counted()) return;
@@ -164,8 +166,8 @@ REPLACE_VOID(0x45AFE0, 0, App_PreloadForPlayer, ebx)
 
 // "c" and a mode, or a level: 3-4 or 24, with "f" before it for the second time through.
 bool App_FinishJumpDialog(void* dialog) {
-    App*& app = FieldAt<App*>(dialog, 0x190);
-    const char* const letters = Letters(&FieldAt<Text>(FieldAt<void*>(dialog, 0x194), 0xA4));
+    App*& app = static_cast<NameDialog*>(dialog)->hears;
+    const char* const letters = Letters(&static_cast<NameDialog*>(dialog)->edit->text);
     int second;
     if (Library_ScanOne(letters, "c%d", &second) == 1 || Library_ScanOne(letters, "C%d", &second) == 1) {
         app->mode = static_cast<Mode>(second <= 0 ? 0 : second < kLastMode ? second : kLastMode);

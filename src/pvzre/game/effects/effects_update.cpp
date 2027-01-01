@@ -5,15 +5,6 @@
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
-struct TrailKind { char head[0xC]; int flags; };
-struct TrailLife {
-    char unknown0[0xac];
-    int age;                                  // 0xac
-    int duration;                             // 0xb0
-    const TrailKind* kind;                    // 0xb4
-    char unknownB8[0x34];
-};
-static_assert(In32Bits(sizeof(TrailLife) == 0xec));
 void Attachment_Free(Attachment* attachment);
 void Attachments_FreeAll(Pool<Attachment>* pool);
 void Reanims_FreeAll(Pool<Animation>* pool);
@@ -84,9 +75,8 @@ void Effects_Update(Effects* effects) {
     for (Animation* a = nullptr; (a = NextLive(effects->animations, a)) != nullptr;) if (!a->hanging) Reanim_Update(a);
     for (Trail* t = nullptr; (t = NextLive(static_cast<Pool<Trail>*>(effects->trails), t)) != nullptr;) {
         if (t->hanging) continue;
-        TrailLife& life = *reinterpret_cast<TrailLife*>(t);
-        if (++life.age < life.duration) continue;
-        if (life.kind->flags & kStartsAgain) life.age = 0;
+        if (++t->age < t->duration) continue;
+        if (t->kind->flags & kStartsAgain) t->age = 0;
         else t->gone = true;
     }
 }

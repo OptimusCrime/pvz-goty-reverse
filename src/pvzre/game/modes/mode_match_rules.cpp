@@ -1,4 +1,5 @@
 // Three in a row: points and sun, no moves left, craters, hints, upgrades, and the step of every update (re/puzzles.md).
+#include "framework/widgets/widget_records.h"
 #include "game/modes/mode_field.h"
 #include "game/modes/mode_shared.h"
 
@@ -228,8 +229,8 @@ void Beghouled_Update(Challenge* challenge) {
 
     MatchField field;
     if (challenge->app->mode == Mode::BeghouledTwist && challenge->state == kWaiting) {
-        const Keys& pointer = *challenge->app->keys;
-        if (Beghouled_SquareOfFourAt(&challenge->column, &challenge->row, challenge, pointer.pointerX, pointer.pointerY)) {
+        const WidgetManager& pointer = *challenge->app->windows;
+        if (Beghouled_SquareOfFourAt(&challenge->column, &challenge->row, challenge, pointer.mouseX, pointer.mouseY)) {
             Beghouled_ReadField(&field, challenge);
             if (challenge->column == -1 || !Beghouled_CanTurnFour(&field, challenge->column, challenge->row)) challenge->column = challenge->row = -1;
         }

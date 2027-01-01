@@ -25,8 +25,8 @@ REPLACE_VOID(0x458290, 4, GameApp_BrowserOpened, ecx, s0)
 void App_ErrorBox(const char* words, const char* heading) {
     void* const activeWindow = WindowsFunction(0x6D53DC);  // both the system's
     void* const showMessage = WindowsFunction(0x6D52A4);
-    constexpr int kWindow = 0x374, kExclamation = 0x30;
-    void* window = g_newRecordsApp ? FieldAt<void*>(g_newRecordsApp, kWindow) : nullptr;
+    constexpr int kExclamation = 0x30;
+    void* window = g_newRecordsApp ? g_newRecordsApp->window : nullptr;
     if (!window) window = CallLibrary<void*>(activeWindow, 0);
     CallLibrary<int>(showMessage, 0, window, words, heading, kExclamation);
 }

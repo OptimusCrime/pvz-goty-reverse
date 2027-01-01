@@ -17,7 +17,7 @@ std::uint32_t Ask(ResourceManager* manager, std::string_view id) {
     if (id.starts_with("SOUND_")) return CallVirtual<std::uint32_t>(manager, kGetSound, &name);
     if (id.starts_with("FONT_") && !id.starts_with("FONT_IMAGE_")) return CallVirtual<std::uint32_t>(manager, kGetFont, &name);  // the letters of some fonts are pictures of the list
     PictureHold picture;
-    const SharedPicture* const found = CallVirtual<const SharedPicture*>(manager, kGetPicture, &picture.shared, &name);
+    const PictureRef* const found = CallVirtual<const PictureRef*>(manager, kGetPicture, &picture.shared, &name);
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(SharedImageRef_GetAsMemoryImage(found)));
 }
 template <std::size_t count> bool FillVariables(ResourceManager* manager, const ResourceVariable (&entries)[count]) {

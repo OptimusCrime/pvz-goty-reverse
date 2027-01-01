@@ -22,13 +22,7 @@ namespace pvzre {
 struct SeedPacket { int x, y, from, until, fromX, fromY, toX, toY; PlantKind type; int state, slot; bool recharging; int recharged; PlantKind copied; bool davesChoice; };
 static_assert(sizeof(SeedPacket) == 0x3C);
 enum class PacketPlace : int { FliesUp = 0, InBank = 1, FliesBack = 2, InChoice = 3, UnderButton = 4 };
-struct SeedChooser {
-    char unknown0[0x40];
-    int x;                                    // 0x40
-    int y;                                    // 0x44
-    char unknown48[0x1d];
-    bool works;                               // 0x65
-    char unknown66[0x3a];
+struct SeedChooser : Widget {
     Button* start;                            // 0xa0
     Button* showLawn;                         // 0xa4
     Button* store;                            // 0xa8
@@ -54,13 +48,13 @@ struct SeedChooser {
 static_assert(In32Bits(sizeof(SeedChooser) == 0xd58));
 struct StoreButtons;               // the part of the shop that hears of its buttons, 0xA0 into it
 struct ChallengeButtons;           // the same of the choice of games
-struct ChallengeScreen {
-    char unknown0[0xa4];
+struct ChallengeScreen : Widget {
+    void* buttonListener;                     // 0xa0: the table for what its buttons tell it
     void* back;                               // 0xa4
-    void* pageButtons[4];                     // 0xa8
-    void* games[72];                          // 0xb8
+    ButtonWidget* pageButtons[4];                     // 0xa8
+    ButtonWidget* games[72];                          // 0xb8
     App* app;                                 // 0x1d8
-    char unknown1DC[0x4];
+    ToolTip* toolTip;                         // 0x1dc
     int page;                                 // 0x1e0
     bool everything;                          // 0x1e4
     int unlocking;                            // 0x1e8: 1: a game is just being unlocked
@@ -70,8 +64,9 @@ struct ChallengeScreen {
     float shakeY;                             // 0x1f8
 };
 static_assert(In32Bits(sizeof(ChallengeScreen) == 0x1fc));
-struct AwardScreen {
-    char unknown0[0xa0];
+struct RisingPart { int which, from, until, stops, starts, now; };  // an achievement comes up from below
+struct RisingParts { void* proxy; int unused[2]; RisingPart *first, *end, *room; };  // the original's growing list
+struct AwardScreen : Widget {
     Button* start;                            // 0xa0
     Button* menu;                             // 0xa4
     Button* next;                             // 0xa8
@@ -81,23 +76,15 @@ struct AwardScreen {
     int fade;                                 // 0xb4
     int kind;                                 // 0xb8
     int time;                                 // 0xbc
-    char unknownC0[0xc];
-    struct RisingPart* parts;                 // 0xcc: the achievements come up one after the other
-    struct RisingPart* partsEnd;              // 0xd0
-    char unknownD4[0x4];
+    RisingParts parts;                        // 0xc0: the achievements come up one after the other
     bool showsAchievements;                   // 0xd8
 };
 static_assert(In32Bits(sizeof(AwardScreen) == 0xdc));
 
-struct AlmanacSlider {
-    char unknown0[0x48];
-    int width;                                // 0x48
-    int height;                               // 0x4c
-    char unknown50[0x14];
-    bool shown;                               // 0x64
-    char unknown65[0x3f];
-    void* less;                               // 0xa4: the buttons at its ends
-    void* more;                               // 0xa8
+struct AlmanacSlider : Widget {
+    char unknownA0[0x4];
+    Widget* less;                             // 0xa4: the buttons at its ends
+    Widget* more;                             // 0xa8
     bool hidesUnneeded;                       // 0xac
     int number;                               // 0xb0
     double value;                             // 0xb8
@@ -109,11 +96,19 @@ struct AlmanacSlider {
     void* listener;                           // 0xfc
 };
 static_assert(In32Bits(sizeof(AlmanacSlider) == 0x100));
-struct AlmanacScreen {
-    char unknown0[0x65];
-    bool works;                               // 0x65
-    char unknown66[0x12a];
-    App* app;                                 // 0x190
+// The words of the card shown and where they stand: the second half of the screen's record.
+struct AlmanacCardWords {
+    Rect headingPlace, words, costPlace, rechargePlace;
+    float scroll;
+    int height;                    // of the whole description
+    Text name, heading, describedAs, description, cost, recharge;
+    int rechargeHow, how;
+    bool placed;
+};
+static_assert(In32Bits(sizeof(AlmanacCardWords) == 0xFC));
+struct AlmanacScreen : BaseDialog {
+    void* sliderListener;                     // 0x18c
+    App* ownApp;                              // 0x190
     Button* close;                            // 0x194
     Button* index;                            // 0x198
     Button* plants;                           // 0x19c
@@ -126,13 +121,8 @@ struct AlmanacScreen {
     Plant* shownPlant;                        // 0x1c4
     Zombie* shownZombie;                      // 0x1c8
     Zombie* moreZombies[400];                 // 0x1cc
-    char unknown80C[0x10];
-    Rect words;                               // 0x81c: where the wheel moves them
-    char unknown82C[0x20];
-    float scroll;                             // 0x84c
-    char unknown850[0xb4];
-    bool wordsPlaced;                         // 0x904
-    char unknown905[0xb];
+    AlmanacCardWords card;                    // 0x80c
+    double linesOfWheel;                      // 0x908: so far one step of it moves the words
 };
 static_assert(In32Bits(sizeof(AlmanacScreen) == 0x910));
 constexpr ZombieKind kNoZombie = static_cast<ZombieKind>(-1);
@@ -264,7 +254,7 @@ void GameSelector_SyncPlayer(void* screen, bool changed);
 // Widgets of the window system
 void WidgetContainer_AddedToManager(Widget* widget, WidgetManager* manager);
 void WidgetContainer_RemovedFromManager(Widget* widget, WidgetManager* manager);
-struct FrameworkDialog; struct Program; struct Text; FrameworkDialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
+struct Dialog; struct Program; struct Text; Dialog* SexyAppBase_DoDialog(Program* program, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons);
 inline void* App_FrameworkDialog(App* app, int number, bool modal, const Text* heading, const Text* words, const Text* foot, int buttons) { return Same<void*>(SexyAppBase_DoDialog, app, number, modal, heading, words, foot, buttons); }
 struct Program; bool SexyAppBase_KillDialog(Program* program, int number);
 inline bool App_FrameworkCloseDialog(App* app, int number) { return Same<bool>(SexyAppBase_KillDialog, app, number); }
@@ -308,9 +298,9 @@ inline void* OpenDialog(App* app, int number) { return CallVirtual<void*>(app, k
 inline bool CloseDialog(App* app, int number) { return CallVirtual<bool>(app, kAppEndDialog, number); }
 inline void DeleteLater(App* app, void* widget) { CallVirtual<void>(app, kAppDeleteLater, widget); }
 // The window system
-inline void AddToWindow(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowAdd, widget); }
-inline void TakeFromWindow(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowRemove, widget); }
-inline void GiveFocus(App* app, void* widget) { CallVirtual<void>(app->keys, kWindowFocus, widget); }
+inline void AddToWindow(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowAdd, widget); }
+inline void TakeFromWindow(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowRemove, widget); }
+inline void GiveFocus(App* app, void* widget) { CallVirtual<void>(app->windows, kWindowFocus, widget); }
 template <class T> T& FieldAt(void* object, int place) { return *reinterpret_cast<T*>(static_cast<char*>(object) + place); }
 
 // The price of the next slot for packets, in tens: by how many are bought (four at most).
@@ -322,9 +312,9 @@ inline int PriceOfNextSlot() {
         default: return 8000;
     }
 }
-inline void Show(void* widget, bool shown) { FieldAt<bool>(widget, 0x65) = shown; }
+inline void Show(void* widget, bool shown) { static_cast<Widget*>(widget)->takesMouse = shown; }
 inline void ShowDialog(void* dialog) { CallVirtual<int>(dialog, kDialogWait, 1); }  // until it is answered
-inline Text& NeighbourWords(App* app) { return FieldAt<Text>(app, 0x974); }
+inline Text& NeighbourWords(App* app) { return app->neighbourWords; }
 inline bool HasFinished(const Player* player) { return player && player->finished > 0; }  // the adventure at least once
 inline bool Between(Mode mode, Mode first, Mode last) { return mode >= first && mode <= last; }
 // In this mode, or in this level of the adventure?

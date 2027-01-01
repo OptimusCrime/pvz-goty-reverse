@@ -20,7 +20,7 @@ void PlayNow(void* sound, const SoundKind& kind) { CallVirtual<void>(sound, kPla
 // As loud as the player's setting; the setting is relative to the loudest the program can be.
 void SetVolume(void* sound) {
     const App* const app = g_newRecordsApp;
-    CallVirtual<void>(sound, kPlayingVolume, app->masterVolume < static_cast<double>(1e-6f) ? 0.0 : app->soundVolume / app->masterVolume);
+    CallVirtual<void>(sound, kPlayingVolume, app->soundVolume < static_cast<double>(1e-6f) ? 0.0 : app->musicVolume / app->soundVolume);
 }
 }  // namespace
 

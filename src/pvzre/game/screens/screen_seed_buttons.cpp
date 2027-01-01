@@ -38,7 +38,7 @@ REPLACE(0x493A90, 8, SeedChooser_UpgradeWarning, s0, s1, ecx)
 void SeedChooser_ButtonReleased(SeedChooser* chooser, int button) {
     enum { kStart = 100, kRandom = 101, kShowLawn = 102, kAlmanac = 103, kMenu = 104, kStore = 105, kLooksAtLawn = 1, kTuneOfChoice = 6 };
     App* const app = chooser->app;
-    if (chooser->inFlight > 0 || chooser->state == kLooksAtLawn || !chooser->works) return;
+    if (chooser->inFlight > 0 || chooser->state == kLooksAtLawn || !chooser->takesMouse) return;
     if (button == kShowLawn) {
         chooser->state = kLooksAtLawn;
         chooser->menu->disabled = true;

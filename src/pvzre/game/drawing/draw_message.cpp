@@ -97,7 +97,7 @@ void Message_Draw(Message* message, Graphics* g) {
         Words words(message->words);
         Text_DrawWrapped(&words, &band, &look.colour, g, font, kMiddleCentred, false);
     } else {
-        const Rect frame{look.x - message->app->board->drawnX - 400, look.y - static_cast<const int*>(font)[1], 800, 600};
+        const Rect frame{look.x - message->app->board->place.x - 400, look.y - static_cast<const int*>(font)[1], 800, 600};
         if (outlineFont) { Words words(message->words); Text_DrawWrapped(&words, &frame, &outline, g, outlineFont, kMiddle, false); }
         Words words(message->words);
         Text_DrawWrapped(&words, &frame, &look.colour, g, font, kMiddle, false);
@@ -116,7 +116,7 @@ void Message_Draw(Message* message, Graphics* g) {
         String_AssignPart(&shown, &line, 0, -1);
     }
     if (shown.size == 0) return;
-    Text_DrawCentred(&shown, g_fontBig, 400 - board->drawnX, g, look.y + 26, kMiddle, 224, 187, 98, look.colour.alpha);
+    Text_DrawCentred(&shown, g_fontBig, 400 - board->place.x, g, look.y + 26, kMiddle, 224, 187, 98, look.colour.alpha);
 }
 REPLACE_VOID(0x45FC00, 8, Message_Draw, s0, s1)
 }  // namespace pvzre

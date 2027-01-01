@@ -6,13 +6,8 @@
 namespace pvzre {
 void GameSelector_SlideRight(MainMenu* menu);
 
-struct AchievementsPage {
-    char unknown0[0x40];
-    int x;                                    // 0x40
-    int y;                                    // 0x44
-    char unknown48[0x4];
-    int height;                               // 0x4c
-    char unknown50[0x58];
+struct AchievementsPage : Widget {
+    char unknownA0[0x8];
     App* app;                                 // 0xa8
     int direction;                            // 0xac: 1 back up, -1 down
     int speed;                                // 0xb0
@@ -42,8 +37,8 @@ REPLACE_VOID(0x401720, 12, AchievementsScreen_MouseDown, ecx, s0, s1, s2)
 
 void AchievementsScreen_MouseUp(AchievementsPage* page, int x, int y, int clicks) {
     static_cast<void>(clicks);
-    if (Contains(BackArea(), page->x + x, page->y + y)) GameSelector_SlideRight(static_cast<MainMenu*>(page->app->mainMenu));
-    if (!Contains(page->button, page->x + x, page->y + y)) return;
+    if (Contains(BackArea(), page->place.x + x, page->place.y + y)) GameSelector_SlideRight(static_cast<MainMenu*>(page->app->mainMenu));
+    if (!Contains(page->button, page->place.x + x, page->place.y + y)) return;
     page->speed = kButtonSpeed;
     page->direction = page->goesUp ? 1 : -1;
     page->goesUp = !page->goesUp;
@@ -66,11 +61,11 @@ void AchievementsScreen_Update(AchievementsPage* page) {
     if (page->speed <= 0) return;
     if (page->speed > page->fastest) page->speed = page->fastest;
     page->speed -= page->slowing;
-    const int top = FieldAt<int>(page->app, 0xC4), bottom = 2 * top + 50 - page->height, before = page->y;
+    const int top = page->app->height, bottom = 2 * top + 50 - page->place.height, before = page->place.y;
     int y = before + page->direction * page->speed;
     if (y >= top) y = top;
     if (y <= bottom) y = bottom;
-    page->y = y;
+    page->place.y = y;
     page->button.y += y - before;
     BackArea().y += y - before;
     if (page->speed <= 0) page->speed = 0;

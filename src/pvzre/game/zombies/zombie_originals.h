@@ -24,8 +24,6 @@ struct FacePart;      // zombie_face.cpp
 struct SoundRow { int sound; float pitch; int rest[11]; };
 static_assert(sizeof(SoundRow) == 0x34);
 inline SoundRow*& g_soundRows = GameVariable<SoundRow*>(0x731C90);
-struct TrackFrame { float x, y; float rest[9]; };
-struct TrackData { const char* name; TrackFrame* frames; int count; };
 
 Zombie* ZombiePool_Allocate(Pool<Zombie>* pool);
 float Math_Atan2(float y, float x);

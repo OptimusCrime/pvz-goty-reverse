@@ -101,7 +101,7 @@ template <class Between> ShownNow EffectsNow(int scene, Between&& between, bool 
 }
 void FillBlack(const CreditScreen* screen, Graphics* g) {
     Graphics_SetColor(g, &g_black);
-    Graphics_FillRect(g, 0, 0, screen->width, screen->height);
+    Graphics_FillRect(g, 0, 0, screen->place.width, screen->place.height);
 }
 // Everything is drawn once below the black, so that the pictures are ready for the graphics card.
 void WarmUp(Graphics* g) {
@@ -121,7 +121,7 @@ void DrawRaysAt(const Animation* stage, Graphics* g) {
 
 void CreditScreen_Draw(CreditScreen* screen, Graphics* g) {
     Graphics_SetLinearBlend(g, true);
-    if (!FieldAt<bool>(screen, 0x108)) {
+    if (!screen->loadingBegun) {
         FillBlack(screen, g);
         screen->loaded = 1;
         return;
@@ -165,7 +165,7 @@ void CreditScreen_Draw(CreditScreen* screen, Graphics* g) {
         Credits_DrawFog(screen, &paper, share <= 0 ? 0.0f : share >= 1 ? 1.0f : share);
     }
     Reanim_Draw(stage, g, kFront);
-    if (FieldAt<bool>(screen, 0xCC)) Graphics_DrawImageF(g, g_brain, FieldAt<float>(screen, 0xD0), FieldAt<float>(screen, 0xD4));
+    if (screen->brainShown) Graphics_DrawImageF(g, g_brain, screen->brainX, screen->brainY);
 }
 REPLACE_VOID(0x439920, 4, CreditScreen_Draw, ecx, s0)
 }  // namespace pvzre

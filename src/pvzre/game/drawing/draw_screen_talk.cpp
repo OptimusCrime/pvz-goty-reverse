@@ -28,14 +28,14 @@ bool TakeOut(Text& line, const char* word, int length) {
 }
 void CoverWindow(Graphics* g, const Board* board, const Colour& colour) {
     Graphics_SetColor(g, &colour);
-    Graphics_FillRect(g, -board->drawnX, -board->drawnY, kWindowWidth, kWindowHeight);
+    Graphics_FillRect(g, -board->place.x, -board->place.y, kWindowWidth, kWindowHeight);
 }
 }  // namespace
 
 // The bubble with his line, which may shake or say that a click goes on; then he himself.
 void CrazyDave_DrawTalk(App* app, Graphics* g) {
     constexpr int kStoreDialog = 4, kLeftMiddle = 5;
-    Animation* const dave = FindAnimation(*app, FieldAt<std::uint32_t>(app, 0x960));
+    Animation* const dave = FindAnimation(*app, app->neighbourAnimation);
     if (!dave) return;
     if (NeighbourWords(app).size != 0) {
         void* bubble = PictureAt(0x72F6F0);
@@ -93,19 +93,19 @@ void Intro_DrawPresents(Intro* intro, Graphics* g) {
     const int wordsUntil = g_blackUntil - 1000;
     if (time > kWordsFrom && time <= wordsUntil) {
         const int alpha = time < wordsUntil - 600 ? Curve_WholeNumber(kWordsFrom, kWordsShown, time, 0, kFull, kLinear) : Curve_WholeNumber(wordsUntil - 600, wordsUntil - 300, time, kFull, 0, kLinear);
-        DrawAbout(g, g_textPresents, PictureAt(0x72F834), 400 - board->drawnX, 310 - board->drawnY, {kFull, kFull, kFull, alpha});
+        DrawAbout(g, g_textPresents, PictureAt(0x72F834), 400 - board->place.x, 310 - board->place.y, {kFull, kFull, kFull, alpha});
     }
     if (time > g_logoFrom && time <= g_logoUntil) {
         const float part = static_cast<float>(static_cast<double>(time - g_logoFrom) / (g_logoSmall - g_logoFrom));
         float size = 5;
         if (part >= 1) size = 1;
         else if (part > 0) size = static_cast<float>(static_cast<float>(static_cast<double>(part) + part - static_cast<double>(part) * part) * -4.0 + 5.0);
-        const Rect shade{Whole(400.0 - board->drawnX - 400.0 * size), Whole(300.0 - board->drawnY - 75.0 * size), Whole(800.0 * size), Whole(size * 150.0)};
+        const Rect shade{Whole(400.0 - board->place.x - 400.0 * size), Whole(300.0 - board->place.y - 75.0 * size), Whole(800.0 * size), Whole(size * 150.0)};
         const Colour dark{0, 0, 0, kDarkened};
         Graphics_SetColor(g, &dark);
         Graphics_FillRectOf(g, &shade);
         void* const logo = PictureAt(0x72F2F8);
-        const float y = static_cast<float>(300.0 - board->drawnY - CellsOf(logo).height * 0.5 * size), x = static_cast<float>(400.0 - board->drawnX - size * (CellsOf(logo).width * 0.5));
+        const float y = static_cast<float>(300.0 - board->place.y - CellsOf(logo).height * 0.5 * size), x = static_cast<float>(400.0 - board->place.x - size * (CellsOf(logo).width * 0.5));
         Image_DrawScaled(logo, g, x, y, size, size);
     }
     if (time > g_fadeFrom && time <= g_fadeUntil) CoverWindow(g, board, {0, 0, 0, Curve_WholeNumber(g_fadeFrom, g_fadeUntil, time, 0, kFull, kLinear)});

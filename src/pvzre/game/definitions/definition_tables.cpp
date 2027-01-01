@@ -10,7 +10,6 @@
 
 namespace pvzre {
 namespace definitions {
-using effects::TrailKind;
 bool Particle_LoadDefinition(const char* name, SystemKind* system);
 bool Trail_Load(const char* name, TrailKind* kind);
 bool Reanim_LoadDefinition(const Text* name, AnimationData* data);
@@ -47,7 +46,7 @@ void Particle_LoadAll() {
     g_particles.kinds = kinds;
     for (int i = 0; i < g_particles.fileCount; ++i) {
         Particle_LoadDefinition(g_particleFileNames[i].name, &g_particles.kinds[i]);
-        TheApp().loadedSoFar += kLoadingPerFile;
+        TheApp().loadingDone += kLoadingPerFile;
     }
 }
 REPLACE_VOID(0x524470, 0, Particle_LoadAll, eax)

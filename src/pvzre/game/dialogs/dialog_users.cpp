@@ -4,6 +4,7 @@
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
+#include "game/saving/player_list_records.h"
 
 namespace pvzre {
 struct EditListener; struct UserListListener;
@@ -14,13 +15,6 @@ void App_ShowCreateUserDialog(App* app);
 void App_ShowRenameUserDialog(App* app, const Text* name);
 void App_AskDeleteUser(App* app, const Text* name);
 void App_SelectUser(App* app, bool chosen);
-struct UserDialog : BaseDialog {
-    void *listListener, *editListener;
-    List* names;
-    DialogButton *rename, *remove;
-    int count;                       // of players; the line behind them is the one for a new player
-};
-static_assert(In32Bits(offsetof(UserDialog, listListener) == 0x18C && offsetof(UserDialog, count) == 0x1A0));
 namespace {
 constexpr std::uint32_t kTable = 0x6FA120, kListenerTable = 0x6FA258, kListTable = 0x6FA274, kEditTable = 0x6FA280;
 constexpr int kNumber = 29, kRename = 0, kRemove = 1, kMostPlayers = 8, kColours = 5;
@@ -30,12 +24,7 @@ constexpr GamePlace<const ColourRGB> g_listColours{0x72693C};
 VARIABLE(void*, g_nameFont, 0x72EC00)
 
 // The program's players, a search tree by their names.
-struct PlayerNode { PlayerNode *left, *parent, *right; char before[0x24]; Text name; };
-static_assert(In32Bits(offsetof(PlayerNode, name) == 0x30));
-struct PlayerTree { void* proxy; int unused[5]; PlayerNode* end; };
-struct PlayerPlace { void* proxy; PlayerNode* node; };
-inline void PlayerPlace_Next(PlayerPlace* place) { return Same<void>(containers::GamePlayerMap_Next, place); }
-const Text* NameOf(const Player* player) { return reinterpret_cast<const Text*>(player); }
+const Text* NameOf(const Player* player) { return &player->name; }
 bool Same(const Text* a, const Text* b) { return String_Compare(a, 0, static_cast<int>(a->size), Letters(b), static_cast<int>(b->size)) == 0; }
 
 int AddLine(UserDialog* dialog, const Text* line) { return CallVirtual<int>(dialog->names, list_slot::AddLine, line, false); }
@@ -75,10 +64,10 @@ void* UserDialog_Construct(void* place, App* app) {
         Select(dialog, AddLine(dialog, NameOf(now)));
         ++dialog->count;
     }
-    const PlayerTree& players = *reinterpret_cast<PlayerTree*>(&FieldAt<char*>(app, 0x948)[4]);
-    for (PlayerPlace at{players.proxy, players.end->left}; at.node != players.end; PlayerPlace_Next(&at)) {
-        if (now && Same(&at.node->name, NameOf(now))) continue;
-        AddLine(dialog, &at.node->name);
+    const PlayerMap& players = app->players->map;
+    for (PlayerPlace at{players.own, players.head->left}; at.node != players.head; PlayerMap_Next(&at)) {
+        if (now && Same(NameOf(PlayerOf(at.node)), NameOf(now))) continue;
+        AddLine(dialog, NameOf(PlayerOf(at.node)));
         ++dialog->count;
     }
     if (dialog->count < kMostPlayers) AddLineForNew(dialog);

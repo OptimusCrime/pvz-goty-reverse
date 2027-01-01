@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iterator>
 
+#include "framework/graphics/picture_record.h"
 #include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
@@ -112,16 +113,6 @@ static_assert(In32Bits(offsetof(TextureData, palette) == 0x18 && offsetof(Textur
 
 // A picture with pixels of its own.
 enum TextureSwitch : int { kFewPieces = 1, kSmallPieces = 2, kWant4444 = 4, kWant8888 = 8 };
-struct PixelImage : Image {
-    std::uint32_t* pixels;
-    int changes;
-    TextureData* texture;
-    int switches;
-    std::uint32_t* palette;
-    Byte* numbers;     // of its colours, if it has a palette
-    bool changed, hasClear, hasHalfClear, unknown53, dropsPixels;  // dropsPixels: the texture is enough
-};
-static_assert(In32Bits(offsetof(PixelImage, texture) == 0x40 && offsetof(PixelImage, dropsPixels) == 0x54));
 enum PixelImageSlot : int { kPixelsDrop = 0x50, kPixelsLeaveSurface = 0x54, kPixelsLookForClear = 0x68, kPixelsGet = 0x7C };
 
 struct Viewport { int x, y, width, height; float nearest, farthest; };

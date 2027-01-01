@@ -20,7 +20,7 @@ constexpr int kMostCoins = 1024, kFirstCoinId = 0xDF69, kUsualLines = 200, kLeve
 constexpr PlantKind kMarigold = PlantKind::Marigold;
 
 Dialog* AsDialog(StoreScreen* store) { return reinterpret_cast<Dialog*>(store); }
-Text& Line(StoreScreen* store) { return FieldAt<Text>(store, 0x184); }  // what the neighbour says
+Text& Line(StoreScreen* store) { return store->line; }  // what the neighbour says
 PictureButton* NewButton(StoreScreen* store, int id) {
     PictureButton* const button = PictureButton_Construct(static_cast<PictureButton*>(Library_New(sizeof(PictureButton))), id, ListenerOf(AsDialog(store)));
     button->hand = true;

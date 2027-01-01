@@ -2,6 +2,7 @@
 // Pictures of the framework and what drawing pixel by pixel needs of them (re/framework_drawing.md, "A picture in memory"; re/framework_pixels.md).
 #include <cstdint>
 
+#include "framework/graphics/picture_record.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
@@ -10,34 +11,6 @@
 #include "replace.h"
 
 namespace pvzre {
-// A picture in memory: pixels, or numbers of colours; the rest is worked out from them and thrown away when they change.
-struct MemoryPicture {
-    void* table;                              // 0x0
-    char unknown4[0x20];
-    int width;                                // 0x24
-    int height;                               // 0x28
-    int rows;                                 // 0x2c: of its cells
-    int columns;                              // 0x30
-    const void* animation;                    // 0x34: when which cell is shown, if they move
-    std::uint32_t* bits;                      // 0x38: alpha, red, green, blue
-    int changes;                              // 0x3c
-    void* texture;                            // 0x40
-    unsigned flags;                           // 0x44
-    std::uint32_t* colours;                   // 0x48: 256
-    std::uint8_t* numbers;                    // 0x4c: of colours, one for each pixel
-    bool isModeForced;                        // 0x50: the two marks below were given, not found out
-    bool hasClearPixels;                      // 0x51
-    bool isPartlyClear;                       // 0x52
-    bool changesOften;                        // 0x53
-    bool dropsBits;                           // 0x54: once there is a copy for the screen
-    bool wantsColours;                        // 0x55
-    void* native;                             // 0x58: pixels as the screen has them, colours times alpha
-    std::uint8_t* runs;                       // 0x5c: for each pixel how many alike follow, for covering
-    std::uint8_t* addedRuns;                  // 0x60: and for adding
-    bool isChanged;                           // 0x64
-    void* app;                                // 0x68
-};
-static_assert(In32Bits(sizeof(MemoryPicture) == 0x6C));
 
 // Its functions, places in bytes in the table.
 enum PictureSlot : int {

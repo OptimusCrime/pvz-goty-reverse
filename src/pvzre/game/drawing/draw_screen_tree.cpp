@@ -1,4 +1,5 @@
 // The tree that talks (re/board_small_parts.md).
+#include "framework/widgets/widget_records.h"
 #include "framework/misc/text_print.h"
 #include "game/drawing/draw_screens.h"
 #include "game/object_calls.h"
@@ -19,10 +20,10 @@ struct HitThing { void* what; int kind; };
 // With the food in hand over it.
 bool IsPointed(Challenge* tree) {
     constexpr int kTree = 21, kFood = 17;
-    const Keys* const keys = tree->app->keys;
+    const WidgetManager* const keys = tree->app->windows;
     HitThing hit;
-    Board_HitTest(tree->board, keys->pointerX - tree->board->drawnX, keys->pointerY - tree->board->drawnY, reinterpret_cast<struct Hit*>(&hit));
-    return hit.kind == kTree && FieldAt<int>(tree->board->hand, 0x30) == kFood;
+    Board_HitTest(tree->board, keys->mouseX - tree->board->place.x, keys->mouseY - tree->board->place.y, reinterpret_cast<struct Hit*>(&hit));
+    return hit.kind == kTree && static_cast<int>(tree->board->hand->holds) == kFood;
 }
 void Lighten(Animation* animation, int light) {
     animation->added[0] = animation->added[1] = animation->added[2] = kFull;
@@ -65,7 +66,7 @@ void TreeOfWisdom_Draw(Challenge* tree, Graphics* g) {
     animation->hasAdded = false;
     Reanim_Draw(animation, g, kBehind);
     for (const std::uint32_t& cloud : tree->clouds) Reanim_DrawAll(&tree->app->effects->animations->block[cloud & 0xFFFF], g);
-    int height = FieldAt<int>(tree->app->player, 0x58 + 4 * static_cast<int>(tree->app->mode));
+    int height = tree->app->player->best[static_cast<int>(tree->app->mode)];
     if (pointed) Lighten(animation, height < kHigh ? 128 : 48);
     else animation->hasAdded = false;
     Reanim_Draw(animation, g, kLeaves);

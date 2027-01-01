@@ -93,7 +93,7 @@ void SeedBank_Draw(Bank* bank, Graphics* g) {
     Board* board = bank->board;
     const Intro* intro = board->intro;
     if (intro && intro->app->state == AppState::Intro && !intro->loaded) return;
-    if (bank->app->state != AppState::Playing) MoveBy(g, -board->drawnX, -board->drawnY);
+    if (bank->app->state != AppState::Playing) MoveBy(g, -board->place.x, -board->place.y);
     DrawBack(*bank, g);
     for (int i = 0; i < bank->count; ++i) {
         Packet& packet = bank->packets[i];
@@ -105,7 +105,7 @@ void SeedBank_Draw(Bank* bank, Graphics* g) {
     Graphics_ClearClipRect(g);
     if (HasSlotMachine(*bank->app) && bank->place.y > -Image_GetHeight(g_pictureBank)) Graphics_DrawImage(g, g_pictureSlotMachine, 189, -2);
     if (!Board_HasBelt(board)) DrawSun(*board, g);
-    if (bank->app->state != AppState::Playing) MoveBy(g, board->drawnX, board->drawnY);
+    if (bank->app->state != AppState::Playing) MoveBy(g, board->place.x, board->place.y);
 }
 REPLACE_VOID(0x497CD0, 4, SeedBank_Draw, s0, esi)
 }  // namespace pvzre

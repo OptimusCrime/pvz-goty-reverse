@@ -200,9 +200,9 @@ void StoreScreen_Update(StoreScreen* store) {
     ++store->time;
     if (app->neighbour != 1) {
         const auto moveButtons = [&](int way) {
-            for (void* const button : {store->back, store->pageBefore, store->pageAfter}) {
-                FieldAt<int>(button, 0x40) += way * store->shakeX;
-                FieldAt<int>(button, 0x44) += way * store->shakeY;
+            for (PictureButton* const button : {store->back, store->pageBefore, store->pageAfter}) {
+                button->place.x += way * store->shakeX;
+                button->place.y += way * store->shakeY;
             }
         };
         if (store->shaking > 0) {  // the lid, and the car with it
@@ -241,7 +241,7 @@ void StoreScreen_Update(StoreScreen* store) {
     Store_PointerOver(store);
     if (store->time >= 120 && !store->lineWaits && !store->goesOn && store->shaking <= 0 && !store->halted && store->leavesAfter && !App_IsTrial(app)) {
         store->leaves = true;
-        store->answer = 1000;
+        store->result = 1000;
         return;
     }
     Widget_Update(store);
@@ -254,7 +254,7 @@ void StoreScreen_StartWithLine(StoreScreen* store, int line) {
     store->open = false;
     {
         MadeText words;
-        String_AssignPart(&FieldAt<Text>(store->back, 0xA4), Text_Translate(&words, g_nextLevelButton), 0, -1);
+        String_AssignPart(&store->back->label, Text_Translate(&words, g_nextLevelButton), 0, -1);
     }
     EnableArrows(store, false);
     Enable(store->back, false);
@@ -262,14 +262,14 @@ void StoreScreen_StartWithLine(StoreScreen* store, int line) {
 REPLACE_VOID(0x49C0E0, 4, StoreScreen_StartWithLine, edi, s0)
 
 void StoreScreen_ButtonPress(StoreButtons* buttons, int button) {
-    if (button != kPrevious && button != kNext) PlaySample(FieldAt<App*>(buttons, 0xCC), g_soundTap3);
+    if (button != kPrevious && button != kNext) PlaySample(reinterpret_cast<StoreScreen*>(reinterpret_cast<char*>(buttons) - offsetof(StoreScreen, buttonListener))->app, g_soundTap3);
 }
 REPLACE_VOID(0x49AFA0, 4, StoreScreen_ButtonPress, ecx, s0)
 
 // The arrows go round, past pages that are not shown yet.
 void StoreScreen_ButtonReleased(StoreButtons* buttons, int button) {
     StoreScreen* const store = reinterpret_cast<StoreScreen*>(reinterpret_cast<char*>(buttons) - 0xA0);
-    if (button == kBack) { store->answer = 1000; return; }
+    if (button == kBack) { store->result = 1000; return; }
     if (button != kPrevious && button != kNext) return;
     store->shaking = kPageTurn;
     PlaySample(store->app, g_soundLidCloses);
@@ -291,13 +291,13 @@ REPLACE_VOID(0x49B170, 4, StoreScreen_KeyChar, ecx, s0)
 
 void StoreScreen_Added(StoreScreen* store, void* manager) {
     WidgetContainer_AddedToManager(AsWidget(store), AsManager(manager));
-    for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, kWidgetAdd, button);
+    for (Widget* const button : std::initializer_list<Widget*>{store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, kWidgetAdd, button);
 }
 REPLACE_VOID(0x49AEE0, 4, StoreScreen_Added, ecx, s0)
 
 void StoreScreen_Removed(StoreScreen* store, void* manager) {
     WidgetContainer_RemovedFromManager(AsWidget(store), AsManager(manager));
-    for (void* const button : {store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, kWidgetRemove, button);
+    for (Widget* const button : std::initializer_list<Widget*>{store->back, store->pageBefore, store->pageAfter, store->overlay}) CallVirtual<void>(store, kWidgetRemove, button);
     CrazyDave_Free(store->app);
 }
 REPLACE_VOID(0x49AF40, 4, StoreScreen_Removed, ecx, s0)

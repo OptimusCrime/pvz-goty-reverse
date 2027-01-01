@@ -180,7 +180,7 @@ void Board_StartLevel(Board* board) {
         packet.type = PlantKind::None;
     }
     GivePackets(*board);
-    CallVirtual<void>(board->widgets, kWindowMarkAll);
+    CallVirtual<void>(board->manager, kWindowMarkAll);
     board->paused = false;
     board->sunBlinks = 0;
     if (!IsStormLevel(app) && app.mode != Mode::StormyNight && board->scene == Scene::Fog) {

@@ -135,26 +135,26 @@ void Message_Clear(Message* message) {
 REPLACE_VOID(0x45F1D0, 0, Message_Clear, edi)
 
 void ToolTip_SetHeading(ToolTip* tip, const Text* text) {
-    { MadeText words; String_AssignPart(&FieldAt<Text>(tip, 0), Text_Lookup(&words, text), 0, -1); }
+    { MadeText words; String_AssignPart(&tip->heading, Text_Lookup(&words, text), 0, -1); }
     ToolTip_CalculateSize(tip);
 }
 REPLACE_VOID(0x529060, 0, ToolTip_SetHeading, esi, edx)
 
 void ToolTip_SetBody(ToolTip* tip, const Text* text) {
-    { MadeText words; String_AssignPart(&FieldAt<Text>(tip, 0x1C), Text_Lookup(&words, text), 0, -1); }
+    { MadeText words; String_AssignPart(&tip->body, Text_Lookup(&words, text), 0, -1); }
     ToolTip_CalculateSize(tip);
 }
 REPLACE_VOID(0x528FE0, 0, ToolTip_SetBody, esi, edx)
 
 void ToolTip_SetWarning(ToolTip* tip, const Text* text) {
-    { MadeText words; String_AssignPart(&FieldAt<Text>(tip, 0x38), Text_Lookup(&words, text), 0, -1); }
+    { MadeText words; String_AssignPart(&tip->warning, Text_Lookup(&words, text), 0, -1); }
     ToolTip_CalculateSize(tip);
 }
 REPLACE_VOID(0x5290E0, 0, ToolTip_SetWarning, esi, edx)
 
 void ToolTip_FreeTexts(ToolTip* tip) {
-    for (const int place : {0x38, 0x1C, 0}) {
-        Text& text = FieldAt<Text>(tip, place);
+    for (Text* const one : {&tip->warning, &tip->body, &tip->heading}) {
+        Text& text = *one;
         if (text.capacity >= 16) Library_Delete(text.elsewhere);
         Empty(&text);
     }
@@ -167,10 +167,10 @@ Hand* HeldPacket_Construct(Hand* hand) {
     hand->app = app;
     hand->board = app->board;
     hand->x = hand->y = 0;
-    FieldAt<int>(hand, 0x10) = FieldAt<int>(hand, 0x14) = 80;
+    hand->unknown10 = hand->unknown14 = 80;
     hand->visible = false;
-    FieldAt<int>(hand, 0x1C) = -1;
-    FieldAt<int>(hand, 0x20) = 400000;
+    hand->unknown1C = -1;
+    hand->unknown20 = 400000;
     hand->slot = 0;
     hand->type = PlantKind::Peashooter;
     return hand;

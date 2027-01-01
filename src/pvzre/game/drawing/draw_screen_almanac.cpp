@@ -1,4 +1,5 @@
 // The pages of the almanac (re/almanac.md); the cards beside them: draw_screen_almanac_cards.cpp.
+#include "framework/widgets/widget_records.h"
 #include "game_data.h"
 #include "game/drawing/draw_screen_almanac.h"
 
@@ -34,10 +35,10 @@ bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::G
 // A piece of water behind the plant, which moves.
 void DrawPond(AlmanacScreen* almanac, Graphics* g, bool night) {
     constexpr double kUp = 145;
-    if (!App_Is3D(almanac->app)) return;
+    if (!App_Is3D(almanac->ownApp)) return;
     Graphics_SetClipRect(g, 475, 0, 397, 500);
     g->y = static_cast<float>(g->y - kUp);
-    PoolEffect_Draw(almanac->app->poolSurface, g, night);
+    PoolEffect_Draw(almanac->ownApp->poolSurface, g, night);
     g->y = static_cast<float>(g->y + kUp);
     Graphics_ClearClipRect(g);
 }
@@ -97,14 +98,14 @@ void DrawZombiePlace(AlmanacScreen* almanac, Graphics* g, int kind, bool pointed
     MoveBy(&page, at.x + 1, at.y - 6);
     ScaleX(page) = ScaleY(page) = 0.5f;
     MoveFor(kInWindow, kind, page);
-    if (kind == static_cast<int>(ZombieKind::Yeti) && IsYetiSecret(almanac->app->player)) {
+    if (kind == static_cast<int>(ZombieKind::Yeti) && IsYetiSecret(almanac->ownApp->player)) {
         const Colour shape{0, 0, 0, 64};
         Graphics_SetColor(&page, &shape);
         Graphics_SetColorizeImages(&page, true);
     }
     constexpr int kPoleVaulterHere = 35;
     const int shown = kind == static_cast<int>(ZombieKind::PoleVaulter) ? kPoleVaulterHere : kind;
-    CardPictures* const pictures = static_cast<CardPictures*>(almanac->app->smallPictures);
+    CardPictures* const pictures = static_cast<CardPictures*>(almanac->ownApp->smallPictures);
     if (!pictures->zombies[shown]) pictures->zombies[shown] = AlmanacCard_DrawZombie(shown);
     Image_DrawScaled(pictures->zombies[shown], &page, 0, 0, ScaleX(page), ScaleY(page));
     Graphics_SetColorizeImages(&page, false);
@@ -141,10 +142,10 @@ REPLACE_VOID(0x403DA0, 8, Almanac_DrawIndex, s0, s1)
 void Almanac_DrawPlants(AlmanacScreen* almanac, Graphics* g) {
     Graphics_DrawImage(g, PictureAt(0x72F728), 0, 0);
     DrawAbout(g, GameText(0x6EB4BC), PictureAt(0x72F138), 400, 48, {213, 159, 43, kFull});
-    const int pointed = Almanac_PlantAt(almanac, almanac->app->keys->pointerX, almanac->app->keys->pointerY);
+    const int pointed = Almanac_PlantAt(almanac, almanac->ownApp->windows->mouseX, almanac->ownApp->windows->mouseY);
     for (int kind = 0; kind < kPlantPlaces; ++kind) {
         const Shift at = PlantCard(kind);
-        if (!HasPlant(almanac->app, kind)) continue;
+        if (!HasPlant(almanac->ownApp, kind)) continue;
         if (kind == static_cast<int>(PlantKind::Imitater)) {
             if (pointed == kind) Graphics_DrawImage(g, PictureAt(0x72F230), at.x, at.y);  // twice: lighter
             Graphics_DrawImage(g, PictureAt(0x72F230), at.x, at.y);
@@ -171,14 +172,14 @@ REPLACE_VOID(0x403F90, 8, Almanac_DrawPlants, s0, s1)
 void Almanac_DrawZombies(AlmanacScreen* almanac, Graphics* g) {
     Graphics_DrawImage(g, PictureAt(0x72F278), 0, 0);
     DrawAbout(g, GameText(0x6EB4D8), PictureAt(0x72F760), 400, 54, {0, 196, 0, kFull});
-    const int pointed = Almanac_ZombieAt(almanac, almanac->app->keys->pointerX, almanac->app->keys->pointerY);
+    const int pointed = Almanac_ZombieAt(almanac, almanac->ownApp->windows->mouseX, almanac->ownApp->windows->mouseY);
     for (int kind = 0; kind < kZombiePlaces; ++kind) DrawZombiePlace(almanac, g, kind, pointed == kind);
     Graphics_DrawImage(g, PictureAt(IsOneOf(almanac->shownZombie->type, ZombieKind::IceMachine, ZombieKind::BobsledTeam) ? 0x72F040 : 0x72F4A4), kZombieGroundX, kZombieGroundY);
-    if (almanac->shownZombie && !(almanac->shownZombie->type == ZombieKind::Yeti && IsYetiSecret(almanac->app->player))) DrawShownZombie(g, almanac);
+    if (almanac->shownZombie && !(almanac->shownZombie->type == ZombieKind::Yeti && IsYetiSecret(almanac->ownApp->player))) DrawShownZombie(g, almanac);
     Graphics_DrawImage(g, PictureAt(0x72F878), 455, 78);
     AlmanacCardWords& card = WordsOf(almanac);
     DrawAbout(g, &card.name, PictureAt(0x72F830), 613, 362, {190, kFull, 135, kFull});
-    HideMarkedWords(almanac->app);
+    HideMarkedWords(almanac->ownApp);
     void*& font = GameVariable<void*>(0x72F440);
     Text_DrawWrapped(&card.heading, &card.headingPlace, &kInk, g, font, card.how, false);
     DrawMoved(almanac, g, [&](Graphics* page) { card.height = Text_DrawWrapped(&card.description, &card.words, &kInk, page, font, card.how, true); });
@@ -189,10 +190,10 @@ void AlmanacScreen_Draw(AlmanacScreen* almanac, Graphics* g) {
     Graphics_SetLinearBlend(g, true);
     if (almanac->page == kIndex) Almanac_DrawIndex(almanac, g);
     else if (almanac->page == kPlants) {
-        if (!almanac->wordsPlaced) Almanac_DrawPlantCard(almanac, g);
+        if (!almanac->card.placed) Almanac_DrawPlantCard(almanac, g);
         Almanac_DrawPlants(almanac, g);
     } else if (almanac->page == kZombies) {
-        if (!almanac->wordsPlaced) Almanac_DrawZombieCard(almanac, g);
+        if (!almanac->card.placed) Almanac_DrawZombieCard(almanac, g);
         Almanac_DrawZombies(almanac, g);
     }
     for (Zombie* zombie : almanac->moreZombies) {
