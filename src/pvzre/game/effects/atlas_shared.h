@@ -4,7 +4,7 @@
 #include "game/drawing/draw_picture_records.h"
 
 namespace pvzre {
-struct AtlasEntry { int x, y, width, height; MemoryPicture* picture; };
+struct AtlasEntry : Rect { MemoryPicture* picture; };  // where the picture lies in the one they were gathered in
 struct AnimationAtlas { AtlasEntry entries[64]; int count; MemoryPicture* picture; };
 static_assert(In32Bits(sizeof(AtlasEntry) == 0x14 && sizeof(AnimationAtlas) == 0x508));
 using AtlasOrder = bool (*)(const AtlasEntry*, const AtlasEntry*);

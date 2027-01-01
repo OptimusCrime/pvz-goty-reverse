@@ -6,6 +6,7 @@
 #include "framework/graphics/font_shared.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+#include "framework/misc/parse_elements.h"
 
 namespace pvzre {  // written elsewhere
 bool String_ToInteger(Text text, int* value);
@@ -73,9 +74,8 @@ struct OwnInts : Row<int> {
     OwnInts(const OwnInts&) = delete;
     OwnInts& operator=(const OwnInts&) = delete;
 };
-constexpr int kListSize = 0x20, kWordSize = 0x28;
 class OwnList {
-    alignas(4) char room[kListSize];
+    alignas(void*) char room[sizeof(pvzre::ListElement)];
 public:
     OwnList() { ListElement_Construct(room); }
     ~OwnList() { ListElement_Destruct(Get()); }
@@ -88,7 +88,7 @@ enum ElementSlot : int { kElementDelete = 0, kElementDuplicate = 4 };
 void DeleteElement(Element* element) {
     if (element) CallVirtual<void*>(element, kElementDelete, 1);
 }
-Element* NewList() { return ListElement_Construct(Library_New(kListSize)); }
+Element* NewList() { return ListElement_Construct(Library_New(sizeof(pvzre::ListElement))); }
 
 bool Say(FontData* data, std::uintptr_t message) {
     OwnText text;
@@ -112,7 +112,7 @@ struct Line {
     bool Ints(int i, OwnInts* numbers) const { return Parser_DataToInts(data, Part(i), numbers); }
 };
 
-void* Defines(FontData* data) { return &data->defines; }
+void* Defines(FontData* data) { return &data->names; }
 void Define(FontData* data, const Text& name, Element* value) {
     NamedElement entry;
     String_Copy(&entry.name, &name);
@@ -153,7 +153,7 @@ bool DefineValue(Line& line) {
 void AddNumber(Element* list, int number) {
     OwnText text;
     Text_Format(&text, GameText(0x6EDB50), number);
-    Element* element = TextElement_Construct(Library_New(kWordSize), &text);
+    Element* element = TextElement_Construct(Library_New(sizeof(pvzre::SingleElement)), &text);
     Elements_AddLast(&list->list, &element);
 }
 // From a first rectangle and the widths a row of rectangles side by side.

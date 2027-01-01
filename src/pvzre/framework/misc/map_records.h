@@ -16,6 +16,7 @@ template <class AnyNode> AnyNode* NodeBehind(AnyNode* at) {
     while (!up->isEnd && at == up->right) { at = up; up = up->above; }
     return up;
 }
+struct AnyMap { void* owner; int unused[5]; void* end; std::uint32_t count; };  // a map or set whose nodes only its own functions know
 template <class Value, class Key = Text> struct Node {
     Node *left, *above, *right;  // of the ring node: first, root, last
     alignas(alignof(Value)) Key key;

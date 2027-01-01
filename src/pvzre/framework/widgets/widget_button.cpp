@@ -2,6 +2,7 @@
 #include "framework/library.h"
 #include "framework/widgets/widget_shared.h"
 #include "game/object_calls.h"
+#include "framework/graphics/font_shared.h"
 
 namespace pvzre {
 void Widget_MouseMove(void*, int, int) {}
@@ -23,8 +24,7 @@ void ReplaceFont(void*& own, void* font) {
 }
 // A font of the system, for what was given none.
 void* FallbackFont(App* app, int size, bool bold) {
-    constexpr int kSystemFont = 0x20;
-    void* room = Library_New(kSystemFont);
+    void* room = Library_New(sizeof(graphics::SysFont));
     if (!room) return nullptr;
     Text name;
     String_FromC(&name, g_fallbackFont);

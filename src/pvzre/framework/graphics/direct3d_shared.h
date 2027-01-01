@@ -22,7 +22,7 @@ using Byte = unsigned char;
 template <class Result = int, class... Arguments> Result CallDirectX(void* object, int place, Arguments... arguments) {
     return CallLibrary<Result>(*static_cast<void**>(object), place, object, arguments...);
 }
-struct CriticalSection { int words[6]; };
+struct CriticalSection { void* words[6]; };
 class Held {  // from here to the end of the block of code no other thread enters
     static constexpr std::uintptr_t kEnter = 0x6D50E4, kLeave = 0x6D50D4;  // of Windows
     CriticalSection* section;

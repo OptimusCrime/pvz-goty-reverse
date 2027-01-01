@@ -5,13 +5,13 @@
 #include "framework/misc/number_style.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/sound/sound_shared.h"
 
 namespace pvzre {
 using namespace misc;
 using namespace windows;
 struct PackInterface;
 struct WidgetManager;
-struct SoundManager;
 Rect* Rect_Set(Rect* rect, int x, int y, int width, int height);
 Text* AppData_GetFolder(Text* result);
 Text* File_RemoveTrailingSlash(Text* result, const Text* path);
@@ -181,9 +181,8 @@ void ChangeDesktop(Program* program) {
 }
 
 void MakeSound(Program* program) {
-    constexpr std::size_t kSoundsSize = 0x30A0;
     if (!program->soundOutput) {
-        void* const room = Library_New(kSoundsSize);
+        void* const room = Library_New(sizeof(SoundManager));
         program->soundOutput = room ? DSoundManager_Construct(static_cast<SoundManager*>(room), program->noMusic ? nullptr : program->window, program->otherMusic) : nullptr;
     }
     CallVirtual<void>(program, slot::SetSoundVolume, program->soundVolume);

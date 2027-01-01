@@ -27,13 +27,14 @@ struct GraphicsState {                                           // put aside by
         std::copy_n(other.numbers, 6, numbers); std::copy_n(other.colour, 4, colour); std::copy_n(other.flags, 5, flags);
     }
 };
+constexpr bool kWide = sizeof(void*) == 8;                       // font_layers.cpp checks these sizes against the records
 struct FontLayer {                                               // these two know themselves how to copy
-    char fields[0x110];
+    alignas(void*) char fields[kWide ? 0x168 : 0x110];
     FontLayer(const FontLayer& other) { FontLayer_ConstructCopy(this, &other); }
     ~FontLayer() { FontLayer_Destruct(this); }
 };
 struct ActiveFontLayer {
-    char fields[0x30];
+    alignas(void*) char fields[kWide ? 0x50 : 0x30];
     ActiveFontLayer(const ActiveFontLayer& other) { ActiveFontLayer_ConstructCopy(this, &other); }
     ~ActiveFontLayer() { ActiveFontLayer_Destruct(this); }
 };

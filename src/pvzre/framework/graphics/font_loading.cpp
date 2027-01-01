@@ -41,11 +41,11 @@ bool FontData_Error(FontData* data, const Text* message) {
     void* const kShowMessage = WindowsFunction(0x6D52A4);  // of Windows
     OwnText whole;
     String_ConcatText(&whole, &data->errorHeading, message);
-    const WideText& line = reinterpret_cast<const WideText&>(data->lineText);
+    const WideText& line = reinterpret_cast<const WideText&>(data->command);
     if (line.size > 0) {
         OwnText letters, number, numbered, place;
         String_FromWide(&letters, &line, nullptr);
-        Text_Format(&number, kNumber, data->lineNumber);
+        Text_Format(&number, kNumber, data->line);
         String_ConcatLetters(&numbered, kOnLine, &number);
         String_ConcatText(&place, &numbered, &letters);
         String_AppendString(&whole, &place);
@@ -60,7 +60,7 @@ bool FontData_Load(FontData* data, void* program, const Text* file) {
     const char16_t* const kNothing = GameWideText(0x6FBF84);
     if (data->loaded) return false;
     data->program = program;
-    WideString_AssignLetters(reinterpret_cast<WideText*>(&data->lineText), kNothing, Library_WideLength(kNothing));
+    WideString_AssignLetters(reinterpret_cast<WideText*>(&data->command), kNothing, Library_WideLength(kNothing));
     {
         OwnText named, heading;
         String_ConcatLetters(&named, kDescriptor, file);

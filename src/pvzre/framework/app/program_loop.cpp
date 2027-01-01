@@ -42,7 +42,7 @@ struct Point { int x, y; };
 
 std::uint32_t Now() { return Call<std::uint32_t>(kTime); }
 void Sleep(int milliseconds) { Call<void>(kSleep, milliseconds); }
-void Draw(Program* program) { CallVirtual<void>(program, slot::Draw); }
+void Draw(Program* program) { CallVirtual<void>(program, slot::DrawPicture); }
 bool UpdateOnce(Program* program) { return CallVirtual<bool>(program, slot::UpdateOnce); }
 
 // The updates left over from the part of one, then that part.

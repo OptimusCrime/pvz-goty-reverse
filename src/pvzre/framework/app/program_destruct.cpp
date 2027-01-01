@@ -115,7 +115,7 @@ void End(void (*clear)(void*), void* container) {
     Library_Delete(*static_cast<void**>(container));
 }
 void EndParts(Program* program) {
-    End(Lists_Clear, program->lists);
+    End(Lists_Clear, &program->lists);
     End(Reals_Clear, &program->reals);
     Numbers_Destruct(&program->numbers);
     End(Switches_Clear, &program->switches);

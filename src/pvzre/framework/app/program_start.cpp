@@ -3,6 +3,7 @@
 #include "framework/app/left_out.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/sound/sound_shared.h"
 
 namespace pvzre {
 using namespace misc;
@@ -12,9 +13,9 @@ void SexyAppBase_StartLoadingThread(Program* program);
 void SexyAppBase_ProcessSafeDeleteList(Program* program);
 void SexyAppBase_WaitForLoadingThread(Program* program);
 bool SexyAppBase_Is3D(Program* program);
-struct MusicPlayer; MusicPlayer* MusicInterface_Construct(MusicPlayer* player);
-struct FmodPlayer; FmodPlayer* FModMusicInterface_Construct(FmodPlayer* player, void*);
-struct BassPlayer; BassPlayer* BassMusicInterface_Construct(BassPlayer* player, void* window);
+MusicPlayer* MusicInterface_Construct(MusicPlayer* player);
+FmodPlayer* FModMusicInterface_Construct(FmodPlayer* player, void*);
+BassPlayer* BassMusicInterface_Construct(BassPlayer* player, void* window);
 struct Stopwatch; void PerfTimer_Start(Stopwatch* watch);
 void SexyAppBase_ShowDisplayInfo(Program* program);
 bool Perf_IsOn();
@@ -116,17 +117,16 @@ void SexyAppBase_Start(Program* program) {
 REPLACE_VOID(0x5DD5A0, 0, SexyAppBase_Start, ecx)
 
 void* SexyAppBase_CreateMusicInterface(Program* program, void* window) {
-    constexpr std::uint32_t kNoMusicSize = 4, kFmodSize = 0x38, kBassSize = 0x2C;
     static_cast<void>(window);  // the program's hidden window is taken instead
     if (program->noMusic) {
-        void* const music = Library_New(kNoMusicSize);
+        void* const music = Library_New(sizeof(void*));
         return music ? NoMusic_Construct(music) : nullptr;
     }
     if (program->otherMusic) {
-        void* const music = Library_New(kFmodSize);
+        void* const music = Library_New(sizeof(FmodPlayer));
         return music ? FmodMusic_Construct(music, program->otherWindow) : nullptr;
     }
-    void* const music = Library_New(kBassSize);
+    void* const music = Library_New(sizeof(BassPlayer));
     return music ? BassMusic_Construct(music, program->otherWindow) : nullptr;
 }
 REPLACE(0x5DF120, 4, SexyAppBase_CreateMusicInterface, ecx, s0)

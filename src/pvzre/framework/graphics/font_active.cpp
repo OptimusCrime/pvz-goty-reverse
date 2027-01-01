@@ -16,7 +16,7 @@ using ActiveList = Chain<ActiveFontLayer>;
 using PlaceMap = Tree<char, Rect>;
 struct NamedPlace { char letter; Rect place; };
 struct PlaceAdded { TreePlace<PlaceMap::Node> place; bool isNew; };
-constexpr int kPictureSize = 0x6C, kGap = 2;  // of the memory a picture takes; free columns between two letters
+constexpr int kGap = 2;  // free columns between two letters
 constexpr int kWhiteBits = 0xFFFFFF;
 
 inline void Active_Clear(ActiveList* list) { return Same<void>(containers::ActiveLayerList_Clear, list); }
@@ -51,7 +51,7 @@ void AddPlace(ActiveFontLayer& active, char letter, const Rect& place) {
     PlaceAdded added;
     Places_Add(&active.places, &named, &added);
 }
-Image* NewPicture(const ImageFont& font) { return MemoryImage_ConstructForApp(Library_New(kPictureSize), font.data->program); }
+Image* NewPicture(const ImageFont& font) { return MemoryImage_ConstructForApp(Library_New(sizeof(MemoryPicture)), font.data->program); }
 
 // If the letters do not all fill the same lines, they get a new picture where they do, with a gap between them.
 void MakeEven(FontLayer& layer, const ImageFont& font) {

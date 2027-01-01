@@ -19,7 +19,7 @@ struct EntryPlace { void* owner; EntryNode* node; };
 struct AddedEntry { EntryPlace place; bool isNew; };
 struct OpenEntry { std::uint8_t* entry; void* handle; };
 struct SharedCache {
-    char lock[0x18];
+    void* lock[6];     // Windows: a critical section
     int version;       // the first of four numbers the other program leaves in shared memory
     void* window;      // the second: its window
     int more[2];

@@ -2,21 +2,10 @@
 #include "layout.h"
 #include "game_data.h"
 #include "game/screens/menu_shared.h"
+#include "game/screens/achievements_page.h"
 
 namespace pvzre {
 void GameSelector_SlideRight(MainMenu* menu);
-
-struct AchievementsPage : Widget {
-    char unknownA0[0x8];
-    App* app;                                 // 0xa8
-    int direction;                            // 0xac: 1 back up, -1 down
-    int speed;                                // 0xb0
-    int slowing;                              // 0xb4
-    int fastest;                              // 0xb8
-    bool goesUp;                              // 0xbc: the button leads up again
-    Rect button;                              // 0xc0
-};
-static_assert(In32Bits(sizeof(AchievementsPage) == 0xd0));
 
 namespace {
 enum { kKeyUp = 38, kKeyDown = 40, kButtonSpeed = 22 };

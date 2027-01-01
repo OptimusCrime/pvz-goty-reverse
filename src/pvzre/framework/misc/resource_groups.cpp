@@ -33,7 +33,6 @@ template <class T> T* FindIn(const ResourceMap& map, const Text& id) {
     const auto* const node = map.Find(id);
     return node ? static_cast<T*>(node->value) : nullptr;
 }
-void* OwnerOf(const void* container) { return *static_cast<void* const*>(container); }
 }  // namespace
 
 FontResource* ResourceManager_ConstructFontRes(FontResource* font) {
@@ -79,13 +78,13 @@ REPLACE_VOID(0x60A250, 0, ResourceManager_FreeFontRes, ecx)
 
 ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* program) {
     manager->table = g_managerTable;
-    LoadedGroups_Construct(manager->loadedGroups);
+    LoadedGroups_Construct(&manager->loadedGroups);
     Resources_Construct(&manager->pictures);
     Resources_Construct(&manager->sounds);
     Resources_Construct(&manager->fonts);
     for (Text* text : {&manager->error, &manager->group, &manager->folder, &manager->prefix}) String_ConstructEmpty(text);
     char order[4], room[4];
-    Groups_Construct(manager->groups, order, room);
+    Groups_Construct(&manager->groups, order, room);
     manager->next = {};
     manager->program = static_cast<std::uint8_t*>(program);
     manager->failed = false;
@@ -106,26 +105,25 @@ void ResourceManager_FreeSet60a4a0(ResourceMap* map) {
     Library_Delete(map->owner);
 }
 REPLACE_VOID(0x60A4A0, 0, ResourceManager_FreeSet60a4a0, ecx)
-void ResourceManager_FreeMap60a500(char* groups) {
+void ResourceManager_FreeMap60a500(misc::AnyMap* groups) {
     Groups_Destruct(groups);
-    Library_Delete(OwnerOf(groups));
+    Library_Delete(groups->owner);
 }
 REPLACE_VOID(0x60A500, 0, ResourceManager_FreeMap60a500, ecx)
 void ResourceManager_Destruct(ResourceManager* manager) {
     manager->table = g_managerTable;
     for (ResourceMap* map : {&manager->pictures, &manager->sounds, &manager->fonts}) ResourceManager_DeleteMapAll(manager, map);
-    ResourceManager_FreeMap60a500(manager->groups);
+    ResourceManager_FreeMap60a500(&manager->groups);
     for (Text* text : {&manager->prefix, &manager->folder, &manager->group, &manager->error}) String_Free(text);
     for (ResourceMap* map : {&manager->fonts, &manager->sounds, &manager->pictures}) ResourceManager_FreeSet60a4a0(map);
-    LoadedGroups_Destruct(manager->loadedGroups);
-    Library_Delete(OwnerOf(manager->loadedGroups));
+    LoadedGroups_Destruct(&manager->loadedGroups);
+    Library_Delete(manager->loadedGroups.owner);
 }
 REPLACE_VOID(0x60A570, 0, ResourceManager_Destruct, ecx)
 
 bool ResourceManager_IsGroupLoaded(ResourceManager* manager, const Text* group) {
-    constexpr int kEnd = 0x18;  // in the set
     LoadedPlace place;
-    return LoadedGroups_Find(manager->loadedGroups, &place, group)->node != *reinterpret_cast<void**>(manager->loadedGroups + kEnd);
+    return LoadedGroups_Find(&manager->loadedGroups, &place, group)->node != manager->loadedGroups.end;
 }
 REPLACE(0x60A750, 4, ResourceManager_IsGroupLoaded, ecx, s0)
 void ResourceManager_DeleteMapAll(ResourceManager*, ResourceMap* map) {
@@ -143,7 +141,7 @@ void ResourceManager_DeleteResourcesOfMap(ResourceManager*, ResourceMap* map, co
 REPLACE_VOID(0x60A850, 8, ResourceManager_DeleteResourcesOfMap, ecx, s0, s1)
 void ResourceManager_DeleteResources(ResourceManager* manager, const Text* group) {
     for (ResourceMap* map : {&manager->pictures, &manager->sounds, &manager->fonts}) CallVirtual<void>(manager, manage::FreeMap, map, group);
-    LoadedGroups_Erase(manager->loadedGroups, group);
+    LoadedGroups_Erase(&manager->loadedGroups, group);
 }
 REPLACE_VOID(0x60A8E0, 4, ResourceManager_DeleteResources, ecx, s0)
 

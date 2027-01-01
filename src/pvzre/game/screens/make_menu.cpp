@@ -1,6 +1,7 @@
 // The main menu: its stones, signs and pots as buttons, its animations and the two pages beside it (re/screens.md, re/screens_detail.md).
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
+#include "game/screens/achievements_page.h"
 #include "game/screens/make_shared.h"
 #include "game/screens/menu_shared.h"
 
@@ -185,11 +186,10 @@ void* MainMenu_Construct(void* place, App* app) {
     menu->slideTime = menu->slideFromX = menu->slideFromY = menu->slideToX = menu->slideToY = 0;
 
     const int height = app->height;
-    constexpr std::size_t kAchievementsSize = 0xD0;
     ZombatarDialog* const faces = ZombatarDialog_Construct(static_cast<ZombatarDialog*>(Library_New(sizeof(ZombatarDialog))), app);
     menu->faceMaker = faces;
     Put(faces, 2 * kScreenWidth, 0, app->width, height);
-    Widget* const achievements = static_cast<Widget*>(AchievementsScreen_Construct(Library_New(kAchievementsSize), app));
+    Widget* const achievements = static_cast<Widget*>(AchievementsScreen_Construct(Library_New(sizeof(AchievementsPage)), app));
     menu->achievementsPage = achievements;
     CallVirtual<void>(achievements, slot::Move, kScreenWidth, height);
     for (void* part : std::initializer_list<void*>{menu->adventure, menu->games, menu->puzzles, menu->options, menu->quit, menu->help, menu->store, menu->almanac, menu->survival,

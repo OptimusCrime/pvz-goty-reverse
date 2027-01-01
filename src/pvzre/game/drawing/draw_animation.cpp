@@ -4,6 +4,7 @@
 #include "game/effects/animation_shared.h"
 #include "game/modes/mode_drawing.h"
 #include "game/drawing/draw_shared.h"
+#include "game/effects/atlas_shared.h"
 
 namespace pvzre {
 struct Triangles;  // pieces of one picture, collected to be drawn at once
@@ -18,16 +19,12 @@ void* Filter_GetPicture(int kind, void* picture);
 namespace {
 constexpr double kHalf = 0.5;
 constexpr int kWhitened = 2, kNoFilter = -1;
-// Where the pictures of one animation lie in the picture they were gathered in. A frame then has a number instead of a picture.
-struct AtlasCell { Rect part; void* picture; };
-struct Atlas { AtlasCell cells[64]; int count; void* picture; };
-static_assert(In32Bits(sizeof(AtlasCell) == 0x14));
 struct FileOfKind { const char* name; int unused; int flags; };
 
-AtlasCell* CellOfNumber(void* atlas, void* number) {
+AtlasEntry* CellOfNumber(void* atlas, void* number) {
     constexpr int kHighestNumber = 1000;
     const int n = static_cast<int>(reinterpret_cast<std::intptr_t>(number));
-    return atlas && n != 0 && n <= kHighestNumber ? &static_cast<Atlas*>(atlas)->cells[n - 1] : nullptr;
+    return atlas && n != 0 && n <= kHighestNumber ? &static_cast<AnimationAtlas*>(atlas)->entries[n - 1] : nullptr;
 }
 AnimationFrame NothingSet() { return {kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, kNotSet, nullptr, nullptr, names::emptyText}; }
 void AddTo(float& to, double value) { to = static_cast<float>(value + to); }
@@ -40,7 +37,7 @@ void Reanim_TrackPictureMatrix(Animation* animation, int number, float* out) {
     AnimationFrame frame = NothingSet();
     Reanim_TrackState(animation, number, &frame);
     const int shown = Rounded(frame.shown);
-    const AtlasCell* cell = CellOfNumber(animation->data->atlas, frame.picture);
+    const AtlasEntry* cell = CellOfNumber(animation->data->atlas, frame.picture);
     void* const picture = cell ? cell->picture : frame.picture;
     SetIdentity(out);
     if (picture && shown >= 0) {
@@ -101,7 +98,7 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
     const Rect clip = track.drawnAsWater ? Rect{0, 0, 800, 600} : ClipOf(*g);
 
     void* const atlas = animation->data->atlas;
-    const AtlasCell* cell = CellOfNumber(atlas, frame.picture);
+    const AtlasEntry* cell = CellOfNumber(atlas, frame.picture);
     void* picture = cell ? cell->picture : frame.picture;
     if (track.picture) cell = nullptr;
 
@@ -134,9 +131,9 @@ bool Animation_DrawTrack(Animation* animation, Graphics* g, int number, Triangle
 
     const int filter = static_cast<int>(animation->colour);
     if (cell) {
-        const Rect part = cell->part;
+        const Rect part = *cell;
         const int* const within = reinterpret_cast<const int*>(&clip);
-        void* whole = static_cast<Atlas*>(atlas)->picture;
+        void* whole = static_cast<AnimationAtlas*>(atlas)->picture;
         if (filter != kNoFilter) whole = Filter_GetPicture(filter, whole);
         Triangles_AddPicture(within, triangles, g, whole, matrix, &colour, ModeOf(*g), &part);
         if (animation->hasAdded && !track.plain) Triangles_AddPicture(within, triangles, g, whole, matrix, &added, kAdded, &part);

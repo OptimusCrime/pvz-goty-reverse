@@ -6,6 +6,7 @@
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/graphics/blit_surface.h"
 
 namespace pvzre {  // written elsewhere
 struct WidgetManager; void WidgetManager_Resize(WidgetManager* manager, const Rect* canvas, const Rect* window);
@@ -47,13 +48,13 @@ inline bool Device_Redraw(DrawDevice* device, const void* clip) { return Same<bo
 inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
 inline bool CardCheck_IsGood(struct CardCheck* card) { return Same<bool>(graphics::D3DTester_HasNoErrorText, card); }
 inline void WindowManager_Resize(WindowManager* windows, const void* mouse, const void* screen) { return Same<void>(WidgetManager_Resize, windows, mouse, screen); }
-constexpr int kDrawnPictureSize = 0xEC, kMarkAllDirty = 0x28;
+constexpr int kMarkAllDirty = 0x28;
 namespace picture { constexpr int ForgetData = 0x5C, MakeAgain = 0x60, ForgetSurface = 0x6C, SetBits = 0x74, Create = 0x78, Store = 0xC8; }
 
 void ForEachPicture(const Program* program, int function) {
     for (PictureNode* at = program->pictures.end->left; at != program->pictures.end; at = NodeBehind(at)) CallVirtual<void>(at->picture, function);
 }
-void* NewDrawnPicture(Program* program) { return DrawnPicture_Construct(Library_New(kDrawnPictureSize), program->device); }
+void* NewDrawnPicture(Program* program) { return DrawnPicture_Construct(Library_New(sizeof(SurfacePicture)), program->device); }
 void ShowNewScreen(Program* program) {
     program->windows->picture = Device_ScreenPicture(program->device);
     CallVirtual<void>(program->windows, kMarkAllDirty);

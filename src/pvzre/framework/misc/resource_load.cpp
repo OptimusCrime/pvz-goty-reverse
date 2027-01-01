@@ -1,4 +1,5 @@
 // Loading what the list of resources names: pictures with their transparency, sounds, fonts (re/resources.md).
+#include "framework/graphics/font_shared.h"
 #include "framework/graphics/picture_record.h"
 #include "framework/containers/container_functions.h"
 #include "framework/graphics/graphics_functions.h"
@@ -163,14 +164,13 @@ bool ResourceManager_LoadSound(ResourceManager* manager, SoundResource* resource
 REPLACE(0x60E690, 4, ResourceManager_LoadSound, ecx, s0)
 
 namespace {
-constexpr int kPictureFontSize = 0x68, kWindowsFontSize = 0x20;
 void* MakeWindowsFont(const FontResource& resource) {
     bool bold = resource.bold, twice = false;  // on old versions of Windows bold letters are drawn twice instead
     if (Windows_IsWindows9x()) {
         twice = bold;
         bold = false;
     }
-    void* const made = WindowsFont_Construct(Library_New(kWindowsFontSize), &resource.path, resource.size, bold, resource.italic, resource.underlined);
+    void* const made = WindowsFont_Construct(Library_New(sizeof(graphics::SysFont)), &resource.path, resource.size, bold, resource.italic, resource.underlined);
     constexpr int kShadow = 0x1C, kTwice = 0x1D;
     At<bool>(made, kShadow) = resource.shadow;
     At<bool>(made, kTwice) = twice;
@@ -203,7 +203,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
         void* const picture = CallVirtual<void*>(manager->program, program::ReadPicture, &resource->picturePath, 1);
         if (!picture) return FailWith(manager, kPictureFailed, Letters(resource->picturePath));
         resource->picture = picture;
-        made = PictureFont_ConstructOld(Library_New(kPictureFontSize), picture, &resource->path);
+        made = PictureFont_ConstructOld(Library_New(sizeof(graphics::ImageFont)), picture, &resource->path);
     } else if (StartsWith(resource->path, "!ref:")) {  // another font of the list with other tags
         constexpr int kLetters = 5;
         LocalText name([&](Text* t) { String_Part(t, &resource->path, kLetters, kWhole); });
@@ -224,7 +224,7 @@ bool ResourceManager_LoadFont(ResourceManager* manager, FontResource* resource) 
             CallVirtual<void>(manager, manage::Loaded, resource);
             return true;
         }
-        made = PictureFont_Construct(Library_New(kPictureFontSize), manager->program, &resource->path);
+        made = PictureFont_Construct(Library_New(sizeof(graphics::ImageFont)), manager->program, &resource->path);
         LocalText name(GameText(kCacheName));
         LocalText path([&](Text* t) { File_GetFullPath(t, &resource->path); });
         CallVirtual<void>(made, font::Store, static_cast<Text*>(&path), static_cast<Text*>(&name));
@@ -272,7 +272,7 @@ void ResourceManager_StartLoading(ResourceManager* manager, const Text* group) {
     String_AssignC(&manager->error, "");
     manager->failed = false;
     String_AssignString(&manager->group, group);
-    manager->list = Groups_Named(manager->groups, group);
+    manager->list = Groups_Named(&manager->groups, group);
     manager->next = {manager->list->owner, manager->list->end->next};
 }
 REPLACE_VOID(0x60F130, 4, ResourceManager_StartLoading, ecx, s0)
@@ -283,7 +283,7 @@ bool ResourceManager_LoadResources(ResourceManager* manager, const Text* group) 
     while (CallVirtual<bool>(manager, manage::LoadNext)) {}
     if (ResourceManager_HadError(manager)) return false;
     int place[4];
-    LoadedGroups_Add(manager->loadedGroups, place, group);
+    LoadedGroups_Add(&manager->loadedGroups, place, group);
     return true;
 }
 REPLACE(0x60F1F0, 4, ResourceManager_LoadResources, ecx, s0)

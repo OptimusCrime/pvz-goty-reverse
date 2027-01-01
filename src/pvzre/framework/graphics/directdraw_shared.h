@@ -2,6 +2,7 @@
 // What the files about the window's surfaces share: calls into DirectDraw and Windows, descriptions of surfaces, copying (re/framework_pixels.md).
 #include "framework/graphics/direct3d_shared.h"
 #include "framework/library.h"
+#include "framework/graphics/blit_surface.h"
 
 namespace pvzre {  // written elsewhere
 struct ScreenInterface; struct SurfacePicture; SurfacePicture* DDImage_Construct(SurfacePicture* picture, ScreenInterface* screen);
@@ -64,7 +65,6 @@ inline int DrawingAbilities(const DDInterface* drawing) { return drawing->usesCa
 
 inline Image* DDImage_Construct(void* image, DDInterface* drawing) { return Same<Image*>(static_cast<SurfacePicture* (*)(SurfacePicture*, ScreenInterface*)>(pvzre::DDImage_Construct), image, drawing); }
 inline Image* NewSurfaceImage(DDInterface* drawing) {
-    constexpr int kSize = 0xEC;
-    return DDImage_Construct(Library_New(kSize), drawing);
+    return DDImage_Construct(Library_New(sizeof(SurfacePicture)), drawing);
 }
 }  // namespace pvzre::graphics

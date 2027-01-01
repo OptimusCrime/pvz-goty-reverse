@@ -4,6 +4,7 @@
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/drawing/draw_screens.h"
+#include "game/screens/achievements_page.h"
 
 namespace pvzre {
 Text* Achievements_Name(Text* result, int row);
@@ -18,20 +19,11 @@ bool App_IsVasePuzzle(App* app);
 bool App_IsPuzzle(App* app);
 int App_CountTrophies(App* app, int page);
 
-struct AchievementsScreen : Widget {
-    char unknownA0[0x8];
-    App* app;                                 // 0xa8
-    char unknownAC[0x10];
-    int atBottom;                             // 0xbc: the round button leads up again
-    Rect button;                              // 0xc0
-};
-static_assert(In32Bits(sizeof(AchievementsScreen) == 0xd0));
-
 namespace {
 constexpr int kAchievements = 21, kInRow = 7, kPictureSize = 70;
 Rect PartOf(int which) { return {which % kInRow * kPictureSize, which / kInRow * kPictureSize, kPictureSize, kPictureSize}; }
 bool Holds(const Rect& r, int x, int y) { return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height; }
-bool IsPointed(const AchievementsScreen* screen, const Rect& r) { return Holds(r, screen->manager->mouseX, screen->manager->mouseY); }
+bool IsPointed(const AchievementsPage* screen, const Rect& r) { return Holds(r, screen->manager->mouseX, screen->manager->mouseY); }
 void SetColour(Graphics* g, const Colour& colour) { Graphics_SetColor(g, &colour); }
 
 // Two columns.
@@ -39,7 +31,7 @@ struct Place { int column, y; };
 Place PlaceOf(int which) { return {which % 2, which / 2 * 57}; }
 
 // Rock below rock, with things to be found on the way down.
-void DrawRock(const AchievementsScreen* screen, Graphics* g) {
+void DrawRock(const AchievementsPage* screen, Graphics* g) {
     constexpr int kPieces = 70, kPieceHeight = 225;
     constexpr struct { std::uintptr_t picture; int y; } kFinds[] = {{0x72F508, 1125}, {0x72F640, 2250}, {0x72F59C, 4500}, {0x72EDF8, 6750}, {0x72ED88, 9000}, {0x72EF9C, 11250}};
     Graphics_DrawImage(g, PictureAt(0x72F15C), 0, 0);
@@ -49,7 +41,7 @@ void DrawRock(const AchievementsScreen* screen, Graphics* g) {
     const int bottom = Image_GetHeight(PictureAt(0x72F33C));
     Graphics_DrawImage(g, PictureAt(0x72F33C), 0, screen->place.height - bottom - 50);
 }
-void DrawPictures(const AchievementsScreen* screen, Graphics* g) {
+void DrawPictures(const AchievementsPage* screen, Graphics* g) {
     constexpr Colour kNotReached{kFull, kFull, kFull, 32};
     Graphics_SetColorizeImages(g, true);
     for (int which = 0; which < kAchievements; ++which) {
@@ -64,7 +56,7 @@ void DrawPictures(const AchievementsScreen* screen, Graphics* g) {
 int WordsX(int column) { return column ? 480 : 190; }
 }  // namespace
 
-void AchievementsScreen_Draw(AchievementsScreen* screen, Graphics* g) {
+void AchievementsScreen_Draw(AchievementsPage* screen, Graphics* g) {
     DrawRock(screen, g);
     if (IsPointed(screen, GameVariable<const Rect>(0x72C970)) && PictureAt(0x72F3A8)) Graphics_DrawImage(g, PictureAt(0x72F3A8), 128, 55);
     DrawPictures(screen, g);
@@ -83,7 +75,7 @@ void AchievementsScreen_Draw(AchievementsScreen* screen, Graphics* g) {
     }
     Graphics_DrawImage(g, PictureAt(0x72F740), 700, 450);
     const bool pointed = IsPointed(screen, screen->button);
-    Graphics_DrawImage(g, PictureAt(screen->atBottom ? (pointed ? 0x72F238 : 0x72EC40) : pointed ? 0x72F688 : 0x72EF0C), 700, 450);
+    Graphics_DrawImage(g, PictureAt(screen->goesUp ? (pointed ? 0x72F238 : 0x72EC40) : pointed ? 0x72F688 : 0x72EF0C), 700, 450);
 }
 REPLACE_VOID(0x401160, 4, AchievementsScreen_Draw, ecx, s0)
 

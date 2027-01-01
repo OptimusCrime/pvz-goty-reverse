@@ -208,7 +208,7 @@ struct Program {
     misc::Map<bool> switches;                 // 0x6b4
     misc::Map<int> numbers;                   // 0x6d4
     misc::Map<double> reals;                  // 0x6f4
-    char lists[0x20];                         // 0x714
+    misc::AnyMap lists;                       // 0x714: of texts
     ResourceManager* resources;               // 0x734
     int unknown738;                           // 0x738
     char unknown73C[0x4];

@@ -2,6 +2,7 @@
 #include "layout.h"
 #include "framework/library.h"
 #include "game/screens/title_shared.h"
+#include "game/screens/achievements_page.h"
 
 namespace pvzre {
 void Message_Clear(Message* message);
@@ -11,16 +12,6 @@ VARIABLE(Picture*, g_achievementsTop, 0x72F15C)
 VARIABLE(Picture*, g_achievementsChina, 0x72F33C)
 VARIABLE(Picture*, g_achievementsRock, 0x72F740)
 constexpr int kGround = 15700;       // height of the earth between the first picture and the last
-
-struct AchievementsPage : Widget {
-    Message* message;                // never set: a leftover
-    int unusedA4;
-    App* app;
-    int direction, speed, slowing, fastest;
-    int goesUp;
-    Rect button;                     // up again
-};
-static_assert(In32Bits(offsetof(AchievementsPage, goesUp) == 0xBC && sizeof(AchievementsPage) == 0xD0));
 
 }  // namespace
 

@@ -4,6 +4,8 @@
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
+#include "framework/misc/resource_records.h"
+#include "framework/widgets/widget_records.h"
 
 namespace pvzre {
 using namespace misc;
@@ -15,8 +17,8 @@ struct Ratio;
 void Ratio_Set(Ratio* ratio, int over, int under);
 void* CriticalSection_Construct(void* section);
 struct Ratio; Ratio* Ratio_Construct(Ratio* ratio);
-struct App; struct WidgetManager; WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app);
-struct ResourceManager; ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* program);
+WidgetManager* WidgetManager_Construct(WidgetManager* manager, App* app);
+ResourceManager* ResourceManager_Construct(ResourceManager* manager, void* program);
 void ImageLib_FindJ2KLibrary();
 namespace {
 using Order = const char*;  // an empty record that says how a map is ordered
@@ -60,7 +62,7 @@ void MakeParts(Program* program) {
     Switches_Construct(&program->switches, &order, &memory);
     Numbers_Construct(&program->numbers);
     Reals_Construct(&program->reals, &order, &memory);
-    Lists_Construct(program->lists, &order, &memory);
+    Lists_Construct(&program->lists, &order, &memory);
 }
 
 void FindLibraries() {
@@ -202,7 +204,6 @@ void SetRecording(Program* program) {
 }  // namespace
 
 Program* SexyAppBase_Construct(Program* program) {
-    constexpr std::size_t kWindowsSize = 0x224, kResourcesSize = 0x130;
     constexpr int kTabletMeasure = 86;
     MakeParts(program);
     program->table = kProgramTable;
@@ -224,9 +225,9 @@ Program* SexyAppBase_Construct(Program* program) {
     SetLetters(program);
     SetUsualTexts(program);
     SetRecording(program);
-    void* const windows = Library_New(kWindowsSize);
+    void* const windows = Library_New(sizeof(WidgetManager));
     program->windows = windows ? WindowManager_Construct(windows, program) : nullptr;
-    void* const resources = Library_New(kResourcesSize);
+    void* const resources = Library_New(sizeof(ResourceManager));
     program->resources = resources ? ResourceManager_Construct(resources, program) : nullptr;
     program->thread = 0;
     program->onTablet = Call<int>(kMeasure, kTabletMeasure) != 0;

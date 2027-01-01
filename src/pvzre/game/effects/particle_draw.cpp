@@ -9,8 +9,7 @@ namespace pvzre {
 void Triangles_AddPicture(const int* clip, Triangles* triangles, Graphics* g, void* picture, const float* matrix, const Colour* colour, int mode, const Rect* part);
 
 namespace effects {
-// A picture as far as cells matter.
-struct CellPicture { char head[0x2C]; int rows, columns; };
+using CellPicture = pvzre::graphics::Image;
 inline void Matrix3_ConstructEmpty(float* matrix) { return Same<void>(static_cast<graphics::Matrix3* (*)(graphics::Matrix3*)>(pvzre::graphics::Matrix3_ConstructEmpty), matrix); }
 void TriangleGroup_Clear(Triangles* triangles);
 

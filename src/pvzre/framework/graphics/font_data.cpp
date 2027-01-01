@@ -57,7 +57,7 @@ REPLACE_VOID(0x5A23A0, 0, FontData_FreeLayersByName, ecx)
 
 void FontData_Destruct(FontData* data) {
     data->table = kDataTable;
-    for (DefineMap::Node& define : *reinterpret_cast<DefineMap*>(&data->defines)) {
+    for (DefineMap::Node& define : *reinterpret_cast<DefineMap*>(&data->names)) {
         Text name;  // the original copies the entry
         String_Copy(&name, &define.key);
         if (define.value) CallVirtual<void*>(define.value, kDelete, 1);

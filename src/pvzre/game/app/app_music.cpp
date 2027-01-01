@@ -2,6 +2,7 @@
 #include "layout.h"
 #include "game/app/app_originals.h"
 #include "game/object_calls.h"
+#include "framework/sound/sound_shared.h"
 
 namespace pvzre {
 bool App_IsNutLevel(App* app);
@@ -26,14 +27,11 @@ constexpr int kFromScore = static_cast<int>(0x80000000);  // a place in the scor
 constexpr int kTempo = 3, kSpeed = 4;                     // settings of the library for a score
 int Setting(int handle, int which) { return CallLibrary<int>(g_scorePlayer, 0xA4, handle, which); }
 void Set(int handle, int which, int value) { CallLibrary<int>(g_scorePlayer, 0xA8, handle, which, value); }
-// The files that are loaded, a search tree by their number (the end mark has nil set).
-struct ScoreFile { ScoreFile *left, *parent, *right; int unused; int number; int unused2; int score, stream; double volume, step, loudest; bool stopping; char before[7]; char colour; bool nil; };
-static_assert(In32Bits(sizeof(ScoreFile) == 0x48));
-struct MusicOutput { void* functions; void* tree; char unused[0x14]; ScoreFile* end; };
-ScoreFile& FileOf(Music* music, int number) {
-    ScoreFile* const end = static_cast<MusicOutput*>(music->app->musicOutput)->end;
-    ScoreFile* found = end;
-    for (ScoreFile* at = end->parent; !at->nil;) {
+// The loaded files of one copy; the end mark if it has none.
+PieceNode& FileOf(Music* music, int number) {
+    PieceNode* const end = static_cast<MusicPlayer*>(music->app->musicOutput)->pieces.head;
+    PieceNode* found = end;
+    for (PieceNode* at = end->up; !at->isHead;) {
         if (at->number < number) at = at->right;
         else { found = at; at = at->left; }
     }
@@ -41,24 +39,25 @@ ScoreFile& FileOf(Music* music, int number) {
 }
 // Starts one copy of a tune at a place of the score with the channels that belong to it; a recording is started as it is.
 void StartCopy(Music* music, int copy, int order, double volume) {
-    ScoreFile& file = FileOf(music, copy);
-    if (file.nil) return;
+    PieceNode& node = FileOf(music, copy);
+    if (node.isHead) return;
+    Piece& file = node.piece;
     if (file.stream) { CallVirtual<void>(music->app->musicOutput, kMusicPlay, copy, order, static_cast<int>(copy == 4)); return; }
-    CallLibrary<int>(g_scorePlayer, 0x3C, file.score);  // stop
+    CallLibrary<int>(g_scorePlayer, 0x3C, file.module);  // stop
     Tune_BeginOrder(music, copy, music->tune);
-    file.stopping = false;
-    file.volume = file.loudest * volume;
-    file.step = 0;
-    const int percent = static_cast<int>(file.loudest * volume * 100.0);
-    CallLibrary<int>(g_scorePlayer, 0x48, file.score, -1, percent, -101);  // pace and side as they are
-    CallLibrary<int>(g_scorePlayer, 0x58, file.score, 0x8204);
-    CallLibrary<int>(g_scorePlayer, 0x50, file.score, order | kFromScore, 0);
-    CallLibrary<int>(g_scorePlayer, 0x40, file.score, 0);  // play
+    file.stopsWhenSilent = false;
+    file.volume = file.highest * volume;
+    file.change = 0;
+    const int percent = static_cast<int>(file.highest * volume * 100.0);
+    CallLibrary<int>(g_scorePlayer, 0x48, file.module, -1, percent, -101);  // pace and side as they are
+    CallLibrary<int>(g_scorePlayer, 0x58, file.module, 0x8204);
+    CallLibrary<int>(g_scorePlayer, 0x50, file.module, order | kFromScore, 0);
+    CallLibrary<int>(g_scorePlayer, 0x40, file.module, 0);  // play
 }
 void Silence(Music* music, int copy) { CallVirtual<void>(music->output, kMusicStop, copy); }
 }  // namespace
 
-int Tune_Handle(Music* music, int copy) { return FileOf(music, copy).score; }
+int Tune_Handle(Music* music, int copy) { return FileOf(music, copy).piece.module; }
 REPLACE(0x460E80, 4, Tune_Handle, s0, eax)
 
 // The volume comes as the two halves of a double.
@@ -208,7 +207,7 @@ void Music_Pause(Music* music, bool pause) {
     const auto place = [&](int copy) { const std::uint32_t order = MusicOutput_Order(music->app->musicOutput, copy); return static_cast<int>(order >> 18 << 16 | (order & 0xFFFF)); };
     if (pause) {
         if (music->paused || music->tune == kNone) return;
-        const int recording = FileOf(music, music->copies[kMain]).stream;
+        const int recording = FileOf(music, music->copies[kMain]).piece.stream;
         if (recording) music->pausedAt = CallLibrary<int>(g_scorePlayer, 0x54, recording);
         else music->pausedAt = place(music->copies[kMain]);
         Silence(music, music->copies[kMain]);

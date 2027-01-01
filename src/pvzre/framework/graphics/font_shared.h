@@ -7,6 +7,7 @@
 #include "framework/texts.h"
 #include "framework/graphics/graphics_shared.h"
 #include "framework/graphics/graphics_trees.h"
+#include "framework/misc/parse_elements.h"
 
 namespace pvzre {  // written elsewhere
 Text* String_ToUpper(Text* result, const Text* text);
@@ -50,23 +51,15 @@ struct FontLayer {
 static_assert(In32Bits(offsetof(FontLayer, letters) == 0x70 && offsetof(FontLayer, mode) == 0xD8 && offsetof(FontLayer, order) == 0x108 && sizeof(FontLayer) == 0x110));
 constexpr int kNoLimit = -1, kModeOfCanvas = -1;
 
-struct FontData {
+struct FontData : CommandParser {             // the values by name are Elements
     using LetterMap = Tree<char, char>;
-    void* table;                              // 0x0
-    char unknown4[0x44];
-    int lineNumber;                           // 0x48: of the description
-    char lineText;                            // 0x4c: wide letters
-    char unknown4D[0x1b];
-    char defines;                             // 0x68: values by name
-    char unknown69[0x1f];
     bool loaded;                              // 0x88
     int users;                                // 0x8c
     void* program;                            // 0x90
     int defaultPointSize;                     // 0x94
     LetterMap mapped;                         // 0x98: letters drawn as others
     Chain<FontLayer> layers;                  // 0xb8
-    char layersByName;                        // 0xd4
-    char unknownD5[0x1f];
+    misc::AnyMap layersByName;                // 0xd4
     Text file;                                // 0xf4
     Text errorHeading;                        // 0x110
 };
@@ -93,6 +86,14 @@ struct ImageFont : Font {
     bool whitePictures;            // scaled pictures keep only their alpha
 };
 static_assert(In32Bits(offsetof(ImageFont, active) == 0x38 && offsetof(ImageFont, scale) == 0x58 && sizeof(ImageFont) == 0x68));
+// One of the fonts of the computer.
+struct SysFont : Font {
+    void* handle;
+    App* program;
+    bool shadowed;
+    bool twice;  // drawn again one pixel to the right: a bold look
+};
+static_assert(In32Bits(sizeof(SysFont) == 0x20));
 enum ImageFontSlot : int { kFontDrawStringEx = 0x34, kFontHasTag = 0x50, kFontPrepare = 0x58, kFontGenerate = 0x30 };
 enum PictureSlot : int { kPictureCreate = 0x78, kPictureBits = 0x7C, kPictureSetMode = 0x80, kPictureBitsChanged = 0x88 };
 enum ParserSlot : int { kParserError = 0x24, kParserDereference = 0x28 };

@@ -53,7 +53,7 @@ enum class Recorded : int { LoadingEnded = 9, Buffer = 0xF, RegistryRead = 0xB, 
 // Places in the program's table of functions.
 namespace slot { constexpr int StartLoop = 0x20, SetWindow = 0x2C, Cursor = 0x30, Drawing = 0x34, BeforeDrawing = 0x38, Loaded = 0x40, Load = 0x58, NewDialog = 0x64, BeginBox = 0x6C, EndBox = 0x70, Box = 0x80, SaverError = 0x84, DeleteLater = 0x88,
     PageFailed = 0x8C, End = 0xA8, CommandLine = 0xB0, Argument = 0xB4, BeforeDevice = 0xC8, AfterDevice = 0xCC, MusicVolume = 0xE0, SoundVolume = 0xE4, SetMusicVolume = 0xF0, SetSoundVolume = 0xF4, Mute = 0xF8, Unmute = 0xFC, ReadPicture = 0x104, SwitchScreen = 0x110,
-    SwitchWindowed = 0x114, AddDialog = 0x12C, KillDialog = 0x134, KillAndDelete = 0x138, DebugKey = 0x154, ModalOpened = 0x140, ModalClosed = 0x144, Focused = 0x148, Unfocused = 0x14C, CheckSignature = 0x168, Stopping = 0x50, KeepSettings = 0x5C, UpdateOnce = 0x24, UpdatePart = 0x28, Pass = 0x1C, OpenPage = 0x90, Draw = 0x16C, UpdateStep = 0x17C, Loop = 0x180; }
+    SwitchWindowed = 0x114, AddDialog = 0x12C, KillDialog = 0x134, KillAndDelete = 0x138, DebugKey = 0x154, ModalOpened = 0x140, ModalClosed = 0x144, Focused = 0x148, Unfocused = 0x14C, CheckSignature = 0x168, Stopping = 0x50, KeepSettings = 0x5C, UpdateOnce = 0x24, UpdatePart = 0x28, Pass = 0x1C, OpenPage = 0x90, DrawPicture = 0x16C, UpdateStep = 0x17C, Loop = 0x180; }
 
 int Buffer_ReadBits(Buffer* buffer, int count, bool isSigned);
 int Buffer_ReadLong(Buffer* buffer);

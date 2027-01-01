@@ -39,7 +39,7 @@ struct ResourcePlace { void* owner; ResourceNode* node; };
 using ResourceMap = misc::Map<Resource*>;
 struct ResourceManager {
     void* table;
-    alignas(4) char loadedGroups[0x20];
+    alignas(4) misc::AnyMap loadedGroups;  // names
     ResourceMap pictures, sounds, fonts;
     XmlParser* xml;
     Text error;
@@ -47,7 +47,7 @@ struct ResourceManager {
     std::uint8_t* program;
     Text group, folder, prefix;  // for what is read now
     bool allowsMissing, replaces, wasThere;
-    alignas(4) char groups[0x20];
+    alignas(4) misc::AnyMap groups;        // from names to ResourceList
     ResourceList* list;          // the group that is read or loaded
     ResourcePlace next;
 };

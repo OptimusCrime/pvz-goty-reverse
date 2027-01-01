@@ -27,7 +27,7 @@ bool HasPlant(App* app, int kind) { return kind == static_cast<int>(PlantKind::G
 bool Clicked(const Button* button) { return button->pointed && !button->disabled && !button->hidden; }
 void Resize(void* widget, int x, int y, int width, int height) { CallVirtual<void>(widget, kWidgetPlace, x, y, width, height); }
 void SlideTo(AlmanacSlider* slider, double value) { CallVirtual<void>(slider, kScrollbarValue, value); }
-constexpr int kLoosePlant = 0x148, kLooseZombie = 0x164;  // without the number that only a record in a list has behind it
+constexpr int kLoosePlant = sizeof(Plant) - sizeof(int), kLooseZombie = sizeof(Zombie) - sizeof(int);  // without the number that only a record in a list has behind it
 void FreeZombie(Zombie*& zombie) {
     Zombie_Remove(zombie);
     Zombie_FreeWithAttachment(zombie);

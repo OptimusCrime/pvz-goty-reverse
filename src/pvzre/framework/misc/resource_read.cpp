@@ -303,7 +303,7 @@ void ReadGroups(ResourceManager* manager) {
                 LocalText id("id");
                 String_AssignString(&manager->group, Attributes_Named(&element.attributes, &id));
             }
-            manager->list = Groups_Named(manager->groups, &manager->group);
+            manager->list = Groups_Named(&manager->groups, &manager->group);
             if (Length(manager->group) == 0) {
                 Fail(manager, kNoGroupName);
                 return;

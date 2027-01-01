@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "framework/graphics/font_shared.h"
 #include "layout.h"
 #include "game_data.h"
 #include "framework/graphics/direct3d_shared.h"
@@ -17,14 +18,6 @@ struct SurfacePicture; void* DDImage_GetSurface(SurfacePicture* picture);
 }  // namespace pvzre
 
 namespace pvzre::graphics {
-struct SysFont : Font {
-    void* handle;
-    App* program;
-    bool shadowed;
-    bool twice;  // drawn again one pixel to the right: a bold look
-};
-static_assert(In32Bits(sizeof(SysFont) == 0x20));
-
 void D3DInterface_EndDraw(D3DInterface* card);
 void Graphics_DrawImage(Graphics* g, Image* image, int x, int y);
 
@@ -146,7 +139,7 @@ inline void DDImage_DeleteAllNonSurfaceData(SurfaceImage* image) { return Same<v
 inline pvzre::MemoryPicture* InMemory(void* image) { return static_cast<pvzre::MemoryPicture*>(image); }
 
 struct MemoryPicture {  // given back at the end of its block of code
-    alignas(8) char room[0x74];
+    alignas(pvzre::MemoryPicture) char room[sizeof(pvzre::MemoryPicture)];
     MemoryPicture(int width, int height) {
         MemoryImage_ConstructForThisApp(InMemory(room));
         MemoryImage_Create(InMemory(room), width, height);

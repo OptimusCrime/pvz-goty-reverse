@@ -1,4 +1,5 @@
 // The level itself: made and ended (re/board.md).
+#include "framework/graphics/font_shared.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/library.h"
 #include "game/screens/make_shared.h"
@@ -26,7 +27,6 @@ VARIABLE(Picture*, g_gardenShopLit, 0x72F780)
 VARIABLE(Picture*, g_storeKey, 0x72ECF8)
 enum BoardButton { kMenu = 0, kSecond = 1 };
 constexpr int kMostThings = 1024, kMostMowers = 32, kMostGridItems = 128;
-constexpr int kFontSize = 0x20;
 
 void*& FontOf(Board* board) { return board->testFont; }
 template <class T> T* NewOf() { return static_cast<T*>(Library_New(static_cast<int>(sizeof(T)))); }
@@ -186,7 +186,7 @@ Board* Board_Construct(void* place, App* app) {
     TakeOverTypedWords(board, app);
     board->toolTip = NewToolTip();
     {
-        void* const font = Library_New(kFontSize);
+        void* const font = Library_New(sizeof(graphics::SysFont));
         OwnText name(g_fallbackFont);
         FontOf(board) = SystemFont_Make(font, &name, 10, true, false, false);
     }

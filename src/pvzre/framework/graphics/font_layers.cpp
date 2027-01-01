@@ -1,5 +1,6 @@
 // The layers of a font and their letters (re/framework_fonts.md).
 #include "framework/containers/container_functions.h"
+#include "framework/containers/game_lists.h"
 #include "game_data.h"
 #include "framework/graphics/font_shared.h"
 
@@ -8,6 +9,7 @@ struct Program; void* SexyAppBase_CopyImage(Program* program, void* picture);
 }  // namespace pvzre
 
 namespace pvzre::graphics {
+static_assert(sizeof(containers::FontLayer) == sizeof(FontLayer) && sizeof(containers::ActiveFontLayer) == sizeof(ActiveFontLayer));
 namespace {
 constexpr GamePlace<void> kActiveLayerTable{0x6FDF40};
 constexpr Colour kNothing = {0, 0, 0, 0};
