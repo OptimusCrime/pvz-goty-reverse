@@ -123,3 +123,7 @@ def screen_rests_early(b, pokes, arg, give, rng):
     """Windows wants the screen to rest while the program still loads."""
     program = now(b, pokes, 0x731CDC)
     if program: give("kind", 0x112); give("what", 0xF170); pokes[program + 0x37D, 1] = 1; pokes[program + 0x56B, 1] = rng.randrange(2)
+@nudge("Survival_NextRound", "ZenGarden_SellPlant")
+def no_plants(b, pokes, arg, give, rng):
+    """Not one plant on the lawn."""
+    if rng.random() < .15: pokes[b.m.board + 0xC8, 4] = 0  # slots used in the pool of plants
