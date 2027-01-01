@@ -16,25 +16,30 @@ static_assert(In32Bits(sizeof(TrailKind) == 0x38));
 enum TrailFlag { kTrailLoops = 0x1 };
 constexpr int kFewestPoints = 2, kMostPoints = 20;
 
-struct TrailRecord { union { char all[0xEC];
-    Point points[kMostPoints];  // oldest first
-    AT(0xA0, int, count);
-    AT(0xA4, bool, gone);
-    AT(0xA8, int, drawOrder);
-    AT(0xAC, int, age);
-    AT(0xB0, int, duration);
-    AT(0xB4, const TrailKind*, kind);
-    // where between lowest and highest each value lies, drawn once
-    AT_LIST(0xB8, float, chances, [5]);
-    AT(0xBC, float, widthOverLengthChance);
-    AT(0xC0, float, widthOverTimeChance);
-    AT(0xC4, float, alphaOverLengthChance);
-    AT(0xC8, float, alphaOverTimeChance);
-    AT(0xCC, Point, shift);
-    AT(0xD4, bool, hanging);
-    AT(0xD8, Colour, colour);
-    AT(0xE8, std::uint32_t, id);
-}; };
+struct TrailRecord {
+    Point points[kMostPoints];                // 0x0: oldest first
+    int count;                                // 0xa0
+    bool gone;                                // 0xa4
+    int drawOrder;                            // 0xa8
+    int age;                                  // 0xac
+    int duration;                             // 0xb0
+    const TrailKind* kind;                    // 0xb4
+    union {
+        // where between lowest and highest each value lies, drawn once
+        float chances[5];                     // 0xb8
+        struct {
+            char unknownB8[0x4];
+            float widthOverLengthChance;      // 0xbc
+            float widthOverTimeChance;        // 0xc0
+            float alphaOverLengthChance;      // 0xc4
+            float alphaOverTimeChance;        // 0xc8
+        };
+    };
+    Point shift;                              // 0xcc
+    bool hanging;                             // 0xd4
+    Colour colour;                            // 0xd8
+    std::uint32_t id;                         // 0xe8
+};
 static_assert(In32Bits(sizeof(TrailRecord) == sizeof(Trail)));
 }  // namespace effects
 }  // namespace pvzre

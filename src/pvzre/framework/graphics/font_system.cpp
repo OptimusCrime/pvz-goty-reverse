@@ -130,11 +130,15 @@ REPLACE(0x5BB150, 4, SysFont_StringWidth, ecx, s0)
 
 namespace {
 // A picture that lies in a surface of DirectDraw.
-struct SurfaceImage { union { void* table;
-    AT(0x70, void*, surface);
-    AT(0x7C, int, locks);
-    AT(0x80, SurfaceDescription, locked);
-}; };
+struct SurfaceImage {
+    void* table;                              // 0x0
+    char unknown4[0x6c];
+    void* surface;                            // 0x70
+    char unknown74[0x8];
+    int locks;                                // 0x7c
+    SurfaceDescription locked;                // 0x80
+};
+static_assert(In32Bits(sizeof(SurfaceImage) == 0xfc));
 enum SurfaceToolsCall : int { kSurfaceGetTools = 0x44, kSurfaceGiveToolsBack = 0x68 };
 
 inline void* DDImage_GetSurface(SurfaceImage* image) { return Same<void*>(static_cast<void* (*)(SurfacePicture*)>(pvzre::DDImage_GetSurface), image); }

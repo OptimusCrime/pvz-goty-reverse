@@ -92,7 +92,7 @@ void Collect(DrawList& list, Board* board) {
         list.Add(kShotShadow, kPerRow * s.row + kShadowOrder, &s);
     }
     for (Mower& m : Each<Mower>(board)) list.Add(kMower, m.order, &m);
-    for (Particles* p = nullptr; Board_NextParticleSystem(board, &p);) if (!p->hanging) list.Add(kParticles, *reinterpret_cast<const int*>(p->all + 0x20), p);
+    for (Particles* p = nullptr; Board_NextParticleSystem(board, &p);) if (!p->hanging) list.Add(kParticles, p->drawOrder, p);
     for (Animation* a = nullptr; Board_NextTrailEffect420740(board, &a);) if (!a->hanging) list.Add(kAnimation, a->drawOrder, a);
     for (GridItem& i : Each<GridItem>(board)) {
         list.Add(kGridItem, i.drawOrder, &i);

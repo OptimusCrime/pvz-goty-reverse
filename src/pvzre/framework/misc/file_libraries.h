@@ -66,19 +66,27 @@ struct JpegSource {
 };
 struct JpegBase { JpegErrors* errors; JpegRoom* rooms; int unused[4]; JpegSource* source; };
 static_assert(In32Bits(offsetof(JpegErrors, message) == 0x14 && offsetof(JpegBase, source) == 0x18 && offsetof(JpegSource, file) == 0x1C && sizeof(JpegSource) == 0x28));
-struct JpegErrorsWithWay { union { char all[0xC4];
-    std::uintptr_t stop;
-    AT(0x8, void*, tell);
-    AT(0x84, std::jmp_buf, back);
-}; };
+struct JpegErrorsWithWay {
+    std::uintptr_t stop;                      // 0x0
+    char unknown4[0x4];
+    void* tell;                               // 0x8
+    char unknownC[0x78];
+    std::jmp_buf back;                        // 0x84
+};
+static_assert(In32Bits(sizeof(JpegErrorsWithWay) == 0xc4));
 struct JpegMemory { void* small; void* large; std::uint8_t** (*rows)(void* jpeg, int pool, int width, int count); };
-struct JpegReader { union { char all[0x1B0];
-    JpegErrorsWithWay* errors;
-    AT(0x4, JpegMemory*, memory);
-    AT(0x5C, std::uint32_t, width);  AT(0x60, std::uint32_t, height);
-    AT(0x68, int, parts);  // of a pixel: grey or red, green, blue
-    AT(0x78, std::uint32_t, row);
-}; };
+struct JpegReader {
+    JpegErrorsWithWay* errors;                // 0x0
+    JpegMemory* memory;                       // 0x4
+    char unknown8[0x54];
+    std::uint32_t width;                      // 0x5c
+    std::uint32_t height;                     // 0x60
+    char unknown64[0x4];
+    int parts;                                // 0x68: of a pixel: grey or red, green, blue
+    char unknown6C[0xc];
+    std::uint32_t row;                        // 0x78
+    char unknown7C[0x134];
+};
 static_assert(In32Bits(sizeof(JpegReader) == 0x1B0 && sizeof(std::jmp_buf) == 0x40));
 ORIGINAL(0x6586C0, JpegErrorsWithWay*, Jpeg_UsualErrors, (JpegErrorsWithWay* errors), STACK(0))
 ORIGINAL(0x653A40, void, Jpeg_Delete, (JpegReader* jpeg), STACK(0))
@@ -92,24 +100,35 @@ void Jpeg_NothingToDo(JpegBase* jpeg);
 
 // JPEG, writing
 struct JpegWriter;
-struct WriterErrors { union { char all[0xC4];
-    void (*stop)(JpegWriter* jpeg);
-    AT(0x14, int, message);  AT(0x18, int, number);
-    AT(0x84, std::jmp_buf, back);
-}; };
+struct WriterErrors {
+    void (*stop)(JpegWriter* jpeg);           // 0x0
+    char unknown4[0x10];
+    int message;                              // 0x14
+    int number;                               // 0x18
+    char unknown1C[0x68];
+    std::jmp_buf back;                        // 0x84
+};
+static_assert(In32Bits(sizeof(WriterErrors) == 0xc4));
 struct StepTable { std::uint16_t steps[64]; bool isWritten; };
 struct ColourPart { int number, index, across, down; };  // how many samples a block has
 static_assert(In32Bits(sizeof(std::jmp_buf) == 0x40 && offsetof(StepTable, isWritten) == 0x80));
-struct JpegWriter { union { char all[0x168];
-    WriterErrors* errors;
-    AT(0x14, int, state);
-    AT(0x1C, std::uint32_t, width);  AT(0x20, std::uint32_t, height);
-    AT(0x24, int, parts);  AT(0x28, int, colours);
-    AT(0x44, ColourPart*, colourParts);
-    AT_LIST(0x48, StepTable*, tables, [4]);
-    AT(0xB2, bool, fitsCodes);  // to the picture, in two passes
-}; };
-static_assert(sizeof(JpegWriter) == 0x168);
+struct JpegWriter {
+    WriterErrors* errors;                     // 0x0
+    char unknown4[0x10];
+    int state;                                // 0x14
+    char unknown18[0x4];
+    std::uint32_t width;                      // 0x1c
+    std::uint32_t height;                     // 0x20
+    int parts;                                // 0x24
+    int colours;                              // 0x28
+    char unknown2C[0x18];
+    ColourPart* colourParts;                  // 0x44
+    StepTable* tables[4];                     // 0x48
+    char unknown58[0x5a];
+    bool fitsCodes;                           // 0xb2: to the picture, in two passes
+    char unknownB3[0xb5];
+};
+static_assert(In32Bits(sizeof(JpegWriter) == 0x168));
 ORIGINAL(0x6586C0, WriterErrors*, Jpeg_UsualErrorsToWrite, (WriterErrors* errors), STACK(0))
 ORIGINAL(0x653A40, void, Jpeg_DeleteWriter, (JpegWriter* jpeg), STACK(0))
 ORIGINAL(0x658240, StepTable*, Jpeg_NewTable, (JpegWriter* jpeg), STACK(0))

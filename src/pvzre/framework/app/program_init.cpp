@@ -38,10 +38,16 @@ struct WindowClass {
     const char *menu, *name;
 };
 static_assert(In32Bits(sizeof(WindowClass) == 0x28));
-struct ScreenMode { union { char all[0x9C];
-    AT(0x28, std::uint32_t, given);  // which of the numbers count
-    AT(0x68, std::uint32_t, colourBits);  AT(0x6C, int, width);  AT(0x70, int, height);
-}; };
+struct ScreenMode {
+    char unknown0[0x28];
+    std::uint32_t given;                      // 0x28: which of the numbers count
+    char unknown2C[0x3c];
+    std::uint32_t colourBits;                 // 0x68
+    int width;                                // 0x6c
+    int height;                               // 0x70
+    char unknown74[0x28];
+};
+static_assert(In32Bits(sizeof(ScreenMode) == 0x9c));
 
 void NeedDirectX(Program* program) {
     constexpr int kStopSign = 0x10;

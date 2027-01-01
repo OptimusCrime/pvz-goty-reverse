@@ -16,32 +16,44 @@ void Matrix_Multiply(float* out, const float* left, const float* right);
 struct LetterNode { LetterNode* sides[3]; char letter; int distance; };
 struct LetterMap { void* proxy; int unused[5]; LetterNode* end; };
 struct FoundLetter { void* proxy; LetterNode* node; };
-struct LetterShape { union { char all[0x40];
-    AT(0x10, int, x);
-    AT(0x14, int, y);
-    AT(0x18, LetterMap, distances);  // to the letter that follows
-    AT(0x38, int, width);
-    AT(0x3C, int, order);
-}; };
-struct FontLayer { union { char all[0x110];
-    AT_LIST(0x90, int, times, [4]);   // of the colour
-    AT_LIST(0xA0, int, plus, [4]);
-    AT(0xD8, int, mode);              // -1: the page's
-    AT(0xDC, int, x);
-    AT(0xE0, int, y);
-    AT(0xE4, int, spacing);
-    AT(0xF0, int, pointSize);
-    AT(0xF4, int, ascent);
-    AT(0x108, int, order);
-    AT(0x10C, bool, flag);
-}; };
+struct LetterShape {
+    char unknown0[0x10];
+    int x;                                    // 0x10
+    int y;                                    // 0x14
+    LetterMap distances;                      // 0x18: to the letter that follows
+    char unknown34[0x4];
+    int width;                                // 0x38
+    int order;                                // 0x3c
+};
+static_assert(In32Bits(sizeof(LetterShape) == 0x40));
+struct FontLayer {
+    char unknown0[0x90];
+    int times[4];                             // 0x90: of the colour
+    int plus[4];                              // 0xa0
+    char unknownB0[0x28];
+    int mode;                                 // 0xd8: -1: the page's
+    int x;                                    // 0xdc
+    int y;                                    // 0xe0
+    int spacing;                              // 0xe4
+    char unknownE8[0x8];
+    int pointSize;                            // 0xf0
+    int ascent;                               // 0xf4
+    char unknownF8[0x10];
+    int order;                                // 0x108
+    bool flag;                                // 0x10c
+};
+static_assert(In32Bits(sizeof(FontLayer) == 0x110));
 struct LayerNode { LayerNode* next; LayerNode* before; int unused; FontLayer* layer; void* picture; int number; char parts[0x20]; };
-struct ImageFont { union { char all[0x60];
-    AT(0x14, bool*, data);
-    AT(0x18, int, pointSize);
-    AT(0x4C, LayerNode*, layers);     // the head of a ring
-    AT(0x58, double, scale);
-}; };
+struct ImageFont {
+    char unknown0[0x14];
+    bool* data;                               // 0x14
+    int pointSize;                            // 0x18
+    char unknown1C[0x30];
+    LayerNode* layers;                        // 0x4c: the head of a ring
+    char unknown50[0x8];
+    double scale;                             // 0x58
+};
+static_assert(In32Bits(sizeof(ImageFont) == 0x60));
 struct LetterDrawing { void* picture; int x, y; Rect part; int mode; Colour colour; bool flag; LetterDrawing* next; };
 static_assert(In32Bits(sizeof(LetterDrawing) == 0x38));
 

@@ -25,7 +25,7 @@ void SyncFlag(PlayerFile* file, char* place) {
 
 // Up to the garden everything must be there; what is missing behind it stays as in a new player.
 void Player_Sync(Player* player, PlayerFile* file) {
-    char* const all = player->all;
+    char* const all = reinterpret_cast<char*>(player);
     if (file->reader) {
         Player_Reset(player);
         if (file->reader->size < kShortestFile) Fail(g_tooShort, g_readHeading);
@@ -70,7 +70,7 @@ void Player_SyncSummary(Player* player, PlayerFile* file) {
     Text* const name = reinterpret_cast<Text*>(player);
     if (file->reader) DataReader_ReadString(file->reader, name);
     else DataWriter_WriteString(file->writer, name);
-    SyncNumber(file, player->all + 0x1C);  // when it was last used
+    SyncNumber(file, &player->lastUse);  // when it was last used
     SyncNumber(file, &player->number);
 }
 REPLACE_VOID(0x46E8B0, 4, Player_SyncSummary, eax, s0)
@@ -80,7 +80,7 @@ struct Span { int from, to; };
 constexpr Span kKept[] = {{0x1C, 0x4E}, {0x50, 0x382}, {0x388, 0x6481}};  // all but the name and the gaps between
 void CopyAll(Player* to, const Player* from) {
     String_AssignPart(reinterpret_cast<Text*>(to), reinterpret_cast<const Text*>(from), 0, -1);
-    for (const Span& span : kKept) std::memcpy(to->all + span.from, from->all + span.from, span.to - span.from);
+    for (const Span& span : kKept) std::memcpy(reinterpret_cast<char*>(to) + span.from, reinterpret_cast<const char*>(from) + span.from, span.to - span.from);
 }
 }  // namespace
 

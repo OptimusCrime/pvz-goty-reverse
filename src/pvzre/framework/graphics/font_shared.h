@@ -50,21 +50,26 @@ struct FontLayer {
 static_assert(In32Bits(offsetof(FontLayer, letters) == 0x70 && offsetof(FontLayer, mode) == 0xD8 && offsetof(FontLayer, order) == 0x108 && sizeof(FontLayer) == 0x110));
 constexpr int kNoLimit = -1, kModeOfCanvas = -1;
 
-struct FontData { union { void* table; char all[0x12C];
-    AT(0x48, int, lineNumber);     // of the description
-    AT(0x4C, char, lineText);      // wide letters
-    AT(0x68, char, defines);       // values by name
-    AT(0x88, bool, loaded);
-    AT(0x8C, int, users);
-    AT(0x90, void*, program);
-    AT(0x94, int, defaultPointSize);
+struct FontData {
     using LetterMap = Tree<char, char>;
-    AT(0x98, LetterMap, mapped);   // letters drawn as others
-    AT(0xB8, Chain<FontLayer>, layers);
-    AT(0xD4, char, layersByName);
-    AT(0xF4, Text, file);
-    AT(0x110, Text, errorHeading);
-}; };
+    void* table;                              // 0x0
+    char unknown4[0x44];
+    int lineNumber;                           // 0x48: of the description
+    char lineText;                            // 0x4c: wide letters
+    char unknown4D[0x1b];
+    char defines;                             // 0x68: values by name
+    char unknown69[0x1f];
+    bool loaded;                              // 0x88
+    int users;                                // 0x8c
+    void* program;                            // 0x90
+    int defaultPointSize;                     // 0x94
+    LetterMap mapped;                         // 0x98: letters drawn as others
+    Chain<FontLayer> layers;                  // 0xb8
+    char layersByName;                        // 0xd4
+    char unknownD5[0x1f];
+    Text file;                                // 0xf4
+    Text errorHeading;                        // 0x110
+};
 static_assert(In32Bits(sizeof(FontData) == 0x12C));
 
 // A layer in the size that is drawn.

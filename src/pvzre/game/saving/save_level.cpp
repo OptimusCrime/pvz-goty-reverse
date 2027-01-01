@@ -1,4 +1,5 @@
 // A saved level: the board with its lists and parts, copied as they lie in memory, one function for both directions (re/saved_level.md).
+#include "layout.h"
 #include "framework/library.h"
 #include "framework/misc/text_print.h"
 #include "game/effects/animation_shared.h"
@@ -13,7 +14,7 @@ void SyncAnimation(Board* board, Animation* animation, SavedFile* file);
 void Zombie_StartLoop(Zombie* zombie);
 
 namespace {
-static_assert(sizeof(Emitter) == 0xB0 && sizeof(Animation) == 0xA0 && sizeof(Trail) == 0xEC);
+static_assert(In32Bits(sizeof(Emitter) == 0xB0 && sizeof(Animation) == 0xA0 && sizeof(Trail) == 0xEC));
 struct FileName : Text { FileName() { capacity = 0; } ~FileName() { if (capacity >= 16) Library_Delete(elsewhere); } };
 
 void SyncNumber(std::uint32_t* number, SavedFile* file) {
@@ -82,7 +83,7 @@ void SavedLevel_Sync(Board* board, SavedFile* file) {
     for (Particles* system = nullptr; (system = NextLive(&particles->systems, system)) != nullptr;) SyncParticleSystem(board, system, file);
     for (Animation* animation = nullptr; (animation = NextLive(effects->animations, animation)) != nullptr;) SyncAnimation(board, animation, file);
     for (Trail* trail = nullptr; (trail = NextLive(trails, trail)) != nullptr;) {
-        void** const kindAndPool = reinterpret_cast<void**>(trail->all + 0xB4);
+        void** const kindAndPool = trail->kindAndPool;
         SyncTrailType(kindAndPool, file);
         if (file->reading) kindAndPool[1] = trails;
     }

@@ -1,4 +1,5 @@
 // Small pictures with numbers for those who made the game: pictures a second, the place of the pointer, the time left of a recording (re/framework_app.md).
+#include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
@@ -18,12 +19,22 @@ namespace pvzre {
 using namespace misc;
 using namespace windows;
 namespace {
-struct NumberPicture { union { char all[0xEC];
-    AT(0x3C, int, changes);  AT(0x54, bool, hasTransparent);  AT(0x78, bool, keepsBits);
-}; };
-struct SystemFont { union { char all[0x20];
-    AT(0xC, int, height);
-}; };
+struct NumberPicture {
+    char unknown0[0x3c];
+    int changes;                              // 0x3c
+    char unknown40[0x14];
+    bool hasTransparent;                      // 0x54
+    char unknown55[0x23];
+    bool keepsBits;                           // 0x78
+    char unknown79[0x73];
+};
+static_assert(In32Bits(sizeof(NumberPicture) == 0xec));
+struct SystemFont {
+    char unknown0[0xc];
+    int height;                               // 0xc
+    char unknown10[0x10];
+};
+static_assert(In32Bits(sizeof(SystemFont) == 0x20));
 inline void SystemFont_Construct(SystemFont* font, Program* program, const Text* face, int points, int script, bool bold, bool italic, bool underlined) { return Same<void>(graphics::SysFont_ConstructForApp, font, program, face, points, script, bold, italic, underlined); }
 inline void SystemFont_Destruct(SystemFont* font) { return Same<void>(graphics::SysFont_Destruct, font); }
 inline int Font_GetAscent(SystemFont* font) { return Same<int>(static_cast<int (*)(const graphics::Font*)>(pvzre::graphics::Font_GetAscent), font); }

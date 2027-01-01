@@ -72,35 +72,43 @@ struct Overlay { Widget* widget; int order; };
 constexpr int kKeys = 0xFF, kKeyTab = 9, kKeyShift = 0x10, kKeyControl = 0x11;
 constexpr int kNoOverlay = 0x7FFFFFFF;
 
-struct WidgetManager { union { Widget root;  // only the fields before 0x64 are the same
-    AT(0x64, Widget*, tabWidget);
-    AT(0x68, Graphics*, drawingOn);
-    AT(0x6C, App*, app);
-    AT(0x70, void*, picture);
-    AT(0x7C, Widget*, popup);
-    AT(0x80, Row<Overlay>, overlays);
-    AT(0x98, int, firstOverlay);
-    AT(0x9C, bool, windowActive);
-    AT(0xA0, Widget*, focus);
-    AT(0xA4, Widget*, pressed);
-    AT(0xA8, Widget*, under);
-    AT(0xAC, Widget*, modal);
-    AT(0xB0, FlagChange, inactiveFlags);
-    AT(0xB8, FlagChange, behindModal);
-    AT(0xC0, FlagChange, usualModal);
-    AT(0xC8, Chain<ModalEntry>, modals);
-    AT(0xE4, Rect, canvas);
-    AT(0xF4, Rect, window);
-    AT(0x104, bool, mouseInside);
-    AT(0x108, int, mouseX);
-    AT(0x10C, int, mouseY);
-    AT(0x110, int, buttonsOnPressed);
-    AT(0x114, int, buttons);
-    AT(0x118, int, lastInput);
-    AT_LIST(0x11C, bool, keys, [kKeys]);
-    AT(0x21C, int, lastClicks);
-    AT(0x220, int, flags);
-}; };
+struct WidgetManager {
+    union {
+        Widget root;                          // 0x0: only the fields before 0x64 are the same
+        struct {
+            char unknown0[0x64];
+            Widget* tabWidget;                // 0x64
+            Graphics* drawingOn;              // 0x68
+            App* app;                         // 0x6c
+            void* picture;                    // 0x70
+            char unknown74[0x8];
+            Widget* popup;                    // 0x7c
+            Row<Overlay> overlays;            // 0x80
+            int firstOverlay;                 // 0x98
+            bool windowActive;                // 0x9c
+        };
+    };
+    Widget* focus;                            // 0xa0
+    Widget* pressed;                          // 0xa4
+    Widget* under;                            // 0xa8
+    Widget* modal;                            // 0xac
+    FlagChange inactiveFlags;                 // 0xb0
+    FlagChange behindModal;                   // 0xb8
+    FlagChange usualModal;                    // 0xc0
+    Chain<ModalEntry> modals;                 // 0xc8
+    Rect canvas;                              // 0xe4
+    Rect window;                              // 0xf4
+    bool mouseInside;                         // 0x104
+    int mouseX;                               // 0x108
+    int mouseY;                               // 0x10c
+    int buttonsOnPressed;                     // 0x110
+    int buttons;                              // 0x114
+    int lastInput;                            // 0x118
+    bool keys[kKeys];                         // 0x11c
+    int lastClicks;                           // 0x21c
+    int flags;                                // 0x220
+};
+static_assert(In32Bits(sizeof(WidgetManager) == 0x224));
 
 // Places in the table of functions, in bytes.
 namespace slot {

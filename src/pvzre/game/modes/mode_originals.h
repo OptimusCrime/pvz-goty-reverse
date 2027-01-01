@@ -1,6 +1,7 @@
 #pragma once
 // Functions of the original that the special modes and the garden call and that are not rewritten yet, or are being rewritten elsewhere.
 // When all areas are together, tools/settle.py makes plain declarations of those that somebody has written.
+#include "layout.h"
 #include "framework/app/recorded.h"
 #include "framework/containers/container_functions.h"
 #include "game/definitions/definitions.h"
@@ -170,13 +171,19 @@ bool Board_TopPlantAt(Board* board, Plant* plant, int x, int y);
 struct FloatNode { float time, low, high; CurveKind onward, spread; };
 struct FloatTrack { FloatNode* nodes; int count; };
 struct Point { float x, y; };
-struct Trail { union { char all[0xEC];
-    AT(0xA4, bool, gone);
-    AT(0xCC, float, shiftX);
-    AT(0xD0, float, shiftY);
-    AT(0xD4, bool, hanging);
-    AT(0xE8, std::uint32_t, id);
-}; };
+struct Trail {
+    char unknown0[0xa4];
+    bool gone;                                // 0xa4
+    char unknownA5[0xf];
+    void* kindAndPool[2];                     // 0xb4
+    char unknownBC[0x10];
+    float shiftX;                             // 0xcc
+    float shiftY;                             // 0xd0
+    bool hanging;                             // 0xd4
+    char unknownD5[0x13];
+    std::uint32_t id;                         // 0xe8
+};
+static_assert(In32Bits(sizeof(Trail) == 0xec));
 void Matrix_Multiply(float* out, const float* left, const float* right);
 void Matrix_Invert(float* out, const float* matrix);
 inline void Pool_Grow(BlockPool* pool) { containers::BlockPool_Grow(pool); }

@@ -9,53 +9,53 @@
 namespace pvzre {
 struct FieldRow { int kind; FloatTrack x, y; };  // something that acts on particles or on their emitter
 static_assert(In32Bits(sizeof(FieldRow) == 0x14));
-struct EmitterKind { union { char all[0x164];
-    void* picture;
-    AT(0x4, int, column);          // of the first picture in the sheet
-    AT(0x8, int, row);
-    AT(0xC, int, frames);
-    AT(0x10, int, animated);
-    AT(0x14, int, flags);
-    AT(0x18, int, shape);
-    AT(0x1C, const char*, name);
-    AT(0x20, const char*, goesOverTo);  // emitter that takes its particles at their end
-    AT(0x24, FloatTrack, duration);
-    AT(0x2C, FloatTrack, fadeTime);
-    AT(0x34, FloatTrack, rate);
-    AT(0x3C, FloatTrack, leastAlive);
-    AT(0x44, FloatTrack, mostAlive);
-    AT(0x4C, FloatTrack, mostLaunched);
-    AT(0x54, FloatTrack, radius);
-    AT(0x5C, FloatTrack, offsetX);
-    AT(0x64, FloatTrack, offsetY);
-    AT(0x6C, FloatTrack, boxX);
-    AT(0x74, FloatTrack, boxY);
-    AT(0x7C, FloatTrack, skewX);
-    AT(0x84, FloatTrack, skewY);
-    AT(0x8C, FloatTrack, path);
-    AT(0x94, FloatTrack, particleDuration);
-    AT(0x9C, FloatTrack, launchSpeed);
-    AT(0xA4, FloatTrack, launchAngle);
-    AT_LIST(0xAC, FloatTrack, systemColour, [4]);  // red, green, blue, alpha
-    AT(0xCC, FloatTrack, systemBrightness);
-    AT(0xD4, FieldRow*, fields);
-    AT(0xD8, int, fieldCount);
-    AT(0xDC, FieldRow*, systemFields);
-    AT(0xE0, int, systemFieldCount);
-    AT_LIST(0xE4, FloatTrack, particleColour, [4]);
-    AT(0x104, FloatTrack, particleBrightness);
-    AT(0x10C, FloatTrack, spinAngle);
-    AT(0x114, FloatTrack, spinSpeed);
-    AT(0x11C, FloatTrack, scale);
-    AT(0x124, FloatTrack, stretch);
-    AT(0x12C, FloatTrack, bounce);
-    AT(0x134, FloatTrack, bounceSpin);
-    AT(0x13C, FloatTrack, cutTop);
-    AT(0x144, FloatTrack, cutBottom);
-    AT(0x14C, FloatTrack, cutLeft);
-    AT(0x154, FloatTrack, cutRight);
-    AT(0x15C, FloatTrack, frameRate);
-}; };
+struct EmitterKind {
+    void* picture;                            // 0x0
+    int column;                               // 0x4: of the first picture in the sheet
+    int row;                                  // 0x8
+    int frames;                               // 0xc
+    int animated;                             // 0x10
+    int flags;                                // 0x14
+    int shape;                                // 0x18
+    const char* name;                         // 0x1c
+    const char* goesOverTo;                   // 0x20: emitter that takes its particles at their end
+    FloatTrack duration;                      // 0x24
+    FloatTrack fadeTime;                      // 0x2c
+    FloatTrack rate;                          // 0x34
+    FloatTrack leastAlive;                    // 0x3c
+    FloatTrack mostAlive;                     // 0x44
+    FloatTrack mostLaunched;                  // 0x4c
+    FloatTrack radius;                        // 0x54
+    FloatTrack offsetX;                       // 0x5c
+    FloatTrack offsetY;                       // 0x64
+    FloatTrack boxX;                          // 0x6c
+    FloatTrack boxY;                          // 0x74
+    FloatTrack skewX;                         // 0x7c
+    FloatTrack skewY;                         // 0x84
+    FloatTrack path;                          // 0x8c
+    FloatTrack particleDuration;              // 0x94
+    FloatTrack launchSpeed;                   // 0x9c
+    FloatTrack launchAngle;                   // 0xa4
+    FloatTrack systemColour[4];               // 0xac: red, green, blue, alpha
+    FloatTrack systemBrightness;              // 0xcc
+    FieldRow* fields;                         // 0xd4
+    int fieldCount;                           // 0xd8
+    FieldRow* systemFields;                   // 0xdc
+    int systemFieldCount;                     // 0xe0
+    FloatTrack particleColour[4];             // 0xe4
+    FloatTrack particleBrightness;            // 0x104
+    FloatTrack spinAngle;                     // 0x10c
+    FloatTrack spinSpeed;                     // 0x114
+    FloatTrack scale;                         // 0x11c
+    FloatTrack stretch;                       // 0x124
+    FloatTrack bounce;                        // 0x12c
+    FloatTrack bounceSpin;                    // 0x134
+    FloatTrack cutTop;                        // 0x13c
+    FloatTrack cutBottom;                     // 0x144
+    FloatTrack cutLeft;                       // 0x14c
+    FloatTrack cutRight;                      // 0x154
+    FloatTrack frameRate;                     // 0x15c
+};
 static_assert(In32Bits(sizeof(EmitterKind) == 0x164));
 struct SystemKind { EmitterKind* emitters; int count; };
 enum EmitterFlag { kTurnedAnyhow = 0x1, kTurnedAsLaunched = 0x2, kWholePixels = 0x4, kEmitterLoops = 0x8, kParticlesLoop = 0x10, kParticlesStay = 0x20, kAnyAge = 0x40,
@@ -63,36 +63,44 @@ enum EmitterFlag { kTurnedAnyhow = 0x1, kTurnedAsLaunched = 0x2, kWholePixels = 
 enum EmitterShape { kCircle = 0, kBox = 1, kBoxPath = 2, kCirclePath = 3, kCircleEven = 4 };
 enum FieldKind { kFriction = 1, kAcceleration = 2, kAttractor = 3, kSpeedLimit = 4, kVelocity = 5, kPosition = 6, kSystemPosition = 7, kGround = 8, kShake = 9, kRound = 10, kAway = 11 };
 
-struct Particle { union { char all[0xA0];
-    struct { Emitter* emitter; int duration, age; float time, timeBefore; };  // time: part of its life, 0 to 1
-    AT(0x14, float, frameShare);   // place in the round of pictures
-    AT(0x18, float, speedX);
-    AT(0x1C, float, speedY);
-    AT(0x20, float, x);
-    AT(0x24, float, y);
-    AT(0x28, int, frame);
-    AT(0x2C, float, angle);
-    AT(0x30, float, spin);         // from the last bounce
-    AT(0x34, std::uint32_t, fadesFrom);  // the particle whose place it takes
-    AT(0x38, int, fadeTime);       // above 0: another one is taking its place
-    // where between lowest and highest each value lies, drawn once
-    AT_LIST(0x3C, float, chances, [16]);
-    AT_LIST(0x3C, float, colourChance, [4]);
-    AT(0x4C, float, brightnessChance);
-    AT(0x50, float, spinSpeedChance);
-    AT(0x54, float, spinAngleChance);
-    AT(0x58, float, scaleChance);
-    AT(0x5C, float, stretchChance);
-    AT(0x60, float, bounceChance);
-    AT(0x64, float, bounceSpinChance);
-    AT(0x68, float, cutTopChance);
-    AT(0x6C, float, cutBottomChance);
-    AT(0x70, float, cutLeftChance);
-    AT(0x74, float, cutRightChance);
-    AT(0x78, float, frameRateChance);
-    AT_LIST(0x7C, float, fieldChance, [4][2]);
-    AT(0x9C, std::uint32_t, id);
-}; };
+struct Particle {
+    Emitter* emitter;                         // 0x0
+    int duration;                             // 0x4
+    int age;                                  // 0x8
+    float time;                               // 0xc
+    float timeBefore;                         // 0x10: time: part of its life, 0 to 1
+    float frameShare;                         // 0x14: place in the round of pictures
+    float speedX;                             // 0x18
+    float speedY;                             // 0x1c
+    float x;                                  // 0x20
+    float y;                                  // 0x24
+    int frame;                                // 0x28
+    float angle;                              // 0x2c
+    float spin;                               // 0x30: from the last bounce
+    std::uint32_t fadesFrom;                  // 0x34: the particle whose place it takes
+    int fadeTime;                             // 0x38: above 0: another one is taking its place
+    union {
+        // where between lowest and highest each value lies, drawn once
+        float chances[16];                    // 0x3c
+        struct {
+            float colourChance[4];            // 0x3c
+            float brightnessChance;           // 0x4c
+            float spinSpeedChance;            // 0x50
+            float spinAngleChance;            // 0x54
+            float scaleChance;                // 0x58
+            float stretchChance;              // 0x5c
+            float bounceChance;               // 0x60
+            float bounceSpinChance;           // 0x64
+            float cutTopChance;               // 0x68
+            float cutBottomChance;            // 0x6c
+            float cutLeftChance;              // 0x70
+            float cutRightChance;             // 0x74
+            float frameRateChance;            // 0x78
+        };
+    };
+    float fieldChance[4][2];                  // 0x7c
+    std::uint32_t id;                         // 0x9c
+};
 static_assert(In32Bits(sizeof(Particle) == 0xA0 && sizeof(Emitter) == 0xB0 && sizeof(ParticlePools) == 0x7C));
 // How one particle looks at this moment, and which of it its kind says itself.
 struct ParticleLook { bool hasColour[4], hasScale, hasStretch, hasAngle, hasPlace; float colour[4], scale, stretch, angle, x, y; };

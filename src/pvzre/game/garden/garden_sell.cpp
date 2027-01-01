@@ -1,4 +1,5 @@
 // A plant of the garden is sold: the neighbour asks first (re/garden_life.md).
+#include "layout.h"
 #include <cstring>
 
 #include "game/garden/garden_shared.h"
@@ -8,10 +9,12 @@ int ZenGarden_PlantPrice(Garden* garden, Plant* plant);
 void ZenGarden_RemovePlant(Garden* garden, Plant* plant);
 
 namespace {
-struct Question { union { char all[0x48];  // a dialog
-    AT(0x40, int, x);
-    AT(0x44, int, y);
-}; };
+struct Question {
+    char unknown0[0x40];
+    int x;                                    // 0x40
+    int y;                                    // 0x44
+};
+static_assert(In32Bits(sizeof(Question) == 0x48));
 constexpr int kYes = 1000;
 
 void Take(Text* text, Text* made) {

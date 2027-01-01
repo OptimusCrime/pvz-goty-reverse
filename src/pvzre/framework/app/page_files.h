@@ -42,10 +42,13 @@ ORIGINAL(0x5E1FA0, void*, Output_Flush, (void* output), REG(ecx, 0))
 // The library's stream for reading and writing a file.
 enum class Opened : int { Reading = 1, Writing = 2 };
 struct Stream {
-    union { alignas(4) char room[0x90];
-        const int* parts;  // the second number says where the common part is
-        AT(0x8, char, output);  AT(0x58, void*, file);  AT(0x5C, char, common);
-    };
+    const int* parts;                         // 0x0: the second number says where the common part is
+    char unknown4[0x4];
+    char output;                              // 0x8
+    char unknown9[0x4f];
+    void* file;                               // 0x58
+    char common;                              // 0x5c
+    char unknown5D[0x33];
     Stream(const char* path, Opened mode) {
         constexpr int kAnyoneMayUseIt = 0x40;
         Stream_Open(this, path, static_cast<int>(mode), kAnyoneMayUseIt, 1);
@@ -55,7 +58,7 @@ struct Stream {
         Stream_Destruct(&common);
         Common_Destruct(&common);
     }
-    char* Common() { return room + parts[1]; }
+    char* Common() { return reinterpret_cast<char*>(this) + parts[1]; }
     bool AtEnd() {
         constexpr int kState = 8, kEnd = 1;
         return *reinterpret_cast<const int*>(Common() + kState) & kEnd;

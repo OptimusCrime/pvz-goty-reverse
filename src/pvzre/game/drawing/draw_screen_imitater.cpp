@@ -1,4 +1,5 @@
 // The window in which the imitater's plant is chosen (re/seed_choice.md): which packet the pointer is on, and what is said about it.
+#include "layout.h"
 #include "game/drawing/draw_screens.h"
 
 namespace pvzre {
@@ -10,14 +11,18 @@ void ToolTip_SetBody(ToolTip* tip, const Text* text);
 void ToolTip_SetHeading(ToolTip* tip, const Text* text);
 void ToolTip_SetWarning(ToolTip* tip, const Text* text);
 
-struct ImitaterScreen { union { char all[0x194];
-    AT(0x40, int, x);
-    AT(0x44, int, y);
-    AT(0x48, int, width);
-    AT(0x16C, App*, app);
-    AT(0x18C, ToolTip*, tip);
-    AT(0x190, int, pointed);       // the plant the hint is about, -1 none
-}; };
+struct ImitaterScreen {
+    char unknown0[0x40];
+    int x;                                    // 0x40
+    int y;                                    // 0x44
+    int width;                                // 0x48
+    char unknown4C[0x120];
+    App* app;                                 // 0x16c
+    char unknown170[0x1c];
+    ToolTip* tip;                             // 0x18c
+    int pointed;                              // 0x190: the plant the hint is about, -1 none
+};
+static_assert(In32Bits(sizeof(ImitaterScreen) == 0x194));
 
 namespace {
 constexpr int kPlants = 40, kNone = -1, kPacketWidth = 50, kPacketHeight = 70;

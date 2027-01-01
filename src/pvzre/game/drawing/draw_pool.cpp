@@ -1,4 +1,5 @@
 // The light on the water of the pool: patches of light made from noise that drifts two ways (re/drawing.md).
+#include "layout.h"
 #include <cstring>
 
 #include "game_data.h"
@@ -7,14 +8,19 @@
 #include "replace.h"
 
 namespace pvzre {
-struct PixelImage { union { char all[0x6C];
-    AT(0x24, int, width);
-    AT(0x28, int, height);
-    AT(0x38, std::uint32_t*, pixels);
-    AT(0x3C, int, changes);        // the graphics card's copy is renewed when this changes
-    AT(0x51, bool, hasAlpha);
-    AT(0x52, bool, hasTransparency);
-}; };
+struct PixelImage {
+    char unknown0[0x24];
+    int width;                                // 0x24
+    int height;                               // 0x28
+    char unknown2C[0xc];
+    std::uint32_t* pixels;                    // 0x38
+    int changes;                              // 0x3c: the graphics card's copy is renewed when this changes
+    char unknown40[0x11];
+    bool hasAlpha;                            // 0x51
+    bool hasTransparency;                     // 0x52
+    char unknown53[0x19];
+};
+static_assert(In32Bits(sizeof(PixelImage) == 0x6c));
 struct PoolEffect { std::uint8_t* noise; PixelImage* light; App* app; int counter; };
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }

@@ -76,7 +76,7 @@ void Zombie_UpdateSquashHead(Zombie* zombie) {
         head->moveY = static_cast<float>(zombie->y - kUp);
         Attachment_DetachById(&TrackOf(SurelyBodyOf(zombie), "anim_head1").attached);
         head->scaleX = head->scaleY = 0.75f;
-        *reinterpret_cast<float*>(head->all + 0x30) = 0;
+        head->matrix[3] = 0;
         zombie->state = ZombieState::SquashRises;
         zombie->stateTime = 95;
     }

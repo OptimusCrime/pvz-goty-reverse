@@ -33,7 +33,6 @@ inline void Messages_Clear(void* ring) { return Same<void>(containers::MessageLi
 inline void DialogRing_Clear(void* ring) { return Same<void>(containers::AddressList_FreeAllAgain, ring); }
 inline void Dialogs_Clear(void* map) { return Same<void>(containers::IntMap_FreeAll, map); }
 constexpr const char* kRegistryName = "Is3D";
-constexpr std::uint32_t kListsAt = 0x714;
 
 // A question with yes and no about the graphics card; the game's own texts may replace the two that are here.
 int Ask(Program* program, std::uint32_t question, const char* questionName) {
@@ -116,7 +115,7 @@ void End(void (*clear)(void*), void* container) {
     Library_Delete(*static_cast<void**>(container));
 }
 void EndParts(Program* program) {
-    End(Lists_Clear, program->all + kListsAt);
+    End(Lists_Clear, program->lists);
     End(Reals_Clear, &program->reals);
     Numbers_Destruct(&program->numbers);
     End(Switches_Clear, &program->switches);
@@ -140,8 +139,8 @@ void EndParts(Program* program) {
 
 void SexyAppBase_Destruct(Program* program) {
     constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kDeleteResources = 0x2C;
-    *reinterpret_cast<int*>(program->all) = kProgramTable;
-    *reinterpret_cast<int*>(program->all + 4) = kListenerTable;
+    program->table = kProgramTable;
+    program->listenerTable = kListenerTable;
     SexyAppBase_ShutDown(program);
     ConfirmCard(program);
     DeleteDialogs(program);

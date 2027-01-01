@@ -1,4 +1,5 @@
 // Fields for names and boxes to tick, as the game makes them for its dialogs (re/dialogs.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/dialogs/dialog_shared.h"
@@ -11,11 +12,13 @@ void EditWidget_KeyDown(Edit* edit, int key);
 void EditWidget_KeyChar(Edit* edit, char letter);
 Checkbox* Checkbox_Construct(Checkbox* box, Picture* picture, Picture* checked, int id, void* listener);
 namespace {
-struct NameField { union { char all[0x154];
-    Edit edit;
-    AT(0x14C, BaseDialog*, dialog);
-    AT(0x150, bool, startsLarge);  // the next letter becomes a capital
-}; };
+struct NameField {
+    Edit edit;                                // 0x0
+    char unknown124[0x28];
+    BaseDialog* dialog;                       // 0x14c
+    bool startsLarge;                         // 0x150: the next letter becomes a capital
+};
+static_assert(In32Bits(sizeof(NameField) == 0x154));
 constexpr std::uint32_t kTable = 0x6F1BB0;
 constexpr int kEscape = 27, kRename = 32, kColours = 5, kBlinkTime = 14;
 constexpr GamePlace<const ColourRGB> g_fieldColours{0x727148};

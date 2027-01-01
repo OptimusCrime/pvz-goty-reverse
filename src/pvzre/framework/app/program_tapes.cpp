@@ -28,7 +28,7 @@ struct DiskFile {
     template <class T> void Write(const T& value) const { Library_WriteFile(&value, sizeof value, 1, file); }
     template <class T> void Read(T& value) const { Library_ReadFile(&value, sizeof value, 1, file); }
 };
-Ring<Marker>& MarkersOf(Program* program) { return *reinterpret_cast<Ring<Marker>*>(program->all + 0x62C); }
+Ring<Marker>& MarkersOf(Program* program) { return *reinterpret_cast<Ring<Marker>*>(&program->marks); }
 }  // namespace
 
 void SexyAppBase_WriteDemoBuffer(Program* program) {

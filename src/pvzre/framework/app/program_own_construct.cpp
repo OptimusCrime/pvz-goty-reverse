@@ -14,8 +14,8 @@ Program*& g_ownProgram = GameVariable<Program*>(0x731DA0);
 const char* const& g_build = GameVariable<const char* const>(0x7230D0);  // the number of the build in 8 letters, then its date
 
 void SetTables(Program* program) {
-    *reinterpret_cast<int*>(program->all) = kProgramTable;
-    *reinterpret_cast<int*>(program->all + 4) = kListenerTable;
+    program->table = kProgramTable;
+    program->listenerTable = kListenerTable;
 }
 void ReadBuild(Program* program) {
     constexpr int kNumberLetters = 8;
@@ -28,7 +28,6 @@ void ReadBuild(Program* program) {
 
 Program* SexyApp_Construct(Program* program) {
     constexpr std::size_t kInternetSize = 0x57C;
-    constexpr int kHasInternet = 0x11C;
     SexyAppBase_Construct(program);
     SetTables(program);
     for (Text* text : {&program->testSite, &program->unknown764, &program->unknown780, &program->unknown79C, &program->cameFrom, &program->buildDate, &program->userName, &program->nameInCode, &program->code}) String_ConstructEmpty(text);
@@ -49,7 +48,7 @@ Program* SexyApp_Construct(Program* program) {
     void* const room = Library_New(kInternetSize);
     program->internet = room ? Internet_Construct(room) : nullptr;
     program->testLogin = nullptr;
-    program->all[kHasInternet] = 0;
+    program->hasInternet = false;
     ReadBuild(program);
     return program;
 }

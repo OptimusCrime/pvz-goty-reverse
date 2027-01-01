@@ -1,22 +1,27 @@
 // The page of achievements to the side of the menu: it is scrolled, and led back from (re/screens_detail.md, "Achievements").
+#include "layout.h"
 #include "game_data.h"
 #include "game/screens/menu_shared.h"
 
 namespace pvzre {
 void GameSelector_SlideRight(MainMenu* menu);
 
-struct AchievementsPage { union { char all[0xD0];
-    AT(0x40, int, x);
-    AT(0x44, int, y);
-    AT(0x4C, int, height);
-    AT(0xA8, App*, app);
-    AT(0xAC, int, direction);      // 1 back up, -1 down
-    AT(0xB0, int, speed);
-    AT(0xB4, int, slowing);
-    AT(0xB8, int, fastest);
-    AT(0xBC, bool, goesUp);        // the button leads up again
-    AT(0xC0, Rect, button);
-}; };
+struct AchievementsPage {
+    char unknown0[0x40];
+    int x;                                    // 0x40
+    int y;                                    // 0x44
+    char unknown48[0x4];
+    int height;                               // 0x4c
+    char unknown50[0x58];
+    App* app;                                 // 0xa8
+    int direction;                            // 0xac: 1 back up, -1 down
+    int speed;                                // 0xb0
+    int slowing;                              // 0xb4
+    int fastest;                              // 0xb8
+    bool goesUp;                              // 0xbc: the button leads up again
+    Rect button;                              // 0xc0
+};
+static_assert(In32Bits(sizeof(AchievementsPage) == 0xd0));
 
 namespace {
 enum { kKeyUp = 38, kKeyDown = 40, kButtonSpeed = 22 };

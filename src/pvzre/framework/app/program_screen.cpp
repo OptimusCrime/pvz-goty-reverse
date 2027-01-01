@@ -1,4 +1,5 @@
 // The window, and what is drawn into it once the updates are done (re/framework_app.md).
+#include "layout.h"
 #include <cstdlib>
 
 #include "framework/graphics/graphics_functions.h"
@@ -29,7 +30,13 @@ inline DrawDevice* Device_Construct(void* room, Program* program) { return Same<
 inline Text* Device_ResultToText(Text* result, int answer) { return Same<Text*>(graphics::DDInterface_ResultToText, result, answer); }
 constexpr int kReleaseEverything = 0x28;  // in the table of the windows
 constexpr int kShowFrame = 0x170;         // in that of the program
-struct SmallPicture { union { char all[0x40]; AT(0x24, int, width); AT(0x28, int, height); }; };
+struct SmallPicture {
+    char unknown0[0x24];
+    int width;                                // 0x24
+    int height;                               // 0x28
+    char unknown2C[0x14];
+};
+static_assert(In32Bits(sizeof(SmallPicture) == 0x40));
 SmallPicture* SpeedPicture() { return GameVariable<SmallPicture*>(0x731CF0); }
 SmallPicture* RecordingPicture() { return GameVariable<SmallPicture*>(0x731CF8); }
 

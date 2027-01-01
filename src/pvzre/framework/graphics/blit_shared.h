@@ -11,31 +11,32 @@
 
 namespace pvzre {
 // A picture in memory: pixels, or numbers of colours; the rest is worked out from them and thrown away when they change.
-struct MemoryPicture { union { char all[0x6C];
-    void* table;
-    AT(0x24, int, width);
-    AT(0x28, int, height);
-    AT(0x2C, int, rows);                         // of its cells
-    AT(0x30, int, columns);
-    AT(0x34, const void*, animation);            // when which cell is shown, if they move
-    AT(0x38, std::uint32_t*, bits);              // alpha, red, green, blue
-    AT(0x3C, int, changes);
-    AT(0x40, void*, texture);
-    AT(0x44, unsigned, flags);
-    AT(0x48, std::uint32_t*, colours);           // 256
-    AT(0x4C, std::uint8_t*, numbers);            // of colours, one for each pixel
-    AT(0x50, bool, isModeForced);                // the two marks below were given, not found out
-    AT(0x51, bool, hasClearPixels);
-    AT(0x52, bool, isPartlyClear);
-    AT(0x53, bool, changesOften);
-    AT(0x54, bool, dropsBits);                   // once there is a copy for the screen
-    AT(0x55, bool, wantsColours);
-    AT(0x58, void*, native);                     // pixels as the screen has them, colours times alpha
-    AT(0x5C, std::uint8_t*, runs);               // for each pixel how many alike follow, for covering
-    AT(0x60, std::uint8_t*, addedRuns);          // and for adding
-    AT(0x64, bool, isChanged);
-    AT(0x68, void*, app);
-}; };
+struct MemoryPicture {
+    void* table;                              // 0x0
+    char unknown4[0x20];
+    int width;                                // 0x24
+    int height;                               // 0x28
+    int rows;                                 // 0x2c: of its cells
+    int columns;                              // 0x30
+    const void* animation;                    // 0x34: when which cell is shown, if they move
+    std::uint32_t* bits;                      // 0x38: alpha, red, green, blue
+    int changes;                              // 0x3c
+    void* texture;                            // 0x40
+    unsigned flags;                           // 0x44
+    std::uint32_t* colours;                   // 0x48: 256
+    std::uint8_t* numbers;                    // 0x4c: of colours, one for each pixel
+    bool isModeForced;                        // 0x50: the two marks below were given, not found out
+    bool hasClearPixels;                      // 0x51
+    bool isPartlyClear;                       // 0x52
+    bool changesOften;                        // 0x53
+    bool dropsBits;                           // 0x54: once there is a copy for the screen
+    bool wantsColours;                        // 0x55
+    void* native;                             // 0x58: pixels as the screen has them, colours times alpha
+    std::uint8_t* runs;                       // 0x5c: for each pixel how many alike follow, for covering
+    std::uint8_t* addedRuns;                  // 0x60: and for adding
+    bool isChanged;                           // 0x64
+    void* app;                                // 0x68
+};
 static_assert(In32Bits(sizeof(MemoryPicture) == 0x6C));
 
 // Its functions, places in bytes in the table.

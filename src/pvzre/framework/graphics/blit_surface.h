@@ -7,18 +7,21 @@
 
 namespace pvzre {
 // What DirectDraw tells of a surface; only the parts that are asked for.
-struct SurfaceDescription { union { char all[0x6C];
-    std::uint32_t size;
-    AT(0x4, std::uint32_t, asked);
-    AT(0x8, int, height);
-    AT(0xC, int, width);
-    AT(0x10, int, rowBytes);
-    AT(0x24, char*, bits);
-    AT(0x54, std::uint32_t, pixelBits);
-    AT(0x58, std::uint32_t, red);
-    AT(0x5C, std::uint32_t, green);
-    AT(0x60, std::uint32_t, blue);
-}; };
+struct SurfaceDescription {
+    std::uint32_t size;                       // 0x0
+    std::uint32_t asked;                      // 0x4
+    int height;                               // 0x8
+    int width;                                // 0xc
+    int rowBytes;                             // 0x10
+    char unknown14[0x10];
+    char* bits;                               // 0x24
+    char unknown28[0x2c];
+    std::uint32_t pixelBits;                  // 0x54
+    std::uint32_t red;                        // 0x58
+    std::uint32_t green;                      // 0x5c
+    std::uint32_t blue;                       // 0x60
+    char unknown64[0x8];
+};
 struct SurfacePicture : MemoryPicture {
     ScreenInterface* screen;
     void* surface;

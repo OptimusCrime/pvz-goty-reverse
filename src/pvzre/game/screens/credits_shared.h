@@ -1,34 +1,45 @@
 #pragma once
 // The credits: three scenes of a song and then the names (re/screens_detail.md, re/credits_and_board_details.md).
+#include "layout.h"
 #include "game/tables.h"
 #include "replace.h"
 
 namespace pvzre {
 constexpr int kMostNames = 120;
-struct CreditScreen { union { char all[0x1B5C];
-    AT(0x48, int, width);
-    AT(0x4C, int, height);
-    AT(0xA8, App*, app);
-    AT(0xAC, int, scene);          // 0 to 2 of the song, 3 the names
-    AT(0xB0, int, sceneTime);      // of the names
-    AT(0xB4, std::uint32_t, animation);
-    AT(0xBC, int, blinkIn);
-    AT_LIST(0xC0, void*, parts, [3]);
-    AT(0xC0, void*, toMenu);
-    AT(0xC4, void*, again);
-    AT(0xD8, int, updates);
-    AT(0xDC, int, loaded);
-    AT_LIST(0xE0, int, timer, [6]);
-    AT(0xF8, bool, everyUpdate);   // one step an update, whatever the song says
-    AT(0xF9, bool, halted);
-    AT(0x100, double, volumeBefore);  // of the music, put back at the end
-    AT(0x10C, int, loadedBefore);
-    AT(0x110, float, scroll);
-    AT(0x114, int, length);        // of all names
-    AT(0x118, int, names);
-    AT_LIST(0x11C, Text, whats, [kMostNames]);
-    AT_LIST(0xE3C, Text, whos, [kMostNames]);
-}; };
+struct CreditScreen {
+    char unknown0[0x48];
+    int width;                                // 0x48
+    int height;                               // 0x4c
+    char unknown50[0x58];
+    App* app;                                 // 0xa8
+    int scene;                                // 0xac: 0 to 2 of the song, 3 the names
+    int sceneTime;                            // 0xb0: of the names
+    std::uint32_t animation;                  // 0xb4
+    char unknownB8[0x4];
+    int blinkIn;                              // 0xbc
+    union {
+        void* parts[3];                       // 0xc0
+        struct {
+            void* toMenu;                     // 0xc0
+            void* again;                      // 0xc4
+        };
+    };
+    char unknownCC[0xc];
+    int updates;                              // 0xd8
+    int loaded;                               // 0xdc
+    int timer[6];                             // 0xe0
+    bool everyUpdate;                         // 0xf8: one step an update, whatever the song says
+    bool halted;                              // 0xf9
+    double volumeBefore;                      // 0x100: of the music, put back at the end
+    char unknown108[0x4];
+    int loadedBefore;                         // 0x10c
+    float scroll;                             // 0x110
+    int length;                               // 0x114: of all names
+    int names;                                // 0x118
+    Text whats[kMostNames];                   // 0x11c
+    Text whos[kMostNames];                    // 0xe3c
+};
+static_assert(In32Bits(sizeof(CreditScreen) == 0x1b60));
 struct CreditEntry { float frame; int mouth; int x; int hop; };
 Animation* Credits_PlayScene(int scene, CreditScreen* screen);
 void Credits_UpdateMusicTime(CreditScreen* screen, int scene, float frame);

@@ -1,4 +1,5 @@
 // What was won: the page of a new plant or present, the new achievements that come up, and the list of all of them (re/screens_detail.md).
+#include "layout.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
 #include "game/drawing/draw_screens.h"
@@ -17,13 +18,18 @@ bool App_IsPuzzle(App* app);
 int App_CountTrophies(App* app, int page);
 struct RisingPart { int which, from, until, stops, starts, now; };
 
-struct AchievementsScreen { union { char all[0xD0];
-    AT(0x20, Keys*, manager);
-    AT(0x4C, int, height);
-    AT(0xA8, App*, app);
-    AT(0xBC, int, atBottom);       // the round button leads up again
-    AT(0xC0, Rect, button);
-}; };
+struct AchievementsScreen {
+    char unknown0[0x20];
+    Keys* manager;                            // 0x20
+    char unknown24[0x28];
+    int height;                               // 0x4c
+    char unknown50[0x58];
+    App* app;                                 // 0xa8
+    char unknownAC[0x10];
+    int atBottom;                             // 0xbc: the round button leads up again
+    Rect button;                              // 0xc0
+};
+static_assert(In32Bits(sizeof(AchievementsScreen) == 0xd0));
 
 namespace {
 constexpr int kAchievements = 21, kInRow = 7, kPictureSize = 70;

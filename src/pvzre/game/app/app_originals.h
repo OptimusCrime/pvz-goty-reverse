@@ -1,5 +1,6 @@
 #pragma once
 // For the program, its screens, players and sounds: the original's functions that are not rewritten yet, and small helpers.
+#include "layout.h"
 #include <initializer_list>
 #include "framework/app/recorded.h"
 #include "framework/containers/container_functions.h"
@@ -21,93 +22,119 @@ namespace pvzre {
 struct SeedPacket { int x, y, from, until, fromX, fromY, toX, toY; PlantKind type; int state, slot; bool recharging; int recharged; PlantKind copied; bool davesChoice; };
 static_assert(sizeof(SeedPacket) == 0x3C);
 enum class PacketPlace : int { FliesUp = 0, InBank = 1, FliesBack = 2, InChoice = 3, UnderButton = 4 };
-struct SeedChooser { union { char all[0xD58];
-    AT(0x40, int, x);
-    AT(0x44, int, y);
-    AT(0x65, bool, works);
-    AT_LIST(0xBC, SeedPacket, packets, [49]);  // by kind
-    AT(0xA0, Button*, start);
-    AT(0xA4, Button*, showLawn);
-    AT(0xA8, Button*, store);
-    AT(0xAC, Button*, almanac);
-    AT(0xB0, Button*, random);
-    AT(0xB4, Button*, menu);
-    AT(0xB8, Button*, copying);
-    AT(0xD28, App*, app);
-    AT(0xD2C, Board*, board);
-    AT(0xD34, int, clock);
-    AT(0xD38, int, inFlight);
-    AT(0xD3C, int, chosen);
-    AT(0xD40, ToolTip*, toolTip);
-    AT(0xD44, PlantKind, pointed);
-    AT(0xD48, int, pointerX);
-    AT(0xD4C, int, pointerY);
-    AT(0xD50, int, state);         // 1: looks at the lawn
-    AT(0xD54, int, stateTime);
-}; };
+struct SeedChooser {
+    char unknown0[0x40];
+    int x;                                    // 0x40
+    int y;                                    // 0x44
+    char unknown48[0x1d];
+    bool works;                               // 0x65
+    char unknown66[0x3a];
+    Button* start;                            // 0xa0
+    Button* showLawn;                         // 0xa4
+    Button* store;                            // 0xa8
+    Button* almanac;                          // 0xac
+    Button* random;                           // 0xb0
+    Button* menu;                             // 0xb4
+    Button* copying;                          // 0xb8
+    SeedPacket packets[49];                   // 0xbc: by kind
+    char unknownC38[0xf0];
+    App* app;                                 // 0xd28
+    Board* board;                             // 0xd2c
+    char unknownD30[0x4];
+    int clock;                                // 0xd34
+    int inFlight;                             // 0xd38
+    int chosen;                               // 0xd3c
+    ToolTip* toolTip;                         // 0xd40
+    PlantKind pointed;                        // 0xd44
+    int pointerX;                             // 0xd48
+    int pointerY;                             // 0xd4c
+    int state;                                // 0xd50: 1: looks at the lawn
+    int stateTime;                            // 0xd54
+};
+static_assert(In32Bits(sizeof(SeedChooser) == 0xd58));
 struct StoreButtons;               // the part of the shop that hears of its buttons, 0xA0 into it
 struct ChallengeButtons;           // the same of the choice of games
-struct ChallengeScreen { union { char all[0x1FC];
-    AT(0xA4, void*, back);
-    AT_LIST(0xA8, void*, pageButtons, [4]);
-    AT_LIST(0xB8, void*, games, [72]);
-    AT(0x1D8, App*, app);
-    AT(0x1E0, int, page);
-    AT(0x1E4, bool, everything);
-    AT(0x1E8, int, unlocking);     // 1: a game is just being unlocked
-    AT(0x1EC, int, unlockTime);
-    AT(0x1F4, float, shakeX);
-    AT(0x1F8, float, shakeY);
-    AT(0x1F0, int, unlocked);
-}; };
-struct AwardScreen { union { char all[0xDC];
-    AT(0xA0, Button*, start);
-    AT(0xA4, Button*, menu);
-    AT(0xA8, Button*, next);
-    AT(0xAC, bool, hasStart);
-    AT(0xAD, bool, hasMenu);
-    AT(0xD8, bool, showsAchievements);
-    AT(0xB0, App*, app);
-    AT(0xB8, int, kind);
-    AT(0xB4, int, fade);
-    AT(0xBC, int, time);
-    AT(0xCC, struct RisingPart*, parts);  // the achievements come up one after the other
-    AT(0xD0, struct RisingPart*, partsEnd);
-}; };
+struct ChallengeScreen {
+    char unknown0[0xa4];
+    void* back;                               // 0xa4
+    void* pageButtons[4];                     // 0xa8
+    void* games[72];                          // 0xb8
+    App* app;                                 // 0x1d8
+    char unknown1DC[0x4];
+    int page;                                 // 0x1e0
+    bool everything;                          // 0x1e4
+    int unlocking;                            // 0x1e8: 1: a game is just being unlocked
+    int unlockTime;                           // 0x1ec
+    int unlocked;                             // 0x1f0
+    float shakeX;                             // 0x1f4
+    float shakeY;                             // 0x1f8
+};
+static_assert(In32Bits(sizeof(ChallengeScreen) == 0x1fc));
+struct AwardScreen {
+    char unknown0[0xa0];
+    Button* start;                            // 0xa0
+    Button* menu;                             // 0xa4
+    Button* next;                             // 0xa8
+    bool hasStart;                            // 0xac
+    bool hasMenu;                             // 0xad
+    App* app;                                 // 0xb0
+    int fade;                                 // 0xb4
+    int kind;                                 // 0xb8
+    int time;                                 // 0xbc
+    char unknownC0[0xc];
+    struct RisingPart* parts;                 // 0xcc: the achievements come up one after the other
+    struct RisingPart* partsEnd;              // 0xd0
+    char unknownD4[0x4];
+    bool showsAchievements;                   // 0xd8
+};
+static_assert(In32Bits(sizeof(AwardScreen) == 0xdc));
 
-struct AlmanacSlider { union { char all[0x100];
-    AT(0x48, int, width);
-    AT(0x4C, int, height);
-    AT(0x64, bool, shown);
-    AT(0xA4, void*, less);         // the buttons at its ends
-    AT(0xA8, void*, more);
-    AT(0xAC, bool, hidesUnneeded);
-    AT(0xB0, int, number);
-    AT(0xB8, double, value);
-    AT(0xC0, double, most);
-    AT(0xC8, double, seen);        // so much is seen at once
-    AT(0xD0, bool, lying);
-    AT(0xD4, int, buttonLength);   // 0: as the picture
-    AT(0xFC, void*, listener);
-}; };
-struct AlmanacScreen { union { char all[0x910];
-    AT(0x65, bool, works);
-    AT(0x190, App*, app);
-    AT(0x194, Button*, close);
-    AT(0x198, Button*, index);
-    AT(0x19C, Button*, plants);
-    AT(0x1A0, Button*, zombies);
-    AT(0x1A4, AlmanacSlider*, slider);
-    AT(0x1A8, int, page);          // 0 the index, 1 plants, 2 zombies
-    AT(0x1BC, PlantKind, plant);
-    AT(0x1C0, ZombieKind, zombie);
-    AT(0x1C4, Plant*, shownPlant);
-    AT(0x1C8, Zombie*, shownZombie);
-    AT_LIST(0x1CC, Zombie*, moreZombies, [400]);
-    AT(0x81C, Rect, words);        // where the wheel moves them
-    AT(0x84C, float, scroll);
-    AT(0x904, bool, wordsPlaced);
-}; };
+struct AlmanacSlider {
+    char unknown0[0x48];
+    int width;                                // 0x48
+    int height;                               // 0x4c
+    char unknown50[0x14];
+    bool shown;                               // 0x64
+    char unknown65[0x3f];
+    void* less;                               // 0xa4: the buttons at its ends
+    void* more;                               // 0xa8
+    bool hidesUnneeded;                       // 0xac
+    int number;                               // 0xb0
+    double value;                             // 0xb8
+    double most;                              // 0xc0
+    double seen;                              // 0xc8: so much is seen at once
+    bool lying;                               // 0xd0
+    int buttonLength;                         // 0xd4: 0: as the picture
+    char unknownD8[0x24];
+    void* listener;                           // 0xfc
+};
+static_assert(In32Bits(sizeof(AlmanacSlider) == 0x100));
+struct AlmanacScreen {
+    char unknown0[0x65];
+    bool works;                               // 0x65
+    char unknown66[0x12a];
+    App* app;                                 // 0x190
+    Button* close;                            // 0x194
+    Button* index;                            // 0x198
+    Button* plants;                           // 0x19c
+    Button* zombies;                          // 0x1a0
+    AlmanacSlider* slider;                    // 0x1a4
+    int page;                                 // 0x1a8: 0 the index, 1 plants, 2 zombies
+    char unknown1AC[0x10];
+    PlantKind plant;                          // 0x1bc
+    ZombieKind zombie;                        // 0x1c0
+    Plant* shownPlant;                        // 0x1c4
+    Zombie* shownZombie;                      // 0x1c8
+    Zombie* moreZombies[400];                 // 0x1cc
+    char unknown80C[0x10];
+    Rect words;                               // 0x81c: where the wheel moves them
+    char unknown82C[0x20];
+    float scroll;                             // 0x84c
+    char unknown850[0xb4];
+    bool wordsPlaced;                         // 0x904
+    char unknown905[0xb];
+};
+static_assert(In32Bits(sizeof(AlmanacScreen) == 0x910));
 constexpr ZombieKind kNoZombie = static_cast<ZombieKind>(-1);
 // A text that the original makes in place; it is given back at the end.
 struct MadeText : Text { MadeText() { capacity = 0; } ~MadeText() { if (capacity >= 16) Library_Delete(elsewhere); } };

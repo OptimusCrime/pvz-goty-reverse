@@ -7,12 +7,14 @@
 
 namespace pvzre {
 // A run of bits that grows; saved levels are written into one. The two flags behind it are the game's own.
-struct SavedFile { union { char all[0x2C];
-    AT(0x1C, int, bitsThere);
-    AT(0x20, int, bitsRead);
-    AT(0x28, bool, failed);
-    AT(0x29, bool, reading);       // else it is written
-}; };
+struct SavedFile {
+    char unknown0[0x1c];
+    int bitsThere;                            // 0x1c
+    int bitsRead;                             // 0x20
+    char unknown24[0x4];
+    bool failed;                              // 0x28
+    bool reading;                             // 0x29: else it is written
+};
 static_assert(sizeof(SavedFile) == 0x2C);
 constexpr std::uint32_t kLevelMark = 0xFEEDDEAD;
 constexpr int kLevelVersion = 2;
@@ -23,16 +25,17 @@ struct DataReader { void* table; void* file; char* at; std::uint32_t size, read;
 struct DataWriter { void* table; void* file; char* memory; std::uint32_t size, room; };
 struct FileMap { void* own; int unused[5]; void* head; int size; };  // from numbers to records and back; never used
 struct NumberList { void* own; int unused[2]; void* first; void* last; void* end; };
-struct PlayerFile { union { char all[0x70];
-    void* table;         // one of the next two is there
-    AT(0x4, DataReader*, reader);
-    AT(0x8, DataWriter*, writer);
-    AT(0xC, int, version);
-    AT(0x10, FileMap, records);
-    AT(0x30, FileMap, numbers);
-    AT(0x50, NumberList, list);
-    AT(0x68, int, nextRecord);
-}; };
+struct PlayerFile {
+    void* table;                              // 0x0: one of the next two is there
+    DataReader* reader;                       // 0x4
+    DataWriter* writer;                       // 0x8
+    int version;                              // 0xc
+    FileMap records;                          // 0x10
+    FileMap numbers;                          // 0x30
+    NumberList list;                          // 0x50
+    int nextRecord;                           // 0x68
+    char unknown6C[0x4];
+};
 static_assert(In32Bits(sizeof(DataReader) == 0x18 && sizeof(DataWriter) == 0x14 && sizeof(PlayerFile) == 0x70 && sizeof(FileMap) == 0x20 && sizeof(NumberList) == 0x18));
 
 inline std::uint32_t& g_buildNumber = GameVariable<std::uint32_t>(0x7327D0);  // of the date the program was made: files of other builds are refused

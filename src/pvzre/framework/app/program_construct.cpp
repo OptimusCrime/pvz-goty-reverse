@@ -36,7 +36,7 @@ inline void LateDeletes_Construct(void* ring) { return Same<void>(containers::Nu
 inline void Marks_Construct(void* ring) { return Same<void>(containers::StringNumberList_Construct, ring); }
 inline WindowManager* WindowManager_Construct(void* room, Program* program) { return Same<WindowManager*>(WidgetManager_Construct, room, program); }
 inline ResourceManager* ResourceManager_Construct(void* room, Program* program) { return Same<ResourceManager*>(static_cast<ResourceManager* (*)(ResourceManager*, void*)>(pvzre::ResourceManager_Construct), room, program); }
-constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204, kListsAt = 0x714;
+constexpr int kProgramTable = 0x6FF074, kListenerTable = 0x6FF204;
 
 void MakeParts(Program* program) {
     char order, memory;
@@ -60,7 +60,7 @@ void MakeParts(Program* program) {
     Switches_Construct(&program->switches, &order, &memory);
     Numbers_Construct(&program->numbers);
     Reals_Construct(&program->reals, &order, &memory);
-    Lists_Construct(program->all + kListsAt, &order, &memory);
+    Lists_Construct(program->lists, &order, &memory);
 }
 
 void FindLibraries() {
@@ -172,10 +172,10 @@ void SetSound(Program* program) {
 }
 // Which byte stands for which letter: every one for itself, then as many that stand for none.
 void SetLetters(Program* program) {
-    constexpr int kLetters = 0x100, kLettersAt = 0x11D;
+    constexpr int kLetters = 0x100;
     constexpr char kNone = '\xFF';
-    for (int i = 0; i < kLetters; ++i) program->all[kLettersAt + i] = static_cast<char>(i);
-    for (int i = kLetters; i < 2 * kLetters; ++i) program->all[kLettersAt + i] = kNone;
+    for (int i = 0; i < kLetters; ++i) program->letters[i] = static_cast<char>(i);
+    for (int i = kLetters; i < 2 * kLetters; ++i) program->letters[i] = kNone;
 }
 void SetUsualTexts(Program* program) {
     struct Usual { const char* name; std::uint32_t text; };
@@ -205,8 +205,8 @@ Program* SexyAppBase_Construct(Program* program) {
     constexpr std::size_t kWindowsSize = 0x224, kResourcesSize = 0x130;
     constexpr int kTabletMeasure = 86;
     MakeParts(program);
-    *reinterpret_cast<int*>(program->all) = kProgramTable;
-    *reinterpret_cast<int*>(program->all + 4) = kListenerTable;
+    program->table = kProgramTable;
+    program->listenerTable = kListenerTable;
     GameVariable<Program*>(0x731CDC) = program;
     FindLibraries();
     program->onlyOneLock = nullptr;

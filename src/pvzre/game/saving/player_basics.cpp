@@ -7,7 +7,7 @@ bool App_AdventureDone(App* app);
 bool App_HasSeed(App* app, PlantKind plant);
 
 namespace {
-void Zero(Player* player, int from, int to) { for (int at = from; at < to; ++at) player->all[at] = 0; }
+void Zero(Player* player, int from, int to) { for (int at = from; at < to; ++at) reinterpret_cast<char*>(player)[at] = 0; }
 constexpr int kFaceSize = 72;
 }  // namespace
 

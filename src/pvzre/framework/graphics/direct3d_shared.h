@@ -152,28 +152,29 @@ struct TestImage {
     int width, height;
     std::uint32_t* At(int x, int y) const { return pixels + y * width + x; }
 };
-struct Tester { union { void* table; char all[0xC0];
-    AT(0x04, void*, directDraw);
-    AT(0x08, void*, target);
-    AT(0x0C, void*, texture);
-    AT(0x10, void*, otherTexture);
-    AT(0x14, void*, direct3D);
-    AT(0x18, void*, device);
-    AT(0x1C, void*, settings);     // the key of Windows' registry with the results
-    AT_LIST(0x20, int, card, [4]);        // its number
-    AT(0x30, Text, driver);
-    AT(0x4C, Text, cardName);
-    AT(0x68, TestImage, image);
-    AT(0x78, Text, error);
-    AT(0x94, Text, notice);
-    AT(0xB0, int, leastMemory);
-    AT(0xB4, int, wantedMemory);
-    AT(0xB8, bool, mayKeepResults);
-    AT(0xB9, bool, hasNewResults);
-    AT(0xBA, bool, works);         // was tested now, not read
-    AT(0xBC, int, driverYear);
-}; };
-static_assert(sizeof(Tester) == 0xC0);
+struct Tester {
+    void* table;                              // 0x0
+    void* directDraw;                         // 0x4
+    void* target;                             // 0x8
+    void* texture;                            // 0xc
+    void* otherTexture;                       // 0x10
+    void* direct3D;                           // 0x14
+    void* device;                             // 0x18
+    void* settings;                           // 0x1c: the key of Windows' registry with the results
+    int card[4];                              // 0x20: its number
+    Text driver;                              // 0x30
+    Text cardName;                            // 0x4c
+    TestImage image;                          // 0x68
+    Text error;                               // 0x78
+    Text notice;                              // 0x94
+    int leastMemory;                          // 0xb0
+    int wantedMemory;                         // 0xb4
+    bool mayKeepResults;                      // 0xb8
+    bool hasNewResults;                       // 0xb9
+    bool works;                               // 0xba: was tested now, not read
+    int driverYear;                           // 0xbc
+};
+static_assert(In32Bits(sizeof(Tester) == 0xC0));
 
 // The functions of a set of pictures.
 using ImageSet = D3DInterface::ImageSet;
@@ -188,58 +189,59 @@ struct Proportion {  // of a screen's sides, as 4 to 3
     int across, down;
     bool operator==(const Proportion&) const = default;
 };
-struct DDInterface { union { void* table; char all[0xD64];
-    AT(0x04, int, pixelBits);        // of the screen
-    AT_LIST(0x08, std::uint32_t, colourMasks, [3]);  // red, green, blue; so are all lists of three
-    AT_LIST(0x14, int, colourBits, [3]);
-    AT_LIST(0x20, int, colourShifts, [3]);
-    AT(0x2C, char*, app);
-    AT(0x30, D3DInterface*, card);
-    AT(0x34, struct Tester*, tester);
-    AT(0x38, bool, usesCard);
-    AT(0x3C, CriticalSection, busy);
-    AT(0x54, bool, redrawing);         // the pointer waits until that is done
-    AT(0x58, void*, oldDirectDraw);
-    AT(0x5C, void*, directDraw);
-    AT(0x60, void*, primary);       // what the screen shows
-    AT(0x64, void*, videoSurface);
-    AT(0x68, void*, drawSurface);
-    AT_LIST(0x6C, void*, stretching, [4]);  // from the largest size down
-    AT(0x7C, int, width);
-    AT(0x80, int, height);
-    AT(0x84, Proportion, proportion);
-    AT(0x8C, int, screenWidth);
-    AT(0x90, int, screenHeight);
-    AT(0x94, Proportion, screenProportion);
-    AT(0x9C, bool, hasEdges);        // the picture has not the size of what is shown
-    AT(0xA0, int, fullWidth);        // what is shown without stretching
-    AT(0xA4, int, fullHeight);
-    AT(0xA8, Proportion, fullProportion);
-    AT(0xB0, Rect, shown);
-    AT(0xC0, int, wantedBits);
-    AT(0xC4, int, frequency);
-    AT(0xC8, unsigned, millisecondsPerFrame);
-    AT(0xCC, int, missedWaits);      // redraws in a row that did not find the ray of the screen
-    AT_LIST(0xD0, int*, limits, [3]);        // for the sum of two parts of a colour: what is too much becomes the most
-    AT_LIST(0xDC, std::uint32_t, shades, [3][256]);  // a part of a colour from 0 to 255 at its place in a pixel
-    AT(0xCDC, bool, ready);
-    AT(0xCE0, void*, window);
-    AT(0xCE4, bool, inWindow);
-    AT(0xCE8, Image*, screenImage);
-    AT(0xCEC, Image*, otherScreenImage);
-    AT(0xCF0, D3DInterface::ImageSet, images);
-    AT(0xD10, bool, drawsInVideo);
-    AT(0xD14, int, starts);
-    AT(0xD18, int, cursorWidth);
-    AT(0xD1C, int, cursorHeight);
-    AT(0xD20, Point, nextCursor);
-    AT(0xD28, Point, cursor);
-    AT(0xD30, Image*, cursorImage);
-    AT(0xD34, bool, cursorShown);
-    AT_LIST(0xD38, void*, cursorSurfaces, [2]);  // what lies under the pointer; the same with it, for the next drawing
-    AT_LIST(0xD40, Image*, cursorImages, [2]);   // the same two as pictures
-    AT(0xD48, Text, error);
-}; };
+struct DDInterface {
+    void* table;                              // 0x0
+    int pixelBits;                            // 0x4: of the screen
+    std::uint32_t colourMasks[3];             // 0x8: red, green, blue; so are all lists of three
+    int colourBits[3];                        // 0x14
+    int colourShifts[3];                      // 0x20
+    char* app;                                // 0x2c
+    D3DInterface* card;                       // 0x30
+    struct Tester* tester;                    // 0x34
+    bool usesCard;                            // 0x38
+    CriticalSection busy;                     // 0x3c
+    bool redrawing;                           // 0x54: the pointer waits until that is done
+    void* oldDirectDraw;                      // 0x58
+    void* directDraw;                         // 0x5c
+    void* primary;                            // 0x60: what the screen shows
+    void* videoSurface;                       // 0x64
+    void* drawSurface;                        // 0x68
+    void* stretching[4];                      // 0x6c: from the largest size down
+    int width;                                // 0x7c
+    int height;                               // 0x80
+    Proportion proportion;                    // 0x84
+    int screenWidth;                          // 0x8c
+    int screenHeight;                         // 0x90
+    Proportion screenProportion;              // 0x94
+    bool hasEdges;                            // 0x9c: the picture has not the size of what is shown
+    int fullWidth;                            // 0xa0: what is shown without stretching
+    int fullHeight;                           // 0xa4
+    Proportion fullProportion;                // 0xa8
+    Rect shown;                               // 0xb0
+    int wantedBits;                           // 0xc0
+    int frequency;                            // 0xc4
+    unsigned millisecondsPerFrame;            // 0xc8
+    int missedWaits;                          // 0xcc: redraws in a row that did not find the ray of the screen
+    int* limits[3];                           // 0xd0: for the sum of two parts of a colour: what is too much becomes the most
+    std::uint32_t shades[3][256];             // 0xdc: a part of a colour from 0 to 255 at its place in a pixel
+    bool ready;                               // 0xcdc
+    void* window;                             // 0xce0
+    bool inWindow;                            // 0xce4
+    Image* screenImage;                       // 0xce8
+    Image* otherScreenImage;                  // 0xcec
+    D3DInterface::ImageSet images;            // 0xcf0
+    bool drawsInVideo;                        // 0xd10
+    int starts;                               // 0xd14
+    int cursorWidth;                          // 0xd18
+    int cursorHeight;                         // 0xd1c
+    Point nextCursor;                         // 0xd20
+    Point cursor;                             // 0xd28
+    Image* cursorImage;                       // 0xd30
+    bool cursorShown;                         // 0xd34
+    void* cursorSurfaces[2];                  // 0xd38: what lies under the pointer; the same with it, for the next drawing
+    Image* cursorImages[2];                   // 0xd40: the same two as pictures
+    Text error;                               // 0xd48
+};
 static_assert(In32Bits(sizeof(DDInterface) == 0xD64));
 
 // Of the card.

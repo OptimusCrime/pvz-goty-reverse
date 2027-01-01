@@ -1,15 +1,19 @@
 // All effects of the level: particle systems, trails, animations and what hangs on something (re/board.md, re/data_details.md).
+#include "layout.h"
 #include "game/effects/effects.h"
 #include "framework/library.h"
 #include "game/effects/animation_shared.h"
 
 namespace pvzre {
 struct TrailKind { char head[0xC]; int flags; };
-struct TrailLife { union { char all[0xEC];  // what Trail does not say about its time
-    AT(0xAC, int, age);
-    AT(0xB0, int, duration);
-    AT(0xB4, const TrailKind*, kind);
-}; };
+struct TrailLife {
+    char unknown0[0xac];
+    int age;                                  // 0xac
+    int duration;                             // 0xb0
+    const TrailKind* kind;                    // 0xb4
+    char unknownB8[0x34];
+};
+static_assert(In32Bits(sizeof(TrailLife) == 0xec));
 void Attachment_Free(Attachment* attachment);
 void Attachments_FreeAll(Pool<Attachment>* pool);
 void Reanims_FreeAll(Pool<Animation>* pool);

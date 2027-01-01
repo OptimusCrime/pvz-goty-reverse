@@ -1,4 +1,5 @@
 // Collecting the triangles of one picture and drawing them (re/drawing.md).
+#include "layout.h"
 #include "framework/graphics/graphics_functions.h"
 #include "framework/graphics/drawing.h"
 #include "game_data.h"
@@ -7,12 +8,16 @@
 #include "game/object_calls.h"
 
 namespace pvzre {
-struct PagePicture { union { char all[0x48];
-    AT(0x4, bool, drawnOnce);
-    AT(0x24, int, width);
-    AT(0x28, int, height);
-    AT(0x44, unsigned, flags);
-}; };
+struct PagePicture {
+    char unknown0[0x4];
+    bool drawnOnce;                           // 0x4
+    char unknown5[0x1f];
+    int width;                                // 0x24
+    int height;                               // 0x28
+    char unknown2C[0x18];
+    unsigned flags;                           // 0x44
+};
+static_assert(In32Bits(sizeof(PagePicture) == 0x48));
 struct CanvasPlace { float x, y; };
 struct Program; bool SexyAppBase_Is3D(Program* program);
 inline bool App_Is3D(App* app) { return Same<bool>(SexyAppBase_Is3D, app); }

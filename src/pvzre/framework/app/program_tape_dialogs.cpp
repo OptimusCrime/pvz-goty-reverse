@@ -1,4 +1,5 @@
 // Two small windows while a recording is played: the list of its marks (key L) and the question for a time (key J), made of Windows' own parts (re/framework_app.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/app/program_shared.h"
 #include "framework/library.h"
@@ -17,7 +18,12 @@ constexpr const char* kKept = "DemoJumpTime";
 constexpr int kSecond = 1000;
 
 struct Mark { Text name; int update; };
-struct LetterMeasures { union { char all[0x38]; AT(0x14, int, average); }; };
+struct LetterMeasures {
+    char unknown0[0x14];
+    int average;                              // 0x14
+    char unknown18[0x20];
+};
+static_assert(In32Bits(sizeof(LetterMeasures) == 0x38));
 struct WindowEdges { int left, top, right, bottom; };
 struct TextSize { int width, height; };
 

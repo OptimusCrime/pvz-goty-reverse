@@ -1,11 +1,17 @@
 // What the file of properties says, by name, and reading that file (re/framework_app.md).
+#include "layout.h"
 #include "framework/containers/container_functions.h"
 #include "framework/texts.h"
 #include "framework/app/program_shared.h"
 
 namespace pvzre {
 using namespace misc;
-struct PropertiesParser { union { char all[0x2C]; AT(0x24, int, unknown); }; };
+struct PropertiesParser {
+    char unknown0[0x24];
+    int unknown;                              // 0x24
+    char unknown28[0x4];
+};
+static_assert(In32Bits(sizeof(PropertiesParser) == 0x2c));
 PropertiesParser* PropertiesParser_Construct(PropertiesParser* parser, void* program);
 void PropertiesParser_Destruct(PropertiesParser* parser);
 bool PropertiesParser_ParseBuffer(PropertiesParser* parser, Buffer* buffer);

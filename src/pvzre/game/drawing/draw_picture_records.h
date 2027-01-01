@@ -9,17 +9,22 @@
 #include "replace.h"
 
 namespace pvzre {
-struct PixelImage { union { char all[0x6C];
-    AT(0x24, int, width);
-    AT(0x28, int, height);
-    AT(0x2C, int, rows);
-    AT(0x30, int, columns);
-    AT(0x38, std::uint32_t*, pixels);
-    AT(0x3C, int, changes);        // the graphics card's copy is renewed when this changes
-    AT(0x44, unsigned, flags);
-    AT(0x51, bool, hasAlpha);
-    AT(0x52, bool, hasTransparency);
-}; };
+struct PixelImage {
+    char unknown0[0x24];
+    int width;                                // 0x24
+    int height;                               // 0x28
+    int rows;                                 // 0x2c
+    int columns;                              // 0x30
+    char unknown34[0x4];
+    std::uint32_t* pixels;                    // 0x38
+    int changes;                              // 0x3c: the graphics card's copy is renewed when this changes
+    char unknown40[0x4];
+    unsigned flags;                           // 0x44
+    char unknown48[0x9];
+    bool hasAlpha;                            // 0x51
+    bool hasTransparency;                     // 0x52
+    char unknown53[0x19];
+};
 static_assert(In32Bits(sizeof(PixelImage) == 0x6C));
 struct MemoryPicture; MemoryPicture* MemoryImage_ConstructForThisApp(MemoryPicture* picture);
 inline PixelImage* MemoryImage_Construct(PixelImage* image) { return Same<PixelImage*>(MemoryImage_ConstructForThisApp, image); }

@@ -16,32 +16,58 @@ struct PropertiesParser;
 struct Measures { int left, top, width, height; };
 struct Shape { int across, down; };  // of a screen, as 4 to 3
 struct WindowsMessage { void* window; std::uint32_t kind; std::uintptr_t what, place; std::uint32_t time; int x, y; };
-struct FrameworkDialog { union { char all[0x16C];
-    AT(0x48, int, width);
-    AT(0x158, int, number);
-    AT(0x160, int, result);  // the button that ended it
-}; };
-struct DrawDevice { union { char all[0xD64];  // DirectDraw and Direct3D
-    AT(0x34, struct CardCheck*, card);
-    AT(0x38, bool, is3d);
-    AT(0x3C, char, section);          // a lock of Windows
-    AT(0x58, void*, surface);
-    AT(0x5C, void*, directDraw);
-    AT(0x68, void*, shown);  // the surface that stands on the screen
-    AT(0x7C, int, width);  AT(0x80, int, height);
-    AT(0xA0, int, screenWidth);  AT(0xA4, int, screenHeight);
-    AT(0xB0, Measures, area);
-    AT(0xC4, int, refreshRate);
-    AT(0xC8, std::uint32_t, pictureTime);
-    AT_LIST(0xD20, int, cursorNext, [2]);  AT_LIST(0xD28, int, cursorAt, [2]);
-    AT(0xD48, Text, error);
-}; };
-struct WindowManager { union { char all[0x21C];
-    AT(0x70, void*, picture);  AT(0xF4, Measures, area);
-    AT(0x108, int, mouseX);  AT(0x10C, int, mouseY);
-    AT(0x110, int, buttonsDown);
-    AT_LIST(0x11C, bool, keysDown, [0xFF]);
-}; };
+struct FrameworkDialog {
+    char unknown0[0x48];
+    int width;                                // 0x48
+    char unknown4C[0x10c];
+    int number;                               // 0x158
+    char unknown15C[0x4];
+    int result;                               // 0x160: the button that ended it
+    char unknown164[0x8];
+};
+static_assert(In32Bits(sizeof(FrameworkDialog) == 0x16c));
+struct DrawDevice {
+    char unknown0[0x34];
+    struct CardCheck* card;                   // 0x34
+    bool is3d;                                // 0x38
+    char unknown39[0x3];
+    char section;                             // 0x3c: a lock of Windows
+    char unknown3D[0x1b];
+    void* surface;                            // 0x58
+    void* directDraw;                         // 0x5c
+    char unknown60[0x8];
+    void* shown;                              // 0x68: the surface that stands on the screen
+    char unknown6C[0x10];
+    int width;                                // 0x7c
+    int height;                               // 0x80
+    char unknown84[0x1c];
+    int screenWidth;                          // 0xa0
+    int screenHeight;                         // 0xa4
+    char unknownA8[0x8];
+    Measures area;                            // 0xb0
+    char unknownC0[0x4];
+    int refreshRate;                          // 0xc4
+    std::uint32_t pictureTime;                // 0xc8
+    char unknownCC[0xc54];
+    int cursorNext[2];                        // 0xd20
+    int cursorAt[2];                          // 0xd28
+    char unknownD30[0x18];
+    Text error;                               // 0xd48
+};
+static_assert(In32Bits(sizeof(DrawDevice) == 0xd64));
+struct WindowManager {
+    char unknown0[0x70];
+    void* picture;                            // 0x70
+    char unknown74[0x80];
+    Measures area;                            // 0xf4
+    char unknown104[0x4];
+    int mouseX;                               // 0x108
+    int mouseY;                               // 0x10c
+    int buttonsDown;                          // 0x110
+    char unknown114[0x8];
+    bool keysDown[0xFF];                      // 0x11c
+};
+static_assert(In32Bits(sizeof(WindowManager) == 0x21c));
 struct SharedPicture { void* picture; int users; };
 struct PictureName { Text name, variant; };
 struct SharedNode { SharedNode *left, *above, *right; PictureName name; SharedPicture shared; bool black, isEnd; };
@@ -53,73 +79,221 @@ template <class T> struct Ring { void* owner; int unused[4]; RingNode<T>* end; s
 struct LateDelete { int depth; void* widget; };  // goes when the updates are no deeper than this
 
 using DialogMap = misc::Map<FrameworkDialog*, int>;
-struct Program { union { char all[0x868];
-    AT(0x8, std::uint32_t, seed);
-    AT(0xC, Text, maker);  AT(0x28, Text, makerFolder);  AT(0x44, Text, product);
-    AT(0x60, Text, title);  AT(0x7C, Text, registryKey);  AT(0x98, Text, folder);
-    AT(0xB4, int, holdBack);              // milliseconds without catching up
-    AT(0xB8, int, x);  AT(0xBC, int, y);  // of the window as kept
-    AT(0xC0, int, width);  AT(0xC4, int, height);
-    AT(0xD0, double, musicVolume);  AT(0xD8, double, soundVolume);
-    AT(0xE0, double, musicBefore);  AT(0xE8, double, soundBefore);  // while muted in a recording
-    AT(0xF0, bool, noMusic);  AT(0xF1, bool, otherMusic);  AT(0xF2, bool, commandLineRead);  AT(0xF3, bool, unknownF3);  AT(0xF4, bool, unknownF4);  AT(0xF5, bool, unknownF5);  AT(0xF8, void*, onlyOneLock);
-    AT(0xC8, int, colourBits);  AT(0x104, char, section);
-    AT(0xFC, bool, onlyOne);  AT(0x100, std::uint32_t, alreadyRunning);
-    AT(0x320, WindowManager*, windows);
-    AT(0x324, DialogMap, dialogs);
-    AT(0x344, Ring<FrameworkDialog*>, dialogRing);
-    AT(0x365, bool, ended);  AT(0x366, bool, leavesLoop);  AT(0x367, bool, windowed);  AT(0x368, bool, inWindow);  AT(0x369, bool, changedScreen);  AT(0x36A, bool, onlyFullScreen);  AT(0x36B, bool, onlyWindowed);  AT(0x36C, bool, initialized);  AT(0x36D, bool, unknown36D);
-    AT(0x370, std::uint32_t, startedAt);
-    AT(0x360, std::uint32_t, thread);  AT(0x364, bool, crashed);
-    AT(0x374, void*, window);
-    AT(0x378, void*, otherWindow);
-    AT(0x37C, bool, screenSaver);
-    AT(0x37D, bool, screenMayRest);  AT(0x380, Ring<WindowsMessage>, messages);  AT(0x39D, bool, hasBorder);  AT(0x39E, bool, onTablet);  AT(0x3B0, Text, unknown3B0);
-    AT(0x39C, bool, boxOpen);
-    AT(0x3A0, DrawDevice*, device);
-    AT(0x3A4, bool, alphaOff);  AT(0x3AC, bool, registryRead);  AT(0x3CC, Text, version);  AT_LIST(0x3E8, void*, cursorPictures, [13]);  AT(0x41C, void*, forcedCursor);
-    AT(0x3A8, void*, music);
-    AT(0x420, bool, opensPage);  AT(0x421, bool, endsWithPage);  AT(0x424, Text, page);  AT(0x440, std::uint32_t, pageAskedAt);  AT(0x444, std::uint32_t, timerAt);  AT(0x448, std::uint32_t, lateAt);
-    AT(0x460, int, muted);  AT(0x464, int, mutedByItself);  AT(0x468, bool, mutedForSkipping);  AT(0x469, bool, mutesInBack);
-    AT(0x46C, Tree<PictureNode>, pictures);
-    AT(0x48C, Tree<SharedNode>, sharedPictures);  AT(0x4AC, bool, dropsShared);
-    AT(0x4B8, bool, drawing);
-    AT(0x4B0, int, updatesUndrawn);  AT(0x4B4, int, stepTime);  AT(0x4B9, bool, drawsAlways);  AT(0x4BA, bool, wasUpdated);
-    AT(0x4C0, double, part);              // of an update
-    AT(0x4C8, double, late);  AT(0x4D0, std::uint32_t, lastTime);  AT(0x4D4, std::uint32_t, lastDrawn);  AT(0x4D8, std::uint32_t, movedAt);
-    AT(0x4DC, int, sleeps);  AT(0x4E0, int, pictureCount);  AT(0x4E4, int, updates);  AT(0x4E8, int, step);  AT(0x4EC, int, depth);
-    AT(0x4F0, double, speed);  AT(0x4F8, bool, standsStill);  AT(0x4FC, int, skipTo);  AT(0x500, bool, skipsOn);  AT(0x501, bool, showsSkipping);  AT(0x504, std::uint32_t, shownAt);  AT(0x508, std::uint32_t, pictureAt);
-    AT(0x50C, int, stepMode);  AT(0x510, int, cursor);
-    AT(0x514, void*, sounds);
-    AT(0x520, Ring<LateDelete>, lateDeletes);
-    AT(0x518, void*, handCursor);  AT(0x51C, void*, dragCursor);
-    AT(0x53C, bool, mouseInside);  AT(0x53D, bool, running);  AT(0x53E, bool, active);  AT(0x53F, bool, minimized);  AT(0x540, bool, unknown540);  AT(0x541, bool, windowDisabled);  AT(0x542, bool, focused);
-    AT(0x544, int, drawingTimeAll);  AT(0x548, std::uint32_t, unknown548);  AT(0x54C, int, drawn);  AT(0x550, int, changed);  AT(0x554, int, drawingTime);  AT(0x558, int, drawnCount);
-    AT(0x55C, bool, showsNumbers);  AT(0x560, int, numbersKind);  AT(0x564, int, showingTime);
-    AT(0x568, bool, loadsBeside);  AT(0x569, bool, loadingStarted);  AT(0x56A, bool, loadingEnded);  AT(0x56B, bool, loaded);  AT(0x56C, bool, yields);  AT(0x56D, bool, endsSoon);  AT(0x56E, bool, cursorThread);  AT(0x56F, bool, cursorShown);  AT(0x571, bool, cursorDrawn);  AT(0x572, bool, endedWell);
-    AT(0x570, bool, ownCursors);
-    AT(0x573, bool, wideWindows);  AT(0x574, bool, keepsPictures);  AT(0x575, bool, sharesFiles);
-    AT(0x578, int, loadingSteps);  AT(0x57C, int, loadingDone);
-    AT(0x580, bool, records);  AT(0x581, bool, replays);  AT(0x582, bool, replaysByHand);
-    AT(0x584, Text, recordingStart);  AT(0x5A0, Text, recordingPath);
-    AT(0x5BC, Buffer, recording);  AT(0x5E4, int, recordedLength);
-    AT(0x5E8, int, mouseX);  AT(0x5EC, int, mouseY);
-    AT(0x5F0, int, recordedUpdates);  AT(0x5F4, bool, wantsCommand);  AT(0x5F5, bool, isShort);  AT(0x5F8, int, command);  AT(0x5FC, int, commands);  AT(0x600, int, commandAt);
-    AT(0x604, bool, recordedLoaded);  AT(0x608, char, files);  AT(0x628, int, fileCount);  AT(0x62C, char, marks);
-    AT(0x648, bool, debugKeys);  AT(0x649, bool, mayGrow);  AT(0x64A, bool, controlDown);  AT(0x64B, bool, altDown);  AT(0x64C, bool, altEnter);
-    AT(0x650, int, refreshRate);  AT(0x654, bool, smooth);  AT(0x655, bool, tooSlow);  AT(0x658, int, slowSeconds);  AT(0x65C, std::uint32_t, secondAt);  AT(0x660, int, updatesOfSecond);
-    AT(0x664, bool, waitsForScreen);  AT(0x665, bool, noWaiting);  AT(0x666, bool, changed3d);  AT(0x667, bool, asks3d);  AT(0x668, bool, chose3d);
-    AT(0x66C, int, unknown66C);  AT(0x670, int, unknown670);  AT(0x674, bool, keepsShape);  AT(0x688, bool, unknown688);  AT(0x675, bool, centred);  AT(0x68C, Shape, shape);  AT_LIST(0x678, int, area, [4]);  // of the picture in the window
-    AT(0x694, misc::Map<misc::WideText>, texts);  AT(0x6B4, misc::Map<bool>, switches);  AT(0x6D4, misc::Map<int>, numbers);  AT(0x6F4, misc::Map<double>, reals);
-    AT(0x734, ResourceManager*, resources);  AT(0x738, int, unknown738);
+struct Program {
+    std::uintptr_t table;                     // 0x0
+    std::uintptr_t listenerTable;             // 0x4
+    std::uint32_t seed;                       // 0x8
+    Text maker;                               // 0xc
+    Text makerFolder;                         // 0x28
+    Text product;                             // 0x44
+    Text title;                               // 0x60
+    Text registryKey;                         // 0x7c
+    Text folder;                              // 0x98
+    int holdBack;                             // 0xb4: milliseconds without catching up
+    int x;                                    // 0xb8
+    int y;                                    // 0xbc: of the window as kept
+    int width;                                // 0xc0
+    int height;                               // 0xc4
+    int colourBits;                           // 0xc8
+    double musicVolume;                       // 0xd0
+    double soundVolume;                       // 0xd8
+    double musicBefore;                       // 0xe0
+    double soundBefore;                       // 0xe8: while muted in a recording
+    bool noMusic;                             // 0xf0
+    bool otherMusic;                          // 0xf1
+    bool commandLineRead;                     // 0xf2
+    bool unknownF3;                           // 0xf3
+    bool unknownF4;                           // 0xf4
+    bool unknownF5;                           // 0xf5
+    void* onlyOneLock;                        // 0xf8
+    bool onlyOne;                             // 0xfc
+    std::uint32_t alreadyRunning;             // 0x100
+    char section;                             // 0x104
+    char unknown105[0x17];
+    bool hasInternet;                         // 0x11c
+    char letters[0x200];                      // 0x11d: which byte stands for which letter
+    WindowManager* windows;                   // 0x320
+    DialogMap dialogs;                        // 0x324
+    Ring<FrameworkDialog*> dialogRing;        // 0x344
+    std::uint32_t thread;                     // 0x360
+    bool crashed;                             // 0x364
+    bool ended;                               // 0x365
+    bool leavesLoop;                          // 0x366
+    bool windowed;                            // 0x367
+    bool inWindow;                            // 0x368
+    bool changedScreen;                       // 0x369
+    bool onlyFullScreen;                      // 0x36a
+    bool onlyWindowed;                        // 0x36b
+    bool initialized;                         // 0x36c
+    bool unknown36D;                          // 0x36d
+    std::uint32_t startedAt;                  // 0x370
+    void* window;                             // 0x374
+    void* otherWindow;                        // 0x378
+    bool screenSaver;                         // 0x37c
+    bool screenMayRest;                       // 0x37d
+    Ring<WindowsMessage> messages;            // 0x380
+    bool boxOpen;                             // 0x39c
+    bool hasBorder;                           // 0x39d
+    bool onTablet;                            // 0x39e
+    DrawDevice* device;                       // 0x3a0
+    bool alphaOff;                            // 0x3a4
+    void* music;                              // 0x3a8
+    bool registryRead;                        // 0x3ac
+    Text unknown3B0;                          // 0x3b0
+    Text version;                             // 0x3cc
+    void* cursorPictures[13];                 // 0x3e8
+    void* forcedCursor;                       // 0x41c
+    bool opensPage;                           // 0x420
+    bool endsWithPage;                        // 0x421
+    Text page;                                // 0x424
+    std::uint32_t pageAskedAt;                // 0x440
+    std::uint32_t timerAt;                    // 0x444
+    std::uint32_t lateAt;                     // 0x448
+    char unknown44C[0x14];
+    int muted;                                // 0x460
+    int mutedByItself;                        // 0x464
+    bool mutedForSkipping;                    // 0x468
+    bool mutesInBack;                         // 0x469
+    Tree<PictureNode> pictures;               // 0x46c
+    Tree<SharedNode> sharedPictures;          // 0x48c
+    bool dropsShared;                         // 0x4ac
+    int updatesUndrawn;                       // 0x4b0
+    int stepTime;                             // 0x4b4
+    bool drawing;                             // 0x4b8
+    bool drawsAlways;                         // 0x4b9
+    bool wasUpdated;                          // 0x4ba
+    double part;                              // 0x4c0: of an update
+    double late;                              // 0x4c8
+    std::uint32_t lastTime;                   // 0x4d0
+    std::uint32_t lastDrawn;                  // 0x4d4
+    std::uint32_t movedAt;                    // 0x4d8
+    int sleeps;                               // 0x4dc
+    int pictureCount;                         // 0x4e0
+    int updates;                              // 0x4e4
+    int step;                                 // 0x4e8
+    int depth;                                // 0x4ec
+    double speed;                             // 0x4f0
+    bool standsStill;                         // 0x4f8
+    int skipTo;                               // 0x4fc
+    bool skipsOn;                             // 0x500
+    bool showsSkipping;                       // 0x501
+    std::uint32_t shownAt;                    // 0x504
+    std::uint32_t pictureAt;                  // 0x508
+    int stepMode;                             // 0x50c
+    int cursor;                               // 0x510
+    void* sounds;                             // 0x514
+    void* handCursor;                         // 0x518
+    void* dragCursor;                         // 0x51c
+    Ring<LateDelete> lateDeletes;             // 0x520
+    bool mouseInside;                         // 0x53c
+    bool running;                             // 0x53d
+    bool active;                              // 0x53e
+    bool minimized;                           // 0x53f
+    bool unknown540;                          // 0x540
+    bool windowDisabled;                      // 0x541
+    bool focused;                             // 0x542
+    int drawingTimeAll;                       // 0x544
+    std::uint32_t unknown548;                 // 0x548
+    int drawn;                                // 0x54c
+    int changed;                              // 0x550
+    int drawingTime;                          // 0x554
+    int drawnCount;                           // 0x558
+    bool showsNumbers;                        // 0x55c
+    int numbersKind;                          // 0x560
+    int showingTime;                          // 0x564
+    bool loadsBeside;                         // 0x568
+    bool loadingStarted;                      // 0x569
+    bool loadingEnded;                        // 0x56a
+    bool loaded;                              // 0x56b
+    bool yields;                              // 0x56c
+    bool endsSoon;                            // 0x56d
+    bool cursorThread;                        // 0x56e
+    bool cursorShown;                         // 0x56f
+    bool ownCursors;                          // 0x570
+    bool cursorDrawn;                         // 0x571
+    bool endedWell;                           // 0x572
+    bool wideWindows;                         // 0x573
+    bool keepsPictures;                       // 0x574
+    bool sharesFiles;                         // 0x575
+    int loadingSteps;                         // 0x578
+    int loadingDone;                          // 0x57c
+    bool records;                             // 0x580
+    bool replays;                             // 0x581
+    bool replaysByHand;                       // 0x582
+    Text recordingStart;                      // 0x584
+    Text recordingPath;                       // 0x5a0
+    Buffer recording;                         // 0x5bc
+    int recordedLength;                       // 0x5e4
+    int mouseX;                               // 0x5e8
+    int mouseY;                               // 0x5ec
+    int recordedUpdates;                      // 0x5f0
+    bool wantsCommand;                        // 0x5f4
+    bool isShort;                             // 0x5f5
+    int command;                              // 0x5f8
+    int commands;                             // 0x5fc
+    int commandAt;                            // 0x600
+    bool recordedLoaded;                      // 0x604
+    char unknown605[0x3];
+    char files;                               // 0x608
+    char unknown609[0x1f];
+    int fileCount;                            // 0x628
+    char marks;                               // 0x62c
+    char unknown62D[0x1b];
+    bool debugKeys;                           // 0x648
+    bool mayGrow;                             // 0x649
+    bool controlDown;                         // 0x64a
+    bool altDown;                             // 0x64b
+    bool altEnter;                            // 0x64c
+    int refreshRate;                          // 0x650
+    bool smooth;                              // 0x654
+    bool tooSlow;                             // 0x655
+    int slowSeconds;                          // 0x658
+    std::uint32_t secondAt;                   // 0x65c
+    int updatesOfSecond;                      // 0x660
+    bool waitsForScreen;                      // 0x664
+    bool noWaiting;                           // 0x665
+    bool changed3d;                           // 0x666
+    bool asks3d;                              // 0x667
+    bool chose3d;                             // 0x668
+    int unknown66C;                           // 0x66c
+    int unknown670;                           // 0x670
+    bool keepsShape;                          // 0x674
+    bool centred;                             // 0x675
+    int area[4];                              // 0x678: of the picture in the window
+    bool unknown688;                          // 0x688
+    Shape shape;                              // 0x68c
+    misc::Map<misc::WideText> texts;          // 0x694
+    misc::Map<bool> switches;                 // 0x6b4
+    misc::Map<int> numbers;                   // 0x6d4
+    misc::Map<double> reals;                  // 0x6f4
+    char lists[0x20];                         // 0x714
+    ResourceManager* resources;               // 0x734
+    int unknown738;                           // 0x738
+    char unknown73C[0x4];
     // what the maker's own kind of program adds (SexyApp)
-    AT(0x740, void*, internet);  AT(0x744, void*, testLogin);
-    AT(0x748, Text, testSite);  AT(0x764, Text, unknown764);  AT(0x780, Text, unknown780);  AT(0x79C, Text, unknown79C);  AT(0x7B8, int, unknown7B8);  AT(0x7BC, Text, cameFrom);
-    AT(0x7D8, int, askedForVersionAt);  AT(0x7DC, bool, noAdvert);  AT(0x7DD, bool, unknown7DD);
-    AT(0x7E0, int, buildNumber);  AT(0x7E4, Text, buildDate);
-    AT(0x800, Text, userName);  AT(0x81C, Text, nameInCode);  AT(0x838, Text, code);  // of the licence; only handed on here
-    AT(0x854, bool, noLicence);  AT(0x855, bool, unknown855);  AT(0x858, int, timesPlayed);  AT(0x85C, int, timesStarted);  AT(0x860, bool, unknown860);
-}; };
+    void* internet;                           // 0x740
+    void* testLogin;                          // 0x744
+    Text testSite;                            // 0x748
+    Text unknown764;                          // 0x764
+    Text unknown780;                          // 0x780
+    Text unknown79C;                          // 0x79c
+    int unknown7B8;                           // 0x7b8
+    Text cameFrom;                            // 0x7bc
+    int askedForVersionAt;                    // 0x7d8
+    bool noAdvert;                            // 0x7dc
+    bool unknown7DD;                          // 0x7dd
+    int buildNumber;                          // 0x7e0
+    Text buildDate;                           // 0x7e4
+    Text userName;                            // 0x800
+    Text nameInCode;                          // 0x81c
+    Text code;                                // 0x838: of the licence; only handed on here
+    bool noLicence;                           // 0x854
+    bool unknown855;                          // 0x855
+    int timesPlayed;                          // 0x858
+    int timesStarted;                         // 0x85c
+    bool unknown860;                          // 0x860
+};
+static_assert(In32Bits(sizeof(Program) == 0x868));
 static_assert(In32Bits(sizeof(misc::Map<int>) == 0x20 && offsetof(misc::Node<double>, value) == 0x30 && sizeof(Ring<int>) == 0x1C));
 
 // What a recording holds besides the mouse: long commands, five bits.

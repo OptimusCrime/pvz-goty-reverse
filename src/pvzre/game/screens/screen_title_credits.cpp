@@ -1,4 +1,5 @@
 // What the title screen and the credits hear of buttons and keys (re/screens_detail.md).
+#include "layout.h"
 #include "game_data.h"
 #include "framework/library.h"
 #include "game/app/app_originals.h"
@@ -6,14 +7,30 @@
 #include "game/screens/credits_shared.h"
 
 namespace pvzre {
-struct TitleScreen { union { char all[0xF0];
-    AT(0xA4, void*, start);        // the button over the bar
-    AT(0xB9, bool, loaded);        // a click or a key goes on
-    AT(0xC0, int, lastKey);        // letters while a player is there already
-    AT(0xDC, App*, app);
-}; };
-struct TitleButtons { union { char all[0x40]; AT(0x18, bool, chosen); AT(0x3C, App*, app); }; };  // the part that hears of buttons, 0xA0 into it
-struct CreditButtons { union { char all[0xC]; AT(0x8, App*, app); }; };                           // the same of the credits
+struct TitleScreen {
+    char unknown0[0xa4];
+    void* start;                              // 0xa4: the button over the bar
+    char unknownA8[0x11];
+    bool loaded;                              // 0xb9: a click or a key goes on
+    char unknownBA[0x6];
+    int lastKey;                              // 0xc0: letters while a player is there already
+    char unknownC4[0x18];
+    App* app;                                 // 0xdc
+    char unknownE0[0x10];
+};
+static_assert(In32Bits(sizeof(TitleScreen) == 0xf0));
+struct TitleButtons {
+    char unknown0[0x18];
+    bool chosen;                              // 0x18
+    char unknown19[0x23];
+    App* app;                                 // 0x3c
+};
+static_assert(In32Bits(sizeof(TitleButtons) == 0x40));  // the part that hears of buttons, 0xA0 into it
+struct CreditButtons {
+    char unknown0[0x8];
+    App* app;                                 // 0x8
+};
+static_assert(In32Bits(sizeof(CreditButtons) == 0xc));                           // the same of the credits
 void Widget_Destruct(Widget* widget);
 void App_LeaveToMenu(App* app);
 void GameApp_ShowCreditScreen(App* app);

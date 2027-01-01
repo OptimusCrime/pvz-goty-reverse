@@ -118,23 +118,30 @@ inline void WriteToCloud(const Text* name, const DataWriter* writer) {
 
 // The list: a sorted tree of whole records, by name without looking at case.
 enum class NodeColour : std::uint8_t { Red = 0, Black = 1 };
-struct PlayerNode { union { char all[0x64C0];
-    PlayerNode* left;
-    AT(0x4, PlayerNode*, parent);
-    AT(0x8, PlayerNode*, right);
-    AT(0x10, Text, name);          // the record itself lies at 0x30: PlayerOf
-    AT(0x64B8, NodeColour, colour);
-    AT(0x64B9, bool, end);
-}; };
-static_assert(sizeof(PlayerNode) == 0x64C0);
-inline Player* PlayerOf(PlayerNode* node) { return reinterpret_cast<Player*>(node->all + 0x30); }
+struct PlayerNode {
+    PlayerNode* left;                         // 0x0
+    PlayerNode* parent;                       // 0x4
+    PlayerNode* right;                        // 0x8
+    char unknownC[0x4];
+    Text name;                                // 0x10: the record itself lies at 0x30: PlayerOf
+    char unknown2C[0x4];
+    char record[0x6488];                      // 0x30: a Player
+    NodeColour colour;                        // 0x64b8
+    bool end;                                 // 0x64b9
+    char unknown64BA[0x6];
+};
+static_assert(In32Bits(sizeof(PlayerNode) == 0x64C0));
+inline Player* PlayerOf(PlayerNode* node) { return reinterpret_cast<Player*>(node->record); }
 struct PlayerMap { void* own; int unused[5]; PlayerNode* head; std::uint32_t size; };  // head: left the first, right the last, parent the top
 struct PlayerPlace { void* own; PlayerNode* node; };                              // a place in it, as the original's library hands it on
 struct PlayerPut { PlayerPlace place; bool isNew; };
-struct PlayerPair { union { char all[0x64A8];
-    Text name;
-    AT(0x20, Text, playersName);   // begins the record
-}; };
+struct PlayerPair {
+    Text name;                                // 0x0
+    char unknown1C[0x4];
+    Text playersName;                         // 0x20: begins the record
+    char unknown3C[0x646c];
+};
+static_assert(In32Bits(sizeof(PlayerPair) == 0x64a8));
 struct PlayerList { void* table; PlayerMap map; int nextNumber, nextUse; };
 struct NewPlayer : Player {  // without a name
     NewPlayer() { Name()->capacity = 15; Name()->size = 0; Name()->inside[0] = 0; Player_Reset(this); }

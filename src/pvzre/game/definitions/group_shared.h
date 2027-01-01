@@ -27,38 +27,47 @@ struct PictureHold {
 };
 
 enum class ResourceKind : int { Picture = 0, Sound = 1, Font = 2 };
-struct ResourceRecord { union { char all[0x80];
-    const void* table;
-    AT(0x04, ResourceKind, kind);
-    AT(0x08, Text, id);
-    AT(0x24, Text, group);
-    AT(0x40, Text, path);
-    AT(0x5C, void*, attributes);  // a map of the original's
-    AT(0x7C, bool, fromProgram);
-}; };
+struct ResourceRecord {
+    const void* table;                        // 0x0
+    ResourceKind kind;                        // 0x4
+    Text id;                                  // 0x8
+    Text group;                               // 0x24
+    Text path;                                // 0x40
+    void* attributes;                         // 0x5c: a map of the original's
+    char unknown60[0x1c];
+    bool fromProgram;                         // 0x7c
+};
 struct NumberList { int* items; int* end; int* roomEnd; };
 struct CellMovement { int kind, cells, delay; NumberList lists[4]; };  // of a picture whose cells are shown one after another
-struct PictureRecord : ResourceRecord { union { char more[0xB4];
-    SharedPicture picture;
-    AT(0x8C - 0x80, Text, alphaPicture);
-    AT(0xA8 - 0x80, Text, alphaGrid);
-    AT(0xC4 - 0x80, Text, variant);
-    AT(0xE1 - 0x80, bool, purgesBits);
-    AT(0xF4 - 0x80, CellMovement, cells);
-}; };
+struct PictureRecord : ResourceRecord {
+    SharedPicture picture;                    // 0x80
+    Text alphaPicture;                        // 0x8c
+    Text alphaGrid;                           // 0xa8
+    Text variant;                             // 0xc4
+    char unknownE0[0x1];
+    bool purgesBits;                          // 0xe1
+    char unknownE2[0x12];
+    CellMovement cells;                       // 0xf4
+    char unknown130[0x4];
+};
 struct SoundRecord : ResourceRecord { int sound; };
 struct FontRecord : ResourceRecord { void* font; };
 static_assert(In32Bits(sizeof(ResourceRecord) == 0x80 && sizeof(PictureRecord) == 0x134));
 
 struct RecordNode { RecordNode* next; RecordNode* before; ResourceRecord* record; };
 struct GroupList { void* self; char unknown[0x10]; RecordNode* end; };
-struct ResourceManager { union { char all[0x134];
-    void* table;
-    AT(0x04, int, loadedGroups);  // a set of names
-    AT(0x24, int, pictures);      // a map from name to record
-    AT(0x124, GroupList*, group);  // the one that is being loaded
-    AT(0x12C, RecordNode*, next);
-}; };
+struct ResourceManager {
+    void* table;                              // 0x0
+    int loadedGroups;                         // 0x4: a set of names
+    char unknown8[0x1c];
+    int pictures;                             // 0x24: a map from name to record
+    char unknown28[0xfc];
+    GroupList* group;                         // 0x124: the one that is being loaded
+    char unknown128[0x4];
+    RecordNode* next;                         // 0x12c
+    char unknown130[0x4];
+};
+static_assert(In32Bits(sizeof(ResourceManager) == 0x134));
 inline ResourceManager* Resources() { return static_cast<ResourceManager*>(TheApp().resources); }
 
 void Resources_EnterPicture(ResourceManager* manager, const Text* name, const SharedPicture* picture);
