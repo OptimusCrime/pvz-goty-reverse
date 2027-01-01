@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """What does our built DLL still need of the original's program? Every address of it in our instructions and data, by kind (docs/own_program.md).
 
-  python tools/ties.py [functions]     PVZRE_BUILD chooses the build; functions: list those that are still the original's, with the number of places
+  python tools/ties.py [own] [functions]     PVZRE_BUILD chooses the build; own: pvz_game.dll instead (PVZRE_OWN_BUILD); functions: list those that are still the original's, with the number of places
 """
-import bisect, collections, csv, os, pathlib, sys
+import collections, csv, pathlib, sys
 import pefile
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
-from emutest import functions
+import own_dll
+from emutest import DLL, functions
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CODE, CONSTANTS, VARIABLES, RESOURCES = 0x401000, 0x6D5000, 0x71F000, 0x7E7000
 IMPORTS_END = 0x6D5400  # the import address table stands at the start of the constants
@@ -23,7 +24,7 @@ def numbers(pe):
         else: yield from (int.from_bytes(data[k:k + 4], "little") for k in range(0, len(data) - 3, 4))
 
 def main():
-    build = os.environ.get("PVZRE_BUILD", ""); dll = ROOT / "build" / build / "bin/Release/pvzre.dll"
+    dll = own_dll.OWN if "own" in sys.argv else DLL
     rows = {int(r["address"], 16): r for r in csv.DictReader(open(ROOT / "re/functions.csv", encoding="utf-8"))}; ours = functions(); starts = sorted(rows)
     left, kinds = collections.Counter(), collections.defaultdict(set)
     for v in numbers(pefile.PE(str(dll))):

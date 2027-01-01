@@ -8,7 +8,6 @@ import own_dll
 from emutest import ROOT, SOURCES, functions
 from hidden_desktop import Program
 PROGRAM, COPY = own_dll.OWN.with_name("pvz.exe"), ROOT / "Plants Vs Zombies"
-LEFT = {"framework/app/program_page.cpp"}  # a page for the browser, written with the original's streams: no direct call of it is known
 
 def prepares():
     """It reads the player's copy, connects Windows' functions and builds the global objects; another file it refuses."""
@@ -26,8 +25,8 @@ def joins_sessions():
 def unknown_places():
     """Places of the original's code that our sources name and that lead nowhere in this program."""
     known = set(functions()) | set(own_dll.empty_places()); out = []
-    shared = {SOURCES / h for h in (*own_dll.HEADERS, "framework/misc/number_style.h", "game/app/trial.h")}
-    for path in sorted(p for p in SOURCES.rglob("*.*") if p.suffix in (".cpp", ".h") and p not in shared and p.name != "dllmain.cpp" and "replay" not in p.parts and p.relative_to(SOURCES).as_posix() not in LEFT):
+    shared = {SOURCES / h for h in (*own_dll.HEADERS, "framework/misc/number_style.h", "framework/app/page_files.h", "game/app/trial.h")}
+    for path in sorted(p for p in SOURCES.rglob("*.*") if p.suffix in (".cpp", ".h") and p not in shared and p.name != "dllmain.cpp" and "replay" not in p.parts):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             words = re.sub(r"PLACE_OF\(0x\w+", "", line.split("//")[0])
             if re.match(r"\s*REPLACE", words) or "SmallFont<" in words: continue  # SmallFont hands its place to PLACE_OF

@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 import emutest
 AT, LONGEST = emutest.AT, 60000
-def load(path): emutest.DLL = pathlib.Path(path); return emutest.Dll()
+def load(path): return emutest.Dll(pathlib.Path(path))
 def decode(dll, start, piece=400):
     """The instructions from here on, decoded in pieces: most functions are short."""
     md = Cs(CS_ARCH_X86, CS_MODE_32); at = start

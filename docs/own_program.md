@@ -20,8 +20,7 @@ Not measured: loading, menus, sound, and what the emulator replaces by a stand-i
 
 The start-up list of the original (`_initterm`) has 39 entries that build global objects. Nearly all call constructors that are ours already.
 
-In the sources 106 functions are the libraries' and have a second side for the program of its own (steps 5 and 6). What has none yet (2026-12-31):
-the adverts (3), the test login (1), the page for the browser made from a file with gaps (8 functions of the C++ library's streams; no direct call of it is known, it only stands in two tables of virtual functions), the report about the computer (1), and what asks the licence client (4, not looked at).
+`python tools/ties.py own functions` counts the same for the program of its own (2027-01-01): none of the original's functions is left. What it still lists are functions that do nothing (`kEmptyPlaces`) and plain numbers that look like an address.
 
 **Left out, not rewritten:** adverts, the HTTP transfers behind them and the beta login. The list of adverts is not delivered, so the game never reaches them (`re/framework_app.md`).
 The report about the computer and the crash report only run when something fails; the program of its own gets a plain message instead.
@@ -49,7 +48,7 @@ Proof: the recordings of `tools/play_made.py`, played by the program of its own,
 
 ## What it leaves out
 `framework/app/left_out_own.cpp` and `game/app/trial.h`: no adverts, no test login, no report about the computer, no licence client. It is never the trial, because Steam has said that the game is owned.
-Without a side of its own is only the page for the browser (`program_page.cpp`), which nothing is known to call.
+Nothing is without a side of its own any more; the last was the page for the browser (`page_files.h`), which nothing is known to call and which is therefore not tried in the program of its own.
 
 ## Checks
 - `python tools/check_own_program.py`: it reads the player's copy, recording and playing back can step in, every place of the original's code that our sources name leads to something of ours, and without Steam it refuses. On a hidden desktop, nothing is shown.

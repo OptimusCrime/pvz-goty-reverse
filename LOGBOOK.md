@@ -24,6 +24,9 @@
 - `check_pvzre.py`, "as fast as it can": under load the launcher sometimes comes too late for the stand-in, which the check counts as a note. Seen once in three runs of the new DLL, the other two were right.
 - `check_playing.py` is right again (25 of 25, `noted1` and `noted2`). The test was wrong, not our playing back: it moved files into the update although the recording has a mouse move after them at the same time, so the button had written them at once. Recordings of the made-up player do not fit this check (it expects loading to end as in `noted1`); they are judged by `play_made.py`.
 - `ZenGarden_SellPlant` and `Survival_NextRound` see all their ways again, also under load: some cases have no plants now. `check_calls.py` has nothing left to look at.
+- **`same_program.py` had compared a DLL with itself** since `emutest.Dll` takes a path (same day), so its "0 differ" of that time say nothing. Right again. Against the DLL of 2026-12-31, 19:47: 15 of 6,906 differ,
+  two of them changed on purpose, the others by the compiler or tables read as instructions; the named ones and the callers of the rest are the same as the original in the emulator (11 functions, 5,909 cases).
+- None of the original's functions is left in the program of its own (`ties.py own functions`): the browser page's files have two sides now (`page_files.h`), not tried in that program.
 - Found: a comparison function (0x419b50) that the list of functions did not have. Two small getters of fonts are ours now.
 - `play_game.py` had been broken since the framework's update functions became ours: a few instructions that its tools write over a function count as a stand-in now.
 
