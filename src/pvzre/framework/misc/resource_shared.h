@@ -7,6 +7,7 @@
 #include "framework/misc/parse_elements.h"
 #include "framework/misc/parse_shared.h"
 #include "framework/misc/resource_records.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {
 
@@ -14,7 +15,6 @@ bool ResourceManager_Fail(ResourceManager* manager, const Text* error);
 bool ResourceManager_HadError(ResourceManager* manager);
 Text* ResourceManager_GetErrorText(ResourceManager* manager, Text* result);
 void* ResourceManager_GetFont(ResourceManager* manager, const Text* id);
-Text* Text_FormatFrom(Text* result, const char* pattern, const void* values);
 
 namespace misc {
 constexpr int kNoSound = -1;
@@ -30,8 +30,7 @@ inline void* PictureOf(const PictureRef& ref) { return ref.shared ? *static_cast
 template <class T> void Delete(T* object) { if (object) CallVirtual(object, &DeletableTable::Delete, 1); }
 // A complaint with texts put into it.
 template <class... Values> bool FailWith(ResourceManager* manager, std::uint32_t pattern, Values... values) {
-    const char* const row[] = {values...};
-    LocalText error([&](Text* t) { Text_FormatFrom(t, GameText(pattern), row); });
+    LocalText error([&](Text* t) { Text_Format(t, GameText(pattern), values...); });
     return ResourceManager_Fail(manager, &error);
 }
 inline bool Fail(ResourceManager* manager, std::uint32_t message) {

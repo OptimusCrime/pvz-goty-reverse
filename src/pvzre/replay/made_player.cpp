@@ -1,7 +1,6 @@
 // See made_player.h. Places of buttons: re/screens_detail.md, re/seed_choice.md.
 #include "replay/made_player.h"
 
-#include <windows.h>
 #include <cstdio>
 #include <cstring>
 #include <deque>
@@ -10,6 +9,9 @@
 #include "framework/tables/our_widget_tables.h"
 #include "framework/widgets/dialog_record.h"
 #include "game/tables/our_dialog_tables.h"
+#include "framework/library.h"
+#include "framework/misc/windows_calls.h"
+#include "system.h"
 #include "replay/world.h"
 
 namespace pvzre {
@@ -100,26 +102,34 @@ void Idea(App* app) {
 }
 
 // ---- the small registry
-constexpr LSTATUS kNotThere = ERROR_FILE_NOT_FOUND;
-LSTATUS WINAPI ReadValue(HKEY, const char* name, DWORD*, DWORD* type, BYTE* data, DWORD* size) {
-    const bool player = !_stricmp(name, "CurUser"); DWORD number = 0;
-    if (!_stricmp(name, "SfxVolume") || !_stricmp(name, "MusicVolume")) number = 1;  // hundredths
-    else if (_stricmp(name, "ScreenMode") && !player) return kNotThere;
-    const void* from = player ? static_cast<const void*>("Made") : &number; const DWORD bytes = player ? 5 : 4;
-    if (type) *type = player ? REG_SZ : REG_DWORD;
-    if (data && size && *size < bytes) { *size = bytes; return ERROR_MORE_DATA; }
+enum RegistryAnswer : int { kDone = 0, kNotThere = 2, kMoreThere = 234 };
+enum RegistryKind : std::uint32_t { kLetters = 1, kNumber = 4 };
+bool IsName(const char* name, const char* other) { return Library_CompareNoCase(name, other) == 0; }
+int PVZRE_SYSTEM_CALL ReadValue(void*, const char* name, void*, std::uint32_t* kind, void* data, std::uint32_t* size) {
+    const bool player = IsName(name, "CurUser");
+    std::uint32_t number = 0;
+    if (IsName(name, "SfxVolume") || IsName(name, "MusicVolume")) number = 1;  // hundredths
+    else if (!IsName(name, "ScreenMode") && !player) return kNotThere;
+    const void* from = player ? static_cast<const void*>("Made") : &number; const std::uint32_t bytes = player ? 5 : 4;
+    if (kind) *kind = player ? kLetters : kNumber;
+    if (data && size && *size < bytes) { *size = bytes; return kMoreThere; }
     if (data) memcpy(data, from, bytes);
     if (size) *size = bytes;
-    return ERROR_SUCCESS;
+    return kDone;
 }
-LSTATUS WINAPI WriteValue(HKEY, const char*, DWORD, DWORD, const BYTE*, DWORD) { return ERROR_SUCCESS; }
-LSTATUS WINAPI EraseValue(HKEY, const char*) { return ERROR_SUCCESS; }
+int PVZRE_SYSTEM_CALL WriteValue(void*, const char*, std::uint32_t, std::uint32_t, const void*, std::uint32_t) { return kDone; }
+int PVZRE_SYSTEM_CALL EraseValue(void*, const char*) { return kDone; }
+
+// ---- the mouse
+enum Message : std::uint32_t { kClose = 0x10, kMouseMoves = 0x200, kLeftDown = 0x201, kLeftUp = 0x202 };
+constexpr std::uintptr_t kLeftHeld = 1;
+void Post(void* window, Message kind, std::uintptr_t what, std::uintptr_t place) { windows::Call<int>(windows::kPost, window, static_cast<std::uint32_t>(kind), what, place); }
 }  // namespace
 
-bool MadePlayer_Read(const std::wstring& file) {
-    FILE* f = nullptr;
-    if (_wfopen_s(&f, file.c_str(), L"rb") || !f) return false;
-    const bool good = fscanf_s(f, "%15s %d %d %u", g_kind, static_cast<unsigned>(sizeof g_kind), &g_number, &g_updates, &g_random) == 4; fclose(f);
+bool MadePlayer_Read(const std::filesystem::path& file) {
+    std::FILE* const f = OpenFile(file, "rb");
+    if (!f) return false;
+    const bool good = std::fscanf(f, "%15s %d %d %u", g_kind, &g_number, &g_updates, &g_random) == 4; fclose(f);
     return good && (!strcmp(g_kind, "level") || !strcmp(g_kind, "mode") || !strcmp(g_kind, "menu"));
 }
 bool MadePlayer_Registry() {
@@ -127,19 +137,24 @@ bool MadePlayer_Registry() {
     return World_Lead(kWrite, reinterpret_cast<void*>(WriteValue)) && World_Lead(kErase, reinterpret_cast<void*>(EraseValue)) && World_Lead(kRead, reinterpret_cast<void*>(ReadValue));
 }
 void MadePlayer_Update(App* app) {
-    const auto& program = *reinterpret_cast<const Program*>(app); const HWND window = static_cast<HWND>(program.window);
+    const auto& program = *reinterpret_cast<const Program*>(app); void* const window = program.window;
     if (!program.loaded || !window) return;
-    if (app->updates >= g_updates) { if (g_updates) PostMessageA(window, WM_CLOSE, 0, 0); g_updates = 0; return; }
+    if (app->updates >= g_updates) {
+        if (g_updates) Post(window, kClose, 0, 0);
+        g_updates = 0;
+        return;
+    }
     if (!g_updates) return;
     if (g_clicks.empty()) { if (--g_wait <= 0) Idea(app); return; }
     // Only inside the window (the seed bank slides in from above): a recording keeps places in 12 bits without a sign, so -44 would come back as 4052.
     constexpr int kWide = 800, kHigh = 600;
     const Point p = g_clicks.front();
     if (g_step == 0 && (p.x < 0 || p.x >= kWide || p.y < 0 || p.y >= kHigh)) { g_clicks.pop_front(); return; }
-    const LPARAM at = MAKELPARAM(p.x, p.y); ++g_step;
-    if (g_step == 1) PostMessageA(window, WM_MOUSEMOVE, 0, at);
-    else if (g_step == 2) PostMessageA(window, WM_LBUTTONDOWN, MK_LBUTTON, at);
-    else if (g_step == 3) PostMessageA(window, WM_LBUTTONUP, 0, at);
+    const std::uintptr_t at = static_cast<std::uint16_t>(p.x) | static_cast<std::uintptr_t>(static_cast<std::uint16_t>(p.y)) << 16;
+    ++g_step;
+    if (g_step == 1) Post(window, kMouseMoves, 0, at);
+    else if (g_step == 2) Post(window, kLeftDown, kLeftHeld, at);
+    else if (g_step == 3) Post(window, kLeftUp, 0, at);
     else if (g_step >= 3 + g_between) { g_step = 0; g_clicks.pop_front(); }
 }
 }  // namespace pvzre

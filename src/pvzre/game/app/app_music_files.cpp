@@ -36,9 +36,9 @@ bool EndsOn(const Text* file, std::string_view ending) {
     const std::size_t dot = name.rfind('.');
     return dot != name.npos && std::ranges::equal(name.substr(dot + 1), ending, {}, Lower);
 }
-int LoadModule(const BassPlayer& player, const char* data) {
-    if (HasNewBass()) return CallBass(kLoadModule, kFromMemory, data, 0, 0, player.moduleFlags, 0);
-    return CallBass(kLoadModuleOld, kFromMemory, data, 0, 0, player.moduleFlags);
+int LoadModule(const BassPlayer& player, const char* data, int size) {
+    if (HasNewBass()) return CallBass(kLoadModule, kFromMemory, data, 0, ScoreLength(size), player.moduleFlags, 0);
+    return CallBass(kLoadModuleOld, kFromMemory, data, 0, ScoreLength(size), player.moduleFlags);
 }
 BassPlayer& PlayerOf(const Music* music) { return *static_cast<BassPlayer*>(music->app->musicOutput); }
 }  // namespace
@@ -64,7 +64,7 @@ bool Music_LoadFile(const Text* name, Music* music, int copy) {
         if (loaded.piece.stream) g_streamsInMemory[copy] = data;
         else Library_DeleteArray(data);
     } else {
-        loaded.piece.module = LoadModule(player, data);
+        loaded.piece.module = LoadModule(player, data, size);
         Library_DeleteArray(data);
     }
     if (!loaded.piece.Handle()) return false;

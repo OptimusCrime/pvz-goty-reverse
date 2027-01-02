@@ -15,11 +15,11 @@
 #include <new>
 #include <stdexcept>
 #include <string>
-#include <direct.h>
-#include <process.h>
+#include <thread>
 #include "framework/containers/game_memory.h"
 #include "framework/guarded_memory.h"
 #include "replay/seams.h"
+#include "system.h"
 
 namespace pvzre {
 namespace {
@@ -66,7 +66,7 @@ void Library_Free(void* block) { Library_Delete(block); }
 void* Library_Resize(void* block, std::size_t size) {
     if (!GuardedMemory_IsOn()) return std::realloc(block, size);
     void* const larger = Library_New(size);
-    if (block) std::memcpy(larger, block, std::min(size, GuardedMemory_Size(block)));
+    if (block) std::memcpy(larger, block, (std::min)(size, GuardedMemory_Size(block)));
     Library_Delete(block);
     return larger;
 }
@@ -76,7 +76,7 @@ void Library_DestroyEach(void* first, int size, int count, void* destroy) {
 }
 
 // Files
-void* Library_OpenFile(const char* path, const char* mode) { return std::fopen(path, mode); }
+void* Library_OpenFile(const char* path, const char* mode) { return OpenFile(PathOnDisk(path), mode); }
 int Library_CloseFile(void* file) { return std::fclose(FileOf(file)); }
 int Library_ReadFile(void* room, int size, int count, void* file) { return static_cast<int>(std::fread(room, size, count, FileOf(file))); }
 int Library_WriteFile(const void* from, int size, int count, void* file) { return static_cast<int>(std::fwrite(from, size, count, FileOf(file))); }
@@ -89,10 +89,28 @@ int Library_UnreadLetter(int letter, void* file) { return std::ungetc(letter, Fi
 int Library_ReadTwoNumbers(void* file, const char* pattern, int* first, int* second) { return std::fscanf(FileOf(file), pattern, first, second); }
 int Library_ReadLetterAndNumber(void* file, const char* pattern, char* letter, int* number) { return std::fscanf(FileOf(file), pattern, letter, number); }
 int Library_WriteLogLine(void* file, const char* pattern, const char* words, const char* time, std::uint32_t moment) { return std::fprintf(FileOf(file), pattern, words, time, moment); }
-int Library_MakeFolder(const char* path) { return _mkdir(path); }
-int Library_RemoveFolder(const char* path) { return _rmdir(path); }
-int Library_ChangeFolder(const char* path) { return _chdir(path); }
-char* Library_CurrentFolder(char* room, int letters) { return _getcwd(room, letters); }
+// 0 if it went well, otherwise -1.
+int Library_MakeFolder(const char* path) {
+    std::error_code error;
+    return std::filesystem::create_directory(PathOnDisk(path), error) ? 0 : -1;  // not if it was there already
+}
+int Library_RemoveFolder(const char* path) {
+    std::error_code error;
+    const std::filesystem::path folder = PathOnDisk(path);
+    return std::filesystem::is_directory(folder, error) && std::filesystem::remove(folder, error) ? 0 : -1;
+}
+int Library_ChangeFolder(const char* path) {
+    std::error_code error;
+    std::filesystem::current_path(PathOnDisk(path), error);
+    return error ? -1 : 0;
+}
+char* Library_CurrentFolder(char* room, int letters) {
+    std::error_code error;
+    const std::string folder = GamePathOf(std::filesystem::current_path(error));
+    if (error || folder.size() >= static_cast<std::size_t>(letters)) return nullptr;
+    std::memcpy(room, folder.c_str(), folder.size() + 1);
+    return room;
+}
 
 // Letters and texts
 int Library_IsLetter(int letter) { return std::isalpha(letter); }
@@ -131,7 +149,18 @@ int Library_PrintPart(char* room, const char* pattern, const char* name, int cal
 }
 // Unlike vsnprintf: -1 when the room is too small, and then no 0 at the end. The callers ask again with more room.
 int Library_PrintList(char* room, int letters, const char* pattern, const void* arguments) {
-    return _vsnprintf(room, letters, pattern, static_cast<std::va_list>(const_cast<void*>(arguments)));
+    std::va_list values;
+#ifdef _M_IX86
+    values = static_cast<std::va_list>(const_cast<void*>(arguments));  // they lie there one after the other
+#else
+    va_copy(values, *static_cast<std::va_list*>(const_cast<void*>(arguments)));
+#endif
+    std::string made(static_cast<std::size_t>(letters) + 1, '\0');  // vsnprintf always wants room for the 0, which may not go into `room`
+    const int count = std::vsnprintf(made.data(), made.size(), pattern, values);
+    va_end(values);
+    if (count < 0) return -1;
+    std::memcpy(room, made.data(), static_cast<std::size_t>((std::min)(count + 1, letters)));
+    return count <= letters ? count : -1;
 }
 int Library_ScanOne(const char* text, const char* pattern, void* value) { return std::sscanf(text, pattern, value); }
 int Library_ScanTwo(const char* text, const char* pattern, int* first, int* second) { return std::sscanf(text, pattern, first, second); }
@@ -148,13 +177,27 @@ std::int64_t Library_LongSeconds(std::int64_t* maybe) {
     return now;
 }
 int Library_LocalDate(LibraryDate* date, const std::int64_t* seconds) {
-    static_assert(sizeof(LibraryDate) == sizeof(std::tm));  // the same nine numbers in the same order
+    static_assert(sizeof(LibraryDate) <= sizeof(std::tm));  // the same nine numbers in the same order; some systems have more behind them
     std::tm parts;
+    #ifdef _WIN32
     const int error = _localtime64_s(&parts, seconds);
-    std::memcpy(date, &parts, sizeof parts);
+#else
+    const std::time_t moment = *seconds;
+    const int error = localtime_r(&moment, &parts) ? 0 : -1;
+#endif
+    std::memcpy(date, &parts, sizeof *date);
     return error;
 }
-char* Library_TimeOfDay(char* room) { return _strtime(room); }
+char* Library_TimeOfDay(char* room) {  // hh:mm:ss
+    constexpr std::size_t kLetters = 9;
+    LibraryDate date;
+    const std::int64_t now = std::time(nullptr);
+    Library_LocalDate(&date, &now);
+    std::tm parts{};
+    std::memcpy(&parts, &date, sizeof date);
+    std::strftime(room, kLetters, "%H:%M:%S", &parts);
+    return room;
+}
 void Library_SeedRandom(std::uint32_t seed) { t_random = seed; }
 int Library_Random() {
     t_random = t_random * 214013 + 2531011;
@@ -167,8 +210,12 @@ double Library_Power(double base, double exponent) { return std::pow(base, expon
 
 // The program and its errors
 void Library_Exit(int code) { std::exit(code); }
-int Library_AtEnd(std::uintptr_t function) { return std::atexit(reinterpret_cast<void(__cdecl*)()>(function)); }
-int Library_StartThread(void* function, int stack, void* argument) { return static_cast<int>(_beginthread(reinterpret_cast<void(__cdecl*)(void*)>(function), stack, argument)); }
+int Library_AtEnd(std::uintptr_t function) { return std::atexit(reinterpret_cast<void (*)()>(function)); }
+int Library_StartThread(void* function, int stack, void* argument) {
+    (void)stack;  // the system's own size is larger than any the game asks for
+    std::thread(reinterpret_cast<void (*)(void*)>(function), argument).detach();
+    return 1;
+}
 void Library_GoBack(std::jmp_buf* back, int answer) { std::longjmp(*back, answer); }
 void Library_TextTooLong() { throw std::length_error("string too long"); }
 void Library_TextPlaceWrong() { throw std::out_of_range("invalid string position"); }

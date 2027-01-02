@@ -186,7 +186,7 @@ void* Shell_GetFolderPath(const char* called, void** library) {
 REPLACE(0x5CB000, 0, Shell_GetFolderPath, s0, s1)
 // Slip of the original: what the second library gives is thrown away, and it then calls a null pointer.
 Text* SexyAppBase_GetDesktopFolder(Program*, Text* result) {
-    using GetFolder = int(__stdcall*)(void* window, int number, void* token, std::uint32_t flags, char* path);
+    using GetFolder = int(PVZRE_SYSTEM_CALL*)(void* window, int number, void* token, std::uint32_t flags, char* path);
     constexpr int kDesktop = 0;
     LocalText folder("");
     void* library;

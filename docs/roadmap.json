@@ -30,6 +30,7 @@
  {"name":"A program of its own","milestones":[
   {"title":"Standalone program","status":"current","detail":"Plays all 44 recorded levels and modes exactly like the original, without one of its instructions; needs your own copy of the game and a running Steam that says you own it."},
   {"title":"64 bits, detached from the original exe","status":"current","detail":"A 64-bit program plays the recorded levels and modes exactly like the original; its music is still silent and Direct3D is missing (`docs/64bit_plan.md`)."},
-  {"title":"macOS","status":"planned","detail":"Window, drawing and sound without the parts that only Windows has."}]},
+  {"title":"Window, drawing and sound without Windows","status":"current","detail":"Through SDL (`docs/portable_plan.md`): builds on Windows and Linux; the recordings are being compared."},
+  {"title":"macOS","status":"planned","detail":"The same program, built and tried there."}]},
  {"name":"Something new","milestones":[
   {"title":"New modes and new plants","status":"planned","detail":"Only after the whole game is rewritten and stands on its own."}]}]}

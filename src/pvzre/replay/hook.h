@@ -9,7 +9,9 @@
 // and two attachments to one place in one go do not add up, one is lost in silence; so there a step goes through Hook: where the function is ours, the step takes its place at the front and
 // calls ours behind it.
 #include <cstdint>
+#ifndef PVZRE_OWN_PROGRAM
 #include <intrin.h>
+#endif
 #include "step_in.h"
 
 namespace pvzre {

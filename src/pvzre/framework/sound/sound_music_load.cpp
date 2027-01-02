@@ -53,7 +53,7 @@ bool BassMusicInterface_LoadMusic(BassPlayer* player, int number, const Text* na
         void* const score = Library_NewArray(length);
         PakFileSound_Read(score, length, 1, file);
         PakFileSound_Close(file);
-        module = HasNewBass() ? CallBass(kModuleNew, 1, score, 0, 0, player->moduleFlags, 0) : CallBass(kModuleOld, 1, score, 0, 0, player->moduleFlags);
+        module = HasNewBass() ? CallBass(kModuleNew, 1, score, 0, ScoreLength(length), player->moduleFlags, 0) : CallBass(kModuleOld, 1, score, 0, ScoreLength(length), player->moduleFlags);
         Library_DeleteArray(score);
     }
     if (!module && !stream) return false;

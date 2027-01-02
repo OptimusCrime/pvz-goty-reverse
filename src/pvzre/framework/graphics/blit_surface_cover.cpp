@@ -72,13 +72,13 @@ void DDImage_SetColorKey(SurfacePicture* ground) {
     screen.size = sizeof(screen);
     screen.asked = kAsked;
     void* const card = AllOf(ground->screen).primary;
-    if (CallForeign<int>(card, kCardDescribe, card, &screen) < 0) return;
+    if (CallCard(card, kCardDescribe, &screen) < 0) return;
     if (screen.pixelBits != 16 && screen.pixelBits != 24 && screen.pixelBits != 32) return;
     const SurfaceLock lock(ground);
     if (!lock) return;
     const std::uint32_t first = screen.pixelBits == 16 ? *reinterpret_cast<const std::uint16_t*>(ground->description.bits) : *reinterpret_cast<const std::uint32_t*>(ground->description.bits);
     const std::uint32_t range[] = {first, first};
-    CallForeign<int>(ground->surface, kCardSetColorKey, ground->surface, kKeyOfSource, range);
+    CallCard(ground->surface, kCardSetColorKey, kKeyOfSource, range);
 }
 REPLACE_VOID(0x5736A0, 0, DDImage_SetColorKey, ecx)
 }  // namespace pvzre

@@ -39,7 +39,7 @@ void HandOverTables() {
 bool IsThere(const LocalText& path) { return File_Exists(&path, nullptr); }
 }  // namespace
 
-void __cdecl IgnoreWarning(int, const char*) {}  // what is left of a log
+void IgnoreWarning(int, const char*) {}  // what is left of a log
 
 // Without Steam it only says so and goes on. Slips of the original: the app is used before it is known to be there, and the program's answer to Windows is whatever the last call left.
 int Game_Main(void*, void*, char*, int) {

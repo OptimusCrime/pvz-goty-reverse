@@ -3,7 +3,7 @@
 ## Current focus
 1. **Rewriting the game in our own C++** (`src/pvzre`, `docs/rewriting.md`): 4,410 functions are joined and **every one is proven** (same in every case, every way seen; `re/verified.csv` has no `ok` 0).
    Still the original's: the crash report and the report about the computer, the C library, png, jpeg, zlib, Ogg. Adverts, HTTP and the beta login are never reached and stay unwritten.
-   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. With a running Steam it plays all 44 recordings, every checksum the same. It has its own tables of functions. Its variables can lie in room of their own. **In 64 bits it plays all 44 recordings too** (`docs/64bit_plan.md`). Next: music, drawing and window without what only Windows has, which 64 bits and macOS both need.
+   **The program of its own exists** (`docs/own_program.md`, `pvz.exe`): in the emulator it plays without one instruction of the original. With a running Steam it plays all 44 recordings, every checksum the same. It has its own tables of functions. Its variables can lie in room of their own. **In 64 bits it plays all 44 recordings too** (`docs/64bit_plan.md`). Window, drawing, sound and files through SDL (`docs/portable_plan.md`) exist and build on Windows and on Linux. **Next, with Steam running: all 44 recordings with the portable and the 32-bit builds**, then pictures and sound compared.
 2. **A longer recording by the user** (20 minutes, no Alt+Tab): `python tools/session.py record <name>`; it holds what the made-up player never does.
 3. Later: standalone program with the user's own files, then macOS and 64 bits, then new modes and plants.
 
@@ -15,6 +15,14 @@
 - Moving the players to Steam's cloud (0x470cd0) erases the local files without looking at whether the upload worked; a copy stays in `userdata_backup/`. Read, not run.
 
 ## Session log
+### 2027-01-02: without Windows, and a crash of the computer
+- **The program of its own through SDL** (`src/portable/`, 64 bits): 13 recordings of 9,001 updates with every checksum the same, on a hidden desktop; the other 31 were cut off by the crash. **Since then the sources have changed and no recording was played again** (Steam was not running). Nothing seen on the screen, no sound heard.
+- **clang on Linux takes every source** and the program links (`tools/linux_build.sh`); it reads the player's copy (`--prepare`) and ends with a message where no game is installed. Not played there: WSL has no Steam.
+- **The computer stopped at 01:25** in the driver of the Wi-Fi card (`bcmwl63a.sys`), as on 2026-12-12 at the same instruction. WSL was fetching libpng for us at that moment; whether that was the cause is not known. The Linux build fetches nothing any more. `main_portable.cpp` had become zeros and was restored.
+- `pvzre.dll`: the 106 functions of the changed files agree with the original one by one; `DDImage_NormalBlt` missed two of its 504 ways under load and saw all of them alone. Level 1 and mode 26 the same for 200 updates. Not run in the real game.
+- Found by the checks: `Library_PrintList` wrote one letter behind the room it was given (its callers have that room); files were opened so that nobody else could read them. Both cured.
+- Three checks were wrong, not the program: `library_check` called a destructor in the original's way (since `5047bcf`); the stand-in of `check_pvzre.py` lacked what playing back now asks of Windows through the game's own table; the observer's test program could land so low in memory that Detours found no room, now it lies where the game does.
+
 ### 2027-01-01, late: detached, and 64 bits
 - **The 64-bit program plays all 44 recordings of 9,001 updates, every checksum the same as the original's**, with addresses above 4 GB (looked at from outside: nothing of ours lies below). On a hidden desktop; not yet seen on the screen. Steam is asked there too.
 - **Detached:** nothing lies at the original's addresses any more in 64 bits and with `PVZRE_OWN_PLACES`; the player's exe is only read as a file. All 44 recordings the same with the detached 32-bit build, before the arithmetic below; after it three of them, and three with the build at the original's places.

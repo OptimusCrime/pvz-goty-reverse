@@ -1,9 +1,12 @@
 // See progress.h.
 #include "replay/hook.h"
+#include "system.h"
 #include "replay/progress.h"
 #include "replay/seams.h"
-
+#if defined(_WIN32) && !defined(PVZRE_OWN_PROGRAM)
 #include <windows.h>
+#endif
+
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -47,10 +50,10 @@ Real ProgressInTime(Program* program) {
 }
 }  // namespace
 
-bool Progress_Note(const std::wstring& file) { return !_wfopen_s(&g_noted, file.c_str(), L"wb") && g_noted; }
-int Progress_Follow(const std::wstring& file) {
-    g_follow = true; FILE* f = nullptr;
-    if (_wfopen_s(&f, file.c_str(), L"rb") || !f) return -1;
+bool Progress_Note(const std::filesystem::path& file) { return (g_noted = OpenFile(file, "wb")) != nullptr; }
+int Progress_Follow(const std::filesystem::path& file) {
+    g_follow = true; std::FILE* const f = OpenFile(file, "rb");
+    if (!f) return -1;
     for (Answer a; fread(&a, sizeof a, 1, f) == 1;) if (a.kind == kEnd) g_endedAt = a.update; else g_list[a.update] = a.value;
     fclose(f); return static_cast<int>(g_list.size());
 }
@@ -61,7 +64,7 @@ void Progress_BeforeUpdate(Program* program) {
     if (g_copy) return;
     if (g_follow && g_endedAt) {
         if (now < g_endedAt) return;
-        for (int i = 0; i < 30000 && !*ended; ++i) Sleep(1);  // it has nothing to wait for any more
+        for (int i = 0; i < 30000 && !*ended; ++i) Pause();  // it has nothing to wait for any more
     } else if (!*ended) return;
     g_copy = 1;
     if (g_noted) { const Answer a{now, kEnd, 1}; fwrite(&a, sizeof a, 1, g_noted); fflush(g_noted); }

@@ -16,7 +16,7 @@ FetchContent_MakeAvailable(png zlib jpeg ogg tremor)
 
 function(add_foreign_library name)
     add_library(${name} STATIC ${ARGN})
-    target_compile_options(${name} PRIVATE /W0)
+    target_compile_options(${name} PRIVATE $<IF:$<BOOL:${MSVC}>,/W0,-w>)
     target_compile_definitions(${name} PRIVATE _CRT_SECURE_NO_WARNINGS)
 endfunction()
 
@@ -42,6 +42,17 @@ target_include_directories(jpeg_part SYSTEM PUBLIC ${jpeg_SOURCE_DIR} ${CMAKE_BI
 
 add_foreign_library(ogg_part ${ogg_SOURCE_DIR}/src/bitwise.c ${ogg_SOURCE_DIR}/src/framing.c)
 target_include_directories(ogg_part SYSTEM PUBLIC ${ogg_SOURCE_DIR}/include)
+if(NOT WIN32 AND NOT APPLE)  # for these two Ogg knows the widths of numbers by itself
+    set(INCLUDE_INTTYPES_H 1)
+    set(INCLUDE_STDINT_H 1)
+    set(INCLUDE_SYS_TYPES_H 1)
+    foreach(width 16 32 64)
+        set(SIZE${width} int${width}_t)
+        set(USIZE${width} uint${width}_t)
+    endforeach()
+    configure_file(${ogg_SOURCE_DIR}/include/ogg/config_types.h.in ${CMAKE_BINARY_DIR}/ogg_settings/ogg/config_types.h @ONLY)
+    target_include_directories(ogg_part SYSTEM PUBLIC ${CMAKE_BINARY_DIR}/ogg_settings)
+endif()
 set(TREMOR_FILES block codebook floor0 floor1 info mapping0 mdct registry res012 sharedbook synthesis vorbisfile window)
 list(TRANSFORM TREMOR_FILES REPLACE "(.+)" "${tremor_SOURCE_DIR}/\\1.c")
 add_foreign_library(tremor_part ${TREMOR_FILES})

@@ -20,8 +20,6 @@ void PlaceData(const std::filesystem::path& program);
 // The functions of Windows and Steam that the game calls through its table. Ours take the place of some of them.
 void ConnectImports(const std::filesystem::path& gameFolder);
 void PlaceOurFunctions();
-// Does Windows find the game's icon and pointer in the copied data, although it has not loaded that program itself?
-bool WindowsFindsPictures();
 // Nothing else may be written there any more. From now on somebody who runs into a place without a function of ours is told which.
 void CloseCode();
 }  // namespace own_program

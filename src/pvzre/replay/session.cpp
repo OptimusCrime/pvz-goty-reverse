@@ -2,9 +2,12 @@
 #include "replay/session.h"
 #include "framework/app/program_record.h"
 #include "framework/app/recorded.h"
+#include "framework/misc/windows_calls.h"
 #include "game/tables.h"
 
+#if defined(_WIN32) && !defined(PVZRE_PORTABLE)
 #include <windows.h>
+#endif
 #include <cfloat>
 #include <cstdio>
 #include <cstring>
@@ -13,10 +16,12 @@
 #include "replay/hook.h"
 #include "replay/made_player.h"
 #include "replay/moves.h"
+#include "replay/pictures.h"
 #include "replay/play_start.h"
 #include "replay/progress.h"
 #include "replay/seams.h"
 #include "replay/sounds.h"
+#include "system.h"
 #include "replay/trace.h"
 #include "replay/turns.h"
 #include "replay/world.h"
@@ -26,14 +31,11 @@ void App_UpdateFrame(App* app);
 void Random_GlobalSeed(std::uint32_t seed);
 
 namespace {
-constexpr DWORD kPatience = 60000;  // ms that one thread waits for the other
+constexpr std::uint64_t kPatience = 60000;  // ms that one thread waits for the other
 
 SessionPlace g_place;
-std::wstring Beside(const wchar_t* name) { return g_place.folder + L"\\" + name; }
-FILE* Open(const wchar_t* name, const wchar_t* mode) {
-    FILE* file = nullptr;
-    return _wfopen_s(&file, Beside(name).c_str(), mode) ? nullptr : file;
-}
+std::filesystem::path Beside(const char* name) { return g_place.folder / name; }
+FILE* Open(const char* name, const char* mode) { return OpenFile(Beside(name), mode); }
 
 // ---- Checksums of every update
 FILE* g_trace = nullptr;
@@ -59,8 +61,8 @@ struct Range {
 const Range& WantedRange() {
     static const Range wanted = [] {
         Range range;
-        if (FILE* const file = Open(L"pvzre.range", L"r")) {
-            if (fscanf_s(file, "%u %u", &range.from, &range.to) != 2) range.to = 0;
+        if (FILE* const file = Open("pvzre.range", "r")) {
+            if (std::fscanf(file, "%u %u", &range.from, &range.to) != 2) range.to = 0;
             fclose(file);
         }
         return range;
@@ -70,7 +72,7 @@ const Range& WantedRange() {
 void WriteBoard(const App* app, unsigned update) {
     constexpr unsigned kModeBytes = 0x100;
     if (!WantedRange().Has(update)) return;
-    FILE* const file = Open(L"pvzre.board", L"ab");
+    FILE* const file = Open("pvzre.board", "ab");
     if (!file) return;
     static const char none[kModeBytes] = {};
     fwrite(&update, sizeof update, 1, file);
@@ -143,29 +145,32 @@ bool ReadDemoOnce(Program* program, Text* error) {
 // ---- Main thread and loading thread take turns with the recording (turns.h).
 using Prepare = Step<kPrepareAt, SexyAppBase_PrepareDemoCommand>;
 using PlayEntries = Step<kPlayerAt, SexyAppBase_ProcessDemo>;
-DWORD g_mainThread = 0;
+std::uint32_t g_mainThread = 0;
 volatile bool g_playing = false;
 void PlayerInTurn(Program* app) { Turns_Player(app, PlayEntries::GoOn, Prepare::GoOn); }
 
 // Looking at the messages without taking one keeps Windows from calling the game dead.
 bool WaitForLoading() {
-    static const ULONGLONG first = GetTickCount64();
+    static const std::uint64_t first = Milliseconds();
     static bool said = false;
-    MSG message;
-    PeekMessageW(&message, nullptr, 0, 0, PM_NOREMOVE);
-    Sleep(1);
-    if (GetTickCount64() - first < kPatience) return true;
+    base::WindowsMessage message;
+    constexpr int kOnlyLooks = 0;
+    windows::Call<int>(windows::kPeek, &message, nullptr, 0, 0, kOnlyLooks);
+    Pause();
+    if (Milliseconds() - first < kPatience) return true;
     if (!said) g_place.log("play: the loading thread was not through within a minute");
     said = true;
     return false;
 }
 void OrdinaryPriority() {
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
+    constexpr int kOrdinary = 0;
+    windows::Call<int>(windows::kSetThreadPriority, windows::Call<void*>(windows::kCurrentThread), kOrdinary);
     g_place.log("play: loading completed");
 }
 // For finding where the game and its recording part: every entry that is taken by a question of the game, and who asked (tools/crash.py names the places).
 bool g_logsEntries = false;
 void LogEntry(const Program* program) {
+#if defined(_WIN32) && !defined(PVZRE_PORTABLE)
     constexpr int kFrames = 12;
     void* callers[kFrames];
     const int count = RtlCaptureStackBackTrace(1, kFrames, callers, nullptr);
@@ -173,26 +178,29 @@ void LogEntry(const Program* program) {
     char text[16 * kFrames] = {};
     for (int i = 0; i < count; ++i) std::snprintf(text + std::strlen(text), sizeof text - std::strlen(text), " %zX", reinterpret_cast<std::uintptr_t>(callers[i]) - ours);
     g_place.log("entry: update %d, kind %d, bit %d; stack%s", program->updates, program->command, program->recording.readAt, text);
+#else
+    g_place.log("entry: update %d, kind %d, bit %d", program->updates, program->command, program->recording.readAt);
+#endif
 }
 bool PrepareInTurn(Program* app, bool required) {
     if (!required) return Turns_NextForPlayer(app, Prepare::GoOn, WaitForLoading, OrdinaryPriority);
-    if (g_demoLoaded && g_playing && GetCurrentThreadId() != g_mainThread) {
-        const ULONGLONG from = GetTickCount64();
-        while (!Turns_LoadingMayTake(app) && GetTickCount64() - from < kPatience) Sleep(1);
-        const bool given = GetTickCount64() - from < kPatience;
+    if (g_demoLoaded && g_playing && ThreadNumber() != g_mainThread) {
+        const std::uint64_t from = Milliseconds();
+        while (!Turns_LoadingMayTake(app) && Milliseconds() - from < kPatience) Pause();
+        const bool given = Milliseconds() - from < kPatience;
         g_place.log("play: update %d, the loading thread reads its entry%s", app->updates, given ? "" : " without having been offered one");
     }
-    if (GetCurrentThreadId() == g_mainThread) Turns_GameAsks(app);
+    if (ThreadNumber() == g_mainThread) Turns_GameAsks(app);
     const bool prepared = Prepare::GoOn(app, true);
     if (g_logsEntries) LogEntry(app);
     return prepared;
 }
 
 void FollowNotes() {
-    const int pictures = Draws_Follow(Beside(L"pvzre.draws"));
-    const bool clock = Clock_Follow(Beside(L"pvzre.clock"));
-    Progress_Follow(Beside(L"pvzre.progress"));
-    const int ends = Sounds_Follow(Beside(L"pvzre.sounds"));
+    const int pictures = Draws_Follow(Beside("pvzre.draws"));
+    const bool clock = Clock_Follow(Beside("pvzre.clock"));
+    Progress_Follow(Beside("pvzre.progress"));
+    const int ends = Sounds_Follow(Beside("pvzre.sounds"));
     g_place.log(clock ? "play: the recorded time of day" : "play: no time of day recorded, so some fixed one");
     if (ends < 0) g_place.log("play: no list of sounds, so each ends after a fixed time");
     else g_place.log("play: %d ends of sounds as recorded", ends);
@@ -201,9 +209,12 @@ void FollowNotes() {
 }
 // A cloud and a data folder of its own: nobody's saves are read or changed.
 bool EnterOwnWorld() {
-    char data[MAX_PATH];
-    WideCharToMultiByte(CP_ACP, 0, Beside(L"pvzre.play\\").c_str(), -1, data, MAX_PATH, nullptr, nullptr);
-    const int files = World_Enter(Beside(L"pvzre.cloud"), data);
+#ifdef PVZRE_PORTABLE
+    const std::string data = portable::GamePath(Beside("pvzre.play")) + "\\";
+#else
+    const std::string data = Beside("pvzre.play").string() + "\\";
+#endif
+    const int files = World_Enter(Beside("pvzre.cloud"), data);
     if (files < 0) {
         g_place.log("play: Steam's cloud can not be kept out, so the game is ended");
         return false;
@@ -213,7 +224,7 @@ bool EnterOwnWorld() {
     return true;
 }
 bool BeginMadePlayer() {
-    if (!MadePlayer_Read(Beside(L"pvzre.made"))) {
+    if (!MadePlayer_Read(Beside("pvzre.made"))) {
         g_place.log("made: what shall be played?");
         return false;
     }
@@ -225,12 +236,12 @@ bool BeginMadePlayer() {
 }
 }  // namespace
 
-Words Session_ReadWords(const std::wstring& path) {
+Words Session_ReadWords(const std::filesystem::path& path) {
     Words words;
-    FILE* file = nullptr;
-    if (_wfopen_s(&file, path.c_str(), L"rb") || !file) return words;
+    FILE* const file = OpenFile(path, "rb");
+    if (!file) return words;
     char word[128];
-    while (fscanf_s(file, "%127s", word, static_cast<unsigned>(sizeof word)) == 1) words.insert(word);
+    while (std::fscanf(file, "%127s", word) == 1) words.insert(word);
     fclose(file);
     return words;
 }
@@ -240,8 +251,8 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
     const bool play = words.count("play") != 0;
     g_made = !play && words.count("made") != 0;
     g_fast = (play || g_made) && words.count("fast") != 0;
-    if (words.count("trace")) g_trace = Open(L"pvzre.trace", L"wb");
-    if (words.count("look")) g_look = Open(L"pvzre.look", L"wb");
+    if (words.count("trace")) g_trace = Open("pvzre.trace", "wb");
+    if (words.count("look")) g_look = Open("pvzre.look", "wb");
     if (g_trace) Update::In(TracedUpdateFrame);
     g_logsEntries = play && words.count("entries") != 0;
     if (play || g_trace) ClearNewMemory();
@@ -251,11 +262,12 @@ bool Session_Begin(const SessionPlace& place, const Words& words) {
     g_follows = follow;
     if (follow) FollowNotes();
     else if (play) g_place.log("play: noted anew");
-    if (!follow && g_trace) Clock_Note(Beside(L"pvzre.began"));
-    if (follow || (g_trace && Draws_Note(Beside(L"pvzre.drawn")))) Draws_Attach();
+    if (follow && words.count("pictures")) Pictures_Keep(Beside("pvzre.pictures"));
+    if (!follow && g_trace) Clock_Note(Beside("pvzre.began"));
+    if (follow || (g_trace && Draws_Note(Beside("pvzre.drawn")))) Draws_Attach();
     if (!play && g_trace && !Moves_Attach()) g_place.log("mouse moves are handed on as always");
-    if (follow || (g_trace && Progress_Note(Beside(L"pvzre.loading")))) Progress_Attach();
-    if (follow || (g_trace && Sounds_Note(Beside(L"pvzre.heard")))) Sounds_Attach();
+    if (follow || (g_trace && Progress_Note(Beside("pvzre.loading")))) Progress_Attach();
+    if (follow || (g_trace && Sounds_Note(Beside("pvzre.heard")))) Sounds_Attach();
     const bool aside = words.count("aside") != 0;
     if (aside && !MadePlayer_Registry()) return false;
     if ((play || g_made || aside) && !EnterOwnWorld()) return false;

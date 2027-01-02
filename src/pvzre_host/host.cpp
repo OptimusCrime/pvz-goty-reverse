@@ -7,6 +7,7 @@
 #include <cstring>
 #include "game_build.h"
 #include "replace.h"
+#include "framework/misc/windows_calls.h"
 #include "replay/clock.h"
 #include "replay/draws.h"
 #include "replay/play_start.h"
@@ -100,6 +101,15 @@ static void TellWorld(void* app) {
            stats != nullptr, strstr(g_folderSet, "pvzre.play\\") != nullptr, outside, inside, !there(), window);
 }
 
+// What playing back asks of Windows and of the C library through the game's own places.
+static void PrepareCalls() {
+    using namespace pvzre::windows;
+    constexpr std::uint32_t kCompareStartNoCase = 0x6A1BC6;
+    auto lead = [](std::uint32_t slot, auto* function) { *reinterpret_cast<void**>(slot) = reinterpret_cast<void*>(function); };
+    lead(kPeek, PeekMessageA); lead(kPost, PostMessageA); lead(kCurrentThread, GetCurrentThread); lead(kSetThreadPriority, SetThreadPriority);
+    Jump(kCompareStartNoCase, _strnicmp);
+}
+
 // Playing back: a start, a loader and a seed of our own at the game's places, then the head by which the launcher knows the game.
 // The loader counts its calls in the app and notes 77 as the seed; the seed goes to 0x7E0000.
 static int Play(int early) {
@@ -111,7 +121,7 @@ static int Play(int early) {
     const unsigned char load[] = {0xFF, 0x81, 0x04, 0x06, 0, 0, 0xC7, 0x41, 0x08, 77, 0, 0, 0, 0xB0, 0x01, 0xC2, 0x04, 0x00};
     const unsigned char sow[] = {0x8B, 0x44, 0x24, 0x04, 0xA3, 0, 0, 0x7E, 0, 0xC3};
     memcpy(reinterpret_cast<void*>(pvzre::kInitAt), start, sizeof start); memcpy(reinterpret_cast<void*>(pvzre::kReadDemoAt), load, sizeof load); memcpy(reinterpret_cast<void*>(pvzre::kSeedAt), sow, sizeof sow);
-    PrepareWorld(); Jump(pvzre::kDrawAt, NotePicture); PrepareSounds();
+    PrepareWorld(); Jump(pvzre::kDrawAt, NotePicture); PrepareSounds(); PrepareCalls();
     const unsigned char count1[] = {0xFF, 0x81, 0xE4, 0x04, 0, 0, 0xC3}; memcpy(reinterpret_cast<void*>(0x4577A0), count1, sizeof count1);  // one update
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(0x400000); auto* nt = reinterpret_cast<IMAGE_NT_HEADERS32*>(0x400100);
     nt->FileHeader.TimeDateStamp = kGameTimestamp; nt->OptionalHeader.AddressOfEntryPoint = kGameEntryRva; dos->e_lfanew = 0x100; dos->e_magic = IMAGE_DOS_SIGNATURE;

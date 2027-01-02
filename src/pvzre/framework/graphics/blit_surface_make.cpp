@@ -94,7 +94,7 @@ template <class Word, class Pixel> void Fill(const SurfacePicture* picture, cons
 }
 void SetKey(const SurfacePicture* picture, std::uint32_t key) {
     const std::uint32_t range[] = {key, key};
-    CallForeign<int>(picture->surface, kCardSetColorKey, picture->surface, kKeyOfSource, range);
+    CallCard(picture->surface, kCardSetColorKey, kKeyOfSource, range);
 }
 
 void Fill16(SurfacePicture* picture, const Layout& layout) {

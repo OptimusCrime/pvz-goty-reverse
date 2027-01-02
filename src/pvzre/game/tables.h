@@ -5,6 +5,7 @@
 #include "game_data.h"
 #include "game_text.h"
 #include "game/records.h"
+#include "system_call.h"
 
 namespace pvzre {
 struct Picture;
@@ -429,7 +430,7 @@ template <class Value> using Wide = decltype(AsWideAsAnAddress(std::declval<Valu
 // A function out of a library's table, by its place in bytes where an address has 4.
 constexpr int kOldAddress = 4;
 template <class Result, class... Arguments> Result CallLibrary(void* table, int place, Arguments... arguments) {
-    using Function = Result(__stdcall*)(Wide<Arguments>...);
+    using Function = Result(PVZRE_SYSTEM_CALL*)(Wide<Arguments>...);
     return static_cast<Function*>(table)[place / kOldAddress](AsWideAsAnAddress(arguments)...);
 }
 // A function out of the table of an object that somebody else's library made (Steam, DirectDraw), by its place in bytes. For our own kinds: CallVirtual (framework/tables/virtual_call.h).

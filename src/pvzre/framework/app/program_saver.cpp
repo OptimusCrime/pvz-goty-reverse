@@ -9,7 +9,7 @@ using namespace windows;
 namespace {
 struct Point { int x, y; };
 struct Saver {
-    bool started; int moves; Point pointer; bool asking; int (__stdcall* checkPassword)(void* window);
+    bool started; int moves; Point pointer; bool asking; int (PVZRE_SYSTEM_CALL* checkPassword)(void* window);
 };
 static_assert(In32Bits(sizeof(Saver) == 0x18 && offsetof(Saver, asking) == 0x10));
 Saver& TheSaver() { return GameVariable<Saver>(0x7E3EA0); }
@@ -30,7 +30,7 @@ void LoadPassword() {
     if (Call<int>(kRegistryRead, key, "ScreenSaveUsePassword", 0, &kind, &uses, &length) == 0 && uses != 0) {
         if (void* const library = Call<void*>(kLoadLibrary, "PASSWORD.CPL")) {
             int before;
-            TheSaver().checkPassword = Call<int (__stdcall*)(void*)>(kFunctionOfLibrary, library, "VerifyScreenSavePwd");
+            TheSaver().checkPassword = Call<int (PVZRE_SYSTEM_CALL*)(void*)>(kFunctionOfLibrary, library, "VerifyScreenSavePwd");
             Call<int>(kSystemValue, kSaverRuns, 1, &before, 0);
         }
     }

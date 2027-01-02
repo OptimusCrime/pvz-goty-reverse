@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Plays recordings of the original back with the program of its own (docs/own_program.md): the checksums of all updates must be those of the recording.
 
-  python tools/play_recording.py [name ...] [--show] [--real-time] [--limit=<seconds>] [--entries] [--look=<from>-<to>]
+  python tools/play_recording.py [name ...] [--show] [--real-time] [--limit=<seconds>] [--entries] [--look=<from>-<to>] [--pictures] [--log]
 Without a name: all recordings in recordings/raw/ that the original itself has played back exactly (tools/play_made.py). Steam has to run and to say that the game is owned.
 The window is on a desktop that is not shown; with --show it is on the screen. --entries names every entry that the game takes out of the recording, and who asked for it.
 --look writes level, zombies, plants and mowers of these updates to recordings/raw/<name>.own.look; tools/looks.py compares it with another. PVZRE_OWN_BUILD chooses the build.
+--pictures keeps what was drawn every 250 updates in analysis/drawn/<build>/<name>/ (tools/compare_pictures.py compares two builds); --log shows what the program wrote down.
 """
 import pathlib, shutil, subprocess, sys, tempfile, time
 import crash, own_dll
+from emutest import ROOT
 from hidden_desktop import Program
 from session import NOTED, RAW, changed, copied, saves
 from trace import align, compare, rows
 PROGRAM = own_dll.OWN.with_name("pvz.exe")
 LOOK = next((a.split("=")[1] for a in sys.argv if a.startswith("--look=")), "")  # updates whose records are wanted whole
+PICTURES = ROOT / "analysis/drawn" / PROGRAM.parent.parent.parent.name
 QUIET, NO_START = 60, 30  # seconds without a new update, and before a window with a message counts as the end
 
 class Shown:
@@ -27,7 +30,7 @@ class Shown:
 def prepared(name, folder, fast):
     """Everything the program needs, in a folder of its own, so that no two games and no saves meet."""
     for file in ("pvz.exe", "pvz_game.dll"): shutil.copy(PROGRAM.with_name(file), folder)
-    (folder / "pvz.txt").write_text("play trace" + " fast" * fast + " entries" * ("--entries" in sys.argv) + " look" * bool(LOOK))
+    (folder / "pvz.txt").write_text("play trace" + " fast" * fast + " entries" * ("--entries" in sys.argv) + " look" * bool(LOOK) + " pictures" * ("--pictures" in sys.argv))
     if LOOK: (folder / "pvzre.range").write_text(LOOK.replace("-", " "))
     copied(RAW / f"{name}.cloud", folder / "pvzre.cloud"); copied(RAW / f"{name}.userdata", folder / "pvzre.play/userdata")
     for kind in NOTED:
@@ -55,7 +58,9 @@ def played(name, show, fast, limit):
         finally: program.end(); program.wait(10)
         log = (folder / "pvz.log").read_text(errors="replace").strip() if (folder / "pvz.log").exists() else "no log"; own = trace.read_bytes() if trace.exists() else b""
         if (folder / "pvzre.look").exists(): shutil.copy(folder / "pvzre.look", RAW / f"{name}.own.look")
+        if (folder / "pvzre.pictures").exists(): kept = PICTURES / name; shutil.rmtree(kept, ignore_errors=True); shutil.copytree(folder / "pvzre.pictures", kept)
     for line in (l for l in log.splitlines() if l.startswith(("stopped: ", "entry: "))): print(crash.named(line, PROGRAM.with_name("pvz_game.map")))
+    if "--log" in sys.argv: print(log)
     own = own[:len(own) // 48 * 48]
     if not own: return False, f"not one update ({why}; {log.splitlines()[-1]})"
     (RAW / f"{name}.own.trace").write_bytes(own); a, b = align(rows(recorded), rows(own)); different = compare(a, b)

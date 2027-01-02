@@ -7,6 +7,7 @@ add_executable(launcher src/launcher/launcher.cpp)
 target_include_directories(launcher PRIVATE src)
 add_executable(selftest_target src/observer/selftest_target.cpp)
 target_include_directories(selftest_target PRIVATE src)
+target_link_options(selftest_target PRIVATE /BASE:0x400000 /FIXED /DYNAMICBASE:NO)  # where the game lies; Windows may choose a place so low that Detours finds no room near it
 
 # The reimplementation. The game code itself is plain C++; x87 arithmetic, because the original's results come from it.
 if(PVZRE_FILES)  # tools/build.py: only these, for work side by side

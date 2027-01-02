@@ -32,4 +32,4 @@ Read as a file, not loaded and not run: the game's texts, its tables, the first 
 - Steam's cloud and achievements are not connected.
 - JPEG 2000, whose library is not there in the original either.
 
-The first two go away with a layer for window, drawing and sound that is not tied to Windows, which macOS needs anyway.
+The portable build (`docs/portable_plan.md`) has music of its own, and needs no DirectX.

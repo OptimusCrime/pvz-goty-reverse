@@ -70,7 +70,7 @@ SoundManager* DSoundManager_Construct(SoundManager* manager, void* window, bool 
     manager->volume = 1;
     if (!window) return manager;
     void* const create = CallLibrary<void*>(g_findFunction, 0, g_directSound, "DirectSoundCreate");
-    if (!create || reinterpret_cast<int(__stdcall*)(void*, void**, void*)>(create)(nullptr, &manager->device, nullptr) != 0) return manager;
+    if (!create || reinterpret_cast<int(PVZRE_SYSTEM_CALL*)(void*, void**, void*)>(create)(nullptr, &manager->device, nullptr) != 0) return manager;
     if (withFmod) StartFmod(window);
     if (CallSound<int>(manager->device, kDeviceShare, window, static_cast<int>(kPreferred)) >= 0) MakeMainBuffer(manager);
     else CallSound<int>(manager->device, kDeviceShare, window, static_cast<int>(kNormal));

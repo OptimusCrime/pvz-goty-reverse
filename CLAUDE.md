@@ -47,6 +47,8 @@
 | `python tools/play_recording.py [name]` | the original's recordings played back by that program, all checksums compared; needs Steam, shows nothing without `--show` |
 | `python tools/check_places.py [--read]` | every variable at the original's places: size in 32 and 64 bits, overlaps, and whether its first value is read; for the program built with `PVZRE_OWN_PLACES=1` (`docs/own_program.md`, step 7) |
 | `PVZRE_BITS=64 python tools/build.py pvz` | the program of its own in 64 bits (`docs/64bit_plan.md`: all builds, `PVZRE_LOW`, `PVZRE_GUARD`, what is missing); `PVZRE_OWN_BUILD=<build>` chooses what `play_recording.py` plays |
+| `PVZRE_BITS=64 PVZRE_PORTABLE=1 PVZRE_BUILD=portable python tools/build.py pvz`, `tools/linux_build.sh` (under WSL) | the program through SDL instead of Windows (`docs/portable_plan.md`); the Linux build downloads nothing and must stay so: large downloads in WSL may crash this computer |
+| `python tools/compare_pictures.py <build> <other>` | what two builds drew in the same recording (`play_recording.py --pictures`), point by point |
 | `python tools/play_live.py [level:3 ...]` | that program playing by itself until it ends, on a hidden desktop: finds what only happens at the end; with `PVZRE_GUARD=1` every write behind a block |
 | `python tools/chains.py` | calculations of several steps in plain `double`, which 64 bits would round differently: write them with `Real` and `0.5_r` (`src/pvzre/real.h`) |
 | `python tools/check_tables.py` | our tables of virtual functions against the original's, entry by entry |

@@ -39,8 +39,8 @@ inline constexpr GameTextAt g_notTheSame{0x6F2E10};
 inline void Fail(const char* words, const char* heading) {
     constexpr int kWarningSign = 0x30;
     void* window = g_newRecordsApp ? g_newRecordsApp->window : nullptr;
-    if (!window) window = (GameVariable<void*(__stdcall*)()>(0x6D53DC))();
-    (GameVariable<int(__stdcall*)(void*, const char*, const char*, int)>(0x6D52A4))(window, words, heading, kWarningSign);
+    if (!window) window = (GameVariable<void*(PVZRE_SYSTEM_CALL*)()>(0x6D53DC))();
+    (GameVariable<int(PVZRE_SYSTEM_CALL*)(void*, const char*, const char*, int)>(0x6D52A4))(window, words, heading, kWarningSign);
     Library_Exit(0);
 }
 

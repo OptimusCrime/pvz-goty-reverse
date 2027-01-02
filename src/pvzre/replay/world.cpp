@@ -1,9 +1,12 @@
 // See world.h.
 #include "replay/hook.h"
+#include "system.h"
 #include "replay/world.h"
 #include "game_data.h"
 
+#if defined(_WIN32) && !defined(PVZRE_OWN_PLACES)
 #include <windows.h>
+#endif
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -13,6 +16,7 @@
 #include <vector>
 #include "framework/app/program_record.h"
 #include "framework/app/recorded.h"
+#include "framework/library.h"
 #include "framework/misc/text_shared.h"
 #include "game/tables.h"
 
@@ -38,15 +42,15 @@ private:
     std::map<std::string, std::vector<char>> files_;
 };
 Storage g_storage;
-Storage* __cdecl GetStorage() { return &g_storage; }
-void* __cdecl NoService() { return nullptr; }
-HWND __stdcall OwnWindow() {
+Storage* GetStorage() { return &g_storage; }
+void* NoService() { return nullptr; }
+void* PVZRE_SYSTEM_CALL OwnWindow() {
     const auto* const program = reinterpret_cast<const Program*>(g_newRecordsApp);
-    return program ? static_cast<HWND>(program->window) : nullptr;
+    return program ? program->window : nullptr;
 }
 
 std::string g_data;
-bool IsOurs(const char* path) { return !g_data.empty() && !_strnicmp(path, g_data.c_str(), g_data.size()) && !strstr(path, ".."); }
+bool IsOurs(const char* path) { return !g_data.empty() && Library_CompareStartNoCase(path, g_data.c_str(), static_cast<int>(g_data.size())) == 0 && !strstr(path, ".."); }
 
 using SetFolder = FreeStep<kSetFolderAt, AppData_SetFolder>;
 using WriteFileStep = Step<kWriteFileAt, SexyAppBase_WriteBytesToFile>;
@@ -59,27 +63,38 @@ void SetOurFolder(const Text*) {
 bool WriteFileToo(Program* program, const Text* name, const void* data, int size) {
     const bool good = WriteFileStep::GoOn(program, name, data, size);
     if (good && IsOurs(misc::Letters(*name))) {
-        const std::filesystem::path p(misc::Letters(*name)); std::error_code e; std::filesystem::create_directories(p.parent_path(), e);
+        const std::filesystem::path p = PathOnDisk(misc::Letters(*name));
+        std::error_code e; std::filesystem::create_directories(p.parent_path(), e);
         std::ofstream(p, std::ios::binary).write(static_cast<const char*>(data), size);
     }
     return good;
 }
 bool EraseFileToo(Program* program, const Text* name) {
     const bool good = EraseFileStep::GoOn(program, name);
-    if (IsOurs(misc::Letters(*name))) DeleteFileA(misc::Letters(*name));
+    std::error_code ignored;
+    if (IsOurs(misc::Letters(*name))) std::filesystem::remove(PathOnDisk(misc::Letters(*name)), ignored);
     return good;
 }
-HINSTANCE __stdcall OpensNothing(HWND, const char*, const char*, const char*, const char*, int) { return reinterpret_cast<HINSTANCE>(33); }  // as if it had been opened
+std::intptr_t PVZRE_SYSTEM_CALL OpensNothing(void*, const char*, const char*, const char*, const char*, int) { return 33; }  // as if it had been opened
 }  // namespace
 
 bool World_Lead(unsigned slot, void* to) {
-    auto* p = static_cast<void**>(WindowsFunction(slot)); DWORD old;
-    if (!VirtualProtect(p, sizeof *p, PAGE_READWRITE, &old)) return false;
-    *p = to; VirtualProtect(p, sizeof *p, old, &old); return true;
+    auto* const place = static_cast<void**>(WindowsFunction(slot));
+#if defined(_WIN32) && !defined(PVZRE_OWN_PLACES)  // there the table can not be written otherwise
+    DWORD before;
+    if (!VirtualProtect(place, sizeof *place, PAGE_READWRITE, &before)) return false;
+    *place = to;
+    VirtualProtect(place, sizeof *place, before, &before);
+#else
+    *place = to;
+#endif
+    return true;
 }
 
-int World_Enter(const std::wstring& cloud, const std::string& data) {
-    g_data = data; std::error_code e; std::filesystem::create_directories(g_data, e);
+int World_Enter(const std::filesystem::path& cloud, const std::string& data) {
+    g_data = data;
+    std::error_code e;
+    std::filesystem::create_directories(PathOnDisk(g_data.c_str()), e);
     for (const auto& f : std::filesystem::directory_iterator(cloud, e)) {
         std::ifstream in(f.path(), std::ios::binary); const std::vector<char> all((std::istreambuf_iterator<char>(in)), {});
         g_storage.Write(f.path().filename().string().c_str(), all.data(), static_cast<int>(all.size()));

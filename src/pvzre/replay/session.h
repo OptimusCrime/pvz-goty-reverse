@@ -9,16 +9,17 @@
 //   aside   an ordinary game whose saves and settings are none of the player's own: files in the folder, the rest in memory only (tools/show_game.py)
 //   look    writes the plain bytes of the level now and then to pvzre.look, and for the updates named in pvzre.range to pvzre.board
 #include <cstdint>
+#include <filesystem>
 #include <set>
 #include <string>
 
 namespace pvzre {
 using Words = std::set<std::string>;
-Words Session_ReadWords(const std::wstring& file);
+Words Session_ReadWords(const std::filesystem::path& file);
 
 // Where its files lie, and who writes its messages down.
 struct SessionPlace {
-    std::wstring folder;
+    std::filesystem::path folder;
     void (*log)(const char* format, ...);
 };
 // Hooks itself in (hook.h), before the game's start. False if the player's own saves could not be kept out: then the game must not run.

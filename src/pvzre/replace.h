@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <type_traits>
 #include "game_text.h"
+#include "system_call.h"
 
 namespace pvzre {
 struct Replacement { std::uint32_t address; const char* name; void (*entry)(); };
@@ -30,7 +31,7 @@ template <class Result, class Theirs, class... Places, class... Arguments> Resul
 namespace pvzre {
 template <auto ours> struct ForWindows;
 template <class... Places, int (*ours)(Places...)> struct ForWindows<ours> {
-    static std::intptr_t __stdcall Call(Places... arguments) { return ours(arguments...); }
+    static std::intptr_t PVZRE_SYSTEM_CALL Call(Places... arguments) { return ours(arguments...); }
 };
 }
 #define PLACE_OF(address, ours) reinterpret_cast<std::uintptr_t>(&ours)

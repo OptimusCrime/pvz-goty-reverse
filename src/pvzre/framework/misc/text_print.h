@@ -7,7 +7,7 @@
 #include "replace.h"
 
 namespace pvzre {
-Text* Text_FormatFrom(Text* result, const char* pattern, const void* values);  // `values`: where they lie, one after the other
+Text* Text_FormatFrom(Text* result, const char* pattern, const void* values);  // `values`: in 32 bits where they lie, one after the other; else the address of a va_list
 
 struct Fraction { double value; };
 
@@ -21,7 +21,11 @@ inline double Printed(Fraction fraction) { return fraction.value; }
 inline Text* PrintInto(Text* result, const char* pattern, ...) {
     std::va_list values;
     va_start(values, pattern);
+#ifdef _M_IX86
     Text_FormatFrom(result, pattern, values);
+#else
+    Text_FormatFrom(result, pattern, &values);
+#endif
     va_end(values);
     return result;
 }

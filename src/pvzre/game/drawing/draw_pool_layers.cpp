@@ -83,7 +83,7 @@ enum class Beyond : int { Repeats = 1, Ends = 3 };
 void SetBeyond(void* device, Beyond how) {
     constexpr int kSetTextureState = 0x94, kFirst = 0;
     for (int direction : {13, 14}) {  // across and down
-        using Set = int(__stdcall*)(void*, int, int, Beyond);
+        using Set = int(PVZRE_SYSTEM_CALL*)(void*, int, int, Beyond);
         const int result = (*reinterpret_cast<Set*>(*static_cast<char**>(device) + kSetTextureState))(device, kFirst, direction, how);
         D3DInterface_CheckResult(result, GameText(0x6F2E44));
     }

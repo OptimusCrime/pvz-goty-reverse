@@ -36,6 +36,9 @@ static_assert(In32Bits(sizeof(SurfaceDescription) == 0x6C && sizeof(SurfacePictu
 // Places in the table of a DirectDraw surface.
 enum CardSlot : int { kCardAddRef = 0x4, kCardRelease = 0x8, kCardBlt = 0x14, kCardDescribe = 0x58, kCardLock = 0x64, kCardSetColorKey = 0x74, kCardUnlock = 0x80 };
 
+// A surface's functions take it as their first argument on the stack, not in ecx as Steam's do (CallForeign).
+template <class... Arguments> int CallCard(void* surface, CardSlot place, Arguments... arguments) { return CallLibrary<int>(*static_cast<void**>(surface), place, surface, arguments...); }
+
 inline bool& g_isRedOnTop = GameVariable<bool>(0x731CCA);
 
 bool DDImage_GenerateSurface(SurfacePicture* picture);

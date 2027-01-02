@@ -5,14 +5,16 @@
 // (Web pages that the game wants to open are not opened.)
 // If another window was in front just then no button would take a click to the end. So its own window always counts as active.
 #pragma once
+#include <filesystem>
 #include <string>
+#include "system_call.h"
 
 namespace pvzre {
 inline constexpr unsigned kStorageSlot = 0x6D548C, kStatsSlot = 0x6D5484, kActiveWindowSlot = 0x6D53DC, kOpenSlot = 0x6D5298;  // where the game keeps the addresses of Steam's two services
 inline constexpr unsigned kSetFolderAt = 0x6054C0, kWriteFileAt = 0x5D3390, kEraseFileAt = 0x5D3FC0;
 
 // Before the game starts. cloud: folder with the files of that time (none: empty); data: folder that the game takes for its own. Gives the number of cloud files, or -1.
-int World_Enter(const std::wstring& cloud, const std::string& data);
+int World_Enter(const std::filesystem::path& cloud, const std::string& data);
 inline constexpr unsigned kWindowOwnerAt = 0x731CDC, kWindowOf = 0x374;  // the app, and its window in there
 bool World_Lead(unsigned slot, void* to);  // another function in a place of the program's table of imports
 // Leads the three functions above to ours, before the game's start.

@@ -1,7 +1,12 @@
 // See steam.h.
 #include "own_program/steam.h"
 
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
+#include <cstdlib>
 #include <fstream>
 #include <regex>
 #include <vector>
@@ -9,7 +14,6 @@
 namespace own_program {
 namespace {
 constexpr unsigned kGame = 3590;
-constexpr const wchar_t* kGameAsText = L"3590";
 
 // Valve's interface "STEAMAPPS_INTERFACE_VERSION003", which this steam_api.dll hands out: only its order matters, and only what we ask has its real form.
 class SteamApps {
@@ -23,7 +27,10 @@ public:
     virtual bool IsSubscribedTo(unsigned app) = 0;
 };
 
-template <class Function> Function FunctionOf(HMODULE library, const char* name) { return reinterpret_cast<Function>(reinterpret_cast<void*>(GetProcAddress(library, name))); }
+#ifdef _WIN32
+using Library = HMODULE;
+Library Load(const std::filesystem::path& file) { return LoadLibraryExW(file.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH); }
+template <class Function> Function FunctionOf(Library library, const char* name) { return reinterpret_cast<Function>(reinterpret_cast<void*>(GetProcAddress(library, name))); }
 
 std::filesystem::path SteamFolder() {
     wchar_t folder[MAX_PATH];
@@ -31,6 +38,33 @@ std::filesystem::path SteamFolder() {
     if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath", RRF_RT_REG_SZ, nullptr, folder, &size) != ERROR_SUCCESS) return {};
     return folder;
 }
+#else
+using Library = void*;
+Library Load(const std::filesystem::path& file) { return dlopen(file.c_str(), RTLD_NOW); }
+template <class Function> Function FunctionOf(Library library, const char* name) { return reinterpret_cast<Function>(dlsym(library, name)); }
+
+std::filesystem::path SteamFolder() {
+    const char* const home = std::getenv("HOME");
+    if (!home) return {};
+#ifdef __APPLE__
+    constexpr const char* kFolders[] = {"Library/Application Support/Steam"};
+#else
+    constexpr const char* kFolders[] = {".local/share/Steam", ".steam/steam", "snap/steam/common/.local/share/Steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam"};
+#endif
+    std::error_code ignored;
+    for (const char* const folder : kFolders)
+        if (const auto steam = std::filesystem::path(home) / folder; std::filesystem::exists(steam / "steamapps", ignored)) return steam;
+    return {};
+}
+#endif
+// Steam's own library with 64 bits.
+#if defined(_WIN32)
+constexpr const char* kClientLibrary = "steamclient64.dll";
+#elif defined(__APPLE__)
+constexpr const char* kClientLibrary = "Steam.AppBundle/Steam/Contents/MacOS/steamclient.dylib";
+#else
+constexpr const char* kClientLibrary = "linux64/steamclient.so";
+#endif
 
 // Steam may have several folders for games; it lists them in a file of lines such as  "path"  "D:\\Games".
 std::vector<std::filesystem::path> SteamLibraries(const std::filesystem::path& steam) {
@@ -71,9 +105,9 @@ public:
 
 // No connection: Steam is not running, or nobody is signed in.
 Ownership AskSteam(const std::filesystem::path&) {
-    const HMODULE library = LoadLibraryExW((SteamFolder() / "steamclient64.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+    const Library library = Load(SteamFolder() / kClientLibrary);
     if (!library) return Ownership::NoSteam;
-    const auto make = FunctionOf<void*(__cdecl*)(const char*, int*)>(library, "CreateInterface");
+    const auto make = FunctionOf<void* (*)(const char*, int*)>(library, "CreateInterface");
     auto* const client = make ? static_cast<SteamClient*>(make("SteamClient020", nullptr)) : nullptr;
     const int connection = client ? client->OpenConnection() : 0;
     const int user = connection ? client->SignedInUser(connection) : 0;
@@ -86,12 +120,12 @@ Ownership AskSteam(const std::filesystem::path&) {
 }
 #else
 Ownership AskSteam(const std::filesystem::path& gameFolder) {
-    const HMODULE library = LoadLibraryExW((gameFolder / "steam_api.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+    const Library library = Load(gameFolder / "steam_api.dll");
     if (!library) return Ownership::NoSteam;
-    const auto isRunning = FunctionOf<bool(__cdecl*)()>(library, "SteamAPI_IsSteamRunning"), start = FunctionOf<bool(__cdecl*)()>(library, "SteamAPI_Init");
-    const auto apps = FunctionOf<SteamApps*(__cdecl*)()>(library, "SteamApps");
+    const auto isRunning = FunctionOf<bool (*)()>(library, "SteamAPI_IsSteamRunning"), start = FunctionOf<bool (*)()>(library, "SteamAPI_Init");
+    const auto apps = FunctionOf<SteamApps* (*)()>(library, "SteamApps");
     if (!isRunning || !start || !apps || !isRunning()) return Ownership::NoSteam;
-    SetEnvironmentVariableW(L"SteamAppId", kGameAsText);  // which game is asking; Steam sets it itself when it starts one
+    SetEnvironmentVariableA("SteamAppId", std::to_string(kGame).c_str());  // which game is asking; Steam sets it itself when it starts one
     if (!start()) return Ownership::NoSteam;
     SteamApps* const service = apps();
     return service && service->IsSubscribedTo(kGame) ? Ownership::Owned : Ownership::NotOwned;

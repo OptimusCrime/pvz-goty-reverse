@@ -1,10 +1,9 @@
 // Random numbers, checksums, proportions, names of keys, measuring time (re/framework_small.md, re/framework.md).
-#include <intrin.h>
-
 #include "game_data.h"
 #include "framework/misc/file_shared.h"
 #include "framework/misc/text_shared.h"
 #include "framework/misc/windows_calls.h"
+#include "system.h"
 
 namespace pvzre {
 using namespace misc;
@@ -124,9 +123,9 @@ std::int64_t PerfTimer_MeasureCPUSpeed() {
     if (!windows::Call<int>(windows::kCounterRate, &perSecond)) return 0;  // the thread stays above the others, as the original leaves it
     windows::Call<int>(windows::kCounter, &end);
     end += perSecond / kPartOfSecond;
-    const std::uint64_t begun = __rdtsc();
+    const std::uint64_t begun = ProcessorSteps();
     do windows::Call<int>(windows::kCounter, &now); while (now < end);
-    const std::uint64_t steps = __rdtsc() - begun;
+    const std::uint64_t steps = ProcessorSteps() - begun;
     windows::Call<int>(windows::kSetThreadPriority, windows::Call<void*>(windows::kCurrentThread), usual);
     return static_cast<std::int64_t>(steps * kPartOfSecond);
 }

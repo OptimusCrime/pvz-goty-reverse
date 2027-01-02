@@ -106,4 +106,12 @@ void DSoundManager_ReleaseChannels(SoundManager* manager);
 void DSoundManager_ReleaseSounds(SoundManager* manager);
 Voice* DSoundInstance_Construct(Voice* voice, SoundManager* manager, void* source);
 void FMod_ReleaseReference();
+// For a score in memory: BASS finds its end by itself and is told none, as in the original; the portable program's player has to know it (src/portable/music.cpp).
+inline int ScoreLength([[maybe_unused]] int bytes) {
+#ifdef PVZRE_PORTABLE
+    return bytes;
+#else
+    return 0;
+#endif
+}
 }  // namespace pvzre

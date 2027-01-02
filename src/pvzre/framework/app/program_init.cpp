@@ -66,7 +66,7 @@ void NeedDirectX(Program* program) {
 
 // Since Vista the program may not write into its own folder: what it keeps goes where all users of the computer may.
 void ChooseDataFolder(Program* program) {
-    using GetFolder = int(__stdcall*)(void* window, int number, void* token, std::uint32_t flags, char* path);
+    using GetFolder = int(PVZRE_SYSTEM_CALL*)(void* window, int number, void* token, std::uint32_t flags, char* path);
     constexpr int kDataOfAllUsers = 0x23;
     void* library;
     void* get = Shell_GetFolderPath("shell32.dll", &library);

@@ -6,53 +6,26 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)  # what joins the original, which has 32 bits
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)  # what joins the original, which has 32 bits
     include(cmake/Joined.cmake)
 endif()
 
-# Unpacks pictures and sounds with today's libraries for tools/check_unpacking.py. Fetches them, so only when asked for.
-# Arithmetic: in 32 bits by the x87 as the original does it. In 64 bits there is no such switch.
-set(PVZRE_ARITHMETIC /fp:precise)
-if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-    list(APPEND PVZRE_ARITHMETIC /arch:IA32)
+# Warnings and arithmetic for our own sources.
+add_library(our_ways INTERFACE)
+if(MSVC)
+    # In 32 bits the x87 calculates as the original does it. In 64 bits there is no such switch (src/pvzre/real.h).
+    target_compile_options(our_ways INTERFACE /MP4 /W4 /wd4201 /wd4324 /fp:precise /permissive- $<$<EQUAL:${CMAKE_SIZEOF_VOID_P},4>:/arch:IA32>)
+    target_compile_definitions(our_ways INTERFACE NOMINMAX _CRT_SECURE_NO_WARNINGS)
+else()
+    # Every step of a calculation is rounded by itself, a letter has a sign on every processor, records are looked at through other views of them (src/pvzre/replace.h, Same),
+    # and a function may be asked of an object that is not there, as in the original: its question for that must stay.
+    target_compile_options(our_ways INTERFACE -Wall -Wno-unknown-pragmas -Wno-invalid-offsetof -Wno-tautological-undefined-compare -Wno-bitwise-op-parentheses
+        -ffp-contract=off -fsigned-char -fno-strict-aliasing -fno-delete-null-pointer-checks)
 endif()
+
+# The program of its own and the check of the unpacking: with libraries that are fetched, so only when asked for.
 option(PVZRE_LIBRARIES "build with png, jpeg, zlib and Tremor" OFF)
 if(PVZRE_LIBRARIES)
     include(cmake/Libraries.cmake)
-    add_executable(unpack_check src/library_check/unpack_check.cpp src/pvzre/framework/guarded_memory.cpp src/pvzre/framework/library_own.cpp src/pvzre/framework/misc/file_libraries_own.cpp
-        src/pvzre/framework/misc/resource_png.cpp src/pvzre/framework/misc/resource_jpeg.cpp)
-    target_include_directories(unpack_check PRIVATE src src/pvzre)
-    target_compile_definitions(unpack_check PRIVATE PVZRE_OWN_PROGRAM _CRT_SECURE_NO_WARNINGS)
-    target_compile_options(unpack_check PRIVATE /W4 /wd4201 /wd4324 ${PVZRE_ARITHMETIC} /permissive-)
-    target_link_libraries(unpack_check PRIVATE png_part jpeg_part tremor_part)
-    # The program of its own (docs/own_program.md): all our functions without the original's code. It plays only when Steam says that the game is owned.
-    file(GLOB_RECURSE OWN_SOURCES CONFIGURE_DEPENDS src/pvzre/framework/*.cpp src/pvzre/framework/*.h src/pvzre/game/*.cpp src/pvzre/game/*.h src/pvzre/replay/*.cpp src/pvzre/replay/*.h)
-    add_library(pvz_game SHARED EXCLUDE_FROM_ALL ${OWN_SOURCES}
-        src/own_program/crash_log.cpp src/own_program/crash_log.h src/own_program/game.cpp src/own_program/game.h src/own_program/hooks.cpp src/own_program/partner_file.cpp src/own_program/player_copy.cpp src/own_program/player_copy.h src/own_program/silent_music.cpp src/own_program/silent_music.h src/own_program/steam.cpp src/own_program/steam.h)
-    target_include_directories(pvz_game PRIVATE src src/pvzre)
-    target_compile_definitions(pvz_game PRIVATE PVZRE_OWN_PROGRAM NOMINMAX _CRT_SECURE_NO_WARNINGS)
-    option(PVZRE_OWN_PLACES "the variables in room of their own instead of at the original's addresses (src/pvzre/game_data.h)" OFF)
-    if(PVZRE_OWN_PLACES)
-        target_compile_definitions(pvz_game PRIVATE PVZRE_OWN_PLACES)
-    endif()
-    target_compile_options(pvz_game PRIVATE /MP4 /W4 /wd4201 /wd4324 ${PVZRE_ARITHMETIC} /GS- /permissive-)
-    target_link_options(pvz_game PRIVATE /OPT:NOREF /OPT:NOICF /MAP)  # the map: where tools/own_dll.py finds the library's functions
-    target_link_libraries(pvz_game PRIVATE png_part jpeg_part tremor_part)
-    add_executable(pvz WIN32 EXCLUDE_FROM_ALL src/own_program/main.cpp src/own_program/pvz.manifest)
-    if(PVZRE_OWN_PLACES)
-        target_compile_definitions(pvz PRIVATE PVZRE_OWN_PLACES)
-    endif()
-    if(CMAKE_SIZEOF_VOID_P EQUAL 4 AND PVZRE_OWN_PLACES)
-        target_link_options(pvz PRIVATE /SUBSYSTEM:WINDOWS,5.01)
-    elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
-        # It lies below the original's addresses, and its empty section over them. The version as in the original: Windows tells programs for a newer one other sizes of a window's frame.
-        target_link_options(pvz PRIVATE /BASE:0x300000 /FIXED /DYNAMICBASE:NO /SUBSYSTEM:WINDOWS,5.01)
-    else()
-        target_link_options(pvz PRIVATE /SUBSYSTEM:WINDOWS,5.02)
-        option(PVZRE_LOW "64 bits, but every address below 2 GB: what goes wrong then is no address cut in half (docs/64bit_plan.md)" OFF)
-        if(PVZRE_LOW)
-            target_link_options(pvz PRIVATE /LARGEADDRESSAWARE:NO)
-        endif()
-    endif()
-    add_dependencies(pvz pvz_game)
+    include(cmake/OwnProgram.cmake)
 endif()

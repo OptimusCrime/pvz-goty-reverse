@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
-#include <iterator>
 #include <span>
 #include <string>
 
@@ -29,10 +28,10 @@ OurCode FindOurCode() {
 
 #ifdef _M_IX86
 // Everything on the stack that could be a way back into our code. Some of it is left over from earlier calls.
-std::string WaysBack(const OurCode& ours, std::uintptr_t stackTop) {
+std::string WaysBack(const OurCode& ours, const CONTEXT& state) {
     constexpr int kMostNamed = 40;
     const auto* const info = reinterpret_cast<const NT_TIB*>(NtCurrentTeb());
-    const auto* const from = reinterpret_cast<const std::uintptr_t*>(stackTop);
+    const auto* const from = reinterpret_cast<const std::uintptr_t*>(state.Esp);
     const auto* const to = static_cast<const std::uintptr_t*>(info->StackBase);
     std::string ways;
     int named = 0;
@@ -46,16 +45,24 @@ std::string WaysBack(const OurCode& ours, std::uintptr_t stackTop) {
     return ways;
 }
 #else
-// In 64 bits Windows knows the way back of every function.
-std::string WaysBack(const OurCode& ours, std::uintptr_t) {
-    void* places[62];
-    const int count = CaptureStackBackTrace(0, static_cast<DWORD>(std::size(places)), places, nullptr);
+// In 64 bits Windows knows the way back of every function, from the place where the program stopped.
+std::string WaysBack(const OurCode& ours, CONTEXT state) {
+    constexpr int kMostCalls = 60;
     std::string ways;
-    for (void* const place : std::span(places, count)) {
-        const auto at = reinterpret_cast<std::uintptr_t>(place);
-        if (!ours.Has(at)) continue;
+    for (int i = 0; i < kMostCalls; ++i) {
+        DWORD64 base = 0;
+        if (RUNTIME_FUNCTION* const function = RtlLookupFunctionEntry(state.Rip, &base, nullptr)) {
+            void* unused = nullptr;
+            DWORD64 frame = 0;
+            RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, state.Rip, function, &state, &unused, &frame, nullptr);
+        } else {  // a function without a frame, or a jump to nowhere: the way back lies on top
+            state.Rip = *reinterpret_cast<const DWORD64*>(state.Rsp);
+            state.Rsp += sizeof(DWORD64);
+        }
+        if (!state.Rip) break;
+        if (!ours.Has(state.Rip)) continue;
         char text[16];
-        wsprintfA(text, " %X", static_cast<unsigned>(at - ours.start));
+        wsprintfA(text, " %X", static_cast<unsigned>(state.Rip - ours.start));
         ways += text;
     }
     return ways;
@@ -63,14 +70,12 @@ std::string WaysBack(const OurCode& ours, std::uintptr_t) {
 #endif
 
 #ifdef _M_IX86
-std::uintptr_t StackOf(const CONTEXT& state) { return state.Esp; }
 std::string Registers(const CONTEXT& state) {
     char text[128];
     wsprintfA(text, "eax %X ebx %X ecx %X edx %X esi %X edi %X", state.Eax, state.Ebx, state.Ecx, state.Edx, state.Esi, state.Edi);
     return text;
 }
 #else
-std::uintptr_t StackOf(const CONTEXT& state) { return state.Rsp; }
 std::string Registers(const CONTEXT& state) {
     char text[256];
     wsprintfA(text, "rax %IX rbx %IX rcx %IX rdx %IX rsi %IX rdi %IX r8 %IX r9 %IX", state.Rax, state.Rbx, state.Rcx, state.Rdx, state.Rsi, state.Rdi, state.R8, state.R9);
@@ -90,7 +95,7 @@ LONG WINAPI TellCrash(EXCEPTION_POINTERS* stop) {
     const auto touched = what.ExceptionCode == EXCEPTION_ACCESS_VIOLATION && what.NumberParameters > 1 ? what.ExceptionInformation[1] : 0;
     const std::string registers = Registers(state);
     g_log("stopped: %08X at %s%zX, memory %zX; %s; stack%s", what.ExceptionCode, ours.Has(at) ? "our " : "", ours.Has(at) ? at - ours.start : at, touched, registers.c_str(),
-        WaysBack(ours, StackOf(state)).c_str());
+        WaysBack(ours, state).c_str());
     return EXCEPTION_CONTINUE_SEARCH;
 }
 }  // namespace

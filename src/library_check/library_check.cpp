@@ -60,13 +60,10 @@ std::string TheRest() {
     if (rounds != 7) return "going back";
 
     static std::string order;
-    struct Thing { char name; void __thiscall End() { order += name; } };
+    struct Thing { char name; };
+    void (*const end)(void*) = [](void* thing) { order += static_cast<Thing*>(thing)->name; };  // called as our own functions are (sound_manager.cpp)
     Thing things[] = {{'a'}, {'b'}, {'c'}};
-    void (__thiscall Thing::*const end)() = &Thing::End;
-    void* address;
-    static_assert(sizeof end == sizeof address);
-    std::memcpy(&address, &end, sizeof address);
-    Library_DestroyEach(things, sizeof(Thing), 3, address);
+    Library_DestroyEach(things, sizeof(Thing), 3, reinterpret_cast<void*>(end));
     if (order != "cba") return "destroying each";
 
     struct { std::uint32_t table; const char* text; int ownsText; } error, copy;

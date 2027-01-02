@@ -11,6 +11,7 @@
 #include "framework/misc/parse_shared.h"
 #include "framework/misc/properties_parser.h"
 #include "framework/tables/our_file_tables.h"
+#include "framework/misc/text_print.h"
 
 namespace pvzre {  // written elsewhere
 struct Program; void SexyAppBase_SetDouble(Program* program, const Text* name, Real value);
@@ -22,7 +23,6 @@ struct Program; struct WideText; void SexyAppBase_SetString(Program* program, co
 namespace pvzre {
 using namespace misc;
 struct Program;
-Text* Text_FormatFrom(Text* result, const char* pattern, const void* values);
 WideText* Buffer_ToWideString(Buffer* buffer, WideText* result);
 Text* String_ToUpperCopy(Text* result, const Text* text);
 XmlParser* XMLParser_Construct(XmlParser* parser);
@@ -93,14 +93,14 @@ void PropertiesParser_Fail(PropertiesParser* parser, const Text* error) {
     const int line = XMLParser_GetLineNumber(parser->xml);
     String_AssignString(&parser->error, error);
     if (line > 0) {
-        LocalText where([&](Text* t) { Text_FormatFrom(t, GameText(kOnLine), &line); });
+        LocalText where([&](Text* t) { Text_Format(t, GameText(kOnLine), line); });
         String_AppendString(&parser->error, &where);
     }
     const bool hasFile = Length(LocalText([&](Text* t) { XMLParser_GetFileName(parser->xml, t); })) != 0;
     if (!hasFile) return;
     LocalText file([&](Text* t) { XMLParser_GetFileName(parser->xml, t); });
     const char* const letters = Letters(file);
-    LocalText where([&](Text* t) { Text_FormatFrom(t, GameText(kInFile), &letters); });
+    LocalText where([&](Text* t) { Text_Format(t, GameText(kInFile), letters); });
     String_AppendString(&parser->error, &where);
 }
 REPLACE_VOID(0x5FB430, 4, PropertiesParser_Fail, ecx, s0)

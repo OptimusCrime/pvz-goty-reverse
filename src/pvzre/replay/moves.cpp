@@ -3,7 +3,9 @@
 #include "game_data.h"
 #include "replay/seams.h"
 
+#ifndef PVZRE_OWN_PROGRAM
 #include <windows.h>
+#endif
 #include <cstdint>
 #include <cstring>
 #include "framework/app/program_record.h"

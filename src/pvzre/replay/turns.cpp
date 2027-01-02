@@ -5,10 +5,15 @@
 #include "framework/tables/program_table.h"
 
 namespace pvzre {
+#ifdef _WIN32
+#define PVZRE_SHOWN __declspec(dllexport)
+#else
+#define PVZRE_SHOWN
+#endif
 enum Turn { kNobody, kOffered, kGiven };
-extern "C" __declspec(dllexport) volatile Turn pvzre_turn = kNobody;  // seen by tools/check_playing.py
+extern "C" PVZRE_SHOWN volatile Turn pvzre_turn = kNobody;  // seen by tools/check_playing.py
 
-extern "C" __declspec(dllexport) volatile bool pvzre_kept = false;     // an entry is kept back for the game
+extern "C" PVZRE_SHOWN volatile bool pvzre_kept = false;     // an entry is kept back for the game
 
 namespace {
 volatile bool& g_kept = pvzre_kept;

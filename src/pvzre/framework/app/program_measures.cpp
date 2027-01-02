@@ -1,5 +1,4 @@
 // How long the parts of the program take: a part marks its begin and its end, and F2 shows the sums (re/framework_widgets.md).
-#include <intrin.h>
 
 #include "layout.h"
 #include "game_data.h"
@@ -7,6 +6,7 @@
 #include "framework/containers/game_maps.h"
 #include "framework/containers/game_memory.h"
 #include "framework/library.h"
+#include "system.h"
 
 namespace pvzre {
 using namespace misc;
@@ -57,13 +57,13 @@ void Perf_AddRecord(const TimeMark* mark) {
 REPLACE_VOID(0x5FCE00, 0, Perf_AddRecord, s0)
 
 void Perf_CollateRecords() {
-    const std::uint64_t begun = __rdtsc();
+    const std::uint64_t begun = ProcessorSteps();
     for (int i = 0; i < g_markCount; ++i) {
         if (i >= g_marks.Count()) Library_PlaceInvalid();
         Perf_AddRecord(&g_marks.first[i]);
     }
     g_markCount = 0;
-    g_ownSteps += __rdtsc() - begun;
+    g_ownSteps += ProcessorSteps() - begun;
 }
 REPLACE_VOID(0x5FD060, 0, Perf_CollateRecords, eax)
 
@@ -73,13 +73,13 @@ void Perf_Begin(bool startsLater) {
     g_markDepth = 0;
     g_ownSteps = 0;
     if (!startsLater) g_isMeasuring = true;
-    g_begun = __rdtsc();
+    g_begun = ProcessorSteps();
 }
 REPLACE_VOID(0x5FD130, 0, Perf_Begin, s0)
 
 // From here on the parts hold milliseconds instead of steps.
 void Perf_End() {
-    const std::uint64_t now = __rdtsc();
+    const std::uint64_t now = ProcessorSteps();
     Perf_CollateRecords();
     g_isMeasuring = false;
     const std::int64_t stepsInSecond = PerfTimer_GetCPUSpeed();

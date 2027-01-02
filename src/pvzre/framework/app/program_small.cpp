@@ -31,9 +31,9 @@ struct LocalNumbers : NumberSet {
 
 // The three functions of version.dll, looked up once.
 struct VersionLibrary {
-    std::uint32_t (__stdcall* sizeOf)(const char* path, void* unused);
-    int (__stdcall* read)(const char* path, std::uint32_t unused, std::uint32_t size, void* room);
-    int (__stdcall* find)(const void* room, const char* what, const char** value, std::uint32_t* length);
+    std::uint32_t (PVZRE_SYSTEM_CALL* sizeOf)(const char* path, void* unused);
+    int (PVZRE_SYSTEM_CALL* read)(const char* path, std::uint32_t unused, std::uint32_t size, void* room);
+    int (PVZRE_SYSTEM_CALL* find)(const void* room, const char* what, const char** value, std::uint32_t* length);
 };
 VersionLibrary& TheVersionLibrary() {
     VersionLibrary& library = GameVariable<VersionLibrary>(0x7E3E88);

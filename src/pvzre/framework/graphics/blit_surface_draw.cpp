@@ -79,12 +79,12 @@ void DrawPlain(SurfacePicture* ground, MemoryPicture* picture, int x, int y, con
 namespace {
 // Surface to surface, by the card itself; a lock is let go meanwhile. False if it can not be had again.
 bool CopyByCard(SurfacePicture* ground, SurfacePicture* source, CardRect to, CardRect from) {
-    if (ground->locks > 0) CallForeign<int>(ground->surface, kCardUnlock, ground->surface, 0);
+    if (ground->locks > 0) CallCard(ground->surface, kCardUnlock, 0);
     CardEffects effects{sizeof(CardEffects)};
     const std::uint32_t how = source->hasClearPixels ? kCardWait | kCardKeyColour : kCardWait;
     void* const target = DDImage_GetSurface(ground);
-    CallForeign<int>(target, kCardBlt, target, &to, DDImage_GetSurface(source), &from, how, &effects);
-    return ground->locks <= 0 || CallForeign<int>(ground->surface, kCardLock, ground->surface, 0, &ground->description, 1, 0) == 0;
+    CallCard(target, kCardBlt, &to, DDImage_GetSurface(source), &from, how, &effects);
+    return ground->locks <= 0 || CallCard(ground->surface, kCardLock, 0, &ground->description, 1, 0) == 0;
 }
 }  // namespace
 

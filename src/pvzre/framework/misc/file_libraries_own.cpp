@@ -142,8 +142,11 @@ OggVorbis_File* Library(OggFile* ogg) { return reinterpret_cast<OggVorbis_File*>
 }  // namespace
 
 int Ogg_OpenWith(SoundFile* file, OggFile* ogg, const char* start, int startLength, std::uintptr_t read, std::uintptr_t seek, std::uintptr_t close, std::uintptr_t tell) {
+    // The library wants a long, which has 64 bits outside of Windows; of an int only the lower half would be set. It is always the same function.
+    static int (*ourTell)(void*) = nullptr;
+    ourTell = reinterpret_cast<int (*)(void*)>(tell);
     const ov_callbacks ways{reinterpret_cast<std::size_t (*)(void*, std::size_t, std::size_t, void*)>(read), reinterpret_cast<int (*)(void*, ogg_int64_t, int)>(seek),
-                            reinterpret_cast<int (*)(void*)>(close), reinterpret_cast<long (*)(void*)>(tell)};
+                            reinterpret_cast<int (*)(void*)>(close), [](void* source) -> long { return ourTell(source); }};
     return ov_open_callbacks(file, Library(ogg), start, startLength, ways);
 }
 const OggInfo* Ogg_Info(OggFile* ogg, int part) { return reinterpret_cast<const OggInfo*>(ov_info(Library(ogg), part)); }

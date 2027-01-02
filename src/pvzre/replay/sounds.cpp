@@ -1,10 +1,10 @@
 // See sounds.h.
 #include "replay/hook.h"
+#include "system.h"
 #include "replay/sounds.h"
 #include "game_data.h"
 #include "replay/seams.h"
 
-#include <windows.h>
 #include <cstdint>
 #include <cstdio>
 #include <map>
@@ -89,10 +89,10 @@ Voice* GetChannelInTime(SoundManager* manager, unsigned sound) {
 }
 }  // namespace
 
-bool Sounds_Note(const std::wstring& file) { return !_wfopen_s(&g_noted, file.c_str(), L"wb") && g_noted; }
-int Sounds_Follow(const std::wstring& file) {
-    g_follow = true; FILE* f = nullptr;
-    if (_wfopen_s(&f, file.c_str(), L"rb") || !f) return -1;
+bool Sounds_Note(const std::filesystem::path& file) { return (g_noted = OpenFile(file, "wb")) != nullptr; }
+int Sounds_Follow(const std::filesystem::path& file) {
+    g_follow = true; std::FILE* const f = OpenFile(file, "rb");
+    if (!f) return -1;
     g_haveList = true;
     for (std::uint32_t row[3]; fread(row, sizeof row, 1, f) == 1;) g_list.insert({row[0], row[1], row[2]});
     fclose(f); return static_cast<int>(g_list.size());
